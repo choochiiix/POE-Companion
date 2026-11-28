@@ -1,44 +1,104 @@
 # Theorycrafting
 
-Theorycrafting is a local-first discovery workspace. Choose a supported active
-skill gem or a unique weapon/armour variant to see mechanics that may fit it.
+Theorycrafting is a local-first discovery workspace. Choose an active skill gem
+or a unique weapon/armour variant to see mechanics that may fit it. The skill
+picker includes all 559 active gems in the pinned skill snapshot; the first
+pass only recommends rules that meet its direct-hit actor and delivery checks.
 Recommendations keep source identities, explain their interaction, and show
 conditions. This first milestone is a shortlist for ideas to try; it is not a
 whole-build optimizer or a claim that the pinned snapshots match the live game.
 
-## First milestone
+## How players choose a setup
+
+Choose what the skill is supposed to do before comparing links. One Fireball
+player's 3.25 campaign run describes extra projectiles and Pierce as clear
+improvements that came at a single-target cost.
+[Fireball Elementalist campaign run](https://www.youtube.com/watch?v=qjNUMj0MOT0)
+
+Resource cost and uptime can change the recommendation. A 3.29 Archmage player
+describes trading damage for mana sustain and questioning how many hits
+actually overlap during a boss fight.
+[Four-stone Archmage Hierophant build and notes](https://pobarchives.com/build/44Bdkzma)
+
+The actor matters as much as the gem name. In a 3.30 Summon Raging Spirit
+guide, BalorMage uses splash for minion clear and suggests swapping to a
+damage support for single target.
+[BalorMage's Summon Raging Spirit guide](https://www.poe-vault.com/guides/balormage-summon-raging-spirits-necromancer-build-guide)
+
+Path of Building supports separate sets for mapping, damage, survivability
+and progression. Use these examples to design recommendations and construct
+tests. Exact stat values and compatibility come from POE Companion's pinned
+records, which include different revisions.
+[Path of Building Community help](https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/dev/help.txt#L787-L803)
+
+## Supported starting points
 
 The starter scenario works without a saved character: level 90 Witch, no
 allocated passives or mastery choices, and 0% enemy resistance. A saved build
 is not required. Changing mode or a selection only updates the preview; it does
 not write gear, skills, passives, ascendancy, or another save.
 
+Every active gem in the local snapshot can be selected. Source-profiled player
+direct hits get a bounded shortlist; minion-owned hits, damage-over-time-only,
+triggered or proxy-delivered skills, and utility gems receive an explicit
+unsupported explanation until their actor or delivery rules are covered. A
+mixed hit/DoT skill is not treated as a single damage component. This makes the
+full catalog explorable without presenting tag matches as verified builds.
+The profile audit distinguishes ordinary player attacks from summon and proxy
+delivery: a summon cast does not inherit its minion's hit, while a gem is only
+treated as an attack hit when its own pinned tooltip supports that reading.
+Passive effects explicitly scoped to mines, brands, totems, or traps are not
+reused for unrelated hit delivery. Aura effects granted to other skills,
+reflected guard damage, and triggered Herald damage have distinct handling.
+Smite's attack still hits even though it also grants an aura.
+
+The results start with the selected gem or unique. Key enabling mechanics,
+such as applying Shock before Lightning Conduit, appear there. Open the starter
+scenario to edit class, ascendancy, level, and enemy resistance. Support rows
+group alternatives by hit damage, clear and coverage, or setup and sustain.
+Each result leads with its name, its effect, and any actionable condition,
+path cost, or measured comparison. Evidence, complete conditions, source IDs,
+path nodes, and calculation assumptions are available under “Mechanic details.”
+
 The seeded spell examples are Fireball, Arc, Spark, Ball Lightning, and
 Lightning Conduit where the local source rules identify a direct hit. For
 Fireball, Heart of Flame is sourced as 30% increased Fire Damage and 6% Fire
 Resistance penetration. Mastermind of Discord is shown as conditional on
 inflicting Exposure; the starter does not assume Exposure is already present.
-Fire Mastery options are individual effects and require an allocated node in
+Fire Mastery options are individual effects and require a connected notable in
 the mastery cluster. Only mastery effects with an exact, source-backed rule
 are ranked; unrelated weapon, defensive, or unsupported conversion effects do
 not appear as skill synergies. The pinned Corrosive Elements text describes a
 25% chance for Fire Skills to inflict Fire Exposure on Hit, but node 2306 has no
-links in the pinned main-tree graph. It is shown as an unpriced source-text
-example with an explicit path limitation, not as a reachable passive choice.
+links in the pinned main-tree graph. The RePoE modifier identifies it as a
+Cluster Jewel notable, so the result names the jewel requirement and omits
+the ordinary tree point cost.
 
 Doryani's Prototype is the seeded unique-first conditional example. Its
 recommendations use the selected current variant's pinned text, including the
 non-Lightning damage restriction, the nearby enemy resistance interaction,
 and the distinction between lightning hits and damage over time. The current
-calculator does not model those material rules, so no numeric result is shown
-for this item. Other numeric unique comparisons are displayed only when the
-same skill and encounter assumptions can be evaluated with the supported
-calculator effects; the comparison names its metric, item comparator, and
-assumptions. Unsupported effects stay visible as conditions or diagnostics.
+calculator does not model those material rules, so the item stays qualitative.
+The audited numeric example compares base Fireball with and without the
+current Replica Blood Thorn using the same gem and encounter settings. Its
+exact fire damage modifier is the relevant change to that metric. Staff block,
+attack speed, and on-block effects are outside the comparison. The comparison
+names its metric, item comparator, and assumptions.
+The reusable Doryani rule requires a pure-lightning direct-hit skill, excludes
+minion damage, and filters support gems tagged to add Fire, Cold, Chaos, or
+Physical damage. This rejects hybrid Absolution despite its Lightning tag.
+Typed passive recommendations and visible conditions must match the selected
+hit's damage type; for example, Arc can show Lightning Exposure but cannot
+inherit Fire penetration or Cold penetration. Shaper of Flames is excluded
+from the Doryani setup because its Ignite effect conflicts with the item's
+non-Lightning damage restriction.
 
-Support suggestions use the imported PoB skill-type rules to reject explicit
-incompatibilities. When the local records cannot prove full compatibility,
-the result says it is unverified rather than treating a tag match as proof.
+Support suggestions check imported PoB skill-type rules for link eligibility
+and assess the effect against the selected starter setup. Added Fire Damage
+needs a physical source to grant extra fire damage, while Fire Penetration
+helps Fireball's fire hit. Extra projectiles offer coverage and their tradeoff
+is shown on the row. Each support is evaluated independently. Support choices
+that change actor or delivery require a separate scenario.
 Passive recommendations use the local tree graph and class roots. Their costs
 include travel nodes. Mastery choices include the cluster prerequisite, and
 ascendancy costs are shown separately from ordinary passive points. Each
@@ -47,6 +107,13 @@ suggestions because their travel nodes may overlap. Already allocated nodes
 cost zero; unreachable targets keep their reason on the recommendation card and
 receive no invented point cost. This avoids repeating every unreachable
 candidate in a long page-level diagnostic list.
+
+Passive suggestions show the pinned node stats and carry source conditions such
+as charges, weapon requirements, on-hit triggers, and recent actions. Attack-
+only scaling and defensive-only spell stats are not treated as Fireball hit
+scaling. Generic mastery results require an exact interaction rule, so the
+starter does not infer that a mastery effect applies just because its cluster
+mentions fire, spells, or projectiles.
 
 Evidence labels distinguish calculated hit results, conditional mechanics,
 and rule-based text/tag matches. Conditions describe what the setup needs to
@@ -94,6 +161,11 @@ type, support compatibility, required weapon/slot, and any conditional mechanic
 before producing a result. Keep UI wording out of the source data and add a
 focused fixture to `crafting-ui/test/theorycrafting-index.test.mjs` for every
 new interaction and its negative match.
+
+`crafting-ui/features/theorycrafting/support-options.js` records the stable gem
+IDs that have reviewed benefit rules for this setup. Extend it with a purpose,
+any actor or damage-type gate, and a short tradeoff if one changes the choice.
+Keep the imported eligibility check independent of those benefit rules.
 
 `crafting-ui/features/theorycrafting/ranking-model.js` applies those rules,
 prices legal tree paths, and prepares comparable numeric results only for

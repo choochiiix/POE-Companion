@@ -56,3 +56,37 @@ Read [README](../README.md), [renderer README](../renderer/README.md), [START-HE
 ## Character Defence — November 25, 2026
 
 Character now includes a compact Defence panel in the statistics rail. `DefencePanel.tsx` owns temporary incoming attack amount/type controls; `characterDefence` in the calculation adapter supplies an ephemeral encounter to the existing engine. With the control disabled, the panel uses the saved incoming physical-hit amount. No save keys or formats change. Max-hit thresholds, raw repeated-hit budget, fractional hits to depletion, and estimated landed-hit damage remain partial estimates. The panel exposes engine metric reasons and unresolved build effects and states the pool-routing and unsupported-mechanic assumptions.
+
+## Theorycrafting — November 26, 2026
+
+- Added the read-only `#theorycrafting` route. The starter scenario works without a saved build; mode and selection changes do not write Character, Skills, passive-tree, equipment, or other save data. The full source and milestone scope is in [Theorycrafting](THEORYCRAFTING.md).
+- Skill-first results include source-matched supports, unique variants, passive nodes, exact individual mastery effects, and relevant ascendancy nodes. Unique-first results match skill tags against item-specific rules, state slot and mechanic conditions, and preserve the exact item variant/source identity.
+- Fireball surfaces Heart of Flame with a 15-point legal Witch path, the Fire Mastery Exposure effect with its cluster prerequisite and 10-point path, Mastermind of Discord with the unmet Fire Exposure requirement and separate ascendancy cost, and Shaper of Flames. Attack-only and defensive-only nodes are not labeled as Fireball hit scaling; conditional source lines are carried into their cards.
+- Doryani's Prototype lists pinned pure-lightning hit interactions, its non-Lightning restriction, nearby enemy resistance rule, and the hit versus damage-over-time distinction. It rejects hybrid physical/lightning minion spells and filters supports that add non-Lightning damage. Numeric output is suppressed because those material effects are not modeled. Replica Blood Thorn supplies the fixed-assumption calculated comparison example; the calculator holds the selected skill and encounter inputs constant.
+- Verification on November 26: app engine/data typechecks and renderer typecheck passed; all 152 Node regressions passed; the focused Theorycrafting tests passed 16/16; the production renderer rebuilt; the pinned PoB 2.68.1 comparison matched 190/190 selected values across seven fixtures. Manual browser review exercised the built route, keyboard focus, unsupported DoT empty state, both selection modes, and narrow layout. The automated Theorycrafting Playwright script was not run because this workspace has no resolvable Playwright module; browser storage immutability is supported by the read-only screen implementation and its isolated-storage QA script, not a fresh automated sentinel run.
+- The renderer build still emits existing Radix/Lucide `use client` and source-map notices plus the >500 kB bundle advisory. The pinned numeric fixture validates supported comparison behavior, not live-patch completeness or Doryani's unsupported item effects.
+- Follow-up polish on November 26: all 559 pinned active gems are selectable, with the seeded supported options first. Cards lead with a larger result name and a concise source effect; generic support-compatibility labels and repeated unverified boilerplate are removed from the compact view. Costs, explicit requirements, and calculated deltas stay visible; full conditions, source IDs, provenance and assumptions remain in “Mechanic details.”
+- The source-profile audit separates player attacks, summon casts, minion-owned damage, and proxy delivery; it adds defensible attack-hit coverage for gems such as Heavy Strike while leaving ambiguous creation, trigger, minion, and DoT actors explicitly unsupported. Passive effects scoped to mines, brands, totems, and traps are excluded when the selected hit lacks that delivery. Fireball no longer surfaces Blast Waves or Holy Conquest, while general projectile nodes remain eligible.
+- Follow-up checks: focused index and ranking suites passed 21/21; app engine/data/calculation typechecks and renderer typecheck passed; the full Node suite passed 156/156 after allowing its two ephemeral loopback HTTP tests; Vite rebuilt the tracked production renderer. Browser QA script syntax passed. Manual isolated-browser review covered the built skill and unique flows, the 559-option picker, desktop and narrow layout, and the Fireball and Doryani examples. The scripted Playwright run and its storage sentinel remain unavailable because this workspace cannot resolve `playwright`; the read-only UI changes only local React state. The `npm` wrapper is unavailable in this shell, and the `pnpm` wrapper hit a restricted symlink step, so local Node/Vite entry points were used.
+
+## Theorycrafting logic and UI review — November 27, 2026
+
+- The [Theorycrafting guide](THEORYCRAFTING.md) records public PoE player
+  examples and how clear, single-target damage, and sustain influence links.
+- The support shortlist checks PoB eligibility and a reviewed benefit rule.
+  Each choice is evaluated independently, with explicit conditions for costs,
+  damage sources, or changes in projectile coverage. Fireball recommends Fire
+  Penetration for hits and Pierce or Greater Multiple Projectiles for clear.
+- The result view groups links by purpose, keeps the selected skill prominent,
+  and shows setup requirements in context. Tree paths require a connected
+  notable before a Mastery. Reviewed Cluster Jewel options state their item
+  requirement. Unique-first recommendations name the skills they apply to.
+- The numeric starter example is base Fireball with and without the current
+  Replica Blood Thorn. Qualitative rules cover other items and conditions,
+  including Doryani's Prototype. All active gems remain selectable.
+- Verification passed for the production build, app and renderer typechecks,
+  all 170 Node regressions including 25 focused Theorycrafting tests, and all
+  190 pinned PoB fixture checks. An index sweep exercised all 559 active gems
+  in the default Witch scenario. It produced suggestions for 275 and an
+  explanation for 284. Isolated Edge QA exercised both starting modes,
+  keyboard controls, save immutability, and 390px, 768px, and 1440px layouts.

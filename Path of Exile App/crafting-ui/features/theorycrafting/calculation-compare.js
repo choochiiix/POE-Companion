@@ -3,6 +3,19 @@ import { compareWorkspace, midpointText } from '../calculations/source-adapter.j
 const slots = ['helmet', 'body-armour', 'gloves', 'boots', 'amulet', 'belt', 'ring-one', 'ring-two', 'main-hand', 'off-hand'];
 const emptyEquipment = () => Object.fromEntries(slots.map(slot => [slot, '']));
 const itemLines = item => [...(item?.implicit ?? []), ...(item?.explicit ?? [])].map(modifier => modifier?.text || modifier?.raw || '').filter(Boolean).map(midpointText);
+const FIREBALL_ID = 'Metadata/Items/Gems/SkillGemFireball';
+const REPLICA_BLOOD_THORN_ID = 'staff.lua:4156:2';
+
+// A partial workspace can still report a hit number. Only expose a number
+// for a pairing whose material hit modifiers have been checked individually.
+function hasAuditedHitComparison(item, skill, scenario) {
+  if (item.id !== REPLICA_BLOOD_THORN_ID || skill.id !== FIREBALL_ID) return false;
+  if (scenario?.allocatedNodeIds?.length || Object.keys(scenario?.masteries ?? {}).length) return false;
+  const modifiers = itemLines(item);
+  const irrelevantToFireball = /^(?:\+\d+% Chance to Block (?:Spell Damage|Attack Damage while wielding a Staff)|[\d.]+% increased Attack Speed|Curse Enemies with Flammability on Block|Reflects [\d.]+ Fire Damage to Attackers on Block)$/i;
+  return modifiers.includes('100% increased Fire Damage')
+    && modifiers.every(line => line === '100% increased Fire Damage' || irrelevantToFireball.test(line));
+}
 
 function itemSlot(item) {
   if (/body armour|armor/i.test(item?.itemClass ?? '')) return 'body-armour';
@@ -36,7 +49,7 @@ function records(index, key) {
  */
 export function compareTheorycraftingUnique({ calculationData, index, item, skill, scenario } = {}) {
   if (!calculationData || !index || !item || !skill) return null;
-  if (/doryani.?s prototype/i.test(item.name ?? '')) return null;
+  if (!hasAuditedHitComparison(item, skill, scenario)) return null;
   const data = calculationData.data ?? calculationData;
   const slot = itemSlot(item);
   if (!slot || !item.baseId || !data.bases?.[item.baseId]) return null;
@@ -72,11 +85,6 @@ export function compareTheorycraftingUnique({ calculationData, index, item, skil
   const baselineDps = comparison.changes.find(row => row.stat === 'hitDps')?.before;
   const alternativeDps = comparison.changes.find(row => row.stat === 'hitDps')?.after;
   if (!Number.isFinite(baselineDps) || !Number.isFinite(alternativeDps)) return null;
-  // The engine marks snapshots partial when an effect changes the metric outside
-  // its supported modifier vocabulary.  Do not turn a partial hit result into a
-  // numeric recommendation when the selected item's text contains such a rule.
-  const unsupportedText = itemLines(item).filter(line => /deal no |cannot|only|trigger|nearby|resistance equal|converted|random|ailment|duration|charges|conditional/i.test(line));
-  if (unsupportedText.length && comparison.status === 'partial') return null;
   return {
     metric: 'hit DPS',
     baseline: baselineDps,

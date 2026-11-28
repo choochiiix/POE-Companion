@@ -67,7 +67,7 @@ test('Fire Mastery preserves cluster prerequisite and individual effect evidence
   assert.equal(rule('mastery.fire-exposure').provenance.recordIds[0], String(mastery.id));
 });
 
-test('Doryani rule uses exact item text and rejects non-lightning or DoT skills', () => {
+test('Doryani rule uses exact item text and rejects hybrid, minion, non-lightning or DoT skills', () => {
   const doryani = index.uniques.records.find(item => item.name === "Doryani's Prototype");
   const doryaniRule = rule('unique.doryanis-prototype.lightning-hit');
   assert.equal(doryani.variant, 'Current');
@@ -77,12 +77,20 @@ test('Doryani rule uses exact item text and rejects non-lightning or DoT skills'
   assert.equal(doryaniRule.evidence, 'conditional');
   assert.match(doryaniRule.explanation, /outgoing lightning damage/);
   assert.match(doryaniRule.explanation, /incoming Lightning Damage from Hits \(not lightning Damage over Time\)/);
-  assert.ok(doryaniRule.conditions.some(condition => condition.includes('changes enemy resistance for your outgoing lightning damage') && !condition.includes('only')));
-  assert.ok(doryaniRule.conditions.some(condition => condition.includes('incoming hits only') && condition.includes('does not mitigate lightning Damage over Time')));
+  assert.match(doryaniRule.summary, /nearby enemies.*lightning resistance/i);
+  assert.ok(doryaniRule.conditions.some(condition => /incoming lightning damage over time bypasses Armour/i.test(condition)));
   assert.equal(matchesRule(doryaniRule, skill('Arc'), { uniqueId: doryani.id }), true);
   assert.equal(matchesRule(doryaniRule, skill('Fireball'), { uniqueId: doryani.id }), false);
   assert.equal(matchesRule(doryaniRule, skill('Essence Drain'), { uniqueId: doryani.id }), false);
-  assert.ok(doryaniRule.conditions.some(condition => condition.includes('lightning Damage over Time remains')));
+  const absolution = skill('Absolution');
+  assert.deepEqual([...absolution.mechanics.damageTypes].sort(), ['lightning', 'physical']);
+  assert.equal(matchesRule(doryaniRule, absolution, { uniqueId: doryani.id }), false, 'The item forbids Absolution\'s physical hit damage');
+  assert.equal(matchesRule(rule('skill.direct-hit.lightning'), absolution), false, 'Player lightning item synergies exclude minion spells');
+  assert.equal(matchesRule({ match: { allTags: ['lightning'] } }, absolution, { requireDirectHit: true }), false, 'Direct-hit item candidates must come from the player actor');
+  const doryaniSupportRule = rule('support.doryanis-prototype.lightning-only');
+  assert.deepEqual(doryaniSupportRule.supportRestrictions.disallowedDamageTags, ['fire', 'cold', 'chaos', 'physical']);
+  assert.equal(matchesRule(doryaniSupportRule, index.supports.records.find(support => support.name === 'Added Fire Damage'), { uniqueId: doryani.id }), true);
+  assert.ok(doryaniRule.conditions.some(condition => /outgoing lightning damage over time/i.test(condition)));
 });
 
 test('Replica Blood Thorn has a current indexed rule for Fire hits with scoped conditions', () => {
@@ -102,8 +110,8 @@ test('Replica Blood Thorn has a current indexed rule for Fire hits with scoped c
   assert.equal(matchesRule(replicaRule, skill('Fireball'), { uniqueId: replica.id }), true);
   assert.equal(matchesRule(replicaRule, skill('Essence Drain'), { uniqueId: replica.id }), false);
   assert.match(replicaRule.explanation, /100% increased Fire Damage/);
-  assert.ok(replicaRule.conditions.some(condition => condition.includes('Attack Speed is outside')));
-  assert.ok(replicaRule.conditions.some(condition => condition.includes('Flammability on Block') && condition.includes('block trigger')));
+  assert.ok(replicaRule.conditions.some(condition => /attack speed.*outside the spell-hit comparison/i.test(condition)));
+  assert.ok(replicaRule.conditions.some(condition => /Flammability on block.*outside the spell-hit comparison/i.test(condition)));
 });
 
 test('lightning examples are direct-hit spells and attack-only candidates do not match', () => {
@@ -115,5 +123,113 @@ test('lightning examples are direct-hit spells and attack-only candidates do not
   }
   const attack = index.skills.active.find(candidate => candidate.tags.includes('attack') && candidate.rules?.skillTypes?.includes('Attack'));
   if (attack) assert.equal(matchesRule(rule('skill.direct-hit.lightning'), attack), false);
+});
+
+test('every active gem receives conservative actor, delivery and source evidence facts', () => {
+  for (const candidate of index.skills.active) {
+    const mechanics = candidate.mechanics;
+    assert.ok(mechanics, candidate.name);
+    assert.ok(['player', 'minion'].includes(mechanics.actor), candidate.name);
+    assert.ok(['direct-hit', 'hit-and-dot', 'damage-over-time', 'non-damaging'].includes(mechanics.delivery), candidate.name);
+    assert.equal(mechanics.isPlayerSkill, mechanics.actor === 'player', candidate.name);
+    assert.equal(mechanics.isMinionSkill, mechanics.actor === 'minion', candidate.name);
+    assert.ok(Array.isArray(mechanics.damageTypes), candidate.name);
+    assert.ok(Array.isArray(mechanics.evidence.delivery), candidate.name);
+    assert.equal(mechanics.isDirectHit, mechanics.delivery === 'direct-hit' || mechanics.delivery === 'hit-and-dot', candidate.name);
+    assert.equal(mechanics.isDamageOverTime, mechanics.delivery === 'damage-over-time' || mechanics.delivery === 'hit-and-dot', candidate.name);
+  }
+  assert.equal(index.skills.active.filter(candidate => candidate.mechanics.applicability === 'conditional').length > 0, true);
+});
+
+test('profile facts distinguish player attacks, minions, hybrids, DoT and utility skills', () => {
+  const heavyStrike = skill('Heavy Strike');
+  assert.equal(heavyStrike.mechanics.skillKind, 'attack');
+  assert.equal(heavyStrike.mechanics.delivery, 'direct-hit');
+  assert.equal(heavyStrike.mechanics.isDirectHit, true, 'attack descriptions supply hit evidence when Damage is absent');
+
+  const absolution = skill('Absolution');
+  assert.equal(absolution.mechanics.actor, 'minion');
+  assert.equal(absolution.mechanics.isDirectHit, true, 'minion hit fact is retained but actor remains explicit');
+  assert.equal(matchesRule(rule('skill.profile.minion'), absolution), true);
+  assert.equal(matchesRule(rule('skill.profile.player-direct-hit'), absolution), false);
+
+  const essenceDrain = skill('Essence Drain');
+  assert.equal(essenceDrain.mechanics.delivery, 'hit-and-dot');
+  assert.equal(matchesRule(rule('skill.profile.player-hit-and-dot'), essenceDrain), true);
+
+  const righteousFire = skill('Righteous Fire');
+  assert.equal(righteousFire.mechanics.delivery, 'damage-over-time');
+  assert.equal(righteousFire.mechanics.isDirectHit, false, 'per-second source lines are not hits');
+  assert.equal(matchesRule(rule('skill.profile.player-dot'), righteousFire), true);
+
+  const conversionTrap = skill('Conversion Trap');
+  assert.equal(conversionTrap.mechanics.delivery, 'non-damaging');
+  assert.equal(conversionTrap.mechanics.isProxy, true);
+});
+
+test('attack and minion summon descriptions do not borrow each other\'s hit evidence', () => {
+  assert.equal(skill('Barrage').mechanics.delivery, 'direct-hit', 'projectile attack wording supplies hit evidence');
+  assert.equal(skill('Flicker Strike').mechanics.delivery, 'direct-hit', 'attack-with-weapon wording supplies hit evidence');
+  assert.equal(skill('Ensnaring Arrow').mechanics.delivery, 'non-damaging', 'snare-only wording does not imply damage');
+
+  for (const name of ['Summon Raging Spirit', 'Raise Zombie', 'Summon Chaos Golem', 'Summon Reaper']) {
+    const candidate = skill(name);
+    assert.equal(candidate.mechanics.actor, 'minion', name);
+    assert.equal(candidate.mechanics.delivery, 'non-damaging', `${name} casts a summon; its minion actions are not the cast hit`);
+    assert.equal(candidate.mechanics.isDamageOverTime, false, `${name} does not inherit a minion aura/DoT as cast damage`);
+  }
+
+  assert.equal(skill('Artillery Ballista').mechanics.isProxy, true);
+  assert.equal(skill('Artillery Ballista').mechanics.delivery, 'direct-hit', 'totem attack damage is explicit in the cast description');
+});
+
+test('utility, damage over time, and secondary hit text do not imply ordinary weapon or spell hits', () => {
+  for (const name of ['Wrath', 'Enfeeble', 'Punishment', 'Flame Link', 'Pact of Beidat']) {
+    assert.equal(skill(name).mechanics.delivery, 'non-damaging', name);
+  }
+  for (const name of ['Blight', 'Contagion', 'Corrupting Fever', 'Desecrate', 'Flame Wall', 'Plague Bearer']) {
+    assert.equal(skill(name).mechanics.delivery, 'damage-over-time', name);
+  }
+  for (const name of ['Herald of Thunder', 'Herald of Ice', 'Molten Shell']) {
+    assert.equal(skill(name).mechanics.isSecondaryDamage, true, name);
+    assert.equal(matchesRule(rule('skill.profile.player-direct-hit'), skill(name)), false, name);
+  }
+  assert.equal(skill('Smite').mechanics.isDirectHit, true, 'its attack hits independently of the aura it grants');
+  assert.equal(skill('Hexblast').mechanics.isDirectHit, true, 'a Hex tag does not make a damaging spell a curse');
+  assert.equal(skill('Essence Drain').mechanics.delivery, 'hit-and-dot');
+});
+
+test('unique conditions require the actual elemental mechanic and delivery', () => {
+  const threeDragons = rule('unique.three-dragons.elemental-ailments');
+  const dragonsContext = { uniqueId: threeDragons.match.uniqueIds[0], requireDirectHit: true };
+  assert.equal(matchesRule(threeDragons, skill('Fireball'), dragonsContext), true);
+  assert.equal(matchesRule(threeDragons, skill('Ethereal Knives'), dragonsContext), false);
+
+  const inpulsa = rule('unique.inpulsa.shock');
+  const inpulsaContext = { uniqueId: inpulsa.match.uniqueIds[0], requireDirectHit: true };
+  assert.equal(matchesRule(inpulsa, skill('Arc'), inpulsaContext), true);
+  assert.equal(matchesRule(inpulsa, skill('Herald of Thunder'), inpulsaContext), false);
+  assert.equal(matchesRule(threeDragons, skill('Herald of Thunder'), dragonsContext), false);
+  assert.equal(matchesRule(threeDragons, skill('Holy Flame Totem'), dragonsContext), false);
+});
+
+test('setup notes distinguish exact gem variants and their enabling mechanics', () => {
+  assert.match(skill('Lightning Conduit').mechanics.setupNotes[0], /separate skill.*consumes Shock/i);
+  assert.deepEqual(skill('Lightning Conduit of the Heavens').mechanics.setupNotes, []);
+  assert.match(skill('Hexblast').mechanics.setupNotes[0], /Hex before the hit.*Reapply/i);
+  assert.match(skill('Flicker Strike').mechanics.setupNotes[0], /Frenzy Charges.*cooldown/i);
+  assert.match(skill('Detonate Dead').mechanics.setupNotes[0], /provide corpses.*spell damage/i);
+  assert.match(skill('Divine Retribution').mechanics.setupNotes[0], /block a hit/i);
+  assert.equal(skill('Snipe').mechanics.isTrigger, true);
+  assert.equal(skill('Barrage').mechanics.isTrigger, false, 'cannot be triggered is an exclusion');
+  assert.deepEqual(skill('Arc').mechanics.setupNotes, []);
+});
+
+test('profile match predicates retain explicit actor, delivery and damage-type checks', () => {
+  const fireball = skill('Fireball');
+  assert.equal(matchesRule({ match: { mechanics: { actor: 'player', delivery: 'direct-hit', allDamageTypes: ['fire'], isSpell: true } } }, fireball), true);
+  assert.equal(matchesRule({ match: { mechanics: { actor: 'minion', delivery: 'direct-hit' } } }, fireball), false);
+  assert.equal(matchesRule({ match: { mechanics: { actor: 'player', excludeDamageTypes: ['physical'] } } }, fireball), true);
+  assert.equal(matchesRule({ match: { mechanics: { actor: 'player', excludeDamageTypes: ['fire'] } } }, fireball), false);
 });
 

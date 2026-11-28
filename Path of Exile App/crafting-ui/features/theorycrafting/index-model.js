@@ -30,6 +30,7 @@ const POB_VERSION = '2.67.2';
 const POB_ARCHIVE_SHA256 = '6ea36e73649da26741fd0c1c3bd57a99e589db84191f0e0578f320b1921cc34b';
 const CATALOG_VERSION = '3.29.3.6';
 const TREE_VERSION = '3.29';
+const DAMAGE_TYPES = ['fire', 'cold', 'lightning', 'chaos', 'physical'];
 
 function array(value) {
   return Array.isArray(value) ? value : [];
@@ -47,6 +48,128 @@ function textOf(item) {
     ...array(item.implicit).map(modifier => modifier?.text || modifier?.raw || ''),
     ...array(item.explicit).map(modifier => modifier?.text || modifier?.raw || ''),
   ].filter(Boolean).join(' ');
+}
+
+function lowerSet(values) {
+  return new Set(array(values).map(value => String(value).toLowerCase()));
+}
+
+function setupNotesFor(description, statLines, cannotShock) {
+  const notes = [];
+  if (/strikes all shocked enemies/i.test(description) && cannotShock) {
+    notes.push('Apply Shock with a separate skill. Each cast consumes Shock on the enemies it hits.');
+  }
+  if (statLines.some(line => /more damage with hits if enemy is hexed/i.test(line))
+    && statLines.some(line => /remove a hex after damaging/i.test(line))) {
+    notes.push('Apply a Hex before the hit for the damage bonus. Reapply it after the skill removes it.');
+  }
+  if (/cooldown can be bypassed by expending a frenzy charge/i.test(description)) {
+    notes.push('Sustain Frenzy Charges to bypass the cooldown between attacks.');
+  }
+  if (/^(?:targets a corpse|a targeted corpse explodes|corpses near the targeted location explode)/i.test(description)) {
+    notes.push('Provide corpses to use this skill. Spell damage modifiers do not scale the corpse explosion.');
+  }
+  if (/retaliate against a blocked hit/i.test(description)) {
+    notes.push('Block a hit to make this retaliation skill available.');
+  }
+  return notes;
+}
+
+/**
+ * Derive conservative, source-backed facts for every active gem.  PoB's
+ * skillTypes are useful but not complete (for example Heavy Strike has no
+ * `Damage` skill type), so direct-hit evidence also accepts an explicit hit
+ * stat or an unambiguous attack description.  A stat saying damage per second
+ * or damage over time is never treated as a hit.
+ */
+function gemMechanics(gem, tags, skillTypes, rules) {
+  const tagSet = lowerSet(tags);
+  const typeSet = lowerSet(skillTypes);
+  const description = String(gem.description || '');
+  const statLines = array(gem.tooltip?.statLines);
+  const sourceText = [description, ...statLines].join(' ');
+  const minion = tagSet.has('minion') || typeSet.has('minion');
+  const spell = tagSet.has('spell') || typeSet.has('spell');
+  const attack = tagSet.has('attack') || typeSet.has('attack');
+  const isProxy = tagSet.has('trap') || tagSet.has('mine') || tagSet.has('totem') || tagSet.has('brand')
+    || typeSet.has('trapped') || typeSet.has('remotemined') || typeSet.has('summonstotem') || typeSet.has('brand');
+  // Aura gems can contain damage language that describes the stats granted to
+  // other skills, or damage dealt by nearby enemies. Keep those utility gems
+  // out of the hit profile unless the gem itself is also an attack/proxy.
+  const utilityAura = (tagSet.has('aura') || typeSet.has('aura')) && !attack && !isProxy;
+  const damageTypes = DAMAGE_TYPES.filter(type => tagSet.has(type) || typeSet.has(type));
+  // A summon gem may describe its minion's attacks, aura, or burning ground;
+  // those are not a hit/DoT component of the cast itself. Keep summon-only
+  // starters conservative until the minion actor is modeled separately.
+  const summonOnly = minion && /^(?:summons?|raises?|animates?)\b/i.test(description)
+    && !/^summon(?:s|ed)?\s+(?:an?\s+)?(?:explosion|blast|damage)/i.test(description);
+  const isDamageOverTime = !summonOnly && !utilityAura && (typeSet.has('damageovertime')
+    || /damage\s+over\s+time|damage\s+per\s+second|burning ground|caustic ground/i.test(sourceText));
+  const directStat = !summonOnly && !utilityAura && statLines.some(line =>
+    /^Deals?\s+(?:\([^)]*\)|[\d.]+)\s+to\s+(?:\([^)]*\)|[\d.]+)\s+(?:Base\s+)?(?:Fire|Cold|Lightning|Chaos|Physical) Damage\b(?!\s+per\s+second)/i.test(line)
+    || attack && /^(?:\([^)]*\)|[\d.]+)\s+to\s+(?:\([^)]*\)|[\d.]+)\s+(?:Base|Added)\b(?:\s+\w+){0,4}\s+(?:Fire|Cold|Lightning|Chaos|Physical) Damage\b/i.test(line));
+  const attackHitDescription = attack
+    && !/\b(?:snare|tether|teleport|clone is summoned|summon(?:s|ed)?\s+at)\b/i.test(description)
+    && /\b(?:performs?|perform|makes?|make|fires?|fire|throws?|throw|shoots?|shoot|swings?|swings|slams?|slam|slashes?|slash|punctures?|puncture|attacks?|strikes?|hits?)\b[^.!?]{0,90}\b(?:attacks?|strikes?|slams?|arrows?|projectiles?|shots?|weapons?|enemies?|monsters?|hammers?|area|damage|hits?|hitting)\b/i.test(description);
+  const directDescription = !summonOnly && !utilityAura && (attackHitDescription
+    || attack && isProxy && /\bdealing (?:area )?damage to (?:nearby )?enemies\b/i.test(description));
+  const typedDamage = typeSet.has('damage') && !utilityAura;
+  // A herald's explosion or a guard's reflected damage uses a different
+  // setup from the ordinary self-used spell/attack hit modeled by this view.
+  const isSecondaryDamage = (typeSet.has('herald') || typeSet.has('guard'))
+    && (directStat || typedDamage || /\breflects?\b[^.!?]*\bdamage\b/i.test(sourceText));
+  const isDirectHit = !summonOnly && (directStat || directDescription || typedDamage && !isDamageOverTime);
+  const hasHitComponent = Boolean(isDirectHit);
+  const delivery = hasHitComponent && isDamageOverTime
+    ? 'hit-and-dot'
+    : hasHitComponent
+      ? 'direct-hit'
+      : isDamageOverTime
+        ? 'damage-over-time'
+        : 'non-damaging';
+  const isTrigger = tagSet.has('trigger') || /release to trigger (?:one|a) supported (?:bow )?skill/i.test(description);
+  const cannotShock = statLines.some(line => /^(?:This Skill )?Cannot (?:inflict )?Shock\b/i.test(line));
+  const actor = minion ? 'minion' : 'player';
+  const skillKind = spell && attack ? 'spell-and-attack' : spell ? 'spell' : attack ? 'attack' : 'other';
+  const evidence = {
+    actor: minion ? ['tag:minion or skillType:Minion'] : ['absence of tag:minion and skillType:Minion'],
+    skillKind: [
+      ...(spell ? ['tag:spell or skillType:Spell'] : []),
+      ...(attack ? ['tag:attack or skillType:Attack'] : []),
+    ],
+    damageTypes: damageTypes.map(type => `tag:${type} or skillType:${type[0].toUpperCase()}${type.slice(1)}`),
+    delivery: [
+      ...(utilityAura ? ['tag:aura or skillType:Aura without a player attack or proxy delivery'] : []),
+      ...(typedDamage ? ['skillType:Damage'] : []),
+      ...(directStat ? ['tooltip.statLines:direct-damage'] : []),
+      ...(directDescription ? ['description:hit-or-attack'] : []),
+      ...(isDamageOverTime ? ['skillType:DamageOverTime or source text:damage-over-time'] : []),
+    ],
+  };
+  return {
+    isActive: gem.type === 'active',
+    isSupport: gem.type === 'support',
+    isSpell: spell,
+    isAttack: attack,
+    isPlayerSkill: actor === 'player',
+    isMinionSkill: actor === 'minion',
+    isProxy,
+    isTrigger,
+    isSecondaryDamage,
+    cannotShock,
+    setupNotes: setupNotesFor(description, statLines, cannotShock),
+    isDirectHit,
+    isDamageOverTime,
+    damageTypes,
+    actor,
+    skillKind,
+    delivery,
+    evidence,
+    // `supported` here means the profile is understood by this index, not
+    // that every downstream mechanic (or support expression) is calculated.
+    applicability: delivery === 'non-damaging' ? 'conditional' : 'profiled',
+    rules: { ...rules, skillTypes: [...skillTypes] },
+  };
 }
 
 function identity(record, kind) {
@@ -70,15 +193,7 @@ function normalizeGem(gem, source) {
     tags: [...tags],
     skillTypes: [...skillTypes],
     identity: identity(gem, gem.type === 'support' ? 'support' : 'skill'),
-    mechanics: {
-      isActive: gem.type === 'active',
-      isSupport: gem.type === 'support',
-      isSpell: tags.includes('spell') || skillTypes.includes('Spell'),
-      isDirectHit: skillTypes.includes('Damage') && !skillTypes.includes('DamageOverTime'),
-      damageTypes: ['fire', 'cold', 'lightning', 'chaos', 'physical'].filter(type => tags.includes(type) || skillTypes.includes(type[0].toUpperCase() + type.slice(1))),
-      isDamageOverTime: skillTypes.includes('DamageOverTime'),
-      rules: { ...rules, skillTypes: [...skillTypes] },
-    },
+    mechanics: gemMechanics(gem, tags, skillTypes, rules),
     provenance: sourceRef(source, [gem.id]),
   };
 }
@@ -188,13 +303,13 @@ function normalizeTree(treeData, source) {
   };
 }
 
-function rule({ id, target, relation, match, conditions, explanation, evidence = 'rule-based', provenance, exampleSkillIds = [] }) {
-  return { id, target, relation, match: { ...match }, conditions: [...conditions], explanation, evidence, provenance: { ...provenance }, exampleSkillIds: [...exampleSkillIds] };
+function rule({ id, target, relation, match, summary, conditions, explanation, evidence = 'rule-based', provenance, exampleSkillIds = [], supportRestrictions }) {
+  return { id, target, relation, match: { ...match }, summary, conditions: [...conditions], explanation, evidence, provenance: { ...provenance }, exampleSkillIds: [...exampleSkillIds], ...(supportRestrictions ? { supportRestrictions: { ...supportRestrictions } } : {}) };
 }
 
 function makeRules(sources, skills, uniques, tree) {
   const fireball = skills.byId['Metadata/Items/Gems/SkillGemFireball'];
-  const lightningSkills = skills.active.filter(skill => skill.tags.includes('lightning') && skill.mechanics.isDirectHit && skill.mechanics.isSpell);
+  const lightningSkills = skills.active.filter(skill => skill.tags.includes('lightning') && !skill.tags.includes('minion') && skill.mechanics.isDirectHit && skill.mechanics.isSpell);
   const heart = tree.byId['60501'];
   const mastermind = tree.byId['61259'];
   const corrosiveElements = tree.byId['2306'];
@@ -204,16 +319,52 @@ function makeRules(sources, skills, uniques, tree) {
   const provenance = (source, ids) => sourceRef(sources[source], ids);
   const rules = [];
 
+  // These profile rules are intentionally broad and presentation-free. They
+  // let every active-gem starting point enter the same applicability pipeline
+  // while leaving damage-specific relationships to the narrower rules below.
+  rules.push(rule({
+    id: 'skill.profile.player-direct-hit', target: 'skill', relation: 'player-direct-hit',
+    match: { mechanics: { actor: 'player', isDirectHit: true, isSecondaryDamage: false } },
+    conditions: ['The source profile identifies a player-owned hit component; proxy delivery and conditional support requirements may still apply.'],
+    explanation: 'This skill has a source-backed direct-hit component from the player actor.',
+    evidence: 'rule-based',
+    provenance: provenance('skills'),
+  }));
+  rules.push(rule({
+    id: 'skill.profile.player-hit-and-dot', target: 'skill', relation: 'player-hit-and-dot',
+    match: { mechanics: { actor: 'player', delivery: 'hit-and-dot' } },
+    conditions: ['The source contains both a hit component and a damage-over-time component; results must identify which component a modifier affects.'],
+    explanation: 'This skill mixes hit and damage-over-time components; numeric claims must not treat them as one damage type.',
+    evidence: 'conditional',
+    provenance: provenance('skills'),
+  }));
+  rules.push(rule({
+    id: 'skill.profile.player-dot', target: 'skill', relation: 'player-damage-over-time',
+    match: { mechanics: { actor: 'player', delivery: 'damage-over-time' } },
+    conditions: ['This milestone does not calculate damage-over-time-only delivery; retain the profile for future ailment and sustain work.'],
+    explanation: 'This player skill is profiled as damage over time without a source-backed direct hit.',
+    evidence: 'conditional',
+    provenance: provenance('skills'),
+  }));
+  rules.push(rule({
+    id: 'skill.profile.minion', target: 'skill', relation: 'minion-delivery',
+    match: { mechanics: { actor: 'minion' } },
+    conditions: ['Damage is delivered by a minion actor; player-hit recommendations must not be applied without an explicit minion rule.'],
+    explanation: 'This skill is source-tagged as minion-owned and is kept separate from player direct-hit scaling.',
+    evidence: 'conditional',
+    provenance: provenance('skills'),
+  }));
+
   rules.push(rule({
     id: 'skill.direct-hit.fire', target: 'skill', relation: 'fire-hit-synergy',
-    match: { allTags: ['fire', 'spell'], allSkillTypes: ['Spell', 'Damage'], excludeSkillTypes: ['DamageOverTime'] },
+    match: { allTags: ['fire', 'spell'], allSkillTypes: ['Spell', 'Damage'], excludeTags: ['minion'], excludeSkillTypes: ['DamageOverTime'] },
     conditions: ['The skill must deal a direct hit; damage-over-time-only skills are excluded.'],
     explanation: 'Fire hit skills can use fire-hit supports, fire passives, and exposure interactions.',
     provenance: provenance('skills', [fireball?.id].filter(Boolean)),
   }));
   rules.push(rule({
     id: 'skill.direct-hit.lightning', target: 'skill', relation: 'lightning-hit-synergy',
-    match: { allTags: ['lightning', 'spell'], allSkillTypes: ['Spell', 'Damage'], excludeSkillTypes: ['DamageOverTime'] },
+    match: { allTags: ['lightning', 'spell'], allSkillTypes: ['Spell', 'Damage'], excludeTags: ['minion'], excludeSkillTypes: ['DamageOverTime'] },
     conditions: ['The skill must deal a direct hit. Lightning damage-over-time or non-spell skills are not implied.'],
     explanation: `Pinned direct-hit lightning examples include ${lightningSkills.slice(0, 4).map(skill => skill.name).join(', ')}.`,
     provenance: provenance('skills', lightningSkills.map(skill => skill.id)),
@@ -236,31 +387,42 @@ function makeRules(sources, skills, uniques, tree) {
   rules.push(rule({
     id: 'node.shaper-of-flames', target: 'skill', relation: 'ignite-hit-synergy',
     match: { nodeIds: ['53123'], allTags: ['fire'], allSkillTypes: ['Damage'] },
-    conditions: ['The setup must hit with Fire Damage; with this node allocated, hits always Ignite.', 'Allocate this node as Elementalist and pay ascendancy points.'],
+    conditions: ['Allocate this as Elementalist to make hits always Ignite and let all damage contribute. Ignite damage is outside the hit comparison.'],
     explanation: `${shaperOfFlames?.name || 'Shaper of Flames'} grants exactly: ${array(shaperOfFlames?.stats).join(' ')}.`,
     provenance: provenance('tree', ['53123']),
   }));
   rules.push(rule({
     id: 'mastery.fire-exposure', target: 'skill', relation: 'mastery-synergy',
     match: { masteryEffectIds: [24180], allTags: ['fire'], allSkillTypes: ['Damage'] },
-    conditions: ['The Fire Mastery cluster must be allocated before selecting an individual mastery effect.', 'The setup must inflict Fire Exposure for the effect to matter.'],
+    conditions: ['Allocate a connected notable in the Fire Mastery cluster first.', 'The setup must inflict Fire Exposure for the effect to matter.'],
     explanation: 'Fire Mastery effect 24180 says: Fire Exposure you inflict applies an extra -5% to Fire Resistance.',
     evidence: 'conditional',
     provenance: provenance('tree', [String(fireMastery?.id || '')].filter(Boolean)),
   }));
   if (doryani) rules.push(rule({
     id: 'unique.doryanis-prototype.lightning-hit', target: 'skill', relation: 'unique-synergy',
-    match: { uniqueIds: [doryani.id], allTags: ['lightning'], allSkillTypes: ['Spell', 'Damage'], excludeSkillTypes: ['DamageOverTime'] },
-    conditions: ['Deal no Non-Lightning Damage.', 'Nearby Enemies have Lightning Resistance equal to yours; this changes enemy resistance for your outgoing lightning damage and is not limited to hits.', 'Armour also applies to Lightning Damage taken from Hits concerns incoming hits only; it does not mitigate lightning Damage over Time.', 'This milestone recommends direct-hit lightning skills; lightning Damage over Time remains a distinct, unsupported candidate rather than being treated as a hit.'],
+    match: { uniqueIds: [doryani.id], allTags: ['lightning'], allSkillTypes: ['Spell', 'Damage'], exactDamageTypes: ['lightning'], excludeTags: ['minion'], excludeSkillTypes: ['DamageOverTime'] },
+    summary: 'Sets nearby enemies’ lightning resistance to yours.',
+    conditions: ['Keep enemies nearby. Lowering your lightning resistance makes their lightning resistance lower too.', 'You deal no non-lightning damage.', 'Armour applies to incoming lightning hits. Incoming lightning damage over time bypasses Armour.', 'The resistance rule can also affect outgoing lightning damage over time. The app evaluates direct hits in this setup.'],
     explanation: `Doryani's Prototype has separate offence and defence effects: nearby enemies use your Lightning Resistance for your outgoing lightning damage, while Armour applies only to incoming Lightning Damage from Hits (not lightning Damage over Time). The pinned item text is: ${doryani.explicit.map(modifier => modifier.text).join(' | ')}.`,
+    evidence: 'conditional',
+    provenance: provenance('uniqueDefinitions', [doryani.id]),
+  }));
+  if (doryani) rules.push(rule({
+    id: 'support.doryanis-prototype.lightning-only', target: 'support', relation: 'unique-support-restriction',
+    match: { uniqueIds: [doryani.id] },
+    supportRestrictions: { disallowedDamageTags: ['fire', 'cold', 'chaos', 'physical'] },
+    conditions: ['Doryani\'s Prototype says Deal no Non-Lightning Damage; supports tagged for adding a non-Lightning damage type are not suggested.'],
+    explanation: 'Only support options that avoid adding Fire, Cold, Chaos or Physical damage are retained for this unique-first setup.',
     evidence: 'conditional',
     provenance: provenance('uniqueDefinitions', [doryani.id]),
   }));
   const replicaBloodThorn = uniques.records.find(item => item.name === 'Replica Blood Thorn' && item.isDefaultVariant);
   if (replicaBloodThorn) rules.push(rule({
     id: 'unique.replica-blood-thorn.fire-hit', target: 'skill', relation: 'unique-synergy',
-    match: { uniqueIds: [replicaBloodThorn.id], allTags: ['fire', 'spell'], allSkillTypes: ['Spell', 'Damage'], excludeSkillTypes: ['DamageOverTime'] },
-    conditions: ['The comparison assumes a Fire direct-hit skill and the staff is equipped.', '100% increased Fire Damage applies to the outgoing Fire hit.', 'Attack Speed is outside this spell-hit comparison.', 'Flammability on Block and Reflected Fire Damage on Block require a block trigger and are outside the comparison conditions.'],
+    match: { uniqueIds: [replicaBloodThorn.id], allTags: ['fire', 'spell'], allSkillTypes: ['Spell', 'Damage'], excludeTags: ['minion'], excludeSkillTypes: ['DamageOverTime'] },
+    summary: '100% increased Fire Damage with the staff equipped.',
+    conditions: ['Requires the staff in your weapon slot.', 'Attack speed, Flammability on block, and reflected damage on block are outside the spell-hit comparison.'],
     explanation: `Replica Blood Thorn contributes 100% increased Fire Damage to the Fire hit. Its block-triggered curse and reflect, plus attack speed, are not included in this spell-hit comparison: ${replicaBloodThorn.explicit.map(modifier => modifier.text).join(' | ')}.`,
     evidence: 'conditional',
     provenance: provenance('uniqueDefinitions', [replicaBloodThorn.id]),
@@ -270,15 +432,17 @@ function makeRules(sources, skills, uniques, tree) {
   if (agnerod) rules.push(rule({
     id: 'unique.agnerod-west.lightning-spells', target: 'skill', relation: 'unique-synergy',
     match: { uniqueIds: [agnerod.id], allTags: ['lightning', 'spell'], allSkillTypes: ['Spell', 'Damage'] },
-    conditions: ['The staff must be equipped; its level and resistance modifiers are not simulated by this rule.'],
+    summary: 'Adds lightning damage to spells, raises lightning spell gem levels, and penetrates lightning resistance.',
+    conditions: ['Requires the staff in your weapon slot.'],
     explanation: `Agnerod West includes: ${agnerod.explicit.map(modifier => modifier.text).join(' | ')}.`,
     provenance: provenance('uniqueDefinitions', [agnerod.id]),
   }));
   const inpulsa = uniques.records.find(item => item.name === "Inpulsa's Broken Heart" && item.isDefaultVariant);
   if (inpulsa) rules.push(rule({
     id: 'unique.inpulsa.shock', target: 'skill', relation: 'unique-synergy',
-    match: { uniqueIds: [inpulsa.id], allTags: ['lightning'], allSkillTypes: ['Damage'] },
-    conditions: ['The setup must shock an enemy and the enemy must be killed for the explosion text to apply.'],
+    match: { uniqueIds: [inpulsa.id], allTags: ['lightning'], allSkillTypes: ['Damage'], mechanics: { cannotShock: false } },
+    summary: 'Boosts Shock effect and damage after you Shock. Shocked enemies explode when you kill them.',
+    conditions: ['Shock enemies before killing them to trigger the explosions.'],
     explanation: `Inpulsa's Broken Heart includes: ${inpulsa.explicit.map(modifier => modifier.text).join(' | ')}.`,
     evidence: 'conditional',
     provenance: provenance('uniqueDefinitions', [inpulsa.id]),
@@ -286,8 +450,9 @@ function makeRules(sources, skills, uniques, tree) {
   const threeDragons = uniques.records.find(item => item.name === 'The Three Dragons' && item.isDefaultVariant);
   if (threeDragons) rules.push(rule({
     id: 'unique.three-dragons.elemental-ailments', target: 'skill', relation: 'unique-synergy',
-    match: { uniqueIds: [threeDragons.id], allSkillTypes: ['Damage'] },
-    conditions: ['The alternate elemental ailment rules are conditional on damage type and are not calculated by this index.'],
+    match: { uniqueIds: [threeDragons.id], allSkillTypes: ['Damage'], mechanics: { anyDamageTypes: ['fire', 'cold', 'lightning'] } },
+    summary: 'Fire can Shock, Cold can Ignite, and Lightning can Freeze.',
+    conditions: ['This replaces the usual ailments for those damage types and still requires the setup to inflict the new ailment.'],
     explanation: `The Three Dragons includes: ${threeDragons.explicit.map(modifier => modifier.text).join(' | ')}.`,
     evidence: 'conditional',
     provenance: provenance('uniqueDefinitions', [threeDragons.id]),
@@ -324,10 +489,27 @@ export function matchesRule(ruleRecord, candidate, context = {}) {
   }
   const tags = candidateTags(candidate);
   const types = new Set([...(candidate.skillTypes || []), ...(candidate.mechanics?.rules?.skillTypes || [])].map(value => String(value).toLowerCase()));
+  const mechanics = candidate.mechanics || {};
+  const profileMatch = match.mechanics || {};
+  if (profileMatch.actor && mechanics.actor !== profileMatch.actor) return false;
+  if (profileMatch.delivery && mechanics.delivery !== profileMatch.delivery) return false;
+  if (profileMatch.skillKind && mechanics.skillKind !== profileMatch.skillKind) return false;
+  for (const key of ['isDirectHit', 'isDamageOverTime', 'isSpell', 'isAttack', 'isPlayerSkill', 'isMinionSkill', 'isProxy', 'isTrigger', 'isSecondaryDamage', 'cannotShock']) {
+    if (profileMatch[key] !== undefined && mechanics[key] !== profileMatch[key]) return false;
+  }
+  if (profileMatch.allDamageTypes?.some(type => !mechanics.damageTypes?.includes(String(type).toLowerCase()))) return false;
+  if (profileMatch.anyDamageTypes && !profileMatch.anyDamageTypes.some(type => mechanics.damageTypes?.includes(String(type).toLowerCase()))) return false;
+  if (profileMatch.excludeDamageTypes?.some(type => mechanics.damageTypes?.includes(String(type).toLowerCase()))) return false;
   if (match.type && candidate.type !== match.type) return false;
   if (match.allTags?.some(tag => !tags.has(String(tag).toLowerCase()))) return false;
   if (match.anyTags && !match.anyTags.some(tag => tags.has(String(tag).toLowerCase()))) return false;
   if (match.excludeTags?.some(tag => tags.has(String(tag).toLowerCase()))) return false;
+  if (match.exactDamageTypes) {
+    const damageTypes = candidate.mechanics?.damageTypes ?? candidate.damageTypes ?? [...tags].filter(tag => ['fire', 'cold', 'lightning', 'chaos', 'physical'].includes(tag));
+    const actual = [...new Set(damageTypes.map(value => String(value).toLowerCase()))].sort();
+    const expected = [...new Set(match.exactDamageTypes.map(value => String(value).toLowerCase()))].sort();
+    if (actual.length !== expected.length || actual.some((value, index) => value !== expected[index])) return false;
+  }
   if (match.allSkillTypes?.some(type => !types.has(String(type).toLowerCase()))) return false;
   if (match.excludeSkillTypes?.some(type => types.has(String(type).toLowerCase()))) return false;
   const contextUniqueId = context.uniqueId || context.itemId || context.item?.id;
@@ -337,7 +519,8 @@ export function matchesRule(ruleRecord, candidate, context = {}) {
   if (match.masteryEffectIds && !array(candidate.masteryEffects).some(effect => match.masteryEffectIds.includes(effect.effect))) return false;
   if (match.ascendancyName && candidate.ascendancyName !== match.ascendancyName) return false;
   if (match.textIncludes && !String(candidate.text || textOf(candidate)).toLowerCase().includes(String(match.textIncludes).toLowerCase())) return false;
-  if (context.requireDirectHit && !candidate.mechanics?.isDirectHit) return false;
+  if (context.requireDirectHit && (!mechanics.isDirectHit || mechanics.isProxy || mechanics.isTrigger
+    || mechanics.isSecondaryDamage || mechanics.isMinionSkill || tags.has('minion') || types.has('minion'))) return false;
   return true;
 }
 
