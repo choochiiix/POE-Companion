@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { allocationPath, countPoints, indexTree, pruneDisconnected, reachable, validateTreeSnapshot } from './tree-model.ts';
+
+const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.json', import.meta.url), 'utf8'));
+
+test('official tree snapshot has complete directed references, coordinates and supported classes', () => {
+  const nodes = Object.values(tree.nodes);
+  assert.equal(tree.game, 'poe2');
+  assert.equal(nodes.filter(node => Number.isFinite(node.x) && Number.isFinite(node.y)).length, 5592);
+  assert.equal(nodes.length, 5592);
+  assert.equal(tree.classes.length, 12);
+  for (const node of nodes) {
+    for (const id of node.links) assert.ok(tree.nodes[id], `node ${node.id} points to missing node ${id}`);
+  }
+});
+
+test('path assistance adds only the shortest connected branch and rejects class restricted starts', () => {
+  const indexed = indexTree(tree, 'Warrior');
+  const roots = [tree.classStartNodeIds.Warrior];
+  assert.equal(indexed.get('3936')?.name, 'Melee Damage');
+  assert.deepEqual(allocationPath(indexed, roots, new Set(roots), '3936', () => true), ['3936']);
+  const target = [...indexed.values()].find(node => node.links.has(roots[0]) && node.type !== 'classStart');
+  assert.ok(target);
+  const path = allocationPath(indexed, roots, new Set(roots), target.id, () => true);
+  assert.deepEqual(path, [target.id]);
+  const wrongStart = [...indexed.values()].find(node => node.type === 'classStart' && !node.classStartIndexes.includes(6));
+  const errors = validateTreeSnapshot({
+    className: 'Warrior', ascendancy: '', allocatedNodeIds: [wrongStart.id], nodeWeaponSets: {},
+    attributeSelections: {}, variantSelections: {}, masterySelections: {}, passivePointBudget: 100,
+    ascendancyPointBudget: 8, weaponSetPointBudgets: { '1': 0, '2': 0, '3': 0 },
+  }, indexed, roots, 6, '');
+  assert.ok(errors.some(error => error.includes('outside the selected class')));
+  const overBudget = validateTreeSnapshot({
+    className: 'Warrior', ascendancy: '', allocatedNodeIds: ['3936'], nodeWeaponSets: {},
+    attributeSelections: {}, variantSelections: {}, masterySelections: {}, passivePointBudget: 0,
+    ascendancyPointBudget: 8, weaponSetPointBudgets: { '1': 0, '2': 0, '3': 0 },
+  }, indexed, roots, 6, '');
+  assert.ok(overBudget.includes('Passive allocation exceeds its point budget'));
+});
+
+test('reachability and point totals account for source-granted weapon points', () => {
+  const indexed = indexTree(tree, 'Duelist');
+  const manifold = indexed.get('50042');
+  assert.equal(manifold?.name, 'Manifold Master');
+  assert.equal(manifold?.passivePointsGranted, -6);
+  assert.equal(manifold?.weaponPassivePointsGranted, 6);
+  const roots = [tree.classStartNodeIds.Duelist, tree.ascendancyStartNodeIds.Duelist1];
+  const selected = new Set(roots);
+  const connected = reachable(indexed, roots, selected);
+  assert.ok(connected.has(roots[0]));
+  const snapshot = {
+    className: 'Duelist', ascendancy: 'Master at Arms', allocatedNodeIds: [manifold.id], nodeWeaponSets: {},
+    attributeSelections: {}, variantSelections: {}, masterySelections: {}, passivePointBudget: 100,
+    ascendancyPointBudget: 8, weaponSetPointBudgets: { '1': 0, '2': 0, '3': 0 },
+  };
+  const totals = countPoints(indexed, roots, snapshot, 1);
+  assert.equal(totals.passiveBudget, 94);
+  assert.equal(totals.weaponSetBudget, 6);
+});
+
+test('import validation checks each weapon set has its own connected route', () => {
+  const ids = ['0', '1', '2', '3', '4'];
+  const map = new Map(ids.map((id, index) => [id, {
+    id, name: id, sourceId: id, stats: [], x: index, y: 0, group: '0', orbit: 0, orbitIndex: 0,
+    links: new Set([...(index > 0 ? [ids[index - 1]] : []), ...(index < ids.length - 1 ? [ids[index + 1]] : [])]),
+    type: index === 0 ? 'classStart' : 'small', classStartIndexes: index === 0 ? [0] : undefined,
+    isFree: false, isMastery: false, isGenericAttribute: false, isNotable: false, isKeystone: false,
+    isJewelSocket: false, passivePointsGranted: 0, grantedPassivePoints: 0, weaponPassivePointsGranted: 0,
+  }]));
+  const target = ids.at(-1);
+  const broken = {
+    className: 'Warrior', ascendancy: '', allocatedNodeIds: ids.slice(1),
+    nodeWeaponSets: { [ids[2]]: [2], [target]: [1] }, attributeSelections: {},
+    variantSelections: {}, masterySelections: {}, passivePointBudget: 500,
+    ascendancyPointBudget: 8, weaponSetPointBudgets: { '1': 1, '2': 1, '3': 0 },
+  };
+  const errors = validateTreeSnapshot(broken, map, [ids[0]], 0, '');
+  assert.ok(errors.some(error => error.includes(`not connected in weapon set 1`)));
+  assert.deepEqual([...pruneDisconnected(map, [ids[0]], new Set(ids), broken.nodeWeaponSets)].sort(), ['0','1','2']);
+});

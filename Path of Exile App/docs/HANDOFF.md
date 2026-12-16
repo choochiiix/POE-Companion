@@ -1,6 +1,10 @@
-# Current handoff — documentation reconciled November 25, 2026
+# Current handoff — December 16, 2026
 
-## Calculation upgrade
+The [PoE2 crafting workshop](POE2-CRAFTING.md) has 188 illustrated entries. Players can use 107 and look up the remaining 81. Modifier selection uses uniform odds among eligible IDs, and quality gains use a fixed one percentage point per use. Review these assumptions before using simulated results to estimate costs.
+
+The dual-game renderer includes the [planning and comparison updates](POE2.md#planning-and-comparing-setups). Review the app changes, bundled data and rebuilt renderer together before pushing. See the [QA record](POE2-QA.md) for the December 15 checks and [next tasks](NEXT-TASK.md) for remaining work.
+
+## Earlier PoE1 calculation upgrade
 
 - The production workspace adapter now resolves rolled weapon stats and exposes hit, resource, and survivability breakdowns. Existing screens use the same adapter and save formats. Future panels can read the new outputs directly. Scenario controls can supply optional encounter inputs through the adapter.
 - The executable PoB Community 2.68.1 comparison matched 190 selected values across seven fixtures. The full regression passed 145 tests, including 57 calculation-engine tests, and the production bundle passed desktop and narrow Edge smoke checks. See the [reference guide](../calculation-engine/reference/v2.68.1/README.md) for reproduction commands, field mappings, and coverage limits.

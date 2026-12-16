@@ -1,0 +1,180 @@
+import { makeItemInstance } from './items-model.ts';
+import type { ItemRecord } from './items-types.ts';
+
+export type Poe2CharacterClass = {
+  name: string;
+  treeIndex: number;
+  description?: string;
+  baseStats?: Record<string, unknown>;
+  portraitUrl?: string;
+  portraitSource?: string;
+  ascendancies: Array<{ id: string; name: string; portraitUrl?: string; portraitSource?: string }>;
+};
+
+export type Poe2CharacterData = {
+  game: 'poe2';
+  patch: string;
+  version: string;
+  classes: Poe2CharacterClass[];
+  excludedClasses?: Array<{ name: string; reason: string }>;
+  artCoverage?: { portraits: number; classCount: number; missing: string[] };
+};
+
+export type Poe2EquipmentSlot =
+  | 'helmet'
+  | 'body-armour'
+  | 'gloves'
+  | 'boots'
+  | 'belt'
+  | 'amulet'
+  | 'ring-one'
+  | 'ring-two'
+  | 'main-hand'
+  | 'off-hand';
+
+export type Poe2ItemRecord = Record<string, unknown> & {
+  id?: string;
+  itemId?: string;
+  baseId?: string;
+  name?: string;
+  itemClass?: string;
+  allowedSlots?: string[];
+  requirements?: Record<string, unknown>;
+};
+
+export type CharacterIdentity = {
+  className: string;
+  ascendancy: string;
+  level: number;
+  weaponSet: 1 | 2 | 3;
+};
+
+export const EQUIPMENT_SLOTS: Array<{ key: Poe2EquipmentSlot; label: string; weapon: boolean }> = [
+  { key: 'helmet', label: 'Helmet', weapon: false },
+  { key: 'body-armour', label: 'Body Armour', weapon: false },
+  { key: 'gloves', label: 'Gloves', weapon: false },
+  { key: 'boots', label: 'Boots', weapon: false },
+  { key: 'belt', label: 'Belt', weapon: false },
+  { key: 'amulet', label: 'Amulet', weapon: false },
+  { key: 'ring-one', label: 'Ring 1', weapon: false },
+  { key: 'ring-two', label: 'Ring 2', weapon: false },
+  { key: 'main-hand', label: 'Main Hand', weapon: true },
+  { key: 'off-hand', label: 'Off Hand', weapon: true },
+];
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function itemStableId(item: Poe2ItemRecord | null | undefined): string {
+  const value = item?.itemId ?? item?.id;
+  return typeof value === 'string' ? value : '';
+}
+
+export function isPoe2ItemRecord(value: unknown): value is Poe2ItemRecord {
+  return isRecord(value) && (typeof value.itemId === 'string' || typeof value.id === 'string');
+}
+
+export function normalizeItemInstance(item: Poe2ItemRecord | null): Poe2ItemRecord | null {
+  if (!item) return null;
+  const itemId = itemStableId(item);
+  if (!itemId) return null;
+  // Keep the crafting pool and alternate variants out of saved equipment.
+  if (item.id && Array.isArray(item.implicit) && Array.isArray(item.explicit) &&
+      Array.isArray(item.tags) && Array.isArray(item.properties)) {
+    const instance = makeItemInstance(item as unknown as ItemRecord);
+    return { ...instance, allowedSlots: item.allowedSlots, icon: item.icon };
+  }
+  return {
+    ...item,
+    itemId,
+    baseId: typeof item.baseId === 'string' ? item.baseId : itemId,
+  };
+}
+
+export function normalizeCharacterIdentity(
+  build: Record<string, unknown>,
+  classes: Poe2CharacterClass[],
+): CharacterIdentity {
+  const selectedBySave = classes.find(row => row.name === build.className);
+  const selected = selectedBySave ??
+    classes.find(row => row.name === 'Warrior') ?? classes[0];
+  const className = selected?.name ?? 'Warrior';
+  const ascendancy = selectedBySave && (selected?.ascendancies ?? []).some(row => row.name === build.ascendancy)
+    ? String(build.ascendancy)
+    : '';
+  const rawLevel = build.level;
+  const level = typeof rawLevel === 'number' && Number.isFinite(rawLevel)
+    ? Math.max(1, Math.min(100, Math.floor(rawLevel)))
+    : 1;
+  const rawWeaponSet = build.weaponSet;
+  const weaponSet = rawWeaponSet === 2 || rawWeaponSet === 3 ? rawWeaponSet : 1;
+  return { className, ascendancy, level, weaponSet };
+}
+
+export function characterIdentityChanges(
+  build: Record<string, unknown>,
+  identity: CharacterIdentity,
+): Record<string, unknown> | null {
+  if (build.className === identity.className &&
+      build.ascendancy === identity.ascendancy &&
+      build.level === identity.level &&
+      build.weaponSet === identity.weaponSet) return null;
+  return identity;
+}
+
+export function itemEligibleForSlot(item: Poe2ItemRecord, slot: Poe2EquipmentSlot): boolean {
+  return Array.isArray(item.allowedSlots) && item.allowedSlots.includes(slot);
+}
+
+export function getEquippedItem(
+  build: Record<string, unknown>,
+  slot: Poe2EquipmentSlot,
+  weaponSet: 1 | 2 | 3,
+): Poe2ItemRecord | null {
+  const source: Record<string, unknown> | null = slot === 'main-hand' || slot === 'off-hand'
+    ? isRecord(build.weaponSets) && isRecord(build.weaponSets[String(weaponSet)])
+      ? build.weaponSets[String(weaponSet)] as Record<string, unknown>
+      : null
+    : isRecord(build.equipment) ? build.equipment : null;
+  const value = source?.[slot];
+  return isPoe2ItemRecord(value) ? value : null;
+}
+
+export function equipmentPatch(
+  build: Record<string, unknown>,
+  slot: Poe2EquipmentSlot,
+  weaponSet: 1 | 2 | 3,
+  item: Poe2ItemRecord | null,
+): Record<string, unknown> {
+  const instance = normalizeItemInstance(item);
+  if (slot === 'main-hand' || slot === 'off-hand') {
+    const weaponSets = isRecord(build.weaponSets) ? build.weaponSets : {};
+    const existing: Record<string, unknown> = isRecord(weaponSets[String(weaponSet)])
+      ? weaponSets[String(weaponSet)] as Record<string, unknown>
+      : {};
+    return {
+      weaponSets: {
+        ...weaponSets,
+        [String(weaponSet)]: { ...existing, [slot]: instance },
+      },
+    };
+  }
+  const equipment = isRecord(build.equipment) ? build.equipment : {};
+  return { equipment: { ...equipment, [slot]: instance } };
+}
+
+export function equipmentItems(data: unknown): Poe2ItemRecord[] {
+  if (!isRecord(data)) return [];
+  const bases = Array.isArray(data.bases) ? data.bases : [];
+  const uniques = Array.isArray(data.uniques) ? data.uniques : [];
+  return [...bases, ...uniques].filter(isPoe2ItemRecord);
+}
+
+export function localArtworkPath(path: unknown): string | null {
+  return typeof path === 'string' && !path.includes('..') &&
+    (path.startsWith('/poe2/character/') ||
+      /^\/poe2\/tree\/assets\/background-[a-z]+\.webp$/.test(path))
+    ? path
+    : null;
+}

@@ -1,0 +1,306 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { fetchJson } from '@/adapters/api';
+import type { Props } from './platform';
+import { poe2Patch } from './platform';
+import { allocationPath, allowedForBuild, countPoints, indexTree, pruneDisconnected, reachable, rootsFor, validateTreeSnapshot } from './tree-model';
+import type { IndexedTreeNode } from './tree-model';
+import type { AttributeChoice, Poe2TreeBuildState, Poe2TreeData, TreeSnapshot, WeaponSetId } from './tree-types';
+import { drawPoe2Tree, fitTree, hitTreeNode, zoomTree } from './tree-canvas';
+import type { Camera } from './tree-canvas';
+import { loadPoe2TreeAssets } from './tree-assets';
+import type { Poe2SpriteLookup } from './tree-assets';
+import './tree.css';
+
+const blankSnapshot = (className: string, ascendancy: string, level: number): TreeSnapshot => ({
+  className, ascendancy, allocatedNodeIds: [], nodeWeaponSets: {}, attributeSelections: {},
+  variantSelections: {}, masterySelections: {}, passivePointBudget: Math.max(0, level - 1),
+  ascendancyPointBudget: 8, weaponSetPointBudgets: { '1': 0, '2': 0, '3': 0 },
+});
+
+function validSnapshot(value: unknown, cls: string, asc: string, level: number): TreeSnapshot {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return blankSnapshot(cls, asc, level);
+  const v = value as Partial<TreeSnapshot>;
+  const validIds = Array.isArray(v.allocatedNodeIds) ? v.allocatedNodeIds.filter(id => typeof id === 'string') : [];
+  const finiteBudget = (number: unknown, fallback: number, maximum: number) =>
+    typeof number === 'number' && Number.isFinite(number) ? Math.max(0, Math.min(maximum, Math.floor(number))) : fallback;
+  const nodeWeaponSets: Record<string, WeaponSetId[]> = {};
+  if (v.nodeWeaponSets && typeof v.nodeWeaponSets === 'object') {
+    for (const [id, sets] of Object.entries(v.nodeWeaponSets)) {
+      if (Array.isArray(sets)) nodeWeaponSets[id] = [...new Set(sets.filter(set => set === 1 || set === 2 || set === 3))] as WeaponSetId[];
+    }
+  }
+  const attributeSelections: Record<string, AttributeChoice> = {};
+  if (v.attributeSelections && typeof v.attributeSelections === 'object') {
+    for (const [id, choice] of Object.entries(v.attributeSelections)) {
+      if (choice === 'strength' || choice === 'dexterity' || choice === 'intelligence') attributeSelections[id] = choice;
+    }
+  }
+  const variantSelections: Record<string, number> = {};
+  if (v.variantSelections && typeof v.variantSelections === 'object') {
+    for (const [id, index] of Object.entries(v.variantSelections)) {
+      if (typeof index === 'number' && Number.isInteger(index) && index >= 0) variantSelections[id] = index;
+    }
+  }
+  const masterySelections: Record<string, string> = {};
+  if (v.masterySelections && typeof v.masterySelections === 'object') {
+    for (const [id, choice] of Object.entries(v.masterySelections)) if (typeof choice === 'string') masterySelections[id] = choice;
+  }
+  const weaponBudget = (set: '1' | '2' | '3') => {
+    const raw = v.weaponSetPointBudgets?.[set];
+    return typeof raw === 'number' && Number.isFinite(raw) ? Math.max(0, Math.min(500, Math.floor(raw))) : 0;
+  };
+  return {
+    className: cls, ascendancy: asc, allocatedNodeIds: [...new Set(validIds)].slice(0, 5593),
+    nodeWeaponSets, attributeSelections, variantSelections, masterySelections,
+    passivePointBudget: finiteBudget(v.passivePointBudget, Math.max(0, level - 1), 500),
+    ascendancyPointBudget: finiteBudget(v.ascendancyPointBudget, 8, 8),
+    weaponSetPointBudgets: { '1': weaponBudget('1'), '2': weaponBudget('2'), '3': weaponBudget('3') },
+  };
+}
+
+function normalizedState(value: unknown): Poe2TreeBuildState | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const state = value as Partial<Poe2TreeBuildState>;
+  if (state.schemaVersion !== 1 || typeof state.className !== 'string') return undefined;
+  return { ...state, ...validSnapshot(state, state.className, state.ascendancy ?? '', 1), schemaVersion: 1,
+    allocationMode: state.allocationMode === 2 || state.allocationMode === 3 ? state.allocationMode : state.allocationMode === 1 ? 1 : 0,
+    savedStates: state.savedStates && typeof state.savedStates === 'object' ? state.savedStates : {},
+  };
+}
+
+export default function Tree({ build, patch, active }: Props) {
+  const [data, setData] = useState<Poe2TreeData>();
+  const [sprites, setSprites] = useState<Poe2SpriteLookup>();
+  const [error, setError] = useState('');
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const camera = useRef<Camera>({ scale: .02, x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; camera: Camera } | undefined>(undefined);
+  const [revision, setRevision] = useState(0);
+  const [query, setQuery] = useState('');
+  const [matchIndex, setMatchIndex] = useState(-1);
+  const [treeView, setTreeView] = useState('passive');
+  const [currentId, setCurrentId] = useState('');
+  const [status, setStatus] = useState('');
+  const [history, setHistory] = useState<TreeSnapshot[]>([]);
+  const [allocationMode, setAllocationMode] = useState<0 | WeaponSetId>(0);
+
+  useEffect(() => {
+    let live = true;
+    fetchJson<Poe2TreeData>('/poe2/tree/tree.json').then(value => { if (live) setData(value); })
+      .catch(e => { if (live) setError(e instanceof Error ? e.message : 'Tree data could not be loaded.'); });
+    return () => { live = false; };
+  }, []);
+  useEffect(() => {
+    if (!active || sprites) return;
+    let live = true;
+    loadPoe2TreeAssets().then(value => { if (live) setSprites(() => value); })
+      .catch(e => { if (live) setStatus(e instanceof Error ? e.message : 'Tree artwork is unavailable.'); });
+    return () => { live = false; };
+  }, [active, sprites]);
+
+  const cls = data?.classes.find(row => row.name === build.className) ?? data?.classes.find(row => row.name === 'Warrior') ?? data?.classes[0];
+  const ascendancy = typeof build.ascendancy === 'string' ? build.ascendancy : '';
+  const asc = cls?.ascendancies.find(row => row.name === ascendancy)?.name ?? '';
+  const level = typeof build.level === 'number' && Number.isFinite(build.level) ? Math.max(1, Math.floor(build.level)) : 1;
+  const state = normalizedState(build.tree);
+  const nodes = useMemo(() => data && cls ? indexTree(data, cls.name) : new Map<string, IndexedTreeNode>(), [data, cls?.name]);
+  const roots = useMemo(() => data && cls ? rootsFor(data, cls.name, asc) : [], [data, cls?.name, asc]);
+  const snapshot = useMemo(() => {
+    const raw = validSnapshot(state?.className === cls?.name && state?.ascendancy === asc ? state : undefined,
+      cls?.name ?? 'Warrior', asc, level);
+    if (!data || !cls || !nodes.size) return raw;
+    const errors = validateTreeSnapshot(raw, nodes, roots, cls.treeIndex,
+      cls.ascendancies.find(a => a.name === asc)?.id ?? '');
+    return errors.length ? blankSnapshot(cls.name, asc, level) : raw;
+  }, [state, cls, asc, level, data, nodes, roots]);
+  const allocated = useMemo(() => new Set([...snapshot.allocatedNodeIds, ...roots]), [snapshot, roots]);
+  const viewNodes = useMemo(() => [...nodes.values()].filter(n => treeView === 'passive' ? !n.ascendancyId : n.ascendancyId === treeView), [nodes, treeView]);
+  const [hoveredId, setHoveredId] = useState('');
+  const inspectedId = hoveredId || currentId;
+  const selected = nodes.get(inspectedId);
+  useEffect(() => setHoveredId(''), [treeView, currentId]);
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? [...nodes.values()].filter(node => node.search.includes(q)) : [];
+  }, [nodes, query]);
+  const reach = useMemo(() => reachable(nodes, roots, allocated), [nodes, roots, allocated]);
+  const availableWeaponSets = allocated.has('50042') ? [1, 2, 3] as const : [1, 2] as const;
+  const counts = useMemo(() => countPoints(nodes, roots, snapshot, allocationMode === 0 ? 1 : allocationMode), [nodes, roots, snapshot, allocationMode]);
+  const previewPath = useMemo(() => {
+    if (!selected || allocated.has(selected.id) || !data || !cls) return [];
+    const ascId = cls.ascendancies.find(row => row.name === asc)?.id ?? '';
+    const permitted = (node: IndexedTreeNode) => allowedForBuild(node, cls.treeIndex, ascId);
+    const chosen = new Set([...snapshot.allocatedNodeIds, ...roots]);
+    const activeSet = allocationMode as WeaponSetId;
+    const inCurrentSet = (id: string) => {
+      const sets = snapshot.nodeWeaponSets[id];
+      return !sets?.length || (allocationMode > 0 && sets.includes(activeSet));
+    };
+    const starts = new Set([...chosen].filter(inCurrentSet));
+    return allocationPath(nodes, roots, starts, selected.id,
+      node => permitted(node) && node.type !== 'masteryMarker' && inCurrentSet(node.id)) ?? [];
+  }, [selected, allocated, data, cls, asc, snapshot, roots, allocationMode, nodes]);
+  const previewPassiveCost = previewPath.filter(id => {
+    const node = nodes.get(id);
+    return node && !node.isFree && !node.ascendancyId && node.type !== 'ascendancyStart';
+  }).length;
+  const previewAscendancyCost = previewPath.filter(id => {
+    const node = nodes.get(id);
+    return node && !node.isFree && !!node.ascendancyId;
+  }).length;
+
+  const save = useCallback((next: TreeSnapshot, mode = allocationMode) => {
+    const allRoots = data && cls ? rootsFor(data, cls.name, asc) : [];
+    const sanitized = { ...next, allocatedNodeIds: [...new Set([...allRoots, ...next.allocatedNodeIds])] };
+    const updated: Poe2TreeBuildState = { ...sanitized, schemaVersion: 1, allocationMode: mode,
+      savedStates: { ...(state?.savedStates ?? {}), [`${sanitized.className}|${sanitized.ascendancy}`]: sanitized } };
+    patch({ tree: updated });
+  }, [allocationMode, data, cls, asc, patch, state]);
+  const checkpoint = () => setHistory(previous => [...previous.slice(-49), snapshot]);
+  const goToMatch = () => {
+    if (!matches.length || !canvas.current) return;
+    const index = (matchIndex + 1) % matches.length, node = matches[index];
+    setMatchIndex(index); setTreeView(node.ascendancyId ?? 'passive'); setCurrentId(node.id);
+    const c = canvas.current, scale = Math.min(.2, c.clientWidth / 2600);
+    camera.current = { scale, x: c.clientWidth / 2 - node.x * scale, y: c.clientHeight / 2 - node.y * scale };
+    setRevision(n => n + 1);
+  };
+
+  const draw = useCallback(() => {
+    const element = canvas.current;
+    if (!element || !data) return;
+    const highlight = new Set(matches.map(row => row.id));
+    drawPoe2Tree(element, viewNodes, nodes, allocated, reach, camera.current, sprites, highlight, inspectedId, new Set(previewPath));
+  }, [data, viewNodes, nodes, allocated, reach, sprites, matches, inspectedId, previewPath, revision]);
+  useEffect(() => { draw(); }, [draw]);
+  useEffect(() => { setHistory([]); setTreeView('passive'); setCurrentId(''); setAllocationMode(0); }, [cls?.name, asc]);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const resize = new ResizeObserver(() => { camera.current = fitTree(element, viewNodes); setRevision(n => n + 1); });
+    resize.observe(element);
+    return () => resize.disconnect();
+  }, [viewNodes]);
+  useEffect(() => { if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); setRevision(n => n + 1); } }, [treeView, data]);
+  useEffect(() => {
+    if (!active || !data || !nodes.size) return;
+    let target = '';
+    try { target = sessionStorage.getItem('poe2.tree.pendingNodeId') ?? ''; sessionStorage.removeItem('poe2.tree.pendingNodeId'); } catch { return; }
+    const node = nodes.get(target);
+    if (!node) return;
+    const ascView = node.ascendancyId;
+    setTreeView(ascView ?? 'passive'); setCurrentId(node.id);
+    requestAnimationFrame(() => {
+      if (!canvas.current) return;
+      const c = canvas.current, scale = Math.min(.2, c.clientWidth / 2600);
+      camera.current = { scale, x: c.clientWidth / 2 - node.x * scale, y: c.clientHeight / 2 - node.y * scale };
+      setRevision(n => n + 1);
+    });
+  }, [active, data, nodes]);
+  useEffect(() => {
+    if (!state || !data || !cls) return;
+    const candidate = validSnapshot(state, cls.name, asc, level);
+    const errors = validateTreeSnapshot(candidate, nodes, roots, cls.treeIndex,
+      cls.ascendancies.find(a => a.name === asc)?.id ?? '');
+    if (errors.length) setStatus(`Ignored an invalid saved tree (${errors[0]}).`);
+  }, [state, data, cls, asc, level, nodes, roots]);
+
+  const setIdentity = (className: string, nextAsc: string) => {
+    const savedStates = { ...(state?.savedStates ?? {}), [`${snapshot.className}|${snapshot.ascendancy}`]: snapshot };
+    const restored = savedStates[`${className}|${nextAsc}`] ?? blankSnapshot(className, nextAsc, level);
+    patch({ className, ascendancy: nextAsc, tree: { ...restored, schemaVersion: 1, allocationMode: 0, savedStates } });
+    setHistory([]); setTreeView('passive'); setCurrentId('');
+  };
+  const toggleNode = () => {
+    if (!selected || !data || !cls || roots.includes(selected.id)) return;
+    const permitted = (node: IndexedTreeNode) => allowedForBuild(node, cls.treeIndex, data.classes.find(c => c.name === cls.name)?.ascendancies.find(a => a.name === asc)?.id ?? '');
+    const next = validSnapshot(snapshot, cls.name, asc, level);
+    const chosen = new Set([...next.allocatedNodeIds, ...roots]);
+    if (chosen.has(selected.id)) {
+      if (allocationMode > 0 && !selected.ascendancyId) {
+        const assignedSet = allocationMode as WeaponSetId;
+        const weaponCount = counts[allocationMode === 2 ? 'weapon2' : allocationMode === 3 ? 'weapon3' : 'weapon1'];
+        if (next.nodeWeaponSets[selected.id]?.includes(assignedSet)) {
+          setStatus(`Already assigned to weapon set ${allocationMode}.`); return;
+        }
+        if (weaponCount >= counts.weaponSetBudget) { setStatus(`Weapon set ${allocationMode} point budget reached.`); return; }
+        const before = next.nodeWeaponSets[selected.id] ?? [];
+        next.nodeWeaponSets[selected.id] = [...before, assignedSet];
+        const activeSetNodes = new Set([...chosen].filter(id => !next.nodeWeaponSets[id]?.length || next.nodeWeaponSets[id].includes(assignedSet)));
+        if (!reachable(nodes, roots, activeSetNodes).has(selected.id)) {
+          next.nodeWeaponSets[selected.id] = before;
+          setStatus(`This node has no connected path in weapon set ${assignedSet}.`); return;
+        }
+        checkpoint();
+        save(next); setStatus(`Assigned ${selected.name} to weapon set ${allocationMode}.`); return;
+      }
+      chosen.delete(selected.id);
+      const keep = pruneDisconnected(nodes, roots, chosen, next.nodeWeaponSets);
+      for (const id of [...chosen]) if (!keep.has(id)) chosen.delete(id);
+      next.allocatedNodeIds = [...chosen].filter(id => !roots.includes(id));
+      delete next.nodeWeaponSets[selected.id]; delete next.attributeSelections[selected.id]; delete next.variantSelections[selected.id];
+      checkpoint(); save(next); setStatus('Refunded the node and any disconnected path.'); return;
+    }
+    if (selected.type === 'masteryMarker') { setStatus('This source marker has no selectable effect in the PoE2 export.'); return; }
+    if (!permitted(selected)) { setStatus('This node belongs to a different class or ascendancy.'); return; }
+    const activeSet = allocationMode as WeaponSetId;
+    const inCurrentSet = (id: string) => {
+      const sets = next.nodeWeaponSets[id];
+      return !sets?.length || (allocationMode > 0 && sets.includes(activeSet));
+    };
+    const pathStarts = new Set([...chosen].filter(inCurrentSet));
+    const path = allocationPath(nodes, roots, pathStarts, selected.id,
+      node => permitted(node) && node.type !== 'masteryMarker' && inCurrentSet(node.id));
+    if (!path) { setStatus('No legal connected path reaches this node.'); return; }
+    if (selected.type === 'choiceOption' && selected.multipleChoiceParent &&
+        [...chosen].some(id => nodes.get(id)?.multipleChoiceParent === selected.multipleChoiceParent && id !== selected.id)) {
+      setStatus('Only one option from this ascendancy choice can be allocated. Refund the selected option first.'); return;
+    }
+    const cost = path.filter(id => !nodes.get(id)?.isFree && nodes.get(id)?.type !== 'ascendancyStart').length;
+    const addsAsc = path.filter(id => !!nodes.get(id)?.ascendancyId && !nodes.get(id)?.isFree).length;
+    const weaponAllocation = allocationMode > 0 && !selected.ascendancyId ? 1 : 0;
+    if (counts.passive + cost - addsAsc - weaponAllocation > counts.passiveBudget || counts.ascendancy + addsAsc > counts.ascendancyBudget) {
+      setStatus('The allocation would exceed the available passive or ascendancy points.'); return;
+    }
+    if (allocationMode > 0 && !selected.ascendancyId) {
+      const weaponCount = counts[allocationMode === 2 ? 'weapon2' : allocationMode === 3 ? 'weapon3' : 'weapon1'];
+      if (weaponCount >= counts.weaponSetBudget) { setStatus(`Weapon set ${allocationMode} point budget reached.`); return; }
+    } else if (allocationMode > 0) {
+      setStatus('Weapon-set points can only be assigned to passive tree nodes.'); return;
+    }
+    checkpoint();
+    path.forEach(id => { chosen.add(id); const node = nodes.get(id); if (node?.isGenericAttribute) next.attributeSelections[id] ??= 'strength'; if (node?.type === 'variant') next.variantSelections[id] ??= 0; });
+    next.allocatedNodeIds = [...chosen].filter(id => !roots.includes(id));
+    if (allocationMode > 0) {
+      const assignedSet = allocationMode as WeaponSetId;
+      next.nodeWeaponSets[selected.id] = [...new Set<WeaponSetId>([...(next.nodeWeaponSets[selected.id] ?? []), assignedSet])];
+    }
+    save(next); setStatus(`Allocated ${path.length} connected node${path.length === 1 ? '' : 's'}.`);
+  };
+
+  if (error) return <div className="poe2-tree-error" role="alert">PoE2 tree could not load: {error}</div>;
+  if (!data || !cls) return <p role="status">Loading the offline PoE2 passive tree…</p>;
+  return <main className="poe2-tree-page">
+    <header className="poe2-tree-heading"><div><span className="eyebrow">PASSIVE PLANNER · {poe2Patch.toUpperCase()}</span><h1>Passive tree</h1><p>Complete official tree · {Object.keys(data.nodes).length.toLocaleString()} nodes</p></div>
+      <div className="poe2-tree-totals"><span>Passives <b>{counts.passive} / {counts.passiveBudget}</b></span><span>Ascendancy <b>{counts.ascendancy} / {counts.ascendancyBudget}</b></span><span>Weapon set {allocationMode || 1} <b>{counts[allocationMode === 2 ? 'weapon2' : allocationMode === 3 ? 'weapon3' : 'weapon1']} / {counts.weaponSetBudget}</b></span></div>
+    </header>
+    <section className="poe2-tree-controls" aria-label="Passive tree controls">
+      <label>Class<Select value={cls.name} onChange={e => setIdentity(e.target.value, '')}>{data.classes.map(row => <option key={row.name}>{row.name}</option>)}</Select></label>
+      <label>Ascendancy<Select value={asc} onChange={e => setIdentity(cls.name, e.target.value)}><option value="">Not selected</option>{cls.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}</Select></label>
+      <label>Tree view<Select value={treeView} onChange={e => { setTreeView(e.target.value); setCurrentId(''); }}>{<option value="passive">Passive tree</option>}{cls.ascendancies.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>
+      <label className="poe2-tree-search">Search nodes<Input type="search" placeholder="Name or stat" value={query} onChange={e => {setQuery(e.target.value);setMatchIndex(-1);}} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); goToMatch(); } }} /></label>
+      <label>Allocation set<Select value={String(allocationMode)} onChange={e => setAllocationMode(Number(e.target.value) as 0 | WeaponSetId)}><option value="0">All sets</option>{availableWeaponSets.map(n => <option value={n} key={n}>Weapon set {n}</option>)}</Select></label>
+      <label>Passive point budget<Input type="number" min="0" max="500" value={snapshot.passivePointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.passivePointBudget=Math.max(0,Math.min(500,Number(e.target.value)||0));save(next); }} /></label>
+      <label>Ascendancy point budget<Input type="number" min="0" max="8" value={snapshot.ascendancyPointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.ascendancyPointBudget=Math.max(0,Math.min(8,Number(e.target.value)||0));save(next); }} /></label>
+    </section>
+    <section className="poe2-tree-actions" aria-label="Tree actions"><Button variant="outline" onClick={() => { if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); setRevision(n => n + 1); } }}>Fit tree</Button><Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button><Button variant="outline" disabled={!matches.length} onClick={goToMatch}>Next match</Button><Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
+    <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." onWheel={e=>{e.preventDefault();const rect=e.currentTarget.getBoundingClientRect();camera.current=zoomTree(camera.current,Math.exp(-e.deltaY*.001),e.clientX-rect.left,e.clientY-rect.top);setRevision(n=>n+1);}} onKeyDown={e=>{if(e.key==='+'||e.key==='='){camera.current=zoomTree(camera.current,1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='-'){camera.current=zoomTree(camera.current,1/1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='Escape')setCurrentId('');}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,camera:{...camera.current}};}} onPointerMove={e=>{if(drag.current){camera.current={...camera.current,x:drag.current.camera.x+e.clientX-drag.current.x,y:drag.current.camera.y+e.clientY-drag.current.y};setRevision(n=>n+1);} else {const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(viewNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);e.currentTarget.style.cursor=node?'pointer':'grab';setHoveredId(node?.id ?? '');}}} onPointerLeave={() => setHoveredId('')} onPointerCancel={() => { drag.current = undefined; setHoveredId(''); }} onPointerUp={e=>{if(drag.current&&Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)<5){const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(viewNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);setCurrentId(node?.id??'');}drag.current=undefined;}} />
+      <aside className="poe2-tree-inspector" aria-live="polite">{selected ? <><span className="eyebrow">NODE {selected.id}</span><h2>{selected.name || 'Starting point'}</h2><p>{selected.ascendancyName || 'Passive tree'} · {allocated.has(selected.id) ? 'Allocated' : reach.has(selected.id) ? 'Connected' : 'Not connected'}</p>{!allocated.has(selected.id) && <p className="poe2-tree-path-cost">{previewPath.length ? `Highlighted path · ${previewPath.length} node${previewPath.length === 1 ? '' : 's'} · ${previewPassiveCost} passive${previewPassiveCost === 1 ? '' : 's'}${previewAscendancyCost ? ` · ${previewAscendancyCost} ascendancy` : ''}` : 'No legal connected path from this allocation.'}</p>}{selected.stats.map((stat,i)=><p className="poe2-tree-stat" key={i}>{stat.replaceAll(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, '$2')}</p>)}{selected.type==='attribute'&&<label>Attribute<Select value={snapshot.attributeSelections[selected.id]??'strength'} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.attributeSelections[selected.id]=e.target.value as AttributeChoice;save(next);}}><option value="strength">Strength</option><option value="dexterity">Dexterity</option><option value="intelligence">Intelligence</option></Select></label>}{selected.type==='variant'&&<label>Choose effect<Select value={String(snapshot.variantSelections[selected.id]??0)} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.variantSelections[selected.id]=Number(e.target.value);save(next);}}>{selected.variantEffects?.map((effect,index)=><option key={effect.effectId} value={index}>{effect.skillName??effect.stats.join(' / ')}</option>)}</Select></label>}{selected.isGenericAttribute&&<p className="poe2-tree-muted">Selected: {snapshot.attributeSelections[selected.id]??'strength'}</p>}<Button onClick={toggleNode} disabled={roots.includes(selected.id)||selected.type==='masteryMarker'||(!allocated.has(selected.id)&&!previewPath.length)}>{allocated.has(selected.id)?'Refund node':'Allocate shortest path'}</Button></> : <><span className="eyebrow">NODE DETAILS</span><h2>Select a node</h2><p>Hover a node to preview its route and point cost. Click to pin its details.</p><p>{matches.length ? `${matches.length} matching nodes` : 'Drag to pan · scroll to zoom'}</p></>}</aside>
+    </div>
+    {status&&<p role="status" className="poe2-tree-status">{status}</p>}
+    {data.sourceCommit&&<p className="poe2-tree-footnote">Official passive-tree export · {data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</p>}
+  </main>;
+}

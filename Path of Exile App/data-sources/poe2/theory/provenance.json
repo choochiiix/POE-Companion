@@ -1,0 +1,44 @@
+{
+  "game": "poe2",
+  "patch": "1.0.0 Hotfix 9",
+  "sourceVersion": "1.0.0.2.8",
+  "snapshotVersion": "poe2-1.0.0-hotfix9",
+  "retrievedOn": "2026-12-12",
+  "source": "RePoE PoE2",
+  "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "sourceUrl": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
+  "license": "Generated game data remains GGG-owned and governed by GGG Terms of Use. The upstream RePoE tooling license does not relicense game data.",
+  "inputs": [
+    {
+      "path": "raw/buffs.json",
+      "dataset": "buffs",
+      "sha256": "1df7b4050ba967ad2d0b64d2d28b870bc92becad7a810c3e8b69acdde2392166"
+    },
+    {
+      "path": "raw/keywords.json",
+      "dataset": "keywords",
+      "sha256": "e1a31deb06ea8af13e2fcfcff0cb31c98271f889c05541edd37796220f1fcd05"
+    },
+    {
+      "path": "raw/tag_details.json",
+      "dataset": "tag_details",
+      "sha256": "063f0d33d9a3d1ed4e21c1cb966c49db87d6edacd4312f008c6bbafb3f0c1a66"
+    },
+    {
+      "path": "relations.json"
+    },
+    {
+      "path": "README.md"
+    }
+  ],
+  "outputs": [
+    "renderer/public/poe2/theory/index.json"
+  ],
+  "generator": {
+    "path": "scripts/poe2-theory-import.mjs",
+    "version": 1
+  },
+  "normalization": [
+    "Preserve original record IDs and definitions. Resolve conditional interactions at runtime from exact modifier clauses and typed skill grants."
+  ]
+}

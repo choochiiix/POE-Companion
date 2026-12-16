@@ -1,6 +1,8 @@
 # Next-task guide
 
-This file is a start point for the next requested change, not a feature request. The user has not specified what to build next.
+December 16, 2026. The dual-game renderer is built. Review the local diff with the owner before pushing. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
+Open PoE2 work includes whole-build calculation comparisons, verified modifier weights and level-dependent quality gains. For the 81 reference-only currencies and missing essence pairings, check the [workshop coverage](POE2-CRAFTING.md) before adding rules. Include eligible and rejected targets, undo and seeded replay in regression coverage.
 
 ## On the next request
 

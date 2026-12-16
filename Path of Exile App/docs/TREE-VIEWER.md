@@ -1,4 +1,6 @@
-﻿# Offline 3.29 tree viewer
+# Offline 3.29 tree viewer
+
+For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
 
 Read the [app README](../README.md) and [current handoff](HANDOFF.md) first. React ownership is `renderer/src/features/tree/TreePage.tsx` and `tree-canvas.ts`.
 

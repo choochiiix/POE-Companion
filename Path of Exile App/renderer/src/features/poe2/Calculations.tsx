@@ -1,0 +1,167 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Props } from './platform';
+import { fetchJson } from '@/adapters/api';
+import { Input } from '@/components/ui/input';
+import { Panel } from '@/components/ui/panel';
+import { SpringSelect } from '@/components/ui/spring-select';
+import { calculatePoe2Build, type Poe2CalculationData } from './calculations-adapter';
+import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
+import './calculations.css';
+
+const damageTypes: Poe2DamageType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
+const corePools: { id: Poe2Pool; label: string }[] = [
+  { id: 'life', label: 'Life' }, { id: 'mana', label: 'Mana' }, { id: 'spirit', label: 'Spirit' },
+  { id: 'energyShield', label: 'Energy Shield' }, { id: 'armour', label: 'Armour' },
+  { id: 'evasion', label: 'Evasion' }, { id: 'ward', label: 'Ward' },
+];
+const format = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+async function loadFirst<T>(paths: readonly string[]): Promise<{ value?: T; error?: string }> {
+  let issue = 'No local source endpoint was configured.';
+  for (const path of paths) {
+    try {
+      return { value: await fetchJson<T>(path) };
+    } catch (error) {
+      issue = error instanceof Error ? error.message : String(error);
+    }
+  }
+  return { error: issue };
+}
+
+function Breakdown({ breakdown }: { breakdown?: Poe2Breakdown }) {
+  if (!breakdown) return null;
+  return <details className="poe2-calc-breakdown">
+    <summary>Modifier breakdown · {format(breakdown.value)}</summary>
+    <p>Base {format(breakdown.base)} · increased {format(breakdown.increased)}% · more multiplier {format(breakdown.more)}×</p>
+    {breakdown.contributions.length > 0 && <ul>{breakdown.contributions.map((entry, index) =>
+      <li key={`${entry.sourceId}:${entry.id}:${index}`}>{entry.sourceId}: {entry.value > 0 ? '+' : ''}{format(entry.value)} {entry.kind} {entry.stat}</li>,
+    )}</ul>}
+  </details>;
+}
+
+export default function Calculations({ build, active }: Props) {
+  const [data, setData] = useState<Poe2CalculationData>();
+  const [sourceIssues, setSourceIssues] = useState<string[]>([]);
+  const [hitAmount, setHitAmount] = useState('1000');
+  const [hitType, setHitType] = useState<Poe2DamageType>('physical');
+  const [resistancePenalty, setResistancePenalty] = useState('0');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!active) return;
+    let alive = true;
+    setLoading(true);
+    Promise.all([
+      loadFirst<unknown>(['/poe2/tree/tree.json']),
+      loadFirst<unknown>(['/poe2/skills/data.json']),
+      loadFirst<unknown>(['/poe2/items/items.json']),
+      loadFirst<unknown>(['/poe2/character/classes.json']),
+    ]).then(([tree, skills, items, characters]) => {
+      if (!alive) return;
+      const value: Poe2CalculationData = {
+        ...(tree.value !== undefined ? { tree: tree.value } : {}),
+        ...(skills.value !== undefined ? { skills: skills.value } : {}),
+        ...(items.value !== undefined ? { items: items.value } : {}),
+        ...(characters.value !== undefined ? { characters: characters.value } : {}),
+        snapshotId: 'poe2-1.0.0-hotfix9',
+        patch: '1.0.0 Hotfix 9',
+      };
+      setData(value);
+      setSourceIssues([tree.error, skills.error, items.error, characters.error].filter((issue): issue is string => Boolean(issue)));
+      setLoading(false);
+    });
+    return () => { alive = false; };
+  }, [active]);
+
+  const validHit = hitAmount.trim() !== '' && Number.isFinite(Number(hitAmount)) && Number(hitAmount) >= 0 && Number(hitAmount) <= 1e9;
+  const validPenalty = resistancePenalty.trim() !== '' && Number.isFinite(Number(resistancePenalty)) && Number(resistancePenalty) >= -200 && Number(resistancePenalty) <= 0;
+  const result = useMemo(() => {
+    const scenario = validHit && Number(hitAmount) > 0 ? { damage: { [hitType]: Number(hitAmount) } } : undefined;
+    const inputBuild = validPenalty
+      ? { ...build, calculation: { ...((build.calculation && typeof build.calculation === 'object') ? build.calculation as Record<string, unknown> : {}), resistancePenalty: Number(resistancePenalty) } }
+      : build;
+    try {
+      return calculatePoe2Build(inputBuild, data, scenario);
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : String(error) } as const;
+    }
+  }, [build, data, hitAmount, hitType, validHit, resistancePenalty, validPenalty]);
+
+  if (!active) return null;
+  const calculation = 'error' in result ? undefined : result;
+  const diagnostics = calculation?.diagnostics ?? [];
+  const hasBaseResources = Object.values(calculation?.resources ?? {}).some(metric => metric.value !== null);
+  const isPartial = calculation?.status === 'partial' || diagnostics.length > 0 || !hasBaseResources || sourceIssues.length > 0;
+  const offence = calculation?.offence;
+  const selectedSkill = Array.isArray(build.poe2Skills)
+    ? (build.poe2Skills as Record<string, unknown>[]).find(skill => skill.selected === true && (skill.weaponSet === undefined || skill.weaponSet === (build.weaponSet ?? 1)))
+    : undefined;
+  const skillName = typeof selectedSkill?.name === 'string' ? selectedSkill.name : 'Selected skill';
+
+  return <div className="poe2-calculations" aria-label="PoE 2 build calculations">
+    <header className="poe2-calculations-header">
+      <div><small>POE 2 · {data?.patch?.toUpperCase() ?? '1.0.0 HOTFIX 9'}</small><h2>Calculations</h2></div>
+      <span className={`poe2-calc-status ${isPartial ? 'is-partial' : 'is-subset'}`}>
+        {isPartial ? 'Partial · review diagnostics' : 'Supported subset'}
+      </span>
+    </header>
+
+    <div className="poe2-calculation-grid">
+      <Panel title="Resources and defences" description="Values without a supplied base are left unavailable.">
+        <div className="poe2-calc-metrics">
+          {corePools.map(({ id, label }) => {
+            const metric = calculation?.resources[id];
+            return <div className="poe2-calc-metric" key={id}>
+              <span>{label}</span>
+              <strong>{metric?.value === null || metric?.value === undefined ? '—' : format(metric.value)}</strong>
+              {metric?.breakdown && <Breakdown breakdown={metric.breakdown} />}
+              {metric?.reason && <small>{metric.reason}</small>}
+            </div>;
+          })}
+        </div>
+        <div className="poe2-calc-resistances">
+          <h3>Resistances</h3>
+          <label className="poe2-calc-inline-control">Campaign resistance penalty
+            <Input type="number" min="-200" max="0" step="1" value={resistancePenalty} aria-invalid={!validPenalty} onChange={event => setResistancePenalty(event.target.value)} />
+          </label>
+        <p className="poe2-calc-assumption">Set this to match your current campaign progress; it starts at 0% because the build does not track completed acts.</p>
+        {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
+          <div className="poe2-calc-resistance-grid">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
+            <div key={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small></div>,
+          )}</div>
+        </div>
+      </Panel>
+
+      <Panel title="Offence" description="One selected skill, single-hit expectation, no trigger or damage-over-time model.">
+        {offence ? <>
+          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} DPS</strong></div>
+            <dl><div><dt>Average hit</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
+              <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
+              <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div></dl>
+          </div>
+          <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
+            <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,
+          )}</div>
+        </> : <p className="poe2-calc-empty">{selectedSkill ? `Base damage or action time for ${skillName} is not available in the pinned snapshot.` : 'Select a skill group in Skills to calculate offence.'}</p>}
+      </Panel>
+
+      <Panel title="Incoming hit" description="Temporary scenario. This control does not change the saved build.">
+        <div className="poe2-calc-scenario">
+          <label>Hit damage<Input type="number" min="0" max="1000000000" step="any" value={hitAmount} aria-invalid={!validHit} onChange={event => setHitAmount(event.target.value)} /></label>
+          <label>Damage type<SpringSelect aria-label="Incoming hit damage type" value={hitType} onChange={event => setHitType(event.target.value as Poe2DamageType)}>{damageTypes.map(type => <option key={type} value={type}>{type[0]!.toUpperCase() + type.slice(1)}</option>)}</SpringSelect></label>
+        </div>
+        {!validHit && <p className="poe2-calc-error">Enter damage from 0 to 1,000,000,000.</p>}
+        {calculation?.incomingHit && <dl className="poe2-calc-hit-result"><div><dt>Damage before defences</dt><dd>{format(calculation.incomingHit.raw)}</dd></div><div><dt>After supported defences</dt><dd>{format(calculation.incomingHit.afterDefences)}</dd></div>
+          {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}</dl>}
+      </Panel>
+
+      <Panel title="Diagnostics and assumptions" description="The calculation reports unresolved effects instead of treating them as zero-cost mechanics.">
+        {loading && <p role="status">Loading pinned local PoE 2 calculation data…</p>}
+        {sourceIssues.length > 0 && <div className="poe2-calc-source-issues" role="status"><strong>Some local sources could not be loaded.</strong><ul>{sourceIssues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
+        {'error' in result && <p className="poe2-calc-error" role="alert">Calculation unavailable: {result.error}</p>}
+        {diagnostics.length > 0 ? <ul className="poe2-calc-diagnostics">{diagnostics.map(({ sourceId, effect }, index) => <li key={`${sourceId}:${index}`}><strong>{sourceId}</strong> · {effect}</li>)}</ul> : !loading && <p>No unresolved source effects were reported for the current inputs.</p>}
+        {calculation?.assumptions.map(assumption => <p className="poe2-calc-assumption" key={assumption}>{assumption}</p>)}
+      </Panel>
+    </div>
+  </div>;
+}

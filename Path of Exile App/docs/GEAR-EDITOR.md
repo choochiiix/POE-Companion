@@ -1,5 +1,7 @@
 # Character gear editor
 
+For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 ## Current implementation
 
 The editor is `renderer/src/features/character/GearEditor.tsx`; shared validation and calculation evidence live in `crafting-ui/features/character/gear-model.js`. Character places the wide Equipment workspace beside a narrower statistics rail, with resistance/skill context below and stacking below 1050px. Preserve rarity colors, complete item evidence and draft-only editing until Save.

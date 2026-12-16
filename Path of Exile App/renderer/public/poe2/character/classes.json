@@ -1,0 +1,411 @@
+{
+  "game": "poe2",
+  "patch": "1.0.0 Hotfix 9",
+  "version": "poe2-1.0.0-hotfix9",
+  "source": {
+    "id": "repoe-poe2",
+    "version": "1.0.0.2.8",
+    "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "url": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
+    "gamePatch": "1.0.0 Hotfix 9"
+  },
+  "classes": [
+    {
+      "name": "Witch",
+      "treeIndex": 1,
+      "description": "I do not fear death. I am its master. Darkness and the dead are my weapons of war. My enemies will rot from the inside out, as my army of corpses tears them screaming limb from limb.",
+      "baseStats": {
+        "strength": 7,
+        "dexterity": 7,
+        "intelligence": 15,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 5,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/WitchBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-witch.webp",
+      "ascendancies": [
+        {
+          "id": "Witch1",
+          "name": "Infernalist",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/InfernalistAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-witch.webp"
+        },
+        {
+          "id": "Witch2",
+          "name": "Blood Mage",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/BloodMageAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-witch.webp"
+        },
+        {
+          "id": "Witch3",
+          "name": "Lich",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/LichAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-witch.webp"
+        },
+        {
+          "id": "Witch3b",
+          "name": "Abyssal Lich",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/LichAbyssalAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-witch.webp"
+        }
+      ]
+    },
+    {
+      "name": "Ranger",
+      "treeIndex": 2,
+      "description": "All I need is a single well-placed arrow. I'm fleet of foot, and have the eyes of a hawk. Put a bow in my hands, and they'll die trying to catch me. ",
+      "baseStats": {
+        "strength": 7,
+        "dexterity": 15,
+        "intelligence": 7,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 5,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/RangerBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-ranger.webp",
+      "ascendancies": [
+        {
+          "id": "Ranger1",
+          "name": "Deadeye",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/DeadeyeAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-ranger.webp"
+        },
+        {
+          "id": "Ranger3",
+          "name": "Pathfinder",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/PathfinderAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-ranger.webp"
+        }
+      ]
+    },
+    {
+      "name": "Duelist",
+      "treeIndex": 3,
+      "description": "The world has tried and failed to kill me. Sword in hand, I am unstoppable. The arena taught me to be ruthless. I'll carve my way through all that oppose me.",
+      "baseStats": {
+        "strength": 11,
+        "dexterity": 11,
+        "intelligence": 7,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 6,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/DuelistBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-duelist.webp",
+      "ascendancies": [
+        {
+          "id": "Duelist1",
+          "name": "Master at Arms",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/WeaponmasterAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-duelist.webp"
+        },
+        {
+          "id": "Duelist2",
+          "name": "Knight",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/KnightAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-duelist.webp"
+        }
+      ]
+    },
+    {
+      "name": "Shadow",
+      "treeIndex": 4,
+      "description": "As if I were the very night, shadows bend before me. I am the silent blade. I've struck a deal with Death itself. By its will, I draw upon the darkness to cut down my marks, unseen.",
+      "baseStats": {
+        "strength": 7,
+        "dexterity": 11,
+        "intelligence": 11,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 5,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/ShadowBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-shadow.webp",
+      "ascendancies": [
+        {
+          "id": "Shadow1",
+          "name": "Assassin",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/ShadowAssassinAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-shadow.webp"
+        },
+        {
+          "id": "Shadow2",
+          "name": "Infiltrator",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/ShadowInfiltratorAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-shadow.webp"
+        }
+      ]
+    },
+    {
+      "name": "Warrior",
+      "treeIndex": 6,
+      "description": "I wanted very little for myself. A forge, a bed. They took that all away. Give me a hammer, and they will learn there is nothing more dangerous than a man of peace roused to war.",
+      "baseStats": {
+        "strength": 15,
+        "dexterity": 7,
+        "intelligence": 7,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 8,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/WarriorBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-warrior.webp",
+      "ascendancies": [
+        {
+          "id": "Warrior1",
+          "name": "Titan",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/TitanAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-warrior.webp"
+        },
+        {
+          "id": "Warrior2",
+          "name": "Warbringer",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/WarbringerAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-warrior.webp"
+        },
+        {
+          "id": "Warrior3",
+          "name": "Smith of Kitava",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/SmithOfKitavaAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-warrior.webp"
+        }
+      ]
+    },
+    {
+      "name": "Sorceress",
+      "treeIndex": 7,
+      "description": "I know why lightning strikes, why fire burns, and why cold freezes. They do so because I command it. My vengeance will find those who have transgressed, no matter where they run.",
+      "baseStats": {
+        "strength": 7,
+        "dexterity": 7,
+        "intelligence": 15,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 5,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/SorceressBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-sorceress.webp",
+      "ascendancies": [
+        {
+          "id": "Sorceress1",
+          "name": "Stormweaver",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/StormcallerAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-sorceress.webp"
+        },
+        {
+          "id": "Sorceress2",
+          "name": "Chronomancer",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/ChronomancerAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-sorceress.webp"
+        },
+        {
+          "id": "Sorceress3",
+          "name": "Disciple of Varashta",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/DiscipleoftheDjinnAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-sorceress.webp"
+        }
+      ]
+    },
+    {
+      "name": "Huntress",
+      "treeIndex": 8,
+      "description": "The Spirit bid me leave my mountain, only to find violence and death. Give me a spear! If they want blood, I will show them what it means to fight for survival.",
+      "baseStats": {
+        "strength": 7,
+        "dexterity": 15,
+        "intelligence": 7,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 5,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/HuntressBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-huntress.webp",
+      "ascendancies": [
+        {
+          "id": "Huntress1",
+          "name": "Amazon",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/AmazonAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-huntress.webp"
+        },
+        {
+          "id": "Huntress2",
+          "name": "Spirit Walker",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/WildspeakerAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-huntress.webp"
+        },
+        {
+          "id": "Huntress3",
+          "name": "Ritualist",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/PrimalistAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-huntress.webp"
+        }
+      ]
+    },
+    {
+      "name": "Mercenary",
+      "treeIndex": 9,
+      "description": "You've got a weapon, I'll wield it. Just tell me where to point it. I've seen the highs and horrors of war, and I'll do whatever it takes to survive. If you've got coin, I'm your man.",
+      "baseStats": {
+        "strength": 11,
+        "dexterity": 11,
+        "intelligence": 7,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 6,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/MercenaryBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-mercenary.webp",
+      "ascendancies": [
+        {
+          "id": "Mercenary1",
+          "name": "Tactician",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/TacticianAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-mercenary.webp"
+        },
+        {
+          "id": "Mercenary2",
+          "name": "Witchhunter",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/WitchhunterAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-mercenary.webp"
+        },
+        {
+          "id": "Mercenary3",
+          "name": "Gemling Legionnaire",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/GemlingAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-mercenary.webp"
+        }
+      ]
+    },
+    {
+      "name": "Monk",
+      "treeIndex": 10,
+      "description": "My life has been naught but discipline and focus, preparing me for this. I fight for the Benevolent Dreamer. Free my hands, and those who seek chaos will fall before me!",
+      "baseStats": {
+        "strength": 7,
+        "dexterity": 11,
+        "intelligence": 11,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 5,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/MonkBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-monk.webp",
+      "ascendancies": [
+        {
+          "id": "Monk1",
+          "name": "Martial Artist",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/MartialArtistIllustration.png",
+          "portraitUrl": "/poe2/tree/assets/background-monk.webp"
+        },
+        {
+          "id": "Monk2",
+          "name": "Invoker",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/InvokerAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-monk.webp"
+        },
+        {
+          "id": "Monk3",
+          "name": "Acolyte of Chayula",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/AcolyteofChayulaAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-monk.webp"
+        }
+      ]
+    },
+    {
+      "name": "Druid",
+      "treeIndex": 11,
+      "description": "The wrath of the wild and the mind of a man - with the ruthlessness of both. I have weathered more than most could fathom, and I will have my vengeance.",
+      "baseStats": {
+        "strength": 11,
+        "dexterity": 7,
+        "intelligence": 11,
+        "life": 16,
+        "mana": 30,
+        "unarmed": {
+          "attack_time": 606,
+          "max_physical_damage": 6,
+          "min_physical_damage": 2,
+          "range": 8
+        }
+      },
+      "portraitSource": "Art/2DArt/BaseClassIllustrations/DruidBaseIllustration.png",
+      "portraitUrl": "/poe2/tree/assets/background-druid.webp",
+      "ascendancies": [
+        {
+          "id": "Druid1",
+          "name": "Oracle",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/OracleAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-druid.webp"
+        },
+        {
+          "id": "Druid2",
+          "name": "Shaman",
+          "portraitSource": "Art/2DArt/BaseClassIllustrations/ShamanAscendancy.png",
+          "portraitUrl": "/poe2/tree/assets/background-druid.webp"
+        }
+      ]
+    }
+  ],
+  "excludedClasses": [
+    {
+      "name": "Marauder",
+      "reason": "RePoE retains a future or unused class record; it is not selectable in the verified live 1.0.0 Hotfix 9 class list."
+    },
+    {
+      "name": "Templar",
+      "reason": "RePoE retains a future or unused class record; it is not selectable in the verified live 1.0.0 Hotfix 9 class list."
+    }
+  ],
+  "artCoverage": {
+    "portraits": 10,
+    "classCount": 10,
+    "missing": []
+  }
+}

@@ -29,7 +29,7 @@ import {
 import type { SettingsSave } from './types';
 import './settings.css';
 
-export default function SettingsPage() {
+export default function SettingsPage({ children }: { children?: React.ReactNode }) {
   const [controller] = useState(getAppearanceController);
   const [initial] = useState(() => {
     let error = '';
@@ -187,6 +187,7 @@ export default function SettingsPage() {
           </DialogContent>
         </Dialog>
       </section>
+      {children}
       <p className="settings-status" role="status">{status}</p>
     </div>
   );

@@ -1,5 +1,7 @@
 # React renderer
 
+PoE2 screens and models live in renderer/src/features/poe2. Keep renderer/public/poe2 alongside renderer/dist. Source records live in data-sources/poe2. [PoE2 guide](../docs/POE2.md) · [QA record](../docs/POE2-QA.md)
+
 The React 19 / TypeScript app is the normal frontend. The regular launcher serves the built files from `renderer/dist` at `http://127.0.0.1:4317/`, keeping the established browser origin and saved data. The local server continues to provide offline data, artwork, and engine-source endpoints.
 
 ## Build

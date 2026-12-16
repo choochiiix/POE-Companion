@@ -1,5 +1,7 @@
 # Offline item library
 
+For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 Current handoff: November 14, 2026. README.md takes priority.
 
 ## Sources and coverage

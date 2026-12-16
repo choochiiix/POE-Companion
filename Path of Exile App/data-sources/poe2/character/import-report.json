@@ -1,0 +1,31 @@
+{
+  "targetPatch": "1.0.0 Hotfix 9",
+  "snapshotVersion": "poe2-1.0.0-hotfix9",
+  "sourceVersion": "1.0.0.2.8",
+  "sourceRevision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "counts": {
+    "sourceCharacterRecords": 12,
+    "selectableClasses": 10,
+    "excludedClasses": 2,
+    "selectableAscendancies": 27,
+    "classPortraits": 10,
+    "missingClassPortraits": 0
+  },
+  "exclusions": [
+    {
+      "name": "Marauder",
+      "reason": "RePoE retains a future or unused class record; it is not selectable in the verified live 1.0.0 Hotfix 9 class list."
+    },
+    {
+      "name": "Templar",
+      "reason": "RePoE retains a future or unused class record; it is not selectable in the verified live 1.0.0 Hotfix 9 class list."
+    }
+  ],
+  "unresolved": [
+    "The pinned RePoE snapshot does not contain a LICENSE or NOTICE file. RePoE software licensing does not establish rights to GGG game art; artwork redistribution remains unverified."
+  ],
+  "output": {
+    "path": "renderer/public/poe2/character/classes.json",
+    "sha256": "D618C30330697C5F019EC4212BAC9084A912E773612429DEC2E7A24359B48908"
+  }
+}

@@ -1,5 +1,7 @@
 # React QA evidence
 
+For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 ## Latest recorded verification — November 21, 2026
 
 The calculation upgrade records **145 passing Node tests**, including 57 calculation-engine tests, 190 selected matching PoB Community 2.68.1 values across seven fixtures, and passing archived trial/corpus comparisons (26 fields / 288 comparisons). Renderer typecheck/build, isolated Edge smoke at 1440px and 390px, and the ten-slot gear-editor regression passed. See the [reproduction and coverage guide](../calculation-engine/reference/v2.68.1/README.md). These recorded results supersede the stale capture failures below; no fresh execution is claimed by this documentation update.

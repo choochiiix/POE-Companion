@@ -1,0 +1,3 @@
+# Preserve the byte digests recorded by the offline importers.
+data-sources/poe2/** -text
+renderer/public/poe2/** -text

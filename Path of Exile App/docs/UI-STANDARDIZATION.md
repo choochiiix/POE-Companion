@@ -1,5 +1,11 @@
 # Application UI standardization
 
+Use the shared PoE2 Artwork component for gem and catalog thumbnails. Preserve the complete image with contain sizing. Keep missing records aligned with their neighbors using initials, with the unavailable status in the accessible label and tooltip.
+
+Show player-facing names, effects and actions first. Keep record IDs, revision strings and technical metadata in expandable details. Retain visible eligibility warnings and explicit limits on conditional effects.
+
+Keep the pressed game selector visible in both sidebar states. Check keyboard focus, reduced motion and 390, 768 and 1440 px layouts. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 ## Reference and shared implementation
 
 Use the current Character page as the visual reference for the React renderer. Preserve its compact Equipment workspace, statistics rail, portrait framing, and Overview and Comparison states. The main grid stacks at 1050px. Apply the same visual roles to Crafting, Skill tree, Skills, Item library, Compendium, Settings, and the shared shell while retaining each screen's layout and workflows.

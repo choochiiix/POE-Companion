@@ -31,7 +31,11 @@ export function makeServer() {
         return;
       }
       let file;
-      if (path === '/glossary-data.json') file = new URL('../glossary/master.json', root);
+      // Only normalized game data and local artwork are public. Never expose raw imports.
+      if (/^\/poe2\/(?:tree|items|skills|character|crafting|currency|theory|augments)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:json|png|jpg|webp)$/.test(path)) {
+        file = new URL('../renderer/public/' + path.slice(1), root);
+      }
+      else if (path === '/glossary-data.json') file = new URL('../glossary/master.json', root);
       else if (['/unique-art.json', '/catalog-data.json', '/skills-data.json', '/tag-data.json', '/tooltip-data.json', '/buff-data.json'].includes(path)) file = new URL(path.slice(1), root);
       else if (/^\/assets\/(?:uniques|gems|buffs)\/[a-f0-9]{24}\.png$/.test(path) || /^\/assets\/currency\/[a-z]+\.webp$/.test(path)) file = new URL(path.slice(1), root);
       else if (/^\/assets\/(?:ascendancies|classes)\/[a-z]+\.png$/.test(path)) file = new URL(path.slice(1), root);

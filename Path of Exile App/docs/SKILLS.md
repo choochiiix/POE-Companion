@@ -1,5 +1,7 @@
 # Skills library and setup planner
 
+For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 The model, data build, and source-coverage notes below remain relevant. The previous vanilla Skills screen and its browser script were removed; the React screen is in `renderer/src/features/skills/` and its cross-screen workflow is checked by `scripts/test-react-wave-qa.mjs`.
 
 The Skills screen uses the user-provided `references/path-of-building/PathOfBuilding-dev.zip`. The original archive is preserved. SHA-256: `6ea36e73649da26741fd0c1c3bd57a99e589db84191f0e0578f320b1921cc34b`.

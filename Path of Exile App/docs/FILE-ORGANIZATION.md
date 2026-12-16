@@ -1,5 +1,9 @@
 # File organization
 
+[PoE2 crafting workshop](POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
+
+PoE2 screens and models live in renderer/src/features/poe2. Keep renderer/public/poe2 alongside renderer/dist. Source records live in data-sources/poe2. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 ## Production frontend
 
 - `renderer/src/`: React screens, shared components, presentation styles, and frontend adapters.

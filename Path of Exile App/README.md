@@ -1,6 +1,10 @@
 # POE Companion
 
-Local-first Path of Exile 1 workspace for Character builds, Crafting, Skill tree, Skills, Item library and Compendium. React 19 and TypeScript provide the interface; a loopback Node server serves the built renderer, offline data, artwork and engine modules. Electron wraps the same server and renderer on Windows.
+[PoE2 crafting workshop](docs/POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
+
+Choose **PoE1** or **PoE2** under the app name. PoE1 is the default. PoE2 has separate saves and Settings import and export. [Preview passive paths, duplicate skill groups and filter gear modifiers](docs/POE2.md#planning-and-comparing-setups). [PoE2 guide](docs/POE2.md) · [QA record](docs/POE2-QA.md)
+
+Local-first Path of Exile 1 and 2 workspace for Character builds, Crafting, Skill tree, Skills, Item library and Compendium. React 19 and TypeScript provide the interface; a loopback Node server serves the built renderer, offline data, artwork and engine modules. Electron wraps the same server and renderer on Windows.
 
 ## Run
 

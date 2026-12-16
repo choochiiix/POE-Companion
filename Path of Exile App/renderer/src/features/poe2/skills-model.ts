@@ -1,0 +1,230 @@
+import type { PoE2SkillGroup, SkillGem, SkillSupportRules } from './skills-types';
+
+export type CompatibilityState = 'eligible' | 'ineligible' | 'unverified' | 'recommended';
+
+export interface SupportCompatibility {
+  state: CompatibilityState;
+  message: string;
+  evidence: string[];
+}
+
+/** Duplicate a group's settings for a same-set comparison and select the copy. */
+export function duplicateSkillGroup(
+  groups: Array<Record<string, unknown>>,
+  source: Record<string, unknown>,
+): Array<Record<string, unknown>> {
+  if (groups.length >= 100 || typeof source.groupId !== 'string') return groups;
+  const weaponSet = Number(source.weaponSet ?? 1);
+  let suffix = 2;
+  let groupId = `${source.groupId}-copy`;
+  while (groups.some(row => row.groupId === groupId)) groupId = `${source.groupId}-copy-${suffix++}`;
+  const baseName = String(source.name ?? source.skillId ?? 'Skill');
+  let name = `${baseName} copy`;
+  while (groups.some(row => row.name === name)) name = `${baseName} copy ${suffix++}`;
+  const copy = {
+    ...source,
+    groupId,
+    name,
+    supports: Array.isArray(source.supports) ? [...source.supports] : [],
+    selected: true,
+    weaponSet,
+  };
+  return [...groups.map(row => Number(row.weaponSet ?? 1) === weaponSet ? { ...row, selected: false } : row), copy];
+}
+
+function boundedInteger(value: unknown, fallback: number, min: number, max: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(min, Math.min(max, Math.trunc(value)))
+    : fallback;
+}
+
+/** Keep only the stable, source-backed fields consumed by the shared PoE2 build. */
+export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGroup[] {
+  if (!Array.isArray(value)) return [];
+  const byId = new Map(gems.map(gem => [gem.id, gem]));
+  const ids = new Set<string>();
+  const rows: PoE2SkillGroup[] = [];
+  const selected = new Set<number>();
+
+  for (const candidate of value.slice(0, 100)) {
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) continue;
+    const row = candidate as Record<string, unknown>;
+    const skillId = typeof row.skillId === 'string' ? row.skillId.slice(0, 256) : '';
+    const skill = byId.get(skillId);
+    if (!skill || !skill.selectable || skill.kind !== 'active') continue;
+    const baseId = typeof row.groupId === 'string' && row.groupId.trim()
+      ? row.groupId.trim().slice(0, 100)
+      : skillId;
+    let groupId = baseId;
+    let suffix = 1;
+    while (ids.has(groupId)) groupId = `${baseId}-${suffix++}`;
+    ids.add(groupId);
+
+    const maxLevel = Math.max(1, skill.maxLevel ?? 40);
+    const level = boundedInteger(row.level, 1, 1, maxLevel);
+    const quality = boundedInteger(row.quality, 0, 0, skill.maxQuality);
+    const supports = Array.isArray(row.supports)
+      ? [...new Set(row.supports.filter((id): id is string =>
+          typeof id === 'string' && byId.get(id)?.kind === 'support'))].slice(0, 12)
+      : [];
+    const weaponSet = row.weaponSet === 2 || row.weaponSet === 3 ? row.weaponSet : 1;
+    const isSelected = row.selected === true && !selected.has(weaponSet);
+    if (isSelected) selected.add(weaponSet);
+
+    rows.push({
+      groupId,
+      name: typeof row.name === 'string' && row.name.trim()
+        ? row.name.trim().slice(0, 80)
+        : skill.name,
+      skillId,
+      level,
+      quality,
+      supports,
+      selected: isSelected,
+      weaponSet,
+    });
+  }
+
+  for (const row of rows) {
+    const weaponSet = row.weaponSet;
+    if (!selected.has(weaponSet)) {
+      row.selected = true;
+      selected.add(weaponSet);
+    }
+  }
+  return rows;
+}
+
+function evaluateExpression(
+  expression: string[] | null,
+  activeTypes: Set<string>,
+  knownTypes: Set<string>,
+): { value: boolean | null; unknown: string[] } {
+  if (!expression?.length) return { value: expression ? true : null, unknown: [] };
+  const stack: Array<boolean | null> = [];
+  const unknown = new Set<string>();
+  for (const token of expression) {
+    if (token === 'NOT') {
+      if (stack.length < 1) return { value: null, unknown: ['Malformed NOT expression'] };
+      const value = stack.pop();
+      stack.push(value === null ? null : !value);
+    } else if (token === 'AND' || token === 'OR') {
+      if (stack.length < 2) return { value: null, unknown: ['Malformed support type expression'] };
+      const right = stack.pop()!, left = stack.pop()!;
+      if (token === 'AND') stack.push(left === false || right === false ? false : left === true && right === true ? true : null);
+      else stack.push(left === true || right === true ? true : left === false && right === false ? false : null);
+    } else if (knownTypes.has(token)) stack.push(activeTypes.has(token));
+    else {
+      unknown.add(token);
+      stack.push(null);
+    }
+  }
+  if (stack.length !== 1) return { value: null, unknown: ['Malformed support type expression'] };
+  return { value: stack[0], unknown: [...unknown] };
+}
+
+function ruleResult(rules: SkillSupportRules, activeTypes: string[], knownTypes: Set<string>): SupportCompatibility {
+  const active = new Set(activeTypes);
+  const allowed = evaluateExpression(rules.allowedTypes, active, knownTypes);
+  const excluded = evaluateExpression(rules.excludedTypes, active, knownTypes);
+  if (excluded.value === true) {
+    return { state: 'ineligible', message: 'The source rule excludes this skill type.', evidence: rules.excludedTypes ?? [] };
+  }
+  if (allowed.value === false) {
+    return { state: 'ineligible', message: 'The skill does not meet this support gem’s required types.', evidence: rules.allowedTypes ?? [] };
+  }
+  if (allowed.value === null && rules.allowedTypes !== null) {
+    return {
+      state: 'unverified',
+      message: 'The source requirement contains a type or condition this planner cannot resolve.',
+      evidence: [...allowed.unknown],
+    };
+  }
+  if (excluded.value === null && rules.excludedTypes !== null) {
+    return {
+      state: 'unverified',
+      message: 'The source exclusion contains a type or condition this planner cannot resolve.',
+      evidence: [...excluded.unknown],
+    };
+  }
+  if (rules.addedTypes?.length) {
+    return {
+      state: 'unverified',
+      message: 'This support changes skill types; interactions with the other selected supports need review.',
+      evidence: rules.addedTypes,
+    };
+  }
+  return {
+    state: 'eligible',
+    message: 'The imported source type rules allow this pairing.',
+    evidence: [...(rules.allowedTypes ?? []), ...(rules.excludedTypes ?? [])],
+  };
+}
+
+/**
+ * Evaluate RePoE's imported postfix support rules against granted skill types.
+ * Type gates are exact; dynamic `SupportedBy…` conditions remain unverified.
+ */
+export function supportCompatibility(
+  activeGem: SkillGem | undefined,
+  supportGem: SkillGem,
+  knownTypes: string[],
+): SupportCompatibility {
+  if (!activeGem || activeGem.kind !== 'active' || supportGem.kind !== 'support') {
+    return { state: 'unverified', message: 'Choose an active gem and a support gem.', evidence: [] };
+  }
+  const supportSkill = supportGem.skillDefinitions.find(skill => skill.supportRules);
+  if (!supportSkill?.supportRules) {
+    return {
+      state: 'unverified',
+      message: 'The snapshot has no support eligibility rule for this gem.',
+      evidence: supportGem.grantIds,
+    };
+  }
+  if (!activeGem.skillDefinitions.length) {
+    return { state: 'unverified', message: 'Granted skill types are missing from the snapshot.', evidence: activeGem.grantIds };
+  }
+
+  const typeSet = new Set(knownTypes);
+  const definitions = activeGem.skillDefinitions.filter(skill => skill.primary || skill.types.length);
+  const results = definitions.map(skill => ruleResult(supportSkill.supportRules!, skill.types, typeSet));
+  const ineligible = results.find(result => result.state === 'ineligible');
+  if (ineligible && results.every(result => result.state === 'ineligible')) return ineligible;
+  if (results.some(result => result.state !== 'eligible')) {
+    return {
+      state: 'unverified',
+      message: definitions.length > 1
+        ? 'The gem grants multiple skills and the source rules do not allow every grant to be confirmed.'
+        : results[0]?.message ?? 'The support pairing could not be confirmed.',
+      evidence: [...new Set(results.flatMap(result => result.evidence))],
+    };
+  }
+  if (ineligible) {
+    return {
+      state: 'unverified',
+      message: 'The source rule allows some granted skills but excludes others.',
+      evidence: [...new Set(results.flatMap(result => result.evidence))],
+    };
+  }
+  return {
+    state: 'eligible',
+    message: 'The imported source type rules allow this pairing.',
+    evidence: [...new Set(results.flatMap(result => result.evidence))],
+  };
+}
+
+export function supportAssessment(
+  activeGem: SkillGem | undefined,
+  supportGem: SkillGem,
+  knownTypes: string[],
+): SupportCompatibility {
+  const result = supportCompatibility(activeGem, supportGem, knownTypes);
+  if (result.state === 'eligible' && activeGem?.recommendedSupportIds.includes(supportGem.id)) {
+    return {
+      state: 'recommended',
+      message: 'Source type rules allow this pairing; RePoE also lists this support as recommended.',
+      evidence: result.evidence,
+    };
+  }
+  return result;
+}

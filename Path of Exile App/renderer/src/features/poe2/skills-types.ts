@@ -1,0 +1,118 @@
+export type SkillGemKind = 'active' | 'support';
+
+export interface SkillStatLine {
+  text: string;
+  values?: number[];
+  valuesById?: Record<string, number>;
+  sourceIds?: string[];
+}
+
+export interface SkillLevelData {
+  level: number;
+  costs: Record<string, number>;
+  statLines: SkillStatLine[];
+  valuesById: Record<string, number>;
+  damageMultiplier?: number;
+  requiredLevel?: number;
+  attackSpeedModifier?: number;
+  reservations?: Record<string, number>;
+}
+
+export interface SkillStatSet {
+  id: string;
+  label: string;
+  translationFile?: string;
+  staticLines?: SkillStatLine[];
+  qualityLines: SkillStatLine[];
+  alternateQualityLines: SkillStatLine[];
+  levels: SkillLevelData[];
+}
+
+export interface SkillSupportRules {
+  allowedTypes: string[] | null;
+  excludedTypes: string[] | null;
+  addedTypes: string[] | null;
+  supportsGemsOnly: boolean;
+  costMultiplier?: number;
+}
+
+export interface SkillDefinition {
+  id: string;
+  displayName: string;
+  description: string;
+  types: string[];
+  manuallyCasted: boolean | null;
+  weaponRestrictions: string[];
+  castTimeMs: number | null;
+  supportRules?: SkillSupportRules;
+  statSets: SkillStatSet[];
+  primary: boolean;
+  calculation?: {
+    kind: 'attack' | 'spell';
+    damage?: Partial<Record<'physical' | 'fire' | 'cold' | 'lightning' | 'chaos', { min: number; max: number }>>;
+    baseTime?: number;
+    baseCritChance?: number;
+    critMultiplier?: number;
+    accuracy?: number;
+    damageEffectiveness?: number;
+    levels?: Array<{ level: number;
+      damage?: Partial<Record<'physical' | 'fire' | 'cold' | 'lightning' | 'chaos', { min: number; max: number }>>;
+      damageEffectiveness?: number;
+    }>;
+    unsupported?: string[];
+  };
+}
+
+export interface SkillGem {
+  id: string;
+  name: string;
+  kind: SkillGemKind;
+  gemType: 'active' | 'spirit' | 'support';
+  itemClass: string;
+  releaseState: string;
+  selectable: boolean;
+  selectabilityReason?: string;
+  tags: string[];
+  tagLabels: string[];
+  card?: { type?: string; tags?: string; weapons?: string; naturalMax?: number };
+  description: string;
+  icon?: string | null;
+  sourceIcon?: string | null;
+  grantIds: string[];
+  color?: string | null;
+  dropLevel?: number | null;
+  craftingLevel?: number | null;
+  requirementWeights: Record<'strength' | 'dexterity' | 'intelligence', number>;
+  weaponTypes: string[];
+  maxLevel?: number | null;
+  maxQuality: number;
+  qualityApplicable: boolean;
+  skillDefinitions: SkillDefinition[];
+  recommendedSupportIds: string[];
+}
+
+export interface SkillsSnapshot {
+  game: 'poe2';
+  patch: string;
+  sourceVersion: string;
+  snapshotVersion: string;
+  retrievedAt: string;
+  sourceCommit: string;
+  gemCounts: { active: number; spirit: number; support: number; excluded: number };
+  artwork: { available: number; missing: number };
+  tagLabels: Record<string, string | null>;
+  skillTypes: string[];
+  gems: SkillGem[];
+}
+
+export interface PoE2SkillGroup {
+  groupId: string;
+  name: string;
+  skillId: string;
+  level: number;
+  quality: number;
+  supports: string[];
+  selected: boolean;
+  weaponSet: 1 | 2 | 3;
+  [key: string]: unknown;
+}

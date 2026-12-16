@@ -1,0 +1,233 @@
+{
+  "generator": {
+    "path": "scripts/poe2-items.mjs",
+    "version": 1
+  },
+  "game": "poe2",
+  "gamePatch": "1.0.0 Hotfix 9",
+  "dataVersion": "1.0.0.2.8",
+  "retrievedOn": "2026-12-12",
+  "sources": [
+    {
+      "id": "repoe-fork/poe2",
+      "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+      "version": "1.0.0.2.8",
+      "archiveSha256": "978838924c7281c3f21a6f06c5241f044d55de7f0bf6e0db346ec12c7e988788",
+      "retrievedOn": "2026-12-12",
+      "license": "RePoE tooling is MIT-licensed; exported game data and artwork remain subject to GGG ownership and terms. Attribution: Grinding Gear Games and RePoE.",
+      "notes": "The pinned export identifies its own data version as 1.0.0.2.8; it does not explicitly identify Hotfix 9. Exact Hotfix 9 data alignment is not claimed."
+    },
+    {
+      "id": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+      "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+      "version": "v0.26.0",
+      "retrievedOn": "2026-12-14",
+      "license": "See the archived PoB2 LICENSE.md and third-party notices. PoB2 unique descriptions supplement item text only and do not license game artwork."
+    }
+  ],
+  "inputs": [
+    {
+      "path": "raw/base_items.json",
+      "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
+    },
+    {
+      "path": "raw/uniques.json",
+      "sha256": "145b7fc17e0c4a9615a31a9a236ed00755f635d03cd4b5d75fe37c14b2ff21c2"
+    },
+    {
+      "path": "raw/mods.json",
+      "sha256": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3"
+    },
+    {
+      "path": "raw/mods_by_base.json",
+      "sha256": "fdcab0eed044f0ff343cf81a01c85debe1aec417af578ee88c5c79b85945725d"
+    },
+    {
+      "path": "raw/item_classes.json",
+      "sha256": "6c7e99d0ea3888d9bb33a13d9ace5f98d5c06873aa71989544a7d1fda260e872"
+    },
+    {
+      "path": "raw/flavour.json",
+      "sha256": "bc3883ac42a6bca3cd378e13539b9ba6a772327929215daf95198c0ff44d2a8b"
+    },
+    {
+      "path": "raw/tags.json",
+      "sha256": "3760ed3c9043633190452500891bb8df926e9563e8a9df0031bee43ce901ec4c"
+    },
+    {
+      "path": "raw/tag_details.json",
+      "sha256": "063f0d33d9a3d1ed4e21c1cb966c49db87d6edacd4312f008c6bbafb3f0c1a66"
+    },
+    {
+      "path": "raw/stat_translations/advanced_mod_stat_descriptions.json",
+      "sha256": "b2ec436bf41c7ea451f54a2d92531640302a1daaf946a7078ec756e229b670bc"
+    },
+    {
+      "path": "pob2-provenance.json",
+      "sha256": "984080fa43a35dfc2f12374a6dd6f7e8d583abea4fb2844b8ac269a7f925ac31"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/Special/Generated.lua",
+      "sha256": "6ef7d59d260b876533073870846d5aaac0e870709b7ad1e787507c9a405bf03e"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/Special/New.lua",
+      "sha256": "9e2c4c00a0f49a698c75ab4a06923bd66df3c5e97bf34b9361152cf8ca51749d"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/Special/race.lua",
+      "sha256": "abe69841f84f304ce0cb5cc960c107aa6ed3cd9c169ee783da053f8e6c19bb95"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/amulet.lua",
+      "sha256": "9bd2295000b14de081d1e732343c77e8ae8c02eee195ecf518e159478c812c3f"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/axe.lua",
+      "sha256": "bce0f10bfe13f583dd83df68ffa48f29892c05302422c86f86105dbc86cad58d"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/belt.lua",
+      "sha256": "8a020f1deeb2b6cca5541d7f09da5f7fc3e4ace624c05587e21dfb7f070fd7f1"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/body.lua",
+      "sha256": "0b730b296646a21a89e3815c9a66c538865bad1c8c4b03813a1eba2cd0ea96d1"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/boots.lua",
+      "sha256": "7278dbdc7673ed30a533b6940b1624f6ecd6b801392e26cee0f696caf36f6f9b"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/bow.lua",
+      "sha256": "dec585c92631da99f86396de659b568584849b1ef8924d4b48214699ab4ac02e"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/claw.lua",
+      "sha256": "c08587a82e8e51e4a9b720a2d490a8111c19e4f6ec1c0070c1e614597cf0ef06"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/coin.lua",
+      "sha256": "8a6dfc7c469a64f91d7c3cd06a9ecddd0af709b39e5c7b7ea25af866a53f9288"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/crossbow.lua",
+      "sha256": "bf3733d431bd0162ce821b9d078a85cb9787b0064facd79a9b59d6f4f3282373"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/dagger.lua",
+      "sha256": "85d561ff65fe805248834fdc9dc961e41ca02294f6a5f50dfb5a0a88985d6e9c"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/fishing.lua",
+      "sha256": "09ec2f8ef23a37dc2fdee146dc4dda764de6cdb44c2ae5025bf2c67a12a9138a"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/flail.lua",
+      "sha256": "b720fe9876a27bcd8606dbae910f490d81d6b56a9998f9beff7419f1d75282c3"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/flask.lua",
+      "sha256": "bf2ebe8192066c443c47220ffcba7d19c233df6501b8627df0eb0fac2c2a8399"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/focus.lua",
+      "sha256": "b2a8fc1aff225a5cbfd8191864f1abcaeff9fb5df511bf48004cb99eb6d9b160"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/gloves.lua",
+      "sha256": "32fc44ffaeed5e81f19818e5045fa877a492d882ca6613bda441aba8bac722b6"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/helmet.lua",
+      "sha256": "82b32a10ef936adee960987610531e0867b1ab0bd5527674342fec7a249801ea"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/incursionlimb.lua",
+      "sha256": "2611aba6c8ab4cd33cf9ca6a4411464ac36d0675a8cd284e52f97e73c1a0497a"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/jewel.lua",
+      "sha256": "1c0639d2fa842aba895c85b0de076ceda66a4aa5957d2957354a07dc02fea4a2"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/mace.lua",
+      "sha256": "291db1571d5a3aff1eb6a983d39526a397086291fa05423a5b38e2f9db265e6c"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/quiver.lua",
+      "sha256": "546ab6f1a255c4396ca1e8d047cf77eb61df7fa23d050def83040d66ee288aac"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/ring.lua",
+      "sha256": "ae3ab76d63ada4fd33025f0179343095b85232e46cc4db5aa4dbfbc5b4e47ca8"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/sceptre.lua",
+      "sha256": "1c87c462cb6371be598dff5137e6c97e36c95f5aa8cc075c61d002255855a369"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/shield.lua",
+      "sha256": "16273c09ad9d48f484668afd8f09e0adffcb13234d57f20f943a80428661753b"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/soulcore.lua",
+      "sha256": "68957f80aa5c77108d3b101aa89f98267bd61d535b7dac26d0347c4400fcf197"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/spear.lua",
+      "sha256": "faa2fd717072c6a194cf1a213a67ab78ec78f1d537a7f16915cf1de778bfe262"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/staff.lua",
+      "sha256": "4907141c733813e01d0dd74e8aea06a7f4a42daa65521438cedad519cc8ddb16"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/sword.lua",
+      "sha256": "dd81a9410b042301d1b1d875ae7aecf94a74ba4203903d03ac1ef194c84f859b"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/talisman.lua",
+      "sha256": "6ede303b3b3df3766ab30e4fb0857b5c7487e45b7992c17574df996b6db272b9"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/tincture.lua",
+      "sha256": "2ffab27f09640d56b523cc7d6272d50ae584c36e746f4a4c66a9789d7b4ae334"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/traptool.lua",
+      "sha256": "64d1251fd189c9c0194f47c10e378a5bd2f447a3cd65689705e60816c9033376"
+    },
+    {
+      "path": "raw/pob2/src/Data/Uniques/wand.lua",
+      "sha256": "21dab9fea748bf3ba6c29b45de9dd51fd3db5a32987e7e385b728d44ea472cbb"
+    },
+    {
+      "path": "raw/pob2/LICENSE.md",
+      "sha256": "b61f62cf2b8e301ef2a4a3c5f7de9460fea53327edf9f260b7c746502fc6bf97"
+    }
+  ],
+  "normalization": [
+    "Only released, equippable base and unique records are emitted; all excluded source records are retained by stable ID in import-report.json.",
+    "Modifier-pool tier minimums come from mods_by_base and are stored per base under modPoolLinks.requiredItemLevel; mods.json.required_level is preserved separately as a character level.",
+    "Implicit and unique modifier wording is cleaned from RePoE markup; PoB2 unique variants preserve variant labels and text without fabricated stat ranges.",
+    "Artwork paths resolve against the hash-verified staged RePoE archive; emitted WebP files are content-addressed."
+  ],
+  "outputs": [
+    {
+      "path": "renderer/public/poe2/items/items.json",
+      "bytes": 51156101,
+      "sha256": "b5334162363c6465ef1ff6d6dee9abf11ddf9b4e0c4d9bee01b561911bbfa36a"
+    },
+    {
+      "path": "renderer/public/poe2/items/art/",
+      "fileCount": 968,
+      "digest": "eab54fb161fefdb2fecf02c0e18dff1b18fb47efb3677ee356fd8472d3eb25dd"
+    },
+    {
+      "path": "data-sources/poe2/items/import-report.json",
+      "bytes": 720670,
+      "sha256": "6138ac6688e37019e7093c7d7e642003bbc0112a65542213da214a57d1864ff6"
+    }
+  ]
+}

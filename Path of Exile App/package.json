@@ -23,10 +23,11 @@
     "typecheck": "tsc --project crafting-engine/tsconfig.json && tsc --project crafting-data/tsconfig.json && tsc --project calculation-engine/tsconfig.json"
   },
   "devDependencies": {
-    "typescript": "~5.8.3",
     "@types/node": "^22.0.0",
     "electron": "^39.2.7",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "fengari": "0.1.5",
+    "typescript": "~5.8.3"
   },
   "build": {
     "appId": "com.exilecompanion.desktop",
@@ -45,6 +46,7 @@
         "filter": [
           "crafting-ui/**",
           "renderer/dist/**",
+          "renderer/public/poe2/**",
           "glossary/master.json",
           "catalog-data.json",
           "unique-art.json",

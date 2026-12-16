@@ -1,0 +1,6 @@
+{
+  "game": "poe2",
+  "patch": "1.0.0 Hotfix 9",
+  "relations": [],
+  "note": "Only reviewed, source-backed cross-mechanic pairs belong here. RePoE recommended_supports remain source recommendations and are displayed separately; no compatibility or performance inference is made from them."
+}

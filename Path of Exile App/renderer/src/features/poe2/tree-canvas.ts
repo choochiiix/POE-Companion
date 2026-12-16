@@ -1,0 +1,119 @@
+import type { IndexedTreeNode } from './tree-model';
+import type { Poe2SpriteLookup } from './tree-assets';
+
+export type Camera = { scale: number; x: number; y: number };
+const dpr = () => window.devicePixelRatio || 1;
+
+export function fitTree(canvas: HTMLCanvasElement, nodes: IndexedTreeNode[]): Camera {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!nodes.length || !width || !height) return { scale: .04, x: width / 2, y: height / 2 };
+  const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const scale = Math.min(width / (maxX - minX + 1600), height / (maxY - minY + 1600));
+  return { scale, x: width / 2 - (minX + maxX) / 2 * scale, y: height / 2 - (minY + maxY) / 2 * scale };
+}
+
+export function zoomTree(camera: Camera, factor: number, x: number, y: number): Camera {
+  const scale = Math.max(.012, Math.min(.45, camera.scale * factor));
+  return { scale, x: x - (x - camera.x) * scale / camera.scale, y: y - (y - camera.y) * scale / camera.scale };
+}
+
+export function hitTreeNode(nodes: IndexedTreeNode[], x: number, y: number, camera: Camera) {
+  let nearest: IndexedTreeNode | undefined, distance = Infinity;
+  const radius = Math.max(9, 31 * camera.scale);
+  for (const node of nodes) {
+    const dx = node.x * camera.scale + camera.x - x, dy = node.y * camera.scale + camera.y - y;
+    const d = dx * dx + dy * dy;
+    if (d <= radius * radius && d < distance) { nearest = node; distance = d; }
+  }
+  return nearest;
+}
+
+export function drawPoe2Tree(
+  canvas: HTMLCanvasElement,
+  nodes: IndexedTreeNode[],
+  nodeMap: Map<string, IndexedTreeNode>,
+  allocated: Set<string>,
+  reachable: Set<string>,
+  camera: Camera,
+  sprites?: Poe2SpriteLookup,
+  highlighted = new Set<string>(),
+  selected?: string,
+  preview = new Set<string>(),
+) {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = dpr(), w = Math.round(width * ratio), h = Math.round(height * ratio);
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#101316'; ctx.fillRect(0, 0, width, height);
+  const bg = sprites?.('background', 'Background2');
+  if (bg) {
+    const pattern = document.createElement('canvas'); pattern.width = bg.rect.w; pattern.height = bg.rect.h;
+    const pctx = pattern.getContext('2d');
+    if (pctx) {
+      pctx.drawImage(bg.image, bg.rect.x, bg.rect.y, bg.rect.w, bg.rect.h, 0, 0, bg.rect.w, bg.rect.h);
+      const fill = ctx.createPattern(pattern, 'repeat');
+      if (fill) { ctx.globalAlpha = .22; ctx.fillStyle = fill; ctx.fillRect(0, 0, width, height); ctx.globalAlpha = 1; }
+    }
+  }
+  const unit = camera.scale;
+  const visible = (n: IndexedTreeNode) => {
+    const x = n.x * unit + camera.x, y = n.y * unit + camera.y;
+    return x > -40 && x < width + 40 && y > -40 && y < height + 40;
+  };
+  ctx.lineWidth = Math.max(.45, unit * 14);
+  const visibleIds = new Set(nodes.map(node => node.id));
+  for (const node of nodes) {
+    if (!visible(node) || node.type === 'masteryMarker') continue;
+    const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
+    for (const id of node.links) {
+      const other = nodeMap.get(id);
+      if (!visibleIds.has(id) || !other || other.id < node.id || !visible(other) || other.type === 'masteryMarker') continue;
+      const onPath = allocated.has(node.id) && allocated.has(id);
+      const onPreview = preview.has(node.id) && preview.has(id);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
+      ctx.strokeStyle = onPreview ? '#f2d28e' : onPath ? '#d4ac70' : '#6c6455'; ctx.globalAlpha = onPreview ? 1 : onPath ? .95 : .55; ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  for (const node of nodes) {
+    if (!visible(node) || node.type === 'masteryMarker') continue;
+    const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
+    const minSize = node.isKeystone ? 5 : node.isNotable ? 3.5 : node.type === 'classStart' ? 6 : 2.1;
+    const worldSize = node.isKeystone ? 145 : node.isNotable ? 125 : node.isJewelSocket ? 110 : node.type === 'classStart' ? 210 : 82;
+    const size = Math.max(minSize, worldSize * unit);
+    const keyType = node.isKeystone ? 'keystone' : node.isNotable ? 'notable' : 'normal';
+    const state = allocated.has(node.id) ? 'Active' : 'Inactive';
+    const icon = unit > .065 ? sprites?.('skills', `${keyType}${state}:${node.icon ?? ''}`) ??
+      sprites?.('skills', `normal${state}:${node.icon ?? ''}`) : undefined;
+    const frameKey = node.isKeystone ? `KeystoneFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
+      node.isNotable ? `NotableFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
+      `PSSkillFrame${allocated.has(node.id) ? 'Active' : reachable.has(node.id) ? 'Highlighted' : ''}`;
+    const frame = unit > .065 ? sprites?.('frame', frameKey) : undefined;
+    const draw = (sprite: NonNullable<ReturnType<Poe2SpriteLookup>>, s = size) =>
+      ctx.drawImage(sprite.image, sprite.rect.x, sprite.rect.y, sprite.rect.w, sprite.rect.h, x - s / 2, y - s / 2, s, s);
+    if (unit <= .065) {
+      ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+      ctx.fillStyle = allocated.has(node.id) ? '#e3bd7c' : node.isKeystone ? '#b99358' : node.isNotable ? '#9e8b6a' : '#756d5f';
+      ctx.fill();
+    if (selected === node.id || highlighted.has(node.id) || preview.has(node.id)) {
+        ctx.beginPath(); ctx.arc(x, y, size / 2 + (selected === node.id ? 3 : 1.5), 0, Math.PI * 2);
+        ctx.strokeStyle = selected === node.id ? '#fff' : preview.has(node.id) ? '#f2d28e' : '#f7e1ab'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      continue;
+    }
+    if (node.isJewelSocket) {
+      const jewel = sprites?.('jewel', `JewelFrame${allocated.has(node.id) ? 'Allocated' : 'Unallocated'}`);
+      if (jewel) draw(jewel);
+    } else if (icon) draw(icon, size * .68);
+    if (frame) draw(frame, size);
+    else { ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2); ctx.fillStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.fill(); }
+    if (preview.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = '#f2d28e'; ctx.lineWidth = 2; ctx.stroke(); }
+    else if (highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = '#f7e1ab'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (selected === node.id) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 6, 0, Math.PI * 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+}

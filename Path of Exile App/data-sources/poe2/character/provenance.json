@@ -1,0 +1,48 @@
+{
+  "sourceId": "repoe-poe2-character",
+  "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "version": "1.0.0.2.8",
+  "retrievedOn": "2026-12-12",
+  "sourceUrl": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
+  "attribution": "RePoE PoE2 data by repoe-fork; Path of Exile game data and artwork are owned by Grinding Gear Games.",
+  "license": "The pinned data archive contains no LICENSE or NOTICE file. The RePoE code license does not grant a license to GGG game data or artwork.",
+  "inputs": [
+    {
+      "path": "data-sources/poe2/character/characters.json",
+      "sha256": "2A568112B0F5B0BA341AFD97A135820B5DD5B570DFCFCBF94A2561D09C56A221"
+    },
+    {
+      "path": "data-sources/poe2/character/ascendancies.json",
+      "sha256": "CCE5479E6EDC635B36A064E481600F225F32D99A051B315773F1E45A933F506C"
+    },
+    {
+      "path": "renderer/public/poe2/tree/tree.json",
+      "sha256": "4E49DF367F07CE14B3F93033BDF29A10A08B4363C5BCFD9B6C68A3EB8DBC9552",
+      "sourceId": "grindinggear-poe2-skilltree-export"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "renderer/public/poe2/character/classes.json",
+      "sha256": "D618C30330697C5F019EC4212BAC9084A912E773612429DEC2E7A24359B48908"
+    },
+    {
+      "path": "data-sources/poe2/character/import-report.json",
+      "sha256": "4553D79BD9FA875BEC69213DD311DD3F72460813DC37EAE0C1321BBB98321ABF"
+    }
+  ],
+  "generator": {
+    "path": "scripts/poe2-character-import.mjs",
+    "version": "1.0.0"
+  },
+  "normalization": [
+    "Class base attributes, starting life/mana, description, and unarmed values come from the pinned RePoE characters.json.",
+    "Selectable class and ascendancy names, tree start indices, and IDs come from the pinned official PoE2 tree export through its normalized local output.",
+    "Only the 10 classes released by PoE 2 version 1.0.0 Hotfix 9 are selectable; Marauder and Templar are retained in exclusions as future/unused records.",
+    "Ascendancy IDs tagged [DNT-UNUSED] by RePoE are excluded from selection.",
+    "Class portraits fall back to the corresponding genuine official-tree class background WebP when a separate portrait binary is absent; upstream path metadata never triggers a remote request."
+  ],
+  "unresolved": [
+    "The pinned RePoE snapshot does not contain a LICENSE or NOTICE file. RePoE software licensing does not establish rights to GGG game art; artwork redistribution remains unverified."
+  ]
+}

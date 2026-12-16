@@ -1,0 +1,2268 @@
+{
+  "game": "poe2",
+  "patch": "1.0.0 Hotfix 9",
+  "snapshotVersion": "poe2-1.0.0-hotfix9",
+  "sourceId": "repoe-fork/poe2",
+  "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "sourceVersion": "1.0.0.2.8",
+  "sourceUrl": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
+  "retrievedOn": "2026-12-12",
+  "license": "Game data and art © Grinding Gear Games. The RePoE tool license does not transfer rights to game assets.",
+  "generator": {
+    "path": "scripts/poe2-crafting-art.mjs",
+    "version": 2
+  },
+  "inputs": [
+    {
+      "path": "../items/raw/base_items.json",
+      "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
+    },
+    {
+      "path": "raw/currency/37a593b56800e825a06ec757.webp",
+      "sha256": "37a593b56800e825a06ec7579186f9222f4de5a3e93cc4291c4c7e34bdcca0b1"
+    },
+    {
+      "path": "raw/currency/d0365b0016112908ba4fec56.webp",
+      "sha256": "d0365b0016112908ba4fec56789d7e0a148a563cdd769fcb0be41050e22fe453"
+    },
+    {
+      "path": "raw/currency/321fd9c28e3f66b85d0cdc4d.webp",
+      "sha256": "321fd9c28e3f66b85d0cdc4d424710b54bd49efdbe1aee32bd546476f5d89b88"
+    },
+    {
+      "path": "raw/currency/b97a2facea29264b3baf7081.webp",
+      "sha256": "b97a2facea29264b3baf7081cd90a242637247a10323bca13abc7aa62b103357"
+    },
+    {
+      "path": "raw/currency/6af0a0b7f0422968f84a17fa.webp",
+      "sha256": "6af0a0b7f0422968f84a17fab9c954f7a26c0a6ce744842e9c9edd621efecaf5"
+    },
+    {
+      "path": "raw/currency/a0446c6e8d15e73179668f9a.webp",
+      "sha256": "a0446c6e8d15e73179668f9a879f309fd8856f245b3d0101a4eb413d334133b3"
+    },
+    {
+      "path": "raw/currency/be4353043c1f1257bf781bd6.webp",
+      "sha256": "be4353043c1f1257bf781bd67528e93c8c6432c8f99becb2df460cd6aaa1da50"
+    },
+    {
+      "path": "raw/currency/ca2d84025bb704e3acf31207.webp",
+      "sha256": "ca2d84025bb704e3acf3120786c7ba14b79c825611884955bb0ffd9b2906f29e"
+    },
+    {
+      "path": "raw/currency/bcd10bb9ffb236990358138f.webp",
+      "sha256": "bcd10bb9ffb236990358138f81288af5fe01dcf76b0a465b919dc776a9d50ac2"
+    },
+    {
+      "path": "raw/currency/1388d3c48b22eb31eb181c78.webp",
+      "sha256": "1388d3c48b22eb31eb181c788528107b989839790d2035e6d07263ac0c00f9cb"
+    },
+    {
+      "path": "raw/currency/80484f3f03a25478e5462a0d.webp",
+      "sha256": "80484f3f03a25478e5462a0d1cb2c85471c79a0d2705bd0dd4136feee1c7ba27"
+    },
+    {
+      "path": "raw/currency/09a81e390ba6790287b328a5.webp",
+      "sha256": "09a81e390ba6790287b328a5f25fbca9f4a67fc1b5692ce9d7b61f775155836f"
+    },
+    {
+      "path": "raw/currency/artificer.webp",
+      "sha256": "c977610e2a026a52f81149f64538a0d2e4fe875939836c5a7755f809ffa6d777"
+    },
+    {
+      "path": "raw/currency/augmentation.webp",
+      "sha256": "61f82dec48fbf585fc7575b3cc17d63f2b971a52cfd147030a34ab08186a4942"
+    },
+    {
+      "path": "raw/currency/61f82dec48fbf585fc7575b3.webp",
+      "sha256": "61f82dec48fbf585fc7575b3cc17d63f2b971a52cfd147030a34ab08186a4942"
+    },
+    {
+      "path": "raw/currency/exalted.webp",
+      "sha256": "2d0436b6fb7e7c9f41ffaa634a697cde7bd8b43184b53c9ef574606913e7eb99"
+    },
+    {
+      "path": "raw/currency/2d0436b6fb7e7c9f41ffaa63.webp",
+      "sha256": "2d0436b6fb7e7c9f41ffaa634a697cde7bd8b43184b53c9ef574606913e7eb99"
+    },
+    {
+      "path": "raw/currency/7f9284b9dba9eb0a35d2273b.webp",
+      "sha256": "7f9284b9dba9eb0a35d2273b2d3b0c50f23707553396a4c65129f9ea92a9f449"
+    },
+    {
+      "path": "raw/currency/b79444752cb37c3c878fdcc9.webp",
+      "sha256": "b79444752cb37c3c878fdcc93233edc79fcc743f0c70cabe15e416b2eacd4504"
+    },
+    {
+      "path": "raw/currency/f50e2147e863b66bf1488dc9.webp",
+      "sha256": "f50e2147e863b66bf1488dc9b39a3090006374dfbb412640c12ff5dce878ef92"
+    },
+    {
+      "path": "raw/currency/98c39fcd83c93323e2835fe7.webp",
+      "sha256": "98c39fcd83c93323e2835fe7e65b9b0c029c7f21e73c1818e121daa93d688b3a"
+    },
+    {
+      "path": "raw/currency/348edd923a971c3979dc4e43.webp",
+      "sha256": "348edd923a971c3979dc4e4315d386db237fe3706a07667deb0e86df08f622b3"
+    },
+    {
+      "path": "raw/currency/7912c40184cb56ecbd899065.webp",
+      "sha256": "7912c40184cb56ecbd89906535608f384ba40a7f25209593f3ad9f33fc77beb4"
+    },
+    {
+      "path": "raw/currency/b911107a5c77554f43a2571d.webp",
+      "sha256": "b911107a5c77554f43a2571d6021f186bd185044fb7cf91e306da96041b266a7"
+    },
+    {
+      "path": "raw/currency/55b581fc0ab12729df79d698.webp",
+      "sha256": "55b581fc0ab12729df79d6983720127a2c1cd6c64c11e704a2c1b5e7d28a4643"
+    },
+    {
+      "path": "raw/currency/2cdd1cae9b77374be2d80b48.webp",
+      "sha256": "2cdd1cae9b77374be2d80b48e77daf72c755161040d88609b4f8987b756e3549"
+    },
+    {
+      "path": "raw/currency/8d8d780103ab9547a3b4a8c2.webp",
+      "sha256": "8d8d780103ab9547a3b4a8c2659f6cee97d6e0966b4ccc3cd69487893b086e22"
+    },
+    {
+      "path": "raw/currency/82260acf75258484d07d8d93.webp",
+      "sha256": "82260acf75258484d07d8d9392ea11f27a31c3504dd0a8b761c1d6082fda586e"
+    },
+    {
+      "path": "raw/currency/9c8714c55517e1213df83674.webp",
+      "sha256": "9c8714c55517e1213df836745637f9b14164e103dcaaeea4d3cfd684fe59f99d"
+    },
+    {
+      "path": "raw/currency/f9c6a1277d3c6acb555aa098.webp",
+      "sha256": "f9c6a1277d3c6acb555aa098ae42b21a1dfe93cd966099f39ac4c37947f5976f"
+    },
+    {
+      "path": "raw/currency/f855df4d71ddb109a8848000.webp",
+      "sha256": "f855df4d71ddb109a8848000d95f92f5642f4166b930e0506689c1da38d8f737"
+    },
+    {
+      "path": "raw/currency/61a19c93df77618ea4d71fa0.webp",
+      "sha256": "61a19c93df77618ea4d71fa0bd236bf4cc139f265e10cde4c3b42a06b076df71"
+    },
+    {
+      "path": "raw/currency/007a09d12d4a98dd5c02a29b.webp",
+      "sha256": "007a09d12d4a98dd5c02a29b192379a228ea179134a7dede0cd0def8bebebbe2"
+    },
+    {
+      "path": "raw/currency/41d054fbfadf48e9e12b1e30.webp",
+      "sha256": "41d054fbfadf48e9e12b1e306006e415463b166b9b731c8167b54cceedb08af3"
+    },
+    {
+      "path": "raw/currency/aa64ecc911e47412547b7b85.webp",
+      "sha256": "aa64ecc911e47412547b7b853f646a73b801e984f0b07c9c23ca5c35b57dfcba"
+    },
+    {
+      "path": "raw/currency/689b3a8b38eccd6febb6f355.webp",
+      "sha256": "689b3a8b38eccd6febb6f355352a0e500899c7ccd094c9cac683a34b93162425"
+    },
+    {
+      "path": "raw/currency/d7dc2f992852c228c0a6a210.webp",
+      "sha256": "d7dc2f992852c228c0a6a2100454c77a59106c372c6f76346dbf8cf7af498411"
+    },
+    {
+      "path": "raw/currency/4ec3fefbd686b3e22cd99607.webp",
+      "sha256": "4ec3fefbd686b3e22cd99607f7e2d1a8e92ee1143a9f2a300e5a049d86effb27"
+    },
+    {
+      "path": "raw/currency/111071f401248210a8b1b809.webp",
+      "sha256": "111071f401248210a8b1b8092e647cf1f2e605a4bde0ddfaf81a03defffe60e5"
+    },
+    {
+      "path": "raw/currency/86e9dfc17ae6a083fab51512.webp",
+      "sha256": "86e9dfc17ae6a083fab51512a0836e4f0119d74c02855634424d6a00aba8ed8e"
+    },
+    {
+      "path": "raw/currency/96e0d6334840bb2227d25407.webp",
+      "sha256": "96e0d6334840bb2227d25407e16fadc9ecc1f62468c0ba6c6ae8589e05cc0941"
+    },
+    {
+      "path": "raw/currency/acbed619d809ccab1a08b6fa.webp",
+      "sha256": "acbed619d809ccab1a08b6fa6b6433a39be4ae3a7aacbba79b1ff6e964cd8fe4"
+    },
+    {
+      "path": "raw/currency/179c1d2f8fc15bcc7c6e358a.webp",
+      "sha256": "179c1d2f8fc15bcc7c6e358ad84642ce474292fc9906ca24b05a94373bf7569a"
+    },
+    {
+      "path": "raw/currency/7c54655011859bdb6c9e2db0.webp",
+      "sha256": "7c54655011859bdb6c9e2db081f7acbfd57a54c4e92ce6387c439e0d536ddb48"
+    },
+    {
+      "path": "raw/currency/f77d003fe728d952fad59224.webp",
+      "sha256": "f77d003fe728d952fad592246fab7853bf00b51f721a4034a786662db42a3d32"
+    },
+    {
+      "path": "raw/currency/a3d719f19aa23f4f86c09c03.webp",
+      "sha256": "a3d719f19aa23f4f86c09c032422331f82722216a86635cf98f23d275c6bbbb5"
+    },
+    {
+      "path": "raw/currency/46fd21bfadb4ae087c6acbf3.webp",
+      "sha256": "46fd21bfadb4ae087c6acbf3e2f3cb29bf013ceeafbb43ab877a5537021c30a1"
+    },
+    {
+      "path": "raw/currency/e6abbe1418f4128caea84da8.webp",
+      "sha256": "e6abbe1418f4128caea84da8d3b090fb0a0f2981d344e828d2fa9eb83cec6523"
+    },
+    {
+      "path": "raw/currency/d0a41f45b7042ffd26b03e43.webp",
+      "sha256": "d0a41f45b7042ffd26b03e43ee577c7c90ddaaa4725ca64c2cfeac88bf1a4464"
+    },
+    {
+      "path": "raw/currency/3ec58dc64cc93a6fba219505.webp",
+      "sha256": "3ec58dc64cc93a6fba219505eec624e88f282b16a694f9be56a88f4720f53e3e"
+    },
+    {
+      "path": "raw/currency/772eaff5de670eacd806967b.webp",
+      "sha256": "772eaff5de670eacd806967b87b91176a471fab188e268ad80b8b131ed719797"
+    },
+    {
+      "path": "raw/currency/ede6b4f956954277b11ee0fb.webp",
+      "sha256": "ede6b4f956954277b11ee0fbbfed813d2225a6c81a8e2ba22cedcf1b104f2591"
+    },
+    {
+      "path": "raw/currency/69edf7d8dc5856061b6a2a85.webp",
+      "sha256": "69edf7d8dc5856061b6a2a858d157a44e4a89bc04edbc82b9a8f84e7cb78d7ad"
+    },
+    {
+      "path": "raw/currency/a3998e7545da7f6e306973bd.webp",
+      "sha256": "a3998e7545da7f6e306973bd14b4abfc89d9961745b516589ff5a0179cbd2faf"
+    },
+    {
+      "path": "raw/currency/40ce7394beca07a956856336.webp",
+      "sha256": "40ce7394beca07a9568563366ac6a098f27061c6858eed2964802d53c2917cce"
+    },
+    {
+      "path": "raw/currency/413cbf2a05cadf38168637f4.webp",
+      "sha256": "413cbf2a05cadf38168637f44904723b3495b0795467b810d488f7471d93d905"
+    },
+    {
+      "path": "raw/currency/986e49a26b15ae6a7938d977.webp",
+      "sha256": "986e49a26b15ae6a7938d977878cb03bf18876fc7b9cf34db4d3c747ed6ae805"
+    },
+    {
+      "path": "raw/currency/b50e904e8dd2516defbc34d5.webp",
+      "sha256": "b50e904e8dd2516defbc34d52d11a1cb7c1686531df52401027e0256e238a484"
+    },
+    {
+      "path": "raw/currency/b1063a8bd1459129b157c819.webp",
+      "sha256": "b1063a8bd1459129b157c819002124b1fd856bab822a175c468a2344fe791087"
+    },
+    {
+      "path": "raw/currency/f7db8bd9f64794015465fc7f.webp",
+      "sha256": "f7db8bd9f64794015465fc7fc7caae8bcc440020d70a302ec150929024db578e"
+    },
+    {
+      "path": "raw/currency/19afa4e29d5ee225adb9b24d.webp",
+      "sha256": "19afa4e29d5ee225adb9b24def6770d297e3eb4f66ad95b983e780d330e5cc79"
+    },
+    {
+      "path": "raw/currency/e6c23e1538e115fe0d00d0b0.webp",
+      "sha256": "e6c23e1538e115fe0d00d0b019a522e3e4f02258adce5c7525476cd0c246240e"
+    },
+    {
+      "path": "raw/currency/a830dee431adf3bd265fc316.webp",
+      "sha256": "a830dee431adf3bd265fc3169490475164bddc9291184fb9eea0f684d2b847e7"
+    },
+    {
+      "path": "raw/currency/8a21a7089bb3d447b7289cd3.webp",
+      "sha256": "8a21a7089bb3d447b7289cd3d975446048ec86de830d005afb517c6bd47457b9"
+    },
+    {
+      "path": "raw/currency/9e30cc7ac211a3b8c22633f3.webp",
+      "sha256": "9e30cc7ac211a3b8c22633f3954d2c12804249d931ac44190158086d9d4ae8e3"
+    },
+    {
+      "path": "raw/currency/e5184009230dfb62e3108093.webp",
+      "sha256": "e5184009230dfb62e3108093ed15c2ede327eb7f88a4b035f07bed7f917836bd"
+    },
+    {
+      "path": "raw/currency/4e5436418e97a99e391df9f1.webp",
+      "sha256": "4e5436418e97a99e391df9f13e67618a5b48ce11216182a485a5b5dc90c08a4d"
+    },
+    {
+      "path": "raw/currency/bcc73718b461e734643bc9d7.webp",
+      "sha256": "bcc73718b461e734643bc9d7c4ebd48f380932118bf844ca8922778deb28dbe5"
+    },
+    {
+      "path": "raw/currency/52d91b65b45b14de25d1b45c.webp",
+      "sha256": "52d91b65b45b14de25d1b45ca7996b37afc951e5e22b817629273d765b465fc8"
+    },
+    {
+      "path": "raw/currency/85fe3bf355b7efc608fa126a.webp",
+      "sha256": "85fe3bf355b7efc608fa126a267724cbdf7ef621781442035696d84ae85990a4"
+    },
+    {
+      "path": "raw/currency/e93cc8c9fb9e4c59d153186b.webp",
+      "sha256": "e93cc8c9fb9e4c59d153186bc8a13e2b532d3825dd7823740def0eecb73a7fbe"
+    },
+    {
+      "path": "raw/currency/850506cd53323a97a689e668.webp",
+      "sha256": "850506cd53323a97a689e668598b9f008c5ab074b7e551dadff11fb4b98a3b71"
+    },
+    {
+      "path": "raw/currency/a0d5d705d51be377556ed480.webp",
+      "sha256": "a0d5d705d51be377556ed480894a214ec45008c7a0e1138a737daf463349c484"
+    },
+    {
+      "path": "raw/currency/02c59d5a97182ff82ea3bdfb.webp",
+      "sha256": "02c59d5a97182ff82ea3bdfb885c37ada0ad8db3f4e393e75963c119915e228e"
+    },
+    {
+      "path": "raw/currency/7785db5b71f756d9a3bc3603.webp",
+      "sha256": "7785db5b71f756d9a3bc360300aad4d76a881c60c33fff03bd1b1368e394c820"
+    },
+    {
+      "path": "raw/currency/2684ed2c95c8c4caf53a93b6.webp",
+      "sha256": "2684ed2c95c8c4caf53a93b691a01e5db0f7078275b5a7eeb43bd142683d90e0"
+    },
+    {
+      "path": "raw/currency/b9f5e5d626fcc713d74b5e5e.webp",
+      "sha256": "b9f5e5d626fcc713d74b5e5ee9c421a17eac24abe70067243865de3199c88451"
+    },
+    {
+      "path": "raw/currency/55bd1d4c1c84a34a3184a2da.webp",
+      "sha256": "55bd1d4c1c84a34a3184a2daee75708340c2b4688505cc11538bfa35efb1f4c0"
+    },
+    {
+      "path": "raw/currency/2f1ea1d807e4248c4ad2686f.webp",
+      "sha256": "2f1ea1d807e4248c4ad2686f3394a8350a49bdfba25da97a5b22d67d48297e22"
+    },
+    {
+      "path": "raw/currency/5512947debba16cfc892ea69.webp",
+      "sha256": "5512947debba16cfc892ea698d34231220e605cf4b1ce440d5cd3cc32ce67a82"
+    },
+    {
+      "path": "raw/currency/d50650a5fd430b4c6291a217.webp",
+      "sha256": "d50650a5fd430b4c6291a217b85e3e068f738618428c59b2e761c913aab538cd"
+    },
+    {
+      "path": "raw/currency/necrotic.webp",
+      "sha256": "76af18f798cc4a25d9c61785466202827cca4ab63690632059d2afd3da391b7f"
+    },
+    {
+      "path": "raw/currency/ce396debf662ca0ac93e1be9.webp",
+      "sha256": "ce396debf662ca0ac93e1be9936f9b6d02ff2ff68114af2ce7431d15c2a161a1"
+    },
+    {
+      "path": "raw/currency/a9654dc8cd47130094d327d0.webp",
+      "sha256": "a9654dc8cd47130094d327d0f522508f9cbaaa4afc97f870c8bae062b9bb9254"
+    },
+    {
+      "path": "raw/currency/f8ca1cab8229861f2a68721d.webp",
+      "sha256": "f8ca1cab8229861f2a68721d1c7382351e9aa1d74d3f55e03e7b0d6be45065fa"
+    },
+    {
+      "path": "raw/currency/9b75893db4b0e04f3cfcb98a.webp",
+      "sha256": "9b75893db4b0e04f3cfcb98a495349b406941e23343acf0825fc788756c4f42b"
+    },
+    {
+      "path": "raw/currency/a0c25b947c8cd8dcf7a34543.webp",
+      "sha256": "a0c25b947c8cd8dcf7a34543e3ea49305f55755d3d35bfbd7d7587e88500bf61"
+    },
+    {
+      "path": "raw/currency/01a8c41fd762a2136e2d4e99.webp",
+      "sha256": "01a8c41fd762a2136e2d4e99354e7591ce54baeb2a4d7bf879835980b7f6134f"
+    },
+    {
+      "path": "raw/currency/5e3dd6a98654f42d5ab7e211.webp",
+      "sha256": "5e3dd6a98654f42d5ab7e211fa9fb3b76db785b31653f8bcdc66f9349f025be2"
+    },
+    {
+      "path": "raw/currency/216ba7619aacfa40ab77851c.webp",
+      "sha256": "216ba7619aacfa40ab77851c3389ad703e9c77aa7306f6a6829d54d2dd033bca"
+    },
+    {
+      "path": "raw/currency/76bd80efa46b3d53997e1240.webp",
+      "sha256": "76bd80efa46b3d53997e1240cb8ac724f6b8683c21235ee79ca013a59b82dd55"
+    },
+    {
+      "path": "raw/currency/1b8202ff9481675c507a9202.webp",
+      "sha256": "1b8202ff9481675c507a9202d5e98c01c3a7b4e832f2ca6322f74c5543d8ecde"
+    },
+    {
+      "path": "raw/currency/0245eb3125254b261940580a.webp",
+      "sha256": "0245eb3125254b261940580a10a9d8522dd518cb59160b8e6aa25f979ee7c6f1"
+    },
+    {
+      "path": "raw/currency/662c7bc5d0b5dbf0abdb6785.webp",
+      "sha256": "662c7bc5d0b5dbf0abdb6785c8a6c1a5a5c68a53e20f9db299e3ff41c1e9623e"
+    },
+    {
+      "path": "raw/currency/refined-necrotic.webp",
+      "sha256": "253028a40a9f30a15ce7361d2b8247e7807a0b79ab0988223bf05761587dd235"
+    },
+    {
+      "path": "raw/currency/d5611eccfaea7ae9c1644168.webp",
+      "sha256": "d5611eccfaea7ae9c1644168a5d2ac076972732f12c283c5a4f982535df3439e"
+    },
+    {
+      "path": "raw/currency/86da8c8a84a4b4e900ec8b78.webp",
+      "sha256": "86da8c8a84a4b4e900ec8b78cae00a415174ee81909522d51b41b8d08a1e44db"
+    },
+    {
+      "path": "raw/currency/4412a2a4cf3355bc4a1a7308.webp",
+      "sha256": "4412a2a4cf3355bc4a1a7308ddbe30d6c2d8e54bb19414b9777688a5bdccbb6b"
+    },
+    {
+      "path": "raw/currency/aef48f231bb777ca315acee7.webp",
+      "sha256": "aef48f231bb777ca315acee746db69dac4b53c8e90fb44bd34d2cc01fe371749"
+    },
+    {
+      "path": "raw/currency/16c4830e6d5893c818b7b54c.webp",
+      "sha256": "16c4830e6d5893c818b7b54cd19d58506f4ec35e8e1eab104389c62994f77395"
+    },
+    {
+      "path": "raw/currency/2b3e06d282ef252d96da0dcf.webp",
+      "sha256": "2b3e06d282ef252d96da0dcf46673483be184d1d2f77828a7273a01493305d31"
+    },
+    {
+      "path": "raw/currency/e6e4f5f0878b2e269013f462.webp",
+      "sha256": "e6e4f5f0878b2e269013f46299f6f832e106c089c0b64fe541a815be0bbb6dc8"
+    },
+    {
+      "path": "raw/currency/3d38f2b4c16ad8750fe8d143.webp",
+      "sha256": "3d38f2b4c16ad8750fe8d143ecfbe8bdcf33fb06f544bde54e11044dc8ad7b2e"
+    },
+    {
+      "path": "raw/currency/06e0b0600d928559cec818e1.webp",
+      "sha256": "06e0b0600d928559cec818e10d1251278d4d09959c2adfce85a3a981a932cdb3"
+    },
+    {
+      "path": "raw/currency/823b6e78d736a1078d3f0fac.webp",
+      "sha256": "823b6e78d736a1078d3f0face8fbd538e3ba1aee3487284d9d643664afd5f2a0"
+    },
+    {
+      "path": "raw/currency/ffa33b73aa0c6ea426983354.webp",
+      "sha256": "ffa33b73aa0c6ea426983354f4ac72bcac00e5797fc7e9843988b8a88e195eca"
+    },
+    {
+      "path": "raw/currency/f26770b091625cf48b6efcf9.webp",
+      "sha256": "f26770b091625cf48b6efcf91e99a373295871650ca2c858ab9485a828848796"
+    },
+    {
+      "path": "raw/currency/f93995bc235b37e3c3a0dcc4.webp",
+      "sha256": "f93995bc235b37e3c3a0dcc437e71008d6558266892ed1b3cae4611e94508973"
+    },
+    {
+      "path": "raw/currency/7b1b5cb8dfe48412667a3b27.webp",
+      "sha256": "7b1b5cb8dfe48412667a3b277cb3f9d8ff2a0af749f719f83748160e854eb919"
+    },
+    {
+      "path": "raw/currency/088f5bd72949599331fb1b44.webp",
+      "sha256": "088f5bd72949599331fb1b444b8d3e18a132f9d0fed71aae6ba1a34b1048ea92"
+    },
+    {
+      "path": "raw/currency/936f61fa9674edb66f6d253b.webp",
+      "sha256": "936f61fa9674edb66f6d253bbd94670a8a3e578371e82e136d4b9445aae656be"
+    },
+    {
+      "path": "raw/currency/7552f7e00cdc47100a183482.webp",
+      "sha256": "7552f7e00cdc47100a183482512758b60ebd7586c865e9ab66930948bd7603e7"
+    },
+    {
+      "path": "raw/currency/9d80c33b77a50e0c64e2bf77.webp",
+      "sha256": "9d80c33b77a50e0c64e2bf775a0b08de4ee91567623115ca137b3d6cf311e5af"
+    },
+    {
+      "path": "raw/currency/2391ccea626aaa98b41452b9.webp",
+      "sha256": "2391ccea626aaa98b41452b9cee9497ade08a68715bc17ce7161cc1f8ab0a620"
+    },
+    {
+      "path": "raw/currency/f84db2f5a6a9d56ed159a382.webp",
+      "sha256": "f84db2f5a6a9d56ed159a382c2bb93696128f77b0bcfa1c21a3461238b441943"
+    },
+    {
+      "path": "raw/currency/63cd2414deddda05c29c8a8f.webp",
+      "sha256": "63cd2414deddda05c29c8a8f6a9386537b7c3da949b1427a01a5e1c1ed4c0548"
+    },
+    {
+      "path": "raw/currency/031b5d91e3f8ca385802fa29.webp",
+      "sha256": "031b5d91e3f8ca385802fa290fba5737235064ed633e0243f8d4740cf34b7a3c"
+    },
+    {
+      "path": "raw/currency/divine.webp",
+      "sha256": "d194893d3633cea67f8b71410796bf3e383ef109df94b5ddda18e72d2c3ee002"
+    },
+    {
+      "path": "raw/currency/8507d25ba3e2940437993b92.webp",
+      "sha256": "8507d25ba3e2940437993b924af81ad5bd9dafe2471d816fdaecc967d3eee2c4"
+    },
+    {
+      "path": "raw/currency/f19ed27a3cbb1fbd427b79d8.webp",
+      "sha256": "f19ed27a3cbb1fbd427b79d81e2f4261d2aaa323a55d343c4c91d754b154b934"
+    },
+    {
+      "path": "raw/currency/e673f346c0c0eee796328f6d.webp",
+      "sha256": "e673f346c0c0eee796328f6d622e8eba9e8e2950407d339b38e9926a88183f06"
+    },
+    {
+      "path": "raw/currency/0d9898c3fef15be18250367c.webp",
+      "sha256": "0d9898c3fef15be18250367ca564abc7f1f3853e9936ced421709fab8f658703"
+    },
+    {
+      "path": "raw/currency/00d2f5d74bb83452a557c40b.webp",
+      "sha256": "00d2f5d74bb83452a557c40be7826b2355f86e32ac2225a4d8a20c7590e9da6b"
+    },
+    {
+      "path": "raw/currency/df8bccb60960e97fff3466dd.webp",
+      "sha256": "df8bccb60960e97fff3466ddd7b338dec8b566f56a5285fdb2a15c9cb5c8081c"
+    },
+    {
+      "path": "raw/currency/e992ddf56f99648538d779ef.webp",
+      "sha256": "e992ddf56f99648538d779ef3ffc78325f2b5a149cf3719d316ff1a1a913bec0"
+    },
+    {
+      "path": "raw/currency/2698b246bf526e475a058621.webp",
+      "sha256": "2698b246bf526e475a058621f4667885c2fdac94a9d6ae3b66cea28d78f78e06"
+    },
+    {
+      "path": "raw/currency/b646af18311ced4b22d3a797.webp",
+      "sha256": "b646af18311ced4b22d3a797a16c5e0682c6b1b0342b2e3b010f7b13aaa1ce7f"
+    },
+    {
+      "path": "raw/currency/377d1f675b7a47850dcc1bf2.webp",
+      "sha256": "377d1f675b7a47850dcc1bf203c16d150a5e8ab61a7a83992cb059ccfa709f23"
+    },
+    {
+      "path": "raw/currency/d0493836ff56bf52a81a0148.webp",
+      "sha256": "d0493836ff56bf52a81a01488e43e44f70e048baa8855a100b884099847e457a"
+    },
+    {
+      "path": "raw/currency/23608b475d9b0f1aae1cede8.webp",
+      "sha256": "23608b475d9b0f1aae1cede8469e6039209356f91d67608e391fb07fbb8b55e6"
+    },
+    {
+      "path": "raw/currency/9d5ec03e22e344a3aaf449c2.webp",
+      "sha256": "9d5ec03e22e344a3aaf449c2f0f2a404b1ccd78e87670659760acbff7cb15ffd"
+    },
+    {
+      "path": "raw/currency/dea16237ddd49660abb460ae.webp",
+      "sha256": "dea16237ddd49660abb460ae2534b23bdc751a82fae645b2bab31c9fc09840c2"
+    },
+    {
+      "path": "raw/currency/2cae831da94fb08a12bae93b.webp",
+      "sha256": "2cae831da94fb08a12bae93bf38417b1b22c6beb70d77c4e0f272f464424d4db"
+    },
+    {
+      "path": "raw/currency/8b176bde6e9f2e1f74141cc4.webp",
+      "sha256": "8b176bde6e9f2e1f74141cc49e0590e99e2ab19778d8049e252ae81c9013e1a9"
+    },
+    {
+      "path": "raw/currency/7e081e31f7655ac649543de5.webp",
+      "sha256": "7e081e31f7655ac649543de504d505aa3061c06f432c301f7a590796bc350cf2"
+    },
+    {
+      "path": "raw/currency/259743cac067b93b4fbbf03d.webp",
+      "sha256": "259743cac067b93b4fbbf03db508e6f6b86d60dc3316c344aaea6a58a9ac3111"
+    },
+    {
+      "path": "raw/currency/d0d91ae01659d2ebab794eb6.webp",
+      "sha256": "d0d91ae01659d2ebab794eb67217369064f57991772a57c032e9637e97d916a7"
+    },
+    {
+      "path": "raw/currency/annulment.webp",
+      "sha256": "fa52c26477d75c5d5fdd6315e538b1dd4cb63ac2a22f4000fa709d4423eccf0d"
+    },
+    {
+      "path": "raw/currency/chaos.webp",
+      "sha256": "3ef5025b0a6bf05b82394a1eff1f7d2d2c1a37940dbb704660e391e347624873"
+    },
+    {
+      "path": "raw/currency/3ef5025b0a6bf05b82394a1e.webp",
+      "sha256": "3ef5025b0a6bf05b82394a1eff1f7d2d2c1a37940dbb704660e391e347624873"
+    },
+    {
+      "path": "raw/currency/regal.webp",
+      "sha256": "945fa914f489fc4160343f3daf913fb82123b46fcba95d847100b3a9418c75fe"
+    },
+    {
+      "path": "raw/currency/945fa914f489fc4160343f3d.webp",
+      "sha256": "945fa914f489fc4160343f3daf913fb82123b46fcba95d847100b3a9418c75fe"
+    },
+    {
+      "path": "raw/currency/54f71e029bfd27a8a9917453.webp",
+      "sha256": "54f71e029bfd27a8a9917453b6b3a6e40dea2313bb0aa011f54710ad4ac9cb91"
+    },
+    {
+      "path": "raw/currency/transmutation.webp",
+      "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
+    },
+    {
+      "path": "raw/currency/e9b716ee6179935f5a0e76a1.webp",
+      "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
+    },
+    {
+      "path": "raw/currency/alchemy.webp",
+      "sha256": "5e5e0baa6ed0b97b98c8415b7cc76bc352555f1223803b11fb552fb8d6080e4b"
+    },
+    {
+      "path": "raw/currency/77825026978e17a6eff3b74e.webp",
+      "sha256": "77825026978e17a6eff3b74e4969ec799f42741a1dbf2817ca7e3309dbfcdb11"
+    },
+    {
+      "path": "raw/currency/3b4174f0f50de860f051857a.webp",
+      "sha256": "3b4174f0f50de860f051857a25f2fad43159a69c2de0488d6f302cdfb57e0de3"
+    },
+    {
+      "path": "raw/currency/ad08648fe2759e2dfe147e98.webp",
+      "sha256": "ad08648fe2759e2dfe147e98066f1c33c89925c71fcc400d5da59eb3156b7d15"
+    },
+    {
+      "path": "raw/currency/e89cf364a32b4391cf3a7fc6.webp",
+      "sha256": "e89cf364a32b4391cf3a7fc65ab0509f0a0c9a78643eb38650b02a53c7335d95"
+    },
+    {
+      "path": "raw/currency/06b972973f87b09c04c79aca.webp",
+      "sha256": "06b972973f87b09c04c79aca593bd8fa05065bb8f161f009d827631058c88e60"
+    },
+    {
+      "path": "raw/currency/1e7e6ad69eee761692a5ce71.webp",
+      "sha256": "1e7e6ad69eee761692a5ce71f929e267253ac1d9f6b807d48b1152501a604b54"
+    },
+    {
+      "path": "raw/currency/b8e442c5bffaf0f10b35d9b6.webp",
+      "sha256": "b8e442c5bffaf0f10b35d9b65ba094bd58a85934b5704e3f7de38b771dd12146"
+    },
+    {
+      "path": "raw/currency/beb2adf9ff5d9b37e83a7a6f.webp",
+      "sha256": "beb2adf9ff5d9b37e83a7a6f3f7c2af8f29adf86d46f8e4c468da00c0364f41d"
+    },
+    {
+      "path": "raw/currency/f738ba2286166c1890a9e896.webp",
+      "sha256": "f738ba2286166c1890a9e896805d5211e4c5f2f45e7308f6dd69291e8f0d03c6"
+    },
+    {
+      "path": "raw/currency/d0a7cf736ec33bf438e8f235.webp",
+      "sha256": "d0a7cf736ec33bf438e8f23585d0f0913ea9dbd9c2e5425c3664f210e31ef6ad"
+    },
+    {
+      "path": "raw/currency/bbbce2fb9ecdbde52ee77601.webp",
+      "sha256": "bbbce2fb9ecdbde52ee77601817e41832e8e1b3dae7198f14582dfd87f4c54b1"
+    },
+    {
+      "path": "raw/currency/185b5f0caee422939026c2a0.webp",
+      "sha256": "185b5f0caee422939026c2a02116ae516a8c68f50bb43767139f230cab4430ec"
+    },
+    {
+      "path": "raw/currency/3d1f7c4c89847309c5429f5f.webp",
+      "sha256": "3d1f7c4c89847309c5429f5f92b946a41ba4820a8588db7315e55e18575b15d8"
+    },
+    {
+      "path": "raw/currency/5f0a45815403e97511548832.webp",
+      "sha256": "5f0a45815403e975115488328f3ad3f4d2e7e97154eca1469540913603623f6f"
+    },
+    {
+      "path": "raw/currency/f31d85f487826ebdb351a4d8.webp",
+      "sha256": "f31d85f487826ebdb351a4d8bb71850bc1cbdef88f5050d3df7e72a291018144"
+    },
+    {
+      "path": "raw/currency/97649346a764abfeca0ec5e7.webp",
+      "sha256": "97649346a764abfeca0ec5e7f688e6a09ddef60f897cf9d7700c922817d4ef52"
+    },
+    {
+      "path": "raw/currency/582b4700c9a235fb3855b711.webp",
+      "sha256": "582b4700c9a235fb3855b711e8e267cb79b3a011678f03d3011d3d77825a388b"
+    },
+    {
+      "path": "raw/currency/41251446be167bd83e80fe1b.webp",
+      "sha256": "41251446be167bd83e80fe1b977bc4de971e34190b6aa9112f34c9b840ab82a6"
+    },
+    {
+      "path": "raw/currency/49ab2b88d2e9e1033304466a.webp",
+      "sha256": "49ab2b88d2e9e1033304466abe816e9652430a1ed8f2f2d413a55e6708a11340"
+    },
+    {
+      "path": "raw/currency/1802c439c4be1efa227e1228.webp",
+      "sha256": "1802c439c4be1efa227e12289af65804d12ca6a3372723cb8e468317dbb798ba"
+    },
+    {
+      "path": "raw/currency/b822cc0e96d5eedf093269f4.webp",
+      "sha256": "b822cc0e96d5eedf093269f4b07302695820406d044187f1152686096b329cbe"
+    },
+    {
+      "path": "raw/currency/636862726d02ed622c3072d0.webp",
+      "sha256": "636862726d02ed622c3072d01f43c25f097cb23bc391624b03a44207566d3979"
+    },
+    {
+      "path": "raw/currency/ee615c28ce925b5c4dd4d8e0.webp",
+      "sha256": "ee615c28ce925b5c4dd4d8e004cca14b713e6f516e2fbadeaa54f97f6098d570"
+    },
+    {
+      "path": "raw/currency/3e351a5de54efd157874e32c.webp",
+      "sha256": "3e351a5de54efd157874e32c626272c642fb560a5bba5666d0f715041d36266f"
+    },
+    {
+      "path": "raw/currency/eef48a51503fd6d7017ab974.webp",
+      "sha256": "eef48a51503fd6d7017ab974a3e708326687508ee3780c1cacb8206bc29e10cc"
+    },
+    {
+      "path": "raw/currency/ae5bbb751116e963e5056b9c.webp",
+      "sha256": "ae5bbb751116e963e5056b9c72a08d96b3a607fa9d464258a2dba8d2d429eebd"
+    },
+    {
+      "path": "raw/currency/557bfedbcca414228f9953ab.webp",
+      "sha256": "557bfedbcca414228f9953ab55d6b8d7610e05d4b58e45312a00fef49d83b641"
+    },
+    {
+      "path": "raw/currency/f4bd144f08a1c93df7c74298.webp",
+      "sha256": "f4bd144f08a1c93df7c7429800b439ff0643f7a33c78d8435a711c5e16d7bb3f"
+    },
+    {
+      "path": "raw/currency/9fbaccf6190a0c8f32b19b7c.webp",
+      "sha256": "9fbaccf6190a0c8f32b19b7cb817dd2c9ad77348e00c9a59ef434191c8422527"
+    },
+    {
+      "path": "raw/currency/8a9dbc41eeb0dedd3248e292.webp",
+      "sha256": "8a9dbc41eeb0dedd3248e2924e9fae28d78ef209e54263995f8be56884d8ad87"
+    },
+    {
+      "path": "raw/currency/33d07842e00b54bd26f71e7a.webp",
+      "sha256": "33d07842e00b54bd26f71e7a7bf68ed400ef22d506c6aae687e4063426f17079"
+    },
+    {
+      "path": "raw/currency/f27df47dcd9587c8a036aa2c.webp",
+      "sha256": "f27df47dcd9587c8a036aa2c6a89e769a60395589029af4b1c19932b2be0b217"
+    },
+    {
+      "path": "raw/currency/1193489107a8f8f0ccde5888.webp",
+      "sha256": "1193489107a8f8f0ccde58884e30b055dddb6ef5a134d38ce0c490a1f29ee33d"
+    },
+    {
+      "path": "raw/currency/57036dfeed6d3aa96da9e594.webp",
+      "sha256": "57036dfeed6d3aa96da9e5947d3066e7ac9893c7c09dd5349dcbfc4ca97f5e7a"
+    },
+    {
+      "path": "raw/currency/a6682581a003d38314995469.webp",
+      "sha256": "a6682581a003d38314995469a38f98135a2ec1efc1c9d7b0af76747f8201121d"
+    },
+    {
+      "path": "raw/currency/8a8b597fb3e52e96b74b3e79.webp",
+      "sha256": "8a8b597fb3e52e96b74b3e7909cbb3de39d336dfe0e7aa4e0b9b5f75c73e1214"
+    },
+    {
+      "path": "raw/currency/955a3663e74b2e63bb03f654.webp",
+      "sha256": "955a3663e74b2e63bb03f654ae4b68e7a4e2bf6f72737fed62d56d16fcb90305"
+    }
+  ],
+  "outputs": [
+    "renderer/public/poe2/currency/catalog.json",
+    "renderer/public/poe2/crafting/currency/37a593b56800e825a06ec757.webp",
+    "renderer/public/poe2/crafting/currency/d0365b0016112908ba4fec56.webp",
+    "renderer/public/poe2/crafting/currency/321fd9c28e3f66b85d0cdc4d.webp",
+    "renderer/public/poe2/crafting/currency/b97a2facea29264b3baf7081.webp",
+    "renderer/public/poe2/crafting/currency/6af0a0b7f0422968f84a17fa.webp",
+    "renderer/public/poe2/crafting/currency/a0446c6e8d15e73179668f9a.webp",
+    "renderer/public/poe2/crafting/currency/be4353043c1f1257bf781bd6.webp",
+    "renderer/public/poe2/crafting/currency/ca2d84025bb704e3acf31207.webp",
+    "renderer/public/poe2/crafting/currency/bcd10bb9ffb236990358138f.webp",
+    "renderer/public/poe2/crafting/currency/1388d3c48b22eb31eb181c78.webp",
+    "renderer/public/poe2/crafting/currency/80484f3f03a25478e5462a0d.webp",
+    "renderer/public/poe2/crafting/currency/09a81e390ba6790287b328a5.webp",
+    "renderer/public/poe2/crafting/currency/artificer.webp",
+    "renderer/public/poe2/crafting/currency/augmentation.webp",
+    "renderer/public/poe2/crafting/currency/61f82dec48fbf585fc7575b3.webp",
+    "renderer/public/poe2/crafting/currency/exalted.webp",
+    "renderer/public/poe2/crafting/currency/2d0436b6fb7e7c9f41ffaa63.webp",
+    "renderer/public/poe2/crafting/currency/7f9284b9dba9eb0a35d2273b.webp",
+    "renderer/public/poe2/crafting/currency/b79444752cb37c3c878fdcc9.webp",
+    "renderer/public/poe2/crafting/currency/f50e2147e863b66bf1488dc9.webp",
+    "renderer/public/poe2/crafting/currency/98c39fcd83c93323e2835fe7.webp",
+    "renderer/public/poe2/crafting/currency/348edd923a971c3979dc4e43.webp",
+    "renderer/public/poe2/crafting/currency/7912c40184cb56ecbd899065.webp",
+    "renderer/public/poe2/crafting/currency/b911107a5c77554f43a2571d.webp",
+    "renderer/public/poe2/crafting/currency/55b581fc0ab12729df79d698.webp",
+    "renderer/public/poe2/crafting/currency/2cdd1cae9b77374be2d80b48.webp",
+    "renderer/public/poe2/crafting/currency/8d8d780103ab9547a3b4a8c2.webp",
+    "renderer/public/poe2/crafting/currency/82260acf75258484d07d8d93.webp",
+    "renderer/public/poe2/crafting/currency/9c8714c55517e1213df83674.webp",
+    "renderer/public/poe2/crafting/currency/f9c6a1277d3c6acb555aa098.webp",
+    "renderer/public/poe2/crafting/currency/f855df4d71ddb109a8848000.webp",
+    "renderer/public/poe2/crafting/currency/61a19c93df77618ea4d71fa0.webp",
+    "renderer/public/poe2/crafting/currency/007a09d12d4a98dd5c02a29b.webp",
+    "renderer/public/poe2/crafting/currency/41d054fbfadf48e9e12b1e30.webp",
+    "renderer/public/poe2/crafting/currency/aa64ecc911e47412547b7b85.webp",
+    "renderer/public/poe2/crafting/currency/689b3a8b38eccd6febb6f355.webp",
+    "renderer/public/poe2/crafting/currency/d7dc2f992852c228c0a6a210.webp",
+    "renderer/public/poe2/crafting/currency/4ec3fefbd686b3e22cd99607.webp",
+    "renderer/public/poe2/crafting/currency/111071f401248210a8b1b809.webp",
+    "renderer/public/poe2/crafting/currency/86e9dfc17ae6a083fab51512.webp",
+    "renderer/public/poe2/crafting/currency/96e0d6334840bb2227d25407.webp",
+    "renderer/public/poe2/crafting/currency/acbed619d809ccab1a08b6fa.webp",
+    "renderer/public/poe2/crafting/currency/179c1d2f8fc15bcc7c6e358a.webp",
+    "renderer/public/poe2/crafting/currency/7c54655011859bdb6c9e2db0.webp",
+    "renderer/public/poe2/crafting/currency/f77d003fe728d952fad59224.webp",
+    "renderer/public/poe2/crafting/currency/a3d719f19aa23f4f86c09c03.webp",
+    "renderer/public/poe2/crafting/currency/46fd21bfadb4ae087c6acbf3.webp",
+    "renderer/public/poe2/crafting/currency/e6abbe1418f4128caea84da8.webp",
+    "renderer/public/poe2/crafting/currency/d0a41f45b7042ffd26b03e43.webp",
+    "renderer/public/poe2/crafting/currency/3ec58dc64cc93a6fba219505.webp",
+    "renderer/public/poe2/crafting/currency/772eaff5de670eacd806967b.webp",
+    "renderer/public/poe2/crafting/currency/ede6b4f956954277b11ee0fb.webp",
+    "renderer/public/poe2/crafting/currency/69edf7d8dc5856061b6a2a85.webp",
+    "renderer/public/poe2/crafting/currency/a3998e7545da7f6e306973bd.webp",
+    "renderer/public/poe2/crafting/currency/40ce7394beca07a956856336.webp",
+    "renderer/public/poe2/crafting/currency/413cbf2a05cadf38168637f4.webp",
+    "renderer/public/poe2/crafting/currency/986e49a26b15ae6a7938d977.webp",
+    "renderer/public/poe2/crafting/currency/b50e904e8dd2516defbc34d5.webp",
+    "renderer/public/poe2/crafting/currency/b1063a8bd1459129b157c819.webp",
+    "renderer/public/poe2/crafting/currency/f7db8bd9f64794015465fc7f.webp",
+    "renderer/public/poe2/crafting/currency/19afa4e29d5ee225adb9b24d.webp",
+    "renderer/public/poe2/crafting/currency/e6c23e1538e115fe0d00d0b0.webp",
+    "renderer/public/poe2/crafting/currency/a830dee431adf3bd265fc316.webp",
+    "renderer/public/poe2/crafting/currency/8a21a7089bb3d447b7289cd3.webp",
+    "renderer/public/poe2/crafting/currency/9e30cc7ac211a3b8c22633f3.webp",
+    "renderer/public/poe2/crafting/currency/e5184009230dfb62e3108093.webp",
+    "renderer/public/poe2/crafting/currency/4e5436418e97a99e391df9f1.webp",
+    "renderer/public/poe2/crafting/currency/bcc73718b461e734643bc9d7.webp",
+    "renderer/public/poe2/crafting/currency/52d91b65b45b14de25d1b45c.webp",
+    "renderer/public/poe2/crafting/currency/85fe3bf355b7efc608fa126a.webp",
+    "renderer/public/poe2/crafting/currency/e93cc8c9fb9e4c59d153186b.webp",
+    "renderer/public/poe2/crafting/currency/850506cd53323a97a689e668.webp",
+    "renderer/public/poe2/crafting/currency/a0d5d705d51be377556ed480.webp",
+    "renderer/public/poe2/crafting/currency/02c59d5a97182ff82ea3bdfb.webp",
+    "renderer/public/poe2/crafting/currency/7785db5b71f756d9a3bc3603.webp",
+    "renderer/public/poe2/crafting/currency/2684ed2c95c8c4caf53a93b6.webp",
+    "renderer/public/poe2/crafting/currency/b9f5e5d626fcc713d74b5e5e.webp",
+    "renderer/public/poe2/crafting/currency/55bd1d4c1c84a34a3184a2da.webp",
+    "renderer/public/poe2/crafting/currency/2f1ea1d807e4248c4ad2686f.webp",
+    "renderer/public/poe2/crafting/currency/5512947debba16cfc892ea69.webp",
+    "renderer/public/poe2/crafting/currency/d50650a5fd430b4c6291a217.webp",
+    "renderer/public/poe2/crafting/currency/necrotic.webp",
+    "renderer/public/poe2/crafting/currency/ce396debf662ca0ac93e1be9.webp",
+    "renderer/public/poe2/crafting/currency/a9654dc8cd47130094d327d0.webp",
+    "renderer/public/poe2/crafting/currency/f8ca1cab8229861f2a68721d.webp",
+    "renderer/public/poe2/crafting/currency/9b75893db4b0e04f3cfcb98a.webp",
+    "renderer/public/poe2/crafting/currency/a0c25b947c8cd8dcf7a34543.webp",
+    "renderer/public/poe2/crafting/currency/01a8c41fd762a2136e2d4e99.webp",
+    "renderer/public/poe2/crafting/currency/5e3dd6a98654f42d5ab7e211.webp",
+    "renderer/public/poe2/crafting/currency/216ba7619aacfa40ab77851c.webp",
+    "renderer/public/poe2/crafting/currency/76bd80efa46b3d53997e1240.webp",
+    "renderer/public/poe2/crafting/currency/1b8202ff9481675c507a9202.webp",
+    "renderer/public/poe2/crafting/currency/0245eb3125254b261940580a.webp",
+    "renderer/public/poe2/crafting/currency/662c7bc5d0b5dbf0abdb6785.webp",
+    "renderer/public/poe2/crafting/currency/refined-necrotic.webp",
+    "renderer/public/poe2/crafting/currency/d5611eccfaea7ae9c1644168.webp",
+    "renderer/public/poe2/crafting/currency/86da8c8a84a4b4e900ec8b78.webp",
+    "renderer/public/poe2/crafting/currency/4412a2a4cf3355bc4a1a7308.webp",
+    "renderer/public/poe2/crafting/currency/aef48f231bb777ca315acee7.webp",
+    "renderer/public/poe2/crafting/currency/16c4830e6d5893c818b7b54c.webp",
+    "renderer/public/poe2/crafting/currency/2b3e06d282ef252d96da0dcf.webp",
+    "renderer/public/poe2/crafting/currency/e6e4f5f0878b2e269013f462.webp",
+    "renderer/public/poe2/crafting/currency/3d38f2b4c16ad8750fe8d143.webp",
+    "renderer/public/poe2/crafting/currency/06e0b0600d928559cec818e1.webp",
+    "renderer/public/poe2/crafting/currency/823b6e78d736a1078d3f0fac.webp",
+    "renderer/public/poe2/crafting/currency/ffa33b73aa0c6ea426983354.webp",
+    "renderer/public/poe2/crafting/currency/f26770b091625cf48b6efcf9.webp",
+    "renderer/public/poe2/crafting/currency/f93995bc235b37e3c3a0dcc4.webp",
+    "renderer/public/poe2/crafting/currency/7b1b5cb8dfe48412667a3b27.webp",
+    "renderer/public/poe2/crafting/currency/088f5bd72949599331fb1b44.webp",
+    "renderer/public/poe2/crafting/currency/936f61fa9674edb66f6d253b.webp",
+    "renderer/public/poe2/crafting/currency/7552f7e00cdc47100a183482.webp",
+    "renderer/public/poe2/crafting/currency/9d80c33b77a50e0c64e2bf77.webp",
+    "renderer/public/poe2/crafting/currency/2391ccea626aaa98b41452b9.webp",
+    "renderer/public/poe2/crafting/currency/f84db2f5a6a9d56ed159a382.webp",
+    "renderer/public/poe2/crafting/currency/63cd2414deddda05c29c8a8f.webp",
+    "renderer/public/poe2/crafting/currency/031b5d91e3f8ca385802fa29.webp",
+    "renderer/public/poe2/crafting/currency/divine.webp",
+    "renderer/public/poe2/crafting/currency/8507d25ba3e2940437993b92.webp",
+    "renderer/public/poe2/crafting/currency/f19ed27a3cbb1fbd427b79d8.webp",
+    "renderer/public/poe2/crafting/currency/e673f346c0c0eee796328f6d.webp",
+    "renderer/public/poe2/crafting/currency/0d9898c3fef15be18250367c.webp",
+    "renderer/public/poe2/crafting/currency/00d2f5d74bb83452a557c40b.webp",
+    "renderer/public/poe2/crafting/currency/df8bccb60960e97fff3466dd.webp",
+    "renderer/public/poe2/crafting/currency/e992ddf56f99648538d779ef.webp",
+    "renderer/public/poe2/crafting/currency/2698b246bf526e475a058621.webp",
+    "renderer/public/poe2/crafting/currency/b646af18311ced4b22d3a797.webp",
+    "renderer/public/poe2/crafting/currency/377d1f675b7a47850dcc1bf2.webp",
+    "renderer/public/poe2/crafting/currency/d0493836ff56bf52a81a0148.webp",
+    "renderer/public/poe2/crafting/currency/23608b475d9b0f1aae1cede8.webp",
+    "renderer/public/poe2/crafting/currency/9d5ec03e22e344a3aaf449c2.webp",
+    "renderer/public/poe2/crafting/currency/dea16237ddd49660abb460ae.webp",
+    "renderer/public/poe2/crafting/currency/2cae831da94fb08a12bae93b.webp",
+    "renderer/public/poe2/crafting/currency/8b176bde6e9f2e1f74141cc4.webp",
+    "renderer/public/poe2/crafting/currency/7e081e31f7655ac649543de5.webp",
+    "renderer/public/poe2/crafting/currency/259743cac067b93b4fbbf03d.webp",
+    "renderer/public/poe2/crafting/currency/d0d91ae01659d2ebab794eb6.webp",
+    "renderer/public/poe2/crafting/currency/annulment.webp",
+    "renderer/public/poe2/crafting/currency/chaos.webp",
+    "renderer/public/poe2/crafting/currency/3ef5025b0a6bf05b82394a1e.webp",
+    "renderer/public/poe2/crafting/currency/regal.webp",
+    "renderer/public/poe2/crafting/currency/945fa914f489fc4160343f3d.webp",
+    "renderer/public/poe2/crafting/currency/54f71e029bfd27a8a9917453.webp",
+    "renderer/public/poe2/crafting/currency/transmutation.webp",
+    "renderer/public/poe2/crafting/currency/e9b716ee6179935f5a0e76a1.webp",
+    "renderer/public/poe2/crafting/currency/alchemy.webp",
+    "renderer/public/poe2/crafting/currency/77825026978e17a6eff3b74e.webp",
+    "renderer/public/poe2/crafting/currency/3b4174f0f50de860f051857a.webp",
+    "renderer/public/poe2/crafting/currency/ad08648fe2759e2dfe147e98.webp",
+    "renderer/public/poe2/crafting/currency/e89cf364a32b4391cf3a7fc6.webp",
+    "renderer/public/poe2/crafting/currency/06b972973f87b09c04c79aca.webp",
+    "renderer/public/poe2/crafting/currency/1e7e6ad69eee761692a5ce71.webp",
+    "renderer/public/poe2/crafting/currency/b8e442c5bffaf0f10b35d9b6.webp",
+    "renderer/public/poe2/crafting/currency/beb2adf9ff5d9b37e83a7a6f.webp",
+    "renderer/public/poe2/crafting/currency/f738ba2286166c1890a9e896.webp",
+    "renderer/public/poe2/crafting/currency/d0a7cf736ec33bf438e8f235.webp",
+    "renderer/public/poe2/crafting/currency/bbbce2fb9ecdbde52ee77601.webp",
+    "renderer/public/poe2/crafting/currency/185b5f0caee422939026c2a0.webp",
+    "renderer/public/poe2/crafting/currency/3d1f7c4c89847309c5429f5f.webp",
+    "renderer/public/poe2/crafting/currency/5f0a45815403e97511548832.webp",
+    "renderer/public/poe2/crafting/currency/f31d85f487826ebdb351a4d8.webp",
+    "renderer/public/poe2/crafting/currency/97649346a764abfeca0ec5e7.webp",
+    "renderer/public/poe2/crafting/currency/582b4700c9a235fb3855b711.webp",
+    "renderer/public/poe2/crafting/currency/41251446be167bd83e80fe1b.webp",
+    "renderer/public/poe2/crafting/currency/49ab2b88d2e9e1033304466a.webp",
+    "renderer/public/poe2/crafting/currency/1802c439c4be1efa227e1228.webp",
+    "renderer/public/poe2/crafting/currency/b822cc0e96d5eedf093269f4.webp",
+    "renderer/public/poe2/crafting/currency/636862726d02ed622c3072d0.webp",
+    "renderer/public/poe2/crafting/currency/ee615c28ce925b5c4dd4d8e0.webp",
+    "renderer/public/poe2/crafting/currency/3e351a5de54efd157874e32c.webp",
+    "renderer/public/poe2/crafting/currency/eef48a51503fd6d7017ab974.webp",
+    "renderer/public/poe2/crafting/currency/ae5bbb751116e963e5056b9c.webp",
+    "renderer/public/poe2/crafting/currency/557bfedbcca414228f9953ab.webp",
+    "renderer/public/poe2/crafting/currency/f4bd144f08a1c93df7c74298.webp",
+    "renderer/public/poe2/crafting/currency/9fbaccf6190a0c8f32b19b7c.webp",
+    "renderer/public/poe2/crafting/currency/8a9dbc41eeb0dedd3248e292.webp",
+    "renderer/public/poe2/crafting/currency/33d07842e00b54bd26f71e7a.webp",
+    "renderer/public/poe2/crafting/currency/f27df47dcd9587c8a036aa2c.webp",
+    "renderer/public/poe2/crafting/currency/1193489107a8f8f0ccde5888.webp",
+    "renderer/public/poe2/crafting/currency/57036dfeed6d3aa96da9e594.webp",
+    "renderer/public/poe2/crafting/currency/a6682581a003d38314995469.webp",
+    "renderer/public/poe2/crafting/currency/8a8b597fb3e52e96b74b3e79.webp",
+    "renderer/public/poe2/crafting/currency/955a3663e74b2e63bb03f654.webp"
+  ],
+  "normalization": [
+    "Select released records in explicit PoE2 crafting families from the pinned base_items.json; the raw release flag also includes legacy and internal records.",
+    "Resolve visual_identity.dds_file to the matching archive WebP, copy its bytes unchanged, and deduplicate identical art.",
+    "For the two Necrotic Catalyst variants absent from the archive, use hash-pinned PoE2DB images matched by metadata ID and art path.",
+    "Preserve semantic filenames for existing currency icons. Strip source markup from descriptions."
+  ],
+  "unresolved": [],
+  "assets": [
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketArmour",
+      "name": "Preserved Rib",
+      "ddsPath": "Art/2DItems/Currency/Abyss/PreservedRibs.dds",
+      "output": "37a593b56800e825a06ec757.webp",
+      "sha256": "37a593b56800e825a06ec7579186f9222f4de5a3e93cc4291c4c7e34bdcca0b1"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketArmourHigh",
+      "name": "Ancient Rib",
+      "ddsPath": "Art/2DItems/Currency/Abyss/AncientRibs.dds",
+      "output": "d0365b0016112908ba4fec56.webp",
+      "sha256": "d0365b0016112908ba4fec56789d7e0a148a563cdd769fcb0be41050e22fe453"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketArmourLow",
+      "name": "Gnawed Rib",
+      "ddsPath": "Art/2DItems/Currency/Abyss/GnawedRibs.dds",
+      "output": "321fd9c28e3f66b85d0cdc4d.webp",
+      "sha256": "321fd9c28e3f66b85d0cdc4d424710b54bd49efdbe1aee32bd546476f5d89b88"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketBreach",
+      "name": "Altered Collarbone",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachDesecration.dds",
+      "output": "b97a2facea29264b3baf7081.webp",
+      "sha256": "b97a2facea29264b3baf7081cd90a242637247a10323bca13abc7aa62b103357"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketJewel",
+      "name": "Preserved Cranium",
+      "ddsPath": "Art/2DItems/Currency/Abyss/PreservedCranium.dds",
+      "output": "6af0a0b7f0422968f84a17fa.webp",
+      "sha256": "6af0a0b7f0422968f84a17fab9c954f7a26c0a6ce744842e9c9edd621efecaf5"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketJewellery",
+      "name": "Preserved Collarbone",
+      "ddsPath": "Art/2DItems/Currency/Abyss/PreservedCalvicle.dds",
+      "output": "a0446c6e8d15e73179668f9a.webp",
+      "sha256": "a0446c6e8d15e73179668f9a879f309fd8856f245b3d0101a4eb413d334133b3"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketJewelleryHigh",
+      "name": "Ancient Collarbone",
+      "ddsPath": "Art/2DItems/Currency/Abyss/AncientClavicle.dds",
+      "output": "be4353043c1f1257bf781bd6.webp",
+      "sha256": "be4353043c1f1257bf781bd67528e93c8c6432c8f99becb2df460cd6aaa1da50"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketJewelleryLow",
+      "name": "Gnawed Collarbone",
+      "ddsPath": "Art/2DItems/Currency/Abyss/GnawedClavicle.dds",
+      "output": "ca2d84025bb704e3acf31207.webp",
+      "sha256": "ca2d84025bb704e3acf3120786c7ba14b79c825611884955bb0ffd9b2906f29e"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketWaystone",
+      "name": "Preserved Vertebrae",
+      "ddsPath": "Art/2DItems/Currency/Abyss/PreservedSpine.dds",
+      "output": "bcd10bb9ffb236990358138f.webp",
+      "sha256": "bcd10bb9ffb236990358138f81288af5fe01dcf76b0a465b919dc776a9d50ac2"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketWeapon",
+      "name": "Preserved Jawbone",
+      "ddsPath": "Art/2DItems/Currency/Abyss/PreservedJawbone.dds",
+      "output": "1388d3c48b22eb31eb181c78.webp",
+      "sha256": "1388d3c48b22eb31eb181c788528107b989839790d2035e6d07263ac0c00f9cb"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketWeaponHigh",
+      "name": "Ancient Jawbone",
+      "ddsPath": "Art/2DItems/Currency/Abyss/AncientJawbone.dds",
+      "output": "80484f3f03a25478e5462a0d.webp",
+      "sha256": "80484f3f03a25478e5462a0d1cb2c85471c79a0d2705bd0dd4136feee1c7ba27"
+    },
+    {
+      "id": "Metadata/Items/Currency/AbyssalBenchTicketWeaponLow",
+      "name": "Gnawed Jawbone",
+      "ddsPath": "Art/2DItems/Currency/Abyss/GnawedJawbone.dds",
+      "output": "09a81e390ba6790287b328a5.webp",
+      "sha256": "09a81e390ba6790287b328a5f25fbca9f4a67fc1b5692ce9d7b61f775155836f"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddEquipmentSocket",
+      "name": "Artificer's Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyAddEquipmentSocket.dds",
+      "output": "artificer.webp",
+      "sha256": "c977610e2a026a52f81149f64538a0d2e4fe875939836c5a7755f809ffa6d777"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddModToMagic",
+      "name": "Orb of Augmentation",
+      "ddsPath": "Art/2DItems/Currency/CurrencyAddModToMagic.dds",
+      "output": "augmentation.webp",
+      "sha256": "61f82dec48fbf585fc7575b3cc17d63f2b971a52cfd147030a34ab08186a4942"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddModToMagic2",
+      "name": "Greater Orb of Augmentation",
+      "ddsPath": "Art/2DItems/Currency/CurrencyAddModToMagic.dds",
+      "output": "61f82dec48fbf585fc7575b3.webp",
+      "sha256": "61f82dec48fbf585fc7575b3cc17d63f2b971a52cfd147030a34ab08186a4942"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddModToMagic3",
+      "name": "Perfect Orb of Augmentation",
+      "ddsPath": "Art/2DItems/Currency/CurrencyAddModToMagic.dds",
+      "output": "61f82dec48fbf585fc7575b3.webp",
+      "sha256": "61f82dec48fbf585fc7575b3cc17d63f2b971a52cfd147030a34ab08186a4942"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+      "name": "Exalted Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyAddModToRare.dds",
+      "output": "exalted.webp",
+      "sha256": "2d0436b6fb7e7c9f41ffaa634a697cde7bd8b43184b53c9ef574606913e7eb99"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddModToRare2",
+      "name": "Greater Exalted Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyAddModToRare.dds",
+      "output": "2d0436b6fb7e7c9f41ffaa63.webp",
+      "sha256": "2d0436b6fb7e7c9f41ffaa634a697cde7bd8b43184b53c9ef574606913e7eb99"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddModToRare3",
+      "name": "Perfect Exalted Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyAddModToRare.dds",
+      "output": "2d0436b6fb7e7c9f41ffaa63.webp",
+      "sha256": "2d0436b6fb7e7c9f41ffaa634a697cde7bd8b43184b53c9ef574606913e7eb99"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddSkillGemSocket3",
+      "name": "Lesser Jeweller's Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyRerollSocketNumbers01.dds",
+      "output": "7f9284b9dba9eb0a35d2273b.webp",
+      "sha256": "7f9284b9dba9eb0a35d2273b2d3b0c50f23707553396a4c65129f9ea92a9f449"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddSkillGemSocket4",
+      "name": "Greater Jeweller's Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyRerollSocketNumbers02.dds",
+      "output": "b79444752cb37c3c878fdcc9.webp",
+      "sha256": "b79444752cb37c3c878fdcc93233edc79fcc743f0c70cabe15e416b2eacd4504"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyAddSkillGemSocket5",
+      "name": "Perfect Jeweller's Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyRerollSocketNumbers03.dds",
+      "output": "f50e2147e863b66bf1488dc9.webp",
+      "sha256": "f50e2147e863b66bf1488dc9b39a3090006374dfbb412640c12ff5dce878ef92"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyArmourQuality",
+      "name": "Armourer's Scrap",
+      "ddsPath": "Art/2DItems/Currency/CurrencyArmourQuality.dds",
+      "output": "98c39fcd83c93323e2835fe7.webp",
+      "sha256": "98c39fcd83c93323e2835fe7e65b9b0c029c7f21e73c1818e121daa93d688b3a"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyCorrupt",
+      "name": "Vaal Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyVaal.dds",
+      "output": "348edd923a971c3979dc4e43.webp",
+      "sha256": "348edd923a971c3979dc4e4315d386db237fe3706a07667deb0e86df08f622b3"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyCorruptedEssenceAbyss",
+      "name": "Essence of the Abyss",
+      "ddsPath": "Art/2DItems/Currency/Essence/AbyssalEssence.dds",
+      "output": "7912c40184cb56ecbd899065.webp",
+      "sha256": "7912c40184cb56ecbd89906535608f384ba40a7f25209593f3ad9f33fc77beb4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyCorruptedEssenceBreach",
+      "name": "Essence of the Breach",
+      "ddsPath": "Art/2DItems/Currency/Essence/BreachEssence.dds",
+      "output": "b911107a5c77554f43a2571d.webp",
+      "sha256": "b911107a5c77554f43a2571d6021f186bd185044fb7cf91e306da96041b266a7"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyCorruptedEssenceDelirium",
+      "name": "Essence of Delirium",
+      "ddsPath": "Art/2DItems/Currency/Essence/CorruptedEssenceDelirium.dds",
+      "output": "55b581fc0ab12729df79d698.webp",
+      "sha256": "55b581fc0ab12729df79d6983720127a2c1cd6c64c11e704a2c1b5e7d28a4643"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyCorruptedEssenceHorror",
+      "name": "Essence of Horror",
+      "ddsPath": "Art/2DItems/Currency/Essence/CorruptedEssenceHorror.dds",
+      "output": "2cdd1cae9b77374be2d80b48.webp",
+      "sha256": "2cdd1cae9b77374be2d80b48e77daf72c755161040d88609b4f8987b756e3549"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyCorruptedEssenceHysteria",
+      "name": "Essence of Hysteria",
+      "ddsPath": "Art/2DItems/Currency/Essence/CorruptedEssenceHysteria.dds",
+      "output": "8d8d780103ab9547a3b4a8c2.webp",
+      "sha256": "8d8d780103ab9547a3b4a8c2659f6cee97d6e0966b4ccc3cd69487893b086e22"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyCorruptedEssenceInsanity",
+      "name": "Essence of Insanity",
+      "ddsPath": "Art/2DItems/Currency/Essence/CorruptedEssenceInsanity.dds",
+      "output": "82260acf75258484d07d8d93.webp",
+      "sha256": "82260acf75258484d07d8d9392ea11f27a31c3504dd0a8b761c1d6082fda586e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyDuplicate",
+      "name": "Mirror of Kalandra",
+      "ddsPath": "Art/2DItems/Currency/CurrencyDuplicate.dds",
+      "output": "9c8714c55517e1213df83674.webp",
+      "sha256": "9c8714c55517e1213df836745637f9b14164e103dcaaeea4d3cfd684fe59f99d"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceAlly",
+      "name": "Essence of Command",
+      "ddsPath": "Art/2DItems/Currency/Essence/AllyEssence.dds",
+      "output": "f9c6a1277d3c6acb555aa098.webp",
+      "sha256": "f9c6a1277d3c6acb555aa098ae42b21a1dfe93cd966099f39ac4c37947f5976f"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceAttack",
+      "name": "Essence of Battle",
+      "ddsPath": "Art/2DItems/Currency/Essence/AttackEssence.dds",
+      "output": "f855df4d71ddb109a8848000.webp",
+      "sha256": "f855df4d71ddb109a8848000d95f92f5642f4166b930e0506689c1da38d8f737"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceAttribute",
+      "name": "Essence of the Infinite",
+      "ddsPath": "Art/2DItems/Currency/Essence/AttributeEssence.dds",
+      "output": "61a19c93df77618ea4d71fa0.webp",
+      "sha256": "61a19c93df77618ea4d71fa0bd236bf4cc139f265e10cde4c3b42a06b076df71"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceCaster",
+      "name": "Essence of Sorcery",
+      "ddsPath": "Art/2DItems/Currency/Essence/CasterEssence.dds",
+      "output": "007a09d12d4a98dd5c02a29b.webp",
+      "sha256": "007a09d12d4a98dd5c02a29b192379a228ea179134a7dede0cd0def8bebebbe2"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceChaos",
+      "name": "Essence of Ruin",
+      "ddsPath": "Art/2DItems/Currency/Essence/ChaosEssence.dds",
+      "output": "41d054fbfadf48e9e12b1e30.webp",
+      "sha256": "41d054fbfadf48e9e12b1e306006e415463b166b9b731c8167b54cceedb08af3"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceCold",
+      "name": "Essence of Ice",
+      "ddsPath": "Art/2DItems/Currency/Essence/ColdEssence.dds",
+      "output": "aa64ecc911e47412547b7b85.webp",
+      "sha256": "aa64ecc911e47412547b7b853f646a73b801e984f0b07c9c23ca5c35b57dfcba"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceColdResist",
+      "name": "Essence of Thawing",
+      "ddsPath": "Art/2DItems/Currency/Essence/ColdResistanceEssence.dds",
+      "output": "689b3a8b38eccd6febb6f355.webp",
+      "sha256": "689b3a8b38eccd6febb6f355352a0e500899c7ccd094c9cac683a34b93162425"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceCritical",
+      "name": "Essence of Seeking",
+      "ddsPath": "Art/2DItems/Currency/Essence/CriticalEssence.dds",
+      "output": "d7dc2f992852c228c0a6a210.webp",
+      "sha256": "d7dc2f992852c228c0a6a2100454c77a59106c372c6f76346dbf8cf7af498411"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceDefences",
+      "name": "Essence of Enhancement",
+      "ddsPath": "Art/2DItems/Currency/Essence/DefencesEssence.dds",
+      "output": "4ec3fefbd686b3e22cd99607.webp",
+      "sha256": "4ec3fefbd686b3e22cd99607f7e2d1a8e92ee1143a9f2a300e5a049d86effb27"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceFire",
+      "name": "Essence of Flames",
+      "ddsPath": "Art/2DItems/Currency/Essence/FireEssence.dds",
+      "output": "111071f401248210a8b1b809.webp",
+      "sha256": "111071f401248210a8b1b8092e647cf1f2e605a4bde0ddfaf81a03defffe60e5"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceFireResist",
+      "name": "Essence of Insulation",
+      "ddsPath": "Art/2DItems/Currency/Essence/FireResistanceEssence.dds",
+      "output": "86e9dfc17ae6a083fab51512.webp",
+      "sha256": "86e9dfc17ae6a083fab51512a0836e4f0119d74c02855634424d6a00aba8ed8e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceLife",
+      "name": "Essence of the Body",
+      "ddsPath": "Art/2DItems/Currency/Essence/LifeEssence.dds",
+      "output": "96e0d6334840bb2227d25407.webp",
+      "sha256": "96e0d6334840bb2227d25407e16fadc9ecc1f62468c0ba6c6ae8589e05cc0941"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceLightning",
+      "name": "Essence of Electricity",
+      "ddsPath": "Art/2DItems/Currency/Essence/LightningEssence.dds",
+      "output": "acbed619d809ccab1a08b6fa.webp",
+      "sha256": "acbed619d809ccab1a08b6fa6b6433a39be4ae3a7aacbba79b1ff6e964cd8fe4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceLightningResist",
+      "name": "Essence of Grounding",
+      "ddsPath": "Art/2DItems/Currency/Essence/LightningResistanceEssence.dds",
+      "output": "179c1d2f8fc15bcc7c6e358a.webp",
+      "sha256": "179c1d2f8fc15bcc7c6e358ad84642ce474292fc9906ca24b05a94373bf7569a"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceMana",
+      "name": "Essence of the Mind",
+      "ddsPath": "Art/2DItems/Currency/Essence/ManaEssence.dds",
+      "output": "7c54655011859bdb6c9e2db0.webp",
+      "sha256": "7c54655011859bdb6c9e2db081f7acbfd57a54c4e92ce6387c439e0d536ddb48"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssencePhysical",
+      "name": "Essence of Abrasion",
+      "ddsPath": "Art/2DItems/Currency/Essence/PhysicalEssence.dds",
+      "output": "f77d003fe728d952fad59224.webp",
+      "sha256": "f77d003fe728d952fad592246fab7853bf00b51f721a4034a786662db42a3d32"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceRarity",
+      "name": "Essence of Opulence",
+      "ddsPath": "Art/2DItems/Currency/Essence/RarityResistanceEssence.dds",
+      "output": "a3d719f19aa23f4f86c09c03.webp",
+      "sha256": "a3d719f19aa23f4f86c09c032422331f82722216a86635cf98f23d275c6bbbb5"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceSpeed",
+      "name": "Essence of Haste",
+      "ddsPath": "Art/2DItems/Currency/Essence/SpeedEssence.dds",
+      "output": "46fd21bfadb4ae087c6acbf3.webp",
+      "sha256": "46fd21bfadb4ae087c6acbf3e2f3cb29bf013ceeafbb43ab877a5537021c30a1"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyEssenceSpeedCaster",
+      "name": "Essence of Alacrity",
+      "ddsPath": "Art/2DItems/Currency/Essence/SpeedCasterEssence.dds",
+      "output": "e6abbe1418f4128caea84da8.webp",
+      "sha256": "e6abbe1418f4128caea84da8d3b090fb0a0f2981d344e828d2fa9eb83cec6523"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyFlaskQuality",
+      "name": "Glassblower's Bauble",
+      "ddsPath": "Art/2DItems/Currency/CurrencyFlaskQuality.dds",
+      "output": "d0a41f45b7042ffd26b03e43.webp",
+      "sha256": "d0a41f45b7042ffd26b03e43ee577c7c90ddaaa4725ca64c2cfeac88bf1a4464"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyFractureRare",
+      "name": "Fracturing Orb",
+      "ddsPath": "Art/2DItems/Currency/FracturingOrb.dds",
+      "output": "3ec58dc64cc93a6fba219505.webp",
+      "sha256": "3ec58dc64cc93a6fba219505eec624e88f282b16a694f9be56a88f4720f53e3e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGemQuality",
+      "name": "Gemcutter's Prism",
+      "ddsPath": "Art/2DItems/Currency/CurrencyGemQuality.dds",
+      "output": "772eaff5de670eacd806967b.webp",
+      "sha256": "772eaff5de670eacd806967b87b91176a471fab188e268ad80b8b131ed719797"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceAlly",
+      "name": "Greater Essence of Command",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterAllyEssence.dds",
+      "output": "ede6b4f956954277b11ee0fb.webp",
+      "sha256": "ede6b4f956954277b11ee0fbbfed813d2225a6c81a8e2ba22cedcf1b104f2591"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceAttack",
+      "name": "Greater Essence of Battle",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterAttackEssence.dds",
+      "output": "69edf7d8dc5856061b6a2a85.webp",
+      "sha256": "69edf7d8dc5856061b6a2a858d157a44e4a89bc04edbc82b9a8f84e7cb78d7ad"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceAttribute",
+      "name": "Greater Essence of the Infinite",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterAttributeEssence.dds",
+      "output": "a3998e7545da7f6e306973bd.webp",
+      "sha256": "a3998e7545da7f6e306973bd14b4abfc89d9961745b516589ff5a0179cbd2faf"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceCaster",
+      "name": "Greater Essence of Sorcery",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterCasterEssence.dds",
+      "output": "40ce7394beca07a956856336.webp",
+      "sha256": "40ce7394beca07a9568563366ac6a098f27061c6858eed2964802d53c2917cce"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceChaos",
+      "name": "Greater Essence of Ruin",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterChaosEssence.dds",
+      "output": "413cbf2a05cadf38168637f4.webp",
+      "sha256": "413cbf2a05cadf38168637f44904723b3495b0795467b810d488f7471d93d905"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceCold",
+      "name": "Greater Essence of Ice",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterColdEssence.dds",
+      "output": "986e49a26b15ae6a7938d977.webp",
+      "sha256": "986e49a26b15ae6a7938d977878cb03bf18876fc7b9cf34db4d3c747ed6ae805"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceColdResist",
+      "name": "Greater Essence of Thawing",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterColdResistanceEssence.dds",
+      "output": "b50e904e8dd2516defbc34d5.webp",
+      "sha256": "b50e904e8dd2516defbc34d52d11a1cb7c1686531df52401027e0256e238a484"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceCritical",
+      "name": "Greater Essence of Seeking",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterCriticalEssence.dds",
+      "output": "b1063a8bd1459129b157c819.webp",
+      "sha256": "b1063a8bd1459129b157c819002124b1fd856bab822a175c468a2344fe791087"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceDefences",
+      "name": "Greater Essence of Enhancement",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterDefencesEssence.dds",
+      "output": "f7db8bd9f64794015465fc7f.webp",
+      "sha256": "f7db8bd9f64794015465fc7fc7caae8bcc440020d70a302ec150929024db578e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceFire",
+      "name": "Greater Essence of Flames",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterFireEssence.dds",
+      "output": "19afa4e29d5ee225adb9b24d.webp",
+      "sha256": "19afa4e29d5ee225adb9b24def6770d297e3eb4f66ad95b983e780d330e5cc79"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceFireResist",
+      "name": "Greater Essence of Insulation",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterFireResistanceEssence.dds",
+      "output": "e6c23e1538e115fe0d00d0b0.webp",
+      "sha256": "e6c23e1538e115fe0d00d0b019a522e3e4f02258adce5c7525476cd0c246240e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceLife",
+      "name": "Greater Essence of the Body",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterLifeEssence.dds",
+      "output": "a830dee431adf3bd265fc316.webp",
+      "sha256": "a830dee431adf3bd265fc3169490475164bddc9291184fb9eea0f684d2b847e7"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceLightning",
+      "name": "Greater Essence of Electricity",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterLightningEssence.dds",
+      "output": "8a21a7089bb3d447b7289cd3.webp",
+      "sha256": "8a21a7089bb3d447b7289cd3d975446048ec86de830d005afb517c6bd47457b9"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceLightningResist",
+      "name": "Greater Essence of Grounding",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterLightningResistanceEssence.dds",
+      "output": "9e30cc7ac211a3b8c22633f3.webp",
+      "sha256": "9e30cc7ac211a3b8c22633f3954d2c12804249d931ac44190158086d9d4ae8e3"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceMana",
+      "name": "Greater Essence of the Mind",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterManaEssence.dds",
+      "output": "e5184009230dfb62e3108093.webp",
+      "sha256": "e5184009230dfb62e3108093ed15c2ede327eb7f88a4b035f07bed7f917836bd"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssencePhysical",
+      "name": "Greater Essence of Abrasion",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterPhysicalEssence.dds",
+      "output": "4e5436418e97a99e391df9f1.webp",
+      "sha256": "4e5436418e97a99e391df9f13e67618a5b48ce11216182a485a5b5dc90c08a4d"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceRarity",
+      "name": "Greater Essence of Opulence",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterRarityResistanceEssence.dds",
+      "output": "bcc73718b461e734643bc9d7.webp",
+      "sha256": "bcc73718b461e734643bc9d7c4ebd48f380932118bf844ca8922778deb28dbe5"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceSpeed",
+      "name": "Greater Essence of Haste",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterSpeedEssence.dds",
+      "output": "52d91b65b45b14de25d1b45c.webp",
+      "sha256": "52d91b65b45b14de25d1b45ca7996b37afc951e5e22b817629273d765b465fc8"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyGreaterEssenceSpeedCaster",
+      "name": "Greater Essence of Alacrity",
+      "ddsPath": "Art/2DItems/Currency/Essence/GreaterSpeedCasterEssence.dds",
+      "output": "85fe3bf355b7efc608fa126a.webp",
+      "sha256": "85fe3bf355b7efc608fa126a267724cbdf7ef621781442035696d84ae85990a4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyHinekorasLock",
+      "name": "Hinekora's Lock",
+      "ddsPath": "Art/2DItems/Currency/HinekorasLock.dds",
+      "output": "e93cc8c9fb9e4c59d153186b.webp",
+      "sha256": "e93cc8c9fb9e4c59d153186bc8a13e2b532d3825dd7823740def0eecb73a7fbe"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityAttack",
+      "name": "Reaver Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystAttack.dds",
+      "output": "850506cd53323a97a689e668.webp",
+      "sha256": "850506cd53323a97a689e668598b9f008c5ab074b7e551dadff11fb4b98a3b71"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityAttribute",
+      "name": "Adaptive Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystAttribute.dds",
+      "output": "a0d5d705d51be377556ed480.webp",
+      "sha256": "a0d5d705d51be377556ed480894a214ec45008c7a0e1138a737daf463349c484"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityCaster",
+      "name": "Sibilant Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystCaster.dds",
+      "output": "02c59d5a97182ff82ea3bdfb.webp",
+      "sha256": "02c59d5a97182ff82ea3bdfb885c37ada0ad8db3f4e393e75963c119915e228e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityChaos",
+      "name": "Chayula's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystChaos.dds",
+      "output": "7785db5b71f756d9a3bc3603.webp",
+      "sha256": "7785db5b71f756d9a3bc360300aad4d76a881c60c33fff03bd1b1368e394c820"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityCold",
+      "name": "Tul's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystCold.dds",
+      "output": "2684ed2c95c8c4caf53a93b6.webp",
+      "sha256": "2684ed2c95c8c4caf53a93b691a01e5db0f7078275b5a7eeb43bd142683d90e0"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityDefences",
+      "name": "Carapace Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystDefences.dds",
+      "output": "b9f5e5d626fcc713d74b5e5e.webp",
+      "sha256": "b9f5e5d626fcc713d74b5e5ee9c421a17eac24abe70067243865de3199c88451"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityFire",
+      "name": "Xoph's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystFire.dds",
+      "output": "55bd1d4c1c84a34a3184a2da.webp",
+      "sha256": "55bd1d4c1c84a34a3184a2daee75708340c2b4688505cc11538bfa35efb1f4c0"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityLife",
+      "name": "Flesh Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystLife.dds",
+      "output": "2f1ea1d807e4248c4ad2686f.webp",
+      "sha256": "2f1ea1d807e4248c4ad2686f3394a8350a49bdfba25da97a5b22d67d48297e22"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityLightning",
+      "name": "Esh's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystLightning.dds",
+      "output": "5512947debba16cfc892ea69.webp",
+      "sha256": "5512947debba16cfc892ea698d34231220e605cf4b1ce440d5cd3cc32ce67a82"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityMana",
+      "name": "Neural Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystMana.dds",
+      "output": "d50650a5fd430b4c6291a217.webp",
+      "sha256": "d50650a5fd430b4c6291a217b85e3e068f738618428c59b2e761c913aab538cd"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityMinion",
+      "name": "Necrotic Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystNecrotic.dds",
+      "output": "necrotic.webp",
+      "sha256": "76af18f798cc4a25d9c61785466202827cca4ab63690632059d2afd3da391b7f",
+      "sourcePage": "https://poe2db.tw/us/Necrotic_Catalyst",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Breach/BreachCatalystNecrotic.webp"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualityPhysical",
+      "name": "Uul-Netol's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystPhysical.dds",
+      "output": "ce396debf662ca0ac93e1be9.webp",
+      "sha256": "ce396debf662ca0ac93e1be9936f9b6d02ff2ff68114af2ce7431d15c2a161a1"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelleryQualitySpeed",
+      "name": "Skittering Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/BreachCatalystSpeed.dds",
+      "output": "a9654dc8cd47130094d327d0.webp",
+      "sha256": "a9654dc8cd47130094d327d0f522508f9cbaaa4afc97f870c8bae062b9bb9254"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityAttack",
+      "name": "Refined Reaver Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystAttack.dds",
+      "output": "f8ca1cab8229861f2a68721d.webp",
+      "sha256": "f8ca1cab8229861f2a68721d1c7382351e9aa1d74d3f55e03e7b0d6be45065fa"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityAttribute",
+      "name": "Refined Adaptive Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystAttribute.dds",
+      "output": "9b75893db4b0e04f3cfcb98a.webp",
+      "sha256": "9b75893db4b0e04f3cfcb98a495349b406941e23343acf0825fc788756c4f42b"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityCaster",
+      "name": "Refined Sibilant Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystCaster.dds",
+      "output": "a0c25b947c8cd8dcf7a34543.webp",
+      "sha256": "a0c25b947c8cd8dcf7a34543e3ea49305f55755d3d35bfbd7d7587e88500bf61"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityChaos",
+      "name": "Refined Chayula's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystChaos.dds",
+      "output": "01a8c41fd762a2136e2d4e99.webp",
+      "sha256": "01a8c41fd762a2136e2d4e99354e7591ce54baeb2a4d7bf879835980b7f6134f"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityCold",
+      "name": "Refined Tul's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystCold.dds",
+      "output": "5e3dd6a98654f42d5ab7e211.webp",
+      "sha256": "5e3dd6a98654f42d5ab7e211fa9fb3b76db785b31653f8bcdc66f9349f025be2"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityDefences",
+      "name": "Refined Carapace Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystDefences.dds",
+      "output": "216ba7619aacfa40ab77851c.webp",
+      "sha256": "216ba7619aacfa40ab77851c3389ad703e9c77aa7306f6a6829d54d2dd033bca"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityFire",
+      "name": "Refined Xoph's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystFire.dds",
+      "output": "76bd80efa46b3d53997e1240.webp",
+      "sha256": "76bd80efa46b3d53997e1240cb8ac724f6b8683c21235ee79ca013a59b82dd55"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityLife",
+      "name": "Refined Flesh Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystLife.dds",
+      "output": "1b8202ff9481675c507a9202.webp",
+      "sha256": "1b8202ff9481675c507a9202d5e98c01c3a7b4e832f2ca6322f74c5543d8ecde"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityLightning",
+      "name": "Refined Esh's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystLightning.dds",
+      "output": "0245eb3125254b261940580a.webp",
+      "sha256": "0245eb3125254b261940580a10a9d8522dd518cb59160b8e6aa25f979ee7c6f1"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityMana",
+      "name": "Refined Neural Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystMana.dds",
+      "output": "662c7bc5d0b5dbf0abdb6785.webp",
+      "sha256": "662c7bc5d0b5dbf0abdb6785c8a6c1a5a5c68a53e20f9db299e3ff41c1e9623e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityMinion",
+      "name": "Refined Necrotic Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystNecrotic.dds",
+      "output": "refined-necrotic.webp",
+      "sha256": "253028a40a9f30a15ce7361d2b8247e7807a0b79ab0988223bf05761587dd235",
+      "sourcePage": "https://poe2db.tw/us/Refined_Necrotic_Catalyst",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Breach/JewelCatalystNecrotic.webp"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualityPhysical",
+      "name": "Refined Uul-Netol's Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystPhysical.dds",
+      "output": "d5611eccfaea7ae9c1644168.webp",
+      "sha256": "d5611eccfaea7ae9c1644168a5d2ac076972732f12c283c5a4f982535df3439e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyJewelQualitySpeed",
+      "name": "Refined Skittering Catalyst",
+      "ddsPath": "Art/2DItems/Currency/Breach/JewelCatalystSpeed.dds",
+      "output": "86da8c8a84a4b4e900ec8b78.webp",
+      "sha256": "86da8c8a84a4b4e900ec8b78cae00a415174ee81909522d51b41b8d08a1e44db"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceAlly",
+      "name": "Lesser Essence of Command",
+      "ddsPath": "Art/2DItems/Currency/Essence/AllyEssenceLesser.dds",
+      "output": "4412a2a4cf3355bc4a1a7308.webp",
+      "sha256": "4412a2a4cf3355bc4a1a7308ddbe30d6c2d8e54bb19414b9777688a5bdccbb6b"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceAttack",
+      "name": "Lesser Essence of Battle",
+      "ddsPath": "Art/2DItems/Currency/Essence/AttackEssenceLesser.dds",
+      "output": "aef48f231bb777ca315acee7.webp",
+      "sha256": "aef48f231bb777ca315acee746db69dac4b53c8e90fb44bd34d2cc01fe371749"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceAttribute",
+      "name": "Lesser Essence of the Infinite",
+      "ddsPath": "Art/2DItems/Currency/Essence/AttributeEssenceLesser.dds",
+      "output": "16c4830e6d5893c818b7b54c.webp",
+      "sha256": "16c4830e6d5893c818b7b54cd19d58506f4ec35e8e1eab104389c62994f77395"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceCaster",
+      "name": "Lesser Essence of Sorcery",
+      "ddsPath": "Art/2DItems/Currency/Essence/CasterEssenceLesser.dds",
+      "output": "2b3e06d282ef252d96da0dcf.webp",
+      "sha256": "2b3e06d282ef252d96da0dcf46673483be184d1d2f77828a7273a01493305d31"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceChaos",
+      "name": "Lesser Essence of Ruin",
+      "ddsPath": "Art/2DItems/Currency/Essence/ChaosEssenceLesser.dds",
+      "output": "e6e4f5f0878b2e269013f462.webp",
+      "sha256": "e6e4f5f0878b2e269013f46299f6f832e106c089c0b64fe541a815be0bbb6dc8"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceCold",
+      "name": "Lesser Essence of Ice",
+      "ddsPath": "Art/2DItems/Currency/Essence/ColdEssenceLesser.dds",
+      "output": "3d38f2b4c16ad8750fe8d143.webp",
+      "sha256": "3d38f2b4c16ad8750fe8d143ecfbe8bdcf33fb06f544bde54e11044dc8ad7b2e"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceColdResist",
+      "name": "Lesser Essence of Thawing",
+      "ddsPath": "Art/2DItems/Currency/Essence/ColdResistanceEssenceLesser.dds",
+      "output": "06e0b0600d928559cec818e1.webp",
+      "sha256": "06e0b0600d928559cec818e10d1251278d4d09959c2adfce85a3a981a932cdb3"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceCritical",
+      "name": "Lesser Essence of Seeking",
+      "ddsPath": "Art/2DItems/Currency/Essence/CriticalEssenceLesser.dds",
+      "output": "823b6e78d736a1078d3f0fac.webp",
+      "sha256": "823b6e78d736a1078d3f0face8fbd538e3ba1aee3487284d9d643664afd5f2a0"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceDefences",
+      "name": "Lesser Essence of Enhancement",
+      "ddsPath": "Art/2DItems/Currency/Essence/DefencesEssenceLesser.dds",
+      "output": "ffa33b73aa0c6ea426983354.webp",
+      "sha256": "ffa33b73aa0c6ea426983354f4ac72bcac00e5797fc7e9843988b8a88e195eca"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceFire",
+      "name": "Lesser Essence of Flames",
+      "ddsPath": "Art/2DItems/Currency/Essence/FireEssenceLesser.dds",
+      "output": "f26770b091625cf48b6efcf9.webp",
+      "sha256": "f26770b091625cf48b6efcf91e99a373295871650ca2c858ab9485a828848796"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceFireResist",
+      "name": "Lesser Essence of Insulation",
+      "ddsPath": "Art/2DItems/Currency/Essence/FireResistanceEssenceLesser.dds",
+      "output": "f93995bc235b37e3c3a0dcc4.webp",
+      "sha256": "f93995bc235b37e3c3a0dcc437e71008d6558266892ed1b3cae4611e94508973"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceLife",
+      "name": "Lesser Essence of the Body",
+      "ddsPath": "Art/2DItems/Currency/Essence/LifeEssenceLesser.dds",
+      "output": "7b1b5cb8dfe48412667a3b27.webp",
+      "sha256": "7b1b5cb8dfe48412667a3b277cb3f9d8ff2a0af749f719f83748160e854eb919"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceLightning",
+      "name": "Lesser Essence of Electricity",
+      "ddsPath": "Art/2DItems/Currency/Essence/LightningEssenceLesser.dds",
+      "output": "088f5bd72949599331fb1b44.webp",
+      "sha256": "088f5bd72949599331fb1b444b8d3e18a132f9d0fed71aae6ba1a34b1048ea92"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceLightningResist",
+      "name": "Lesser Essence of Grounding",
+      "ddsPath": "Art/2DItems/Currency/Essence/LightningResistanceEssenceLesser.dds",
+      "output": "936f61fa9674edb66f6d253b.webp",
+      "sha256": "936f61fa9674edb66f6d253bbd94670a8a3e578371e82e136d4b9445aae656be"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceMana",
+      "name": "Lesser Essence of the Mind",
+      "ddsPath": "Art/2DItems/Currency/Essence/ManaEssenceLesser.dds",
+      "output": "7552f7e00cdc47100a183482.webp",
+      "sha256": "7552f7e00cdc47100a183482512758b60ebd7586c865e9ab66930948bd7603e7"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssencePhysical",
+      "name": "Lesser Essence of Abrasion",
+      "ddsPath": "Art/2DItems/Currency/Essence/PhysicalEssenceLesser.dds",
+      "output": "9d80c33b77a50e0c64e2bf77.webp",
+      "sha256": "9d80c33b77a50e0c64e2bf775a0b08de4ee91567623115ca137b3d6cf311e5af"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceRarity",
+      "name": "Lesser Essence of Opulence",
+      "ddsPath": "Art/2DItems/Currency/Essence/RarityResistanceEssenceLesser.dds",
+      "output": "2391ccea626aaa98b41452b9.webp",
+      "sha256": "2391ccea626aaa98b41452b9cee9497ade08a68715bc17ce7161cc1f8ab0a620"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceSpeed",
+      "name": "Lesser Essence of Haste",
+      "ddsPath": "Art/2DItems/Currency/Essence/SpeedEssenceLesser.dds",
+      "output": "f84db2f5a6a9d56ed159a382.webp",
+      "sha256": "f84db2f5a6a9d56ed159a382c2bb93696128f77b0bcfa1c21a3461238b441943"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyLesserEssenceSpeedCaster",
+      "name": "Lesser Essence of Alacrity",
+      "ddsPath": "Art/2DItems/Currency/Essence/SpeedCasterEssenceLesser.dds",
+      "output": "63cd2414deddda05c29c8a8f.webp",
+      "sha256": "63cd2414deddda05c29c8a8f6a9386537b7c3da949b1427a01a5e1c1ed4c0548"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyMagicQuality",
+      "name": "Arcanist's Etcher",
+      "ddsPath": "Art/2DItems/Currency/CurrencyWeaponMagicQuality.dds",
+      "output": "031b5d91e3f8ca385802fa29.webp",
+      "sha256": "031b5d91e3f8ca385802fa290fba5737235064ed633e0243f8d4740cf34b7a3c"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyModValues",
+      "name": "Divine Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyModValues.dds",
+      "output": "divine.webp",
+      "sha256": "d194893d3633cea67f8b71410796bf3e383ef109df94b5ddda18e72d2c3ee002"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceAlly",
+      "name": "Perfect Essence of Command",
+      "ddsPath": "Art/2DItems/Currency/Essence/AllyEssencePerfect.dds",
+      "output": "8507d25ba3e2940437993b92.webp",
+      "sha256": "8507d25ba3e2940437993b924af81ad5bd9dafe2471d816fdaecc967d3eee2c4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceAttack",
+      "name": "Perfect Essence of Battle",
+      "ddsPath": "Art/2DItems/Currency/Essence/AttackEssencePerfect.dds",
+      "output": "f19ed27a3cbb1fbd427b79d8.webp",
+      "sha256": "f19ed27a3cbb1fbd427b79d81e2f4261d2aaa323a55d343c4c91d754b154b934"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceAttribute",
+      "name": "Perfect Essence of the Infinite",
+      "ddsPath": "Art/2DItems/Currency/Essence/AttributeEssencePerfect.dds",
+      "output": "e673f346c0c0eee796328f6d.webp",
+      "sha256": "e673f346c0c0eee796328f6d622e8eba9e8e2950407d339b38e9926a88183f06"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceCaster",
+      "name": "Perfect Essence of Sorcery",
+      "ddsPath": "Art/2DItems/Currency/Essence/CasterEssencePerfect.dds",
+      "output": "0d9898c3fef15be18250367c.webp",
+      "sha256": "0d9898c3fef15be18250367ca564abc7f1f3853e9936ced421709fab8f658703"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceChaos",
+      "name": "Perfect Essence of Ruin",
+      "ddsPath": "Art/2DItems/Currency/Essence/ChaosEssencePerfect.dds",
+      "output": "00d2f5d74bb83452a557c40b.webp",
+      "sha256": "00d2f5d74bb83452a557c40be7826b2355f86e32ac2225a4d8a20c7590e9da6b"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceCold",
+      "name": "Perfect Essence of Ice",
+      "ddsPath": "Art/2DItems/Currency/Essence/ColdEssencePerfect.dds",
+      "output": "df8bccb60960e97fff3466dd.webp",
+      "sha256": "df8bccb60960e97fff3466ddd7b338dec8b566f56a5285fdb2a15c9cb5c8081c"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceColdResist",
+      "name": "Perfect Essence of Thawing",
+      "ddsPath": "Art/2DItems/Currency/Essence/ColdResistanceEssencePerfect.dds",
+      "output": "e992ddf56f99648538d779ef.webp",
+      "sha256": "e992ddf56f99648538d779ef3ffc78325f2b5a149cf3719d316ff1a1a913bec0"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceCritical",
+      "name": "Perfect Essence of Seeking",
+      "ddsPath": "Art/2DItems/Currency/Essence/CriticalEssencePerfect.dds",
+      "output": "2698b246bf526e475a058621.webp",
+      "sha256": "2698b246bf526e475a058621f4667885c2fdac94a9d6ae3b66cea28d78f78e06"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceDefences",
+      "name": "Perfect Essence of Enhancement",
+      "ddsPath": "Art/2DItems/Currency/Essence/DefencesEssencePerfect.dds",
+      "output": "b646af18311ced4b22d3a797.webp",
+      "sha256": "b646af18311ced4b22d3a797a16c5e0682c6b1b0342b2e3b010f7b13aaa1ce7f"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceFire",
+      "name": "Perfect Essence of Flames",
+      "ddsPath": "Art/2DItems/Currency/Essence/FireEssencePerfect.dds",
+      "output": "377d1f675b7a47850dcc1bf2.webp",
+      "sha256": "377d1f675b7a47850dcc1bf203c16d150a5e8ab61a7a83992cb059ccfa709f23"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceFireResist",
+      "name": "Perfect Essence of Insulation",
+      "ddsPath": "Art/2DItems/Currency/Essence/FireResistanceEssencePerfect.dds",
+      "output": "d0493836ff56bf52a81a0148.webp",
+      "sha256": "d0493836ff56bf52a81a01488e43e44f70e048baa8855a100b884099847e457a"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceLife",
+      "name": "Perfect Essence of the Body",
+      "ddsPath": "Art/2DItems/Currency/Essence/LifeEssencePerfect.dds",
+      "output": "23608b475d9b0f1aae1cede8.webp",
+      "sha256": "23608b475d9b0f1aae1cede8469e6039209356f91d67608e391fb07fbb8b55e6"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceLightning",
+      "name": "Perfect Essence of Electricity",
+      "ddsPath": "Art/2DItems/Currency/Essence/LightningEssencePerfect.dds",
+      "output": "9d5ec03e22e344a3aaf449c2.webp",
+      "sha256": "9d5ec03e22e344a3aaf449c2f0f2a404b1ccd78e87670659760acbff7cb15ffd"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceLightningResist",
+      "name": "Perfect Essence of Grounding",
+      "ddsPath": "Art/2DItems/Currency/Essence/LightningResistanceEssencePerfect.dds",
+      "output": "dea16237ddd49660abb460ae.webp",
+      "sha256": "dea16237ddd49660abb460ae2534b23bdc751a82fae645b2bab31c9fc09840c2"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceMana",
+      "name": "Perfect Essence of the Mind",
+      "ddsPath": "Art/2DItems/Currency/Essence/ManaEssencePerfect.dds",
+      "output": "2cae831da94fb08a12bae93b.webp",
+      "sha256": "2cae831da94fb08a12bae93bf38417b1b22c6beb70d77c4e0f272f464424d4db"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssencePhysical",
+      "name": "Perfect Essence of Abrasion",
+      "ddsPath": "Art/2DItems/Currency/Essence/PhysicalEssencePerfect.dds",
+      "output": "8b176bde6e9f2e1f74141cc4.webp",
+      "sha256": "8b176bde6e9f2e1f74141cc49e0590e99e2ab19778d8049e252ae81c9013e1a9"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceRarity",
+      "name": "Perfect Essence of Opulence",
+      "ddsPath": "Art/2DItems/Currency/Essence/RarityResistanceEssencePerfect.dds",
+      "output": "7e081e31f7655ac649543de5.webp",
+      "sha256": "7e081e31f7655ac649543de504d505aa3061c06f432c301f7a590796bc350cf2"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceSpeed",
+      "name": "Perfect Essence of Haste",
+      "ddsPath": "Art/2DItems/Currency/Essence/SpeedEssencePerfect.dds",
+      "output": "259743cac067b93b4fbbf03d.webp",
+      "sha256": "259743cac067b93b4fbbf03db508e6f6b86d60dc3316c344aaea6a58a9ac3111"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyPerfectEssenceSpeedCaster",
+      "name": "Perfect Essence of Alacrity",
+      "ddsPath": "Art/2DItems/Currency/Essence/SpeedCasterEssencePerfect.dds",
+      "output": "d0d91ae01659d2ebab794eb6.webp",
+      "sha256": "d0d91ae01659d2ebab794eb67217369064f57991772a57c032e9637e97d916a7"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+      "name": "Orb of Annulment",
+      "ddsPath": "Art/2DItems/Currency/AnnullOrb.dds",
+      "output": "annulment.webp",
+      "sha256": "fa52c26477d75c5d5fdd6315e538b1dd4cb63ac2a22f4000fa709d4423eccf0d"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyRerollRare",
+      "name": "Chaos Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyRerollRare.dds",
+      "output": "chaos.webp",
+      "sha256": "3ef5025b0a6bf05b82394a1eff1f7d2d2c1a37940dbb704660e391e347624873"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyRerollRare2",
+      "name": "Greater Chaos Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyRerollRare.dds",
+      "output": "3ef5025b0a6bf05b82394a1e.webp",
+      "sha256": "3ef5025b0a6bf05b82394a1eff1f7d2d2c1a37940dbb704660e391e347624873"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyRerollRare3",
+      "name": "Perfect Chaos Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyRerollRare.dds",
+      "output": "3ef5025b0a6bf05b82394a1e.webp",
+      "sha256": "3ef5025b0a6bf05b82394a1eff1f7d2d2c1a37940dbb704660e391e347624873"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+      "name": "Regal Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeMagicToRare.dds",
+      "output": "regal.webp",
+      "sha256": "945fa914f489fc4160343f3daf913fb82123b46fcba95d847100b3a9418c75fe"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare2",
+      "name": "Greater Regal Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeMagicToRare.dds",
+      "output": "945fa914f489fc4160343f3d.webp",
+      "sha256": "945fa914f489fc4160343f3daf913fb82123b46fcba95d847100b3a9418c75fe"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare3",
+      "name": "Perfect Regal Orb",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeMagicToRare.dds",
+      "output": "945fa914f489fc4160343f3d.webp",
+      "sha256": "945fa914f489fc4160343f3daf913fb82123b46fcba95d847100b3a9418c75fe"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+      "name": "Orb of Chance",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeToUnique.dds",
+      "output": "54f71e029bfd27a8a9917453.webp",
+      "sha256": "54f71e029bfd27a8a9917453b6b3a6e40dea2313bb0aa011f54710ad4ac9cb91"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeToMagic",
+      "name": "Orb of Transmutation",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeToMagic.dds",
+      "output": "transmutation.webp",
+      "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeToMagic2",
+      "name": "Greater Orb of Transmutation",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeToMagic.dds",
+      "output": "e9b716ee6179935f5a0e76a1.webp",
+      "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeToMagic3",
+      "name": "Perfect Orb of Transmutation",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeToMagic.dds",
+      "output": "e9b716ee6179935f5a0e76a1.webp",
+      "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+      "name": "Orb of Alchemy",
+      "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeToRare.dds",
+      "output": "alchemy.webp",
+      "sha256": "5e5e0baa6ed0b97b98c8415b7cc76bc352555f1223803b11fb552fb8d6080e4b"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyWeaponQuality",
+      "name": "Blacksmith's Whetstone",
+      "ddsPath": "Art/2DItems/Currency/CurrencyWeaponQuality.dds",
+      "output": "77825026978e17a6eff3b74e.webp",
+      "sha256": "77825026978e17a6eff3b74e4969ec799f42741a1dbf2817ca7e3309dbfcdb11"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAbyssAddPrefixes",
+      "name": "Omen of Sinistral Necromancy",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAbyssAddPrefixes.dds",
+      "output": "3b4174f0f50de860f051857a.webp",
+      "sha256": "3b4174f0f50de860f051857a25f2fad43159a69c2de0488d6f302cdfb57e0de3"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAbyssAddSuffixes",
+      "name": "Omen of Dextral Necromancy",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAbyssAddSuffixes.dds",
+      "output": "ad08648fe2759e2dfe147e98.webp",
+      "sha256": "ad08648fe2759e2dfe147e98066f1c33c89925c71fcc400d5da59eb3156b7d15"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod1",
+      "name": "Omen of the Sovereign",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAbyssGuarenteedLichTypeMod1.dds",
+      "output": "e89cf364a32b4391cf3a7fc6.webp",
+      "sha256": "e89cf364a32b4391cf3a7fc65ab0509f0a0c9a78643eb38650b02a53c7335d95"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod2",
+      "name": "Omen of the Liege",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAbyssGuarenteedLichTypeMod2.dds",
+      "output": "06b972973f87b09c04c79aca.webp",
+      "sha256": "06b972973f87b09c04c79aca593bd8fa05065bb8f161f009d827631058c88e60"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod3",
+      "name": "Omen of the Blackblooded",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAbyssGuarenteedLichTypeMod3.dds",
+      "output": "1e7e6ad69eee761692a5ce71.webp",
+      "sha256": "1e7e6ad69eee761692a5ce71f929e267253ac1d9f6b807d48b1152501a604b54"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAbyssRerollOptions",
+      "name": "Omen of Abyssal Echoes",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAbyssRerollOptions.dds",
+      "output": "b8e442c5bffaf0f10b35d9b6.webp",
+      "sha256": "b8e442c5bffaf0f10b35d9b65ba094bd58a85934b5704e3f7de38b771dd12146"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAbyssVeilAllAndCorrupt",
+      "name": "Omen of Putrefaction",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAbyssVeilAllAndCorrupt.dds",
+      "output": "beb2adf9ff5d9b37e83a7a6f.webp",
+      "sha256": "beb2adf9ff5d9b37e83a7a6f3f7c2af8f29adf86d46f8e4c468da00c0364f41d"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAlchemyMaximumPrefixes",
+      "name": "Omen of Sinistral Alchemy",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens1Green.dds",
+      "output": "f738ba2286166c1890a9e896.webp",
+      "sha256": "f738ba2286166c1890a9e896805d5211e4c5f2f45e7308f6dd69291e8f0d03c6"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAlchemyMaximumSuffixes",
+      "name": "Omen of Dextral Alchemy",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens2Green.dds",
+      "output": "d0a7cf736ec33bf438e8f235.webp",
+      "sha256": "d0a7cf736ec33bf438e8f23585d0f0913ea9dbd9c2e5425c3664f210e31ef6ad"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod",
+      "name": "Omen of Light",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnAnnulRemoveAbyssMod.dds",
+      "output": "bbbce2fb9ecdbde52ee77601.webp",
+      "sha256": "bbbce2fb9ecdbde52ee77601817e41832e8e1b3dae7198f14582dfd87f4c54b1"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAnnulRemovePrefixes",
+      "name": "Omen of Sinistral Annulment",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens2Purple.dds",
+      "output": "185b5f0caee422939026c2a0.webp",
+      "sha256": "185b5f0caee422939026c2a02116ae516a8c68f50bb43767139f230cab4430ec"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAnnulRemoveSuffixes",
+      "name": "Omen of Dextral Annulment",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens3Purple.dds",
+      "output": "3d1f7c4c89847309c5429f5f.webp",
+      "sha256": "3d1f7c4c89847309c5429f5f92b946a41ba4820a8588db7315e55e18575b15d8"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnAnnulRemoveTwoMods",
+      "name": "Omen of Greater Annulment",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens1Purple.dds",
+      "output": "5f0a45815403e97511548832.webp",
+      "sha256": "5f0a45815403e975115488328f3ad3f4d2e7e97154eca1469540913603623f6f"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChanceAncientOrb",
+      "name": "Omen of the Ancients",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnChanceAncientOrb.dds",
+      "output": "f31d85f487826ebdb351a4d8.webp",
+      "sha256": "f31d85f487826ebdb351a4d8bb71850bc1cbdef88f5050d3df7e72a291018144"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChanceNotDestroy",
+      "name": "Omen of Chance",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnChanceNotDestroy.dds",
+      "output": "97649346a764abfeca0ec5e7.webp",
+      "sha256": "97649346a764abfeca0ec5e7f688e6a09ddef60f897cf9d7700c922817d4ef52"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChaosLowestLevelMod",
+      "name": "Omen of Whittling",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens1Dark.dds",
+      "output": "582b4700c9a235fb3855b711.webp",
+      "sha256": "582b4700c9a235fb3855b711e8e267cb79b3a011678f03d3011d3d77825a388b"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChaosMapItemRarity",
+      "name": "Omen of Chaotic Rarity",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnChaosMapItemRarity.dds",
+      "output": "41251446be167bd83e80fe1b.webp",
+      "sha256": "41251446be167bd83e80fe1b977bc4de971e34190b6aa9112f34c9b840ab82a6"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChaosMapMonsterEffectiveness",
+      "name": "Omen of Chaotic Effectiveness",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnChaosMapMonsterEffectiveness.dds",
+      "output": "49ab2b88d2e9e1033304466a.webp",
+      "sha256": "49ab2b88d2e9e1033304466abe816e9652430a1ed8f2f2d413a55e6708a11340"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChaosMapMonsterRarity",
+      "name": "Omen of Chaotic Monsters",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnChaosMapItemQuantity.dds",
+      "output": "1802c439c4be1efa227e1228.webp",
+      "sha256": "1802c439c4be1efa227e12289af65804d12ca6a3372723cb8e468317dbb798ba"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChaosMapPackSize",
+      "name": "Omen of Chaotic Quantity",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnChaosMapPackSize.dds",
+      "output": "b822cc0e96d5eedf093269f4.webp",
+      "sha256": "b822cc0e96d5eedf093269f4b07302695820406d044187f1152686096b329cbe"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChaosPrefix",
+      "name": "Omen of Sinistral Erasure",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens2Dark.dds",
+      "output": "636862726d02ed622c3072d0.webp",
+      "sha256": "636862726d02ed622c3072d01f43c25f097cb23bc391624b03a44207566d3979"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnChaosSuffix",
+      "name": "Omen of Dextral Erasure",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens3Dark.dds",
+      "output": "ee615c28ce925b5c4dd4d8e0.webp",
+      "sha256": "ee615c28ce925b5c4dd4d8e004cca14b713e6f516e2fbadeaa54f97f6098d570"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnDivineRerollImplicits",
+      "name": "Omen of the Blessed",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnDivineRerollImplicits.dds",
+      "output": "3e351a5de54efd157874e32c.webp",
+      "sha256": "3e351a5de54efd157874e32c626272c642fb560a5bba5666d0f715041d36266f"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnDivineSanctify",
+      "name": "Omen of Sanctification",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnDivineSanctify.dds",
+      "output": "eef48a51503fd6d7017ab974.webp",
+      "sha256": "eef48a51503fd6d7017ab974a3e708326687508ee3780c1cacb8206bc29e10cc"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnExaltAddExistingModType",
+      "name": "Omen of Homogenising Exaltation",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnExaltAddExistingModType.dds",
+      "output": "ae5bbb751116e963e5056b9c.webp",
+      "sha256": "ae5bbb751116e963e5056b9c72a08d96b3a607fa9d464258a2dba8d2d429eebd"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnExaltAddPrefixes",
+      "name": "Omen of Sinistral Exaltation",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens2Yellow.dds",
+      "output": "557bfedbcca414228f9953ab.webp",
+      "sha256": "557bfedbcca414228f9953ab55d6b8d7610e05d4b58e45312a00fef49d83b641"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnExaltAddSuffixes",
+      "name": "Omen of Dextral Exaltation",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens3Yellow.dds",
+      "output": "f4bd144f08a1c93df7c74298.webp",
+      "sha256": "f4bd144f08a1c93df7c7429800b439ff0643f7a33c78d8435a711c5e16d7bb3f"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnExaltAddTwoMods",
+      "name": "Omen of Greater Exaltation",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens1Yellow.dds",
+      "output": "9fbaccf6190a0c8f32b19b7c.webp",
+      "sha256": "9fbaccf6190a0c8f32b19b7cb817dd2c9ad77348e00c9a59ef434191c8422527"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnExaltConsumeQuality",
+      "name": "Omen of Catalysing Exaltation",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnExaltConsumeQuality.dds",
+      "output": "8a9dbc41eeb0dedd3248e292.webp",
+      "sha256": "8a9dbc41eeb0dedd3248e2924e9fae28d78ef209e54263995f8be56884d8ad87"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnPerfectEssencePrefix",
+      "name": "Omen of Sinistral Crystallisation",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnPerfectEssencePrefix.dds",
+      "output": "33d07842e00b54bd26f71e7a.webp",
+      "sha256": "33d07842e00b54bd26f71e7a7bf68ed400ef22d506c6aae687e4063426f17079"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnPerfectEssenceSuffix",
+      "name": "Omen of Dextral Crystallisation",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnPerfectEssenceSuffix.dds",
+      "output": "f27df47dcd9587c8a036aa2c.webp",
+      "sha256": "f27df47dcd9587c8a036aa2c6a89e769a60395589029af4b1c19932b2be0b217"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnRegalAddExistingModType",
+      "name": "Omen of Homogenising Coronation",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenOnRegalAddExistingModType.dds",
+      "output": "1193489107a8f8f0ccde5888.webp",
+      "sha256": "1193489107a8f8f0ccde58884e30b055dddb6ef5a134d38ce0c490a1f29ee33d"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnRegalPrefix",
+      "name": "Omen of Sinistral Coronation",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens1Red.dds",
+      "output": "57036dfeed6d3aa96da9e594.webp",
+      "sha256": "57036dfeed6d3aa96da9e5947d3066e7ac9893c7c09dd5349dcbfc4ca97f5e7a"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnRegalSuffix",
+      "name": "Omen of Dextral Coronation",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens2Red.dds",
+      "output": "a6682581a003d38314995469.webp",
+      "sha256": "a6682581a003d38314995469a38f98135a2ec1efc1c9d7b0af76747f8201121d"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenOnVaalRemoveDoNothingOutcome",
+      "name": "Omen of Corruption",
+      "ddsPath": "Art/2DItems/Currency/Omens/VoodooOmens3Red.dds",
+      "output": "8a8b597fb3e52e96b74b3e79.webp",
+      "sha256": "8a8b597fb3e52e96b74b3e7909cbb3de39d336dfe0e7aa4e0b9b5f75c73e1214"
+    },
+    {
+      "id": "Metadata/Items/Currency/OmenRecombination",
+      "name": "Omen of Recombination",
+      "ddsPath": "Art/2DItems/Currency/Omens/OmenSellVendorRandomise.dds",
+      "output": "955a3663e74b2e63bb03f654.webp",
+      "sha256": "955a3663e74b2e63bb03f654ae4b68e7a4e2bf6f72737fed62d56d16fcb90305"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Theorycrafting
 
+For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 Theorycrafting is a local-first discovery workspace. Choose an active skill gem
 or a unique weapon/armour variant to see mechanics that may fit it. The skill
 picker includes all 559 active gems in the pinned skill snapshot; the first

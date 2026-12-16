@@ -1,0 +1,71 @@
+{
+  "game": "poe2",
+  "snapshotVersion": "poe2-1.0.0",
+  "source": {
+    "repository": "grindinggear/poe2-skilltree-export",
+    "tag": "1.0.0",
+    "commit": "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18"
+  },
+  "counts": {
+    "sourceNodeRecords": 5593,
+    "positionedNodes": 5592,
+    "rootRecords": 1,
+    "groups": 2046,
+    "classes": 12,
+    "namedAscendancies": 31,
+    "ascendancyIdsInNodes": 36,
+    "unmappedAscendancyIds": 6,
+    "masteryMarkersWithoutChoices": 435,
+    "choiceParents": 1,
+    "choiceOptions": 3,
+    "variants": 15,
+    "jewelSockets": 67,
+    "classSpecificOverrideNodes": 221,
+    "assetFiles": 40
+  },
+  "graph": {
+    "directedReferences": 13212,
+    "danglingReferences": 0,
+    "rootConnections": 6,
+    "classStartNodes": 12,
+    "ascendancyStartNodes": 30
+  },
+  "artwork": {
+    "eligible": 4888,
+    "mappedActive": 4888,
+    "mappedInactive": 4888,
+    "missingIcon": 160
+  },
+  "unmappedAscendancyIds": [
+    "Marauder1",
+    "Marauder2",
+    "Marauder3",
+    "Templar1",
+    "Templar2",
+    "Templar3"
+  ],
+  "classOverrideMisses": [
+    {
+      "className": "Druid",
+      "fromSkill": "19680",
+      "toSkill": "40837"
+    },
+    {
+      "className": "Druid",
+      "fromSkill": "55194",
+      "toSkill": "57601"
+    }
+  ],
+  "exclusions": [
+    {
+      "sourceId": "root",
+      "reason": "Positionless graph root is represented through classStartNodeIds, not rendered as an allocatable node."
+    }
+  ],
+  "limits": [
+    "435 source nodes are flagged isMastery, but this export has no selectable mastery effect records; the UI keeps these markers read-only.",
+    "6 ascendancy IDs have no named class-tree entry in this export and remain source-visible but are not selectable in the character UI.",
+    "0 allocatable node icons are absent from the official active skill atlas and render using the tree's neutral node frame.",
+    "Class and ascendancy portrait paths are recorded as source metadata but are not bundled in the tree export assets."
+  ]
+}

@@ -1,0 +1,23 @@
+.poe2-augments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  border-top: 1px solid var(--aurora-line);
+  padding-top: var(--space-card);
+  margin-top: var(--space-card);
+}
+.poe2-augments small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.poe2-augments summary { cursor: pointer; color: var(--aurora-accent); }
+.augment-slots { display: flex; flex-wrap: wrap; gap: var(--space-dense); }
+.augment-slots button { white-space: normal; height: auto; min-height: 34px; }
+.augment-slots button[aria-pressed=true] { border-color: var(--aurora-accent); }
+.augment-detail {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-card);
+  font-size: var(--text-sm);
+  padding: var(--space-control);
+  border-radius: var(--radius-md);
+  background: var(--aurora-control);
+}

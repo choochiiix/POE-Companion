@@ -1,0 +1,915 @@
+{
+  "source": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
+  "cardReference": {
+    "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5/src",
+    "paths": [
+      "Data/Gems.lua",
+      "Data/Skills/act_int.lua",
+      "Data/Skills/act_str.lua",
+      "Data/Skills/act_dex.lua",
+      "Modules/CalcTools.lua"
+    ],
+    "license": "data-sources/poe2/reference/LICENSE.md"
+  },
+  "sourceCommit": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "sourceVersion": "1.0.0.2.8",
+  "patch": "1.0.0 Hotfix 9",
+  "snapshotVersion": "poe2-1.0.0-hotfix9",
+  "retrievedAt": "2026-12-14",
+  "attribution": "Path of Exile game data and artwork are owned by Grinding Gear Games; RePoE is an unofficial export. Not affiliated with or endorsed by GGG.",
+  "generator": "scripts/poe2-skills.mjs",
+  "normalization": [
+    "Keep only gems and gem bases marked released; exclude DNT and unused names. Active/spirit gems also need at least one granted skill definition; every remaining support is discoverable.",
+    "Preserve grant IDs, exact type arrays and postfix support eligibility rules.",
+    "Convert source stat_text, per-level costs, explicit spell damage ranges, and static quality stat rows into readable stat sets.",
+    "Map source DDS references or base visual_identity DDS references only to matching local WebP artwork; missing art remains null."
+  ],
+  "inputs": [
+    {
+      "path": "pob2/Gems.lua",
+      "sha256": "d9c7d090de75bb19af9b77a2aaf2ad89e5de6c36653a6e8fac894710013b702b"
+    },
+    {
+      "path": "pob2/act_int.lua",
+      "sha256": "3b56617bca91bb4b656bd8db25e9ed1bdd53cc8828cf2c8cfe214b06b0f5c666"
+    },
+    {
+      "path": "pob2/act_str.lua",
+      "sha256": "038f31f8e3b7d2d8506d742900a4aa62391d48116c259bd154703efb5f18b1ee"
+    },
+    {
+      "path": "pob2/act_dex.lua",
+      "sha256": "dc44a042b5979f89d3c7fc791000324af0cbb4578d2c45d34e334b3f509559e1"
+    },
+    {
+      "path": "pob2/CalcTools.lua",
+      "sha256": "83bdbea3790a49ef05fe1050acf1d489cf8cac90865ba31f7bc4a7a5abefcd2c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ae7f610f8d8a82574001b99a5737ad9b485bc255aac842283e85412df529d435"
+    },
+    {
+      "path": "skill_gems.json",
+      "sha256": "34b7419b3d46008d2f8b06f08adc1013f6afe946faf75482fba044f1a8720545"
+    },
+    {
+      "path": "raw/skill_gems.json",
+      "sha256": "34b7419b3d46008d2f8b06f08adc1013f6afe946faf75482fba044f1a8720545"
+    },
+    {
+      "path": "raw/skills.json",
+      "sha256": "b846a01002c2401236e1c0d4fb610e43a15b3b49bab13c46a83a6184df72e9eb"
+    },
+    {
+      "path": "raw/gem_tags.json",
+      "sha256": "510a51d1ada9da6c5266ea02a97121d5985f36fe40927f950d5b00306803e5dc"
+    },
+    {
+      "path": "raw/version.txt",
+      "sha256": "c17088a2425b6265bddb4117b2f186a26aa924fd36d2bf1f3b993393c22f7cb3"
+    },
+    {
+      "path": "raw/exported-version.txt",
+      "sha256": "5b541e8f780e3fb44827b9e530e89f091e59c0835b355b14435baf24bc457207"
+    },
+    {
+      "path": "assets"
+    },
+    {
+      "path": "../items/raw/base_items.json",
+      "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "renderer/public/poe2/skills/data.json",
+      "sha256": "c16ceffcdb883328f72cb6230759c5e15181bf6963c1a1ba0ed7e1623d3898ed",
+      "gemCount": 1398,
+      "counts": {
+        "active": 632,
+        "spirit": 49,
+        "support": 717,
+        "excluded": 94
+      },
+      "artwork": {
+        "available": 1067,
+        "missing": 331
+      }
+    },
+    {
+      "path": "renderer/public/poe2/skills/assets",
+      "kind": "directory"
+    }
+  ],
+  "unresolved": {
+    "gemsWithoutGrantDefinitions": [],
+    "missingArtwork": [
+      "Metadata/Items/Gems/SupportGemAdditionalRemnant",
+      "Metadata/Items/Gems/SupportGemAdditionalRemnantTwo",
+      "Metadata/Items/Gems/SkillGemAbyssalPact",
+      "Metadata/Items/Gems/SkillGemTriggeredAcceleratedGrowthOnDrench",
+      "Metadata/Items/Gems/SupportGemAncestralAdvantage",
+      "Metadata/Items/Gems/SupportGemFireAncestralBoost",
+      "Metadata/Items/Gem/SkillGemAnchorDrop",
+      "Metadata/Items/Gem/SupportGemArbitersReach",
+      "Metadata/Items/Gem/SkillGemArcaneParry",
+      "Metadata/Items/Gem/SkillGemArcticCyclone",
+      "Metadata/Items/Gems/SkillGemArcticTombPlayer",
+      "Metadata/Items/Gem/SupportGemArmourImplosion",
+      "Metadata/Items/Gems/SkillGemArohonguiBloodMoon",
+      "Metadata/Items/Gems/SkillGemAssassinsMark",
+      "Metadata/Items/Gems/SupportGemAtmosphericMana",
+      "Metadata/Items/Gems/SkillGemBatwingBrume",
+      "Metadata/Items/Gem/SkillGemBeetleSwarm",
+      "Metadata/Items/Gems/SupportGemBeguilingShades",
+      "Metadata/Items/Gems/SkillGemBladeConduit",
+      "Metadata/Items/Gems/SupportGemBladeEruption",
+      "Metadata/Items/Gems/SkillGemBladeOfNight",
+      "Metadata/Items/Gems/SkillGemBladePlunge",
+      "Metadata/Items/Gems/SkillGemBladeVortex",
+      "Metadata/Items/Gems/SkillGemWeaponmasterTriggeredBladePillar",
+      "Metadata/Items/Gems/SkillGemBlazingGlare",
+      "Metadata/Items/Gem/SkillGemBlazingVortex",
+      "Metadata/Items/Gem/SkillGemBlessingOfLunaris",
+      "Metadata/Items/Gems/SkillGemTriggeredBloodNovaFromLifeFlask",
+      "Metadata/Items/Gems/SkillGemAscendancyBloodOfTheArena",
+      "Metadata/Items/Gems/SkillGemTriggeredSandDiskBloodGround",
+      "Metadata/Items/Gems/SkillGemBloodRage",
+      "Metadata/Items/Gems/SupportGemBloodReave",
+      "Metadata/Items/Gems/SkillGemLeechBearer",
+      "Metadata/Items/Gem/SkillGemBloodSacrifice",
+      "Metadata/Items/Gems/SkillGemBloodiedBlade",
+      "Metadata/Items/Gems/SkillGemTriggeredBloodMoonCrystal",
+      "Metadata/Items/Gems/SkillGemAscendancyBloodstalker",
+      "Metadata/Items/Gems/SupportGemBloodRage",
+      "Metadata/Items/Gems/SkillGemTriggeredBoneShrapnelOnPin",
+      "Metadata/Items/Gems/SkillGemBonespearField",
+      "Metadata/Items/Gem/SupportGemBreachlordsAmalgam",
+      "Metadata/Items/Gem/SupportGemBreachlordsRift",
+      "Metadata/Items/Gems/SupportGemBreakingPin",
+      "Metadata/Items/Gems/SkillGemBunkerbuster",
+      "Metadata/Items/Gems/SkillGemTriggeredBuriedBladeFromFrenzyCharge",
+      "Metadata/Items/Gem/SkillGemFlameEffigy",
+      "Metadata/Items/Gem/SkillGemAscendancyCadigansMasterwork",
+      "Metadata/Items/Gems/SupportGemCalculatedTraps",
+      "Metadata/Items/Gems/SkillGemCandlemakersIncinerate",
+      "Metadata/Items/Gem/SupportGemCathasBrilliance",
+      "Metadata/Items/Gems/SupportGemChainReaction",
+      "Metadata/Items/Gems/SupportGemChanceToFreeze",
+      "Metadata/Items/Gems/SkillGemChargedSlash",
+      "Metadata/Items/Gems/SkillGemBlueflameBracersChargedflame",
+      "Metadata/Items/Gems/SkillGemChayulasGrasp",
+      "Metadata/Items/Gems/SupportGemCleavingStance",
+      "Metadata/Items/Gems/SkillGemCloakOfDarkness",
+      "Metadata/Items/Gems/SupportGemCloudOfVipers",
+      "Metadata/Items/Gems/SkillGemClusterTrap",
+      "Metadata/Items/Gems/SkillGemCobraLash",
+      "Metadata/Items/Gem/SupportGemColdInhibitor",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown1",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown2",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown3",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown4",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown5",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown6",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown7",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown8",
+      "Metadata/Items/Gems/ReservationSkillGemUnknown9",
+      "Metadata/Items/Gems/SkillGemUnknown1",
+      "Metadata/Items/Gems/SkillGemUnknown10",
+      "Metadata/Items/Gems/SkillGemUnknown11",
+      "Metadata/Items/Gems/SkillGemUnknown12",
+      "Metadata/Items/Gems/SkillGemUnknown13",
+      "Metadata/Items/Gems/SkillGemUnknown14",
+      "Metadata/Items/Gems/SkillGemUnknown15",
+      "Metadata/Items/Gems/SkillGemUnknown16",
+      "Metadata/Items/Gems/SkillGemUnknown17",
+      "Metadata/Items/Gems/SkillGemUnknown18",
+      "Metadata/Items/Gems/SkillGemUnknown19",
+      "Metadata/Items/Gems/SkillGemUnknown2",
+      "Metadata/Items/Gems/SkillGemUnknown20",
+      "Metadata/Items/Gems/SkillGemUnknown21",
+      "Metadata/Items/Gems/SkillGemUnknown22",
+      "Metadata/Items/Gems/SkillGemUnknown23",
+      "Metadata/Items/Gems/SkillGemUnknown24",
+      "Metadata/Items/Gems/SkillGemUnknown25",
+      "Metadata/Items/Gems/SkillGemUnknown26",
+      "Metadata/Items/Gems/SkillGemUnknown27",
+      "Metadata/Items/Gems/SkillGemUnknown3",
+      "Metadata/Items/Gems/SkillGemUnknown4",
+      "Metadata/Items/Gems/SkillGemUnknown5",
+      "Metadata/Items/Gems/SkillGemUnknown6",
+      "Metadata/Items/Gems/SkillGemUnknown7",
+      "Metadata/Items/Gems/SkillGemUnknown8",
+      "Metadata/Items/Gems/SkillGemUnknown9",
+      "Metadata/Items/Gems/SupportGemUnknown1",
+      "Metadata/Items/Gems/SupportGemUnknown2",
+      "Metadata/Items/Gems/SupportGemUnknown3",
+      "Metadata/Items/Gems/SupportGemUnknown4",
+      "Metadata/Items/Gems/SupportGemUnknown5",
+      "Metadata/Items/Gems/SupportGemUnknown6",
+      "Metadata/Items/Gems/SupportGemUnknown7",
+      "Metadata/Items/Gems/SupportGemUnknown8",
+      "Metadata/Items/Gems/SupportGemUnknown9",
+      "Metadata/Items/Gem/SupportGemConceal",
+      "Metadata/Items/Gems/SkillGemConcussiveTrap",
+      "Metadata/Items/Gem/SkillGemTrapConduit",
+      "Metadata/Items/Gems/SkillGemBrinerotConduit",
+      "Metadata/Items/Gems/SkillGemContingencyPlan",
+      "Metadata/Items/Gem/SkillGemAscendancyCovenantOfBeidat",
+      "Metadata/Items/Gem/SkillGemAscendancyCovenantOfGhorr",
+      "Metadata/Items/Gem/SkillGemAscendancyCovenantOfKtash",
+      "Metadata/Items/Gems/SkillGemTriggeredCraterFromEnduranceCharge",
+      "Metadata/Items/Gems/SkillGemCrushingEarth",
+      "Metadata/Items/Gems/SkillGemCurtainCall",
+      "Metadata/Items/Gem/SkillGemCyclone",
+      "Metadata/Items/Gem/SkillGemDancingMirages",
+      "Metadata/Items/Gems/SupportGemDarkTorture",
+      "Metadata/Items/Gem/SupportGemDarktonguesReproach",
+      "Metadata/Items/Gems/SkillGemAscendancyDartTraps",
+      "Metadata/Items/Gems/SkillGemDeadRinger",
+      "Metadata/Items/Gem/SupportGemDeatheater",
+      "Metadata/Items/Gems/SupportGemDecay",
+      "Metadata/Items/Gems/SupportGemDefensiveStance",
+      "Metadata/Items/Gems/SkillGemDetonate",
+      "Metadata/Items/Gems/SupportGemDismember",
+      "Metadata/Items/Gems/SupportGemDismemberTwo",
+      "Metadata/Items/Gems/SkillGemDominate",
+      "Metadata/Items/Gems/SkillGemChayulaCloneBodySwap",
+      "Metadata/Items/Gems/SkillGemDuplicity",
+      "Metadata/Items/Gems/SkillGemEarthrend",
+      "Metadata/Items/Gems/SkillGemEchoingStrikes",
+      "Metadata/Items/Gems/SkillGemEclipse",
+      "Metadata/Items/Gems/SkillGemElectrocutionTrap",
+      "Metadata/Items/Gems/SkillGemTriggeredElementalDischargeOnConsumeIgnite",
+      "Metadata/Items/Gems/SkillGemEmpoweredMedallion",
+      "Metadata/Items/Gems/SkillGemEnduringLegacyReservation",
+      "Metadata/Items/Gems/SupportEnervation",
+      "Metadata/Items/Gems/SkillGemEngage",
+      "Metadata/Items/Gem/SkillGemEngulfInDarknessFromHitWithChaosSkills",
+      "Metadata/Items/Gems/SupportGemErodingSands",
+      "Metadata/Items/Gem/SupportGemEshsProwess",
+      "Metadata/Items/Gems/SkillGemEternalScreams",
+      "Metadata/Items/Gems/SkillGemEtherealKnives",
+      "Metadata/Items/Gems/SkillGemEviscerate",
+      "Metadata/Items/Gems/SupportGemExcision",
+      "Metadata/Items/Gems/SupportGemExplosiveRetreat",
+      "Metadata/Items/Gems/SkillGemCulturalBannerEzomyte",
+      "Metadata/Items/Gems/SkillGemFangsOfAgnar",
+      "Metadata/Items/Gems/SkillGemBloodHarvestReservation",
+      "Metadata/Items/Gem/SupportGemFireInhibitor",
+      "Metadata/Items/Gems/SkillGemFireTrap",
+      "Metadata/Items/Gems/SkillGemFlamewalker",
+      "Metadata/Items/Gems/SkillGemTriggeredFleshChunksOnKill",
+      "Metadata/Items/Gem/SkillGemAscendancyRedbladeForge",
+      "Metadata/Items/Gems/SkillGemFreezingTrap",
+      "Metadata/Items/Gems/SupportGemFrenzyOnDismember",
+      "Metadata/Items/Gems/SkillGemBlueflameBracersFrostflame",
+      "Metadata/Items/Gems/SkillGemFungalTerrain",
+      "Metadata/Items/Gems/SupportGemGalvanisingBlades",
+      "Metadata/Items/Gems/SupportGemGalvanisingBladesTwo",
+      "Metadata/Items/Gem/SkillGemGeyser",
+      "Metadata/Items/Gems/SkillGemGladiatorsProwess",
+      "Metadata/Items/Gems/SupportGemGloriousCarnage",
+      "Metadata/Items/Gems/SupportGemGouge",
+      "Metadata/Items/Gem/SkillGemGravenStakes",
+      "Metadata/Items/Gems/SupportGemGreatwolfsBane",
+      "Metadata/Items/Gems/SkillGemGrimBargain",
+      "Metadata/Items/Gem/SupportGemGroundingRod",
+      "Metadata/Items/Gems/SupportGemGrowingStorms",
+      "Metadata/Items/Gem/SkillGemGuillotineDrop",
+      "Metadata/Items/Gems/SkillGemHaemorrhage",
+      "Metadata/Items/Gem/SkillGemHeartOfIce",
+      "Metadata/Items/Gem/SupportGemHerDeclaration",
+      "Metadata/Items/Gem/SkillGemHeraldOfChayula",
+      "Metadata/Items/Gems/SkillGemHonourboundBlade",
+      "Metadata/Items/Gems/SupportGemHyrrisDraw",
+      "Metadata/Items/Gem/SkillGemIceFragments",
+      "Metadata/Items/Gems/SkillGemTriggeredIceFragmentsOnHit",
+      "Metadata/Items/Gem/SkillGemIdleHands",
+      "Metadata/Items/Gems/SupportGemImpendingDoomTwo",
+      "Metadata/Items/Gems/SkillGemTriggeredImpalingBladeOnStun",
+      "Metadata/Items/Gems/SupportGemImpalingBlade",
+      "Metadata/Items/Gems/SupportGemImpalingBladeTwo",
+      "Metadata/Items/Gems/SupportGemImpalingBladeThree",
+      "Metadata/Items/Gems/SupportGemInfernalEmpowerment",
+      "Metadata/Items/Gems/SkillGemInfernalStep",
+      "Metadata/Items/Gems/SupportGemEternalFlameThree",
+      "Metadata/Items/Gems/SupportGemInfusion",
+      "Metadata/Items/Gem/SupportGemInfusionInhibitor",
+      "Metadata/Items/Gems/SupportGemInnerRage",
+      "Metadata/Items/Gems/SkillGemIntimidate",
+      "Metadata/Items/Gems/SkillGemAscendancyIntoTheShadows",
+      "Metadata/Items/Gems/SupportGemInvocation",
+      "Metadata/Items/Gems/SkillGemIzarosPrototype",
+      "Metadata/Items/Gems/SkillGemJaggedEdge",
+      "Metadata/Items/Gems/SkillGemCulturalBannerKalguur",
+      "Metadata/Items/Gems/SkillGemCulturalBannerKarui",
+      "Metadata/Items/Gems/SkillGemChayulaClone",
+      "Metadata/Items/Gems/SkillGemKineticOverload",
+      "Metadata/Items/Gem/SkillGemMountedCharge",
+      "Metadata/Items/Gem/SupportGemLightningInhibitor",
+      "Metadata/Items/Gems/SupportGemLunarBombardment",
+      "Metadata/Items/Gem/SupportGemLundarasGale",
+      "Metadata/Items/Gems/SkillGemMaligarosPerfection",
+      "Metadata/Items/Gems/SkillGemCulturalBannerMaraketh",
+      "Metadata/Items/Gem/SupportGemMedvedsFelling",
+      "Metadata/Items/Gem/SupportGemMeginordsPride",
+      "Metadata/Items/Gem/SkillGemMoltenForge",
+      "Metadata/Items/Gems/SkillGemTriggeredMoonbeamFromPowerCharge",
+      "Metadata/Items/Gem/SupportGemMorrigansInsight",
+      "Metadata/Items/Gems/SkillGemMountainsWake",
+      "Metadata/Items/Gems/SupportGemMultitrap",
+      "Metadata/Items/Gems/SupportGemNgamahusFire",
+      "Metadata/Items/Gems/SkillGemNightmare",
+      "Metadata/Items/Gems/SkillGemNullTrap",
+      "Metadata/Items/Gems/SkillGemOakswornFlame",
+      "Metadata/Items/Gems/SupportOlrothsConviction",
+      "Metadata/Items/Gems/SupportGemOlrothsHubris",
+      "Metadata/Items/Gems/SupportGemOpenWound",
+      "Metadata/Items/Gems/SupportGemOpenWoundTwo",
+      "Metadata/Items/Gems/SupportGemOverchannel",
+      "Metadata/Items/Gems/SupportGemOverpoweringFury",
+      "Metadata/Items/Gem/SkillGemParryDagger",
+      "Metadata/Items/Gem/SkillGemParryQuarterstaff",
+      "Metadata/Items/Gem/SkillGemParrySword",
+      "Metadata/Items/Gem/SkillGemParrySwordTwoHand",
+      "Metadata/Items/Gems/SkillGemPerfectDraw",
+      "Metadata/Items/Gems/SkillGemPerfectSquall",
+      "Metadata/Items/Gems/SkillGemPerforate",
+      "Metadata/Items/Gems/SkillGemPestilentVolley",
+      "Metadata/Items/Gems/SupportGemPinned",
+      "Metadata/Items/Gems/SkillGemPoisonTrap",
+      "Metadata/Items/Gems/SkillGemPowerLeylines",
+      "Metadata/Items/Gems/SupportGemProlongedElectrocution",
+      "Metadata/Items/Gem/SupportGemPrototypeSeventeen",
+      "Metadata/Items/Gem/SkillGemAscendancyPyromanticPact",
+      "Metadata/Items/Gem/SkillGemAscendancyQueensProcession",
+      "Metadata/Items/Gems/SupportGemQuench",
+      "Metadata/Items/Gems/SkillGemRadiance",
+      "Metadata/Items/Gems/SkillGemRainOfSteel",
+      "Metadata/Items/Gems/SkillGemRaiseHusk",
+      "Metadata/Items/Gem/SkillGemRedirection",
+      "Metadata/Items/Gems/SkillGemReflection",
+      "Metadata/Items/Gem/SkillGemReleaseToxins",
+      "Metadata/Items/Gem/SkillGemUnusable",
+      "Metadata/Items/Gems/SkillGemRendingDash",
+      "Metadata/Items/Gems/UniqueSkillGemRendingDash",
+      "Metadata/Items/Gems/SupportGemReprieve",
+      "Metadata/Items/Gems/SupportGemResilientShades",
+      "Metadata/Items/Gems/SupportGemResilientShadesTwo",
+      "Metadata/Items/Gems/SupportGemSandCoated",
+      "Metadata/Items/Gem/SkillGemBlinkSandPlayer",
+      "Metadata/Items/Gems/SkillGemAscendancySandOfTheSlums",
+      "Metadata/Items/Gems/SkillGemSandScour",
+      "Metadata/Items/Gems/SkillGemSandblast",
+      "Metadata/Items/Gems/SupportGemSandstorm",
+      "Metadata/Items/Gems/SkillGemAscendancyScapegoat",
+      "Metadata/Items/Gem/SkillGemScrapCollector",
+      "Metadata/Items/Gems/SkillGemSeethingMetal",
+      "Metadata/Items/Gems/SkillGemLiguriumSelfSacrificePlayer",
+      "Metadata/Items/Gem/SupportGemSeraphsHeart",
+      "Metadata/Items/Gems/SkillGemSerpentBearer",
+      "Metadata/Items/Gems/SupportGemSevirasDevotion",
+      "Metadata/Items/Gems/SupportGemSevirasMalice",
+      "Metadata/Items/Gem/SkillGemShadowAssault",
+      "Metadata/Items/Gems/SkillGemShadowExtraction",
+      "Metadata/Items/Gem/SkillGemShadowIllusion",
+      "Metadata/Items/Gem/SkillGemShadowstep",
+      "Metadata/Items/Gems/SkillGemShardOfWinter",
+      "Metadata/Items/Gems/SupportGemSharpenedBlades",
+      "Metadata/Items/Gems/SupportGemShatteringParry",
+      "Metadata/Items/Gems/SkillGemShieldThrowParryDash",
+      "Metadata/Items/Gems/SkillGemShockAndAwe",
+      "Metadata/Items/Gems/SkillGemShrapnelTrap",
+      "Metadata/Items/Gems/SkillGemShroud",
+      "Metadata/Items/Gems/SkillGemSiegeOfSands",
+      "Metadata/Items/Gems/SkillGemSiegeOfTime",
+      "Metadata/Items/Gems/SupportGemSilasHunger",
+      "Metadata/Items/Gems/SkillGemSirensScales",
+      "Metadata/Items/Gems/SupportGemSittingDuck",
+      "Metadata/Items/Gems/SkillGemSkewer",
+      "Metadata/Items/Gems/SupportGemSkitterbots",
+      "Metadata/Items/Gems/SkillGemTriggeredSkitteringStoneOnSlam",
+      "Metadata/Items/Gems/SkillGemSlicingWinds",
+      "Metadata/Items/Gems/SupportGemSoleraisSpite",
+      "Metadata/Items/Gems/SkillGemSoulExtraction",
+      "Metadata/Items/Gems/SkillGemSoulrend",
+      "Metadata/Items/Gems/SkillGemSummonSpiritOfNgamahu",
+      "Metadata/Items/Gems/SkillGemSpiritsOfSolerai",
+      "Metadata/Items/Gem/SupportGemSplinteringIce",
+      "Metadata/Items/Gems/SupportGemSpreadingFrost",
+      "Metadata/Items/Gem/SkillGemStoneWard",
+      "Metadata/Items/Gems/SkillGemByrnabasTornadoCold",
+      "Metadata/Items/Gems/SkillGemByrnabasTornadoLightning",
+      "Metadata/Items/Gem/SkillGemStormhunt",
+      "Metadata/Items/Gems/SupportGemStunforged",
+      "Metadata/Items/Gem/SupportGemKnightsAnthem",
+      "Metadata/Items/Gem/SupportGemStyrnsFerocity",
+      "Metadata/Items/Gem/SupportGemStyrnsMountain",
+      "Metadata/Items/Gems/SkillGemAscendancySquireCompanion",
+      "Metadata/Items/Gem/SkillGemUniqueSandsOfTimeSuspendInTime",
+      "Metadata/Items/Gem/SupportGemTangmazusThurible",
+      "Metadata/Items/Gems/SkillGemTasaliosCharge",
+      "Metadata/Items/Gems/SkillGemTearThroughReality",
+      "Metadata/Items/Gems/SkillGemTempestOfTheMutewind",
+      "Metadata/Items/Gems/SkillGemTriggeredThunderousImpact",
+      "Metadata/Items/Gems/SkillGemTransience",
+      "Metadata/Items/Gem/SupportGemTrickstersShard",
+      "Metadata/Items/Gem/SupportGemTulsAvalanche",
+      "Metadata/Items/Gem/SupportGemUhtredsConstellation",
+      "Metadata/Items/Gem/SupportGemUhtredsRite",
+      "Metadata/Items/Gem/SkillGemAbyssalLivingBomb",
+      "Metadata/Items/Gems/SkillGemCulturalBannerVaal",
+      "Metadata/Items/Gems/SupportGemVampirism",
+      "Metadata/Items/Gems/SkillGemViperStrike",
+      "Metadata/Items/Gems/SkillGemVipersBite",
+      "Metadata/Items/Gems/SupportGemLineageViridisLead",
+      "Metadata/Items/Gems/SupportGemVolatileShades",
+      "Metadata/Items/Gem/SupportGemVoranasSiege",
+      "Metadata/Items/Gem/SupportGemVruunsAftermath",
+      "Metadata/Items/Gem/SupportGemVruunsInevitability",
+      "Metadata/Items/Gems/SkillGemWarmth",
+      "Metadata/Items/Gems/SkillGemWeaverTrap",
+      "Metadata/Items/Gems/SkillGemWerewolfPack",
+      "Metadata/Items/Gems/SkillGemWhirlingBlades",
+      "Metadata/Items/Gems/SkillGemWhispersOfTheDamned",
+      "Metadata/Items/Gems/SupportGemWindBlades",
+      "Metadata/Items/Gems/SkillGemWorldcutter"
+    ],
+    "excludedSelectable": [
+      {
+        "id": "Metadata/Items/Gem/SkillGemAscendancyImbuedAttacks",
+        "name": "[DNT] Imbued Attacks",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemAscendancyMetaArcaneArchery",
+        "name": "[DNT-UNUSED] Arcane Archery",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemAscendancyMetaRangedAttackOnFreeze",
+        "name": "[DNT-UNUSED] Meta Ranged Attack on Freeze",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemAscendancyMetaRangedAttackOnIgnite",
+        "name": "[DNT-UNUSED] Meta Ranged Attack on Ignite",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemAscendancyMetaRangedAttackOnShock",
+        "name": "[DNT-UNUSED] Meta Ranged Attack on Shock",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemAscendancyWitchHunterMark",
+        "name": "[DNT-UNUSED] UNUSED",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemCorruptedBoil",
+        "name": "[DNT] Corrupted Boil",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemHammerOfNgamahu",
+        "name": "[DNT] Hammer of Ngamahu",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemInternecineDraw",
+        "name": "[DNT] Internecine Draw",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemMechanicalLimits",
+        "name": "[DNT] Mechanical Limits",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemPrimalAvatarQuadrillaSlam",
+        "name": "[DNT-UNUSED] Primal Quadrilla Slam",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemRedQueenVisage",
+        "name": "[DNT] Red Queen's Visage",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemSoulLink",
+        "name": "[DNT] Soul Link",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemSpearWindVortex",
+        "name": "[DNT-UNUSED] Spear Vortex",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemSpiritOfTheFox",
+        "name": "[DNT-UNUSED] Spirit of the Fox",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemTriggeredCausticCloud",
+        "name": "[DNT] Caustic Cloud",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemTriggeredDetonation",
+        "name": "[DNT-UNUSED] Detonation",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemTriggeredGasCloud",
+        "name": "[DNT-UNUSED] Gas Cloud",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SkillGemViridisWrath",
+        "name": "[DNT] Viridi's Wrath",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemArbitersCalling",
+        "name": "[DNT] Arbiters Calling",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemFromTheGrave",
+        "name": "[DNT-UNUSED] From the Grave",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemGreybeardsFuse",
+        "name": "[DNT] Greybeard's Fuse",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemIronGrip",
+        "name": "[DNT-UNUSED] Iron Grip",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemIronWill",
+        "name": "[DNT-UNUSED] Iron Will",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemMhachasGuidance",
+        "name": "[DNT] Mhacha's Guidance",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemSpectralPalm",
+        "name": "[DNT-UNUSED] Spectral Palm",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemStoneSlamAegis",
+        "name": "[DNT-UNUSED] Stone Slam Aegis",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemSurpriseAttack",
+        "name": "[DNT] Surprise Attack",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemTangmazuLineage",
+        "name": "[DNT] Tangmazu Lineage",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemTekarusSnare",
+        "name": "[DNT] Tekaru's Snare",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemTimerot",
+        "name": "[DNT-UNUSED] Timerot",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemTitanicArrows",
+        "name": "[DNT-UNUSED] Titanic Arrows",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemTotemicAegis",
+        "name": "[DNT-UNUSED] Totemic Aegis",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemVoranasTouch",
+        "name": "[DNT] Vorana's Touch",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemWendigosAuthority",
+        "name": "[DNT-UNUSED] Wendigos Authority",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gem/SupportGemWendigosPareidolia",
+        "name": "[DNT] Wendigo's Pareidolia",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAncestralWarrior",
+        "name": "[DNT] Ancestral Warrior",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAxeChop",
+        "name": "[DNT-UNUSED] Axe Chop",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAxeExecute",
+        "name": "[DNT-UNUSED] Axe Execute",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAxeHeavyCleave",
+        "name": "[DNT-UNUSED] Axe Heavy Cleave",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAxeLeapingChop",
+        "name": "[DNT-UNUSED] Axe Leaping Chop",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAxeRaisedChop",
+        "name": "[DNT-UNUSED] Axe Raised Chop",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAxeSlash",
+        "name": "[DNT-UNUSED] Axe Slash",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemAxeWhirlingSlash",
+        "name": "[DNT-UNUSED] Axe Whirling Slash",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemBallisticFleshChunk",
+        "name": "[DNT-UNUSED] BallisticFleshChunk",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemBladeDance",
+        "name": "[DNT-UNUSED] Blade Dance",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemBladeNova",
+        "name": "[DNT-UNUSED] Blade Nova",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemChaosInfuser",
+        "name": "[DNT] ChaosInfuser",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemChargedBladeBolts",
+        "name": "[DNT-UNUSED] ChargedBladeBolts",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemClawRake",
+        "name": "[DNT-UNUSED] Claw Rake",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemComboKnifeThrow",
+        "name": "[DNT-UNUSED] Combo Knife Throw",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemDarkInvocation",
+        "name": "[DNT] Dark Invocation",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemDeathBlast",
+        "name": "[DNT] Death Blast",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemDodgeRoll",
+        "name": "[DNT-UNUSED] Dodge Roll",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemDominatingAura",
+        "name": "[DNT-UNUSED] Dominating Aura",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemEvasiveStrike",
+        "name": "[DNT-UNUSED] Evasive Strike",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemExecute",
+        "name": "[DNT] Execute",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemFlameSlice",
+        "name": "[DNT-UNUSED] Flame Slice",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemHyperSlash",
+        "name": "[DNT-UNUSED] Hyper Slash",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemKnifeFlip",
+        "name": "[DNT-UNUSED] Knife Flip",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemKnifeInTheDark",
+        "name": "[DNT-UNUSED] Knife in the Dark",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemLandslide",
+        "name": "[DNT-UNUSED] Landslide",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemLeapingAxeCatch",
+        "name": "[DNT-UNUSED] Leaping Axe Catch",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemLightningTendrils",
+        "name": "[DNT] Lightning Tendrils",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemManaforgedInvocation",
+        "name": "[DNT] Manaforged Invocation",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemMetaBowTotem",
+        "name": "[DNT-UNUSED] Meta Bow Totem",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemMistRavenCompanionSwoop",
+        "name": "[DNT-UNUSED] MistRavenCompanionSwoop",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemPoisonCoating",
+        "name": "[DNT] Poison Coating",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemRingOfBlades",
+        "name": "[DNT-UNUSED] RingOfBlades",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemShadowAmbush",
+        "name": "[DNT-UNUSED] Shadow Ambush",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemShadowThiefSlash",
+        "name": "[DNT-UNUSED] Shadow Thief Slash",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSoulforgedArrows",
+        "name": "[DNT] SoulfourgedArrows",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSpinningFlail",
+        "name": "[DNT-UNUSED] Spinning Flail",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSpinningThrow",
+        "name": "[DNT-UNUSED] Spinning Throw",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSpiralThrow",
+        "name": "[DNT-UNUSED] Spiral Throw",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSpiritrealmInfusions",
+        "name": "[DNT] Spiritrealm Infusions",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemStealthReservation",
+        "name": "[DNT] Stealth",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemStormBlade",
+        "name": "[DNT-UNUSED] Storm Blade",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSummonBloodboundCleric",
+        "name": "[DNT] SummonBloodboundCleric",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSummonBloodboundCourtesan",
+        "name": "[DNT] Summon Bloodbound Courtesan",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSummonBloodboundFodder",
+        "name": "[DNT] SummonBloodboundFodder",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSummonBloodboundTank",
+        "name": "[DNT] SummonBloodboundTank",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSwordLeapSlash",
+        "name": "[DNT-UNUSED] Sword Leap Slash",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemSwordLunge",
+        "name": "[DNT-UNUSED] Sword Lunge",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemTheFlawedEdict",
+        "name": "[DNT-UNUSED] The Flawed Edict",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemTreeWhip",
+        "name": "[DNT-UNUSED] Whip",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemTripleSlash",
+        "name": "[DNT-UNUSED] Triple Slash Combo",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemWindBladeAttack",
+        "name": "[DNT-UNUSED] WindBladeAttack",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SkillGemWolfHowl",
+        "name": "[DNT-UNUSED] Howl",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SupportGemAdditionalMaximumStage",
+        "name": "[DNT] Additional Maximum Stage Support",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SupportGemEmpowerForBlades",
+        "name": "[DNT] Empower For Blades Support",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SupportGemMaelstromOfBlades",
+        "name": "[DNT-UNUSED] Maelstrom Of Blades Support",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SupportGemSpiralProjectiles",
+        "name": "[DNT-UNUSED] Spiral Projectiles I",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      },
+      {
+        "id": "Metadata/Items/Gems/SupportGemViridisFang",
+        "name": "[DNT] Viridi's Fang",
+        "reason": "Unreleased, missing released base, DNT, or unused source record."
+      }
+    ],
+    "quality": "Quality definitions are preserved from source quality_stats and alt_quality_stats rows. Maximum quality is 20 where definitions exist; current calculation adapters do not model the effects."
+  }
+}

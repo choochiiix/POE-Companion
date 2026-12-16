@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "game": "poe2",
+  "patch": "1.0.0 Hotfix 9",
+  "snapshotVersion": "poe2-1.0.0-hotfix9",
+  "checkedAt": "2026-12-14",
+  "timezone": "America/New_York",
+  "sources": [
+    {
+      "id": "ggg-poe2-patch-notes",
+      "kind": "official-patch-notes",
+      "url": "https://pathofexile2.com/community/patch-notes",
+      "gameVersion": "1.0.0 Hotfix 9",
+      "retrievedOn": "2026-12-14",
+      "licenseAndAttribution": "Grinding Gear Games; game text, names, and effects remain GGG intellectual property.",
+      "usedFor": [
+        "live patch selection",
+        "mechanics cross-checks"
+      ],
+      "notes": "Hotfix 9 cross-checked via https://poe2k.com/db/patch-notes/hotfixes. No newer GGG passive export on the check date. Returning projectile copies and freeze consumption remain outside computed scope."
+    },
+    {
+      "id": "ggg-poe2-skilltree-export",
+      "kind": "official-tree-export",
+      "url": "https://github.com/grindinggear/poe2-skilltree-export",
+      "revision": "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+      "tag": "1.0.0",
+      "gameVersion": "1.0.0",
+      "revisionDate": "2026-12-11",
+      "retrievedOn": "2026-12-12",
+      "archiveUrl": "https://github.com/grindinggear/poe2-skilltree-export/archive/refs/tags/1.0.0.zip",
+      "archiveSha256": "1A72711348B6A5AECA1138986E0977194B6F565044FD2A7630B83690616EB0C3",
+      "licenseAndAttribution": "Grinding Gear Games. No separate license was found in the tagged repository; the official data-export listing is not a blanket license for game artwork.",
+      "usedFor": [
+        "passive tree topology",
+        "tree atlas and sprite maps"
+      ],
+      "notes": "The export contains data.json and the assets/ directory. Its 1.0.0 tag predates Hotfix 5; the published Hotfix 5 notes do not describe a tree data change. Hotfix 4 does describe a Master at Arms refund fix, which is behavior rather than a tree snapshot change."
+    },
+    {
+      "id": "repoe-poe2-data",
+      "kind": "community-game-data",
+      "url": "https://github.com/repoe-fork/poe2",
+      "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+      "revisionDate": "2026-12-12T20:05:33Z",
+      "gameVersion": "1.0.0.2.8",
+      "retrievedOn": "2026-12-12",
+      "archiveUrl": "https://codeload.github.com/repoe-fork/poe2/zip/5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+      "archiveSha256": "978838924C7281C3F21A6F06C5241F044D55DE7F0BF6E0DB346EC12C7E988788",
+      "licenseUrl": "https://github.com/repoe-fork/repoe/blob/9f06312c164d3705c9f0b5a648d7344f1f8fa13f/LICENSE.md",
+      "licenseAndAttribution": "RePoE tooling is MIT-licensed at the pinned license revision. The RePoE license explicitly says generated data is GGG-owned and may only be used or published in accordance with GGG Terms of Use; the tooling license does not license game data or artwork.",
+      "usedFor": [
+        "gems and skills",
+        "characters and ascendancies",
+        "item bases and modifiers",
+        "buffs and terminology",
+        "augments"
+      ],
+      "notes": "Compared against 7e93110c833f3308300521bae822862e9f1c1c44 (1.0.0.3.3). Only version.txt differs from the archived 1.0.0.2.8 payload."
+    },
+    {
+      "id": "pob-community-poe2",
+      "kind": "community-mechanics-reference",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2",
+      "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+      "tag": "v0.26.0",
+      "gameVersion": "PoE2 1.0.0-era reference",
+      "revisionDate": "2026-12-11",
+      "retrievedOn": "2026-12-14",
+      "licenseUrl": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/LICENSE.md",
+      "licenseAndAttribution": "Retain the pinned LICENSE.md and all applicable third-party notices for any copied PoB code. Its software licenses do not grant rights to GGG game data or artwork.",
+      "usedFor": [
+        "mechanics comparison",
+        "selected reference data"
+      ],
+      "notes": "PoB2 v0.26.0 used for unique descriptions and executable defence checks."
+    },
+    {
+      "id": "ggg-developer-docs",
+      "kind": "official-policy-and-export-docs",
+      "url": "https://www.pathofexile.com/developer/docs",
+      "dataExportsUrl": "https://www.pathofexile.com/developer/docs/data",
+      "retrievedOn": "2026-12-12",
+      "licenseAndAttribution": "Grinding Gear Games developer documentation and third-party policy.",
+      "usedFor": [
+        "source scope",
+        "third-party attribution",
+        "data and artwork caveats"
+      ],
+      "notes": "The data-export page says PoE2 passive trees are the exception to the rule that GGG does not officially provide access to in-game data outside supported APIs. The third-party policy requires a visible non-affiliation notice for public or widely available tools."
+    }
+  ],
+  "features": []
+}

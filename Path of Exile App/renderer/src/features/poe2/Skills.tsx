@@ -1,0 +1,297 @@
+import { gemCard, gemParts } from './gem-card';
+import { Artwork } from './Artwork';
+import { useId, useEffect, useMemo, useState } from 'react';
+import { fetchJson } from '@/adapters/api';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Panel } from '@/components/ui/panel';
+import { Select } from '@/components/ui/select';
+import type { Props } from './platform';
+import { duplicateSkillGroup, readSkillGroups, supportAssessment } from './skills-model';
+import type { SkillGem, SkillsSnapshot } from './skills-types';
+import { weaponSetsFor } from './weaponSets';
+import './skills.css';
+
+type KindFilter = 'all' | 'active' | 'spirit' | 'support';
+
+function GemIcon({ gem }: { gem: SkillGem }) {
+  return <Artwork name={gem.name} src={gem.icon} kind={gem.kind === 'support' ? 'support' : 'skill'} />;
+}
+
+function GemCardView({ selectedGem, level, quality, editing, gems, selectedSupports }: {
+  selectedGem: SkillGem; level: number; quality: number; editing: boolean;
+  gems: SkillGem[]; selectedSupports: string[];
+}) {
+  const uid = useId();
+  const [current, setCurrent] = useState(0);
+  const parts = useMemo(() => gemParts(selectedGem), [selectedGem]);
+  const part = parts[current];
+  const card = gemCard(selectedGem, level, quality, part);
+  return (
+    <article className="gem-card">
+      <div className="poe2-skill-detail-title"><GemIcon gem={selectedGem}/>
+        <div><h3>{selectedGem.name}</h3><span>{card.type}</span></div>
+        {editing && <div className="gem-sockets" aria-label={selectedSupports.length + ' of 5 supports'}>
+          {Array.from({length: 5}, (_, index) => {
+            const gem = gems.find(row => row.id === selectedSupports[index]);
+            return <span key={index} title={gem?.name}>{gem && <GemIcon gem={gem} />}</span>;
+          })}
+        </div>}
+      </div>
+      {card.tags && <p className="gem-tags">{card.tags}</p>}
+      {card.facts.length > 0 && <dl>{card.facts.map(([label, value]) =>
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+      <p className="gem-flavour">{part?.skill.description || selectedGem.description || selectedGem.skillDefinitions[0]?.description}</p>
+      {parts.length > 1 && <div className="gem-tabs" role="tablist" aria-label="Skill parts">
+        {parts.map((entry, index) => <button type="button" role="tab" key={index}
+          id={uid + '-tab-' + index} aria-selected={index === current} aria-controls={uid + '-effects'}
+          tabIndex={index === current ? 0 : -1} onClick={() => setCurrent(index)}
+          onKeyDown={event => {
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? parts.length - 1
+              : event.key === 'ArrowRight' ? (index + 1) % parts.length
+              : event.key === 'ArrowLeft' ? (index + parts.length - 1) % parts.length : -1;
+            if (next < 0) return;
+            event.preventDefault();
+            setCurrent(next);
+            document.getElementById(uid + '-tab-' + next)?.focus();
+          }}>{entry.name}</button>)}
+      </div>}
+      <div id={uid + '-effects'} role={parts.length > 1 ? 'tabpanel' : undefined}
+        aria-labelledby={parts.length > 1 ? uid + '-tab-' + current : undefined}>
+      {parts.length > 1 && !card.effects.length && <p className="gem-effects">No additional modifiers at this level.</p>}
+      {card.effects.length > 0 && <div className="gem-effects">{card.effects.map(text => <p key={text}>{text}</p>)}</div>}
+      {(card.qualityEffects.length > 0 || (current === 0 && selectedGem.qualityApplicable)) && <div className="gem-effects">
+        <h4>Additional effects from quality</h4>
+        {card.qualityEffects.length ? card.qualityEffects.map(text => <p key={text}>{text}</p>) : <p>Quality text unavailable</p>}
+      </div>}
+      </div>
+    </article>
+  );
+}
+
+function attributeRequirement(gem: SkillGem) {
+  const weights = gem.requirementWeights;
+  const total = weights.strength + weights.dexterity + weights.intelligence;
+  if (!total) return 'No attribute requirement in source record';
+  return `Attribute alignment · ${[
+    ['Strength', weights.strength], ['Dexterity', weights.dexterity], ['Intelligence', weights.intelligence],
+  ].filter(([, value]) => value).map(([name, value]) => `${name} ${Math.round(Number(value) / total * 100)}%`).join(' · ')}`;
+}
+
+export default function Skills({ build, patch, active }: Props) {
+  const [catalog, setCatalog] = useState<SkillsSnapshot>();
+  const [loadError, setLoadError] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState<KindFilter>('all');
+  const [visibleLimit, setVisibleLimit] = useState(180);
+  const [selectedId, setSelectedId] = useState('');
+  const [supportId, setSupportId] = useState('');
+  const [groups, setGroups] = useState<Array<Record<string, unknown>>>([]);
+  const [preview, setPreview] = useState({ id: '', level: 1, quality: 0 });
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    if (!active || catalog) return;
+    let current = true;
+    fetchJson<SkillsSnapshot>('/poe2/skills/data.json').then(data => {
+      if (current && data.game === 'poe2' && Array.isArray(data.gems)) {
+        setCatalog(data);
+        setLoadError('');
+      }
+    }).catch(() => { if (current) setLoadError('The offline PoE2 skill catalog could not load. Retry the local data read.'); });
+    return () => { current = false; };
+  }, [active, catalog, retry]);
+
+  useEffect(() => {
+    if (!catalog) return;
+    setGroups(readSkillGroups(build.poe2Skills, catalog.gems) as Array<Record<string, unknown>>);
+  }, [catalog, build.poe2Skills]);
+
+  useEffect(() => {
+    const rows = Array.isArray(build.poe2Skills) ? build.poe2Skills as Array<Record<string, unknown>> : [];
+    const group = rows.find(row => row.selected === true && Number(row.weaponSet ?? 1) === Number(build.weaponSet ?? 1));
+    if (typeof group?.skillId === 'string') setSelectedId(group.skillId);
+  }, [build.poe2Skills, build.weaponSet]);
+
+  const gems = catalog?.gems ?? [];
+  const selectedGroup = groups.find(group => group.selected === true &&
+    (group.weaponSet === undefined || group.weaponSet === (build.weaponSet ?? 1)));
+  const selectedGem = gems.find(gem => gem.id === selectedId) ?? gems.find(gem => gem.id === selectedGroup?.skillId);
+  const matching = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase();
+    return gems.filter(gem => {
+      if (kind !== 'all' && gem.gemType !== kind) return false;
+      if (!term) return true;
+      return `${gem.name} ${gem.id} ${gem.tags.join(' ')} ${gem.tagLabels.join(' ')} ${gem.skillDefinitions.map(def => `${def.displayName} ${def.description}`).join(' ')}`.toLocaleLowerCase().includes(term);
+    });
+  }, [gems, kind, query]);
+  const supportOptions = useMemo(() => gems.filter(gem => gem.gemType === 'support').map(gem => ({
+    gem,
+    assessment: supportAssessment(selectedGem, gem, catalog?.skillTypes ?? []),
+  })).filter(row => row.assessment.state === 'eligible' || row.assessment.state === 'recommended'), [catalog?.skillTypes, gems, selectedGem]);
+  const selectedSupports = Array.isArray(selectedGroup?.supports) ? selectedGroup.supports as string[] : [];
+
+  useEffect(() => { setVisibleLimit(180); }, [query, kind]);
+
+  function saveGroups(next: Array<Record<string, unknown>>) {
+    setGroups(next);
+    patch({ poe2Skills: next });
+    setStatus('Saved');
+  }
+
+  function activateGroup(group: Record<string, unknown>) {
+    if (!active || typeof group.groupId !== 'string') return;
+    const weaponSet = Number(build.weaponSet ?? 1);
+    const next = groups.map(row => row.weaponSet === weaponSet ? { ...row, selected: row.groupId === group.groupId } : row);
+    saveGroups(next);
+    if (typeof group.skillId === 'string') setSelectedId(group.skillId);
+  }
+
+  function addGemAsGroup(gem: SkillGem, separate = false) {
+    if (!active || !gem.selectable || gem.kind !== 'active' || groups.length >= 100) return;
+    const weaponSet = Number(build.weaponSet ?? 1);
+    const matchingIndex = separate ? -1 : groups.findIndex(group => group.skillId === gem.id && group.weaponSet === weaponSet);
+    if (matchingIndex >= 0) {
+      activateGroup(groups[matchingIndex]);
+      return;
+    }
+    let suffix = 1;
+    let groupId = `skill-${gem.id}`;
+    while (groups.some(group => group.groupId === groupId)) groupId = `skill-${gem.id}-${suffix++}`;
+    const next = groups.map(row => row.weaponSet === weaponSet ? { ...row, selected: false } : row);
+    const row = {
+      groupId,
+      name: groups.some(group => group.name === gem.name) ? `${gem.name} ${suffix}` : gem.name,
+      skillId: gem.id,
+      level,
+      quality,
+      supports: [],
+      selected: true,
+      weaponSet,
+    };
+    next.push(row);
+    saveGroups(next);
+    setSelectedId(gem.id);
+  }
+
+  function removeGroup(group: Record<string, unknown>) {
+    if (!active) return;
+    const remaining = groups.filter(row => row.groupId !== group.groupId);
+    const wasSelected = group.selected === true;
+    let selectedNext = false;
+    const next = remaining.map(row => {
+      if (wasSelected && !selectedNext && row.weaponSet === group.weaponSet) {
+        selectedNext = true;
+        return { ...row, selected: true };
+      }
+      return row;
+    });
+    saveGroups(next);
+  }
+
+  function duplicateGroup(group: Record<string, unknown>) {
+    if (!active || groups.length >= 100 || typeof group.groupId !== 'string') return;
+    const next = duplicateSkillGroup(groups, { ...group, weaponSet: Number(group.weaponSet ?? build.weaponSet ?? 1) });
+    saveGroups(next);
+    if (typeof group.skillId === 'string') setSelectedId(group.skillId);
+  }
+
+  function updateSelected(change: Record<string, unknown>) {
+    if (!selectedGroup) return;
+    saveGroups(groups.map(group => group.groupId === selectedGroup.groupId ? { ...group, ...change } : group));
+  }
+
+  function addSupport() {
+    if (!supportId || !selectedGem || selectedSupports.includes(supportId)) return;
+    const row = supportOptions.find(option => option.gem.id === supportId);
+    if (!row || (row.assessment.state !== 'eligible' && row.assessment.state !== 'recommended')) return;
+    updateSelected({ supports: [...selectedSupports, supportId].slice(0, 5) });
+    setSupportId('');
+  }
+
+  const editing = selectedGroup && selectedGroup.skillId === selectedGem?.id;
+  const level = editing ? Number(selectedGroup.level ?? 1) : preview.id === selectedId ? preview.level : 1;
+  const quality = editing ? Number(selectedGroup.quality ?? 0) : preview.id === selectedId ? preview.quality : 0;
+  function adjust(key: 'level' | 'quality', value: number) {
+    if (!selectedGem) return;
+    const limit = key === 'level' ? selectedGem.maxLevel ?? 40 : selectedGem.maxQuality;
+    const next = Math.max(key === 'level' ? 1 : 0, Math.min(limit, Math.trunc(value)));
+    if (editing) updateSelected({ [key]: next });
+    else setPreview({ id: selectedGem.id, level, quality, [key]: next });
+  }
+
+  return <div className="poe2-skills">
+    <header className="poe2-skills-header">
+      <div><h1>Skills</h1>
+        </div>
+      {catalog && <span className="poe2-skills-count">{catalog.gemCounts.active} active · {catalog.gemCounts.spirit} spirit · {catalog.gemCounts.support} support</span>}
+    </header>
+    {loadError && <Panel title="Skill data unavailable"><p role="alert">{loadError}</p><Button variant="outline" onClick={() => { setCatalog(undefined); setRetry(value => value + 1); }}>Retry</Button></Panel>}
+    {!catalog && !loadError && <p role="status">Loading the offline PoE2 gem catalog…</p>}
+    {catalog && <div className="poe2-skills-layout">
+      <section className="poe2-skill-browser" aria-label="PoE2 gem catalog">
+        <div className="poe2-skill-filters">
+          <label>Search gems<Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name, ID, tag, or skill text" /></label>
+          <label>Gem type<Select aria-label="Gem type" value={kind} onChange={event => setKind(event.target.value as KindFilter)}>
+            <option value="all">All types</option><option value="active">Active</option><option value="spirit">Spirit</option><option value="support">Support</option>
+          </Select></label>
+        </div>
+        <div className="poe2-skill-results" role="list" aria-label={`${matching.length} gems`}>
+          {matching.slice(0, visibleLimit).map(gem => <button type="button" role="listitem" className={`poe2-skill-result${selectedGem?.id === gem.id ? ' is-selected' : ''}`} key={gem.id} onClick={() => setSelectedId(gem.id)}>
+            <GemIcon gem={gem} /><span><strong>{gem.name}</strong><small>{gem.gemType === 'spirit' ? 'Spirit gem' : gem.gemType === 'support' ? 'Support gem' : 'Active skill'}{!gem.selectable ? ' · granted/internal' : ''}</small></span>
+          </button>)}
+          {!matching.length && <p>No gems match this search.</p>}
+          {matching.length > visibleLimit && <Button variant="ghost" onClick={() => setVisibleLimit(value => Math.min(matching.length, value + 180))}>Load more gems ({matching.length - visibleLimit} remaining)</Button>}
+        </div>
+      </section>
+      {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" aria-label={`${selectedGem.name} details`}>
+        <GemCardView selectedGem={selectedGem} level={level} quality={quality} editing={!!editing}
+          gems={gems} selectedSupports={selectedSupports} />
+        {selectedGem.kind === 'active' && <div className="poe2-skill-controls">
+          <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))} /></label>
+          {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))} /></label>}
+          {editing && <label>Weapon set<Select aria-label="Skill weapon set" value={String(selectedGroup.weaponSet ?? build.weaponSet ?? 1)} onChange={event => updateSelected({ weaponSet: Number(event.target.value) })}>
+            {weaponSetsFor(build).map(set => <option key={set} value={set}>Set {set}</option>)}
+          </Select></label>}
+        </div>}
+        <details className="poe2-skill-source-details"><summary>Gem details</summary>
+          <code>{selectedGem.id}</code>
+          <p>Base gem values. Quality effects are shown for reference and excluded from calculated totals.</p>
+
+          <p>{selectedGem.itemClass} · {selectedGem.releaseState} · {catalog.sourceVersion}</p>
+          <div className="poe2-skill-tags">{selectedGem.tagLabels.map((tag, index) => <span key={`${selectedGem.tags[index]}:${index}`}>{tag}</span>)}</div>
+          <p className="poe2-skill-requirement">{attributeRequirement(selectedGem)}</p>
+          <p className="poe2-skill-requirement">Grants: {selectedGem.grantIds.length ? selectedGem.grantIds.join(', ') : 'none in source record'}</p>
+        </details>
+        {!selectedGem.selectable && selectedGem.kind !== 'support' && <p className="poe2-skill-note">{selectedGem.selectabilityReason}</p>}
+        {selectedGem.kind === 'active' && selectedGem.selectable && <>
+          <div className="poe2-skill-group-tools">
+            <Button variant="outline" disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem)}>{groups.some(group => group.skillId === selectedGem.id && group.weaponSet === Number(build.weaponSet ?? 1)) ? 'Select existing group' : 'Add to this set'}</Button>
+            <Button variant="ghost" disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem, true)}>Add as new group</Button>
+          </div>
+          <section className="poe2-skill-groups" aria-label="Saved skill groups"><h4>Skill groups · Set {String(build.weaponSet ?? 1)}</h4>
+            {groups.filter(group => group.weaponSet === Number(build.weaponSet ?? 1)).length ? groups.filter(group => group.weaponSet === Number(build.weaponSet ?? 1)).map(group => <div className={`poe2-skill-group-row${group.selected ? ' is-selected' : ''}`} key={String(group.groupId)}>
+              <Button variant={group.selected ? 'secondary' : 'ghost'} onClick={() => activateGroup(group)}>{String(group.name ?? group.skillId)}</Button>
+              <Button variant="ghost" disabled={groups.length >= 100} aria-label={`Duplicate ${String(group.name ?? group.skillId)}`} onClick={() => duplicateGroup(group)}>Duplicate</Button>
+              <Button variant="ghost" aria-label={`Remove ${String(group.name ?? group.skillId)}`} onClick={() => removeGroup(group)}>Remove</Button>
+              {group.selected === true && <Input aria-label="Rename selected skill group" value={String(group.name ?? '')} onChange={event => updateSelected({ name: event.target.value })} />}
+            </div>) : <p>No skill groups in this weapon set yet.</p>}
+          </section>
+          {selectedGroup?.skillId === selectedGem.id && <div className="poe2-skill-supports"><h4>Supports · {selectedSupports.length}/5</h4>
+            <div className="poe2-skill-support-add"><Select aria-label="Eligible support gem" value={supportId} disabled={!selectedGroup} onChange={event => setSupportId(event.target.value)}>
+              <option value="">Choose an eligible support</option>{supportOptions.map(row => <option key={row.gem.id} value={row.gem.id}>{row.gem.name}{row.assessment.state === 'recommended' ? ' · recommended' : ''}</option>)}
+            </Select><Button variant="outline" disabled={!selectedGroup || !supportId || selectedSupports.length >= 5} onClick={addSupport}>Add support</Button></div>
+            {selectedSupports.length ? <ul>{selectedSupports.map(id => {
+              const gem = gems.find(row => row.id === id);
+              const assessment = gem ? supportAssessment(selectedGem, gem, catalog.skillTypes) : undefined;
+              return <li key={id}><span><strong>{gem?.name ?? id}</strong>{assessment?.state !== 'eligible' && assessment?.state !== 'recommended' && <small className="poe2-skill-support-state">{assessment?.message ?? 'Support unavailable.'}</small>}</span><Button variant="ghost" onClick={() => updateSelected({ supports: selectedSupports.filter(value => value !== id) })}>Remove</Button></li>;
+            })}</ul> : null}
+            {!supportOptions.length && <p>No confirmed matches.</p>}
+          </div>}
+        </>}
+        {status && selectedGroup?.skillId === selectedGem.id && <p role="status" className="poe2-skills-status">{status}</p>}
+      </section> : <Panel title="Select a gem" />}
+    </div>}
+  </div>;
+}

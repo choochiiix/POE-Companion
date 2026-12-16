@@ -1,5 +1,7 @@
 # Live calculation integration
 
+For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+
 The React Character screen and `renderer/src/adapters/calculations.ts` consume the shared `crafting-ui/features/calculations/source-adapter.js`. The adapter assembles normalized inputs for the public calculation APIs; formulas remain in the calculation engine. The retired vanilla `calculations.js` and its browser script are not current entrypoints.
 
 ## Presentation and handoffs

@@ -5,3 +5,4 @@ import './features/character/aurora-palette.generated.css';
 import './styles/workspace.css';
 import './styles/icons.css';
 createRoot(document.getElementById('root')!).render(<App/>);
+import './styles/games.css';

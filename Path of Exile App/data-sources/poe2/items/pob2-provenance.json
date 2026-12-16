@@ -1,0 +1,254 @@
+{
+  "sourceId": "path-of-building-community-poe2",
+  "repository": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2",
+  "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
+  "version": "v0.26.0",
+  "retrievedOn": "2026-12-14",
+  "files": [
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/Generated.lua",
+      "sourcePath": "src/Data/Uniques/Special/Generated.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/Special/Generated.lua",
+      "bytes": 10163,
+      "sha256": "6ef7d59d260b876533073870846d5aaac0e870709b7ad1e787507c9a405bf03e"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/New.lua",
+      "sourcePath": "src/Data/Uniques/Special/New.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/Special/New.lua",
+      "bytes": 110,
+      "sha256": "9e2c4c00a0f49a698c75ab4a06923bd66df3c5e97bf34b9361152cf8ca51749d"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/race.lua",
+      "sourcePath": "src/Data/Uniques/Special/race.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/Special/race.lua",
+      "bytes": 49,
+      "sha256": "abe69841f84f304ce0cb5cc960c107aa6ed3cd9c169ee783da053f8e6c19bb95"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/amulet.lua",
+      "sourcePath": "src/Data/Uniques/amulet.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/amulet.lua",
+      "bytes": 9761,
+      "sha256": "9bd2295000b14de081d1e732343c77e8ae8c02eee195ecf518e159478c812c3f"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/axe.lua",
+      "sourcePath": "src/Data/Uniques/axe.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/axe.lua",
+      "bytes": 103,
+      "sha256": "bce0f10bfe13f583dd83df68ffa48f29892c05302422c86f86105dbc86cad58d"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/belt.lua",
+      "sourcePath": "src/Data/Uniques/belt.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/belt.lua",
+      "bytes": 8506,
+      "sha256": "8a020f1deeb2b6cca5541d7f09da5f7fc3e4ace624c05587e21dfb7f070fd7f1"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/body.lua",
+      "sourcePath": "src/Data/Uniques/body.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/body.lua",
+      "bytes": 27775,
+      "sha256": "0b730b296646a21a89e3815c9a66c538865bad1c8c4b03813a1eba2cd0ea96d1"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/boots.lua",
+      "sourcePath": "src/Data/Uniques/boots.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/boots.lua",
+      "bytes": 8092,
+      "sha256": "7278dbdc7673ed30a533b6940b1624f6ecd6b801392e26cee0f696caf36f6f9b"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/bow.lua",
+      "sourcePath": "src/Data/Uniques/bow.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/bow.lua",
+      "bytes": 3838,
+      "sha256": "dec585c92631da99f86396de659b568584849b1ef8924d4b48214699ab4ac02e"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/claw.lua",
+      "sourcePath": "src/Data/Uniques/claw.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/claw.lua",
+      "bytes": 66,
+      "sha256": "c08587a82e8e51e4a9b720a2d490a8111c19e4f6ec1c0070c1e614597cf0ef06"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/coin.lua",
+      "sourcePath": "src/Data/Uniques/coin.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/coin.lua",
+      "bytes": 69,
+      "sha256": "8a6dfc7c469a64f91d7c3cd06a9ecddd0af709b39e5c7b7ea25af866a53f9288"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/crossbow.lua",
+      "sourcePath": "src/Data/Uniques/crossbow.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/crossbow.lua",
+      "bytes": 1931,
+      "sha256": "bf3733d431bd0162ce821b9d078a85cb9787b0064facd79a9b59d6f4f3282373"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/dagger.lua",
+      "sourcePath": "src/Data/Uniques/dagger.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/dagger.lua",
+      "bytes": 68,
+      "sha256": "85d561ff65fe805248834fdc9dc961e41ca02294f6a5f50dfb5a0a88985d6e9c"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/fishing.lua",
+      "sourcePath": "src/Data/Uniques/fishing.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/fishing.lua",
+      "bytes": 73,
+      "sha256": "09ec2f8ef23a37dc2fdee146dc4dda764de6cdb44c2ae5025bf2c67a12a9138a"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/flail.lua",
+      "sourcePath": "src/Data/Uniques/flail.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/flail.lua",
+      "bytes": 67,
+      "sha256": "b720fe9876a27bcd8606dbae910f490d81d6b56a9998f9beff7419f1d75282c3"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/flask.lua",
+      "sourcePath": "src/Data/Uniques/flask.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/flask.lua",
+      "bytes": 5366,
+      "sha256": "bf2ebe8192066c443c47220ffcba7d19c233df6501b8627df0eb0fac2c2a8399"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/focus.lua",
+      "sourcePath": "src/Data/Uniques/focus.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/focus.lua",
+      "bytes": 2691,
+      "sha256": "b2a8fc1aff225a5cbfd8191864f1abcaeff9fb5df511bf48004cb99eb6d9b160"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/gloves.lua",
+      "sourcePath": "src/Data/Uniques/gloves.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/gloves.lua",
+      "bytes": 11978,
+      "sha256": "32fc44ffaeed5e81f19818e5045fa877a492d882ca6613bda441aba8bac722b6"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/helmet.lua",
+      "sourcePath": "src/Data/Uniques/helmet.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/helmet.lua",
+      "bytes": 16775,
+      "sha256": "82b32a10ef936adee960987610531e0867b1ab0bd5527674342fec7a249801ea"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/incursionlimb.lua",
+      "sourcePath": "src/Data/Uniques/incursionlimb.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/incursionlimb.lua",
+      "bytes": 71,
+      "sha256": "2611aba6c8ab4cd33cf9ca6a4411464ac36d0675a8cd284e52f97e73c1a0497a"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/jewel.lua",
+      "sourcePath": "src/Data/Uniques/jewel.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/jewel.lua",
+      "bytes": 3938,
+      "sha256": "1c0639d2fa842aba895c85b0de076ceda66a4aa5957d2957354a07dc02fea4a2"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/mace.lua",
+      "sourcePath": "src/Data/Uniques/mace.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/mace.lua",
+      "bytes": 8915,
+      "sha256": "291db1571d5a3aff1eb6a983d39526a397086291fa05423a5b38e2f9db265e6c"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/quiver.lua",
+      "sourcePath": "src/Data/Uniques/quiver.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/quiver.lua",
+      "bytes": 3148,
+      "sha256": "546ab6f1a255c4396ca1e8d047cf77eb61df7fa23d050def83040d66ee288aac"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/ring.lua",
+      "sourcePath": "src/Data/Uniques/ring.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/ring.lua",
+      "bytes": 14756,
+      "sha256": "ae3ab76d63ada4fd33025f0179343095b85232e46cc4db5aa4dbfbc5b4e47ca8"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/sceptre.lua",
+      "sourcePath": "src/Data/Uniques/sceptre.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/sceptre.lua",
+      "bytes": 4190,
+      "sha256": "1c87c462cb6371be598dff5137e6c97e36c95f5aa8cc075c61d002255855a369"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/shield.lua",
+      "sourcePath": "src/Data/Uniques/shield.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/shield.lua",
+      "bytes": 12511,
+      "sha256": "16273c09ad9d48f484668afd8f09e0adffcb13234d57f20f943a80428661753b"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/soulcore.lua",
+      "sourcePath": "src/Data/Uniques/soulcore.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/soulcore.lua",
+      "bytes": 62,
+      "sha256": "68957f80aa5c77108d3b101aa89f98267bd61d535b7dac26d0347c4400fcf197"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/spear.lua",
+      "sourcePath": "src/Data/Uniques/spear.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/spear.lua",
+      "bytes": 4115,
+      "sha256": "faa2fd717072c6a194cf1a213a67ab78ec78f1d537a7f16915cf1de778bfe262"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/staff.lua",
+      "sourcePath": "src/Data/Uniques/staff.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/staff.lua",
+      "bytes": 8142,
+      "sha256": "4907141c733813e01d0dd74e8aea06a7f4a42daa65521438cedad519cc8ddb16"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/sword.lua",
+      "sourcePath": "src/Data/Uniques/sword.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/sword.lua",
+      "bytes": 135,
+      "sha256": "dd81a9410b042301d1b1d875ae7aecf94a74ba4203903d03ac1ef194c84f859b"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/talisman.lua",
+      "sourcePath": "src/Data/Uniques/talisman.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/talisman.lua",
+      "bytes": 2056,
+      "sha256": "6ede303b3b3df3766ab30e4fb0857b5c7487e45b7992c17574df996b6db272b9"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/tincture.lua",
+      "sourcePath": "src/Data/Uniques/tincture.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/tincture.lua",
+      "bytes": 50,
+      "sha256": "2ffab27f09640d56b523cc7d6272d50ae584c36e746f4a4c66a9789d7b4ae334"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/traptool.lua",
+      "sourcePath": "src/Data/Uniques/traptool.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/traptool.lua",
+      "bytes": 70,
+      "sha256": "64d1251fd189c9c0194f47c10e378a5bd2f447a3cd65689705e60816c9033376"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/wand.lua",
+      "sourcePath": "src/Data/Uniques/wand.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/wand.lua",
+      "bytes": 2581,
+      "sha256": "21dab9fea748bf3ba6c29b45de9dd51fd3db5a32987e7e385b728d44ea472cbb"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/LICENSE.md",
+      "sourcePath": "LICENSE.md",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/LICENSE.md",
+      "bytes": 66619,
+      "sha256": "b61f62cf2b8e301ef2a4a3c5f7de9460fea53327edf9f260b7c746502fc6bf97"
+    }
+  ]
+}
