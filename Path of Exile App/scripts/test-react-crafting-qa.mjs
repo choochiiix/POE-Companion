@@ -78,6 +78,7 @@ try {
   const history = await page.locator('.craft-lower').innerText();
   await page.getByRole('button', { name: 'Skills', exact: true }).click();
   await page.getByRole('button', { name: 'Crafting', exact: true }).click();
+  await page.locator('.craft-current-item').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.craft-current-item').innerText(), item);
   assert.equal(await page.locator('.craft-lower').innerText(), history);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();

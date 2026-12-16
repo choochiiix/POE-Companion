@@ -1,5 +1,7 @@
 # Application UI standardization
 
+PoE2 uses a persistent selector above retained routes and a keyboard search dialog. The [Build Intelligence guide](BUILD-INTELLIGENCE.md) describes comparison tables and scenario charts, including missing-value handling.
+
 Use the shared PoE2 Artwork component for gem and catalog thumbnails. Preserve the complete image with contain sizing. Keep missing records aligned with their neighbors using initials, with the unavailable status in the accessible label and tooltip.
 
 Show player-facing names, effects and actions first. Keep record IDs, revision strings and technical metadata in expandable details. Retain visible eligibility warnings and explicit limits on conditional effects.

@@ -178,3 +178,30 @@ export function localArtworkPath(path: unknown): string | null {
     ? path
     : null;
 }
+function attributeValue(build: Record<string, unknown>, key: string): number | null {
+  const attributes = isRecord(build.attributes) ? build.attributes : null;
+  const raw = attributes?.[key];
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (isRecord(raw) && typeof raw.value === 'number' && Number.isFinite(raw.value)) return raw.value;
+  return null;
+}
+
+export function unmetItemRequirements(
+  item: Poe2ItemRecord,
+  build: Record<string, unknown>,
+  level: number,
+): string[] {
+  const requirements = isRecord(item.requirements) ? item.requirements : {};
+  const unmet: string[] = [];
+  if (typeof requirements.level === 'number' && requirements.level > level) {
+    unmet.push(`Requires level ${requirements.level}`);
+  }
+  for (const key of ['strength', 'dexterity', 'intelligence']) {
+    const required = requirements[key];
+    const current = attributeValue(build, key);
+    if (typeof required === 'number' && current !== null && required > current) {
+      unmet.push(`Requires ${required} ${key.slice(0, 3)}`);
+    }
+  }
+  return unmet;
+}

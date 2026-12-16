@@ -1,9 +1,14 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { poe2Patch, exportBuild, importBuild, replaceBuild, useBuild, type Build } from './platform';
+import { poe2Patch, exportBuild, importBuild,  type Build } from './platform';
 
+import {useLab} from './intelligence/lab'
+import {ForeignTransfer} from './ForeignTransfer'
 export function BuildTransfer() {
-  const { build } = useBuild();
+  const {build,replace,id,entries}=useLab();
+  const current=JSON.stringify([id,build]);
+  const [revision,track]=useState('');
+  const request=useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const [candidate, setCandidate] = useState<Build>();
   const [message, setMessage] = useState('');
@@ -22,12 +27,12 @@ export function BuildTransfer() {
   }
 
   async function preview(file: File) {
-    setCandidate(undefined);
+    const token=++request.current; setCandidate(undefined);
     setMessage('');
     try {
       if (file.size > 1048576) throw new Error('Choose a build file up to 1 MiB.');
       const next = importBuild(await file.text(), 'poe2');
-      setCandidate(next);
+      if(token===request.current){track(current);setCandidate(next)}
     } catch (error) {
       setMessage((error as Error).message);
     }
@@ -36,7 +41,7 @@ export function BuildTransfer() {
   return (
     <section className="settings-card workspace-glass" aria-labelledby="poe2-transfer-heading">
       <h2 id="poe2-transfer-heading">PoE2 build · {poe2Patch}</h2>
-      <small>Save your character, equipment, skill groups and tree. Crafting history lasts until reload.</small>
+      <small>Active · {entries.find(e=>e.id===id)?.name}. Save your character, equipment, skill groups and tree. Crafting history lasts until reload.</small>
       <div className="settings-actions">
         <Button variant="outline" onClick={download}>Export build</Button>
         <Button variant="outline" onClick={() => input.current?.click()}>Import build</Button>
@@ -55,14 +60,15 @@ export function BuildTransfer() {
           </p>
           <div className="settings-actions">
             <Button variant="outline" onClick={() => setCandidate(undefined)}>Cancel import</Button>
-            <Button onClick={() => {
-              setMessage(replaceBuild(candidate, 'poe2') || 'PoE2 build imported.');
+            {revision!==current&&<p>Build changed. Choose the file again.</p>}
+            <Button disabled={revision!==current} onClick={() => {
+              try{replace(candidate);setMessage('PoE2 build imported.')}catch(e){setMessage(String(e));return}
               setCandidate(undefined);
             }}>Replace PoE2 build</Button>
           </div>
         </>
       )}
-      <small>GGG tree 1.0.0 · RePoE 1.0.0.2.8 · PoB Community v0.26.0. Game data and artwork © Grinding Gear Games. This app is unaffiliated with Grinding Gear Games.</small>
+      <ForeignTransfer/><small>GGG tree 1.0.0 · RePoE 1.0.0.2.8 · PoB Community v0.26.0. Game data and artwork © Grinding Gear Games. This app is unaffiliated with Grinding Gear Games.</small>
       {message && <p role="status">{message}</p>}
     </section>
   );

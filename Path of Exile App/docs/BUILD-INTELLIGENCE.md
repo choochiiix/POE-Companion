@@ -1,0 +1,69 @@
+# Build Intelligence · December 16, 2026
+
+Local development build for PoE2 1.0.0 Hotfix 9. No installer or version change.
+
+## First experiment
+
+1. Open PoE2 → Character → Build Lab. Name an experiment, choose **Create from current** and check the active selector. Normal edits now affect this variant. Create a checkpoint before making changes.
+2. Choose a skill in Skills. Use an eligible support replacement, an item library preview, or **Paste item** in Character, Items or Crafting. Review both inputs and unresolved effects. **Test in new variant** creates another copy. Applying to the active build is a separate action. Legacy equip buttons still edit the selected build directly.
+3. In Character, expand **Compare builds** and select a baseline. The table uses the same campaign penalty and enemy resistances for both builds. Different weapon sets suppress deltas. Different skills suppress offence deltas. A dash marks unavailable values or relative changes from zero. Resistance changes are percentage points. Changed inputs show the saved fields, without attributing a total delta to a specific modifier.
+4. Add notes and milestone snapshots on a variant. A milestone level describes a goal and never changes point budgets. Checkpoint and milestone copies open as variants. Export the lab archive before clearing browser data. Archive imports append separate variants after preview. Settings exports or replaces the active build in the existing native format.
+
+## Explore and refine
+
+- **Character → Build Doctor** checks modeled resistance against an editable goal, equipped level and supplied attributes, and unresolved effects. The default goal is 75% at zero campaign penalty. Missing attributes, Spirit reservation, conditional effects, weapon and gem requirements need manual review. Sensitivity adds one temporary normalized modifier at a time. It covers life, Energy Shield, spell or attack damage and cold resistance.
+- **Character → Calculations → Incoming hit → Combat Sandbox** uses the hit size, type and campaign penalty above it. Compare two builds, set the common enemy resistance, inspect 20 landed hits and save one scenario. The table and curves exclude avoidance, sustain and recovery. The physical curve requires an armour value. Offence covers the adapter's selected repeating hit only. The pinned Lua checks cover armour and attack hit chance only.
+- **Theorycrafting → Mechanic first** shows qualitative edges and text candidates. Start a draft or seed a variant with a selectable candidate skill. Check conditions and supports manually. The catalog contains nine topics and limited chains. It does not verify every producer or payoff.
+- **Skill tree → Legal path suggestions** explores a bounded shared frontier, up to 100 evaluated candidates and 20 displayed paths. Select 1–10 points, choose a cost or modeled gain objective, then show and preview the complete path. Generic attributes default to Strength. Review choices, current budgets and unsupported effects. No weapon-set-specific optimization. Tree comparison lists added and removed IDs and retained count. It has no set-specific heatmap.
+- **Crafting** accepts a resistance draft from Doctor. Select a base and tier, inspect the stat range and add required, preferred or optional minimums. Each row checks one exact explicit modifier ID and stat. Higher tiers with different IDs do not automatically satisfy it. Eligibility describes the current state. Compound transformations, locks, fractured predicates and replacement sequences are not solved.
+- Apply supported operations and fork at the current or a past successful step. History, RNG and armed Omen remain in memory. **Save recipe** stores one base, level, seed, currency steps, consumed Omens, targets and spend. Socket histories cannot be saved as recipes. Loading recipe JSON is temporary until explicitly saved. Replay creates a separate session. The 500-trial batch uses deterministic independent seeds and stops a trial on an invalid step. Counts include stopped trials. Uniform eligible-ID sampling and +1 percentage point quality are model assumptions. Roll position within a range is unrelated to spawn odds.
+- Use the **Crafting** item preview or test a compatible Augment before inserting it. Socket effects count only for simple global life, mana, Spirit or resistance lines. Bonded effects and cross-item limits need review. The currency roster is unchanged at 107 usable and 81 reference entries.
+- **Search** or Ctrl/Cmd+K opens the local catalog. Inspect a result, open a gem, passive, currency reference, item or build, or bookmark it. Modifier records list linked bases. Bookmark bases to set level, priority and notes, then preview a Show-only filter snippet for manual merging. The first matching rule wins. Only watched bases are exported. Glossary entries remain reference text.
+
+## Transfer and storage
+
+English item paste requires a resolvable pinned base. Unknown, local, socket and quality lines stay in raw text. Check the game, variant and rolls manually. The preview uses pinned base properties and supported global lines. Pasted items cannot seed crafting sessions.
+
+Settings → **GGG .build guidance and PoB2 import** accepts local JSON, XML or a compressed code. GGG plans retain original guidance under the variant's guidance field. They do not grant allocations or reconstruct inventory. Partial export maps tree source IDs, passive weapon sets, ascendancy and selectable non-meta gem IDs. It omits rolled inventory, inventory hints, skill assignments and milestone intervals. PoB2 uses a 2 MiB code/XML limit and imports identity and matched active-set skill groups into set 1. Equipment, tree, configuration, other skill sets and unsupported supports are omitted. Inspect the preview and omissions before creating the variant. No game-client roundtrip was performed.
+
+The original working key is `poe-companion.poe2.build.v1`. New keys use `poe-companion.poe2.` followed by `lab.v1`, `recipe.v1`, `scenario.v1` or `bookmarks.v1`. The lab supports 30 variants, 20 checkpoints and 30 milestones per variant, subject to size and browser quota. Its separate `poe-companion-poe2-lab` envelope pins game, version and snapshot. Bookmarks, recipes and scenarios are outside that archive. Reload selects Working Character. Export session-only changes before closing the tab. Continue using the same origin and port.
+
+## Evidence
+
+The pinned tree, skill and RePoE data supply IDs. The [GGG experimental v1 schema](https://www.pathofexile.com/developer/docs/game) and [filter conditions](https://www.pathofexile.com/item-filter/about) were consulted December 16. Local PoB2 transfer follows v0.26.0 [code decoding](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Classes/ImportTab.lua), [build identity](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Modules/Build.lua) and [skill IDs](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Classes/SkillsTab.lua). No new numerical game rule or pinned data change.
+
+Fresh checks used Node 24.24.0 with local TypeScript and Vite entry points. npm was unavailable and pnpm attempted dependency relinking. The three engine/data projects and renderer typechecked. App tests passed 192/192 including 64 calculation tests. Renderer unit suites passed 57/57. PoE1 release comparisons matched 190/190. PoB2 defence matched 11/11. Strict manifest and crafting audit passed. Vite built in 18.40 seconds with ignored Radix client directives and a large-chunk warning. Main JS was 721.23 kB and lazy Palette JS 7.59 kB before gzip.
+
+Run `node scripts/test-build-intelligence.mjs` with PLAYWRIGHT_MODULE pointing to Playwright. It uses a random local port, isolated Edge profiles and ignored captures. The final run passed variant edits, checkpoints, archive append, item preview, sandbox, search reveal, bookmark, mechanic draft, path preview, fork, recipe replay, cancellation and 500 trials, PoB2 code import, wrong-game rejection, guidance export preview, concurrent-tab staleness and quota fallback. Existing transfer, build-flow and seven-route workspace QA also passed. At 1440 px the workspace script recorded 1,135 ms for Character and 560–1,086 ms for other first visits. It also checked 768 and 390 px. These are local QA timings, not a performance guarantee. Historical migration evidence remains separate.
+
+The PoE1 storage, crafting, theorycrafting, tree and Skills workflow browser checks passed. The storage locator now uses the existing Equipment Base capitalization. Crafting waits for the retained item panel to become visible before checking its text. No comparison or preservation assertion was removed.
+
+### Reproduce from the app directory
+
+Use a resolvable PLAYWRIGHT_MODULE and Edge. These direct commands match the local package scripts without installing or relinking dependencies.
+
+```sh
+node node_modules/typescript/bin/tsc --project crafting-engine/tsconfig.json
+node node_modules/typescript/bin/tsc --project crafting-data/tsconfig.json
+node node_modules/typescript/bin/tsc --project calculation-engine/tsconfig.json
+node --experimental-strip-types --test crafting-engine/test/*.test.ts crafting-data/test/*.test.ts crafting-ui/test/*.test.mjs calculation-engine/test/*.test.ts
+node --experimental-strip-types --test calculation-engine/test/*.test.ts
+node --experimental-strip-types calculation-engine/reference/v2.68.1/compare.mjs
+node --experimental-strip-types scripts/compare-poe2-defence.mjs
+node --experimental-strip-types --test "renderer/src/features/poe2/*.test.*" "renderer/src/features/compendium/*.test.*" "renderer/src/features/items/*.test.*"
+node scripts/poe2-manifest.mjs --strict
+node scripts/poe2-crafting-audit.mjs
+cd renderer
+node node_modules/typescript/bin/tsc --noEmit
+node node_modules/vite/bin/vite.js build
+cd ..
+node scripts/test-build-intelligence.mjs
+node scripts/test-poe2-transfer.mjs
+node scripts/test-poe2-build-flow.mjs
+node scripts/test-poe2-workspace-qa.mjs
+node scripts/test-react-storage-qa.mjs
+node scripts/test-react-crafting-qa.mjs
+node scripts/test-react-theorycrafting-qa.mjs
+node scripts/test-react-tree-qa.mjs
+node renderer/src/features/skills/workflows.test.mjs
+```

@@ -41,6 +41,25 @@ test('Omen waits for a compatible orb and is consumed and undone atomically', ()
   assert.deepEqual(session.item, after);
 });
 
+test('forks retain exact item, RNG, and Omen state without sharing later changes', () => {
+  const parent = fresh();
+  parent.apply('transmutation');
+  parent.toggleOmen('Omen of Sinistral Coronation');
+  const child = parent.fork();
+  assert.notEqual(child.item, parent.item);
+  assert.deepEqual(child.item, parent.item);
+  assert.equal(child.activeOmen, parent.activeOmen);
+  const parentResult = parent.apply('perfect-regal');
+  const childResult = child.apply('perfect-regal');
+  assert.deepEqual(childResult, parentResult);
+  assert.equal(parent.undo(), true);
+  assert.equal(parent.activeOmen, 'Omen of Sinistral Coronation');
+  assert.equal(child.history.length, 2);
+  const earlier = child.fork(1);
+  assert.equal(earlier.activeOmen, 'Omen of Sinistral Coronation');
+  assert.equal(earlier.history.length, 1);
+});
+
 test('directional alchemy, double rolls, fractures and protected removal', () => {
   const session = fresh();
   session.toggleOmen('Omen of Dextral Alchemy');

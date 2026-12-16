@@ -1,3 +1,6 @@
+import {PasteItem} from './PasteItem'
+import {ProposalPreview} from './ProposalPreview'
+import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
 import { Artwork } from './Artwork';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
@@ -134,6 +137,16 @@ export default function Items({ build, patch, active }: Props) {
     setStatus(`${record.name} selected.`);
   }
 
+  useEffect(()=>{
+    function reveal(e:Event){
+      const {kind,id}=(e as CustomEvent).detail
+      if(!active||!catalog||!['Base','Unique'].includes(kind))return
+      const record=(kind==='Base'?catalog.bases:catalog.uniques).find(i=>i.id===id)
+      if(record){setFilters({...initialItemFilters,mode:kind==='Base'?'base':'unique',search:record.name});setSelectedId(id)}
+    }
+    window.addEventListener('poe2:reveal',reveal)
+    return ()=>window.removeEventListener('poe2:reveal',reveal)
+  },[active,catalog])
   function equipItem(record: ItemRecord, slot: string, selectedVariant?: ItemVariant) {
     if (!active || !record.baseId || !slot) return;
     const instance = makeItemInstance(record, selectedVariant);
@@ -204,6 +217,7 @@ export default function Items({ build, patch, active }: Props) {
           {hasThirdWeaponSet(build) && <option value="3">Set 3 · unlocked</option>}
         </Select>
       </label>}
+      <ProposalPreview build={build} label={item.name+' · '+selectedSlot} changes={equipmentPatch(build,selectedSlot as Poe2EquipmentSlot,Number(weaponSetTarget) as 1|2|3,makeItemInstance(item,variant))}/>
       <Button disabled={!active} onClick={() => equipItem(item, selectedSlot, variant)}>
         Add to build
       </Button>
@@ -238,7 +252,7 @@ export default function Items({ build, patch, active }: Props) {
   return <section id="poe2ItemsPanel" className="poe2-items-page">
     <div className="page-heading">
       <div>
-        <h1>PoE2 item library</h1>
+        <h1>PoE2 item library</h1><PasteItem build={build}/>
       </div>
     </div>
     {!catalog ? <div className="poe2-items-load" role={loadError ? 'alert' : 'status'}>

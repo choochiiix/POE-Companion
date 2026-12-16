@@ -1,0 +1,142 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { readBuildSnapshot,replaceBuild, useBuild, validateBuild, type Build } from '../platform';
+import { poe2SnapshotVersion } from '../platform';
+
+const storageKey = 'poe-companion.poe2.lab.v1';
+const archiveFormat = 'poe-companion-poe2-lab';
+const maxVariants = 30;
+const maxCheckpoints = 20;
+type Checkpoint = { id: string; name: string; createdAt: number; build: Build };
+type Milestone = { id: string; name: string; level: number; build: Build; notes: string; done: string[] };
+type Variant = { id: string; name: string; build: Build; updatedAt: number; checkpoints: Checkpoint[]; notes: string; milestones: Milestone[] };
+type Store = { schemaVersion: 1; variants: Variant[] };
+type Entry = { id: string; name: string; build: Build };
+type LabApi = {
+  build: Build; id: string; entries: Entry[];
+  create: (name: string, build: Build) => void;
+  replace: (build: Build) => void;
+  select: (id: string) => void;
+  rename: (id: string, name: string) => void;
+  remove: (id: string) => void;
+  checkpoints: Checkpoint[];
+  checkpointEntries: Entry[];
+  notes: string; setNotes: (notes: string) => void;
+  milestones: Milestone[]; addMilestone: (name: string, level: number, notes: string) => void;
+  updateMilestone: (id: string, changes: Partial<Pick<Milestone, 'name' | 'level' | 'notes' | 'done'>>) => void;
+  checkpoint: (name: string) => void;
+  restoreCheckpoint: (variantId: string, checkpointId: string) => void;
+  archive: () => string;
+  previewArchive: (raw: string) => { count: number; names: string[] };
+  importArchive: (raw: string) => void;
+  warning: string;
+};
+const empty: Store = { schemaVersion: 1, variants: [] };
+const Context = createContext<LabApi | null>(null);
+
+function cleanName(value: string): string {
+  const name = value.trim();
+  if (!name || name.length > 200) throw new TypeError('Names must contain 1–200 characters.');
+  return name;
+}
+function parseStore(value: unknown): Store {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid lab archive.');
+  const row = value as Record<string, unknown>;
+  if (row.schemaVersion !== 1 || !Array.isArray(row.variants) || row.variants.length > maxVariants) throw new TypeError('Unsupported or oversized lab data.');
+  const ids = new Set<string>();
+  const variants = row.variants.map((item): Variant => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError('Invalid variant.');
+    const v = item as Record<string, unknown>;
+    if (typeof v.id !== 'string' || !/^[\w-]{1,80}$/.test(v.id) || v.id==='working' || ids.has(v.id)) throw new TypeError('Invalid or duplicate variant ID.');
+    ids.add(v.id);
+    if (typeof v.name !== 'string' || !v.name.trim() || v.name.length > 200) throw new TypeError('Invalid variant name.');
+    if (!Array.isArray(v.checkpoints) || v.checkpoints.length > maxCheckpoints) throw new TypeError('Invalid checkpoints.');
+    const checkpoints = v.checkpoints.map((cp): Checkpoint => {
+      if (!cp || typeof cp !== 'object' || Array.isArray(cp)) throw new TypeError('Invalid checkpoint.');
+      const c = cp as Record<string, unknown>;
+      if (typeof c.id !== 'string' || typeof c.name !== 'string' || c.name.length > 200 || typeof c.createdAt !== 'number') throw new TypeError('Invalid checkpoint metadata.');
+      return { id: c.id, name: cleanName(c.name), createdAt: c.createdAt, build: validateBuild(c.build) };
+    });
+    if(v.milestones!==undefined&&(!Array.isArray(v.milestones)||v.milestones.length>30))throw Error('Invalid milestone list.')
+    if(v.notes!==undefined&&(typeof v.notes!=='string'||v.notes.length>4000))throw Error('Invalid notes.')
+    const milestones = Array.isArray(v.milestones) ? v.milestones.map((m): Milestone => {
+      if (!m || typeof m !== 'object' || Array.isArray(m)) throw new TypeError('Invalid milestone.');
+      const row = m as Record<string, unknown>;
+      if (typeof row.id !== 'string' || typeof row.name !== 'string' || row.name.length > 200 || typeof row.level !== 'number' || !Number.isInteger(row.level) || row.level < 1 || row.level > 100 || typeof row.notes !== 'string' || row.notes.length > 4000 || !Array.isArray(row.done) || row.done.length > 100 || row.done.some(x => typeof x !== 'string' || x.length > 300)) throw new TypeError('Invalid milestone fields.');
+      return { id: row.id, name: cleanName(row.name), level: row.level, notes: row.notes, done: row.done as string[], build: validateBuild(row.build) };
+    }) : [];
+    const notes = typeof v.notes === 'string' ? v.notes.slice(0, 4000) : '';
+    return { id: v.id, name: v.name.trim(), build: validateBuild(v.build), updatedAt: Number.isFinite(v.updatedAt) ? Number(v.updatedAt) : Date.now(), checkpoints, notes, milestones };
+  });
+  return { schemaVersion: 1, variants };
+}
+function readStore(): { store: Store; raw: string | null } {
+  try { const raw = localStorage.getItem(storageKey); return { store: raw ? parseStore(JSON.parse(raw)) : empty, raw }; }
+  catch { return { store: empty, raw: null }; }
+}
+
+export function LabProvider({ children }: { children: ReactNode }) {
+  const initial = useRef<{ store: Store; raw: string | null } | null>(null);
+  if (!initial.current) initial.current = readStore();
+  const [store, setStore] = useState<Store>(initial.current.store);
+  const savedRaw = useRef(initial.current.raw);
+  const currentStore=useRef(store)
+  const sessionOnly=useRef(false)
+  const workingState = useBuild();
+  const [id, setId] = useState('working');
+  const [warning, setWarning] = useState('');
+  useEffect(() => {
+    const sync = (event: StorageEvent) => { if (event.key === storageKey || event.key===null) { if(sessionOnly.current){setWarning('Another tab changed the lab. Export this session before reloading.');return} try { const next = event.newValue ? parseStore(JSON.parse(event.newValue)) : empty; currentStore.current=next;setStore(next); setId(prev=>next.variants.some(v=>v.id===prev)?prev:'working'); savedRaw.current = event.newValue; } catch { setWarning('Another tab saved invalid lab data; current session retained.'); } } };
+    window.addEventListener('storage', sync); return () => window.removeEventListener('storage', sync);
+  }, []);
+  const working = workingState.build;
+  const active = store.variants.find(v => v.id === id);
+  const build = active?.build ?? working;
+  const commitStore = useCallback((next: Store): boolean => {
+    if(store!==currentStore.current){setWarning('Lab changed. Review and retry.');return false}
+    const checked = parseStore(next);
+    let current: string | null = null;
+    try { current = localStorage.getItem(storageKey); } catch { /* session fallback */ }
+    if (current !== savedRaw.current) { setWarning('Lab changed in another tab. Reload this workspace before saving more changes.'); return false; }
+    const encoded = JSON.stringify(checked);
+    if(new Blob([encoded]).size>4900000){setWarning('Lab limit reached. Export or reduce snapshots first.');return false}
+    try { localStorage.setItem(storageKey, encoded); sessionOnly.current=false; savedRaw.current = encoded; setWarning(''); }
+    catch { sessionOnly.current=true;setWarning('Lab storage is unavailable or full. Changes last for this session.'); }
+    currentStore.current=checked;setStore(checked);
+    return true;
+  }, [store]);
+  const replace = useCallback((next: Build) => {
+    const checked = validateBuild(next);
+    if (id === 'working') {
+      if(readBuildSnapshot()!==working){setWarning('Working Character changed. Review and retry.');return}
+      const issue=replaceBuild(checked,'poe2')
+      if(issue)setWarning(issue)
+    }
+    else commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, build: checked, updatedAt: Date.now() } : v) });
+  }, [id, store, commitStore,working]);
+  const create = useCallback((name: string, next: Build) => {
+    if (store.variants.length >= maxVariants) throw new TypeError('Lab limit reached (30 variants).');
+    const variant = { id: crypto.randomUUID(), name: cleanName(name), build: validateBuild(next), updatedAt: Date.now(), checkpoints: [], notes: '', milestones: [] };
+    if (commitStore({ ...store, variants: [...store.variants, variant] })) setId(variant.id);
+  }, [store, commitStore]);
+  const api = useMemo<LabApi>(() => ({
+    build, id, entries: [{ id: 'working', name: 'Working Character', build: working }, ...store.variants.map(({ id: variantId, name, build: variantBuild }) => ({ id: variantId, name, build: variantBuild }))],
+    create, replace, select: next => setId(store.variants.some(v => v.id === next) ? next : 'working'),
+    rename: (variantId, name) => commitStore({ ...store, variants: store.variants.map(v => v.id === variantId ? { ...v, name: cleanName(name), updatedAt: Date.now() } : v) }),
+    remove: variantId => { const ok=commitStore({ ...store, variants: store.variants.filter(v => v.id !== variantId) }); if (ok&&id === variantId) setId('working'); },
+    checkpoints: active?.checkpoints ?? [],
+    checkpointEntries: store.variants.flatMap(v => v.checkpoints.map(cp => ({ id: `checkpoint:${v.id}:${cp.id}`, name: `${v.name} · ${cp.name}`, build: cp.build }))),
+    notes: active?.notes ?? '',
+    setNotes: notes => { if (notes.length > 4000) throw new TypeError('Notes are limited to 4,000 characters.'); if (active) commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, notes } : v) }); },
+    milestones: active?.milestones ?? [],
+    addMilestone: (name, level, notes) => { if (!active) throw new TypeError('Select a variant to add a milestone.'); if (active.milestones.length >= 30) throw new TypeError('Milestone limit reached.'); if (!Number.isInteger(level) || level < 1 || level > 100) throw new TypeError('Milestone level must be 1–100.'); const milestone: Milestone = { id: crypto.randomUUID(), name: cleanName(name), level, notes: notes.slice(0, 4000), done: [], build: validateBuild(build) }; commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones: [...v.milestones, milestone] } : v) }); },
+    updateMilestone: (milestoneId, changes) => { if (!active) return; commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones: v.milestones.map(m => m.id === milestoneId ? { ...m, ...changes, name: changes.name === undefined ? m.name : cleanName(changes.name), notes: (changes.notes ?? m.notes).slice(0, 4000), level: Math.max(1, Math.min(100, Math.round(changes.level ?? m.level))) } : m) } : v) }); },
+    checkpoint: name => { if (!active) throw new TypeError('Select a variant to checkpoint.'); if (active.checkpoints.length >= maxCheckpoints) throw new TypeError('Checkpoint limit reached (20).'); commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, checkpoints: [...v.checkpoints, { id: crypto.randomUUID(), name: cleanName(name), createdAt: Date.now(), build: validateBuild(build) }] } : v) }); },
+    restoreCheckpoint: (variantId, checkpointId) => { const v = store.variants.find(row => row.id === variantId); const cp = v?.checkpoints.find(row => row.id === checkpointId); if (!v || !cp) throw new TypeError('Checkpoint no longer exists.'); create(`${v.name} checkpoint`, cp.build); },
+    archive: () => JSON.stringify({ format: archiveFormat, version: 1, game: 'poe2', snapshotVersion: poe2SnapshotVersion, variants: store.variants }),
+    previewArchive: raw => { if (raw.length > 5_000_000) throw new TypeError('Archive exceeds 5 MiB.'); const data = JSON.parse(raw) as Record<string, unknown>; if (data.format !== archiveFormat || data.version !== 1 || data.game !== 'poe2' || data.snapshotVersion !== poe2SnapshotVersion) throw new TypeError('Unsupported lab archive or data snapshot.'); const incoming = parseStore({ schemaVersion: 1, variants: data.variants }); if (incoming.variants.length + store.variants.length > maxVariants) throw new TypeError('Import exceeds the 30 variant limit.'); return { count: incoming.variants.length, names: incoming.variants.map(v => v.name) }; },
+    importArchive: raw => { if (raw.length > 5_000_000) throw new TypeError('Archive exceeds 5 MiB.'); const data = JSON.parse(raw) as Record<string, unknown>; if (data.format !== archiveFormat || data.version !== 1 || data.game !== 'poe2' || data.snapshotVersion !== poe2SnapshotVersion) throw new TypeError('Unsupported lab archive or data snapshot.'); const incoming = parseStore({ schemaVersion: 1, variants: data.variants }); if (incoming.variants.length + store.variants.length > maxVariants) throw new TypeError('Import exceeds the 30 variant limit.'); if (commitStore({ schemaVersion: 1, variants: [...store.variants, ...incoming.variants.map(v => ({ ...v, id: crypto.randomUUID() }))] })) setId('working'); },
+    warning,
+  }), [build, id, working, store, create, replace, commitStore, active, warning]);
+  return <Context.Provider value={api}>{children}</Context.Provider>;
+}
+export function useLab(): LabApi { const value = useContext(Context); if (!value) throw new Error('useLab must be used inside LabProvider.'); return value; }

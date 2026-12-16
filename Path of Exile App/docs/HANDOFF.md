@@ -1,5 +1,7 @@
 # Current handoff — December 16, 2026
 
+Start at Character → Build Lab for named experiments. See the [Build Intelligence guide](BUILD-INTELLIGENCE.md) for save boundaries, partial imports, workflow checks and outstanding limitations. The source version and installer are unchanged.
+
 The [PoE2 crafting workshop](POE2-CRAFTING.md) has 188 illustrated entries. Players can use 107 and look up the remaining 81. Modifier selection uses uniform odds among eligible IDs, and quality gains use a fixed one percentage point per use. Review these assumptions before using simulated results to estimate costs.
 
 The dual-game renderer includes the [planning and comparison updates](POE2.md#planning-and-comparing-setups). Review the app changes, bundled data and rebuilt renderer together before pushing. See the [QA record](POE2-QA.md) for the December 15 checks and [next tasks](NEXT-TASK.md) for remaining work.

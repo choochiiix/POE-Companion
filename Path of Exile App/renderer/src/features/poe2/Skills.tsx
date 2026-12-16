@@ -11,6 +11,7 @@ import { duplicateSkillGroup, readSkillGroups, supportAssessment } from './skill
 import type { SkillGem, SkillsSnapshot } from './skills-types';
 import { weaponSetsFor } from './weaponSets';
 import './skills.css';
+import { ProposalPreview } from './ProposalPreview';
 
 type KindFilter = 'all' | 'active' | 'spirit' | 'support';
 
@@ -86,7 +87,16 @@ export default function Skills({ build, patch, active }: Props) {
   const [kind, setKind] = useState<KindFilter>('all');
   const [visibleLimit, setVisibleLimit] = useState(180);
   const [selectedId, setSelectedId] = useState('');
+  useEffect(() => {
+    const reveal = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind?: string; id?: string }>).detail;
+      if (detail?.kind === 'Gem' && typeof detail.id === 'string') setSelectedId(detail.id);
+    };
+    window.addEventListener('poe2:reveal', reveal);
+    return () => window.removeEventListener('poe2:reveal', reveal);
+  }, []);
   const [supportId, setSupportId] = useState('');
+  const [replacementIds, setReplacementIds] = useState<Record<string, string>>({});
   const [groups, setGroups] = useState<Array<Record<string, unknown>>>([]);
   const [preview, setPreview] = useState({ id: '', level: 1, quality: 0 });
   const [status, setStatus] = useState('');
@@ -285,7 +295,15 @@ export default function Skills({ build, patch, active }: Props) {
             {selectedSupports.length ? <ul>{selectedSupports.map(id => {
               const gem = gems.find(row => row.id === id);
               const assessment = gem ? supportAssessment(selectedGem, gem, catalog.skillTypes) : undefined;
-              return <li key={id}><span><strong>{gem?.name ?? id}</strong>{assessment?.state !== 'eligible' && assessment?.state !== 'recommended' && <small className="poe2-skill-support-state">{assessment?.message ?? 'Support unavailable.'}</small>}</span><Button variant="ghost" onClick={() => updateSelected({ supports: selectedSupports.filter(value => value !== id) })}>Remove</Button></li>;
+              const replacement = replacementIds[id] ?? '';
+              const replacementGem = selectedGem?.id===selectedGroup?.skillId&&!selectedSupports.includes(replacement)?supportOptions.find(row => row.gem.id === replacement)?.gem:undefined;
+              const nextSupports = replacementGem && selectedGroup
+                ? selectedSupports.map(value => value === id ? replacementGem.id : value)
+                : [];
+              const nextGroups = groups.map(group => group.groupId === selectedGroup?.groupId ? { ...group, supports: nextSupports } : group);
+              return <li key={id}><span><strong>{gem?.name ?? id}</strong>{assessment?.state !== 'eligible' && assessment?.state !== 'recommended' && <small className="poe2-skill-support-state">{assessment?.message ?? 'Support unavailable.'}</small>}</span><Button variant="ghost" onClick={() => updateSelected({ supports: selectedSupports.filter(value => value !== id) })}>Remove</Button>
+                {selectedGroup && <><Select aria-label={`Replace ${gem?.name ?? id}`} value={replacement} onChange={event => setReplacementIds(rows => ({ ...rows, [id]: event.target.value }))}><option value="">Choose replacement</option>{supportOptions.filter(row => !selectedSupports.includes(row.gem.id)).map(row => <option key={row.gem.id} value={row.gem.id}>{row.gem.name}</option>)}</Select>{replacementGem && <ProposalPreview build={build} changes={{ poe2Skills: nextGroups }} label={`Test ${replacementGem.name} for ${gem?.name ?? id}`}/>}</>}
+              </li>;
             })}</ul> : null}
             {!supportOptions.length && <p>No confirmed matches.</p>}
           </div>}

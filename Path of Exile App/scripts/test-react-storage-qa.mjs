@@ -27,7 +27,7 @@ try{
   const before=await stats();
   await page.getByRole('button',{name:'Add helmet item'}).click();
   const dialog=page.getByRole('dialog');
-  const base=dialog.locator('select[aria-label="Equipment base"]');
+  const base=dialog.locator('select[aria-label="Equipment Base"]');
   const baseId=await base.locator('option').nth(1).getAttribute('value');
   assert.ok(baseId,'A local helmet base is available');
   await base.selectOption(baseId,{force:true});
@@ -38,7 +38,7 @@ try{
   const after=await stats();
   assert.ok(['Armour','Evasion'].some(label=>before[label]!==after[label]),'Equipped local base updates a calculated defence in session memory');
   await page.getByRole('button',{name:'Edit helmet item'}).click();
-  assert.equal(await page.getByRole('dialog').locator('select[aria-label="Equipment base"]').inputValue(),baseId,'Gear draft reloads from session memory');
+  assert.equal(await page.getByRole('dialog').locator('select[aria-label="Equipment Base"]').inputValue(),baseId,'Gear draft reloads from session memory');
   await page.getByRole('button',{name:'Cancel',exact:true}).click();
   assert.match(await page.locator('#equipmentStatus').innerText(),/Storage unavailable.*session/i);
   assert.deepEqual(errors,[]);

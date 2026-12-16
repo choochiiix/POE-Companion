@@ -1,0 +1,33 @@
+import {useState} from 'react'
+import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
+import {Button} from '@/components/ui/button'
+import {useLab} from './intelligence/lab'
+import {mergePoe2Build,validateBuild,type Build} from './platform'
+import {Comparison} from './Comparison'
+export function ProposalPreview({build,changes,label}:{build:Build,changes:Build,label:string}){
+ const lab=useLab()
+ const [preview,set]=useState<{snapshot:string,next:Build}>()
+ const [error,warn]=useState('')
+ const revision=()=>JSON.stringify([lab.id,lab.build,changes])
+ const stale=preview?.snapshot!==revision()
+ function apply(copy:boolean){
+ if(!preview||stale)return
+ try{if(copy)lab.create(label.slice(0,120),preview.next)
+ else lab.replace(preview.next)
+ set(undefined)}catch(e){warn(String(e))}
+ }
+ return <><Button variant="outline" onClick={()=>{
+ try{warn('');if(JSON.stringify(build)!==JSON.stringify(lab.build))throw Error('Build changed. Refresh this candidate.')
+ set({snapshot:revision(),next:validateBuild(mergePoe2Build(build,changes))})}catch(e){warn(String(e))}
+ }}>Preview · {label}</Button>
+ {!preview&&error&&<p role="alert">{error}</p>}
+ <Dialog open={!!preview} onOpenChange={open=>{if(!open)set(undefined)}}>
+ <DialogContent className="experiment-dialog"><DialogTitle>{label}</DialogTitle>
+ <DialogDescription>From {lab.entries.find(e=>e.id===lab.id)?.name}. Review the changed inputs below.</DialogDescription>
+ {preview&&<Comparison before={build} after={preview.next}/>}
+ {stale&&<p role="alert">Inputs changed. Close and preview again.</p>}
+ {error&&<p role="alert">{error}</p>}
+ <div className="experiment-actions"><Button disabled={stale} onClick={()=>apply(true)}>Test in new variant</Button>
+ <Button variant="outline" disabled={stale} onClick={()=>apply(false)}>{lab.id==='working'?'Apply to current character':'Apply to active variant'}</Button></div>
+ </DialogContent></Dialog></>
+}

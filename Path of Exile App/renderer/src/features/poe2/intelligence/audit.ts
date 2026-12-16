@@ -1,0 +1,39 @@
+import {EQUIPMENT_SLOTS,getEquippedItem,unmetItemRequirements} from '../character-model.ts'
+import {weaponSetsFor} from '../weaponSets.ts'
+import type {Build} from '../platform.ts'
+import {calculatePoe2,type Poe2Modifier,type Poe2CalculationResult} from '../../../../../calculation-engine/poe2/index.ts'
+import {evaluateBuild} from '../evaluation.ts'
+
+export function issues(build:Build){
+ const set=weaponSetsFor(build).find(s=>s===build.weaponSet)??1
+ return EQUIPMENT_SLOTS.flatMap(({key,label})=>{
+ const item=getEquippedItem(build,key,set)
+ if(!item)return []
+ const rows=unmetItemRequirements(item,build,Number(build.level??1))
+ const unknown=Array.isArray(item.unresolvedLines)?item.unresolvedLines:[]
+ return [...rows,...unknown.map(v=>'Unresolved · '+String(v))].map(text=>({id:key+text,label,text}))
+ })
+}
+type Read=(r:Poe2CalculationResult)=>number|null
+export function sensitivity({input,result}:ReturnType<typeof evaluateBuild>){
+ function test(stat:Poe2Modifier['stat'],kind:Poe2Modifier['kind'],value:number,label:string,read:Read){
+ const source={id:'sandbox',kind:'configuration' as const,modifiers:[{id:'increment',stat,kind,value}]}
+ const before=read(result)
+ try{
+ const after=read(calculatePoe2({...input,sources:[...input.sources,source]}))
+ return {label,before,after}
+ }catch{return {label,before,after:null}}
+ }
+ return [test('life','BASE',100,'+100 flat life',r=>r.resources.life.value),
+ test('energyShield','BASE',100,'+100 flat Energy Shield',r=>r.resources.energyShield.value),
+ test('spellDamage','INC',10,'+10% increased spell damage · average hit',r=>r.offence?.averageHit??null),
+ test('attackDamage','INC',10,'+10% increased attack damage · average hit',r=>r.offence?.averageHit??null),
+ test('coldResistance','BASE',10,'+10 cold resistance · effective pp',r=>r.resistances.cold.effective)]
+}
+export type Goal={stat:string,minimum:number}
+let pending:Goal|undefined
+export function sendGoal(element:string,minimum:number){
+ pending={stat:'base_'+element+'_damage_resistance_%',minimum}
+ location.hash='crafting'
+}
+export function takeGoal(){const goal=pending;pending=undefined;return goal}

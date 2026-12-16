@@ -1,5 +1,7 @@
 # PoE2 workspace and coverage
 
+[Build Intelligence](BUILD-INTELLIGENCE.md) covers the active build selector, Character experiments, Combat Sandbox, search and Settings transfers. Existing route edits and native transfers target the selected build. Reload returns to Working Character.
+
 [PoE2 crafting workshop](POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
 
 ## Switch games

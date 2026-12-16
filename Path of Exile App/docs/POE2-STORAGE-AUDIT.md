@@ -1,5 +1,7 @@
 # PoE2 storage and import boundary
 
+The December 16 [Build Intelligence addendum](BUILD-INTELLIGENCE.md) lists separate versioned storage keys and non-native transfers. The original native format remains unchanged.
+
 Audited December 12, 2026. The PoE1 keys below are existing browser contracts at
 `http://127.0.0.1:4317/`; keep their names and payloads unchanged. Localhost and
 the React preview on port 4321 use separate origin storage.

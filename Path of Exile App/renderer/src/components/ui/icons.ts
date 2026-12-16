@@ -1,6 +1,7 @@
 // Shared Lucide icon entry point. Import UI icons from here so size and stroke
 // conventions remain consistent and future icon choices stay on the Lucide set.
 export {
+  Search as SearchIcon,
   BookOpen as CompendiumIcon,
   Check,
   Info as InfoIcon,

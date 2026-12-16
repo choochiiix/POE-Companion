@@ -7,7 +7,8 @@ import type { Augment, Item } from '../../../../crafting-engine/poe2/engine';
 import { augmentTarget, conflictsWithLimit, type AugmentRecord } from './augments';
 import './augments.css';
 
-export default function CraftingSockets({ item, onSocket }: {
+export default function CraftingSockets({ item, onSocket,preview }: {
+  preview:(augment:Augment,index:number)=>React.ReactNode;
   item: Item;
   onSocket: (augment: Augment, index: number) => void;
 }) {
@@ -40,7 +41,7 @@ export default function CraftingSockets({ item, onSocket }: {
   const current = item.sockets[index];
   const conflict = match && item.sockets.some((other, i) =>
     i !== index && other && conflictsWithLimit(match.row, other));
-  const reason = !item.sockets.length ? 'Add an Augment socket before inserting an Augment.'
+  const reason = current?.socketBound?'Socket-bound Augment cannot be changed.':!item.sockets.length ? 'Add an Augment socket before inserting an Augment.'
     : conflict ? 'This item already uses the selected augment limit.'
     : !match?.target.effects.length ? 'The export has no ordinary effect text for this target.'
     : current?.id === match.row.id ? 'Already socketed here.' : '';
@@ -78,6 +79,7 @@ export default function CraftingSockets({ item, onSocket }: {
               </div>
             </div>
             <small>{reason || (current ? 'Replacing this augment consumes the old one.' : 'Checks apply to this item only.')}</small>
+            {!reason&&<><small>Preview uses this socket only. Review character-wide limits and bonded effects separately.</small>{preview({id:match.row.id,name:match.row.name,icon:match.row.icon,effects:match.target.effects,...(match.row.limit?{limit:match.row.limit}:{}),...(match.row.level?{level:match.row.level}:{})},index)}</>}
             <Button variant="outline" disabled={Boolean(reason)} onClick={() => {
               const {id, name, icon, limit, level} = match.row;
               onSocket({id, name, icon, effects: match.target.effects,

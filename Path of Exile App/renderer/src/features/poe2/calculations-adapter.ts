@@ -348,6 +348,19 @@ function addItemSource(
   for (const field of lineFields) {
     addLineModifiers(modifiers, unsupported, item[field], sourceId);
   }
+  if(Array.isArray(item.sockets)){
+    for(const [index,socket] of item.sockets.entries()){
+      const aug=record(socket)
+      if(!aug||!Array.isArray(aug.effects))continue
+      const id=sourceId+':socket:'+index
+      for(const [line,text] of aug.effects.entries()){
+        if(typeof text!=='string')continue
+        const parsed=parsePoe2StatLine(text,id+':'+line)
+        if(parsed.length&&parsed.every(m=>/Resistance$|^(life|mana|spirit)$/.test(m.stat)))modifiers.push(...parsed)
+        else unsupported.push('Socket '+(index+1)+' · '+text)
+      }
+    }
+  }
   const baseStats = itemBaseStats(item, data);
   addSimplePropertyModifiers(modifiers, baseStats, `${sourceId}:base`);
   const scoped = weaponSet === undefined ? modifiers : modifiers.map(modifier => ({ ...modifier, weaponSet }));

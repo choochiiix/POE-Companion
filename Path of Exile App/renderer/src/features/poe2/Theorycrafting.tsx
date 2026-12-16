@@ -19,8 +19,10 @@ import {
   type TreeNode,
 } from './theory-data';
 import './theorycrafting.css';
+import { mechanicCatalogVersion, mechanics, mechanicSources } from './mechanics-model';
+import { useLab } from './intelligence/lab';
 
-type StartMode = 'skill' | 'unique';
+type StartMode = 'skill' | 'unique' | 'mechanic';
 type SkillGroupSave = {
   groupId?: string;
   name?: string;
@@ -60,10 +62,12 @@ function goToTree(nodeId: string) {
 }
 
 export default function Theorycrafting({ build, patch, active }: Props) {
+  const lab = useLab();
   const [data, setData] = useState<Poe2ReferenceData>();
   const [loadError, setLoadError] = useState('');
   const [retry, setRetry] = useState(0);
   const [mode, setMode] = useState<StartMode>('skill');
+  const [mechanicId, setMechanicId] = useState('freeze');
   const [skillQuery, setSkillQuery] = useState('');
   const [itemQuery, setItemQuery] = useState('');
   const buildGroups = Array.isArray(build.poe2Skills) ? build.poe2Skills as SkillGroupSave[] : [];
@@ -98,6 +102,12 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const nodes = useMemo(() => treeNodes(data?.tree), [data]);
   const selectedSkill = activeSkills.find(skill => skill.id === skillId);
   const selectedItem = items.find(item => item.id === uniqueId);
+  const selectedMechanic = mechanics.find(item => item.id === mechanicId) ?? mechanics[0];
+  const mechanicMatches = useMemo(() => mechanicSources(selectedMechanic, [
+    ...activeSkills.map(row=>({id:row.id,type:'skill' as const,name:row.name,detail:[row.description,...(row.tags??[])].filter(Boolean).join(' ')})),
+    ...items.map(row=>({id:row.id,type:'item' as const,name:row.name,detail:itemText(row)})),
+    ...nodes.map(row=>({id:row.id,type:'passive' as const,name:row.name??row.id,detail:(row.stats??[]).join(' ')})),
+  ]), [selectedMechanic,activeSkills,items,nodes]);
 
   useEffect(() => {
     if (selectedSkill) return;
@@ -146,7 +156,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const selectedSupportIds = new Set(targetGroup?.supports || []);
   const version = envelopeVersion(data?.skills, data?.catalog, data?.tree, data?.theory);
 
-  function useSkillInBuild(skill: SkillRecord, supportId?: string) {
+  function useSkillInBuild(skill: SkillRecord, supportId?: string, experiment=false) {
     const groups = Array.isArray(build.poe2Skills) ? [...build.poe2Skills as SkillGroupSave[]] : [];
     let index = groups.findIndex(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id && group.selected);
     if (index < 0) index = groups.findIndex(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id);
@@ -169,6 +179,10 @@ export default function Theorycrafting({ build, patch, active }: Props) {
     const next: SkillGroupSave[] = groups.map(row => (row.weaponSet ?? 1) === weaponSet ? { ...row, selected: false } : row);
     if (index >= 0) next[index] = group;
     else next.push(group);
+    if(experiment){
+      try{lab.create((selectedMechanic.name+' · '+skill.name).slice(0,200),{...build,poe2Skills:next,poe2MechanicDraft:{id:selectedMechanic.id,catalogVersion:mechanicCatalogVersion}})}catch(e){window.alert(String(e))}
+      return
+    }
     patch({ poe2Skills: next });
     location.hash = 'skills';
   }
@@ -206,8 +220,9 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         <div className="poe2-theory-modes" role="group" aria-label="Starting point type">
           <Button variant={mode === 'skill' ? 'secondary' : 'ghost'} aria-pressed={mode === 'skill'} onClick={() => setMode('skill')}>Skill first</Button>
           <Button variant={mode === 'unique' ? 'secondary' : 'ghost'} aria-pressed={mode === 'unique'} onClick={() => setMode('unique')}>Unique first</Button>
+          <Button variant={mode === 'mechanic' ? 'secondary' : 'ghost'} aria-pressed={mode === 'mechanic'} onClick={() => setMode('mechanic')}>Mechanic first</Button>
         </div>
-        {mode === 'skill' ? (
+        {mode === 'mechanic' ? <div className="poe2-theory-controls"><label>Mechanic<Select aria-label="Mechanic" value={mechanicId} onChange={event=>setMechanicId(event.target.value)}>{mechanics.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label><p className="source-note">Curated qualitative graph · {mechanicCatalogVersion}</p></div> : mode === 'skill' ? (
           <div className="poe2-theory-controls">
             <label>Find an active skill<Input type="search" value={skillQuery} onChange={event => setSkillQuery(event.target.value)} placeholder="Search name, source ID or tag" /></label>
             <label>Active skill<Select aria-label="Active skill gem" value={skillId} onChange={event => setSkillId(event.target.value)}>
@@ -226,6 +241,15 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         )}
         <p className="source-note">Weapon set {weaponSet}{targetGroup ? " · " + targetGroup.name + " · " + selectedSupportIds.size + "/5 supports" : ""}</p>
       </Panel>
+
+      {mode === 'mechanic' && selectedMechanic && <Panel title={selectedMechanic.name} description={selectedMechanic.summary}>
+        <Button variant="outline" onClick={()=>{try{lab.create(`${selectedMechanic.name} experiment`,{...lab.build,poe2MechanicDraft:{id:selectedMechanic.id,catalogVersion:mechanicCatalogVersion}})}catch(e){window.alert(String(e))}}}>Create experiment variant</Button>
+        <div className="poe2-theory-cards">{selectedMechanic.edges.map((edge,index)=><article className="poe2-theory-card" key={`${edge.from}-${edge.to}-${index}`}><div className="poe2-theory-card-title"><h3>{edge.from.replaceAll('-',' ')} → {edge.to.replaceAll('-',' ')}</h3><span className="poe2-evidence-badge">{edge.evidence}</span></div><p>{edge.note}</p>{edge.condition&&<p className="poe2-theory-evidence">Condition: {edge.condition}</p>}</article>)}</div>
+        {!selectedMechanic.edges.length&&<p>No reviewed edge is currently cataloged for this mechanic.</p>}
+        <p className="source-note">Source candidates use keyword matching only and are not verified synergies.</p>
+        <div className="poe2-theory-cards">{(['skill','item','passive'] as const).flatMap(kind=>mechanicMatches.filter(s=>s.type===kind).slice(0,10)).map(source=><article className="poe2-theory-card" key={`${source.type}-${source.id}`}><div className="poe2-theory-card-title"><h3>{source.name}</h3><span className="poe2-evidence-badge">candidate</span></div><p>{source.type} · {source.id}</p><p>{source.detail.slice(0,350)}</p><p>{source.condition}</p>{source.type==='skill'&&<Button variant="outline" onClick={()=>useSkillInBuild(activeSkills.find(g=>g.id===source.id)!,undefined,true)}>Seed variant with {source.name}</Button>}{source.type==='passive'&&<Button variant="outline" onClick={()=>goToTree(source.id)}>Inspect in Tree</Button>}</article>)}</div>
+        {!mechanicMatches.length&&<p>No text candidates found in the loaded local snapshots.</p>}
+      </Panel>}
 
 
       {active && !data && !loadError && <p className="source-note" role="status">Loading local PoE2 references…</p>}

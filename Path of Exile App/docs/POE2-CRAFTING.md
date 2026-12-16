@@ -1,5 +1,7 @@
 # PoE2 crafting workshop
 
+See [Build Intelligence](BUILD-INTELLIGENCE.md) for targets, forks, saved currency recipes, 500-trial batches and candidate comparisons. A fork preserves history in memory. A saved recipe records supported steps and targets for replay. Neither changes the operation roster below.
+
 Updated December 15, 2026. The game data target remains 1.0.0 Hotfix 9.
 
 ## Try a craft

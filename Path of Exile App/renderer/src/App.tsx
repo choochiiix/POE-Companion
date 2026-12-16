@@ -1,5 +1,7 @@
 import { Activity, Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react';
 import { readGame, saveGame, type Game } from './features/poe2/platform';
+import { LabProvider } from './features/poe2/intelligence/lab';
+import { Discovery } from './features/poe2/Discovery';
 import { BuildTransfer } from './features/poe2/BuildTransfer';
 import { Poe2Workspace } from './features/poe2/Workspace';
 import { Button } from '@/components/ui/button';
@@ -137,7 +139,7 @@ export function App() {
   }, [game, route]);
 
   return (
-    <div className="app-shell" data-game={game} data-route={route}
+    <LabProvider><div className="app-shell" data-game={game} data-route={route}
       data-sidebar-collapsed={sidebarCollapsed} data-aurora={aurora}
       style={{ backgroundImage: 'url(' + auroraArt[aurora] + ')' }}>
       <a className="skip-link" href="#workspace-content">Skip to content</a>
@@ -175,6 +177,7 @@ export function App() {
             </Button>
           ))}
         </nav>
+        {game==='poe2'&&<Discovery compact={sidebarCollapsed}/>}
         <p className="sidebar-note"><span className="connection-dot"/>
           <span className="sidebar-note-label">Personal workspace<small>Stored on this device</small></span>
         </p>
@@ -203,6 +206,6 @@ export function App() {
           <SettingsPage>{game === 'poe2' && <BuildTransfer/>}</SettingsPage>
         </DialogContent>
       </Dialog>
-    </div>
+    </div></LabProvider>
   );
 }

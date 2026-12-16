@@ -1,3 +1,4 @@
+import { unmetItemRequirements } from './character-model';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,10 @@ import {
   type Poe2ItemRecord,
 } from './character-model';
 import './character.css';
+import { useLab } from './intelligence/lab';
+import { PasteItem } from './PasteItem';
+import { Doctor } from './intelligence/Doctor';
+import { Comparison } from './Comparison';
 
 type ItemLibraryData = { bases?: unknown[]; uniques?: unknown[] };
 
@@ -86,39 +91,20 @@ function requirementLevel(item: Poe2ItemRecord): number {
     : 0;
 }
 
-function attributeValue(build: Record<string, unknown>, key: string): number | null {
-  const attributes = isRecord(build.attributes) ? build.attributes : null;
-  const raw = attributes?.[key];
-  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-  if (isRecord(raw) && typeof raw.value === 'number' && Number.isFinite(raw.value)) return raw.value;
-  return null;
-}
-
-function unmetItemRequirements(
-  item: Poe2ItemRecord,
-  build: Record<string, unknown>,
-  level: number,
-): string[] {
-  const requirements = isRecord(item.requirements) ? item.requirements : {};
-  const unmet: string[] = [];
-  if (typeof requirements.level === 'number' && requirements.level > level) {
-    unmet.push(`Requires level ${requirements.level}`);
-  }
-  for (const key of ['strength', 'dexterity', 'intelligence']) {
-    const required = requirements[key];
-    const current = attributeValue(build, key);
-    if (typeof required === 'number' && current !== null && required > current) {
-      unmet.push(`Requires ${required} ${key.slice(0, 3)}`);
-    }
-  }
-  return unmet;
-}
-
 function localItemArt(item: Poe2ItemRecord): string | null {
   return localArtworkPath(item.iconUrl ?? item.icon ?? item.image ?? item.art);
 }
 
 export default function Character({ build, patch, active }: Props) {
+  const lab = useLab();
+  const [variantName, setVariantName] = useState('');
+  const [checkpointName, setCheckpointName] = useState('');
+  const [milestoneName, setMilestoneName] = useState('');
+  const [milestoneLevel, setMilestoneLevel] = useState('');
+  const [milestoneNotes, setMilestoneNotes] = useState('');
+  const [compareId, setCompareId] = useState('');
+  useEffect(()=>{setLevelDraft(undefined);setCompareId(lab.id==='working'?'':'working');setMilestoneName('');setMilestoneLevel('');setMilestoneNotes('')},[lab.id]);
+  const [archiveDraft, setArchiveDraft] = useState<{ raw: string; names: string[] }>();
   const [characterData, setCharacterData] = useState<Poe2CharacterData | null>(null);
   const [catalog, setCatalog] = useState<Poe2ItemRecord[]>([]);
   const [loadState, setLoadState] = useState({ character: 'loading', items: 'loading' });
@@ -231,6 +217,35 @@ export default function Character({ build, patch, active }: Props) {
           <h1>Character</h1>
         </div>
       </header>
+
+      <Panel title="Build Lab">
+        <div className="poe2-build-lab-actions experiment-actions">
+          <label>New variant name<Input value={variantName} maxLength={200} onChange={event => setVariantName(event.target.value)} placeholder="e.g. Resistance upgrade" /></label>
+          <Button type="button" size="sm" onClick={() => { try { lab.create(variantName, build); setVariantName(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not create variant.'); } }}>Create from current</Button>
+          {lab.id !== 'working' && <>
+            <label>Checkpoint name<Input value={checkpointName} maxLength={200} onChange={event => setCheckpointName(event.target.value)} placeholder="Before changes" /></label>
+            <Button type="button" size="sm" variant="outline" onClick={() => { try { lab.checkpoint(checkpointName); setCheckpointName(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not checkpoint.'); } }}>Checkpoint</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => { const name = window.prompt('Rename this variant', lab.entries.find(entry => entry.id === lab.id)?.name); if (name !== null && name !== undefined) try { lab.rename(lab.id, name); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not rename.'); } }}>Rename</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => { if (window.confirm('Delete this variant? The Working Character is not affected.')) lab.remove(lab.id); }}>Delete variant</Button>
+            {lab.checkpoints.map(checkpoint => <Button key={checkpoint.id} type="button" size="sm" variant="outline" onClick={() => { try { lab.restoreCheckpoint(lab.id, checkpoint.id); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not restore checkpoint.'); } }}>Copy checkpoint: {checkpoint.name}</Button>)}
+          </>}
+          <Button type="button" size="sm" variant="outline" onClick={() => { const blob = new Blob([lab.archive()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'poe2-build-lab.json'; anchor.click(); URL.revokeObjectURL(url); }}>Export lab archive</Button>
+          <label>Import lab archive<Input type="file" accept="application/json,.json" onChange={async event => { const file = event.target.files?.[0]; if (!file) return; const input=event.currentTarget;setArchiveDraft(undefined);try { if(file.size>5_000_000)throw Error('Archive exceeds 5 MB.');const raw = await file.text(); setArchiveDraft({ raw, names: lab.previewArchive(raw).names }); } catch (error) { window.alert(error instanceof Error ? error.message : 'Invalid archive.'); } input.value = ''; }} /></label>
+        </div>
+        {archiveDraft && <div role="group" aria-label="Archive import preview"><p>Ready to import {archiveDraft.names.length} variants: {archiveDraft.names.join(', ') || 'none'}.</p><Button type="button" size="sm" onClick={() => { try { lab.importArchive(archiveDraft.raw); setArchiveDraft(undefined); } catch (error) { window.alert(error instanceof Error ? error.message : 'Import failed.'); } }}>Confirm import as separate variants</Button><Button type="button" size="sm" variant="outline" onClick={() => setArchiveDraft(undefined)}>Cancel import</Button></div>}
+        <details><summary>Compare builds</summary>
+          <label>Compare active build with <SpringSelect aria-label="Comparison baseline" value={compareId} onChange={event => setCompareId(event.target.value)}><option value="">Select a baseline</option>{[...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries].map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</SpringSelect></label>
+          {[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId) && <Comparison before={[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId)!.build} after={build}/>}
+        </details>
+        {lab.id !== 'working' && <details><summary>Notes and progression milestones</summary>
+          <label>Variant notes<textarea maxLength={4000} value={lab.notes} onChange={event => lab.setNotes(event.target.value)} rows={3}/></label>
+          <div><label>Milestone name<Input maxLength={200} value={milestoneName} onChange={event => setMilestoneName(event.target.value)}/></label><label>Level<Input type="number" min={1} max={100} value={milestoneLevel} onChange={event => setMilestoneLevel(event.target.value)}/></label><label>Notes / goals<Input maxLength={4000} value={milestoneNotes} onChange={event => setMilestoneNotes(event.target.value)}/></label><Button type="button" size="sm" variant="outline" onClick={() => { try { lab.addMilestone(milestoneName, Number(milestoneLevel), milestoneNotes); setMilestoneName(''); setMilestoneLevel(''); setMilestoneNotes(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not add milestone.'); } }}>Add milestone snapshot</Button></div>
+          <ol>{lab.milestones.map((milestone, index) => <li key={milestone.id}><strong>{milestone.name}</strong> · Level {milestone.level}<p>{milestone.notes || 'No notes'}</p><label><input type="checkbox" checked={milestone.done.length > 0} onChange={event => lab.updateMilestone(milestone.id, { done: event.target.checked ? ['Reviewed'] : [] })}/> Reviewed</label>{index > 0 && <details><summary>Compare previous milestone</summary><Comparison before={lab.milestones[index - 1]!.build} after={milestone.build}/></details>}<Button type="button" size="sm" variant="outline" onClick={() => { const label = `${lab.entries.find(entry => entry.id === lab.id)?.name} · ${milestone.name}`.slice(0, 200); lab.create(label, milestone.build); }}>Test milestone in new variant</Button></li>)}</ol>
+          <p>Milestones retain the build snapshot and notes. They never grant levels, points, or auto-allocate.</p>
+        </details>}
+        <PasteItem build={build} />
+        <details><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>
+      </Panel>
 
       {loadState.character && loadState.character !== 'loading' && (
         <div className="poe2-character-alert" role="alert">

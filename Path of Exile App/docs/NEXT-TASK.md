@@ -1,5 +1,7 @@
 # Next-task guide
 
+See the [Build Intelligence coverage record](BUILD-INTELLIGENCE.md). Next priorities include broader requirement checks, passive and equipment mapping for PoB2, milestone intervals and inventory hints for guidance export, and wider recipe and mechanic coverage. Retain working-save isolation and rerun the isolated lab workflow after changes.
+
 December 16, 2026. The dual-game renderer is built. Review the local diff with the owner before pushing. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
 
 Open PoE2 work includes whole-build calculation comparisons, verified modifier weights and level-dependent quality gains. For the 81 reference-only currencies and missing essence pairings, check the [workshop coverage](POE2-CRAFTING.md) before adding rules. Include eligible and rejected targets, undo and seeded replay in regression coverage.
