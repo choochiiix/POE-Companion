@@ -1,0 +1,91 @@
+import {useEffect,useRef,useState} from 'react'
+import {Button} from '@/components/ui/button'
+import {Comparison,fmt} from '../Comparison'
+import type {Build} from '../platform'
+import type {SkillsSnapshot} from '../skills-types'
+import type {Poe2TreeData} from '../tree-types'
+import type {Poe2CalculationData} from '../calculations-adapter'
+import {supportAssessment} from '../skills-model'
+import {equipmentPatch,getEquippedItem} from '../character-model'
+import {evaluateBuild} from '../evaluation'
+import {issues} from './audit'
+import {assessment} from './constraints'
+import {pathEdits} from './paths'
+import {useLab} from './lab'
+import {reservation} from './reservation'
+
+type Edit={build:Build,label:string,cost:number}
+type Result=Edit & {gain:number,reasons:string[]}
+export function Upgrades({data}:{data:Poe2CalculationData}){
+ const lab=useLab()
+ const {build,encounter}=lab
+ const [results,show]=useState<Result[]>([])
+ const [running,run]=useState(false)
+ const [notice,say]=useState('')
+ const timer=useRef<number>(0)
+ useEffect(()=>{
+   show([]);run(false);say('')
+   return ()=>clearTimeout(timer.current)
+ },[build,encounter,lab.id,data])
+ const skills=data.skills as SkillsSnapshot
+ const spirit=reservation(build,skills)
+ function start(){
+  show([]);run(true)
+  try{
+   const paths=pathEdits(build,data.tree as Poe2TreeData)
+   const edits:Edit[]=paths.map(p=>({...p,label:'Path '+p.path.join(' > ')}))
+   const groups:Build[]=Array.isArray(build.poe2Skills)?build.poe2Skills:[]
+   const group=groups.find(g=>g.selected&&(g.weaponSet??1)===(build.weaponSet??1))
+   const active=skills.gems.find(g=>g.id===group?.skillId)
+   const supports=group?.supports
+   if(group&&active&&Array.isArray(supports)&&supports.length){
+     const eligible=skills.gems.filter(g=>g.kind==='support'&&g.selectable&&!supports.includes(g.id)&&
+       ['eligible','recommended'].includes(supportAssessment(active,g,skills.skillTypes).state))
+     for(const gem of eligible.slice(0,20)){
+       const replacement={...group,supports:[gem.id,...supports.slice(1)]}
+       edits.push({label:'First support to '+gem.name,cost:0,build:{...build,poe2Skills:groups.map(g=>g===group?replacement:g)}})
+     }
+   }
+   for(const e of lab.entries.filter(e=>e.id!==lab.id).slice(0,10)){
+     const item=getEquippedItem(e.build,'ring-one',1)
+     if(item)edits.push({label:'Ring 1 from '+e.name,cost:0,build:{...build,...equipmentPatch(build,'ring-one',1,item)}})
+   }
+   const evaluate=(b:Build)=>evaluateBuild(b,data,encounter.penalty,encounter.enemy).result
+   const before=evaluate(build)
+   let i=0
+   function step(){
+     if(i===edits.length){run(false);say(i+' checked / '+paths.length+' paths. Limited to 20 paths, 20 first-support swaps and 10 other Lab entries.');return}
+     const edit=edits[i++]
+     try{
+       const after=evaluate(edit.build)
+       const reasons=assessment(before,after,edit.cost)
+       if(before.diagnostics.length)reasons.push('Baseline has unresolved effects.')
+       if(!active||!group||!Number.isFinite(group.level)||!Number.isFinite(build.level))reasons.push('Missing skill or level.')
+       if(active?.weaponTypes.length)reasons.push('Verify weapon restrictions.')
+       if(active&&Object.values(active.requirementWeights).some(Boolean))reasons.push('Gem attribute requirements are unverified.')
+       if(edit.label.startsWith('First support'))reasons.push('Support attribute requirements need review.')
+       const reserve=reservation(edit.build,skills)
+       if(reserve.unknown.length||reserve.used>(after.resources.spirit.value??0))reasons.push('Spirit is insufficient or unknown.')
+       reasons.push(...issues(edit.build).map(r=>r.text))
+       const gain=after.offence&&before.offence?after.offence.dps-before.offence.dps:NaN
+       show(rows=>[...rows,{...edit,gain,reasons}].sort((a,b)=>a.reasons.length-b.reasons.length||b.gain-a.gain))
+     }catch{show(rows=>[...rows,{...edit,gain:0,reasons:['Unavailable calculation']}])}
+     timer.current=window.setTimeout(step,0)
+   }
+   step()
+  }catch(e){run(false);say(String(e))}
+ }
+ return <details>
+   <summary>Find upgrades / hit DPS</summary>
+   <p>Keep 75% fire, cold and lightning resistance and 3,000 Life. Spend up to five additional points. Unknown requirements block approval.</p>
+   <p>Spirit reserved {spirit.used}{spirit.unknown.length?' plus unresolved '+spirit.unknown.join(', '):''}</p>
+   <Button disabled={running} onClick={start}>Check bounded upgrades</Button>
+   {running&&<Button onClick={()=>{clearTimeout(timer.current);run(false);say('Cancelled')}}>Cancel search</Button>}
+   <p role="status">{notice} {results.filter(r=>!r.reasons.length).length} passed.</p>
+   {results.map((r,i)=><details key={i}><summary>{r.label} / {r.cost} points / {r.reasons.length?'Blocked':'Pass'} / DPS change {fmt(r.gain)}</summary>
+   {r.reasons.length?<p>{r.reasons.join(' ')}</p>:<>
+   <Comparison before={build} after={r.build}/>
+   <Button onClick={()=>{try{lab.create(r.label.slice(0,120),{...r.build,experiment:{baselineId:lab.id,encounter,objective:'Hit DPS',cost:r.cost,gain:r.gain,provider:'companion-subset v1'}})}catch(e){say(String(e))}}}>Open independent experiment</Button>
+   </>}</details>)}
+ </details>
+}

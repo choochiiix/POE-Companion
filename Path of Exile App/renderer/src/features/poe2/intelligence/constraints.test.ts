@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Poe2CalculationResult } from '../../../../../calculation-engine/poe2/index.ts';
+import { assessment } from './constraints.ts';
+
+function result(overrides: { life?: number | null; resistance?: number; dps?: number; diagnostics?: string[] } = {}) {
+  const resistance = overrides.resistance ?? 75;
+  return {
+    resources: { life: { value: overrides.life === undefined ? 3000 : overrides.life } },
+    resistances: Object.fromEntries(['fire', 'cold', 'lightning', 'chaos'].map(type => [type, { effective: resistance }])),
+    offence: { dps: overrides.dps ?? 101 },
+    diagnostics: (overrides.diagnostics ?? []).map(effect => ({ effect, sourceId: 'fixture' })),
+  } as unknown as Poe2CalculationResult;
+}
+
+test('accepts legal, bounded hit DPS improvement', () => {
+  assert.deepEqual(assessment(result({ dps: 100 }), result({ dps: 110 }), 5), []);
+});
+
+test('rejects invalid and unknown passive costs', () => {
+  const before = result();
+  const after = result({ dps: 110 });
+  for (const cost of [-1, 6, 1.5, Number.NaN]) assert.ok(assessment(before, after, cost).some(reason => reason.includes('cost')));
+});
+
+test('rejects resistance or life constraint violations and unknown life', () => {
+  const before = result();
+  assert.ok(assessment(before, result({ dps: 110, resistance: 74 }), 0).some(reason => reason.includes('resistance')));
+  assert.ok(assessment(before, result({ dps: 110, life: 2999 }), 0).some(reason => reason.includes('Life')));
+  assert.ok(assessment(before, result({ dps: 110, life: null }), 0).some(reason => reason.includes('Life')));
+});
+
+test('rejects unknown or non-increasing DPS and unresolved effects', () => {
+  const before = result({ dps: 100 });
+  assert.ok(assessment(before, result({ dps: Number.NaN }), 0).some(reason => reason.includes('DPS')));
+  assert.ok(assessment(before, result({ dps: 100, diagnostics: ['unsupported modifier'] }), 0).some(reason => reason.includes('unsupported modifier')));
+});

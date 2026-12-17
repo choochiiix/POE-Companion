@@ -1,3 +1,6 @@
+import {recover} from '../../../../crafting-engine/poe2/recover.ts'
+import {getEquippedItem} from './character-model'
+import {useLab} from './intelligence/lab'
 import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
 import {socketAugment} from '../../../../crafting-engine/poe2/engine.ts'
 import {takeGoal,type Goal} from './intelligence/audit'
@@ -45,11 +48,12 @@ interface SessionState {
   readonly label: string;
   readonly engine: Engine;
   readonly session: CraftSession;
+  readonly reference?: Item;
   readonly seed: number;
 }
-interface RecipeTarget { modId: string; statId: string; minimum: number; priority: 'Required' | 'Preferred' | 'Optional' }
+export interface RecipeTarget { modId: string; statId: string; minimum: number; priority: 'Required' | 'Preferred' | 'Optional' }
 const recipeCurrencies=new Set<string>([...CURRENCIES.map(c=>c.id),...qualityNames,...essenceNames,fracture])
-interface SavedRecipe { version: 1; game: 'poe2'; patch: string; baseId: string; itemLevel: number; seed: number; steps: Array<{ currency: string; omen?: string }>; targets: RecipeTarget[]; summarySpend: Record<string, number> }
+export interface SavedRecipe { name?:string; anyTier?:boolean; anyTarget?:boolean; version: 1; game: 'poe2'; patch: string; baseId: string; itemLevel: number; seed: number; steps: Array<{ currency: string; omen?: string }>; targets: RecipeTarget[]; summarySpend: Record<string, number> }
 
 
 const rarityLabel: Record<Rarity, string> = { normal: 'Normal', magic: 'Magic', rare: 'Rare' };
@@ -172,7 +176,7 @@ function parseRecipe(raw:string):SavedRecipe {
      if(step.omen&&!matchesOmen(step.currency,step.omen))throw Error('Mismatched Omen.')
      for(const id of [step.currency,step.omen])if(id)spend[id]=(spend[id]??0)+1
    }
-   return {version:1,game:'poe2',baseId:value.baseId,patch:value.patch,itemLevel:value.itemLevel,seed:value.seed!,summarySpend:spend,
+   return {name:typeof value.name==='string'?value.name.slice(0,80):undefined,anyTier:value.anyTier===true,anyTarget:value.anyTarget===true,version:1,game:'poe2',baseId:value.baseId,patch:value.patch,itemLevel:value.itemLevel,seed:value.seed!,summarySpend:spend,
       targets:value.targets.map(({modId,statId,minimum,priority})=>({modId,statId,minimum,priority})),
       steps:value.steps.map(({currency,omen})=>({currency,omen}))}
  }
@@ -210,8 +214,13 @@ export default function Crafting({ build, patch, active }: Props) {
   const [batchRunning, setBatchRunning] = useState(false);
   const [goal,setGoal]=useState<Goal>()
   useEffect(()=>{if(active){const g=takeGoal();if(g){setGoal(g);setTargetMinimum(String(g.minimum));setTargetModId('');setTargetStatId('')}}},[active])
-  const batchCancel = useRef(false);
-  useEffect(() => { batchCancel.current = true;setBatchStatus('');return ()=>{batchCancel.current=true} }, [activeSessionId, active, targets,build,savedRecipe]);
+  const lab=useLab()
+  const [recipeName,nameRecipe]=useState('Ring experiment')
+  const [anyTier,setAnyTier]=useState(true)
+  const [anyTarget,setAnyTarget]=useState(false)
+  const batch=useRef<Worker|undefined>(undefined)
+  function stopBatch(){batch.current?.terminate();batch.current=undefined;setBatchRunning(false)}
+  useEffect(() => { stopBatch();setBatchStatus('');return ()=>{batch.current?.terminate()} }, [activeSessionId, active, targets,build,savedRecipe]);
 
   useEffect(() => {
     const reveal = (event: Event) => {
@@ -324,7 +333,7 @@ export default function Crafting({ build, patch, active }: Props) {
       const step = forkStep === '' ? currentSession.session.step : Number(forkStep);
       const fork = currentSession.session.fork(step);
       const id = `s${sessionCounter}`;
-      setSessions((entries) => [...entries, { id, label: `${currentSession.label} · branch ${step}`, engine: currentSession.engine, session: fork, seed: currentSession.seed }]);
+      setSessions((entries) => [...entries, { id, label: `${currentSession.label} · branch ${step}`, engine: currentSession.engine, reference:currentSession.reference, session: fork, seed: currentSession.seed }]);
       setSessionCounter((value) => value + 1);
       setActiveSessionId(id);
       setStatus(`Created an independent branch from step ${step}.`);
@@ -332,12 +341,30 @@ export default function Crafting({ build, patch, active }: Props) {
     } catch (error) { setStatus(messageOf(error)); }
   }
 
+  function openReference(){
+    if(!lab.ring||!catalog)return
+    try{
+      const raw=getEquippedItem(lab.ring.build,'ring-one',1)
+      const base=catalog.bases.find(b=>b.id===raw?.baseId&&b.allowedSlots.includes('ring-one'))
+      if(!base)throw Error('No matching reference ring base.')
+      const engine=createEngine(catalog,base)
+      const reference=recover(engine,raw)
+      const id='s'+sessionCounter
+      const nextSeed=Number(seed)
+      if(!Number.isInteger(nextSeed)||nextSeed<0||nextSeed>0xffffffff)throw Error('Invalid seed.')
+      setSessions(rows=>[...rows,{id,label:'Reference '+base.name,engine,reference,seed:nextSeed,session:new CraftSession(engine,reference,new SeededRng(nextSeed))}])
+      setSessionCounter(n=>n+1);setActiveSessionId(id);setEquipSlot('ring-one')
+      setStatus('Independent reference session. Existing fracture remains locked.')
+    }catch(e){setStatus(messageOf(e)+' Only exact Companion rolls without sockets, variable implicits or quality can be resumed.')}
+  }
+
   function saveRecipe() {
+    if(currentSession?.reference){setStatus('Reference sessions cannot be replayed from a blank base.');return}
     if (!currentSession || !engine || !item) return;
     const steps = currentSession.session.history.flatMap((entry) => entry.kind === 'currency'
       ? [{ currency: entry.currency, ...(entry.omen ? { omen: entry.omen } : {}) }] : []);
     if(steps.length>100||targets.length>30||currentSession.session.history.length!==steps.length){setStatus('Recipes support up to 100 currency steps and 30 targets. Socket actions cannot be replayed.');return}
-    const recipe: SavedRecipe = { version: 1, game: 'poe2', patch: engine.patch,
+    const recipe: SavedRecipe = { name:recipeName.trim()||'Experiment',anyTier,anyTarget,version: 1, game: 'poe2', patch: engine.patch,
       baseId: engine.base.id, itemLevel: item.itemLevel, seed: currentSession.seed, steps,
       targets: targets.map(({ modId, statId, minimum, priority }) => ({ modId, statId, minimum, priority: priority as RecipeTarget['priority'] })),
       summarySpend: Object.fromEntries(Object.entries(currentSession.session.spent).map(([id, count]) => [id, count ?? 0])) };
@@ -362,43 +389,17 @@ export default function Crafting({ build, patch, active }: Props) {
     if (recipe.targets.some((target) => !localEngine.mods.some(m=>m.id===target.modId) || !localEngine.byId.get(target.modId)?.stats.some((stat) => stat.id === target.statId))) {
       setBatchStatus('Recipe contains a target unavailable in the current item catalog.'); return;
     }
-    const trials = 500;
-    const samples:Record<string,number>[]=[]
-    let stopped=0, preferred=0
-    const optional=recipe.targets.filter(t=>t.priority==='Preferred')
-    let completed = 0, successes = 0;
-    batchCancel.current = false;
-    setBatchRunning(true);
-    try {
-      for (let trial = 0; trial < trials; trial += 1) {
-        if (batchCancel.current) break;
-        const trialSeed = (recipe.seed + Math.imul(trial, 0x9e3779b1)) >>> 0;
-        const session = new CraftSession(localEngine, createItem(base, recipe.itemLevel), new SeededRng(trialSeed));
-        let valid = true;
-        for (const step of recipe.steps) {
-          if (step.omen) session.toggleOmen(step.omen);
-          if (!session.apply(step.currency).ok) { valid = false; break; }
-        }
-        const hit=(target:RecipeTarget)=>session.item.modifiers.some(mod=>mod.id===target.modId&&(mod.values[target.statId]??-Infinity)>=target.minimum)
-        if(!valid)stopped++
-        if(valid&&required.every(hit))successes++
-        if(valid&&optional.length&&optional.every(hit))preferred++
-        samples.push(session.spent as Record<string,number>)
-        completed += 1;
-        if (trial % 10 === 0) {
-          const lastSeed = (recipe.seed + Math.imul(trial, 0x9e3779b1)) >>> 0;
-          setBatchStatus(`Uniform eligible-ID model · ${completed}/${trials} · ${successes} successes · replay seed ${lastSeed}`);
-          await new Promise<void>((resolve) => setTimeout(resolve, 0));
-        }
-      }
-      const spend=[...new Set(samples.flatMap(row=>Object.keys(row)))].map(id=>{
-        const values=samples.map(s=>s[id]??0).sort((a,b)=>a-b)
-        const median=(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2
-        return id+' '+median+' ('+values[0]+'–'+values.at(-1)+')'
-      }).join(', ')
-      setBatchStatus(`${batchCancel.current ? 'Cancelled' : 'Complete'} · ${completed} trials · ${successes}/${completed} required-target successes · uniform eligible-ID model, not live-game odds. Seed ${recipe.seed}. ${stopped} stopped on rejected steps. ${optional.length?preferred+' met preferred targets.':''} Median counts (range) · ${spend||'none'}`);
-    } catch { setBatchStatus('Batch replay stopped because a recipe action was unavailable.'); }
-    finally { setBatchRunning(false); }
+    batch.current?.terminate()
+    const worker=new Worker(new URL('./Workshop.worker.ts',import.meta.url),{type:'module'})
+    batch.current=worker
+    setBatchRunning(true)
+    worker.onmessage=({data})=>{
+      if(batch.current!==worker)return
+      if(data.message)setBatchStatus(data.message)
+      if(data.done)stopBatch()
+    }
+    worker.onerror=()=>{stopBatch();setBatchStatus('Worker could not run this recipe.')}
+    worker.postMessage({catalog,recipe})
   }
 
   function replayRecipe() {
@@ -419,6 +420,9 @@ export default function Crafting({ build, patch, active }: Props) {
       setSessions((entries) => [...entries, { id, label: `${base.name} · recipe replay`, engine: nextEngine, session, seed: savedRecipe.seed }]);
       setActiveSessionId(id);
       setSessionCounter((value) => value + 1);
+      nameRecipe(savedRecipe.name??'Legacy recipe')
+      setAnyTier(!!savedRecipe.anyTier)
+      setAnyTarget(!!savedRecipe.anyTarget)
       setTargets(savedRecipe.targets.map((target, index) => ({ id: `recipe-${index}`, ...target })));
       setEquipSlot(defaultSlot(base));
       setStatus('Replayed saved recipe in a new independent session.');
@@ -480,6 +484,15 @@ export default function Crafting({ build, patch, active }: Props) {
   function previewCraft(candidate:Item,label:string){
     const set=weaponSetsFor(build).find(s=>s===(build.weaponSet??1))
     if(!set||!engine||!currentSession||!activeBuildSlot)return null
+    if(lab.ring&&equipSlot==='ring-one'){
+      const reference=getEquippedItem(lab.ring.build,'ring-one',1)
+      const locked=Array.isArray(reference?.explicit)&&reference.explicit.some(row=>asRecord(row).fractured)
+      if((locked||/fractured/i.test(String(reference?.clipboardText??'')))&&!currentSession.reference?.fracturedId)
+        return <p>Resume the original fractured ring before testing this objective.</p>
+      if(lab.ring.baselineId!==lab.id||JSON.stringify(lab.ring.build)!==JSON.stringify(lab.build)||
+        lab.ring.encounter.enemy!==lab.encounter.enemy||lab.ring.encounter.penalty!==lab.encounter.penalty)
+        return <p>The baseline or encounter changed. Return to the original or draft a new objective.</p>
+    }
     const instance=buildItemInstance(candidate,engine,currentSession.id,revision+1)
     const changes=equipmentPatch(build,equipSlot as Poe2EquipmentSlot,set,instance)
     return <ProposalPreview build={build} changes={changes} label={label+' · '+equipSlot+' · set '+set}/>
@@ -504,8 +517,24 @@ export default function Crafting({ build, patch, active }: Props) {
       {item&&previewCraft(item,"Compare crafted item with build")}
       {discoveryCurrency && <p className="poe2-crafting-status" role="status">Currency reference: {discoveryCurrency}</p>}
 
+      {lab.ring&&<section className="experiment">
+        <h3>Ring 1 / {lab.entries.find(e=>e.id===lab.ring?.baselineId)?.name??'Captured baseline'}</h3>
+        <p>Life +{lab.ring.life}, Cold Resistance +{lab.ring.cold}%, Chaos Resistance +{lab.ring.chaos}%. Select a ring base and start a session.</p>
+        <Button disabled={!engine?.base.allowedSlots.includes('ring-one')} onClick={()=>{
+          if(!engine||!lab.ring)return
+          const {life,cold,chaos}=lab.ring
+          const rows=([['base_maximum_life',life],['base_cold_damage_resistance_%',cold],['base_chaos_damage_resistance_%',chaos]] as const).flatMap(([statId,minimum])=>{
+            const mod=engine.mods.find(m=>m.stats.some(s=>s.id===statId&&Math.max(s.max??0,s.min??0)>=minimum)&&(engine.requiredItemLevelById.get(m.id)??0)<=(item?.itemLevel??0))
+            return mod?[{id:statId,modId:mod.id,statId,minimum,priority:'Required' as const}]:[]
+          })
+          if(rows.length!==3){setStatus('This base and item level cannot verify all three tiers.');return}
+          setTargets(rows);setAnyTier(true);setAnyTarget(false);setEquipSlot('ring-one')
+        }}>Use all three targets</Button>
+        <Button variant="outline" onClick={openReference}>Resume exact reference ring</Button>
+        <Button variant="outline" onClick={lab.clearRing}>Clear ring objective</Button>
+      </section>}
       {goal&&<p role="status">Doctor target · {goal.stat} ≥ {goal.minimum}. Choose a base and matching tier. <Button variant="outline" onClick={()=>setGoal(undefined)}>Clear draft</Button></p>}
-      <details className="experiment"><summary>Portable recipe · {savedRecipe?.baseId??'none loaded'}</summary>
+      <details className="experiment"><summary>Portable recipe · {savedRecipe?.name??savedRecipe?.baseId??'none loaded'}</summary>
           <label>Load JSON for review · session only<Input type="file" accept=".json" onChange={async e=>{
             const file=e.target.files?.[0];e.target.value='';if(!file)return
             try{
@@ -574,12 +603,15 @@ export default function Crafting({ build, patch, active }: Props) {
             <Button variant="outline" onClick={forkSession}>Fork session</Button>
             <Button variant="outline" onClick={saveRecipe}>Save recipe</Button>
             <Button variant="outline" disabled={!savedRecipe} onClick={replayRecipe}>Replay as new session</Button>
+            <label>Recipe name<Input maxLength={80} value={recipeName} onChange={e=>nameRecipe(e.target.value)}/></label>
+            <label><input type="checkbox" checked={anyTier} onChange={e=>setAnyTier(e.target.checked)}/>Accept matching stats across tiers</label>
+            <label><input type="checkbox" checked={anyTarget} onChange={e=>setAnyTarget(e.target.checked)}/>Any required target (OR). Unchecked requires all.</label>
             <Button disabled={batchRunning || !savedRecipe} onClick={() => void runBatch()}>Run 500 trials</Button>
-            {batchRunning && <Button variant="outline" onClick={() => { batchCancel.current = true; }}>Cancel batch</Button>}
+            {batchRunning && <Button variant="outline" onClick={() => { stopBatch();setBatchStatus('Cancelled · worker stopped') }}>Cancel batch</Button>}
           </div>
           <p className="poe2-craft-note" role="status">{batchStatus || (savedRecipe ? `Saved ${savedRecipe.steps.length} currency steps for ${savedRecipe.patch}; prior spend ${Object.entries(savedRecipe.summarySpend).map(([key, count]) => `${orbName(key)} ×${count}`).join(', ') || 'none'}.` : 'Recipes persist only after you choose Save recipe.')}</p>
           {targets.length > 0 && <ul>{targets.map((target) => {
-            const current = item.modifiers.find((row) => row.id === target.modId)?.values[target.statId];
+            const current = item.modifiers.find(row=>anyTier?(row.values[target.statId]??-Infinity)>=target.minimum:row.id===target.modId)?.values[target.statId];
             const mod = engine.byId.get(target.modId);
             const stat=mod?.stats.find(s=>s.id===target.statId)
             const excluded=!engine.mods.some(m=>m.id===target.modId)

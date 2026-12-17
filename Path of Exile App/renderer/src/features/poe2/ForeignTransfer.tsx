@@ -34,7 +34,7 @@ function Transfer(){
  }catch(e){if(current===token.current)say(String(e))}
  }
  return <>
- <p>GGG guidance stays in variant metadata. No passives or inventory hints are equipped. PoB2 imports identity and eligible gems in the active skill set into set 1. Tree, gear, configuration, assignments and support levels are excluded.</p>
+ <p>GGG guidance stays in variant metadata. No passives or inventory hints are equipped. PoB2 maps the active tree, recognized equipment and eligible skill groups for both sets. Check the omissions and set the encounter in Character. Source XML stays with the variant.</p>
  <label>Class for guidance without ascendancy<SpringSelect value={cls} onChange={e=>{reset();choose(e.target.value)}}><option value="">Choose a class</option>{(data.characters as Poe2CharacterData).classes.map(c=><option key={c.name}>{c.name}</option>)}</SpringSelect></label>
  <input type="file" aria-label="Local guidance or PoB2 file" accept=".build,.xml,.txt" onChange={async e=>{
  const f=e.target.files?.[0];if(!f)return
@@ -44,7 +44,7 @@ function Transfer(){
  <textarea style={{width:'100%',background:'#1115',color:'inherit'}} aria-label="Guidance JSON, XML or local code" maxLength={2097152} value={text} onChange={e=>{reset();set(e.target.value)}}/>
  <div className="experiment-actions"><Button variant="outline" onClick={preview}>Preview foreign build</Button>
  <Button variant="outline" onClick={()=>{reset();try{save(exportPlan(lab.entries.find(e=>e.id===lab.id)!.name,lab.build,local))}catch(e){say(String(e))}}}>Preview .build export</Button></div>
- {proposal&&<><p>{proposal.name} · unresolved or excluded IDs · {proposal.omissions.join(', ')||'None reported'}</p><pre>{JSON.stringify(proposal.build,null,2)}</pre>
+ {proposal&&<><p>{proposal.name} · unresolved or excluded IDs · {proposal.omissions.join(', ')||'None reported'}</p><pre>{JSON.stringify(proposal.build,(key,value)=>key==='pobSource'?'Original XML retained':value,2)}</pre>
  <Button onClick={()=>{try{lab.create(proposal.name,proposal.build);reset();say('Imported variant selected.')}catch(e){say(String(e))}}}>Create separate variant</Button></>}
  {file&&<><p>Partial guidance only · mapped passives, ascendancy and gems. No inventory, skill sets, milestone intervals or rolled values. Omitted IDs · {file.omissions.join(', ')||'none'}</p><pre>{file.json}</pre><Button onClick={()=>downloadText('Guidance.build',file.json)}>Download partial guidance</Button></>}
  {!!lab.build.guidance&&<details><summary>Active variant guidance</summary><pre>{JSON.stringify(lab.build.guidance,null,2)}</pre></details>}

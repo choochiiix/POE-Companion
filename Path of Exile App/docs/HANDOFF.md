@@ -1,5 +1,17 @@
 # Current handoff — December 16, 2026
 
+The [PoB2 experiment workflow](BUILD-INTELLIGENCE.md#pob2-experiment-workflow) is partial. Native parity, a verified constrained upgrade and the complete reference-ring round trip remain open.
+
+### Development-only native probe
+
+Download the [v0.26.0 source archive](https://codeload.github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/zip/3d6df1a6600976d50131baa5698e606f31e51db5) to `node_modules/pob2.zip`. The probe checks SHA-256 `7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8` before loading its Windows runtime. Run `python scripts/probe-poe2.py --output node_modules/probe.json` from the app with 64-bit Python 3.11 or newer. No archive or runtime is shipped. Keep upstream licenses and notices under review before any distribution.
+
+HeadlessWrapper loaded its own synthetic XML at levels 80, 81 and 80. Life was 1061, 1073 and 1061. Mana was 382, 386 and 382. Warm reloads took 125-154 ms in one run. This establishes only an ungeared smoke test. Independent geared attack, linked spell and persistent-skill comparisons and cold startup benchmarking remain open. The renderer uses companion-subset v1. The 11 Lua comparisons cover only armour and attack hit chance at 1e-9 tolerance.
+
+### Local verification
+
+App and renderer types passed, along with 196 app tests and 59 PoE2 renderer tests. The strict source manifest, crafting audit and 11 defence checks passed. Rebuilt the tracked renderer. Isolated Edge passed `test-poe2-build-flow.mjs`, `test-poe2-transfer.mjs`, `test-poe2-pob-workflow.mjs` and `test-build-intelligence.mjs`. The Lab retest covered cancellation, 500 trials, quota fallback and save isolation after restoring the cancellation status text. No full offline, narrow-screen or keyboard accessibility audit was performed.
+
 Start at Character → Build Lab for named experiments. See the [Build Intelligence guide](BUILD-INTELLIGENCE.md) for save boundaries, partial imports, workflow checks and outstanding limitations. The source version and installer are unchanged.
 
 The [PoE2 crafting workshop](POE2-CRAFTING.md) has 188 illustrated entries. Players can use 107 and look up the remaining 81. Modifier selection uses uniform odds among eligible IDs, and quality gains use a fixed one percentage point per use. Review these assumptions before using simulated results to estimate costs.

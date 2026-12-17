@@ -1,3 +1,6 @@
+import {parseItem} from './paste.ts'
+import {equipmentPatch,type Poe2EquipmentSlot} from '../character-model.ts'
+import type {ItemCatalogData} from '../items-types.ts'
 import type {Build} from '../platform.ts'
 import type {SkillsSnapshot} from '../skills-types.ts'
 import type {Poe2CharacterData} from '../character-model.ts'
@@ -101,7 +104,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  for(const e of doc.querySelectorAll('*')){let n=e.parentElement,d=0;while(n){if(++d>32)throw Error('XML too deep.');n=n.parentElement}}
  const identity=root.querySelector(':scope > Build')!
  const className=identity.getAttribute('className'),level=Number(identity.getAttribute('level'))
- const {classes,gems,skillTypes}=catalog(data)
+ const {classes,gems,skillTypes,nodes}=catalog(data)
  const cls=classes.find(c=>c.name===className)
  if(!cls||!uint(level)||level===0)throw Error('Unknown class or level.')
  const asc=identity.getAttribute('ascendClassName')
@@ -112,7 +115,35 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const selected=sets.filter(s=>s.getAttribute('id')===(skills?.getAttribute('activeSkillSet')??'1'))
  if(sets.length&&selected.length!==1)throw Error('Ambiguous active skill set.')
  const rows:Build[]=[],omissions:string[]=[]
+ // PoB2 stores allocated tree source IDs on the selected Spec. Resolve only IDs
+ // present in the local snapshot; source IDs that cannot be mapped stay inert.
+ const treeElement=root.querySelector(':scope > Tree')
+ const specs=Array.from(treeElement?.querySelectorAll(':scope > Spec')??[])
+ const activeSpecIndex=Number(treeElement?.getAttribute('activeSpec')??1)
+ const activeSpec=Number.isInteger(activeSpecIndex)&&activeSpecIndex>0?specs[activeSpecIndex-1]:undefined
+ const sourceToNode=new Map<string,string>()
+ for(const [key,node] of Object.entries(nodes)){sourceToNode.set(key,key);if(node.sourceId)sourceToNode.set(node.sourceId,key)}
+ const allocated:string[]=[],nodeWeaponSets:Record<string,number[]>={}
+ if(specs.length&&activeSpec){
+  const rawNodes=activeSpec.getAttribute('nodes')??''
+  for(const sourceId of rawNodes.split(/[\s,;]+/).filter(Boolean)){
+   const key=sourceToNode.get(sourceId)
+   if(!key){omissions.push('Passive '+sourceId);continue}
+   if(!allocated.includes(key))allocated.push(key)
+  }
+  const assignments=activeSpec.querySelectorAll(':scope > WeaponSet1, :scope > WeaponSet2')
+  for(const assignment of assignments){
+   const set=Number(assignment.tagName.match(/WeaponSet(\d+)$/)?.[1])
+   const values=(assignment.getAttribute('nodes')??'').split(/[\s,;]+/).filter(Boolean)
+   if(![1,2,3].includes(set))continue
+   for(const sourceId of values){const key=sourceToNode.get(sourceId);if(!key||!allocated.includes(key)){omissions.push('Unknown set '+set+' passive '+sourceId);continue}
+   if(key){nodeWeaponSets[key]??=[];if(!nodeWeaponSets[key].includes(set))nodeWeaponSets[key].push(set)}}
+  }
+ }
+ if(specs.length&&!activeSpec)throw Error('Missing active tree specification.')
+ let group=0
  for(const skill of (selected[0]??skills)?.querySelectorAll(':scope > Skill')??[]){
+ group++
  const [main,...supports]=Array.from(skill.querySelectorAll(':scope > Gem'))
  const id=main?.getAttribute('gemId')??''
  const active=gems.get(id)
@@ -124,10 +155,49 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(!gem||gem.kind!=='support'||s.getAttribute('enabled')==='false'||ids.includes(key)||!['eligible','recommended'].includes(supportAssessment(active,gem,skillTypes).state))omissions.push(key||'Unknown support')
  else ids.push(key)
  }
- rows.push({groupId:'pob-'+rows.length,skillId:id,name:active.name,level:lvl,quality,supports:ids,selected:!rows.length,weaponSet:1})
+ const part=Number(main.getAttribute('skillPart')??skill.getAttribute('skillPart')??1)
+ if(part!==1)omissions.push(id+' part '+part+' is stored only')
+ const assignments=[1,2].filter(n=>skill.getAttribute('set'+n)==='true'||(n===1&&!skill.hasAttribute('set1')))
+ if(!assignments.length)omissions.push(id+' has no supported weapon set')
+ for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,name:active.name,level:lvl,quality,supports:ids,selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:Number.isInteger(part)?part:1})
+ if(ids.length)omissions.push(id+' support levels and quality retained in XML only')
  }
- for(const el of root.querySelectorAll('Spec,Item,SkillSet'))if(el!==selected[0])omissions.push(el.tagName+' '+(el.getAttribute('id')??el.getAttribute('title')??'unmapped'))
- return {name:'PoB2 · '+className,build:{className,ascendancy,level,poe2Skills:rows},omissions}
+ const items=root.querySelector(':scope > Items')
+ const setsOfItems=Array.from(items?.querySelectorAll(':scope > ItemSet')??[])
+ const chosenItems=setsOfItems.find(s=>s.getAttribute('id')===(items?.getAttribute('activeItemSet')??'1'))
+ if(setsOfItems.length&&!chosenItems)throw Error('Missing active item set.')
+ const gear:Build={weaponSet:(chosenItems??items)?.getAttribute('weaponSet')==='2'?2:1}
+ const slots:Record<string,Poe2EquipmentSlot>={'Weapon 1':'main-hand','Weapon 2':'off-hand','Ring 1':'ring-one','Ring 2':'ring-two',Helmet:'helmet',Gloves:'gloves',Boots:'boots',Belt:'belt',Amulet:'amulet','Body Armour':'body-armour'}
+ const inventory=new Map<string,Element>()
+ for(const item of items?.querySelectorAll(':scope > Item')??[]){
+   const id=item.getAttribute('id')??''
+   if(!id||inventory.has(id))throw Error('Invalid or duplicate item ID.')
+   inventory.set(id,item)
+ }
+ const used=new Set<string>()
+ for(const node of (chosenItems??items)?.querySelectorAll(':scope > Slot')??[]){
+   const name=node.getAttribute('name')??'',id=node.getAttribute('itemId')??'0'
+   if(id==='0')continue
+   const slot=slots[name.replace(/ Swap$/,'')],item=inventory.get(id)
+   if(!slot||!item){omissions.push(name+' item '+id);continue}
+   try{
+     const raw=item.firstChild?.textContent?.trim()??''
+     const lines=raw.split(/\r?\n/),count=/^Rarity: (RARE|UNIQUE)$/i.test(lines[0])?3:2
+     const rarity=lines[0].slice(8).toLowerCase()
+     lines[0]='Rarity: '+rarity.charAt(0).toUpperCase()+rarity.slice(1)
+     const body=lines.slice(count).filter(l=>!/^Implicits: \d+$/.test(l))
+     const parsed=parseItem([...lines.slice(0,count),'--------',...body].join('\n'),data.items as ItemCatalogData)
+     if(!parsed.slots.includes(slot))throw Error('Incompatible base')
+     Object.assign(gear,equipmentPatch(gear,slot,name.endsWith(' Swap')?2:1,{...parsed.instance,pobItemId:id}))
+     used.add(id)
+     omissions.push(...parsed.unknown.map(line=>name+' / '+line))
+   }catch{omissions.push(name+' item '+id+' needs manual base and roll review')}
+ }
+ for(const id of inventory.keys())if(!used.has(id))omissions.push('Unequipped item '+id)
+ if(root.querySelector('Config Input'))omissions.push('Configuration retained in source. Set the encounter in Character.')
+ for(const el of root.querySelectorAll('Spec,SkillSet,ItemSet'))if(el!==selected[0]&&el!==activeSpec&&el!==chosenItems)omissions.push(el.tagName+' '+(el.getAttribute('id')??el.getAttribute('title')??'unmapped'))
+ const tree=specs.length?{className,ascendancy,allocatedNodeIds:allocated,nodeWeaponSets,attributeSelections:{},variantSelections:{},masterySelections:{},passivePointBudget:Math.max(0,level-1),ascendancyPointBudget:8,weaponSetPointBudgets:{'1':0,'2':0,'3':0}}:undefined
+ return {name:'PoB2 · '+className,build:{...gear,pobSource:{xml:xml.match(/[\s\S]{1,400000}/g),omissions},className,ascendancy,level,poe2Skills:rows,...(tree?{tree}:{})},omissions}
 }
 export function importPlan(raw:string,data:Poe2CalculationData,chosen:string){
  const plan=readPlan(raw)

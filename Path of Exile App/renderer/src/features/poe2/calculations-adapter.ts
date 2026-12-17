@@ -568,6 +568,7 @@ function adaptSkills(
   const unsupported: string[] = [];
   if (!definition) unsupported.push(`Selected skill ${id || '(missing ID)'} is absent from the loaded skill snapshot.`);
   if (!skill) unsupported.push(`No normalized base damage and action time are available for ${stringValue(selected.name) ?? id}; offence is suppressed.`);
+  if(selected.skillPart!==undefined&&selected.skillPart!==1)unsupported.push('Selected skill part is not modeled.')
   const supportIds = Array.isArray(selected.supports)
     ? selected.supports.filter((support): support is string => typeof support === 'string')
     : [];
@@ -578,6 +579,15 @@ function adaptSkills(
       continue;
     }
     const supportMods = normalizedModifiers(support.modifiers, `support:${supportId}`, unsupported);
+    if (!supportMods.length && Array.isArray(support.skillDefinitions)) {
+      const sets=record(support.skillDefinitions[0])?.statSets
+      const lines=Array.isArray(sets)?record(sets[0])?.staticLines:undefined
+      if(Array.isArray(lines)&&lines.length===1){
+        const line=stringValue(record(lines[0])?.text)
+        if(line&&/^Supported Skills deal [0-9]+% more (?:Attack |Spell )?Damage$/i.test(line))
+          supportMods.push(...parsePoe2StatLine(line.slice('Supported Skills deal '.length),'support:'+supportId))
+      }
+    }
     if (supportMods.length) addSource(sources, `support:${supportId}`, 'skill', supportMods, []);
     else unsupported.push(`Support ${stringValue(support.name) ?? supportId} has no normalized calculation effect.`);
     if (Array.isArray(support.incompatibleSupportIds) && support.incompatibleSupportIds.includes(id)) {

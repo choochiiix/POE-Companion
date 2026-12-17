@@ -1,0 +1,55 @@
+import { makeServer } from '../crafting-ui/server.mjs';
+import { once } from 'node:events';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const server = makeServer();
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+let browser;
+try {
+  browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
+  const readBuild = () => page.evaluate(() => JSON.parse(localStorage.getItem('poe-companion.poe2.build.v1')));
+  await page.goto('http://127.0.0.1:' + server.address().port);
+  await button('PoE2').click();
+  await page.getByRole('spinbutton',{name:'Character level'}).fill('72')
+  await page.getByRole('spinbutton',{name:'Character level'}).blur()
+  const working = await readBuild()
+  const gem = (await (await page.request.get('http://127.0.0.1:'+server.address().port+'/poe2/skills/data.json')).json()).gems.find(g=>g.selectable&&g.kind==='active'&&!g.tags.includes('meta'))
+  await button('Settings').click();
+  await page.getByText('GGG .build guidance and PoB2 import').click();
+  const xml = `<PathOfBuilding2><Build className="Warrior" ascendClassName="None" level="80"/><Tree activeSpec="1"><Spec title="Main" classInternalId="1" ascendancyInternalId="" nodes="3936,999999"><WeaponSet1 nodes="3936"/><WeaponSet2 nodes="999998"/></Spec></Tree><Skills><Skill set1="true" set2="true"><Gem gemId="${gem.id}" level="1" quality="0"/></Skill></Skills><Items><Item id="1">Rarity: RARE
+Test Band
+Iron Ring
+Item Level: 80
+Implicits: 0
++60 to maximum Life</Item><ItemSet id="1"><Slot name="Ring 1" itemId="1"/></ItemSet></Items><Config><Input name="enemyLevel" value="83"/></Config></PathOfBuilding2>`;
+  const input = page.getByRole('textbox', { name: 'Guidance JSON, XML or local code' });
+  await input.fill(xml);
+  await button('Preview foreign build').click();
+  await page.getByText(/Passive 999999/).waitFor();
+  const preview = await page.locator('pre').last().innerText();
+  assert.match(preview, /ring-one/)
+  assert.match(preview, /60 to maximum Life/)
+  assert.match(preview, /"weaponSet": 2/)
+  await button('Create separate variant').click();
+  assert.deepEqual(await readBuild(),working);
+
+  assert.deepEqual(errors, []);
+  console.log('PASS PoB2 preview, passive omission, separate variant and working build preservation');
+
+  await input.fill('<PathOfBuilding><Build/></PathOfBuilding>');
+  await button('Preview foreign build').click();
+  await page.getByText(/Expected a PoB2 build document/).waitFor();
+  assert.deepEqual(errors, []);
+  console.log('PASS invalid legacy root rejection');
+} finally {
+  await browser?.close();
+  server.close();
+}

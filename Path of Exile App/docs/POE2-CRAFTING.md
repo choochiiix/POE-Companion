@@ -1,5 +1,7 @@
 # PoE2 crafting workshop
 
+For ring objectives, cross-tier matching, reference restrictions and cancellable batches, see [PoB2 experiment workflow](BUILD-INTELLIGENCE.md#pob2-experiment-workflow).
+
 See [Build Intelligence](BUILD-INTELLIGENCE.md) for targets, forks, saved currency recipes, 500-trial batches and candidate comparisons. A fork preserves history in memory. A saved recipe records supported steps and targets for replay. Neither changes the operation roster below.
 
 Updated December 15, 2026. The game data target remains 1.0.0 Hotfix 9.

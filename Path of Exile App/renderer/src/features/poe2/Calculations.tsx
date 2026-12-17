@@ -4,7 +4,9 @@ import { fetchJson } from '@/adapters/api';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { calculatePoe2Build, type Poe2CalculationData } from './calculations-adapter';
+import {useLab} from './intelligence/lab'
+import {evaluateBuild} from './evaluation'
+import {type Poe2CalculationData} from './calculations-adapter';
 import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
 import './calculations.css';
 import { Combat } from './Combat';
@@ -45,7 +47,9 @@ export default function Calculations({ build, active }: Props) {
   const [sourceIssues, setSourceIssues] = useState<string[]>([]);
   const [hitAmount, setHitAmount] = useState('1000');
   const [hitType, setHitType] = useState<Poe2DamageType>('physical');
-  const [resistancePenalty, setResistancePenalty] = useState('0');
+  const {encounter,setEncounter}=useLab()
+  const resistancePenalty=String(encounter.penalty)
+  const setResistancePenalty=(value:string)=>setEncounter({...encounter,penalty:Number(value)})
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -82,11 +86,11 @@ export default function Calculations({ build, active }: Props) {
       ? { ...build, calculation: { ...((build.calculation && typeof build.calculation === 'object') ? build.calculation as Record<string, unknown> : {}), resistancePenalty: Number(resistancePenalty) } }
       : build;
     try {
-      return calculatePoe2Build(inputBuild, data, scenario);
+      return evaluateBuild(inputBuild, data ?? {}, encounter.penalty, encounter.enemy, scenario).result;
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) } as const;
     }
-  }, [build, data, hitAmount, hitType, validHit, resistancePenalty, validPenalty]);
+  }, [build, data, hitAmount, hitType, validHit, resistancePenalty, validPenalty, encounter]);
 
   if (!active) return null;
   const calculation = 'error' in result ? undefined : result;

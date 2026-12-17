@@ -12,7 +12,9 @@ type Preset=[number,Poe2DamageType,number,number]
 let session:Preset|undefined
 export function Combat({data,amount,type,penalty,restore}:{data?:Poe2CalculationData,amount:number,type:Poe2DamageType,penalty:number,restore:(n:number,t:Poe2DamageType,p:number)=>void}){
  const lab=useLab()
- const [open,toggle]=useState(false),[target,choose]=useState(''),[message,say]=useState(''),[res,set]=useState('0')
+ const [open,toggle]=useState(false),[target,choose]=useState(''),[message,say]=useState('')
+ const res=String(lab.encounter.enemy)
+ const set=(value:string)=>lab.setEncounter({...lab.encounter,enemy:Number(value)})
  const other=lab.entries.find(e=>e.id===target&&e.id!==lab.id)
  const enemy=res.trim()?Number(res):NaN
  const curves=useMemo(()=>{
@@ -26,17 +28,17 @@ export function Combat({data,amount,type,penalty,restore}:{data?:Poe2Calculation
  try{
  const a:unknown=session??JSON.parse(localStorage.getItem(key)??'null')
  if(!Array.isArray(a)||a.length!==4||!['physical','cold','fire','lightning','chaos'].includes(a[1])||![a[0],a[2],a[3]].every(Number.isFinite)||a[0]<=0||a[0]>1e9||a[2]<-200||a[2]>0||Math.abs(a[3])>100)throw Error()
- restore(a[0],a[1],a[2]);set(String(a[3]));say('Preset restored.')
+ restore(a[0],a[1],a[2]);lab.setEncounter({penalty:a[2],enemy:a[3]});say('Preset restored.')
  }catch{say('No valid preset available.')}
  }
  return <details className="experiment" onToggle={e=>toggle(e.currentTarget.open)}><summary>Combat Sandbox · compare landed hits</summary>
- <p>Uses the hit above and campaign penalty. No avoidance, recovery or sustain. Missing armour leaves a gap. Enemy resistance below affects only sandbox outgoing hits.</p>
+ <p>Uses the hit above and campaign penalty. No avoidance, recovery or sustain. Missing armour leaves a gap. Encounter settings are shared with Character and comparisons.</p>
  <label>Enemy fire, cold, lightning and chaos resistance (%)<Input type="number" min="-100" max="100" value={res} onChange={e=>set(e.target.value)}/></label>
  <label>Compare with<SpringSelect value={other?.id??''} onChange={e=>choose(e.target.value)}><option value="">Active only</option>{lab.entries.filter(e=>e.id!==lab.id).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</SpringSelect></label>
  <div className="experiment-actions"><Button disabled={!curves} onClick={()=>{
  session=[amount,type,penalty,enemy]
  try{localStorage.setItem(key,JSON.stringify(session));say('Scenario preset saved.')}catch{say('Preset saved for this session only.')}
- }}>Save preset</Button><Button variant="outline" onClick={load}>Load preset</Button><Button variant="outline" onClick={()=>{restore(1000,'physical',0);set('0');say('')}}>Reset scenario</Button></div>
+ }}>Save preset</Button><Button variant="outline" onClick={load}>Load preset</Button><Button variant="outline" onClick={()=>{restore(1000,'physical',0);lab.setEncounter({penalty:0,enemy:0});say('')}}>Reset scenario</Button></div>
  <p role="status">{message}</p>
  {!curves?<p>Supply a positive hit, valid penalty and enemy resistance between −100 and 100 with local data loaded.</p>:<>
  {curves.map(({result:r,input},i)=><details key={i}><summary>{i?'B · '+other?.name:'A · '+lab.entries.find(e=>e.id===lab.id)?.name} · set {input.weaponSet} · {r.offence?.skillName??'No modeled skill'} · average hit {fmt(r.offence?.averageHit)}</summary>
