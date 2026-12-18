@@ -1,0 +1,101 @@
+import { makeServer } from '../crafting-ui/server.mjs';
+import { once } from 'node:events';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const server = makeServer();
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser, page;
+try {
+  browser = await chromium.launch({channel:'msedge',headless:true});
+  const context = await browser.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce'});
+  page = await context.newPage();
+  page.setDefaultTimeout(9000);
+  const errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))errors.push(r.url())});
+  const btn=name=>page.getByRole('button',{name,exact:typeof name==='string'});
+  const nav=name=>page.getByRole('navigation',{name:'App sections'}).getByRole('button',{name,exact:true}).click();
+  await page.goto(origin);
+  await btn('PoE2').click();
+  await nav('Item library');
+  const colors = new Set();
+  async function capture(rarity) {
+    const card = page.locator('.design-card[data-rarity="'+rarity+'"]:visible');
+    const face = card.locator('.item-tooltip');
+    await face.waitFor();
+    colors.add(await face.locator('h3').evaluate(el => getComputedStyle(el).color));
+    const text = await face.innerText();
+    assert.doesNotMatch(text,/attack_time|Metadata\/|additional_all|Raw |0 Str|0 Int|0 Dex/);
+    for (const width of [1440,832,390]) {
+      await page.setViewportSize({width,height:947});
+      await face.scrollIntoViewIfNeeded();
+      await face.screenshot({path:'.validation/item-card-'+rarity+'-'+width+'.png'});
+      assert.ok(await face.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth),rarity+' overflow '+width);
+      if (rarity==='Rare' && width===832) await card.locator('..').screenshot({path:'.validation/item-card-panel.png'});
+    }
+    await page.setViewportSize({width:1440,height:947});
+    return text;
+  }
+  await btn('Rare Editor').click();
+  await page.getByLabel('Search bases').fill('Golden Blade');
+  await btn(/^Golden Blade · One Hand Sword/).first().click();
+  const rare=await capture('Rare');
+  for (const value of ['3–28','5.00%','1.10','+16 to all Attributes']) assert.ok(rare.includes(value),rare);
+  const summary=page.locator('.design-card:visible summary').first();
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await page.getByText(/Raw additional_all_attributes/).first().waitFor();
+  await page.keyboard.press('Enter');
+  await btn('Library').click();
+  const search=page.getByPlaceholder('Search the item catalog…');
+  await search.fill('Quill Rain');
+  const library = page.locator('.poe2-item-details .item-tooltip');
+  await library.getByRole('heading',{name:'Quill Rain'}).waitFor();
+  assert.match(await library.innerText(),/Rigwald/);
+  await btn('Save to vault').click();
+  await btn('Item Vault').click();
+  assert.match(await capture('Unique'),/Rigwald/);
+  await btn('Library').click();
+  await btn(/^Bases/).click();
+  await search.fill('Shortbow');
+  await btn('Save to vault').click();
+  await btn('Item Vault').click();
+  assert.match(await capture('Normal'),/7–14/);
+  await nav('Crafting');
+  await btn('Create session').click();
+  await btn(/Orb of Transmutation/).click();
+  const live=page.locator('.poe2-craft-item .design-card[data-rarity="Magic"] .item-tooltip');
+  await live.waitFor();
+  const liveText=await live.innerText();
+  await btn('Equip in PoE2 build').click();
+  await nav('Character');
+  const equipped=page.locator('.poe2-equipment-slot .item-tooltip').first();
+  await equipped.waitFor();
+  assert.equal(await equipped.innerText(),liveText);
+  await nav('Crafting');
+  await btn('Save to vault').click();
+  await btn('Open vault').click();
+  const magic = await capture('Magic');
+  assert.doesNotMatch(magic, /SwordImplicitDisplay/);
+  assert.match(magic, /7\.4%/);
+  assert.equal(colors.size,4);
+  await nav('Compendium');
+  await page.getByLabel('Search the PoE2 reference').fill('Quill Rain');
+  await page.locator('.poe2-compendium-row').filter({hasText:'Quill Rain'}).first().click();
+  await page.locator('.poe2-compendium-inspector .item-tooltip').getByText('Quill Rain',{exact:true}).waitFor();
+  await nav('Theorycrafting');
+  await btn('Unique first').click();
+  await page.locator('#poe2TheorycraftingPanel .design-card[data-rarity="Unique"]').waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('PASS rarity colors, Golden Blade properties, keyboard disclosure, flavour and 1440/832/390 layouts');
+} catch(e) {
+  if(page)console.error((await page.locator('main').innerText()).slice(-1400));
+  throw e;
+} finally {
+  await browser?.close();
+  server.close();
+}

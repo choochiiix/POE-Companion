@@ -1,6 +1,6 @@
 import {adaptPoe2Build,type Poe2CalculationData} from './calculations-adapter.ts'
 import {evaluatePoe2} from '../../../../calculation-engine/poe2/provider.ts'
-import {calculatePoe2,type Poe2DamageType} from '../../../../calculation-engine/poe2/index.ts'
+import type {Poe2DamageType} from '../../../../calculation-engine/poe2/index.ts'
 import type {Build} from './platform.ts'
 
 export function shift(a:number|null,b:number|null,points=false){
@@ -20,7 +20,7 @@ export function sweep({input}:ReturnType<typeof evaluateBuild>,type:Poe2DamageTy
  if(!Number.isFinite(amount)||amount<=0||amount>1e9) throw Error('Invalid hit size')
  return Array.from({length:20},(_,i)=>{
  const raw=amount*((i+1)/(amount>5e8?20:10))
- const result=calculatePoe2({...input,incomingHit:{damage:{[type]:raw}}})
+ const result=evaluatePoe2({...input,incomingHit:{damage:{[type]:raw}}}).result
  const taken=type==='physical'&&result.resources.armour.value===null?null:result.incomingHit?.afterDefences??null
  return {raw,taken,reduction:taken===null?null:100*(1-taken/raw)}
  })

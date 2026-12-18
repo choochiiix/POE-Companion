@@ -1,3 +1,4 @@
+import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { Artwork } from './Artwork';
 import { interactions, takeSkill } from './interactions';
 import { supportAssessment } from './skills-model';
@@ -279,10 +280,8 @@ export default function Theorycrafting({ build, patch, active }: Props) {
       </>}
 
       {mode === 'unique' && selectedItem && <>
-        <Panel title={selectedItem.name} description={`${selectedItem.baseType || selectedItem.itemClass || 'Unique item'}${selectedItem.variant ? ` · ${selectedItem.variant}` : ''}`}>
-          {selectedItem.icon && <img className="poe2-theory-item-icon" src={selectedItem.icon} alt="" width={56} height={56} />}
-          {itemText(selectedItem) && <div className="poe2-theory-mod-lines">{[...(selectedItem.implicit || []), ...(selectedItem.explicit || [])].map((mod, index) => <p key={mod.id || `${mod.text}-${index}`}>{mod.text || mod.name}</p>)}</div>}
-          {selectedItem.flavorText && <blockquote>{selectedItem.flavorText}</blockquote>}
+        <Panel>
+          <EquipmentCard item={selectedItem} source="Theorycrafting"/>
           <details className="poe2-reference-source"><summary>Source</summary>{recordSourceLabel(selectedItem.source, 'PoE2 item snapshot')} · {selectedItem.id}</details>
         </Panel>
       </>}
@@ -306,7 +305,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           const item = relation.kind === 'skill-item' && 'baseType' in target! ? target as ItemRecord : undefined;
           const skill = !node && !item ? target as SkillRecord : undefined;
           return <article className="poe2-theory-card" key={relation.id}>
-            <div className="poe2-theory-card-title">{(item || skill) && <Artwork name={targetName} src={item?.icon || skill?.icon} kind={item ? "item" : "skill"} />}<h3>{targetName}</h3><span className="poe2-evidence-badge">{relation.status || 'Reviewed rule'}</span></div>
+            <div className="poe2-theory-card-title">{item ? <EquipmentSummary item={item}/> : <>{skill && <Artwork name={targetName} src={skill.icon} kind="skill"/>}<h3>{targetName}</h3></>}<span className="poe2-evidence-badge">{relation.status || 'Reviewed rule'}</span></div>
             <p>{relation.explanation}</p>
             {!!relation.conditions.length && <div className="poe2-theory-condition-box"><strong>Conditions</strong><ul>{relation.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul></div>}
             <details className="poe2-reference-source"><summary>Source</summary>{relation.targetId} · {sourceReferences(relation)}</details>

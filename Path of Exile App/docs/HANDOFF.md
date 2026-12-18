@@ -1,5 +1,7 @@
 # Current handoff — December 16, 2026
 
+[Rare Editor and Item Vault](POE2-ITEM-VAULT.md) documents the PoE2-only store, equipment handoffs, model boundaries and separate verification.
+
 The [PoB2 experiment workflow](BUILD-INTELLIGENCE.md#pob2-experiment-workflow) is partial. Native parity, a verified constrained upgrade and the complete reference-ring round trip remain open.
 
 ### Development-only native probe

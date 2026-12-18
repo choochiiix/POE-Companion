@@ -37,19 +37,8 @@
 .poe2-craft-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr); gap: var(--space-section, 18px); align-items: start; }
 .poe2-craft-layout > * { min-width: 0; }
 .poe2-craft-item { display: grid; gap: var(--space-control, 10px); min-width: 0; }
-.poe2-craft-item-title { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 12px; }
-.poe2-craft-item-title img { width: 56px; height: 56px; object-fit: contain; image-rendering: auto; }
-.poe2-craft-item-title h2 { margin: 3px 0; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
-.poe2-craft-item-title p { margin: 0; color: var(--text-muted); font-size: var(--text-xs, 11px); }
-.poe2-craft-no-art { display: grid; width: 56px; height: 56px; place-items: center; border: 1px solid var(--aurora-line); border-radius: var(--radius-md, 8px); color: var(--text-muted); font-size: 10px; }
-.poe2-craft-implicits { display: grid; gap: 3px; padding: 9px 11px; border-left: 2px solid var(--aurora-accent); background: var(--aurora-control); }
-.poe2-craft-implicits p { margin: 0; color: var(--text-muted); font-size: var(--text-sm, 12px); }
-.poe2-craft-mod { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--aurora-line); }
-.poe2-craft-mod > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; }
-.poe2-craft-mod strong { font-size: var(--text-sm, 12px); }
-.poe2-craft-mod small,
+.poe2-craft-item .poe2-craft-item-title { margin: 3px 0; }
 .poe2-craft-source-id { color: var(--text-muted); font-size: 10px; overflow-wrap: anywhere; }
-.poe2-craft-mod p { margin: 0; color: var(--text-secondary, var(--text-muted)); font-size: var(--text-sm, 12px); line-height: 1.45; }
 .poe2-craft-equip { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-top: 5px; padding-top: 10px; border-top: 1px solid var(--aurora-line); }
 .poe2-craft-equip label { width: min(220px, 100%); }
 .poe2-craft-subheading { margin: 18px 0 8px; font-size: var(--text-md, 14px); }
@@ -80,8 +69,6 @@
 .poe2-craft-lower ol,
 .poe2-craft-lower ul { display: grid; gap: 6px; padding-left: 20px; color: var(--text-muted); font-size: var(--text-sm, 12px); line-height: 1.45; }
 .poe2-craft-lower p { color: var(--text-muted); font-size: var(--text-sm, 12px); line-height: 1.5; }
-[data-rarity="magic"] .poe2-craft-item-title h2 { color: #9cc7ff; }
-[data-rarity="rare"] .poe2-craft-item-title h2 { color: #e5cb78; }
 @media (max-width: 1100px) {
   .poe2-craft-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .poe2-craft-layout { grid-template-columns: minmax(0, 1fr); }

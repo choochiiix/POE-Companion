@@ -1,3 +1,5 @@
+import { EquipmentCard } from './EquipmentCard';
+import { CaptureItem } from './ItemWorkspace';
 import {useMemo,useState} from 'react'
 import {Button} from '@/components/ui/button'
 import {Dialog,DialogTitle,DialogDescription,DialogContent} from '@/components/ui/dialog'
@@ -18,10 +20,8 @@ function Editor({build}:{build:Build}){
  return <><textarea aria-label="English item text" rows={8} maxLength={16000} value={text} onChange={e=>edit(e.target.value)}/>
  {error||(!data?'Loading local data…':typeof parsed==='string'?parsed:null)}
  {parsed&&typeof parsed!=='string'&&selected&&<>
- <p>{parsed.record.baseType} · {parsed.instance.rarity} · item level {parsed.instance.itemLevel??'unknown'}</p>
- <p>Requirements · {Object.entries(parsed.instance.requirements).map(([k,v])=>k+' '+v).join(' / ')}</p>
- <p>Modeled text · {parsed.instance.modifiers.map(m=>m.text).join(' · ')||'None'}</p>
- <p>Unresolved · {parsed.unknown.join(' · ')||'None'}</p>
+ <EquipmentCard item={parsed.instance} source="Clipboard"/>
+ <CaptureItem source="clipboard" item={parsed.instance}/>
  <label>Slot · active set {set}<SpringSelect value={selected} onChange={e=>choose(e.target.value)}>{parsed.slots.map(s=><option key={s}>{s}</option>)}</SpringSelect></label>
  <ProposalPreview build={build} label={parsed.instance.name+' · '+selected} changes={equipmentPatch(build,selected,set,parsed.instance)}/>
  </>}

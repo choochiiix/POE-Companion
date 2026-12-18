@@ -47,7 +47,7 @@ function catalystTagList(name: string): readonly string[] {
   return catalystTags[name.replace(/^Refined /, '')] ?? [];
 }
 
-function qualityCap(item: Item): number {
+export function qualityCap(item: Item): number {
   if (itemClass(item) !== 'ring') return 20;
   if (item.base.name === 'Refined Breach Ring') return 45;
   if (item.base.name === 'Breach Ring') return 40;

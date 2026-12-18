@@ -474,11 +474,20 @@ function weaponProfile(item: JsonRecord | undefined): {
   accuracy?: number;
 } {
   const source = record(item?.weapon) ?? record(item?.baseStats) ?? record(item?.properties) ?? record(item?.fields) ?? {};
+  const explicitModifiers = normalizedModifiers(item?.modifiers, 'weapon-profile', []);
+  const parsedModifiers = [item?.implicit, item?.explicit, item?.implicitMods, item?.explicitMods]
+    .flatMap(lines)
+    .flatMap((line, index) => parsePoe2StatLine(line, `weapon-profile:line:${index}`));
+  const weaponModifiers = [...explicitModifiers, ...parsedModifiers];
   const physicalMin = numberFrom(source, ['physicalDamageMin', 'physical_damage_min', 'physicalMin']);
   const physicalMax = numberFrom(source, ['physicalDamageMax', 'physical_damage_max', 'physicalMax']);
   const profile: ReturnType<typeof weaponProfile> = {};
   if (physicalMin !== undefined && physicalMax !== undefined && physicalMin >= 0 && physicalMax >= physicalMin) {
-    profile.damage = { physical: { min: physicalMin, max: physicalMax } };
+    const localFlat = weaponModifiers.filter(modifier => modifier.stat === 'physicalDamage' && modifier.kind === 'BASE');
+    const localInc = weaponModifiers.filter(modifier => modifier.stat === 'physicalDamage' && modifier.kind === 'INC');
+    const flat = localFlat.reduce((sum, modifier) => sum + modifier.value, 0);
+    const scale = 1 + localInc.reduce((sum, modifier) => sum + modifier.value, 0) / 100;
+    profile.damage = { physical: { min: Math.max(0, (physicalMin + flat) * scale), max: Math.max(0, (physicalMax + flat) * scale) } };
   }
   const attackTimeMs = numberFrom(source, ['attackTimeMs', 'attack_time', 'attackTime']);
   if (attackTimeMs !== undefined && attackTimeMs > 0) profile.baseTime = attackTimeMs > 20 ? attackTimeMs / 1000 : attackTimeMs;

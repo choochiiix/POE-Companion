@@ -1,3 +1,6 @@
+import { CaptureItem } from './ItemWorkspace';
+import { buildItemInstance } from './item-editor/item-bridge';
+import { EquipmentCard } from './EquipmentCard';
 import {recover} from '../../../../crafting-engine/poe2/recover.ts'
 import {getEquippedItem} from './character-model'
 import {useLab} from './intelligence/lab'
@@ -10,7 +13,6 @@ import {downloadText} from './ForeignTransfer'
 import {matchesOmen,fracture} from '../../../../crafting-engine/poe2/workshop.ts'
 import CurrencyPicker from './CurrencyPicker';
 import { omenTargets, orbName } from '../../../../crafting-engine/poe2/workshop.ts';
-import { qualityBaseMultiplier, scaleQualityValues } from '../../../../crafting-engine/poe2/quality.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
@@ -38,7 +40,7 @@ import {
   type Catalog,
   type Engine,
   type Item,
-  type ModRecord,
+
   type Rarity,
 } from '../../../../crafting-engine/poe2/index.ts';
 import './crafting.css';
@@ -59,26 +61,6 @@ export interface SavedRecipe { name?:string; anyTier?:boolean; anyTarget?:boolea
 const rarityLabel: Record<Rarity, string> = { normal: 'Normal', magic: 'Magic', rare: 'Rare' };
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
-const rangeStats = (line: { readonly id: string; readonly min: number | null; readonly max: number | null }) => ({
-  id: line.id,
-  min: line.min ?? 0,
-  max: line.max ?? line.min ?? 0,
-});
-
-function displayModText(mod: Pick<ModRecord, 'id' | 'stats' | 'text' | 'name'>, values?: Readonly<Record<string, number>>): string {
-  if (!mod.text) return mod.name || mod.id;
-  if (!values) return mod.text;
-  const rolls = mod.stats.filter(stat => stat.min !== stat.max).flatMap((stat) => {
-    const value = values[stat.id];
-    return value === undefined ? [] : [value];
-  });
-  let index = 0;
-  return mod.text.replace(/\((-?\d+(?:\.\d+)?)[–-](-?\d+(?:\.\d+)?)\)/g, (match) => {
-    const value = rolls[index++];
-    return value === undefined ? match : String(value);
-  });
-}
-
 function isEquipmentBase(base: BaseRecord): boolean {
   return base.allowedSlots.length > 0 && base.modPool.length > 0 &&
     !/heistequipment|flask|charm|waystone|currency|gem|soulcore|socketable/i.test(`${base.category} ${base.itemClass}`);
@@ -87,76 +69,6 @@ function isEquipmentBase(base: BaseRecord): boolean {
 function defaultSlot(base: BaseRecord): string {
   const preferred = ['main-hand', 'helmet', 'body-armour', 'gloves', 'boots', 'belt', 'amulet', 'ring-one', 'off-hand', 'ring-two'];
   return preferred.find((slot) => base.allowedSlots.includes(slot)) || base.allowedSlots[0] || '';
-}
-
-function normalizedModifier(mod: ModRecord, values?: Readonly<Record<string, number>>) {
-  const stats = mod.stats.map((stat) => {
-    const value = values?.[stat.id];
-    return value === undefined ? rangeStats(stat) : { id: stat.id, min: value, max: value };
-  });
-  return {
-    id: mod.id,
-    name: mod.name || mod.id,
-    affixType: mod.affixType,
-    tier: mod.tier,
-    text: displayModText(mod, values),
-    stats,
-  };
-}
-
-function qualityStats(item: Item) {
-  const factor = qualityBaseMultiplier(item);
-  return Object.fromEntries(Object.entries(item.base.baseStats).map(([key, value]) =>
-    [key, typeof value === 'number' && ['physical_damage_min', 'physical_damage_max', 'armour', 'evasion', 'energy_shield', 'ward'].includes(key)
-      ? Math.floor(value * factor + 1e-8) : value]));
-}
-
-function implicitLines(item: Item) {
-  return item.base.implicit.map((line, index) => {
-    const values = scaleQualityValues(item, { tags: line.tags ?? [] }, item.implicitRolls?.[index]?.values ?? {});
-    return {
-      id: line.id,
-      text: displayModText({ ...line, name: null }, values),
-      stats: line.stats.map(stat => {
-        const value = values[stat.id];
-        return value == null ? rangeStats(stat) : { id: stat.id, min: value, max: value };
-      }),
-    };
-  });
-}
-
-function buildItemInstance(item: Item, engine: Engine, sessionId: string, revision: number) {
-  const implicit = implicitLines(item);
-  const explicit = item.modifiers.map(rolled => {
-    const mod = definition(engine, rolled.id);
-    return { ...normalizedModifier(mod, scaleQualityValues(item, mod, rolled.values)),
-      fractured: rolled.id === item.fracturedId, crafted: rolled.id === item.craftedId };
-  });
-  return {
-    itemId: `poe2-crafted-${sessionId}-${revision}`,
-    baseId: item.base.id,
-    name: `${rarityLabel[item.rarity]} ${item.base.name}`,
-    baseType: item.base.baseType,
-    itemClass: item.base.itemClass,
-    rarity: rarityLabel[item.rarity],
-    requirements: {
-      level: item.base.requirements.level ?? 0,
-      strength: item.base.requirements.strength ?? 0,
-      dexterity: item.base.requirements.dexterity ?? 0,
-      intelligence: item.base.requirements.intelligence ?? 0,
-    },
-    implicit,
-    explicit,
-    modifiers: [...implicit, ...explicit],
-    tags: [...item.base.tags],
-    level: item.itemLevel,
-    baseStats: qualityStats(item),
-    quality: item.quality ?? 0,
-    qualityType: item.qualityType ?? '',
-    icon: item.base.icon,
-    sockets: item.sockets.map((socket) => socket ? { ...socket, effects: [...socket.effects] } : null),
-    crafted: true,
-  };
 }
 
 function parseRecipe(raw:string):SavedRecipe {
@@ -577,7 +489,7 @@ export default function Crafting({ build, patch, active }: Props) {
       </Panel>
 
       {sessions.length > 0 && <nav className="poe2-craft-tabs" aria-label="Crafting sessions">
-        {sessions.map((entry) => <Button key={entry.id} variant={entry.id === activeSessionId ? 'secondary' : 'outline'}
+        {sessions.map((entry) => <Button key={entry.id} data-item-rarity={rarityLabel[entry.session.item.rarity]} variant={entry.id === activeSessionId ? 'secondary' : 'outline'}
           aria-pressed={entry.id === activeSessionId} onClick={() => {
             setActiveSessionId(entry.id); setEquipSlot(defaultSlot(entry.engine.base)); setModifierSearch('');
           }}>
@@ -625,27 +537,9 @@ export default function Crafting({ build, patch, active }: Props) {
         <div className="poe2-craft-layout">
           <Panel title="Current item" description={`${engine.patch} · Item level ${item.itemLevel} · ${item.base.itemClass}`}>
             <div className="poe2-craft-item" data-rarity={item.rarity}>
-              <div className="poe2-craft-item-title">
-                {item.base.icon ? <img src={item.base.icon} alt="" width="56" height="56" loading="lazy" /> : <span className="poe2-craft-no-art">POE2</span>}
-                <div><span className="eyebrow">{item.base.itemClass}</span><h2>{rarityLabel[item.rarity]} {item.base.name}</h2>
-                  <p>{item.itemLevel} item level · {affixCount(engine, item, 'prefix')}/ {cap} prefixes · {affixCount(engine, item, 'suffix')}/{cap} suffixes</p>
-                  {!!item.quality && <p>Quality +{item.quality}% · {item.qualityType}</p>}
-                  {!!item.quality && qualityBaseMultiplier(item) > 1 && <p>{Object.entries(qualityStats(item))
-                    .filter(([key]) => ['armour', 'energy_shield', 'evasion', 'ward', 'physical_damage_min', 'physical_damage_max'].includes(key))
-                    .map(([key, value]) => key.replaceAll('_', ' ') + ' ' + String(value)).join(' · ')}</p>}</div>
-              </div>
-              {item.base.implicit.length > 0 && <div className="poe2-craft-implicits">
-                {implicitLines(item).map((line) => <p key={line.id}>{line.text || line.id}</p>)}
-              </div>}
-              {item.modifiers.length === 0 ? <p className="muted">No explicit modifiers.</p>
-                : item.modifiers.map((rolled) => {
-                  const mod = definition(engine, rolled.id);
-                  return <article key={mod.id} className="poe2-craft-mod">
-                    <div><strong>{rolled.id === item.fracturedId ? 'Fractured · ' : rolled.id === item.craftedId ? 'Crafted · ' : ''}{mod.name || mod.id}</strong><small>{mod.affixType} · Tier {mod.tier || 'unknown'} · {mod.levelRange?.min === null ? 'level unknown' : `mod level ${mod.levelRange?.min ?? mod.requiredLevel ?? 0}`}</small></div>
-                    <p>{displayModText(mod, scaleQualityValues(item, mod, rolled.values))}</p>
-
-                  </article>;
-                })}
+              <EquipmentCard craft={item} engine={engine}/>
+              <small>{affixCount(engine, item, 'prefix')}/{cap} prefixes · {affixCount(engine, item, 'suffix')}/{cap} suffixes</small>
+              <CaptureItem source="crafted" craft={item}/>
               {item.base.itemClass !== 'Jewel' && <div className="poe2-craft-equip">
                 <label>Equip destination
                   <SpringSelect aria-label="Equip destination" value={equipSlot}

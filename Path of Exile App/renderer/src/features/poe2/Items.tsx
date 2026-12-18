@@ -1,7 +1,13 @@
+import { CaptureItem, ItemLoading, useItems } from './ItemWorkspace';
+import { useItemVault } from './item-vault/provider';
+import RareEditor from './item-editor/RareEditor';
+import ItemVault from './item-vault/ItemVault';
+import { ItemDestination } from './ItemDestination';
 import {PasteItem} from './PasteItem'
 import {ProposalPreview} from './ProposalPreview'
 import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
-import { Artwork } from './Artwork';
+
+import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
@@ -35,19 +41,11 @@ function hasThirdWeaponSet(build: Record<string, unknown>): boolean {
   return weaponSetsFor(build).includes(3);
 }
 
-function ItemIcon({ item }: { item: ItemRecord }) {
-  return <Artwork name={item.name} src={item.icon} kind="item" className="poe2-item-icon" />;
-}
-
-function ModLines({ title, lines }: { title: string; lines: ItemRecord['implicit'] }) {
-  if (!lines.length) return null;
-  return <section className="poe2-item-mod-block" aria-label={`${title} modifiers`}>
-    <h4>{title}</h4>
-    {lines.map((modifier, index) => <p key={`${modifier.id}:${index}`}>{modifier.text}</p>)}
-  </section>;
-}
-
 export default function Items({ build, patch, active }: Props) {
+  const { data, mode, show, draft, start, revision, onDirty, updated } = useItems();
+  const vault = useItemVault();
+  const [editing, setEditing] = useState(false);
+  if (mode === 'Rare Editor' && !editing) setEditing(true);
   const [catalog, setCatalog] = useState<ItemCatalogData>();
   const [loadError, setLoadError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -101,8 +99,6 @@ export default function Items({ build, patch, active }: Props) {
   const item = filtered.find(record => record.id === selectedId) ?? filtered[0];
   const itemVariantId = item ? variantIds[item.id] ?? item.variantId ?? item.variants[0]?.id ?? '' : '';
   const variant = item && itemVariantId ? selectedVariant(item, itemVariantId) : undefined;
-  const shownImplicit = variant?.implicit ?? item?.implicit ?? [];
-  const shownExplicit = variant?.explicit ?? item?.explicit ?? [];
 
   const categoryScope = source.filter(record => !filters.category || record.category === filters.category);
   const categories = [...new Set(source.map(record => record.category).filter(Boolean))].sort();
@@ -142,7 +138,7 @@ export default function Items({ build, patch, active }: Props) {
       const {kind,id}=(e as CustomEvent).detail
       if(!active||!catalog||!['Base','Unique'].includes(kind))return
       const record=(kind==='Base'?catalog.bases:catalog.uniques).find(i=>i.id===id)
-      if(record){setFilters({...initialItemFilters,mode:kind==='Base'?'base':'unique',search:record.name});setSelectedId(id)}
+      if(record){show('Library');setFilters({...initialItemFilters,mode:kind==='Base'?'base':'unique',search:record.name});setSelectedId(id)}
     }
     window.addEventListener('poe2:reveal',reveal)
     return ()=>window.removeEventListener('poe2:reveal',reveal)
@@ -162,14 +158,7 @@ export default function Items({ build, patch, active }: Props) {
   }
 
   const details = item ? <article className="poe2-item-details" aria-label={`${item.name} details`}>
-    <header className="poe2-item-detail-heading">
-      <ItemIcon key={item.id} item={item} />
-      <div>
-        <p className={`poe2-item-rarity poe2-item-rarity-${item.rarity.toLowerCase()}`}>{item.rarity}</p>
-        <h2>{item.name}</h2>
-        <p>{item.baseType}</p>
-      </div>
-    </header>
+    <EquipmentCard item={{ ...makeItemInstance(item, variant), icon: item.icon, flavorText: item.flavorText }} source="Item library"/>
     <div className="poe2-item-meta">
       <span>{item.category || item.itemClass}</span>
       {item.dropLevel !== null && <span>Drop level {item.dropLevel}</span>}
@@ -190,18 +179,11 @@ export default function Items({ build, patch, active }: Props) {
       </Select>
     </label>}
     {item.detailStatus && <p className="poe2-item-source-gap" role="note">{item.detailStatus}</p>}
-    {item.properties.length > 0 && <ul className="poe2-item-property-list">{item.properties.map((property, index) => <li key={`${property}:${index}`}>{property}</li>)}</ul>}
-    <ModLines title="Implicit modifiers" lines={shownImplicit} />
-    <ModLines title="Explicit modifiers" lines={shownExplicit} />
-    {!shownImplicit.length && !shownExplicit.length && <p className="poe2-items-empty-detail">No modifier lines are available for this source record.</p>}
-    {item.flavorText && <p className="poe2-item-flavor">{item.flavorText}</p>}
-    {!!Object.keys(item.baseStats).length && <details className="poe2-item-section-details">
-      <summary>Base properties</summary>
-      <dl>{Object.entries(item.baseStats).map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{value}</dd></div>)}</dl>
-    </details>}
+
     {!!item.tags.length && <div className="poe2-item-tags" aria-label="Item tags">
       {item.tags.slice(0, 18).map(tag => <span key={tag}>{tag}</span>)}
     </div>}
+    <CaptureItem key={item.id + itemVariantId} source="catalog" item={{ ...makeItemInstance(item, variant), allowedSlots: item.allowedSlots, icon: item.icon }}/>
     {!!item.allowedSlots.length && item.baseId && <section className="poe2-item-equip" aria-label="Add item to the PoE2 build">
       <label>
         Equipment slot
@@ -250,6 +232,32 @@ export default function Items({ build, patch, active }: Props) {
   </div>;
 
   return <section id="poe2ItemsPanel" className="poe2-items-page">
+    <div className="poe2-items-toolbar" role="group" aria-label="Item views">
+      {(['Library', 'Rare Editor', 'Item Vault'] as const).map(view =>
+        <Button key={view} aria-pressed={mode === view} variant={mode === view ? 'default' : 'outline'}
+          onClick={() => show(view)}>{view}</Button>)}
+      <small role="status">{vault.status} {vault.warning}</small>
+    </div>
+    {mode !== 'Library' && !data && <ItemLoading/>}
+    {data && editing && <div hidden={mode !== 'Rare Editor'}>
+      <RareEditor key={revision} data={data} initial={draft?.snapshot?.raw} baseId={draft?.baseId}
+        label={draft?.entry?.label} canUpdate={!!draft?.entry && !!draft.snapshot?.raw}
+        onDirty={onDirty} onCancel={() => start(null)}
+        onSave={(snapshot, label, action) => {
+          const entry = draft?.entry;
+          if (action !== 'update' || !entry) return vault.create(snapshot, 'manual', label);
+          const result = vault.update(entry.id, entry.updatedAt, { snapshot, label });
+          if (result.ok && result.entry) updated(result.entry);
+          return result;
+        }}
+        renderPreview={snapshot => <ItemDestination snapshot={snapshot}/>}/>
+    </div>}
+    {data && <div hidden={mode !== 'Item Vault'}>
+      <ItemVault data={data} onCreate={() => start({})}
+        onEdit={entry => start({ entry, snapshot: entry.snapshot, baseId: String(entry.snapshot.item.baseId) })}
+        renderPreview={entry => vault.status === 'conflict' ? <p>Reload to review changed entries before equipping.</p> : <ItemDestination key={entry.id} snapshot={entry.snapshot}/>}/>
+    </div>}
+    <div hidden={mode !== 'Library'}>
     <div className="page-heading">
       <div>
         <h1>PoE2 item library</h1><PasteItem build={build}/>
@@ -321,11 +329,8 @@ export default function Items({ build, patch, active }: Props) {
           {filtered.length ? <div className="poe2-item-grid">
             {pageItems.map(record => <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} key={record.id}>
               <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id} onClick={() => chooseItem(record)}>
-                <ItemIcon item={record} />
                 <span className="poe2-item-card-copy">
-                  <strong>{record.name}</strong>
-                  <span>{record.baseType}</span>
-                  <small>{record.category || record.itemClass} · {record.variant || record.rarity} · {requirementSummary(record)}</small>
+                  <EquipmentSummary item={record}><small>{requirementSummary(record)}</small></EquipmentSummary>
                 </span>
               </button>
             </article>)}
@@ -353,5 +358,6 @@ export default function Items({ build, patch, active }: Props) {
       </details>
       {status && <p className="poe2-items-status" role="status">{status}</p>}
     </>}
+    </div>
   </section>;
 }

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "engine": "companion-subset v1",
+  "gameDataTarget": "PoE2 1.0.0 Hotfix 9",
+  "externalReference": "Path of Building Community PoE2 v0.26.0",
+  "generatedFrom": "curated fixture definitions; no runtime capture performed",
+  "fixtures": [
+    { "id": "analytical-armour-1000-100", "category": "defence", "status": "analytical", "expected": { "armourReductionPercent": 50 }, "tolerance": 1e-9, "provenance": "armour formula documented in calculation-engine/poe2/rules.ts" },
+    { "id": "analytical-fire-resistance-cap", "category": "defence", "status": "analytical", "expected": { "effectiveFireResistancePercent": 75 }, "tolerance": 1e-9, "provenance": "rules.ts base maximum resistance" },
+    { "id": "analytical-single-skill-dps", "category": "offence", "status": "analytical", "expected": { "dps": 351 }, "tolerance": 1e-9, "provenance": "reference-fixtures.ts independently hand-derived case" },
+    { "id": "external-whole-builds", "category": "external-reference", "status": "unverified", "expected": null, "tolerance": null, "provenance": "No reproducible whole-build capture available in this execution" }
+  ],
+  "coverage": { "ungeared": "unverified", "gearedAttack": "unverified", "linkedSpell": "unverified", "criticalHit": "analytical-only", "defensive": "analytical-only", "persistentSkill": "unverified", "weaponSetIsolation": "unverified" }
+}

@@ -291,6 +291,10 @@ function assertPoe2Item(value: JsonValue, label: string): void {
   if (value.allowedSlots !== undefined) assertStringIdArray(value.allowedSlots, `${label}.allowedSlots`, 10);
 }
 
+export function validateEquipmentItem(value: unknown): void {
+  assertPoe2Item(safeJsonClone(value), 'Vault item');
+}
+
 function assertEquipmentSlice(value: JsonValue | undefined, key: 'equipment' | 'weaponSets'): void {
   if (value === undefined) return;
   if (!isRecord(value)) throw new TypeError(`Build field “${key}” must be an object.`);

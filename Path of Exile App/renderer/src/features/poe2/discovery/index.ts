@@ -1,10 +1,10 @@
 import {fetchJson} from '@/adapters/api'
-import type {ItemCatalogData} from '../items-types'
+import type {ItemCatalogData,ItemRecord} from '../items-types'
 import type {SkillsSnapshot} from '../skills-types'
 import {mechanics} from '../mechanics-model'
 import {normalize} from './search'
 type Row={id:string,name:string,stats?:string[],description?:string,definition?:string}
-export type Hit={id:string,name:string,kind:string,key:string,info:string,index:string,route?:string}
+export type Hit={equipment?:ItemRecord,id:string,name:string,kind:string,key:string,info:string,index:string,route?:string}
 export function entry(kind:string,r:Row,route?:string,info=r.description??r.definition??r.stats?.join(' · ')??''):Hit{
  return {...{kind,id:r.id,name:r.name||r.id,route,info},key:kind+':'+r.id,index:normalize([r.name,r.id,kind,info].join(' '))}
 }
@@ -24,8 +24,8 @@ async function load(){
  for(const c of coins.currencies)rows.push(entry('Currency',c,'crafting'))
  for(const t of terms.terms)rows.push(entry('Glossary',t))
  for(const a of augments.entries)rows.push(entry('Augment',a))
- for(const b of items.bases)rows.push(entry('Base',b,'items',b.itemClass+' · '+b.implicit.map(m=>m.text).join(', ')))
- for(const u of items.uniques)rows.push(entry('Unique',u,'items',u.baseType+' · '+u.explicit.map(m=>m.text).join(', ')))
+ for(const b of items.bases)rows.push({...entry('Base',b,'items',b.itemClass+' · '+b.implicit.map(m=>m.text).join(', ')),equipment:b})
+ for(const u of items.uniques)rows.push({...entry('Unique',u,'items',u.baseType+' · '+u.explicit.map(m=>m.text).join(', ')),equipment:u})
  for(const m of items.mods)rows.push(entry('Modifier',{id:m.id,name:m.text||m.name||m.id},undefined,[m.family,m.affixType,'Level '+(m.requiredLevel??'unknown'),...m.stats.map(s=>s.id)].join(' · ')))
  return rows
 }

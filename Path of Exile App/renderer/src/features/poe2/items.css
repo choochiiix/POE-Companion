@@ -117,7 +117,7 @@
 
 .poe2-item-card-select {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -136,41 +136,7 @@
   outline-offset: -3px;
 }
 
-.poe2-artwork.poe2-item-icon { --art-size: 56px; height: 64px; }
-
-.poe2-item-card-copy {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-
-.poe2-item-card-copy strong,
-.poe2-item-card-copy > span,
-.poe2-item-card-copy small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.poe2-item-card-copy strong {
-  font-family: var(--font-display, inherit);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.poe2-item-card-copy > span {
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-}
-
-.poe2-item-card-copy small {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 10px;
-  line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
+.poe2-item-card-copy { display: grid; min-width: 0; }
 
 .poe2-item-detail-heading {
   display: grid;

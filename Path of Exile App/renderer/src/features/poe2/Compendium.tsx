@@ -1,3 +1,4 @@
+import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { Artwork } from './Artwork';
 import { exploreSkill, interactions } from './interactions';
 import { useEffect, useMemo, useState } from 'react';
@@ -21,6 +22,7 @@ import './compendium.css';
 
 type Kind = 'status' | 'keyword' | 'tag' | 'skill' | 'support' | 'passive' | 'unique' | 'base';
 type ReferenceEntry = {
+  equipment?: ItemRecord;
   id: string;
   name: string;
   category: string;
@@ -115,6 +117,7 @@ function buildEntries(data: Poe2ReferenceData): ReferenceEntry[] {
     const unique = `${item.rarity || ''} ${item.category || ''}`.toLowerCase().includes('unique') || data.catalog?.uniques?.some(record => record.id === item.id);
     const modifiers = [...(item.implicit || []), ...(item.explicit || [])].map(mod => mod.text || mod.name || '').filter(Boolean);
     entries.push({
+      equipment: item,
       id: item.id,
       name: item.name,
       category: unique ? 'Unique item' : 'Item base',
@@ -273,8 +276,9 @@ export default function Compendium({ build, patch, active }: Props) {
       <div className="poe2-compendium-layout">
         <section className="poe2-compendium-list" aria-label="Search results">
           {matches.slice(0, limit).map(entry => <button type="button" key={entry.id} className="poe2-compendium-row" title={entry.id} aria-current={entry.id === selected?.id ? 'true' : undefined} onClick={() => setSelectedId(entry.id)}>
-            {['support','skill','base','unique'].includes(entry.kind) ? <Artwork name={entry.name} src={entry.icon} kind={entry.kind === 'support' ? 'support' : entry.kind === 'skill' ? 'skill' : 'item'} /> : entry.icon && <img src={entry.icon} alt="" width={36} height={36} loading="lazy" />}
-            <span className="poe2-compendium-row-copy"><strong>{entry.name}</strong><small>{entry.category}</small></span>
+            {entry.equipment ? <EquipmentSummary item={entry.equipment}/> : <>
+            {['support','skill'].includes(entry.kind) ? <Artwork name={entry.name} src={entry.icon} kind={entry.kind === 'support' ? 'support' : entry.kind === 'skill' ? 'skill' : 'item'} /> : entry.icon && <img src={entry.icon} alt="" width={36} height={36} loading="lazy" />}
+            <span className="poe2-compendium-row-copy"><strong>{entry.name}</strong><small>{entry.category}</small></span></>}
           </button>)}
           {data && matches.length === 0 && <p className="poe2-compendium-empty">No source records match these filters.</p>}
           {matches.length > limit && <Button variant="outline" className="poe2-compendium-more" onClick={() => setLimit(value => value + 60)}>Show more</Button>}
@@ -282,20 +286,21 @@ export default function Compendium({ build, patch, active }: Props) {
 
         <aside className="poe2-compendium-inspector" aria-label="Reference details" aria-live="polite">
           {selected ? <>
+            {selected.equipment ? <EquipmentCard item={selected.equipment} source="Compendium"/> : <>
             <div className="poe2-compendium-inspector-heading">
               {['support','skill','base','unique'].includes(selected.kind) ? <Artwork name={selected.name} src={selected.icon} kind={selected.kind === 'support' ? 'support' : selected.kind === 'skill' ? 'skill' : 'item'} /> : selected.icon && <img src={selected.icon} alt="" width={36} height={36} loading="lazy" />}
               <div><p className="poe2-compendium-category">{selected.category}</p><h2>{selected.name}</h2></div>
             </div>
-            <p className="poe2-compendium-definition">{selected.definition || (selected.kind === 'tag' ? 'Crafting tag' : 'No description available.')}</p>
+            <p className="poe2-compendium-definition">{selected.definition || (selected.kind === 'tag' ? 'Crafting tag' : 'No description available.')}</p></>}
             {!!selected.tags.length && <div className="poe2-compendium-tags" aria-label="Tags">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
-            {relatedEntries.length > 0 && <div className="poe2-compendium-related"><h3>Related records</h3>{relatedEntries.slice(0, 12).map(entry => <button type="button" key={entry.id} onClick={() => {setSearch(""); setFilter("all"); setSelectedId(entry.id);}}>{entry.name}<small>{entry.category}</small></button>)}</div>}
+            {relatedEntries.length > 0 && <div className="poe2-compendium-related"><h3>Related records</h3>{relatedEntries.slice(0, 12).map(entry => <button type="button" key={entry.id} onClick={() => {setSearch(""); setFilter("all"); setSelectedId(entry.id);}}>{entry.equipment ? <EquipmentSummary item={entry.equipment}/> : <>{entry.name}<small>{entry.category}</small></>}</button>)}</div>}
             {relations.length > 0 && <details className="poe2-compendium-source-details" key={selected.id}>
               <summary>Conditional interactions ({relations.length})</summary>
               <div className="poe2-compendium-related">{relations.map(relation => {
                 const target = entryById.get(relation.targetId);
                 return target && <div key={relation.id}>
                   <button type="button" onClick={() => { setFilter('all'); setSearch(''); setSelectedId(target.id); }}>
-                    {target.name}<small>{target.category}</small>
+                    {target.equipment ? <EquipmentSummary item={target.equipment}/> : <>{target.name}<small>{target.category}</small></>}
                   </button>
                   <p>{relation.explanation} {relation.conditions.join(' ')}</p>
                 </div>;

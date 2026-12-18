@@ -1,3 +1,4 @@
+import { CaptureItem } from './ItemWorkspace';
 import { unmetItemRequirements } from './character-model';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
@@ -37,6 +38,7 @@ import { useLab } from './intelligence/lab';
 import { PasteItem } from './PasteItem';
 import { Doctor } from './intelligence/Doctor';
 import { Comparison } from './Comparison';
+import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 
 type ItemLibraryData = { bases?: unknown[]; uniques?: unknown[] };
 
@@ -55,20 +57,14 @@ function itemName(item: Poe2ItemRecord): string {
     typeof item.baseType === 'string' ? item.baseType : 'Unnamed item';
 }
 
-function itemDetails(item: Poe2ItemRecord): string {
-  const pieces = [item.rarity, item.baseType, item.itemClass]
-    .filter((value): value is string => typeof value === 'string' && value.length > 0);
-  return [...new Set(pieces)].join(' · ');
-}
-
 function itemStatLines(item: Poe2ItemRecord | null): string[] {
   if (!item) return [];
   const lines = [
-    ...(Array.isArray(item.properties) ? item.properties : []),
+
     ...(Array.isArray(item.implicit) ? item.implicit : []),
     ...(Array.isArray(item.explicit) ? item.explicit : []),
   ].map(value => typeof value === 'string' ? value :
-    isRecord(value) && typeof value.text === 'string' ? value.text : '')
+    isRecord(value) && value.text !== value.id && typeof value.text === 'string' ? value.text : '')
     .map(value => value.trim()).filter(Boolean);
   return [...new Set(lines)].slice(0, 3);
 }
@@ -89,10 +85,6 @@ function requirementLevel(item: Poe2ItemRecord): number {
   return typeof requirements.level === 'number' && Number.isFinite(requirements.level)
     ? Math.max(0, requirements.level)
     : 0;
-}
-
-function localItemArt(item: Poe2ItemRecord): string | null {
-  return localArtworkPath(item.iconUrl ?? item.icon ?? item.image ?? item.art);
 }
 
 export default function Character({ build, patch, active }: Props) {
@@ -349,7 +341,7 @@ export default function Character({ build, patch, active }: Props) {
               return (
                 <div key={slot} className="poe2-weapon-summary-slot">
                   <span>{slot === 'main-hand' ? 'Main hand' : 'Off hand'}</span>
-                  <strong>{item ? itemName(item) : 'Empty'}</strong>
+                  {item ? <EquipmentSummary item={item} /> : <strong>Empty</strong>}
                 </div>
               );
             })}
@@ -369,30 +361,21 @@ export default function Character({ build, patch, active }: Props) {
         <div className="poe2-equipment-grid">
           {EQUIPMENT_SLOTS.map(slot => {
             const item = getEquippedItem(build, slot.key, identity.weaponSet);
-            const currentId = itemStableId(item);
-            const art = item ? localItemArt(item) : null;
             return (
               <article className="poe2-equipment-slot" data-empty={!item} key={slot.key}>
                 <div className="poe2-equipment-slot-heading">
                   <span>{slot.label}</span>
                   {slot.weapon && <small>Set {identity.weaponSet}</small>}
                 </div>
-                <div className="poe2-equipped-item">
-                  {art && <img src={art} alt="" loading="lazy" />}
-                  <div>
-                    <strong>{item ? itemName(item) : 'Empty'}</strong>
-                    {item && itemDetails(item) && <small>{itemDetails(item)}</small>}
-                    {itemStatLines(item).map((line, index) => (
-                      <small className="poe2-item-stat" key={`${index}:${line}`}>{line}</small>
-                    ))}
-                    {item && !itemEligibleForSlot(item, slot.key) && (
-                      <small className="poe2-item-warning">This item does not match this slot's source eligibility.</small>
-                    )}
-                    {item && unmetItemRequirements(item, build, identity.level).map(reason => (
-                      <small className="poe2-item-warning" key={reason}>{reason}</small>
-                    ))}
-                  </div>
-                </div>
+                {item ? <>
+                  <EquipmentCard item={item} source="Equipped"/>
+                  {!itemEligibleForSlot(item, slot.key) && (
+                    <small className="poe2-item-warning">This item does not match this slot's source eligibility.</small>
+                  )}
+                  {unmetItemRequirements(item, build, identity.level).map(reason => (
+                    <small className="poe2-item-warning" key={reason}>{reason}</small>
+                  ))}
+                </> : <span className="poe2-equipped-item">Empty</span>}
                 <div className="poe2-equipment-actions">
                   <Button
                     type="button"
@@ -415,7 +398,7 @@ export default function Character({ build, patch, active }: Props) {
                     </Button>
                   )}
                 </div>
-                {currentId && <details className="poe2-item-id"><summary>Item details</summary><span>{currentId}</span></details>}
+                {item && <CaptureItem source="equipped" item={item}/>}
               </article>
             );
           })}
@@ -454,7 +437,7 @@ export default function Character({ build, patch, active }: Props) {
               const requiredLevel = requirementLevel(item);
               const requirementWarnings = unmetItemRequirements(item, build, identity.level);
               const requirementsUnmet = requirementWarnings.length > 0;
-              const art = localItemArt(item);
+
               const equipped = selectedSlot ? getEquippedItem(build, selectedSlot, identity.weaponSet) : null;
               const statLines = itemStatLines(item);
               const equippedLines = itemStatLines(equipped);
@@ -467,10 +450,9 @@ export default function Character({ build, patch, active }: Props) {
                   title={requirementWarnings.join(', ')}
                   onClick={() => chooseEquipment(item)}
                 >
-                  {art ? <img src={art} alt="" loading="lazy" /> : <span className="poe2-item-result-mark" aria-hidden="true">◇</span>}
                   <span className="poe2-item-result-copy">
-                    <strong>{itemName(item)}</strong>
-                    <small>{itemDetails(item)}{requiredLevel ? ` · Requires level ${requiredLevel}` : ''}</small>
+                    <EquipmentSummary item={item} />
+                    {requiredLevel > 0 && <small>Requires level {requiredLevel}</small>}
                     {statLines.map((line, index) => <small className="poe2-item-stat" key={`${index}:${line}`}>{line}</small>)}
                   </span>
                   <span className="poe2-item-result-action">

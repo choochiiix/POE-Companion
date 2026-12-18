@@ -37,3 +37,20 @@ test('PoE2 stat lines respect resource, elemental and conditional scopes', () =>
     assert.deepEqual(stats(line), []);
   }
 });
+
+test('weapon-local damage rolls affect only the weapon profile and are not global player damage', () => {
+  const input = adaptPoe2Build({
+    weaponSets: { '1': { 'main-hand': {
+      weapon: { physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000, baseCritChance: 5 },
+      explicit: ['Adds 5 to 10 Physical Damage', '20% increased Physical Damage'],
+    } } },
+    poe2Skills: [{ id: 'strike', selected: true, kind: 'attack', baseTime: 1,
+      calculation: { damageEffectiveness: 1, damage: {}, kind: 'attack' } }],
+  });
+  const weapon = input.sources.find(source => source.id === 'weapon-set-1:main-hand');
+  assert.ok(weapon);
+  assert.equal(weapon.modifiers.some(modifier => modifier.stat === 'physicalDamage'), true);
+  assert.deepEqual(input.skill?.weaponDamage?.physical, { min: 18, max: 36 });
+  assert.equal(input.sources.flatMap(source => source.modifiers)
+    .some(modifier => modifier.stat === 'damage' || modifier.stat === 'physicalDamage' && modifier.kind === 'INC'), false);
+});

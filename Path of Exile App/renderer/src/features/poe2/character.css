@@ -144,7 +144,7 @@
 
 .poe2-equipment-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 10px;
   min-width: 0;
 }
@@ -185,7 +185,7 @@
 .poe2-equipped-item strong { overflow-wrap: anywhere; font-size: 12px; font-weight: 560; }
 .poe2-equipped-item small { color: var(--text-muted); font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
 .poe2-equipped-item .poe2-item-stat { color: var(--text-secondary); }
-.poe2-equipped-item .poe2-item-warning { color: #e5b87a; }
+.poe2-equipment-slot .poe2-item-warning { color: #e5b87a; }
 .poe2-equipment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .poe2-item-id { max-width: 100%; color: var(--text-muted); font: 9px/1.25 ui-monospace, monospace; opacity: .7; }
 .poe2-item-id summary { width: fit-content; cursor: pointer; font: 10px/1.3 inherit; }
@@ -260,7 +260,7 @@
 .poe2-character-picker .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--text-muted); font-size: 11px; }
 
 @media (max-width: 1050px) {
-  .poe2-equipment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poe2-equipment-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 }
 
 @media (max-width: 760px) {
@@ -277,7 +277,7 @@
   .poe2-character-fields label:last-child { max-width: none; }
   .poe2-character-description,
   .poe2-character-base-stats { grid-column: 1 / -1; }
-  .poe2-equipment-grid { grid-template-columns: minmax(0, 1fr); }
+  .poe2-equipment-grid { grid-template-columns: minmax(min(100%, 300px), 1fr); }
   .poe2-equipment-slot { min-height: 128px; }
   .poe2-weapon-summary { grid-template-columns: minmax(0, 1fr); }
   .poe2-character-picker.dialog-content { padding: 18px 14px; }
