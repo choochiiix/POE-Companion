@@ -17,6 +17,7 @@ export function Doctor({ build }: { build: Build }) {
   }, [build, data, lab.encounter]);
   if (!data) return <p role="status">Build Doctor: {error || 'Loading verified local calculation data…'}</p>;
   if (!result) return <p role="status">Build Doctor cannot evaluate this build.</p>;
+  const completeForTargets = result.result.status !== 'partial' && result.result.diagnostics.length === 0;
   return <section className="experiment" aria-label="Build Doctor">
     <Upgrades data={data}/>
     <h3>Encounter targets</h3>
@@ -27,7 +28,7 @@ export function Doctor({ build }: { build: Build }) {
     {issues(build).map((r,i)=><p key={r.id+i}>{r.label} · {r.text}</p>)}
     <label>Resistance goal (%) <input className="ui-input" type="number" min={0} max={90} value={resistanceGoal} onChange={event => setResistanceGoal(Math.max(0, Math.min(90, Number(event.target.value) || 0)))} /></label>
     {Object.entries(result.result.resistances).map(([key,r])=>
-      <div className="experiment-actions" key={key}>{key} · {fmt(r.effective)}% {r.effective>=resistanceGoal?'Goal met':resistanceGoal>r.maximum?'Goal exceeds modeled cap':
+      <div className="experiment-actions" key={key}>{key} · {fmt(r.effective)}% {!completeForTargets?'Partial result · target cannot be verified':r.effective>=resistanceGoal?'Goal met':resistanceGoal>r.maximum?'Goal exceeds modeled cap':
       <Button size="sm" variant="outline" onClick={()=>sendGoal(key,Math.ceil(resistanceGoal-r.effective))}>Draft +{Math.ceil(resistanceGoal-r.effective)} {key} target</Button>}</div>)}
     <details><summary>Unresolved effects · {result.result.diagnostics.length}</summary>{result.result.diagnostics.map((r,i)=><p key={i}>{r.sourceId} · {r.effect}</p>)}</details>
     <details><summary>Stat sensitivity · independent increments</summary>

@@ -1,4 +1,5 @@
-import { calculatePoe2, poe2Rules } from '../../../../calculation-engine/poe2/index.ts';
+import { poe2Rules } from '../../../../calculation-engine/poe2/index.ts';
+import { evaluatePoe2 } from '../../../../calculation-engine/poe2/provider.ts';
 import type {
   Poe2CalculationInput,
   Poe2CalculationResult,
@@ -693,7 +694,7 @@ export function calculatePoe2Build(
   data?: Poe2CalculationData,
   incomingHit?: { damage: Partial<Record<Poe2DamageType, number>> },
 ): Poe2CalculationResult {
-  return calculatePoe2(adaptPoe2Build(build, data, incomingHit));
+  return evaluatePoe2(adaptPoe2Build(build, data, incomingHit)).result;
 }
 
 export type { Poe2CalculationResult };

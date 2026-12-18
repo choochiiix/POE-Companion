@@ -279,20 +279,25 @@ function incomingHit(
   resistances: Poe2CalculationResult['resistances'],
 ): Poe2CalculationResult['incomingHit'] {
   if (!input.incomingHit) return null;
-  const armour = resources.armour.value ?? 0;
-  const byType = {} as Record<Poe2DamageType, { raw: number; afterDefences: number }>;
+  const armour = resources.armour.value;
+  const byType = {} as Record<Poe2DamageType, { raw: number; afterDefences: number | null }>;
   let raw = 0;
   let afterDefences = 0;
+  let complete = true;
   for (const type of poe2DamageTypes) {
     const amount = input.incomingHit.damage[type] ?? 0;
-    const reduction = type === 'physical' ? armourReduction(armour, amount) / 100 : 0;
+    const physicalArmourUnknown = type === 'physical' && amount > 0 && armour === null;
+    const reduction = type === 'physical' && armour !== null ? armourReduction(armour, amount) / 100 : 0;
     const playerResistance = type === 'physical' ? 0 : resistances[type].effective;
-    const taken = amount * (1 - reduction) * (type === 'physical' ? 1 : 1 - playerResistance / 100);
+    const taken = physicalArmourUnknown
+      ? null
+      : amount * (1 - reduction) * (type === 'physical' ? 1 : 1 - playerResistance / 100);
     byType[type] = { raw: amount, afterDefences: taken };
     raw += amount;
-    afterDefences += taken;
+    if (taken === null) complete = false;
+    else afterDefences += taken;
   }
-  return { raw, afterDefences, byType };
+  return { raw, afterDefences: complete ? afterDefences : null, byType };
 }
 
 /** Pure PoE2-only normalized calculation entry point. It has no storage or game-data reads. */

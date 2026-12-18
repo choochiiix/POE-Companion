@@ -1,10 +1,10 @@
 # Next-task guide
 
-See the [Build Intelligence coverage record](BUILD-INTELLIGENCE.md). Next priorities include broader requirement checks, passive and equipment mapping for PoB2, milestone intervals and inventory hints for guidance export, and wider recipe and mechanic coverage. Retain working-save isolation and rerun the isolated lab workflow after changes.
+See the [Build Intelligence coverage record](BUILD-INTELLIGENCE.md). Production PoE2 calculations must remain in the Companion TypeScript engine. The captured-reference TypeScript report now identifies the open work: 48 resource/resistance mismatches across ten fixtures, alongside 40 unavailable entries and 160 non-comparable offence/reference fields. The next bounded calculation task should trace those mismatches to class/level baseline resources and ordinary item contributions, then change only mechanics backed by sources and focused tests. PoB mapping is a file-interchange task, never a calculation dependency. Retain working-save isolation and rerun the isolated lab workflow after changes.
 
-December 16, 2026. The dual-game renderer is built. Review the local diff with the owner before pushing. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+December 18, 2026. Phase 1.5 restored the TypeScript-only production calculation boundary and rebuilt the dual-game renderer. Review the local diff with the owner before pushing. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
 
-Open PoE2 work includes whole-build calculation comparisons, verified modifier weights and level-dependent quality gains. For the 81 reference-only currencies and missing essence pairings, check the [workshop coverage](POE2-CRAFTING.md) before adding rules. Include eligible and rejected targets, undo and seeded replay in regression coverage.
+Other open PoE2 work includes broader requirement checks, milestone intervals and inventory hints for guidance export, verified modifier weights, level-dependent quality gains, and wider recipe/mechanic coverage. For the 81 reference-only currencies and missing essence pairings, check the [workshop coverage](POE2-CRAFTING.md) before adding rules. Include eligible and rejected targets, undo and seeded replay in regression coverage.
 
 ## On the next request
 
@@ -21,6 +21,7 @@ Ask for clarification only when the user's requested behavior cannot be inferred
 
 - Renderer typecheck/build: run from `renderer/` (`pnpm typecheck`, `pnpm build`).
 - Current React browser checks: `scripts/test-react-*.mjs`.
-- Latest recorded full Node regression: 145 passing tests on November 21, including 57 calculation-engine tests. The archived trial/corpus comparisons also passed; this supersedes the migration-era 128/130 result. See [PoB comparison evidence](../calculation-engine/reference/v2.68.1/README.md).
+- Latest full app Node regression: 203 passing tests on December 18, including the new production-boundary guards. All renderer source tests passed, including the isolated skills browser workflow. The seven-fixture PoE1 release comparison passed 190/190 checks; PoE2 analytical defence comparison passed 11/11. See [PoB comparison evidence](../calculation-engine/reference/v2.68.1/README.md) and [PoE2 validation](../calculation-engine/poe2/validation/README.md).
+- Isolated Edge checks passed for PoE2 build flow, transfer/import, Build Intelligence, seven-route workspace layout at 1440/768/390px, item vault, item cards, PoE1 storage and PoE1 crafting. These are focused browser checks, not broad release acceptance.
 - [React QA](REACT-QA.md) separates historical browser checks from later evidence. The original preservation baseline remains absent; do not claim broad release acceptance from targeted checks.
 - Keep browser QA in isolated profiles/servers. Do not use tests that modify the user's live browser storage.

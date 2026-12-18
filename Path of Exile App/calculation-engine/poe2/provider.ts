@@ -1,7 +1,7 @@
 import { calculatePoe2 } from './engine.ts';
 import type { Poe2CalculationInput, Poe2CalculationResult } from './model.ts';
 
-/** Provider identity makes the limited local fallback explicit to every caller. */
+/** Identity and limits for the sole independent production calculation engine. */
 export interface Poe2CalculationProvider {
   readonly id: 'companion-subset';
   readonly version: 1;

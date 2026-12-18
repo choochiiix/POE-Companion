@@ -1,3 +1,7 @@
+# SUPERSEDED HISTORICAL PROMPT — DO NOT EXECUTE
+
+This prompt describes an earlier PoE1/PoE2 implementation task. It is preserved as historical project context only. Its PoE2 calculation architecture and task directions are superseded by the owner directive in `POE-Companion-Phase-1.5-Restore-Engine-Independence.md`: production calculations use the Companion TypeScript engine only; PoB files are interoperability data and external validation evidence. Do not use this file as a current implementation prompt.
+
 # POE Companion: PoE1 / PoE2 implementation prompt
 
 ## Objective

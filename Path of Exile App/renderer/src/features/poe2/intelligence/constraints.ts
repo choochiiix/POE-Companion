@@ -19,6 +19,11 @@ export function assessment(
   if (typeof oldDps !== 'number' || !Number.isFinite(oldDps) || typeof newDps !== 'number' || !Number.isFinite(newDps) || newDps <= oldDps) {
     reasons.push('Hit DPS must be higher than the baseline.');
   }
-  if (after.diagnostics.length) reasons.push(`Unresolved calculation effects: ${after.diagnostics.map(row => row.effect).join('; ')}`);
+  if (before.status === 'partial' || before.diagnostics.length) {
+    reasons.push(`Baseline has unresolved calculation effects: ${before.diagnostics.map(row => row.effect).join('; ')}`);
+  }
+  if (after.status === 'partial' || after.diagnostics.length) {
+    reasons.push(`Candidate has unresolved calculation effects: ${after.diagnostics.map(row => row.effect).join('; ')}`);
+  }
   return reasons;
 }

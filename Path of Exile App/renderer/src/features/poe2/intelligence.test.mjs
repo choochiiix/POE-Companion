@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {deflateSync} from 'node:zlib'
 import {createRequire} from 'node:module'
-import {shift,sweep,evaluateBuild} from './evaluation.ts'
+import {shift,sweep,evaluateBuild,comparisonGate} from './evaluation.ts'
 import {sensitivity,issues} from './intelligence/audit.ts'
 import {decodeCode,readPlan,importPlan,exportPlan} from './interop/guidance.ts'
 import {parseItem} from './interop/paste.ts'
 import {marks,search,filterSnippet} from './discovery/search.ts'
+import {data as referenceData,fixtures} from '../../../../scripts/pob2-fixture-inputs.mjs'
 const require=createRequire(import.meta.url)
 const data={skills:require('../../../public/poe2/skills/data.json'),tree:require('../../../public/poe2/tree/tree.json'),characters:require('../../../public/poe2/character/classes.json')}
 test('model deltas distinguish missing, zero and percentage points',()=>{
@@ -26,6 +27,28 @@ test('physical hit sweep uses pinned armour fixture and separate temporary incre
  assert.equal(changes[0].after,400)
  assert.equal(changes.at(-1).after,75)
  assert.equal(ev.result.resources.life.value,300)
+})
+test('comparison gate rejects mismatched setups, unresolved effects and unverified attack hit chance',()=>{
+ const fixture=fixtures.find(row=>row.id==='physical-attack')
+ assert.ok(fixture)
+ const build=fixture.build
+ const before=evaluateBuild(build,referenceData,0,0)
+ const otherSet=fixtures.find(row=>row.id==='weapon-sets-alt')
+ assert.ok(otherSet)
+ const alternate=evaluateBuild(otherSet.build,referenceData,0,0)
+ assert.equal(comparisonGate(build,otherSet.build,before,alternate).sameSet,false)
+ assert.equal(comparisonGate(build,otherSet.build,before,alternate).canCompare,false)
+ const selected=(build.poe2Skills||[]).find(group=>group.selected)
+ assert.ok(selected)
+ const otherPart={...build,poe2Skills:build.poe2Skills.map(group=>group===selected?{...group,skillPart:2}:group)}
+ const otherPartEvaluation=evaluateBuild(otherPart,referenceData,0,0)
+ assert.equal(comparisonGate(build,otherPart,before,otherPartEvaluation).samePart,false)
+ const unresolved={...build,pobSource:{omissions:['Unknown imported calculation field']}}
+ const unresolvedEvaluation=evaluateBuild(unresolved,referenceData,0,0)
+ assert.equal(comparisonGate(build,unresolved,before,unresolvedEvaluation).canCompare,false)
+ assert.equal(before.input.skill?.kind,'attack')
+ assert.equal(before.result.offence?.chanceToHit,null)
+ assert.equal(comparisonGate(build,build,before,before).canCompareOffence,false)
 })
 test('official guidance IDs and intervals stay separate from allocations',()=>{
  const id='Metadata/Items/Gems/SkillGemEarthquake'

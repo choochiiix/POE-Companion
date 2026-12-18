@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { evaluatePoe2, poe2CalculationProvider } from '../poe2/provider.ts';
 import { poe2ReferenceFixtures } from '../poe2/reference-fixtures.ts';
 
-test('PoE2 provider identifies the limited fallback and evaluates changed inputs', () => {
+test('PoE2 provider identifies the independent engine and evaluates changed inputs', () => {
   const [armourFixture, resistanceFixture] = poe2ReferenceFixtures;
   assert.ok(armourFixture && resistanceFixture);
   const first = evaluatePoe2(armourFixture.input);

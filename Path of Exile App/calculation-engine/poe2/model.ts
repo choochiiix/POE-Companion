@@ -122,8 +122,8 @@ export interface Poe2CalculationResult {
   readonly offence: Poe2OffenceResult | null;
   readonly incomingHit: {
     readonly raw: number;
-    readonly afterDefences: number;
-    readonly byType: Readonly<Record<Poe2DamageType, { raw: number; afterDefences: number }>>;
+    readonly afterDefences: number | null;
+    readonly byType: Readonly<Record<Poe2DamageType, { raw: number; afterDefences: number | null }>>;
   } | null;
   readonly assumptions: readonly string[];
 }

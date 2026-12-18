@@ -16,6 +16,36 @@ export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty=0,ene
  enemy:{resistances:{fire:enemy,cold:enemy,lightning:enemy,chaos:enemy}}}
  return {input,...evaluatePoe2(input)}
 }
+
+export function comparisonGate(
+ beforeBuild:Build,
+ afterBuild:Build,
+ before:ReturnType<typeof evaluateBuild>,
+ after:ReturnType<typeof evaluateBuild>,
+ sameEncounter=true,
+){
+ const selected=(build:Build)=>Array.isArray(build.poe2Skills)
+  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet??1)===(build.weaponSet??1))
+  :undefined
+ const beforeSkill=selected(beforeBuild),afterSkill=selected(afterBuild)
+ const sameSet=before.input.weaponSet===after.input.weaponSet
+ const sameSkill=Boolean(beforeSkill&&afterSkill&&beforeSkill.skillId===afterSkill.skillId)
+ const samePart=(beforeSkill?.skillPart??1)===(afterSkill?.skillPart??1)
+ const resolved=[before.result,after.result].every(result=>result.status!=='partial'&&result.diagnostics.length===0)
+ const canCompare=sameEncounter&&sameSet&&sameSkill&&samePart&&resolved
+ const attackHitChanceAvailable=before.input.skill?.kind!=='attack'||
+  (before.result.offence?.chanceToHit!==null&&after.result.offence?.chanceToHit!==null)
+ const canCompareOffence=canCompare&&Boolean(before.result.offence&&after.result.offence)&&attackHitChanceAvailable
+ const reason=!sameEncounter?'Encounter inputs differ; deltas are unavailable.'
+  :!sameSet?'Different weapon sets. Deltas are unavailable.'
+  :!sameSkill?'The same selected skill is required before comparison deltas are shown.'
+  :!samePart?'The selected skill parts differ. Deltas are unavailable.'
+  :!resolved?'Unresolved or unsupported effects could change these results. Deltas are unavailable.'
+  :undefined
+ return {canCompare,canCompareOffence,sameSet,sameSkill,samePart,reason,
+  offenceReason:canCompare&&!attackHitChanceAvailable?'Attack hit chance is unavailable; offence deltas are suppressed.':undefined}
+}
+
 export function sweep({input}:ReturnType<typeof evaluateBuild>,type:Poe2DamageType,amount:number){
  if(!Number.isFinite(amount)||amount<=0||amount>1e9) throw Error('Invalid hit size')
  return Array.from({length:20},(_,i)=>{

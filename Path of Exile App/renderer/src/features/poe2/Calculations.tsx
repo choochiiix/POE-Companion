@@ -10,8 +10,6 @@ import {type Poe2CalculationData} from './calculations-adapter';
 import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
 import './calculations.css';
 import { Combat } from './Combat';
-import { useNativeEvaluation } from './native-evaluation';
-import { NativeResults, ProviderStatus } from './NativeResults';
 
 const damageTypes: Poe2DamageType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
 const corePools: { id: Poe2Pool; label: string }[] = [
@@ -19,7 +17,9 @@ const corePools: { id: Poe2Pool; label: string }[] = [
   { id: 'energyShield', label: 'Energy Shield' }, { id: 'armour', label: 'Armour' },
   { id: 'evasion', label: 'Evasion' }, { id: 'ward', label: 'Ward' },
 ];
-const format = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const format = (value: number | null | undefined) => value == null || !Number.isFinite(value)
+  ? '—'
+  : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 async function loadFirst<T>(paths: readonly string[]): Promise<{ value?: T; error?: string }> {
   let issue = 'No local source endpoint was configured.';
@@ -53,7 +53,6 @@ export default function Calculations({ build, active }: Props) {
   const resistancePenalty=String(encounter.penalty)
   const setResistancePenalty=(value:string)=>setEncounter({...encounter,penalty:Number(value)})
   const [loading, setLoading] = useState(false);
-  const native = useNativeEvaluation(build, data, encounter.penalty, encounter.enemy, active);
 
   useEffect(() => {
     if (!active) return;
@@ -83,20 +82,22 @@ export default function Calculations({ build, active }: Props) {
 
   const validHit = hitAmount.trim() !== '' && Number.isFinite(Number(hitAmount)) && Number(hitAmount) >= 0 && Number(hitAmount) <= 1e9;
   const validPenalty = resistancePenalty.trim() !== '' && Number.isFinite(Number(resistancePenalty)) && Number(resistancePenalty) >= -200 && Number(resistancePenalty) <= 0;
-  const result = useMemo(() => {
+  const evaluation = useMemo(() => {
     const scenario = validHit && Number(hitAmount) > 0 ? { damage: { [hitType]: Number(hitAmount) } } : undefined;
     const inputBuild = validPenalty
       ? { ...build, calculation: { ...((build.calculation && typeof build.calculation === 'object') ? build.calculation as Record<string, unknown> : {}), resistancePenalty: Number(resistancePenalty) } }
       : build;
     try {
-      return evaluateBuild(inputBuild, data ?? {}, encounter.penalty, encounter.enemy, scenario).result;
+      return evaluateBuild(inputBuild, data ?? {}, encounter.penalty, encounter.enemy, scenario);
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) } as const;
     }
   }, [build, data, hitAmount, hitType, validHit, resistancePenalty, validPenalty, encounter]);
 
   if (!active) return null;
-  const calculation = 'error' in result ? undefined : result;
+  const failed = 'error' in evaluation;
+  const calculation = failed ? undefined : evaluation.result;
+  const provider = failed ? undefined : evaluation.provider;
   const diagnostics = calculation?.diagnostics ?? [];
   const hasBaseResources = Object.values(calculation?.resources ?? {}).some(metric => metric.value !== null);
   const isPartial = calculation?.status === 'partial' || diagnostics.length > 0 || !hasBaseResources || sourceIssues.length > 0;
@@ -113,8 +114,7 @@ export default function Calculations({ build, active }: Props) {
         {isPartial ? 'Partial · review diagnostics' : 'Supported subset'}
       </span>
     </header>
-    <ProviderStatus native={native}/>
-    {native.evaluation.status === 'native' && <Panel title="PoB2 calculation" description="Selected build and encounter"><NativeResults result={native.evaluation.result}/></Panel>}
+    <p role="status">Companion independent TypeScript engine · {provider ? `${provider.id} v${provider.version}` : 'calculation unavailable'} · partial mechanical coverage</p>
 
     <div className="poe2-calculation-grid">
       <Panel title="Resources and defences" description="Companion TypeScript subset. Values without a supplied base are left unavailable.">
@@ -142,13 +142,14 @@ export default function Calculations({ build, active }: Props) {
         </div>
       </Panel>
 
-      <Panel title="Offence" description="Companion TypeScript subset. One selected skill, single-hit expectation, no trigger or damage-over-time model.">
+      <Panel title="Offence" description="Companion TypeScript subset. One selected skill, single-hit model, no trigger or damage-over-time model.">
         {offence ? <>
-          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} hit DPS</strong></div>
+          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} modeled hit DPS</strong></div>
             <dl><div><dt>Average hit</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
               <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
               <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div></dl>
           </div>
+          {offence.chanceToHit === null && <p className="poe2-calc-assumption">Hit chance is unavailable. This hit DPS is not adjusted for misses and cannot verify a DPS gain.</p>}
           <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
             <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,
           )}</div>
@@ -169,7 +170,7 @@ export default function Calculations({ build, active }: Props) {
       <Panel title="Diagnostics and assumptions" description="The calculation reports unresolved effects instead of treating them as zero-cost mechanics.">
         {loading && <p role="status">Loading pinned local PoE 2 calculation data…</p>}
         {sourceIssues.length > 0 && <div className="poe2-calc-source-issues" role="status"><strong>Some local sources could not be loaded.</strong><ul>{sourceIssues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
-        {'error' in result && <p className="poe2-calc-error" role="alert">Calculation unavailable: {result.error}</p>}
+        {failed && <p className="poe2-calc-error" role="alert">Calculation unavailable: {evaluation.error}</p>}
         {diagnostics.length > 0 ? <ul className="poe2-calc-diagnostics">{diagnostics.map(({ sourceId, effect }, index) => <li key={`${sourceId}:${index}`}><strong>{sourceId}</strong> · {effect}</li>)}</ul> : !loading && <p>No unresolved source effects were reported for the current inputs.</p>}
         {calculation?.assumptions.map(assumption => <p className="poe2-calc-assumption" key={assumption}>{assumption}</p>)}
       </Panel>

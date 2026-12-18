@@ -2,6 +2,10 @@
 
 [PoE2 crafting workshop](POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
 
+## Calculation authority
+
+The only production calculator is the independently implemented Companion TypeScript engine in `calculation-engine/poe2/`. Path of Building is an external development reference and a local file interchange format. No PoB runtime, Lua/Python worker, API, or automatic provider selection is part of normal application operation. Captured values are expected values in offline validation reports only.
+
 ## Target patch
 
 The December 14, 2026 target is **1.0.0 Hotfix 9** (poe2-1.0.0-hotfix9). See the [hotfix history](https://poe2k.com/db/patch-notes/hotfixes). Returning projectile and freeze changes are outside the verified comparison cases. The [RePoE comparison](https://github.com/repoe-fork/poe2/compare/5fd57bd592f1d08a9768e3283aa14ba7fbc71511...7e93110c833f3308300521bae822862e9f1c1c44) changes only the version marker to 1.0.0.3.3, so the bundled snapshot stays at 1.0.0.2.8.
@@ -12,7 +16,7 @@ The December 14, 2026 target is **1.0.0 Hotfix 9** (poe2-1.0.0-hotfix9). See the
 | --- | --- | --- | --- |
 | [GGG PoE2 passive-tree export](https://github.com/grindinggear/poe2-skilltree-export/tree/1.0.0) | Tag `1.0.0`, commit `73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18` | Game data 1.0.0; released Dec 11, 2026 | Official source for the passive tree and its artwork atlases. The tag predates Hotfix 9; Hotfix 9 does not report a tree data change. Hotfix 4's refund fix is a behavior rule layered on the unchanged topology. |
 | [RePoE PoE2 data](https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data) | Commit `5fd57bd592f1d08a9768e3283aa14ba7fbc71511` | `1.0.0.2.8`; export commit `2026-12-12T20:05:33Z` | Community export used for gems, skills, characters, ascendancies, bases, modifiers, augments, buffs and terms. It was generated after Hotfix 9 was posted, but its version string does not name Hotfix 9; check source values and report discrepancies rather than infer exact alignment from timing. |
-| [Path of Building Community PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5) | Tag `v0.26.0`, commit `3d6df1a6600976d50131baa5698e606f31e51db5` | Checked Dec 14, 2026 | Supplemental mechanics and comparison reference. Its release notes include the 1.0 passive tree and third weapon set, and show that mechanics support remains partial. It is not a complete game-data source. |
+| [Path of Building Community PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5) | Tag `v0.26.0`, commit `3d6df1a6600976d50131baa5698e606f31e51db5` | Checked Dec 14, 2026 | External development comparison reference and supported local XML/code interchange format only. It is not loaded or executed by the application and is not a complete game-data source. |
 | [GGG developer documentation](https://www.pathofexile.com/developer/docs) and [data exports](https://www.pathofexile.com/developer/docs/data) | Retrieved Dec 12, 2026 | Current docs at verification | Defines the available official exports and third-party notice requirements. GGG lists the passive tree as the only PoE2 in-game data export outside its supported APIs. |
 | [GGG patch notes board](https://pathofexile2.com/community/patch-notes) | Current post, no stable source commit | Hotfix 9, Dec 14, 2026 | Patch target and behavior cross-checks. Individual posts may retain the same numeric game version. |
 
@@ -26,7 +30,7 @@ The pinned tree `data.json` had SHA-256
 
 ## Gem card supplement
 
-[PoB2 v0.26.0 source](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5/src) supplies gem metadata for 1,247 catalog entries. See [gem import notes](../data-sources/poe2/skills/README.md). RePoE supplies costs, reservations, static and per-level effects. Unknown requirements are omitted. Trinity uses the pinned Affinity wording and the PoB2 speed threshold.
+[PoB2 v0.26.0 source](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/3d6df1a6600976d50131baa5698e606f31e51db5/src) supplies imported source metadata for 1,247 catalog entries. This is pinned data/import provenance, not a runtime dependency or calculation implementation. See [gem import notes](../data-sources/poe2/skills/README.md). RePoE supplies costs, reservations, static and per-level effects. Unknown requirements are omitted. Trinity uses the pinned Affinity wording and the PoB2 speed threshold.
 
 ## Raw source inventory
 
@@ -65,7 +69,7 @@ reference coverage, excluded IDs, missing art, and unresolved references.
 | Character and ascendancies | RePoE `characters.json`, `ascendancies.json`, plus verified release notes | Expose only the 10 released classes and their confirmed ascendancies. Exclude Marauder and Templar as unreleased despite raw records. Use actual class identity/art only. |
 | Bases, modifiers and unique items | RePoE `base_items.json`, `item_classes.json`, `mods.json`, `mods_by_base.json`, `uniques.json`; PoB2 supplemental unique definitions where explicitly identified | Filter current PoE2 item classes and eligibility; retain item-level, tags, spawn weights and modifier limits. Keep missing unique text/art visible. Do not treat every raw modifier as craftable or current. |
 | Crafting | Current base/mod pools plus official 1.0.0 notes and hotfixes | Implement only operations with source-backed eligibility and behavior. Keep deterministic outcomes and reasons. Show probability only when the full eligible pool and weight calculation are verified. |
-| Calculations | PoB2 v0.26.0 as a partial reference; RePoE source stats and current patch notes | Compare explicit fixtures and metrics, label the inputs/version/scope, and suppress authoritative-looking totals where unsupported effects materially change results. HF4/HF5 item and ascendancy behavior is listed as a specific coverage caveat. |
+| Calculations | Companion TypeScript engine; PoB2 v0.26.0 as an external partial reference; RePoE source stats and current patch notes | Use the TypeScript engine for production. Compare explicitly captured fixtures and metrics offline, label inputs/version/scope, and suppress deltas where unsupported effects materially change results. HF4/HF5 item and ascendancy behavior is a specific coverage caveat. |
 | Theorycrafting and compendium | RePoE keywords, buffs, visuals, tags, translations and reviewed cross-feature IDs | Preserve source IDs and conditions. Recommendations in source data are not proof of eligibility or synergy. Add only reviewed relations; leave unsupported relations explicitly empty. |
 | Augments and socketing | RePoE `augments.json`, bases and art | Keep type, target categories, limits and item eligibility; expose only verified current operations. |
 

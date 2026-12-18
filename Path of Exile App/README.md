@@ -12,9 +12,11 @@ Local-first Path of Exile 1 and 2 workspace for Character builds, Crafting, Skil
 
 Use Node.js 22.18 or newer. From this directory, run `npm start` or open `Start Crafting.cmd`, then visit **http://127.0.0.1:4317/**. The tracked `renderer/dist/` is the production UI. Keep this origin for existing browser saves; localhost and other ports have separate storage. Crafting history is session-only and clears on refresh.
 
-### Native PoE2 calculations on Windows
+### PoE2 calculations
 
-From the app directory run `powershell -NoProfile -File scripts/pob2-setup.ps1` once. It provisions the pinned PoB2 v0.26.0 source/runtime archive and portable 64-bit Python 3.12.10 in ignored `node_modules/`, verifying both SHA-256 digests. The app starts the headless worker automatically when Character or a comparison requests native results. After provisioning, calculation requests are local and work offline. The independent TypeScript subset remains available when the native runtime cannot start. See [whole-build validation](calculation-engine/poe2/validation/README.md) for reference, benchmark and lifecycle commands.
+Production PoE2 calculations use the independent TypeScript engine in `calculation-engine/poe2/`. Character, comparisons, Combat, Build Lab, item previews, and Build Doctor share this calculation path. The engine reports unsupported effects and leaves values unavailable when required inputs are missing; it does not claim full game parity. Normal startup, previews, and Electron do not require or launch Path of Building, Python, Lua, or network access.
+
+PoB2 XML and compressed codes are supported as local build input formats. Imported calculated totals remain inert metadata. The pinned PoB2 v0.26.0 fixture corpus is an external development reference only; compare captured values with `npm run poe2:compare-reference`. An optional, explicit capture command is documented in [calculation validation](calculation-engine/poe2/validation/README.md); it requires a separately staged, hash-verified reference environment and is not part of app setup, build, or normal use.
 
 ## Develop and verify
 
@@ -26,6 +28,8 @@ Install dependencies with `pnpm install --frozen-lockfile` in this directory and
 | App | `npm test` | Full Node regression suite |
 | App | `npm run test:calculations` | Calculation engine tests |
 | App | `npm run calculations:release` | Captured PoB Community 2.68.1 comparison |
+| App | `npm run poe2:compare-reference` | Offline TypeScript comparison against captured PoB2 values |
+| App | `npm run poe2:check-independence` | Production-path and removed-endpoint regression checks |
 | App | `node renderer/server.mjs` | Built preview plus data/artwork on port 4321 |
 | `renderer/` | `pnpm dev` | Vite on port 4320; start the 4321 server first for proxies |
 | `renderer/` | `pnpm typecheck` / `pnpm build` | Check types / check types and rebuild tracked `dist/` |

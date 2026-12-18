@@ -2,7 +2,7 @@
 
 Open **Item library → Rare Editor** to design gear or **Item Vault** to reuse a saved copy. See [equipment snapshots and archives](POE2-ITEM-VAULT.md).
 
-[Build Intelligence](BUILD-INTELLIGENCE.md) covers the active build selector, Character experiments, Combat Sandbox, search and Settings transfers. Existing route edits and native transfers target the selected build. Reload returns to Working Character.
+[Build Intelligence](BUILD-INTELLIGENCE.md) covers the active build selector, Character experiments, Combat Sandbox, search and Settings transfers. Existing route edits and PoB file imports target the selected build. Reload returns to Working Character.
 
 [PoE2 crafting workshop](POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
 
@@ -31,7 +31,7 @@ Ice Shot offers Arrow and Shards. Neither the pinned RePoE skill nor the matchin
 
 ## Calculation scope
 
-Character Calculations and build/item-preview comparisons can request a local PoB2 v0.26.0 worker. The provider displays raw available metric values and explicit omissions, with the independent TypeScript provenance retained for the incoming-hit sandbox, passive planning, and bounded upgrade search. See [native setup and independent validation](../calculation-engine/poe2/validation/README.md).
+Character, build/item previews, comparisons, Combat and Build Intelligence use the independent Companion TypeScript provider (`companion-subset v1`) and pinned local game data. The engine reports its implemented subset and unsupported effects; it does not claim full game parity. PoB2 XML/code imports remain local file interoperability, and imported calculated totals are never used as current results. See [independent calculation validation](../calculation-engine/poe2/validation/README.md).
 
 The adapter recognizes all-elemental resistance bonuses, flat Energy Shield, paired attack and cast speed, and unconditional critical hit chance. It leaves unsupported conditions unresolved. For example, Life Recovery Rate does not raise maximum Life. The engine applies additive critical multiplier points when the input includes the skill's base critical chance and multiplier. The test covers explicit inputs. It does not establish full skill or equipment coverage.
 
@@ -51,12 +51,12 @@ The loopback server and preview serve normalized JSON and artwork from renderer/
 | Skills | Catalog, group editor, supports and calculation handoff | The searchable catalog includes 632 active, 49 Spirit and 717 support gems. Each set has independent groups. Local art covers 1,067 gems. RePoE source has 1,492 gem records and 9,963 underlying skills. The gem catalog and underlying engine skills have different scopes. | 331 gems lack artwork and display initials. Round badges identify supports, and square badges identify other gems. Quality effects and dynamic support conditions require further modeling. |
 | Crafting | Seeded operations, history, worker odds, comparison and equip | 188 illustrated currencies, 107 supported actions, session snapshots and socket selection. Augment tests cover ordinary and Bonded effects, target restrictions and limits. | No exhaustive outcome odds. The augment selector checks limits on the current item only. Bonded text is informational. |
 | Item library | Cascading filters, variant inspection and equip | 1,870 bases, 490 uniques, 3,108 modifiers and 274,962 per-base links. | The import report flags 207 missing art assets, 84 unique text gaps and 86 unmatched unique base names. |
-| Calculations | PoE1 engine with pinned PoB regression cases | Separate PoE2 rules and adapters. The executable comparison checks five physical armour inputs and six accuracy/evasion inputs against PoB2 Lua. | This covers individual functions only. Full-build DPS and survivability parity remain unverified. |
+| Calculations | PoE1 engine with pinned PoB regression cases | Independent PoE2 TypeScript provider. The executable comparison checks five physical armour inputs and six accuracy/evasion inputs against pinned PoB2 Lua, with a separate captured whole-build TypeScript report. | This covers selected rules and fixture fields only. Full-build DPS and survivability parity remain unverified. |
 | Theorycrafting and Compendium | Skill-first and unique-first scenarios, status and glossary lookup | Separate PoE2 reference catalogs, source-linked conditions and terms. | Qualitative matches do not establish a numerical damage gain. |
 
 ## Remaining work
 
-All seven routes are integrated. Full feature parity remains open. Prioritize whole-build PoB2 comparisons, unsupported interactions, quality scaling, crafting probabilities, cross-item augment limits and missing catalog art. Review [fresh checks](POE2-QA.md) before release. No installer or publication was requested.
+All seven routes are integrated. Full feature parity remains open. Prioritize evidence-backed improvements to the independent calculation subset, unsupported interactions, quality scaling, crafting probabilities, cross-item augment limits and missing catalog art. Use captured PoB2 values only as an external development reference. Review [fresh checks](POE2-QA.md) before release. No installer or publication was requested.
 
 ## Reference checks
 

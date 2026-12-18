@@ -1,7 +1,8 @@
 import {EQUIPMENT_SLOTS,getEquippedItem,unmetItemRequirements} from '../character-model.ts'
 import {weaponSetsFor} from '../weaponSets.ts'
 import type {Build} from '../platform.ts'
-import {calculatePoe2,type Poe2Modifier,type Poe2CalculationResult} from '../../../../../calculation-engine/poe2/index.ts'
+import {type Poe2Modifier,type Poe2CalculationResult} from '../../../../../calculation-engine/poe2/index.ts'
+import {evaluatePoe2} from '../../../../../calculation-engine/poe2/provider.ts'
 import {evaluateBuild} from '../evaluation.ts'
 
 export function issues(build:Build){
@@ -20,7 +21,7 @@ export function sensitivity({input,result}:ReturnType<typeof evaluateBuild>){
  const source={id:'sandbox',kind:'configuration' as const,modifiers:[{id:'increment',stat,kind,value}]}
  const before=read(result)
  try{
- const after=read(calculatePoe2({...input,sources:[...input.sources,source]}))
+ const after=read(evaluatePoe2({...input,sources:[...input.sources,source]}).result)
  return {label,before,after}
  }catch{return {label,before,after:null}}
  }

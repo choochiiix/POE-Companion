@@ -43,6 +43,33 @@ test('enemy resistance affects offence independently from player resistance', ()
   assert.equal(result.offence?.averageHit, 50);
 });
 
+test('physical hit results stay unavailable when armour input is missing', () => {
+  const input = {
+    version: 1 as const,
+    ruleset: poe2Rules.id,
+    sources: [],
+    pools: { life: 100 },
+    incomingHit: { damage: { physical: 100 } },
+  };
+  const result = calculatePoe2(input);
+  assert.equal(result.incomingHit?.raw, 100);
+  assert.equal(result.incomingHit?.byType.physical.afterDefences, null);
+  assert.equal(result.incomingHit?.afterDefences, null);
+  assert.deepEqual(input.incomingHit?.damage, { physical: 100 });
+});
+
+test('zero physical damage is known even when armour input is missing', () => {
+  const result = calculatePoe2({
+    version: 1,
+    ruleset: poe2Rules.id,
+    sources: [],
+    pools: {},
+    incomingHit: { damage: { physical: 0 } },
+  });
+  assert.equal(result.incomingHit?.byType.physical.afterDefences, 0);
+  assert.equal(result.incomingHit?.afterDefences, 0);
+});
+
 test('crit multiplier modifiers add percentage points to the configured multiplier', () => {
   const result = calculatePoe2({
     version: 1,

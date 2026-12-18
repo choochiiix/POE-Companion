@@ -1,72 +1,47 @@
 # PoE2 calculation validation
 
-## Native dependency and provider
+## Production calculation path
 
-The local native provider uses Path of Building Community PoE2 v0.26.0, revision `3d6df1a6600976d50131baa5698e606f31e51db5`, archive SHA-256 `7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8`. Companion data targets PoE2 1.0.0 Hotfix 9. The reference and game patch are distinct version identifiers. The pinned release is December 14, 2026.
+Production calculations use the Companion's independent TypeScript provider, `companion-subset v1`, and `calculation-engine/poe2/engine.ts`. Renderer adapters normalize current saved build inputs and pinned local game data. Character, comparisons, Combat, Build Lab, Build Doctor, and item previews use this calculation path. There is no native provider, fallback, calculation API, worker, interpreter, or automatic reference dependency detection in production.
 
-On Windows x64, use the following from the application directory. Provisioning requires a network connection once. The calculator subsequently uses local files.
+The implemented subset covers supported normalized resource and resistance modifiers, selected hit-based attack/spell calculations, and physical armour mitigation when armour is known. Attack hit chance is only available when player accuracy and enemy evasion are supplied. The Combat Sandbox leaves physical mitigation unavailable when armour is missing. Unsupported effects and imported mapping omissions remain diagnostics. Trigger and damage-over-time effects, ailments, minions, avoidance, block, deflection, damage shifting, guard, Energy Shield routing, Ward, recovery, special mechanics, and many conditional skill/item interactions are not implemented. No full-game parity is claimed.
 
-```powershell
-powershell -NoProfile -File scripts/pob2-setup.ps1
-powershell -NoProfile -File scripts/pob2-setup.ps1 -Check
-node --experimental-strip-types scripts/pob2-reference.mjs --capture
-node --experimental-strip-types scripts/pob2-reference.mjs
-node --experimental-strip-types scripts/test-pob2-native-runtime.mjs
-node --experimental-strip-types scripts/pob2-benchmark.mjs
-```
+Imported PoB2 XML or compressed codes are parsed locally as build inputs. Original XML and unresolved mapping information can remain on a build, but imported calculated totals do not enter the TypeScript evaluator or display as current results. `renderer/src/features/poe2/pob2-mapping.ts` is retained only as a pure XML serialization/fixture utility; production calculation does not call it.
 
-The setup script downloads the pinned upstream archive and Python 3.12.10 Windows x64 embeddable package into ignored `node_modules/` and verifies SHA-256 before loading either. A compatible installed 64-bit Python 3.11+ can also host the worker when the portable package is absent. The Python host loads LuaJIT through `ctypes`; the Node server starts it automatically and supervises requests, timeouts, cancellation and shutdown. The UI remains TypeScript and React. For a future packaged Electron copy, `POB2_HOME` can point to a separately provisioned local directory (use `-DependencyDirectory` with setup). The installed default is a `pob2` folder under Electron user data. The normal development default is `node_modules`.
+## Required local checks
 
-Upstream PoB2 includes the MIT notice for David Gowor and a detailed third-party license inventory for the Lua interpreter, LuaJIT, Lua-cURL/libcurl and other dependencies. The complete notices stay in the locally downloaded archive. This source change ships the Companion worker scripts and no upstream runtime binaries or archives. See the [pinned upstream license](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/LICENSE.md), [release](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.26.0) and [Python package release](https://www.python.org/downloads/release/python-31210/). A future redistribution must include applicable notices and review the third-party runtime and game data terms.
-
-## Independent whole-build corpus
-
-`fixtures.json` identifies the ten runs. `scripts/pob2-fixture-inputs.mjs` contains actual Companion build inputs alongside independently authored upstream XML. `scripts/pob2-reference.lua` executes the upstream HeadlessWrapper directly through the existing probe bootstrap, without importing the Companion mapper, provider or transport. `whole-build-reference.json` contains captured PoB2 metrics and hashes of both inputs. `whole-build-report.json` records the values observed by the production mapping and worker, the tolerance, unavailable metrics, mapping omissions and a separate TypeScript subset comparison. The comparison rejects stale fixture or reference archive hashes. The tolerance was declared before capture as the greater of 0.05 absolute units and 1% relative error.
-
-| Scenario | Available metric comparisons | Illustrative captured values |
-| --- | ---: | --- |
-| Ranger level 1 | 24 | Life 65, Mana 50 |
-| Ranger level 80 | 24 | Life 1,061, Mana 382 |
-| Geared physical Rolling Slam | 24 | Selected-skill DPS 2.60718, weapon physical 13–24 |
-| Fireball with two linked supports | 24 | Selected-skill DPS 235.27083 |
-| Herald of Ash reservation | 24 | Spirit 100, unreserved 70 |
-| Weapon set 1 | 24 | DPS 2.60718, armour 0 |
-| Weapon set 2 | 24 | DPS 4.97829, armour 20 |
-| Authored full PoB2 import fixture | 24 | Life 1,660, Armour 860 |
-| Ring modifier edit | 24 | Life 1,692, Armour 860 |
-| Fireball level 20 edit | 24 | Selected-skill DPS 455.6875 |
-
-The full fixture has ten equipment slots, rolled items, linked skills and 30 connected passive allocations. It is an authored representative build with a reproducible PoB2 XML import and contains no personal player data. The ten runs matched 240 available native values and recorded 20 unavailable metrics. The TypeScript overlap has 12 matches, 48 differences and 40 unavailable entries across the same resource/resistance comparison. Its offence model remains separately reported because the definitions and coverage differ. These results establish the listed fixtures only. They do not extend to arbitrary unsupported modifiers, all skill parts or full game parity.
-
-The native API emits nullable raw stat fields and metric units in the contract. Character shows native results and separately identified TypeScript metrics. Comparisons use one provider on both sides and suppress native deltas for partial mapping, mismatched skill/part or weapon set. Unresolved roll ranges, unrepresented passive variants, custom overrides, unsupported weapon set 3, and imported configuration beyond the exposed encounter controls are surfaced as omissions. Sockets mapped through modifier text require manual review. Third-party or game-client roundtrips have not been verified.
-
-## Performance and lifecycle
-
-The benchmark uses the same corpus, 3 cold starts and 36 warm samples per provider/transport path. It writes raw times, median, p95, throughput, environment and Node and available native worker memory measurements to ignored `node_modules/pob2-benchmark-report.json`. Cold time includes archive verification, isolated extraction and Lua startup. Warm time includes mapping and evaluation. HTTP time includes JSON serialization and request/response roundtrip. The repeatability test alternates levels and weapon sets and exercises cancellation, startup timeout, forced worker termination and recovery.
-
-December 18 run on Windows x64, Node 24.24.0, Ryzen 7 7700X, 32 GiB system memory.
-
-| Path | Samples | Median | p95 | Evaluations/s |
-| --- | ---: | ---: | ---: | ---: |
-| Cold native startup and first evaluation | 3 | 4,031 ms | 4,472 ms | 0.24 |
-| Warm native mapping and evaluation | 36 | 189 ms | 385 ms | 4.84 |
-| Warm native HTTP roundtrip | 36 | 183 ms | 564 ms | 4.52 |
-| TypeScript subset | 36 | 4.94 ms | 7.59 ms | 227.78 |
-
-The worker working set measured 1,102 MB (peak 1,115 MB) and the benchmark Node process measured 244 MB RSS. Timings and memory depend on the machine and selected builds.
-
-Fresh verification passed 200 app Node tests, 79 renderer domain tests, the PoE1 Skills browser workflow, both typechecks, PoE1 release comparisons (190/190), PoE2 defence comparisons (11/11), strict source manifest and crafting audit, and the production Vite build. The native browser checks exercised the PoB2 import, ring and Fireball edits, stale response prevention, narrow layout, unavailable-provider retry and PoE1 return. The existing build flow, import, Build Lab and item vault workflows passed. The isolated built preview, Vite development proxy and Electron lifecycle passed, including shutdown of the Electron-owned server.
-
-## Existing reference guards
-
-`report.json` records the analytical and primitive coverage. The executable analytical fixture inputs are in `../reference-fixtures.ts` and are exercised by `calculation-engine/test/poe2-calculation.test.ts`. The external `scripts/compare-poe2-defence.mjs` comparison covers armour and attack hit chance at 1e-9 tolerance. The PoE1 release check remains separate.
+Run from the app directory with the installed Node and renderer dependencies:
 
 ```powershell
-node --experimental-strip-types --test calculation-engine/test/poe2-calculation.test.ts
+npm run poe2:compare-reference
+npm run poe2:check-independence
+node --experimental-strip-types --test calculation-engine/test/poe2-calculation.test.ts calculation-engine/test/poe2-provider.test.ts calculation-engine/test/poe2-validation-corpus.test.ts
 node --experimental-strip-types scripts/compare-poe2-defence.mjs
-node --experimental-strip-types calculation-engine/reference/v2.68.1/compare.mjs
-node --experimental-strip-types scripts/test-poe2-native-qa.mjs
-node --experimental-strip-types scripts/test-pob2-entrypoints.mjs
 ```
 
-Set `PLAYWRIGHT_MODULE` to the installed module for the browser and Electron QA. The scripts use separate profiles and ephemeral ports. The existing browser scripts and the new scripts can run without opening or modifying the working browser save.
+The TypeScript comparison is offline and reads only the tracked captured values and the fixture build inputs. It verifies the pinned archive identifier, captured script/runner hashes, each fixture's XML/build hashes and encounter context. It records expected, actual, delta, tolerance, provenance and `match`, `mismatch`, `unavailable`, or `not-comparable` status in `whole-build-typescript-report.json`. The report compares the shared resource/resistance fields and lists offence/reference fields separately when definitions or full input coverage do not align. It does not feed reference values into production calculations.
+
+`compare-poe2-defence.mjs` is an optional development-only analytical reference check. It checks the hashes of two preserved upstream source files and runs 11 isolated armour and attack hit-chance comparisons through the development-only Fengari package. It does not load the full PoB application or use its runtime in the Companion. The PoE1 reference suite remains separate under `calculation-engine/reference/`.
+
+## Preserved capture corpus and historical native experiment
+
+The captured reference is pinned to Path of Building Community PoE2 `v0.26.0`, commit `3d6df1a6600976d50131baa5698e606f31e51db5`, archive SHA-256 `7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8`. Companion's local game-data target is `poe2-1.0.0-hotfix9`; these are distinct version labels. Ten authored fixtures in `scripts/pob2-fixture-inputs.mjs` preserve build inputs, encounter settings, and separately authored XML. `whole-build-reference.json` retains the original capture unchanged. The tolerance for comparable whole-build fields remains the greater of 0.05 absolute units or 1% relative error.
+
+`whole-build-report.json` is the unmodified report from the superseded December 18 native integration. Its 240 matched native values and 20 unavailable metrics measured PoB2 through that historical worker; they are not TypeScript accuracy results or current application outputs. Its TypeScript overlap recorded 12 matches, 48 differences, and 40 unavailable resource/resistance entries. The current reproducible TypeScript comparison independently classifies 12 of 100 comparable entries as matches, 48 as mismatches, and 40 as unavailable; 160 additional offence/reference fields are not comparable. It matches Chaos Resistance in all ten fixtures and Cold Resistance in two; Life, Mana, Fire Resistance, Lightning Resistance, and eight Cold Resistance entries remain mismatches. These differences are open pending source-backed rules. Preserve the original and current reports as separate evidence records.
+
+An optional recapture is an explicit developer action and is not required for setup, app startup, the normal build, or regression tests. The old provisioning and production worker scripts have been removed. If a separately verified PoB2 archive is already staged at `node_modules/pob2.zip` and a compatible Python plus the archive's LuaJIT runtime are available, a developer may run:
+
+```powershell
+$env:POE2_REFERENCE_PYTHON = 'C:\path\to\python.exe'
+node --experimental-strip-types scripts/pob2-capture-reference.mjs
+```
+
+The command verifies the pinned archive and capture tooling hashes and writes only `node_modules/whole-build-reference-candidate.json`; it does not overwrite the tracked capture. It may execute the external reference runtime only because the developer invoked this separate capture command. Never use it for production calculations or as a shortcut to implement mechanics. Keep the upstream license notices applicable to any separately staged source/runtime archive.
+
+The original data and tooling remain available for fixture provenance and optional capture: `fixtures.json`, `whole-build-reference.json`, historical `whole-build-report.json`, `scripts/pob2-fixture-inputs.mjs`, `scripts/pob2-reference.lua`, `scripts/probe-poe2.py`, and `scripts/probe-poe2.lua`. These files are not in production import graphs or Electron resources.
+
+The removed integration's historical benchmark was recorded on Windows x64, Node 24.24.0, Ryzen 7 7700X, 32 GiB system memory. It reported 3 cold native starts at median 4,031 ms / p95 4,472 ms, 36 warm native mapping/evaluation samples at median 189 ms / p95 385 ms, 36 warm native HTTP samples at median 183 ms / p95 564 ms, and 36 TypeScript subset samples at median 4.94 ms / p95 7.59 ms. The old worker peaked at 1,115 MB and its benchmark Node process at 244 MB RSS. These measurements describe the removed integration experiment only and are not current application performance.
+
+## Evidence limits
+
+The captured corpus is authored and bounded. It validates only its listed builds and supported field comparisons. A TypeScript `match` does not establish complete mechanics, and `unavailable` is not a zero or a match. A mismatch stays visible until an independently supported rule explains it. The engine's own analytical tests are the direct tests of implemented formulas; external comparisons provide selected evidence only. Removing the native integration does not make the TypeScript engine fully accurate or mechanically complete.

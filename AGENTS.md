@@ -33,6 +33,8 @@ Use Node.js 22.18+ and pnpm. The app and renderer have separate pnpm lockfiles.
 | `renderer/` | `pnpm dev` | Vite hot reload at port 4320. Start the 4321 preview first for data and artwork proxies. |
 | `renderer/` | `pnpm typecheck`, `pnpm build` | Check renderer types. Build also checks types and writes `dist/`. |
 | App | `npm run typecheck`, `npm test`, `npm run test:calculations` | Check engine/data types, run the Node regression suite, or run calculation tests only |
+| App | `npm run poe2:compare-reference` | Compare the independent TypeScript engine with captured PoB2 reference values |
+| App | `npm run poe2:check-independence` | Check production paths, built renderer, and removed calculation endpoints |
 | App | `npm run data:build` | Regenerate the RePoE crafting snapshot and import report from pinned local sources |
 | App | `pnpm desktop:dev`, `pnpm desktop:dist` | Launch Electron or, with release approval, build the Windows x64 NSIS installer from a current renderer build |
 
@@ -45,6 +47,10 @@ Use PascalCase for React components, camelCase for functions and variables, and 
 Use strict TypeScript, type-only imports for types and existing local aliases. In renderer imports, `@/` resolves to `renderer/src/` and `@legacy/` to the retained `crafting-ui/` modules. Keep Node-loaded TypeScript erasable with explicit `.ts` relative imports. Model and normalize source data in the shared adapters. Keep mechanics in the engines, preserving deterministic crafting, RNG restoration on undo and explicit unsupported-mechanic diagnostics.
 
 Use the renderer's `adapters/api.ts` for retryable same-origin JSON reads. Keep server routes restricted to local data, artwork and the intended engine modules. Validate saved values at the storage/model boundary and preserve the session-memory fallback when storage is denied. Retain the existing `build:change` handoff when editing cross-screen build state.
+
+## PoE2 calculation boundary
+
+Production PoE2 calculations must use the Companion's independent TypeScript engine only. PoB files are build-interchange data, and Path of Building is an external development validation reference only. Do not add a native provider, runtime, worker, API, sidecar, fallback or automatic provider selection without an explicit future owner directive changing this architecture. Keep unsupported metrics unavailable and unresolved effects visible; do not claim full game parity.
 
 ## Compatibility and generated files
 

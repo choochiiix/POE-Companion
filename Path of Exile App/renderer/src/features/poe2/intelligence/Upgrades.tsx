@@ -50,16 +50,28 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
      const item=getEquippedItem(e.build,'ring-one',1)
      if(item)edits.push({label:'Ring 1 from '+e.name,cost:0,build:{...build,...equipmentPatch(build,'ring-one',1,item)}})
    }
-   const evaluate=(b:Build)=>evaluateBuild(b,data,encounter.penalty,encounter.enemy).result
-   const before=evaluate(build)
+   const evaluate=(b:Build)=>evaluateBuild(b,data,encounter.penalty,encounter.enemy)
+   const beforeEvaluation=evaluate(build)
+   const before=beforeEvaluation.result
    let i=0
    function step(){
      if(i===edits.length){run(false);say(i+' checked / '+paths.length+' paths. Limited to 20 paths, 20 first-support swaps and 10 other Lab entries.');return}
      const edit=edits[i++]
      try{
-       const after=evaluate(edit.build)
+       const afterEvaluation=evaluate(edit.build)
+       const after=afterEvaluation.result
        const reasons=assessment(before,after,edit.cost)
-       if(before.diagnostics.length)reasons.push('Baseline has unresolved effects.')
+       const candidateGroup=Array.isArray(edit.build.poe2Skills)
+         ? edit.build.poe2Skills.find(g=>g.selected&&(g.weaponSet??1)===(edit.build.weaponSet??1))
+         : undefined
+       const baselineGroup=Array.isArray(build.poe2Skills)
+         ? build.poe2Skills.find(g=>g.selected&&(g.weaponSet??1)===(build.weaponSet??1))
+         : undefined
+       if(beforeEvaluation.input.weaponSet!==afterEvaluation.input.weaponSet||candidateGroup?.skillId!==baselineGroup?.skillId||candidateGroup?.skillPart!==baselineGroup?.skillPart)
+         reasons.push('Weapon set, selected skill, or skill part changed; hit DPS cannot be compared.')
+       if(beforeEvaluation.input.skill?.kind==='attack'&&
+          (before.offence?.chanceToHit===null||after.offence?.chanceToHit===null))
+         reasons.push('Attack hit chance is unavailable; a DPS gain cannot be verified.')
        if(!active||!group||!Number.isFinite(group.level)||!Number.isFinite(build.level))reasons.push('Missing skill or level.')
        if(active?.weaponTypes.length)reasons.push('Verify weapon restrictions.')
        if(active&&Object.values(active.requirementWeights).some(Boolean))reasons.push('Gem attribute requirements are unverified.')

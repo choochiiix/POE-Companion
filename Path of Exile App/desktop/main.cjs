@@ -48,7 +48,7 @@ async function startServer() {
     cwd: appRoot,
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     windowsHide: true,
-    env: { ...process.env, POE_COMPANION_TEST_PORT: String(port), ELECTRON_RUN_AS_NODE: '1', ...(app.isPackaged ? { POB2_HOME: process.env.POB2_HOME || path.join(app.getPath('userData'), 'pob2') } : {}) },
+    env: { ...process.env, POE_COMPANION_TEST_PORT: String(port), ELECTRON_RUN_AS_NODE: '1' },
   });
   serverProcess.once('error', (error) => console.error('Unable to launch the local app server:', error));
   serverProcess.once('exit', (code) => {

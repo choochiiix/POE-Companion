@@ -14,7 +14,9 @@ test('PoE2 analytical reference fixtures are deterministic and do not mutate inp
     if (fixture.expected.dps !== undefined) assert.equal(first.offence?.dps, fixture.expected.dps, fixture.id);
     if (fixture.expected.fireResistance !== undefined) assert.equal(first.resistances.fire.effective, fixture.expected.fireResistance, fixture.id);
     if (fixture.expected.armourReduction !== undefined) {
-      assert.equal(first.incomingHit?.byType.physical.raw ? 100 * (1 - first.incomingHit.byType.physical.afterDefences / first.incomingHit.byType.physical.raw) : 0, fixture.expected.armourReduction, fixture.id);
+      const physical = first.incomingHit?.byType.physical;
+      assert.ok(physical && physical.afterDefences !== null, fixture.id);
+      assert.equal(physical.raw ? 100 * (1 - physical.afterDefences / physical.raw) : 0, fixture.expected.armourReduction, fixture.id);
     }
   }
 });
