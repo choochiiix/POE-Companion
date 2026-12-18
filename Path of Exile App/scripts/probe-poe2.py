@@ -16,8 +16,9 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--whole-build', action='store_true')
     args = parser.parse_args()
-    script = (HERE / 'probe-poe2.lua').read_text(encoding='utf-8')
+    script = (HERE / ('pob2-reference.lua' if args.whole_build else 'probe-poe2.lua')).read_text(encoding='utf-8')
     output = args.output.resolve()
     pin = {'archive': 'node_modules/pob2.zip', 'sha256': '7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8'}
     archive = ROOT / pin['archive']
@@ -97,7 +98,7 @@ assert(build, 'PoB build failed to initialize')
                 output.write_text(json.dumps({'schemaVersion': 1, 'archiveSha256': pin['sha256'],
                     'trialScriptSha256': hashlib.sha256(script.encode()).hexdigest(),
                     'runnerSha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                    'localSourceHashes': source_hashes, 'kind': 'poe2-synthetic-smoke', 'result': json.loads(value)}, indent=2) + '\n')
+                    'localSourceHashes': source_hashes, 'kind': 'poe2-whole-build-reference' if args.whole_build else 'poe2-synthetic-smoke', 'result': json.loads(value)}, indent=2) + '\n')
             finally:
                 os.chdir(original_cwd)
                 lua.lua_close(state)

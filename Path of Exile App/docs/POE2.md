@@ -31,6 +31,8 @@ Ice Shot offers Arrow and Shards. Neither the pinned RePoE skill nor the matchin
 
 ## Calculation scope
 
+Character Calculations and build/item-preview comparisons can request a local PoB2 v0.26.0 worker. The provider displays raw available metric values and explicit omissions, with the independent TypeScript provenance retained for the incoming-hit sandbox, passive planning, and bounded upgrade search. See [native setup and independent validation](../calculation-engine/poe2/validation/README.md).
+
 The adapter recognizes all-elemental resistance bonuses, flat Energy Shield, paired attack and cast speed, and unconditional critical hit chance. It leaves unsupported conditions unresolved. For example, Life Recovery Rate does not raise maximum Life. The engine applies additive critical multiplier points when the input includes the skill's base critical chance and multiplier. The test covers explicit inputs. It does not establish full skill or equipment coverage.
 
 ## Data boundary

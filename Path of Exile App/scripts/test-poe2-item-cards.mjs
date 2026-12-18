@@ -77,8 +77,9 @@ try {
   await equipped.waitFor();
   assert.equal(await equipped.innerText(),liveText);
   await nav('Crafting');
-  await btn('Save to vault').click();
-  await btn('Open vault').click();
+  const currentCraft=page.locator('#poe2CraftingPanel .poe2-craft-item');
+  await currentCraft.getByRole('button',{name:'Save to vault',exact:true}).click();
+  await currentCraft.getByRole('button',{name:'Open vault',exact:true}).click();
   const magic = await capture('Magic');
   assert.doesNotMatch(magic, /SwordImplicitDisplay/);
   assert.match(magic, /7\.4%/);

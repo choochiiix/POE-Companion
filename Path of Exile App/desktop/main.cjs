@@ -6,7 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const host = '127.0.0.1';
-const port = 4317;
+const port = app.isPackaged ? 4317 : Number(process.env.POE_COMPANION_TEST_PORT || 4317);
 const appRoot = app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..');
 const serverEntry = path.join(appRoot, 'crafting-ui', 'server.mjs');
 let serverProcess;
@@ -46,9 +46,9 @@ async function startServer() {
   ownsServer = true;
   serverProcess = spawn(process.execPath, [serverEntry], {
     cwd: appRoot,
-    stdio: 'ignore',
+    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     windowsHide: true,
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    env: { ...process.env, POE_COMPANION_TEST_PORT: String(port), ELECTRON_RUN_AS_NODE: '1', ...(app.isPackaged ? { POB2_HOME: process.env.POB2_HOME || path.join(app.getPath('userData'), 'pob2') } : {}) },
   });
   serverProcess.once('error', (error) => console.error('Unable to launch the local app server:', error));
   serverProcess.once('exit', (code) => {
@@ -102,9 +102,16 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
-app.on('before-quit', () => {
+app.on('before-quit', (event) => {
   app.isQuitting = true;
-  if (serverProcess && !serverProcess.killed) serverProcess.kill();
+  if (serverProcess?.connected) {
+    event.preventDefault();
+    const child = serverProcess;
+    serverProcess = undefined;
+    const timer = setTimeout(() => child.kill(), 5000);
+    child.once('exit', () => { clearTimeout(timer); app.quit(); });
+    child.send('shutdown');
+  }
 });
 
 app.on('window-all-closed', () => {

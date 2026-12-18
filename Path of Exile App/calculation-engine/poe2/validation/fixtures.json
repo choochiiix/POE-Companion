@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "upstream": {
+    "name": "Path of Building Community PoE2",
+    "version": "v0.26.0",
+    "commit": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "archiveSha256": "7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8"
+  },
+  "tolerances": {
+    "defaultAbsolute": 0.05,
+    "defaultRelative": 0.01
+  },
+  "fixtures": [
+    {
+      "id": "ungeared-lvl1",
+      "status": "captured",
+      "expected": "whole-build-reference.json#ungeared-lvl1",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "ungeared-lvl80",
+      "status": "captured",
+      "expected": "whole-build-reference.json#ungeared-lvl80",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "physical-attack",
+      "status": "captured",
+      "expected": "whole-build-reference.json#physical-attack",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "linked-spell",
+      "status": "captured",
+      "expected": "whole-build-reference.json#linked-spell",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "reservation",
+      "status": "captured",
+      "expected": "whole-build-reference.json#reservation",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "weapon-sets",
+      "status": "captured",
+      "expected": "whole-build-reference.json#weapon-sets",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "weapon-sets-alt",
+      "status": "captured",
+      "expected": "whole-build-reference.json#weapon-sets-alt",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "imported-complete",
+      "status": "captured",
+      "expected": "whole-build-reference.json#imported-complete",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "imported-edited",
+      "status": "captured",
+      "expected": "whole-build-reference.json#imported-edited",
+      "input": "scripts/pob2-fixture-inputs.mjs"
+    },
+    {
+      "id": "linked-spell-edited",
+      "status": "captured",
+      "input": "scripts/pob2-fixture-inputs.mjs",
+      "expected": "whole-build-reference.json#linked-spell-edited"
+    }
+  ]
+}

@@ -10,13 +10,17 @@ test('PoE2 provider identifies the limited fallback and evaluates changed inputs
   const second = evaluatePoe2(resistanceFixture.input);
 
   assert.equal(first.provider, poe2CalculationProvider);
-  assert.deepEqual(first.provider, {
+  const { implemented, externallyCompared, limitations, ...identity } = first.provider;
+  assert.deepEqual(identity, {
     id: 'companion-subset',
     version: 1,
     reference: 'PathOfBuildingCommunity/PathOfBuilding-PoE2@v0.26.0',
-    mode: 'limited-typescript-fallback',
-    parity: 'defence-primitives-only',
+    mode: 'independent-typescript',
+    parity: 'selected-reference-cases-only',
   });
+  assert.ok(implemented.includes('Selected hit-based damage, speed, and critical calculations'));
+  assert.deepEqual(externallyCompared, ['Armour mitigation', 'Attack hit chance']);
+  assert.ok(limitations.some(limit => limit.includes('full Path of Building parity')));
   assert.equal(first.result.incomingHit?.afterDefences, 50);
   assert.equal(second.result.incomingHit, null);
   assert.equal(second.result.resistances.fire.effective, 75);

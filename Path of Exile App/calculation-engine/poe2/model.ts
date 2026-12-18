@@ -18,6 +18,7 @@ export interface Poe2Modifier {
   readonly notConditions?: readonly string[];
   readonly weaponSet?: number;
   readonly skillId?: string;
+  readonly scope?: 'local' | 'global';
 }
 
 export interface Poe2ModifierSource {

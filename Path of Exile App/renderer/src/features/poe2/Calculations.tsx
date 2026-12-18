@@ -10,6 +10,8 @@ import {type Poe2CalculationData} from './calculations-adapter';
 import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
 import './calculations.css';
 import { Combat } from './Combat';
+import { useNativeEvaluation } from './native-evaluation';
+import { NativeResults, ProviderStatus } from './NativeResults';
 
 const damageTypes: Poe2DamageType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
 const corePools: { id: Poe2Pool; label: string }[] = [
@@ -51,6 +53,7 @@ export default function Calculations({ build, active }: Props) {
   const resistancePenalty=String(encounter.penalty)
   const setResistancePenalty=(value:string)=>setEncounter({...encounter,penalty:Number(value)})
   const [loading, setLoading] = useState(false);
+  const native = useNativeEvaluation(build, data, encounter.penalty, encounter.enemy, active);
 
   useEffect(() => {
     if (!active) return;
@@ -110,9 +113,11 @@ export default function Calculations({ build, active }: Props) {
         {isPartial ? 'Partial · review diagnostics' : 'Supported subset'}
       </span>
     </header>
+    <ProviderStatus native={native}/>
+    {native.evaluation.status === 'native' && <Panel title="PoB2 calculation" description="Selected build and encounter"><NativeResults result={native.evaluation.result}/></Panel>}
 
     <div className="poe2-calculation-grid">
-      <Panel title="Resources and defences" description="Values without a supplied base are left unavailable.">
+      <Panel title="Resources and defences" description="Companion TypeScript subset. Values without a supplied base are left unavailable.">
         <div className="poe2-calc-metrics">
           {corePools.map(({ id, label }) => {
             const metric = calculation?.resources[id];
@@ -137,7 +142,7 @@ export default function Calculations({ build, active }: Props) {
         </div>
       </Panel>
 
-      <Panel title="Offence" description="One selected skill, single-hit expectation, no trigger or damage-over-time model.">
+      <Panel title="Offence" description="Companion TypeScript subset. One selected skill, single-hit expectation, no trigger or damage-over-time model.">
         {offence ? <>
           <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} hit DPS</strong></div>
             <dl><div><dt>Average hit</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>

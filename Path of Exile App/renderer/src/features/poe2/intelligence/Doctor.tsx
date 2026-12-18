@@ -23,7 +23,7 @@ export function Doctor({ build }: { build: Build }) {
     <label>Campaign resistance penalty <input className="ui-input" type="number" min={-200} max={0} value={lab.encounter.penalty} onChange={event=>lab.setEncounter({...lab.encounter,penalty:Number(event.target.value)})}/></label>
     <label>Enemy resistance <input className="ui-input" type="number" min={-100} max={100} value={lab.encounter.enemy} onChange={event=>lab.setEncounter({...lab.encounter,enemy:Number(event.target.value)})}/></label>
     <Button size="sm" variant="outline" onClick={()=>lab.sendRing(80,30,15)}>Draft resistance and life ring target</Button>
-    <p>Partial model · {lab.encounter.penalty}% campaign penalty. Confirm missing attributes, reservation and conditional effects separately.</p>
+    <p>Companion TypeScript subset v1 · {lab.encounter.penalty}% campaign penalty. Confirm missing attributes, reservation and conditional effects separately.</p>
     {issues(build).map((r,i)=><p key={r.id+i}>{r.label} · {r.text}</p>)}
     <label>Resistance goal (%) <input className="ui-input" type="number" min={0} max={90} value={resistanceGoal} onChange={event => setResistanceGoal(Math.max(0, Math.min(90, Number(event.target.value) || 0)))} /></label>
     {Object.entries(result.result.resistances).map(([key,r])=>

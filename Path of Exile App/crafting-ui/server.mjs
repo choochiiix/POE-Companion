@@ -2,14 +2,17 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { createPoe2Api } from './poe2-native-api.mjs';
 
 // Local server for the React app, offline data/assets, and existing engine modules.
 const root = new URL('./', import.meta.url);
 const rendererRoot = new URL('../renderer/dist/', import.meta.url);
-export function makeServer() {
-  return createServer(async (req, res) => {
+export function makeServer(options = {}) {
+  const poe2 = createPoe2Api(options.pob2Runtime);
+  const server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+      if (await poe2.handle(req, res, path)) return;
       // Serve the React app at the established origin so existing browser saves
       // remain available. Other requests go through the narrow local data/API map below.
       const rendererPath = path === '/' || path === '/index.html'
@@ -65,14 +68,29 @@ export function makeServer() {
       res.end('Unable to serve local file');
     }
   });
+  server.closePoe2 = poe2.close;
+  server.once('close', () => { void poe2.close(); });
+  return server;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = makeServer();
+  let stopping = false;
+  async function stop() {
+    if (stopping) return;
+    stopping = true;
+    await server.closePoe2();
+    server.close(() => process.exit(0));
+    server.closeAllConnections();
+  }
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
+  process.once('disconnect', stop);
+  process.on('message', message => { if (message === 'shutdown') void stop(); });
   server.on('error', (error) => {
     console.error(error.message);
     process.exitCode = 1;
   });
-  server.listen(4317, '127.0.0.1', () =>
+  server.listen(Number(process.env.POE_COMPANION_TEST_PORT || 4317), '127.0.0.1', () =>
     console.log('Exile Companion: http://127.0.0.1:4317 â€” Ctrl+C to stop'),
   );
 }

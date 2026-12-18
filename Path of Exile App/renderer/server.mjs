@@ -12,3 +12,13 @@ const server = createServer(async (req,res)=>{
   catch {res.writeHead(404);res.end('Renderer file not found. Build renderer first.');}
 });
 server.listen(Number(process.env.RENDERER_PORT||4321),'127.0.0.1',()=>console.log(`React renderer: http://127.0.0.1:${server.address().port}`));
+server.once('close', () => { void legacy.closePoe2(); });
+async function stop() {
+  await legacy.closePoe2();
+  server.close(() => process.exit(0));
+  server.closeAllConnections();
+}
+process.once('SIGINT', stop);
+process.once('SIGTERM', stop);
+process.once('disconnect', stop);
+process.on('message', message => { if (message === 'shutdown') void stop(); });

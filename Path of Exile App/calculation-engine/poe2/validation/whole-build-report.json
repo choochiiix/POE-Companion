@@ -1,0 +1,3597 @@
+{
+  "upstream": {
+    "name": "Path of Building Community PoE2",
+    "version": "v0.26.0",
+    "commit": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "archiveSha256": "7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8"
+  },
+  "tolerances": {
+    "defaultAbsolute": 0.05,
+    "defaultRelative": 0.01
+  },
+  "failures": 0,
+  "report": [
+    {
+      "id": "ungeared-lvl1",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 0.221484375,
+          "observed": 0.221484375,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 1.25,
+          "observed": 1.25,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 25,
+          "observed": 25,
+          "tolerance": 0.25,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 65,
+          "observed": 65,
+          "tolerance": 0.65,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 90,
+          "observed": 90,
+          "tolerance": 0.9,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 0.8859375,
+          "observed": 0.8859375,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 50,
+          "observed": 50,
+          "tolerance": 0.5,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 1.65,
+          "observed": 1.65,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 0.36544921875,
+          "observed": 0.36544921875,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 5,
+          "observed": 5,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 65,
+            "observed": 42,
+            "tolerance": 0.65,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 50,
+            "observed": 48,
+            "tolerance": 0.5,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": null,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ungeared-lvl80",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 0.699689375,
+          "observed": 0.699689375,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 3.85,
+          "observed": 3.85,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 77,
+          "observed": 77,
+          "tolerance": 0.77,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 1061,
+          "observed": 1061,
+          "tolerance": 10.61,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 564,
+          "observed": 564,
+          "tolerance": 5.64,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 0.9086875,
+          "observed": 0.9086875,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 382,
+          "observed": 382,
+          "tolerance": 3.8200000000000003,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 1.65,
+          "observed": 1.65,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 1.15448746875,
+          "observed": 1.15448746875,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 5,
+          "observed": 5,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 1061,
+            "observed": 990,
+            "tolerance": 10.61,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 382,
+            "observed": 364,
+            "tolerance": 3.8200000000000003,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": null,
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "physical-attack",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 4.236672,
+          "observed": 4.236672,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 3.84,
+          "observed": 3.84,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 64,
+          "observed": 64,
+          "tolerance": 0.64,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 762,
+          "observed": 762,
+          "tolerance": 7.62,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 366,
+          "observed": 366,
+          "tolerance": 3.66,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 6.6198,
+          "observed": 6.6198,
+          "tolerance": 0.06619799999999999,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 277,
+          "observed": 277,
+          "tolerance": 2.77,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.61538461538462,
+          "observed": 0.61538461538462,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 2.6071827692308,
+          "observed": 2.6071827692308,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 24,
+          "observed": 24,
+          "tolerance": 0.24,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 13,
+          "observed": 13,
+          "tolerance": 0.13,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 762,
+            "observed": 706,
+            "tolerance": 7.62,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 277,
+            "observed": 264,
+            "tolerance": 2.77,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gems/SkillGemRollingSlam",
+          "skillName": "Rolling Slam",
+          "averageHit": 0,
+          "rate": 1.594202898550725,
+          "dps": 0,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "passive:3936",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gems/SkillGemRollingSlam",
+            "effect": "Support Brutality I has no normalized calculation effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "linked-spell",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": 366,
+          "observed": 366,
+          "tolerance": 3.66,
+          "status": "pass"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 245.5,
+          "observed": 245.5,
+          "tolerance": 2.455,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": 245.5,
+          "observed": 245.5,
+          "tolerance": 2.455,
+          "status": "pass"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 746,
+          "observed": 746,
+          "tolerance": 7.46,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 294,
+          "observed": 294,
+          "tolerance": 2.94,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.95833333333333,
+          "observed": 0.95833333333333,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 235.27083333333,
+          "observed": 235.27083333333,
+          "tolerance": 2.3527083333333,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 5,
+          "observed": 5,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 746,
+            "observed": 690,
+            "tolerance": 7.46,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 294,
+            "observed": 280,
+            "tolerance": 2.94,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gem/SkillGemFireball",
+          "skillName": "Fireball",
+          "averageHit": 171.5,
+          "rate": 0.8333333333333334,
+          "dps": 142.91666666666669,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 137,
+              "max": 206,
+              "average": 171.5
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "passive:4739",
+            "effect": "Unresolved modifier: 10% increased [Spell] Damage"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gem/SkillGemFireball",
+            "effect": "Support Controlled Destruction has no normalized calculation effect."
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gem/SkillGemFireball",
+            "effect": "Support Rapid Casting I has no normalized calculation effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "reservation",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 4.236672,
+          "observed": 4.236672,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 3.84,
+          "observed": 3.84,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 64,
+          "observed": 64,
+          "tolerance": 0.64,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 762,
+          "observed": 762,
+          "tolerance": 7.62,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 366,
+          "observed": 366,
+          "tolerance": 3.66,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 6.6198,
+          "observed": 6.6198,
+          "tolerance": 0.06619799999999999,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 277,
+          "observed": 277,
+          "tolerance": 2.77,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.61538461538462,
+          "observed": 0.61538461538462,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 70,
+          "observed": 70,
+          "tolerance": 0.7000000000000001,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 2.6071827692308,
+          "observed": 2.6071827692308,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 24,
+          "observed": 24,
+          "tolerance": 0.24,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 13,
+          "observed": 13,
+          "tolerance": 0.13,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 762,
+            "observed": 706,
+            "tolerance": 7.62,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 277,
+            "observed": 264,
+            "tolerance": 2.77,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gems/SkillGemRollingSlam",
+          "skillName": "Rolling Slam",
+          "averageHit": 0,
+          "rate": 1.594202898550725,
+          "dps": 0,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "passive:3936",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gems/SkillGemRollingSlam",
+            "effect": "Support Brutality I has no normalized calculation effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "weapon-sets",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 4.236672,
+          "observed": 4.236672,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 3.84,
+          "observed": 3.84,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 64,
+          "observed": 64,
+          "tolerance": 0.64,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 762,
+          "observed": 762,
+          "tolerance": 7.62,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 366,
+          "observed": 366,
+          "tolerance": 3.66,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 6.6198,
+          "observed": 6.6198,
+          "tolerance": 0.06619799999999999,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 277,
+          "observed": 277,
+          "tolerance": 2.77,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.61538461538462,
+          "observed": 0.61538461538462,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 2.6071827692308,
+          "observed": 2.6071827692308,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 24,
+          "observed": 24,
+          "tolerance": 0.24,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 13,
+          "observed": 13,
+          "tolerance": 0.13,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 762,
+            "observed": 706,
+            "tolerance": 7.62,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 277,
+            "observed": 264,
+            "tolerance": 2.77,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gems/SkillGemRollingSlam",
+          "skillName": "Rolling Slam",
+          "averageHit": 0,
+          "rate": 1.594202898550725,
+          "dps": 0,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "passive:3936",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gems/SkillGemRollingSlam",
+            "effect": "Support Brutality I has no normalized calculation effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "weapon-sets-alt",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 20,
+          "observed": 20,
+          "tolerance": 0.2,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 8.0704,
+          "observed": 8.0704,
+          "tolerance": 0.080704,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 4,
+          "observed": 4,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 64,
+          "observed": 64,
+          "tolerance": 0.64,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 762,
+          "observed": 762,
+          "tolerance": 7.62,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 366,
+          "observed": 366,
+          "tolerance": 3.66,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 12.61,
+          "observed": 12.61,
+          "tolerance": 0.1261,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 277,
+          "observed": 277,
+          "tolerance": 2.77,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.61685823754789,
+          "observed": 0.61685823754789,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 4.9782927203065,
+          "observed": 4.9782927203065,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 31,
+          "observed": 31,
+          "tolerance": 0.31,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 18,
+          "observed": 18,
+          "tolerance": 0.18,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 762,
+            "observed": 706,
+            "tolerance": 7.62,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 277,
+            "observed": 264,
+            "tolerance": 2.77,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 20,
+            "observed": null,
+            "tolerance": 0.2,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gems/SkillGemRollingSlam",
+          "skillName": "Rolling Slam",
+          "averageHit": 0,
+          "rate": 1.6106442577030813,
+          "dps": 0,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "passive:38646",
+            "effect": "Unresolved modifier: +20 to [Armour]"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gems/SkillGemRollingSlam",
+            "effect": "Support Brutality I has no normalized calculation effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "imported-complete",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 860,
+          "observed": 860,
+          "tolerance": 8.6,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 9.853914,
+          "observed": 9.853914,
+          "tolerance": 0.09853914,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 75,
+          "observed": 75,
+          "tolerance": 0.75,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 4.44,
+          "observed": 4.44,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 22,
+          "observed": 22,
+          "tolerance": 0.22,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 68,
+          "observed": 68,
+          "tolerance": 0.68,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 74,
+          "observed": 74,
+          "tolerance": 0.74,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 1660,
+          "observed": 1660,
+          "tolerance": 16.6,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 46,
+          "observed": 46,
+          "tolerance": 0.46,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 516,
+          "observed": 516,
+          "tolerance": 5.16,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 13.3161,
+          "observed": 13.3161,
+          "tolerance": 0.133161,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 382,
+          "observed": 382,
+          "tolerance": 3.8200000000000003,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.61538461538462,
+          "observed": 0.61538461538462,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 70,
+          "observed": 70,
+          "tolerance": 0.7000000000000001,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 35,
+          "observed": 35,
+          "tolerance": 0.35000000000000003,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 6.0639470769231,
+          "observed": 6.0639470769231,
+          "tolerance": 0.060639470769231,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 24,
+          "observed": 24,
+          "tolerance": 0.24,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 13,
+          "observed": 13,
+          "tolerance": 0.13,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 1660,
+            "observed": 1411,
+            "tolerance": 16.6,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 382,
+            "observed": 364,
+            "tolerance": 3.8200000000000003,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 860,
+            "observed": null,
+            "tolerance": 8.6,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 22,
+            "observed": null,
+            "tolerance": 0.22,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 68,
+            "observed": 58,
+            "tolerance": 0.68,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 75,
+            "observed": 75,
+            "tolerance": 0.75,
+            "status": "match"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 46,
+            "observed": 36,
+            "tolerance": 0.46,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 15,
+            "observed": 15,
+            "tolerance": 0.15,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gems/SkillGemRollingSlam",
+          "skillName": "Rolling Slam",
+          "averageHit": 0,
+          "rate": 1.594202898550725,
+          "dps": 0,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "equipment:ring-one",
+            "effect": "Repeated modifier identifier equipment:ring-one:line:0"
+          },
+          {
+            "sourceId": "equipment:ring-two",
+            "effect": "Repeated modifier identifier equipment:ring-two:line:0"
+          },
+          {
+            "sourceId": "passive:3936",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:38646",
+            "effect": "Unresolved modifier: +20 to [Armour]"
+          },
+          {
+            "sourceId": "passive:46325",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:1913",
+            "effect": "Unresolved modifier: +20 to [Armour]"
+          },
+          {
+            "sourceId": "passive:33556",
+            "effect": "Unresolved modifier: 8% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:39581",
+            "effect": "Unresolved modifier: 15% increased [Stun] Buildup"
+          },
+          {
+            "sourceId": "passive:4665",
+            "effect": "Unresolved modifier: Regenerate 0.2% of maximum Life per second"
+          },
+          {
+            "sourceId": "passive:36709",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:55473",
+            "effect": "Unresolved modifier: 8% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:6839",
+            "effect": "Unresolved modifier: 15% increased [Stun] Buildup"
+          },
+          {
+            "sourceId": "passive:61534",
+            "effect": "Unresolved modifier: Regenerate 0.2% of maximum Life per second"
+          },
+          {
+            "sourceId": "passive:63393",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:43164",
+            "effect": "Unresolved modifier: 8% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:5710",
+            "effect": "Unresolved modifier: 10% increased [Stun] Buildup"
+          },
+          {
+            "sourceId": "passive:5710",
+            "effect": "Unresolved modifier: 16% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:5710",
+            "effect": "Unresolved modifier: +10 to [Strength]"
+          },
+          {
+            "sourceId": "passive:7721",
+            "effect": "Unresolved modifier: 15% increased [Armour]"
+          },
+          {
+            "sourceId": "passive:7721",
+            "effect": "Unresolved modifier: Regenerate 0.5% of maximum Life per second"
+          },
+          {
+            "sourceId": "passive:7721",
+            "effect": "Unresolved modifier: +10 to [Strength]"
+          },
+          {
+            "sourceId": "passive:6529",
+            "effect": "Unresolved modifier: 15% increased [Armour]"
+          },
+          {
+            "sourceId": "passive:53443",
+            "effect": "Unresolved modifier: 10% increased [Attack] Area Damage"
+          },
+          {
+            "sourceId": "passive:58528",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:18629",
+            "effect": "Unresolved modifier: 5% increased [Block] chance"
+          },
+          {
+            "sourceId": "passive:18742",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:27726",
+            "effect": "Unresolved modifier: 15% increased [Armour]"
+          },
+          {
+            "sourceId": "passive:32416",
+            "effect": "Unresolved modifier: 80% increased [Armour] from Equipped Body Armour"
+          },
+          {
+            "sourceId": "passive:59767",
+            "effect": "Unresolved modifier: [ArmourBreak|Break] 25% increased [Armour|Armour]"
+          },
+          {
+            "sourceId": "passive:59767",
+            "effect": "Unresolved modifier: 12% increased Area of Effect for [Attack|Attacks]"
+          },
+          {
+            "sourceId": "passive:45363",
+            "effect": "Unresolved modifier: 20% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:45363",
+            "effect": "Unresolved modifier: 40% increased [Melee] Damage against [HeavyStun|Heavy Stunned] enemies"
+          },
+          {
+            "sourceId": "passive:64327",
+            "effect": "Unresolved modifier: 12% increased [Block] chance"
+          },
+          {
+            "sourceId": "passive:64327",
+            "effect": "Unresolved modifier: Your [HeavyStunPlayer|Heavy Stun] buildup empties 50% faster"
+          },
+          {
+            "sourceId": "passive:62732",
+            "effect": "Unresolved modifier: 25% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:62732",
+            "effect": "Unresolved modifier: 20% increased Life Regeneration Rate while moving"
+          },
+          {
+            "sourceId": "passive:20645",
+            "effect": "Unresolved modifier: 10% increased [Attack] Area Damage"
+          },
+          {
+            "sourceId": "passive:19011",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:39517",
+            "effect": "Unresolved modifier: 5% increased [Block] chance"
+          },
+          {
+            "sourceId": "passive:64192",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gems/SkillGemRollingSlam",
+            "effect": "Support Brutality I has no normalized calculation effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "imported-edited",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 860,
+          "observed": 860,
+          "tolerance": 8.6,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 9.853914,
+          "observed": 9.853914,
+          "tolerance": 0.09853914,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 75,
+          "observed": 75,
+          "tolerance": 0.75,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 4.44,
+          "observed": 4.44,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 22,
+          "observed": 22,
+          "tolerance": 0.22,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 68,
+          "observed": 68,
+          "tolerance": 0.68,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 74,
+          "observed": 74,
+          "tolerance": 0.74,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 1692,
+          "observed": 1692,
+          "tolerance": 16.92,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 46,
+          "observed": 46,
+          "tolerance": 0.46,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": 516,
+          "observed": 516,
+          "tolerance": 5.16,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": 13.3161,
+          "observed": 13.3161,
+          "tolerance": 0.133161,
+          "status": "pass"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 382,
+          "observed": 382,
+          "tolerance": 3.8200000000000003,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.61538461538462,
+          "observed": 0.61538461538462,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 70,
+          "observed": 70,
+          "tolerance": 0.7000000000000001,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 35,
+          "observed": 35,
+          "tolerance": 0.35000000000000003,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 6.0639470769231,
+          "observed": 6.0639470769231,
+          "tolerance": 0.060639470769231,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 24,
+          "observed": 24,
+          "tolerance": 0.24,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 13,
+          "observed": 13,
+          "tolerance": 0.13,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 1692,
+            "observed": 1411,
+            "tolerance": 16.92,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 382,
+            "observed": 364,
+            "tolerance": 3.8200000000000003,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 860,
+            "observed": null,
+            "tolerance": 8.6,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 22,
+            "observed": null,
+            "tolerance": 0.22,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 68,
+            "observed": 58,
+            "tolerance": 0.68,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 75,
+            "observed": 75,
+            "tolerance": 0.75,
+            "status": "match"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 46,
+            "observed": 36,
+            "tolerance": 0.46,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 15,
+            "observed": 15,
+            "tolerance": 0.15,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gems/SkillGemRollingSlam",
+          "skillName": "Rolling Slam",
+          "averageHit": 0,
+          "rate": 1.594202898550725,
+          "dps": 0,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "equipment:ring-one",
+            "effect": "Repeated modifier identifier equipment:ring-one:line:0"
+          },
+          {
+            "sourceId": "equipment:ring-two",
+            "effect": "Repeated modifier identifier equipment:ring-two:line:0"
+          },
+          {
+            "sourceId": "passive:3936",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:38646",
+            "effect": "Unresolved modifier: +20 to [Armour]"
+          },
+          {
+            "sourceId": "passive:46325",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:1913",
+            "effect": "Unresolved modifier: +20 to [Armour]"
+          },
+          {
+            "sourceId": "passive:33556",
+            "effect": "Unresolved modifier: 8% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:39581",
+            "effect": "Unresolved modifier: 15% increased [Stun] Buildup"
+          },
+          {
+            "sourceId": "passive:4665",
+            "effect": "Unresolved modifier: Regenerate 0.2% of maximum Life per second"
+          },
+          {
+            "sourceId": "passive:36709",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:55473",
+            "effect": "Unresolved modifier: 8% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:6839",
+            "effect": "Unresolved modifier: 15% increased [Stun] Buildup"
+          },
+          {
+            "sourceId": "passive:61534",
+            "effect": "Unresolved modifier: Regenerate 0.2% of maximum Life per second"
+          },
+          {
+            "sourceId": "passive:63393",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:43164",
+            "effect": "Unresolved modifier: 8% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:5710",
+            "effect": "Unresolved modifier: 10% increased [Stun] Buildup"
+          },
+          {
+            "sourceId": "passive:5710",
+            "effect": "Unresolved modifier: 16% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:5710",
+            "effect": "Unresolved modifier: +10 to [Strength]"
+          },
+          {
+            "sourceId": "passive:7721",
+            "effect": "Unresolved modifier: 15% increased [Armour]"
+          },
+          {
+            "sourceId": "passive:7721",
+            "effect": "Unresolved modifier: Regenerate 0.5% of maximum Life per second"
+          },
+          {
+            "sourceId": "passive:7721",
+            "effect": "Unresolved modifier: +10 to [Strength]"
+          },
+          {
+            "sourceId": "passive:6529",
+            "effect": "Unresolved modifier: 15% increased [Armour]"
+          },
+          {
+            "sourceId": "passive:53443",
+            "effect": "Unresolved modifier: 10% increased [Attack] Area Damage"
+          },
+          {
+            "sourceId": "passive:58528",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:18629",
+            "effect": "Unresolved modifier: 5% increased [Block] chance"
+          },
+          {
+            "sourceId": "passive:18742",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:27726",
+            "effect": "Unresolved modifier: 15% increased [Armour]"
+          },
+          {
+            "sourceId": "passive:32416",
+            "effect": "Unresolved modifier: 80% increased [Armour] from Equipped Body Armour"
+          },
+          {
+            "sourceId": "passive:59767",
+            "effect": "Unresolved modifier: [ArmourBreak|Break] 25% increased [Armour|Armour]"
+          },
+          {
+            "sourceId": "passive:59767",
+            "effect": "Unresolved modifier: 12% increased Area of Effect for [Attack|Attacks]"
+          },
+          {
+            "sourceId": "passive:45363",
+            "effect": "Unresolved modifier: 20% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:45363",
+            "effect": "Unresolved modifier: 40% increased [Melee] Damage against [HeavyStun|Heavy Stunned] enemies"
+          },
+          {
+            "sourceId": "passive:64327",
+            "effect": "Unresolved modifier: 12% increased [Block] chance"
+          },
+          {
+            "sourceId": "passive:64327",
+            "effect": "Unresolved modifier: Your [HeavyStunPlayer|Heavy Stun] buildup empties 50% faster"
+          },
+          {
+            "sourceId": "passive:62732",
+            "effect": "Unresolved modifier: 25% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "passive:62732",
+            "effect": "Unresolved modifier: 20% increased Life Regeneration Rate while moving"
+          },
+          {
+            "sourceId": "passive:20645",
+            "effect": "Unresolved modifier: 10% increased [Attack] Area Damage"
+          },
+          {
+            "sourceId": "passive:19011",
+            "effect": "Unresolved modifier: 10% increased [Melee] Damage"
+          },
+          {
+            "sourceId": "passive:39517",
+            "effect": "Unresolved modifier: 5% increased [Block] chance"
+          },
+          {
+            "sourceId": "passive:64192",
+            "effect": "Unresolved modifier: 12% increased [StunThreshold|Stun Threshold]"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gems/SkillGemRollingSlam",
+            "effect": "Support Brutality I has no normalized calculation effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "linked-spell-edited",
+      "coverage": [],
+      "warnings": [],
+      "comparison": [
+        {
+          "metric": "Accuracy",
+          "unit": "rating",
+          "expected": 366,
+          "observed": 366,
+          "tolerance": 3.66,
+          "status": "pass"
+        },
+        {
+          "metric": "Armour",
+          "unit": "rating",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageDamage",
+          "unit": "damage",
+          "expected": 475.5,
+          "observed": 475.5,
+          "tolerance": 4.755,
+          "status": "pass"
+        },
+        {
+          "metric": "AverageHit",
+          "unit": "damage",
+          "expected": 475.5,
+          "observed": 475.5,
+          "tolerance": 4.755,
+          "status": "pass"
+        },
+        {
+          "metric": "ChaosResist",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "ColdResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "CritChance",
+          "unit": "%",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "CritMultiplier",
+          "unit": "multiplier",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Dex",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "EnergyShield",
+          "unit": "points",
+          "expected": 0,
+          "observed": 0,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Evasion",
+          "unit": "rating",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "FireResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "HitChance",
+          "unit": "%",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Int",
+          "unit": "points",
+          "expected": 15,
+          "observed": 15,
+          "tolerance": 0.15,
+          "status": "pass"
+        },
+        {
+          "metric": "Life",
+          "unit": "points",
+          "expected": 746,
+          "observed": 746,
+          "tolerance": 7.46,
+          "status": "pass"
+        },
+        {
+          "metric": "LightningResist",
+          "unit": "%",
+          "expected": 10,
+          "observed": 10,
+          "tolerance": 0.1,
+          "status": "pass"
+        },
+        {
+          "metric": "MainHandAccuracy",
+          "unit": "rating",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "MainHandAverageHit",
+          "unit": "damage",
+          "expected": null,
+          "observed": null,
+          "tolerance": 0.05,
+          "status": "unavailable"
+        },
+        {
+          "metric": "Mana",
+          "unit": "points",
+          "expected": 294,
+          "observed": 294,
+          "tolerance": 2.94,
+          "status": "pass"
+        },
+        {
+          "metric": "Speed",
+          "unit": "/s",
+          "expected": 0.95833333333333,
+          "observed": 0.95833333333333,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Spirit",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "SpiritUnreserved",
+          "unit": "points",
+          "expected": 100,
+          "observed": 100,
+          "tolerance": 1,
+          "status": "pass"
+        },
+        {
+          "metric": "Str",
+          "unit": "points",
+          "expected": 7,
+          "observed": 7,
+          "tolerance": 0.07,
+          "status": "pass"
+        },
+        {
+          "metric": "TotalDPS",
+          "unit": "damage/s",
+          "expected": 455.6875,
+          "observed": 455.6875,
+          "tolerance": 4.556875,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMax",
+          "unit": "damage",
+          "expected": 5,
+          "observed": 5,
+          "tolerance": 0.05,
+          "status": "pass"
+        },
+        {
+          "metric": "Weapon1PhysicalMin",
+          "unit": "damage",
+          "expected": 2,
+          "observed": 2,
+          "tolerance": 0.05,
+          "status": "pass"
+        }
+      ],
+      "typescriptSubset": {
+        "comparison": [
+          {
+            "metric": "Life",
+            "expected": 746,
+            "observed": 690,
+            "tolerance": 7.46,
+            "status": "difference"
+          },
+          {
+            "metric": "Mana",
+            "expected": 294,
+            "observed": 280,
+            "tolerance": 2.94,
+            "status": "difference"
+          },
+          {
+            "metric": "Spirit",
+            "expected": 100,
+            "observed": null,
+            "tolerance": 1,
+            "status": "unavailable"
+          },
+          {
+            "metric": "EnergyShield",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Armour",
+            "expected": 0,
+            "observed": null,
+            "tolerance": 0.05,
+            "status": "unavailable"
+          },
+          {
+            "metric": "Evasion",
+            "expected": 7,
+            "observed": null,
+            "tolerance": 0.07,
+            "status": "unavailable"
+          },
+          {
+            "metric": "FireResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ColdResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "LightningResist",
+            "expected": 10,
+            "observed": 0,
+            "tolerance": 0.1,
+            "status": "difference"
+          },
+          {
+            "metric": "ChaosResist",
+            "expected": 0,
+            "observed": 0,
+            "tolerance": 0.05,
+            "status": "match"
+          }
+        ],
+        "offence": {
+          "skillId": "Metadata/Items/Gem/SkillGemFireball",
+          "skillName": "Fireball",
+          "averageHit": 332.5,
+          "rate": 0.8333333333333334,
+          "dps": 277.08333333333337,
+          "chanceToHit": null,
+          "criticalChance": null,
+          "damage": {
+            "physical": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "fire": {
+              "min": 266,
+              "max": 399,
+              "average": 332.5
+            },
+            "cold": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "lightning": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            },
+            "chaos": {
+              "min": 0,
+              "max": 0,
+              "average": 0
+            }
+          }
+        },
+        "diagnostics": [
+          {
+            "sourceId": "passive:4739",
+            "effect": "Unresolved modifier: 10% increased [Spell] Damage"
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gem/SkillGemFireball",
+            "effect": "Support Controlled Destruction has no normalized calculation effect."
+          },
+          {
+            "sourceId": "skill:Metadata/Items/Gem/SkillGemFireball",
+            "effect": "Support Rapid Casting I has no normalized calculation effect."
+          }
+        ]
+      }
+    }
+  ]
+}

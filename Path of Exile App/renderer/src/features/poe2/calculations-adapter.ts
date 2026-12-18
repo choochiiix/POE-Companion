@@ -131,6 +131,7 @@ export function parsePoe2StatLine(text: string, id: string): Poe2Modifier[] {
   if (!increase) return [];
   const kind = increase[2]!.toLowerCase() === 'more' ? 'MORE' : 'INC';
   const description = increase[3]!.toLowerCase().replace(/^maximum /, '').replace(/\s+$/, '');
+  if (description === 'global physical damage') return [{ ...makeModifier(id, 'physicalDamage', kind, Number(increase[1])), scope: 'global' }];
   // Match the complete clause so conditional damage and recovery never inflate global totals.
   const simple: Record<string, Poe2Stat[]> = {
     life: ['life'], mana: ['mana'], spirit: ['spirit'], 'energy shield': ['energyShield'],
@@ -171,6 +172,7 @@ function normalizedModifiers(value: unknown, sourceId: string, unsupported: stri
       value: amount,
       ...(typeof row.weaponSet === 'number' ? { weaponSet: row.weaponSet } : {}),
       ...(typeof row.skillId === 'string' ? { skillId: row.skillId } : {}),
+      ...(row.scope === 'global' || row.local === false ? { scope: 'global' as const } : row.scope === 'local' || row.local === true ? { scope: 'local' as const } : {}),
       ...(Array.isArray(row.conditions) ? { conditions: row.conditions.filter((item): item is string => typeof item === 'string') } : {}),
       ...(Array.isArray(row.notConditions) ? { notConditions: row.notConditions.filter((item): item is string => typeof item === 'string') } : {}),
     };
@@ -188,6 +190,8 @@ function lines(value: unknown): string[] {
     return [row?.text, row?.description, row?.line].filter((text): text is string => typeof text === 'string');
   });
 }
+
+const weaponPhysicalRangePattern = /^Adds?\s+(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s+Physical Damage$/i;
 
 function addLineModifiers(
   target: Poe2Modifier[],
@@ -341,12 +345,14 @@ function addItemSource(
 ): void {
   const unsupported: string[] = [];
   const modifiers = normalizedModifiers(item.modifiers, sourceId, unsupported);
+  const weaponItem = weaponSet !== undefined && weaponProfile(item).damage?.physical !== undefined;
   const splitModLines = item.implicit !== undefined || item.explicit !== undefined ||
     item.implicitMods !== undefined || item.explicitMods !== undefined;
   const lineFields = ['implicit', 'explicit', 'implicitMods', 'explicitMods', 'modLines', 'lines'];
   if (!splitModLines) lineFields.unshift('modifiers');
   for (const field of lineFields) {
-    addLineModifiers(modifiers, unsupported, item[field], sourceId);
+    const sourceLines = weaponItem ? lines(item[field]).filter(line => !weaponPhysicalRangePattern.test(line)) : item[field];
+    addLineModifiers(modifiers, unsupported, sourceLines, sourceId);
   }
   if(Array.isArray(item.sockets)){
     for(const [index,socket] of item.sockets.entries()){
@@ -363,7 +369,11 @@ function addItemSource(
   }
   const baseStats = itemBaseStats(item, data);
   addSimplePropertyModifiers(modifiers, baseStats, `${sourceId}:base`);
-  const scoped = weaponSet === undefined ? modifiers : modifiers.map(modifier => ({ ...modifier, weaponSet }));
+  // Local weapon damage rolls are already folded into weaponProfile(). Keep them
+  // out of the global modifier list to avoid applying flat damage twice.
+  const effectiveModifiers = weaponItem ? modifiers.filter(modifier => modifier.stat !== 'physicalDamage' || modifier.scope === 'global' ||
+    modifier.conditions?.length || modifier.skillId) : modifiers;
+  const scoped = weaponSet === undefined ? effectiveModifiers : effectiveModifiers.map(modifier => ({ ...modifier, weaponSet }));
   addSource(sources, sourceId, 'equipment', scoped, unsupported);
 }
 
@@ -478,7 +488,10 @@ function weaponProfile(item: JsonRecord | undefined): {
   const parsedModifiers = [item?.implicit, item?.explicit, item?.implicitMods, item?.explicitMods]
     .flatMap(lines)
     .flatMap((line, index) => parsePoe2StatLine(line, `weapon-profile:line:${index}`));
-  const weaponModifiers = [...explicitModifiers, ...parsedModifiers];
+  const weaponModifiers = [...explicitModifiers, ...parsedModifiers.filter(parsed => !explicitModifiers.some(explicit =>
+    explicit.stat === parsed.stat && explicit.kind === parsed.kind && explicit.value === parsed.value &&
+    (explicit.scope === 'global') === (parsed.scope === 'global')))]
+    .filter(modifier => !modifier.conditions?.length && !modifier.skillId && modifier.scope !== 'global');
   const physicalMin = numberFrom(source, ['physicalDamageMin', 'physical_damage_min', 'physicalMin']);
   const physicalMax = numberFrom(source, ['physicalDamageMax', 'physical_damage_max', 'physicalMax']);
   const profile: ReturnType<typeof weaponProfile> = {};
@@ -486,8 +499,23 @@ function weaponProfile(item: JsonRecord | undefined): {
     const localFlat = weaponModifiers.filter(modifier => modifier.stat === 'physicalDamage' && modifier.kind === 'BASE');
     const localInc = weaponModifiers.filter(modifier => modifier.stat === 'physicalDamage' && modifier.kind === 'INC');
     const flat = localFlat.reduce((sum, modifier) => sum + modifier.value, 0);
-    const scale = 1 + localInc.reduce((sum, modifier) => sum + modifier.value, 0) / 100;
-    profile.damage = { physical: { min: Math.max(0, (physicalMin + flat) * scale), max: Math.max(0, (physicalMax + flat) * scale) } };
+    const textRanges = [item?.implicit, item?.explicit, item?.implicitMods, item?.explicitMods]
+      .flatMap(lines).map(line => line.match(weaponPhysicalRangePattern))
+      .filter((match): match is RegExpMatchArray => match !== null);
+    const split = [item?.implicit, item?.explicit, item?.implicitMods, item?.explicitMods].flatMap(value => Array.isArray(value) ? value : []);
+    const structured = (split.length ? split : Array.isArray(item?.modifiers) ? item.modifiers : [])
+      .flatMap(value => Array.isArray(record(value)?.stats) ? record(value)!.stats as unknown[] : [])
+      .map(record).filter((stat): stat is JsonRecord => !!stat && finite(stat.min) !== undefined && stat.min === stat.max);
+    const exactRoll = (id: string) => structured.filter(stat => stat.id === id).map(stat => Number(stat.min));
+    const minimumRolls = exactRoll('local_minimum_added_physical_damage');
+    const maximumRolls = exactRoll('local_maximum_added_physical_damage');
+    const percentRolls = exactRoll('local_physical_damage_+%');
+    const minimumAdded = minimumRolls.length ? minimumRolls.reduce((sum, roll) => sum + roll, 0) : textRanges.length ? textRanges.reduce((sum, match) => sum + Number(match[1]), 0) : flat;
+    const maximumAdded = maximumRolls.length ? maximumRolls.reduce((sum, roll) => sum + roll, 0) : textRanges.length ? textRanges.reduce((sum, match) => sum + Number(match[2]), 0) : flat;
+    const increase = percentRolls.length ? percentRolls.reduce((sum, roll) => sum + roll, 0) : localInc.reduce((sum, modifier) => sum + modifier.value, 0);
+    const scale = 1 + increase / 100;
+    const rolled = source.rolled === true || source.alreadyRolled === true;
+    profile.damage = { physical: { min: Math.max(0, rolled ? physicalMin : (physicalMin + minimumAdded) * scale), max: Math.max(0, rolled ? physicalMax : (physicalMax + maximumAdded) * scale) } };
   }
   const attackTimeMs = numberFrom(source, ['attackTimeMs', 'attack_time', 'attackTime']);
   if (attackTimeMs !== undefined && attackTimeMs > 0) profile.baseTime = attackTimeMs > 20 ? attackTimeMs / 1000 : attackTimeMs;

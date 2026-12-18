@@ -1,5 +1,9 @@
 # Current handoff — December 16, 2026
 
+## Phase 1 native calculation backend — December 18, 2026
+
+The local PoB2 provider now uses the pinned v0.26.0 Windows headless runtime through a supervised Python host. Normal local, preview and Electron server entry points share one calculation endpoint. Provision the archive and portable Python with `scripts/pob2-setup.ps1`, then use Character Calculations and existing previews. The TypeScript subset continues to handle incoming-hit scenarios, Doctor and the synchronous planning/search consumers. The [validation guide](../calculation-engine/poe2/validation/README.md) records the new reference and benchmark commands, provider boundaries, setup, and remaining verification. The earlier development-only probe and recorded evidence below are historical.
+
 [Rare Editor and Item Vault](POE2-ITEM-VAULT.md) documents the PoE2-only store, equipment handoffs, model boundaries and separate verification.
 
 The [PoB2 experiment workflow](BUILD-INTELLIGENCE.md#pob2-experiment-workflow) is partial. Native parity, a verified constrained upgrade and the complete reference-ring round trip remain open.

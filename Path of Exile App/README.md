@@ -12,6 +12,10 @@ Local-first Path of Exile 1 and 2 workspace for Character builds, Crafting, Skil
 
 Use Node.js 22.18 or newer. From this directory, run `npm start` or open `Start Crafting.cmd`, then visit **http://127.0.0.1:4317/**. The tracked `renderer/dist/` is the production UI. Keep this origin for existing browser saves; localhost and other ports have separate storage. Crafting history is session-only and clears on refresh.
 
+### Native PoE2 calculations on Windows
+
+From the app directory run `powershell -NoProfile -File scripts/pob2-setup.ps1` once. It provisions the pinned PoB2 v0.26.0 source/runtime archive and portable 64-bit Python 3.12.10 in ignored `node_modules/`, verifying both SHA-256 digests. The app starts the headless worker automatically when Character or a comparison requests native results. After provisioning, calculation requests are local and work offline. The independent TypeScript subset remains available when the native runtime cannot start. See [whole-build validation](calculation-engine/poe2/validation/README.md) for reference, benchmark and lifecycle commands.
+
 ## Develop and verify
 
 Install dependencies with `pnpm install --frozen-lockfile` in this directory and separately in `renderer/`; each has its own lockfile.

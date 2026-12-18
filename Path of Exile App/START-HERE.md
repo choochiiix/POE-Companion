@@ -8,6 +8,8 @@ The production app is the React renderer. For the next task, read the project [R
 
 Run the app with **Start Crafting.cmd** or `npm start`, then use **http://127.0.0.1:4317/**. Keep this origin for existing browser saves. The React preview on port 4321 has separate browser storage. Crafting history is session-only and is cleared by refresh.
 
+For PoE2 native calculations, provision the pinned dependency once with `powershell -NoProfile -File scripts/pob2-setup.ps1` from this directory. Open Character and review the PoB2 provider and mapping status in Calculations. The TypeScript subset can be used without the dependency. See the [validation guide](calculation-engine/poe2/validation/README.md).
+
 ## Project map
 
 - `renderer/src/`: React screens, shared UI components, and visual system.

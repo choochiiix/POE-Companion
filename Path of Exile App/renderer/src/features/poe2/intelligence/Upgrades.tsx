@@ -77,7 +77,7 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
  }
  return <details>
    <summary>Find upgrades / hit DPS</summary>
-   <p>Keep 75% fire, cold and lightning resistance and 3,000 Life. Spend up to five additional points. Unknown requirements block approval.</p>
+   <p>Companion TypeScript subset v1 search. Keep 75% fire, cold and lightning resistance and 3,000 Life. Spend up to five additional points. Unknown requirements block approval.</p>
    <p>Spirit reserved {spirit.used}{spirit.unknown.length?' plus unresolved '+spirit.unknown.join(', '):''}</p>
    <Button disabled={running} onClick={start}>Check bounded upgrades</Button>
    {running&&<Button onClick={()=>{clearTimeout(timer.current);run(false);say('Cancelled')}}>Cancel search</Button>}

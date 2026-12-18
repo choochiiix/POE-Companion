@@ -4,6 +4,8 @@ Local development build for PoE2 1.0.0 Hotfix 9. No installer or version change.
 
 ## PoB2 experiment workflow
 
+Character Calculations and preview comparisons now request the local PoB2 provider after native dependency setup. Imported item XML is retained for unchanged equipment, mapped current inputs are recalculated, and the provider reports mapping omissions. Partial native comparisons suppress unreliable deltas. The synchronous Doctor and upgrade search use the independent TypeScript subset. See the [whole-build validation guide](../calculation-engine/poe2/validation/README.md) for setup and coverage.
+
 1. In Settings, expand **GGG .build guidance and PoB2 import**. Paste XML or code, preview the mapped build and review omissions. **Create separate variant** selects a new Lab copy. Rename it for the baseline. The original XML is inert variant metadata. It can increase archive size, so keep the original export separately.
 2. In Character, set the campaign penalty and enemy resistance. Comparison and Combat Sandbox share those session values. The Companion subset recalculates the current inputs. It does not display imported PoB totals as live results. Skill parts beyond the modeled default, unsupported support effects and configuration need review.
 3. In Doctor, expand **Find upgrades / hit DPS**. The bounded search checks up to 20 shared paths, 20 first-support replacements and ring candidates from up to 10 other Lab entries. The targets are 75% effective fire, cold and lightning resistance each, 3,000 Life and at most five additional points. Unknown gem requirements can block every result. Support replacements require manual attribute verification. No successful complete-build optimization has been established.

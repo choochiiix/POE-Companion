@@ -49,8 +49,36 @@ test('weapon-local damage rolls affect only the weapon profile and are not globa
   });
   const weapon = input.sources.find(source => source.id === 'weapon-set-1:main-hand');
   assert.ok(weapon);
-  assert.equal(weapon.modifiers.some(modifier => modifier.stat === 'physicalDamage'), true);
+  assert.equal(weapon.modifiers.some(modifier => modifier.stat === 'physicalDamage'), false);
   assert.deepEqual(input.skill?.weaponDamage?.physical, { min: 18, max: 36 });
   assert.equal(input.sources.flatMap(source => source.modifiers)
     .some(modifier => modifier.stat === 'damage' || modifier.stat === 'physicalDamage' && modifier.kind === 'INC'), false);
+});
+
+test('weapon sets, structured local rolls and explicitly rolled properties remain isolated', () => {
+  const build = {
+    weaponSets: { '1': { 'main-hand': {
+      baseStats: { physical_damage_min: 10, physical_damage_max: 20 },
+      modifiers: [{ stat: 'physicalDamage', kind: 'BASE', value: 5 }, { stat: 'physicalDamage', kind: 'INC', value: 20 }],
+      explicit: ['20% increased Physical Damage'],
+      weapon: { physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000 },
+    } }, '2': { 'main-hand': {
+      weapon: { physicalDamageMin: 24, physicalDamageMax: 40, attackTimeMs: 1000, alreadyRolled: true },
+      explicit: ['20% increased Physical Damage'],
+    } } },
+    poe2Skills: [1, 2].map(weaponSet => ({ id: 'strike', selected: true, weaponSet, kind: 'attack', baseTime: 1,
+      calculation: { damageEffectiveness: 1, damage: {}, kind: 'attack' } })),
+  };
+  assert.deepEqual(adaptPoe2Build({ ...build, weaponSet: 1 }).skill?.weaponDamage?.physical, { min: 18, max: 30 });
+  assert.deepEqual(adaptPoe2Build({ ...build, weaponSet: 2 }).skill?.weaponDamage?.physical, { min: 24, max: 40 });
+});
+
+test('RePoE exact local roll stats preserve ranges and explicitly global damage stays global',()=>{
+ const input=adaptPoe2Build({weaponSets:{'1':{'main-hand':{weapon:{physicalDamageMin:10,physicalDamageMax:20,attackTimeMs:1000},explicit:[
+  {text:'Adds 5 to 10 Physical Damage',stats:[{id:'local_minimum_added_physical_damage',min:5,max:5},{id:'local_maximum_added_physical_damage',min:10,max:10}]},
+  {text:'20% increased Physical Damage',stats:[{id:'local_physical_damage_+%',min:20,max:20}]},
+  '15% increased Global Physical Damage',
+ ]}}},poe2Skills:[{id:'strike',selected:true,kind:'attack',baseTime:1,calculation:{damageEffectiveness:1,damage:{},kind:'attack'}}]});
+ assert.deepEqual(input.skill?.weaponDamage?.physical,{min:18,max:36});
+ assert.deepEqual(input.sources.flatMap(source=>source.modifiers).filter(mod=>mod.stat==='physicalDamage').map(mod=>mod.value),[15]);
 });
