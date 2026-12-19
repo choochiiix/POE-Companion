@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "phase32-manual-import-equivalence",
+  "referenceFixture": "real-attack-skewer-local-rolls-no-support",
+  "representation": "Same pinned Shortsword and explicit rolls, normalized as already-rolled local weapon properties.",
+  "source": "PoB2 v0.26.0 resolved weaponData1Scalars for the matching captured XML plus the explicit +18 Accuracy Rating item line.",
+  "importedWeapon": {
+    "physicalDamageMin": 12,
+    "physicalDamageMax": 20,
+    "fireDamageMin": 2,
+    "fireDamageMax": 4,
+    "attackRate": 1.64,
+    "baseCritChancePercent": 5.7,
+    "accuracy": 18,
+    "alreadyRolled": true
+  },
+  "removeExplicitRollsAfterImport": true,
+  "comparedMetrics": [
+    "offence.damage.physical.min",
+    "offence.damage.physical.max",
+    "offence.damage.fire.min",
+    "offence.damage.fire.max",
+    "offence.rate",
+    "offence.criticalChance",
+    "offence.averageHit",
+    "offence.dps",
+    "defences.playerAccuracy.value"
+  ],
+  "inactiveSetProperties": {
+    "physicalDamageMin": 1000,
+    "physicalDamageMax": 2000,
+    "attackRate": 20,
+    "alreadyRolled": true
+  }
+}

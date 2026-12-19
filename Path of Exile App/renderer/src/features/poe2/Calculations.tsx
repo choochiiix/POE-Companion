@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {useLab} from './intelligence/lab'
-import {evaluateBuild} from './evaluation'
+import {evaluateBuild,evaluateBuildMetricEligibility} from './evaluation'
 import {type Poe2CalculationData} from './calculations-adapter';
 import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
 import './calculations.css';
@@ -21,6 +21,18 @@ const corePools: { id: Poe2Pool; label: string }[] = [
 const format = (value: number | null | undefined) => value == null || !Number.isFinite(value)
   ? '—'
   : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+function metricNote(evaluation: ReturnType<typeof evaluateBuild> | undefined, metricId: string): string | undefined {
+  if (!evaluation || evaluateBuildMetricEligibility(evaluation, metricId).status === 'eligible') return undefined;
+  const result = evaluation.result;
+  const validity = result.validity[metricId];
+  const eligibility = evaluateBuildMetricEligibility(evaluation, metricId);
+  const reasons = [...(validity?.reasons ?? []), ...eligibility.reasons]
+    .filter((reason, index, rows) => rows.indexOf(reason) === index).join(' ');
+  return validity?.status === 'verified'
+    ? `Runtime inputs are complete; Phase 4 eligibility is ${eligibility.status}. ${reasons}`
+    : `${validity?.status ?? 'Runtime validity unavailable'}. ${reasons}`;
+}
 
 async function loadFirst<T>(paths: readonly string[]): Promise<{ value?: T; error?: string }> {
   let issue = 'No local source endpoint was configured.';
@@ -101,8 +113,10 @@ export default function Calculations({ build, active }: Props) {
 
   if (!active) return null;
   const failed = 'error' in evaluation;
-  const calculation = failed ? undefined : evaluation.result;
-  const provider = failed ? undefined : evaluation.provider;
+  const evaluated = failed ? undefined : evaluation;
+  const calculation = evaluated?.result;
+  const provider = evaluated?.provider;
+  const offenceEligible = evaluated ? evaluateBuildMetricEligibility(evaluated, 'offence.dps').status === 'eligible' : false;
   const diagnostics = calculation?.diagnostics ?? [];
   const hasBaseResources = Object.values(calculation?.resources ?? {}).some(metric => metric.value !== null);
   const isPartial = calculation?.status === 'partial' || diagnostics.length > 0 || !hasBaseResources || sourceIssues.length > 0;
@@ -127,9 +141,11 @@ export default function Calculations({ build, active }: Props) {
           {corePools.map(({ id, label }) => {
             const metric = calculation?.resources[id];
             const validity = calculation?.validity[`resources.${id}`];
+            const eligibilityNote = metricNote(evaluated, `resources.${id}`);
             return <div className="poe2-calc-metric" key={id}>
               <span>{label}</span>
               <strong>{metric?.value === null || metric?.value === undefined ? '—' : format(metric.value)}</strong>
+              {eligibilityNote && <small>{eligibilityNote}</small>}
               {metric?.breakdown && <Breakdown breakdown={metric.breakdown} />}
               {metric?.reason && <small>{metric.reason}</small>}
               {validity && validity.status !== 'verified' && <small title={validity.reasons.join(' ')}>{validity.status} · known subtotal or unavailable</small>}
@@ -163,6 +179,7 @@ export default function Calculations({ build, active }: Props) {
         {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
           <div className="poe2-calc-resistance-grid">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
             <div key={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small>
+              {metricNote(evaluated, `resistances.${type}`) && <small>{metricNote(evaluated, `resistances.${type}`)}</small>}
               {calculation?.validity[`resistances.${type}`]?.status !== 'verified' && <small>{calculation?.validity[`resistances.${type}`]?.status} · reward state or source context unresolved</small>}
             </div>,
           )}</div>
@@ -178,15 +195,17 @@ export default function Calculations({ build, active }: Props) {
           <div className="poe2-calc-resistance-grid">
             {(['strength', 'dexterity', 'intelligence'] as const).map(attribute => <div key={attribute}>
               <span>{attribute}</span><strong>{format(calculation?.attributes[attribute].value)}</strong>
+              {metricNote(evaluated, `attributes.${attribute}`) && <small>{metricNote(evaluated, `attributes.${attribute}`)}</small>}
               {calculation?.attributes[attribute].breakdown && <Breakdown breakdown={calculation.attributes[attribute].breakdown} />}
             </div>)}
-            <div><span>Player Accuracy</span><strong>{format(calculation?.defences.playerAccuracy.value)}</strong><small>{calculation?.defences.playerAccuracy.reason}</small></div>
-            <div><span>Player Evasion</span><strong>{format(calculation?.defences.playerEvasion.value)}</strong><small>{calculation?.defences.playerEvasion.reason}</small></div>
-            <div><span>Outgoing chance to hit</span><strong>{format(calculation?.defences.outgoingChanceToHit.value)}%</strong><small>{calculation?.defences.outgoingChanceToHit.reason}</small></div>
-            <div><span>Incoming chance to evade</span><strong>{format(calculation?.defences.chanceToEvadeIncomingHit.value)}%</strong><small>{calculation?.defences.chanceToEvadeIncomingHit.reason}</small></div>
+            <div><span>Player Accuracy</span><strong>{format(calculation?.defences.playerAccuracy.value)}</strong><small>{calculation?.defences.playerAccuracy.reason}</small>{metricNote(evaluated, 'defences.playerAccuracy') && <small>{metricNote(evaluated, 'defences.playerAccuracy')}</small>}</div>
+            <div><span>Player Evasion</span><strong>{format(calculation?.defences.playerEvasion.value)}</strong><small>{calculation?.defences.playerEvasion.reason}</small>{metricNote(evaluated, 'defences.playerEvasion') && <small>{metricNote(evaluated, 'defences.playerEvasion')}</small>}</div>
+            <div><span>Outgoing chance to hit</span><strong>{format(calculation?.defences.outgoingChanceToHit.value)}%</strong><small>{calculation?.defences.outgoingChanceToHit.reason}</small>{metricNote(evaluated, 'defences.outgoingChanceToHit') && <small>{metricNote(evaluated, 'defences.outgoingChanceToHit')}</small>}</div>
+            <div><span>Incoming chance to evade</span><strong>{format(calculation?.defences.chanceToEvadeIncomingHit.value)}%</strong><small>{calculation?.defences.chanceToEvadeIncomingHit.reason}</small>{metricNote(evaluated, 'defences.chanceToEvadeIncomingHit') && <small>{metricNote(evaluated, 'defences.chanceToEvadeIncomingHit')}</small>}</div>
           </div>
           <h3>Spirit reservation</h3>
           <p>Reserved {format(calculation?.reservation.used.value)} / {format(calculation?.reservation.capacity.value)} Spirit · remaining {format(calculation?.reservation.remaining.value)}</p>
+          {metricNote(evaluated, 'reservation.remaining') && <small>{metricNote(evaluated, 'reservation.remaining')}</small>}
           {calculation?.reservation.used.reason && <small>{calculation.reservation.used.reason}</small>}
           {calculation?.reservation.groups.map(group => <p key={group.sourceId}>{group.name ?? group.skillId} · level {group.level} · {format(group.cost)} Spirit{group.reason ? ` · ${group.reason}` : ''}</p>)}
           <h3>Equipment and gem requirements</h3>
@@ -200,12 +219,12 @@ export default function Calculations({ build, active }: Props) {
 
       <Panel title="Offence" description="Companion TypeScript subset. One selected skill, single-hit model, no trigger or damage-over-time model.">
         {offence ? <>
-          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {calculation?.validity['offence.dps']?.status === 'verified' ? 'supported hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
+          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {offenceEligible ? 'verified hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
             <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
               <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
               <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div></dl>
           </div>
-          {calculation?.validity['offence.dps']?.status !== 'verified' && <p className="poe2-calc-assumption">DPS is provisional and cannot be used for deltas or recommendations. {calculation?.validity['offence.dps']?.reasons.join(' ')}</p>}
+          {!offenceEligible && <p className="poe2-calc-assumption">DPS is provisional and cannot be used for deltas or recommendations. {metricNote(evaluated, 'offence.dps')}</p>}
           {offence.chanceToHit === null && <p className="poe2-calc-assumption">Hit chance is unavailable. This hit DPS is not adjusted for misses and cannot verify a DPS gain.</p>}
           <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
             <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,

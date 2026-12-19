@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "id": "poe2-phase3.2-controlled-corpus",
+  "targetPatch": "poe2-1.0.0-hotfix9",
+  "sourceIdentity": {
+    "gameData": "RePoE 1.0.0.2.8 / 5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "tree": "GGG 1.0.0 / 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+    "externalReference": "PoB2 v0.26.0 / 3d6df1a6600976d50131baa5698e606f31e51db5"
+  },
+  "evidenceBoundary": "Synthetic analytical cases preserve regression coverage. The separate reference-driven corpus compares new controlled real builds and resolved intermediates against the pinned PoB2 v0.26.0 development reference; only its explicitly enumerated supported scope is registered for Phase 4 eligibility.",
+  "inheritedCorpus": "phase31-controlled-corpus.json",
+  "tolerance": { "absolute": 1e-9, "relative": 0 },
+  "cases": [
+    {
+      "id": "phase32-unknown-attributes-taint-derived-resources-and-requirements",
+      "evidenceType": "synthetic-analytical",
+      "source": ["data-sources/poe2/character/characters.json", "calculation-engine/poe2/campaign.ts"],
+      "evidence": "Reproduces the Phase 3.1 false positive with explicit direct Life/Mana reward absences and unresolved mutually exclusive Strength/Intelligence choices. The displayed numeric values are subtotals; their validity and the affected requirement outcomes are the regression target.",
+      "input": {
+        "version": 1,
+        "ruleset": "poe2-1.0.0-hotfix9-subset-v2",
+        "sources": [],
+        "pools": {},
+        "character": {
+          "className": "Ranger",
+          "level": 1,
+          "baseAttributes": { "strength": 7, "dexterity": 15, "intelligence": 7 },
+          "baseLife": 16,
+          "baseMana": 30
+        },
+        "campaignRewards": {
+          "act1.candlemass.life": "absent",
+          "act5.mysterious-vial.life": "absent",
+          "endgame.medved.life-mana": "absent",
+          "act4.hinekora.mana": "absent"
+        },
+        "equipment": [
+          {
+            "sourceId": "gear:strength-check",
+            "itemId": "fixture-strength-requirement",
+            "slot": "body",
+            "requiredAttributes": { "strength": 10 },
+            "requirementsKnown": true
+          },
+          {
+            "sourceId": "gem:intelligence-check",
+            "itemId": "fixture-intelligence-requirement",
+            "slot": "active-gem",
+            "kind": "active-gem",
+            "requiredAttributes": { "intelligence": 10 },
+            "requirementsKnown": true
+          }
+        ]
+      },
+      "assertions": [
+        { "target": "result", "path": "resources.life.value", "metricId": "resources.life", "unit": "Life points", "meaning": "known subtotal", "expected": 42, "tolerance": 0, "evidenceType": "synthetic-analytical" },
+        { "target": "result", "path": "resources.mana.value", "metricId": "resources.mana", "unit": "Mana points", "meaning": "known subtotal", "expected": 48, "tolerance": 0, "evidenceType": "synthetic-analytical" },
+        { "target": "validity", "metricId": "attributes.strength", "unit": "trust status", "meaning": "campaign-derived attribute trust", "expected": "conditional", "evidenceType": "synthetic-analytical" },
+        { "target": "validity", "metricId": "attributes.intelligence", "unit": "trust status", "meaning": "campaign-derived attribute trust", "expected": "conditional", "evidenceType": "synthetic-analytical" },
+        { "target": "validity", "metricId": "resources.life", "unit": "trust status", "meaning": "derived Life trust", "expected": "conditional", "evidenceType": "synthetic-analytical" },
+        { "target": "validity", "metricId": "resources.mana", "unit": "trust status", "meaning": "derived Mana trust", "expected": "conditional", "evidenceType": "synthetic-analytical" },
+        { "target": "requirement", "index": 0, "unit": "requirement status", "meaning": "Strength dependent equipment legality", "expected": "unknown", "evidenceType": "synthetic-analytical" },
+        { "target": "requirement", "index": 1, "unit": "requirement status", "meaning": "Intelligence dependent gem legality", "expected": "unknown", "evidenceType": "synthetic-analytical" }
+      ]
+    },
+    {
+      "id": "phase32-resolved-choices-restore-resource-and-requirement-outcomes",
+      "evidenceType": "synthetic-analytical",
+      "source": ["data-sources/poe2/character/characters.json", "calculation-engine/poe2/campaign.ts"],
+      "evidence": "The same inputs with both relevant mutually exclusive choices explicitly absent restore complete campaign context. The current base attributes are below the two requirement thresholds, so their results become definite unmet outcomes.",
+      "input": {
+        "version": 1,
+        "ruleset": "poe2-1.0.0-hotfix9-subset-v2",
+        "sources": [],
+        "pools": {},
+        "character": {
+          "className": "Ranger",
+          "level": 1,
+          "baseAttributes": { "strength": 7, "dexterity": 15, "intelligence": 7 },
+          "baseLife": 16,
+          "baseMana": 30
+        },
+        "campaignRewards": {
+          "act1.candlemass.life": "absent",
+          "act5.mysterious-vial.life": "absent",
+          "endgame.medved.life-mana": "absent",
+          "act4.hinekora.mana": "absent",
+          "act4.ngamahu.strength": "absent",
+          "act4.ngamahu.fire-resistance": "absent",
+          "act4.tasalio.intelligence": "absent",
+          "act4.tasalio.cold-resistance": "absent"
+        },
+        "equipment": [
+          {
+            "sourceId": "gear:strength-check",
+            "itemId": "fixture-strength-requirement",
+            "slot": "body",
+            "requiredAttributes": { "strength": 10 },
+            "requirementsKnown": true
+          },
+          {
+            "sourceId": "gem:intelligence-check",
+            "itemId": "fixture-intelligence-requirement",
+            "slot": "active-gem",
+            "kind": "active-gem",
+            "requiredAttributes": { "intelligence": 10 },
+            "requirementsKnown": true
+          }
+        ]
+      },
+      "assertions": [
+        { "target": "validity", "metricId": "resources.life", "unit": "trust status", "meaning": "derived Life trust after resolving Strength reward", "expected": "verified", "evidenceType": "synthetic-analytical" },
+        { "target": "validity", "metricId": "resources.mana", "unit": "trust status", "meaning": "derived Mana trust after resolving Intelligence reward", "expected": "verified", "evidenceType": "synthetic-analytical" },
+        { "target": "requirement", "index": 0, "unit": "requirement status", "meaning": "definite Strength requirement deficit", "expected": "unmet", "evidenceType": "synthetic-analytical" },
+        { "target": "requirement", "index": 1, "unit": "requirement status", "meaning": "definite Intelligence requirement deficit", "expected": "unmet", "evidenceType": "synthetic-analytical" }
+      ]
+    },
+    {
+      "id": "phase32-explicit-resource-base-is-independent-of-attribute-reward-choice",
+      "evidenceType": "synthetic-analytical",
+      "source": ["calculation-engine/poe2/model.ts", "calculation-engine/poe2/progression.ts"],
+      "evidence": "An explicit pool override is documented as a full independent base. Direct Life/Mana reward states are known absent; an unresolved attribute-only reward choice must not taint these overridden pools.",
+      "input": {
+        "version": 1,
+        "ruleset": "poe2-1.0.0-hotfix9-subset-v2",
+        "sources": [],
+        "pools": { "life": 100, "mana": 80 },
+        "character": {
+          "className": "Ranger",
+          "level": 1,
+          "baseAttributes": { "strength": 7, "dexterity": 15, "intelligence": 7 },
+          "baseLife": 16,
+          "baseMana": 30
+        },
+        "campaignRewards": {
+          "act1.candlemass.life": "absent",
+          "act5.mysterious-vial.life": "absent",
+          "endgame.medved.life-mana": "absent",
+          "act4.hinekora.mana": "absent"
+        }
+      },
+      "assertions": [
+        { "target": "result", "path": "resources.life.value", "metricId": "resources.life", "unit": "Life points", "meaning": "explicit full-base override", "expected": 100, "tolerance": 0, "evidenceType": "synthetic-analytical" },
+        { "target": "result", "path": "resources.mana.value", "metricId": "resources.mana", "unit": "Mana points", "meaning": "explicit full-base override", "expected": 80, "tolerance": 0, "evidenceType": "synthetic-analytical" },
+        { "target": "validity", "metricId": "resources.life", "unit": "trust status", "meaning": "independent Life base trust", "expected": "verified", "evidenceType": "synthetic-analytical" },
+        { "target": "validity", "metricId": "resources.mana", "unit": "trust status", "meaning": "independent Mana base trust", "expected": "verified", "evidenceType": "synthetic-analytical" }
+      ]
+    }
+  ],
+  "requiredRealCoverage": [
+    {
+      "id": "real-character-progression", "gate": 1,
+      "requiredFixtures": ["ranger-level-1", "ranger-level-2", "ranger-level-80", "ranger-level-100", "warrior-level-1", "warrior-level-80", "sorceress-level-1"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["attributes.strength", "attributes.dexterity", "attributes.intelligence", "resources.life", "resources.mana", "defences.playerAccuracy", "resistances.fire", "resistances.cold", "resistances.lightning", "resistances.chaos"],
+      "reason": "Four Ranger levels plus Warrior and Sorceress bases compare exact attributes, derived pools, base Accuracy and all resistance types."
+    },
+    {
+      "id": "real-campaign-resistance", "gate": 1,
+      "requiredFixtures": ["ranger-strength-reward-only", "ranger-dexterity-reward-only", "sorceress-intelligence-reward-only", "ranger-campaign-rewards-endgame-penalty"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["attributes.strength", "attributes.dexterity", "attributes.intelligence", "resources.life", "resources.mana", "resistances.fire", "resistances.cold", "resistances.lightning", "resistances.chaos"],
+      "reason": "Single reward deltas and the full explicit reward set at a −60% campaign penalty match captured PoB2 totals."
+    },
+    {
+      "id": "real-geared-equipment", "gate": 2,
+      "requiredFixtures": ["real-weapon-local-physical-damage", "real-weapon-local-fire-damage", "real-weapon-local-cold-damage", "real-weapon-local-lightning-damage", "real-weapon-local-chaos-damage", "real-attack-skewer-local-rolls-no-support", "real-attack-skewer-global-damage-30", "real-attack-skewer-passive-armour-node", "real-geared-armour-evasion-energy-shield-and-hits"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["offence.averageHit", "offence.dps", "resources.armour", "resources.evasion", "resources.energyShield", "resistances.fire", "resistances.cold", "resistances.lightning", "resistances.chaos"],
+      "reason": "Five local damage-type rolls, local attack properties, global damage, and real nonzero hybrid defences are compared after normalization."
+    },
+    {
+      "id": "real-attack-offence", "gate": 3,
+      "requiredFixtures": ["real-attack-skewer-level-one-plain-sword", "real-attack-skewer-level-one-at-level-three", "real-attack-skewer-level-two-plain-sword", "real-attack-skewer-local-rolls-no-support", "real-attack-skewer-local-rolls-and-heavy-swing", "real-attack-skewer-global-damage-30"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["offence.averageHit", "offence.dps", "defences.outgoingChanceToHit"],
+      "reason": "Pinned Skewer gem levels, local rolls, target Evasion/distance/resistances, crit and the compatible Heavy Swing link match."
+    },
+    {
+      "id": "real-spell-offence", "gate": 3,
+      "requiredFixtures": ["real-spell-power-siphon-level-one-plain", "real-spell-power-siphon-level-one-deliberation", "real-spell-power-siphon-level-one-at-level-three", "real-spell-power-siphon-level-two"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["offence.averageHit", "offence.dps"],
+      "reason": "Pinned Power Siphon levels and Deliberation support effects match expected damage, crit, speed and DPS."
+    },
+    {
+      "id": "real-defensive-hit", "gate": 4,
+      "requiredFixtures": ["real-geared-armour-evasion-energy-shield-and-hits"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["resources.armour", "resources.evasion", "resources.energyShield", "defences.incomingChanceToHit", "defences.chanceToEvadeIncomingHit", "incomingHit.afterDefences"],
+      "reason": "The same real gear produces 79 Armour, 25 Evasion and 19 Energy Shield; 100/1000 physical and 100 fire hits compare."
+    },
+    {
+      "id": "real-spirit-reservation", "gate": 5,
+      "requiredFixtures": ["real-spirit-herald-of-ash-with-three-rewards"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["resources.spirit", "reservation.capacity", "reservation.used", "reservation.remaining"],
+      "reason": "Three explicit real campaign Spirit rewards fund Herald of Ash at its pinned level; capacity 100, use 30, remaining 70."
+    },
+    {
+      "id": "real-legal-attack", "gate": 5,
+      "requiredFixtures": ["real-attack-skewer-local-rolls-no-support", "real-attack-skewer-local-rolls-and-heavy-swing", "real-attack-skewer-global-damage-30", "real-attack-skewer-passive-armour-node"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["offence.dps"], "requiredLegality": ["equipment", "passives", "skill"],
+      "reason": "Source requirement rows, known passive point budget/connectivity, and exact attack/support compatibility all resolve through the Companion models."
+    },
+    {
+      "id": "real-legal-spell", "gate": 5,
+      "requiredFixtures": ["real-spell-power-siphon-level-one-deliberation", "real-spell-power-siphon-level-one-at-level-three", "real-spell-power-siphon-level-two"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/phase32-reference-candidate.json",
+      "requiredMetricIds": ["offence.dps"], "requiredLegality": ["equipment", "passives", "skill"],
+      "reason": "Source gem level, support type rule and the Sorceress tree start/budget resolve through the Companion models."
+    },
+    {
+      "id": "manual-import-equivalence", "gate": 2,
+      "requiredFixtures": ["real-attack-skewer-local-rolls-no-support"],
+      "status": "verified", "evidenceType": "pinned-external-reference",
+      "evidenceFile": "reference-driven/manual-import-equivalence.json",
+      "requiredMetricIds": ["offence.averageHit", "offence.dps"],
+      "reason": "The captured raw-roll build equals the adapter's already-rolled imported property form; a high-property inactive second weapon set does not leak into set one."
+    }
+  ],
+  "gates": [
+    { "id": 1, "status": "verified", "coverageIds": ["real-character-progression", "real-campaign-resistance"] },
+    { "id": 2, "status": "verified", "coverageIds": ["real-geared-equipment", "manual-import-equivalence"] },
+    { "id": 3, "status": "verified", "coverageIds": ["real-attack-offence", "real-spell-offence"] },
+    { "id": 4, "status": "verified", "coverageIds": ["real-defensive-hit"] },
+    { "id": 5, "status": "verified", "coverageIds": ["real-spirit-reservation", "real-legal-attack", "real-legal-spell"] },
+    { "id": 6, "status": "verified", "coverageIds": ["real-legal-attack", "real-legal-spell", "real-character-progression", "real-defensive-hit"] }
+  ],
+  "readiness": "bounded-subset-verified",
+  "openGateIds": []
+}

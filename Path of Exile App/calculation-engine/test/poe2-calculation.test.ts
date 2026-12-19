@@ -141,7 +141,7 @@ test('progression, attributes, requirements, accuracy, and evasion share one res
   assert.equal(result.resources.life.value, 196);
   assert.equal(result.resources.mana.value, 84);
   assert.equal(result.requirements[0]?.status, 'met');
-  assert.equal(result.defences.playerAccuracy.value, 102);
+  assert.equal(result.defences.playerAccuracy.value, 96);
   assert.equal(result.defences.playerEvasion.value, 107);
   assert.equal(result.defences.incomingChanceToHit.value, playerHitChance(107, 100));
   assert.equal(result.defences.chanceToEvadeIncomingHit.value, 100 - playerHitChance(107, 100)!);

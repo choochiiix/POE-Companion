@@ -3,8 +3,7 @@ import {weaponSetsFor} from '../weaponSets.ts'
 import type {Build} from '../platform.ts'
 import {type Poe2Modifier,type Poe2CalculationResult} from '../../../../../calculation-engine/poe2/index.ts'
 import {evaluatePoe2} from '../../../../../calculation-engine/poe2/provider.ts'
-import {evaluateBuild} from '../evaluation.ts'
-import {isPoe2MetricAuthoritative} from '../../../../../calculation-engine/poe2/engine.ts'
+import {evaluateBuild,evaluateBuildMetricEligibility} from '../evaluation.ts'
 
 export function issues(build:Build,result:Poe2CalculationResult){
  const set=weaponSetsFor(build).find(s=>s===build.weaponSet)??1
@@ -22,13 +21,15 @@ export function issues(build:Build,result:Poe2CalculationResult){
  })
 }
 type Read=(r:Poe2CalculationResult)=>number|null
-export function sensitivity({input,result}:ReturnType<typeof evaluateBuild>){
+export function sensitivity(evaluation:ReturnType<typeof evaluateBuild>){
+ const {input,result}=evaluation
  function test(metricId:string,stat:Poe2Modifier['stat'],kind:Poe2Modifier['kind'],value:number,label:string,read:Read){
  const source={id:'sandbox',kind:'configuration' as const,modifiers:[{id:'increment',stat,kind,value}]}
  const before=read(result)
  try{
   const changed=evaluatePoe2({...input,sources:[...input.sources,source]}).result
-  const trusted=isPoe2MetricAuthoritative(result,metricId)&&isPoe2MetricAuthoritative(changed,metricId)
+  const trusted=evaluateBuildMetricEligibility(evaluation,metricId).status==='eligible'&&
+   evaluateBuildMetricEligibility({...evaluation,result:changed},metricId).status==='eligible'
   return {label,before,after:trusted?read(changed):null,trusted}
   }catch{return {label,before,after:null,trusted:false}}
  }

@@ -8,6 +8,21 @@ The implemented subset resolves class attributes and level-derived Life/Mana, lo
 
 Imported PoB2 XML or compressed codes are parsed locally as build inputs. Original XML and unresolved mapping information can remain on a build, but imported calculated totals do not enter the TypeScript evaluator or display as current results. `renderer/src/features/poe2/pob2-mapping.ts` is retained only as a pure XML serialization/fixture utility; production calculation does not call it.
 
+## Phase 3.2 reference-driven status
+
+The reference-driven implementation closes all six gates for a deliberately bounded subset. The new
+PoB2 v0.26.0 capture has 29 controlled builds; the independent `evaluateBuild` comparison records 838
+metric comparisons and zero failures, with three incoming-hit probes, nine raw/manual-import pairs,
+and three inactive-weapon-set checks. The verifier also exercises all ten required real-evidence rows,
+positive metric eligibility, and known illegal/unknown build cases. See
+[`PHASE32-REFERENCE-INVESTIGATION.md`](PHASE32-REFERENCE-INVESTIGATION.md) for traced formulas and
+side-by-side intermediate values, and [`PHASE4-READINESS.md`](PHASE4-READINESS.md) for the exact
+supported metric/context and legality allowlists.
+
+The external reference establishes compatibility with the pinned PoB2 revision for those cases. It
+does not establish full game parity. PoB2 capture is an explicit development-only operation; the
+standard regression and application build consume captured evidence offline.
+
 ## Required local checks
 
 Run from the app directory with the installed Node and renderer dependencies:
@@ -20,15 +35,21 @@ node --experimental-strip-types --test calculation-engine/test/poe2-calculation.
 node --experimental-strip-types scripts/compare-poe2-defence.mjs
 ```
 
-The TypeScript comparison is offline and reads only the tracked captured values and the fixture build inputs. It verifies the pinned archive identifier, captured script/runner hashes, each fixture's XML/build hashes and encounter context. It records expected, actual, delta, tolerance, provenance and `match`, `mismatch`, `unavailable`, or `not-comparable` status. The original `whole-build-typescript-report.json` is preserved. Fresh Phase 3 output is in [whole-build-typescript-report-phase3.json](whole-build-typescript-report-phase3.json). It does not feed reference values into production calculations.
+The TypeScript comparison is offline and reads only the tracked captured values and the fixture build inputs. It verifies the pinned archive identifier, captured script/runner hashes, each fixture's XML/build hashes and encounter context. It records expected, actual, delta, tolerance, provenance and `match`, `mismatch`, `unavailable`, or `not-comparable` status. The original `whole-build-typescript-report.json` is preserved. The Phase 3 and Phase 3.2 outputs are [whole-build-typescript-report-phase3.json](whole-build-typescript-report-phase3.json) and [whole-build-typescript-report-phase3.2.json](whole-build-typescript-report-phase3.2.json). It does not feed reference values into production calculations.
 
-Phase 3.1 writes the schema 2 report to [whole-build-typescript-report-phase3.1.json](whole-build-typescript-report-phase3.1.json). It contains engine and ruleset IDs, metric units/semantics, fixture and capture hashes, skill/set/campaign context, diagnostics, values, deltas, tolerances, and reasons. Use `pnpm run poe2:compare-reference -- --output candidate.json` for another report inside this validation directory. It refuses paths outside the directory and protected historical filenames. Tests cover the default destination, option parsing, historical-name protection and path traversal.
+The comparator now writes the schema 2 current report to [whole-build-typescript-report-phase3.2.json](whole-build-typescript-report-phase3.2.json). It contains engine and ruleset IDs, metric units/semantics, fixture and capture hashes, skill/set/campaign context, diagnostics, values, deltas, tolerances, and runtime metric validity. Use `pnpm run poe2:compare-reference -- --output candidate.json` for another report inside this validation directory. It refuses paths outside the directory and protects both Phase 3.1 reports, the Phase 3.2 pre-correction baseline, original TypeScript reports, captured reference and historical native report. Tests cover the default destination, option parsing, protected names and path traversal.
 
-The fresh report retains the Phase 3 classifications: 39 matches, 51 mismatches, 10 Spirit comparisons unavailable, and 160 not comparable. See [phase31-discrepancy-ledger.json](phase31-discrepancy-ledger.json) for all 51 expected/actual rows, the ten Spirit rows, investigation and source evidence. The historical mismatches remain unresolved where fixture context is insufficient; the ledger does not turn contextual guesses into matches.
+The original ten-fixture comparison remains separate from the new controlled cases. Its before/after counts and row-level dispositions are in [phase31-discrepancy-ledger.json](phase31-discrepancy-ledger.json). Missing historical campaign, item, or passive inputs are not repaired by inferring them from reference totals. The new controlled corpus provides equivalent, fully declared builds for the scoped mechanics without overwriting the original capture.
 
-[whole-build-typescript-report-phase3.1-baseline.json](whole-build-typescript-report-phase3.1-baseline.json) preserves the pre-change comparison snapshot for review alongside the fresh schema 2 report. Historical Phase 3 captures and fixtures remain untouched.
+[whole-build-typescript-report-phase3.1-baseline.json](whole-build-typescript-report-phase3.1-baseline.json) is the preserved Phase 3.1 baseline. The separate [Phase 3.2 baseline](whole-build-typescript-report-phase3.2-baseline.json) was generated from the recorded `b057a8178fa4e7f7253af89155b11ccc4f788ead` source archive before applying the Gate 6 fix. Both Phase 3.2 baseline and current report classify 39 matches, 51 mismatches, 10 Spirit values unavailable, and 160 fields not comparable. All historical captures and fixture inputs remain untouched.
 
-`phase31-controlled-corpus.json` and `scripts/verify-poe2-phase31-corpus.mjs` provide the separate repeatable analytical corpus. Each case records its input, expected paths, source/evidence notes, and authority assertions; the corpus defines metric units/semantics and absolute/relative tolerances. `pnpm run poe2:verify-phase31` checks 8 cases and 56 explicit values for progression, explicit rewards and caps, Spirit reservation, nonzero defensive ratings against a physical hit, and synthetic explicit attack/spell input mathematics. Expected values are hand-derived and checked at absolute tolerance `1e-9` (relative tolerance `0`); they are not independent client captures. This provides source-backed formula evidence but does not close the external real-gem offence validation gap.
+`phase31-controlled-corpus.json` and `scripts/verify-poe2-phase31-corpus.mjs` provide the separate repeatable analytical corpus. Each case records its input, expected paths, source/evidence notes, and runtime-completeness assertions; the corpus defines metric units/semantics and absolute/relative tolerances. `pnpm run poe2:verify-phase31` checks 8 cases and 56 explicit values for progression, explicit rewards and caps, Spirit reservation, nonzero defensive ratings against a physical hit, and synthetic explicit attack/spell input mathematics. Expected values are hand-derived and checked at absolute tolerance `1e-9` (relative tolerance `0`); they are not independent client captures.
+
+`phase32-controlled-corpus.json` adds three regressions for unknown Strength/Intelligence reward propagation, restored status after resolving those choices, and independent explicit pool bases. It runs together with the eight inherited cases through `node --experimental-strip-types scripts/verify-poe2-phase32.mjs` (or `pnpm run poe2:verify-phase32`). The current runner passes those 72 synthetic analytical assertions and all ten required real-evidence rows, validates actual `evaluateBuild` values and legality, and exits zero with `BOUNDED-SUBSET-VERIFIED` readiness. Synthetic cases remain separate from the pinned external captures.
+
+The bounded objective registry and typed eligibility API are in `../eligibility.ts`. `isPoe2MetricInputComplete()` reports numerical/runtime completeness only. `evaluatePoe2Phase4Eligibility()` additionally requires the exact registered class/level, skill/support or reservation context, and explicit applicable legality. Existing historical December 19 run notes below describe the earlier open-gate state and are retained only as historical evidence; they are not results of this reference-driven task.
+
+The previous December 19 verification snapshot is retained for historical context: the original comparison classified 39/51/10/160, several server tests and the independence guard were blocked by loopback `EACCES`, and isolated Edge launch failed with `TransactNamedPipe: The pipe has ended (0x6D)`. Those results predate the new 29-build reference corpus. Current fresh checks for this implementation are reported in the project handoff and final task summary.
 
 `compare-poe2-defence.mjs` is an optional development-only analytical reference check. It checks the hashes of two preserved upstream source files and runs 11 isolated armour and attack hit-chance comparisons through the development-only Fengari package. It does not load the full PoB application or use its runtime in the Companion. The PoE1 reference suite remains separate under `calculation-engine/reference/`.
 

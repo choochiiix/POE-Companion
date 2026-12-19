@@ -156,6 +156,7 @@ export interface Poe2CalculationInput {
   /** Explicit already-computed base overrides; absent keys remain source-derived or unknown. */
   readonly pools: Partial<Record<Poe2Pool, number>>;
   readonly resistances?: Partial<Record<Poe2ResistanceType, number>>;
+  /** Explicit campaign penalty applied to Fire, Cold, and Lightning Resistance only. */
   readonly resistancePenalty?: number;
   readonly character?: Poe2CharacterInput;
   /** Explicit permanent reward state; omitted reward IDs remain unknown. */

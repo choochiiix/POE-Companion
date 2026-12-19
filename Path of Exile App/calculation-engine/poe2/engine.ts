@@ -11,6 +11,7 @@ import { collectActiveModifiers, stackModifiers } from './modifiers.ts';
 import { resolveProgression } from './progression.ts';
 import { campaignRewardContributions, campaignSpiritStateKnown, validatePoe2CampaignRewardState,
   unknownCampaignRewardIds } from './campaign.ts';
+import { evaluatePoe2Phase4Eligibility } from './eligibility.ts';
 import type {
   Poe2Attribute,
   Poe2Breakdown,
@@ -269,9 +270,7 @@ function accuracyRating(
   if (base === undefined) return { value: null, reason: 'Player Accuracy needs a known character level and Dexterity or an explicit rating.' };
   const raw = stackModifiers(base, modifiers, modifier => modifier.stat === 'accuracy', 'defence.accuracy-evasion');
   const localWeaponAccuracy = input.skill?.kind === 'attack' ? input.skill.accuracy ?? 0 : 0;
-  let value = Math.max(0, raw.value + localWeaponAccuracy);
-  if (input.enemy?.distanceMeters !== undefined) value = accuracyAtDistance(value, input.enemy.distanceMeters);
-  value = Math.round(value);
+  const value = Math.max(0, Math.round(raw.value + localWeaponAccuracy));
   return {
     value,
     breakdown: {
@@ -282,9 +281,6 @@ function accuracyRating(
           ? 'Explicit caller-supplied Accuracy base' : `${character?.level ?? 0} level + ${dexterity ?? 0} Dexterity, at 6 each`,
         value: base, unit: 'rating' },
         ...(localWeaponAccuracy ? [{ id: 'weapon-local-accuracy', label: 'Selected weapon local Accuracy', value: localWeaponAccuracy, unit: 'rating' }] : []),
-        ...(input.enemy?.distanceMeters !== undefined
-          ? [{ id: 'distance', label: `Distance penalty at ${input.enemy.distanceMeters} m`, value, unit: 'rating' }]
-          : []),
       ],
     },
   };
@@ -302,11 +298,16 @@ function outgoingChanceToHit(
     return { value: null, reason: playerAccuracy.value === null
       ? (playerAccuracy.reason ?? 'Player Accuracy is unavailable.') : 'Target Evasion was not supplied.' };
   }
-  return { value: hitChance(evasion, playerAccuracy.value), breakdown: {
-    base: playerAccuracy.value, increased: 0, more: 1, value: hitChance(evasion, playerAccuracy.value),
+  const effectiveAccuracy = input.enemy?.distanceMeters === undefined
+    ? playerAccuracy.value : accuracyAtDistance(playerAccuracy.value, input.enemy.distanceMeters);
+  const chance = hitChance(evasion, effectiveAccuracy);
+  return { value: chance, breakdown: {
+    base: playerAccuracy.value, increased: 0, more: 1, value: chance,
     contributions: [], ruleId: 'defence.accuracy-evasion',
     components: [
       { id: 'accuracy', label: 'Attacker Accuracy', value: playerAccuracy.value, unit: 'rating' },
+      ...(effectiveAccuracy !== playerAccuracy.value ? [{ id: 'distance-adjusted-accuracy',
+        label: `Accuracy after the ${input.enemy?.distanceMeters} m range penalty`, value: effectiveAccuracy, unit: 'rating' }] : []),
       { id: 'evasion', label: 'Defender Evasion', value: evasion, unit: 'rating' },
     ],
   } };
@@ -361,7 +362,14 @@ function resolveRequirements(
       if (required === undefined || required === 0) continue;
       const current = progression.attributes[attribute].value;
       if (current === null) { reasons.push(`Effective ${attribute} is unavailable.`); continue; }
-      if (current < required) deficits[attribute] = required - current;
+      if (current < required) {
+        const unknownRewards = unknownCampaignRewardIds(input, attribute);
+        if (unknownRewards.length) {
+          reasons.push(`Campaign reward state could change effective ${attribute} for this requirement: ${unknownRewards.join(', ')}.`);
+        } else {
+          deficits[attribute] = required - current;
+        }
+      }
       const withoutItem = (() => {
         const base = input.character?.baseAttributes?.[attribute];
         if (base === undefined) return null;
@@ -453,7 +461,29 @@ function offence(
   if (!skill) return null;
   const damage = {} as Record<Poe2DamageType, { min: number; max: number; average: number; afterResistance: number }>;
   let rawAverageHit = 0;
-  let mitigatedAverageHit = 0;
+  let nonCriticalHitAfterResistance = 0;
+  let criticalHitAfterResistance = 0;
+  const speedStat = skill.kind === 'attack' ? 'attackSpeed' : 'castSpeed';
+  const speed = stackModifiers(0, modifiers, modifier => modifier.stat === speedStat || modifier.stat === 'actionSpeed',
+    'offence.speed-crit');
+  const rate = (1 / skill.baseTime) * (1 + (speed.increased + (skill.baseSpeedModifier ?? 0)) / 100) * speed.more;
+  const criticalMultiplier = Math.max(1, (skill.critMultiplier ?? poe2Rules.baseCriticalMultiplier) + modifiers
+    .filter(modifier => modifier.stat === 'critMultiplier' && modifier.kind === 'BASE')
+    .reduce((sum, modifier) => sum + modifier.value, 0) / 100);
+  const effectiveAccuracy = playerAccuracy.value !== null && input.enemy?.distanceMeters !== undefined
+    ? accuracyAtDistance(playerAccuracy.value, input.enemy.distanceMeters) : playerAccuracy.value;
+  const chanceToHit = skill.kind === 'attack' && effectiveAccuracy !== null && input.enemy?.evasion !== undefined
+    ? hitChance(input.enemy.evasion, effectiveAccuracy)
+    : null;
+  const hitChanceScale = chanceToHit === null ? 1 : chanceToHit / 100;
+  const baseCrit = skill.baseCritChance === undefined ? null : clamp(
+    stackModifiers(skill.baseCritChance, modifiers, modifier => modifier.stat === 'critChance', 'offence.speed-crit').value,
+    poe2Rules.minimumCriticalChance,
+    poe2Rules.maximumCriticalChance,
+  );
+  const criticalChance = baseCrit === null ? null
+    : baseCrit * (skill.kind === 'attack' && chanceToHit !== null ? hitChanceScale : 1);
+  const criticalScale = criticalMultiplier;
   for (const type of poe2DamageTypes) {
     const directBase = skill.damage[type] ?? { min: 0, max: 0 };
     const weaponBase = skill.weaponDamage?.[type];
@@ -469,41 +499,27 @@ function offence(
       modifier.stat === 'spellDamage' && skill.kind === 'spell' ||
       modifier.stat === 'elementalDamage' && type !== 'physical' && type !== 'chaos'
     ));
-    const min = Math.max(0, (baseMin + flat) * (1 + scaling.increased / 100) * scaling.more);
-    const max = Math.max(0, (baseMax + flat) * (1 + scaling.increased / 100) * scaling.more);
+    const scaledMin = Math.max(0, (baseMin + flat) * (1 + scaling.increased / 100) * scaling.more);
+    const scaledMax = Math.max(0, (baseMax + flat) * (1 + scaling.increased / 100) * scaling.more);
+    // PoB2 rounds the final minimum and maximum damage rolls to game integers in calcDamage.
+    const min = Math.floor(scaledMin + 0.5);
+    const max = Math.floor(scaledMax + 0.5);
     const average = (min + max) / 2;
-    const afterResistance = average * enemyResistanceScale(type, input);
+    const resistanceScale = enemyResistanceScale(type, input);
+    const afterResistance = average * resistanceScale;
+    const criticalMin = Math.floor(min * criticalScale + 0.5);
+    const criticalMax = Math.floor(max * criticalScale + 0.5);
+    const criticalAverage = (criticalMin + criticalMax) / 2;
     rawAverageHit += average;
-    mitigatedAverageHit += afterResistance;
+    nonCriticalHitAfterResistance += afterResistance;
+    criticalHitAfterResistance += criticalAverage * resistanceScale;
     damage[type] = { min, max, average, afterResistance };
   }
-
-  const speedStat = skill.kind === 'attack' ? 'attackSpeed' : 'castSpeed';
-  const speed = stackModifiers(0, modifiers, modifier => modifier.stat === speedStat || modifier.stat === 'actionSpeed',
-    'offence.speed-crit');
-  const rate = (1 / skill.baseTime) * (1 + (speed.increased + (skill.baseSpeedModifier ?? 0)) / 100) * speed.more;
-  let criticalChance: number | null = null;
-  let criticalMultiplier: number | null = skill.critMultiplier ?? null;
-  let criticalFactor = 1;
-  if (skill.baseCritChance !== undefined) {
-    const crit = stackModifiers(skill.baseCritChance, modifiers, modifier => modifier.stat === 'critChance',
-      'offence.speed-crit');
-    criticalChance = clamp(crit.value, poe2Rules.minimumCriticalChance, poe2Rules.maximumCriticalChance);
-    const addedCritMultiplier = modifiers
-      .filter(modifier => modifier.stat === 'critMultiplier' && modifier.kind === 'BASE')
-      .reduce((sum, modifier) => sum + modifier.value, 0) / 100;
-    if (criticalMultiplier !== null) {
-      criticalMultiplier = Math.max(1, criticalMultiplier + addedCritMultiplier);
-      criticalFactor = 1 + (criticalChance / 100) * (criticalMultiplier - 1);
-    }
-  }
-  const chanceToHit = skill.kind === 'attack' && playerAccuracy.value !== null && input.enemy?.evasion !== undefined
-    ? hitChance(input.enemy.evasion, playerAccuracy.value)
-    : null;
-  const hitChanceScale = chanceToHit === null ? 1 : chanceToHit / 100;
-  const expectedBeforeHitChance = mitigatedAverageHit * criticalFactor;
-  const averageHit = expectedBeforeHitChance * hitChanceScale;
-  const dpsBeforeHitChance = expectedBeforeHitChance * rate;
+  const criticalWeight = criticalChance === null ? 0 : criticalChance / 100;
+  const expectedLandedHit = nonCriticalHitAfterResistance * (1 - criticalWeight) +
+    criticalHitAfterResistance * criticalWeight;
+  const averageHit = expectedLandedHit * hitChanceScale;
+  const dpsBeforeHitChance = expectedLandedHit * rate;
   return {
     skillId: skill.id,
     ...(skill.name !== undefined ? { skillName: skill.name } : {}),
@@ -535,9 +551,10 @@ function incomingHit(
     const physicalArmourUnknown = type === 'physical' && amount > 0 && armour === null;
     const reduction = type === 'physical' && armour !== null ? armourReduction(armour, amount) / 100 : 0;
     const playerResistance = type === 'physical' ? 0 : resistances[type].effective;
-    const taken = physicalArmourUnknown
+    const rawTaken = physicalArmourUnknown
       ? null
       : amount * (1 - reduction) * (type === 'physical' ? 1 : 1 - playerResistance / 100);
+    const taken = rawTaken === null ? null : Math.round(rawTaken);
     byType[type] = { raw: amount, afterDefences: taken };
     raw += amount;
     if (taken === null) complete = false;
@@ -548,19 +565,20 @@ function incomingHit(
 
 function unsupportedAffectsMetric(effect: string, metricId: string): boolean {
   const text = effect.toLowerCase();
+  const calculationText = text.replace(/\bmovement speed\b/g, '');
   const domains = new Set<string>();
-  if (/\b(life|strength)\b/.test(text)) domains.add('life');
-  if (/\b(mana|intelligence)\b/.test(text)) domains.add('mana');
-  if (/\b(dexterity|accuracy)\b/.test(text)) domains.add('accuracy');
-  if (/\bspirit\b|reservation|persistent/.test(text)) domains.add('spirit');
-  if (/armou?r|defen[cs]e/.test(text)) domains.add('armour');
-  if (/evasion/.test(text)) domains.add('evasion');
-  if (/energy shield|\bes\b/.test(text)) domains.add('energyShield');
-  if (/resistan|\bresist\b/.test(text)) domains.add('resistance');
-  if (/damage|conversion|penetration|projectile|\bskill\b|\bsupport\b|\battack\b|\bspell\b|critical|\bcrit\b|\bhit\b|\bspeed\b/.test(text)) {
+  if (/\b(life|strength)\b/.test(calculationText)) domains.add('life');
+  if (/\b(mana|intelligence)\b/.test(calculationText)) domains.add('mana');
+  if (/\b(dexterity|accuracy)\b/.test(calculationText)) domains.add('accuracy');
+  if (/\bspirit\b|reservation|persistent/.test(calculationText)) domains.add('spirit');
+  if (/armou?r|defen[cs]e/.test(calculationText)) domains.add('armour');
+  if (/evasion/.test(calculationText)) domains.add('evasion');
+  if (/energy shield|\bes\b/.test(calculationText)) domains.add('energyShield');
+  if (/resistan|\bresist\b/.test(calculationText)) domains.add('resistance');
+  if (/damage|conversion|penetration|projectile|\bskill\b|\bsupport\b|\battack\b|\bspell\b|critical|\bcrit\b|\bhit\b|\bspeed\b/.test(calculationText)) {
     domains.add('offence');
   }
-  if (!domains.size) return true;
+  if (!domains.size) return !/\bmovement speed\b/.test(text);
   if (metricId === 'resources.life' || metricId === 'attributes.strength') return domains.has('life');
   if (metricId === 'resources.mana' || metricId === 'attributes.intelligence') return domains.has('mana');
   if (metricId === 'attributes.dexterity' || metricId === 'defences.playerAccuracy') return domains.has('accuracy');
@@ -667,6 +685,18 @@ function metricValidity(
   }
   define('defences.playerAccuracy', defences.playerAccuracy.value,
   campaignReasons('dexterity'));
+  define('defences.playerEvasion', defences.playerEvasion.value);
+  define('defences.outgoingChanceToHit', defences.outgoingChanceToHit.value, [
+    ...campaignReasons('dexterity'),
+    ...(defences.outgoingChanceToHit.value === null
+      ? ['Player Accuracy, target Evasion, and attack distance context are required for an authoritative outgoing chance to hit.'] : []),
+  ]);
+  define('defences.incomingChanceToHit', defences.incomingChanceToHit.value,
+    defences.incomingChanceToHit.value === null
+      ? ['Enemy Accuracy and player Evasion are required for an authoritative incoming chance to hit.'] : []);
+  define('defences.chanceToEvadeIncomingHit', defences.chanceToEvadeIncomingHit.value,
+    defences.chanceToEvadeIncomingHit.value === null
+      ? ['Enemy Accuracy and player Evasion are required for an authoritative incoming chance to evade.'] : []);
   if (input.skill?.kind === 'attack' && offenceResult) {
     const reasons = [...campaignReasons('dexterity')];
     if (offenceResult.chanceToHit === null) reasons.push('Attacker Accuracy and target Evasion are both required for authoritative attack hit DPS.');
@@ -729,7 +759,8 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   };
   const resistances = Object.fromEntries(resistanceTypes.map(type => [
     type,
-    resistance(type, input.resistances?.[type] ?? 0, input.resistancePenalty ?? 0, modifiers),
+    resistance(type, input.resistances?.[type] ?? 0,
+      type === 'chaos' ? 0 : input.resistancePenalty ?? 0, modifiers),
   ])) as Record<Poe2ResistanceType, Poe2ResistanceResult>;
   const playerAccuracy = accuracyRating(input, progression.attributes, modifiers);
   const outgoingChance = outgoingChanceToHit(input, playerAccuracy);
@@ -754,8 +785,6 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   if (input.skill && offenceResult) {
     if (input.skill.baseCritChance === undefined) {
       diagnostics.push({ sourceId: `skill:${input.skill.id}`, effect: 'Base critical chance is unavailable; expected critical damage is not established.' });
-    } else if (input.skill.baseCritChance > 0 && input.skill.critMultiplier === undefined) {
-      diagnostics.push({ sourceId: `skill:${input.skill.id}`, effect: 'Critical damage multiplier is unavailable; expected critical damage is not established.' });
     }
     if (input.skill.kind === 'attack' && input.enemy?.evasion === undefined) {
       diagnostics.push({ sourceId: `skill:${input.skill.id}`, effect: 'Target Evasion is unavailable; attack DPS is not adjusted for hit chance.' });
@@ -810,9 +839,20 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   return completed;
 }
 
-/** True only when a numeric result is safe for an authoritative comparison or constraint. */
-export function isPoe2MetricAuthoritative(result: Poe2CalculationResult, metricId: string): boolean {
+/** True when runtime inputs are complete for an implemented metric; this is not formula validation. */
+export function isPoe2MetricInputComplete(result: Poe2CalculationResult, metricId: string): boolean {
   return result.validity[metricId]?.status === 'verified';
+}
+
+/** True only when runtime inputs, independent numerical evidence, and required legality are established. */
+export function isPoe2MetricAuthoritative(
+  result: Poe2CalculationResult,
+  metricId: string,
+  legality?: Parameters<typeof evaluatePoe2Phase4Eligibility>[0]['legality'],
+  context?: Parameters<typeof evaluatePoe2Phase4Eligibility>[0]['context'],
+): boolean {
+  return evaluatePoe2Phase4Eligibility({ result, metricId,
+    ...(legality ? { legality } : {}), ...(context ? { context } : {}) }).status === 'eligible';
 }
 
 /** Resolves only requirements for preview surfaces that evaluate many candidates. */

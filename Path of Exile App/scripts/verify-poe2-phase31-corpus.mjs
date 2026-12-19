@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calculatePoe2, isPoe2MetricAuthoritative } from '../calculation-engine/poe2/index.ts';
+import { calculatePoe2, isPoe2MetricInputComplete } from '../calculation-engine/poe2/index.ts';
 import { poe2CampaignRewardIds } from '../calculation-engine/poe2/model.ts';
 
 const corpus = JSON.parse(readFileSync(new URL('../calculation-engine/poe2/validation/phase31-controlled-corpus.json', import.meta.url), 'utf8'));
@@ -67,7 +67,7 @@ for (const scenario of corpus.cases) {
     }
   }
   for (const metric of scenario.authoritative ?? []) {
-    assert.equal(isPoe2MetricAuthoritative(first, metric), true, `${scenario.id} ${metric}: authoritative`);
+    assert.equal(isPoe2MetricInputComplete(first, metric), true, `${scenario.id} ${metric}: runtime inputs complete`);
   }
   console.log(`PASS ${scenario.id} · ${Object.keys(scenario.expected).length} values · ${scenario.domain}`);
 }

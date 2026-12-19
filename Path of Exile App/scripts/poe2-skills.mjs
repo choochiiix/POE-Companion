@@ -31,10 +31,13 @@ for (const [, id, body] of lua('Gems').matchAll(/^\t\["([^"]+)"\] = \{([\s\S]*?)
   });
 }
 const requirements = new Map();
+const criticalChances = new Map();
 for (const file of ['act_int', 'act_str', 'act_dex']) {
   for (const [, id, body] of lua(file).matchAll(/^skills\["([^"]+)"\] = \{([\s\S]*?)^\}/gm)) {
     const levels = body.match(/\n\tlevels = \{([\s\S]*?)\n\t\}/)?.[1] || '';
     requirements.set(id, Object.fromEntries([...levels.matchAll(/\[(\d+)\] = \{[^\n]*?levelRequirement = (\d+)/g)]
+      .map(([, level, value]) => [level, Number(value)])));
+    criticalChances.set(id, Object.fromEntries([...levels.matchAll(/\[(\d+)\] = \{[^\n]*?critChance = ([\d.]+)/g)]
       .map(([, level, value]) => [level, Number(value)])));
   }
 }
@@ -88,6 +91,7 @@ function normalizeSkill(id) {
         return {
           level,
           requiredLevel: requirements.get(id)?.[level],
+          baseCritChance: criticalChances.get(id)?.[level],
           damageMultiplier: setLevel.damage_multiplier ?? set.static?.damage_multiplier,
           attackSpeedModifier: skillLevel.attack_speed_multiplier ?? row.static?.attack_speed_multiplier,
           reservations: skillLevel.reservations ?? row.static?.reservations,
@@ -108,7 +112,10 @@ function normalizeSkill(id) {
       const match = line.text.match(/(?:deals?\s+)?([\d,.]+)\s+to\s+([\d,.]+)\s+(physical|fire|cold|lightning|chaos) damage/i);
       if (match) damage[match[3].toLowerCase()] = { min: Number(match[1].replaceAll(',', '')), max: Number(match[2].replaceAll(',', '')) };
     }
-    if (Object.keys(damage).length) levels[level.level] = { damage };
+    if (Object.keys(damage).length) levels[level.level] = {
+      damage,
+      ...(typeof level.baseCritChance === 'number' ? { baseCritChance: level.baseCritChance } : {}),
+    };
   }
   const definition = {
     id: active.id ?? id,

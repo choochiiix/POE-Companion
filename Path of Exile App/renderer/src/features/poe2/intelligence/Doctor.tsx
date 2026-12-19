@@ -3,7 +3,7 @@ import {Button} from '@/components/ui/button'
 import { useMemo, useState } from 'react';
 import type { Build } from '../platform';
 import { evaluateBuild } from '../evaluation';
-import { isPoe2MetricAuthoritative } from '../../../../../calculation-engine/poe2/engine.ts';
+import { evaluateBuildMetricEligibility } from '../evaluation';
 import { useCalculationData, fmt } from '../Comparison';
 import {Upgrades} from './Upgrades'
 import {useLab} from './lab';
@@ -29,8 +29,9 @@ export function Doctor({ build }: { build: Build }) {
     <label>Resistance goal (%) <input className="ui-input" type="number" min={0} max={90} value={resistanceGoal} onChange={event => setResistanceGoal(Math.max(0, Math.min(90, Number(event.target.value) || 0)))} /></label>
     {Object.entries(result.result.resistances).map(([key,r])=>{
       const metricId=`resistances.${key}`;
-      const trusted=isPoe2MetricAuthoritative(result.result,metricId);
-      const reasons=result.result.validity[metricId]?.reasons.join(' ');
+      const eligibility=evaluateBuildMetricEligibility(result,metricId);
+      const trusted=eligibility.status==='eligible';
+      const reasons=eligibility.reasons.join(' ');
       return <div className="experiment-actions" key={key}>{key} · {fmt(r.effective)}% {!trusted?`Partial result · target cannot be verified. ${reasons??''}`:r.effective>=resistanceGoal?'Goal met':resistanceGoal>r.maximum?'Goal exceeds modeled cap':
       <Button size="sm" variant="outline" onClick={()=>sendGoal(key,Math.ceil(resistanceGoal-r.effective))}>Draft +{Math.ceil(resistanceGoal-r.effective)} {key} target</Button>}</div>;
     })}

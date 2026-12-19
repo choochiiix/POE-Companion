@@ -13,7 +13,7 @@ import {assessment} from './constraints'
 import {pathEdits} from './paths'
 import {useLab} from './lab'
 import {reservation} from './reservation'
-import {isPoe2MetricAuthoritative} from '../../../../../calculation-engine/poe2/engine.ts'
+import {evaluateBuildMetricEligibility} from '../evaluation'
 
 type Edit={build:Build,label:string,cost:number}
 type Result=Edit & {gain:number,reasons:string[]}
@@ -61,7 +61,7 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
      try{
        const afterEvaluation=evaluate(edit.build)
        const after=afterEvaluation.result
-       const reasons=assessment(before,after,edit.cost)
+       const reasons=assessment(before,after,edit.cost,beforeEvaluation,afterEvaluation)
        const candidateGroup=Array.isArray(edit.build.poe2Skills)
          ? edit.build.poe2Skills.find(g=>g.selected&&(g.weaponSet??1)===(edit.build.weaponSet??1))
          : undefined
@@ -74,15 +74,14 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
           (before.offence?.chanceToHit===null||after.offence?.chanceToHit===null))
          reasons.push('Attack hit chance is unavailable; a DPS gain cannot be verified.')
        if(!active||!group||!Number.isFinite(group.level)||!Number.isFinite(build.level))reasons.push('Missing skill or level.')
-       if(active?.weaponTypes.length)reasons.push('Verify weapon restrictions.')
-       if(active&&Object.values(active.requirementWeights).some(Boolean))reasons.push('Gem attribute requirements are unverified.')
-       if(edit.label.startsWith('First support'))reasons.push('Support attribute requirements need review.')
        const reserve=reservation(edit.build,skills)
        if(reserve.unknown.length||reserve.used===null||reserve.used>(after.resources.spirit.value??0))reasons.push('Spirit is insufficient or unknown.')
-       if(!isPoe2MetricAuthoritative(after,'reservation.remaining'))
-         reasons.push(`Remaining Spirit is not authoritative: ${after.validity['reservation.remaining']?.reasons.join(' ')||'reward or reservation inputs are unresolved'}`)
+       const reservationEligibility=evaluateBuildMetricEligibility(afterEvaluation,'reservation.remaining')
+       if(reservationEligibility.status!=='eligible')
+         reasons.push(`Remaining Spirit is not eligible: ${reservationEligibility.reasons.join(' ')||'reward or reservation inputs are unresolved'}`)
        reasons.push(...issues(edit.build,after).map(r=>r.text))
-       const gain=isPoe2MetricAuthoritative(before,'offence.dps')&&isPoe2MetricAuthoritative(after,'offence.dps')&&before.offence&&after.offence
+       const gain=evaluateBuildMetricEligibility(beforeEvaluation,'offence.dps').status==='eligible'&&
+         evaluateBuildMetricEligibility(afterEvaluation,'offence.dps').status==='eligible'&&before.offence&&after.offence
         ?after.offence.dps-before.offence.dps:NaN
        show(rows=>[...rows,{...edit,gain,reasons}].sort((a,b)=>a.reasons.length-b.reasons.length||b.gain-a.gain))
      }catch{show(rows=>[...rows,{...edit,gain:0,reasons:['Unavailable calculation']}])}

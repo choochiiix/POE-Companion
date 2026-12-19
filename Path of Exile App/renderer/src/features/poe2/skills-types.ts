@@ -58,6 +58,7 @@ export interface SkillDefinition {
     levels?: Array<{ level: number;
       damage?: Partial<Record<'physical' | 'fire' | 'cold' | 'lightning' | 'chaos', { min: number; max: number }>>;
       damageEffectiveness?: number;
+      baseCritChance?: number;
     }>;
     unsupported?: string[];
   };

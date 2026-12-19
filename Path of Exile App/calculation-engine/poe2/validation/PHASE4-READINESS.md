@@ -1,26 +1,88 @@
 # Phase 4 calculation input contract
 
-Status: **not ready for general optimization**. The evaluator exposes typed, per-metric validity, and selected analytical cases pass. Critical external evidence is incomplete: historical Life, Mana, resistance and Armour differences remain unresolved; no real attack and spell scenario has a complete independent captured comparison; and some target-patch formulas still rely on community guidance or earlier patch notes. Phase 4 must not interpret a numeric subtotal as a verified objective.
+Status: **bounded subset verified** against pinned PoB2 v0.26.0 numerical results. This is evidence of
+reference compatibility for the inputs below, not full game parity or unrestricted optimizer readiness.
+The exact metric and class/level/skill/reservation allowlists are enforced by
+[`eligibility.ts`](../eligibility.ts); applicable item, tree, skill, and reservation legality is derived
+by the renderer's build models. Unknown and illegal results remain blocked.
 
-## Metrics available to a constrained optimizer
+## Phase 3.2 reference-driven result
 
-| Objective or constraint | Required inputs | Required engine gate | Semantics and exclusions |
+The verifier passes all six gates and ten required real-evidence rows. The separate reference-driven
+report contains 29 controlled `evaluateBuild` inputs and 838 metric comparisons with zero failures,
+plus three incoming-hit probes, nine raw/manual-import equivalence comparisons, and three inactive-set
+checks. Reference values were captured before the production formula corrections. The candidate report
+records expected, actual, delta, units, tolerances, input and source hashes, and resolved context.
+
+Pinned source: PoB2 `v0.26.0`, commit `3d6df1a6600976d50131baa5698e606f31e51db5`, archive SHA-256
+`7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8`. Game data remains RePoE
+`1.0.0.2.8` / `5fd57bd592f1d08a9768e3283aa14ba7fbc71511`, and tree data GGG `1.0.0` /
+`73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`. PoB2 is an explicit development reference only; normal
+calculation, tests, and builds use the Companion's TypeScript engine and captured values.
+
+| Gate | Status | Captured evidence |
+| --- | --- | --- |
+| 1. Progression, Life, Mana, resistance | Verified | Ranger levels 1/2/80/100; Warrior 1/80; Sorceress 1; single-reward deltas and the explicit −60 penalty case. |
+| 2. Equipment and modifiers | Verified | Physical/fire/cold/lightning/chaos local rolls; global damage and passive variants; nonzero defences; raw versus already-rolled import and inactive weapon-set checks. |
+| 3. Real attack and spell | Verified | Skewer part 1 at gem levels 1/2, with no support and Heavy Swing; Power Siphon part 1 at levels 1/2, with no support and Deliberation. Captured damage, rate, critical, hit chance where applicable, and DPS. |
+| 4. Defence and hit chance | Verified | Warrior level 10 gear: 79 Armour, 25 Evasion, 19 Energy Shield; physical hits of 100 and 1000, a fire hit of 100, and directional hit chances. |
+| 5. Legality and Spirit | Verified | Legal attack/spell/support configurations and Warrior level 50 Herald of Ash level 1: 100 capacity, 30 reserved, 70 remaining. Illegal and unknown requirement, tree, support, and over-reservation cases are rejected or remain unknown. |
+| 6. Metric validity and eligibility | Verified | `evaluateBuild` real cases establish numerical eligibility only after per-metric validity, exact context and applicable equipment/passive/skill/reservation legality pass. |
+
+The verifier also checks 59 inherited/new synthetic numeric assertions and 68 real metric/legality
+eligibility assertions. These support regression coverage; they do not substitute for the captured
+external values.
+
+## Supported optimizer input scope
+
+The registry exposes the following metrics only within their registered captured contexts:
+
+- Attributes: Strength, Dexterity, Intelligence; Life and Mana.
+- Equipment and defence: Spirit, Armour, Evasion, Energy Shield; fire/cold/lightning/chaos resistance;
+  player Accuracy, outgoing chance to hit, incoming chance to hit, and chance to evade an incoming hit.
+- Reservation: capacity, used, and remaining Spirit.
+- Offence: average hit and single repeating-hit DPS; incoming hit after supported defences.
+
+Class/level pairs are compared exactly, never as independent class and level lists. Character progression
+evidence covers Ranger 1/2/80/100, Warrior 1/80, and Sorceress 1. The captured offence configurations
+cover Warrior 1/3 with Skewer part 1 and Sorceress 1/3 with Power Siphon part 1. Defence is limited to
+the captured Warrior level 10 context; the equipment Armour scope also includes the captured Warrior
+level 3 attack variants. Resistance evidence covers explicit penalties 0 and −60 only. Reservation
+capacity/use/remaining covers Warrior level 50 with exactly Herald of Ash level 1 and no support.
+
+Supported offence candidates must retain the exact captured skill, part and permitted link set:
+
+| Skill | Part | Supported links | Core exclusions |
 | --- | --- | --- | --- |
-| Maximum Life | Released class/base, level, attributes, explicit state for every applicable Life/attribute reward, supported Life modifiers, legal equipped sources | `resources.life` is `verified`; applicable gear and tree legality checks pass | Rounded maximum pool. Does not establish current Life or recovery. |
-| Maximum Mana | Released class/base, level, Intelligence, explicit state for each applicable Mana/attribute reward, supported Mana modifiers | `resources.mana` is `verified`; applicable legality checks pass | Rounded maximum pool; no unmodeled reservations or cost effects. |
-| Capped resistance | Explicit item/passive sources, explicit campaign penalty, selected reward states, known maximum resistance modifiers | `resistances.<type>` is `verified`; same penalty/reward context on both candidates | Effective percentage points after the 75% default and supported max-resistance cap. |
-| Armour rating | Exact equipped item bases and local/global modifier separation, active set | `resources.armour` is `verified`; equipment requirements are met | Rating only. It is not a mitigation objective without a specified incoming physical hit. |
-| Physical hit after Armour | Verified Armour, explicit physical hit size, supported source legality | `incomingHit.afterDefences` is `verified`; explicit hit case is identical across candidates | Per landed physical hit. Excludes avoidance, conversion, guard, ES routing and recovery. |
-| Energy Shield rating | Exact item bases, local values and supported global modifiers | `resources.energyShield` is `verified`; applicable item requirements pass | Pool size only; no routing, recharge or recovery. |
-| Evasion rating | Exact item bases and supported modifiers | `resources.evasion` is `verified`; applicable item requirements pass | Rating only; monster Accuracy must be supplied for incoming hit chance. |
-| Remaining Spirit | Known explicit Spirit reward/base state, every enabled persistent group in active set, exact levels and supported linked reservation effects | `reservation.remaining` is `verified`; no unresolved reservation or over-reservation | Maximum Spirit less known persistent reservations. Unknown reward state keeps remaining and over-cap status unavailable. |
-| Supported attack hit DPS | Exact selected attack gem/part/level, resolved active weapon and damage effectiveness, local/global damage and speed, crit chance/multiplier, player Accuracy, target Evasion/distance, relevant target resistances | `offence.dps` is `verified`; selected skill legality and all relevant sources are resolved; encounter/weapon set/skill part match | Single repeating supported hit DPS after expected criticals and outgoing hit chance. No conversion, penetration, ailments, DoT, multiple hits, triggers or conditional delivery. |
-| Supported spell hit DPS | Exact selected spell gem/part/level, supported damage and speed modifiers, crit inputs, relevant target resistances | `offence.dps` is `verified`; selected skill legality and all relevant sources are resolved; encounter/skill part match | Single repeating spell hit DPS after supported resistance and expected criticals. |
+| `Metadata/Items/Gems/SkillGemSkewer` | 1 | none; `Metadata/Items/Gems/SupportGemHeavySwing` | No conversion, penetration, ailments, DoT, multiple hits, triggers, or conditional delivery. |
+| `Metadata/Items/Gems/SkillGemPowerSiphon` | 1 | none; `Metadata/Items/Gem/SupportGemDeliberation` | Same single-hit scope; no unsupported projectile or conditional effect. |
 
-Consumers should call `isPoe2MetricAuthoritative(result, metricId)` and `comparisonGate(...).canCompareMetric(metricId)` for numeric comparisons. The optimizer must separately reject failed or unknown applicable equipment, skill and passive legality and reservation constraints. Both candidate calculations need the same relevant encounter, active set, selected skill/part and metric semantics. Never substitute `result.status === 'supported-subset'` for a requested metric gate.
+Both offence metrics require the same supported class/level pair, weapon set, selected skill/part,
+support set, target Evasion/distance and target resistances across candidates. Accuracy, critical
+chance/multiplier, local weapon rolls, and all materially relevant source requirements must be known.
+Only normalized explicit `BASE`, `INC`, and `MORE` modifiers and the locally resolved item properties
+covered by the registered data are eligible. Candidate item, passive, or gem-level changes must also
+pass the exact legality models. Unsupported effects, imported point-budget guesses, missing source
+records, and a context outside an allowlist yield `unknown` or `rejected`; a numeric subtotal is not an
+eligibility result.
 
-## Current evidence boundary
+`evaluatePoe2Phase4Eligibility()` is the central gate. `validity[metricId].status === 'verified'` means
+only that runtime inputs are complete. A real comparison must also supply the relevant class/level,
+skill/support or reservation context, explicit applicable legality, and matching comparison context.
+Do not interpret this registry as general authorization to rank every supported metric across arbitrary
+builds; Phase 4 search itself is not implemented here.
 
-The controlled corpus uses hand-derived synthetic inputs. It verifies class progression arithmetic, explicit reward contribution/capping, an explicit Spirit reservation, nonzero Armour/Evasion/Energy Shield values, one Armour hit, and one synthetic attack and spell calculation. The independent external corpus has ten old fixtures but excludes 16 offence/attribute fields per fixture and still has 51 mismatches and ten unavailable Spirit results. It contains no equivalent controlled real-gem attack/spell capture.
+## Evidence and exclusions
 
-The metrics above describe the narrow intended input contract, not a declaration that every listed objective is generally Phase 4-ready. Until the critical external/source evidence and historical discrepancies are resolved, use the verified gate only for narrowly validated scenarios; do not enable general automatic candidate ranking on Life, resistance, Armour-derived survivability or hit DPS.
+The source-backed investigation and intermediate-value tables are in
+[`PHASE32-REFERENCE-INVESTIGATION.md`](PHASE32-REFERENCE-INVESTIGATION.md). The new expected values and
+comparison results are in [`reference-driven/phase32-reference-candidate.json`](reference-driven/phase32-reference-candidate.json)
+and [`whole-build-typescript-report-phase3.2-reference-driven.json`](whole-build-typescript-report-phase3.2-reference-driven.json).
+The historical ten-fixture comparison remains independently visible in
+[`phase31-discrepancy-ledger.json`](phase31-discrepancy-ledger.json); it is not replaced by the new
+controlled corpus. See [`README.md`](README.md) for verification commands and evidence provenance.
+
+PoB2 agreement establishes only compatibility with the pinned reference for the enumerated subset.
+Game-client confirmation was not captured. Unsupported conversion, penetration, exposure, ailments,
+DoT, recovery, minions, triggers, avoidance, block, deflection, damage shifting, guard, Energy Shield
+routing, Ward, complex uniques, and unnormalized item/socket/support effects remain outside this contract.

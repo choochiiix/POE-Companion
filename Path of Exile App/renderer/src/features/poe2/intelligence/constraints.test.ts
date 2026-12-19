@@ -21,8 +21,12 @@ function result(overrides: { life?: number | null; resistance?: number; dps?: nu
   } as unknown as Poe2CalculationResult;
 }
 
-test('accepts legal, bounded hit DPS improvement', () => {
-  assert.deepEqual(assessment(result({ dps: 100 }), result({ dps: 110 }), 5), []);
+test('blocks ranking when synthetic numeric results lack registered evidence and legality', () => {
+  const reasons = assessment(result({ dps: 100 }), result({ dps: 110 }), 5);
+  assert.ok(reasons.some(reason => reason.includes('Baseline hit DPS is not eligible')));
+  assert.ok(reasons.some(reason => reason.includes('Candidate hit DPS is not eligible')));
+  assert.ok(reasons.some(reason => reason.includes('Life is not eligible')));
+  assert.ok(reasons.some(reason => reason.includes('equipment legality is not established')));
 });
 
 test('rejects invalid and unknown passive costs', () => {

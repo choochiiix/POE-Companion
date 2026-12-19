@@ -98,10 +98,16 @@ export function unknownCampaignRewardIds(input: Poe2CalculationInput, metric: st
     case 'strength': return unknownIds(rewards, [], [['act4.ngamahu.strength', 'act4.ngamahu.fire-resistance']]);
     case 'dexterity': return unknownIds(rewards, [], [['act4.tawhoa.dexterity', 'act4.tawhoa.lightning-resistance']]);
     case 'intelligence': return unknownIds(rewards, [], [['act4.tasalio.intelligence', 'act4.tasalio.cold-resistance']]);
-    case 'life': return unknownIds(rewards, [
-      'act1.candlemass.life', 'act5.mysterious-vial.life', 'endgame.medved.life-mana',
-    ]);
-    case 'mana': return unknownIds(rewards, ['act4.hinekora.mana', 'endgame.medved.life-mana']);
+    case 'life': return [
+      ...unknownIds(rewards, [
+        'act1.candlemass.life', 'act5.mysterious-vial.life', 'endgame.medved.life-mana',
+      ]),
+      ...(input.pools.life === undefined ? unknownCampaignRewardIds(input, 'strength') : []),
+    ];
+    case 'mana': return [
+      ...unknownIds(rewards, ['act4.hinekora.mana', 'endgame.medved.life-mana']),
+      ...(input.pools.mana === undefined ? unknownCampaignRewardIds(input, 'intelligence') : []),
+    ];
     case 'spirit': return unknownIds(rewards, [
       'act1.king-in-mists.spirit', 'act3.ignagduk.spirit', 'act5.heart-of-the-blight.spirit', 'endgame.uhtred.spirit',
     ]);

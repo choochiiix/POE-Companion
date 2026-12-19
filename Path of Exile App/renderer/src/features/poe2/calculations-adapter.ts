@@ -119,12 +119,12 @@ function makeModifier(id: string, stat: Poe2Stat, kind: 'BASE' | 'INC' | 'MORE',
 
 /** Translate only simple, unambiguous source lines; everything else is reported. */
 export function parsePoe2StatLine(text: string, id: string): Poe2Modifier[] {
-  const line = text.trim().replace(/[.,;]+$/, '').replace(/\s+/g, ' ');
+  const line = text.trim().replace(/\[([^\]|]+)\]/g, '$1').replace(/[.,;]+$/, '').replace(/\s+/g, ' ');
   const value = '([+-]?\\d+(?:\\.\\d+)?)';
-  const flat = line.match(new RegExp(`^${value}\\s+(?:to\\s+)?(Maximum )?(Life|Mana|Spirit|Energy Shield|Armour|Armor|Evasion|Ward|Strength|Dexterity|Intelligence)$`, 'i'));
+  const flat = line.match(new RegExp(`^${value}\\s+(?:to\\s+)?(Maximum )?(Life|Mana|Spirit|Energy Shield|Armour|Armor|Evasion|Ward|Strength|Dexterity|Intelligence|Accuracy Rating)$`, 'i'));
   if (flat) {
     const key = flat[3]!.toLowerCase().replaceAll(' ', '');
-    const stat = normalizeStat(key === 'energyshield' ? 'energyShield' : key);
+    const stat = normalizeStat(key === 'energyshield' ? 'energyShield' : key === 'accuracyrating' ? 'accuracy' : key);
     return stat ? [makeModifier(id, stat, 'BASE', Number(flat[1]))] : [];
   }
 
@@ -144,11 +144,14 @@ export function parsePoe2StatLine(text: string, id: string): Poe2Modifier[] {
     return stat ? [makeModifier(id, stat, 'BASE', Number(resistance[1]))] : [];
   }
 
-  const increase = line.match(new RegExp(`^${value}%\\s+(increased|more)\\s+(.+)$`, 'i'));
+  const increase = line.match(new RegExp(`^${value}%\\s+(increased|reduced|more|less)\\s+(.+)$`, 'i'));
   if (!increase) return [];
-  const kind = increase[2]!.toLowerCase() === 'more' ? 'MORE' : 'INC';
+  const direction = increase[2]!.toLowerCase();
+  const kind = direction === 'more' || direction === 'less' ? 'MORE' : 'INC';
+  const amount = Number(increase[1]);
+  const modifierValue = direction === 'less' || direction === 'reduced' ? -Math.abs(amount) : amount;
   const description = increase[3]!.toLowerCase().replace(/^maximum /, '').replace(/\s+$/, '');
-  if (description === 'global physical damage') return [{ ...makeModifier(id, 'physicalDamage', kind, Number(increase[1])), scope: 'global' }];
+  if (description === 'global physical damage') return [{ ...makeModifier(id, 'physicalDamage', kind, modifierValue), scope: 'global' }];
   // Match the complete clause so conditional damage and recovery never inflate global totals.
   const simple: Record<string, Poe2Stat[]> = {
     life: ['life'], mana: ['mana'], spirit: ['spirit'], 'energy shield': ['energyShield'],
@@ -160,11 +163,12 @@ export function parsePoe2StatLine(text: string, id: string): Poe2Modifier[] {
     'critical strike chance': ['critChance'], 'accuracy rating': ['accuracy'],
     damage: ['damage'], 'attack damage': ['attackDamage'], 'spell damage': ['spellDamage'],
     'elemental damage': ['elementalDamage'], 'physical damage': ['physicalDamage'],
+    'melee physical damage': ['physicalDamage'],
     'fire damage': ['fireDamage'], 'cold damage': ['coldDamage'],
     'lightning damage': ['lightningDamage'], 'chaos damage': ['chaosDamage'],
   };
   const candidates = Object.hasOwn(simple, description) ? simple[description]! : [];
-  return candidates.map((stat, index) => makeModifier(`${id}:${index}`, stat, kind, Number(increase[1])));
+  return candidates.map((stat, index) => makeModifier(`${id}:${index}`, stat, kind, modifierValue));
 }
 
 function normalizedModifiers(value: unknown, sourceId: string, unsupported: string[]): Poe2Modifier[] {
@@ -445,13 +449,13 @@ function requirementsForBuild(
     const levelRow = Array.isArray(set?.levels)
       ? set!.levels.map(record).find(row => row?.level === level) : undefined;
     const weights = record(gem?.requirementWeights) ?? {};
-    const attributeRequirementsKnown = !(['strength', 'dexterity', 'intelligence'] as const)
-      .some(attribute => (finite(weights[attribute]) ?? 0) > 0);
+    const activeRequiredAttributes = gemAttributeRequirements(weights, finite(record(levelRow)?.requiredLevel), false);
     gemRequirements.push({
       sourceId: `skill-group:${stringValue(group.groupId) ?? index}`,
       kind: 'active-gem', itemId: skillId, slot: 'active-gem', weaponSet: activeWeaponSet,
       ...(finite(record(levelRow)?.requiredLevel) !== undefined ? { requiredLevel: finite(record(levelRow)?.requiredLevel) } : {}),
-      requirementsKnown: Boolean(gem && levelRow && attributeRequirementsKnown),
+      ...(activeRequiredAttributes ? { requiredAttributes: activeRequiredAttributes } : {}),
+      requirementsKnown: Boolean(gem && levelRow && activeRequiredAttributes),
     });
     const supportIds = Array.isArray(group.supports) ? group.supports.filter((value): value is string => typeof value === 'string') : [];
     const metadata = record(group.supportMetadata) ?? {};
@@ -467,18 +471,46 @@ function requirementsForBuild(
       const supportLevelRow = Array.isArray(supportSet?.levels)
         ? supportSet!.levels.map(record).find(row => row?.level === supportLevel) : undefined;
       const supportWeights = record(support?.requirementWeights) ?? {};
-      const supportAttributesKnown = !(['strength', 'dexterity', 'intelligence'] as const)
-        .some(attribute => (finite(supportWeights[attribute]) ?? 0) > 0);
+      const supportRequiredAttributes = gemAttributeRequirements(
+        supportWeights, finite(record(supportLevelRow)?.requiredLevel), true,
+      );
       gemRequirements.push({
         sourceId: `support:${supportId}:${stringValue(group.groupId) ?? index}`,
         kind: 'support-gem', itemId: supportId, slot: 'support-gem', weaponSet: activeWeaponSet,
         ...(finite(record(supportLevelRow)?.requiredLevel) !== undefined
           ? { requiredLevel: finite(record(supportLevelRow)?.requiredLevel) } : {}),
-        requirementsKnown: Boolean(support && supportLevelRow && supportAttributesKnown),
+        ...(supportRequiredAttributes ? { requiredAttributes: supportRequiredAttributes } : {}),
+        requirementsKnown: Boolean(support && supportLevelRow && supportRequiredAttributes),
       });
     }
   }
   return [...gearRequirements, ...gemRequirements];
+}
+
+/**
+ * Pinned PoB2's in-game gem requirement equation maps gem attribute weights and the level row's
+ * required character level to exact attribute thresholds. Support gems have no attribute reqs.
+ */
+function gemAttributeRequirements(
+  weights: JsonRecord,
+  requiredLevel: number | undefined,
+  isSupport: boolean,
+): Poe2ItemRequirementInput['requiredAttributes'] | undefined {
+  if (isSupport) return { strength: 0, dexterity: 0, intelligence: 0 };
+  if (requiredLevel === undefined) return undefined;
+  const result: NonNullable<Poe2ItemRequirementInput['requiredAttributes']> = {};
+  for (const attribute of ['strength', 'dexterity', 'intelligence'] as const) {
+    const weight = finite(weights[attribute]);
+    if (weight === undefined || weight < 0 || weight > 100) return undefined;
+    if (weight === 0) {
+      result[attribute] = 0;
+      continue;
+    }
+    const raw = (5 + (requiredLevel - 3) * 1.7) * (weight / 100) ** 0.9;
+    const requirement = Math.floor(raw + 0.5) + 4;
+    result[attribute] = requirement < 8 ? 0 : requirement;
+  }
+  return result;
 }
 
 /** Runs the canonical requirement stage for one preview item without recalculating offence/defence. */
@@ -553,11 +585,21 @@ function addItemSource(
       stat: (pool === 'energy_shield' ? 'energyShield' : pool) as Poe2Pool, kind: 'INC', value: stat.value,
     }));
   }));
+  const textualLocalPoolRolls = itemLines.flatMap(line => {
+    const match = line.text.match(/^(\d+(?:\.\d+)?)% increased (Armour|Armor|Evasion(?: Rating)?|Energy Shield)$/i);
+    if (!match) return [];
+    const label = match[2]!.toLowerCase();
+    const stat = label.includes('armour') || label === 'armor' ? 'armour'
+      : label.startsWith('evasion') ? 'evasion' : 'energyShield';
+    return [{ stat, kind: 'INC' as const, value: Number(match[1]) }];
+  });
   const localPoolModifiers = modifiers.filter(modifier =>
     ['armour', 'evasion', 'energyShield'].includes(modifier.stat) && modifier.scope !== 'global' &&
-    !structuredLocalPoolRolls.some(row => row.stat === modifier.stat && row.kind === modifier.kind && row.value === modifier.value));
+    !structuredLocalPoolRolls.some(row => row.stat === modifier.stat && row.kind === modifier.kind && row.value === modifier.value) &&
+    !textualLocalPoolRolls.some(row => row.stat === modifier.stat && row.kind === modifier.kind && row.value === modifier.value));
   const localLines = itemLines.filter(line => line.stats?.some(stat => /^local_(?:armour|evasion|energy_shield|physical|fire|cold|lightning|chaos)/.test(stat.id)) ||
-    /^(?:Adds \d+ to \d+ (?:Physical|Fire|Cold|Lightning|Chaos) Damage|\d+% increased (?:Armour|Armor|Evasion|Energy Shield|Physical Damage))$/i.test(line.text));
+    /^(?:Adds \d+ to \d+ (?:Physical|Fire|Cold|Lightning|Chaos) Damage|\d+% increased (?:Armour|Armor|Evasion|Energy Shield|Physical Damage))$/i.test(line.text) ||
+    (weaponItem && /^\+\d+(?:\.\d+)? to Accuracy Rating$/i.test(line.text)));
   const resolved = resolvePoe2Item({
     sourceId,
     slot: sourceId.split(':').at(-1) ?? 'unknown',
@@ -733,11 +775,19 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   });
   if (Object.keys(resolved.damage).length) profile.damage = resolved.damage;
   const attackTimeMs = numberFrom(source, ['attackTimeMs', 'attack_time', 'attackTime']);
+  const importedAttackRate = numberFrom(source, ['attackRate', 'attacksPerSecond', 'baseAttackRate']);
   const resolvedLocalModifiers = [...itemLocalModifiers, ...resolved.modifiers];
   const localSpeed = resolvedLocalModifiers.filter(modifier => modifier.stat === 'attackSpeed' && modifier.kind !== 'BASE');
   const speedFactor = alreadyRolled ? 1 : applyLocalModifiers(1, localSpeed);
-  if (attackTimeMs !== undefined && attackTimeMs > 0 && speedFactor > 0) {
-    profile.baseTime = (attackTimeMs > 20 ? attackTimeMs / 1000 : attackTimeMs) / speedFactor;
+  if (alreadyRolled && importedAttackRate !== undefined && importedAttackRate > 0) {
+    profile.baseTime = 1 / (Math.round(importedAttackRate * 100) / 100);
+  } else if (attackTimeMs !== undefined && attackTimeMs > 0 && speedFactor > 0) {
+    // RePoE stores displayed attack time in rounded milliseconds; recover the
+    // game's two-decimal base attack rate before applying local weapon speed.
+    const displayedSeconds = attackTimeMs > 20 ? attackTimeMs / 1000 : attackTimeMs;
+    const baseRate = Math.round((1 / displayedSeconds) * 100) / 100;
+    const localAttackRate = Math.round(baseRate * speedFactor * 100) / 100;
+    profile.baseTime = 1 / localAttackRate;
   }
   const critRaw = numberFrom(source, ['baseCritChancePercent', 'baseCritChance', 'criticalStrikeChance', 'critical_strike_chance', 'critChance']);
   const baseCrit = source.critical_strike_chance === critRaw && critRaw !== undefined && critRaw > 100 ? critRaw / 100 : critRaw;
@@ -746,7 +796,11 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   if (crit !== undefined && crit >= 0 && crit <= 100) profile.baseCritChance = crit;
   const accuracy = numberFrom(source, ['accuracy', 'baseAccuracy']);
   const accuracyMods = resolvedLocalModifiers.filter(modifier => modifier.stat === 'accuracy');
-  const resolvedAccuracy = accuracy === undefined ? undefined : alreadyRolled ? accuracy : applyLocalModifiers(accuracy, accuracyMods);
+  const localFlatAccuracy = accuracyMods.filter(modifier => modifier.kind === 'BASE')
+    .reduce((sum, modifier) => sum + modifier.value, 0);
+  const resolvedAccuracy = accuracy === undefined
+    ? localFlatAccuracy || undefined
+    : alreadyRolled ? accuracy : applyLocalModifiers(accuracy, accuracyMods);
   if (resolvedAccuracy !== undefined && resolvedAccuracy >= 0) profile.accuracy = resolvedAccuracy;
   return profile;
 }
@@ -898,6 +952,11 @@ function adaptSkills(
     : [];
   const roots = dataRows(data?.skills, ['gems']);
   const activeGem = roots.find(row => row.id === id);
+  const activeSkillDefinitions = Array.isArray(activeGem?.skillDefinitions)
+    ? activeGem!.skillDefinitions.map(record).filter((row): row is JsonRecord => Boolean(row)) : [];
+  const activeDefinition = activeSkillDefinitions.find(row => row.primary === true) ?? activeSkillDefinitions[0];
+  const types = Array.isArray(activeDefinition?.types)
+    ? activeDefinition!.types.filter((type): type is string => typeof type === 'string') : [];
   for (const supportId of supportIds) {
     const metadata = record(record(selected.supportMetadata)?.[supportId]);
     if (metadata?.enabled === false) continue;
@@ -939,13 +998,27 @@ function adaptSkills(
       unsupported.push(`Support ${stringValue(support.name) ?? supportId} level ${metadata.level} is absent from its pinned stat set.`);
       continue;
     }
-    const supportLines = Array.isArray(supportLevel.statLines) ? supportLevel.statLines : [];
+    const staticLines = Array.isArray(supportSet?.staticLines) ? supportSet.staticLines : [];
+    const levelLines = Array.isArray(supportLevel.statLines) ? supportLevel.statLines : [];
+    const supportLines = [...staticLines, ...levelLines];
     const supportMods = supportLines.flatMap((lineValue, index) => {
       const text = stringValue(record(lineValue)?.text);
       if (!text) return [];
+      // Movement speed changes travel time in the world, not hit damage or
+      // activation rate in this single-hit offence model.
+      if (/\bMovement Speed\b/i.test(text)) return [];
       const effect = text.replace(/^Supported Skills\s+(?:deal|have)\s+/i, '');
-      return parsePoe2StatLine(effect, `support:${supportId}:level:${metadata.level}:${index}`)
-        .map(modifier => ({ ...modifier, skillId: id }));
+      // PoB2 distinguishes support compatibility from modifier flags. The
+      // Heavy Swing support is link-compatible with Skewer, but its
+      // ModFlag.Melee physical bonus does not affect the Travel hit; its
+      // Attack speed penalty still applies to attacks.
+      if (/\bMelee Physical Damage\b/i.test(effect) && types.includes('Travel')) return [];
+      const parsed = parsePoe2StatLine(effect, `support:${supportId}:level:${metadata.level}:${index}`);
+      if (!parsed.length) {
+        unsupported.push(`${stringValue(support.name) ?? supportId}: unresolved supported effect: ${text.replace(/\s+/g, ' ').trim()}`);
+        return [];
+      }
+      return parsed.map(modifier => ({ ...modifier, skillId: id }));
     });
     if (supportMods.length) addSource(sources, `support:${supportId}`, 'skill', supportMods, []);
     else unsupported.push(`Support ${stringValue(support.name) ?? supportId} level ${metadata.level} has no normalized supported hit effect.`);

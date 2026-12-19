@@ -1,5 +1,23 @@
 # Current handoff — December 19, 2026
 
+## PoE2 Phase 3.2 - December 19, 2026
+
+Phase 3.2 now has a **verified bounded subset** against the pinned PoB2 v0.26.0 development reference. This verifies the enumerated inputs only; it does not establish full game parity or general optimizer readiness. Production calculations remain in the Companion's independent TypeScript engine. No PoB runtime/provider, worker, sidecar, endpoint, or fallback was added.
+
+The new controlled corpus covers 29 `evaluateBuild` inputs and 838 metric comparisons with zero failures, plus three incoming-hit probes, nine raw/manual-import equivalence comparisons, and three inactive-weapon-set checks. Its capture records 10 real evidence rows, source/input/tool hashes, units, semantics, resolved context, tolerances, and expected/actual/delta values. The Phase 3.2 verifier passes all six evidence gates, checks 59 analytical numeric assertions and 68 real metric/legality assertions, and exercises rejected/unknown cases. See the [reference investigation](../calculation-engine/poe2/validation/PHASE32-REFERENCE-INVESTIGATION.md) for source-backed equations and intermediates.
+
+Production corrections cover local item-roll interpretation and rounding, hit chance, attack speed and DPS rounding, damage/critical semantics, modifier pooling, support applicability, item defence rounding, and metric-specific requirement handling. Phase 4 eligibility now checks exact captured class/level pairs, skill parts and links, resistance penalty, reservation setup, and applicable equipment/passive/skill/reservation legality. A default character identity is taken from the same normalized calculation input, so eligibility diagnostics use the actual displayed class and level. Unknown inputs and unsupported mechanics remain blocked. See the [Phase 4 readiness contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md).
+
+The preserved historical ten-fixture comparison is reported separately: 40 matches, 50 mismatches, 10 Spirit comparisons unavailable, and 160 not comparable. One previously mismatching alternate-weapon-set Armour value now matches because its captured passive contributes 20 Armour. The remaining historical differences stay documented in the [discrepancy ledger](../calculation-engine/poe2/validation/phase31-discrepancy-ledger.json); this update does not overwrite the original Phase 3 report or capture. The new reference-driven and historical-current reports are separate artifacts.
+
+Fresh acceptance checks for this task:
+
+- App TypeScript checks and renderer TypeScript check passed; the Vite production build passed and rebuilt the tracked bundle (2,077 modules; existing source-map, `use client`, and large-chunk notices remain).
+- Full app tests passed 225/225, calculation tests 91/91, and recursive PoE2 renderer tests 120/120. The Phase 3.1 corpus passed 8/8. The Phase 3.2 reference verifier passed all gates and captured comparisons; strict source manifest covered 3,391 files without missing inputs/outputs, hash, metadata, or record errors. The crafting audit passed; the PoE1 pinned release reference matched 190/190.
+- The original captured reference SHA-256 remains `12A9D187BE58150559DDEA03A927FD008C1958EE2DA99014413F25786D3D0D16`; the Phase 3.2 baseline report SHA-256 is `F395B768950244F08A648E15250F82C00BF9D589E7E180CA7D544F24EA76BDAB`. The fresh PoB2 recapture matched the preserved capture byte for byte and did not replace it.
+- The isolated preview smoke check displayed the Character and Items views, produced no browser console errors, and had no horizontal overflow at 390 px. The automated Edge workflow could not launch Edge (`TransactNamedPipe: The pipe has been ended (0x6D)`), so the remaining scripted browser workflows were not verified.
+- `npm`/`pnpm` wrappers are unavailable in this shell; equivalent local Node, TypeScript, and Vite entry points were used. No installer or release artifact was built.
+
 ## PoE2 Phase 3.1 — December 19, 2026
 
 Phase 3.1 implementation is **partial; not ready for general Phase 4 optimization**. The production calculator remains the independent Companion TypeScript engine. No PoB runtime/provider, worker, sidecar, endpoint, or fallback was added. The tracked historical reports and captures remain byte-for-byte unchanged.

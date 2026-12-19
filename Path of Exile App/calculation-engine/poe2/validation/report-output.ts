@@ -4,6 +4,9 @@ import path from 'node:path';
 const protectedReportNames = new Set([
   'whole-build-typescript-report.json',
   'whole-build-typescript-report-phase3.json',
+  'whole-build-typescript-report-phase3.1-baseline.json',
+  'whole-build-typescript-report-phase3.1.json',
+  'whole-build-typescript-report-phase3.2-baseline.json',
   'whole-build-reference.json',
   'whole-build-report.json',
 ]);
@@ -24,7 +27,7 @@ export function resolvePoe2ReportDestination(args: readonly string[], validation
 
   const requested = outputIndex !== -1 ? options[1]
     : inlineOutput ? inlineOutput.slice('--output='.length)
-      : 'whole-build-typescript-report-phase3.1.json';
+      : 'whole-build-typescript-report-phase3.2.json';
   if (!requested) throw new Error('Report output path must not be empty.');
 
   const directory = realpathSync(validationDirectory);

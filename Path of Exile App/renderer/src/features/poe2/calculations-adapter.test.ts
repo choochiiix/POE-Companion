@@ -63,6 +63,10 @@ test('PoE2 stat lines respect resource, elemental and conditional scopes', () =>
     ['fireResistance', 'coldResistance', 'lightningResistance']);
   assert.deepEqual(stats('10% increased Attack and Cast Speed'), ['attackSpeed', 'castSpeed']);
   assert.deepEqual(stats('15% increased Critical Hit Chance'), ['critChance']);
+  assert.deepEqual(parsePoe2StatLine('35% more Melee Physical Damage', 'fixture')
+    .map(row => [row.stat, row.kind, row.value]), [['physicalDamage', 'MORE', 35]]);
+  assert.deepEqual(parsePoe2StatLine('10% less Attack Speed', 'fixture')
+    .map(row => [row.stat, row.kind, row.value]), [['attackSpeed', 'MORE', -10]]);
   for (const line of ['20% increased Life Recovery Rate', '10% increased Mana Cost',
     '45% more Spell Damage while moving', '10% increased Fire Damage taken']) {
     assert.deepEqual(stats(line), []);
@@ -181,6 +185,47 @@ test('weapon-local attack speed, critical chance, and accuracy resolve before pl
   assert.equal(input.skill?.baseCritChance, 6);
   assert.equal(input.skill?.accuracy, 60);
   assert.equal(input.sources.find(source => source.id === 'weapon-set-1:main-hand')?.modifiers.length, 0);
+});
+
+test('text-only real weapon rolls resolve locally and supported static hit modifiers apply to the selected skill', () => {
+  const data = {
+    characters: characterData,
+    items: { bases: [{ id: 'shortsword', name: 'Shortsword', itemClass: 'One Hand Sword',
+      allowedSlots: ['main-hand', 'off-hand'], requirements: { level: 1, strength: 0, dexterity: 0, intelligence: 0 },
+      baseStats: { physical_damage_min: 6, physical_damage_max: 9, attack_time: 645, critical_strike_chance: 500 } }] },
+    skills: {
+      skillTypes: ['Attack', 'Hit', 'Melee', 'Physical'],
+      gems: [
+        { id: 'skewer', name: 'Skewer', kind: 'active', gemType: 'active', requirementWeights: { strength: 0, dexterity: 0, intelligence: 0 },
+          skillDefinitions: [{ id: 'Skewer', primary: true, types: ['Attack', 'Hit', 'Melee', 'Physical'],
+            statSets: [{ id: 'SkewerPlayer', levels: [{ level: 1, requiredLevel: 0, damageMultiplier: 90,
+              attackSpeedModifier: -30, statLines: [] }] }] }] },
+        { id: 'heavy-swing', name: 'Heavy Swing', kind: 'support', gemType: 'support', requirementWeights: { strength: 0, dexterity: 0, intelligence: 0 },
+          skillDefinitions: [{ id: 'SupportMeleePhysicalDamagePlayer', supportRules: { allowedTypes: ['Melee'], excludedTypes: null,
+            addedTypes: null, supportsGemsOnly: false, costMultiplier: 100 }, statSets: [{
+            staticLines: [{ text: 'Supported Skills deal 35% more Melee Physical Damage' },
+              { text: 'Supported Skills have 10% less Attack Speed' }], levels: [{ level: 1, statLines: [] }],
+          }] }] },
+      ],
+    },
+  };
+  const input = adaptPoe2Build({ className: 'Warrior', level: 10,
+    weaponSets: { '1': { 'main-hand': { itemId: 'shortsword', baseId: 'shortsword', explicit: [
+      'Adds 2 to 5 Physical Damage', 'Adds 2 to 5 Fire Damage',
+      '49% increased Physical Damage', '7% increased Attack Speed', '16% increased Critical Hit Chance',
+    ] } } },
+    poe2Skills: [{ groupId: 'skewer', skillId: 'skewer', name: 'Skewer', level: 1, selected: true,
+      weaponSet: 1, supports: ['heavy-swing'], supportMetadata: { 'heavy-swing': { level: 1, verified: true } } }],
+  }, data);
+  assert.deepEqual(input.skill?.weaponDamage?.physical, { min: 12, max: 21 });
+  assert.deepEqual(input.skill?.weaponDamage?.fire, { min: 2, max: 5 });
+  assert.equal(input.skill?.baseTime, 1 / 1.66);
+  assert.equal(input.skill?.baseCritChance, 5.8);
+  const supportModifiers = input.sources.find(source => source.id === 'support:heavy-swing')?.modifiers ?? [];
+  assert.deepEqual(supportModifiers.map(modifier => [modifier.stat, modifier.kind, modifier.value, modifier.skillId]), [
+    ['physicalDamage', 'MORE', 35, 'skewer'], ['attackSpeed', 'MORE', -10, 'skewer'],
+  ]);
+  assert.equal(input.sources.find(source => source.id === 'skill:skewer')?.unsupported?.length ?? 0, 0);
 });
 
 test('armour local rolls resolve once before character-wide modifiers are applied', () => {

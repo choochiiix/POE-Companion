@@ -15,12 +15,12 @@ test('model deltas distinguish missing, zero and percentage points',()=>{
  assert.deepEqual(shift(0,100),{delta:100,relative:null})
  assert.deepEqual(shift(75,61,true),{delta:-14,relative:null})
 })
-test('physical hit sweep uses pinned armour fixture and separate temporary increments',()=>{
+test('physical hit sweep keeps synthetic armour outputs provisional until real evidence is registered',()=>{
  const b=Object.freeze({baseStats:Object.freeze({armour:1000,life:300,coldResistance:75})})
  const ev=evaluateBuild(b,{})
  const points=sweep(ev,'physical',100)
- assert.equal(points[9].taken,50)
- assert.ok(points.every((p,i)=>!i||p.reduction<=points[i-1].reduction))
+ assert.equal(points[9].taken,null)
+ assert.ok(points.every(p=>p.trusted===false&&p.taken===null&&p.reduction===null))
  assert.throws(()=>sweep(ev,'physical',0))
  assert.equal(sweep(evaluateBuild({},{}),'physical',1)[0].taken,null)
  const changes=sensitivity(ev)

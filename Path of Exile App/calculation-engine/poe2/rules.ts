@@ -28,6 +28,21 @@ const characterSource = {
   pathOrUrl: 'data-sources/poe2/character/characters.json',
   revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8',
 } as const;
+const pob2ProgressionSource = {
+  label: 'Pinned PoB2 v0.26.0 character calculation source (development reference)',
+  pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcSetup.lua:960-983; src/Modules/CalcPerform.lua:701-718; src/Modules/CalcDefence.lua:87-96; src/Data/Misc.lua:292-295',
+  revision: '3d6df1a6600976d50131baa5698e606f31e51db5 · archive SHA-256 7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8',
+} as const;
+const pob2OffenceSource = {
+  label: 'Pinned PoB2 v0.26.0 offence and hit calculation source (development reference)',
+  pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcOffence.lua:182-222,2881-2937,4058-4062,4817-4833; src/Modules/CalcDefence.lua:37-69,442-459; src/Modules/CalcSetup.lua:978-983; src/Classes/Item.lua:2682-2683; src/Data/Bases/sword.lua:16-23; src/Data/Misc.lua:292-297,334-338',
+  revision: '3d6df1a6600976d50131baa5698e606f31e51db5 · archive SHA-256 7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8',
+} as const;
+const pob2GemRequirementSource = {
+  label: 'Pinned PoB2 v0.26.0 in-game gem requirement rule (development reference)',
+  pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcTools.lua:152-159; src/Modules/CalcSetup.lua:2262-2264; src/Data/Gems.lua',
+  revision: '3d6df1a6600976d50131baa5698e606f31e51db5 · archive SHA-256 7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8',
+} as const;
 const communityLife = {
   label: 'Mobalytics Life Explained',
   pathOrUrl: 'https://mobalytics.gg/poe-2/guides/life',
@@ -75,7 +90,7 @@ const campaignSpiritSource = {
 } as const;
 
 export const poe2RuleRegistry = Object.freeze({
-  version: 1,
+  version: 4,
   targetPatch: 'poe2-1.0.0-hotfix9' as const,
   rules: Object.freeze([
     {
@@ -114,13 +129,13 @@ export const poe2RuleRegistry = Object.freeze({
     {
       id: 'progression.life', mechanic: 'Maximum Life progression',
       targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'class-life-level-strength-v1',
-      formula: 'class base Life + 12 × character level + 2 × effective Strength.',
+      formula: 'class base Life + 12 × character level + 2 × effective Strength, then apply supported Life modifiers.',
       inputs: ['Class baseStats.life', 'Level (1–100)', 'Effective Strength'], outputs: ['Maximum Life (points)'],
       order: 'Derive attributes first; add level and Strength components; then apply Life modifiers.',
       limits: 'No quest Life rewards are inferred. Explicit caller pool values override the derived base. Final value rounds to nearest integer.',
-      source: [characterSource, communityLife], status: 'patch-aligned-community',
-      limitation: 'Campaign rewards are not represented by class data; captured comparison defaults include unresolved permanent-reward context.',
-      tests: ['PoE2 progression: level and Strength boundaries; Life scaling'],
+      source: [characterSource, pob2ProgressionSource, communityLife], status: 'conditional',
+      limitation: 'Matches pinned PoB2 with explicit reward state. This is reference compatibility, not independent game-client confirmation; unknown reward states remain unavailable for authoritative use.',
+      tests: ['PoE2 progression: level and Strength boundaries; Life scaling', 'Phase 3.2 controlled PoB2 progression and reward captures'],
     },
     {
       id: 'progression.mana', mechanic: 'Maximum Mana progression',
@@ -129,9 +144,9 @@ export const poe2RuleRegistry = Object.freeze({
       inputs: ['Class baseStats.mana', 'Level (1–100)', 'Effective Intelligence'], outputs: ['Maximum Mana (points)'],
       order: 'Derive attributes first; add level and Intelligence components; then apply Mana modifiers.',
       limits: 'No quest Mana rewards are inferred. Explicit caller pool values override the derived base. Final value rounds to nearest integer.',
-      source: [characterSource, communityMana], status: 'patch-aligned-community',
-      limitation: 'Campaign rewards are not represented by class data; captured comparison defaults include unresolved permanent-reward context.',
-      tests: ['PoE2 progression: level and Intelligence boundaries; Mana scaling'],
+      source: [characterSource, pob2ProgressionSource, communityMana], status: 'conditional',
+      limitation: 'Matches pinned PoB2 with explicit reward state. This is reference compatibility, not independent game-client confirmation; unknown reward states remain unavailable for authoritative use.',
+      tests: ['PoE2 progression: level and Intelligence boundaries; Mana scaling', 'Phase 3.2 controlled PoB2 progression and reward captures'],
     },
     {
       id: 'resources.spirit-capacity', mechanic: 'Spirit capacity',
@@ -172,21 +187,21 @@ export const poe2RuleRegistry = Object.freeze({
     {
       id: 'resistance.player', mechanic: 'Player resistances', targetPatch: 'poe2-1.0.0-hotfix9',
       formulaId: 'resistance-flat-penalty-cap-v1',
-      formula: 'effective = clamp(base + flat contributions + campaign penalty, minimum, maximum).',
+      formula: 'Elemental effective = clamp(base + flat contributions + supplied campaign penalty, minimum, maximum); Chaos receives no elemental campaign penalty.',
       inputs: ['Explicit base resistance', 'Flat percentage-point modifiers', 'Campaign penalty'],
       outputs: ['Uncapped/effective resistance and damage-taken factor'],
       order: 'Sum flat resistance, add supplied penalty, then cap.',
       limits: 'Base maximum 75%; modeled hard maximum 90%; minimum −200%. Quest rewards are not inferred.',
-      source: [communityResistance], status: 'patch-aligned-community',
-      limitation: 'Captured builds do not identify individual quest state. Their +10 point gaps cannot establish a missing reward and remain unresolved until equivalent inputs are available.',
-      tests: ['PoE2 defence: caps, penalties, negative values, missing bases'],
+      source: [pob2ProgressionSource, communityResistance], status: 'conditional',
+      limitation: 'Controlled captures verify explicit elemental penalty and reward arithmetic against pinned PoB2; Chaos is independent of the elemental campaign penalty. Historical reward states remain unrecoverable unless separately identified.',
+      tests: ['PoE2 defence: caps, penalties, negative values, missing bases', 'Phase 3.2 controlled PoB2 resistance and penalty capture'],
     },
     {
       id: 'defence.armour-hit', mechanic: 'Armour against physical hits', targetPatch: 'poe2-1.0.0-hotfix9',
       formulaId: 'armour-hit-size-v1',
-      formula: 'reduction (%) = clamp(100 × armour / (armour + 10 × physical hit), 0, 90).',
+      formula: 'reduction (%) = clamp(100 × armour / (armour + 10 × physical hit), 0, 90); taken hit damage = round(raw hit × (1 − reduction fraction)).',
       inputs: ['Resolved armour rating', 'Physical hit size'], outputs: ['Physical hit reduction (%)'],
-      order: 'For each hit, apply Armour before resistance; no flat hit reduction.',
+      order: 'For each hit, calculate the size-dependent Armour fraction, apply supported resistance/taken factors, then round the resulting damage to an integer.',
       limits: 'Physical hits only unless an explicit separately verified modifier is modeled.',
       source: [communityArmour], status: 'patch-aligned-community',
       limitation: 'Damage shifting and special Armour application are out of scope.',
@@ -195,25 +210,25 @@ export const poe2RuleRegistry = Object.freeze({
     {
       id: 'defence.accuracy-evasion', mechanic: 'Player attack hit chance against monsters', targetPatch: 'poe2-1.0.0-hotfix9',
       formulaId: 'accuracy-evasion-hit-v1',
-      formula: 'chance to hit (%) = clamp(round(125 × accuracy / (accuracy + 0.3 × evasion)), 5, 100).',
+      formula: 'Displayed Accuracy = round(6 × (character level − 1) + 6 × effective Dexterity + supported flat sources). For attacks, floor displayed Accuracy × the 2–9 m range multiplier for hit evaluation, then Chance to Hit (%) = clamp(round(125 × effectiveAccuracy / (effectiveAccuracy + 0.3 × evasion)), 5, 100).',
       inputs: ['Player level/Dexterity or explicit Accuracy', 'Monster Evasion rating'],
       outputs: ['Outgoing player attack chance to hit'],
-      order: 'Resolve rating and applicable modifiers before comparing attacker and defender.',
-      limits: 'Player base rating is 6 × level + 6 × Dexterity; optional distance penalty is applied only when supplied.',
-      source: [communityAccuracy, communityAttributes], status: 'patch-aligned-community',
-      limitation: 'Community source predates Hotfix 9; monster evasion and enemy level curves must be supplied explicitly.',
-      tests: ['PoE2 defence: monster hit chance boundaries and distance'],
+      order: 'Resolve and expose the unpenalized player Accuracy first; apply range falloff only to the attack-vs-target hit chance.',
+      limits: 'Player base rating uses the 6-per-level progression from levels after level 1 plus 6 × Dexterity; raw Accuracy remains separately visible, and range affects attack hit chance only when a distance is supplied.',
+      source: [pob2OffenceSource, communityAttributes], status: 'conditional',
+      limitation: 'The level/Dexterity terms, distance falloff, hit formula and attack critical confirmation match controlled pinned PoB2 captures. Target Evasion and distance must be supplied explicitly; this is reference compatibility, not game-client confirmation.',
+      tests: ['PoE2 defence: monster hit chance boundaries and distance', 'Phase 3.2 controlled PoB2 Accuracy progression and attribute reward captures'],
     },
     {
       id: 'defence.player-evasion', mechanic: 'Player Evasion and monster hit chance against players',
       targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'player-evasion-hit-v1',
-      formula: 'Player base Evasion is 7 with no level scaling. Monster chance to hit a player (%) = 100 × (1 − 0.95 × player Evasion / (player Evasion + 4 × monster Accuracy)); result naturally ranges from 5% to 100%.',
+      formula: 'Player base Evasion is 7 with no level scaling. Monster chance to hit a player (%) = clamp(round(100 × (1 − 0.95 × player Evasion / (player Evasion + 4 × monster Accuracy))), 5, 100).',
       inputs: ['Explicit monster Accuracy', 'Player Evasion from the 7-point base plus supported equipment/modifiers'],
       outputs: ['Incoming chance to hit and complementary chance to evade (%)'],
       order: 'Resolve player Evasion, then apply the player/minion-specific attacker formula.',
       limits: 'A zero/zero rating pair has an undefined denominator and remains unavailable; no monster level curve is inferred.',
-      source: [officialPlayerEvasion], status: 'conditional',
-      limitation: 'The official 0.3.1 notes precede the pinned 1.0 Hotfix 9 target; the rule is retained because no later pinned change is present, but patch-specific confirmation remains open.',
+      source: [pob2OffenceSource, officialPlayerEvasion], status: 'conditional',
+      limitation: 'The rounded directional hit formula matches the pinned reference; the official 0.3.1 notes precede the pinned 1.0 Hotfix 9 target.',
       tests: ['PoE2 defence: player base Evasion, level independence, directional formula, zero denominator'],
     },
     {
@@ -239,27 +254,39 @@ export const poe2RuleRegistry = Object.freeze({
       tests: ['PoE2 skills: exact level and missing row behavior'],
     },
     {
+      id: 'skills.attribute-requirements', mechanic: 'Gem attribute requirements',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'gem-attribute-requirement-v1',
+      formula: 'For an active gem with weight w > 0 and level-row required character level L, req = round((5 + (L − 3) × 1.7) × (w / 100)^0.9) + 4; values below 8 become 0. Supports have no attribute requirements.',
+      inputs: ['Exact gem identity and pinned attribute weights', 'Selected level-row required character level', 'Active/support gem kind'],
+      outputs: ['Exact Strength, Dexterity, and Intelligence thresholds'],
+      order: 'Resolve the exact gem stat set and level; derive each weighted attribute threshold before requirement legality.',
+      limits: 'Missing exact level or attribute weights remain unknown. This models the pinned 1.0 target reference rule only.',
+      source: [pob2GemRequirementSource], status: 'conditional',
+      limitation: 'The in-game formula is directly implemented and source-pinned to the development reference; no upstream code runs in production.',
+      tests: ['Renderer adapter: gem requirement thresholds and support requirements'],
+    },
+    {
       id: 'offence.hit-damage', mechanic: 'Supported attack/spell hit damage', targetPatch: 'poe2-1.0.0-hotfix9',
       formulaId: 'five-type-hit-damage-v1',
-      formula: 'Base plus supported flat additions, summed increased/reduced, then independent more/less factors per damage type.',
+      formula: 'Resolve integer item-local weapon ranges first; apply skill effectiveness to weapon and added damage, then supported flat additions, summed increased/reduced and independent more/less factors. Round final minimum and maximum hit rolls to the nearest game integer before resistance.',
       inputs: ['Exact gem level/stat-set values', 'Resolved weapon profile for attacks', 'Eligible skill modifiers'],
       outputs: ['Physical, Fire, Cold, Lightning, and Chaos ranges'],
-      order: 'Resolve skill/base damage, add applicable flat damage, then apply eligible modifiers per type.',
+      order: 'Resolve and round local item ranges, apply skill base effectiveness, add applicable global flat damage, apply eligible increased/more modifiers, round final hit endpoints, then apply target resistance.',
       limits: 'Conversion, penetration, ailments, projectile multiplicity, and repeated secondary hits are out of scope.',
-      source: [{ label: 'Pinned RePoE skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
-      status: 'conditional', limitation: 'Damage effectiveness and support lines are included only when exact normalized fields exist.',
+      source: [{ label: 'Pinned RePoE skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }, pob2OffenceSource],
+      status: 'conditional', limitation: 'Damage effectiveness and support lines are included only when exact normalized fields exist; conversion and damage-over-time are excluded.',
       tests: ['PoE2 offence: all types, attack/spell, scopes, support eligibility'],
     },
     {
       id: 'offence.speed-crit', mechanic: 'Activation rate and critical expectation', targetPatch: 'poe2-1.0.0-hotfix9',
       formulaId: 'activation-critical-v1',
-      formula: 'rate = 1 / base activation seconds × supported speed factors; expected hit includes critical chance × excess critical multiplier.',
-      inputs: ['Source activation time', 'Resolved weapon attack time', 'Eligible speed/crit modifiers'],
-      outputs: ['Rate, hit range, and supported expected single-target hit DPS'],
-      order: 'Resolve local weapon timing first; then global speed; apply critical and hit chance to expected hit.',
-      limits: 'No action-rate cap, multistrike, triggers, or unsupported base critical multiplier is invented.',
-      source: [{ label: 'Pinned RePoE skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
-      status: 'conditional', limitation: 'Critical damage semantics and some support effects remain conditional on explicit source fields.',
+      formula: 'Round the item base attack rate × local item speed factor to two decimals, then apply the exact skill attack-speed multiplier and supported global speed factors. Base critical damage is 2× (default +100% critical damage bonus). Expected landed damage weights separately rounded non-critical and critical hit ranges; attacks make a second accuracy check on critical rolls, so effective critical chance = modified critical chance × attack hit chance. AverageDamage and DPS then include attack hit chance.',
+      inputs: ['Source activation time', 'Resolved weapon attack time', 'Eligible speed/crit modifiers', 'Attack target Evasion and distance'],
+      outputs: ['Rate, rounded hit ranges, effective critical chance, expected damage per activation, and single-target hit DPS'],
+      order: 'Round the local weapon rate before skill speed, resolve and round local weapon damage before skill effectiveness, apply supported global modifiers, round each final damage endpoint, apply enemy resistance, apply crit probability and the attack critical accuracy check, then apply hit chance and activation rate.',
+      limits: 'No action-rate cap, multistrike, triggers, conversion, or unsupported conditional effect is modeled.',
+      source: [pob2OffenceSource],
+      status: 'conditional', limitation: 'Reference semantics are mapped to the actual selected-hand output; attacks require explicit target Evasion and distance.',
       tests: ['PoE2 offence: speed, critical chance/multiplier boundaries'],
     },
     {
@@ -273,6 +300,18 @@ export const poe2RuleRegistry = Object.freeze({
       source: [{ label: 'Pinned RePoE gem/skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
       status: 'conditional', limitation: 'Reservation rounding and unsourced support effects remain explicit diagnostics.',
       tests: ['PoE2 reservation: active groups, sets, zero, over-reservation, unknown supports'],
+    },
+    {
+      id: 'validity.phase4-objective-eligibility', mechanic: 'Phase 4 metric evidence and legality gate',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'runtime-evidence-legality-context-gate-v1',
+      formula: 'eligible only when runtime inputs are complete, the registered metric scope has qualifying independent numerical evidence, all applicable legality domains pass, and comparison context matches.',
+      inputs: ['Per-metric runtime validity', 'Registered real-input numerical evidence', 'Applicable equipment/passive/skill/reservation legality', 'Matching comparison context'],
+      outputs: ['eligible, rejected, or unknown per-metric outcome'],
+      order: 'Resolve runtime validity first, then evidence scope and applicable legality, then pairwise comparison context.',
+      limits: 'Only the exact captured classes, levels, skill/support configurations, encounter scope, and evidence types registered in eligibility.ts qualify. Synthetic analytical cases do not qualify a metric.',
+      source: [{ label: 'Phase 3.2 metric-scope registry', pathOrUrl: 'calculation-engine/poe2/eligibility.ts', revision: 'Phase 3.2' }],
+      status: 'conditional', limitation: 'Pinned PoB2 evidence establishes reference compatibility only for the registered bounded subset; unknown or illegal applicable build state remains ineligible.',
+      tests: ['PoE2 Phase 3.2: runtime completeness remains separate from bounded evidence, exact context, and legality eligibility'],
     },
   ] satisfies readonly Poe2RuleRecord[]),
 });
@@ -299,6 +338,7 @@ export const poe2Rules = Object.freeze({
   maximumHitChance: 100,
   minimumCriticalChance: 0,
   maximumCriticalChance: 100,
+  baseCriticalMultiplier: 2,
   maximumPlayerAccuracyPenalty: 90,
   noAccuracyPenaltyDistanceMeters: 2,
   maximumAccuracyPenaltyDistanceMeters: 9,
@@ -318,7 +358,8 @@ export function deriveBaseMana(baseMana: number, level: number, intelligence: nu
 }
 
 export function deriveBaseAccuracy(level: number, dexterity: number): number {
-  return poe2Rules.accuracyPerLevel * level + poe2Rules.accuracyPerDexterity * dexterity;
+  return poe2Rules.accuracyPerLevel * Math.max(0, level - 1) +
+    poe2Rules.accuracyPerDexterity * dexterity;
 }
 
 /** Applies the documented player distance penalty only when the distance is explicit. */
@@ -367,5 +408,6 @@ export function playerHitChance(playerEvasion: number, attackerAccuracy: number)
   }
   const denominator = playerEvasion + 4 * attackerAccuracy;
   if (denominator === 0) return null;
-  return 100 * (1 - 0.95 * playerEvasion / denominator);
+  return clamp(Math.round(100 * (1 - 0.95 * playerEvasion / denominator)),
+    poe2Rules.minimumHitChance, poe2Rules.maximumHitChance);
 }

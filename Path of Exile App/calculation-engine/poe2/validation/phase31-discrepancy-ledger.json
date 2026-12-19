@@ -80,7 +80,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 42,
+      "phase32CurrentDelta": -23,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl1:Mana",
@@ -100,7 +104,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 48,
+      "phase32CurrentDelta": -2,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl1:FireResist",
@@ -120,7 +128,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl1:ColdResist",
@@ -140,7 +152,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl1:LightningResist",
@@ -160,7 +176,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl80:Life",
@@ -180,7 +200,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 990,
+      "phase32CurrentDelta": -71,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl80:Mana",
@@ -200,7 +224,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 364,
+      "phase32CurrentDelta": -18,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl80:FireResist",
@@ -220,7 +248,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl80:ColdResist",
@@ -240,7 +272,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl80:LightningResist",
@@ -260,7 +296,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "physical-attack:Life",
@@ -280,7 +320,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 706,
+      "phase32CurrentDelta": -56,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "physical-attack:Mana",
@@ -300,7 +344,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 264,
+      "phase32CurrentDelta": -13,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "physical-attack:FireResist",
@@ -320,7 +368,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "physical-attack:ColdResist",
@@ -340,7 +392,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "physical-attack:LightningResist",
@@ -360,7 +416,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell:Life",
@@ -380,7 +440,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 690,
+      "phase32CurrentDelta": -56,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell:Mana",
@@ -400,7 +464,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 280,
+      "phase32CurrentDelta": -14,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell:FireResist",
@@ -420,7 +488,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell:ColdResist",
@@ -440,7 +512,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell:LightningResist",
@@ -460,7 +536,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "reservation:Life",
@@ -480,7 +560,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 706,
+      "phase32CurrentDelta": -56,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "reservation:Mana",
@@ -500,7 +584,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 264,
+      "phase32CurrentDelta": -13,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "reservation:FireResist",
@@ -520,7 +608,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "reservation:ColdResist",
@@ -540,7 +632,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "reservation:LightningResist",
@@ -560,7 +656,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets:Life",
@@ -580,7 +680,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 706,
+      "phase32CurrentDelta": -56,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets:Mana",
@@ -600,7 +704,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 264,
+      "phase32CurrentDelta": -13,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets:FireResist",
@@ -620,7 +728,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets:ColdResist",
@@ -640,7 +752,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets:LightningResist",
@@ -660,7 +776,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets-alt:Life",
@@ -680,7 +800,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 706,
+      "phase32CurrentDelta": -56,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets-alt:Mana",
@@ -700,7 +824,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 264,
+      "phase32CurrentDelta": -13,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets-alt:Armour",
@@ -720,8 +848,12 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json",
         "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"
       ],
-      "fixOrUnresolvedContext": "Armour item aggregation and per-hit hand case are tested. Historical 20/458 differences remain unresolved; no inferred Armour or reference totals were introduced.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "fixOrUnresolvedContext": "The current adapter resolves passive node 38646 line 0 as a 20-point Armour contribution, matching this historical row. The imported fixtures remain 458 Armour low because their contributing source is not recoverable from the preserved inputs.",
+      "finalResult": "Phase 3.2 baseline mismatch (0 vs 20) → current comparator match (20 vs 20); imported 458-point Armour gaps remain unresolved.",
+      "phase32CurrentStatus": "match",
+      "phase32CurrentActual": 20,
+      "phase32CurrentDelta": 0,
+      "phase32Disposition": "Historical mismatch is now a match in the current comparator; see the recorded source contribution."
     },
     {
       "id": "weapon-sets-alt:FireResist",
@@ -741,7 +873,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets-alt:ColdResist",
@@ -761,7 +897,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets-alt:LightningResist",
@@ -781,7 +921,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-complete:Life",
@@ -801,7 +945,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 1561,
+      "phase32CurrentDelta": -99,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-complete:Mana",
@@ -821,7 +969,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 364,
+      "phase32CurrentDelta": -18,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-complete:Armour",
@@ -842,7 +994,11 @@
         "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"
       ],
       "fixOrUnresolvedContext": "Armour item aggregation and per-hit hand case are tested. Historical 20/458 differences remain unresolved; no inferred Armour or reference totals were introduced.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 641,
+      "phase32CurrentDelta": -219,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-complete:FireResist",
@@ -862,7 +1018,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 58,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-complete:LightningResist",
@@ -882,7 +1042,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 36,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-edited:Life",
@@ -902,7 +1066,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 1591,
+      "phase32CurrentDelta": -101,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-edited:Mana",
@@ -922,7 +1090,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 364,
+      "phase32CurrentDelta": -18,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-edited:Armour",
@@ -943,7 +1115,11 @@
         "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"
       ],
       "fixOrUnresolvedContext": "Armour item aggregation and per-hit hand case are tested. Historical 20/458 differences remain unresolved; no inferred Armour or reference totals were introduced.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 641,
+      "phase32CurrentDelta": -219,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-edited:FireResist",
@@ -963,7 +1139,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 58,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-edited:LightningResist",
@@ -983,7 +1163,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 36,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell-edited:Life",
@@ -1003,7 +1187,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 690,
+      "phase32CurrentDelta": -56,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell-edited:Mana",
@@ -1023,7 +1211,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 280,
+      "phase32CurrentDelta": -14,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell-edited:FireResist",
@@ -1043,7 +1235,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell-edited:ColdResist",
@@ -1063,7 +1259,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell-edited:LightningResist",
@@ -1083,7 +1283,11 @@
         "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
       ],
       "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
-      "finalResult": "unresolved historical discrepancy; retained in current report"
+      "finalResult": "unresolved historical discrepancy; retained in current report",
+      "phase32CurrentStatus": "mismatch",
+      "phase32CurrentActual": 0,
+      "phase32CurrentDelta": -10,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl1:Spirit",
@@ -1103,7 +1307,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "ungeared-lvl80:Spirit",
@@ -1123,7 +1331,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "physical-attack:Spirit",
@@ -1143,7 +1355,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell:Spirit",
@@ -1163,7 +1379,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "reservation:Spirit",
@@ -1183,7 +1403,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets:Spirit",
@@ -1203,7 +1427,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "weapon-sets-alt:Spirit",
@@ -1223,7 +1451,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-complete:Spirit",
@@ -1243,7 +1475,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "imported-edited:Spirit",
@@ -1263,7 +1499,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     },
     {
       "id": "linked-spell-edited:Spirit",
@@ -1283,7 +1523,11 @@
         "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
       ],
       "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
-      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+      "finalResult": "unavailable historical comparison; not converted to zero or a match",
+      "phase32CurrentStatus": "unavailable",
+      "phase32CurrentActual": null,
+      "phase32CurrentDelta": null,
+      "phase32Disposition": "Unchanged from the preserved Phase 3.2 baseline; see the controlled reference-driven corpus for fully declared equivalent cases."
     }
   ],
   "excludedMetricReview": {
@@ -1308,5 +1552,105 @@
     ],
     "finalResult": "All 16 fields remain not-comparable in each historical fixture because actor/part/set, unit and output semantics or required inputs are not proven equivalent. Retained as not-comparable, not omitted or treated as zero."
   },
-  "overall": "Phase 3.1 adds explicit analytical controlled evidence and preserves all historical discrepancies. Historical mismatches have not been numerically resolved."
+  "overall": "The reference-driven Phase 3.2 work preserves historical rows and adds 29 fully declared real-input fixtures. One historical Armour mismatch is now resolved through passive node 38646; remaining old-context discrepancies stay visible.",
+  "phase32Review": {
+    "baselineReport": "whole-build-typescript-report-phase3.2-baseline.json",
+    "currentReport": "whole-build-typescript-report-phase3.2-historical-current.json",
+    "baselineSourceCommit": "b057a8178fa4e7f7253af89155b11ccc4f788ead",
+    "baselineCounts": {
+      "match": 39,
+      "mismatch": 51,
+      "unavailable": 10,
+      "notComparable": 160
+    },
+    "currentCounts": {
+      "match": 40,
+      "mismatch": 50,
+      "unavailable": 10,
+      "notComparable": 160
+    },
+    "disposition": "The historical comparison improves from 39/51/10/160 to 40/50/10/160. The weapon-sets-alt Armour row changes from mismatch to match because passive node 38646 line 0 contributes 20. Other original rows retain their previous statuses; missing historical campaign, item, passive, and offence context is not inferred.",
+    "gate6Correction": "Unknown Ngamahu Strength and Tasalio Intelligence rewards now taint class-derived Life and Mana and keep requirements that could be rescued by those rewards unknown. Explicit independent Life/Mana pool bases do not inherit attribute-only uncertainty. See phase32-controlled-corpus.json and poe2-phase31-progression.test.ts.",
+    "independentRealInputEvidenceAdded": true,
+    "reason": "The new controlled PoB2 corpus captures 29 progression, resistance, equipment, real attack, real spell, defence, reservation, and legal-build inputs. Its separate evaluateBuild report has 838 comparisons and zero failures. The legacy ten-build capture remains unchanged.",
+    "excludedMetricDisposition": "All 160 historical excluded fields remain not comparable because their inputs or semantics are still unproven; the new real-skill corpus covers only the explicitly registered metrics.",
+    "referenceDrivenReport": "whole-build-typescript-report-phase3.2-reference-driven.json",
+    "referenceDrivenSummary": {
+      "fixtureCount": 29,
+      "comparisonCount": 838,
+      "failureCount": 0,
+      "incomingHitProbeCount": 3,
+      "manualImportComparisonCount": 9,
+      "inactiveWeaponSetComparisonCount": 3
+    }
+  },
+  "currentHistoricalReport": "whole-build-typescript-report-phase3.2-historical-current.json",
+  "currentHistoricalCounts": {
+    "match": 40,
+    "mismatch": 50,
+    "unavailable": 10,
+    "not-comparable": 160
+  },
+  "metricCurrentCounts": {
+    "Life": {
+      "match": 0,
+      "mismatch": 10,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "Mana": {
+      "match": 0,
+      "mismatch": 10,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "Spirit": {
+      "match": 0,
+      "mismatch": 0,
+      "unavailable": 10,
+      "notComparable": 0
+    },
+    "EnergyShield": {
+      "match": 10,
+      "mismatch": 0,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "Armour": {
+      "match": 8,
+      "mismatch": 2,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "Evasion": {
+      "match": 10,
+      "mismatch": 0,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "FireResist": {
+      "match": 0,
+      "mismatch": 10,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "ColdResist": {
+      "match": 2,
+      "mismatch": 8,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "LightningResist": {
+      "match": 0,
+      "mismatch": 10,
+      "unavailable": 0,
+      "notComparable": 0
+    },
+    "ChaosResist": {
+      "match": 10,
+      "mismatch": 0,
+      "unavailable": 0,
+      "notComparable": 0
+    }
+  }
 }

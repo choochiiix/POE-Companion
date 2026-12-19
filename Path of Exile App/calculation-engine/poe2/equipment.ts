@@ -100,7 +100,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
       }
       const parsed = parseConservativeLine(line.text, `${sourceId(line, index)}:${index}`);
       if (parsed.length) modifiers.push(...parsed);
-      else if (/\b(armou?r|evasion|energy shield|physical damage|attack time|critical strike chance)\b/i.test(line.text)) {
+      else if (/\b(armou?r|evasion|energy shield|physical damage|attack time|critical (?:strike|hit) chance)\b/i.test(line.text)) {
         diagnostics.push(`${sourceId(line, index)}: item wording is not mapped to an exact numeric property`);
       }
     }
@@ -114,22 +114,31 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
       if (local.length) diagnostics.push(`No catalogue ${pool} base for ${input.sourceId}; local scaling is unavailable.`);
       continue;
     }
-    properties[pool] = input.alreadyRolled ? base : applyLocalModifiers(base, local);
+    // Armour, Evasion, and Energy Shield are displayed as integer item properties.
+    // Round each item's local result before character totals are assembled.
+    properties[pool] = input.alreadyRolled ? base : Math.round(applyLocalModifiers(base, local));
   }
 
   const damage: Partial<Record<Poe2DamageType, Poe2DamageRange>> = {};
   for (const type of poe2DamageTypes) {
-    const min = finite(stats[`${type}DamageMin`]);
-    const max = finite(stats[`${type}DamageMax`]);
-    if (min === undefined || max === undefined || max < min) continue;
+    const sourceMin = finite(stats[`${type}DamageMin`]);
+    const sourceMax = finite(stats[`${type}DamageMax`]);
     const local = modifiers.filter(modifier => modifier.stat === `${type}Damage` && modifier.scope !== 'global');
     const flat = local.filter(modifier => modifier.kind === 'BASE').reduce((sum, modifier) => sum + modifier.value, 0);
     const inc = local.filter(modifier => modifier.kind === 'INC').reduce((sum, modifier) => sum + modifier.value, 0);
     const more = local.filter(modifier => modifier.kind === 'MORE').reduce((product, modifier) => product * (1 + modifier.value / 100), 1);
-    const scale = input.alreadyRolled ? 1 : (1 + inc / 100) * more;
     const added = input.alreadyRolled ? { min: 0, max: 0 } : damageAdds[type] ?? { min: 0, max: 0 };
-    damage[type] = { min: Math.max(0, (min + flat + added.min) * scale),
-      max: Math.max(0, (max + flat + added.max) * scale) };
+    if (sourceMin === undefined && sourceMax === undefined && flat === 0 && added.min === 0 && added.max === 0) continue;
+    const min = sourceMin ?? 0;
+    const max = sourceMax ?? 0;
+    if (max < min) continue;
+    const scale = input.alreadyRolled ? 1 : (1 + inc / 100) * more;
+    const rolledMin = (min + flat + added.min) * scale;
+    const rolledMax = (max + flat + added.max) * scale;
+    // Item-local weapon ranges are integer rolls before skill effectiveness and
+    // character-wide damage modifiers are applied by the offence stage.
+    damage[type] = { min: Math.max(0, input.alreadyRolled ? rolledMin : Math.round(rolledMin)),
+      max: Math.max(0, input.alreadyRolled ? rolledMax : Math.round(rolledMax)) };
   }
 
   const attackTime = finite(stats.attackTimeSeconds);
@@ -179,5 +188,20 @@ function parseConservativeLine(text: string, id: string): Poe2Modifier[] {
   const typeName = increased?.[2]?.toLowerCase();
   if (typeName) return [{ id, stat: `${typeName}Damage` as Poe2Modifier['stat'], kind: 'INC',
     value: Number(increased?.[1] ?? 0), scope: 'local' }];
+  const localPoolIncrease = text.match(/^(\d+(?:\.\d+)?)% increased (Armour|Armor|Evasion(?: Rating)?|Energy Shield)$/i);
+  if (localPoolIncrease) {
+    const property = localPoolIncrease[2]!.toLowerCase();
+    const stat = property.includes('armour') || property === 'armor' ? 'armour'
+      : property.startsWith('evasion') ? 'evasion' : 'energyShield';
+    return [{ id, stat, kind: 'INC', value: Number(localPoolIncrease[1]), scope: 'local' }];
+  }
+  const localIncrease = text.match(/^(\d+(?:\.\d+)?)% increased (Attack Speed|Critical Hit Chance|Critical Strike Chance|Accuracy Rating)$/i);
+  if (localIncrease) {
+    const stat = /attack speed/i.test(localIncrease[2]!) ? 'attackSpeed'
+      : /accuracy/i.test(localIncrease[2]!) ? 'accuracy' : 'critChance';
+    return [{ id, stat, kind: 'INC', value: Number(localIncrease[1]), scope: 'local' }];
+  }
+  const localAccuracy = text.match(/^\+(\d+(?:\.\d+)?) to Accuracy Rating$/i);
+  if (localAccuracy) return [{ id, stat: 'accuracy', kind: 'BASE', value: Number(localAccuracy[1]), scope: 'local' }];
   return [];
 }
