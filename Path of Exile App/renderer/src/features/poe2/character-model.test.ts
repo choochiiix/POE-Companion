@@ -75,6 +75,20 @@ test('equipment patches preserve other slots, weapon sets, and unrelated build v
   assert.equal(build.notes, 'keep');
 });
 
+test('canonical equipment keeps the foreign item association and inert PoB metadata', () => {
+  const pobReference = { raw: 'source item', socketLayout: [{ kind: 'S', occupant: 'Rune' }] };
+  const item: Poe2ItemRecord = {
+    id: 'rare-ring', name: 'Ash Loop', baseType: 'Ruby Ring', itemClass: 'Ring', rarity: 'Rare',
+    requirements: {}, implicit: [], explicit: [], modifiers: [], tags: [], properties: [], allowedSlots: ['ring-one'],
+    pobItemId: '42', pobReference, quality: 0, itemLevel: 70,
+  };
+  const patched = equipmentPatch({}, 'ring-one', 1, item).equipment as Record<string, Poe2ItemRecord>;
+  assert.equal(patched['ring-one'].pobItemId, '42');
+  assert.deepEqual(patched['ring-one'].pobReference, pobReference);
+  assert.equal(patched['ring-one'].quality, 0);
+  assert.equal(patched['ring-one'].itemLevel, 70);
+});
+
 test('equipped items are read from the requested set and eligibility is source-derived', () => {
   const build = {
     equipment: { helmet: { itemId: 'helm' } },

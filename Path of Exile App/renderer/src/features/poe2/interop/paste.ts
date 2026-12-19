@@ -4,10 +4,10 @@ import {parsePoe2StatLine} from '../calculations-adapter.ts'
 
 export function parseItem(raw:string,data:ItemCatalogData){
  if(raw.length>16000||raw.includes('\0'))throw Error('Use English item text up to 16,000 characters.')
- const [header,...parts]=raw.trim().split(/\r?\n-{5,}\s*\r?\n/)
+ const [header,...parts]=raw.trim().split(/\r?\n-{5,}\s*(?:\r?\n|$)/)
  const lines=header.replace(/^Item Class: [^\n]+\n/,'').split(/\r?\n/).map(s=>s.trim())
  const rarity=lines.shift()?.match(/^Rarity: (Normal|Magic|Rare|Unique)$/)?.[1]
- if(!rarity||!parts.length||!lines[0]||lines.length>2)throw Error('Expected Rarity, item name and a separator.')
+ if(!rarity||!parts.length||!lines[0]||lines.length>2||(lines.length===2&&lines[0]===lines[1]))throw Error('Expected Rarity, item name and a separator.')
  const base=lines.at(-1)!
  const matches=rarity==='Unique'?data.uniques.filter(i=>i.name===lines[0]&&i.baseType===base):data.bases.filter(i=>i.name===base||rarity==='Magic'&&(' '+base+' ').includes(' '+i.name+' '))
  if(matches.length!==1||!matches[0].allowedSlots.length||!matches[0].baseId)throw Error('Unknown or ambiguous base. Include the exact base name on its own line.')

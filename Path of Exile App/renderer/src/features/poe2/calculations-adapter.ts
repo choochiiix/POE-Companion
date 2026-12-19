@@ -353,7 +353,7 @@ function addItemSource(
   if (!splitModLines) lineFields.unshift('modifiers');
   for (const field of lineFields) {
     const sourceLines = weaponItem ? lines(item[field]).filter(line => !weaponPhysicalRangePattern.test(line)) : item[field];
-    addLineModifiers(modifiers, unsupported, sourceLines, sourceId);
+    addLineModifiers(modifiers, unsupported, sourceLines, `${sourceId}:${field}`);
   }
   if(Array.isArray(item.sockets)){
     for(const [index,socket] of item.sockets.entries()){
@@ -395,6 +395,9 @@ function adaptTree(
 ): void {
   const tree = record(build.tree);
   if (!tree) return;
+  if (tree.pointBudgetProvenance === 'unverified') {
+    warnings.push('Imported passive tree point budget is unverified; legality cannot be established from this allocation.');
+  }
   const allocated = Array.isArray(tree.allocatedNodeIds)
     ? tree.allocatedNodeIds.filter((id): id is string => typeof id === 'string')
     : [];
@@ -413,14 +416,19 @@ function adaptTree(
     const dataTree = record(data?.tree);
     const classOverrides = record(dataTree?.classNodeOverrides) ?? record(dataTree?.classOverrides);
     const classRows = record(classOverrides?.[build.className ?? '']);
-    const effectiveNode = record(classRows?.[id]) ?? node;
+    const effectiveNode = { ...node, ...record(classRows?.[id]) };
     const modifiers = normalizedModifiers(effectiveNode.modifiers, nodeId, unsupported);
-    addLineModifiers(modifiers, unsupported, effectiveNode.stats, nodeId);
-    const selectedVariant = record(dataTree?.variantSelections)?.[id];
-    if (typeof selectedVariant === 'string') {
-      const variantMap = record(effectiveNode.variantEffects) ?? record(effectiveNode.variants);
-      const variant = record(variantMap?.[selectedVariant]) ??
-        asRows(effectiveNode.variantEffects ?? effectiveNode.variants).find(row => row.id === selectedVariant);
+    if (effectiveNode.isGenericAttribute === true) {
+      const choice = record(tree.attributeSelections)?.[id];
+      const stat = choice === 'strength' || choice === 'dexterity' || choice === 'intelligence' ? choice : undefined;
+      const attributeLines = lines(effectiveNode.stats);
+      const match = attributeLines.length === 1 ? /^\+(\d+) to any \[Attributes\|Attribute\]$/.exec(attributeLines[0]) : null;
+      if (stat && match) modifiers.push(makeModifier(`${nodeId}:attribute`, stat, 'BASE', Number(match[1])));
+      else unsupported.push(`Passive ${id} needs a verified attribute selection.`);
+    } else addLineModifiers(modifiers, unsupported, effectiveNode.stats, nodeId);
+    const selectedVariant = record(tree.variantSelections)?.[id];
+    if (typeof selectedVariant === 'number' && Number.isInteger(selectedVariant)) {
+      const variant = asRows(effectiveNode.variantEffects ?? effectiveNode.variants).find(row => row.effectId === selectedVariant);
       if (variant) addLineModifiers(modifiers, unsupported, variant.stats ?? variant.effects, `${nodeId}:variant:${selectedVariant}`);
       else unsupported.push(`Selected passive variant ${selectedVariant} has no normalized effect record.`);
     }
@@ -429,7 +437,7 @@ function adaptTree(
       const masteryMap = record(effectiveNode.masteryEffects) ?? record(effectiveNode.masteries);
       const masteryRow = record(masteryMap?.[mastery]) ?? asRows(effectiveNode.masteryEffects ?? effectiveNode.masteries).find(row => row.id === mastery);
       if (masteryRow) addLineModifiers(modifiers, unsupported, masteryRow.stats ?? masteryRow.effects, `${nodeId}:mastery:${mastery}`);
-      else addLineModifiers(modifiers, unsupported, mastery, `${nodeId}:mastery`);
+      else unsupported.push(`Selected mastery ${mastery} has no normalized effect record.`);
     }
     addSource(sources, nodeId, 'passive', modifiers, unsupported);
   }
@@ -597,6 +605,10 @@ function adaptSkills(
     if (groups.length) warnings.push('No skill group is selected for the active weapon set.');
     return undefined;
   }
+  if (selected.enabled === false) {
+    warnings.push('The selected skill group is disabled.');
+    return undefined;
+  }
   const id = stringValue(selected.skillId) ?? '';
   const definitions = skillDefinitions(data);
   const definition = definitions.get(id);
@@ -611,6 +623,10 @@ function adaptSkills(
     ? selected.supports.filter((support): support is string => typeof support === 'string')
     : [];
   for (const supportId of supportIds) {
+    const metadata = record(record(selected.supportMetadata)?.[supportId]);
+    if (metadata?.enabled === false) continue;
+    if (metadata?.verified === false) { unsupported.push(`Support ${supportId} compatibility is unverified; its effects are not calculated.`); continue; }
+    if (metadata && (metadata.level !== undefined || metadata.quality !== undefined)) unsupported.push(`Support ${supportId} level and quality are not modeled.`);
     const support = definitions.get(supportId);
     if (!support) {
       unsupported.push(`Support ${supportId} is not present in the loaded gem snapshot.`);

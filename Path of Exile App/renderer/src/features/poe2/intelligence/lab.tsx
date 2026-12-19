@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { readBuildSnapshot,replaceBuild, useBuild, validateBuild, type Build } from '../platform';
 import { poe2SnapshotVersion } from '../platform';
+import { readEncounterPresets, validateEncounterPresets, writeEncounterPresets, type EncounterPreset, type EncounterPresetInput } from './encounter-presets.ts';
 
 const storageKey = 'poe-companion.poe2.lab.v1';
 const archiveFormat = 'poe-companion-poe2-lab';
@@ -16,6 +17,10 @@ type RingObjective = {life:number, cold:number, chaos:number, slot:'ring-one', b
 type LabApi = {
   encounter: Encounter
   setEncounter: (next:Encounter)=>void
+  encounterPresets: EncounterPreset[]
+  saveEncounterPreset: (name:string,referenceInputs?:EncounterPresetInput[])=>void
+  applyEncounterPreset: (presetId:string)=>void
+  removeEncounterPreset: (presetId:string)=>void
   ring?: RingObjective
   sendRing: (life:number,cold:number,chaos:number)=>void
   clearRing: ()=>void
@@ -91,6 +96,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const workingState = useBuild();
   const [id, setId] = useState('working');
   const [encounter, changeEncounter] = useState<Encounter>({penalty:0,enemy:0})
+  const [encounterPresets, changeEncounterPresets] = useState<EncounterPreset[]>(readEncounterPresets)
   const [ring, setRing] = useState<RingObjective>()
   const [warning, setWarning] = useState('');
   useEffect(() => {
@@ -128,7 +134,19 @@ export function LabProvider({ children }: { children: ReactNode }) {
     if (commitStore({ ...store, variants: [...store.variants, variant] })) setId(variant.id);
   }, [store, commitStore]);
   const api = useMemo<LabApi>(() => ({
-    encounter, ring, clearRing:()=>setRing(undefined),
+    encounter, encounterPresets, ring, clearRing:()=>setRing(undefined),
+    saveEncounterPreset: (name, referenceInputs) => {
+      const clean = name.trim();
+      if (!clean || clean.length > 100) throw new TypeError('Preset names must contain 1–100 characters.');
+      if (encounterPresets.length >= 20) throw new TypeError('Encounter preset limit reached (20).');
+      if (encounterPresets.some(preset => preset.name.toLocaleLowerCase() === clean.toLocaleLowerCase())) throw new TypeError('A preset with this name already exists.');
+      const next = validateEncounterPresets([...encounterPresets, { id: crypto.randomUUID(), name: clean, ...encounter, ...(referenceInputs?.length ? { referenceInputs: structuredClone(referenceInputs) } : {}) }]);
+      const persisted = writeEncounterPresets(next);
+      changeEncounterPresets(next);
+      setWarning(persisted ? '' : 'Encounter preset is available for this session; browser storage denied or full.');
+    },
+    applyEncounterPreset: presetId => { const preset = encounterPresets.find(row => row.id === presetId); if (preset) changeEncounter({ penalty: preset.penalty, enemy: preset.enemy }); },
+    removeEncounterPreset: presetId => { const next = encounterPresets.filter(row => row.id !== presetId); const persisted = writeEncounterPresets(next); changeEncounterPresets(next); setWarning(persisted ? '' : 'Preset removal applies for this session; browser storage denied.'); },
     setEncounter: next => {
       if(next.penalty>=-200 && next.penalty<=0 && next.enemy>=-100 && next.enemy<=100) changeEncounter(next)
     },
@@ -153,7 +171,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
     previewArchive: raw => { if (raw.length > 5_000_000) throw new TypeError('Archive exceeds 5 MiB.'); const data = JSON.parse(raw) as Record<string, unknown>; if (data.format !== archiveFormat || data.version !== 1 || data.game !== 'poe2' || data.snapshotVersion !== poe2SnapshotVersion) throw new TypeError('Unsupported lab archive or data snapshot.'); const incoming = parseStore({ schemaVersion: 1, variants: data.variants }); if (incoming.variants.length + store.variants.length > maxVariants) throw new TypeError('Import exceeds the 30 variant limit.'); return { count: incoming.variants.length, names: incoming.variants.map(v => v.name) }; },
     importArchive: raw => { if (raw.length > 5_000_000) throw new TypeError('Archive exceeds 5 MiB.'); const data = JSON.parse(raw) as Record<string, unknown>; if (data.format !== archiveFormat || data.version !== 1 || data.game !== 'poe2' || data.snapshotVersion !== poe2SnapshotVersion) throw new TypeError('Unsupported lab archive or data snapshot.'); const incoming = parseStore({ schemaVersion: 1, variants: data.variants }); if (incoming.variants.length + store.variants.length > maxVariants) throw new TypeError('Import exceeds the 30 variant limit.'); if (commitStore({ schemaVersion: 1, variants: [...store.variants, ...incoming.variants.map(v => ({ ...v, id: crypto.randomUUID() }))] })) setId('working'); },
     warning,
-  }), [build, id, working, store, create, replace, commitStore, active, warning, encounter, ring]);
+  }), [build, id, working, store, create, replace, commitStore, active, warning, encounter, encounterPresets, ring]);
   return <Context.Provider value={api}>{children}</Context.Provider>;
 }
 export function useLab(): LabApi { const value = useContext(Context); if (!value) throw new Error('useLab must be used inside LabProvider.'); return value; }

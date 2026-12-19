@@ -22,7 +22,7 @@ export function pathEdits(build: Build, data: Poe2TreeData): Array<{ build: Buil
     for (const id of candidate.path) {
       const node = nodes.get(id);
       if (node?.isGenericAttribute) next.attributeSelections[id] ??= 'strength';
-      if (node?.type === 'variant') next.variantSelections[id] ??= 0;
+      if (node?.type === 'variant' && node.variantEffects?.length) next.variantSelections[id] ??= node.variantEffects[0].effectId;
     }
     if (validateTreeSnapshot(next, nodes, roots, cls.treeIndex, ascId).length) return [];
     const updated = { ...build, tree: { ...next, schemaVersion: 1 } };

@@ -12,6 +12,7 @@ export type ExactDraft = {
   sockets: Array<null | { id: string; socketBound?: boolean }>;
   quality: number;
   qualityType: string;
+  displayName?: string;
   fracturedId?: string;
   craftedId?: string;
 };
@@ -47,7 +48,7 @@ function checkRoll(line: Line, roll: RolledModifier) {
 // Replay in source order so a later modifier cannot supply its own prerequisite tags.
 export function validateDesign(engine: Engine, raw: ExactDraft): Item {
   fields(raw, ['baseId', 'itemLevel', 'rarity', 'modifiers', 'implicitRolls', 'sockets',
-    'quality', 'qualityType', 'fracturedId', 'craftedId']);
+    'quality', 'qualityType', 'displayName', 'fracturedId', 'craftedId']);
   const { base } = engine;
   if (raw.baseId !== base.id || !base.modPool.length || !base.allowedSlots.length ||
       /heistequipment|flask|charm|waystone|currency|gem|soulcore|socketable/i.test(base.itemClass))
@@ -63,6 +64,7 @@ export function validateDesign(engine: Engine, raw: ExactDraft): Item {
   }
   if (!Number.isSafeInteger(raw.quality) || raw.quality < 0 || raw.quality > qualityCap(start) ||
       typeof raw.qualityType !== 'string' || (!raw.qualityType && raw.quality) ||
+      (raw.displayName !== undefined && (typeof raw.displayName !== 'string' || !raw.displayName.trim() || raw.displayName.length > 128)) ||
       (raw.qualityType && canApplyQuality(engine, start, raw.qualityType)))
     throw Error('Unsupported quality type or percentage.');
   const implicitRolls = raw.implicitRolls === undefined ? [] : raw.implicitRolls;

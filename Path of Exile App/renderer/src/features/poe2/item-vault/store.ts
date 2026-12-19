@@ -3,7 +3,8 @@ import { structuredSnapshot } from '../item-editor/item-bridge.ts';
 import { poe2SnapshotVersion, validateEquipmentItem } from '../platform.ts';
 
 export type Status = 'durable' | 'session-only' | 'conflict' | 'loading';
-export type Outcome = { ok: true; entry?: VaultEntry } | { ok: false; error: string };
+export type Outcome = { ok: true; entry?: VaultEntry; entries?: VaultEntry[] } | { ok: false; error: string };
+export type BatchOutcome = { ok: true; entries: VaultEntry[] } | { ok: false; error: string };
 const header = { format: 'poe-companion-poe2-item-vault', schemaVersion: 1, game: 'poe2', snapshot: poe2SnapshotVersion };
 const failure = (e: unknown): Outcome => ({ ok: false, error: e instanceof Error ? e.message : String(e) });
 const text = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max;
@@ -154,6 +155,15 @@ export class VaultStore {
     const now=Date.now();
     return this.commit([...this.entries,{id:crypto.randomUUID(),label,tags:[],notes:'',favorite:false,
       source,createdAt:now,updatedAt:now,snapshot}]);
+  }
+  createMany(rows:Array<{snapshot:StoredItemSnapshot;source:VaultEntry['source'];label:string}>):BatchOutcome {
+    if (!Array.isArray(rows) || !rows.length || rows.length > maxEntries) return {ok:false,error:'Choose between 1 and 100 items.'};
+    const now=Date.now();
+    const entries=rows.map(({snapshot,source,label})=>({id:crypto.randomUUID(),label:label.slice(0,120),tags:[],notes:'',favorite:false,
+      source,createdAt:now,updatedAt:now,snapshot:structuredClone(snapshot)} satisfies VaultEntry));
+    const result=this.commit([...this.entries,...entries]);
+    if (!result.ok) return {ok:false,error:result.error};
+    return {ok:true,entries:entries.map(entry=>this.entries.find(row=>row.id===entry.id)!).filter(Boolean)};
   }
   update(id:string,updatedAt:number,patch:Partial<Pick<VaultEntry,'snapshot'|'label'|'tags'|'favorite'|'notes'>>) {
     const old=this.entries.find(x=>x.id===id);

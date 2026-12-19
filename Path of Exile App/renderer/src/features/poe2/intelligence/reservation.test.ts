@@ -11,3 +11,6 @@ test('reports missing reservation data and linked multipliers conservatively', (
  assert.equal(value.used, 0);
  assert.equal(value.unknown.length, 2);
 });
+test('disabled persistent groups do not reserve spirit', () => {
+ assert.deepEqual(reservation({ poe2Skills: [{ skillId: 'a', level: 1, enabled: false }] }, data), { used: 0, unknown: [] });
+});

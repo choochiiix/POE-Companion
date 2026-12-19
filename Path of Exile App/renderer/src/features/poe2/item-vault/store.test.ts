@@ -8,6 +8,7 @@ import { parseCatalog, eligibleMods } from '../../../../../crafting-engine/poe2/
 import { createDraft, minimumRoll, resolveDraft, structuredSnapshot, craftedSnapshot } from '../item-editor/item-bridge.ts';
 import { adaptPoe2Build } from '../calculations-adapter.ts';
 import { parseItem } from '../interop/paste.ts';
+import { parsePob2Item } from '../interop/pob2-items.ts';
 
 const read=(path:string)=>JSON.parse(readFileSync(new URL('../../../../public/poe2/'+path,import.meta.url),'utf8'));
 const library=read('items/items.json');
@@ -20,6 +21,28 @@ function disk(){
   let value:string|null=null;
   return {getItem:()=>value,setItem:(_k:string,v:string)=>{value=v}};
 }
+test('imported equipped ring is stored as an independent reference copy',()=>{
+  const equipped=parsePob2Item('Rarity: RARE\nAsh Loop\nRuby Ring\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life',library).instance;
+  const store=new VaultStore(data,disk());
+  assert.equal(store.create({status:'reference',item:equipped,warnings:['Exact raw rolls are unavailable.']},'equipped','Ash Loop').ok,true);
+  (store.entries[0].snapshot.item.explicit as Array<{text:string}>)[0].text='+82 to maximum Life';
+  assert.equal(equipped.explicit[0].text,'+50 to maximum Life');
+});
+test('unequipped imported items append as one atomic vault batch',()=>{
+  const store=new VaultStore(data,disk());
+  const item=parsePob2Item('Rarity: NORMAL\nIron Ring\nImplicits: 0',library).instance;
+  const input={status:'reference' as const,item,warnings:['Unequipped source reference.']};
+  const result=store.createMany([
+    {snapshot:input,source:'equipped',label:'Iron Ring A'},
+    {snapshot:input,source:'equipped',label:'Iron Ring B'},
+  ]);
+  assert.equal(result.ok,true);
+  if(result.ok)assert.equal(result.entries.length,2);
+  const before=store.export();
+  const invalid={...input,item:{...item,itemId:'missing-base',baseId:'missing-base'}};
+  assert.equal(store.createMany([{snapshot:input,source:'equipped',label:'Valid'},{snapshot:invalid,source:'equipped',label:'Invalid'}]).ok,false);
+  assert.equal(store.export(),before);
+});
 test('Iron Ring · exact raw rolls survive quality, fracture and bridge without double counting',()=>{
   const instance=resolveDraft(data,raw).item;
   assert.deepEqual(craftedSnapshot(data,instance),snapshot);

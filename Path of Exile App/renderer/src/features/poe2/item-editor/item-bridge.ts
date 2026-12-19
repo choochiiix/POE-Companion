@@ -27,6 +27,76 @@ export function createDraft(data: ItemData, baseId: string, itemLevel: number): 
   return raw;
 }
 
+/** Recover a foreign rare only when every saved affix has one exact local catalog match. */
+export function recoverPobRareDraft(data: ItemData, item: Record<string, unknown>): ExactDraft | undefined {
+  const baseId = typeof item.baseId === 'string' ? item.baseId : '';
+  const base = data.catalog.bases.find(row => row.id === baseId);
+  const reference = item.pobReference as { properties?: unknown; implicit?: unknown; explicit?: unknown } | undefined;
+  if (!base || item.rarity !== 'Rare' || !reference || !Array.isArray(reference.properties) ||
+      !Array.isArray(reference.implicit) || !Array.isArray(reference.explicit) ||
+      reference.properties.some(value => typeof value !== 'string' || !/^(?:Item Level: \d{1,3}|Quality: 0%?)$/.test(value)) ||
+      (item.quality !== undefined && item.quality !== 0) || reference.explicit.some(value => typeof value !== 'string')) return undefined;
+  const itemLevel = typeof item.itemLevel === 'number' && Number.isInteger(item.itemLevel)
+    ? item.itemLevel : base.level ?? 1;
+  if (itemLevel < 0 || itemLevel > 100) return undefined;
+  const inferRoll = (definition: Pick<ModRecord, 'id' | 'text' | 'name' | 'stats'>, display: string): Record<string, number> | undefined => {
+    const template = definition.text || definition.name || definition.id;
+    const ranges = [...template.matchAll(/\((-?\d+)[–-](-?\d+)\)/g)];
+    const variable = definition.stats.filter(stat => stat.min !== stat.max);
+    if (ranges.length !== variable.length) return undefined;
+    let pattern = '^';
+    let cursor = 0;
+    for (const range of ranges) {
+      pattern += template.slice(cursor, range.index).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(-?\\d+)';
+      cursor = (range.index ?? 0) + range[0].length;
+      const matching = variable.filter(stat => stat.min === Number(range[1]) && stat.max === Number(range[2]));
+      if (matching.length !== 1) return undefined;
+    }
+    pattern += template.slice(cursor).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$';
+    const match = new RegExp(pattern).exec(display);
+    if (!match) return undefined;
+    const values: Record<string, number> = {};
+    for (const stat of definition.stats) {
+      if (stat.min === null || stat.max === null) return undefined;
+      const index = variable.findIndex(row => row.id === stat.id);
+      const value = index < 0 ? stat.min : Number(match[index + 1]);
+      if (!Number.isSafeInteger(value) || value < Math.min(stat.min, stat.max) || value > Math.max(stat.min, stat.max)) return undefined;
+      values[stat.id] = value;
+    }
+    if (displayModText(definition, values) !== display) return undefined;
+    return values;
+  };
+  const modifiers: ExactDraft['modifiers'] = [];
+  for (const line of reference.explicit as string[]) {
+    const matches = data.catalog.mods.flatMap(definition => {
+      const values = inferRoll(definition, line);
+      return values ? [{ id: definition.id, values }] : [];
+    });
+    if (matches.length !== 1) return undefined;
+    modifiers.push(matches[0]);
+  }
+  const implicitRolls: ExactDraft['implicitRolls'] = [];
+  const sourceImplicit = reference.implicit as string[];
+  if (sourceImplicit.length !== base.implicit.length) return undefined;
+  for (const [index, line] of sourceImplicit.entries()) {
+    const definition = base.implicit[index];
+    const values = inferRoll({ id: definition.id, text: definition.text, name: null, stats: definition.stats }, line);
+    if (!values) return undefined;
+    implicitRolls.push({ id: definition.id, values });
+  }
+  const draft: ExactDraft = { baseId, itemLevel, rarity: 'rare', modifiers, implicitRolls, sockets: [], quality: 0, qualityType: '',
+    ...(typeof item.name === 'string' && item.name.trim() ? { displayName: item.name } : {}) };
+  try {
+    const snapshot = structuredSnapshot(data, draft);
+    const expectedImplicit = sourceImplicit;
+    const actualImplicit = (snapshot.item.implicit as Array<{ text: string }>).map(line => line.text);
+    const actualExplicit = (snapshot.item.explicit as Array<{ text: string }>).map(line => line.text);
+    if (JSON.stringify(actualImplicit) !== JSON.stringify(expectedImplicit) ||
+        JSON.stringify(actualExplicit) !== JSON.stringify(reference.explicit)) return undefined;
+    return draft;
+  } catch { return undefined; }
+}
+
 export function resolveDraft(data: ItemData, raw: ExactDraft) {
   const base = baseFor(data, raw.baseId);
   const engine = createEngine(data.catalog, base);
@@ -49,6 +119,7 @@ export function resolveDraft(data: ItemData, raw: ExactDraft) {
 export function structuredSnapshot(data: ItemData, raw: ExactDraft): StoredItemSnapshot {
   const { engine, item } = resolveDraft(data, raw);
   const instance = buildItemInstance(item, engine, 'design-' + raw.baseId, 0);
+  if (raw.displayName) instance.name = raw.displayName;
   const warnings = ['Partial design. Requirements, local effects and character-wide limits need review.'];
   if (instance.modifiers.some(line => line.text.startsWith('Unresolved')))
     warnings.push('Some stat translations are unresolved. Review the individual rolls.');

@@ -111,6 +111,7 @@ export interface TreeSnapshot {
   passivePointBudget: number;
   ascendancyPointBudget: number;
   weaponSetPointBudgets: Record<'1' | '2' | '3', number>;
+  pointBudgetProvenance?: 'verified' | 'manual' | 'unverified';
 }
 
 export interface Poe2TreeBuildState extends TreeSnapshot {

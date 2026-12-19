@@ -1,4 +1,4 @@
-import {parseItem} from './paste.ts'
+import {parsePob2Item} from './pob2-items.ts'
 import {equipmentPatch,type Poe2EquipmentSlot} from '../character-model.ts'
 import type {ItemCatalogData} from '../items-types.ts'
 import type {Build} from '../platform.ts'
@@ -6,8 +6,12 @@ import type {SkillsSnapshot} from '../skills-types.ts'
 import type {Poe2CharacterData} from '../character-model.ts'
 import {supportAssessment} from '../skills-model.ts'
 import type {Poe2CalculationData} from '../calculations-adapter.ts'
+import {encounterKeys,validEncounterValue,type ImportedEncounter} from './encounter.ts'
+import {mappingReport} from './report.ts'
+import {ascendancyId,indexTree,rootsFor,validateTreeSnapshot} from '../tree-model.ts'
+import type {Poe2TreeData,TreeSnapshot,WeaponSetId} from '../tree-types.ts'
 
-type NodeRef={id:string,sourceId?:string}
+type NodeRef={id:string,sourceId?:string,isGenericAttribute?:boolean,isMastery?:boolean,type?:string,group?:string,variantEffects?:{effectId:number}[]}
 type Ref={id:string,weapon_set?:number,level_interval?:number|number[],support_skills?:Ref[]}
 type Plan={name:string,ascendancy?:string,passives:Ref[],skills:Ref[],inventory_slots?:unknown[]}
 const obj=(v:unknown):Build=>{
@@ -58,6 +62,16 @@ function catalog(data:Poe2CalculationData){
  const nodes=(data.tree as {nodes:Record<string,NodeRef>}).nodes
  return {nodes,skillTypes,gems:new Map(gems.filter(g=>g.selectable&&!g.tags.includes('meta')).map(g=>[g.id,g])),classes:(data.characters as Poe2CharacterData).classes}
 }
+function readConfigReference(set:Element){
+ const encounter:ImportedEncounter={},referenceInputs:NonNullable<ImportedEncounter['referenceInputs']>=[]
+ for(const input of set.querySelectorAll(':scope > Input')){
+  const name=input.getAttribute('name')??'',raw=input.getAttribute('number'),value=raw===null?NaN:Number(raw)
+  if(encounterKeys.includes(name as typeof encounterKeys[number])&&validEncounterValue(name as typeof encounterKeys[number],value))encounter[name as typeof encounterKeys[number]]=value
+  else if(name&&name.length<=256&&referenceInputs.length<1000){const attributes:Record<string,string>={};for(const attr of Array.from(input.attributes))if(attr.name.length<=64&&attr.value.length<=1000)attributes[attr.name]=attr.value;referenceInputs.push({name,attributes})}
+ }
+ if(referenceInputs.length)encounter.referenceInputs=referenceInputs
+ return encounter
+}
 export function exportPlan(name:string,build:Build,data:Poe2CalculationData){
  const {nodes,gems,classes}=catalog(data),omissions:string[]=[]
  const tree=build.tree as {allocatedNodeIds:string[],nodeWeaponSets:Record<string,number[]>}|undefined
@@ -76,11 +90,22 @@ export function exportPlan(name:string,build:Build,data:Poe2CalculationData){
  if(gems.get(support)?.kind==='support'&&!support_skills.some(s=>s.id===support))support_skills.push({id:support})
  else omissions.push(support)
  }
- skills.push({id,support_skills})
+ skills.push({id,...(support_skills.length?{support_skills}:{})})
  }
  const ascendancy=classes.find(c=>c.name===build.className)?.ascendancies.find(a=>a.name===build.ascendancy)?.id
  if(build.ascendancy&&!ascendancy)omissions.push(String(build.ascendancy))
- const json=JSON.stringify({name,ascendancy,passives,skills},null,2)
+ let original:Plan|undefined
+ if(build.guidance!==undefined)original=readPlan(JSON.stringify(build.guidance))
+ const output:Build={...(original as Build|undefined),name}
+ if(ascendancy)output.ascendancy=ascendancy
+ else delete output.ascendancy
+ if(tree)output.passives=passives
+ else if(!original)output.passives=[]
+ if(Array.isArray(build.poe2Skills))output.skills=skills
+ else if(!original)output.skills=[]
+ if(original&&!tree&&!Array.isArray(build.poe2Skills))omissions.push('Original passive and skill guidance is preserved because no canonical tree or skill setup is saved on this build.')
+ if(original&&(tree||Array.isArray(build.poe2Skills)))omissions.push('Supported canonical tree and skill edits replace their corresponding guidance lists; unrelated original guidance fields are preserved.')
+ const json=JSON.stringify(output,null,2)
  readPlan(json)
  return {json,omissions}
 }
@@ -96,11 +121,21 @@ export async function decodeCode(text:string){
  return xml+decoder.decode()
  }finally{await reader.cancel()}
 }
+export async function encodeCode(xml:string){
+ const bytes=new TextEncoder().encode(xml)
+ if(bytes.length>2_097_152)throw Error('XML exceeds 2 MiB.')
+ const reader=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate')).getReader()
+ const chunks:Uint8Array[]=[];let size=0
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1_572_864)throw Error('Compressed code exceeds the size limit.');chunks.push(value)}}finally{await reader.cancel()}
+ let binary='';for(const chunk of chunks)for(const byte of chunk)binary+=String.fromCharCode(byte)
+ return btoa(binary).replaceAll('+','-').replaceAll('/','_')
+}
 export function importPob(xml:string,data:Poe2CalculationData){
- if(xml.length>2_097_152||/<!DOCTYPE|<!ENTITY|<\?(?!xml\s)|xmlns|xlink:|(?:href|src)\s*=/i.test(xml)||xml.split('<').length>30000)throw Error('Unsafe or oversized XML.')
+ if(xml.length>2_097_152||new TextEncoder().encode(xml).length>2_097_152||/<!DOCTYPE|<!ENTITY|<\?(?!xml\s)|xmlns|xlink:|(?:href|src)\s*=|<\/?(?:script|iframe|object|embed|html|svg)(?:\s|\/?>)/i.test(xml)||xml.split('<').length>30000)throw Error('Unsafe or oversized XML.')
  const doc=new DOMParser().parseFromString(xml,'application/xml')
  const root=doc.documentElement
  if(root.nodeName!=='PathOfBuilding2'||doc.querySelector('parsererror')||root.querySelectorAll(':scope > Build').length!==1)throw Error('Expected a PoB2 build document.')
+ for(const section of ['Tree','Skills','Items','Config'])if(root.querySelectorAll(`:scope > ${section}`).length>1)throw Error('Duplicate '+section+' section.')
  for(const e of doc.querySelectorAll('*')){let n=e.parentElement,d=0;while(n){if(++d>32)throw Error('XML too deep.');n=n.parentElement}}
  const identity=root.querySelector(':scope > Build')!
  const className=identity.getAttribute('className'),level=Number(identity.getAttribute('level'))
@@ -112,9 +147,13 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(ascendancy&&!cls.ascendancies.some(a=>a.name===ascendancy))throw Error('Unknown ascendancy.')
  const skills=root.querySelector(':scope > Skills')
  const sets=Array.from(skills?.querySelectorAll(':scope > SkillSet')??[])
+ function checkSetIds(elements:Element[],label:string){const ids=new Set<string>();for(const element of elements){const id=element.getAttribute('id');if(!id||ids.has(id))throw Error('Missing or duplicate '+label+' ID.');ids.add(id)}}
+ checkSetIds(sets,'skill set')
  const selected=sets.filter(s=>s.getAttribute('id')===(skills?.getAttribute('activeSkillSet')??'1'))
  if(sets.length&&selected.length!==1)throw Error('Ambiguous active skill set.')
  const rows:Build[]=[],omissions:string[]=[]
+ const targetVersion=identity.getAttribute('targetVersion')
+ if(targetVersion&&targetVersion!=='0_1')omissions.push('Source target version '+targetVersion+' differs from the pinned PoB2 interchange target.')
  // PoB2 stores allocated tree source IDs on the selected Spec. Resolve only IDs
  // present in the local snapshot; source IDs that cannot be mapped stay inert.
  const treeElement=root.querySelector(':scope > Tree')
@@ -123,81 +162,176 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const activeSpec=Number.isInteger(activeSpecIndex)&&activeSpecIndex>0?specs[activeSpecIndex-1]:undefined
  const sourceToNode=new Map<string,string>()
  for(const [key,node] of Object.entries(nodes)){sourceToNode.set(key,key);if(node.sourceId)sourceToNode.set(node.sourceId,key)}
- const allocated:string[]=[],nodeWeaponSets:Record<string,number[]>={}
+ const allocated:string[]=[],nodeWeaponSets:Record<string,number[]>={},attributeSelections:Record<string,string>={},variantSelections:Record<string,number>={},masterySelections:Record<string,string>={}
+ let passiveTotal=0
+ let unresolvedTree=false
  if(specs.length&&activeSpec){
   const rawNodes=activeSpec.getAttribute('nodes')??''
   for(const sourceId of rawNodes.split(/[\s,;]+/).filter(Boolean)){
+   passiveTotal++
    const key=sourceToNode.get(sourceId)
-   if(!key){omissions.push('Passive '+sourceId);continue}
-   if(!allocated.includes(key))allocated.push(key)
+   if(!key){omissions.push('Passive '+sourceId);unresolvedTree=true;continue}
+   if(nodes[key]?.type==='masteryMarker'){omissions.push('Mastery marker '+sourceId+' is carried by its mastery effect selection, not the passive allocation list.');continue}
+   if(allocated.includes(key)){omissions.push('Duplicate passive '+sourceId);unresolvedTree=true;continue}
+   allocated.push(key)
   }
-  const assignments=activeSpec.querySelectorAll(':scope > WeaponSet1, :scope > WeaponSet2')
+  const assignments=activeSpec.querySelectorAll(':scope > WeaponSet1, :scope > WeaponSet2, :scope > WeaponSet3')
   for(const assignment of assignments){
    const set=Number(assignment.tagName.match(/WeaponSet(\d+)$/)?.[1])
    const values=(assignment.getAttribute('nodes')??'').split(/[\s,;]+/).filter(Boolean)
    if(![1,2,3].includes(set))continue
-   for(const sourceId of values){const key=sourceToNode.get(sourceId);if(!key||!allocated.includes(key)){omissions.push('Unknown set '+set+' passive '+sourceId);continue}
+   for(const sourceId of values){const key=sourceToNode.get(sourceId);if(!key||!allocated.includes(key)){omissions.push('Unknown set '+set+' passive '+sourceId);unresolvedTree=true;continue}
    if(key){nodeWeaponSets[key]??=[];if(!nodeWeaponSets[key].includes(set))nodeWeaponSets[key].push(set)}}
+  }
+  const masteryRaw=activeSpec.getAttribute('masteryEffects')??''
+  if(masteryRaw.trim()&&!/^\{\d+,\d+\}(?:,\{\d+,\d+\})*$/.test(masteryRaw.trim())){omissions.push('Malformed mastery selections');unresolvedTree=true}
+  for(const match of masteryRaw.matchAll(/\{(\d+),(\d+)\}/g)){
+   const nodeId=sourceToNode.get(match[1]!),node=nodeId?nodes[nodeId]:undefined
+   const masteryNode=node as {isMastery?:boolean,type?:string,group?:string}|undefined
+   const hasAllocatedCluster=!!masteryNode?.group&&allocated.some(id=>nodes[id]?.group===masteryNode.group)
+   if(!nodeId||!masteryNode?.isMastery||!hasAllocatedCluster||masterySelections[nodeId]!==undefined){omissions.push('Unknown, duplicate, or disconnected mastery '+match[1]);unresolvedTree=true;continue}
+   masterySelections[nodeId]=match[2]!
+  }
+  const overrides=activeSpec.querySelector(':scope > Overrides'),attributeOverride=overrides?.querySelector(':scope > AttributeOverride')
+  for(const [field,choice] of [['strNodes','strength'],['dexNodes','dexterity'],['intNodes','intelligence']] as const){
+   for(const sourceId of (attributeOverride?.getAttribute(field)??'').split(/[\s,;]+/).filter(Boolean)){
+    const nodeId=sourceToNode.get(sourceId),node=nodeId?nodes[nodeId]:undefined
+    if(!nodeId||!allocated.includes(nodeId)||!(node as {isGenericAttribute?:boolean}|undefined)?.isGenericAttribute||attributeSelections[nodeId]!==undefined){omissions.push('Invalid or duplicate attribute override '+sourceId);unresolvedTree=true;continue}
+    attributeSelections[nodeId]=choice
+   }
+  }
+  for(const variant of overrides?.querySelectorAll(':scope > VariantOverride')??[]){
+   const sourceId=variant.getAttribute('nodeId')??'',effectId=Number(variant.getAttribute('effectId')),nodeId=sourceToNode.get(sourceId)
+   const node=nodeId?nodes[nodeId]:undefined
+   if(!nodeId||!allocated.includes(nodeId)||!Number.isInteger(effectId)||!(node?.variantEffects??[]).some((effect:{effectId:number})=>effect.effectId===effectId)){omissions.push('Invalid or unknown variant override '+sourceId);unresolvedTree=true;continue}
+   variantSelections[nodeId]=effectId
   }
  }
  if(specs.length&&!activeSpec)throw Error('Missing active tree specification.')
+ if(activeSpec){
+  const unsupportedSpecAttributes=Array.from(activeSpec.attributes).map(attr=>attr.name).filter(name=>!['nodes','title','treeVersion','classInternalId','ascendancyInternalId'].includes(name))
+  const unsupportedSpecChildren=Array.from(activeSpec.children).filter(child=>!['WeaponSet1','WeaponSet2','WeaponSet3'].includes(child.tagName))
+  if(unsupportedSpecAttributes.length||unsupportedSpecChildren.length)omissions.push('Additional tree choices or jewel data remain source-only.')
+  const treeData=data.tree as Poe2TreeData
+  const check:TreeSnapshot={className:className!,ascendancy,allocatedNodeIds:allocated,nodeWeaponSets:nodeWeaponSets as Record<string,WeaponSetId[]>,attributeSelections:{},variantSelections:{},masterySelections:{},passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0}}
+  const problems=validateTreeSnapshot(check,indexTree(treeData,className!),rootsFor(treeData,className!,ascendancy),cls.treeIndex,ascendancyId(treeData,className!,ascendancy)).filter(problem=>!problem.includes('point budget'))
+  if(problems.length){unresolvedTree=true;omissions.push(...problems.map(problem=>'Tree: '+problem))}
+ }
  let group=0
  for(const skill of (selected[0]??skills)?.querySelectorAll(':scope > Skill')??[]){
  group++
  const [main,...supports]=Array.from(skill.querySelectorAll(':scope > Gem'))
  const id=main?.getAttribute('gemId')??''
  const active=gems.get(id)
+ if(supports.some(gem=>gems.get(gem.getAttribute('gemId')??'')?.kind==='active')){omissions.push('Skill group '+group+' contains multiple active gems and remains source-only');continue}
+ if(main?.hasAttribute('variantId')){omissions.push(id+' active gem variant remains source-only');continue}
  const lvl=Number(main?.getAttribute('level')),quality=Number(main?.getAttribute('quality')??0)
- if(!active||active.kind!=='active'||!uint(lvl)||!lvl||lvl>(active.maxLevel??40)||!uint(quality)||quality>active.maxQuality||main.getAttribute('enabled')==='false'||skill.getAttribute('enabled')==='false'){omissions.push(id||'Missing gem ID');continue}
+ if(!active||active.kind!=='active'||!uint(lvl)||!lvl||lvl>(active.maxLevel??40)||!uint(quality)||quality>active.maxQuality){omissions.push(id||'Missing gem ID');continue}
  const ids:string[]=[]
+ const supportMetadata:Record<string,{level?:number,quality?:number,enabled?:boolean,verified?:boolean}>={}
  for(const s of supports){
  const key=s.getAttribute('gemId')??'',gem=gems.get(key)
- if(!gem||gem.kind!=='support'||s.getAttribute('enabled')==='false'||ids.includes(key)||!['eligible','recommended'].includes(supportAssessment(active,gem,skillTypes).state))omissions.push(key||'Unknown support')
- else ids.push(key)
+ if(!gem||gem.kind!=='support'||ids.includes(key))omissions.push(key||'Unknown support')
+ else {
+  ids.push(key)
+  const meta:{level?:number,quality?:number,enabled?:boolean,verified?:boolean}={}
+  if(s.hasAttribute('variantId')||!['eligible','recommended'].includes(supportAssessment(active,gem,skillTypes).state)){meta.verified=false;omissions.push(key+' compatibility or variant is unverified; retained without effects')}
+  for(const field of ['level','quality'] as const){const raw=s.getAttribute(field);if(raw!==null){const value=Number(raw);if(uint(value)&&(field==='quality'||value>0))meta[field]=value;else omissions.push(key+' invalid '+field)}}
+  if(s.hasAttribute('enabled'))meta.enabled=s.getAttribute('enabled')!=='false'
+  supportMetadata[key]=meta
+ }
  }
  const part=Number(main.getAttribute('skillPart')??skill.getAttribute('skillPart')??1)
+ if(!Number.isInteger(part)||part<1||part>100){omissions.push(id+' has an invalid skill part and remains source-only');continue}
  if(part!==1)omissions.push(id+' part '+part+' is stored only')
+ if(skill.hasAttribute('mainActiveSkill')&&skill.getAttribute('mainActiveSkill')!=='1'){omissions.push(id+' granted skill selection remains source-only');continue}
+ if(supports.some(gem=>gem.hasAttribute('variantId')))omissions.push(id+' support gem variant remains source-only')
  const assignments=[1,2].filter(n=>skill.getAttribute('set'+n)==='true'||(n===1&&!skill.hasAttribute('set1')))
  if(!assignments.length)omissions.push(id+' has no supported weapon set')
- for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,name:active.name,level:lvl,quality,supports:ids,selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:Number.isInteger(part)?part:1})
- if(ids.length)omissions.push(id+' support levels and quality retained in XML only')
+ for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,name:active.name,level:lvl,quality,supports:ids,supportMetadata,enabled:main.getAttribute('enabled')!=='false'&&skill.getAttribute('enabled')!=='false',selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:part})
+ if(ids.length)omissions.push(id+' support levels and quality are preserved but not calculated')
  }
+ const mainGroup=Number(identity.getAttribute('mainSocketGroup')??1)
+ if(group&&(!Number.isInteger(mainGroup)||mainGroup<1||mainGroup>group))omissions.push('Selected main skill group is invalid and was not selected.')
  const items=root.querySelector(':scope > Items')
  const setsOfItems=Array.from(items?.querySelectorAll(':scope > ItemSet')??[])
- const chosenItems=setsOfItems.find(s=>s.getAttribute('id')===(items?.getAttribute('activeItemSet')??'1'))
- if(setsOfItems.length&&!chosenItems)throw Error('Missing active item set.')
- const gear:Build={weaponSet:(chosenItems??items)?.getAttribute('weaponSet')==='2'?2:1}
+ checkSetIds(setsOfItems,'item set')
+ const matchingItems=setsOfItems.filter(s=>s.getAttribute('id')===(items?.getAttribute('activeItemSet')??'1'))
+ if(setsOfItems.length&&matchingItems.length!==1)throw Error('Missing or ambiguous active item set.')
+ const chosenItems=matchingItems[0]
+ const rawSet=(chosenItems??items)?.getAttribute('weaponSet')??'1'
+ if(rawSet!=='1'&&rawSet!=='2')throw Error('Unsupported or invalid active weapon set.')
+ const gear:Build={weaponSet:Number(rawSet)}
  const slots:Record<string,Poe2EquipmentSlot>={'Weapon 1':'main-hand','Weapon 2':'off-hand','Ring 1':'ring-one','Ring 2':'ring-two',Helmet:'helmet',Gloves:'gloves',Boots:'boots',Belt:'belt',Amulet:'amulet','Body Armour':'body-armour'}
  const inventory=new Map<string,Element>()
  for(const item of items?.querySelectorAll(':scope > Item')??[]){
+   if(inventory.size>=500)throw Error('PoB inventory exceeds 500 item records.')
    const id=item.getAttribute('id')??''
    if(!id||inventory.has(id))throw Error('Invalid or duplicate item ID.')
    inventory.set(id,item)
  }
  const used=new Set<string>()
+ const unequippedItems:Array<{sourceId:string;item:Record<string,unknown>}>=[]
+ const usedSlots=new Set<string>()
+ let itemSlots=0,mappedSlots=0
  for(const node of (chosenItems??items)?.querySelectorAll(':scope > Slot')??[]){
    const name=node.getAttribute('name')??'',id=node.getAttribute('itemId')??'0'
+   if(usedSlots.has(name))throw Error('Duplicate item slot: '+name)
+   usedSlots.add(name)
    if(id==='0')continue
+   itemSlots++
    const slot=slots[name.replace(/ Swap$/,'')],item=inventory.get(id)
    if(!slot||!item){omissions.push(name+' item '+id);continue}
    try{
      const raw=item.firstChild?.textContent?.trim()??''
-     const lines=raw.split(/\r?\n/),count=/^Rarity: (RARE|UNIQUE)$/i.test(lines[0])?3:2
-     const rarity=lines[0].slice(8).toLowerCase()
-     lines[0]='Rarity: '+rarity.charAt(0).toUpperCase()+rarity.slice(1)
-     const body=lines.slice(count).filter(l=>!/^Implicits: \d+$/.test(l))
-     const parsed=parseItem([...lines.slice(0,count),'--------',...body].join('\n'),data.items as ItemCatalogData)
+     const parsed=parsePob2Item(raw,data.items as ItemCatalogData)
      if(!parsed.slots.includes(slot))throw Error('Incompatible base')
+     if(used.has(id))omissions.push('Item '+id+' is shared by source slots; separate copies were created.')
      Object.assign(gear,equipmentPatch(gear,slot,name.endsWith(' Swap')?2:1,{...parsed.instance,pobItemId:id}))
+     mappedSlots++
      used.add(id)
      omissions.push(...parsed.unknown.map(line=>name+' / '+line))
    }catch{omissions.push(name+' item '+id+' needs manual base and roll review')}
  }
- for(const id of inventory.keys())if(!used.has(id))omissions.push('Unequipped item '+id)
- if(root.querySelector('Config Input'))omissions.push('Configuration retained in source. Set the encounter in Character.')
+ for(const id of inventory.keys())if(!used.has(id)){
+  omissions.push('Unequipped item '+id)
+  try{const parsed=parsePob2Item(inventory.get(id)!.firstChild?.textContent?.trim()??'',data.items as ItemCatalogData);unequippedItems.push({sourceId:id,item:{...parsed.instance,pobItemId:id}})}
+  catch{omissions.push('Unequipped item '+id+' remains source-only because its base or item lines are unsupported.')}
+ }
+ const config=root.querySelector(':scope > Config')
+ const configSets=Array.from(config?.querySelectorAll(':scope > ConfigSet')??[])
+ checkSetIds(configSets,'configuration set')
+ const chosenConfig=configSets.filter(s=>s.getAttribute('id')===(config?.getAttribute('activeConfigSet')??'1'))
+ if(configSets.length&&chosenConfig.length!==1)throw Error('Ambiguous active configuration.')
+ const configurations=configSets.map(set=>({id:set.getAttribute('id')!,title:set.getAttribute('title')??'',encounter:readConfigReference(set)}))
+ const importedEncounter:ImportedEncounter={}
+ const referenceInputs:NonNullable<ImportedEncounter['referenceInputs']>=[]
+ const seenInputs=new Set<string>()
+ for(const input of (chosenConfig[0]??config)?.querySelectorAll(':scope > Input')??[]){
+  const name=input.getAttribute('name')??''
+  if(seenInputs.has(name))throw Error('Duplicate configuration input: '+name)
+  seenInputs.add(name)
+  if(encounterKeys.includes(name as typeof encounterKeys[number])){
+   const key=name as typeof encounterKeys[number],raw=input.getAttribute('number'),value=raw===null?NaN:Number(raw)
+   if(validEncounterValue(key,value))importedEncounter[key]=value
+   else omissions.push('Invalid encounter input '+name)
+  }else {
+   if(name&&name.length<=256&&referenceInputs.length<1000){const attributes:Record<string,string>={};for(const attr of Array.from(input.attributes))if(attr.name.length<=64&&attr.value.length<=1000)attributes[attr.name]=attr.value;referenceInputs.push({name,attributes})}
+   omissions.push('Configuration '+name+' retained in source only')
+  }
+ }
+ if(referenceInputs.length)importedEncounter.referenceInputs=referenceInputs
+ if(seenInputs.size)omissions.push('Imported encounter is inactive until explicitly applied.')
  for(const el of root.querySelectorAll('Spec,SkillSet,ItemSet'))if(el!==selected[0]&&el!==activeSpec&&el!==chosenItems)omissions.push(el.tagName+' '+(el.getAttribute('id')??el.getAttribute('title')??'unmapped'))
- const tree=specs.length?{className,ascendancy,allocatedNodeIds:allocated,nodeWeaponSets,attributeSelections:{},variantSelections:{},masterySelections:{},passivePointBudget:Math.max(0,level-1),ascendancyPointBudget:8,weaponSetPointBudgets:{'1':0,'2':0,'3':0}}:undefined
- return {name:'PoB2 · '+className,build:{...gear,pobSource:{xml:xml.match(/[\s\S]{1,400000}/g),omissions},className,ascendancy,level,poe2Skills:rows,...(tree?{tree}:{})},omissions}
+ if(specs.length)omissions.push('Tree point budgets are unverified; displayed defaults are not evidence of legality.')
+ if(unresolvedTree)omissions.push('Invalid tree allocations are retained in the original source and are not applied.')
+ const tree=specs.length?{schemaVersion:1,className,ascendancy,allocationMode:0,savedStates:{},allocatedNodeIds:unresolvedTree?[]:allocated,nodeWeaponSets:unresolvedTree?{}:nodeWeaponSets,attributeSelections:unresolvedTree?{}:attributeSelections,variantSelections:unresolvedTree?{}:variantSelections,masterySelections:unresolvedTree?{}:masterySelections,pointBudgetProvenance:'unverified'}:undefined
+ const mappedGroups=new Set(rows.map(row=>String(row.groupId).replace(/-\d+$/,''))).size
+ const report=mappingReport(omissions.map((message,index)=>({domain:'source',path:`/omissions/${index+1}`,status:'unsupported' as const,message,affectsCalculation:true})),{
+  equipment:{mapped:mappedSlots,total:itemSlots},skills:{mapped:mappedGroups,total:group},passives:{mapped:unresolvedTree?0:allocated.length,total:passiveTotal},
+  encounter:{mapped:Object.keys(importedEncounter).length,total:seenInputs.size},
+ })
+ return {name:'PoB2 · '+className,build:{...gear,pobSource:{xml:xml.match(/[\s\S]{1,400000}/g),omissions,report},className,ascendancy,level,poe2Skills:rows,...(Object.keys(importedEncounter).length?{importedEncounter}:{}),...(tree?{tree}:{})},omissions,report,unequippedItems,configurations,activeConfigId:config?.getAttribute('activeConfigSet')??'1'}
 }
 export function importPlan(raw:string,data:Poe2CalculationData,chosen:string){
  const plan=readPlan(raw)

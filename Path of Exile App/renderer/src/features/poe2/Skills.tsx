@@ -209,7 +209,20 @@ export default function Skills({ build, patch, active }: Props) {
 
   function updateSelected(change: Record<string, unknown>) {
     if (!selectedGroup) return;
-    saveGroups(groups.map(group => group.groupId === selectedGroup.groupId ? { ...group, ...change } : group));
+    if (Array.isArray(change.supports) && selectedGroup.supportMetadata && typeof selectedGroup.supportMetadata === 'object') {
+      const metadata = selectedGroup.supportMetadata as Record<string, unknown>;
+      change = { ...change, supportMetadata: Object.fromEntries(change.supports.filter((id): id is string => typeof id === 'string' && Object.hasOwn(metadata, id)).map(id => [id, metadata[id]])) };
+    }
+    saveGroups(groups.map(group => group.groupId === selectedGroup.groupId ? { ...group, ...change } :
+      change.weaponSet !== undefined && group.weaponSet === change.weaponSet ? { ...group, selected: false } : group));
+  }
+
+  function updateSupportMetadata(id: string, change: Record<string, unknown>) {
+    if (!selectedGroup) return;
+    const all = selectedGroup.supportMetadata && typeof selectedGroup.supportMetadata === 'object' ? selectedGroup.supportMetadata as Record<string, Record<string, unknown>> : {};
+    const next = { ...all[id], ...change };
+    for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+    updateSelected({ supportMetadata: { ...all, [id]: next } });
   }
 
   function addSupport() {
@@ -264,6 +277,7 @@ export default function Skills({ build, patch, active }: Props) {
           {editing && <label>Weapon set<Select aria-label="Skill weapon set" value={String(selectedGroup.weaponSet ?? build.weaponSet ?? 1)} onChange={event => updateSelected({ weaponSet: Number(event.target.value) })}>
             {weaponSetsFor(build).map(set => <option key={set} value={set}>Set {set}</option>)}
           </Select></label>}
+          {editing && <label>Calculated part (PoB index)<Input type="number" min="1" max="100" value={Number(selectedGroup.skillPart ?? 1)} onChange={event => updateSelected({ skillPart: Math.max(1, Math.min(100, Math.trunc(Number(event.target.value)) || 1)) })} /></label>}
         </div>}
         <details className="poe2-skill-source-details"><summary>Gem details</summary>
           <code>{selectedGem.id}</code>
@@ -286,6 +300,7 @@ export default function Skills({ build, patch, active }: Props) {
               <Button variant="ghost" disabled={groups.length >= 100} aria-label={`Duplicate ${String(group.name ?? group.skillId)}`} onClick={() => duplicateGroup(group)}>Duplicate</Button>
               <Button variant="ghost" aria-label={`Remove ${String(group.name ?? group.skillId)}`} onClick={() => removeGroup(group)}>Remove</Button>
               {group.selected === true && <Input aria-label="Rename selected skill group" value={String(group.name ?? '')} onChange={event => updateSelected({ name: event.target.value })} />}
+              {group.selected === true && <label><input type="checkbox" checked={group.enabled !== false} onChange={event => updateSelected({ enabled: event.target.checked })} /> Enabled</label>}
             </div>) : <p>No skill groups in this weapon set yet.</p>}
           </section>
           {selectedGroup?.skillId === selectedGem.id && <div className="poe2-skill-supports"><h4>Supports · {selectedSupports.length}/5</h4>
@@ -301,7 +316,8 @@ export default function Skills({ build, patch, active }: Props) {
                 ? selectedSupports.map(value => value === id ? replacementGem.id : value)
                 : [];
               const nextGroups = groups.map(group => group.groupId === selectedGroup?.groupId ? { ...group, supports: nextSupports } : group);
-              return <li key={id}><span><strong>{gem?.name ?? id}</strong>{assessment?.state !== 'eligible' && assessment?.state !== 'recommended' && <small className="poe2-skill-support-state">{assessment?.message ?? 'Support unavailable.'}</small>}</span><Button variant="ghost" onClick={() => updateSelected({ supports: selectedSupports.filter(value => value !== id) })}>Remove</Button>
+              const metadata = selectedGroup?.supportMetadata && typeof selectedGroup.supportMetadata === 'object' ? (selectedGroup.supportMetadata as Record<string, Record<string, unknown>>)[id] : undefined;
+              return <li key={id}><span><strong>{gem?.name ?? id}</strong>{assessment?.state !== 'eligible' && assessment?.state !== 'recommended' && <small className="poe2-skill-support-state">{assessment?.message ?? 'Support unavailable.'}</small>}{metadata?.verified === false && <small className="poe2-skill-support-state">Imported compatibility is unverified; effects are excluded.</small>}</span><label><input type="checkbox" checked={metadata?.enabled !== false} onChange={event => updateSupportMetadata(id,{enabled:event.target.checked})}/> Enabled</label><label>Level <Input type="number" min="1" max="100" placeholder="Unspecified" value={typeof metadata?.level==='number'?metadata.level:''} onChange={event=>{const value=Number(event.target.value);if(!event.target.value)updateSupportMetadata(id,{level:undefined});else if(Number.isInteger(value)&&value>=1&&value<=100)updateSupportMetadata(id,{level:value})}}/></label><label>Quality <Input type="number" min="0" max="100" placeholder="Unspecified" value={typeof metadata?.quality==='number'?metadata.quality:''} onChange={event=>{const value=Number(event.target.value);if(!event.target.value)updateSupportMetadata(id,{quality:undefined});else if(Number.isInteger(value)&&value>=0&&value<=100)updateSupportMetadata(id,{quality:value})}}/></label><Button variant="ghost" onClick={() => updateSelected({ supports: selectedSupports.filter(value => value !== id) })}>Remove</Button>
                 {selectedGroup && <><Select aria-label={`Replace ${gem?.name ?? id}`} value={replacement} onChange={event => setReplacementIds(rows => ({ ...rows, [id]: event.target.value }))}><option value="">Choose replacement</option>{supportOptions.filter(row => !selectedSupports.includes(row.gem.id)).map(row => <option key={row.gem.id} value={row.gem.id}>{row.gem.name}</option>)}</Select>{replacementGem && <ProposalPreview build={build} changes={{ poe2Skills: nextGroups }} label={`Test ${replacementGem.name} for ${gem?.name ?? id}`}/>}</>}
               </li>;
             })}</ul> : null}

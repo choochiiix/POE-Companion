@@ -26,6 +26,8 @@ export function duplicateSkillGroup(
     groupId,
     name,
     supports: Array.isArray(source.supports) ? [...source.supports] : [],
+    ...(source.supportMetadata && typeof source.supportMetadata === 'object'
+      ? { supportMetadata: structuredClone(source.supportMetadata) } : {}),
     selected: true,
     weaponSet,
   };
@@ -68,6 +70,20 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
           typeof id === 'string' && byId.get(id)?.kind === 'support'))].slice(0, 12)
       : [];
     const weaponSet = row.weaponSet === 2 || row.weaponSet === 3 ? row.weaponSet : 1;
+    const metadata = row.supportMetadata && typeof row.supportMetadata === 'object' && !Array.isArray(row.supportMetadata)
+      ? row.supportMetadata as Record<string, unknown> : {};
+    const supportMetadata: NonNullable<PoE2SkillGroup['supportMetadata']> = {};
+    for (const id of supports) {
+      const entry = metadata[id];
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const value = entry as Record<string, unknown>;
+      supportMetadata[id] = {
+        ...(Number.isInteger(value.level) && Number(value.level) >= 1 && Number(value.level) <= 100 ? { level: Number(value.level) } : {}),
+        ...(Number.isInteger(value.quality) && Number(value.quality) >= 0 && Number(value.quality) <= 100 ? { quality: Number(value.quality) } : {}),
+        ...(typeof value.enabled === 'boolean' ? { enabled: value.enabled } : {}),
+        ...(typeof value.verified === 'boolean' ? { verified: value.verified } : {}),
+      };
+    }
     const isSelected = row.selected === true && !selected.has(weaponSet);
     if (isSelected) selected.add(weaponSet);
 
@@ -82,6 +98,11 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
       supports,
       selected: isSelected,
       weaponSet,
+      // The calculation adapter treats non-default parts as unresolved. Dropping
+      // this field during navigation would silently calculate the first part.
+      ...(typeof row.skillPart === 'number' ? { skillPart: row.skillPart } : {}),
+      ...(typeof row.enabled === 'boolean' ? { enabled: row.enabled } : {}),
+      ...(Object.keys(supportMetadata).length ? { supportMetadata } : {}),
     });
   }
 

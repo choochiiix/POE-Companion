@@ -24,6 +24,27 @@ test('skill groups keep an independent selected group per weapon set', () => {
   assert.deepEqual(groups.map(group => group.weaponSet), [1, 2]);
 });
 
+test('normalizing and duplicating a group retains the selected calculation part', () => {
+  const groups = readSkillGroups([
+    { groupId: 'one', skillId: 'fireball', selected: true, weaponSet: 1, skillPart: 2 },
+  ], [active('fireball')]);
+  assert.equal(groups[0].skillPart, 2);
+  const copies = duplicateSkillGroup(groups, groups[0]);
+  assert.equal(copies[1].skillPart, 2);
+  assert.equal(readSkillGroups(copies, [active('fireball')])[1].skillPart, 2);
+});
+
+test('support metadata follows membership and duplicates independently', () => {
+  const support = { ...active('support'), kind: 'support' as const, gemType: 'support' as const };
+  const groups = readSkillGroups([{ groupId: 'one', skillId: 'fireball', enabled: false,
+    supports: ['support'], supportMetadata: { support: { level: 3, quality: 10, enabled: false }, removed: { level: 5 } } }], [active('fireball'), support]);
+  assert.equal(groups[0].enabled, false);
+  assert.deepEqual(groups[0].supportMetadata, { support: { level: 3, quality: 10, enabled: false } });
+  const copy = duplicateSkillGroup(groups, groups[0]);
+  assert.deepEqual(copy[1].supportMetadata, groups[0].supportMetadata);
+  assert.notEqual(copy[1].supportMetadata, groups[0].supportMetadata);
+});
+
 test('duplicate skill group copies its setup and selects a uniquely named same-set comparison', () => {
   const original = { groupId: 'fireball', name: 'Fireball', skillId: 'fireball', level: 18, quality: 12,
     supports: ['support-a'], selected: true, weaponSet: 1 };

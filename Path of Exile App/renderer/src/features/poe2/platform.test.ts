@@ -163,9 +163,17 @@ test('imports reject cross-game, stale-snapshot, malformed and invalid known fie
   const wrongSkill = JSON.parse(encoded) as Record<string, unknown>;
   wrongSkill.build = { poe2Skills: [{ skillId: 'fireball', selected: 'yes' }] };
   assert.throws(() => platform.importBuild(wrongSkill, 'poe2'), /invalid selected state/);
+  assert.throws(() => platform.validateBuild({ poe2Skills: [{ skillId: 'fireball', supportMetadata: { support: { enabled: 'yes' } } }] }), /support enabled state/);
+  assert.throws(() => platform.validateBuild({ poe2Skills: [{ skillId: 'fireball', skillPart: 0 }] }), /invalid skill part/);
   assert.throws(() => platform.importBuild('{', 'poe2'), /not valid JSON/);
   assert.throws(() => platform.importBuild({ format: 'another-app' }, 'poe2'), /Unrecognized build file format/);
   assert.deepEqual(platform.readBuildSnapshot(), { className: 'Witch', level: 8 });
+});
+
+test('imported encounter reference inputs remain typed, bounded and inert data', () => {
+  const encounter = { resistancePenalty: -60, referenceInputs: [{ name: 'enemyArmour', attributes: { number: '1200' } }] };
+  assert.deepEqual(platform.validateBuild({ importedEncounter: encounter }).importedEncounter, encounter);
+  assert.throws(() => platform.validateBuild({ importedEncounter: { referenceInputs: Array(1001).fill({ name: 'x', attributes: {} }) } }), /reference-only encounter inputs/);
 });
 
 test('build validation rejects prototype keys, non-finite values, accessors and oversized documents', () => {

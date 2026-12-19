@@ -386,6 +386,7 @@ function assertTreeSnapshot(value: JsonValue, label: string): void {
   if (tree.allocationMode !== undefined) assertInteger(tree.allocationMode, `${label}.allocationMode`, 0, 3);
   if (tree.passivePointBudget !== undefined) assertInteger(tree.passivePointBudget, `${label}.passivePointBudget`, 0, 500);
   if (tree.ascendancyPointBudget !== undefined) assertInteger(tree.ascendancyPointBudget, `${label}.ascendancyPointBudget`, 0, 500);
+  if (tree.pointBudgetProvenance !== undefined && !['verified', 'manual', 'unverified'].includes(String(tree.pointBudgetProvenance))) throw new TypeError(`${label}.pointBudgetProvenance is invalid.`);
   assertTreeMaps(tree, label);
 }
 
@@ -413,6 +414,36 @@ function validateTreeSlice(value: JsonValue): void {
 }
 
 function validateKnownFields(build: Build): void {
+  if (build.pobSource && typeof build.pobSource === 'object' && !Array.isArray(build.pobSource)) {
+    const source = build.pobSource as Record<string, unknown>;
+    if (source.report !== undefined) {
+      if (!source.report || typeof source.report !== 'object' || Array.isArray(source.report)) throw new TypeError('Invalid mapping report.');
+      const report = source.report as Record<string, unknown>;
+      if (!Array.isArray(report.issues) || report.issues.length > 5000 || !report.counts || typeof report.counts !== 'object' || Array.isArray(report.counts) || Object.keys(report.counts).length > 20) throw new TypeError('Invalid mapping report.');
+      for (const issue of report.issues) {
+        if (!issue || typeof issue !== 'object' || Array.isArray(issue)) throw new TypeError('Invalid mapping issue.');
+        const row = issue as Record<string, unknown>;
+        if (!['mapped','preserved','unsupported','invalid'].includes(String(row.status)) || typeof row.domain !== 'string' || row.domain.length > 128 || typeof row.path !== 'string' || row.path.length > 512 || typeof row.message !== 'string' || row.message.length > 2000 || (row.sourceId !== undefined && (typeof row.sourceId !== 'string' || row.sourceId.length > 256)) || (row.affectsCalculation !== undefined && typeof row.affectsCalculation !== 'boolean')) throw new TypeError('Invalid mapping issue.');
+      }
+      for (const count of Object.values(report.counts)) {
+        if (!count || typeof count !== 'object' || Array.isArray(count)) throw new TypeError('Invalid mapping count.');
+        const row = count as Record<string, unknown>;
+        if (!Number.isInteger(row.mapped) || !Number.isInteger(row.total) || Number(row.mapped) < 0 || Number(row.total) < Number(row.mapped) || Number(row.total) > 10000) throw new TypeError('Invalid mapping count.');
+      }
+    }
+  }
+  if (build.importedEncounter !== undefined) {
+    const encounter = build.importedEncounter;
+    if (!encounter || typeof encounter !== 'object' || Array.isArray(encounter)) throw new TypeError('Imported encounter must be an object.');
+    for (const [key, value] of Object.entries(encounter)) {
+      const allowed = ['resistancePenalty', 'enemyFireResist', 'enemyColdResist', 'enemyLightningResist', 'enemyChaosResist'];
+      if (key === 'referenceInputs') {
+        if (!Array.isArray(value) || value.length > 1000 || value.some(row => !row || typeof row !== 'object' || Array.isArray(row) || typeof row.name !== 'string' || row.name.length > 256 || !row.attributes || typeof row.attributes !== 'object' || Array.isArray(row.attributes) || Object.keys(row.attributes).length > 32 || Object.entries(row.attributes).some(([name, raw]) => name.length > 64 || typeof raw !== 'string' || raw.length > 1000))) throw new TypeError('Invalid reference-only encounter inputs.');
+        continue;
+      }
+      if (!allowed.includes(key) || typeof value !== 'number' || !Number.isFinite(value) || value < (key === 'resistancePenalty' ? -200 : -100) || value > (key === 'resistancePenalty' ? 0 : 100)) throw new TypeError('Invalid imported encounter value.');
+    }
+  }
   assertOptionalString(build, 'className', 80);
   assertOptionalString(build, 'ascendancy', 120);
   assertOptionalString(build, 'selectedItemId', 256);
@@ -455,6 +486,18 @@ function validateKnownFields(build: Build): void {
       }
       if (skill.selected !== undefined && typeof skill.selected !== 'boolean') {
         throw new TypeError(`Build skill row ${index + 1} has an invalid selected state.`);
+      }
+      if (skill.enabled !== undefined && typeof skill.enabled !== 'boolean') throw new TypeError(`Build skill row ${index + 1} has an invalid enabled state.`);
+      if (skill.skillPart !== undefined && (!Number.isInteger(skill.skillPart) || Number(skill.skillPart) < 1 || Number(skill.skillPart) > 100)) throw new TypeError(`Build skill row ${index + 1} has an invalid skill part.`);
+      if (skill.supportMetadata !== undefined) {
+        if (!skill.supportMetadata || typeof skill.supportMetadata !== 'object' || Array.isArray(skill.supportMetadata) || Object.keys(skill.supportMetadata).length > 12) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
+        for (const [id, metadata] of Object.entries(skill.supportMetadata)) {
+          if (id.length < 1 || id.length > 256 || !isRecord(metadata) || Object.keys(metadata).some(key => !['level', 'quality', 'enabled', 'verified'].includes(key))) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
+          if (metadata.enabled !== undefined && typeof metadata.enabled !== 'boolean') throw new TypeError('Invalid support enabled state.');
+          if (metadata.verified !== undefined && typeof metadata.verified !== 'boolean') throw new TypeError('Invalid support verification state.');
+          if (metadata.level !== undefined && (!Number.isInteger(metadata.level) || Number(metadata.level) < 1 || Number(metadata.level) > 100)) throw new TypeError('Invalid support level.');
+          if (metadata.quality !== undefined && (!Number.isInteger(metadata.quality) || Number(metadata.quality) < 0 || Number(metadata.quality) > 100)) throw new TypeError('Invalid support quality.');
+        }
       }
       if (skill.weaponSet !== undefined && (!Number.isInteger(skill.weaponSet) || ![1, 2, 3].includes(Number(skill.weaponSet)))) {
         throw new TypeError(`Build skill row ${index + 1} has an invalid weapon set.`);

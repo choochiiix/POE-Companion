@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { fetchJson } from '@/adapters/api';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {useLab} from './intelligence/lab'
@@ -49,7 +50,10 @@ export default function Calculations({ build, active }: Props) {
   const [sourceIssues, setSourceIssues] = useState<string[]>([]);
   const [hitAmount, setHitAmount] = useState('1000');
   const [hitType, setHitType] = useState<Poe2DamageType>('physical');
-  const {encounter,setEncounter}=useLab()
+  const lab=useLab()
+  const {encounter,setEncounter}=lab
+  const [presetName,setPresetName]=useState('')
+  const [presetStatus,setPresetStatus]=useState('')
   const resistancePenalty=String(encounter.penalty)
   const setResistancePenalty=(value:string)=>setEncounter({...encounter,penalty:Number(value)})
   const [loading, setLoading] = useState(false);
@@ -134,6 +138,24 @@ export default function Calculations({ build, active }: Props) {
           <label className="poe2-calc-inline-control">Campaign resistance penalty
             <Input type="number" min="-200" max="0" step="1" value={resistancePenalty} aria-invalid={!validPenalty} onChange={event => setResistancePenalty(event.target.value)} />
           </label>
+          <details className="poe2-calc-breakdown"><summary>Saved encounter presets · {lab.encounterPresets.length}/20</summary>
+            <p>Saving stores the verified campaign penalty and enemy resistance. Imported fields are kept as inert references. Applying a preset updates only the two supported Lab inputs.</p>
+            <label>Preset name<Input aria-label="Encounter preset name" maxLength={100} value={presetName} onChange={event=>setPresetName(event.target.value)} /></label>
+            <Button size="sm" variant="outline" disabled={!presetName.trim()||lab.encounterPresets.length>=20} onClick={()=>{
+              try {
+                const imported=lab.build.importedEncounter as {referenceInputs?:unknown}|undefined
+                lab.saveEncounterPreset(presetName,Array.isArray(imported?.referenceInputs)?imported.referenceInputs as {name:string;attributes:Record<string,string>}[]:undefined)
+                setPresetName('');setPresetStatus('Encounter preset saved.')
+              } catch(error) { setPresetStatus(error instanceof Error?error.message:'Preset could not be saved.') }
+            }}>Save current encounter</Button>
+            {lab.encounterPresets.map(preset=><div className="poe2-calc-preset" key={preset.id}>
+              <span>{preset.name} · penalty {preset.penalty}% · enemy {preset.enemy}%</span>
+              <Button size="sm" variant="outline" onClick={()=>{lab.applyEncounterPreset(preset.id);setPresetStatus(`Applied ${preset.name}; reference inputs remain inactive.`)}}>Apply {preset.name}</Button>
+              <Button size="sm" variant="outline" onClick={()=>lab.removeEncounterPreset(preset.id)}>Remove {preset.name}</Button>
+              {preset.referenceInputs?.length? <details><summary>Inert source fields · {preset.referenceInputs.length}</summary><pre>{JSON.stringify(preset.referenceInputs,null,2)}</pre></details>:null}
+            </div>)}
+            {presetStatus&&<p role="status">{presetStatus}</p>}
+          </details>
         <p className="poe2-calc-assumption">Set this to match your current campaign progress; it starts at 0% because the build does not track completed acts.</p>
         {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
           <div className="poe2-calc-resistance-grid">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>

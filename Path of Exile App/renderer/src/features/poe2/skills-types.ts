@@ -114,5 +114,8 @@ export interface PoE2SkillGroup {
   supports: string[];
   selected: boolean;
   weaponSet: 1 | 2 | 3;
+  skillPart?: number;
+  enabled?: boolean;
+  supportMetadata?: Record<string, { level?: number; quality?: number; enabled?: boolean; verified?: boolean }>;
   [key: string]: unknown;
 }

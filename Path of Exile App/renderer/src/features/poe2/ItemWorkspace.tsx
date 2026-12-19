@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { ItemCatalogData } from './items-types';
 import { fetchJson } from '@/adapters/api';
 import { recover } from '../../../../crafting-engine/poe2/recover.ts';
 import { createEngine, parseCatalog, type Item } from '../../../../crafting-engine/poe2/engine.ts';
-import { craftedSnapshot, type ItemData, type StoredItemSnapshot } from './item-editor/item-bridge';
+import { craftedSnapshot, recoverPobRareDraft, structuredSnapshot, type ItemData, type StoredItemSnapshot } from './item-editor/item-bridge';
 import type { VaultEntry } from './item-vault/model';
 import { ItemVaultProvider, useItemVault } from './item-vault/provider';
 
@@ -26,7 +26,7 @@ type Workspace = {
 const Context = createContext<Workspace | null>(null);
 export const useItems = () => useContext(Context)!;
 
-export function ItemWorkspace({ children }: { children: ReactNode }) {
+export function ItemWorkspace({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
   const [data, setData] = useState<ItemData>();
   const [error, fail] = useState('');
   const [attempt, retry] = useState(0);
@@ -36,7 +36,7 @@ export function ItemWorkspace({ children }: { children: ReactNode }) {
   const [dirty, onDirty] = useState(false);
   const [pending, confirm] = useState<Start | null>();
   useEffect(() => {
-    if (data) return;
+    if (data || !enabled) return;
     let live = true;
     Promise.all([fetchJson<ItemCatalogData>('/poe2/items/items.json'),
       fetchJson<{ entries: ItemData['augments'] }>('/poe2/augments/index.json')])
@@ -46,7 +46,7 @@ export function ItemWorkspace({ children }: { children: ReactNode }) {
         setData({ catalog: parseCatalog(catalog), uniques: catalog.uniques, augments: augments.entries });
       }).catch(e => { if (live) fail(String(e)); });
     return () => { live = false; };
-  }, [attempt, data]);
+  }, [attempt, data, enabled]);
 
   function replace(next: Start | null) {
     confirm(undefined);
@@ -91,6 +91,8 @@ export function CaptureItem(props: Capture) {
     e.snapshot.item.itemId === item?.itemId && JSON.stringify(e.snapshot.item) === JSON.stringify(item));
   const editable = base?.modPool.length && base.allowedSlots.length && item?.rarity !== 'Unique'
     && !/heistequipment|flask|charm|waystone|currency|gem|soulcore|socketable/i.test(base.itemClass);
+  const recoveredPobDraft = useMemo(() => props.source === 'equipped' && data && item
+    ? recoverPobRareDraft(data, item) : undefined, [props.source, data, item]);
   function capture(edit: boolean) {
     if (!data) return;
     try {
@@ -99,6 +101,7 @@ export function CaptureItem(props: Capture) {
         : { status: 'reference', item: structuredClone(props.item), warnings: [
           props.source === 'clipboard' ? 'Clipboard text retained. Rolls, quality and sockets are unverified.'
             : 'Reference copy. Exact raw rolls are unavailable.'] };
+      if (edit && recoveredPobDraft) snapshot = structuredSnapshot(data, recoveredPobDraft);
       if (edit && props.source === 'equipped' && !matched && item?.crafted && base) {
         try {
           const recovered = craftedSnapshot(data, recover(createEngine(data.catalog, base), item));
@@ -122,7 +125,7 @@ export function CaptureItem(props: Capture) {
     <Button size="sm" variant="outline" onClick={() => capture(false)}>Save to vault</Button>
     {!!editable && props.source !== 'clipboard' &&
       <Button size="sm" variant="outline" onClick={() => capture(true)}>
-        {props.source === 'crafted' || matched || item?.crafted ? 'Edit a copy' : 'Create rare from base only'}
+        {props.source === 'crafted' || matched || item?.crafted ? 'Edit a copy' : recoveredPobDraft ? 'Recover verified rare rolls' : 'Create rare from base only'}
       </Button>}
     {props.source !== 'clipboard' && <Button size="sm" variant="ghost"
       onClick={() => { show('Item Vault'); location.hash = 'items'; }}>Open vault</Button>}

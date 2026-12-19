@@ -38,6 +38,34 @@ test('PoE2 stat lines respect resource, elemental and conditional scopes', () =>
   }
 });
 
+test('generic attribute allocation requires an explicit choice', () => {
+  const data = { tree: { nodes: { '1': { id: '1', isGenericAttribute: true, stats: ['+5 to any [Attributes|Attribute]'] } } } };
+  const build = { tree: { allocatedNodeIds: ['1'], attributeSelections: { '1': 'dexterity' } } };
+  const selected = adaptPoe2Build(build, data).sources.find(source => source.id === 'passive:1')!;
+  assert.deepEqual(selected.modifiers.map(mod => [mod.stat, mod.value]), [['dexterity', 5]]);
+  const unknown = adaptPoe2Build({ tree: { allocatedNodeIds: ['1'] } }, data).sources.find(source => source.id === 'passive:1')!;
+  assert.equal(unknown.modifiers.length, 0);
+  assert.ok(unknown.unsupported?.some(text => text.includes('attribute selection')));
+});
+
+test('passive variants store and calculate the source effect ID, not its option index', () => {
+  const data = { tree: { nodes: { '1': { id: '1', type: 'variant', variantEffects: [
+    { effectId: 19007, stats: ['+5 to Strength'] },
+    { effectId: 19993, stats: ['+9 to Strength'] },
+  ] } } } };
+  const input = adaptPoe2Build({ tree: { allocatedNodeIds: ['1'], variantSelections: { '1': 19993 } } }, data);
+  const passive = input.sources.find(source => source.id === 'passive:1')!;
+  assert.deepEqual(passive.modifiers.map(mod => [mod.stat, mod.value]), [['strength', 9]]);
+});
+
+test('unverified imported supports remain inert and produce a diagnostic', () => {
+  const build = { poe2Skills: [{ skillId: 'hit', selected: true, supports: ['support'], supportMetadata: { support: { verified: false } } }] };
+  const data = { skills: { gems: [{ id: 'hit' }, { id: 'support', modifiers: [{ stat: 'damage', kind: 'MORE', value: 50 }] }] } };
+  const input = adaptPoe2Build(build, data);
+  assert.equal(input.sources.some(source => source.id === 'support:support'), false);
+  assert.ok(input.sources.some(source => source.unsupported?.some(text => text.includes('compatibility is unverified'))));
+});
+
 test('weapon-local damage rolls affect only the weapon profile and are not global player damage', () => {
   const input = adaptPoe2Build({
     weaponSets: { '1': { 'main-hand': {

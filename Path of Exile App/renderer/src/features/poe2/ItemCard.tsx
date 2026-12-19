@@ -73,6 +73,10 @@ export function ItemCard({ snapshot, data, source }: { snapshot: StoredItemSnaps
   ].filter(group => group.rows.length);
   const sockets = Array.isArray(item.sockets) ? item.sockets : [];
   const unresolved = Array.isArray(item.unresolvedLines) ? item.unresolvedLines : [];
+  const pobReference = isRecord(item.pobReference) ? item.pobReference : {};
+  const pobProperties = Array.isArray(pobReference.properties) ? pobReference.properties.filter((line): line is string => typeof line === 'string') : [];
+  const pobSockets = Array.isArray(pobReference.socketLayout) ? pobReference.socketLayout.filter(isRecord) : [];
+  const typedQuality = isRecord(pobReference.typedQuality) ? pobReference.typedQuality.value : undefined;
   const hasQuality = typeof item.quality === 'number' && item.quality > 0;
   return (
     <article className="design-card" data-rarity={rarity} aria-label={name + ' item preview'}>
@@ -132,6 +136,15 @@ export function ItemCard({ snapshot, data, source }: { snapshot: StoredItemSnaps
           <p>{[item.variant, item.variantId, base?.dropLevel != null && 'Drop level ' + base.dropLevel,
             ...slots.map(s => s.label)].filter(Boolean).join(' · ')}</p>
           <p>Quality {item.quality == null ? 'unknown' : item.quality + '%'} · Sockets {Array.isArray(item.sockets) ? sockets.length : 'unknown'}</p>
+          {pobSockets.length > 0 && <div className="item-source-line" aria-label="Imported PoB socket reference">
+            <strong>Imported PoB sockets (source reference)</strong>
+            {pobSockets.map((socket, index) => <p key={index}>{String(socket.kind)} · {socket.occupant == null ? 'empty or unknown' : String(socket.occupant)}</p>)}
+          </div>}
+          {pobProperties.length > 0 && <div className="item-source-line" aria-label="Imported PoB properties">
+            <strong>Imported PoB properties (source reference)</strong>
+            {pobProperties.map((property, index) => <p key={index}>{property}</p>)}
+            {typeof pobReference.catalyst === 'string' && <p>Catalyst: {pobReference.catalyst} · {String(pobReference.catalystQuality ?? typedQuality ?? 'quality unknown')}%</p>}
+          </div>}
           {snapshot.warnings.map((warning, i) => <p key={i}>{warning}</p>)}
           <p>Additional requirements and local effects may be missing.</p>
           {groups.map(({ label, rows }) => <div key={label}>

@@ -78,3 +78,6 @@ The browser scripts require Edge and a resolvable Playwright module. Set PLAYWRI
 ## Regeneration
 
 Keep pinned input bytes unchanged. Run scripts/poe2-stage.ps1 to stage the exact RePoE source archive under the ignored .validation directory when rebuilding artwork. Its SHA-256 and version checks run before the source is used. The normal app never calls the staging script. Running node scripts/poe2-augments.mjs joins the archived base and augment metadata and resolves local WebP art. It emits 318 records, 300 with mapped art, and lists 18 missing artwork IDs in the report. The same image can represent several records.
+# Build interchange
+
+See [PoE2 interchange status](POE2-INTERCHANGE.md) for current XML/code coverage, explicit encounter application, reference-only data, save behavior, and open fidelity limits.
