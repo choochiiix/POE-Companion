@@ -12,7 +12,7 @@ type Milestone = { id: string; name: string; level: number; build: Build; notes:
 type Variant = { id: string; name: string; build: Build; updatedAt: number; checkpoints: Checkpoint[]; notes: string; milestones: Milestone[] };
 type Store = { schemaVersion: 1; variants: Variant[] };
 type Entry = { id: string; name: string; build: Build };
-type Encounter = {penalty:number, enemy:number}
+type Encounter = {penalty:number, enemy:number, accuracy?:number, evasion?:number, distanceMeters?:number}
 type RingObjective = {life:number, cold:number, chaos:number, slot:'ring-one', baselineId:string, build:Build, encounter:Encounter}
 type LabApi = {
   encounter: Encounter
@@ -140,7 +140,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
       if (!clean || clean.length > 100) throw new TypeError('Preset names must contain 1–100 characters.');
       if (encounterPresets.length >= 20) throw new TypeError('Encounter preset limit reached (20).');
       if (encounterPresets.some(preset => preset.name.toLocaleLowerCase() === clean.toLocaleLowerCase())) throw new TypeError('A preset with this name already exists.');
-      const next = validateEncounterPresets([...encounterPresets, { id: crypto.randomUUID(), name: clean, ...encounter, ...(referenceInputs?.length ? { referenceInputs: structuredClone(referenceInputs) } : {}) }]);
+      const next = validateEncounterPresets([...encounterPresets, { id: crypto.randomUUID(), name: clean, penalty: encounter.penalty, enemy: encounter.enemy, ...(referenceInputs?.length ? { referenceInputs: structuredClone(referenceInputs) } : {}) }]);
       const persisted = writeEncounterPresets(next);
       changeEncounterPresets(next);
       setWarning(persisted ? '' : 'Encounter preset is available for this session; browser storage denied or full.');
@@ -148,7 +148,10 @@ export function LabProvider({ children }: { children: ReactNode }) {
     applyEncounterPreset: presetId => { const preset = encounterPresets.find(row => row.id === presetId); if (preset) changeEncounter({ penalty: preset.penalty, enemy: preset.enemy }); },
     removeEncounterPreset: presetId => { const next = encounterPresets.filter(row => row.id !== presetId); const persisted = writeEncounterPresets(next); changeEncounterPresets(next); setWarning(persisted ? '' : 'Preset removal applies for this session; browser storage denied.'); },
     setEncounter: next => {
-      if(next.penalty>=-200 && next.penalty<=0 && next.enemy>=-100 && next.enemy<=100) changeEncounter(next)
+      const ratings = [next.accuracy, next.evasion];
+      const ratingsValid = ratings.every(value => value === undefined || (Number.isFinite(value) && value >= 0 && value <= 1e9));
+      const distanceValid = next.distanceMeters === undefined || (Number.isFinite(next.distanceMeters) && next.distanceMeters >= 0 && next.distanceMeters <= 1000);
+      if(next.penalty>=-200 && next.penalty<=0 && next.enemy>=-100 && next.enemy<=100 && ratingsValid && distanceValid) changeEncounter(next)
     },
     sendRing: (life,cold,chaos) => {
       setRing({life,cold,chaos,slot:'ring-one',baselineId:id,build:structuredClone(build),encounter})

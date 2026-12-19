@@ -4,8 +4,6 @@ import { fetchJson } from '@/adapters/api';
 import type { Poe2CalculationData } from './calculations-adapter';
 import { issues } from './intelligence/audit';
 import { comparisonGate, evaluateBuild, shift } from './evaluation';
-import { reservation } from './intelligence/reservation';
-import type { SkillsSnapshot } from './skills-types';
 import { useLab } from './intelligence/lab';
 import './experiments.css';
 
@@ -42,18 +40,18 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
   const pair = useMemo(() => {
     if (!data || !validEncounter) return null;
     try {
-      return [before, after].map(build => evaluateBuild(build, data, penalty, enemy));
+      return [before, after].map(build => evaluateBuild(build, data, penalty, enemy, undefined, encounter));
     } catch {
       return null;
     }
-  }, [before, after, data, penalty, enemy, validEncounter]);
+  }, [before, after, data, penalty, enemy, validEncounter, encounter]);
 
   if (!pair) return <p role="status">{error || (!validEncounter ? 'Enter valid common encounter inputs.' : data ? 'Invalid calculation inputs.' : 'Loading comparison…')}</p>;
 
   const [beforeEvaluation, afterEvaluation] = pair;
   const a = beforeEvaluation.result;
   const b = afterEvaluation.result;
-  const reserved = [before, after].map(build => reservation(build, data!.skills as SkillsSnapshot));
+  const reserved = [a.reservation, b.reservation];
   const selectedSkill = (build: Build) => Array.isArray(build.poe2Skills)
     ? build.poe2Skills.find(group => group.selected && (group.weaponSet ?? 1) === (build.weaponSet ?? 1))
     : undefined;
@@ -75,17 +73,20 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
 
   return <section className="experiment">
     <p>Companion independent TypeScript engine · {beforeEvaluation.provider.id} v{beforeEvaluation.provider.version} · partial mechanical coverage / Hotfix 9 · penalty {penalty}% · enemy resistances {enemy}%. Check requirements and diagnostics before applying.</p>
-    <p>Skill part {partA} to {partB}. Spirit reserved / headroom {reserved.map((result, index) =>
-      result.unknown.length ? 'Unknown: ' + result.unknown.join(', ')
-        : result.used + ' / ' + (pair[index]!.result.resources.spirit.value === null
-          ? 'unknown' : fmt(pair[index]!.result.resources.spirit.value! - result.used)),
+    <p>Skill part {partA} to {partB}. Spirit reserved / headroom {reserved.map(result =>
+      result.used.value === null ? 'Unknown: ' + (result.used.reason ?? 'reservation incomplete')
+        : fmt(result.used.value) + ' / ' + (result.remaining.value === null
+          ? 'unknown' : fmt(result.remaining.value)),
     ).join(' to ')}</p>
     <p>{pair.map(evaluation => 'Set ' + evaluation.input.weaponSet + ' / ' +
       (evaluation.result.offence?.skillName ?? evaluation.result.offence?.skillId ?? 'No modeled skill')).join(' → ')}</p>
     {warning && <p role="status">{warning}</p>}
-    {[before, after].map((build, index) => issues(build).map((row, issueIndex) =>
-      <p key={index + ':' + issueIndex}>{index ? 'After' : 'Before'} · {row.label} · {row.text}</p>,
-    ))}
+    {issues(before,a).map((row, issueIndex) =>
+      <p key={'before:' + issueIndex}>Before · {row.label} · {row.text}</p>,
+    )}
+    {issues(after,b).map((row, issueIndex) =>
+      <p key={'after:' + issueIndex}>After · {row.label} · {row.text}</p>,
+    )}
     <div className="experiment-scroll"><table><thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Change</th><th>Relative</th></tr></thead><tbody>
       {showOffence && row('Average hit', a.offence!.averageHit, b.offence!.averageHit, false, gate.canCompareOffence)}
       {showOffence && row('Hits model · DPS', a.offence!.dps, b.offence!.dps, false, gate.canCompareOffence)}

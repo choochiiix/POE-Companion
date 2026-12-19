@@ -13,13 +13,16 @@ test('PoE2 provider identifies the independent engine and evaluates changed inpu
   const { implemented, externallyCompared, limitations, ...identity } = first.provider;
   assert.deepEqual(identity, {
     id: 'companion-subset',
-    version: 1,
+    version: 2,
     reference: 'PathOfBuildingCommunity/PathOfBuilding-PoE2@v0.26.0',
     mode: 'independent-typescript',
     parity: 'selected-reference-cases-only',
   });
-  assert.ok(implemented.includes('Selected hit-based damage, speed, and critical calculations'));
-  assert.deepEqual(externallyCompared, ['Armour mitigation', 'Attack hit chance']);
+  assert.ok(implemented.some(item => item.includes('Exact selected gem level/stat-set')));
+  assert.deepEqual(externallyCompared, [
+    'Life', 'Mana', 'Spirit', 'EnergyShield', 'Armour', 'Evasion',
+    'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist',
+  ]);
   assert.ok(limitations.some(limit => limit.includes('full Path of Building parity')));
   assert.equal(first.result.incomingHit?.afterDefences, 50);
   assert.equal(second.result.incomingHit, null);

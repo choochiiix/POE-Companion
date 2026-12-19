@@ -250,6 +250,26 @@ try {
           const saved = JSON.parse(localStorage.getItem('poe-companion.poe2.build.v1') || 'null');
           return saved?.level === 44;
         });
+        await view.getByText('Hit chance context', { exact: true }).click();
+        const accuracy = view.getByRole('spinbutton', { name: 'Enemy accuracy' });
+        const evasion = view.getByRole('spinbutton', { name: 'Target evasion' });
+        const distance = view.getByRole('spinbutton', { name: 'Attack distance (m)' });
+        await accuracy.fill('850');
+        await evasion.fill('1200');
+        await distance.fill('12');
+        assert.equal(await accuracy.inputValue(), '850');
+        assert.equal(await evasion.inputValue(), '1200');
+        assert.equal(await distance.inputValue(), '12');
+        const savedEnemyContext = await page.evaluate(() => {
+          const saved = JSON.parse(localStorage.getItem('poe-companion.poe2.build.v1') || 'null');
+          return saved?.calculation?.enemy;
+        });
+        assert.equal(savedEnemyContext?.accuracy, undefined, 'session enemy Accuracy leaked into the saved build');
+        assert.equal(savedEnemyContext?.evasion, undefined, 'session target Evasion leaked into the saved build');
+        assert.equal(savedEnemyContext?.distanceMeters, undefined, 'session attack distance leaked into the saved build');
+        await accuracy.fill('');
+        await evasion.fill('');
+        await distance.fill('');
       }
       routeDurations[`${id}-${width}`] = Math.round(performance.now() - start);
       if (id === 'skills') {

@@ -13,7 +13,7 @@ export function Doctor({ build }: { build: Build }) {
   const [resistanceGoal, setResistanceGoal] = useState(75);
   const result = useMemo(() => {
     if (!data) return undefined;
-    try { return evaluateBuild(build, data,lab.encounter.penalty,lab.encounter.enemy); } catch { return undefined; }
+    try { return evaluateBuild(build, data,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter); } catch { return undefined; }
   }, [build, data, lab.encounter]);
   if (!data) return <p role="status">Build Doctor: {error || 'Loading verified local calculation data…'}</p>;
   if (!result) return <p role="status">Build Doctor cannot evaluate this build.</p>;
@@ -24,8 +24,8 @@ export function Doctor({ build }: { build: Build }) {
     <label>Campaign resistance penalty <input className="ui-input" type="number" min={-200} max={0} value={lab.encounter.penalty} onChange={event=>lab.setEncounter({...lab.encounter,penalty:Number(event.target.value)})}/></label>
     <label>Enemy resistance <input className="ui-input" type="number" min={-100} max={100} value={lab.encounter.enemy} onChange={event=>lab.setEncounter({...lab.encounter,enemy:Number(event.target.value)})}/></label>
     <Button size="sm" variant="outline" onClick={()=>lab.sendRing(80,30,15)}>Draft resistance and life ring target</Button>
-    <p>Companion TypeScript subset v1 · {lab.encounter.penalty}% campaign penalty. Confirm missing attributes, reservation and conditional effects separately.</p>
-    {issues(build).map((r,i)=><p key={r.id+i}>{r.label} · {r.text}</p>)}
+    <p>Companion TypeScript subset v2 · {lab.encounter.penalty}% campaign penalty. Confirm missing attributes, reservation and conditional effects separately.</p>
+    {issues(build,result.result).map((r,i)=><p key={r.id+i}>{r.label} · {r.text}</p>)}
     <label>Resistance goal (%) <input className="ui-input" type="number" min={0} max={90} value={resistanceGoal} onChange={event => setResistanceGoal(Math.max(0, Math.min(90, Number(event.target.value) || 0)))} /></label>
     {Object.entries(result.result.resistances).map(([key,r])=>
       <div className="experiment-actions" key={key}>{key} · {fmt(r.effective)}% {!completeForTargets?'Partial result · target cannot be verified':r.effective>=resistanceGoal?'Goal met':resistanceGoal>r.maximum?'Goal exceeds modeled cap':

@@ -20,10 +20,10 @@ export function Combat({data,amount,type,penalty,restore}:{data?:Poe2Calculation
  const curves=useMemo(()=>{
  if(!open||!data||!amount||!Number.isFinite(penalty)||!(enemy>=-100&&enemy<=100))return
  try{return [lab.build,...(other?[other.build]:[])].map(b=>{
- const ev=evaluateBuild(b,data,penalty,enemy)
+ const ev=evaluateBuild(b,data,penalty,enemy,undefined,lab.encounter)
  return {...ev,points:sweep(ev,type,amount)}
  })}catch{return}
- },[open,data,lab.build,other,amount,type,penalty,enemy])
+ },[open,data,lab.build,other,amount,type,penalty,enemy,lab.encounter])
  function load(){
  try{
  const a:unknown=session??JSON.parse(localStorage.getItem(key)??'null')
@@ -32,7 +32,7 @@ export function Combat({data,amount,type,penalty,restore}:{data?:Poe2Calculation
  }catch{say('No valid preset available.')}
  }
  return <details className="experiment" onToggle={e=>toggle(e.currentTarget.open)}><summary>Combat Sandbox · compare landed hits</summary>
- <p>Companion TypeScript subset v1. Uses the hit above and campaign penalty. No avoidance, recovery or sustain. Missing armour leaves a gap. Encounter settings are shared with Character and comparisons.</p>
+ <p>Companion TypeScript subset v2. Uses the hit above and campaign penalty. No avoidance, recovery or sustain. Missing armour leaves a gap. Encounter settings are shared with Character and comparisons.</p>
  <label>Enemy fire, cold, lightning and chaos resistance (%)<Input type="number" min="-100" max="100" value={res} onChange={e=>set(e.target.value)}/></label>
  <label>Compare with<SpringSelect value={other?.id??''} onChange={e=>choose(e.target.value)}><option value="">Active only</option>{lab.entries.filter(e=>e.id!==lab.id).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</SpringSelect></label>
  <div className="experiment-actions"><Button disabled={!curves} onClick={()=>{

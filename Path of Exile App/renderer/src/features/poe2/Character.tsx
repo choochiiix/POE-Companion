@@ -1,5 +1,4 @@
 import { CaptureItem } from './ItemWorkspace';
-import { unmetItemRequirements } from './character-model';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,8 @@ import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
 import type { Props } from './platform';
 import { weaponSetsFor } from './weaponSets';
+import { calculatePoe2, type Poe2CalculationInput } from '../../../../calculation-engine/poe2/index.ts';
+import { adaptPoe2Build, candidatePoe2Requirement, type Poe2CalculationData } from './calculations-adapter';
 import Calculations from './Calculations';
 import {
   equipmentItems,
@@ -160,6 +161,28 @@ export default function Character({ build, patch, active }: Props) {
     (build.weaponSet === 3 && !weaponSetsFor(build as Props['build']).includes(3)) ||
     (build.level !== undefined && identity.level !== build.level),
   );
+  const calculationData = useMemo<Poe2CalculationData>(() => ({
+    ...(characterData ? { characters: characterData } : {}),
+    items: { bases: catalog },
+  }), [characterData, catalog]);
+  const calculationInput = useMemo<Poe2CalculationInput | undefined>(() => {
+    try { return adaptPoe2Build(build, calculationData); } catch { return undefined; }
+  }, [build, calculationData]);
+  const currentCalculation = useMemo(() => {
+    try { return calculationInput ? calculatePoe2(calculationInput) : undefined; } catch { return undefined; }
+  }, [calculationInput]);
+
+  function requirementWarnings(item: Poe2ItemRecord, slot: Poe2EquipmentSlot, candidate = false): string[] {
+    let requirement = currentCalculation?.requirements.find(row => row.slot === slot &&
+      row.itemId === (item.baseId ?? item.itemId ?? item.id));
+    if (candidate) {
+      if (!calculationInput) return ['Requirements could not be resolved from the current character data.'];
+      try { requirement = candidatePoe2Requirement(calculationInput, build, calculationData, item, slot); }
+      catch { return ['Requirements could not be resolved from the current character data.']; }
+    }
+    if (!requirement || requirement.status === 'met') return [];
+    return requirement.reasons.length ? [...requirement.reasons] : [`Requirement status: ${requirement.status}.`];
+  }
 
   const eligibleItems = useMemo(() => selectedSlot
     ? catalog.filter(item => itemEligibleForSlot(item, selectedSlot))
@@ -372,7 +395,7 @@ export default function Character({ build, patch, active }: Props) {
                   {!itemEligibleForSlot(item, slot.key) && (
                     <small className="poe2-item-warning">This item does not match this slot's source eligibility.</small>
                   )}
-                  {unmetItemRequirements(item, build, identity.level).map(reason => (
+                  {requirementWarnings(item, slot.key).map(reason => (
                     <small className="poe2-item-warning" key={reason}>{reason}</small>
                   ))}
                 </> : <span className="poe2-equipped-item">Empty</span>}
@@ -435,8 +458,8 @@ export default function Character({ build, patch, active }: Props) {
             {filteredItems.map(item => {
               const id = itemStableId(item);
               const requiredLevel = requirementLevel(item);
-              const requirementWarnings = unmetItemRequirements(item, build, identity.level);
-              const requirementsUnmet = requirementWarnings.length > 0;
+              const candidateRequirementWarnings = selectedSlot ? requirementWarnings(item, selectedSlot, true) : [];
+              const requirementsUnmet = candidateRequirementWarnings.length > 0;
 
               const equipped = selectedSlot ? getEquippedItem(build, selectedSlot, identity.weaponSet) : null;
               const statLines = itemStatLines(item);
@@ -447,7 +470,7 @@ export default function Character({ build, patch, active }: Props) {
                   className="poe2-item-result"
                   key={id}
                   disabled={!id || requirementsUnmet}
-                  title={requirementWarnings.join(', ')}
+                  title={candidateRequirementWarnings.join(', ')}
                   onClick={() => chooseEquipment(item)}
                 >
                   <span className="poe2-item-result-copy">

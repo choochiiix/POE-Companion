@@ -1,6 +1,7 @@
 import {adaptPoe2Build,type Poe2CalculationData} from './calculations-adapter.ts'
 import {evaluatePoe2} from '../../../../calculation-engine/poe2/provider.ts'
 import type {Poe2DamageType} from '../../../../calculation-engine/poe2/index.ts'
+import type {Poe2EnemyInput} from '../../../../calculation-engine/poe2/model.ts'
 import type {Build} from './platform.ts'
 import {mappingIssueAffectsCalculation,mappingStatusFor,type MappingIssue} from './interop/report.ts'
 
@@ -8,7 +9,7 @@ export function shift(a:number|null,b:number|null,points=false){
  if(a===null||b===null||!Number.isFinite(a)||!Number.isFinite(b)) return null
  return {delta:b-a, relative:points||!a?null:(b-a)/Math.abs(a)*100}
 }
-export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty=0,enemy=0,incomingHit?:Parameters<typeof adaptPoe2Build>[2]){
+export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:number,enemy?:number,incomingHit?:Parameters<typeof adaptPoe2Build>[2],enemyContext?:Pick<Poe2EnemyInput,'accuracy'|'evasion'|'distanceMeters'>){
  const adapted=adaptPoe2Build(build,data,incomingHit)
  const source=build.pobSource as {omissions?:unknown;report?:{issues?:unknown}}|undefined
  const reportIssues=source?.report?.issues
@@ -19,9 +20,10 @@ export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty=0,ene
    return {domain:'source',path:`/omissions/${index+1}`,status,message:text,affectsCalculation:status==='unsupported'||status==='invalid'}
   }):[]
  const material=unresolved.filter(mappingIssueAffectsCalculation).map(issue=>issue.message)
- const input={...adapted,resistancePenalty:penalty,
+ const enemyInput={...(adapted.enemy??{}),...(enemyContext?.accuracy===undefined?{}:{accuracy:enemyContext.accuracy}),...(enemyContext?.evasion===undefined?{}:{evasion:enemyContext.evasion}),...(enemyContext?.distanceMeters===undefined?{}:{distanceMeters:enemyContext.distanceMeters}),resistances:{...(adapted.enemy?.resistances??{}),...(enemy===undefined?{}:{fire:enemy,cold:enemy,lightning:enemy,chaos:enemy})}}
+ const input={...adapted,resistancePenalty:penalty??adapted.resistancePenalty??0,
  sources:material.length?[...adapted.sources,{id:'pob-source',kind:'configuration' as const,modifiers:[],unsupported:material}]:adapted.sources,
- enemy:{resistances:{fire:enemy,cold:enemy,lightning:enemy,chaos:enemy}}}
+ enemy:enemyInput}
  return {input,...evaluatePoe2(input)}
 }
 

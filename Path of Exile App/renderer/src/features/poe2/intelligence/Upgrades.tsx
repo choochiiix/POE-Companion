@@ -50,7 +50,7 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
      const item=getEquippedItem(e.build,'ring-one',1)
      if(item)edits.push({label:'Ring 1 from '+e.name,cost:0,build:{...build,...equipmentPatch(build,'ring-one',1,item)}})
    }
-   const evaluate=(b:Build)=>evaluateBuild(b,data,encounter.penalty,encounter.enemy)
+   const evaluate=(b:Build)=>evaluateBuild(b,data,encounter.penalty,encounter.enemy,undefined,encounter)
    const beforeEvaluation=evaluate(build)
    const before=beforeEvaluation.result
    let i=0
@@ -77,8 +77,8 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
        if(active&&Object.values(active.requirementWeights).some(Boolean))reasons.push('Gem attribute requirements are unverified.')
        if(edit.label.startsWith('First support'))reasons.push('Support attribute requirements need review.')
        const reserve=reservation(edit.build,skills)
-       if(reserve.unknown.length||reserve.used>(after.resources.spirit.value??0))reasons.push('Spirit is insufficient or unknown.')
-       reasons.push(...issues(edit.build).map(r=>r.text))
+       if(reserve.unknown.length||reserve.used===null||reserve.used>(after.resources.spirit.value??0))reasons.push('Spirit is insufficient or unknown.')
+       reasons.push(...issues(edit.build,after).map(r=>r.text))
        const gain=after.offence&&before.offence?after.offence.dps-before.offence.dps:NaN
        show(rows=>[...rows,{...edit,gain,reasons}].sort((a,b)=>a.reasons.length-b.reasons.length||b.gain-a.gain))
      }catch{show(rows=>[...rows,{...edit,gain:0,reasons:['Unavailable calculation']}])}
@@ -89,15 +89,15 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
  }
  return <details>
    <summary>Find upgrades / hit DPS</summary>
-   <p>Companion TypeScript subset v1 search. Keep 75% fire, cold and lightning resistance and 3,000 Life. Spend up to five additional points. Unknown requirements block approval.</p>
-   <p>Spirit reserved {spirit.used}{spirit.unknown.length?' plus unresolved '+spirit.unknown.join(', '):''}</p>
+   <p>Companion TypeScript subset v2 search. Keep 75% fire, cold and lightning resistance and 3,000 Life. Spend up to five additional points. Unknown requirements block approval.</p>
+   <p>Spirit reserved {spirit.used??'unknown'}{spirit.unknown.length?' plus unresolved '+spirit.unknown.join(', '):''}</p>
    <Button disabled={running} onClick={start}>Check bounded upgrades</Button>
    {running&&<Button onClick={()=>{clearTimeout(timer.current);run(false);say('Cancelled')}}>Cancel search</Button>}
    <p role="status">{notice} {results.filter(r=>!r.reasons.length).length} passed.</p>
    {results.map((r,i)=><details key={i}><summary>{r.label} / {r.cost} points / {r.reasons.length?'Blocked':'Pass'} / DPS change {fmt(r.gain)}</summary>
    {r.reasons.length?<p>{r.reasons.join(' ')}</p>:<>
    <Comparison before={build} after={r.build}/>
-   <Button onClick={()=>{try{lab.create(r.label.slice(0,120),{...r.build,experiment:{baselineId:lab.id,encounter,objective:'Hit DPS',cost:r.cost,gain:r.gain,provider:'companion-subset v1'}})}catch(e){say(String(e))}}}>Open independent experiment</Button>
+   <Button onClick={()=>{try{lab.create(r.label.slice(0,120),{...r.build,experiment:{baselineId:lab.id,encounter,objective:'Hit DPS',cost:r.cost,gain:r.gain,provider:'companion-subset v2'}})}catch(e){say(String(e))}}}>Open independent experiment</Button>
    </>}</details>)}
  </details>
 }

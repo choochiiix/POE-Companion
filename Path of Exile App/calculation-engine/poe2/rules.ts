@@ -1,28 +1,317 @@
 /**
- * Rules snapshot aligned to PoE2 1.0.0 Hotfix 9.
+ * Auditable PoE2 1.0.0 Hotfix 9 mechanics registry.
  *
- * The game does not publish a machine-readable mechanics specification. These
- * values are independently implemented against public 1.0 references and the
- * pinned PoB Community PoE2 0.26.0 comparison target. Keep this ruleset label
- * separate from the source-data version.
+ * GGG does not publish a machine-readable mechanics specification. Each record
+ * therefore separates immutable game data from patch-aligned community rules
+ * and explicitly identifies where character state is still required.
  */
+export type Poe2RuleStatus = 'pinned-data' | 'patch-aligned-community' | 'conditional' | 'unresolved';
+
+export interface Poe2RuleRecord {
+  readonly id: string;
+  readonly mechanic: string;
+  readonly targetPatch: 'poe2-1.0.0-hotfix9';
+  readonly formulaId: string;
+  readonly formula: string;
+  readonly inputs: readonly string[];
+  readonly outputs: readonly string[];
+  readonly order: string;
+  readonly limits: string;
+  readonly source: readonly { readonly label: string; readonly pathOrUrl: string; readonly revision: string }[];
+  readonly status: Poe2RuleStatus;
+  readonly limitation: string;
+  readonly tests: readonly string[];
+}
+
+const characterSource = {
+  label: 'RePoE character class records',
+  pathOrUrl: 'data-sources/poe2/character/characters.json',
+  revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8',
+} as const;
+const communityLife = {
+  label: 'Mobalytics Life Explained',
+  pathOrUrl: 'https://mobalytics.gg/poe-2/guides/life',
+  revision: 'Updated 2026-12-09, before Hotfix 9; patch applicability is community-reported',
+} as const;
+const communityMana = {
+  label: 'Mobalytics Mana Explained',
+  pathOrUrl: 'https://mobalytics.gg/poe-2/guides/mana',
+  revision: 'Updated 2026-12-09, before Hotfix 9; patch applicability is community-reported',
+} as const;
+const communityAttributes = {
+  label: 'Mobalytics Attributes Explained',
+  pathOrUrl: 'https://mobalytics.gg/poe-2/guides/attributes',
+  revision: 'Updated 2026-12-10, before Hotfix 9; patch applicability is community-reported',
+} as const;
+const communityAccuracy = {
+  label: 'Mobalytics Accuracy Explained',
+  pathOrUrl: 'https://mobalytics.gg/poe-2/guides/accuracy',
+  revision: 'Updated 2026-12-09, before Hotfix 9; patch applicability is community-reported',
+} as const;
+const communityArmour = {
+  label: 'Mobalytics How Armour Works in PoE 2',
+  pathOrUrl: 'https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide',
+  revision: 'Updated 2026-12-10; labelled Patch 1.0; patch applicability is community-reported',
+} as const;
+const communityResistance = {
+  label: 'Mobalytics How Armour Works in PoE 2 · resistance section',
+  pathOrUrl: 'https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide',
+  revision: 'Updated 2026-12-10; labelled Patch 1.0; patch applicability is community-reported',
+} as const;
+const officialPlayerEvasion = {
+  label: 'GGG PoE2 0.3.1 patch notes · Player Changes',
+  pathOrUrl: 'https://www.pathofexile.com/forum/view-thread/3862213',
+  revision: '0.3.1 patch notes, lines 158–162; earlier than the 1.0 Hotfix 9 target',
+} as const;
+
+export const poe2RuleRegistry = Object.freeze({
+  version: 1,
+  targetPatch: 'poe2-1.0.0-hotfix9' as const,
+  rules: Object.freeze([
+    {
+      id: 'progression.attributes.class-start', mechanic: 'Class starting attributes',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'class-base-attributes-v1',
+      formula: 'Read Strength, Dexterity, and Intelligence from the selected released class record.',
+      inputs: ['Released class identity', 'Pinned class record'], outputs: ['Base attributes (rating points)'],
+      order: 'Before passive, equipment, and character modifiers.',
+      limits: 'Only the ten released classes are accepted; missing class records remain unavailable.',
+      source: [characterSource], status: 'pinned-data', limitation: 'RePoE is a community export; the repository filters unreleased raw classes.',
+      tests: ['PoE2 adapter: class differences and missing class data'],
+    },
+    {
+      id: 'progression.attributes.effects', mechanic: 'Attribute modifier stacking',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'flat-inc-more-v1',
+      formula: '(base + flat) × (1 + summed increased/reduced / 100) × product(1 + more/less / 100).',
+      inputs: ['Class or explicit base attribute', 'Eligible source modifiers'], outputs: ['Effective attribute (points)'],
+      order: 'Base, flat, summed increased/reduced, then independent more/less factors.',
+      limits: 'Unknown conditions and unnormalized attribute lines remain diagnostics.',
+      source: [characterSource, communityAttributes], status: 'patch-aligned-community',
+      limitation: 'Modifier semantics are implemented only for normalized modifiers and exact parsed wording.',
+      tests: ['PoE2 engine: attribute flat/increased/more ordering'],
+    },
+    {
+      id: 'progression.life', mechanic: 'Maximum Life progression',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'class-life-level-strength-v1',
+      formula: 'class base Life + 12 × character level + 2 × effective Strength.',
+      inputs: ['Class baseStats.life', 'Level (1–100)', 'Effective Strength'], outputs: ['Maximum Life (points)'],
+      order: 'Derive attributes first; add level and Strength components; then apply Life modifiers.',
+      limits: 'No quest Life rewards are inferred. Explicit caller pool values override the derived base. Final value rounds to nearest integer.',
+      source: [characterSource, communityLife], status: 'patch-aligned-community',
+      limitation: 'Campaign rewards are not represented by class data; captured comparison defaults include unresolved permanent-reward context.',
+      tests: ['PoE2 progression: level and Strength boundaries; Life scaling'],
+    },
+    {
+      id: 'progression.mana', mechanic: 'Maximum Mana progression',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'class-mana-level-intelligence-v1',
+      formula: 'class base Mana + 4 × character level + 2 × effective Intelligence.',
+      inputs: ['Class baseStats.mana', 'Level (1–100)', 'Effective Intelligence'], outputs: ['Maximum Mana (points)'],
+      order: 'Derive attributes first; add level and Intelligence components; then apply Mana modifiers.',
+      limits: 'No quest Mana rewards are inferred. Explicit caller pool values override the derived base. Final value rounds to nearest integer.',
+      source: [characterSource, communityMana], status: 'patch-aligned-community',
+      limitation: 'Campaign rewards are not represented by class data; captured comparison defaults include unresolved permanent-reward context.',
+      tests: ['PoE2 progression: level and Intelligence boundaries; Mana scaling'],
+    },
+    {
+      id: 'resources.spirit-capacity', mechanic: 'Spirit capacity',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'explicit-spirit-base-v1',
+      formula: 'Known quest/class base + item and supported modifier contributions.',
+      inputs: ['Explicit Spirit base and provenance', 'Active equipment/modifiers'], outputs: ['Maximum Spirit (points)'],
+      order: 'Resolve known capacity sources before reservation.',
+      limits: 'Class/level does not imply quest completion; missing base Spirit remains unavailable rather than zero.',
+      source: [
+        { label: 'Mobalytics 1.0 Campaign Checklist', pathOrUrl: 'https://mobalytics.gg/poe-2/profile/mordarim/guides/poe-0-5-campaign-checklist-stats-rewards-skillpoints-and-more', revision: 'Updated 2026-12-15; post-Hotfix 9 secondary source' },
+        { label: 'RePoE item records', pathOrUrl: 'data-sources/poe2/items/raw/base_items.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' },
+      ],
+      status: 'conditional', limitation: 'Quest rewards are not tracked as individual build fields; only explicit bases and sourced item modifiers are counted.',
+      tests: ['PoE2 reservation: known zero, unknown capacity, and item contribution'],
+    },
+    {
+      id: 'modifiers.stacking', mechanic: 'Modifier stacking', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'flat-inc-more-v1',
+      formula: '(base + flat) × (1 + sum(increased/reduced) / 100) × product(1 + more/less / 100).',
+      inputs: ['Eligible source modifiers after condition/scope filtering'], outputs: ['Derived stat'],
+      order: 'Stable source order is retained in breakdowns; same-kind increased modifiers sum.',
+      limits: 'Overrides, conversion, penetration, and unsupported conditional stats are not inferred.',
+      source: [communityAttributes], status: 'patch-aligned-community',
+      limitation: 'Only explicit normalized mechanics participate.', tests: ['PoE2 engine: modifier scope and stacking'],
+    },
+    {
+      id: 'equipment.local-properties', mechanic: 'Item-local properties', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'local-base-flat-inc-more-v1',
+      formula: '(catalogue base + local flat roll) × (1 + local increased / 100) × local more factors.',
+      inputs: ['Exact catalogue base properties', 'Structured or conservative exact local rolls'],
+      outputs: ['Resolved local defence and weapon profile'],
+      order: 'Resolve each item before character aggregation; local scopes never reapply globally.',
+      limits: 'Already-rolled properties are not rolled again. Quality/socket semantics remain unsupported unless exact.',
+      source: [{ label: 'Pinned RePoE item bases/modifiers', pathOrUrl: 'data-sources/poe2/items/raw/', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
+      status: 'conditional', limitation: 'Ambiguous text and absent base properties remain unavailable diagnostics.',
+      tests: ['PoE2 equipment: local/global separation and already-rolled imports'],
+    },
+    {
+      id: 'resistance.player', mechanic: 'Player resistances', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'resistance-flat-penalty-cap-v1',
+      formula: 'effective = clamp(base + flat contributions + campaign penalty, minimum, maximum).',
+      inputs: ['Explicit base resistance', 'Flat percentage-point modifiers', 'Campaign penalty'],
+      outputs: ['Uncapped/effective resistance and damage-taken factor'],
+      order: 'Sum flat resistance, add supplied penalty, then cap.',
+      limits: 'Base maximum 75%; modeled hard maximum 90%; minimum −200%. Quest rewards are not inferred.',
+      source: [communityResistance], status: 'patch-aligned-community',
+      limitation: 'The captured comparison assumes +10 elemental quest rewards not represented by the current build contract.',
+      tests: ['PoE2 defence: caps, penalties, negative values, missing bases'],
+    },
+    {
+      id: 'defence.armour-hit', mechanic: 'Armour against physical hits', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'armour-hit-size-v1',
+      formula: 'reduction (%) = clamp(100 × armour / (armour + 10 × physical hit), 0, 90).',
+      inputs: ['Resolved armour rating', 'Physical hit size'], outputs: ['Physical hit reduction (%)'],
+      order: 'For each hit, apply Armour before resistance; no flat hit reduction.',
+      limits: 'Physical hits only unless an explicit separately verified modifier is modeled.',
+      source: [communityArmour], status: 'patch-aligned-community',
+      limitation: 'Damage shifting and special Armour application are out of scope.',
+      tests: ['PoE2 defence: variable hit size, zero, cap, mixed damage'],
+    },
+    {
+      id: 'defence.accuracy-evasion', mechanic: 'Player attack hit chance against monsters', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'accuracy-evasion-hit-v1',
+      formula: 'chance to hit (%) = clamp(round(125 × accuracy / (accuracy + 0.3 × evasion)), 5, 100).',
+      inputs: ['Player level/Dexterity or explicit Accuracy', 'Monster Evasion rating'],
+      outputs: ['Outgoing player attack chance to hit'],
+      order: 'Resolve rating and applicable modifiers before comparing attacker and defender.',
+      limits: 'Player base rating is 6 × level + 6 × Dexterity; optional distance penalty is applied only when supplied.',
+      source: [communityAccuracy, communityAttributes], status: 'patch-aligned-community',
+      limitation: 'Community source predates Hotfix 9; monster evasion and enemy level curves must be supplied explicitly.',
+      tests: ['PoE2 defence: monster hit chance boundaries and distance'],
+    },
+    {
+      id: 'defence.player-evasion', mechanic: 'Player Evasion and monster hit chance against players',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'player-evasion-hit-v1',
+      formula: 'Player base Evasion is 7 with no level scaling. Monster chance to hit a player (%) = 100 × (1 − 0.95 × player Evasion / (player Evasion + 4 × monster Accuracy)); result naturally ranges from 5% to 100%.',
+      inputs: ['Explicit monster Accuracy', 'Player Evasion from the 7-point base plus supported equipment/modifiers'],
+      outputs: ['Incoming chance to hit and complementary chance to evade (%)'],
+      order: 'Resolve player Evasion, then apply the player/minion-specific attacker formula.',
+      limits: 'A zero/zero rating pair has an undefined denominator and remains unavailable; no monster level curve is inferred.',
+      source: [officialPlayerEvasion], status: 'conditional',
+      limitation: 'The official 0.3.1 notes precede the pinned 1.0 Hotfix 9 target; the rule is retained because no later pinned change is present, but patch-specific confirmation remains open.',
+      tests: ['PoE2 defence: player base Evasion, level independence, directional formula, zero denominator'],
+    },
+    {
+      id: 'defence.energy-shield', mechanic: 'Maximum Energy Shield', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'item-es-local-global-v1',
+      formula: 'sum resolved item-local Energy Shield, then apply supported character-level modifiers.',
+      inputs: ['Item catalogue Energy Shield bases', 'Local and global modifiers'], outputs: ['Maximum Energy Shield'],
+      order: 'Resolve local item values before global scaling.',
+      limits: 'Pool routing, recharge, recovery, and special transformations are not modeled.',
+      source: [{ label: 'Pinned RePoE item bases', pathOrUrl: 'data-sources/poe2/items/raw/base_items.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
+      status: 'conditional', limitation: 'Only canonical base properties and exact normalized modifiers are included.',
+      tests: ['PoE2 equipment: local Energy Shield and global scaling'],
+    },
+    {
+      id: 'skills.level-scaling', mechanic: 'Exact gem level data', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'pinned-gem-level-row-v1',
+      formula: 'Read the exact selected level/stat-set row; no fallback or interpolation.',
+      inputs: ['Stable gem ID', 'Selected level and stat set'], outputs: ['Source-backed damage, time, costs, and reservation inputs'],
+      order: 'Resolve exact gem level and part before supports and offence.',
+      limits: 'Missing levels, actors, parts, and unnormalized scaling remain unavailable.',
+      source: [{ label: 'Pinned RePoE gem/skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
+      status: 'pinned-data', limitation: 'Some per-level records are source descriptions rather than a complete damage model.',
+      tests: ['PoE2 skills: exact level and missing row behavior'],
+    },
+    {
+      id: 'offence.hit-damage', mechanic: 'Supported attack/spell hit damage', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'five-type-hit-damage-v1',
+      formula: 'Base plus supported flat additions, summed increased/reduced, then independent more/less factors per damage type.',
+      inputs: ['Exact gem level/stat-set values', 'Resolved weapon profile for attacks', 'Eligible skill modifiers'],
+      outputs: ['Physical, Fire, Cold, Lightning, and Chaos ranges'],
+      order: 'Resolve skill/base damage, add applicable flat damage, then apply eligible modifiers per type.',
+      limits: 'Conversion, penetration, ailments, projectile multiplicity, and repeated secondary hits are out of scope.',
+      source: [{ label: 'Pinned RePoE skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
+      status: 'conditional', limitation: 'Damage effectiveness and support lines are included only when exact normalized fields exist.',
+      tests: ['PoE2 offence: all types, attack/spell, scopes, support eligibility'],
+    },
+    {
+      id: 'offence.speed-crit', mechanic: 'Activation rate and critical expectation', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'activation-critical-v1',
+      formula: 'rate = 1 / base activation seconds × supported speed factors; expected hit includes critical chance × excess critical multiplier.',
+      inputs: ['Source activation time', 'Resolved weapon attack time', 'Eligible speed/crit modifiers'],
+      outputs: ['Rate, hit range, and supported expected single-target hit DPS'],
+      order: 'Resolve local weapon timing first; then global speed; apply critical and hit chance to expected hit.',
+      limits: 'No action-rate cap, multistrike, triggers, or unsupported base critical multiplier is invented.',
+      source: [{ label: 'Pinned RePoE skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
+      status: 'conditional', limitation: 'Critical damage semantics and some support effects remain conditional on explicit source fields.',
+      tests: ['PoE2 offence: speed, critical chance/multiplier boundaries'],
+    },
+    {
+      id: 'resources.spirit-reservation', mechanic: 'Persistent Spirit reservation', targetPatch: 'poe2-1.0.0-hotfix9',
+      formulaId: 'grouped-spirit-cost-v1',
+      formula: 'Sum enabled active-set persistent skill reservation and supported linked flat costs/multipliers.',
+      inputs: ['Every enabled persistent group in the active weapon set', 'Exact skill/support levels', 'Known Spirit capacity'],
+      outputs: ['Known/total used Spirit, remaining capacity, over-reservation'],
+      order: 'Select exact skill and support level rows, resolve supported modifiers, then compare with capacity.',
+      limits: 'Unknown linked support behavior or capacity makes total used/remaining unavailable.',
+      source: [{ label: 'Pinned RePoE gem/skill records', pathOrUrl: 'renderer/public/poe2/skills/data.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' }],
+      status: 'conditional', limitation: 'Reservation rounding and unsourced support effects remain explicit diagnostics.',
+      tests: ['PoE2 reservation: active groups, sets, zero, over-reservation, unknown supports'],
+    },
+  ] satisfies readonly Poe2RuleRecord[]),
+});
+
 export const poe2Rules = Object.freeze({
-  id: 'poe2-1.0.0-hotfix9-subset-v1',
+  id: 'poe2-1.0.0-hotfix9-subset-v2',
   snapshotId: 'poe2-1.0.0-hotfix9',
   reference: 'Path of Building Community PoE2 v0.26.0',
+  minimumLevel: 1,
+  maximumLevel: 100,
   baseMaximumResistance: 75,
   hardMaximumResistance: 90,
   minimumResistance: -200,
+  lifePerLevel: 12,
+  lifePerStrength: 2,
+  manaPerLevel: 4,
+  manaPerIntelligence: 2,
+  accuracyPerLevel: 6,
+  accuracyPerDexterity: 6,
+  playerBaseEvasion: 7,
   physicalArmourFactor: 10,
   physicalReductionCap: 90,
   minimumHitChance: 5,
   maximumHitChance: 100,
   minimumCriticalChance: 0,
   maximumCriticalChance: 100,
+  maximumPlayerAccuracyPenalty: 90,
+  noAccuracyPenaltyDistanceMeters: 2,
+  maximumAccuracyPenaltyDistanceMeters: 9,
+  finalIntegerRounding: 'nearest',
 });
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+export function deriveBaseLife(baseLife: number, level: number, strength: number): number {
+  return baseLife + poe2Rules.lifePerLevel * level + poe2Rules.lifePerStrength * strength;
+}
+
+export function deriveBaseMana(baseMana: number, level: number, intelligence: number): number {
+  return baseMana + poe2Rules.manaPerLevel * level + poe2Rules.manaPerIntelligence * intelligence;
+}
+
+export function deriveBaseAccuracy(level: number, dexterity: number): number {
+  return poe2Rules.accuracyPerLevel * level + poe2Rules.accuracyPerDexterity * dexterity;
+}
+
+/** Applies the documented player distance penalty only when the distance is explicit. */
+export function accuracyAtDistance(accuracy: number, distanceMeters: number): number {
+  if (accuracy < 0 || !Number.isFinite(accuracy) || distanceMeters < 0 || !Number.isFinite(distanceMeters)) {
+    throw new RangeError('Accuracy and distance must be finite and non-negative');
+  }
+  const progress = clamp(
+    (distanceMeters - poe2Rules.noAccuracyPenaltyDistanceMeters) /
+      (poe2Rules.maximumAccuracyPenaltyDistanceMeters - poe2Rules.noAccuracyPenaltyDistanceMeters),
+    0,
+    1,
+  );
+  const multiplier = 1 - poe2Rules.maximumPlayerAccuracyPenalty / 100 * progress;
+  return Math.floor(accuracy * multiplier);
 }
 
 /** PoE2 armour mitigates physical hit damage based on the size of each hit. */
@@ -38,20 +327,23 @@ export function armourReduction(armour: number, physicalHit: number): number {
   );
 }
 
-/**
- * Base attack hit chance from accuracy and evasion ratings. Distance, enemy
- * level, bonuses to hit chance, and effects such as Cannot Evade are supplied
- * only when an adapter has resolved them explicitly.
- */
+/** Player attack hit chance from explicit attacker Accuracy and defender Evasion. */
 export function hitChance(evasion: number, accuracy: number): number {
   if (evasion < 0 || accuracy < 0 || !Number.isFinite(evasion) || !Number.isFinite(accuracy)) {
     throw new RangeError('Accuracy and evasion must be finite and non-negative');
   }
   if (accuracy === 0) return poe2Rules.minimumHitChance;
   const rawChance = 125 * accuracy / (accuracy + 0.3 * evasion);
-  return clamp(
-    Math.round(rawChance),
-    poe2Rules.minimumHitChance,
-    poe2Rules.maximumHitChance,
-  );
+  return clamp(Math.round(rawChance), poe2Rules.minimumHitChance, poe2Rules.maximumHitChance);
+}
+
+/** Player/minion-specific chance to be hit from the official 0.3.1 formula. */
+export function playerHitChance(playerEvasion: number, attackerAccuracy: number): number | null {
+  if (playerEvasion < 0 || attackerAccuracy < 0 ||
+      !Number.isFinite(playerEvasion) || !Number.isFinite(attackerAccuracy)) {
+    throw new RangeError('Player Evasion and attacker Accuracy must be finite and non-negative');
+  }
+  const denominator = playerEvasion + 4 * attackerAccuracy;
+  if (denominator === 0) return null;
+  return 100 * (1 - 0.95 * playerEvasion / denominator);
 }

@@ -30,3 +30,31 @@ test('material unresolved PoB2 effects remain calculation blockers', () => {
   assert.equal(result.status, 'partial');
   assert.deepEqual(result.diagnostics.map(row => row.effect), ['Unknown active equipment effect']);
 });
+
+test('lab resistance overrides preserve caller-supplied enemy accuracy, evasion, and distance', () => {
+  const evaluation = evaluateBuild({
+    className: 'Warrior', level: 10,
+    calculation: { enemy: { accuracy: 250, evasion: 800, distanceMeters: 7, resistances: { fire: 15 } } },
+    poe2Skills: [{ skillId: 'manual-strike', id: 'manual-strike', selected: true, level: 1,
+      kind: 'attack', baseTime: 1, calculation: { kind: 'attack', damage: { physical: { min: 1, max: 1 } }, damageEffectiveness: 0 } }],
+  }, data, -60, 25);
+  assert.equal(evaluation.input.enemy?.accuracy, 250);
+  assert.equal(evaluation.input.enemy?.evasion, 800);
+  assert.equal(evaluation.input.enemy?.distanceMeters, 7);
+  assert.equal(evaluation.input.enemy?.resistances?.fire, 25);
+  assert.notEqual(evaluation.result.defences.outgoingChanceToHit.value, null);
+});
+
+test('session hit context overrides saved enemy ratings and distance without changing the build', () => {
+  const build = {
+    className: 'Warrior', level: 10,
+    calculation: { enemy: { accuracy: 250, evasion: 800, distanceMeters: 7 } },
+    poe2Skills: [{ skillId: 'manual-strike', id: 'manual-strike', selected: true, level: 1,
+      kind: 'attack', baseTime: 1, calculation: { kind: 'attack', accuracy: 300, damage: { physical: { min: 1, max: 1 } }, damageEffectiveness: 0 } }],
+  };
+  const evaluation = evaluateBuild(build, data, 0, 0, undefined, { accuracy: 500, evasion: 1200, distanceMeters: 15 });
+  assert.deepEqual(evaluation.input.enemy, { accuracy: 500, evasion: 1200, distanceMeters: 15, resistances: { fire: 0, cold: 0, lightning: 0, chaos: 0 } });
+  assert.equal(build.calculation.enemy.accuracy, 250);
+  assert.equal(build.calculation.enemy.evasion, 800);
+  assert.equal(build.calculation.enemy.distanceMeters, 7);
+});

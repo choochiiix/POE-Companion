@@ -4,7 +4,7 @@ import type { Poe2CalculationInput, Poe2CalculationResult } from './model.ts';
 /** Identity and limits for the sole independent production calculation engine. */
 export interface Poe2CalculationProvider {
   readonly id: 'companion-subset';
-  readonly version: 1;
+  readonly version: 2;
   readonly reference: 'PathOfBuildingCommunity/PathOfBuilding-PoE2@v0.26.0';
   readonly mode: 'independent-typescript';
   readonly parity: 'selected-reference-cases-only';
@@ -20,21 +20,28 @@ export interface Poe2ProviderEvaluation {
 
 export const poe2CalculationProvider: Poe2CalculationProvider = Object.freeze({
   id: 'companion-subset',
-  version: 1,
+  version: 2,
   reference: 'PathOfBuildingCommunity/PathOfBuilding-PoE2@v0.26.0',
   mode: 'independent-typescript',
   parity: 'selected-reference-cases-only',
   implemented: Object.freeze([
-    'Selected resource and resistance totals',
-    'Physical armour mitigation for an incoming hit',
-    'Attack hit chance from supplied accuracy and evasion',
-    'Selected hit-based damage, speed, and critical calculations',
+    'Class-base attributes, level progression, Strength-based Life, and Intelligence-based Mana',
+    'Source-attributed modifier stacking and equipment-local armour, evasion, Energy Shield, and weapon damage',
+    'Equipment and gem requirement status with self-contribution uncertainty',
+    'Capped player resistances and physical Armour mitigation for explicit hits',
+    'Directional attack hit chance from explicit attacker Accuracy and target Evasion',
+    'Exact selected gem level/stat-set hit damage, activation speed, critical expectation, and five-type breakdowns',
+    'Enabled active-set persistent skill Spirit reservations from exact gem levels',
   ]),
-  externallyCompared: Object.freeze(['Armour mitigation', 'Attack hit chance']),
+  externallyCompared: Object.freeze([
+    'Life', 'Mana', 'Spirit', 'EnergyShield', 'Armour', 'Evasion',
+    'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist',
+  ]),
   limitations: Object.freeze([
     'Partial mechanical subset; full Path of Building parity is not claimed.',
     'Unsupported or unresolved effects remain explicit diagnostics.',
-    'Damage over time, ailments, triggers, and broad minion mechanics are outside this provider coverage.',
+    'Missing target evasion, enemy resistance, critical chance, or critical multiplier blocks fully comparable offence.',
+    'Damage over time, ailments, triggers, conversion, penetration, recovery, and minion mechanics are outside this provider coverage.',
   ]),
 });
 

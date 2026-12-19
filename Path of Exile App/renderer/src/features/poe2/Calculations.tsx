@@ -56,6 +56,7 @@ export default function Calculations({ build, active }: Props) {
   const [presetStatus,setPresetStatus]=useState('')
   const resistancePenalty=String(encounter.penalty)
   const setResistancePenalty=(value:string)=>setEncounter({...encounter,penalty:Number(value)})
+  const setEnemyContext=(key:'accuracy'|'evasion'|'distanceMeters',value:string)=>setEncounter({...encounter,[key]:value.trim()===''?undefined:Number(value)})
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -92,7 +93,7 @@ export default function Calculations({ build, active }: Props) {
       ? { ...build, calculation: { ...((build.calculation && typeof build.calculation === 'object') ? build.calculation as Record<string, unknown> : {}), resistancePenalty: Number(resistancePenalty) } }
       : build;
     try {
-      return evaluateBuild(inputBuild, data ?? {}, encounter.penalty, encounter.enemy, scenario);
+      return evaluateBuild(inputBuild, data ?? {}, encounter.penalty, encounter.enemy, scenario, encounter);
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) } as const;
     }
@@ -161,6 +162,35 @@ export default function Calculations({ build, active }: Props) {
           <div className="poe2-calc-resistance-grid">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
             <div key={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small></div>,
           )}</div>
+          <details className="poe2-calc-breakdown"><summary>Hit chance context</summary>
+            <p>These session-only inputs supply enemy accuracy for incoming hits, target evasion for outgoing attacks, and your attack distance. Blank fields use any context saved with the build. Incoming hit chance uses the player rule; outgoing hit chance uses the monster rule. Encounter presets retain only campaign penalty and enemy resistance.</p>
+            <div className="poe2-calc-scenario">
+              <label>Enemy accuracy<Input type="number" min="0" max="1000000000" step="any" value={encounter.accuracy ?? ''} onChange={event=>setEnemyContext('accuracy',event.target.value)} /></label>
+              <label>Target evasion<Input type="number" min="0" max="1000000000" step="any" value={encounter.evasion ?? ''} onChange={event=>setEnemyContext('evasion',event.target.value)} /></label>
+              <label>Attack distance (m)<Input type="number" min="0" max="1000" step="any" value={encounter.distanceMeters ?? ''} onChange={event=>setEnemyContext('distanceMeters',event.target.value)} /></label>
+            </div>
+          </details>
+          <h3>Attributes and hit ratings</h3>
+          <div className="poe2-calc-resistance-grid">
+            {(['strength', 'dexterity', 'intelligence'] as const).map(attribute => <div key={attribute}>
+              <span>{attribute}</span><strong>{format(calculation?.attributes[attribute].value)}</strong>
+              {calculation?.attributes[attribute].breakdown && <Breakdown breakdown={calculation.attributes[attribute].breakdown} />}
+            </div>)}
+            <div><span>Player Accuracy</span><strong>{format(calculation?.defences.playerAccuracy.value)}</strong><small>{calculation?.defences.playerAccuracy.reason}</small></div>
+            <div><span>Player Evasion</span><strong>{format(calculation?.defences.playerEvasion.value)}</strong><small>{calculation?.defences.playerEvasion.reason}</small></div>
+            <div><span>Outgoing chance to hit</span><strong>{format(calculation?.defences.outgoingChanceToHit.value)}%</strong><small>{calculation?.defences.outgoingChanceToHit.reason}</small></div>
+            <div><span>Incoming chance to evade</span><strong>{format(calculation?.defences.chanceToEvadeIncomingHit.value)}%</strong><small>{calculation?.defences.chanceToEvadeIncomingHit.reason}</small></div>
+          </div>
+          <h3>Spirit reservation</h3>
+          <p>Reserved {format(calculation?.reservation.used.value)} / {format(calculation?.reservation.capacity.value)} Spirit · remaining {format(calculation?.reservation.remaining.value)}</p>
+          {calculation?.reservation.used.reason && <small>{calculation.reservation.used.reason}</small>}
+          {calculation?.reservation.groups.map(group => <p key={group.sourceId}>{group.name ?? group.skillId} · level {group.level} · {format(group.cost)} Spirit{group.reason ? ` · ${group.reason}` : ''}</p>)}
+          <h3>Equipment and gem requirements</h3>
+          {calculation?.requirements.length ? calculation.requirements.map(row => <p key={row.sourceId}>
+            {row.itemId ?? row.sourceId} · {row.slot} · {row.status}
+            {Object.keys(row.deficits).length ? ` · deficits ${Object.entries(row.deficits).map(([key, value]) => `${key} ${format(value)}`).join(', ')}` : ''}
+            {row.reasons.length ? ` · ${row.reasons.join(' ')}` : ''}
+          </p>) : <p>No equipped item or active gem requirements were supplied.</p>}
         </div>
       </Panel>
 

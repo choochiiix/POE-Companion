@@ -31,7 +31,7 @@ Ice Shot offers Arrow and Shards. Neither the pinned RePoE skill nor the matchin
 
 ## Calculation scope
 
-Character, build/item previews, comparisons, Combat and Build Intelligence use the independent Companion TypeScript provider (`companion-subset v1`) and pinned local game data. The engine reports its implemented subset and unsupported effects; it does not claim full game parity. PoB2 XML/code imports remain local file interoperability, and imported calculated totals are never used as current results. See [independent calculation validation](../calculation-engine/poe2/validation/README.md).
+Character, build/item previews, comparisons, Combat and Build Intelligence use the independent Companion TypeScript provider (`companion-subset v2`) and pinned local game data. The engine reports its implemented subset and unsupported effects; it does not claim full game parity. PoB2 XML/code imports remain local file interoperability, and imported calculated totals are never used as current results. See [independent calculation validation](../calculation-engine/poe2/validation/README.md) and the [Phase 3 calculation guide](../calculation-engine/poe2/PHASE3.md).
 
 The adapter recognizes all-elemental resistance bonuses, flat Energy Shield, paired attack and cast speed, and unconditional critical hit chance. It leaves unsupported conditions unresolved. For example, Life Recovery Rate does not raise maximum Life. The engine applies additive critical multiplier points when the input includes the skill's base critical chance and multiplier. The test covers explicit inputs. It does not establish full skill or equipment coverage.
 

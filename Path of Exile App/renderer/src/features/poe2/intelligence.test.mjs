@@ -7,7 +7,7 @@ import {sensitivity,issues} from './intelligence/audit.ts'
 import {decodeCode,readPlan,importPlan,exportPlan} from './interop/guidance.ts'
 import {parseItem} from './interop/paste.ts'
 import {marks,search,filterSnippet} from './discovery/search.ts'
-import {data as referenceData,fixtures} from '../../../../scripts/pob2-fixture-inputs.mjs'
+import {data as referenceData} from '../../../../scripts/pob2-fixture-inputs.mjs'
 const require=createRequire(import.meta.url)
 const data={skills:require('../../../public/poe2/skills/data.json'),tree:require('../../../public/poe2/tree/tree.json'),characters:require('../../../public/poe2/character/classes.json')}
 test('model deltas distinguish missing, zero and percentage points',()=>{
@@ -29,15 +29,14 @@ test('physical hit sweep uses pinned armour fixture and separate temporary incre
  assert.equal(ev.result.resources.life.value,300)
 })
 test('comparison gate rejects mismatched setups, unresolved effects and unverified attack hit chance',()=>{
- const fixture=fixtures.find(row=>row.id==='physical-attack')
- assert.ok(fixture)
- const build=fixture.build
+ const build={className:'Warrior',level:55,poe2Skills:[{groupId:'test-strike',skillId:'test-strike',name:'Test Strike',
+  selected:true,weaponSet:1,kind:'attack',baseTime:1,calculation:{kind:'attack',baseTime:1,baseCritChance:5,
+   critMultiplier:1.5,damageEffectiveness:1,damage:{physical:{min:10,max:20}}}}]}
  const before=evaluateBuild(build,referenceData,0,0)
- const otherSet=fixtures.find(row=>row.id==='weapon-sets-alt')
- assert.ok(otherSet)
- const alternate=evaluateBuild(otherSet.build,referenceData,0,0)
- assert.equal(comparisonGate(build,otherSet.build,before,alternate).sameSet,false)
- assert.equal(comparisonGate(build,otherSet.build,before,alternate).canCompare,false)
+ const otherSet={...build,weaponSet:2}
+ const alternate=evaluateBuild(otherSet,referenceData,0,0)
+ assert.equal(comparisonGate(build,otherSet,before,alternate).sameSet,false)
+ assert.equal(comparisonGate(build,otherSet,before,alternate).canCompare,false)
  const selected=(build.poe2Skills||[]).find(group=>group.selected)
  assert.ok(selected)
  const otherPart={...build,poe2Skills:build.poe2Skills.map(group=>group===selected?{...group,skillPart:2}:group)}
@@ -91,8 +90,9 @@ test('real ring preserves unknown and fractured lines without simulating local d
  const p=parseItem(raw,items)
  assert.equal(p.instance.clipboardText,raw)
  const b={level:1,equipment:{'ring-one':p.instance}}
- assert.equal(evaluateBuild(b,{}).result.resistances.fire.effective,20)
- assert.ok(issues(b).some(r=>r.text.includes('Mystery')))
+ const result=evaluateBuild(b,{}).result
+ assert.equal(result.resistances.fire.effective,20)
+ assert.ok(issues(b,result).some(r=>r.text.includes('Mystery')))
  assert.throws(()=>parseItem(raw,{...items,bases:[p.record,p.record]}))
 })
 test('search prioritizes IDs and watch filters cannot inject commands',()=>{

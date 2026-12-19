@@ -181,7 +181,7 @@ export default function Tree({ build, patch, active }: Props) {
     const local=calculation.data
     if(!active||!local||objective==='cost'||!recommendations?.paths.length||recommendations.errors.length)return
     const metric=(b:Props['build'])=>{
-      const r=evaluateBuild(b,local).result
+      const r=evaluateBuild(b,local,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter).result
       if(r.status==='partial'||r.diagnostics.length)return null
       if(objective==='life')return r.resources.life.value
       if(objective==='cold')return r.resistances.cold.effective
@@ -206,15 +206,15 @@ export default function Tree({ build, patch, active }: Props) {
       timer=window.setTimeout(chunk,0)
     }catch{/* unsupported input */}
     return ()=>clearTimeout(timer)
-  },[active,calculation.data,build,objective,proposedTree,recommendations])
+  },[active,calculation.data,build,objective,proposedTree,recommendations,lab.encounter])
   const ranked=[...(recommendations?.paths??[])].sort((a,b)=>{
     const perPoint=(row:typeof a)=>gains[row.targetId]===undefined||!row.cost?-Infinity:gains[row.targetId]/row.cost
     return perPoint(b)-perPoint(a)||a.cost-b.cost
   })
   const recommendationMetric=useMemo(()=>{
     if(!recommendationBuild||!calculation.data)return undefined;
-    try {const before=evaluateBuild(build,calculation.data).result,after=evaluateBuild(recommendationBuild,calculation.data).result;if(before.status==='partial'||after.status==='partial'||before.diagnostics.length||after.diagnostics.length)return undefined;return {before,after};} catch {return undefined;}
-  },[recommendationBuild,calculation.data,build]);
+    try {const before=evaluateBuild(build,calculation.data,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter).result,after=evaluateBuild(recommendationBuild,calculation.data,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter).result;if(before.status==='partial'||after.status==='partial'||before.diagnostics.length||after.diagnostics.length)return undefined;return {before,after};} catch {return undefined;}
+  },[recommendationBuild,calculation.data,build,lab.encounter]);
   const compareBuild=lab.entries.find(row=>row.id===compareId)?.build??lab.build;
   const variantSnapshot=validSnapshot(compareBuild.tree,String(compareBuild.className??'Warrior'),String(compareBuild.ascendancy??''),Number(compareBuild.level??1));
   const treeDiff=compareTreeSnapshots(snapshot,variantSnapshot);

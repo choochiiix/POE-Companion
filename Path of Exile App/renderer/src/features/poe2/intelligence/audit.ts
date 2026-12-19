@@ -1,16 +1,21 @@
-import {EQUIPMENT_SLOTS,getEquippedItem,unmetItemRequirements} from '../character-model.ts'
+import {EQUIPMENT_SLOTS,getEquippedItem} from '../character-model.ts'
 import {weaponSetsFor} from '../weaponSets.ts'
 import type {Build} from '../platform.ts'
 import {type Poe2Modifier,type Poe2CalculationResult} from '../../../../../calculation-engine/poe2/index.ts'
 import {evaluatePoe2} from '../../../../../calculation-engine/poe2/provider.ts'
 import {evaluateBuild} from '../evaluation.ts'
 
-export function issues(build:Build){
+export function issues(build:Build,result:Poe2CalculationResult){
  const set=weaponSetsFor(build).find(s=>s===build.weaponSet)??1
  return EQUIPMENT_SLOTS.flatMap(({key,label})=>{
  const item=getEquippedItem(build,key,set)
  if(!item)return []
- const rows=unmetItemRequirements(item,build,Number(build.level??1))
+ const sourceId=key==='main-hand'||key==='off-hand'?`weapon-set-${set}:${key}`:`equipment:${key}`
+ const requirement=result.requirements.find(row=>row.sourceId===sourceId)
+ const deficits=Object.entries(requirement?.deficits??{}).map(([stat,value])=>`${stat} short by ${value}`).join(', ')
+ const rows=requirement&&requirement.status!=='met'
+  ?[...(requirement.reasons.length?requirement.reasons:[`Requirement status: ${requirement.status}.`]),...(deficits?[deficits]:[])]
+  :[]
  const unknown=Array.isArray(item.unresolvedLines)?item.unresolvedLines:[]
  return [...rows,...unknown.map(v=>'Unresolved · '+String(v))].map(text=>({id:key+text,label,text}))
  })

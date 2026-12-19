@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adaptPoe2Build, parsePoe2StatLine } from './calculations-adapter.ts';
+import { adaptPoe2Build, candidatePoe2Requirement, parsePoe2StatLine } from './calculations-adapter.ts';
+import { evaluatePoe2 } from '../../../../calculation-engine/poe2/provider.ts';
 
 const characterData = {
   game: 'poe2',
@@ -13,8 +14,10 @@ const characterData = {
 
 test('PoE2 character resources use the pinned level gains and class attributes', () => {
   const input = adaptPoe2Build({ className: 'Warrior', level: 10 }, { characters: characterData });
-  assert.equal(input.pools.life, 160);
-  assert.equal(input.pools.mana, 84);
+  const result = evaluatePoe2(input).result;
+  assert.equal(result.attributes.strength.value, 12);
+  assert.equal(result.resources.life.value, 160);
+  assert.equal(result.resources.mana.value, 84);
 });
 
 test('explicit resource totals override character progression estimates', () => {
@@ -109,4 +112,76 @@ test('RePoE exact local roll stats preserve ranges and explicitly global damage 
  ]}}},poe2Skills:[{id:'strike',selected:true,kind:'attack',baseTime:1,calculation:{damageEffectiveness:1,damage:{},kind:'attack'}}]});
  assert.deepEqual(input.skill?.weaponDamage?.physical,{min:18,max:36});
  assert.deepEqual(input.sources.flatMap(source=>source.modifiers).filter(mod=>mod.stat==='physicalDamage').map(mod=>mod.value),[15]);
+});
+
+test('active gem level and selected stat set use exact pinned level rows without fallback', () => {
+  const data = { skills: { gems: [{ id: 'fireball', name: 'Fireball', kind: 'active', gemType: 'active',
+    skillDefinitions: [{ id: 'fireball-skill', primary: true, types: ['Spell', 'Hit'], castTimeMs: 1000,
+      statSets: [
+        { id: 'Fireball', levels: [
+          { level: 1, statLines: [{ text: 'Deals 1 to 2 Fire Damage', values: [1, 2] }] },
+          { level: 2, statLines: [{ text: 'Deals 3 to 4 Fire Damage', values: [3, 4] }] },
+        ] },
+        { id: 'FireballExplosion', levels: [
+          { level: 1, statLines: [{ text: 'Deals 5 to 6 Fire Damage', values: [5, 6] }] },
+          { level: 2, statLines: [{ text: 'Deals 7 to 8 Fire Damage', values: [7, 8] }] },
+        ] },
+      ] }],
+  }] } };
+  const build = { poe2Skills: [{ skillId: 'fireball', name: 'Fireball', level: 2, selected: true, skillPart: 2 }] };
+  const selected = adaptPoe2Build(build, data);
+  assert.deepEqual(selected.skill?.damage.fire, { min: 7, max: 8 });
+  assert.equal(selected.skill?.baseTime, 1);
+  const absent = adaptPoe2Build({ poe2Skills: [{ skillId: 'fireball', level: 3, selected: true }] }, data);
+  assert.equal(absent.skill, undefined);
+  assert.ok(absent.sources.some(source => source.unsupported?.some(reason => reason.includes('level 3'))));
+});
+
+test('weapon-local attack speed, critical chance, and accuracy resolve before player modifiers', () => {
+  const input = adaptPoe2Build({
+    weaponSets: { '1': { 'main-hand': { weapon: {
+      physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000, baseCritChance: 5, accuracy: 50,
+    }, explicit: [{ text: 'local rolls', stats: [
+      { id: 'local_attack_speed_+%', min: 20, max: 20 },
+      { id: 'local_critical_strike_chance_+%', min: 20, max: 20 },
+      { id: 'local_accuracy_rating_+%', min: 20, max: 20 },
+    ] }] } } },
+    poe2Skills: [{ id: 'strike', selected: true, kind: 'attack', level: 1,
+      calculation: { kind: 'attack', damage: { physical: { min: 1, max: 1 } }, damageEffectiveness: 1 } }],
+  });
+  assert.ok(Math.abs((input.skill?.baseTime ?? 0) - 1 / 1.2) < 1e-12);
+  assert.equal(input.skill?.baseCritChance, 6);
+  assert.equal(input.skill?.accuracy, 60);
+  assert.equal(input.sources.find(source => source.id === 'weapon-set-1:main-hand')?.modifiers.length, 0);
+});
+
+test('armour local rolls resolve once before character-wide modifiers are applied', () => {
+  const data = {
+    characters: characterData,
+    items: { bases: [{ id: 'steel-plate', name: 'Steel Plate', itemClass: 'Body Armour',
+      baseStats: { armour: 100 }, requirements: { level: 1, strength: 0, dexterity: 0, intelligence: 0 } }] },
+  };
+  const input = adaptPoe2Build({ className: 'Warrior', level: 10, equipment: {
+    'body-armour': { itemId: 'steel-plate', baseId: 'steel-plate', explicit: [{
+      text: '20% increased Armour', stats: [{ id: 'local_armour_+%', min: 20, max: 20 }],
+    }] },
+  } }, data);
+  const result = evaluatePoe2(input).result;
+  assert.equal(result.resources.armour.value, 120);
+  assert.equal(result.requirements[0]?.status, 'met');
+});
+
+test('candidate equipment requirements use the canonical engine attributes without a full result pass', () => {
+  const data = {
+    characters: characterData,
+    tree: { nodes: { '10': { id: '10', stats: ['+5 to Strength'] } } },
+    items: { bases: [{ id: 'steel-helm', name: 'Rusted Greathelm', itemClass: 'Helmet',
+      allowedSlots: ['helmet'], requirements: { level: 10, strength: 16 } }] },
+  };
+  const build = { className: 'Warrior', level: 10, tree: { allocatedNodeIds: ['10'] } };
+  const input = adaptPoe2Build(build, data);
+  const candidate = { id: 'steel-helm', baseId: 'steel-helm', itemClass: 'Helmet', allowedSlots: ['helmet'] };
+  const requirement = candidatePoe2Requirement(input, build, data, candidate, 'helmet');
+  assert.equal(requirement?.status, 'met');
+  assert.deepEqual(requirement?.deficits, {});
 });

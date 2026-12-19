@@ -8,7 +8,7 @@ test('sums only active-set persistent reservations', () => {
 });
 test('reports missing reservation data and linked multipliers conservatively', () => {
  const value = reservation({ poe2Skills: [{ skillId: 'b', level: 1 }, { skillId: 'a', level: 1, supports: ['support'] }] }, data);
- assert.equal(value.used, 0);
+ assert.equal(value.used, null);
  assert.equal(value.unknown.length, 2);
 });
 test('disabled persistent groups do not reserve spirit', () => {
