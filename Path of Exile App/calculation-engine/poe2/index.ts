@@ -1,6 +1,7 @@
 export {
   calculatePoe2,
   calculatePoe2Requirements,
+  isPoe2MetricAuthoritative,
   armourReduction,
   hitChance,
   playerHitChance,

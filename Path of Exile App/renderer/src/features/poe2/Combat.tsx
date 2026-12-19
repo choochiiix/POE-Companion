@@ -42,11 +42,12 @@ export function Combat({data,amount,type,penalty,restore}:{data?:Poe2Calculation
  <p role="status">{message}</p>
  {!curves?<p>Supply a positive hit, valid penalty and enemy resistance between −100 and 100 with local data loaded.</p>:<>
  {curves.map(({result:r,input},i)=><details key={i}><summary>{i?'B · '+other?.name:'A · '+lab.entries.find(e=>e.id===lab.id)?.name} · set {input.weaponSet} · {r.offence?.skillName??'No modeled skill'} · average hit {fmt(r.offence?.averageHit)}</summary>
+ {curves[i]?.points.some(point=>!point.trusted)&&<p>Incoming-hit values are withheld unless Armour and every applicable resistance are verified. {curves[i]?.points.find(point=>!point.trusted)?.reason}</p>}
  {r.offence&&Object.entries(r.offence.damage).map(([t,d])=><p key={t}>{t} · {fmt(d.min)}–{fmt(d.max)} · mean {fmt(d.average)}</p>)}
  <p>{r.diagnostics.length} unresolved effects · partial model</p></details>)}
  {(['taken','reduction'] as const).map(field=>{
  const values=curves.flatMap(c=>c.points.flatMap(p=>p[field]===null?[]:[p[field]]))
- if(!values.length)return <p key={field}>No modeled {field} values.</p>
+ if(!values.length)return <p key={field}>No verified {field} values are available for this hit and campaign state.</p>
  const min=Math.min(0,...values),max=Math.max(1,...values)
  return <figure key={field} style={{margin:'12px 0'}}><figcaption>{field==='taken'?'Damage taken':'Reduction %'} · {fmt(min)} to {fmt(max)} · dashed B</figcaption>
  <svg viewBox="0 0 320 94" width="100%" role="img" aria-label={field+' by raw hit, selected hit marked'}>

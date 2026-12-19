@@ -5,11 +5,19 @@ import { assessment } from './constraints.ts';
 
 function result(overrides: { life?: number | null; resistance?: number; dps?: number; diagnostics?: string[] } = {}) {
   const resistance = overrides.resistance ?? 75;
+  const trust = (unsupported = false) => ({ status: unsupported ? 'unsupported' as const : 'verified' as const,
+    reasons: unsupported ? (overrides.diagnostics ?? []) : [] });
   return {
     resources: { life: { value: overrides.life === undefined ? 3000 : overrides.life } },
     resistances: Object.fromEntries(['fire', 'cold', 'lightning', 'chaos'].map(type => [type, { effective: resistance }])),
     offence: { dps: overrides.dps ?? 101 },
     diagnostics: (overrides.diagnostics ?? []).map(effect => ({ effect, sourceId: 'fixture' })),
+    requirements: [],
+    validity: {
+      'resources.life': trust(),
+      'resistances.fire': trust(), 'resistances.cold': trust(), 'resistances.lightning': trust(),
+      'offence.dps': trust(Boolean(overrides.diagnostics?.length)),
+    },
   } as unknown as Poe2CalculationResult;
 }
 
@@ -30,7 +38,7 @@ test('rejects resistance or life constraint violations and unknown life', () => 
   assert.ok(assessment(before, result({ dps: 110, life: null }), 0).some(reason => reason.includes('Life')));
 });
 
-test('rejects unknown or non-increasing DPS and unresolved effects', () => {
+test('rejects unknown or non-increasing DPS and unsupported objective effects', () => {
   const before = result({ dps: 100 });
   assert.ok(assessment(before, result({ dps: Number.NaN }), 0).some(reason => reason.includes('DPS')));
   assert.ok(assessment(before, result({ dps: 100, diagnostics: ['unsupported modifier'] }), 0).some(reason => reason.includes('unsupported modifier')));

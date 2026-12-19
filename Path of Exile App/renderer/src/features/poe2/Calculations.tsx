@@ -126,11 +126,13 @@ export default function Calculations({ build, active }: Props) {
         <div className="poe2-calc-metrics">
           {corePools.map(({ id, label }) => {
             const metric = calculation?.resources[id];
+            const validity = calculation?.validity[`resources.${id}`];
             return <div className="poe2-calc-metric" key={id}>
               <span>{label}</span>
               <strong>{metric?.value === null || metric?.value === undefined ? '—' : format(metric.value)}</strong>
               {metric?.breakdown && <Breakdown breakdown={metric.breakdown} />}
               {metric?.reason && <small>{metric.reason}</small>}
+              {validity && validity.status !== 'verified' && <small title={validity.reasons.join(' ')}>{validity.status} · known subtotal or unavailable</small>}
             </div>;
           })}
         </div>
@@ -160,7 +162,9 @@ export default function Calculations({ build, active }: Props) {
         <p className="poe2-calc-assumption">Set this to match your current campaign progress; it starts at 0% because the build does not track completed acts.</p>
         {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
           <div className="poe2-calc-resistance-grid">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
-            <div key={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small></div>,
+            <div key={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small>
+              {calculation?.validity[`resistances.${type}`]?.status !== 'verified' && <small>{calculation?.validity[`resistances.${type}`]?.status} · reward state or source context unresolved</small>}
+            </div>,
           )}</div>
           <details className="poe2-calc-breakdown"><summary>Hit chance context</summary>
             <p>These session-only inputs supply enemy accuracy for incoming hits, target evasion for outgoing attacks, and your attack distance. Blank fields use any context saved with the build. Incoming hit chance uses the player rule; outgoing hit chance uses the monster rule. Encounter presets retain only campaign penalty and enemy resistance.</p>
@@ -196,11 +200,12 @@ export default function Calculations({ build, active }: Props) {
 
       <Panel title="Offence" description="Companion TypeScript subset. One selected skill, single-hit model, no trigger or damage-over-time model.">
         {offence ? <>
-          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} modeled hit DPS</strong></div>
-            <dl><div><dt>Average hit</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
+          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {calculation?.validity['offence.dps']?.status === 'verified' ? 'supported hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
+            <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
               <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
               <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div></dl>
           </div>
+          {calculation?.validity['offence.dps']?.status !== 'verified' && <p className="poe2-calc-assumption">DPS is provisional and cannot be used for deltas or recommendations. {calculation?.validity['offence.dps']?.reasons.join(' ')}</p>}
           {offence.chanceToHit === null && <p className="poe2-calc-assumption">Hit chance is unavailable. This hit DPS is not adjusted for misses and cannot verify a DPS gain.</p>}
           <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
             <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,

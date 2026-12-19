@@ -1,0 +1,26 @@
+# Phase 4 calculation input contract
+
+Status: **not ready for general optimization**. The evaluator exposes typed, per-metric validity, and selected analytical cases pass. Critical external evidence is incomplete: historical Life, Mana, resistance and Armour differences remain unresolved; no real attack and spell scenario has a complete independent captured comparison; and some target-patch formulas still rely on community guidance or earlier patch notes. Phase 4 must not interpret a numeric subtotal as a verified objective.
+
+## Metrics available to a constrained optimizer
+
+| Objective or constraint | Required inputs | Required engine gate | Semantics and exclusions |
+| --- | --- | --- | --- |
+| Maximum Life | Released class/base, level, attributes, explicit state for every applicable Life/attribute reward, supported Life modifiers, legal equipped sources | `resources.life` is `verified`; applicable gear and tree legality checks pass | Rounded maximum pool. Does not establish current Life or recovery. |
+| Maximum Mana | Released class/base, level, Intelligence, explicit state for each applicable Mana/attribute reward, supported Mana modifiers | `resources.mana` is `verified`; applicable legality checks pass | Rounded maximum pool; no unmodeled reservations or cost effects. |
+| Capped resistance | Explicit item/passive sources, explicit campaign penalty, selected reward states, known maximum resistance modifiers | `resistances.<type>` is `verified`; same penalty/reward context on both candidates | Effective percentage points after the 75% default and supported max-resistance cap. |
+| Armour rating | Exact equipped item bases and local/global modifier separation, active set | `resources.armour` is `verified`; equipment requirements are met | Rating only. It is not a mitigation objective without a specified incoming physical hit. |
+| Physical hit after Armour | Verified Armour, explicit physical hit size, supported source legality | `incomingHit.afterDefences` is `verified`; explicit hit case is identical across candidates | Per landed physical hit. Excludes avoidance, conversion, guard, ES routing and recovery. |
+| Energy Shield rating | Exact item bases, local values and supported global modifiers | `resources.energyShield` is `verified`; applicable item requirements pass | Pool size only; no routing, recharge or recovery. |
+| Evasion rating | Exact item bases and supported modifiers | `resources.evasion` is `verified`; applicable item requirements pass | Rating only; monster Accuracy must be supplied for incoming hit chance. |
+| Remaining Spirit | Known explicit Spirit reward/base state, every enabled persistent group in active set, exact levels and supported linked reservation effects | `reservation.remaining` is `verified`; no unresolved reservation or over-reservation | Maximum Spirit less known persistent reservations. Unknown reward state keeps remaining and over-cap status unavailable. |
+| Supported attack hit DPS | Exact selected attack gem/part/level, resolved active weapon and damage effectiveness, local/global damage and speed, crit chance/multiplier, player Accuracy, target Evasion/distance, relevant target resistances | `offence.dps` is `verified`; selected skill legality and all relevant sources are resolved; encounter/weapon set/skill part match | Single repeating supported hit DPS after expected criticals and outgoing hit chance. No conversion, penetration, ailments, DoT, multiple hits, triggers or conditional delivery. |
+| Supported spell hit DPS | Exact selected spell gem/part/level, supported damage and speed modifiers, crit inputs, relevant target resistances | `offence.dps` is `verified`; selected skill legality and all relevant sources are resolved; encounter/skill part match | Single repeating spell hit DPS after supported resistance and expected criticals. |
+
+Consumers should call `isPoe2MetricAuthoritative(result, metricId)` and `comparisonGate(...).canCompareMetric(metricId)` for numeric comparisons. The optimizer must separately reject failed or unknown applicable equipment, skill and passive legality and reservation constraints. Both candidate calculations need the same relevant encounter, active set, selected skill/part and metric semantics. Never substitute `result.status === 'supported-subset'` for a requested metric gate.
+
+## Current evidence boundary
+
+The controlled corpus uses hand-derived synthetic inputs. It verifies class progression arithmetic, explicit reward contribution/capping, an explicit Spirit reservation, nonzero Armour/Evasion/Energy Shield values, one Armour hit, and one synthetic attack and spell calculation. The independent external corpus has ten old fixtures but excludes 16 offence/attribute fields per fixture and still has 51 mismatches and ten unavailable Spirit results. It contains no equivalent controlled real-gem attack/spell capture.
+
+The metrics above describe the narrow intended input contract, not a declaration that every listed objective is generally Phase 4-ready. Until the critical external/source evidence and historical discrepancies are resolved, use the verified gate only for narrowly validated scenarios; do not enable general automatic candidate ranking on Life, resistance, Armour-derived survivability or hit DPS.

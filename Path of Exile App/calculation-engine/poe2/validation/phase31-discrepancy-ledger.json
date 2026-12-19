@@ -1,0 +1,1312 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "Phase 3.1 implementation task",
+  "baselineReport": "whole-build-typescript-report-phase3.1-baseline.json",
+  "currentReport": "whole-build-typescript-report-phase3.1.json",
+  "reference": "PoB2 v0.26.0 captured report; external development evidence only",
+  "counts": {
+    "mismatches": 51,
+    "spiritUnavailable": 10
+  },
+  "families": {
+    "life": {
+      "title": "Life: historical character and campaign context unresolved",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "evidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "resolution": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added."
+    },
+    "mana": {
+      "title": "Mana: historical character and campaign context unresolved",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "evidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "resolution": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added."
+    },
+    "resistance": {
+      "title": "Elemental resistance: explicit reward state absent from captures",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "evidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "resolution": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible."
+    },
+    "armour": {
+      "title": "Armour: imported or active-set source discrepancy unresolved",
+      "investigation": "The alternate-set fixture has a single selected-set weapon and no identified Armour source while the reference reports 20. Imported fixtures calculate 402 from currently normalized equipment, versus captured 860. Their historical reference includes 458 more Armour not attributable from the preserved normalized item breakdown; unmodeled modifier, requirement, passive, quality, or source mapping is possible but not demonstrated.",
+      "evidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json",
+        "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"
+      ],
+      "resolution": "Armour item aggregation and per-hit hand case are tested. Historical 20/458 differences remain unresolved; no inferred Armour or reference totals were introduced."
+    },
+    "spirit": {
+      "title": "Spirit: historical capacity source state unavailable",
+      "investigation": "Historical captures expect 100 Spirit, but the game input does not preserve which permanent Spirit rewards were present; the evaluator correctly does not infer capacity from the expected output.",
+      "evidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "resolution": "Controlled explicit reward/reservation case passes. All ten historical comparisons remain unavailable."
+    }
+  },
+  "entries": [
+    {
+      "id": "ungeared-lvl1:Life",
+      "fixtureId": "ungeared-lvl1",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 65,
+      "actual": 42,
+      "delta": -23,
+      "unit": "points",
+      "tolerance": 0.65,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl1:Mana",
+      "fixtureId": "ungeared-lvl1",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 50,
+      "actual": 48,
+      "delta": -2,
+      "unit": "points",
+      "tolerance": 0.5,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl1:FireResist",
+      "fixtureId": "ungeared-lvl1",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl1:ColdResist",
+      "fixtureId": "ungeared-lvl1",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl1:LightningResist",
+      "fixtureId": "ungeared-lvl1",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl80:Life",
+      "fixtureId": "ungeared-lvl80",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 1061,
+      "actual": 990,
+      "delta": -71,
+      "unit": "points",
+      "tolerance": 10.61,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl80:Mana",
+      "fixtureId": "ungeared-lvl80",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 382,
+      "actual": 364,
+      "delta": -18,
+      "unit": "points",
+      "tolerance": 3.8200000000000003,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl80:FireResist",
+      "fixtureId": "ungeared-lvl80",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl80:ColdResist",
+      "fixtureId": "ungeared-lvl80",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl80:LightningResist",
+      "fixtureId": "ungeared-lvl80",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "physical-attack:Life",
+      "fixtureId": "physical-attack",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 762,
+      "actual": 706,
+      "delta": -56,
+      "unit": "points",
+      "tolerance": 7.62,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "physical-attack:Mana",
+      "fixtureId": "physical-attack",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 277,
+      "actual": 264,
+      "delta": -13,
+      "unit": "points",
+      "tolerance": 2.77,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "physical-attack:FireResist",
+      "fixtureId": "physical-attack",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "physical-attack:ColdResist",
+      "fixtureId": "physical-attack",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "physical-attack:LightningResist",
+      "fixtureId": "physical-attack",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell:Life",
+      "fixtureId": "linked-spell",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 746,
+      "actual": 690,
+      "delta": -56,
+      "unit": "points",
+      "tolerance": 7.46,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell:Mana",
+      "fixtureId": "linked-spell",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 294,
+      "actual": 280,
+      "delta": -14,
+      "unit": "points",
+      "tolerance": 2.94,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell:FireResist",
+      "fixtureId": "linked-spell",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell:ColdResist",
+      "fixtureId": "linked-spell",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell:LightningResist",
+      "fixtureId": "linked-spell",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "reservation:Life",
+      "fixtureId": "reservation",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 762,
+      "actual": 706,
+      "delta": -56,
+      "unit": "points",
+      "tolerance": 7.62,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "reservation:Mana",
+      "fixtureId": "reservation",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 277,
+      "actual": 264,
+      "delta": -13,
+      "unit": "points",
+      "tolerance": 2.77,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "reservation:FireResist",
+      "fixtureId": "reservation",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "reservation:ColdResist",
+      "fixtureId": "reservation",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "reservation:LightningResist",
+      "fixtureId": "reservation",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets:Life",
+      "fixtureId": "weapon-sets",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 762,
+      "actual": 706,
+      "delta": -56,
+      "unit": "points",
+      "tolerance": 7.62,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets:Mana",
+      "fixtureId": "weapon-sets",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 277,
+      "actual": 264,
+      "delta": -13,
+      "unit": "points",
+      "tolerance": 2.77,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets:FireResist",
+      "fixtureId": "weapon-sets",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets:ColdResist",
+      "fixtureId": "weapon-sets",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets:LightningResist",
+      "fixtureId": "weapon-sets",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets-alt:Life",
+      "fixtureId": "weapon-sets-alt",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 762,
+      "actual": 706,
+      "delta": -56,
+      "unit": "points",
+      "tolerance": 7.62,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets-alt:Mana",
+      "fixtureId": "weapon-sets-alt",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 277,
+      "actual": 264,
+      "delta": -13,
+      "unit": "points",
+      "tolerance": 2.77,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets-alt:Armour",
+      "fixtureId": "weapon-sets-alt",
+      "metric": "Armour",
+      "historicalStatus": "mismatch",
+      "expected": 20,
+      "actual": 0,
+      "delta": -20,
+      "unit": "points",
+      "tolerance": 0.2,
+      "family": "armour",
+      "investigation": "The alternate-set fixture has a single selected-set weapon and no identified Armour source while the reference reports 20. Imported fixtures calculate 402 from currently normalized equipment, versus captured 860. Their historical reference includes 458 more Armour not attributable from the preserved normalized item breakdown; unmodeled modifier, requirement, passive, quality, or source mapping is possible but not demonstrated.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json",
+        "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"
+      ],
+      "fixOrUnresolvedContext": "Armour item aggregation and per-hit hand case are tested. Historical 20/458 differences remain unresolved; no inferred Armour or reference totals were introduced.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets-alt:FireResist",
+      "fixtureId": "weapon-sets-alt",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets-alt:ColdResist",
+      "fixtureId": "weapon-sets-alt",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "weapon-sets-alt:LightningResist",
+      "fixtureId": "weapon-sets-alt",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-complete:Life",
+      "fixtureId": "imported-complete",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 1660,
+      "actual": 1521,
+      "delta": -139,
+      "unit": "points",
+      "tolerance": 16.6,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-complete:Mana",
+      "fixtureId": "imported-complete",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 382,
+      "actual": 364,
+      "delta": -18,
+      "unit": "points",
+      "tolerance": 3.8200000000000003,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-complete:Armour",
+      "fixtureId": "imported-complete",
+      "metric": "Armour",
+      "historicalStatus": "mismatch",
+      "expected": 860,
+      "actual": 402,
+      "delta": -458,
+      "unit": "points",
+      "tolerance": 8.6,
+      "family": "armour",
+      "investigation": "The alternate-set fixture has a single selected-set weapon and no identified Armour source while the reference reports 20. Imported fixtures calculate 402 from currently normalized equipment, versus captured 860. Their historical reference includes 458 more Armour not attributable from the preserved normalized item breakdown; unmodeled modifier, requirement, passive, quality, or source mapping is possible but not demonstrated.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json",
+        "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"
+      ],
+      "fixOrUnresolvedContext": "Armour item aggregation and per-hit hand case are tested. Historical 20/458 differences remain unresolved; no inferred Armour or reference totals were introduced.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-complete:FireResist",
+      "fixtureId": "imported-complete",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 68,
+      "actual": 58,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.68,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-complete:LightningResist",
+      "fixtureId": "imported-complete",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 46,
+      "actual": 36,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.46,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-edited:Life",
+      "fixtureId": "imported-edited",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 1692,
+      "actual": 1551,
+      "delta": -141,
+      "unit": "points",
+      "tolerance": 16.92,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-edited:Mana",
+      "fixtureId": "imported-edited",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 382,
+      "actual": 364,
+      "delta": -18,
+      "unit": "points",
+      "tolerance": 3.8200000000000003,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-edited:Armour",
+      "fixtureId": "imported-edited",
+      "metric": "Armour",
+      "historicalStatus": "mismatch",
+      "expected": 860,
+      "actual": 402,
+      "delta": -458,
+      "unit": "points",
+      "tolerance": 8.6,
+      "family": "armour",
+      "investigation": "The alternate-set fixture has a single selected-set weapon and no identified Armour source while the reference reports 20. Imported fixtures calculate 402 from currently normalized equipment, versus captured 860. Their historical reference includes 458 more Armour not attributable from the preserved normalized item breakdown; unmodeled modifier, requirement, passive, quality, or source mapping is possible but not demonstrated.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json",
+        "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"
+      ],
+      "fixOrUnresolvedContext": "Armour item aggregation and per-hit hand case are tested. Historical 20/458 differences remain unresolved; no inferred Armour or reference totals were introduced.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-edited:FireResist",
+      "fixtureId": "imported-edited",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 68,
+      "actual": 58,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.68,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "imported-edited:LightningResist",
+      "fixtureId": "imported-edited",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 46,
+      "actual": 36,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.46,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell-edited:Life",
+      "fixtureId": "linked-spell-edited",
+      "metric": "Life",
+      "historicalStatus": "mismatch",
+      "expected": 746,
+      "actual": 690,
+      "delta": -56,
+      "unit": "points",
+      "tolerance": 7.46,
+      "family": "life",
+      "investigation": "The independent calculation uses the class base plus level and effective Strength, then supported Life modifiers. Bare Ranger rows differ by 23 at level 1 and 71 at level 80; authored build rows also differ, including imported builds with explicit item/tree inputs. The captured XML/build fixture does not encode complete permanent reward state or enough client-side calculation provenance to assign the residual to one mechanic.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/life",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no fixture-specific correction or imported PlayerStats fallback was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell-edited:Mana",
+      "fixtureId": "linked-spell-edited",
+      "metric": "Mana",
+      "historicalStatus": "mismatch",
+      "expected": 294,
+      "actual": 280,
+      "delta": -14,
+      "unit": "points",
+      "tolerance": 2.94,
+      "family": "mana",
+      "investigation": "The independent calculation uses the class base plus level and effective Intelligence, then supported Mana modifiers. Bare Ranger rows differ by 2 at level 1 and 18 at level 80; other fixture gaps vary. Explicit reward state and full client-side derivation are absent from the captured fixture context.",
+      "sourceEvidence": [
+        "data-sources/poe2/character/characters.json",
+        "https://mobalytics.gg/poe-2/guides/mana",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Formula reproduced on analytical level 1/80/100 controlled cases. Historical expected values remain unresolved; no per-build offset was added.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell-edited:FireResist",
+      "fixtureId": "linked-spell-edited",
+      "metric": "FireResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell-edited:ColdResist",
+      "fixtureId": "linked-spell-edited",
+      "metric": "ColdResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "linked-spell-edited:LightningResist",
+      "fixtureId": "linked-spell-edited",
+      "metric": "LightningResist",
+      "historicalStatus": "mismatch",
+      "expected": 10,
+      "actual": 0,
+      "delta": -10,
+      "unit": "percentage points",
+      "tolerance": 0.1,
+      "family": "resistance",
+      "investigation": "Historical Fire and Lightning are 10 percentage points low in each fixture; Cold is 10 points low in eight fixtures and matches when capped. Fixture builds supply no individual campaign reward states. The comparison keeps its explicit resistance penalty, and 1.0 reward contributions are applied only when the player sets them present.",
+      "sourceEvidence": [
+        "https://allthings.how/path-of-exile-2-permanent-quest-bonuses/",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/",
+        "calculation-engine/poe2/validation/phase31-controlled-corpus.json"
+      ],
+      "fixOrUnresolvedContext": "Campaign reward inputs and cap behavior are verified in analytical cases; which exact rewards explain each historical +10 remains unproven. Historical mismatches remain visible.",
+      "finalResult": "unresolved historical discrepancy; retained in current report"
+    },
+    {
+      "id": "ungeared-lvl1:Spirit",
+      "fixtureId": "ungeared-lvl1",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "ungeared-lvl80:Spirit",
+      "fixtureId": "ungeared-lvl80",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "physical-attack:Spirit",
+      "fixtureId": "physical-attack",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "linked-spell:Spirit",
+      "fixtureId": "linked-spell",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "reservation:Spirit",
+      "fixtureId": "reservation",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "weapon-sets:Spirit",
+      "fixtureId": "weapon-sets",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "weapon-sets-alt:Spirit",
+      "fixtureId": "weapon-sets-alt",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "imported-complete:Spirit",
+      "fixtureId": "imported-complete",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "imported-edited:Spirit",
+      "fixtureId": "imported-edited",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    },
+    {
+      "id": "linked-spell-edited:Spirit",
+      "fixtureId": "linked-spell-edited",
+      "metric": "Spirit",
+      "historicalStatus": "unavailable",
+      "expected": 100,
+      "actual": null,
+      "delta": null,
+      "unit": "points",
+      "tolerance": 1,
+      "family": "spirit",
+      "investigation": "No numeric Spirit capacity is available from the historical build input. The capture reports a known 100 Spirit value, but its corresponding completed permanent reward state is not stored in the fixture; deriving it from the captured total would be circular.",
+      "sourceEvidence": [
+        "calculation-engine/poe2/validation/whole-build-reference.json",
+        "scripts/pob2-fixture-inputs.mjs",
+        "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/"
+      ],
+      "fixOrUnresolvedContext": "Added explicit present/absent reward states and reservation inputs. Controlled capacity/reservation case produces 70/45/25. Historical capacity remains unavailable until its campaign source states can be reconstructed.",
+      "finalResult": "unavailable historical comparison; not converted to zero or a match"
+    }
+  ],
+  "excludedMetricReview": {
+    "count": 160,
+    "metrics": [
+      "Str",
+      "Dex",
+      "Int",
+      "SpiritUnreserved",
+      "Speed",
+      "CritChance",
+      "CritMultiplier",
+      "HitChance",
+      "AverageHit",
+      "AverageDamage",
+      "TotalDPS",
+      "Accuracy",
+      "MainHandAccuracy",
+      "MainHandAverageHit",
+      "Weapon1PhysicalMin",
+      "Weapon1PhysicalMax"
+    ],
+    "finalResult": "All 16 fields remain not-comparable in each historical fixture because actor/part/set, unit and output semantics or required inputs are not proven equivalent. Retained as not-comparable, not omitted or treated as zero."
+  },
+  "overall": "Phase 3.1 adds explicit analytical controlled evidence and preserves all historical discrepancies. Historical mismatches have not been numerically resolved."
+}

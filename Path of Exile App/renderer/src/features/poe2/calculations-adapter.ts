@@ -4,6 +4,7 @@ import type {
   Poe2CharacterInput,
   Poe2CalculationInput,
   Poe2CalculationResult,
+  Poe2CampaignRewardState,
   Poe2DamageRange,
   Poe2DamageType,
   Poe2ItemRequirementInput,
@@ -16,6 +17,7 @@ import type {
 } from '../../../../calculation-engine/poe2/index.ts';
 import { applyLocalModifiers, resolvePoe2Item } from '../../../../calculation-engine/poe2/equipment.ts';
 import { poe2DamageTypes } from '../../../../calculation-engine/poe2/model.ts';
+import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
 import {
   equipmentPatch,
   normalizeCharacterIdentity,
@@ -223,7 +225,9 @@ function addLineModifiers(
 }
 
 function poolValues(build: Poe2CalculationBuild): { pools: Partial<Record<Poe2Pool, number>>; baseResistances: Record<string, number> } {
-  const base = record(build.baseStats) ?? record(build.stats) ?? record(build.attributes) ?? {};
+  // Only the explicit baseStats contract may override class/source bases.
+  // Imported/current `stats` and `attributes` are computed totals and stay inert.
+  const base = record(build.baseStats) ?? {};
   const pools: Partial<Record<Poe2Pool, number>> = {};
   for (const [key, value] of Object.entries(base)) {
     const pool = poolAliases[key];
@@ -246,10 +250,9 @@ function characterInput(
   const identity = normalizeCharacterIdentity(build, classes);
   const characterClass = classes.find(row => row.name === identity.className);
   const baseStats = record(characterClass?.baseStats) ?? {};
-  const supplied = record(build.baseStats) ?? record(build.stats) ?? {};
-  const attributes = record(build.attributes) ?? {};
+  const supplied = record(build.baseStats) ?? {};
   const baseAttributes = Object.fromEntries((['strength', 'dexterity', 'intelligence'] as const).flatMap(attribute => {
-    const value = numberFrom(supplied, [attribute]) ?? numberFrom(attributes, [attribute]) ?? numberFrom(baseStats, [attribute]);
+    const value = numberFrom(supplied, [attribute]) ?? numberFrom(baseStats, [attribute]);
     return value === undefined ? [] : [[attribute, value]];
   })) as Poe2CharacterInput['baseAttributes'];
   return {
@@ -1071,9 +1074,11 @@ export function adaptPoe2Build(
   const character = characterInput(build, data);
   if (!character.baseAttributes || !Object.keys(character.baseAttributes).length ||
       character.baseLife === undefined || character.baseMana === undefined) {
-    warnings.push('Pinned class progression data is incomplete; dependent attributes or resources remain unavailable.');
+    warnings.push('Pinned class base data for Strength, Dexterity, Intelligence, Life, Mana, and Accuracy is incomplete.');
   }
   const calculation = record(build.calculation) ?? {};
+  const campaignRewards = record(calculation.campaignRewards);
+  validatePoe2CampaignRewardState(campaignRewards);
   const resistancePenalty = numberFrom(calculation, ['resistancePenalty']) ?? numberFrom(build, ['resistancePenalty']);
   const enemy = record(calculation.enemy) ?? {};
   const enemyResistances = record(enemy.resistances) ?? {};
@@ -1095,6 +1100,7 @@ export function adaptPoe2Build(
     weaponSet: activeWeaponSet,
     pools: suppliedPools,
     character,
+    ...(campaignRewards ? { campaignRewards: campaignRewards as Poe2CampaignRewardState } : {}),
     equipment: requirementsForBuild(build, data, activeWeaponSet),
     reservationGroups: reservationGroupsForBuild(build, data, activeWeaponSet),
     resistances: baseResistances,

@@ -13,6 +13,7 @@ import {assessment} from './constraints'
 import {pathEdits} from './paths'
 import {useLab} from './lab'
 import {reservation} from './reservation'
+import {isPoe2MetricAuthoritative} from '../../../../../calculation-engine/poe2/engine.ts'
 
 type Edit={build:Build,label:string,cost:number}
 type Result=Edit & {gain:number,reasons:string[]}
@@ -78,8 +79,11 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
        if(edit.label.startsWith('First support'))reasons.push('Support attribute requirements need review.')
        const reserve=reservation(edit.build,skills)
        if(reserve.unknown.length||reserve.used===null||reserve.used>(after.resources.spirit.value??0))reasons.push('Spirit is insufficient or unknown.')
+       if(!isPoe2MetricAuthoritative(after,'reservation.remaining'))
+         reasons.push(`Remaining Spirit is not authoritative: ${after.validity['reservation.remaining']?.reasons.join(' ')||'reward or reservation inputs are unresolved'}`)
        reasons.push(...issues(edit.build,after).map(r=>r.text))
-       const gain=after.offence&&before.offence?after.offence.dps-before.offence.dps:NaN
+       const gain=isPoe2MetricAuthoritative(before,'offence.dps')&&isPoe2MetricAuthoritative(after,'offence.dps')&&before.offence&&after.offence
+        ?after.offence.dps-before.offence.dps:NaN
        show(rows=>[...rows,{...edit,gain,reasons}].sort((a,b)=>a.reasons.length-b.reasons.length||b.gain-a.gain))
      }catch{show(rows=>[...rows,{...edit,gain:0,reasons:['Unavailable calculation']}])}
      timer.current=window.setTimeout(step,0)

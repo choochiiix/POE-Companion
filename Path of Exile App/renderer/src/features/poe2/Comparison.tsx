@@ -65,8 +65,10 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
   function row(name: string, x: number | null, y: number | null, percentagePoints = false, eligible = gate.canCompare) {
     const difference = eligible ? shift(x, y, percentagePoints) : null;
     return <tr key={name}><th>{name}</th><td>{fmt(x)}</td><td>{fmt(y)}</td>
-      <td>{difference && difference.delta > 0 ? '+' : ''}{fmt(difference?.delta)}{difference && percentagePoints ? ' pp' : ''}</td>
-      <td>{fmt(difference?.relative)}{difference?.relative != null ? '%' : ''}</td></tr>;
+      <td title={eligible ? undefined : 'This metric is provisional or unavailable for one or both builds.'}>
+        {eligible ? `${difference && difference.delta > 0 ? '+' : ''}${fmt(difference?.delta)}${difference && percentagePoints ? ' pp' : ''}` : 'Blocked'}
+      </td>
+      <td>{eligible ? `${fmt(difference?.relative)}${difference?.relative != null ? '%' : ''}` : '—'}</td></tr>;
   }
 
   const warning = gate.reason ?? gate.offenceReason;
@@ -88,11 +90,13 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
       <p key={'after:' + issueIndex}>After · {row.label} · {row.text}</p>,
     )}
     <div className="experiment-scroll"><table><thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Change</th><th>Relative</th></tr></thead><tbody>
-      {showOffence && row('Average hit', a.offence!.averageHit, b.offence!.averageHit, false, gate.canCompareOffence)}
+      {showOffence && row('Average hit', a.offence!.averageHit, b.offence!.averageHit, false, gate.canCompareMetric('offence.averageHit'))}
       {showOffence && row('Hits model · DPS', a.offence!.dps, b.offence!.dps, false, gate.canCompareOffence)}
       {showOffence && row('Critical chance', a.offence!.criticalChance, b.offence!.criticalChance, true, gate.canCompareOffence)}
-      {Object.entries(a.resources).map(([key, value]) => row(key, value.value, b.resources[key as keyof typeof b.resources].value))}
-      {Object.entries(a.resistances).map(([key, value]) => row(key + ' resistance', value.effective, b.resistances[key as keyof typeof b.resistances].effective, true))}
+      {Object.entries(a.resources).map(([key, value]) => row(key, value.value,
+        b.resources[key as keyof typeof b.resources].value, false, gate.canCompareMetric(`resources.${key}`)))}
+      {Object.entries(a.resistances).map(([key, value]) => row(key + ' resistance', value.effective,
+        b.resistances[key as keyof typeof b.resistances].effective, true, gate.canCompareMetric(`resistances.${key}`)))}
     </tbody></table></div>
     {[a, b].map((result, index) => <details key={index}>
       <summary>{index ? 'After' : 'Before'} · {result.diagnostics.length} diagnostics</summary>

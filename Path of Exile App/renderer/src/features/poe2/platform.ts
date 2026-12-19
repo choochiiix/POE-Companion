@@ -1,4 +1,5 @@
 import { weaponSetsFor } from './weaponSets.ts';
+import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
 import type { Poe2TreeBuildState } from './tree-types.ts';
 import { useCallback, useSyncExternalStore } from 'react';
 
@@ -465,6 +466,7 @@ function validateKnownFields(build: Build): void {
         (typeof calculation.resistancePenalty !== 'number' || !Number.isFinite(calculation.resistancePenalty) || calculation.resistancePenalty < -200 || calculation.resistancePenalty > 0)) {
       throw new TypeError('Build field “calculation.resistancePenalty” must be from -200 to 0.');
     }
+    validatePoe2CampaignRewardState(calculation.campaignRewards);
   }
 
   if (build.poe2Skills !== undefined) {

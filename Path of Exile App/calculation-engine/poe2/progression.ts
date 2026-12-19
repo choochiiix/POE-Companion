@@ -7,6 +7,7 @@ import type {
 } from './model.ts';
 import { stackModifiers } from './modifiers.ts';
 import { deriveBaseLife, deriveBaseMana, poe2Rules } from './rules.ts';
+import { campaignRewardContributions, campaignSpiritStateKnown } from './campaign.ts';
 
 export interface Poe2ProgressionResult {
   readonly attributes: Readonly<Record<Poe2Attribute, Poe2Metric>>;
@@ -78,6 +79,8 @@ export function resolveProgression(
 
   if (input.pools.spirit !== undefined) resourceBases.spirit = input.pools.spirit;
   else if (character?.baseSpirit !== undefined) resourceBases.spirit = character.baseSpirit;
+  else if (campaignRewardContributions(input).some(modifier => modifier.stat === 'spirit') ||
+      campaignSpiritStateKnown(input)) resourceBases.spirit = 0;
   if (input.pools.evasion !== undefined) resourceBases.evasion = input.pools.evasion;
   else if (character) resourceBases.evasion = poe2Rules.playerBaseEvasion;
   // These bases are zero only after a released class record was resolved; a

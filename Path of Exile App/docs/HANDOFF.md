@@ -1,4 +1,28 @@
-# Current handoff — December 18, 2026
+# Current handoff — December 19, 2026
+
+## PoE2 Phase 3.1 — December 19, 2026
+
+Phase 3.1 implementation is **partial; not ready for general Phase 4 optimization**. The production calculator remains the independent Companion TypeScript engine. No PoB runtime/provider, worker, sidecar, endpoint, or fallback was added. The tracked historical reports and captures remain byte-for-byte unchanged.
+
+The [current schema 2 report](../calculation-engine/poe2/validation/whole-build-typescript-report-phase3.1.json) preserves 39 matches, 51 mismatches, 10 Spirit comparisons unavailable, and 160 not comparable across the original 10 fixtures. The [discrepancy ledger](../calculation-engine/poe2/validation/phase31-discrepancy-ledger.json) lists all 51 original expected/actual deltas plus each of the 10 unavailable Spirit rows. Life, Mana, elemental resistance, and Armour remain unresolved because their captured fixtures do not establish enough campaign, item, passive, or source context. The 16 excluded fields remain not comparable.
+
+The new [controlled corpus](../calculation-engine/poe2/validation/phase31-controlled-corpus.json) runs through `pnpm run poe2:verify-phase31`: eight hand-derived analytical cases and 56 numeric assertions cover class progression, explicit reward effects and caps, Spirit reservations, nonzero defensive ratings, a physical hit, and synthetic attack/spell math. These expected values are not independent game-client captures. The [Phase 4 contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md) names the narrow metric inputs and trust/legality gates and explicitly blocks broad ranking until critical external evidence improves.
+
+Implementation changes include an optional validated campaign-reward state under `calculation.campaignRewards`, a Character editor for explicit present/absent/unknown rewards, per-metric validity and comparison gates, imported calculated `stats`/`attributes` remaining inert, metric-specific requirement/unsupported-effect handling, and withholding Combat or Build Doctor deltas when the requested metric is unverified. The captured comparator now writes a separate Phase 3.1 report with units, semantics, context, provenance, and actual metric trust; output paths cannot select the protected historical filenames or escape the validation directory. See the [Phase 3 guide](../calculation-engine/poe2/PHASE3.md) and [validation notes](../calculation-engine/poe2/validation/README.md).
+
+Fresh checks for this task:
+
+- `pnpm run typecheck` passed; renderer TypeScript check and Vite production build passed (2,075 modules; existing Radix `use client`, sourcemap, and large-chunk warnings remain).
+- `pnpm test` passed 217/217; `pnpm run test:calculations` passed 83/83; all PoE2 renderer feature tests passed 114/114.
+- `pnpm run poe2:verify-phase31` passed 8/8 analytical cases; captured comparison verified fixture/tool hashes and retained 39/51/10/160.
+- `pnpm run calculations:release` matched 190/190 PoE1 references. The strict PoE2 source manifest covered 3,391 files with no missing inputs/outputs, hash mismatches, metadata or record errors. The crafting audit passed. Optional PoE2 Lua reference comparison passed 11/11 Armour/attack-hit checks at `1e-9`.
+- The seven requested isolated Edge workflows and browser phase of the independence script could not launch Edge in this sandbox. Playwright reported `Target page, context or browser has been closed`; Edge exited immediately with a Crashpad pipe error. The independence script did verify removed calculation endpoints return 404 on the normal server and built preview before its browser phase failed. `pnpm test` independently passed the production call-graph, bundled-renderer, normal-server endpoint, and React-shell checks.
+
+Protected SHA-256 values match the pre-task baseline: original TypeScript report `8E02B91CF0F3059EBCF9F9E7B9A27167F877CE63E9D4E49EFB78E458551F4E19`; Phase 3 report `E282C37521BDD0B6C8F36454B7E8414CEB258642AA429D9FC2BCF0060CB65DE0`; captured reference `12A9D187BE58150559DDEA03A927FD008C1958EE2DA99014413F25786D3D0D16`; historical native report `18F3D640F9AAC51F3311404FBDDF94BCC07F5EE1E32210C28C969AE23949FD27`. Fixture IDs and the preserved capture Lua/Python hashes were also verified by the comparator.
+
+The remaining Phase 4 blockers are independent numeric verification for real pinned attack and spell setups (including exact supports and weapon interactions), patch-specific evidence for formulas whose current sources predate Hotfix 9, the unresolved historical discrepancy families, and browser/viewport review after the Character campaign editor change. Do not interpret the analytical cases or a metric's `verified` state as general game parity. Keep the historical records open and use the Phase 4 contract's per-metric gates.
+
+## Phase 3 handoff — December 18, 2026 (historical)
 
 ## Phase 3 calculation work — December 18, 2026
 

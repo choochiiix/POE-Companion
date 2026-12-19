@@ -28,6 +28,34 @@ test('explicit resource totals override character progression estimates', () => 
   assert.equal(input.pools.mana, 555);
 });
 
+test('computed stats and imported attributes remain inert while explicit baseStats overrides are honored', () => {
+  const data = { characters: { game: 'poe2', classes: [{ name: 'Ranger', ascendancies: [],
+    baseStats: { life: 16, mana: 30, strength: 7, dexterity: 15, intelligence: 7 } }] } };
+  const importedTotals = adaptPoe2Build({ className: 'Ranger', level: 1,
+    stats: { life: 9999, mana: 8888, strength: 500 },
+    attributes: { strength: 400, dexterity: 300, intelligence: 200 },
+  }, data);
+  assert.deepEqual(importedTotals.pools, {});
+  assert.equal(importedTotals.character?.baseAttributes?.strength, 7);
+  assert.equal(evaluatePoe2(importedTotals).result.resources.life.value, 42);
+
+  const manualOverride = adaptPoe2Build({ className: 'Ranger', level: 1, baseStats: { life: 123, strength: 10 } }, data);
+  assert.equal(manualOverride.pools.life, 123);
+  assert.equal(manualOverride.character?.baseAttributes?.strength, 10);
+});
+
+test('explicit campaign reward states normalize through the calculation adapter', () => {
+  const build = { className: 'Warrior', level: 1, calculation: { campaignRewards: {
+    'act1.king-in-mists.spirit': 'present',
+    'act1.candlemass.life': 'absent',
+  } } };
+  const input = adaptPoe2Build(build, { characters: characterData });
+  assert.deepEqual(input.campaignRewards, build.calculation.campaignRewards);
+  assert.equal(evaluatePoe2(input).result.resources.life.value, 52);
+  assert.equal(evaluatePoe2(input).result.resources.spirit.value, 30);
+  assert.equal(evaluatePoe2(input).result.validity['resources.life']?.status, 'conditional');
+});
+
 test('PoE2 stat lines respect resource, elemental and conditional scopes', () => {
   const stats = (line: string) => parsePoe2StatLine(line, 'fixture').map(row => row.stat);
   assert.deepEqual(stats('+20 to maximum Energy Shield'), ['energyShield']);

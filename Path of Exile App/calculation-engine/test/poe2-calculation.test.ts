@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculatePoe2, armourReduction, hitChance, playerHitChance, poe2Rules } from '../poe2/index.ts';
+import { poe2CampaignRewardIds } from '../poe2/model.ts';
+import type { Poe2CampaignRewardState } from '../poe2/model.ts';
 import { poe2ReferenceFixtures } from '../poe2/reference-fixtures.ts';
+
+const allCampaignRewardsAbsent = Object.fromEntries(poe2CampaignRewardIds.map(id => [id, 'absent'])) as Poe2CampaignRewardState;
 
 test('PoE2 reference fixtures reproduce their executable expected values', () => {
   for (const fixture of poe2ReferenceFixtures) {
@@ -146,6 +150,7 @@ test('progression, attributes, requirements, accuracy, and evasion share one res
 test('Spirit reservation covers every enabled persistent group in the active weapon set', () => {
   const result = calculatePoe2({
     version: 1, ruleset: poe2Rules.id, sources: [], pools: { spirit: 50 }, weaponSet: 1,
+    campaignRewards: allCampaignRewardsAbsent,
     reservationGroups: [
       { sourceId: 'group:a', skillId: 'a', level: 10, weaponSet: 1, enabled: true, persistent: true, baseSpirit: 30 },
       { sourceId: 'group:b', skillId: 'b', level: 10, weaponSet: 1, enabled: true, persistent: true, baseSpirit: 30 },
@@ -176,6 +181,7 @@ test('unknown effects remain visible and mark the PoE2 result partial', () => {
     ruleset: poe2Rules.id,
     sources: [{ id: 'unique:test', kind: 'equipment', modifiers: [], unsupported: ['damage conversion'] }],
     pools: { life: 100 },
+    campaignRewards: allCampaignRewardsAbsent,
   });
   assert.equal(result.status, 'partial');
   assert.deepEqual(result.diagnostics, [{ sourceId: 'unique:test', effect: 'damage conversion' }]);

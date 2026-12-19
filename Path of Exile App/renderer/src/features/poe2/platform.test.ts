@@ -176,6 +176,24 @@ test('imported encounter reference inputs remain typed, bounded and inert data',
   assert.throws(() => platform.validateBuild({ importedEncounter: { referenceInputs: Array(1001).fill({ name: 'x', attributes: {} }) } }), /reference-only encounter inputs/);
 });
 
+test('campaign reward states are optional, validated, and preserve mutual exclusivity in saved builds', () => {
+  const explicit = { calculation: { campaignRewards: {
+    'act1.beira.cold-resistance': 'present',
+    'act1.candlemass.life': 'absent',
+    'act4.tawhoa.dexterity': 'present',
+    'act4.tawhoa.lightning-resistance': 'absent',
+  } } };
+  assert.deepEqual(platform.validateBuild(explicit), explicit);
+  assert.deepEqual(platform.validateBuild({ className: 'Ranger', level: 1 }), { className: 'Ranger', level: 1 });
+  assert.throws(() => platform.validateBuild({ calculation: { campaignRewards: {
+    'act1.beira.cold-resistance': 'yes',
+  } } }), /Invalid PoE2 campaign reward state/);
+  assert.throws(() => platform.validateBuild({ calculation: { campaignRewards: {
+    'act4.tawhoa.dexterity': 'present',
+    'act4.tawhoa.lightning-resistance': 'present',
+  } } }), /Mutually exclusive/);
+});
+
 test('build validation rejects prototype keys, non-finite values, accessors and oversized documents', () => {
   assert.throws(() => platform.validateBuild(JSON.parse('{"__proto__":{"polluted":true}}')), /unsafe field/);
   assert.throws(() => platform.validateBuild({ value: Number.NaN }), /finite/);

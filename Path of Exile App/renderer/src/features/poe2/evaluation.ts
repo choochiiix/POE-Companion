@@ -1,5 +1,6 @@
 import {adaptPoe2Build,type Poe2CalculationData} from './calculations-adapter.ts'
 import {evaluatePoe2} from '../../../../calculation-engine/poe2/provider.ts'
+import {isPoe2MetricAuthoritative} from '../../../../calculation-engine/poe2/engine.ts'
 import type {Poe2DamageType} from '../../../../calculation-engine/poe2/index.ts'
 import type {Poe2EnemyInput} from '../../../../calculation-engine/poe2/model.ts'
 import type {Build} from './platform.ts'
@@ -41,19 +42,24 @@ export function comparisonGate(
  const sameSet=before.input.weaponSet===after.input.weaponSet
  const sameSkill=Boolean(beforeSkill&&afterSkill&&beforeSkill.skillId===afterSkill.skillId)
  const samePart=(beforeSkill?.skillPart??1)===(afterSkill?.skillPart??1)
- const resolved=[before.result,after.result].every(result=>result.status!=='partial'&&result.diagnostics.length===0)
- const canCompare=sameEncounter&&sameSet&&sameSkill&&samePart&&resolved
- const attackHitChanceAvailable=before.input.skill?.kind!=='attack'||
-  (before.result.offence?.chanceToHit!==null&&after.result.offence?.chanceToHit!==null)
- const canCompareOffence=canCompare&&Boolean(before.result.offence&&after.result.offence)&&attackHitChanceAvailable
+ const canCompare=sameEncounter&&sameSet&&sameSkill&&samePart
+ const canCompareMetric=(metricId:string)=>{
+  const needsSkillContext=metricId.startsWith('offence.')||metricId==='defences.outgoingChanceToHit'
+  const contextMatches=sameEncounter&&sameSet&&(!needsSkillContext||(sameSkill&&samePart))
+  return contextMatches&&isPoe2MetricAuthoritative(before.result,metricId)&&isPoe2MetricAuthoritative(after.result,metricId)
+ }
+ const canCompareOffence=Boolean(before.result.offence&&after.result.offence)&&canCompareMetric('offence.dps')
  const reason=!sameEncounter?'Encounter inputs differ; deltas are unavailable.'
   :!sameSet?'Different weapon sets. Deltas are unavailable.'
-  :!sameSkill?'The same selected skill is required before comparison deltas are shown.'
-  :!samePart?'The selected skill parts differ. Deltas are unavailable.'
-  :!resolved?'Unresolved or unsupported effects could change these results. Deltas are unavailable.'
+  :!sameSkill?'Selected skills differ; offence deltas are unavailable.'
+  :!samePart?'Selected skill parts differ; offence deltas are unavailable.'
   :undefined
- return {canCompare,canCompareOffence,sameSet,sameSkill,samePart,reason,
-  offenceReason:canCompare&&!attackHitChanceAvailable?'Attack hit chance is unavailable; offence deltas are suppressed.':undefined}
+ const offenceReason=canCompare&&!canCompareOffence
+  ?[before.result.validity['offence.dps'],after.result.validity['offence.dps']]
+    .flatMap(validity=>validity?.reasons??[]).filter((value,index,rows)=>rows.indexOf(value)===index).join(' ')
+    ||'Offence inputs or mechanics are unresolved; offence deltas are suppressed.'
+  :undefined
+ return {canCompare,canCompareMetric,canCompareOffence,sameSet,sameSkill,samePart,reason,offenceReason}
 }
 
 export function sweep({input}:ReturnType<typeof evaluateBuild>,type:Poe2DamageType,amount:number){
@@ -61,7 +67,10 @@ export function sweep({input}:ReturnType<typeof evaluateBuild>,type:Poe2DamageTy
  return Array.from({length:20},(_,i)=>{
  const raw=amount*((i+1)/(amount>5e8?20:10))
  const result=evaluatePoe2({...input,incomingHit:{damage:{[type]:raw}}}).result
- const taken=type==='physical'&&result.resources.armour.value===null?null:result.incomingHit?.afterDefences??null
- return {raw,taken,reduction:taken===null?null:100*(1-taken/raw)}
+ const validity=result.validity['incomingHit.afterDefences']
+ const trusted=isPoe2MetricAuthoritative(result,'incomingHit.afterDefences')
+ const taken=trusted&&!(type==='physical'&&result.resources.armour.value===null)
+  ?result.incomingHit?.afterDefences??null:null
+ return {raw,taken,reduction:taken===null?null:100*(1-taken/raw),trusted,reason:validity?.reasons.join(' ')}
  })
 }

@@ -3,6 +3,28 @@ export type Poe2DamageType = typeof poe2DamageTypes[number];
 export type Poe2ResistanceType = Exclude<Poe2DamageType, 'physical'>;
 export type Poe2Pool = 'life' | 'mana' | 'spirit' | 'energyShield' | 'armour' | 'evasion' | 'ward';
 export type Poe2Attribute = 'strength' | 'dexterity' | 'intelligence';
+export const poe2CampaignRewardIds = [
+  'act1.beira.cold-resistance',
+  'act1.king-in-mists.spirit',
+  'act1.candlemass.life',
+  'act2.sisters.lightning-resistance',
+  'act3.blackjaw.fire-resistance',
+  'act3.ignagduk.spirit',
+  'act4.hinekora.mana',
+  'act4.tawhoa.dexterity',
+  'act4.tawhoa.lightning-resistance',
+  'act4.tasalio.intelligence',
+  'act4.tasalio.cold-resistance',
+  'act4.ngamahu.strength',
+  'act4.ngamahu.fire-resistance',
+  'act5.mysterious-vial.life',
+  'act5.heart-of-the-blight.spirit',
+  'endgame.vorana.elemental-resistance',
+  'endgame.uhtred.spirit',
+  'endgame.medved.life-mana',
+] as const;
+export type Poe2CampaignRewardId = typeof poe2CampaignRewardIds[number];
+export type Poe2CampaignRewardState = Partial<Record<Poe2CampaignRewardId, 'present' | 'absent'>>;
 export type Poe2Stat = Poe2Pool | Poe2Attribute |
   'damage' | 'attackDamage' | 'spellDamage' | 'elementalDamage' |
   'attackSpeed' | 'castSpeed' | 'actionSpeed' | 'critChance' | 'critMultiplier' | 'accuracy' |
@@ -136,6 +158,8 @@ export interface Poe2CalculationInput {
   readonly resistances?: Partial<Record<Poe2ResistanceType, number>>;
   readonly resistancePenalty?: number;
   readonly character?: Poe2CharacterInput;
+  /** Explicit permanent reward state; omitted reward IDs remain unknown. */
+  readonly campaignRewards?: Poe2CampaignRewardState;
   readonly equipment?: readonly Poe2ItemRequirementInput[];
   /** All active-set skill groups, independent of which group supplies offence. */
   readonly reservationGroups?: readonly Poe2ReservationGroupInput[];
@@ -162,6 +186,13 @@ export interface Poe2Metric {
   readonly value: number | null;
   readonly reason?: string;
   readonly breakdown?: Poe2Breakdown;
+}
+
+export type Poe2MetricTrustStatus = 'verified' | 'conditional' | 'unavailable' | 'unsupported' | 'illegal';
+
+export interface Poe2MetricValidity {
+  readonly status: Poe2MetricTrustStatus;
+  readonly reasons: readonly string[];
 }
 
 export interface Poe2ResistanceResult {
@@ -230,4 +261,6 @@ export interface Poe2CalculationResult {
     readonly byType: Readonly<Record<Poe2DamageType, { raw: number; afterDefences: number | null }>>;
   } | null;
   readonly assumptions: readonly string[];
+  /** Canonical trust gate for comparison, feasibility, and future optimizer inputs. */
+  readonly validity: Readonly<Record<string, Poe2MetricValidity>>;
 }

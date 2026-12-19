@@ -63,6 +63,16 @@ const officialPlayerEvasion = {
   pathOrUrl: 'https://www.pathofexile.com/forum/view-thread/3862213',
   revision: '0.3.1 patch notes, lines 158–162; earlier than the 1.0 Hotfix 9 target',
 } as const;
+const campaignRewardsSource = {
+  label: 'PoE2 1.0 permanent quest bonus checklist',
+  pathOrUrl: 'https://allthings.how/path-of-exile-2-permanent-quest-bonuses/',
+  revision: 'Observed 2026-12-19; secondary source quoting in-game reward text; patch-specific community evidence',
+} as const;
+const campaignSpiritSource = {
+  label: 'PoE2 1.0 permanent reward checklist',
+  pathOrUrl: 'https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/',
+  revision: 'Updated 2026-12-12; secondary source quoting item and reward text; patch-specific community evidence',
+} as const;
 
 export const poe2RuleRegistry = Object.freeze({
   version: 1,
@@ -90,6 +100,18 @@ export const poe2RuleRegistry = Object.freeze({
       tests: ['PoE2 engine: attribute flat/increased/more ordering'],
     },
     {
+      id: 'campaign.permanent-rewards', mechanic: 'Explicit permanent campaign and endgame reward contributions',
+      targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'explicit-reward-state-v1',
+      formula: 'Add only effects whose reward ID is explicitly present; absent IDs remain unknown and contribute only a known subtotal. Attribute rewards resolve before Life, Mana, and Accuracy progression.',
+      inputs: ['Per-reward present/absent state', 'Mutually exclusive Act 4 tattoo choices'],
+      outputs: ['Supported Life, Mana, attribute, Spirit, and elemental resistance contributions'],
+      order: 'Resolve attribute rewards before derived resources; apply flat resource/resistance bonuses before increased resource modifiers and resistance caps.',
+      limits: 'Unspecified rewards do not count as present or absent. No Chaos-resistance reward is included in the scoped 1.0 reward list. Atlas Boons are separate optional endgame inputs.',
+      source: [campaignRewardsSource, campaignSpiritSource], status: 'conditional',
+      limitation: 'GGG does not publish a machine-readable reward export; effects are secondary-source transcriptions and have not been independently captured from an authorized client. Do not treat them as official patch confirmation.',
+      tests: ['PoE2 campaign rewards: present, absent, unknown, choice exclusivity, and metric gating'],
+    },
+    {
       id: 'progression.life', mechanic: 'Maximum Life progression',
       targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'class-life-level-strength-v1',
       formula: 'class base Life + 12 × character level + 2 × effective Strength.',
@@ -114,15 +136,15 @@ export const poe2RuleRegistry = Object.freeze({
     {
       id: 'resources.spirit-capacity', mechanic: 'Spirit capacity',
       targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'explicit-spirit-base-v1',
-      formula: 'Known quest/class base + item and supported modifier contributions.',
+      formula: 'Explicit known reward base + item and supported modifier contributions; omitted reward states remain unknown.',
       inputs: ['Explicit Spirit base and provenance', 'Active equipment/modifiers'], outputs: ['Maximum Spirit (points)'],
       order: 'Resolve known capacity sources before reservation.',
-      limits: 'Class/level does not imply quest completion; missing base Spirit remains unavailable rather than zero.',
+      limits: 'Class/level does not imply quest completion; a known reward subtotal is not authoritative while any relevant Spirit reward state is unknown.',
       source: [
         { label: 'Mobalytics 1.0 Campaign Checklist', pathOrUrl: 'https://mobalytics.gg/poe-2/profile/mordarim/guides/poe-0-5-campaign-checklist-stats-rewards-skillpoints-and-more', revision: 'Updated 2026-12-15; post-Hotfix 9 secondary source' },
         { label: 'RePoE item records', pathOrUrl: 'data-sources/poe2/items/raw/base_items.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' },
       ],
-      status: 'conditional', limitation: 'Quest rewards are not tracked as individual build fields; only explicit bases and sourced item modifiers are counted.',
+      status: 'conditional', limitation: 'Reward data is explicit and source-attributed, but remains patch-aligned secondary evidence. Unsupported equipment and reservation effects still block feasibility.',
       tests: ['PoE2 reservation: known zero, unknown capacity, and item contribution'],
     },
     {
@@ -156,7 +178,7 @@ export const poe2RuleRegistry = Object.freeze({
       order: 'Sum flat resistance, add supplied penalty, then cap.',
       limits: 'Base maximum 75%; modeled hard maximum 90%; minimum −200%. Quest rewards are not inferred.',
       source: [communityResistance], status: 'patch-aligned-community',
-      limitation: 'The captured comparison assumes +10 elemental quest rewards not represented by the current build contract.',
+      limitation: 'Captured builds do not identify individual quest state. Their +10 point gaps cannot establish a missing reward and remain unresolved until equivalent inputs are available.',
       tests: ['PoE2 defence: caps, penalties, negative values, missing bases'],
     },
     {

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "poe2-phase3.1-controlled-analytical-cases",
+  "targetPatch": "poe2-1.0.0-hotfix9",
+  "evidenceBoundary": "Hand-derived analytical expectations from the formula and values listed in each case. These are not independent game-client captures.",
+  "tolerance": {"absolute":1e-9,"relative":0},
+  "metricDefinitions": {
+    "attributes.*.value": {"unit":"attribute points","semantics":"Final supported attribute value after explicit modifiers."},
+    "resources.life.value": {"unit":"Life points","semantics":"Maximum Life pool after progression and supported modifiers."},
+    "resources.mana.value": {"unit":"Mana points","semantics":"Maximum Mana pool after progression and supported modifiers."},
+    "resources.spirit.value": {"unit":"Spirit points","semantics":"Maximum Spirit capacity before reservations."},
+    "resources.armour.value": {"unit":"Armour rating points","semantics":"Player Armour rating before hit-size mitigation."},
+    "resources.evasion.value": {"unit":"Evasion rating points","semantics":"Player Evasion rating."},
+    "resources.energyShield.value": {"unit":"Energy Shield points","semantics":"Maximum Energy Shield rating before routing."},
+    "reservation.capacity.value": {"unit":"Spirit points","semantics":"Known Spirit capacity."},
+    "reservation.used.value": {"unit":"Spirit points","semantics":"Known cost of enabled persistent groups in the active set."},
+    "reservation.remaining.value": {"unit":"Spirit points","semantics":"Known capacity minus enabled persistent reservations."},
+    "reservation.overReserved": {"unit":"boolean","semantics":"Whether known reservations exceed known Spirit capacity."},
+    "defences.playerAccuracy.value": {"unit":"Accuracy rating points","semantics":"Resolved player Accuracy after supported distance adjustment."},
+    "defences.outgoingChanceToHit.value": {"unit":"percent","semantics":"Rounded player attack chance to hit the explicit target."},
+    "defences.incomingChanceToHit.value": {"unit":"percent","semantics":"Player-specific chance for the explicit attacker to hit."},
+    "defences.chanceToEvadeIncomingHit.value": {"unit":"percent","semantics":"Complement of incoming chance to hit."},
+    "resistances.*.effective": {"unit":"percentage points","semantics":"Resistance after explicit penalty and supported cap."},
+    "resistances.*.uncapped": {"unit":"percentage points","semantics":"Resistance before the supported maximum cap."},
+    "incomingHit.afterDefences": {"unit":"damage points per landed hit","semantics":"Mixed incoming hit after supported Armour and player resistances."},
+    "incomingHit.byType.*.raw": {"unit":"damage points per landed hit","semantics":"Raw incoming damage by type."},
+    "incomingHit.byType.*.afterDefences": {"unit":"damage points per landed hit","semantics":"Incoming damage by type after supported defences."},
+    "offence.damage.*.min": {"unit":"damage points per activation","semantics":"Minimum supported damage by type before target resistance."},
+    "offence.damage.*.max": {"unit":"damage points per activation","semantics":"Maximum supported damage by type before target resistance."},
+    "offence.damage.*.average": {"unit":"damage points per activation","semantics":"Mean supported damage by type before target resistance."},
+    "offence.damage.*.afterResistance": {"unit":"damage points per activation","semantics":"Mean supported damage by type after explicit target resistance."},
+    "offence.rate": {"unit":"activations per second","semantics":"Supported activation rate after skill and speed modifiers."},
+    "offence.criticalChance": {"unit":"percent","semantics":"Final critical chance in percentage points."},
+    "offence.criticalMultiplier": {"unit":"damage factor","semantics":"Final critical damage multiplier factor."},
+    "offence.chanceToHit": {"unit":"percent","semantics":"Player attack hit probability against explicit Evasion."},
+    "offence.averageHit": {"unit":"damage points per activation","semantics":"Expected hit after supported resistance, critical, and attack hit chance."},
+    "offence.dps": {"unit":"damage points per second","semantics":"Expected single-hit DPS after supported damage, rate, criticals, and attack hit chance."}
+  },
+  "rewardDefault": "absent",
+  "cases": [
+    {
+      "id": "ranger-level-1-progression",
+      "domain": "progression",
+      "evidence": "RePoE 1.0.0.2.8 Ranger base attributes and class bases; analytical application of 12 Life/level, 2 Life/Strength, 4 Mana/level, 2 Mana/Intelligence, and 6 Accuracy/level plus 6/ Dexterity.",
+      "source": ["data-sources/poe2/character/characters.json", "https://mobalytics.gg/poe-2/guides/life", "https://mobalytics.gg/poe-2/guides/mana", "https://mobalytics.gg/poe-2/guides/accuracy"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[],"pools":{},"character":{"className":"Ranger","level":1,"baseAttributes":{"strength":7,"dexterity":15,"intelligence":7},"baseLife":16,"baseMana":30}},
+      "expected": {"attributes.strength.value":7,"attributes.dexterity.value":15,"attributes.intelligence.value":7,"resources.life.value":42,"resources.mana.value":48,"defences.playerAccuracy.value":96},
+      "authoritative": ["resources.life","resources.mana"]
+    },
+    {
+      "id": "ranger-level-80-progression",
+      "domain": "progression",
+      "evidence": "RePoE 1.0.0.2.8 Ranger base attributes and class bases; analytical application of the listed progression formulas.",
+      "source": ["data-sources/poe2/character/characters.json", "https://mobalytics.gg/poe-2/guides/life", "https://mobalytics.gg/poe-2/guides/mana", "https://mobalytics.gg/poe-2/guides/accuracy"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[],"pools":{},"character":{"className":"Ranger","level":80,"baseAttributes":{"strength":7,"dexterity":15,"intelligence":7},"baseLife":16,"baseMana":30}},
+      "expected": {"attributes.strength.value":7,"attributes.dexterity.value":15,"attributes.intelligence.value":7,"resources.life.value":990,"resources.mana.value":364,"defences.playerAccuracy.value":570},
+      "authoritative": ["resources.life","resources.mana"]
+    },
+    {
+      "id": "warrior-level-100-progression",
+      "domain": "progression",
+      "evidence": "RePoE 1.0.0.2.8 Warrior base attributes and class bases; analytical application of the listed progression formulas.",
+      "source": ["data-sources/poe2/character/characters.json", "https://mobalytics.gg/poe-2/guides/life", "https://mobalytics.gg/poe-2/guides/mana", "https://mobalytics.gg/poe-2/guides/accuracy"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[],"pools":{},"character":{"className":"Warrior","level":100,"baseAttributes":{"strength":15,"dexterity":7,"intelligence":7},"baseLife":16,"baseMana":30}},
+      "expected": {"attributes.strength.value":15,"attributes.dexterity.value":7,"attributes.intelligence.value":7,"resources.life.value":1246,"resources.mana.value":444,"defences.playerAccuracy.value":642},
+      "authoritative": ["resources.life","resources.mana"]
+    },
+    {
+      "id": "explicit-reward-effects-and-resistance-caps",
+      "domain": "campaign-and-resistance",
+      "evidence": "Hand-derived from listed secondary-source reward values, source class bases, and the 75% default maximum. The reward list is patch-aligned community evidence, not official machine-readable confirmation.",
+      "source": ["https://allthings.how/path-of-exile-2-permanent-quest-bonuses/", "https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/", "data-sources/poe2/character/characters.json"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[],"pools":{},"character":{"className":"Ranger","level":1,"baseAttributes":{"strength":7,"dexterity":15,"intelligence":7},"baseLife":16,"baseMana":30},"resistances":{"fire":70,"cold":71,"lightning":65,"chaos":0},"campaignRewards":{"act1.beira.cold-resistance":"present","act2.sisters.lightning-resistance":"present","act3.blackjaw.fire-resistance":"present","act4.hinekora.mana":"present","act4.tawhoa.dexterity":"present","act4.tasalio.intelligence":"present","act4.ngamahu.strength":"present","act1.candlemass.life":"present","act5.mysterious-vial.life":"present"}},
+      "expected": {"attributes.strength.value":12,"attributes.dexterity.value":20,"attributes.intelligence.value":12,"resources.life.value":76,"resources.mana.value":61,"defences.playerAccuracy.value":126,"resistances.fire.uncapped":80,"resistances.fire.effective":75,"resistances.cold.uncapped":81,"resistances.cold.effective":75,"resistances.lightning.uncapped":75,"resistances.lightning.effective":75,"resistances.chaos.effective":0},
+      "authoritative": ["attributes.strength","attributes.dexterity","attributes.intelligence","resources.life","resources.mana","resistances.fire","resistances.cold","resistances.lightning","resistances.chaos"]
+    },
+    {
+      "id": "known-spirit-and-persistent-reservation",
+      "domain": "spirit-and-reservation",
+      "evidence": "Hand sum of two explicitly selected Spirit rewards (+30, +40) and one enabled 45-Spirit persistent group; a disabled group is excluded.",
+      "source": ["https://games.gg/path-of-exile-2/guides/path-of-exile-2-permanent-buffs/", "renderer/public/poe2/skills/data.json"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[],"pools":{},"character":{"className":"Witch","level":20,"baseAttributes":{"strength":7,"dexterity":7,"intelligence":15},"baseLife":16,"baseMana":30},"reservationGroups":[{"sourceId":"group:enabled","skillId":"known-persistent","level":10,"weaponSet":1,"enabled":true,"persistent":true,"baseSpirit":45},{"sourceId":"group:disabled","skillId":"disabled-persistent","level":10,"weaponSet":1,"enabled":false,"persistent":true,"baseSpirit":30}],"campaignRewards":{"act1.king-in-mists.spirit":"present","act5.heart-of-the-blight.spirit":"present"}},
+      "expected": {"resources.spirit.value":70,"reservation.capacity.value":70,"reservation.used.value":45,"reservation.remaining.value":25,"reservation.overReserved":false},
+      "authoritative": ["resources.spirit","reservation.capacity","reservation.used","reservation.remaining"]
+    },
+    {
+      "id": "armour-against-explicit-physical-hit",
+      "domain": "armour-and-hit-defence",
+      "evidence": "Hand calculation from the patch-aligned community Armour formula: 500 / (500 + 10 × 100) = 1/3 reduction; 100 × 2/3 damage remains.",
+      "source": ["https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[],"pools":{"armour":500,"evasion":1000,"energyShield":250},"incomingHit":{"damage":{"physical":100}}},
+      "expected": {"resources.armour.value":500,"resources.evasion.value":1000,"resources.energyShield.value":250,"incomingHit.afterDefences":66.66666666666667},
+      "authoritative": ["resources.armour","resources.evasion","resources.energyShield","incomingHit.afterDefences"]
+    },
+    {
+      "id": "supported-spell-speed-crit-and-resistance",
+      "domain": "spell-hit-offence",
+      "evidence": "Hand calculation: Fire mean 15 × 1.20 × 0.75 resistance = 13.5; 10% critical chance at 1.75 multiplier gives 1.075 expected factor; 1.5 activations/s gives 21.76875 DPS.",
+      "source": ["renderer/public/poe2/skills/data.json (exact data shape; synthetic explicit skill inputs)", "https://mobalytics.gg/poe-2/profile/lenek/guides/how-armour-works-in-poe-2-a-simple-defence-guide"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[{"id":"controlled-spell-mods","kind":"passive","modifiers":[{"id":"fire-increase","stat":"fireDamage","kind":"INC","value":20},{"id":"cast-speed","stat":"castSpeed","kind":"INC","value":50},{"id":"crit-points","stat":"critChance","kind":"BASE","value":5},{"id":"crit-multiplier-points","stat":"critMultiplier","kind":"BASE","value":25}]}],"pools":{},"skill":{"id":"controlled-fire-spell","kind":"spell","damage":{"fire":{"min":10,"max":20}},"baseTime":1,"baseCritChance":5,"critMultiplier":1.5},"enemy":{"resistances":{"fire":25}}},
+      "expected": {"offence.damage.fire.min":12,"offence.damage.fire.max":24,"offence.damage.fire.average":18,"offence.damage.fire.afterResistance":13.5,"offence.rate":1.5,"offence.criticalChance":10,"offence.criticalMultiplier":1.75,"offence.averageHit":14.5125,"offence.dps":21.76875},
+      "authoritative": ["offence.dps"]
+    },
+    {
+      "id": "attack-hit-chance-and-critical-expectation",
+      "domain": "attack-hit-offence",
+      "evidence": "Hand calculation: hit chance round(125 × 300 / (300 + 0.3 × 1000)) = 63%; physical mean 15 × 1.025 critical factor × 0.63 = 9.68625 expected hit.",
+      "source": ["https://mobalytics.gg/poe-2/guides/accuracy", "renderer/public/poe2/skills/data.json (synthetic explicit attack inputs)"],
+      "input": {"version":1,"ruleset":"poe2-1.0.0-hotfix9-subset-v2","sources":[],"pools":{},"character":{"level":20,"baseAccuracy":300},"skill":{"id":"controlled-physical-attack","kind":"attack","damage":{"physical":{"min":10,"max":20}},"baseTime":1,"baseCritChance":5,"critMultiplier":1.5},"enemy":{"evasion":1000}},
+      "expected": {"defences.playerAccuracy.value":300,"offence.damage.physical.average":15,"offence.chanceToHit":63,"offence.criticalChance":5,"offence.criticalMultiplier":1.5,"offence.averageHit":9.68625,"offence.dps":9.68625},
+      "authoritative": ["offence.dps"]
+    }
+  ]
+}

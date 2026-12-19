@@ -110,6 +110,24 @@
 .poe2-character-base-stats dt { color: var(--text-muted); font-size: 10px; text-transform: capitalize; }
 .poe2-character-base-stats dd { margin: 0; color: var(--text-primary, var(--text)); font-size: 12px; font-variant-numeric: tabular-nums; }
 
+.poe2-character-campaign-rewards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+
+.poe2-character-campaign-rewards label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.poe2-character-campaign-rewards :is(select, .react-spring-select) { width: 100%; min-width: 0; }
+
 .poe2-character-helper,
 .poe2-character-source-note {
   margin: 12px 0 0;

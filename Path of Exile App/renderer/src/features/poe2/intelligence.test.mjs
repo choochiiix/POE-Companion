@@ -24,8 +24,10 @@ test('physical hit sweep uses pinned armour fixture and separate temporary incre
  assert.throws(()=>sweep(ev,'physical',0))
  assert.equal(sweep(evaluateBuild({},{}),'physical',1)[0].taken,null)
  const changes=sensitivity(ev)
- assert.equal(changes[0].after,400)
- assert.equal(changes.at(-1).after,75)
+ assert.equal(changes[0].after,null)
+ assert.equal(changes[0].trusted,false)
+ assert.equal(changes.at(-1).after,null)
+ assert.equal(changes.at(-1).trusted,false)
  assert.equal(ev.result.resources.life.value,300)
 })
 test('comparison gate rejects mismatched setups, unresolved effects and unverified attack hit chance',()=>{
@@ -44,7 +46,7 @@ test('comparison gate rejects mismatched setups, unresolved effects and unverifi
  assert.equal(comparisonGate(build,otherPart,before,otherPartEvaluation).samePart,false)
  const unresolved={...build,pobSource:{omissions:['Unknown imported calculation field']}}
  const unresolvedEvaluation=evaluateBuild(unresolved,referenceData,0,0)
- assert.equal(comparisonGate(build,unresolved,before,unresolvedEvaluation).canCompare,false)
+ assert.equal(comparisonGate(build,unresolved,before,unresolvedEvaluation).canCompareMetric('offence.dps'),false)
  assert.equal(before.input.skill?.kind,'attack')
  assert.equal(before.result.offence?.chanceToHit,null)
  assert.equal(comparisonGate(build,build,before,before).canCompareOffence,false)

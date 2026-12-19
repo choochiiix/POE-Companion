@@ -15,8 +15,9 @@ of normalized input. Renderer adapters resolve local records and current build c
    equipped item and gem requirements against the resolved attributes; self-contribution and absent
    requirement data are marked unknown.
 4. Aggregate eligible modifiers in stable source/id order. Local modifiers stay out of character totals.
-5. Derive resources and capped resistances. Spirit capacity remains unknown unless explicitly present;
-   enabled persistent skill groups then resolve costs from exact gem/support levels.
+5. Apply only explicitly present campaign reward effects before dependent attribute/resource derivation.
+   Missing reward state leaves the affected metric conditional. Spirit capacity remains unknown until
+   its reward/base context is explicit; enabled persistent groups then resolve costs from exact levels.
 6. Resolve the selected skill's exact pinned stat-set and gem-level row. Use its exact damage values,
    effectiveness, attack/cast time and attack-speed modifier when present. Unsupported actors,
    deliveries, supports and missing levels remain diagnostics.
@@ -32,7 +33,8 @@ of normalized input. Renderer adapters resolve local records and current build c
 | Domain | Implemented behavior | Evidence and verification | Current limit |
 | --- | --- | --- | --- |
 | Attributes | Read the released class's pinned Strength, Dexterity and Intelligence; apply normalized modifiers | RePoE `characters.json`, commit `5fd57bd592f1d08a9768e3283aa14ba7fbc71511`; engine and adapter tests | RePoE is an export; unsupported conditional effects remain diagnostics |
-| Life and Mana | Class base + level progression + Strength/Intelligence additions, then supported modifiers | `classes.json`; community guides dated 2026-12-09; analytical level and attribute tests | Community formulas predate Hotfix 9; quest rewards are not inferred |
+| Life and Mana | Class base + level progression + Strength/Intelligence additions, then supported modifiers and explicit reward modifiers | `classes.json`; community guides dated 2026-12-09; level 1/2/80/100 analytical cases | Community formulas predate Hotfix 9; unresolved applicable rewards make the metric conditional |
+| Campaign reward state | Stable optional reward IDs; present/absent/unknown controls; mutually exclusive Act 4 choices; flat attribute, Life/Mana, Spirit, and resistance effects | Secondary 1.0 reward checklists; pure engine, storage validation, UI controls, and analytical corpus | Community transcriptions, not GGG machine-readable confirmation. Never infer completion from a fixture or level. |
 | Spirit capacity and reservation | Explicit capacity plus all enabled persistent groups for the active weapon set, using exact levels | RePoE skill level/stat-set reservations; multi-group, set and unknown-cost tests | Campaign Spirit rewards and unnormalized support costs stay unknown |
 | Requirements | Item/gem level and known attribute requirements; invalid slot, deficit and unknown statuses | RePoE item requirements and skill `requiredLevel`; adapter and progression tests | Gem attribute weights do not provide exact attribute thresholds; self-contribution legality stays unknown |
 | Modifier stacking | Flat, summed increased/reduced and multiplicative more/less in stable order | `modifiers.ts`; synthetic order/scope tests | Overrides, conversion, complex conditionals and unidentified wording are unsupported |
@@ -44,6 +46,7 @@ of normalized input. Renderer adapters resolve local records and current build c
 | Gem level scaling | Exact selected level and stat-set only; no level-1 fallback or interpolation | RePoE normalized skill snapshot, source commit above; exact/missing-level tests | Some stat lines describe unsupported actors or mechanics rather than a complete hit model |
 | Five-type hit damage | Physical, Fire, Cold, Lightning and Chaos ranges; supported attack weapon effectiveness and spell rows | Pinned RePoE gem/item rows; range and local/global analytical tests | Conversion, penetration, ailments, DoT, projectile counts and secondary hits are not modeled |
 | Speed and critical | Exact activation time, local weapon speed/crit and supported global modifiers; expected crit where inputs are supplied | Pinned attack/cast time and item records; unit/order/boundary tests | Missing base crit/multiplier blocks comparability; action caps and crit confirmation are unresolved |
+| Metric validity | Per-metric verified/conditional/unavailable/unsupported/illegal status and reasons; consumer gates use the same validity map | Engine tests, adapter integration tests, metric-specific comparison/constraint checks | This gate prevents use of unknown values; it does not replace independent accuracy evidence or every legality check |
 
 ## Source identity
 
@@ -56,8 +59,10 @@ of normalized input. Renderer adapters resolve local records and current build c
 
 These rules do not establish full game parity. A `partial` result, unavailable metric, or mismatch must
 remain visible; neither the captured PoB2 values nor imported displayed totals are production inputs.
-See `validation/README.md` for the baseline and fresh comparison evidence.
+See `validation/README.md`, the [Phase 3.1 discrepancy ledger](validation/phase31-discrepancy-ledger.json),
+the [controlled analytical corpus](validation/phase31-controlled-corpus.json), and the
+[Phase 4 input contract](validation/PHASE4-READINESS.md).
 
 ## External comparison status
 
-The preserved pre-Phase 3 report is 12 matches, 48 mismatches, 40 unavailable and 160 not comparable. The fresh Phase 3 output remains separate at `validation/whole-build-typescript-report-phase3.json`; it compares the same ten fixtures and ten numeric metrics with unchanged tolerances and currently classifies 39 matches, 51 mismatches, 10 unavailable and 160 not comparable. Player Evasion is now 7 at base with no level scaling, matching all ten fixtures; the incoming hit chance uses the player-specific formula recorded in GGG 0.3.1. Target Evasion, enemy Accuracy and distance can be supplied in Character as session-only context and flow to comparisons and analysis consumers. Results and the still-open Life, Mana, resistance, and imported Armour discrepancies are documented in `validation/README.md`. The original report, captures, XML fixtures, source manifest and hashes remain unchanged.
+The preserved pre-Phase 3 report is 12 matches, 48 mismatches, 40 unavailable and 160 not comparable. Phase 3 classified the same ten fixtures and ten numeric metrics as 39 matches, 51 mismatches, 10 unavailable and 160 not comparable. Phase 3.1 writes a new schema 2 report at `validation/whole-build-typescript-report-phase3.1.json` and preserves these same classifications and tolerances. Player Evasion remains 7 at base with no level scaling, matching all ten fixtures; incoming hit chance uses the player-specific formula recorded in GGG 0.3.1. The new per-metric trust gate suppresses values affected by missing campaign state, unsupported effects, or relevant unresolved requirements while leaving independently established metrics available. The 51 historical mismatches and ten unavailable Spirit values remain open in `validation/phase31-discrepancy-ledger.json`; eight hand-derived analytical controlled cases do not replace external real-gem evidence. The original report, captures, XML fixtures, source manifest and hashes remain unchanged.

@@ -40,6 +40,7 @@ import { PasteItem } from './PasteItem';
 import { Doctor } from './intelligence/Doctor';
 import { Comparison } from './Comparison';
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
+import type { Poe2CampaignRewardId } from '../../../../calculation-engine/poe2/model.ts';
 
 type ItemLibraryData = { bases?: unknown[]; uniques?: unknown[] };
 
@@ -87,6 +88,27 @@ function requirementLevel(item: Poe2ItemRecord): number {
     ? Math.max(0, requirements.level)
     : 0;
 }
+
+const campaignRewardControls: readonly { id: Poe2CampaignRewardId; label: string }[] = [
+  { id: 'act1.beira.cold-resistance', label: 'Act 1 · Beira · +10% Cold Resistance' },
+  { id: 'act1.king-in-mists.spirit', label: 'Act 1 · King in the Mists · +30 Spirit' },
+  { id: 'act1.candlemass.life', label: 'Act 1 · Candlemass · +20 maximum Life' },
+  { id: 'act2.sisters.lightning-resistance', label: 'Act 2 · Sisters of Garukhan · +10% Lightning Resistance' },
+  { id: 'act3.blackjaw.fire-resistance', label: 'Act 3 · Blackjaw · +10% Fire Resistance' },
+  { id: 'act3.ignagduk.spirit', label: 'Act 3 · Ignagduk · +30 Spirit' },
+  { id: 'act4.hinekora.mana', label: 'Act 4 · Eye of Hinekora · +5% maximum Mana' },
+  { id: 'act5.mysterious-vial.life', label: 'Act 5 · Mysterious Vial · +5% maximum Life' },
+  { id: 'act5.heart-of-the-blight.spirit', label: 'Act 5 · Heart of the Blight · +40 Spirit' },
+  { id: 'endgame.vorana.elemental-resistance', label: 'Endgame · Vorana · +5% elemental Resistances' },
+  { id: 'endgame.uhtred.spirit', label: 'Endgame · Uhtred · +10 Spirit' },
+  { id: 'endgame.medved.life-mana', label: 'Endgame · Medved · +5% maximum Life and Mana' },
+];
+
+const campaignChoices = [
+  { key: 'tawhoa', label: 'Act 4 · Tawhoa', attribute: 'act4.tawhoa.dexterity', resistance: 'act4.tawhoa.lightning-resistance', attributeLabel: '+5 Dexterity', resistanceLabel: '+5% Lightning Resistance' },
+  { key: 'tasalio', label: 'Act 4 · Tasalio', attribute: 'act4.tasalio.intelligence', resistance: 'act4.tasalio.cold-resistance', attributeLabel: '+5 Intelligence', resistanceLabel: '+5% Cold Resistance' },
+  { key: 'ngamahu', label: 'Act 4 · Ngamahu', attribute: 'act4.ngamahu.strength', resistance: 'act4.ngamahu.fire-resistance', attributeLabel: '+5 Strength', resistanceLabel: '+5% Fire Resistance' },
+] as const;
 
 export default function Character({ build, patch, active }: Props) {
   const lab = useLab();
@@ -222,6 +244,24 @@ export default function Character({ build, patch, active }: Props) {
     patch(equipmentPatch(build, selectedSlot, identity.weaponSet, item));
     setSelectedSlot(null);
     setItemQuery('');
+  }
+
+  function saveCampaignReward(id: Poe2CampaignRewardId, value: string, alternative?: Poe2CampaignRewardId) {
+    if (!active) return;
+    const calculation = isRecord(build.calculation) ? build.calculation : {};
+    const previous = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
+    const next: Record<string, unknown> = { ...previous };
+    if (value === 'present' || value === 'absent') next[id] = value;
+    else delete next[id];
+    if (alternative) {
+      if (value === 'present') next[alternative] = 'absent';
+      else if (value === 'absent') next[alternative] = 'present';
+      else delete next[alternative];
+    }
+    const nextCalculation: Record<string, unknown> = { ...calculation };
+    if (Object.keys(next).length) nextCalculation.campaignRewards = next;
+    else delete nextCalculation.campaignRewards;
+    patch({ calculation: nextCalculation });
   }
 
   return (
@@ -371,6 +411,45 @@ export default function Character({ build, patch, active }: Props) {
           </div>
         </Panel>
       </div>
+
+      <Panel title="Campaign rewards" description="Only explicitly selected rewards affect calculations. Unknown stays unresolved and never implies full campaign completion.">
+        <details className="poe2-character-description">
+          <summary>Set permanent reward state</summary>
+          <p>Leave a reward unknown when you have not confirmed it. Missing states do not count as absent or completed.</p>
+          <div className="poe2-character-campaign-rewards">
+            {campaignRewardControls.map(({ id, label }) => {
+              const calculation = isRecord(build.calculation) ? build.calculation : {};
+              const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
+              const state = rewards[id];
+              return <label key={id}>{label}
+                <SpringSelect aria-label={label} value={state === 'present' || state === 'absent' ? state : 'unknown'}
+                  onChange={event => saveCampaignReward(id, event.target.value)}>
+                  <option value="unknown">Unknown</option><option value="present">Present</option><option value="absent">Absent</option>
+                </SpringSelect>
+              </label>;
+            })}
+            {campaignChoices.map(choice => {
+              const calculation = isRecord(build.calculation) ? build.calculation : {};
+              const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
+              const selected = rewards[choice.attribute] === 'present' ? 'attribute'
+                : rewards[choice.resistance] === 'present' ? 'resistance' : 'unknown';
+              const label = `${choice.label} reward choice`;
+              return <label key={choice.key}>{label}
+                <SpringSelect aria-label={label} value={selected} onChange={event => {
+                  const value = event.target.value;
+                  if (value === 'attribute') saveCampaignReward(choice.attribute, 'present', choice.resistance);
+                  else if (value === 'resistance') saveCampaignReward(choice.resistance, 'present', choice.attribute);
+                  else saveCampaignReward(choice.attribute, 'unknown', choice.resistance);
+                }}>
+                  <option value="unknown">Unknown</option>
+                  <option value="attribute">{choice.attributeLabel}</option>
+                  <option value="resistance">{choice.resistanceLabel}</option>
+                </SpringSelect>
+              </label>;
+            })}
+          </div>
+        </details>
+      </Panel>
 
       <Panel title="Equipment">
         {loadState.items && loadState.items !== 'loading' && (

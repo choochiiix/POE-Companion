@@ -4,6 +4,7 @@ import type {Build} from '../platform.ts'
 import {type Poe2Modifier,type Poe2CalculationResult} from '../../../../../calculation-engine/poe2/index.ts'
 import {evaluatePoe2} from '../../../../../calculation-engine/poe2/provider.ts'
 import {evaluateBuild} from '../evaluation.ts'
+import {isPoe2MetricAuthoritative} from '../../../../../calculation-engine/poe2/engine.ts'
 
 export function issues(build:Build,result:Poe2CalculationResult){
  const set=weaponSetsFor(build).find(s=>s===build.weaponSet)??1
@@ -22,19 +23,20 @@ export function issues(build:Build,result:Poe2CalculationResult){
 }
 type Read=(r:Poe2CalculationResult)=>number|null
 export function sensitivity({input,result}:ReturnType<typeof evaluateBuild>){
- function test(stat:Poe2Modifier['stat'],kind:Poe2Modifier['kind'],value:number,label:string,read:Read){
+ function test(metricId:string,stat:Poe2Modifier['stat'],kind:Poe2Modifier['kind'],value:number,label:string,read:Read){
  const source={id:'sandbox',kind:'configuration' as const,modifiers:[{id:'increment',stat,kind,value}]}
  const before=read(result)
  try{
- const after=read(evaluatePoe2({...input,sources:[...input.sources,source]}).result)
- return {label,before,after}
- }catch{return {label,before,after:null}}
+  const changed=evaluatePoe2({...input,sources:[...input.sources,source]}).result
+  const trusted=isPoe2MetricAuthoritative(result,metricId)&&isPoe2MetricAuthoritative(changed,metricId)
+  return {label,before,after:trusted?read(changed):null,trusted}
+  }catch{return {label,before,after:null,trusted:false}}
  }
- return [test('life','BASE',100,'+100 flat life',r=>r.resources.life.value),
- test('energyShield','BASE',100,'+100 flat Energy Shield',r=>r.resources.energyShield.value),
- test('spellDamage','INC',10,'+10% increased spell damage · average hit',r=>r.offence?.averageHit??null),
- test('attackDamage','INC',10,'+10% increased attack damage · average hit',r=>r.offence?.averageHit??null),
- test('coldResistance','BASE',10,'+10 cold resistance · effective pp',r=>r.resistances.cold.effective)]
+ return [test('resources.life','life','BASE',100,'+100 flat life',r=>r.resources.life.value),
+ test('resources.energyShield','energyShield','BASE',100,'+100 flat Energy Shield',r=>r.resources.energyShield.value),
+ test('offence.averageHit','spellDamage','INC',10,'+10% increased spell damage · average hit',r=>r.offence?.averageHit??null),
+ test('offence.averageHit','attackDamage','INC',10,'+10% increased attack damage · average hit',r=>r.offence?.averageHit??null),
+ test('resistances.cold','coldResistance','BASE',10,'+10 cold resistance · effective pp',r=>r.resistances.cold.effective)]
 }
 export type Goal={stat:string,minimum:number}
 let pending:Goal|undefined
