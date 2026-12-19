@@ -26,16 +26,16 @@ test('mapping emits live class, level, separate weapon sets, skill part and esca
 });
 
 test('tree export emits source-backed mastery, attribute, and variant choices',()=>{
-  const data={characters:{classes:[{name:'Warrior',treeIndex:6,ascendancies:[]}]},tree:{classes:[{name:'Warrior',ascendancies:[]}],classStartNodeIds:{Warrior:'47175'},classNodeOverrides:{},nodes:{'47175':{id:'47175',sourceId:'start',type:'classStart',classStartIndexes:[6],links:['22'],stats:[]},'22':{id:'22',sourceId:'dexterity46',isGenericAttribute:true,group:'g',links:['47175','23'],stats:[]},'23':{id:'23',sourceId:'warriorNode',group:'g',variantEffects:[{effectId:777,stats:['10% increased Life']}],links:['22','24'],stats:[]},'24':{id:'24',sourceId:'mastery_life',isMastery:true,type:'masteryMarker',group:'g',links:['23'],stats:[]}}},skills:{gems:[]}};
-  const result=mapPob2Build({className:'Warrior',level:20,tree:{allocatedNodeIds:['22','23'],nodeWeaponSets:{},attributeSelections:{'22':'dexterity'},variantSelections:{'23':777},masterySelections:{'24':'9001'}}},data,{weaponSet:1,resistancePenalty:0,enemyResistance:0});
-  assert.match(result.xml,/masteryEffects="\{24,9001\}"/);
+  const data={characters:{classes:[{name:'Warrior',treeIndex:6,ascendancies:[]}]},tree:{classes:[{name:'Warrior',ascendancies:[]}],classStartNodeIds:{Warrior:'47175'},classNodeOverrides:{},nodes:{'47175':{id:'47175',sourceId:'start',type:'classStart',classStartIndexes:[6],links:['22'],stats:[]},'22':{id:'22',sourceId:'dexterity46',isGenericAttribute:true,group:'g',links:['47175','23'],stats:[]},'23':{id:'23',sourceId:'warriorNode',group:'g',variantEffects:[{effectId:777,stats:['10% increased Life']}],links:['22','24','25'],stats:[]},'24':{id:'24',sourceId:'mastery_life',isMastery:true,type:'masteryMarker',group:'mastery-a',links:['23'],stats:[]},'25':{id:'25',sourceId:'mastery_resist',isMastery:true,type:'masteryMarker',group:'mastery-b',links:['23'],stats:[]}}},skills:{gems:[]}};
+  const result=mapPob2Build({className:'Warrior',level:20,tree:{allocatedNodeIds:['22','23'],nodeWeaponSets:{},attributeSelections:{'22':'dexterity'},variantSelections:{'23':777},masterySelections:{'24':'9001','25':'9002'}}},data,{weaponSet:1,resistancePenalty:0,enemyResistance:0});
+  assert.match(result.xml,/nodes="47175,22,23"/);
+  assert.match(result.xml,/masteryEffects="\{24,9001\},\{25,9002\}"/);
   assert.match(result.xml,/dexNodes="22"/);
   assert.match(result.xml,/VariantOverride nodeId="23" effectId="777"/);
-  assert.match(result.xml,/masteryEffects="\{24,9001\}"/);
 });
 
 test('tree export rejects choices attached to the wrong kind of unallocated node',()=>{
-  const data={characters:{classes:[{name:'Warrior',treeIndex:6,ascendancies:[]}]},tree:{classes:[{name:'Warrior',ascendancies:[]}],classStartNodeIds:{Warrior:'47175'},classNodeOverrides:{},nodes:{'47175':{id:'47175',sourceId:'start',type:'classStart',classStartIndexes:[6],links:['22'],stats:[]},'22':{id:'22',sourceId:'dexterity46',group:'allocated',links:['47175','23'],stats:[]},'23':{id:'23',sourceId:'mastery_life',isMastery:true,type:'masteryMarker',group:'unallocated',links:['22'],stats:[]}}},skills:{gems:[]}};
+  const data={characters:{classes:[{name:'Warrior',treeIndex:6,ascendancies:[]}]},tree:{classes:[{name:'Warrior',ascendancies:[]}],classStartNodeIds:{Warrior:'47175'},classNodeOverrides:{},nodes:{'47175':{id:'47175',sourceId:'start',type:'classStart',classStartIndexes:[6],links:['22'],stats:[]},'22':{id:'22',sourceId:'dexterity46',group:'allocated',links:['47175','23','24'],stats:[]},'23':{id:'23',sourceId:'mastery_life',isMastery:true,type:'masteryMarker',group:'unallocated',links:['24'],stats:[]},'24':{id:'24',sourceId:'unallocated-node',group:'unallocated',links:['22','23'],stats:[]}}},skills:{gems:[]}};
   const result=mapPob2Build({className:'Warrior',level:20,tree:{allocatedNodeIds:['22'],nodeWeaponSets:{},attributeSelections:{'22':'dexterity'},masterySelections:{'23':'9001'}}},data,{weaponSet:1,resistancePenalty:0,enemyResistance:0});
   assert.ok(result.omissions.some(line=>line.includes('not an allocated generic attribute')));
   assert.ok(result.omissions.some(line=>line.includes('verified allocated effect mapping')));

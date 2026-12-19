@@ -7,7 +7,7 @@ import type {Poe2CharacterData} from '../character-model.ts'
 import {supportAssessment} from '../skills-model.ts'
 import type {Poe2CalculationData} from '../calculations-adapter.ts'
 import {encounterKeys,validEncounterValue,type ImportedEncounter} from './encounter.ts'
-import {mappingReport} from './report.ts'
+import {mappingReport,mappingStatusFor} from './report.ts'
 import {ascendancyId,indexTree,rootsFor,validateTreeSnapshot} from '../tree-model.ts'
 import type {Poe2TreeData,TreeSnapshot,WeaponSetId} from '../tree-types.ts'
 
@@ -154,6 +154,11 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const rows:Build[]=[],omissions:string[]=[]
  const targetVersion=identity.getAttribute('targetVersion')
  if(targetVersion&&targetVersion!=='0_1')omissions.push('Source target version '+targetVersion+' differs from the pinned PoB2 interchange target.')
+ const sourceItemsParent=root.querySelector(':scope > Items')
+ const sourceItemSets=Array.from(sourceItemsParent?.querySelectorAll(':scope > ItemSet')??[])
+ const sourceItemSet=sourceItemSets.find(set=>set.getAttribute('id')===(sourceItemsParent?.getAttribute('activeItemSet')??'1'))
+ const sourceWeaponSet=(sourceItemSet?.getAttribute('weaponSet')??sourceItemsParent?.getAttribute('weaponSet')??'1')==='2'?2:1
+ const mainGroup=Number(identity.getAttribute('mainSocketGroup')??1)
  // PoB2 stores allocated tree source IDs on the selected Spec. Resolve only IDs
  // present in the local snapshot; source IDs that cannot be mapped stay inert.
  const treeElement=root.querySelector(':scope > Tree')
@@ -187,8 +192,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(masteryRaw.trim()&&!/^\{\d+,\d+\}(?:,\{\d+,\d+\})*$/.test(masteryRaw.trim())){omissions.push('Malformed mastery selections');unresolvedTree=true}
   for(const match of masteryRaw.matchAll(/\{(\d+),(\d+)\}/g)){
    const nodeId=sourceToNode.get(match[1]!),node=nodeId?nodes[nodeId]:undefined
-   const masteryNode=node as {isMastery?:boolean,type?:string,group?:string}|undefined
-   const hasAllocatedCluster=!!masteryNode?.group&&allocated.some(id=>nodes[id]?.group===masteryNode.group)
+   const masteryNode=node as {isMastery?:boolean,type?:string,links?:string[]}|undefined
+   const hasAllocatedCluster=masteryNode?.links?.some(id=>allocated.includes(id))===true
    if(!nodeId||!masteryNode?.isMastery||!hasAllocatedCluster||masterySelections[nodeId]!==undefined){omissions.push('Unknown, duplicate, or disconnected mastery '+match[1]);unresolvedTree=true;continue}
    masterySelections[nodeId]=match[2]!
   }
@@ -210,15 +215,53 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(specs.length&&!activeSpec)throw Error('Missing active tree specification.')
  if(activeSpec){
   const unsupportedSpecAttributes=Array.from(activeSpec.attributes).map(attr=>attr.name).filter(name=>!['nodes','title','treeVersion','classInternalId','ascendancyInternalId'].includes(name))
-  const unsupportedSpecChildren=Array.from(activeSpec.children).filter(child=>!['WeaponSet1','WeaponSet2','WeaponSet3'].includes(child.tagName))
-  if(unsupportedSpecAttributes.length||unsupportedSpecChildren.length)omissions.push('Additional tree choices or jewel data remain source-only.')
+  const unsupportedSpecChildren=Array.from(activeSpec.children).filter(child=>!['WeaponSet1','WeaponSet2','WeaponSet3','Overrides'].includes(child.tagName))
+  if(unsupportedSpecAttributes.length)omissions.push('Additional tree attributes remain source-only.')
+  if(unsupportedSpecChildren.length)omissions.push('Additional tree choices or jewel data remain source-only.')
   const treeData=data.tree as Poe2TreeData
   const check:TreeSnapshot={className:className!,ascendancy,allocatedNodeIds:allocated,nodeWeaponSets:nodeWeaponSets as Record<string,WeaponSetId[]>,attributeSelections:{},variantSelections:{},masterySelections:{},passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0}}
   const problems=validateTreeSnapshot(check,indexTree(treeData,className!),rootsFor(treeData,className!,ascendancy),cls.treeIndex,ascendancyId(treeData,className!,ascendancy)).filter(problem=>!problem.includes('point budget'))
   if(problems.length){unresolvedTree=true;omissions.push(...problems.map(problem=>'Tree: '+problem))}
  }
+ const sourceSkills=Array.from((selected[0]??skills)?.querySelectorAll(':scope > Skill')??[])
+ const sourceSkillGroupIndex=(message:string)=>{
+  const group=/^Skill group (\d+)/.exec(message)
+  if(group)return Number(group[1])-1
+  return sourceSkills.findIndex(skill=>Array.from(skill.querySelectorAll(':scope > Gem')).some(gem=>{
+   const id=gem.getAttribute('gemId')??''
+   return Boolean(id&&(message===id||message.startsWith(id+' ')))
+  }))
+ }
+ const sourceSkillIsActive=(message:string)=>{
+  const index=sourceSkillGroupIndex(message),skill=sourceSkills[index]
+  if(!skill||index+1!==mainGroup||skill.getAttribute('enabled')==='false')return false
+  const main=skill.querySelector(':scope > Gem')
+  if(!main||main.getAttribute('enabled')==='false')return false
+  const setEnabled=skill.getAttribute('set'+sourceWeaponSet)
+  return setEnabled==='true'||(sourceWeaponSet===1&&!skill.hasAttribute('set1'))
+ }
+ const messageDomain=(message:string)=>{
+  if(sourceSkillGroupIndex(message)>=0||/skill|gem|support/i.test(message))return 'skills'
+  if(/configuration|encounter|target version/i.test(message))return 'encounter'
+  if(/\b(?:passive|mastery|attribute|variant|tree|jewel)\b/i.test(message))return 'tree'
+  if(/^Unequipped item\b|^Item \S+ is shared|^(?:Weapon [12](?: Swap)?|Ring [12]|Helmet|Body Armour|Gloves|Boots|Belt|Amulet)\b/i.test(message))return 'equipment'
+  return 'source'
+ }
+ const issueAffectsCalculation=(message:string,domain:string)=>{
+  const status=mappingStatusFor(message)
+  if(status==='mapped'||status==='preserved')return false
+  if(domain==='skills')return sourceSkillIsActive(message)||/selected main skill group is invalid/i.test(message)
+  if(domain==='equipment'){
+   if(/^Unequipped item\b|^Item \S+ is shared/i.test(message))return false
+   const slot=/^(Weapon [12](?: Swap)?|Ring [12]|Helmet|Body Armour|Gloves|Boots|Belt|Amulet)\b/i.exec(message)?.[1]
+   if(slot?.startsWith('Weapon'))return slot.endsWith('Swap')===(sourceWeaponSet===2)
+   return Boolean(slot)
+  }
+  if(domain==='tree')return !/point budget/i.test(message)
+  return false
+ }
  let group=0
- for(const skill of (selected[0]??skills)?.querySelectorAll(':scope > Skill')??[]){
+ for(const skill of sourceSkills){
  group++
  const [main,...supports]=Array.from(skill.querySelectorAll(':scope > Gem'))
  const id=main?.getAttribute('gemId')??''
@@ -251,7 +294,6 @@ export function importPob(xml:string,data:Poe2CalculationData){
  for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,name:active.name,level:lvl,quality,supports:ids,supportMetadata,enabled:main.getAttribute('enabled')!=='false'&&skill.getAttribute('enabled')!=='false',selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:part})
  if(ids.length)omissions.push(id+' support levels and quality are preserved but not calculated')
  }
- const mainGroup=Number(identity.getAttribute('mainSocketGroup')??1)
  if(group&&(!Number.isInteger(mainGroup)||mainGroup<1||mainGroup>group))omissions.push('Selected main skill group is invalid and was not selected.')
  const items=root.querySelector(':scope > Items')
  const setsOfItems=Array.from(items?.querySelectorAll(':scope > ItemSet')??[])
@@ -327,10 +369,18 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(unresolvedTree)omissions.push('Invalid tree allocations are retained in the original source and are not applied.')
  const tree=specs.length?{schemaVersion:1,className,ascendancy,allocationMode:0,savedStates:{},allocatedNodeIds:unresolvedTree?[]:allocated,nodeWeaponSets:unresolvedTree?{}:nodeWeaponSets,attributeSelections:unresolvedTree?{}:attributeSelections,variantSelections:unresolvedTree?{}:variantSelections,masterySelections:unresolvedTree?{}:masterySelections,pointBudgetProvenance:'unverified'}:undefined
  const mappedGroups=new Set(rows.map(row=>String(row.groupId).replace(/-\d+$/,''))).size
- const report=mappingReport(omissions.map((message,index)=>({domain:'source',path:`/omissions/${index+1}`,status:'unsupported' as const,message,affectsCalculation:true})),{
+ const counts={
   equipment:{mapped:mappedSlots,total:itemSlots},skills:{mapped:mappedGroups,total:group},passives:{mapped:unresolvedTree?0:allocated.length,total:passiveTotal},
   encounter:{mapped:Object.keys(importedEncounter).length,total:seenInputs.size},
+ }
+ const coverage=Object.entries(counts).filter(([,count])=>count.mapped>0).map(([domain,count])=>({domain,path:`/${domain}/coverage`,status:'mapped' as const,message:`${count.mapped} of ${count.total} records mapped.`}))
+ const issues=omissions.map((message,index)=>{
+  const domain=messageDomain(message),status=mappingStatusFor(message)
+  const sourceId=message.match(/^(?:Passive|Mastery|Attribute|Variant)\s+(\S+)/i)?.[1]
+   ??(sourceSkillGroupIndex(message)>=0?message.match(/^([^\s/]+)/)?.[1]:undefined)
+  return {domain,path:`/${domain}/issues/${index+1}`,...(sourceId?{sourceId}:{}),status,message,affectsCalculation:issueAffectsCalculation(message,domain)}
  })
+ const report=mappingReport([...coverage,...issues],counts)
  return {name:'PoB2 · '+className,build:{...gear,pobSource:{xml:xml.match(/[\s\S]{1,400000}/g),omissions,report},className,ascendancy,level,poe2Skills:rows,...(Object.keys(importedEncounter).length?{importedEncounter}:{}),...(tree?{tree}:{})},omissions,report,unequippedItems,configurations,activeConfigId:config?.getAttribute('activeConfigSet')??'1'}
 }
 export function importPlan(raw:string,data:Poe2CalculationData,chosen:string){

@@ -25,7 +25,28 @@ try {
   const spirit = gems.find(row => row.selectable && row.gemType === 'spirit' && !row.tags.includes('meta'));
   const support = gems.find(row => row.selectable && row.name === 'Brutality I');
   assert.ok(gem && spirit && support);
-  const xml = `<PathOfBuilding2 customRoot="keep"><Build className="Warrior" ascendClassName="None" level="55" mainSocketGroup="1" customSafe="source-only"/><Tree activeSpec="1" customTreeContainer="keep"><Spec nodes="47175,3936,13397" customTree="keep"><Overrides><AttributeOverride strNodes="13397"/></Overrides><Jewel itemId="4" marker="active-preserve"/></Spec><Spec nodes="47175" title="Inactive"><Jewel itemId="4" marker="preserve"/></Spec></Tree><Skills activeSkillSet="1" customSkills="keep"><SkillSet id="1" customSkillSet="keep"><Skill enabled="true" set1="true" set2="false" customSkill="keep"><Gem gemId="${gem.id}" level="10" quality="0" enabled="true" customGem="keep"/><Gem gemId="${support.id}" level="3" quality="5" enabled="true"/></Skill><Skill enabled="false" set1="true" set2="false"><Gem gemId="${spirit.id}" level="1" quality="0" enabled="false"/></Skill></SkillSet><SkillSet id="7" title="Inactive skills"><Skill enabled="false"/></SkillSet></Skills><Items activeItemSet="1" customItems="keep"><Item id="1" customItem="keep">Rarity: RARE\nAsh Loop\nRuby Ring\nItem Level: 70\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life</Item><Item id="2">Rarity: RARE\nAsh Crusher\nWooden Club\nImplicits: 0\n+30 to maximum Life</Item><Item id="3">Rarity: RARE\nIron Crusher\nSmithing Hammer\nImplicits: 0\n+40 to maximum Life</Item><Item id="4">Rarity: NORMAL\nIron Ring\nImplicits: 0</Item><ItemSet id="1" weaponSet="1" customItemSet="keep"><Slot name="Ring 1" itemId="1" customSlot="keep"/><Slot name="Weapon 1" itemId="2"/><Slot name="Weapon 1 Swap" itemId="3"/></ItemSet><ItemSet id="8" title="Inactive equipment"><Slot name="Weapon 1" itemId="2"/></ItemSet></Items><Config activeConfigSet="1" customConfigContainer="keep"><ConfigSet id="1" customConfig="keep"><Input name="mystery" number="1"/></ConfigSet><ConfigSet id="9" title="Preserve unknown safe fields" sourceSafe="yes"><Input name="referenceOnly" number="12"/><Extension flag="keep"/></ConfigSet></Config><Notes>Retained note &amp; reference</Notes><Extension rootFlag="keep"/></PathOfBuilding2>`;
+  const treeData = await (await page.request.get(address + '/poe2/tree/tree.json')).json();
+  const treeRoots = [treeData.classStartNodeIds.Duelist, treeData.ascendancyStartNodeIds.Duelist1];
+  const pathTo = target => {
+    const previous = new Map(treeRoots.map(root => [root, null])), queue = [...treeRoots];
+    for (let index = 0; index < queue.length && !previous.has(target); index++) {
+      for (const next of treeData.nodes[queue[index]]?.links ?? []) {
+        if (treeData.nodes[next] && !previous.has(next)) { previous.set(next, queue[index]); queue.push(next); }
+      }
+    }
+    assert.ok(previous.has(target), `Expected tree path to ${target}`);
+    const path = [];
+    for (let id = target; id !== null; id = previous.get(id)) path.push(id);
+    return path.reverse();
+  };
+  const allocated = new Set(['26926', '42045', '57008'].flatMap(pathTo));
+  assert.ok(treeData.nodes['39416']?.isMastery && treeData.nodes['52003']?.isMastery);
+  assert.ok(treeData.nodes['42350']?.isGenericAttribute && treeData.nodes['61438']?.isGenericAttribute);
+  const variantEffect = treeData.nodes['57008']?.variantEffects?.[0]?.effectId;
+  assert.ok(Number.isInteger(variantEffect));
+  assert.ok(allocated.has('42045') && allocated.has('26926'));
+  const nodeList = [...allocated].join(',');
+  const xml = `<PathOfBuilding2 customRoot="keep"><Build className="Duelist" ascendClassName="Master at Arms" level="55" mainSocketGroup="1" customSafe="source-only"/><Tree activeSpec="1" customTreeContainer="keep"><Spec nodes="${nodeList}" masteryEffects="{39416,9001},{52003,9002}" customTree="keep"><WeaponSet1 nodes="42045"/><WeaponSet2 nodes="26926"/><Overrides><AttributeOverride strNodes="42350" dexNodes="61438"/><VariantOverride nodeId="57008" effectId="${variantEffect}"/></Overrides><Jewel itemId="4" marker="active-preserve"/></Spec><Spec nodes="50986" title="Inactive"><Jewel itemId="4" marker="preserve"/></Spec></Tree><Skills activeSkillSet="1" customSkills="keep"><SkillSet id="1" customSkillSet="keep"><Skill enabled="true" set1="true" set2="false" customSkill="keep"><Gem gemId="${gem.id}" level="10" quality="0" enabled="true" skillPart="1" customGem="keep"/><Gem gemId="${support.id}" level="3" quality="5" enabled="true"/></Skill><Skill enabled="false" set1="true" set2="false"><Gem gemId="${spirit.id}" level="1" quality="0" enabled="false"/></Skill></SkillSet><SkillSet id="7" title="Inactive skills"><Skill enabled="false"/></SkillSet></Skills><Items activeItemSet="1" customItems="keep"><Item id="1" customItem="keep">Rarity: RARE\nAsh Loop\nRuby Ring\nItem Level: 70\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life</Item><Item id="2">Rarity: RARE\nAsh Crusher\nWooden Club\nImplicits: 0\n+30 to maximum Life</Item><Item id="3">Rarity: RARE\nIron Crusher\nSmithing Hammer\nImplicits: 0\n+40 to maximum Life</Item><Item id="4">Rarity: NORMAL\nIron Ring\nImplicits: 0</Item><ItemSet id="1" weaponSet="1" customItemSet="keep"><Slot name="Ring 1" itemId="1" customSlot="keep"/><Slot name="Weapon 1" itemId="2"/><Slot name="Weapon 1 Swap" itemId="3"/></ItemSet><ItemSet id="8" title="Inactive equipment"><Slot name="Weapon 1" itemId="2"/></ItemSet></Items><Config activeConfigSet="1" customConfigContainer="keep"><ConfigSet id="1" customConfig="keep"><Input name="mystery" number="1"/></ConfigSet><ConfigSet id="9" title="Preserve unknown safe fields" sourceSafe="yes"><Input name="referenceOnly" number="12"/><Extension flag="keep"/></ConfigSet></Config><Notes>Retained note &amp; reference</Notes><Extension rootFlag="keep"/></PathOfBuilding2>`;
   await button('Settings').click();
   await page.getByText('GGG .build guidance and PoB2 import').click();
   const input = page.getByRole('textbox', { name: 'Guidance JSON, XML or local code' });
@@ -33,10 +54,20 @@ try {
   await button('Preview foreign build').click();
   await page.getByText(/Configuration mystery retained/).first().waitFor();
   const preview = await page.locator('pre').last().innerText();
-  assert.match(preview, /\+50 to maximum Life/);
-  assert.match(preview, /"pointBudgetProvenance": "unverified"/);
-  assert.match(preview, /"schemaVersion": 1/);
-  assert.match(preview, /"13397": "strength"/);
+  const firstImport = JSON.parse(preview);
+  assert.ok(preview.includes('+50 to maximum Life'), 'Imported equipment text should be retained');
+  assert.ok(preview.includes('"pointBudgetProvenance": "unverified"'), 'Imported budget should stay unverified');
+  assert.ok(preview.includes('"schemaVersion": 1'), 'Imported build schema should be retained');
+  assert.deepEqual([...firstImport.tree.allocatedNodeIds].sort(), [...allocated].sort());
+  assert.deepEqual(firstImport.tree.masterySelections, { '39416': '9001', '52003': '9002' });
+  assert.deepEqual(firstImport.tree.attributeSelections, { '42350': 'strength', '61438': 'dexterity' });
+  assert.equal(firstImport.tree.variantSelections['57008'], variantEffect);
+  assert.deepEqual(firstImport.tree.nodeWeaponSets['42045'], [1]);
+  assert.deepEqual(firstImport.tree.nodeWeaponSets['26926'], [2]);
+  assert.equal(firstImport.poe2Skills[0].selected, true);
+  assert.equal(firstImport.poe2Skills[0].skillPart, 1);
+  assert.equal(firstImport.poe2Skills[0].supportMetadata[support.id].level, 3);
+  assert.equal(firstImport.poe2Skills[0].supportMetadata[support.id].quality, 5);
   await page.getByText(/Optional unequipped items/).click();
   await page.getByLabel(/Iron Ring/).check();
   await button('Save selected to Item Vault').click();
@@ -120,6 +151,11 @@ try {
   await button('Set 2').click();
   await page.locator('.poe2-weapon-summary').getByText('Iron Crusher', { exact: true }).waitFor();
   await button('Set 1').click();
+  const mainHand = page.locator('.poe2-equipment-slot').filter({ hasText: 'Main Hand' });
+  await mainHand.getByRole('button', { name: 'Change item' }).click();
+  await page.getByRole('searchbox', { name: 'Search items' }).fill('Smithing Hammer');
+  await page.getByRole('button', { name: /Smithing Hammer Normal/ }).first().click();
+  await page.locator('.poe2-weapon-summary').getByText('Smithing Hammer', { exact: true }).waitFor();
   await button('Remove Ring 1').click();
   await button('Skills').click();
   await page.getByRole('spinbutton', { name: 'Calculated part (PoB index)' }).fill('2');
@@ -132,9 +168,59 @@ try {
   assert.doesNotMatch(edited, /Ash Loop/);
   assert.match(edited, /skillPart="2"/);
   assert.match(edited, /SupportGemBrutality[^>]*quality="9"/);
+  await input.fill(edited);
+  await button('Preview foreign build').click();
+  await page.getByText('Mapping coverage').waitFor();
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('details.experiment > pre')).some(pre =>
+    pre.textContent?.includes('"allocatedNodeIds"')));
+  const reimportedPreview = await page.locator('details.experiment > pre').last().innerText();
+  const jsonStart = reimportedPreview.indexOf('{');
+  const jsonEnd = reimportedPreview.lastIndexOf('}');
+  assert.ok(jsonStart >= 0 && jsonEnd > jsonStart, 'Edited import preview should contain a build object');
+  const reimported = JSON.parse(reimportedPreview.slice(jsonStart, jsonEnd + 1));
+  assert.deepEqual([...reimported.tree.allocatedNodeIds].sort(), [...allocated].sort());
+  assert.deepEqual(reimported.tree.masterySelections, { '39416': '9001', '52003': '9002' });
+  assert.deepEqual(reimported.tree.attributeSelections, { '42350': 'strength', '61438': 'dexterity' });
+  assert.equal(reimported.tree.variantSelections['57008'], variantEffect);
+  assert.deepEqual(reimported.tree.nodeWeaponSets['42045'], [1]);
+  assert.deepEqual(reimported.tree.nodeWeaponSets['26926'], [2]);
+  assert.equal(reimported.weaponSets['1']['main-hand'].baseType, 'Smithing Hammer');
+  assert.equal(reimported.weaponSets['1']['main-hand'].rarity, 'Normal');
+  assert.equal(reimported.weaponSets['2']['main-hand'].baseType, 'Smithing Hammer');
+  assert.equal(reimported.equipment?.['ring-one'], undefined);
+  const selected = reimported.poe2Skills.find(row => row.selected);
+  assert.equal(selected.skillPart, 2);
+  assert.equal(selected.supportMetadata[support.id].level, 3);
+  assert.equal(selected.supportMetadata[support.id].quality, 9);
+  assert.ok(selected.supports.includes(support.id));
+  await button('Create separate variant').click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1')), working);
+  const savedImport = await page.evaluate(() => {
+    const store = JSON.parse(localStorage.getItem('poe-companion.poe2.lab.v1'));
+    return store.variants.at(-1).build;
+  });
+  const savedSource = savedImport.pobSource.xml.join('');
+  for (const field of ['customSafe="source-only"', 'customTree="keep"', 'customSkill="keep"',
+    'customGem="keep"', 'rootFlag="keep"', 'name="referenceOnly"', '<Extension flag="keep"/>']) {
+    assert.ok(savedSource.includes(field), `Reimport should preserve ${field}`);
+  }
+  await button('Preview current PoB2 export').click();
+  const [roundtripDownload] = await Promise.all([page.waitForEvent('download'), button('Download XML').click()]);
+  const roundtripXml = await readFile(await roundtripDownload.path(), 'utf8');
+  assert.match(roundtripXml, /nodes="[\d,]+"/);
+  assert.match(roundtripXml, /masteryEffects="\{39416,9001\},\{52003,9002\}"/);
+  assert.match(roundtripXml, /customTree="keep"/);
+  assert.match(roundtripXml, /customSafe="source-only"/);
+  const activeSlots = await page.evaluate(xmlText => {
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    const items = doc.querySelector('Items');
+    const set = [...items.querySelectorAll(':scope > ItemSet')].find(row => row.getAttribute('id') === items.getAttribute('activeItemSet'));
+    return [...set.querySelectorAll(':scope > Slot')].map(row => row.getAttribute('name'));
+  }, roundtripXml);
+  assert.ok(!activeSlots.includes('Ring 1'));
   assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1')), working);
   assert.deepEqual(errors, []);
-  console.log('PASS import, atomic unequipped vault batch, inactive config selection, both weapon sets, skill-part edit, deletion, XML and code export/reimport');
+  console.log('PASS semantic tree, mastery, weapon-set, equipment, skill, metadata, XML and code round trips; Working Character preserved');
 } finally {
   await browser?.close();
   server.close();

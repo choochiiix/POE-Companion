@@ -2,6 +2,7 @@ import {adaptPoe2Build,type Poe2CalculationData} from './calculations-adapter.ts
 import {evaluatePoe2} from '../../../../calculation-engine/poe2/provider.ts'
 import type {Poe2DamageType} from '../../../../calculation-engine/poe2/index.ts'
 import type {Build} from './platform.ts'
+import {mappingIssueAffectsCalculation,mappingStatusFor,type MappingIssue} from './interop/report.ts'
 
 export function shift(a:number|null,b:number|null,points=false){
  if(a===null||b===null||!Number.isFinite(a)||!Number.isFinite(b)) return null
@@ -9,10 +10,17 @@ export function shift(a:number|null,b:number|null,points=false){
 }
 export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty=0,enemy=0,incomingHit?:Parameters<typeof adaptPoe2Build>[2]){
  const adapted=adaptPoe2Build(build,data,incomingHit)
- const source=build.pobSource as {omissions?:unknown}|undefined
- const unresolved=Array.isArray(source?.omissions)?source.omissions.map(String):[]
+ const source=build.pobSource as {omissions?:unknown;report?:{issues?:unknown}}|undefined
+ const reportIssues=source?.report?.issues
+ const unresolved:MappingIssue[]=Array.isArray(reportIssues)
+  ?reportIssues.filter((issue):issue is MappingIssue=>Boolean(issue&&typeof issue==='object'&&!Array.isArray(issue)))
+  :Array.isArray(source?.omissions)?source.omissions.map((message,index)=>{
+   const text=String(message),status=mappingStatusFor(text)
+   return {domain:'source',path:`/omissions/${index+1}`,status,message:text,affectsCalculation:status==='unsupported'||status==='invalid'}
+  }):[]
+ const material=unresolved.filter(mappingIssueAffectsCalculation).map(issue=>issue.message)
  const input={...adapted,resistancePenalty:penalty,
- sources:unresolved.length?[...adapted.sources,{id:'pob-source',kind:'configuration' as const,modifiers:[],unsupported:unresolved}]:adapted.sources,
+ sources:material.length?[...adapted.sources,{id:'pob-source',kind:'configuration' as const,modifiers:[],unsupported:material}]:adapted.sources,
  enemy:{resistances:{fire:enemy,cold:enemy,lightning:enemy,chaos:enemy}}}
  return {input,...evaluatePoe2(input)}
 }

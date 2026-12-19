@@ -182,6 +182,7 @@ export default function Tree({ build, patch, active }: Props) {
     if(!active||!local||objective==='cost'||!recommendations?.paths.length||recommendations.errors.length)return
     const metric=(b:Props['build'])=>{
       const r=evaluateBuild(b,local).result
+      if(r.status==='partial'||r.diagnostics.length)return null
       if(objective==='life')return r.resources.life.value
       if(objective==='cold')return r.resistances.cold.effective
       return r.offence?.averageHit??null
@@ -212,7 +213,7 @@ export default function Tree({ build, patch, active }: Props) {
   })
   const recommendationMetric=useMemo(()=>{
     if(!recommendationBuild||!calculation.data)return undefined;
-    try {const before=evaluateBuild(build,calculation.data).result,after=evaluateBuild(recommendationBuild,calculation.data).result;return {before,after};} catch {return undefined;}
+    try {const before=evaluateBuild(build,calculation.data).result,after=evaluateBuild(recommendationBuild,calculation.data).result;if(before.status==='partial'||after.status==='partial'||before.diagnostics.length||after.diagnostics.length)return undefined;return {before,after};} catch {return undefined;}
   },[recommendationBuild,calculation.data,build]);
   const compareBuild=lab.entries.find(row=>row.id===compareId)?.build??lab.build;
   const variantSnapshot=validSnapshot(compareBuild.tree,String(compareBuild.className??'Warrior'),String(compareBuild.ascendancy??''),Number(compareBuild.level??1));

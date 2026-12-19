@@ -98,7 +98,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const str:string[]=[],dex:string[]=[],int:string[]=[],variantXml:string[]=[],mastery:string[]=[];
   for(const [nodeId,choice] of Object.entries(attributes)){const source=sourceIdFor(nodeId),node=object(nodes[nodeId]);if(!treeValid||!source||!allocated.has(nodeId)||node.isGenericAttribute!==true){omissions.push(`Attribute ${nodeId} is not an allocated generic attribute node.`);continue}if(choice==='strength')str.push(source);else if(choice==='dexterity')dex.push(source);else if(choice==='intelligence')int.push(source);else omissions.push(`Attribute choice ${nodeId} is invalid.`)}
   for(const [nodeId,effect] of Object.entries(variants)){const source=sourceIdFor(nodeId),node=object(nodes[nodeId]),valid=rows(node.variantEffects).some(row=>row.effectId===effect);if(!treeValid||!source||!allocated.has(nodeId)||typeof effect!=='number'||!Number.isInteger(effect)||!valid){omissions.push(`Variant ${nodeId} has no verified allocated effect mapping.`);continue}variantXml.push(element('VariantOverride',{nodeId:source,effectId:effect}))}
-  for(const [nodeId,effect] of Object.entries(masteries)){const source=sourceIdFor(nodeId),node=object(nodes[nodeId]),hasCluster=typeof node.group==='string'&&[...allocated].some(id=>object(nodes[id]).group===node.group);if(!treeValid||!source||!hasCluster||node.isMastery!==true||!/^[0-9]+$/.test(String(effect))){omissions.push(`Mastery ${nodeId} has no verified allocated effect mapping.`);continue}mastery.push(`{${source},${effect}}`)}
+  for(const [nodeId,effect] of Object.entries(masteries)){const source=sourceIdFor(nodeId),node=object(nodes[nodeId]),hasCluster=Array.isArray(node.links)&&node.links.some(id=>allocated.has(String(id)));if(!treeValid||!source||!hasCluster||node.isMastery!==true||!/^[0-9]+$/.test(String(effect))){omissions.push(`Mastery ${nodeId} has no verified allocated effect mapping.`);continue}mastery.push(`{${source},${effect}}`)}
   const overrides=element('Overrides',{},element('AttributeOverride',{strNodes:str.join(','),dexNodes:dex.join(','),intNodes:int.join(',')})+variantXml.join(''));
   const original = object(build.pobSource);
   const originalXml = Array.isArray(original.xml) ? original.xml.join('') : '';
@@ -116,7 +116,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const sourceActiveSpec = Number.isInteger(sourceSpecIndex) && sourceSpecIndex >= 0 ? sourceSpecs[sourceSpecIndex] : undefined;
   const specAttrs = {
     ...sourceAttributes(sourceActiveSpec, ['treeVersion', 'classInternalId', 'ascendancyInternalId', 'nodes', 'masteryEffects']),
-    treeVersion: '1_0', classInternalId: character.treeIndex, ascendancyInternalId: asc?.id ?? '', nodes: [...allocated].join(''), masteryEffects: mastery.join(''),
+    treeVersion: '1_0', classInternalId: character.treeIndex, ascendancyInternalId: asc?.id ?? '', nodes: [...allocated].join(','), masteryEffects: mastery.join(','),
   };
   const originalSkills = sourceDocument?.querySelector('Skills');
   const originalSet = [...(originalSkills?.querySelectorAll(':scope > SkillSet') ?? [])].find(el => el.getAttribute('id') === (originalSkills?.getAttribute('activeSkillSet') ?? '1'));
