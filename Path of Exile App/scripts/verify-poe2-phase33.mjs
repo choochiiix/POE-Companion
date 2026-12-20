@@ -48,7 +48,7 @@ for (const [label, args] of checks) {
 }
 let openGates = [];
 try {
-  const matrix = JSON.parse(readFileSync(new URL('../calculation-engine/poe2/validation/phase33-coverage-matrix.json', import.meta.url), 'utf8'));
+  const matrix = JSON.parse(readFileSync(new URL('../calculation-engine/poe2/validation/phase33-rule-family-coverage.json', import.meta.url), 'utf8'));
   if (matrix.schemaVersion !== 3 || !Array.isArray(matrix.completionGateIds) ||
       !Array.isArray(matrix.openCompletionGates))
     throw new Error('Coverage matrix schema or open-gate inventory is invalid.');

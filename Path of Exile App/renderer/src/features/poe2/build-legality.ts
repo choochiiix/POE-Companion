@@ -195,7 +195,8 @@ function skillLegality(
     // A support links to the selected grant, whose types can differ from other
     // grants of the same gem.
     const selectedActive = { ...active, skillDefinitions: [definition] };
-    const compatible = supportCompatibility(selectedActive as unknown as SkillGem, support as unknown as SkillGem, knownTypes);
+    const compatible = supportCompatibility(selectedActive as unknown as SkillGem, support as unknown as SkillGem, knownTypes,
+      typeof definition.id === 'string' ? definition.id : undefined);
     if (compatible.state === 'ineligible') return 'illegal';
     if (compatible.state !== 'eligible') unknown = true;
     const supportDefinitions = records(support.skillDefinitions).filter(definition => object(definition.supportRules));

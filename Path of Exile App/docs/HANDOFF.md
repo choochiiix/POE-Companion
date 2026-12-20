@@ -1,5 +1,14 @@
 # Current handoff — December 20, 2026
 
+## Rule-family review
+
+Phase 3.3 remains open. The shared item stat and scoped passive translators now
+resolve additional ordinary effects, and support compatibility follows the
+selected grant. Scoped support damage requires known delivery. The new family
+inventory is separate from the historical matrix. Four strict gates remain open
+in the latest run. See the [readiness contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md)
+and [validation guide](../calculation-engine/poe2/validation/README.md).
+
 ## Phase 3.3 completion attempt
 
 All five strict gates remain open. The new v6 corpus and v4 comparison report

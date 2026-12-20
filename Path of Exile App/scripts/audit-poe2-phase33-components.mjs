@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { globalItemStat, parsePoe2StatLine, poe2GemLevelStatScopes } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { createFamilyInventory, modifierShape } from './poe2-phase33-evidence.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../renderer/public/poe2/' + name, import.meta.url), 'utf8'));
 const items = read('items/items.json');
 const tree = read('tree/tree.json');
 const counts = {};
 const components = [];
+const familyInventory = createFamilyInventory();
 function itemExclusion(id) {
   if (/^(?:base_life_regeneration_rate_per_minute|mana_regeneration_rate_\+%|base_life_gained_on_enemy_death|base_mana_gained_on_enemy_death|base_life_leech_amount_\+%|damage_taken_goes_to_life_over_4_seconds_%|damage_taken_goes_to_mana_%)$/.test(id)) return 'deferred-recovery-or-routing';
   if (/^(?:non_skill_base_all_damage_%_to_gain_as_(?:physical|fire|cold|lightning|chaos)|base_chance_to_pierce_%|ignite_chance_\+%|shock_chance_\+%|hit_damage_freeze_multiplier_\+%)$/.test(id)) return 'deferred-damage-mechanic';
@@ -36,6 +38,14 @@ function add(row) {
     ? ['item', row.modifierId, row.statId, row.componentIndex]
     : ['tree', row.nodeId, row.line ?? 'mastery']);
   counts[row.disposition] = (counts[row.disposition] ?? 0) + 1;
+  const problems = [];
+  if (row.statId !== undefined && (!Number.isFinite(row.min) || !Number.isFinite(row.max) || row.min > row.max))
+    problems.push('Invalid source roll bounds');
+  if (/^unreviewed/.test(row.disposition)) problems.push('Unmapped source semantics');
+  familyInventory.add(row.statId !== undefined
+    ? ['item', row.statId, row.domain, row.disposition, row.mapping ?? null]
+    : ['tree', row.disposition, row.text?.replace(/[-+]?\d+(?:\.\d+)?/g, '#') ?? 'mastery',
+      row.effects?.map(modifierShape) ?? []], row.id, problems);
   components.push(row);
 }
 for (const mod of items.mods) {
@@ -67,6 +77,7 @@ for (const [id, node] of Object.entries(tree.nodes)) {
   if (node.isMastery) add({ nodeId: id, disposition: 'missing-mastery-effect-data' });
 }
 console.log(JSON.stringify({ schemaVersion: 1, counts,
+  ...(process.argv.includes('--families') ? { familyInventory: familyInventory.result() } : {}),
   limitations: ['Context categories require actual item, roll, scope and selected skill checks. Local identity patterns are inventory candidates. Unreviewed records remain open.',
     'Tree text recognition does not establish numerical correctness or selected variant effects.'],
-  ...(!process.argv.includes('--summary') ? { components } : {}) }, null, 2));
+  ...(!process.argv.includes('--summary') && !process.argv.includes('--families') ? { components } : {}) }, null, 2));

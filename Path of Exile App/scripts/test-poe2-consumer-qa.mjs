@@ -64,7 +64,8 @@ try {
   await doctor.getByRole('button', { name: 'Check bounded upgrades' }).click();
   await doctor.getByRole('button', { name: 'Check bounded upgrades' }).waitFor();
   await page.waitForFunction(() => ![...document.querySelectorAll('button')].find(b => b.textContent === 'Check bounded upgrades')?.disabled);
-  assert.match(await doctor.innerText(), /0 passed\./);
+  const doctorResult = await doctor.innerText();
+  assert.match(doctorResult, /\d+ passed\./);
   console.log('PASS real reference build comparison, combat and Doctor bounded search');
   await button('Item library').click();
   await button('Rare Editor').click();
@@ -79,6 +80,9 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   console.log('PASS Rare Editor proposal comparison and isolated variant');
+  console.log('CONSUMER_EVIDENCE ' + JSON.stringify({
+    doctorApproved: Number(/(\d+) passed\./.exec(doctorResult)?.[1] ?? NaN),
+  }));
 } finally {
   await browser?.close();
   server.close();

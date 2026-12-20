@@ -4,6 +4,36 @@ export const dispositions = new Set([
   'ambiguous', 'unreviewed', 'invalid-context',
 ]);
 
+// Group source occurrences by semantic shape while retaining the full denominator.
+// Values remain checked per occurrence by the caller.
+export function createFamilyInventory() {
+  const families = new Map();
+  let members = 0;
+  return {
+    add(key, source, problems = []) {
+      members++;
+      const id = JSON.stringify(key);
+      let family = families.get(id);
+      if (!family) {
+        family = { key, members: 0, example: source, problems: [] };
+        families.set(id, family);
+      }
+      family.members++;
+      if (problems.length && !family.problems.length) family.problems.push(...problems);
+    },
+    result() {
+      return { members, families: [...families.values()].sort((a, b) =>
+        JSON.stringify(a.key).localeCompare(JSON.stringify(b.key))) };
+    },
+  };
+}
+
+export function modifierShape(mod) {
+  return Object.fromEntries(Object.entries(mod)
+    .filter(([key]) => !['id', 'value', 'damageRange', 'sourceId'].includes(key))
+    .sort(([a], [b]) => a.localeCompare(b)));
+}
+
 export function checkDispositionInventory(expectedIds, rows) {
   const problems = [];
   const expected = new Set(expectedIds);

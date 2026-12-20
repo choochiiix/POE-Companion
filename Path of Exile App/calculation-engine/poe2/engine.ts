@@ -764,7 +764,8 @@ function metricValidity(
         ? row.reasons.map(reason => `${row.sourceId}: ${reason}`)
         : [`${row.sourceId}: equipment or skill requirements are ${row.status}.`]);
     const unresolved = relevantRequirements.filter(row => row.status === 'unknown')
-      .flatMap(row => row.reasons.map(reason => `${row.sourceId}: ${reason}`));
+      .flatMap(row => row.reasons.length ? row.reasons.map(reason => `${row.sourceId}: ${reason}`)
+        : [`${row.sourceId}: equipment or skill requirements are unknown.`]);
     const unsupported = unsupportedFor(id);
     const allReasons = [...new Set([...illegal, ...unsupported, ...unresolved, ...reasons])];
     const status = illegal.length ? 'illegal' : unsupported.length ? 'unsupported'

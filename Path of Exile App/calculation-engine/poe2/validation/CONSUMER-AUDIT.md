@@ -1,5 +1,14 @@
 # Calculation consumer audit
 
+## Rule-family review
+
+The isolated workspace, build flow, vault, item cards, PoB workflow, transfer,
+round-trip, import diagnostics and Build Intelligence checks passed. The
+consumer browser check exercised comparison, Combat and Rare Editor previews.
+Its Doctor scenario produced zero approved upgrades, so the positive Doctor
+workflow remains unverified. The strict audit runs the consumer browser check
+and retains this gap when no upgrade is approved.
+
 All paths below are relative to `renderer/src/features/poe2/`.
 
 | Consumer | Source and decision |

@@ -1,5 +1,12 @@
 # PoE2 sources, versions, and coverage
 
+# Rule-family source provenance
+
+The new stat translators use the existing pinned RePoE item and skill snapshots,
+GGG tree data and the pinned PoB2 reference described below. No source snapshot
+was repinned. Source identities and exact values remain required for scoped
+support effects. Unrecognized conditional clauses remain unresolved.
+
 [PoE2 crafting workshop](POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
 
 ## Calculation authority

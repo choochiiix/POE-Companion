@@ -1,13 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { qualityOutsideHitAndReservation, reviewedSupportLine, skillMechanicProfile } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { createFamilyInventory } from './poe2-phase33-evidence.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('../renderer/public/poe2/skills/data.json', import.meta.url), 'utf8'));
 const summary = process.argv.includes('--summary');
 const counts = {};
 const components = [];
+const families = createFamilyInventory();
 function add(parts, disposition, details) {
   counts[disposition] = (counts[disposition] ?? 0) + 1;
-  if (!summary) components.push({ id: JSON.stringify(parts), disposition, ...details });
+  if (process.argv.includes('--families')) {
+    const text = details.text?.replace(/[-+]?\d+(?:\.\d+)?/g, '#');
+    const invalid = details.sourceIds && (!details.sourceIds.length ||
+      details.sourceIds.some(id => typeof id !== 'string' || !id) ||
+      details.sourceIds.some(id => details.valuesById?.[id] !== undefined &&
+        !Number.isFinite(details.valuesById[id])));
+    families.add(['skill', details.gemType, parts[4], disposition, details.sourceIds, text],
+      parts, [...(invalid ? ['Invalid source identity or value'] : []),
+        ...(/^(?:unreviewed|missing-)/.test(disposition) ? ['Unresolved source semantics'] : [])]);
+  } else if (!summary) components.push({ id: JSON.stringify(parts), disposition, ...details });
 }
 for (const gem of catalog.gems.filter(gem => gem.selectable)) {
   if (!gem.skillDefinitions?.length) add([gem.id, 'definitions'], 'missing-definition', { gemType: gem.gemType });
@@ -50,7 +61,8 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
   }
 }
 console.log(JSON.stringify({ schemaVersion: 1, counts,
+  ...(process.argv.includes('--families') ? { familyInventory: families.result() } : {}),
   limitations: ['Profile context does not prove each line independently applies.',
     'Absent Spirit cost may mean a non-reserving skill or missing source data.',
     'Quality and alternate quality require separate applicability and numerical evidence.'],
-  ...(!summary ? { components } : {}) }, null, 2));
+  ...(!summary && !process.argv.includes('--families') ? { components } : {}) }, null, 2));

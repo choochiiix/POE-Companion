@@ -1,5 +1,24 @@
 # Phase 4 calculation input contract
 
+## Rule-family completion review
+
+Phase 4 general optimization remains **not ready**. The strict verifier reports
+open item/passive, skill/support/Spirit, mixed numerical and consumer gates.
+The legality/dependency gate passes its focused checks, which do not establish
+every prerequisite variant. See [the new family inventory](phase33-rule-family-coverage.json)
+for the measured gaps. The earlier coverage matrix and reference captures remain
+separate and unchanged.
+
+Use `evaluateBuild` followed by `evaluateBuildMetricEligibility` and
+`comparisonGate` for canonical candidate evaluation. Compare the same objective
+and relevant encounter, character and weapon-set context. Supported changes may
+include equipment, passives, linked supports and gem levels. Each candidate must
+independently establish legality and metric validity. Preserve selected grant,
+stat set, part, exact level and quality. A known subtotal cannot authorize an
+unknown metric. Unsupported delivery, conditional effects, conversion and
+persistent offensive buffs remain blocked for affected objectives. The normalized
+`calculatePoe2` API alone cannot establish canonical build legality.
+
 ## Phase 3.3 completion review
 
 **Open.** The strict verifier still fails. This contract describes the bounded

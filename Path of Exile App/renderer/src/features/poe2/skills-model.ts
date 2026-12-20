@@ -199,6 +199,7 @@ export function supportCompatibility(
   activeGem: SkillGem | undefined,
   supportGem: SkillGem,
   knownTypes: string[],
+  definitionId?: string,
 ): SupportCompatibility {
   if (!activeGem || activeGem.kind !== 'active' || supportGem.kind !== 'support') {
     return { state: 'unverified', message: 'Choose an active gem and a support gem.', evidence: [] };
@@ -216,7 +217,12 @@ export function supportCompatibility(
   }
 
   const typeSet = new Set(knownTypes);
-  const definitions = activeGem.skillDefinitions.filter(skill => skill.primary || skill.types.length);
+  const definitions = definitionId !== undefined
+    ? activeGem.skillDefinitions.filter(skill => skill.id === definitionId)
+    : activeGem.skillDefinitions.filter(skill => skill.primary || (Array.isArray(skill.types) && skill.types.length));
+  if (!definitions.length || definitions.some(skill => !Array.isArray(skill.types) || !skill.types.length)) {
+    return { state: 'unverified', message: 'Granted skill types are missing from the snapshot.', evidence: activeGem.grantIds };
+  }
   const results = definitions.map(skill => ruleResult(supportSkill.supportRules!, skill.types, typeSet));
   const ineligible = results.find(result => result.state === 'ineligible');
   if (ineligible && results.every(result => result.state === 'ineligible')) return ineligible;

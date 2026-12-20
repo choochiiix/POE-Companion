@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkDispositionInventory, checkNumericEvidence } from './poe2-phase33-evidence.mjs';
+import { checkNumericEvidence } from './poe2-phase33-evidence.mjs';
 import { poe2RuleRegistry } from '../calculation-engine/poe2/rules.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -55,6 +55,49 @@ const familyRows = numeric.cases.flatMap(row =>
     ...c, caseId: row.id, eligibility: c.eligibility,
   })));
 const familyCheck = checkNumericEvidence(requiredFamilies, familyRows);
+const familyMath = run('--test', ['scripts/test-poe2-phase33-family-math.mjs']);
+const analyticalFamilies = [
+  ['equipment.local-weapon.cold', 'pinned local cold and lightning rolls produce independent weapon ranges'],
+  ['equipment.local-weapon.lightning', 'pinned local cold and lightning rolls produce independent weapon ranges'],
+  ['equipment.quality', 'pinned weapon physical range receives quality once'],
+  ['passives.weapon-scope', 'pinned bow passive applies only to the matching attack context'],
+  ['resources.spirit-local', 'pinned sceptre local Spirit roll scales the base only'],
+];
+for (const [family, test] of analyticalFamilies) {
+  if (familyMath.passed && familyMath.stdout.includes(test)) {
+    familyCheck.problems = familyCheck.problems.filter(problem => problem !== 'Missing numeric family: ' + family);
+    if (!familyCheck.covered.includes(family)) familyCheck.covered.push(family);
+  }
+}
+// Quality probes establish individual rate/critical fields. They deliberately
+// leave whole-skill DPS blocked, so they cannot supply whole-skill evidence.
+for (const [family, statId, metric] of [
+  ['skills.quality-speed', 'attack_speed_+%', 'rate'],
+  ['skills.quality-critical', 'active_skill_critical_strike_chance_+%_final', 'critical chance'],
+]) {
+  const groups = new Map();
+  for (const row of quality.cases.filter(c => c.qualityStatId === statId)) {
+    const comparison = row.comparisons.find(c => c.metric === metric);
+    if (!comparison || comparison.status !== 'match' ||
+        !row.qualityLines.some(line => Number.isFinite(line.valuesById?.[statId]))) continue;
+    const key = JSON.stringify([row.skillId, row.level]);
+    const group = groups.get(key) ?? [];
+    group.push({ quality: row.quality, ...comparison });
+    groups.set(key, group);
+  }
+  const valid = qualityCheck.passed && [...groups.values()].some(group => {
+    const zero = group.find(c => c.quality === 0);
+    const changed = group.find(c => c.quality === 20);
+    return zero && changed && zero.expected > 0 &&
+      Math.abs(changed.expected - zero.expected) > changed.tolerance &&
+      Math.abs((changed.actual - zero.actual) - (changed.expected - zero.expected)) <=
+        Math.max(changed.tolerance, zero.tolerance);
+  });
+  if (valid) {
+    familyCheck.problems = familyCheck.problems.filter(problem => problem !== 'Missing numeric family: ' + family);
+    if (!familyCheck.covered.includes(family)) familyCheck.covered.push(family);
+  }
+}
 for (const row of familyRows) {
   if (!ruleIds.has(row.ruleId)) familyCheck.problems.push('Unknown rule: ' + row.ruleId);
 }
@@ -80,62 +123,47 @@ const dependencyTest = run('--test', [
   'scripts/test-poe2-phase33-evidence.mjs',
 ]);
 const consumerTest = run('--test', ['renderer/src/features/poe2/evaluation.test.ts']);
-const evidenceRoot = 'calculation-engine/poe2/validation/';
-function optionalEvidence(name) {
-  return existsSync(new URL('../' + evidenceRoot + name, import.meta.url)) ? read(evidenceRoot + name) : null;
+// Source inventories derive their families from production translation/profile
+// behavior. A candidate disposition is not proof of complete applicability.
+function familySweep(script, candidateDispositions) {
+  const result = run(script, ['--families']);
+  if (!result.passed) return { problems: ['Source sweep failed: ' + result.stderr], inventory: null };
+  const inventory = JSON.parse(result.stdout).familyInventory;
+  if (!inventory || inventory.members === 0) return { problems: ['Empty family sweep'], inventory };
+  const problems = inventory.families.filter(family => family.problems.length ||
+    candidateDispositions.some(pattern => pattern.test(JSON.stringify(family.key))))
+    .map(family => ({ key: family.key, members: family.members, example: family.example,
+      problems: family.problems.length ? family.problems : ['Applicability or rule evidence incomplete'] }));
+  return { problems, inventory };
 }
-function sourceProof(name, auditScript) {
-  const proof = optionalEvidence(name);
-  if (!proof || !Array.isArray(proof.rows)) return ['Verified source dispositions are missing.'];
-  const audit = run(auditScript);
-  if (!audit.passed) return ['Source inventory execution failed.'];
-  const rows = JSON.parse(audit.stdout).components;
-  const expected = rows.map(row => row.id);
-  const checked = checkDispositionInventory(expected, proof.rows);
-  const byId = new Map(rows.map(row => [row.id, row]));
-  for (const row of proof.rows) {
-    if (row.sourceDisposition !== byId.get(row.id)?.disposition)
-      checked.problems.push('Source disposition changed: ' + row.id);
-    if (/^unreviewed/.test(byId.get(row.id)?.disposition ?? ''))
-      checked.problems.push('Unreviewed source component: ' + row.id);
-    if (['supported', 'context-required'].includes(row.status) &&
-        (!ruleIds.has(row.ruleId) || !familyRows.some(evidence =>
-          evidence.family === row.family && evidence.ruleId === row.ruleId)))
-      checked.problems.push('Missing numerical rule evidence: ' + row.id);
-  }
-  // Safety tests must actually execute and contain the named passing test.
-  const tests = Array.isArray(proof.testFiles) && proof.testFiles.every(file =>
-    typeof file === 'string' && /^(?:calculation-engine\/test|renderer\/src\/features\/poe2|scripts)\/[\w./-]+\.test\.(?:ts|mjs)$/.test(file) &&
-    !file.includes('..')) && proof.testFiles.length ? run('--test', proof.testFiles) : null;
-  if (!tests?.passed) checked.problems.push('Source evidence tests did not pass.');
-  for (const row of proof.rows) {
-    if (row.safetyTest && !tests?.stdout.includes('✔ ' + row.safetyTest + ' ('))
-      checked.problems.push('Safety test did not pass: ' + row.safetyTest);
-  }
-  return checked.problems;
-}
-const itemProblems = sourceProof('phase33-item-tree-dispositions.json', 'scripts/audit-poe2-phase33-components.mjs');
-const skillProblems = sourceProof('phase33-skill-dispositions.json', 'scripts/audit-poe2-phase33-skill-components.mjs');
-const legalityProof = optionalEvidence('phase33-legality-evidence.json');
-const consumerProof = optionalEvidence('phase33-consumer-evidence.json');
-function executedCoverage(proof, required) {
-  if (!proof || !Array.isArray(proof.rows) || !Array.isArray(proof.testFiles) || !proof.testFiles.length)
-    return ['Executed coverage evidence is missing.'];
-  if (!proof.testFiles.every(file => typeof file === 'string' && !file.includes('..') &&
-    /^(?:calculation-engine\/test|renderer\/src\/features\/poe2|scripts)\/[\w./-]+\.test\.(?:ts|mjs)$/.test(file)))
-    return ['Invalid test paths.'];
-  const tests = run('--test', proof.testFiles);
-  const problems = tests.passed ? [] : ['Evidence tests failed.'];
-  for (const id of required) {
-    const row = proof.rows.find(candidate => candidate.id === id);
-    if (!row?.test || !tests.stdout.includes('✔ ' + row.test + ' (')) problems.push('Missing passing test: ' + id);
-  }
-  return problems;
-}
-const legalityProblems = executedCoverage(legalityProof, ['attributes', 'equipment', 'passives',
-  'skill', 'supports', 'reservation', 'dependency-closure', 'encounter-context']);
-const consumerProblems = executedCoverage(consumerProof, ['character', 'comparison', 'combat',
-  'tree', 'equipment', 'lab', 'doctor', 'upgrades', 'proposal', 'rare-editor', 'vault', 'intelligence', 'imports']);
+const itemSweep = familySweep('scripts/audit-poe2-phase33-components.mjs',
+  [/supported-local-context/, /supported-.*-context/, /unreviewed/]);
+const skillSweep = familySweep('scripts/audit-poe2-phase33-skill-components.mjs',
+  [/unreviewed/, /missing-/, /alternate-quality-unresolved/, /profile-hit-context/]);
+const itemProblems = itemSweep.problems;
+const skillProblems = skillSweep.problems;
+// Execute the existing behavioral tests directly. Their assertions exercise the
+// prerequisite families through the production interfaces.
+const prerequisiteTests = {
+  attributes: 'pinned gem requirement weights resolve exact active-gem and support-gem legality inputs',
+  equipment: 'equipment legality checks active hand combinations without inspecting inactive sets',
+  passives: 'passive legality rejects a tree belonging to a different character class',
+  skill: 'skill legality checks the selected stat set and its exact level',
+  supports: 'duplicate linked supports cannot establish legality when their source is unavailable',
+  reservation: 'reservation legality checks persistent groups independently of the selected offensive skill',
+  dependency: 'incomplete and illegal runtime outcomes cannot receive Phase 4 eligibility',
+  encounter: 'comparison checks actual metric context even when the caller passes its default flag',
+};
+const legalityProblems = Object.entries(prerequisiteTests)
+  .filter(([, name]) => !dependencyTest.stdout.includes(name))
+  .map(([family]) => 'Missing executed prerequisite test: ' + family);
+const consumerBrowser = run('scripts/test-poe2-consumer-qa.mjs');
+const consumerLine = consumerBrowser.stdout.split(/\r?\n/).find(line => line.startsWith('CONSUMER_EVIDENCE '));
+const consumerEvidence = consumerLine ? JSON.parse(consumerLine.slice('CONSUMER_EVIDENCE '.length)) : null;
+const consumerProblems = [];
+if (!consumerBrowser.passed || !consumerEvidence) consumerProblems.push('Isolated consumer browser checks did not complete.');
+if (!consumerEvidence?.doctorApproved) consumerProblems.push('Doctor browser scenario has no approved upgrade.');
+if (!consumerTest.passed) consumerProblems.push('Shared consumer evaluation tests failed.');
 const gates = [];
 function open(id, gate, criterion, evidence) {
   gates.push({ id, gate, completionCriterion: criterion, evidence });
@@ -143,13 +171,14 @@ function open(id, gate, criterion, evidence) {
 // Candidate mappings are inventory only. Unreviewed entries and unproven
 // context mappings remain visible until source and executable evidence exist.
 if (itemProblems.length) open('item-and-passive-coverage', 'Structured item and passive interpretation',
-  'Every source component has a verified disposition and applicable ordinary families have numeric evidence.',
-  { componentCounts: components.counts, problems: itemProblems.slice(0, 20), limitations: components.limitations });
+  'All ordinary source families have implemented mappings and verified applicability.',
+  { componentCounts: components.counts, unresolvedFamilies: itemProblems.length,
+    problems: itemProblems.slice(0, 20), limitations: components.limitations });
 if (skillProblems.length) open('skill-support-spirit-coverage', 'Skill, support and Spirit interpretation',
-  'Every selectable source row has a metric-specific disposition with verified applicability and safety evidence.',
+  'All ordinary skill, support and Spirit families have complete mappings and verified applicability.',
   { totals: skills.totals, distinctCoverage: skills.distinctCoverage, componentCounts: skillComponents.counts,
     unreviewedSupportSourceIds: skills.distinctUnreviewedSupportSourceIds,
-    problems: skillProblems.slice(0, 20) });
+    unresolvedFamilies: skillProblems.length, problems: skillProblems.slice(0, 20) });
 if (!numericCheck.passed || !qualityCheck.passed || numericFailures.some(row => row.authoritative) || familyCheck.problems.length || candidateProblems.length) open('mixed-build-coverage', 'Mixed-build numerical evidence',
   'Recomputed captures match and every required family has eligible, source-backed numeric evidence.',
   { builds: numeric.cases.length, counts: numericCounts,
@@ -166,7 +195,8 @@ if (!dependencyTest.passed || legalityProblems.length) open('legality-and-depend
 if (!consumerTest.passed || consumerProblems.length) open('consumer-source-correctness', 'Consumer and source correctness',
   'Every audited consumer has executed integration and browser evidence for positive and negative outcomes.',
   { audit: 'calculation-engine/poe2/validation/CONSUMER-AUDIT.md',
-    evaluationTestsPassed: consumerTest.passed, problems: consumerProblems });
+    evaluationTestsPassed: consumerTest.passed, browserPassed: consumerBrowser.passed,
+    browserEvidence: consumerEvidence, problems: consumerProblems });
 const matrix = {
   schemaVersion: 3, targetPatch: 'poe2-1.0.0-hotfix9',
   sourcePins: { gameData: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511',
@@ -178,9 +208,17 @@ const matrix = {
     dpsCleanGems: 4, supportGems: 717, reviewedSupports: 14, spiritGems: 49,
     explicitSpiritGems: 21, mixedBuilds: 30, mixedMatches: 360 },
   inventories: { components, tree, skills, skillComponents },
+  familyCoverage: Object.fromEntries([['itemsAndPassives', itemSweep], ['skillsAndSupports', skillSweep]]
+    .map(([name, sweep]) => [name, { members: sweep.inventory?.members ?? 0,
+      families: sweep.inventory?.families.length ?? 0, unresolvedFamilies: sweep.problems.length,
+      unresolvedExamples: sweep.problems.slice(0, 50) }])),
+  analyticalEvidence: { passed: familyMath.passed,
+    sourceBackedFamilies: familyMath.passed ? analyticalFamilies.filter(([, test]) =>
+      familyMath.stdout.includes(test)).map(([family, test]) => ({ family, test })) : [],
+    reservationNote: 'Support reservation arithmetic is tested analytically. Source applicability remains unverified.' },
   completionGateIds: ['item-and-passive-coverage', 'skill-support-spirit-coverage', 'mixed-build-coverage',
     'legality-and-dependency-closure', 'consumer-source-correctness'], openCompletionGates: gates,
 };
-const output = new URL('../calculation-engine/poe2/validation/phase33-coverage-matrix.json', import.meta.url);
+const output = new URL('../calculation-engine/poe2/validation/phase33-rule-family-coverage.json', import.meta.url);
 writeFileSync(output, JSON.stringify(matrix, null, 2) + '\n');
 console.log('Wrote Phase 3.3 measured coverage matrix.');

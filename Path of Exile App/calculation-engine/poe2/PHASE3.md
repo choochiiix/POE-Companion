@@ -1,5 +1,19 @@
 # PoE2 Phase 3 calculation guide
 
+## Rule-family review
+
+Global item stat translation now shares `item-stat-mapping.ts` and
+`added-damage-mapping.ts`. Non-attack added ranges require a linked source base.
+Scoped passive clauses use `scoped-stat-lines.ts` with the selected skill and weapon context.
+Support compatibility uses the selected grant, and source-identified Area and
+Melee Physical support effects are resolved only for established delivery.
+`support-effects.ts` translates ordinary source-identified damage, speed and
+critical effects with their actor scope and signed values.
+The [family inventory](validation/phase33-rule-family-coverage.json) groups
+source occurrences and retains unresolved contexts. Its group counts include
+source variants and should not be read as distinct implemented formulas.
+Strict Phase 3.3 remains open.
+
 ## Phase 3.3 completion review
 
 Phase 3.3 remains open. The current strict evidence and source coverage are

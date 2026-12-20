@@ -94,6 +94,19 @@ test('source type lists match any remaining postfix stack entry', () => {
   assert.equal(supportCompatibility(active('spell'), support, ['Spell']).state, 'unverified');
 });
 
+test('support compatibility can evaluate the selected grant without assuming other grants', () => {
+  const gem = active('multi');
+  gem.skillDefinitions.push({ ...gem.skillDefinitions[0], id: 'attack', types: ['Attack'], primary: false });
+  const support: SkillGem = { ...active('support'), kind: 'support', gemType: 'support',
+    skillDefinitions: [{ ...active('support').skillDefinitions[0], supportRules: {
+      allowedTypes: ['Spell'], excludedTypes: null, addedTypes: null, supportsGemsOnly: false,
+    } }] };
+  assert.equal(supportCompatibility(gem, support, ['Spell', 'Attack']).state, 'unverified');
+  assert.equal(supportCompatibility(gem, support, ['Spell', 'Attack'], 'multiPlayer').state, 'eligible');
+  assert.equal(supportCompatibility(gem, support, ['Spell', 'Attack'], 'attack').state, 'ineligible');
+  assert.equal(supportCompatibility(gem, support, ['Spell', 'Attack'], 'missing').state, 'unverified');
+});
+
 test('pinned gem snapshot excludes DNT rows and supplies per-level spell damage and local art', () => {
   type Damage = Record<string, { min: number; max: number }>;
   type Level = { level: number; damage?: Damage };
