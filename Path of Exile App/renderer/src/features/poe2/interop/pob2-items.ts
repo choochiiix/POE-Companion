@@ -57,7 +57,6 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
         ...(catalyst ? { catalyst } : {}), ...(catalystQualityMatch ? { catalystQuality: Number(catalystQualityMatch[1]) } : {}),
         ...(typedQuality ? { typedQuality: { type: typedQuality[1], value: Number(typedQuality[2]) } } : {}) } },
     unknown: [...result.unknown,
-      ...(qualityMatch ? ['Base item quality is preserved; its source-specific scaling requires review.'] : []),
       ...(socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),
       ...(catalyst || catalystQualityMatch || typedQuality ? ['PoB catalyst fields are preserved as source references; catalyst scaling is not applied to local rolls.'] : [])] };
 }

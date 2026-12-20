@@ -1,5 +1,91 @@
 # Phase 4 calculation input contract
 
+## Rule-family completion review
+
+Phase 4 general optimization remains **not ready**. The strict verifier reports
+open item/passive, skill/support/Spirit, mixed numerical and consumer gates.
+The legality/dependency gate passes its focused checks, which do not establish
+every prerequisite variant. See [the new family inventory](phase33-rule-family-coverage.json)
+for the measured gaps. The earlier coverage matrix and reference captures remain
+separate and unchanged.
+
+Use `evaluateBuild` followed by `evaluateBuildMetricEligibility` and
+`comparisonGate` for canonical candidate evaluation. Compare the same objective
+and relevant encounter, character and weapon-set context. Supported changes may
+include equipment, passives, linked supports and gem levels. Each candidate must
+independently establish legality and metric validity. Preserve selected grant,
+stat set, part, exact level and quality. A known subtotal cannot authorize an
+unknown metric. Unsupported delivery, conditional effects, conversion and
+persistent offensive buffs remain blocked for affected objectives. The normalized
+`calculatePoe2` API alone cannot establish canonical build legality.
+
+## Phase 3.3 completion review
+
+**Open.** The strict verifier still fails. This contract describes the bounded
+calculation path available for validation and previews. It does not authorize
+general candidate ranking.
+
+Use `evaluateBuild` with canonical build data and the pinned character, item,
+tree and skill catalogs. Use `evaluateBuildMetricEligibility` for each objective
+and the shared comparison gate for candidate pairs. The low-level
+`calculatePoe2` and `evaluatePoe2` APIs accept normalized inputs and cannot
+establish build legality on their own. Preserve source IDs, actual rolls,
+selected definition, stat set, effective level, quality, active weapon set,
+enabled links and persistent groups. Require explicit campaign state and
+objective-specific encounter inputs.
+
+The implemented mathematical families include attribute and resource
+progression, flat and increased local and global properties, multiplicative
+more modifiers, resistances, Armour, Evasion, Energy Shield, Accuracy, critical
+expectation, attack and cast rates, five damage types and Spirit reservation.
+Ordinary item quality applies to local physical damage and defences. Exact
+skill and support effects remain subject to the source profile. Hit and
+whole-skill DPS have separate validity. Unsupported persistent offensive buffs,
+conversion, penetration, exposure, ailments, damage over time, complex delivery,
+minions and unresolved conditional effects cannot authorize affected metrics.
+
+Strength feeds Life and requirements. Intelligence feeds Mana and requirements.
+Dexterity feeds Accuracy and requirements, and Accuracy feeds attack hit chance
+and DPS. Local item properties feed character ratings and weapon profiles.
+Armour and relevant resistances feed incoming landed damage. Evasion and enemy
+Accuracy feed incoming hit and evade chances. Gem level, quality and support
+effects can affect hit, rate, requirements and reservation. Spirit capacity and
+enabled reservation costs determine remaining Spirit. Unknown requirements,
+including unresolved attribute contributions, prevent dependent authority.
+Compare the same objective and relevant encounter context, including enemy
+Accuracy for incoming hit chance, with independently legal candidates.
+
+The component audit distinguishes candidate mappings, deferred effects,
+unreviewed lines and absent mastery data. Recognition alone does not establish
+applicability. The numerical report separates positive comparisons from
+unsupported or illegal builds. See `phase33-coverage-matrix.json` for the
+current measured gaps and `CONSUMER-AUDIT.md` for call sites.
+
+### Completion evidence
+
+| Gate | Status | Evidence and remaining work |
+| --- | --- | --- |
+| Item and passive coverage | Open | 3,108 modifier records and 911 distinct stat IDs remain in the catalog. The component audit reports 1,058 unreviewed item components and 3,778 unreviewed tree lines. These counts include effects whose applicability has yet to be established. All 435 mastery markers lack selectable effect data in the pinned sources. |
+| Skill, support and Spirit | Open | Of 632 active gems, 21 have clean hit profiles with source fields, and 4 have clean DPS profiles. The earlier hit count was 18. Of 717 supports, 14 are fully reviewed by the source-line inventory. Of 49 Spirit gems, 21 have explicit cost rows. The per-level component audit retains unreviewed and alternate-quality effects. |
+| Mixed builds | Open | 92 builds contain 44 positive, 45 unsupported persistent-offence and 3 illegal attribute cases. There are 1,806 numerical matches and two provisional Archmage mismatches. Only the 876 matches in positive cases establish whole-case agreement. Additional family evidence remains missing. |
+| Legality and dependencies | Open | Focused checks pass for the covered cases. Duplicate granted effects and unresolved prerequisites remain unknown. Full prerequisite and encounter coverage evidence is incomplete. |
+| Consumers and sources | Open | Source audit and isolated browser checks cover the main workflows. The targeted Doctor scenario produced no approved upgrades. Complete positive and negative evidence for every consumer remains outstanding. |
+
+The v7 candidate comparisons verify an Armour change of 6, a Dexterity
+change of 12 and a scoped passive hit change of 1.05 against the pinned
+reference. For example, `phase33-mixed-v7-31` gives 17.85 expected and
+17.849999999999998 calculated average damage with passive 28061.
+The v8 quality corpus verifies rate and critical chance for 12 cases.
+Ice Strike rate changes from 1.96 to 2.352 per second at quality 20, and
+Flicker Strike critical chance changes from 6.8% to 8.16%. Whole-skill
+eligibility remains unknown for both. The v8 report preserves provisional
+damage discrepancies.
+
+For v7 zero-Spirit cases, the reference trace records a zero base and no
+other Spirit modifiers or reservations. The upstream displayed value is 1.
+The report preserves that raw value and compares the traced base only under
+those conditions. This is not a correction to the Companion formula.
+
 Status: **partial Phase 3.3 generalization**; the bounded Phase 3.2 subset was verified against pinned PoB2 v0.26.0 numerical results. This is evidence of
 reference compatibility for the inputs below, not full game parity or unrestricted optimizer readiness.
 Attribute, Life, Mana, resistances, player Accuracy, Armour, Evasion, Energy Shield and directional incoming

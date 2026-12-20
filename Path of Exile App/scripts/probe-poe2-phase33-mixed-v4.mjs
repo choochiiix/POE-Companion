@@ -40,8 +40,13 @@ for (const input of inputs.fixtures) {
   spirits.add(input.companionBuild.poe2Skills.slice(1).map(g => g.skillId).join(',') || 'none');
   const evaluation = evaluateBuild(input.companionBuild, data);
   assert.equal(evaluation.legality.reservation, 'verified', input.id);
+  const persistentOffence = input.companionBuild.poe2Skills.slice(1).some(g =>
+    g.enabled && /\/(SkillGemArchmage|SkillGemHeraldOfThunder|SkillGemHeraldOfIce|SkillGemWitheringPresence)$/.test(g.skillId));
   for (const metric of ['offence.dps', 'offence.averageHit', 'reservation.remaining']) {
-    assert.equal(evaluateBuildMetricEligibility(evaluation, metric).status, 'eligible', `${input.id} ${metric}`);
+    const expected = persistentOffence && metric !== 'reservation.remaining' ? 'unknown' : 'eligible';
+    const eligibility = evaluateBuildMetricEligibility(evaluation, metric);
+    assert.equal(eligibility.status, expected, `${input.id} ${metric}`);
+    if (expected === 'unknown') assert.ok(eligibility.reasons.some(reason => reason.includes('Persistent skill')), input.id);
     assert.equal(evaluateBuildMetricEligibility(evaluation, metric, false).status, 'unknown', `${input.id} ${metric} context mismatch`);
   }
   const r = evaluation.result;

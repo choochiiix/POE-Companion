@@ -22,8 +22,11 @@ function equipmentLegality(build: Build, data: Poe2CalculationData, result: Poe2
   const equipment = object(build.equipment) ?? {};
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
   const selectedSet = object(object(build.weaponSets)?.[String(activeSet)]);
-  // The adapter retains legacy equipment hands where the active set has no item.
-  const overridden = (slot: string) => Boolean(object(selectedSet?.[slot]));
+  // Legacy hands alongside an incomplete set have ambiguous ownership.
+  if (selectedSet && ['main-hand', 'off-hand'].some(slot =>
+    object(equipment[slot]) && !(slot in selectedSet))) return 'unknown';
+  // A saved weapon set replaces the legacy hands, including empty hands.
+  const overridden = (slot: string) => selectedSet !== undefined && ['main-hand', 'off-hand'].includes(slot);
   const hasEquippedItem = Object.entries(equipment).some(([slot, value]) =>
     !overridden(slot) && !!object(value));
   const hasWeaponSetItems = Object.values(selectedSet ?? {})
@@ -38,7 +41,8 @@ function equipmentLegality(build: Build, data: Poe2CalculationData, result: Poe2
   if ([...expectedSlots].some(slot => !requirements.some(row => row.slot === slot))) return 'unknown';
   if (requirements.some(row => row.status === 'unmet' || row.status === 'invalid')) return 'illegal';
   if (requirements.some(row => row.status !== 'met')) return 'unknown';
-  const hands = { ...equipment, ...Object.fromEntries(Object.entries(selectedSet ?? {}).filter(([, item]) => !!object(item))) };
+  const hands = { ...Object.fromEntries(Object.entries(equipment).filter(([slot]) => !overridden(slot))),
+    ...Object.fromEntries(Object.entries(selectedSet ?? {}).filter(([, item]) => !!object(item))) };
   const main = object(hands['main-hand']), off = object(hands['off-hand']);
   const bases = records(object(data.items)?.bases);
   const itemClass = (item: Row | undefined): string | undefined => {
@@ -53,7 +57,7 @@ function equipmentLegality(build: Build, data: Poe2CalculationData, result: Poe2
   if (off && offClass === 'Quiver' && mainClass !== 'Bow') return 'illegal';
   const twoHanded = mainClass && /^(?:Two Hand |Bow$|Crossbow$|Staff$|Warstaff$)/i.test(mainClass);
   if (off && twoHanded && !(mainClass === 'Bow' && offClass === 'Quiver')) return 'illegal';
-  if (main && off && offClass && /^(?:One Hand |Wand$|Sceptre$|Dagger$|Claw$|Flail$)/i.test(offClass)) {
+  if (main && off && offClass && /^(?:One Hand |Wand$|Sceptre$|Dagger$|Claw$|Flail$|Spear$)/i.test(offClass)) {
     // Combined-hand damage and dual-wield-specific effects are not modeled yet.
     return 'unknown';
   }
@@ -144,7 +148,8 @@ function skillLegality(
     const aliases: Record<string, string> = { Quarterstaff: 'Warstaff' };
     const classes = restrictions.split(',').map(value => value.trim());
     const known = new Set(['Unarmed', 'One Hand Mace', 'Two Hand Mace', 'One Hand Sword',
-      'Two Hand Sword', 'Dagger', 'Bow', 'Spear', 'Crossbow', 'Quarterstaff']);
+      'Two Hand Sword', 'One Hand Axe', 'Two Hand Axe', 'Dagger', 'Bow', 'Spear', 'Crossbow',
+      'Quarterstaff', 'Warstaff', 'Staff', 'Claw', 'Wand', 'Sceptre', 'Flail']);
     if (classes.some(value => !known.has(value))) return 'unknown';
     const selectedSet = object(object(build.weaponSets)?.[String(activeSet)]);
     const hand = selectedSet ? object(selectedSet['main-hand']) : object(object(build.equipment)?.['main-hand']);
@@ -173,7 +178,11 @@ function skillLegality(
   if (!records(statSet.levels).some(row => row.level === level)) return 'illegal';
   const knownTypes = strings(skills?.skillTypes);
   let unknown = false;
-  for (const supportId of strings(group.supports)) {
+  const supportIds = strings(group.supports).filter(id =>
+    object(object(group.supportMetadata)?.[id])?.enabled !== false);
+  if (new Set(supportIds).size !== supportIds.length) return 'unknown';
+  const supportEffects = new Set<string>();
+  for (const supportId of supportIds) {
     const support = gems.find(gem => gem.id === supportId);
     const metadata = object(object(group.supportMetadata)?.[supportId]);
     if (metadata?.enabled === false) continue;
@@ -183,11 +192,21 @@ function skillLegality(
       unknown = true;
       continue;
     }
-    const compatible = supportCompatibility(active as unknown as SkillGem, support as unknown as SkillGem, knownTypes);
+    // A support links to the selected grant, whose types can differ from other
+    // grants of the same gem.
+    const selectedActive = { ...active, skillDefinitions: [definition] };
+    const compatible = supportCompatibility(selectedActive as unknown as SkillGem, support as unknown as SkillGem, knownTypes,
+      typeof definition.id === 'string' ? definition.id : undefined);
     if (compatible.state === 'ineligible') return 'illegal';
     if (compatible.state !== 'eligible') unknown = true;
     const supportDefinitions = records(support.skillDefinitions).filter(definition => object(definition.supportRules));
     if (supportDefinitions.length !== 1) { unknown = true; continue; }
+    // PoB's addBestSupport (CalcSetup.lua) supersedes a second instance of
+    // the same granted effect. These links cannot both contribute to the model.
+    const effectId = supportDefinitions[0]?.id;
+    if (typeof effectId !== 'string') { unknown = true; continue; }
+    if (supportEffects.has(effectId)) return 'unknown';
+    supportEffects.add(effectId);
     const supportSets = records(supportDefinitions[0]?.statSets);
     const supportSetId = typeof metadata.statSetId === 'string' ? metadata.statSetId : undefined;
     const supportSet = supportSetId ? supportSets.find(row => row.id === supportSetId)
@@ -199,7 +218,7 @@ function skillLegality(
   const groupId = typeof group.groupId === 'string' ? group.groupId : String(groupIndex);
   const skillRequirements = result.requirements.filter(row =>
     (row.slot === 'active-gem' || row.slot === 'support-gem') &&
-    (!requestedGroup || row.sourceId === `skill-group:${groupId}` ||
+    (row.sourceId === `skill-group:${groupId}` ||
       row.sourceId.startsWith('support:') && row.sourceId.endsWith(`:${groupId}`)));
   if (!skillRequirements.some(row => row.slot === 'active-gem' && row.itemId === skillId)) unknown = true;
   for (const supportId of strings(group.supports)) {
@@ -224,8 +243,8 @@ function reservationLegality(
       result.validity['reservation.remaining']?.status !== 'verified') return 'unknown';
   if (result.reservation.groups.some(group => group.cost === null)) return 'unknown';
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
-  const enabledGroups = records(build.poe2Skills).filter(group => group.enabled !== false &&
-    (group.weaponSet === undefined || group.weaponSet === activeSet));
+  const activeGroups = records(build.poe2Skills).filter(group => (group.weaponSet ?? 1) === activeSet);
+  const enabledGroups = activeGroups.filter(group => group.enabled !== false);
   const gems = records(object(data.skills)?.gems);
   let unknown = false;
   for (const group of enabledGroups) {
@@ -233,10 +252,14 @@ function reservationLegality(
     const gem = gems.find(row => row.id === skillId);
     if (!gem) { unknown = true; continue; }
     const persistent = gem.gemType === 'spirit' || records(gem.skillDefinitions).some(definition =>
-      strings(definition.types).some(type => /^(?:Persistent|HasReservation|OngoingSkill)$/i.test(type)));
+      strings(definition.types).some(type => /^(?:Persistent|HasReservation|OngoingSkill)$/i.test(type)) ||
+      records(definition.statSets).some(set => records(set.levels).some(level =>
+        object(level.reservations)?.spirit !== undefined)));
     if (!persistent) continue;
-    if (!result.reservation.groups.some(row => row.skillId === skillId && row.level === group.level &&
-      (typeof group.groupId !== 'string' || row.sourceId === `skill-group:${group.groupId}`) && row.cost !== null)) {
+    const groupId = typeof group.groupId === 'string' ? group.groupId : String(activeGroups.indexOf(group));
+    if (!result.reservation.groups.some(row => row.skillId === skillId &&
+      typeof group.level === 'number' && row.level >= group.level &&
+      row.sourceId === `skill-group:${groupId}` && row.cost !== null)) {
       unknown = true;
       continue;
     }

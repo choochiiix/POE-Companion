@@ -26,6 +26,8 @@ export interface Poe2EquipmentInput {
   readonly itemId?: string;
   readonly baseId?: string;
   readonly alreadyRolled?: boolean;
+  /** Ordinary base-item quality, in percentage points. Excludes alternate quality. */
+  readonly quality?: number;
   readonly baseStats?: Readonly<Record<string, unknown>>;
   readonly modifiers?: readonly Poe2Modifier[];
   readonly implicit?: readonly Poe2ItemModifierLine[];
@@ -38,7 +40,7 @@ export interface Poe2ItemModifierLine {
   readonly stats?: readonly { readonly id: string; readonly value: number }[];
 }
 
-const poolKeys: readonly Poe2Pool[] = ['armour', 'evasion', 'energyShield', 'spirit'];
+const poolKeys: readonly Poe2Pool[] = ['armour', 'evasion', 'energyShield', 'ward', 'spirit'];
 const damageWords: Record<Poe2DamageType, string> = {
   physical: 'physical', fire: 'fire', cold: 'cold', lightning: 'lightning', chaos: 'chaos',
 };
@@ -56,6 +58,10 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
   if (!input.sourceId || (input.weaponSet !== undefined && ![1, 2, 3].includes(input.weaponSet))) {
     throw new TypeError('PoE2 equipment requires a source ID and valid weapon set');
   }
+  if (input.quality !== undefined && (!Number.isFinite(input.quality) || input.quality < 0 || input.quality > 100)) {
+    throw new RangeError('PoE2 item quality must be between 0 and 100');
+  }
+  const qualityScale = 1 + (input.quality ?? 0) / 100;
   const diagnostics: string[] = [];
   const modifiers = [...(input.modifiers ?? [])].filter(modifier => modifier.scope !== 'global');
   const damageAdds: Partial<Record<Poe2DamageType, { min: number; max: number }>> = {};
@@ -117,7 +123,8 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
       continue;
     }
     // Item-local ratings and capacity are integer properties before character aggregation.
-    properties[pool] = input.alreadyRolled ? base : Math.round(applyLocalModifiers(base, local));
+    const scale = pool === 'spirit' ? 1 : qualityScale;
+    properties[pool] = input.alreadyRolled ? base : Math.round(applyLocalModifiers(base, local) * scale);
   }
 
   const damage: Partial<Record<Poe2DamageType, Poe2DamageRange>> = {};
@@ -133,7 +140,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
     const min = sourceMin ?? 0;
     const max = sourceMax ?? 0;
     if (max < min) continue;
-    const scale = input.alreadyRolled ? 1 : (1 + inc / 100) * more;
+    const scale = input.alreadyRolled ? 1 : (1 + inc / 100) * more * (type === 'physical' ? qualityScale : 1);
     const rolledMin = (min + flat + added.min) * scale;
     const rolledMax = (max + flat + added.max) * scale;
     // Item-local weapon ranges are integer rolls before skill effectiveness and
@@ -174,6 +181,7 @@ function mapStatId(id: string): { stat: Poe2Modifier['stat']; kind: Poe2Modifier
     'local_armour_+%': { stat: 'armour', kind: 'INC' },
     'local_evasion_rating_+%': { stat: 'evasion', kind: 'INC' },
     'local_energy_shield_+%': { stat: 'energyShield', kind: 'INC' },
+    'local_ward_+%': { stat: 'ward', kind: 'INC' },
     'local_spirit_+%': { stat: 'spirit', kind: 'INC' },
     'local_accuracy_rating_+%': { stat: 'accuracy', kind: 'INC' },
     local_accuracy_rating: { stat: 'accuracy', kind: 'BASE' },

@@ -1,5 +1,38 @@
 # PoE2 calculation validation
 
+## Rule-family review
+
+Run `node --experimental-strip-types scripts/verify-poe2-phase33.mjs --require-complete`
+from the app directory. The verifier writes the separate
+`phase33-rule-family-coverage.json` inventory and exits nonzero while gates remain
+open. The strict consumer audit launches the isolated Edge consumer check and
+requires an approved Doctor candidate. Install or configure Playwright and Edge
+for that check. Source groups retain unresolved applicability and do not prove numerical
+equivalence. Run the colocated engine and renderer tests for scoped stat lines,
+item stat mappings and support damage effects. Historical captures remain intact.
+`node --experimental-strip-types --test scripts/test-poe2-phase33-family-math.mjs`
+checks pinned local ranges, quality, Spirit and passive scope alongside analytical
+reservation arithmetic. Local chaos and support Spirit applicability remain
+without qualifying evidence.
+Across the 911 pinned item stat IDs, global translation grew from 48 to 52 IDs
+and from 46 to 50 distinct output mappings. 516 of 3,108 item modifier records
+contain at least one mapped ID. These counts do not establish full item legality
+or applicability. The ordinary support translator resolves 45 source IDs across
+53 gems at the first level, with 14 distinct output mappings. A resolved line
+does not establish that the entire support or skill is eligible.
+The separately generated `whole-build-typescript-report-phase3.3-rule-families.json`
+continues to report the historical ten-build comparison independently.
+
+The Phase 3.3 strict verifier remains open. Run
+`pnpm run poe2:verify-phase33 -- --require-complete` from the app directory.
+The component audit uses `node --experimental-strip-types scripts/audit-poe2-phase33-components.mjs`
+with `--summary` for counts. Its full output retains source identities and
+candidate dispositions. Run
+`node --experimental-strip-types scripts/report-poe2-phase33-mixed-evidence.mjs --check`
+to recompute the mixed report without rewriting it. Provisional values for
+unsupported or illegal cases remain visible and cannot establish eligibility.
+See [the readiness contract](PHASE4-READINESS.md) for the supported inputs.
+
 ## Production calculation path
 
 Production calculations use the Companion's independent TypeScript provider, `companion-subset v2`, and `calculation-engine/poe2/engine.ts`. Renderer adapters normalize current saved build inputs and pinned local game data. Character, comparisons, Combat, Build Lab, Build Doctor, equipment previews, and recommendation checks use the same calculation input and engine result. Candidate equipment checks use the shared requirement stage without running offence and defence for every catalog row. There is no native provider, fallback, calculation API, worker, interpreter, or automatic reference dependency detection in production.

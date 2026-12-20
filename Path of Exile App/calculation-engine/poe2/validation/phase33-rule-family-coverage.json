@@ -1,0 +1,3415 @@
+{
+  "schemaVersion": 3,
+  "targetPatch": "poe2-1.0.0-hotfix9",
+  "sourcePins": {
+    "gameData": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "tree": "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+    "reference": "3d6df1a6600976d50131baa5698e606f31e51db5"
+  },
+  "baseline": {
+    "itemRecords": 3108,
+    "statIds": 911,
+    "unresolvedItemRecords": 494,
+    "contextRequiredItemRecords": 480,
+    "treeNodes": 5592,
+    "treeLines": 6443,
+    "unrecognizedTreeLines": 5165,
+    "masteryMarkers": 435,
+    "activeGems": 632,
+    "dpsCleanGems": 4,
+    "supportGems": 717,
+    "reviewedSupports": 14,
+    "spiritGems": 49,
+    "explicitSpiritGems": 21,
+    "mixedBuilds": 30,
+    "mixedMatches": 360
+  },
+  "inventories": {
+    "components": {
+      "schemaVersion": 1,
+      "counts": {
+        "supported-global-context": 530,
+        "other-actor": 289,
+        "supported-local-context": 557,
+        "deferred-stun-threshold": 51,
+        "unreviewed": 1051,
+        "outside-requested-metrics": 220,
+        "supported-attack-pair-context": 72,
+        "supported-gem-context": 81,
+        "deferred-recovery-or-routing": 66,
+        "supported-local-critical-main-hand-context": 6,
+        "deferred-damage-mechanic": 74,
+        "supported-bow-context": 6,
+        "outside-character-domain": 2732,
+        "deferred-mechanic": 287,
+        "unreviewed-tree-line": 3778,
+        "supported-text-context": 1278,
+        "deferred-recovery": 236,
+        "missing-mastery-effect-data": 435,
+        "deferred-penetration": 65,
+        "supported-attribute-choice-context": 305,
+        "supported-weapon-class-context": 37,
+        "supported-attack-area-context": 24,
+        "supported-delivery-context": 69,
+        "supported-weapon-hands-context": 34
+      },
+      "limitations": [
+        "Context categories require actual item, roll, scope and selected skill checks. Local identity patterns are inventory candidates. Unreviewed records remain open.",
+        "Tree text recognition does not establish numerical correctness or selected variant effects."
+      ]
+    },
+    "tree": {
+      "nodes": 5592,
+      "statBearingNodes": 4881,
+      "lines": 6443,
+      "recognizedLines": 1278,
+      "allLinesRecognizedNodes": 732,
+      "unresolvedLines": 5165,
+      "deferredMeleeLines": 0,
+      "choices": {
+        "genericAttributes": 305,
+        "variants": 15,
+        "variantEffects": 47,
+        "choiceParents": 1,
+        "choiceOptions": 3,
+        "masteryMarkers": 435,
+        "masteryEffectRecords": 0,
+        "classOverrideRecords": 221
+      },
+      "commonUnresolvedPatterns": [
+        [
+          "+# to any Attribute",
+          305
+        ],
+        [
+          "#% faster start of Energy Shield Recharge",
+          76
+        ],
+        [
+          "#% increased Mana Regeneration Rate",
+          75
+        ],
+        [
+          "Minions deal #% increased Damage",
+          55
+        ],
+        [
+          "#% increased Block chance",
+          54
+        ],
+        [
+          "Gain Deflection Rating equal to #% of Evasion Rating",
+          53
+        ],
+        [
+          "#% increased Stun Buildup",
+          53
+        ],
+        [
+          "#% increased Area of Effect for Attacks",
+          51
+        ],
+        [
+          "#% increased Freeze Buildup",
+          44
+        ],
+        [
+          "#% increased Projectile Damage",
+          43
+        ],
+        [
+          "#% increased Skill Effect Duration",
+          43
+        ],
+        [
+          "#% increased Flammability Magnitude",
+          41
+        ],
+        [
+          "+#% of Armour also applies to Elemental Damage",
+          39
+        ],
+        [
+          "#% increased Stun Threshold",
+          37
+        ],
+        [
+          "#% reduced Slowing Potency of Debuffs on You",
+          34
+        ],
+        [
+          "Minions have #% increased maximum Life",
+          31
+        ],
+        [
+          "#% increased Life Regeneration rate",
+          31
+        ],
+        [
+          "#% increased chance to Shock",
+          29
+        ],
+        [
+          "#% increased Presence Area of Effect",
+          29
+        ],
+        [
+          "#% increased Magnitude of Poison you inflict",
+          28
+        ],
+        [
+          "#% increased Movement Speed",
+          28
+        ],
+        [
+          "#% increased Mana Recovery from Flasks",
+          27
+        ],
+        [
+          "Damage Penetrates #% Lightning Resistance",
+          26
+        ],
+        [
+          "#% increased Life Recovery from Flasks",
+          26
+        ],
+        [
+          "#% increased Melee Damage",
+          26
+        ]
+      ],
+      "limitation": "Text recognition only; generic attribute choices, variants, applicability, class overrides, legality and external validation are not counted as supported."
+    },
+    "skills": {
+      "schemaVersion": 2,
+      "totals": {
+        "support": {
+          "rows": 4869,
+          "missingSourceFields": 3706,
+          "support": {
+            "no-lines": 511,
+            "all-reviewed": 16,
+            "partly-reviewed": 46,
+            "none-reviewed": 4296,
+            "linesWithoutIdentity": 0
+          }
+        },
+        "active": {
+          "rows": 40102,
+          "missingSourceFields": 17684,
+          "active": {
+            "profiles": 31345,
+            "hitClean": 1144,
+            "dpsClean": 200,
+            "hitCleanWithSourceFields": 1000,
+            "dpsCleanWithSourceFields": 160
+          }
+        },
+        "spirit": {
+          "rows": 3616,
+          "missingSourceFields": 3048,
+          "spirit": {
+            "explicit": 568,
+            "explicitZero": 0,
+            "missing": 3048,
+            "unresolved": 3049
+          }
+        }
+      },
+      "distinctCoverage": {
+        "support.all": {
+          "gems": 717,
+          "definitions": 816,
+          "statSets": 826
+        },
+        "active.all": {
+          "gems": 632,
+          "definitions": 776,
+          "statSets": 1043
+        },
+        "spirit.all": {
+          "gems": 49,
+          "definitions": 103,
+          "statSets": 104
+        },
+        "active.hitCleanWithSourceFields": {
+          "gems": 21,
+          "definitions": 21,
+          "statSets": 27
+        },
+        "active.dpsCleanWithSourceFields": {
+          "gems": 4,
+          "definitions": 4,
+          "statSets": 4
+        },
+        "spirit.explicit": {
+          "gems": 21,
+          "definitions": 21,
+          "statSets": 21
+        },
+        "support.allReviewed": {
+          "gems": 14,
+          "definitions": 14,
+          "statSets": 14
+        }
+      },
+      "distinctUnreviewedSupportSourceIds": 927,
+      "unreviewedSupportSourceIds": [
+        [
+          "active_skill_base_area_of_effect_radius",
+          1411
+        ],
+        [
+          "base_skill_effect_duration",
+          722
+        ],
+        [
+          "spell_maximum_base_lightning_damage",
+          360
+        ],
+        [
+          "spell_minimum_base_lightning_damage",
+          360
+        ],
+        [
+          "base_skill_detonation_time",
+          282
+        ],
+        [
+          "active_skill_base_physical_damage_%_to_convert_to_lightning",
+          280
+        ],
+        [
+          "cannot_electrocute",
+          280
+        ],
+        [
+          "number_of_chains",
+          243
+        ],
+        [
+          "base_number_of_projectiles",
+          242
+        ],
+        [
+          "never_shock",
+          242
+        ],
+        [
+          "spell_maximum_base_physical_damage",
+          240
+        ],
+        [
+          "spell_minimum_base_physical_damage",
+          240
+        ],
+        [
+          "active_skill_base_physical_damage_%_to_convert_to_fire",
+          200
+        ],
+        [
+          "never_ignite",
+          165
+        ],
+        [
+          "cannot_break_armour",
+          164
+        ]
+      ],
+      "notes": [
+        "Rows are selectable gem/definition/stat-set/level combinations.",
+        "Active profile counts assume one weapon; timing and other profile reasons remain separate from source field completeness.",
+        "Support review is source-line mechanic recognition only. Compatibility, quality and linked build legality are untested.",
+        "Spirit uses the shared single-group reservation resolver at quality zero without supports. Explicit zero is distinct from missing. No build legality is implied."
+      ]
+    },
+    "skillComponents": {
+      "schemaVersion": 1,
+      "counts": {
+        "unreviewed": 151430,
+        "no-explicit-spirit-cost": 45187,
+        "quality-outside-hit-and-reservation": 4440,
+        "delivery-context": 15489,
+        "deferred-conversion-candidate": 10734,
+        "reviewed-support-line": 76,
+        "alternate-quality-unresolved": 19440,
+        "explicit-spirit-cost": 3400,
+        "profile-hit-context": 1729
+      },
+      "limitations": [
+        "Profile context does not prove each line independently applies.",
+        "Absent Spirit cost may mean a non-reserving skill or missing source data.",
+        "Quality and alternate quality require separate applicability and numerical evidence."
+      ]
+    }
+  },
+  "familyCoverage": {
+    "itemsAndPassives": {
+      "members": 12283,
+      "families": 2727,
+      "unresolvedFamilies": 2232,
+      "unresolvedExamples": [
+        {
+          "key": [
+            "item",
+            "accuracy_rating_+%",
+            "assassin_coin",
+            "supported-global-context",
+            {
+              "stats": [
+                "accuracy"
+              ],
+              "kind": "INC"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixIncreasedAccuracyPercent1\",\"accuracy_rating_+%\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "accuracy_rating_+%",
+            "misc",
+            "supported-global-context",
+            {
+              "stats": [
+                "accuracy"
+              ],
+              "kind": "INC"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelAccuracy\",\"accuracy_rating_+%\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "accuracy_rating",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "accuracy"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 12,
+          "example": "[\"item\",\"IncreasedAccuracy1\",\"accuracy_rating\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "add_%_maximum_energy_shield_to_ailment_threshold",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelAilmentThresholdfromEnergyShield\",\"add_%_maximum_energy_shield_to_ailment_threshold\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "add_%_maximum_energy_shield_to_stun_threshold",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelStunThresholdfromEnergyShield\",\"add_%_maximum_energy_shield_to_stun_threshold\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_all_attributes",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "strength",
+                "dexterity",
+                "intelligence"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 9,
+          "example": "[\"item\",\"AllAttributes1\",\"additional_all_attributes\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_block_%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinWeaponMasteryConsideration1\",\"additional_block_%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_combo_gain_chance_%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinMartialAdept1\",\"additional_combo_gain_chance_%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_dexterity",
+            "assassin_coin",
+            "supported-global-context",
+            {
+              "stats": [
+                "dexterity"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixDexterity1\",\"additional_dexterity\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_dexterity",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "dexterity"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 9,
+          "example": "[\"item\",\"Dexterity1\",\"additional_dexterity\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_intelligence",
+            "assassin_coin",
+            "supported-global-context",
+            {
+              "stats": [
+                "intelligence"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixIntelligence1\",\"additional_intelligence\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_intelligence",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "intelligence"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 9,
+          "example": "[\"item\",\"Intelligence1\",\"additional_intelligence\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_maximum_all_elemental_resistances_%",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "fireMaximumResistance",
+                "coldMaximumResistance",
+                "lightningMaximumResistance"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"MaximumElementalResistance1\",\"additional_maximum_all_elemental_resistances_%\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_maximum_all_resistances_%",
+            "assassin_coin",
+            "supported-global-context",
+            {
+              "stats": [
+                "fireMaximumResistance",
+                "coldMaximumResistance",
+                "lightningMaximumResistance",
+                "chaosMaximumResistance"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinForgedInFlame1\",\"additional_maximum_all_resistances_%\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_maximum_block_%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinTurtleCharm1\",\"additional_maximum_block_%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_maximum_infusion_stacks",
+            "item",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"MaximumInfusions1\",\"additional_maximum_infusion_stacks\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_strength",
+            "assassin_coin",
+            "supported-global-context",
+            {
+              "stats": [
+                "strength"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixStrength1\",\"additional_strength\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "additional_strength",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "strength"
+              ],
+              "kind": "BASE"
+            }
+          ],
+          "members": 9,
+          "example": "[\"item\",\"Strength1\",\"additional_strength\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ailment_chance_+%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinUnboundAvatar2\",\"ailment_chance_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ailment_chance_+%",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelAilmentChance\",\"ailment_chance_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ailment_effect_+%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixAilmentEffect1\",\"ailment_effect_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ailment_effect_+%",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelAilmentEffect\",\"ailment_effect_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ailment_threshold_+%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixIncreasedAilmentThreshold1\",\"ailment_threshold_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ailment_threshold_+%",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelAilmentThreshold\",\"ailment_threshold_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "all_skill_gem_quality_+",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinAdvancedThaumaturgy1\",\"all_skill_gem_quality_+\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ambushing_skill_damage_+%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixAmbushDamage1\",\"ambushing_skill_damage_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ambushing_skill_damage_+%",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelAmbushDamage\",\"ambushing_skill_damage_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinWeaponMasteryMalice2\",\"ambushing_strikes_inflict_corrupted_blood_%_damage_dealt\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ancestral_boosted_attack_damage_+%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinAncestralEmpowerment1\",\"ancestral_boosted_attack_damage_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "apply_X_critical_weakness_on_consuming_mark",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinBullseye1\",\"apply_X_critical_weakness_on_consuming_mark\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "apply_X_stacks_of_critical_weakness_on_enemies_within_3m_of_shades_you_create",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinEnterTheDark1\",\"apply_X_stacks_of_critical_weakness_on_enemies_within_3m_of_shades_you_create\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "arcane_surge_effect_on_self_+%_per_10%_missing_mana",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinForceofWill1\",\"arcane_surge_effect_on_self_+%_per_10%_missing_mana\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "armour_%_applies_to_fire_cold_lightning_damage",
+            "item",
+            "unreviewed",
+            null
+          ],
+          "members": 6,
+          "example": "[\"item\",\"ArmourAppliesToElementalDamage1\",\"armour_%_applies_to_fire_cold_lightning_damage\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "armour_break_amount_+%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinAnvilsWeight1\",\"armour_break_amount_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "armour_break_amount_+%",
+            "item",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"ArmourBreak1\",\"armour_break_amount_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "armour_break_amount_+%",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelArmourBreak\",\"armour_break_amount_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "armour_break_and_sundered_armour_duration_+%",
+            "misc",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelArmourBreakDuration\",\"armour_break_and_sundered_armour_duration_+%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ascendancy_chronomancer_apex_of_the_moment_base_slow_aura_value",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinApexoftheMoment1\",\"ascendancy_chronomancer_apex_of_the_moment_base_slow_aura_value\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinReactiveGrowth1\",\"ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation\",2]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%_final",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinPriceofPower1\",\"ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%_final\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ascendancy_spell_deja_vu_skill_echo_chance_%",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinNowandAgainEcho1\",\"ascendancy_spell_deja_vu_skill_echo_chance_%\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ascendancy_spell_deja_vu_spell_%_chance_to_reoccur_an_additional_time",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinNowandAgainRepeat1\",\"ascendancy_spell_deja_vu_spell_%_chance_to_reoccur_an_additional_time\",1]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ascendancy_tactician_suppressing_fire_hit_damage_immobilisation_multiplier_+%_final",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinSuppressingFire1\",\"ascendancy_tactician_suppressing_fire_hit_damage_immobilisation_multiplier_+%_final\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinStoneSkin1\",\"ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "assassin_coin_mod_strikes_are_vampirically_boosted_once_every_6_sec",
+            "assassin_coin",
+            "unreviewed",
+            null
+          ],
+          "members": 1,
+          "example": "[\"item\",\"AssassinCoinWeaponMasteryDetermination3\",\"assassin_coin_mod_strikes_are_vampirically_boosted_once_every_6_sec\",0]",
+          "problems": [
+            "Unmapped source semantics"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "attack_critical_strike_chance_+%",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "critChance"
+              ],
+              "kind": "INC",
+              "skillKind": "attack"
+            }
+          ],
+          "members": 6,
+          "example": "[\"item\",\"AttackCriticalStrikeChance1\",\"attack_critical_strike_chance_+%\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "attack_critical_strike_multiplier_+",
+            "item",
+            "supported-global-context",
+            {
+              "stats": [
+                "critMultiplier"
+              ],
+              "kind": "INC",
+              "skillKind": "attack"
+            }
+          ],
+          "members": 6,
+          "example": "[\"item\",\"AttackCriticalStrikeMultiplier1\",\"attack_critical_strike_multiplier_+\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "attack_damage_+%",
+            "assassin_coin",
+            "supported-global-context",
+            {
+              "stats": [
+                "attackDamage"
+              ],
+              "kind": "INC"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"AssassinCoinPrefixAttackDamage1\",\"attack_damage_+%\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "attack_damage_+%",
+            "misc",
+            "supported-global-context",
+            {
+              "stats": [
+                "attackDamage"
+              ],
+              "kind": "INC"
+            }
+          ],
+          "members": 2,
+          "example": "[\"item\",\"JewelAttackDamage\",\"attack_damage_+%\",0]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "item",
+            "attack_maximum_added_cold_damage",
+            "item",
+            "supported-attack-pair-context",
+            null
+          ],
+          "members": 9,
+          "example": "[\"item\",\"AddedColdDamage1\",\"attack_maximum_added_cold_damage\",1]",
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        }
+      ]
+    },
+    "skillsAndSupports": {
+      "members": 251925,
+      "families": 3310,
+      "unresolvedFamilies": 2977,
+      "unresolvedExamples": [
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_area_of_effect_+%_final",
+              "sand_disk_base_number_of_disks_to_create"
+            ],
+            "{active_skill_area_of_effect_+%_final}% more Area of Effect\nSends out +{sand_disk_base_number_of_disks_to_create} Sand Disks"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gems/SkillGemGladiatorsProwess",
+            "gladiators_prowess",
+            "GladiatorsProwessPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_area_of_effect_+%_final"
+            ],
+            "{active_skill_area_of_effect_+%_final}% more Area of Effect"
+          ],
+          "members": 2440,
+          "example": [
+            "Metadata/Items/Gems/SkillGemBladeConduit",
+            "blade_conduit",
+            "BladeConduitPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_attack_speed_+%_final"
+            ],
+            "{active_skill_attack_speed_+%_final}% more Attack Speed"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemArmourPiercingRounds",
+            "armour_piercing_rounds",
+            "ArmourPiercingBoltsPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_all_damage_%_to_gain_as_chaos_vs_engulfed_enemies"
+            ],
+            "Gains {active_skill_base_all_damage_%_to_gain_as_chaos_vs_engulfed_enemies}% of damage as Chaos damage against targets that\nare Engulfed in Darkness"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemFireTrap",
+            "fire_trap",
+            "FireTrapPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_all_damage_%_to_gain_as_chaos"
+            ],
+            "Gains {active_skill_base_all_damage_%_to_gain_as_chaos}% of damage as Chaos damage"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gems/SkillGemShadowExtraction",
+            "shadow_extraction",
+            "ShadowExtractionPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_all_damage_%_to_gain_as_cold",
+              "active_skill_base_all_damage_%_to_gain_as_lightning"
+            ],
+            "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage\nGains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemClusterGrenade",
+            "cluster_grenade",
+            "ClusterGrenadePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_all_damage_%_to_gain_as_cold",
+              "active_skill_base_all_damage_%_to_gain_as_lightning"
+            ],
+            "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage\nGains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemFlashGrenade",
+            "flash_grenade",
+            "FlashGrenadePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_all_damage_%_to_gain_as_cold"
+            ],
+            "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gems/SkillGemGlacialLance",
+            "glacial_lance",
+            "GlacialLancePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_all_damage_%_to_gain_as_fire"
+            ],
+            "Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage"
+          ],
+          "members": 240,
+          "example": [
+            "Metadata/Items/Gem/SkillGemExplosiveSpear",
+            "explosive_spear",
+            "ExplosiveSpearPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_all_damage_%_to_gain_as_lightning"
+            ],
+            "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gem/SkillGemOilBarrage",
+            "oil_barrage",
+            "OilBarragePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_area_of_effect_radius"
+            ],
+            "+{active_skill_base_area_of_effect_radius/divide_by_ten_#dp_if_required} metres to explosion radius"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gems/SkillGemFreezingTrap",
+            "freezing_trap",
+            "FreezingTrapPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_area_of_effect_radius"
+            ],
+            "Cone length is {active_skill_base_area_of_effect_radius/divide_by_ten_#dp_if_required} metres"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemSoulExtraction",
+            "blight",
+            "SoulExtractionPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_area_of_effect_radius"
+            ],
+            "Disk radius is {active_skill_base_area_of_effect_radius/divide_by_ten_#dp_if_required} metres"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gems/SkillGemSandblast",
+            "sandblast",
+            "SandblastPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_physical_damage_%_to_convert_to_cold"
+            ],
+            "Converts {active_skill_base_physical_damage_%_to_convert_to_cold}% of Physical damage to Cold damage"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemWolfCrossSlash",
+            "wolf_cross_slash",
+            "WolfCrossSlashPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_physical_damage_%_to_convert_to_fire"
+            ],
+            "Converts {active_skill_base_physical_damage_%_to_convert_to_fire}% of Physical damage to Fire damage"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemDetonateDead",
+            "detonate_dead",
+            "DetonateDeadPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_physical_damage_%_to_gain_as_fire"
+            ],
+            ""
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gems/SkillGemSeismicCry",
+            "seismic_cry",
+            "SeismicCryPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_base_secondary_area_of_effect_radius"
+            ],
+            "+{active_skill_base_secondary_area_of_effect_radius/divide_by_ten_#dp_if_required} metres to eruption radius"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gems/SkillGemGrimPillars",
+            "grim_pillars",
+            "GrimPillarsPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_bleeding_effect_+%_final"
+            ],
+            "{active_skill_bleeding_effect_+%_final}% more Magnitude of Bleeding inflicted"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gems/SkillGemRapidAssault",
+            "rapid_assault",
+            "RapidAssaultPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_cast_speed_+%_final"
+            ],
+            "{active_skill_cast_speed_+%_final}% more Cast Speed"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemLightningWarp",
+            "lightning_warp",
+            "LightningWarpPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_chill_effect_+%_final"
+            ],
+            "{active_skill_chill_effect_+%_final}% more Magnitude of Chill inflicted"
+          ],
+          "members": 160,
+          "example": [
+            "Metadata/Items/Gems/SkillGemBitterDead",
+            "bitter_dead",
+            "BitterDeadPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_critical_strike_chance_+%_final"
+            ],
+            "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance"
+          ],
+          "members": 440,
+          "example": [
+            "Metadata/Items/Gem/SkillGemElementalSundering",
+            "elemental_sundering",
+            "ElementalSunderingPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_damage_+%_final_against_enemies_on_full_life"
+            ],
+            "{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemFlickerStrike",
+            "flicker_strike",
+            "FlickerStrikePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_damage_+%_final_against_heavy_stunned_enemies"
+            ],
+            "{active_skill_damage_+%_final_against_heavy_stunned_enemies}% more Damage against Heavy Stunned Enemies"
+          ],
+          "members": 160,
+          "example": [
+            "Metadata/Items/Gem/SkillGemPerfectStrike",
+            "perfect_strike",
+            "PerfectStrikePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_damage_+%_final_vs_immobilised_enemies"
+            ],
+            "+{active_skill_damage_+%_final_vs_immobilised_enemies}% more damage against Immobilised enemies"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemRepulsion",
+            "repulsion_shockwave",
+            "CurseOfRepulsionShockwavePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_damage_+%_final",
+              "active_skill_quality_duration_+%_final"
+            ],
+            "{active_skill_quality_duration_+%_final/negate}% less Skill Effect Duration\nDeals {active_skill_damage_+%_final/negate}% less damage"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gems/SkillGemEmberFusillade",
+            "ember_fusillade",
+            "EmberFusilladePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_damage_+%_final",
+              "perfect_timing_window_ms_+%"
+            ],
+            "Deals {active_skill_damage_+%_final}% more damage\nSkills have a {perfect_timing_window_ms_+%}% longer Perfect Timing window"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gem/SkillGemSnipe",
+            "snipe",
+            "SnipePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_damage_+%_final"
+            ],
+            "Deals {active_skill_damage_+%_final}% more damage"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemRainOfArrows",
+            "rain_of_arrows_new",
+            "RainOfArrowsPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_fire_damage_+%_final",
+              "living_bomb_damage_threshold_%_of_ailment_threshold"
+            ],
+            "Deals {active_skill_fire_damage_+%_final}% more Fire Damage\nExplodes after enemy is dealt damage equal to {living_bomb_damage_threshold_%_of_ailment_threshold}% of its Ailment Threshold"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemLivingBombPlayer",
+            "living_bomb_player",
+            "LivingBombPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_fire_damage_+%_final"
+            ],
+            "Deals {active_skill_fire_damage_+%_final}% more Fire Damage"
+          ],
+          "members": 520,
+          "example": [
+            "Metadata/Items/Gems/SkillGemFlameWall",
+            "flame_wall",
+            "FlameWallPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_freeze_duration_+%_final"
+            ],
+            "{active_skill_freeze_duration_+%_final}% more Freeze Duration on Enemies"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemHailstormRounds",
+            "hailstorm_rounds",
+            "HailstormRoundsPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_hit_damage_freeze_multiplier_+%_final"
+            ],
+            "{active_skill_hit_damage_freeze_multiplier_+%_final}% more Freeze Buildup"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemIceShards",
+            "ice_shards",
+            "IceShardsPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_hit_damage_stun_multiplier_+%_final"
+            ],
+            "{active_skill_hit_damage_stun_multiplier_+%_final}% more Stun buildup"
+          ],
+          "members": 160,
+          "example": [
+            "Metadata/Items/Gems/SkillGemEngage",
+            "engage",
+            "EngagePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_hundred_times_generates_glory_per_shock"
+            ],
+            "This Skill generates {active_skill_hundred_times_generates_glory_per_shock/divide_by_one_hundred_#dp_if_required} Glory when you Shock a target"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemShockAndAwe",
+            "shock_and_awe",
+            "ShockAndAwePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_ignite_effect_+%_final"
+            ],
+            "{active_skill_ignite_effect_+%_final}% more Ignite Magnitude"
+          ],
+          "members": 160,
+          "example": [
+            "Metadata/Items/Gem/SkillGemDetonatingArrow",
+            "detonating_arrow",
+            "DetonatingArrowPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_impale_magnitude_+%_final"
+            ],
+            "{active_skill_impale_magnitude_+%_final}% more Impale Magnitude"
+          ],
+          "members": 200,
+          "example": [
+            "Metadata/Items/Gem/SkillGemBonestorm",
+            "bonestorm",
+            "BonestormPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_lightning_damage_+%_final"
+            ],
+            "{active_skill_lightning_damage_+%_final}% more Lightning Damage"
+          ],
+          "members": 160,
+          "example": [
+            "Metadata/Items/Gem/SkillGemMagneticSalvo",
+            "magnetic_salvo",
+            "MagneticSalvoPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_minion_attack_speed_+%_final"
+            ],
+            ""
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gems/SkillGemSummonBeast",
+            "summon_beast",
+            "SummonBeastPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_minion_attack_speed_+%_final"
+            ],
+            "{active_skill_minion_attack_speed_+%_final}% more Minion Attack Speed"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemUnearth",
+            "unearth",
+            "UnearthPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_minion_damage_+%_final"
+            ],
+            "Minions deal {active_skill_minion_damage_+%_final}% more damage"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemRagingSpirits",
+            "raging_spirits",
+            "RagingSpiritsPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_minion_life_+%_final"
+            ],
+            "Minions have {active_skill_minion_life_+%_final}% more Maximum Life"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemSkeletalBrute",
+            "summon_skeleton_brute",
+            "SummonSkeletalBrutesPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_physical_damage_+%_final"
+            ],
+            "Deals {active_skill_physical_damage_+%_final}% more Physical damage"
+          ],
+          "members": 360,
+          "example": [
+            "Metadata/Items/Gems/SkillGemArmourBreaker",
+            "armour_breaker",
+            "ArmourBreakerPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_projectile_damage_+%_final_for_each_remaining_chain"
+            ],
+            "Projectiles deal {active_skill_projectile_damage_+%_final_for_each_remaining_chain}% more Damage with Hits for each remaining Chain"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gems/SkillGemArc",
+            "projectile_arc",
+            "ArcPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_quality_duration_+%_final"
+            ],
+            "{active_skill_quality_duration_+%_final}% more Skill Effect Duration"
+          ],
+          "members": 400,
+          "example": [
+            "Metadata/Items/Gem/SkillGemBarkskin",
+            "barkskin",
+            "BarkskinPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "active_skill_reload_speed_+%_final"
+            ],
+            "{active_skill_reload_speed_+%_final}% more Reload speed"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemFragmentationRounds",
+            "fragmentation_rounds_ammo",
+            "FragmentationRoundsAmmoPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "additional_infusion_gain_chance_%"
+            ],
+            "{additional_infusion_gain_chance_%}% chance to gain an additional Infusion"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemPoweredByVerisium",
+            "powered_by_verisium",
+            "PoweredByVerisiumPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "alchemists_boon_attack_speed_granted_+%_during_life_flask",
+              "alchemists_boon_cast_speed_granted_+%_during_mana_flask"
+            ],
+            "Grants {alchemists_boon_attack_speed_granted_+%_during_life_flask}% increased Attack speed during any Life Flask Effect\nGrants {alchemists_boon_cast_speed_granted_+%_during_mana_flask}% increased cast speed during any Mana Flask Effect"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemAlchemistsBoon",
+            "alchemists_boon",
+            "AlchemistsBoonPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "animus_exchange_gain_%_maximum_life_spent_as_ward"
+            ],
+            "Gain Runic Ward equal to {animus_exchange_gain_%_maximum_life_spent_as_ward}% of Sacrificed Life"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemAnimusExchange",
+            "animus_exchange",
+            "AnimusExchangePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "anvil_physical_damage_%_as_fire_if_ignited"
+            ],
+            ""
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemMoltenForge",
+            "molten_forge",
+            "MoltenForgeAnvilPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "anvil_physical_damage_%_as_fire_if_ignited"
+            ],
+            "Gains {anvil_physical_damage_%_as_fire_if_ignited}% of Physical Damage as Extra Fire Damage while the Anvil is Ignited"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemMoltenForge",
+            "molten_forge",
+            "MoltenForgeShockwavePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "apply_ruptured_bleeding_as_%_of_physical_damage_dealt"
+            ],
+            "Hitting a Bleeding target Ruptures Bleeding equal to {apply_ruptured_bleeding_as_%_of_physical_damage_dealt}% of Physical Hit damage dealt"
+          ],
+          "members": 120,
+          "example": [
+            "Metadata/Items/Gems/SkillGemHaemorrhage",
+            "haemorrhage",
+            "HaemorrhagePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        }
+      ]
+    }
+  },
+  "analyticalEvidence": {
+    "passed": true,
+    "sourceBackedFamilies": [
+      {
+        "family": "equipment.local-weapon.cold",
+        "test": "pinned local cold and lightning rolls produce independent weapon ranges"
+      },
+      {
+        "family": "equipment.local-weapon.lightning",
+        "test": "pinned local cold and lightning rolls produce independent weapon ranges"
+      },
+      {
+        "family": "equipment.quality",
+        "test": "pinned weapon physical range receives quality once"
+      },
+      {
+        "family": "passives.weapon-scope",
+        "test": "pinned bow passive applies only to the matching attack context"
+      },
+      {
+        "family": "resources.spirit-local",
+        "test": "pinned sceptre local Spirit roll scales the base only"
+      }
+    ],
+    "reservationNote": "Support reservation arithmetic is tested analytically. Source applicability remains unverified."
+  },
+  "completionGateIds": [
+    "item-and-passive-coverage",
+    "skill-support-spirit-coverage",
+    "mixed-build-coverage",
+    "legality-and-dependency-closure",
+    "consumer-source-correctness"
+  ],
+  "openCompletionGates": [
+    {
+      "id": "item-and-passive-coverage",
+      "gate": "Structured item and passive interpretation",
+      "completionCriterion": "All ordinary source families have implemented mappings and verified applicability.",
+      "evidence": {
+        "componentCounts": {
+          "supported-global-context": 530,
+          "other-actor": 289,
+          "supported-local-context": 557,
+          "deferred-stun-threshold": 51,
+          "unreviewed": 1051,
+          "outside-requested-metrics": 220,
+          "supported-attack-pair-context": 72,
+          "supported-gem-context": 81,
+          "deferred-recovery-or-routing": 66,
+          "supported-local-critical-main-hand-context": 6,
+          "deferred-damage-mechanic": 74,
+          "supported-bow-context": 6,
+          "outside-character-domain": 2732,
+          "deferred-mechanic": 287,
+          "unreviewed-tree-line": 3778,
+          "supported-text-context": 1278,
+          "deferred-recovery": 236,
+          "missing-mastery-effect-data": 435,
+          "deferred-penetration": 65,
+          "supported-attribute-choice-context": 305,
+          "supported-weapon-class-context": 37,
+          "supported-attack-area-context": 24,
+          "supported-delivery-context": 69,
+          "supported-weapon-hands-context": 34
+        },
+        "unresolvedFamilies": 2232,
+        "problems": [
+          {
+            "key": [
+              "item",
+              "accuracy_rating_+%",
+              "assassin_coin",
+              "supported-global-context",
+              {
+                "stats": [
+                  "accuracy"
+                ],
+                "kind": "INC"
+              }
+            ],
+            "members": 2,
+            "example": "[\"item\",\"AssassinCoinPrefixIncreasedAccuracyPercent1\",\"accuracy_rating_+%\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "accuracy_rating_+%",
+              "misc",
+              "supported-global-context",
+              {
+                "stats": [
+                  "accuracy"
+                ],
+                "kind": "INC"
+              }
+            ],
+            "members": 2,
+            "example": "[\"item\",\"JewelAccuracy\",\"accuracy_rating_+%\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "accuracy_rating",
+              "item",
+              "supported-global-context",
+              {
+                "stats": [
+                  "accuracy"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 12,
+            "example": "[\"item\",\"IncreasedAccuracy1\",\"accuracy_rating\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "add_%_maximum_energy_shield_to_ailment_threshold",
+              "misc",
+              "unreviewed",
+              null
+            ],
+            "members": 2,
+            "example": "[\"item\",\"JewelAilmentThresholdfromEnergyShield\",\"add_%_maximum_energy_shield_to_ailment_threshold\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "add_%_maximum_energy_shield_to_stun_threshold",
+              "misc",
+              "unreviewed",
+              null
+            ],
+            "members": 2,
+            "example": "[\"item\",\"JewelStunThresholdfromEnergyShield\",\"add_%_maximum_energy_shield_to_stun_threshold\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_all_attributes",
+              "item",
+              "supported-global-context",
+              {
+                "stats": [
+                  "strength",
+                  "dexterity",
+                  "intelligence"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 9,
+            "example": "[\"item\",\"AllAttributes1\",\"additional_all_attributes\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_block_%",
+              "assassin_coin",
+              "unreviewed",
+              null
+            ],
+            "members": 1,
+            "example": "[\"item\",\"AssassinCoinWeaponMasteryConsideration1\",\"additional_block_%\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_combo_gain_chance_%",
+              "assassin_coin",
+              "unreviewed",
+              null
+            ],
+            "members": 1,
+            "example": "[\"item\",\"AssassinCoinMartialAdept1\",\"additional_combo_gain_chance_%\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_dexterity",
+              "assassin_coin",
+              "supported-global-context",
+              {
+                "stats": [
+                  "dexterity"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 2,
+            "example": "[\"item\",\"AssassinCoinPrefixDexterity1\",\"additional_dexterity\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_dexterity",
+              "item",
+              "supported-global-context",
+              {
+                "stats": [
+                  "dexterity"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 9,
+            "example": "[\"item\",\"Dexterity1\",\"additional_dexterity\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_intelligence",
+              "assassin_coin",
+              "supported-global-context",
+              {
+                "stats": [
+                  "intelligence"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 2,
+            "example": "[\"item\",\"AssassinCoinPrefixIntelligence1\",\"additional_intelligence\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_intelligence",
+              "item",
+              "supported-global-context",
+              {
+                "stats": [
+                  "intelligence"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 9,
+            "example": "[\"item\",\"Intelligence1\",\"additional_intelligence\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_maximum_all_elemental_resistances_%",
+              "item",
+              "supported-global-context",
+              {
+                "stats": [
+                  "fireMaximumResistance",
+                  "coldMaximumResistance",
+                  "lightningMaximumResistance"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 2,
+            "example": "[\"item\",\"MaximumElementalResistance1\",\"additional_maximum_all_elemental_resistances_%\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_maximum_all_resistances_%",
+              "assassin_coin",
+              "supported-global-context",
+              {
+                "stats": [
+                  "fireMaximumResistance",
+                  "coldMaximumResistance",
+                  "lightningMaximumResistance",
+                  "chaosMaximumResistance"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 1,
+            "example": "[\"item\",\"AssassinCoinForgedInFlame1\",\"additional_maximum_all_resistances_%\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_maximum_block_%",
+              "assassin_coin",
+              "unreviewed",
+              null
+            ],
+            "members": 1,
+            "example": "[\"item\",\"AssassinCoinTurtleCharm1\",\"additional_maximum_block_%\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_maximum_infusion_stacks",
+              "item",
+              "unreviewed",
+              null
+            ],
+            "members": 2,
+            "example": "[\"item\",\"MaximumInfusions1\",\"additional_maximum_infusion_stacks\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_strength",
+              "assassin_coin",
+              "supported-global-context",
+              {
+                "stats": [
+                  "strength"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 2,
+            "example": "[\"item\",\"AssassinCoinPrefixStrength1\",\"additional_strength\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "additional_strength",
+              "item",
+              "supported-global-context",
+              {
+                "stats": [
+                  "strength"
+                ],
+                "kind": "BASE"
+              }
+            ],
+            "members": 9,
+            "example": "[\"item\",\"Strength1\",\"additional_strength\",0]",
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "ailment_chance_+%",
+              "assassin_coin",
+              "unreviewed",
+              null
+            ],
+            "members": 1,
+            "example": "[\"item\",\"AssassinCoinUnboundAvatar2\",\"ailment_chance_+%\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          },
+          {
+            "key": [
+              "item",
+              "ailment_chance_+%",
+              "misc",
+              "unreviewed",
+              null
+            ],
+            "members": 2,
+            "example": "[\"item\",\"JewelAilmentChance\",\"ailment_chance_+%\",0]",
+            "problems": [
+              "Unmapped source semantics"
+            ]
+          }
+        ],
+        "limitations": [
+          "Context categories require actual item, roll, scope and selected skill checks. Local identity patterns are inventory candidates. Unreviewed records remain open.",
+          "Tree text recognition does not establish numerical correctness or selected variant effects."
+        ]
+      }
+    },
+    {
+      "id": "skill-support-spirit-coverage",
+      "gate": "Skill, support and Spirit interpretation",
+      "completionCriterion": "All ordinary skill, support and Spirit families have complete mappings and verified applicability.",
+      "evidence": {
+        "totals": {
+          "support": {
+            "rows": 4869,
+            "missingSourceFields": 3706,
+            "support": {
+              "no-lines": 511,
+              "all-reviewed": 16,
+              "partly-reviewed": 46,
+              "none-reviewed": 4296,
+              "linesWithoutIdentity": 0
+            }
+          },
+          "active": {
+            "rows": 40102,
+            "missingSourceFields": 17684,
+            "active": {
+              "profiles": 31345,
+              "hitClean": 1144,
+              "dpsClean": 200,
+              "hitCleanWithSourceFields": 1000,
+              "dpsCleanWithSourceFields": 160
+            }
+          },
+          "spirit": {
+            "rows": 3616,
+            "missingSourceFields": 3048,
+            "spirit": {
+              "explicit": 568,
+              "explicitZero": 0,
+              "missing": 3048,
+              "unresolved": 3049
+            }
+          }
+        },
+        "distinctCoverage": {
+          "support.all": {
+            "gems": 717,
+            "definitions": 816,
+            "statSets": 826
+          },
+          "active.all": {
+            "gems": 632,
+            "definitions": 776,
+            "statSets": 1043
+          },
+          "spirit.all": {
+            "gems": 49,
+            "definitions": 103,
+            "statSets": 104
+          },
+          "active.hitCleanWithSourceFields": {
+            "gems": 21,
+            "definitions": 21,
+            "statSets": 27
+          },
+          "active.dpsCleanWithSourceFields": {
+            "gems": 4,
+            "definitions": 4,
+            "statSets": 4
+          },
+          "spirit.explicit": {
+            "gems": 21,
+            "definitions": 21,
+            "statSets": 21
+          },
+          "support.allReviewed": {
+            "gems": 14,
+            "definitions": 14,
+            "statSets": 14
+          }
+        },
+        "componentCounts": {
+          "unreviewed": 151430,
+          "no-explicit-spirit-cost": 45187,
+          "quality-outside-hit-and-reservation": 4440,
+          "delivery-context": 15489,
+          "deferred-conversion-candidate": 10734,
+          "reviewed-support-line": 76,
+          "alternate-quality-unresolved": 19440,
+          "explicit-spirit-cost": 3400,
+          "profile-hit-context": 1729
+        },
+        "unreviewedSupportSourceIds": 927,
+        "unresolvedFamilies": 2977,
+        "problems": [
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_area_of_effect_+%_final",
+                "sand_disk_base_number_of_disks_to_create"
+              ],
+              "{active_skill_area_of_effect_+%_final}% more Area of Effect\nSends out +{sand_disk_base_number_of_disks_to_create} Sand Disks"
+            ],
+            "members": 120,
+            "example": [
+              "Metadata/Items/Gems/SkillGemGladiatorsProwess",
+              "gladiators_prowess",
+              "GladiatorsProwessPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_area_of_effect_+%_final"
+              ],
+              "{active_skill_area_of_effect_+%_final}% more Area of Effect"
+            ],
+            "members": 2440,
+            "example": [
+              "Metadata/Items/Gems/SkillGemBladeConduit",
+              "blade_conduit",
+              "BladeConduitPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_attack_speed_+%_final"
+              ],
+              "{active_skill_attack_speed_+%_final}% more Attack Speed"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gem/SkillGemArmourPiercingRounds",
+              "armour_piercing_rounds",
+              "ArmourPiercingBoltsPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_all_damage_%_to_gain_as_chaos_vs_engulfed_enemies"
+              ],
+              "Gains {active_skill_base_all_damage_%_to_gain_as_chaos_vs_engulfed_enemies}% of damage as Chaos damage against targets that\nare Engulfed in Darkness"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gems/SkillGemFireTrap",
+              "fire_trap",
+              "FireTrapPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_all_damage_%_to_gain_as_chaos"
+              ],
+              "Gains {active_skill_base_all_damage_%_to_gain_as_chaos}% of damage as Chaos damage"
+            ],
+            "members": 120,
+            "example": [
+              "Metadata/Items/Gems/SkillGemShadowExtraction",
+              "shadow_extraction",
+              "ShadowExtractionPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_all_damage_%_to_gain_as_cold",
+                "active_skill_base_all_damage_%_to_gain_as_lightning"
+              ],
+              "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage\nGains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gem/SkillGemClusterGrenade",
+              "cluster_grenade",
+              "ClusterGrenadePlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_all_damage_%_to_gain_as_cold",
+                "active_skill_base_all_damage_%_to_gain_as_lightning"
+              ],
+              "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage\nGains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gem/SkillGemFlashGrenade",
+              "flash_grenade",
+              "FlashGrenadePlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_all_damage_%_to_gain_as_cold"
+              ],
+              "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gems/SkillGemGlacialLance",
+              "glacial_lance",
+              "GlacialLancePlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_all_damage_%_to_gain_as_fire"
+              ],
+              "Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage"
+            ],
+            "members": 240,
+            "example": [
+              "Metadata/Items/Gem/SkillGemExplosiveSpear",
+              "explosive_spear",
+              "ExplosiveSpearPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_all_damage_%_to_gain_as_lightning"
+              ],
+              "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
+            ],
+            "members": 120,
+            "example": [
+              "Metadata/Items/Gem/SkillGemOilBarrage",
+              "oil_barrage",
+              "OilBarragePlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_area_of_effect_radius"
+              ],
+              "+{active_skill_base_area_of_effect_radius/divide_by_ten_#dp_if_required} metres to explosion radius"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gems/SkillGemFreezingTrap",
+              "freezing_trap",
+              "FreezingTrapPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_area_of_effect_radius"
+              ],
+              "Cone length is {active_skill_base_area_of_effect_radius/divide_by_ten_#dp_if_required} metres"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gems/SkillGemSoulExtraction",
+              "blight",
+              "SoulExtractionPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_area_of_effect_radius"
+              ],
+              "Disk radius is {active_skill_base_area_of_effect_radius/divide_by_ten_#dp_if_required} metres"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gems/SkillGemSandblast",
+              "sandblast",
+              "SandblastPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_physical_damage_%_to_convert_to_cold"
+              ],
+              "Converts {active_skill_base_physical_damage_%_to_convert_to_cold}% of Physical damage to Cold damage"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gem/SkillGemWolfCrossSlash",
+              "wolf_cross_slash",
+              "WolfCrossSlashPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_physical_damage_%_to_convert_to_fire"
+              ],
+              "Converts {active_skill_base_physical_damage_%_to_convert_to_fire}% of Physical damage to Fire damage"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gems/SkillGemDetonateDead",
+              "detonate_dead",
+              "DetonateDeadPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_physical_damage_%_to_gain_as_fire"
+              ],
+              ""
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gems/SkillGemSeismicCry",
+              "seismic_cry",
+              "SeismicCryPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_base_secondary_area_of_effect_radius"
+              ],
+              "+{active_skill_base_secondary_area_of_effect_radius/divide_by_ten_#dp_if_required} metres to eruption radius"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gems/SkillGemGrimPillars",
+              "grim_pillars",
+              "GrimPillarsPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_bleeding_effect_+%_final"
+              ],
+              "{active_skill_bleeding_effect_+%_final}% more Magnitude of Bleeding inflicted"
+            ],
+            "members": 120,
+            "example": [
+              "Metadata/Items/Gems/SkillGemRapidAssault",
+              "rapid_assault",
+              "RapidAssaultPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_cast_speed_+%_final"
+              ],
+              "{active_skill_cast_speed_+%_final}% more Cast Speed"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gems/SkillGemLightningWarp",
+              "lightning_warp",
+              "LightningWarpPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_chill_effect_+%_final"
+              ],
+              "{active_skill_chill_effect_+%_final}% more Magnitude of Chill inflicted"
+            ],
+            "members": 160,
+            "example": [
+              "Metadata/Items/Gems/SkillGemBitterDead",
+              "bitter_dead",
+              "BitterDeadPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed-build-coverage",
+      "gate": "Mixed-build numerical evidence",
+      "completionCriterion": "Recomputed captures match and every required family has eligible, source-backed numeric evidence.",
+      "evidence": {
+        "builds": 92,
+        "counts": {
+          "match": 1806,
+          "mismatch": 2
+        },
+        "dispositions": {
+          "positive": 44,
+          "unsupported-persistent-offence": 45,
+          "illegal-attribute-requirement": 3
+        },
+        "failures": [
+          {
+            "id": "phase33-mixed-v6-03",
+            "metric": "average damage",
+            "authoritative": false,
+            "disposition": "unsupported-persistent-offence"
+          },
+          {
+            "id": "phase33-mixed-v6-03",
+            "metric": "dps",
+            "authoritative": false,
+            "disposition": "unsupported-persistent-offence"
+          }
+        ],
+        "recomputationPassed": false,
+        "missingEvidence": [
+          "Missing numeric family: equipment.local-weapon.chaos",
+          "Missing numeric family: resources.spirit-support"
+        ],
+        "candidateProblems": [],
+        "quality": {
+          "cases": 12,
+          "recomputationPassed": true,
+          "wholeSkillAuthoritative": 0,
+          "note": "Rate and critical comparisons are intermediate evidence for these deferred whole-skill mechanics."
+        }
+      }
+    },
+    {
+      "id": "consumer-source-correctness",
+      "gate": "Consumer and source correctness",
+      "completionCriterion": "Every audited consumer has executed integration and browser evidence for positive and negative outcomes.",
+      "evidence": {
+        "audit": "calculation-engine/poe2/validation/CONSUMER-AUDIT.md",
+        "evaluationTestsPassed": true,
+        "browserPassed": true,
+        "browserEvidence": {
+          "doctorApproved": 0
+        },
+        "problems": [
+          "Doctor browser scenario has no approved upgrade."
+        ]
+      }
+    }
+  ]
+}

@@ -154,8 +154,11 @@ try {
   const mainHand = page.locator('.poe2-equipment-slot').filter({ hasText: 'Main Hand' });
   await mainHand.getByRole('button', { name: 'Change item' }).click();
   await page.getByRole('searchbox', { name: 'Search items' }).fill('Smithing Hammer');
-  await page.getByRole('button', { name: /Smithing Hammer Normal/ }).first().click();
-  await page.locator('.poe2-weapon-summary').getByText('Smithing Hammer', { exact: true }).waitFor();
+  const unavailableHammer = page.getByRole('button', { name: /Smithing Hammer Normal/ }).first();
+  await unavailableHammer.waitFor();
+  assert.equal(await unavailableHammer.isDisabled(), true, 'Unresolved requirements must prevent equipping');
+  await page.keyboard.press('Escape');
+  await page.locator('.poe2-weapon-summary').getByText('Ash Crusher', { exact: true }).waitFor();
   await button('Remove Ring 1').click();
   await button('Skills').click();
   await page.getByRole('spinbutton', { name: 'Calculated part (PoB index)' }).fill('2');
@@ -184,8 +187,8 @@ try {
   assert.equal(reimported.tree.variantSelections['57008'], variantEffect);
   assert.deepEqual(reimported.tree.nodeWeaponSets['42045'], [1]);
   assert.deepEqual(reimported.tree.nodeWeaponSets['26926'], [2]);
-  assert.equal(reimported.weaponSets['1']['main-hand'].baseType, 'Smithing Hammer');
-  assert.equal(reimported.weaponSets['1']['main-hand'].rarity, 'Normal');
+  assert.equal(reimported.weaponSets['1']['main-hand'].baseType, 'Wooden Club');
+  assert.equal(reimported.weaponSets['1']['main-hand'].name, 'Ash Crusher');
   assert.equal(reimported.weaponSets['2']['main-hand'].baseType, 'Smithing Hammer');
   assert.equal(reimported.equipment?.['ring-one'], undefined);
   const selected = reimported.poe2Skills.find(row => row.selected);

@@ -209,7 +209,7 @@ export function evaluatePoe2Phase4Eligibility(
       const identity = result.skillIdentity;
       const profile = identity?.mechanicProfile;
       if (!context?.skillId || !context.skillDefinitionId || !context.statSetId ||
-          !Number.isInteger(context.skillPart) || !context.supportIds || !identity || !profile) {
+          !Number.isInteger(context.skillPart) || context.skillPart! < 1 || !context.supportIds || !identity || !profile) {
         if (!identity && context?.supportIds) rejected = true;
         reasons.push('Exact source-backed skill profile and support identity are required.');
       } else {
@@ -219,6 +219,10 @@ export function evaluatePoe2Phase4Eligibility(
             profile.definitionId !== identity.skillDefinitionId || profile.statSetId !== identity.statSetId) {
           rejected = true;
           reasons.push('Calculated skill profile or support identity does not match the requested context.');
+        }
+        if (new Set(context.supportIds).size !== context.supportIds.length) {
+          rejected = true;
+          reasons.push('Selected support identities must be unique.');
         }
         if (!identity.supportMechanicsVerified) reasons.push('Selected support mechanics are not verified.');
         reasons.push(...profile.hitReasons);

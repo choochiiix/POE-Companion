@@ -14,6 +14,14 @@ test('reviewed support effects require matching source identity, text and signed
   assert.equal(reviewedSupportLine({ ...lines[0], valuesById: { [lines[0].sourceIds[0]]: 15 } }), false);
 });
 
+test('unconditional typed support damage is recognized by source meaning', () => {
+  const id = 'support_example_fire_damage_+%_final';
+  const line = { sourceIds: [id], valuesById: { [id]: 20 }, text: 'Supported Skills deal 20% more Fire Damage' };
+  assert.equal(reviewedSupportLine(line), true);
+  assert.equal(reviewedSupportLine({ ...line, text: line.text + ' while moving' }), false);
+  assert.equal(reviewedSupportLine({ ...line, text: 'Supported Skills deal 20% more Cold Damage' }), false);
+});
+
 const characterData = {
   game: 'poe2',
   classes: [{
@@ -515,6 +523,69 @@ test('active skill quality is explicit and unsupported nonzero quality remains d
   assert.ok(!evaluate(0).sources.some(source => source.unsupported?.some(text => text.includes('quality'))));
 });
 
+test('normal quality only bypasses diagnostics for source-proven hit-independent effects', () => {
+  const set = { id: 'hit', qualityLines: [{ sourceIds: ['active_skill_base_area_of_effect_radius'] }],
+    levels: [{ level: 1, damage: { fire: { min: 1, max: 2 } } }] };
+  const data = { skills: { gems: [{ id: 'hit', kind: 'active', skillDefinitions: [{ id: 'hit-grant', primary: true,
+    types: ['Spell'], castTimeMs: 1000, statSets: [set] }] }] } };
+  const hasQualityIssue = () => adaptPoe2Build({ poe2Skills: [{ skillId: 'hit', level: 1,
+    selected: true, quality: 10 }] }, data).sources.some(source =>
+      source.unsupported?.some(text => text.includes('quality effects')));
+  assert.equal(hasQualityIssue(), false);
+  set.qualityLines[0]!.sourceIds = ['active_skill_cast_speed_+%_final'];
+  assert.equal(hasQualityIssue(), true);
+});
+
+test('normal quality speed uses source thousandths and truncates before applying', () => {
+  const id = 'active_skill_cast_speed_+%_final';
+  const data = { skills: { gems: [{ id: 'spell', skillDefinitions: [{ id: 'spell-def', primary: true,
+    types: ['Spell', 'Hit'], castTimeMs: 1000, statSets: [{ id: 'set',
+      qualityLines: [{ text: `{${id}}% more Cast Speed`, sourceIds: [id], valuesById: { [id]: 500 } }],
+      levels: [{ level: 1, damage: { fire: { min: 1, max: 2 } } }] }] }] }] } };
+  const qualityMod = (quality: number) => adaptPoe2Build({ poe2Skills: [
+    { skillId: 'spell', level: 1, quality, selected: true },
+  ] }, data).sources.find(source => source.id === 'quality:spell')?.modifiers[0];
+  assert.equal(qualityMod(3)?.value, 1);
+  assert.equal(qualityMod(20)?.value, 10);
+  assert.equal(qualityMod(20)?.kind, 'MORE');
+  assert.equal(qualityMod(20)?.stat, 'castSpeed');
+  assert.equal(qualityMod(20)?.skillId, 'spell');
+});
+
+test('enabled persistent offensive effects block offence even when another group is selected', () => {
+  const skills = { gems: [
+    { id: 'attack', gemType: 'active', skillDefinitions: [{ id: 'attack-def', primary: true,
+      types: ['Spell', 'Hit'], castTimeMs: 1000, statSets: [{ id: 'hit-set',
+        levels: [{ level: 1, damage: { fire: { min: 1, max: 2 } } }] }] }] },
+    { id: 'buff', gemType: 'spirit', skillDefinitions: [{ id: 'buff-def', primary: true,
+      types: ['Persistent', 'HasReservation'], statSets: [{ id: 'buff-set',
+        staticLines: [{ text: 'Spells gain 4% of Damage as extra Lightning Damage',
+          sourceIds: ['gain_damage_as_extra_lightning'] }], levels: [{ level: 1 }] }] }] },
+  ] };
+  const evaluate = (enabled: boolean, weaponSet = 1) => adaptPoe2Build({ poe2Skills: [
+    { skillId: 'attack', level: 1, quality: 0, selected: true },
+    { skillId: 'buff', level: 1, quality: 0, enabled, weaponSet },
+  ] }, { skills }).sources.some(source => source.unsupportedIssues?.some(issue =>
+    issue.domains.includes('offence') && issue.effect.includes('Persistent skill')));
+  assert.equal(evaluate(true), true);
+  assert.equal(evaluate(false), false);
+  assert.equal(evaluate(true, 2), false);
+});
+
+test('persistent defensive effects retain their affected domains', () => {
+  const skills = { gems: [
+    { id: 'buff', gemType: 'spirit', skillDefinitions: [{ id: 'buff-def', primary: true,
+      types: ['Persistent'], statSets: [{ id: 'buff-set',
+        staticLines: [{ text: 'You have 20% increased Armour', sourceIds: ['base_armour_+%'] }],
+        levels: [{ level: 1 }] }] }] },
+  ] };
+  const input = adaptPoe2Build({ poe2Skills: [
+    { skillId: 'buff', level: 1, quality: 0, enabled: true },
+  ] }, { skills });
+  assert.ok(input.sources.some(source => source.unsupportedIssues?.some(issue =>
+    issue.domains.includes('armour') && !issue.domains.includes('offence'))));
+});
+
 test('a source-described series of strikes does not appear as complete offence', () => {
   const data = { skills: { gems: [{ id: 'multi', kind: 'active', skillDefinitions: [{ id: 'multi-grant', primary: true,
     description: 'Advance while hitting enemies around you with a series of spinning Strikes.',
@@ -543,6 +614,24 @@ test('weapon-local damage rolls affect only the weapon profile and are not globa
   assert.deepEqual(input.skill?.weaponDamage?.physical, { min: 18, max: 36 });
   assert.equal(input.sources.flatMap(source => source.modifiers)
     .some(modifier => modifier.stat === 'damage' || modifier.stat === 'physicalDamage' && modifier.kind === 'INC'), false);
+});
+
+test('ordinary item quality reaches the selected weapon and rolled properties only once', () => {
+  const build = {
+    weaponSets: { '1': { 'main-hand': {
+      quality: 20,
+      weapon: { physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000 },
+      explicit: ['20% increased Physical Damage'],
+    } } },
+    poe2Skills: [{ id: 'strike', selected: true, kind: 'attack', baseTime: 1,
+      calculation: { damageEffectiveness: 1, damage: {}, kind: 'attack' } }],
+  };
+  assert.deepEqual(adaptPoe2Build(build).skill?.weaponDamage?.physical, { min: 14, max: 29 });
+  const rolled = { ...build, weaponSets: { '1': { 'main-hand': {
+    quality: 20, weapon: { physicalDamageMin: 14, physicalDamageMax: 29, attackTimeMs: 1000, alreadyRolled: true },
+    explicit: ['20% increased Physical Damage'],
+  } } } };
+  assert.deepEqual(adaptPoe2Build(rolled).skill?.weaponDamage?.physical, { min: 14, max: 29 });
 });
 
 test('weapon sets, structured local rolls and explicitly rolled properties remain isolated', () => {
@@ -918,6 +1007,67 @@ test('unlinked spell physical damage remains unresolved', () => {
   const parsed = parsePoe2StatLine('15% reduced [Spell] [Physical] Damage', 'node');
   assert.deepEqual(parsed, []);
   assert.deepEqual(parsePoe2StatLine('15% increased Spell Physical Damage while moving', 'node'), []);
+});
+
+test('structured composite attack ranges retain independent components', () => {
+  const sources = adaptPoe2Build({ equipment: { ring: { explicitMods: [{ stats: [
+    { id: 'attack_minimum_added_fire_damage', value: 2 },
+    { id: 'attack_maximum_added_fire_damage', value: 7 },
+    { id: 'attack_minimum_added_cold_damage', value: 1 },
+    { id: 'attack_maximum_added_cold_damage', value: 4 },
+    { id: 'additional_strength', value: 9 },
+  ] }] } } }).sources;
+  const mods = sources.flatMap(source => source.modifiers);
+  assert.deepEqual(mods.filter(mod => mod.damageRange).map(mod => [mod.stat, mod.skillKind, mod.damageRange]),
+    [['fireDamage', 'attack', { min: 2, max: 7 }], ['coldDamage', 'attack', { min: 1, max: 4 }]]);
+  assert.ok(mods.some(mod => mod.stat === 'strength' && mod.value === 9));
+  assert.ok(sources.filter(source => source.kind === 'equipment').every(source => !source.unsupported?.length));
+});
+
+test('passive class overrides use the normalized character identity', () => {
+  const data = {
+    characters: { classes: [{ name: 'Warrior' }] },
+    tree: { nodes: { p: { id: 'p', stats: ['+5 to Dexterity'] } },
+      classNodeOverrides: { Warrior: { p: { stats: ['+5 to Strength'] } } } },
+  };
+  const source = adaptPoe2Build({ tree: { allocatedNodeIds: ['p'] } }, data)
+    .sources.find(row => row.id === 'passive:p');
+  assert.deepEqual(source?.modifiers.map(mod => [mod.stat, mod.value]), [['strength', 5]]);
+});
+
+test('weapon-handed passive damage uses the active weapon base and selected attack', () => {
+  const data = {
+    items: { bases: [{ id: 'sword', tags: ['twohand', 'sword'], itemClass: 'Two Hand Sword' }] },
+    tree: { nodes: { p: { id: 'p', stats: [
+      '15% increased Damage with Two Handed Weapons',
+      '11% increased Damage with One Handed Weapons',
+      '8% increased Physical Damage with Swords',
+    ] } } },
+    skills: { gems: [{ id: 'strike', skillDefinitions: [
+      { id: 'strike', primary: true, types: ['Attack', 'Melee'] },
+    ] }] },
+  };
+  const source = adaptPoe2Build({ tree: { allocatedNodeIds: ['p'] },
+    weaponSets: { '1': { 'main-hand': { baseId: 'sword' } } },
+    poe2Skills: [{ skillId: 'strike', selected: true }],
+  }, data).sources.find(row => row.id === 'passive:p');
+  assert.deepEqual(source?.modifiers.map(mod => [mod.stat, mod.value, mod.skillId, mod.skillKind]),
+    [['damage', 15, 'strike', 'attack'], ['physicalDamage', 8, 'strike', 'attack']]);
+  assert.equal(source?.unsupported?.length ?? 0, 0);
+});
+
+test('attack area damage requires an unambiguous selected delivery', () => {
+  const evaluate = (types: string[]) => adaptPoe2Build({
+    tree: { allocatedNodeIds: ['p'] }, poe2Skills: [{ skillId: 'attack', selected: true }],
+  }, {
+    tree: { nodes: { p: { id: 'p', stats: ['12% increased [Attack] Area Damage'] } } },
+    skills: { gems: [{ id: 'attack', skillDefinitions: [{ id: 'attack', primary: true, types }] }] },
+  }).sources.find(source => source.id === 'passive:p')!;
+  assert.deepEqual(evaluate(['Attack', 'Area']).modifiers.map(mod => [mod.stat, mod.value, mod.skillId]),
+    [['attackDamage', 12, 'attack']]);
+  assert.equal(evaluate(['Attack']).modifiers.length, 0);
+  assert.ok(evaluate(['Attack', 'Area', 'Melee']).unsupported?.length);
+  assert.ok(evaluate(['Attack', 'Area', 'Projectile']).unsupported?.length);
 });
 
 test('delivery damage on passives is restricted to the resolved selected skill', () => {

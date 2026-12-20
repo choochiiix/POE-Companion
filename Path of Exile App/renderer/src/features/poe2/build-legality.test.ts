@@ -64,6 +64,32 @@ test('selected skill weapon restrictions reject an incompatible active weapon', 
     'main-hand': { itemClass: 'One Hand Sword' } } } }, data, result).skill, 'unknown');
 });
 
+test('duplicate linked supports cannot establish legality when their source is unavailable', () => {
+  const data = { skills: { gems: [{ id: 'strike', kind: 'active', skillDefinitions: [
+    { id: 'grant', primary: true, statSets: [{ id: 'strike-set', levels: [{ level: 1 }] }] },
+  ] }] } };
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  assert.equal(derivePoe2BuildLegality({ poe2Skills: [
+    { skillId: 'strike', level: 1, selected: true, supports: ['same', 'same'] },
+  ] }, data, result).skill, 'unknown');
+});
+
+test('distinct support gems sharing a granted effect cannot establish stacking legality', () => {
+  const data = { skills: { skillTypes: [], gems: [
+    { id: 'strike', kind: 'active', skillDefinitions: [
+      { id: 'strike-grant', primary: true, types: [], statSets: [{ id: 'strike-set', levels: [{ level: 1 }] }] },
+    ] },
+    ...['support-a', 'support-b'].map(id => ({ id, kind: 'support', skillDefinitions: [
+      { id: 'shared-grant', supportRules: { allowedTypes: null, excludedTypes: null, addedTypes: null },
+        statSets: [{ id: 'support-set', levels: [{ level: 1 }] }] },
+    ] })),
+  ] } };
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const build = { poe2Skills: [{ skillId: 'strike', level: 1, selected: true,
+    supports: ['support-a', 'support-b'], supportMetadata: { 'support-a': { level: 1 }, 'support-b': { level: 1 } } }] };
+  assert.equal(derivePoe2BuildLegality(build, data, result).skill, 'unknown');
+});
+
 test('equipment requires a requirement result for each equipped slot', () => {
   const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
   const result = { ...base, requirements: [{ sourceId: 'equipment:helmet', slot: 'helmet',

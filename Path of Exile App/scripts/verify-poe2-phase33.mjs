@@ -30,6 +30,11 @@ const checks = [
   ['tree parser inventory', ['scripts/audit-poe2-phase33-tree.mjs']],
   ['reservation source inventory', ['scripts/audit-poe2-phase33-reservation.mjs', '--summary']],
   ['skill source inventory', ['scripts/audit-poe2-phase33-skills.mjs', '--summary']],
+  ['component source inventory', ['scripts/audit-poe2-phase33-components.mjs', '--summary']],
+  ['skill component inventory', ['scripts/audit-poe2-phase33-skill-components.mjs', '--summary']],
+  ['evidence validation tests', ['--test', 'scripts/test-poe2-phase33-evidence.mjs']],
+  ['mixed numerical evidence', ['scripts/report-poe2-phase33-mixed-evidence.mjs', '--check']],
+  ['gem quality numerical evidence', ['scripts/report-poe2-phase33-quality-v8.mjs', '--check']],
   ['measured coverage and open-gate matrix', ['scripts/audit-poe2-phase33-coverage-matrix.mjs']],
 ];
 let failed = false;
@@ -43,8 +48,8 @@ for (const [label, args] of checks) {
 }
 let openGates = [];
 try {
-  const matrix = JSON.parse(readFileSync(new URL('../calculation-engine/poe2/validation/phase33-coverage-matrix.json', import.meta.url), 'utf8'));
-  if (matrix.schemaVersion !== 2 || !Array.isArray(matrix.completionGateIds) ||
+  const matrix = JSON.parse(readFileSync(new URL('../calculation-engine/poe2/validation/phase33-rule-family-coverage.json', import.meta.url), 'utf8'));
+  if (matrix.schemaVersion !== 3 || !Array.isArray(matrix.completionGateIds) ||
       !Array.isArray(matrix.openCompletionGates))
     throw new Error('Coverage matrix schema or open-gate inventory is invalid.');
   const requiredGateIds = new Set(['item-and-passive-coverage', 'skill-support-spirit-coverage',
