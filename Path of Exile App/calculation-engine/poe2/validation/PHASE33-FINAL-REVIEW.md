@@ -1,0 +1,121 @@
+# Phase 3.3 final review
+
+## Decision
+
+**Phase 4 general optimization is not ready.** Strict verification exits 1 with
+two open gates. Mixed numerical evidence, legality/dependency closure and
+consumer/source correctness pass. The bounded canonical evaluation path is
+available for individually eligible metrics.
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| Item and passive coverage | Open | 1,638 unresolved source groups, including 1,458 tree-line groups and 180 item groups. Some are outside the modeled domain; remaining semantics and applicability need review and implementation. |
+| Skill, support and Spirit coverage | Open | 2,728 unresolved groups, including alternate-quality, support and active effects. The source profiles still cover a limited subset of selectable skills. |
+| Mixed builds | Pass | 92 cases, 1,806 matching comparisons and two preserved provisional Archmage mismatches. No authoritative mismatches. |
+| Legality and dependencies | Pass | Focused prerequisite, unknown attribute, selected skill, support, reservation and encounter checks pass. |
+| Consumers | Pass | Isolated workflow runner passes, including a positive Doctor recommendation and preview isolation. |
+
+The [current matrix](phase33-rule-family-coverage.json) provides source examples
+and dispositions. The previous matrix in the starting revision grouped 2,232
+unresolved item/passive keys and 2,977 skill/support keys. The grouping and
+domain filtering changed, so the differences are not counts of newly solved
+formulas.
+
+## Coverage and evidence
+
+The current item/passive sweep contains 12,283 members in 2,618 groups.
+Supported-context dispositions account for 2,994 members in 164 groups.
+This includes 474 global item components, 557 local components, 72 added-pair
+components, 218 scoped item components, 1,278 parsed tree lines and 305
+attribute choices. These are contextual mappings whose application depends on
+the actual build. They do not establish universal legality.
+
+The skill sweep contains 251,925 occurrences in 3,292 groups. It reports
+6,050 spell-range level occurrences, 1,280 cannot-be-evaded attack occurrences,
+74 supported support occurrences and 33,360 effects outside hit magnitude.
+Occurrences repeat across levels and are not distinct formulas. The separate
+capability sweep covers 632 active gems, 717 supports and 49 Spirit gems.
+At quality zero with one weapon, source profiles identify 18 attack hit/rate
+sets and 14 attack DPS sets, plus 19 spell hit/rate sets and 5 spell DPS sets.
+There are 13 fully mapped support stat sets under the audit's sample context.
+124 Spirit sets have explicit cost data at some level, comprising 3,400
+level rows. One support family converts Spirit reservation to life reservation.
+Actual legality, quality, selected part, linked supports and encounter still
+require evaluation.
+
+Armour Breaker and Heavy Swing now use the selected strike's actual delivery
+and source-scoped physical modifier. The pinned melee check matches 60 values.
+Mixed v6-02 retains its unresolved Archmage offensive buff, so offence is
+blocked while known reservation remains eligible. The previous blanket
+delivery diagnostic was corrected. The local Chaos endpoint test uses pinned
+56/105 affix values with a separately sourced weapon base; the affix has zero
+spawn weight in the pinned pool. It establishes the local arithmetic, not
+natural availability. Atziri's Communion converts 30 Spirit into 19.8% life
+reservation before group rounding. Generic skill cost multipliers do not
+scale Spirit.
+
+The positive Doctor fixture changes hit DPS from 8.544375 to 25.633125,
+with 3,068 Life and 75% fire, cold and lightning resistance. Illegal and unknown
+variants are rejected, and an unchanged candidate fails the improvement
+objective. The isolated UI reported eight passing bounded candidates and
+preserved the working build during the Rare Editor preview.
+
+The earlier progression evidence covers 730 pinned values. The controlled
+Phase 3.2 record contains 838 values across 29 builds. The fresh mixed report
+retains all original numerical comparisons and links shared provenance and
+full contexts to the pinned inputs. Its two mismatches are non-authoritative.
+The separate historical ten-fixture comparison reports 40 matches,
+50 mismatches, 10 unavailable and 160 not comparable. It does not establish
+whole-game parity.
+
+## Verification
+
+The app regression suite passed 265 tests, the calculation suite passed 131,
+and the recursive PoE2 renderer suite passed 203. Engine and renderer type
+checks and the production renderer build passed. Phase 3.1 passed eight
+controlled cases. Phase 3.2 passed 59 synthetic assertions and 68 real
+eligibility assertions. The PoE1 release check matched 190 comparisons.
+Strict manifest and crafting audits passed. The independence check verified
+removed endpoints return 404 and offline operation does not select an external
+calculator.
+
+Isolated Edge checks passed workspace, build flow, vault, cards, PoB workflow,
+transfer, semantic roundtrip, import diagnostics, Build Intelligence and
+consumer workflows. Character Defence, gear editor, tree and crafting checks
+also passed. Transfer initially timed out during a renderer rebuild and passed
+after the build finished. Browser profiles and ports were isolated.
+
+The pinned game target is `poe2-1.0.0-hotfix9`. RePoE revision
+`5fd57bd592f1d08a9768e3283aa14ba7fbc71511`, tree revision
+`73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18` and PoB2 revision
+`3d6df1a6600976d50131baa5698e606f31e51db5` remain unchanged. The staged
+PoB2 archive SHA-256 is
+`7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8`.
+Reference capture inputs and runner hashes remain preserved. No new reference
+runtime or automatic provider selection was introduced.
+
+## Implementation ownership
+
+The ten Luna High assignments were integrated and checked by the orchestrator.
+
+1. Global item semantics expanded source-ID mappings and contextual effects.
+2. Local weapon work resolved five-type added ranges and local separation.
+3. Equipment work integrated defensive properties, quality and Spirit bases.
+4. Passive work added scoped weapon and delivery effects and deferred families.
+5. Attack work added source-based profiles and exact attack timing.
+6. Spell work added direct damage-range and selected-profile resolution.
+7. Support work added source-identified damage, speed and critical effects.
+8. Spirit work implemented support conversion and reservation accounting.
+9. Legality and consumer work added a legal Doctor fixture and isolated QA.
+10. Evidence work expanded source inventories, numerical checks and audit tests.
+
+## Remaining work
+
+Resolve the actual ordinary source families in the two open gates, including
+their source-specific applicability and quality. Confirm that deferred
+mechanics have precise metric dependencies. Expand source-backed attack,
+spell and support profiles where the pinned data establishes the behavior.
+The current unknown groups include genuine unsupported mechanics alongside
+unreviewed source data; they cannot all be counted as implemented.
+Rerun strict verification and isolated workflows after changes. No optimizer
+search is included in this work.

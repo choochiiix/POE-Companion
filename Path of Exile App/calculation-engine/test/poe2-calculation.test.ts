@@ -7,6 +7,21 @@ import { poe2ReferenceFixtures } from '../poe2/reference-fixtures.ts';
 
 const allCampaignRewardsAbsent = Object.fromEntries(poe2CampaignRewardIds.map(id => [id, 'absent'])) as Poe2CampaignRewardState;
 
+test('an explicitly always-hitting attack does not require target evasion or accuracy', () => {
+  const result = calculatePoe2({
+    version: 1, ruleset: poe2Rules.id, pools: {}, sources: [],
+    skill: { id: 'strike', kind: 'attack', baseTime: 1, baseCritChance: 5,
+      damage: { physical: { min: 10, max: 20 } },
+      mechanicProfile: { definitionId: 'strike', statSetId: 'strike', level: 1,
+        actor: 'player', delivery: 'strike', formula: 'weapon', alwaysHits: true,
+        hitReasons: [], dpsReasons: [] } },
+  });
+  assert.equal(result.offence?.chanceToHit, 100);
+  assert.equal(result.defences.outgoingChanceToHit.value, 100);
+  assert.equal(result.offence?.dps, 15.75);
+  assert.equal(result.validity['offence.dps']?.status, 'verified');
+});
+
 test('unresolved attributes cannot establish equipment requirements from a subtotal', () => {
   const result = calculatePoe2({
     version: 1, ruleset: poe2Rules.id, pools: {},

@@ -8,6 +8,7 @@ import {
   poe2Rules,
 } from './rules.ts';
 import { collectActiveModifiers, stackModifiers } from './modifiers.ts';
+import { resolvePoe2ReservationCosts } from './spirit-reservation.ts';
 import { resolveProgression } from './progression.ts';
 import { campaignRewardContributions, campaignSpiritStateKnown, validatePoe2CampaignRewardState,
   unknownCampaignRewardIds } from './campaign.ts';
@@ -45,7 +46,8 @@ const stats: readonly string[] = [
 ];
 const issueDomains: readonly string[] = ['strength', 'dexterity', 'intelligence', 'life', 'mana',
   'spirit', 'reservation', 'armour', 'evasion', 'energyShield', 'ward', 'accuracy', 'resistance',
-  ...resistanceTypes.map(type => `${type}Resistance`), 'offence', 'mitigation', 'stunThreshold'];
+  ...resistanceTypes.map(type => `${type}Resistance`), 'offence', 'mitigation', 'stunThreshold',
+  'recovery', 'minion', 'ailment', 'movement', 'duration', 'area', 'projectile'];
 
 function assertFiniteNonNegative(value: number, label: string): void {
   if (!Number.isFinite(value) || value < 0) throw new RangeError(`${label} must be finite and non-negative`);
@@ -236,6 +238,8 @@ function validateReservationGroup(group: Poe2ReservationGroupInput): void {
   if (group.baseSpirit !== undefined) assertFiniteNonNegative(group.baseSpirit, `${group.sourceId} Spirit reservation`);
   for (const support of group.supports ?? []) {
     if (!support.id) throw new TypeError(`Invalid support in ${group.sourceId}`);
+    if (support.lifePercentPerSpirit !== undefined)
+      assertFiniteNonNegative(support.lifePercentPerSpirit, `${group.sourceId} life reservation conversion`);
     if (support.level !== undefined && (!Number.isInteger(support.level) || support.level < 1)) {
       throw new TypeError(`Invalid support level in ${group.sourceId}`);
     }
@@ -334,6 +338,7 @@ function outgoingChanceToHit(
   if (!input.skill || input.skill.kind !== 'attack') {
     return { value: null, reason: input.skill ? 'Spell hits do not use attack Accuracy.' : 'No selected attack context.' };
   }
+  if (input.skill.mechanicProfile?.alwaysHits) return { value: 100 };
   const evasion = input.enemy?.evasion;
   if (playerAccuracy.value === null || evasion === undefined) {
     return { value: null, reason: playerAccuracy.value === null
@@ -444,36 +449,28 @@ function resolveRequirements(
   });
 }
 
-function reservationCost(group: Poe2ReservationGroupInput): { cost: number | null; reason?: string } {
-  if (!group.persistent || !group.enabled) return { cost: 0 };
-  const unresolved = [...(group.unresolved ?? []), ...(group.supports ?? []).flatMap(support => support.unresolved ?? [])];
-  if (group.baseSpirit === undefined) unresolved.push('The exact selected skill level has no Spirit reservation value.');
-  if (unresolved.length) return { cost: null, reason: [...new Set(unresolved)].join(' ') };
-  const flat = (group.supports ?? []).reduce((sum, support) => sum + (support.addedSpirit ?? 0), 0);
-  const multiplier = (group.supports ?? []).reduce((product, support) => product * (support.multiplier ?? 1), 1);
-  const value = ((group.baseSpirit ?? 0) + flat) * multiplier;
-  if (!Number.isFinite(value)) throw new RangeError(`Spirit reservation overflow in ${group.sourceId}`);
-  return { cost: value };
-}
-
 function reservationResult(
   input: Poe2CalculationInput,
   spiritCapacity: Poe2Metric,
   capacityAuthoritative: boolean,
+  life: Poe2Metric,
 ): Poe2CalculationResult['reservation'] {
   const groups: Poe2ReservationGroupResult[] = [];
   let knownUsed = 0;
   let incomplete = false;
+  let lifePercent = 0;
   for (const group of input.reservationGroups ?? []) {
     if (group.weaponSet !== (input.weaponSet ?? 1) || !group.enabled || !group.persistent) continue;
-    const row = reservationCost(group);
+    const row = resolvePoe2ReservationCosts(group);
     if (row.cost === null) incomplete = true;
     else knownUsed += row.cost;
+    lifePercent += row.lifePercent ?? 0;
     groups.push({ sourceId: group.sourceId, skillId: group.skillId,
       ...(group.statSetId !== undefined ? { statSetId: group.statSetId } : {}),
       ...(group.partId !== undefined ? { partId: group.partId } : {}),
       ...(group.supports !== undefined ? { supports: group.supports.map(support => ({ ...support })) } : {}),
       ...(group.name ? { name: group.name } : {}), level: group.level, cost: row.cost,
+      ...(row.lifePercent ? { lifePercent: row.lifePercent } : {}),
       ...(row.reason ? { reason: row.reason } : {}) });
   }
   const used: Poe2Metric = incomplete
@@ -492,13 +489,19 @@ function reservationResult(
           { id: 'capacity', label: 'Maximum Spirit', value: spiritCapacity.value, unit: 'Spirit' },
           { id: 'used', label: 'Reserved Spirit', value: -used.value, unit: 'Spirit' },
         ] } };
+  const lifeKnown = !lifePercent || (life.value !== null &&
+    !unknownCampaignRewardIds(input, 'life').length &&
+    !input.sources.some(source => sourceIssuesAffectingMetric(source, 'resources.life', input).length));
+  const lifeReserved = incomplete || !lifeKnown ? null : Math.ceil((life.value ?? 0) * lifePercent / 100);
+  const lifeRemaining = !lifePercent ? 0 : lifeReserved === null || life.value === null ? null : life.value - lifeReserved;
   return {
     capacity: spiritCapacity,
     knownUsed,
     used,
     remaining,
-    overReserved: used.value === null || spiritCapacity.value === null || !capacityAuthoritative
-      ? null : used.value > spiritCapacity.value,
+    overReserved: used.value === null || spiritCapacity.value === null || !capacityAuthoritative || lifeRemaining === null
+      ? null : used.value > spiritCapacity.value || (lifePercent > 0 && lifeRemaining <= 0),
+    ...(lifePercent ? { lifeReserved, lifeRemaining } : {}),
     groups,
   };
 }
@@ -532,7 +535,8 @@ function offence(
   const criticalMultiplier = 1 + Math.max(0, criticalBonus) / 100;
   const effectiveAccuracy = playerAccuracy.value !== null && input.enemy?.distanceMeters !== undefined
     ? accuracyAtDistance(playerAccuracy.value, input.enemy.distanceMeters) : playerAccuracy.value;
-  const chanceToHit = skill.kind === 'attack' && effectiveAccuracy !== null && input.enemy?.evasion !== undefined
+  const chanceToHit = skill.kind === 'attack' && skill.mechanicProfile?.alwaysHits ? 100
+    : skill.kind === 'attack' && effectiveAccuracy !== null && input.enemy?.evasion !== undefined
     ? hitChance(input.enemy.evasion, effectiveAccuracy)
     : null;
   const hitChanceScale = chanceToHit === null ? 1 : chanceToHit / 100;
@@ -642,8 +646,9 @@ function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<
   if (metricId === 'resources.energyShield') add('energyShield');
   if (metricId === 'resources.ward') add('ward');
   if (metricId.startsWith('resistances.')) add('resistance', metricId.slice('resistances.'.length) + 'Resistance');
-  if (metricId === 'defences.playerAccuracy' || metricId === 'defences.outgoingChanceToHit' ||
-      (metricId.startsWith('offence.') && input.skill?.kind === 'attack')) add('accuracy', 'dexterity');
+  if (metricId === 'defences.playerAccuracy' || (!input.skill?.mechanicProfile?.alwaysHits &&
+      (metricId === 'defences.outgoingChanceToHit' ||
+      (metricId.startsWith('offence.') && input.skill?.kind === 'attack')))) add('accuracy', 'dexterity');
   if (metricId.startsWith('offence.')) add('offence');
   if (metricId === 'incomingHit.afterDefences') {
     add('mitigation');
@@ -791,7 +796,7 @@ function metricValidity(
   campaignReasons('dexterity'));
   define('defences.playerEvasion', defences.playerEvasion.value);
   define('defences.outgoingChanceToHit', defences.outgoingChanceToHit.value, [
-    ...campaignReasons('dexterity'),
+    ...(input.skill?.mechanicProfile?.alwaysHits ? [] : campaignReasons('dexterity')),
     ...(defences.outgoingChanceToHit.value === null
       ? ['Player Accuracy, target Evasion, and attack distance context are required for an authoritative outgoing chance to hit.'] : []),
   ]);
@@ -802,7 +807,7 @@ function metricValidity(
     defences.chanceToEvadeIncomingHit.value === null
       ? ['Enemy Accuracy and player Evasion are required for an authoritative incoming chance to evade.'] : []);
   if (input.skill?.kind === 'attack' && offenceResult) {
-    const reasons = [...campaignReasons('dexterity')];
+    const reasons = input.skill?.mechanicProfile?.alwaysHits ? [] : [...campaignReasons('dexterity')];
     if (offenceResult.chanceToHit === null) reasons.push('Attacker Accuracy and target Evasion are both required for authoritative attack hit DPS.');
     for (const type of resistanceTypes) {
       if (offenceResult.damage[type].average > 0 && input.enemy?.resistances?.[type] === undefined) {
@@ -838,6 +843,8 @@ function metricValidity(
   define('reservation.used', reservation.used.value, reservation.used.reason ? [reservation.used.reason] : []);
   define('reservation.remaining', reservation.remaining.value, [
     ...campaignReasons('spirit'), ...(reservation.remaining.reason ? [reservation.remaining.reason] : []),
+    ...(reservation.lifeReserved && validity['resources.life']?.status !== 'verified'
+      ? ['Maximum Life is not verified for the converted reservation.'] : []),
   ]);
   const incomingReasons = hit ? poe2DamageTypes.flatMap(type => {
     if (type === 'physical' || hit.byType[type].raw <= 0) return [];
@@ -876,7 +883,7 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   const playerAccuracy = accuracyRating(input, progression.attributes, modifiers);
   const outgoingChance = outgoingChanceToHit(input, playerAccuracy);
   const incomingAccuracy = incomingChanceToHit(input, resources);
-  const reservation = reservationResult(input, resources.spirit, campaignSpiritStateKnown(input));
+  const reservation = reservationResult(input, resources.spirit, campaignSpiritStateKnown(input), resources.life);
   const requirements = resolveRequirements(input, progression, modifiers);
   const diagnostics: Array<{ sourceId: string; effect: string; domains?: readonly import('./model.ts').Poe2IssueDomain[] }> = [
     ...input.sources.flatMap(source => (source.unsupported ?? []).map(effect => ({ sourceId: source.id, effect }))),

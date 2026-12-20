@@ -51,7 +51,8 @@ export interface Poe2Modifier {
 
 export type Poe2IssueDomain = 'strength' | 'dexterity' | 'intelligence' | 'life' | 'mana' |
   'spirit' | 'reservation' | 'armour' | 'evasion' | 'energyShield' | 'ward' | 'accuracy' |
-  'resistance' | `${Poe2ResistanceType}Resistance` | 'offence' | 'mitigation' | 'stunThreshold';
+  'resistance' | `${Poe2ResistanceType}Resistance` | 'offence' | 'mitigation' | 'stunThreshold' |
+  'recovery' | 'minion' | 'ailment' | 'movement' | 'duration' | 'area' | 'projectile';
 
 export interface Poe2UnsupportedIssue {
   readonly effect: string;
@@ -111,6 +112,8 @@ export interface Poe2ReservationSupportInput {
   readonly addedSpirit?: number;
   /** Source-backed supported-skill multiplier, as a factor (1.2 = 20% more). */
   readonly multiplier?: number;
+  /** Maximum-life percentage points reserved per base Spirit. */
+  readonly lifePercentPerSpirit?: number;
   readonly unresolved?: readonly string[];
 }
 
@@ -143,6 +146,7 @@ export interface Poe2SkillMechanicProfile {
   readonly actor: 'player';
   readonly delivery: 'strike' | 'spell' | 'projectile' | 'other';
   readonly formula: 'weapon' | 'spell-base';
+  readonly alwaysHits?: boolean;
   readonly hitReasons: readonly string[];
   readonly dpsReasons: readonly string[];
 }
@@ -250,6 +254,7 @@ export interface Poe2ReservationGroupResult {
   readonly name?: string;
   readonly level: number;
   readonly cost: number | null;
+  readonly lifePercent?: number | null;
   readonly reason?: string;
 }
 
@@ -259,6 +264,8 @@ export interface Poe2ReservationResult {
   readonly used: Poe2Metric;
   readonly remaining: Poe2Metric;
   readonly overReserved: boolean | null;
+  readonly lifeReserved?: number | null;
+  readonly lifeRemaining?: number | null;
   readonly groups: readonly Poe2ReservationGroupResult[];
 }
 

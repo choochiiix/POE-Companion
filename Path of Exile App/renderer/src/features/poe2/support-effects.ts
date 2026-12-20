@@ -29,6 +29,22 @@ export function resolveSupportEffect(
     id: id + ':' + stat, stat, kind, value,
     ...(actorKind ? { skillKind: actorKind } : {}),
   });
+  // These source stats describe a single typed modifier over a subset of
+  // hit damage. Split paired elements into disjoint damage types.
+  const paired: Record<string, { source: string; stats: Poe2Stat[] }> = {
+    'fire and lightning damage': { source: 'support_fire_and_lightning_damage', stats: ['fireDamage', 'lightningDamage'] },
+    'cold and lightning damage': { source: 'support_cold_and_lightning_damage', stats: ['coldDamage', 'lightningDamage'] },
+    'cold and fire damage': { source: 'support_cold_and_fire_damage', stats: ['coldDamage', 'fireDamage'] },
+  };
+  const pair = paired[text];
+  if (pair && source === pair.source + suffix) return pair.stats.map(make);
+  if (text === 'elemental attack damage' && source === 'support_attack_skills_elemental_damage' + suffix) {
+    return [{ ...make('elementalDamage'), skillKind: 'attack' }];
+  }
+  // Controlled Destruction's source is spell damage; its displayed effect
+  // explicitly limits it to hits. The hit engine evaluates hit damage only.
+  if (text === 'hit damage' && actorKind === 'spell' &&
+      source === 'support_controlled_destruction_spell_damage' + suffix) return [make('damage')];
   const damage: Record<string, { stat: Poe2Stat; stem: string }> = {
     damage: { stat: 'damage', stem: 'damage' },
     'hit damage': { stat: 'damage', stem: 'hit_damage' },

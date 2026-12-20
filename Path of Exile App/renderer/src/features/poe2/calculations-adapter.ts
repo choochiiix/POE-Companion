@@ -17,8 +17,14 @@ import type {
   Poe2IssueDomain,
   Poe2UnsupportedIssue,
 } from '../../../../calculation-engine/poe2/index.ts';
-import { globalItemStat } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
+import { contextualItemStat, globalItemStat } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
 import { mapScopedStatLine } from '../../../../calculation-engine/poe2/scoped-stat-lines.ts';
+import { deferredPassiveFamily } from '../../../../calculation-engine/poe2/passive-stat-lines.ts';
+import { resolvePoe2SpiritSupportLines } from '../../../../calculation-engine/poe2/spirit-reservation.ts';
+import { skillMechanicProfile } from './active-mechanic-profile.ts';
+import { activeSpellDamage } from './active-spell-damage.ts';
+import { defaultProjectileAttack, isDefaultMeleeStrike, isSingleMeleeStrike, resolveAttackTiming } from './attack-profile.ts';
+export { skillMechanicProfile } from './active-mechanic-profile.ts';
 import { mapAddedDamageStats } from '../../../../calculation-engine/poe2/added-damage-mapping.ts';
 import { resolveSupportDamageEffect } from './support-damage-effects.ts';
 import { resolveSupportEffect } from './support-effects.ts';
@@ -295,8 +301,19 @@ function lines(value: unknown): string[] {
 
 const weaponPhysicalRangePattern = /^Adds?\s+(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s+Physical Damage$/i;
 
-type SelectedSkillContext = { id: string; kind?: 'attack' | 'spell'; bow: boolean; melee?: boolean; projectile?: boolean; weaponHands?: 1 | 2;
+type SelectedSkillContext = { id: string; kind?: 'attack' | 'spell'; bow: boolean; melee?: boolean; projectile?: boolean; spellArea?: boolean; weaponHands?: 1 | 2;
   weaponClass?: string; meleeWeapon?: boolean; attackArea?: boolean };
+
+function contextualItemApplies(id: string, context: SelectedSkillContext | undefined): boolean | undefined {
+  const mapping = contextualItemStat(id);
+  if (!mapping || !context?.kind) return undefined;
+  const scope = mapping.scope;
+  if ('delivery' in scope) return scope.delivery === 'melee' ? context.melee : context.projectile;
+  if (context.kind === 'spell') return false;
+  if (!context.weaponClass) return undefined;
+  const weapon = context.weaponClass.toLowerCase().replace(/s$/, '');
+  return weapon === scope.weapon || (scope.weapon === 'quarterstaff' && weapon === 'warstaff');
+}
 
 function addLineModifiers(
   target: Poe2Modifier[],
@@ -304,16 +321,26 @@ function addLineModifiers(
   value: unknown,
   sourceId: string,
   skillContext?: SelectedSkillContext,
+  issues?: Poe2UnsupportedIssue[],
 ): void {
   const values = lines(value);
   for (const [index, text] of values.entries()) {
     const scoped = mapScopedStatLine(text, `${sourceId}:line:${index}`, skillContext && {
       skillId: skillContext.id, kind: skillContext.kind, melee: skillContext.melee,
       projectile: skillContext.projectile, attackArea: skillContext.attackArea,
+      spellArea: skillContext.spellArea,
       weaponHands: skillContext.weaponHands, meleeWeapon: skillContext.meleeWeapon,
       weaponClass: skillContext.weaponClass,
     });
     if (scoped !== undefined) { target.push(...scoped); continue; }
+    const deferred = deferredPassiveFamily(text);
+    if (deferred && issues) {
+      const domain: Poe2IssueDomain = deferred === 'conversion' || deferred === 'armour-break' ? 'offence'
+        : deferred === 'stun' ? 'stunThreshold' : deferred === 'flask' ? 'recovery'
+          : deferred === 'other-actor' ? 'minion' : deferred;
+      issues.push({ effect: `Deferred ${deferred}: ${text}`, domains: [domain] });
+      continue;
+    }
     // Scoped clauses require an established selected-skill context.
     if (/\b(?:Melee|Projectile|Attack Area) (?:Physical |Fire |Cold |Lightning |Chaos |Elemental )?Damage\b|\bDamage with (?:One|Two) Handed|\bDamage with (?:Bows|Spears|Swords|Daggers|Crossbows|Axes|Maces|Flails|Claws|Warstaves|Staves|Wands)\b/i.test(plainStatText(text))) {
       unsupported.push('Unresolved modifier: ' + text.slice(0, 240));
@@ -864,7 +891,7 @@ function addItemSource(
     }) : [];
     const gemLevelLines = itemLinesForField.filter(line => !!gemLevelEffect(line));
     const structuredStatLines = itemLinesForField.filter(line => line.stats?.some(stat =>
-      stat.id.startsWith('local_') || !!globalItemStat(stat.id) ||
+      stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) ||
       ['stun_threshold_+', 'stun_threshold_+%'].includes(stat.id)) ||
       line.stats?.some(stat => /^(?:global|spell|attack|spell_and_attack)_(?:minimum|maximum)_added_(?:physical|fire|cold|lightning|chaos)_damage$/.test(stat.id)));
     const filteredLines = filterItemLineOccurrences(item[field], [
@@ -885,7 +912,7 @@ function addItemSource(
     // globally scoped stat identities with exact rolled values.
     for (const [index, line] of itemLinesForField.entries()) {
       if (localCritLines.includes(line) || bowLines.includes(line) || gemLevelLines.includes(line)) continue;
-      const hasTypedIdentity = line.stats?.some(stat => stat.id.startsWith('local_') || !!globalItemStat(stat.id) ||
+      const hasTypedIdentity = line.stats?.some(stat => stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) ||
         ['stun_threshold_+', 'stun_threshold_+%'].includes(stat.id)) ||
         line.stats?.some(stat => /^(?:global|spell|attack|spell_and_attack)_(?:minimum|maximum)_added_(?:physical|fire|cold|lightning|chaos)_damage$/.test(stat.id));
       if (!line.stats?.length || (line.text && !mixedLines.includes(line) && !hasTypedIdentity)) continue;
@@ -905,7 +932,20 @@ function addItemSource(
       const remaining = line.stats.filter((_, statIndex) => !consumed.has(statIndex));
       if (remaining.every(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats))) continue;
       const mapped = remaining.filter(stat => !resolvedLocalItemStat(stat.id, weaponItem, baseStats))
-        .map(stat => ({ stat, mapping: globalItemStat(stat.id) }));
+        .map(stat => {
+          const contextual = contextualItemStat(stat.id);
+          if (contextual) {
+            const applies = contextualItemApplies(stat.id, bowContext);
+            if (applies === undefined) {
+              issues.push({ effect: `Unresolved item scope: ${sourceId}:${stat.id}`,
+                domains: contextual.stats.includes('accuracy') ? ['accuracy'] : ['offence'] });
+              return { stat, mapping: { ...contextual, stats: [] as Poe2Stat[] } };
+            }
+            return { stat, mapping: { ...contextual, stats: applies ? contextual.stats : [] as Poe2Stat[] },
+              scoped: bowContext };
+          }
+          return { stat, mapping: globalItemStat(stat.id) };
+        });
       if (mapped.some(entry => !entry.mapping && !['stun_threshold_+', 'stun_threshold_+%'].includes(entry.stat.id))) {
         unsupported.push(`Unresolved structured item effect: ${sourceId}:${field}:${index}`);
       }
@@ -917,7 +957,8 @@ function addItemSource(
         for (const stat of entry.mapping!.stats) {
           modifiers.push({ id: `${sourceId}:${field}:${index}:${statIndex}:${stat}`,
             stat, kind: entry.mapping!.kind, value: entry.stat.value, scope: 'global',
-            ...(entry.mapping!.skillKind ? { skillKind: entry.mapping!.skillKind } : {}) });
+            ...('skillKind' in entry.mapping! && entry.mapping!.skillKind ? { skillKind: entry.mapping!.skillKind } : {}),
+            ...('scoped' in entry && entry.scoped ? { skillId: entry.scoped.id } : {}) });
         }
       }
     }
@@ -937,36 +978,12 @@ function addItemSource(
   }
   const itemLines = [...itemModifierLines(item.implicit), ...itemModifierLines(item.explicit),
     ...itemModifierLines(item.implicitMods), ...itemModifierLines(item.explicitMods)];
-  const structuredLocalPoolRolls = itemLines.flatMap(line => (line.stats ?? []).flatMap(stat => {
-    const flat = localFlatDefence(stat.id);
-    if (flat && baseStats[flat] !== undefined) return [{ stat: flat, kind: 'BASE', value: stat.value }];
-    const single: Record<string, Poe2Pool> = {
-      'local_armour_+%': 'armour', 'local_evasion_rating_+%': 'evasion', 'local_energy_shield_+%': 'energyShield',
-      'local_spirit_+%': 'spirit',
-      'local_physical_damage_reduction_rating_+%': 'armour',
-    };
-    if (single[stat.id]) return [{ stat: single[stat.id]!, kind: 'INC', value: stat.value }];
-    const combined = stat.id.match(/^local_(?:armour|evasion|energy_shield)(?:_and_(?:armour|evasion|energy_shield|stun_threshold))+(?:_rating)?_\+%$/);
-    if (!combined) return [];
-    return [...new Set(stat.id.match(/armour|evasion|energy_shield/g) ?? [])].map(pool => ({
-      stat: (pool === 'energy_shield' ? 'energyShield' : pool) as Poe2Pool, kind: 'INC', value: stat.value,
-    }));
-  }));
-  const textualLocalPoolRolls = itemLines.flatMap(line => {
-    const match = line.text.match(/^(\d+(?:\.\d+)?)% increased (Armour|Armor|Evasion(?: Rating)?|Energy Shield|Spirit)$/i);
-    if (!match) return [];
-    const label = match[2]!.toLowerCase();
-    const stat = label.includes('armour') || label === 'armor' ? 'armour'
-      : label.startsWith('evasion') ? 'evasion' : label === 'spirit' ? 'spirit' : 'energyShield';
-    return [{ stat, kind: 'INC' as const, value: Number(match[1]) }];
-  });
   const localPoolModifiers = modifiers.filter(modifier =>
     ['armour', 'evasion', 'energyShield', 'spirit'].includes(modifier.stat) &&
-    baseStats[modifier.stat as Poe2Pool] !== undefined && modifier.scope !== 'global' &&
-    !structuredLocalPoolRolls.some(row => row.stat === modifier.stat && row.kind === modifier.kind && row.value === modifier.value) &&
-    !textualLocalPoolRolls.some(row => row.stat === modifier.stat && row.kind === modifier.kind && row.value === modifier.value));
-  const localLines = itemLines.filter(line => !/\b(?:if|while|when|unless|per|recently|during)\b/i.test(line.text)).filter(line => line.stats?.some(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats)) ||
-    ((weaponItem || Object.keys(baseStats).length > 0) && /^(?:Adds \d+ to \d+ (?:Physical|Fire|Cold|Lightning|Chaos) Damage|\d+% increased (?:Armour|Armor|Evasion|Energy Shield|Spirit|Physical Damage))$/i.test(line.text)) ||
+    baseStats[modifier.stat as Poe2Pool] !== undefined && modifier.scope !== 'global');
+  const localLines = itemLines.filter(line => !/\b(?:if|while|when|unless|per|recently|during)\b/i.test(line.text)).filter(line =>
+    line.stats?.length ? line.stats.some(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats)) :
+    ((weaponItem || Object.keys(baseStats).length > 0) && /^(?:Adds \d+ to \d+ (?:Physical|Fire|Cold|Lightning|Chaos) Damage|\d+% increased Physical Damage)$/i.test(line.text)) ||
     (weaponItem && /^\+\d+(?:\.\d+)? to Accuracy Rating$/i.test(line.text)));
   const resolved = resolvePoe2Item({
     sourceId,
@@ -977,16 +994,8 @@ function addItemSource(
     alreadyRolled: item.alreadyRolled === true || item.rolled === true || record(item.weapon)?.alreadyRolled === true,
     quality: ordinaryItemQuality(item),
     baseStats: baseStats as Readonly<Record<string, unknown>>,
-    modifiers: [
-      ...localPoolModifiers.map(modifier => ({ ...modifier, scope: 'local' as const })),
-      ...structuredLocalPoolRolls.filter(row => row.kind === 'BASE').map((row, index) => ({
-        id: `${sourceId}:local-defence-flat:${index}`, stat: row.stat as Poe2Pool,
-        kind: 'BASE' as const, value: row.value, scope: 'local' as const,
-      })),
-    ],
-    explicit: localLines.filter(line => !line.stats?.every(stat =>
-      !!localFlatDefence(stat.id) && baseStats[localFlatDefence(stat.id)!] !== undefined))
-      .map(line => ({ ...line, ...(line.stats ? { stats: line.stats.filter(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats)).map(stat =>
+    modifiers: localPoolModifiers.map(modifier => ({ ...modifier, scope: 'local' as const })),
+    explicit: localLines.map(line => ({ ...line, ...(line.stats ? { stats: line.stats.filter(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats)).map(stat =>
         stat.id === 'local_physical_damage_reduction_rating_+%'
           ? { ...stat, id: 'local_armour_+%' } : stat) } : {}) })),
   });
@@ -1082,7 +1091,7 @@ function adaptTree(
         nodeStats = nodeStats.filter(text =>
           text !== 'Select a Skill learned from your time with a Warband\nEnables a set of passives associated with the selected Skill');
       }
-      addLineModifiers(modifiers, unsupported, nodeStats, nodeId, skillContext);
+      addLineModifiers(modifiers, unsupported, nodeStats, nodeId, skillContext, issues);
     }
     const selectedVariant = record(tree.variantSelections)?.[id];
     if (effectiveNode.isMultipleChoiceVariant === true && selectedVariant === undefined) {
@@ -1093,7 +1102,7 @@ function adaptTree(
     }
     if (typeof selectedVariant === 'number' && Number.isInteger(selectedVariant)) {
       const variant = asRows(effectiveNode.variantEffects ?? effectiveNode.variants).find(row => row.effectId === selectedVariant);
-      if (variant) addLineModifiers(modifiers, unsupported, variant.stats ?? variant.effects, `${nodeId}:variant:${selectedVariant}`, skillContext);
+      if (variant) addLineModifiers(modifiers, unsupported, variant.stats ?? variant.effects, `${nodeId}:variant:${selectedVariant}`, skillContext, issues);
       else unsupported.push(`Selected passive variant ${selectedVariant} has no normalized effect record.`);
     }
     const mastery = record(tree.masterySelections)?.[id];
@@ -1106,7 +1115,7 @@ function adaptTree(
     if (typeof mastery === 'string') {
       const masteryMap = record(effectiveNode.masteryEffects) ?? record(effectiveNode.masteries);
       const masteryRow = record(masteryMap?.[mastery]) ?? asRows(effectiveNode.masteryEffects ?? effectiveNode.masteries).find(row => row.id === mastery);
-      if (masteryRow) addLineModifiers(modifiers, unsupported, masteryRow.stats ?? masteryRow.effects, `${nodeId}:mastery:${mastery}`, skillContext);
+      if (masteryRow) addLineModifiers(modifiers, unsupported, masteryRow.stats ?? masteryRow.effects, `${nodeId}:mastery:${mastery}`, skillContext, issues);
       else unsupported.push(`Selected mastery ${mastery} has no normalized effect record.`);
     }
     addSource(sources, nodeId, 'passive', modifiers, unsupported, issues);
@@ -1226,109 +1235,6 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   return profile;
 }
 
-/** Classify source stat identities by their effect on a player hit. */
-export function skillMechanicProfile(
-  definition: JsonRecord | undefined, statSet: JsonRecord | undefined,
-  levelRow: JsonRecord | undefined, level: number, kind: 'attack' | 'spell', singleWeapon?: boolean,
-): NonNullable<Poe2CalculationInput['skill']>['mechanicProfile'] {
-  const definitionId = stringValue(definition?.id);
-  const statSetId = stringValue(statSet?.id);
-  if (!definitionId || !statSetId || !levelRow) return undefined;
-  const types = Array.isArray(definition?.types) ? definition.types.filter((t): t is string => typeof t === 'string') : [];
-  const hitReasons: string[] = [];
-  const dpsReasons: string[] = [];
-  const definitionSets = Array.isArray(definition?.statSets) ? definition.statSets.map(record).filter(Boolean) : [];
-  const matchingSets = definitionSets.filter(set => set?.id === statSetId);
-  const setLevels = Array.isArray(statSet?.levels) ? statSet.levels.map(record).filter(Boolean) : [];
-  if (matchingSets.length !== 1 || !Number.isInteger(level) || level < 1 ||
-      levelRow.level !== level || setLevels.filter(row => row?.level === level).length !== 1)
-    hitReasons.push('The selected definition, stat set and level do not identify one source row.');
-  if (kind === 'attack' && finite(levelRow.additionalAttackTime) === undefined)
-    dpsReasons.push('Pinned per-level additional attack timing is unavailable for this skill definition.');
-  if (kind === 'attack' && singleWeapon === false) {
-    hitReasons.push('Dual-wield hit selection is unresolved.');
-    dpsReasons.push('Dual-wield attack timing is unresolved.');
-  }
-  if (!types.includes('Hit') || !types.includes(kind === 'attack' ? 'Attack' : 'Spell'))
-    hitReasons.push('Source does not establish a player hit of the selected actor type.');
-  if (types.includes('Attack') && types.includes('Spell'))
-    hitReasons.push('Source identifies both attack and spell actors.');
-  const knownTypes = new Set(['Attack','Spell','Hit','Melee','Strike','Slam','Travel','Physical','Fire','Cold','Lightning','Chaos',
-    'Area','AreaSpell','Projectile','ProjectilesFromUser','Duration','Totemable','Multicastable','Triggerable',
-    'Unleashable','Invokable','UsableWhileMoving','ConsumesInfusion','GeneratesCharges','CannotSpiritStrike','AttackInPlace',
-    'RangedAttack','Bow','Spear','DoesNotBreakStealth','CanCancelActions','UsableWhileShapeshifted',
-    'ProjectileSpeed','ProjectileNumber','GroundTargetedProjectile','Cascadable','Nova','CreatesGroundEffect','Cooldown']);
-  const lines = [...(Array.isArray(statSet?.staticLines) ? statSet.staticLines : []),
-    ...(Array.isArray(levelRow.statLines) ? levelRow.statLines : [])];
-  const sourceIds = lines.flatMap(value => {
-    const ids = record(value)?.sourceIds;
-    return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
-  });
-  for (const element of ['physical','fire','cold','lightning','chaos']) {
-    const minimum = 'spell_minimum_base_' + element + '_damage';
-    const maximum = 'spell_maximum_base_' + element + '_damage';
-    if (sourceIds.filter(id => id === minimum).length > 1 || sourceIds.filter(id => id === maximum).length > 1)
-      hitReasons.push('Multiple source damage ranges for ' + element + ' are unresolved.');
-  }
-  // The uninfused, non-Frostbolt nova is one cold hit. The other source
-  // sets change its origin or create chilled ground, which has no hit.
-  const baseNova = kind === 'spell' && types.includes('Nova') &&
-    sourceIds.length > 0 && sourceIds.every(id => ['active_skill_base_area_of_effect_radius', 'global_knockback',
-      'active_skill_chill_effect_+%_final', 'active_skill_hit_damage_freeze_multiplier_+%_final',
-      'spell_minimum_base_cold_damage', 'spell_maximum_base_cold_damage'].includes(id)) &&
-    sourceIds.includes('spell_minimum_base_cold_damage') && sourceIds.includes('spell_maximum_base_cold_damage');
-  const reviewedNovaFlags = new Set(['Nova', 'Cascadable', 'CreatesGroundEffect']);
-  const unknownTypes = types.filter(t => !knownTypes.has(t) && !(baseNova && reviewedNovaFlags.has(t)));
-  if (unknownTypes.length) hitReasons.push('Unreviewed skill flags: ' + unknownTypes.join(', ') + '.');
-  // A melee strike with only knockback, on-hit armour break, and a
-  // dual-wield-only speed modifier has one direct hit per activation when
-  // using one weapon. Armour break changes subsequent target state.
-  const singleArmourBreakStrike = kind === 'attack' && singleWeapon === true &&
-    types.includes('Strike') && types.includes('Melee') &&
-    types.every(type => ['Attack','Hit','Strike','Melee','Area','Physical','AttackInPlace','Totemable'].includes(type)) &&
-    sourceIds.includes('apply_X_armour_break_on_hit') &&
-    sourceIds.every(id => ['apply_X_armour_break_on_hit','global_knockback',
-      'active_skill_attack_speed_+%_final_while_dual_wielding'].includes(id));
-  const deliveryDeferred = types.filter(t => (['Projectile','ProjectilesFromUser','Duration','Area','ConsumesInfusion'].includes(t) &&
-    !(t === 'Area' && singleArmourBreakStrike) &&
-    !(baseNova && ['Duration','Area','ConsumesInfusion'].includes(t))) ||
-    (t === 'Travel' && !(types.includes('Strike') && singleWeapon === true)));
-  if (deliveryDeferred.length) dpsReasons.push('Whole-skill hit multiplicity or timing is unresolved for ' + deliveryDeferred.join(', ') + '.');
-  if (types.includes('Cooldown')) dpsReasons.push('Cooldown-limited activation timing is unresolved.');
-  for (const value of lines) {
-    const line = record(value);
-    const ids = Array.isArray(line?.sourceIds) ? line.sourceIds.filter((id): id is string => typeof id === 'string') : [];
-    if (singleArmourBreakStrike && ids.length === 1 &&
-        ['apply_X_armour_break_on_hit','active_skill_attack_speed_+%_final_while_dual_wielding'].includes(ids[0]!)) continue;
-    // Weakness and its immunity affect the target's subsequent state. The
-    // dual-wield modifier applies only when both weapons hit separately.
-    if (ids.length === 1 && ['apply_weakness_for_%_of_max_health_on_hit', 'skill_specific_stat_description_mode'].includes(ids[0]!)) continue;
-    // Charge generation follows the hit; the current charge count is not a
-    // multiplier in the modeled hit formula.
-    if (ids.length === 1 && ids[0] === 'chance_to_gain_1_more_charge_%') continue;
-    if (ids.length === 2 && ids.includes('display_skill_hits_with_both_weapons_when_dual_wielding') &&
-        ids.includes('active_skill_damage_+%_final_while_dual_wielding')) {
-      if (singleWeapon !== true) {
-        hitReasons.push('Dual-wield hit scaling is unresolved.');
-        dpsReasons.push('Dual-wield hit multiplicity is unresolved.');
-      }
-      continue;
-    }
-    const isSpellRange = kind === 'spell' && ids.length === 2 && ['physical','fire','cold','lightning','chaos'].some(element =>
-      ids.includes('spell_minimum_base_' + element + '_damage') && ids.includes('spell_maximum_base_' + element + '_damage'));
-    // Radius, ailment magnitude and knockback do not change one hit's damage.
-    const independent = ids.length > 0 && ids.every(id =>
-      /^(?:active_skill_(?:base_(?:area_of_effect|tertiary_area_of_effect)_radius|chill_effect_\+%_final|hit_damage_freeze_multiplier_\+%_final)|global_knockback|shock_effect_\+%)$/.test(id));
-    if (isSpellRange || independent) continue;
-    const deferred = ids.length > 0 && ids.every(id => /^(?:base_number_of_projectiles|base_skill_effect_duration|always_pierce|number_of_chains)$/.test(id));
-    if (deferred) { dpsReasons.push('Deferred delivery effect: ' + ids.join(', ') + '.'); continue; }
-    hitReasons.push('Unreviewed active skill effect: ' + (ids.join(', ') || stringValue(line?.text) || 'missing source identity') + '.');
-  }
-  return { definitionId, statSetId, level, actor: 'player',
-    delivery: types.includes('Projectile') ? 'projectile' : types.includes('Strike') ? 'strike' : kind === 'spell' ? 'spell' : 'other',
-    formula: kind === 'attack' ? 'weapon' : 'spell-base', hitReasons, dpsReasons };
-}
-
 function skillInput(
   group: JsonRecord,
   definition: JsonRecord | undefined,
@@ -1400,9 +1306,11 @@ function skillInput(
   }
   const baseStats = { ...characterStats, ...(record(definition?.baseStats) ?? {}) };
   const profile = weaponProfile(weapon, data);
+  const spellDamage = activeSpellDamage(levelRow);
+  unsupported.push(...spellDamage.issues);
   const damage = numericRanges(levelRow?.damage) ?? numericRanges(levelCalculation?.damage) ??
     numericRanges(calculation.damage) ?? (!pinnedStatSets ? numericRanges(group.damage) : undefined) ??
-    skillDamageFromLines(levelRow?.statLines, selectedLevel);
+    (Object.keys(spellDamage.damage).length ? spellDamage.damage : skillDamageFromLines(levelRow?.statLines, selectedLevel));
   const types = Array.isArray(nested?.types) ? nested.types.filter((value): value is string => typeof value === 'string') : [];
   const description = stringValue(nested?.description) ?? stringValue(definition?.description) ?? '';
   if (/\b(?:series of (?:spinning )?strikes|strikes? \d+ (?:additional )?times|repeatedly strikes?)\b/i.test(description)) {
@@ -1433,17 +1341,26 @@ function skillInput(
     ? castTimeMs / 1000 : kind === 'attack' ? profile.baseTime : undefined);
   const attackSpeedModifier = numberFrom(levelRow, ['attackSpeedModifier']);
   const additionalAttackTime = numberFrom(levelRow, ['additionalAttackTime']);
+  const sourceIds = [...(Array.isArray(statSet?.staticLines) ? statSet.staticLines : []),
+    ...(Array.isArray(levelRow?.statLines) ? levelRow.statLines : [])]
+    .flatMap(line => Array.isArray(record(line)?.sourceIds)
+      ? (record(line)!.sourceIds as unknown[]).filter((id): id is string => typeof id === 'string') : []);
+  const defaultStrike = kind === 'attack' &&
+    isDefaultMeleeStrike(stringValue(definition?.id), types, sourceIds, singleWeapon);
+  const defaultProjectile = kind === 'attack' && singleWeapon === true
+    ? defaultProjectileAttack(stringValue(definition?.id), types, sourceIds) : undefined;
   // Pinned PoB2 CalcOffence first scales the weapon AttackRate by the skill
   // speed modifier, converts that rate back to time, then adds additional
   // attack time divided by the same factor. The net action-time increment is
   // therefore the source weapon time plus the exact additionalAttackTime.
-  const baseTime = directTime === undefined && sourceBaseTime !== undefined && kind === 'attack' && additionalAttackTime !== undefined
-    ? sourceBaseTime + additionalAttackTime
-    : sourceBaseTime;
+  const attackTiming = kind === 'attack' && directTime === undefined
+    ? resolveAttackTiming(sourceBaseTime, additionalAttackTime ?? (defaultStrike || defaultProjectile ? 0 : undefined), attackSpeedModifier) : undefined;
+  const baseTime = kind === 'attack' && directTime === undefined
+    ? attackTiming?.baseTime ?? (additionalAttackTime === undefined ? sourceBaseTime : undefined) : sourceBaseTime;
   const multiplier = numberFrom(levelRow, ['damageMultiplier']) ?? numberFrom(levelCalculation, ['damageMultiplier']);
   const damageEffectiveness = numberFrom(levelRow, ['damageEffectiveness']) ??
     numberFrom(levelCalculation, ['damageEffectiveness']) ?? numberFrom(calculation, ['damageEffectiveness']) ??
-    (multiplier !== undefined ? multiplier / 100 : undefined);
+    (multiplier !== undefined ? multiplier / 100 : defaultStrike || defaultProjectile ? 1 : undefined);
   const weaponDamage = kind === 'attack' && damageEffectiveness !== undefined ? profile.damage : undefined;
   if ((!damage || !Object.keys(damage).length) && (!weaponDamage || !Object.keys(weaponDamage).length)) {
     unsupported.push(`Selected level ${selectedLevel} has no normalized hit damage range.`);
@@ -1466,7 +1383,7 @@ function skillInput(
     ...(stringValue(statSet?.id) ? { statSetId: stringValue(statSet?.id) } : {}),
     name: stringValue(group.name) ?? stringValue(definition?.name) ?? stringValue(nested?.displayName),
     kind,
-    mechanicProfile: skillMechanicProfile(nested, statSet, levelRow, selectedLevel, kind, singleWeapon),
+    mechanicProfile: skillMechanicProfile(nested, statSet, levelRow, selectedLevel, kind, singleWeapon, stringValue(definition?.id)),
     damage: damage ?? {},
     ...(weaponDamage ? { weaponDamage } : {}),
     ...(damageEffectiveness !== undefined ? { damageEffectiveness } : {}),
@@ -1689,8 +1606,24 @@ function adaptSkills(
           !/^(?:base_skill_effect_duration|active_skill_base_area_of_effect_radius|global_knockback)$/.test(ids))
         unknownScope = true;
     }
-    const linkedSupports = Array.isArray(group.supports) && group.supports.some(supportId =>
-      record(record(group.supportMetadata)?.[String(supportId)])?.enabled !== false);
+    const linkedSupports = Array.isArray(group.supports) && group.supports.some(supportId => {
+      const meta = record(record(group.supportMetadata)?.[String(supportId)]);
+      if (meta?.enabled === false) return false;
+      const support = roots.find(root => root.id === supportId);
+      const definitions = Array.isArray(support?.skillDefinitions)
+        ? support.skillDefinitions.map(record).filter((entry): entry is JsonRecord => !!entry) : [];
+      const definition = definitions.find(entry => entry.primary === true) ?? (definitions.length === 1 ? definitions[0] : undefined);
+      const sets = Array.isArray(definition?.statSets) ? definition.statSets.map(record).filter((entry): entry is JsonRecord => !!entry) : [];
+      const set = resolveStatSet(sets, stringValue(meta?.statSetId), undefined);
+      const row = Array.isArray(set?.levels) ? set.levels.map(record).find(entry => entry?.level === meta?.level) : undefined;
+      if (!set || !row || meta?.quality !== 0) return true;
+      const lines = [...(Array.isArray(set.staticLines) ? set.staticLines : []),
+        ...(Array.isArray(row.statLines) ? row.statLines : [])].map(record);
+      // This support changes reservation, without changing maximum Life or player hit damage.
+      return !lines.length || !lines.every(line => Array.isArray(line?.sourceIds) &&
+        line.sourceIds.length === 1 && line.sourceIds[0] === 'skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit' &&
+        Number.isFinite(record(line.valuesById)?.['skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit']));
+    });
     if (domains.size || unknownScope || linkedSupports || !set || !row) {
       const effect = `Persistent skill ${stringValue(gem?.name) ?? stringValue(group.skillId) ?? index} has unresolved effects.`;
       addSource(sources, `persistent-effects:${stringValue(group.groupId) ?? index}`, 'skill', [], [],
@@ -1815,8 +1748,8 @@ function adaptSkills(
     const scopedSupportResolved = (line: unknown) => !!activeDefinition && types.length > 0 &&
       Array.isArray(activeDefinition.statSets) && activeDefinition.statSets.length === 1 &&
       !types.some(type => ['Minion', 'Totem', 'Proxy', 'DamageOverTime'].includes(type)) &&
-      !(types.includes('Area') && types.some(type => ['Melee', 'Projectile', 'Travel', 'Duration', 'Channel'].includes(type))) &&
       !(types.includes('Melee') && types.includes('Projectile')) &&
+      !types.some(type => ['Duration', 'Channel'].includes(type)) &&
       resolveSupportDamageEffect(record(line) ?? {}, 'review', types) !== undefined;
     const supportMods = supportLines.flatMap((lineValue, index) => {
       const text = stringValue(record(lineValue)?.text);
@@ -1978,31 +1911,33 @@ export function reservationGroupsForBuild(
       const supportLevelRow = Array.isArray(supportStatSet?.levels)
         ? supportStatSet!.levels.map(record).find(row => row?.level === supportLevel) : undefined;
       if (supportLevel !== undefined && !supportLevelRow) supportIssues.push(`Level ${supportLevel} data is unavailable.`);
-      const staticCostMultiplier = finite(record(supportDefinition?.supportRules)?.costMultiplier);
-      let addedSpirit: number | undefined;
-      // Source costMultiplier is a percentage (100 is neutral), and the
-      // generic cost field does not establish applicability to Spirit.
-      let multiplier: number | undefined;
-      if (staticCostMultiplier === undefined) supportIssues.push('Support cost multiplier data is unavailable.');
-      else if (staticCostMultiplier !== 100) supportIssues.push('Support cost multiplier applicability to Spirit is unresolved.');
       const reservationLines = [
         ...(Array.isArray(supportStatSet?.staticLines) ? supportStatSet.staticLines : []),
         ...(Array.isArray(supportLevelRow?.statLines) ? supportLevelRow.statLines : []),
       ];
+      const effects = resolvePoe2SpiritSupportLines(reservationLines.map(record)
+        .filter((line): line is JsonRecord => !!line).map(line => ({
+          sourceIds: Array.isArray(line.sourceIds) ? line.sourceIds.filter((id): id is string => typeof id === 'string') : [],
+          valuesById: record(line.valuesById) as Record<string, number> | undefined,
+        })));
+      supportIssues.push(...(effects.unresolved ?? []));
+      const recognized = new Set(['skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit']);
       for (const lineValue of reservationLines) {
-        const text = stringValue(record(lineValue)?.text) ?? '';
+        const line = record(lineValue);
+        const text = stringValue(line?.text) ?? '';
+        const ids = Array.isArray(line?.sourceIds) ? line.sourceIds : [];
+        if (ids.length && ids.every(id => typeof id === 'string' && recognized.has(id))) continue;
         if (/reserv(?:e|es|ation).*\b(?:life|mana)\b|\b(?:life|mana)\b.*reserv/i.test(text.replace(/\\n|\n/g, ' '))) {
           supportIssues.push(`Unresolved resource reservation effect: ${text}`);
           continue;
         }
-        const flat = text.match(/(?:Supported Skills )?(?:reserve|require) (\d+(?:\.\d+)?) additional Spirit/i);
-        const more = text.match(/(?:Supported Skills )?(?:reserve|require) (\d+(?:\.\d+)?)% more Spirit/i);
-        if (flat) addedSpirit = (addedSpirit ?? 0) + Number(flat[1]);
-        else if (more) multiplier = (multiplier ?? 1) * (1 + Number(more[1]) / 100);
-        else if (/spirit|reservation/i.test(text)) supportIssues.push(`Unresolved reservation effect: ${text}`);
+        if (/spirit|reserv(?:e|es|ation)/i.test(text)) supportIssues.push(`Unresolved reservation effect: ${text}`);
       }
+      const addedSpirit = effects.addedSpirit;
+      const multiplier = effects.multiplier;
       return [{ id: supportId, ...(supportLevel !== undefined ? { level: supportLevel } : {}),
         ...(addedSpirit !== undefined ? { addedSpirit } : {}),
+        ...(effects.lifePercentPerSpirit !== undefined ? { lifePercentPerSpirit: effects.lifePercentPerSpirit } : {}),
         ...(multiplier !== undefined ? { multiplier } : {}), ...(supportIssues.length ? { unresolved: supportIssues } : {}) }];
     });
     return {
@@ -2025,7 +1960,7 @@ export function reservationGroupsForBuild(
 function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationData | undefined, weaponSet: number):
   SelectedSkillContext | undefined {
   const selected = Array.isArray(build.poe2Skills) ? build.poe2Skills.map(record).find(row =>
-    row?.selected === true && (row.weaponSet === undefined || row.weaponSet === weaponSet)) : undefined;
+    row?.selected === true && (finite(row.weaponSet) ?? 1) === weaponSet) : undefined;
   const id = stringValue(selected?.skillId) ?? stringValue(selected?.id);
   if (!id) return undefined;
   const gem = dataRows(data?.skills, ['gems']).find(row => row.id === id);
@@ -2036,6 +1971,16 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
     : definitions.find(row => row.primary === true) ?? (definitions.length === 1 ? definitions[0] : undefined);
   const types = Array.isArray(definition?.types) ? definition.types : [];
   if (!types.includes('Attack') && !types.includes('Spell')) return undefined;
+  const stringTypes = types.filter((type): type is string => typeof type === 'string');
+  const sets = Array.isArray(definition?.statSets) ? definition.statSets.map(record).filter((row): row is JsonRecord => !!row) : [];
+  const selectedSet = resolveStatSet(sets, stringValue(selected?.statSetId), finite(selected?.skillPart));
+  const level = finite(selected?.level);
+  const levelRow = Array.isArray(selectedSet?.levels)
+    ? selectedSet.levels.map(record).find(row => row?.level === level) : undefined;
+  const sourceIds = [...(Array.isArray(selectedSet?.staticLines) ? selectedSet.staticLines : []),
+    ...(Array.isArray(levelRow?.statLines) ? levelRow.statLines : [])]
+    .flatMap(line => Array.isArray(record(line)?.sourceIds)
+      ? (record(line)!.sourceIds as unknown[]).filter((id): id is string => typeof id === 'string') : []);
   // A mixed delivery may contain both a projectile/melee hit and an area
   // component. Its damage flag cannot be inferred from the gem tag alone.
   const mixed = types.some(type => ['Area', 'Duration', 'Travel', 'Minion', 'Totem', 'DamageOverTime', 'Channel'].includes(String(type)));
@@ -2050,6 +1995,11 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
   const weaponClass = weaponHands
     ? ['flail', 'bow', 'spear', 'sword', 'dagger', 'crossbow', 'axe', 'mace', 'claw', 'warstaff', 'staff', 'wand'].find(name => tags.includes(name))
     : undefined;
+  const singleStrike = isSingleMeleeStrike(stringTypes, sourceIds, true) ||
+    isDefaultMeleeStrike(id, stringTypes, sourceIds, true);
+  const spellArea = singleStatSet && types.includes('Spell') &&
+    !types.some(type => ['Projectile', 'Duration', 'Travel', 'Minion', 'Totem', 'Channel', 'DamageOverTime'].includes(String(type)))
+    ? types.includes('Area') : undefined;
   const meleeWeapon = typeof base?.itemClass === 'string'
     ? /^(?:One Hand|Two Hand) (?:Sword|Axe|Mace)$|^(?:Spear|Dagger|Claw|Warstaff|Flail|Staff)$/.test(base.itemClass)
     : undefined;
@@ -2058,10 +2008,11 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
       ? undefined : true;
   return { id, kind: types.includes('Attack') ? 'attack' : 'spell', bow: types.includes('Bow'),
     ...(attackArea !== undefined ? { attackArea } : {}),
+    ...(spellArea !== undefined ? { spellArea } : {}),
     ...(weaponHands ? { weaponHands } : {}),
     ...(weaponClass ? { weaponClass: weaponClass + 's' } : {}),
     ...(meleeWeapon !== undefined ? { meleeWeapon } : {}),
-    melee: !singleStatSet ? undefined : types.includes('Melee') ? mixed || types.includes('Projectile') ? undefined : true : false,
+    melee: !singleStatSet ? undefined : types.includes('Melee') ? singleStrike || (!mixed && !types.includes('Projectile')) ? true : undefined : false,
     projectile: !singleStatSet ? undefined : types.includes('Projectile') ? mixed || types.includes('Melee') ? undefined : true : false };
 }
 
@@ -2083,7 +2034,7 @@ export function adaptPoe2Build(
   const bowContext = selectedBowContext(build, data, activeWeaponSet);
   for (const [slot, itemValue] of Object.entries(equipment)) {
     const item = record(itemValue);
-    if (item && (!['main-hand', 'off-hand'].includes(slot) || !activeWeapons.some(([activeSlot]) => activeSlot === slot))) {
+    if (item && !['main-hand', 'off-hand'].includes(slot)) {
       addItemSource(sources, `equipment:${slot}`, item, data, undefined, bowContext);
     }
   }

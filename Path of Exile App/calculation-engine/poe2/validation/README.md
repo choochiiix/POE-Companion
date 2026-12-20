@@ -1,5 +1,12 @@
 # PoE2 calculation validation
 
+## Current verification
+
+Run `node --experimental-strip-types scripts/verify-poe2-phase33.mjs --require-complete` from the app directory with Playwright and Edge available. The strict matrix executes isolated consumer workflows and writes `phase33-rule-family-coverage.json`. Set `PLAYWRIGHT_MODULE` to the installed Playwright module when needed. The matrix reports family and member dispositions separately from source-profile capabilities. Unresolved groups remain visible.
+
+The current mixed recomputation uses `phase33-mixed-numerical-evidence-final.json`; run `node --experimental-strip-types scripts/report-poe2-phase33-mixed-evidence.mjs --check`. Prior captures and reports remain preserved. Independent source/formula tests cover local Chaos endpoints, direct skill metrics and Spirit conversion. Historical whole-build comparison is separate from supported metric authority. Earlier sections below describe prior reviews.
+
+
 ## Rule-family review
 
 Run `node --experimental-strip-types scripts/verify-poe2-phase33.mjs --require-complete`

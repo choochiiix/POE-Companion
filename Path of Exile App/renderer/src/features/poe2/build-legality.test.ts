@@ -137,3 +137,19 @@ test('equipment legality ignores only explicitly out-of-scope stun threshold dia
     diagnostics: [...result.diagnostics, { sourceId: 'equipment:helmet', effect: 'Unknown effect' }],
   }).equipment, 'unknown');
 });
+
+test('unassigned skill groups belong to weapon set one', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const build = { weaponSet: 2, poe2Skills: [
+    { skillId: 'first-set', selected: true, level: 1 },
+    { skillId: 'second-set', selected: true, level: 1, weaponSet: 2 },
+  ] };
+  const data = { skills: { gems: [
+    { id: 'second-set', kind: 'active', skillDefinitions: [
+      { id: 'grant', primary: true, statSets: [{ id: 'set', levels: [{ level: 1 }] }] },
+    ] },
+  ] } };
+  const requirements = [{ sourceId: 'skill-group:1', itemId: 'second-set', slot: 'active-gem',
+    status: 'met' as const, deficits: {}, reasons: [] }];
+  assert.equal(derivePoe2BuildLegality(build, data, { ...result, requirements }).skill, 'verified');
+});

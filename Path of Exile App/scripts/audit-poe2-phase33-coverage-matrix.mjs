@@ -22,7 +22,7 @@ const components = inventory('scripts/audit-poe2-phase33-components.mjs');
 const skills = inventory('scripts/audit-poe2-phase33-skills.mjs');
 const skillComponents = inventory('scripts/audit-poe2-phase33-skill-components.mjs');
 const tree = inventory('scripts/audit-poe2-phase33-tree.mjs');
-const numeric = read('calculation-engine/poe2/validation/reference-driven/phase33-mixed-numerical-evidence.json');
+const numeric = read('calculation-engine/poe2/validation/phase33-mixed-numerical-evidence-final.json');
 const numericCheck = run('scripts/report-poe2-phase33-mixed-evidence.mjs', ['--check']);
 const quality = read('calculation-engine/poe2/validation/reference-driven/phase33-quality-v8-evidence.json');
 const qualityCheck = run('scripts/report-poe2-phase33-quality-v8.mjs', ['--check']);
@@ -55,13 +55,26 @@ const familyRows = numeric.cases.flatMap(row =>
     ...c, caseId: row.id, eligibility: c.eligibility,
   })));
 const familyCheck = checkNumericEvidence(requiredFamilies, familyRows);
-const familyMath = run('--test', ['scripts/test-poe2-phase33-family-math.mjs']);
+const familyMath = run('--test', ['scripts/test-poe2-phase33-family-math.mjs',
+  'calculation-engine/test/poe2-added-damage-mapping.test.ts',
+  'calculation-engine/test/poe2-spirit-reservation.test.ts',
+  'calculation-engine/test/poe2-equipment-defence.test.ts',
+  'calculation-engine/test/poe2-passive-stat-lines.test.ts',
+  'calculation-engine/test/poe2-item-stat-mapping.test.ts',
+  'renderer/src/features/poe2/active-spell-damage.test.ts',
+  'renderer/src/features/poe2/attack-profile.test.ts',
+  'renderer/src/features/poe2/support-effects.test.ts',
+  'renderer/src/features/poe2/support-damage-effects.test.ts',
+  'scripts/test-poe2-phase33-spirit-conversion.mjs',
+  'scripts/test-poe2-phase33-active-numerics.mjs']);
 const analyticalFamilies = [
   ['equipment.local-weapon.cold', 'pinned local cold and lightning rolls produce independent weapon ranges'],
   ['equipment.local-weapon.lightning', 'pinned local cold and lightning rolls produce independent weapon ranges'],
   ['equipment.quality', 'pinned weapon physical range receives quality once'],
   ['passives.weapon-scope', 'pinned bow passive applies only to the matching attack context'],
   ['resources.spirit-local', 'pinned sceptre local Spirit roll scales the base only'],
+  ['equipment.local-weapon.chaos', 'pinned local chaos affix endpoints retain independent rolls'],
+  ['resources.spirit-support', 'pinned Atziri conversion has a distinct life cost and cannot be treated as neutral'],
 ];
 for (const [family, test] of analyticalFamilies) {
   if (familyMath.passed && familyMath.stdout.includes(test)) {
@@ -123,6 +136,7 @@ const dependencyTest = run('--test', [
   'scripts/test-poe2-phase33-evidence.mjs',
 ]);
 const consumerTest = run('--test', ['renderer/src/features/poe2/evaluation.test.ts']);
+const doctorTest = run('scripts/test-poe2-doctor-consumer.mjs');
 // Source inventories derive their families from production translation/profile
 // behavior. A candidate disposition is not proof of complete applicability.
 function familySweep(script, candidateDispositions) {
@@ -136,12 +150,23 @@ function familySweep(script, candidateDispositions) {
       problems: family.problems.length ? family.problems : ['Applicability or rule evidence incomplete'] }));
   return { problems, inventory };
 }
-const itemSweep = familySweep('scripts/audit-poe2-phase33-components.mjs',
-  [/supported-local-context/, /supported-.*-context/, /unreviewed/]);
+const itemSweep = familySweep('scripts/audit-poe2-phase33-components.mjs', [/unreviewed/]);
 const skillSweep = familySweep('scripts/audit-poe2-phase33-skill-components.mjs',
-  [/unreviewed/, /missing-/, /alternate-quality-unresolved/, /profile-hit-context/]);
+  [/unreviewed/, /missing-/, /alternate-quality-unresolved/]);
+const capabilityAudit = run('scripts/audit-poe2-phase33-capabilities.mjs');
+const capabilities = capabilityAudit.passed ? JSON.parse(capabilityAudit.stdout) : null;
 const itemProblems = itemSweep.problems;
 const skillProblems = skillSweep.problems;
+function summarizeFamilies(inventory) {
+  const summary = {};
+  for (const family of inventory?.families ?? []) {
+    const disposition = family.key[0] === 'skill' ? family.key[3] : family.key[1];
+    const row = summary[disposition] ??= { families: 0, members: 0 };
+    row.families++;
+    row.members += family.members;
+  }
+  return summary;
+}
 // Execute the existing behavioral tests directly. Their assertions exercise the
 // prerequisite families through the production interfaces.
 const prerequisiteTests = {
@@ -157,24 +182,27 @@ const prerequisiteTests = {
 const legalityProblems = Object.entries(prerequisiteTests)
   .filter(([, name]) => !dependencyTest.stdout.includes(name))
   .map(([family]) => 'Missing executed prerequisite test: ' + family);
-const consumerBrowser = run('scripts/test-poe2-consumer-qa.mjs');
+const consumerBrowser = run('scripts/verify-poe2-phase33-consumer-workflows.mjs');
 const consumerLine = consumerBrowser.stdout.split(/\r?\n/).find(line => line.startsWith('CONSUMER_EVIDENCE '));
 const consumerEvidence = consumerLine ? JSON.parse(consumerLine.slice('CONSUMER_EVIDENCE '.length)) : null;
 const consumerProblems = [];
 if (!consumerBrowser.passed || !consumerEvidence) consumerProblems.push('Isolated consumer browser checks did not complete.');
 if (!consumerEvidence?.doctorApproved) consumerProblems.push('Doctor browser scenario has no approved upgrade.');
+if (!consumerEvidence?.workflows?.length || consumerEvidence.workflows.some(row => !row.passed))
+  consumerProblems.push('One or more required isolated consumer workflows did not pass.');
 if (!consumerTest.passed) consumerProblems.push('Shared consumer evaluation tests failed.');
+if (!doctorTest.passed) consumerProblems.push('Doctor positive and negative integration checks failed.');
 const gates = [];
 function open(id, gate, criterion, evidence) {
   gates.push({ id, gate, completionCriterion: criterion, evidence });
 }
 // Candidate mappings are inventory only. Unreviewed entries and unproven
 // context mappings remain visible until source and executable evidence exist.
-if (itemProblems.length) open('item-and-passive-coverage', 'Structured item and passive interpretation',
+if (itemProblems.length || !familyMath.passed) open('item-and-passive-coverage', 'Structured item and passive interpretation',
   'All ordinary source families have implemented mappings and verified applicability.',
   { componentCounts: components.counts, unresolvedFamilies: itemProblems.length,
     problems: itemProblems.slice(0, 20), limitations: components.limitations });
-if (skillProblems.length) open('skill-support-spirit-coverage', 'Skill, support and Spirit interpretation',
+if (skillProblems.length || !capabilityAudit.passed || !familyMath.passed) open('skill-support-spirit-coverage', 'Skill, support and Spirit interpretation',
   'All ordinary skill, support and Spirit families have complete mappings and verified applicability.',
   { totals: skills.totals, distinctCoverage: skills.distinctCoverage, componentCounts: skillComponents.counts,
     unreviewedSupportSourceIds: skills.distinctUnreviewedSupportSourceIds,
@@ -211,11 +239,14 @@ const matrix = {
   familyCoverage: Object.fromEntries([['itemsAndPassives', itemSweep], ['skillsAndSupports', skillSweep]]
     .map(([name, sweep]) => [name, { members: sweep.inventory?.members ?? 0,
       families: sweep.inventory?.families.length ?? 0, unresolvedFamilies: sweep.problems.length,
+      dispositions: summarizeFamilies(sweep.inventory),
       unresolvedExamples: sweep.problems.slice(0, 50) }])),
+  capabilityAudit: { passed: capabilityAudit.passed, ...capabilities },
+  sourceDispositionCounts: { itemsAndPassives: components.counts, skillsAndSupports: skillComponents.counts },
   analyticalEvidence: { passed: familyMath.passed,
     sourceBackedFamilies: familyMath.passed ? analyticalFamilies.filter(([, test]) =>
       familyMath.stdout.includes(test)).map(([family, test]) => ({ family, test })) : [],
-    reservationNote: 'Support reservation arithmetic is tested analytically. Source applicability remains unverified.' },
+    reservationNote: 'Atziri converts Spirit to life reservation. Generic skill cost multipliers do not scale Spirit.' },
   completionGateIds: ['item-and-passive-coverage', 'skill-support-spirit-coverage', 'mixed-build-coverage',
     'legality-and-dependency-closure', 'consumer-source-correctness'], openCompletionGates: gates,
 };

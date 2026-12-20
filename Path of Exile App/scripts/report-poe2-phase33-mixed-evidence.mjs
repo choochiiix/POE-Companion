@@ -176,8 +176,29 @@ for (const [beforeId,afterId,metric,ruleId] of [
  assert.ok(Math.abs(actualDelta-expectedDelta)<=Math.max(a.tolerance,b.tolerance));
  candidateComparisons.push({beforeId,afterId,metric,ruleId,expectedDelta,actualDelta});
 }
-const output = new URL('phase33-mixed-numerical-evidence.json',ref);
-const serialized = JSON.stringify({schemaVersion:1, cases:reports,candidateComparisons},null,2)+'\n';
+const output = new URL('../phase33-mixed-numerical-evidence-final.json',ref);
+// Shared provenance and complete contexts remain in the pinned input files.
+// Keep one representative per rule/metric while retaining every numerical comparison.
+const sources = Object.fromEntries(['v4','v6','v7'].map(version => {
+ const row = reports.find(report => report.version === version);
+ return [version, { input: 'reference-driven/phase33-mixed-' + version + '-inputs.json',
+   capture: 'reference-driven/phase33-mixed-' + version + '-candidate.json',
+   inputSha256: row.inputSha256, captureScriptSha256: row.captureScriptSha256,
+   runnerSha256: row.runnerSha256, archiveSha256: row.archiveSha256, referenceCommit: row.referenceCommit }];
+}));
+const seenFamilies = new Set();
+const cases = reports.map(row => {
+ const familyEvidence = row.familyEvidence.filter(evidence => {
+  const key = JSON.stringify([evidence.family, evidence.ruleId, evidence.metricId]);
+  if (seenFamilies.has(key)) return false;
+  seenFamilies.add(key);
+  return true;
+ });
+ return { id: row.id, version: row.version, disposition: row.disposition,
+  xmlSha256: row.xmlSha256, buildSha256: row.buildSha256, legality: row.legality,
+  eligibility: row.eligibility, comparisons: row.comparisons, familyEvidence };
+});
+const serialized = JSON.stringify({schemaVersion:2, sources, cases, candidateComparisons},null,2)+'\n';
 if (process.argv.includes('--check')) {
  if (readFileSync(output,'utf8') !== serialized) throw Error('Stored evidence differs');
 } else writeFileSync(output,serialized);

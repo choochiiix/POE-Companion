@@ -6,8 +6,12 @@ import assert from 'node:assert/strict';
 import { validateBuild } from '../renderer/src/features/poe2/platform.ts';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const fixtures = JSON.parse(await readFile(new URL('../calculation-engine/poe2/validation/reference-driven/phase33-offence-context-inputs.json', import.meta.url)));
-const build = fixtures.fixtures.find(row => row.id.includes('skewer')).companionBuild;
+const build = JSON.parse(await readFile(new URL('../renderer/src/features/poe2/intelligence/doctor-supported-fixture.json', import.meta.url)));
+const candidate = structuredClone(build);
+candidate.equipment['ring-one'].explicit.push({
+  id: 'qa:added-physical', text: 'Adds 10 to 20 Physical Damage to Attacks', stats: [],
+});
+validateBuild(candidate);
 for (const set of Object.values(build.weaponSets)) {
   for (const item of Object.values(set)) {
     item.tags ??= [];
@@ -34,10 +38,13 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
   await page.goto(origin);
-  await page.evaluate(value => {
+  await page.evaluate(({ value, candidate }) => {
     localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(value));
     localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
-  }, build);
+    localStorage.setItem('poe-companion.poe2.lab.v1', JSON.stringify({ schemaVersion: 1,
+      variants: [{ id: 'qa-ring', name: 'Supported ring', build: candidate, updatedAt: 1,
+        checkpoints: [], notes: '', milestones: [] }] }));
+  }, { value: build, candidate });
   await page.reload();
   await page.getByLabel('New variant name').fill('Reference variant');
   await button('Create from current').click();
@@ -65,8 +72,10 @@ try {
   await doctor.getByRole('button', { name: 'Check bounded upgrades' }).waitFor();
   await page.waitForFunction(() => ![...document.querySelectorAll('button')].find(b => b.textContent === 'Check bounded upgrades')?.disabled);
   const doctorResult = await doctor.innerText();
-  assert.match(doctorResult, /\d+ passed\./);
-  console.log('PASS real reference build comparison, combat and Doctor bounded search');
+  assert.ok(Number(/(\d+) passed\./.exec(doctorResult)?.[1]) > 0, doctorResult);
+  await doctor.getByText(/Ring 1 from Supported ring.*Pass/).click();
+  await doctor.getByRole('button', { name: 'Open independent experiment' }).click();
+  console.log('PASS supported Doctor ring upgrade, comparison and combat');
   await button('Item library').click();
   await button('Rare Editor').click();
   await page.getByLabel('Search bases').fill('Ruby Ring');
@@ -76,6 +85,12 @@ try {
   await page.getByRole('dialog').waitFor();
   await page.getByRole('button', { name: 'Test in new variant' }).click();
   await page.getByRole('dialog').waitFor({ state: 'detached' });
+  const saved = await page.evaluate(() => ({
+    working: JSON.parse(localStorage.getItem('poe-companion.poe2.build.v1')),
+    lab: JSON.parse(localStorage.getItem('poe-companion.poe2.lab.v1')),
+  }));
+  assert.deepEqual(saved.working, build);
+  assert.ok(saved.lab.variants.length >= 4, 'Preview creates an isolated variant');
   await page.setViewportSize({ width: 390, height: 960 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);

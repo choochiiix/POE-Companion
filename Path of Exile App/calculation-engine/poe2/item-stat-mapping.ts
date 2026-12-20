@@ -1,5 +1,28 @@
 import type { Poe2Stat, Poe2Modifier } from './model.ts';
 
+/** Context must be resolved against the selected hit and weapon before applying. */
+export type ItemOffenceScope =
+  | { readonly delivery: 'melee' | 'projectile' }
+  | { readonly weapon: 'bow' | 'crossbow' | 'dagger' | 'mace' | 'quarterstaff' | 'spear' | 'sword' };
+
+export interface ContextualItemStat {
+  readonly stats: Poe2Stat[];
+  readonly kind: 'INC';
+  readonly scope: ItemOffenceScope;
+}
+
+/** These IDs describe scope, not generic player damage. */
+export function contextualItemStat(id: string): ContextualItemStat | undefined {
+  if (id === 'melee_damage_+%') return { stats: ['damage'], kind: 'INC', scope: { delivery: 'melee' } };
+  if (id === 'projectile_damage_+%') return { stats: ['damage'], kind: 'INC', scope: { delivery: 'projectile' } };
+  if (id === 'bow_accuracy_rating_+%') return { stats: ['accuracy'], kind: 'INC', scope: { weapon: 'bow' } };
+  const weapons = ['bow', 'crossbow', 'dagger', 'mace', 'quarterstaff', 'spear', 'sword'] as const;
+  for (const weapon of weapons) {
+    if (id === `${weapon}_damage_+%`) return { stats: ['damage'], kind: 'INC', scope: { weapon } };
+  }
+  return undefined;
+}
+
 export function globalItemStat(id: string): { stats: Poe2Stat[]; kind: Poe2Modifier['kind']; skillKind?: 'attack' | 'spell' } | undefined {
   const pairedAttributes: Record<string, Poe2Stat[]> = {
     additional_strength_and_dexterity: ['strength', 'dexterity'],
@@ -37,7 +60,7 @@ export function globalItemStat(id: string): { stats: Poe2Stat[]; kind: Poe2Modif
     additional_strength: ['strength'], additional_dexterity: ['dexterity'],
     additional_intelligence: ['intelligence'], additional_all_attributes: ['strength', 'dexterity', 'intelligence'],
     base_maximum_life: ['life'], base_maximum_mana: ['mana'],
-    base_maximum_energy_shield: ['energyShield'], base_spirit_from_equipment: ['spirit'],
+    base_maximum_energy_shield: ['energyShield'], base_spirit_from_equipment: ['spirit'], base_spirit: ['spirit'],
     base_physical_damage_reduction_rating: ['armour'], base_evasion_rating: ['evasion'],
     accuracy_rating: ['accuracy'],
     'base_resist_all_elements_%': ['fireResistance', 'coldResistance', 'lightningResistance'],
@@ -52,7 +75,7 @@ export function globalItemStat(id: string): { stats: Poe2Stat[]; kind: Poe2Modif
   const increased: Record<string, Poe2Stat> = {
     'damage_+%': 'damage',
     'base_cast_speed_+%': 'castSpeed', 'attack_speed_+%': 'attackSpeed',
-    'accuracy_rating_+%': 'accuracy', 'physical_damage_reduction_rating_+%': 'armour',
+    'accuracy_rating_+%': 'accuracy', 'spirit_+%': 'spirit', 'physical_damage_reduction_rating_+%': 'armour',
     'evasion_rating_+%': 'evasion', 'energy_shield_+%': 'energyShield',
     'maximum_energy_shield_+%': 'energyShield', 'maximum_life_+%': 'life', 'maximum_mana_+%': 'mana',
     'attack_damage_+%': 'attackDamage', 'spell_damage_+%': 'spellDamage',

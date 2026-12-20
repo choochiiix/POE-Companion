@@ -5,6 +5,28 @@ export interface Poe2RolledStat {
   readonly value: number;
 }
 
+/** Resolve one item's rolled local affix line. Separate lines remain independent. */
+export function mapLocalAddedDamageStats(stats: readonly Poe2RolledStat[]): {
+  ranges: Partial<Record<Poe2DamageType, { min: number; max: number }>>;
+  consumed: number[];
+} {
+  const ranges: Partial<Record<Poe2DamageType, { min: number; max: number }>> = {};
+  const consumed: number[] = [];
+  for (const type of ['physical', 'fire', 'cold', 'lightning', 'chaos'] as const) {
+    const minimum = stats.flatMap((stat, index) =>
+      stat.id === `local_minimum_added_${type}_damage` ? [index] : []);
+    const maximum = stats.flatMap((stat, index) =>
+      stat.id === `local_maximum_added_${type}_damage` ? [index] : []);
+    if (minimum.length !== 1 || maximum.length !== 1) continue;
+    const min = stats[minimum[0]!]!.value;
+    const max = stats[maximum[0]!]!.value;
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < min) continue;
+    ranges[type] = { min, max };
+    consumed.push(minimum[0]!, maximum[0]!);
+  }
+  return { ranges, consumed };
+}
+
 /** Map complete, unconditional endpoint pairs from one source line. */
 export function mapAddedDamageStats(stats: readonly Poe2RolledStat[], sourceId: string): {
   modifiers: Poe2Modifier[];

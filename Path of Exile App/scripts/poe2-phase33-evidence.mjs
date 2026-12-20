@@ -81,3 +81,19 @@ export function checkNumericEvidence(requiredFamilies, rows) {
     if (!covered.has(family)) problems.push(`Missing numeric family: ${family}`);
   return { covered: [...covered].sort(), problems };
 }
+
+// A consumer proof must identify the actual production consumer and its outcome.
+export function checkConsumerEvidence(requiredConsumers, rows) {
+  const problems = [];
+  const covered = new Set();
+  for (const row of rows) {
+    if (!row.consumer || !row.caseId || !row.source || !row.assertion || row.passed !== true) {
+      problems.push(`Invalid consumer evidence: ${row.consumer ?? '(unknown)'}`);
+      continue;
+    }
+    covered.add(row.consumer);
+  }
+  for (const consumer of requiredConsumers)
+    if (!covered.has(consumer)) problems.push(`Missing consumer evidence: ${consumer}`);
+  return { covered: [...covered].sort(), problems };
+}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { resolveSupportEffect } from './support-effects.ts';
+import { calculatePoe2, poe2Rules } from '../../../../calculation-engine/poe2/index.ts';
 
 test('ordinary support source effects retain signed values and actor scope', () => {
   const resolve = (text: string, source: string, value: number) =>
@@ -29,10 +30,49 @@ test('all pinned resolved support lines agree with their source values', () => {
   let resolved = 0;
   for (const gem of gems.filter((g: { kind: string }) => g.kind === 'support')) {
     for (const definition of gem.skillDefinitions) for (const set of definition.statSets) {
-      for (const line of [...set.staticLines, ...(set.levels[0]?.statLines ?? [])]) {
+      for (const line of [...set.staticLines, ...set.levels.flatMap((level: { statLines: unknown[] }) => level.statLines)]) {
         if (resolveSupportEffect(line, gem.id)) resolved++;
       }
     }
   }
   assert.ok(resolved >= 20, String(resolved));
+});
+
+test('paired elemental and attack-scoped effects retain their distinct scopes', () => {
+  const resolve = (text: string, source: string, value: number) =>
+    resolveSupportEffect({ text, sourceIds: [source], valuesById: { [source]: value } }, 'test');
+  assert.deepEqual(resolve('Supported Skills deal 50% less Fire and Lightning Damage',
+    'support_fire_and_lightning_damage_+%_final', -50)?.map(m => [m.stat, m.value]),
+    [['fireDamage', -50], ['lightningDamage', -50]]);
+  assert.equal(resolve('Supported Skills deal 20% more Elemental Attack damage',
+    'support_attack_skills_elemental_damage_+%_final', 20)?.[0]?.skillKind, 'attack');
+  assert.equal(resolve('Supported Spells deal 30% more Hit Damage',
+    'support_controlled_destruction_spell_damage_+%_final', 30)?.[0]?.skillKind, 'spell');
+  assert.equal(resolve('Supported Spells deal 30% more Hit Damage',
+    'support_controlled_destruction_spell_damage_+%_final_while_full', 30), undefined);
+});
+
+test('pinned support values drive typed hits, speed and critical chance', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const lines = (name: string) => {
+    const gem = gems.find((g: { name: string }) => g.name === name);
+    return gem.skillDefinitions[0].statSets[0].staticLines as Parameters<typeof resolveSupportEffect>[0][];
+  };
+  const modifiers = [
+    ...lines('Cold Attunement').flatMap(line => resolveSupportEffect(line, 'cold') ?? []),
+    ...lines('Rapid Casting II').flatMap(line => resolveSupportEffect(line, 'cast') ?? []),
+    ...lines('Pinpoint Critical').flatMap(line => resolveSupportEffect(line, 'crit') ?? []),
+  ];
+  const result = calculatePoe2({
+    version: 1, ruleset: poe2Rules.id, pools: {},
+    skill: { id: 'spell', kind: 'spell', baseTime: 1, baseCritChance: 5,
+      damage: { fire: { min: 100, max: 100 }, cold: { min: 100, max: 100 },
+        physical: { min: 100, max: 100 } } },
+    sources: [{ id: 'supports', kind: 'skill', modifiers }],
+  }).offence!;
+  assert.equal(result.damage.fire.afterResistance, 50);
+  assert.equal(result.damage.cold.afterResistance, 100);
+  assert.equal(result.damage.physical.afterResistance, 100);
+  assert.equal(result.rate, 1.2);
+  assert.equal(result.criticalChance, 8);
 });
