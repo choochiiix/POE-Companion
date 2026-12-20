@@ -4,20 +4,73 @@
 
 Production calculations use the Companion's independent TypeScript provider, `companion-subset v2`, and `calculation-engine/poe2/engine.ts`. Renderer adapters normalize current saved build inputs and pinned local game data. Character, comparisons, Combat, Build Lab, Build Doctor, equipment previews, and recommendation checks use the same calculation input and engine result. Candidate equipment checks use the shared requirement stage without running offence and defence for every catalog row. There is no native provider, fallback, calculation API, worker, interpreter, or automatic reference dependency detection in production.
 
-The implemented subset resolves class attributes and level-derived Life/Mana, local equipment properties, equipment and gem requirements, capped resistances, supported physical Armour, directional hit chance from explicit Accuracy/Evasion inputs, exact gem-level hit data, critical expectation where inputs exist, and enabled persistent Spirit reservations for the active weapon set. Attack hit chance requires target Evasion; incoming hit chance requires enemy Accuracy and player Evasion. Unsupported effects and imported mapping omissions remain diagnostics. Quest rewards, conversion, penetration, damage over time, ailments, minions, avoidance, block, deflection, damage shifting, guard, Energy Shield routing, Ward, recovery, special mechanics, and many conditional skill/item interactions remain unavailable. No full-game parity is claimed. See the [Phase 3 calculation guide](../PHASE3.md) for source status and domain limits.
+The implemented subset resolves class attributes and level-derived Life/Mana, explicit campaign reward states, local equipment properties, equipment and gem requirements, capped resistances, supported physical Armour, directional hit chance from explicit Accuracy/Evasion inputs, exact gem-level hit data, critical expectation where inputs exist, and enabled persistent Spirit reservations for the active weapon set. Attack hit chance requires target Evasion; incoming hit chance requires enemy Accuracy and player Evasion. Unsupported effects and imported mapping omissions remain diagnostics. Conversion, penetration, damage over time, ailments, minions, avoidance, block, deflection, damage shifting, guard, Energy Shield routing, Ward, recovery, special mechanics, and many conditional skill/item interactions remain unavailable. No full-game parity is claimed. See the [Phase 3 calculation guide](../PHASE3.md) for source status and domain limits.
 
 Imported PoB2 XML or compressed codes are parsed locally as build inputs. Original XML and unresolved mapping information can remain on a build, but imported calculated totals do not enter the TypeScript evaluator or display as current results. `renderer/src/features/poe2/pob2-mapping.ts` is retained only as a pure XML serialization/fixture utility; production calculation does not call it.
 
-## Phase 3.2 reference-driven status
+## Phase 3.3 work in progress
 
-The reference-driven implementation closes all six gates for a deliberately bounded subset. The new
+Phase 3.3 work is in progress. The separate
+[`phase33-progression-inputs.json`](reference-driven/phase33-progression-inputs.json) and
+[`phase33-progression-candidate.json`](reference-driven/phase33-progression-candidate.json)
+cover all ten released classes at levels 1, 2, 37, 99 and 100. Run
+`node --experimental-strip-types scripts/verify-poe2-phase33-progression.mjs` from the app
+directory to verify hashes, resolved context, 730 exact values and 780 progression/defence
+eligibility checks across those cases and 20 additional −37/−120 penalty cases. Generate the
+inputs with `node calculation-engine/poe2/validation/reference-driven/phase33-progression-inputs.mjs`;
+the isolated capture uses the existing `capture.py` and the pinned archive. This is progression
+evidence only, not a complete Phase 3.3 verifier or proof of broad offence and equipment coverage.
+
+`node --experimental-strip-types scripts/verify-poe2-phase33.mjs` runs the Phase 3.2 regression,
+the Phase 3.3 progression, support, diverse offence and Spirit capture checks, and source inventories.
+It reports the remaining gates explicitly; `--require-complete` fails while they remain open. The
+reviewed Phase 3.2 comparison report is protected and the verifier no longer rewrites it.
+The diverse offence capture checks Firebolt and Frostbolt average-hit eligibility and records the
+unresolved Charged Slash conversion/timing differences. The Spirit capture checks eight configurations,
+including multiple enabled gems, zero remaining Spirit, a disabled gem and an illegal over-reservation.
+Mixed-build seed `0x33c0ffee` uses the `phase33-mixed-v4` input generator and the pinned development
+capture workflow. Earlier exploratory input versions omitted a ring or failed to align enemy resistance
+settings; their results were not used as evidence. The retained v4 inputs and capture include hashes of
+the XML, canonical builds, archive and capture tools. Equipment and scoped-modifier probes use separately
+named retained inputs and captures; they do not read the PoB archive during normal verification.
+The equipment investigation first exposed a local Evasion Rating text alias that was not resolved;
+the retained equipment corpus verifies the corrected local result across the hybrid bases.
+The item-granted spell-level probes compare a real `GlobalSpellGemsLevel1` amulet against a control
+for Ice Nova and Firebolt. Saved gem levels remain unchanged, while the selected skill uses the
+effective level. The Ice Nova capture changes average hit and DPS from 7.84 to 9.52; both values
+match the independent engine. Firebolt is verified per hit only, with whole-skill DPS still provisional.
+
+The `phase33-attack-support` capture isolated an attack-speed stacking error: Skewer's 0.7 skill
+speed factor and 20% increased attack speed apply separately to the 1.55/s weapon rate. The pinned
+reference gives 1.302/s; the former additive implementation gave 1.395/s. The engine now applies the
+factors independently. The strict attack/support verifier checks 60 values, including this case.
+
+The separate phase33-spirit-reservation and phase33-spirit-diverse captures cover selected persistent configurations. Exact selected stat sets and known reservation values are required. Unknown or non-neutral support cost interactions remain unresolved where applicability is unverified. The phase33-diverse-offence capture explores additional spell and attack cases; unsupported timing and conversion remain excluded from eligible full DPS. The seeded phase33-mixed-v4 verifier checks 360 values and eligibility across 30 builds, but its two offence mechanics and limited item/passive families do not establish complete differential coverage. Inventory scripts report source/profile coverage rather than legal-build eligibility. Generalized equipment/passive and skill coverage remain open. Use --require-complete to require the completion gates.
+
+Two additional exploration cases in `reference-driven/phase33-hit-inputs.json` and
+`phase33-hit-candidate.json` use real Whirling Assault levels 1 and 2 with a Wrapped
+Quarterstaff. The reference and Companion agree on expected damage per hit (2.90496
+including hit chance), but reference activation rate is approximately 0.451613/s while
+the Companion currently reports 1.4/s. This is not a DPS match; complete DPS stays
+unsupported. The verifier checks the per-hit match and confirms the timing discrepancy
+and eligibility rejection for DPS. Average-hit eligibility is decided separately from
+whole-skill DPS by the selected source mechanic profile.
+
+Two independent `phase33-critical-*` captures use the actual Crimson Amulet
+`CriticalMultiplier1` roll range. With Power Siphon on Monk level 10, a 10% roll
+produces critical multiplier 2.1, average damage 4.66 and DPS 6.6571428571429;
+the 14% roll produces 2.14, 4.684 and 6.6914285714286. Both match the Companion
+after scaling the critical damage bonus and avoiding premature critical endpoint
+rounding. The capture predates that correction and is included in the same verifier.
+
+The reference-driven Phase 3.2 implementation closes all six gates for a deliberately bounded subset. The new
 PoB2 v0.26.0 capture has 29 controlled builds; the independent `evaluateBuild` comparison records 838
 metric comparisons and zero failures, with three incoming-hit probes, nine raw/manual-import pairs,
 and three inactive-weapon-set checks. The verifier also exercises all ten required real-evidence rows,
 positive metric eligibility, and known illegal/unknown build cases. See
 [`PHASE32-REFERENCE-INVESTIGATION.md`](PHASE32-REFERENCE-INVESTIGATION.md) for traced formulas and
-side-by-side intermediate values, and [`PHASE4-READINESS.md`](PHASE4-READINESS.md) for the exact
-supported metric/context and legality allowlists.
+side-by-side intermediate values, and [`PHASE4-READINESS.md`](PHASE4-READINESS.md) for the current
+metric, mechanic, context and legality contract.
 
 The external reference establishes compatibility with the pinned PoB2 revision for those cases. It
 does not establish full game parity. PoB2 capture is an explicit development-only operation; the
@@ -47,7 +100,7 @@ The original ten-fixture comparison remains separate from the new controlled cas
 
 `phase32-controlled-corpus.json` adds three regressions for unknown Strength/Intelligence reward propagation, restored status after resolving those choices, and independent explicit pool bases. It runs together with the eight inherited cases through `node --experimental-strip-types scripts/verify-poe2-phase32.mjs` (or `pnpm run poe2:verify-phase32`). The current runner passes those 72 synthetic analytical assertions and all ten required real-evidence rows, validates actual `evaluateBuild` values and legality, and exits zero with `BOUNDED-SUBSET-VERIFIED` readiness. Synthetic cases remain separate from the pinned external captures.
 
-The bounded objective registry and typed eligibility API are in `../eligibility.ts`. `isPoe2MetricInputComplete()` reports numerical/runtime completeness only. `evaluatePoe2Phase4Eligibility()` additionally requires the exact registered class/level, skill/support or reservation context, and explicit applicable legality. Existing historical December 19 run notes below describe the earlier open-gate state and are retained only as historical evidence; they are not results of this reference-driven task.
+The current eligibility registry and typed API are in `../eligibility.ts`. `isPoe2MetricInputComplete()` reports numerical/runtime completeness only. `evaluatePoe2Phase4Eligibility()` additionally requires applicable rule coverage, resolved context and explicit applicable legality. Character progression uses released class identities and integer levels 1–100. Other mechanics retain conservative restrictions where coverage is incomplete. Existing historical December 19 run notes below describe the earlier open-gate state and are retained only as historical evidence; they are not results of this reference-driven task.
 
 The previous December 19 verification snapshot is retained for historical context: the original comparison classified 39/51/10/160, several server tests and the independence guard were blocked by loopback `EACCES`, and isolated Edge launch failed with `TransactNamedPipe: The pipe has ended (0x6D)`. Those results predate the new 29-build reference corpus. Current fresh checks for this implementation are reported in the project handoff and final task summary.
 
@@ -77,3 +130,33 @@ The removed integration's historical benchmark was recorded on Windows x64, Node
 ## Evidence limits
 
 The captured corpus is authored and bounded. It validates only its listed builds and supported field comparisons. A TypeScript `match` does not establish complete mechanics, and `unavailable` is not a zero or a match. A mismatch stays visible until an independently supported rule explains it. The engine's own analytical tests are the direct tests of implemented formulas; external comparisons provide selected evidence only. Removing the native integration does not make the TypeScript engine fully accurate or mechanically complete.
+
+## Phase 3.3 generalization evidence
+
+Phase 3.3 remains **partial**. Run `pnpm run poe2:verify-phase33` for the focused suite.
+The strict completion option remains open until the mandatory evidence is established.
+The Phase 3.2 controlled 29-build / 838-comparison result and historical reports remain separate.
+
+The pinned passive hybrid capture checks five class/build combinations and 40 exact values.
+The skill/support capture checks four combinations and 58 values, including Ice Nova with
+Considered Casting and Rapid Casting II, Firebolt with Rapid Casting II, and Frostbolt
+with Considered Casting. Firebolt and Frostbolt retain unknown whole-skill DPS.
+See [passive capture](reference-driven/phase33-passive-hybrid-candidate.json) and
+[skill/support capture](reference-driven/phase33-skill-support-candidate.json).
+Run `node --experimental-strip-types scripts/verify-poe2-phase33-passive-hybrid.mjs` and
+`node --experimental-strip-types scripts/verify-poe2-phase33-skill-support.mjs` from the app directory.
+
+Catalog inventories are reproducible with the `audit-poe2-phase33-skills.mjs`,
+`audit-poe2-phase33-tree.mjs` and `audit-poe2-structured-item-stats.mjs` scripts.
+The item audit classifies 3,108 modifiers and 911 distinct stat IDs, including 427
+global-mapped and 2,294 unresolved records. The tree text audit recognizes 1,278 of
+6,443 lines across 4,881 stat-bearing nodes. The skill audit counts 801 hit-clean
+profiles with source fields across 18 gems and 82 DPS-clean profiles with source fields
+across three gems. These are gem/definition/stat-set/level inventory profiles assuming
+one weapon, and do not establish legal builds or numeric agreement. The support audit
+finds 16 fully reviewed definitions among 816 and 21 gems with explicit Spirit
+values among 49 selectable Spirit gems. Source-line review and explicit reservation
+values alone do not establish compatibility or legal reservation.
+Missing additional attack time in the pinned export prevents general attack DPS
+verification. Intrinsic sceptre Spirit is absent from the pinned item export.
+Unsupported mechanics, unresolved source lines and incomplete legality remain gated.

@@ -164,6 +164,10 @@ test('imports reject cross-game, stale-snapshot, malformed and invalid known fie
   wrongSkill.build = { poe2Skills: [{ skillId: 'fireball', selected: 'yes' }] };
   assert.throws(() => platform.importBuild(wrongSkill, 'poe2'), /invalid selected state/);
   assert.throws(() => platform.validateBuild({ poe2Skills: [{ skillId: 'fireball', supportMetadata: { support: { enabled: 'yes' } } }] }), /support enabled state/);
+  const skill = { skillId: 'fireball', skillDefinitionId: 'grant', statSetId: 'part',
+    supportMetadata: { support: { statSetId: 'support-part' } } };
+  assert.deepEqual(platform.validateBuild({ poe2Skills: [skill] }).poe2Skills, [skill]);
+  assert.throws(() => platform.validateBuild({ poe2Skills: [{ ...skill, statSetId: '' }] }), /invalid statSetId/);
   assert.throws(() => platform.validateBuild({ poe2Skills: [{ skillId: 'fireball', skillPart: 0 }] }), /invalid skill part/);
   assert.throws(() => platform.importBuild('{', 'poe2'), /not valid JSON/);
   assert.throws(() => platform.importBuild({ format: 'another-app' }, 'poe2'), /Unrecognized build file format/);

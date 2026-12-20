@@ -260,6 +260,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(domain==='tree')return !/point budget/i.test(message)
   return false
  }
+ const mappedSkillIssues=new Map<string,string>()
  let group=0
  for(const skill of sourceSkills){
  group++
@@ -291,8 +292,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(supports.some(gem=>gem.hasAttribute('variantId')))omissions.push(id+' support gem variant remains source-only')
  const assignments=[1,2].filter(n=>skill.getAttribute('set'+n)==='true'||(n===1&&!skill.hasAttribute('set1')))
  if(!assignments.length)omissions.push(id+' has no supported weapon set')
+ if(assignments.length&&part!==1)mappedSkillIssues.set(id+' part '+part+' is stored only','pob-'+group)
  for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,name:active.name,level:lvl,quality,supports:ids,supportMetadata,enabled:main.getAttribute('enabled')!=='false'&&skill.getAttribute('enabled')!=='false',selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:part})
- if(ids.length)omissions.push(id+' support levels and quality are preserved but not calculated')
  }
  if(group&&(!Number.isInteger(mainGroup)||mainGroup<1||mainGroup>group))omissions.push('Selected main skill group is invalid and was not selected.')
  const items=root.querySelector(':scope > Items')
@@ -313,6 +314,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
    inventory.set(id,item)
  }
  const used=new Set<string>()
+ const mappedItemIssues=new Map<string,string>()
  const unequippedItems:Array<{sourceId:string;item:Record<string,unknown>}>=[]
  const usedSlots=new Set<string>()
  let itemSlots=0,mappedSlots=0
@@ -332,7 +334,11 @@ export function importPob(xml:string,data:Poe2CalculationData){
      Object.assign(gear,equipmentPatch(gear,slot,name.endsWith(' Swap')?2:1,{...parsed.instance,pobItemId:id}))
      mappedSlots++
      used.add(id)
-     omissions.push(...parsed.unknown.map(line=>name+' / '+line))
+     for(const line of parsed.unknown){
+       const message=name+' / '+line
+       omissions.push(message)
+       mappedItemIssues.set(message,id)
+     }
    }catch{omissions.push(name+' item '+id+' needs manual base and roll review')}
  }
  for(const id of inventory.keys())if(!used.has(id)){
@@ -376,7 +382,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const coverage=Object.entries(counts).filter(([,count])=>count.mapped>0).map(([domain,count])=>({domain,path:`/${domain}/coverage`,status:'mapped' as const,message:`${count.mapped} of ${count.total} records mapped.`}))
  const issues=omissions.map((message,index)=>{
   const domain=messageDomain(message),status=mappingStatusFor(message)
-  const sourceId=message.match(/^(?:Passive|Mastery|Attribute|Variant)\s+(\S+)/i)?.[1]
+    const sourceId=(domain==='equipment'?mappedItemIssues.get(message):domain==='skills'?mappedSkillIssues.get(message):undefined)
+     ??message.match(/^(?:Passive|Mastery|Attribute|Variant)\s+(\S+)/i)?.[1]
    ??(sourceSkillGroupIndex(message)>=0?message.match(/^([^\s/]+)/)?.[1]:undefined)
   return {domain,path:`/${domain}/issues/${index+1}`,...(sourceId?{sourceId}:{}),status,message,affectsCalculation:issueAffectsCalculation(message,domain)}
  })

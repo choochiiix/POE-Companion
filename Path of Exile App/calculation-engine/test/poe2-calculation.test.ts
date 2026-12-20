@@ -7,6 +7,165 @@ import { poe2ReferenceFixtures } from '../poe2/reference-fixtures.ts';
 
 const allCampaignRewardsAbsent = Object.fromEntries(poe2CampaignRewardIds.map(id => [id, 'absent'])) as Poe2CampaignRewardState;
 
+test('skill attack speed multiplier is independent of increased and more speed', () => {
+  const input = { version: 1 as const, ruleset: poe2Rules.id, pools: {}, sources: [],
+    skill: { id: 'strike', kind: 'attack' as const, baseTime: 1 / 1.55,
+      baseSpeedModifier: -30, damage: { physical: { min: 10, max: 10 } } } };
+  const rate = (kind: 'attack' | 'spell', modifiers: Parameters<typeof calculatePoe2>[0]['sources']) =>
+    calculatePoe2({ ...input, skill: { ...input.skill, kind }, sources: modifiers }).offence!.rate;
+  assert.ok(Math.abs(rate('attack', []) - 1.55 * 0.7) < 1e-10);
+  const source = { id: 'speed', kind: 'passive' as const, modifiers: [
+    { id: 'inc', stat: 'attackSpeed' as const, kind: 'INC' as const, value: 20 },
+    { id: 'more', stat: 'attackSpeed' as const, kind: 'MORE' as const, value: 10 },
+    { id: 'cast', stat: 'castSpeed' as const, kind: 'INC' as const, value: 20 },
+  ] };
+  assert.ok(Math.abs(rate('attack', [source]) - 1.55 * 0.7 * 1.2 * 1.1) < 1e-10);
+  assert.ok(Math.abs(rate('spell', [source]) - 1.55 * 1.2) < 1e-10);
+});
+
+test('activation speed rejects invalid factors and permits zero', () => {
+  const input = { version: 1 as const, ruleset: poe2Rules.id, pools: {}, sources: [],
+    skill: { id: 'strike', kind: 'attack' as const, baseTime: 1, damage: { physical: { min: 1, max: 1 } } } };
+  for (const stat of ['attackSpeed', 'castSpeed', 'actionSpeed'] as const) {
+    assert.throws(() => calculatePoe2({ ...input, sources: [{ id: 'speed', kind: 'passive',
+      modifiers: [{ id: 'flat', stat, kind: 'BASE', value: 20 }] }] }), TypeError);
+  }
+  for (const baseSpeedModifier of [NaN, Infinity, -Infinity, -101]) {
+    assert.throws(() => calculatePoe2({ ...input, skill: { ...input.skill, baseSpeedModifier } }), RangeError);
+  }
+  assert.equal(calculatePoe2({ ...input, skill: { ...input.skill, baseSpeedModifier: -100 } }).offence?.rate, 0);
+  for (const kind of ['INC', 'MORE'] as const) {
+    const source = { id: 'speed', kind: 'passive' as const, modifiers: [
+      { id: 'slow', stat: 'attackSpeed' as const, kind, value: -101 },
+    ] };
+    assert.throws(() => calculatePoe2({ ...input, sources: [source] }), RangeError);
+    assert.equal(calculatePoe2({ ...input, sources: [{ ...source, modifiers: [{ ...source.modifiers[0]!, value: -100 }] }] }).offence?.rate, 0);
+  }
+});
+
+test('structured issues preserve independent capacity and resistance metrics', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: { spirit: 100, armour: 1000 },
+    campaignRewards: allCampaignRewardsAbsent, incomingHit: { damage: { fire: 100 } },
+    sources: [{ id: 'test', kind: 'passive', modifiers: [], unsupportedIssues: [
+      { effect: 'Conditional reservation multiplier', domains: ['reservation'] },
+      { effect: 'Conditional maximum fire resistance', domains: ['fireResistance'] },
+    ] }],
+  });
+  assert.equal(result.validity['reservation.capacity']?.status, 'verified');
+  assert.equal(result.validity['reservation.remaining']?.status, 'unsupported');
+  assert.equal(result.validity['resistances.fire']?.status, 'unsupported');
+  assert.equal(result.validity['resistances.cold']?.status, 'verified');
+  assert.equal(result.validity['incomingHit.afterDefences']?.status, 'unsupported');
+});
+
+test('unknown damage taken effects block mitigation and unknown scopes fail closed', () => {
+  const input = { version: 1 as const, ruleset: poe2Rules.id, pools: { armour: 1000, spirit: 100 },
+    campaignRewards: allCampaignRewardsAbsent, incomingHit: { damage: { physical: 100 } } };
+  const taken = calculatePoe2({ ...input, sources: [{ id: 'test', kind: 'passive', modifiers: [],
+    unsupported: ['Conditional Damage from Hits taken as Chaos Damage'] }] });
+  assert.equal(taken.validity['incomingHit.afterDefences']?.status, 'unsupported');
+  const unknown = calculatePoe2({ ...input, sources: [{ id: 'test', kind: 'passive', modifiers: [],
+    unsupportedIssues: [{ effect: 'Unknown mechanic', domains: [] }] }] });
+  assert.equal(unknown.validity['resources.armour']?.status, 'unsupported');
+  assert.equal(unknown.validity['reservation.capacity']?.status, 'unsupported');
+  const mixed = calculatePoe2({ ...input, sources: [{ id: 'test', kind: 'passive', modifiers: [],
+    unsupported: ['Opaque unrecognized effect'],
+    unsupportedIssues: [{ effect: 'Known fire resistance effect', domains: ['fireResistance'] }] }] });
+  assert.equal(mixed.validity['resources.armour']?.status, 'unsupported');
+  assert.equal(mixed.validity['reservation.capacity']?.status, 'unsupported');
+});
+
+test('added damage ranges and actor-specific modifiers apply to their selected hit only', () => {
+  const input = { version: 1 as const, ruleset: poe2Rules.id, pools: {},
+    sources: [{ id: 'passive:damage', kind: 'passive' as const, modifiers: [
+      { id: 'attack-flat', stat: 'fireDamage' as const, kind: 'BASE' as const, value: 0,
+        skillKind: 'attack' as const, damageRange: { min: 10, max: 20 } },
+      { id: 'spell-flat', stat: 'fireDamage' as const, kind: 'BASE' as const, value: 5, skillKind: 'spell' as const },
+      { id: 'attack-inc', stat: 'damage' as const, kind: 'INC' as const, value: 20, skillKind: 'attack' as const },
+    ] }],
+    skill: { id: 'attack', kind: 'attack' as const, baseTime: 1, damage: {},
+      weaponDamage: { fire: { min: 100, max: 100 } }, damageEffectiveness: 0.5 },
+  };
+  const attack = calculatePoe2(input).offence!;
+  assert.equal(attack.damage.fire.min, 66);
+  assert.equal(attack.damage.fire.max, 72);
+  const spell = calculatePoe2({ ...input, skill: { id: 'spell', kind: 'spell', baseTime: 1,
+    damageEffectiveness: 1, damage: { fire: { min: 100, max: 100 } } } }).offence!;
+  assert.equal(spell.damage.fire.min, 105);
+  assert.equal(spell.damage.fire.max, 105);
+});
+
+test('added damage with unknown effectiveness leaves offence unavailable', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {},
+    sources: [{ id: 'passive:added', kind: 'passive', modifiers: [
+      { id: 'flat', stat: 'fireDamage', kind: 'BASE', value: 5, skillKind: 'spell' },
+    ] }], skill: { id: 'spell', kind: 'spell', baseTime: 1, damage: { fire: { min: 10, max: 20 } } },
+  });
+  assert.equal(result.offence, null);
+  assert.ok(result.diagnostics.some(row => row.effect.includes('Added damage effectiveness')));
+});
+
+test('rejects malformed added damage and non-offensive actor scopes', () => {
+  const input = { version: 1 as const, ruleset: poe2Rules.id, pools: {} };
+  assert.throws(() => calculatePoe2({ ...input, sources: [{ id: 'test', kind: 'passive',
+    modifiers: [{ id: 'bad', stat: 'fireDamage', kind: 'BASE', value: 0, damageRange: { min: 20, max: 10 } }] }] }), /damage range/);
+  assert.throws(() => calculatePoe2({ ...input, sources: [{ id: 'test', kind: 'passive',
+    modifiers: [{ id: 'bad', stat: 'life', kind: 'BASE', value: 10, skillKind: 'attack' }] }] }), /skill-kind scope/);
+});
+
+test('unresolved attribute effects propagate through derived metrics', () => {
+  const input = { version: 1 as const, ruleset: poe2Rules.id, pools: { life: 100, mana: 100, spirit: 100 },
+    character: { level: 10, baseAttributes: { strength: 10, dexterity: 10, intelligence: 10 } },
+    campaignRewards: allCampaignRewardsAbsent, enemy: { evasion: 100 },
+    sources: [{ id: 'passive:test', kind: 'passive' as const, modifiers: [],
+      unsupported: ['Conditional Dexterity', 'Conditional Strength', 'Conditional Intelligence'] }],
+    skill: { id: 'attack', kind: 'attack' as const, baseTime: 1, baseCritChance: 5,
+      damage: { physical: { min: 10, max: 10 } } },
+  };
+  const result = calculatePoe2(input);
+  for (const id of ['attributes.dexterity', 'attributes.strength', 'attributes.intelligence',
+    'defences.playerAccuracy', 'defences.outgoingChanceToHit', 'offence.averageHit', 'offence.dps']) {
+    assert.equal(result.validity[id]?.status, 'unsupported', id);
+  }
+  const spell = calculatePoe2({ ...input, skill: { ...input.skill, kind: 'spell' } });
+  assert.notEqual(spell.validity['offence.dps']?.status, 'unsupported');
+});
+
+test('mitigation and Spirit uncertainties propagate only to dependent metrics', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id,
+    pools: { armour: 1000, spirit: 100 }, resistances: { fire: 50 },
+    campaignRewards: allCampaignRewardsAbsent, incomingHit: { damage: { physical: 100 } },
+    sources: [{ id: 'passive:test', kind: 'passive', modifiers: [],
+      unsupported: ['Conditional Armour', 'Conditional Spirit'] }],
+  });
+  assert.equal(result.validity['incomingHit.afterDefences']?.status, 'unsupported');
+  assert.equal(result.validity['reservation.capacity']?.status, 'unsupported');
+  assert.equal(result.validity['resistances.fire']?.status, 'verified');
+  const fire = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: { armour: 1000 },
+    incomingHit: { damage: { fire: 100 } }, sources: [{ id: 'passive:test', kind: 'passive',
+      modifiers: [], unsupported: ['Conditional Armour'] }],
+  });
+  assert.notEqual(fire.validity['incomingHit.afterDefences']?.status, 'unsupported');
+});
+
+test('illegal attribute and maximum resistance sources propagate to dependent metrics', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id,
+    pools: { armour: 0 }, character: { level: 1, baseAttributes: { strength: 10, dexterity: 10, intelligence: 10 } },
+    campaignRewards: allCampaignRewardsAbsent, enemy: { evasion: 100 },
+    incomingHit: { damage: { fire: 100 } },
+    skill: { id: 'attack', kind: 'attack', baseTime: 1, baseCritChance: 5, damage: { physical: { min: 10, max: 10 } } },
+    sources: [{ id: 'equipment:helmet', kind: 'equipment', modifiers: [
+      { id: 'dex', stat: 'dexterity', kind: 'BASE', value: 10 },
+      { id: 'max', stat: 'fireMaximumResistance', kind: 'BASE', value: 5 },
+    ] }],
+    equipment: [{ sourceId: 'equipment:helmet', slot: 'helmet', requirementsKnown: true,
+      requiredLevel: 10, allowedSlots: ['helmet'] }],
+  });
+  for (const id of ['attributes.dexterity', 'defences.playerAccuracy', 'offence.dps',
+    'resistances.fire', 'incomingHit.afterDefences']) assert.equal(result.validity[id]?.status, 'illegal', id);
+  assert.equal(result.validity['resistances.cold']?.status, 'verified');
+});
+
 test('PoE2 reference fixtures reproduce their executable expected values', () => {
   for (const fixture of poe2ReferenceFixtures) {
     const result = calculatePoe2(fixture.input);
@@ -58,6 +217,32 @@ test('player Evasion has a level-independent base and uses the player-specific h
   });
   assert.equal(zeroPair.defences.incomingChanceToHit.value, null);
   assert.ok(zeroPair.defences.incomingChanceToHit.reason?.includes('both zero'));
+});
+
+test('unresolved Evasion effects propagate to incoming hit and evade validity', () => {
+  const result = calculatePoe2({
+    version: 1, ruleset: poe2Rules.id, pools: {},
+    character: { level: 10 }, enemy: { accuracy: 100 },
+    sources: [{ id: 'equipment:boots', kind: 'equipment', modifiers: [],
+      unsupported: ['Conditional increased Evasion Rating'] }],
+  });
+  for (const id of ['resources.evasion', 'defences.playerEvasion',
+    'defences.incomingChanceToHit', 'defences.chanceToEvadeIncomingHit']) {
+    assert.equal(result.validity[id]?.status, 'unsupported', id);
+  }
+});
+
+test('unmet equipment requirements propagate to its maximum resistance contribution', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {},
+    character: { className: 'Warrior', level: 1 }, campaignRewards: allCampaignRewardsAbsent,
+    sources: [{ id: 'equipment:helmet', kind: 'equipment', modifiers: [
+      { id: 'max-fire', stat: 'fireMaximumResistance', kind: 'BASE', value: 5 },
+    ] }], equipment: [{ sourceId: 'equipment:helmet', slot: 'helmet', requirementsKnown: true,
+      requiredLevel: 10, allowedSlots: ['helmet'] }],
+  });
+  assert.equal(result.requirements[0]?.status, 'unmet');
+  assert.equal(result.validity['resistances.fire']?.status, 'illegal');
+  assert.equal(result.validity['resistances.cold']?.status, 'verified');
 });
 
 test('enemy resistance affects offence independently from player resistance', () => {
@@ -116,6 +301,18 @@ test('crit multiplier modifiers add percentage points to the configured multipli
   assert.equal(result.offence?.averageHit, 175);
 });
 
+test('critical damage bonus scales the bonus before expected damage without early rounding', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {},
+    sources: [{ id: 'amulet', kind: 'equipment', modifiers: [
+      { id: 'bonus', stat: 'critMultiplier', kind: 'INC', value: 10 },
+    ] }],
+    skill: { id: 'hit', kind: 'spell', baseTime: 0.7, baseCritChance: 15,
+      damage: { physical: { min: 3, max: 5 } } },
+  });
+  assert.ok(Math.abs(result.offence!.criticalMultiplier! - 2.1) < 1e-12);
+  assert.ok(Math.abs(result.offence!.averageHit - 4.66) < 1e-12);
+});
+
 test('progression, attributes, requirements, accuracy, and evasion share one resolved source set', () => {
   const result = calculatePoe2({
     version: 1,
@@ -145,6 +342,26 @@ test('progression, attributes, requirements, accuracy, and evasion share one res
   assert.equal(result.defences.playerEvasion.value, 107);
   assert.equal(result.defences.incomingChanceToHit.value, playerHitChance(107, 100));
   assert.equal(result.defences.chanceToEvadeIncomingHit.value, 100 - playerHitChance(107, 100)!);
+});
+
+test('Spirit reservation preserves selected group and support identity', () => {
+  const input = {
+    version: 1 as const, ruleset: poe2Rules.id, sources: [], pools: { spirit: 50 },
+    campaignRewards: allCampaignRewardsAbsent,
+    reservationGroups: [{
+      sourceId: 'group:a', skillId: 'a', statSetId: 'secondary', partId: 'part',
+      level: 10, weaponSet: 1, enabled: true, persistent: true, baseSpirit: 20,
+      supports: [{ id: 'support:a', sourceId: 'socket:1', level: 2, addedSpirit: 5 }],
+    }],
+  };
+  const result = calculatePoe2(input);
+  assert.equal(result.reservation.used.value, 25);
+  assert.equal(result.reservation.groups[0]?.statSetId, 'secondary');
+  assert.equal(result.reservation.groups[0]?.partId, 'part');
+  assert.equal(result.reservation.groups[0]?.supports?.[0]?.level, 2);
+  assert.throws(() => calculatePoe2({
+    ...input, reservationGroups: [...input.reservationGroups, ...input.reservationGroups],
+  }), /Duplicate PoE2 reservation source/);
 });
 
 test('Spirit reservation covers every enabled persistent group in the active weapon set', () => {

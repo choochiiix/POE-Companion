@@ -1,5 +1,69 @@
 # Current handoff — December 19, 2026
 
+## Phase 3.3 work in progress
+
+Phase 3.3 remains open and is not ready for general Phase 4 optimization. Offence and
+reservation eligibility now use source mechanic profiles, actual identities, input validity and
+build legality rather than fixture membership. Attack DPS retains a temporary, narrow timing gate:
+the pinned game export lacks additional attack time, and Armour Breaker demonstrates that assuming
+zero gives the wrong rate. Sceptre intrinsic Spirit is also absent and remains unknown. Attributes,
+Life, Mana, resistances, Accuracy, defensive ratings,
+and directional incoming hit/evade now
+use the released-class and integer-level 1–100 domain, with calculation identity
+and original build input validation. A new
+adapter-level analytical regression exercises all 10 released class records at
+levels 1–100 for attributes, Life, Mana and Accuracy, and exercises the domain
+gate with supplied legality. A Druid level 37 case also passes real build legality.
+The matrix does not establish independent reference agreement for each case.
+A separate 50-case PoB2 capture spans all ten classes at levels 1, 2, 37, 99 and
+100; `node --experimental-strip-types scripts/verify-poe2-phase33-progression.mjs`
+passes 730 exact comparisons and 780 progression/defence eligibility checks,
+including twenty −37/−120 penalty cases.
+Most defensive rating cases are zero. The original Phase 3.2
+captures remain separate.
+Two new Whirling Assault reference cases agree on individual expected damage
+(2.90496) but disagree on activation timing (approximately 0.451613 versus
+1.4 per second). The series-of-strikes source wording now marks complete DPS
+unsupported. Average-hit eligibility is checked separately from whole-skill DPS.
+Two independently captured real amulet critical-bonus rolls now match after
+normalizing increased Critical Damage Bonus and correcting critical damage
+rounding. At 10%, Power Siphon gives 2.1× critical damage, 4.66 average damage
+and 6.6571428571429 DPS in both implementations.
+Incoming hit and evade validity now inherit unresolved Evasion effects and
+equipment requirements, and comparisons of those metrics check enemy Accuracy.
+Source-linked ordinary combined and percentage attribute lines now normalize;
+unresolved melee-scoped passive damage stays diagnostic instead of becoming
+global physical damage. Ambiguous skill stat sets and conflicting explicit
+part/set selections no longer fall back to the first record.
+Optional exact skill-definition, skill-stat-set and support-stat-set IDs are
+validated and preserved through skill-group normalization and duplication;
+requirements, calculation and comparison resolve those identities consistently.
+Skill and support quality must be known zero to avoid unresolved-quality
+diagnostics. Persistent reservations use the selected stat set and leave
+generic non-neutral support cost percentages unresolved until their Spirit
+applicability is established; these source values are percentages, not factors.
+Unknown equipment classes no longer inherit the slot in which they appear;
+missing slot compatibility leaves equipment requirements unresolved.
+Skill legality checks the selected definition, part and exact level and needs
+matching active/support requirement records. Unmet requirement rows with no
+text reasons now mark dependent metrics illegal, including maximum resistance.
+The Phase 3.3 verifier includes a 30-build seeded mixed corpus (360 matching values),
+nine equipment/passive cases (90 matches), scoped attack/spell modifiers (90 matches),
+eight Spirit setups, and additional skill/support captures. Firebolt and Frostbolt have
+reference-matched eligible average hits; their total DPS remains provisional. The historical
+ten-build report remains separate (40 matches, 50 mismatches, 10 unavailable, 160 not comparable).
+The full app suite passed 237 tests; 130 colocated PoE2 renderer tests passed in a subsequent run.
+Strict manifest and crafting audits passed. Isolated workspace, item-vault, item-card, build-flow,
+PoB workflow, transfer, round-trip and build-intelligence browser checks passed in this work session.
+The full structured source coverage, broader attack timing and complete consumer audit remain open.
+
+Resume update: item-granted skill levels are resolved from applicable equipment without changing
+the saved gem level or its equip requirements. Pinned amulet controls and +1 spell-skill cases match
+Ice Nova hit/DPS (7.84 → 9.52) and Firebolt's per-hit result; Firebolt DPS remains provisional.
+Composite local Armour and Stun Threshold rolls retain their independent values; the unsupported
+stun component is scoped so it does not invalidate unrelated Armour metrics. Three pinned source
+rolls match the reference. Legacy or unrecognized sibling effects remain unresolved.
+
 ## PoE2 Phase 3.2 - December 19, 2026
 
 Phase 3.2 now has a **verified bounded subset** against the pinned PoB2 v0.26.0 development reference. This verifies the enumerated inputs only; it does not establish full game parity or general optimizer readiness. Production calculations remain in the Companion's independent TypeScript engine. No PoB runtime/provider, worker, sidecar, endpoint, or fallback was added.
@@ -172,3 +236,23 @@ Character now includes a compact Defence panel in the statistics rail. `DefenceP
   in the default Witch scenario. It produced suggestions for 275 and an
   explanation for 284. Isolated Edge QA exercised both starting modes,
   keyboard controls, save immutability, and 390px, 768px, and 1440px layouts.
+
+## Phase 3.3 status
+
+Phase 3.3 is partial. The common progression domain covers all released classes and
+levels 1–100; controlled references and the seeded mixed corpus are recorded separately
+from historical comparisons. New pinned passive hybrid cases check 40 values across
+five builds. Four new skill/support combinations check 58 values, with whole-skill DPS
+remaining unknown for Firebolt and Frostbolt. See the
+[validation guide](../calculation-engine/poe2/validation/README.md) for evidence and commands.
+
+The current catalog audits classify source records and mechanic profiles. They do not
+establish universal eligibility. The pinned item audit finds 427 global-mapped and
+2,294 unresolved modifiers out of 3,108. The tree text audit recognizes 1,278 of 6,443
+lines. The skill audit finds 801 hit-clean profiles with source fields across 18 gems
+and 82 DPS-clean profiles with source fields across three gems. These counts assume
+one weapon and do not establish legal builds or numerical reference agreement.
+The pinned export lacks general additional attack timing and intrinsic sceptre Spirit.
+Keep unsupported effects and incomplete legality visible. The
+[Phase 4 contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md) describes
+the supported domain and open evidence gaps. Phase 4 readiness remains open.

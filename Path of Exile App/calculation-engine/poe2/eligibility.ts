@@ -14,12 +14,17 @@ export interface Poe2Phase4MetricScope {
   readonly evidenceTypes: readonly Poe2Phase4EvidenceType[];
   readonly fixtureIds: readonly string[];
   readonly requiredLegality: readonly Poe2Phase4LegalityDomain[];
+  readonly requireMechanicProfile?: boolean;
+  readonly requireReservationProfile?: boolean;
+  readonly characterDomain?: 'released-level-1-100';
   readonly supportedCharacterContexts?: readonly {
     readonly className: string;
     readonly level: number;
   }[];
   readonly supportedSkillConfigurations?: readonly {
     readonly skillId: string;
+    readonly skillDefinitionId: string;
+    readonly statSetId: string;
     readonly parts: readonly number[];
     readonly supportSets: readonly (readonly string[])[];
   }[];
@@ -29,6 +34,7 @@ export interface Poe2Phase4MetricScope {
     readonly supportIds: readonly string[];
   }[])[];
   readonly resistancePenalties?: readonly number[];
+  readonly resistancePenaltyDomain?: 'finite-negative-200-to-zero';
   readonly reason: string;
 }
 
@@ -48,9 +54,12 @@ export interface Poe2Phase4EligibilityRequest {
   readonly context?: {
     readonly className?: string;
     readonly level?: number;
+    readonly characterIdentityValid?: boolean;
     readonly resistancePenalty?: number;
     readonly skillId?: string;
     readonly skillPart?: number;
+    readonly skillDefinitionId?: string;
+    readonly statSetId?: string;
     readonly supportIds?: readonly string[];
     readonly reservationSkills?: readonly {
       readonly skillId: string;
@@ -66,11 +75,6 @@ const characterCases = ['ranger-level-1', 'ranger-level-2', 'ranger-level-80', '
   'ranger-dexterity-reward-only', 'sorceress-intelligence-reward-only',
   'ranger-campaign-rewards-endgame-penalty'] as const;
 const defenceCases = ['real-geared-armour-evasion-energy-shield-and-hits'] as const;
-const attackSkill = 'Metadata/Items/Gems/SkillGemSkewer';
-const spellSkill = 'Metadata/Items/Gems/SkillGemPowerSiphon';
-const heavySwing = 'Metadata/Items/Gems/SupportGemHeavySwing';
-const deliberation = 'Metadata/Items/Gem/SupportGemDeliberation';
-const heraldOfAsh = 'Metadata/Items/Gems/SkillGemHeraldOfAsh';
 const attackCases = ['real-attack-skewer-level-one-plain-sword',
   'real-attack-skewer-level-one-at-level-three', 'real-attack-skewer-level-two-plain-sword',
   'real-attack-skewer-local-rolls-no-support', 'real-attack-skewer-local-rolls-and-heavy-swing',
@@ -84,73 +88,64 @@ function scope(
   fixtureIds: readonly string[],
   requiredLegality: readonly Poe2Phase4LegalityDomain[],
   reason: string,
-  options: Pick<Poe2Phase4MetricScope, 'supportedCharacterContexts' |
-    'supportedSkillConfigurations' | 'supportedReservationConfigurations' | 'resistancePenalties'> = {},
+  options: Pick<Poe2Phase4MetricScope, 'characterDomain' | 'supportedCharacterContexts' |
+    'supportedSkillConfigurations' | 'supportedReservationConfigurations' | 'resistancePenalties' |
+    'resistancePenaltyDomain' | 'requireMechanicProfile' | 'requireReservationProfile'> = {},
 ): Poe2Phase4MetricScope {
   return { verificationStatus: 'verified', evidenceTypes: external, fixtureIds, requiredLegality, reason, ...options };
 }
 
 const characterLegality = ['equipment', 'passives'] as const;
-const offenceLegality = ['equipment', 'passives', 'skill'] as const;
+const offenceLegality = ['equipment', 'passives', 'skill', 'reservation'] as const;
 const defenceLegality = ['equipment', 'passives'] as const;
 const reservationLegality = ['skill', 'reservation'] as const;
 
-const characterContexts = [
-  { className: 'Ranger', level: 1 }, { className: 'Ranger', level: 2 },
-  { className: 'Ranger', level: 80 }, { className: 'Ranger', level: 100 },
-  { className: 'Warrior', level: 1 }, { className: 'Warrior', level: 80 },
-  { className: 'Sorceress', level: 1 },
-] as const;
-const lifeContexts = [
-  ...characterContexts,
-  { className: 'Warrior', level: 3 }, { className: 'Warrior', level: 10 },
-  { className: 'Warrior', level: 50 }, { className: 'Sorceress', level: 3 },
-] as const;
-const offenceContexts = [
-  { className: 'Warrior', level: 1 }, { className: 'Warrior', level: 3 },
-  { className: 'Sorceress', level: 1 }, { className: 'Sorceress', level: 3 },
-] as const;
-const warriorLevel10 = [{ className: 'Warrior', level: 10 }] as const;
-const warriorLevel50 = [{ className: 'Warrior', level: 50 }] as const;
-const armourContexts = [{ className: 'Warrior', level: 3 }, ...warriorLevel10] as const;
-const noSupport = [] as const;
-const offenceConfigurations = [
-  { skillId: attackSkill, parts: [1], supportSets: [noSupport, [heavySwing]] },
-  { skillId: spellSkill, parts: [1], supportSets: [noSupport, [deliberation]] },
-] as const;
 const sourceBackedReason = 'Pinned PoB2 v0.26.0 numerical fixtures establish this bounded input scope.';
+const progressionReason = 'Pinned class records and common progression rules are checked against PoB2 across all released classes and boundary levels.';
+const defenceReason = 'Common rating and directional evasion rules are source-backed and checked against pinned PoB2 character and nonzero equipment cases.';
+// The released class identities are the filtered RePoE character catalogue,
+// not the twelve raw character records (which also include unreleased classes).
+const releasedClasses = new Set(['Witch', 'Ranger', 'Duelist', 'Shadow', 'Warrior',
+  'Sorceress', 'Huntress', 'Mercenary', 'Monk', 'Druid']);
+const progressionDomain = { characterDomain: 'released-level-1-100' } as const;
+const resistanceDomain = { ...progressionDomain, resistancePenaltyDomain: 'finite-negative-200-to-zero' } as const;
+const progressionCases = [...characterCases, ...[...releasedClasses].flatMap(className =>
+  [1, 2, 37, 99, 100].map(level => `phase33-${className.toLowerCase()}-${level}`))];
+const resistanceCases = [...progressionCases, ...[...releasedClasses].flatMap(className =>
+  [37, 120].map(penalty => `phase33-${className.toLowerCase()}-37-penalty-${penalty}`))];
 
 /** Only the pinned, explicitly captured numerical domain is registered as external evidence. */
 export const poe2Phase4MetricScope: Readonly<Record<string, Poe2Phase4MetricScope>> = Object.freeze({
-  'attributes.strength': scope(characterCases, characterLegality, sourceBackedReason, { supportedCharacterContexts: characterContexts }),
-  'attributes.dexterity': scope(characterCases, characterLegality, sourceBackedReason, { supportedCharacterContexts: characterContexts }),
-  'attributes.intelligence': scope(characterCases, characterLegality, sourceBackedReason, { supportedCharacterContexts: characterContexts }),
-  'resources.life': scope([...characterCases, ...defenceCases, ...attackCases, ...spellCases], characterLegality, sourceBackedReason, { supportedCharacterContexts: lifeContexts }),
-  'resources.mana': scope(characterCases, characterLegality, sourceBackedReason, { supportedCharacterContexts: characterContexts }),
-  'resources.spirit': scope(reservationCases, characterLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel50 }),
-  'resources.armour': scope([...defenceCases, 'real-attack-skewer-local-rolls-no-support', 'real-attack-skewer-passive-armour-node'], defenceLegality, sourceBackedReason, { supportedCharacterContexts: armourContexts }),
-  'resources.evasion': scope(defenceCases, defenceLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel10 }),
-  'resources.energyShield': scope(defenceCases, defenceLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel10 }),
-  'resistances.fire': scope([...characterCases, ...defenceCases], characterLegality, sourceBackedReason, { supportedCharacterContexts: [...characterContexts, ...warriorLevel10], resistancePenalties: [0, -60] }),
-  'resistances.cold': scope([...characterCases, ...defenceCases], characterLegality, sourceBackedReason, { supportedCharacterContexts: [...characterContexts, ...warriorLevel10], resistancePenalties: [0, -60] }),
-  'resistances.lightning': scope([...characterCases, ...defenceCases], characterLegality, sourceBackedReason, { supportedCharacterContexts: [...characterContexts, ...warriorLevel10], resistancePenalties: [0, -60] }),
-  'resistances.chaos': scope([...characterCases, ...defenceCases], characterLegality, sourceBackedReason, { supportedCharacterContexts: [...characterContexts, ...warriorLevel10], resistancePenalties: [0, -60] }),
-  'defences.playerAccuracy': scope([...characterCases, ...attackCases, ...spellCases], characterLegality, sourceBackedReason, { supportedCharacterContexts: [...characterContexts, ...offenceContexts] }),
-  'defences.playerEvasion': scope(defenceCases, defenceLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel10 }),
-  'defences.outgoingChanceToHit': scope(attackCases, offenceLegality, sourceBackedReason, { supportedCharacterContexts: [{ className: 'Warrior', level: 1 }, { className: 'Warrior', level: 3 }], supportedSkillConfigurations: [offenceConfigurations[0]] }),
-  'defences.incomingChanceToHit': scope(defenceCases, defenceLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel10 }),
-  'defences.chanceToEvadeIncomingHit': scope(defenceCases, defenceLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel10 }),
-  'reservation.capacity': scope(reservationCases, characterLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel50 }),
-  'reservation.used': scope(reservationCases, reservationLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel50,
-    supportedReservationConfigurations: [[{ skillId: heraldOfAsh, level: 1, supportIds: noSupport }]] }),
-  'reservation.remaining': scope(reservationCases, reservationLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel50,
-    supportedReservationConfigurations: [[{ skillId: heraldOfAsh, level: 1, supportIds: noSupport }]] }),
-  'offence.averageHit': scope([...attackCases, ...spellCases], offenceLegality, sourceBackedReason, { supportedCharacterContexts: offenceContexts, supportedSkillConfigurations: offenceConfigurations }),
-  'offence.dps': scope([...attackCases, ...spellCases], offenceLegality, sourceBackedReason, { supportedCharacterContexts: offenceContexts, supportedSkillConfigurations: offenceConfigurations }),
-  'incomingHit.afterDefences': scope(defenceCases, defenceLegality, sourceBackedReason, { supportedCharacterContexts: warriorLevel10, resistancePenalties: [0] }),
+  'attributes.strength': scope(progressionCases, characterLegality, progressionReason, progressionDomain),
+  'attributes.dexterity': scope(progressionCases, characterLegality, progressionReason, progressionDomain),
+  'attributes.intelligence': scope(progressionCases, characterLegality, progressionReason, progressionDomain),
+  'resources.life': scope([...progressionCases, ...defenceCases, ...attackCases, ...spellCases], characterLegality, progressionReason, progressionDomain),
+  'resources.mana': scope(progressionCases, characterLegality, progressionReason, progressionDomain),
+  'resources.spirit': scope(reservationCases, characterLegality, progressionReason, progressionDomain),
+  'resources.armour': scope([...progressionCases, ...defenceCases, 'real-attack-skewer-local-rolls-no-support', 'real-attack-skewer-passive-armour-node'], defenceLegality, defenceReason, progressionDomain),
+  'resources.evasion': scope([...progressionCases, ...defenceCases], defenceLegality, defenceReason, progressionDomain),
+  'resources.energyShield': scope([...progressionCases, ...defenceCases], defenceLegality, defenceReason, progressionDomain),
+  'resistances.fire': scope([...resistanceCases, ...defenceCases], characterLegality, defenceReason, resistanceDomain),
+  'resistances.cold': scope([...resistanceCases, ...defenceCases], characterLegality, defenceReason, resistanceDomain),
+  'resistances.lightning': scope([...resistanceCases, ...defenceCases], characterLegality, defenceReason, resistanceDomain),
+  'resistances.chaos': scope([...resistanceCases, ...defenceCases], characterLegality, defenceReason, progressionDomain),
+  'defences.playerAccuracy': scope([...progressionCases, ...attackCases, ...spellCases], characterLegality, progressionReason, progressionDomain),
+  'defences.playerEvasion': scope([...progressionCases, ...defenceCases], defenceLegality, defenceReason, progressionDomain),
+  'defences.outgoingChanceToHit': scope([...attackCases, 'phase33-monk-10-real-attack-skewer-level-one-plain-sword'], offenceLegality, sourceBackedReason, { ...progressionDomain, requireMechanicProfile: true }),
+  'defences.incomingChanceToHit': scope(defenceCases, defenceLegality, defenceReason, progressionDomain),
+  'defences.chanceToEvadeIncomingHit': scope(defenceCases, defenceLegality, defenceReason, progressionDomain),
+  'reservation.capacity': scope(reservationCases, characterLegality, progressionReason, progressionDomain),
+  'reservation.used': scope(reservationCases, reservationLegality, sourceBackedReason, { ...progressionDomain, requireReservationProfile: true }),
+  'reservation.remaining': scope(reservationCases, offenceLegality, sourceBackedReason, { ...progressionDomain, requireReservationProfile: true }),
+  'offence.averageHit': scope([...attackCases, ...spellCases, 'phase33-monk-10-real-attack-skewer-level-one-plain-sword', 'phase33-monk-10-real-spell-power-siphon-level-one-plain'], offenceLegality, sourceBackedReason, { ...progressionDomain, requireMechanicProfile: true }),
+  'offence.dps': scope([...attackCases, ...spellCases, 'phase33-monk-10-real-attack-skewer-level-one-plain-sword', 'phase33-monk-10-real-spell-power-siphon-level-one-plain'], offenceLegality, sourceBackedReason, { ...progressionDomain, requireMechanicProfile: true }),
+  'incomingHit.afterDefences': scope(defenceCases, defenceLegality, defenceReason, resistanceDomain),
 });
 
-/** Combines runtime input validity, registered numerical evidence, and applicable build legality. */
+/** Conditional rule decision over supplied legality and context. This function does not
+ * validate a canonical build or its source catalogs. UI callers should use the
+ * renderer's evaluateBuildForMetric or evaluateBuildMetricEligibility with an
+ * evaluateBuild result to obtain independently derived legality. */
 export function evaluatePoe2Phase4Eligibility(
   request: Poe2Phase4EligibilityRequest,
 ): Poe2Phase4MetricEligibility {
@@ -175,43 +170,87 @@ export function evaluatePoe2Phase4Eligibility(
 
   if (metricScope) {
     const context = request.context;
+    if (metricScope.characterDomain && (
+      !context?.className || !releasedClasses.has(context.className) ||
+      !Number.isInteger(context.level) || context.level! < 1 || context.level! > 100 ||
+      context.characterIdentityValid === false ||
+      result.characterIdentity?.className !== context.className || result.characterIdentity?.level !== context.level
+    )) {
+      rejected = true;
+      reasons.push('A matching released class and integer level 1–100 are required.');
+    }
     if (metricScope.supportedCharacterContexts && !metricScope.supportedCharacterContexts.some(
       candidate => candidate.className === context?.className && candidate.level === context?.level,
     )) {
       rejected = true;
       reasons.push(`Class/level ${context?.className ?? '(unknown)'}/${context?.level ?? '(unknown)'} is outside the evidenced scope for ${metricId}.`);
     }
+    if (metricScope.supportedCharacterContexts && context?.className !== undefined && context.level !== undefined && (
+      result.characterIdentity?.className !== context?.className ||
+      result.characterIdentity?.level !== context?.level ||
+      context?.characterIdentityValid === false
+    )) {
+      rejected = true;
+      reasons.push('Calculated character identity does not match the requested context.');
+    }
     if (metricScope.resistancePenalties && !metricScope.resistancePenalties.includes(context?.resistancePenalty ?? NaN)) {
       rejected = true;
       reasons.push(`Resistance penalty is outside the evidenced scope for ${metricId}.`);
     }
-    if (metricScope.supportedSkillConfigurations) {
-      const supports = [...(context?.supportIds ?? [])].sort();
-      const supported = metricScope.supportedSkillConfigurations.some(configuration =>
-        configuration.skillId === context?.skillId &&
-        configuration.parts.includes(context?.skillPart ?? -1) &&
-        configuration.supportSets.some(supportSet => {
-          const accepted = [...supportSet].sort();
-          return accepted.length === supports.length && accepted.every((id, index) => id === supports[index]);
-        }));
-      if (!supported) {
-        rejected = true;
-        reasons.push('Selected skill, part, or support configuration is outside the evidenced offence subset.');
+    if (metricScope.resistancePenaltyDomain && (
+      typeof context?.resistancePenalty !== 'number' || !Number.isFinite(context.resistancePenalty) ||
+      context.resistancePenalty < -200 || context.resistancePenalty > 0 ||
+      context.resistancePenalty !== result.resistancePenalty
+    )) {
+      rejected = true;
+      reasons.push('A matching elemental resistance penalty from −200 to 0 is required.');
+    }
+    if (metricScope.requireMechanicProfile) {
+      const identity = result.skillIdentity;
+      const profile = identity?.mechanicProfile;
+      if (!context?.skillId || !context.skillDefinitionId || !context.statSetId ||
+          !Number.isInteger(context.skillPart) || !context.supportIds || !identity || !profile) {
+        if (!identity && context?.supportIds) rejected = true;
+        reasons.push('Exact source-backed skill profile and support identity are required.');
+      } else {
+        if (identity.skillId !== context.skillId || identity.skillPart !== context.skillPart ||
+            identity.skillDefinitionId !== context.skillDefinitionId || identity.statSetId !== context.statSetId ||
+            (identity.supportMechanicsVerified && JSON.stringify(identity.supportIds ?? []) !== JSON.stringify([...context.supportIds].sort())) ||
+            profile.definitionId !== identity.skillDefinitionId || profile.statSetId !== identity.statSetId) {
+          rejected = true;
+          reasons.push('Calculated skill profile or support identity does not match the requested context.');
+        }
+        if (!identity.supportMechanicsVerified) reasons.push('Selected support mechanics are not verified.');
+        reasons.push(...profile.hitReasons);
+        if (metricId === 'offence.dps') reasons.push(...profile.dpsReasons);
+        if (metricId === 'defences.outgoingChanceToHit' && profile.formula !== 'weapon') {
+          rejected = true;
+          reasons.push('Outgoing accuracy requires a weapon attack profile.');
+        }
       }
     }
-    if (metricScope.supportedReservationConfigurations) {
-      const reservationSkills = [...(context?.reservationSkills ?? [])]
-        .map(skill => ({ ...skill, supportIds: [...skill.supportIds].sort() }))
-        .sort((a, b) => `${a.skillId}:${a.level}`.localeCompare(`${b.skillId}:${b.level}`));
-      const supported = metricScope.supportedReservationConfigurations.some(configuration => {
-        const expected = [...configuration]
-          .map(skill => ({ ...skill, supportIds: [...skill.supportIds].sort() }))
-          .sort((a, b) => `${a.skillId}:${a.level}`.localeCompare(`${b.skillId}:${b.level}`));
-        return JSON.stringify(expected) === JSON.stringify(reservationSkills);
-      });
-      if (!supported) {
-        rejected = true;
-        reasons.push('Enabled persistent skills, levels, or supports are outside the evidenced reservation subset.');
+    if (metricScope.requireReservationProfile) {
+      if (!context?.reservationSkills) reasons.push('The enabled persistent skill configuration is not established.');
+      if (context?.reservationSkills) {
+        const calculated = result.reservation.groups.map(group =>
+          JSON.stringify([group.skillId, group.level, (group.supports ?? []).map(s => s.id).sort()])).sort();
+        const requested = context.reservationSkills.map(group =>
+          JSON.stringify([group.skillId, group.level, [...group.supportIds].sort()])).sort();
+        if (JSON.stringify(calculated) !== JSON.stringify(requested)) {
+          rejected = true;
+          reasons.push('Calculated persistent skill identities do not match the requested context.');
+        }
+      }
+      for (const group of result.reservation.groups) {
+        if (!group.skillId || !group.statSetId || !Number.isInteger(group.level) || group.level < 1 ||
+            group.cost === null || !Number.isFinite(group.cost) || group.cost < 0) {
+          reasons.push(`Reservation source ${group.sourceId} lacks a complete selected stat set, level, or cost.`);
+        }
+        for (const support of group.supports ?? []) {
+          if (!Number.isInteger(support.level) || support.level! < 1 || support.unresolved?.length) {
+            reasons.push(`Reservation support ${support.id} is unresolved.`);
+          }
+        }
       }
     }
     if (metricScope.verificationStatus !== 'verified') reasons.push(metricScope.reason);

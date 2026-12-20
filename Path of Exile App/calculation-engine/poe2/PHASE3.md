@@ -4,6 +4,11 @@ Target patch: `poe2-1.0.0-hotfix9`. The independent engine is the only productio
 versioned formula and provenance records live in `rules.ts`; `calculatePoe2()` remains a pure evaluator
 of normalized input. Renderer adapters resolve local records and current build context before calling it.
 
+Phase 3.3 remains in progress. The pinned game export lacks the additional attack-time field and
+intrinsic sceptre Spirit values; affected results stay provisional rather than treating absent data as
+zero. The reference application is used only for isolated development comparisons. See
+[Phase 4 readiness](validation/PHASE4-READINESS.md) for the current eligibility contract and evidence.
+
 ## Calculation order
 
 1. Resolve the released class, explicit level, source records, selected weapon set, selected skill/part,

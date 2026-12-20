@@ -3,7 +3,7 @@ import type { Build } from './platform';
 import { fetchJson } from '@/adapters/api';
 import type { Poe2CalculationData } from './calculations-adapter';
 import { issues } from './intelligence/audit';
-import { comparisonGate, evaluateBuild, shift } from './evaluation';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, shift } from './evaluation';
 import { useLab } from './intelligence/lab';
 import './experiments.css';
 
@@ -62,9 +62,12 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
   const gate = comparisonGate(before, after, beforeEvaluation, afterEvaluation, validEncounter);
   const showOffence = gate.sameSet && gate.sameSkill && gate.samePart && Boolean(a.offence && b.offence);
 
-  function row(name: string, x: number | null, y: number | null, percentagePoints = false, eligible = gate.canCompare) {
+  function row(name: string, x: number | null, y: number | null, percentagePoints: boolean, eligible: boolean, metricId: string) {
     const difference = eligible ? shift(x, y, percentagePoints) : null;
-    return <tr key={name}><th>{name}</th><td>{fmt(x)}</td><td>{fmt(y)}</td>
+    const value = (amount: number | null, evaluation: typeof beforeEvaluation) =>
+      evaluateBuildMetricEligibility(evaluation, metricId).status === 'eligible' ? fmt(amount)
+        : amount === null ? '—' : `${fmt(amount)} (provisional)`;
+    return <tr key={name}><th>{name}</th><td>{value(x, beforeEvaluation)}</td><td>{value(y, afterEvaluation)}</td>
       <td title={eligible ? undefined : 'This metric is provisional or unavailable for one or both builds.'}>
         {eligible ? `${difference && difference.delta > 0 ? '+' : ''}${fmt(difference?.delta)}${difference && percentagePoints ? ' pp' : ''}` : 'Blocked'}
       </td>
@@ -75,10 +78,11 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
 
   return <section className="experiment">
     <p>Companion independent TypeScript engine · {beforeEvaluation.provider.id} v{beforeEvaluation.provider.version} · partial mechanical coverage / Hotfix 9 · penalty {penalty}% · enemy resistances {enemy}%. Check requirements and diagnostics before applying.</p>
-    <p>Skill part {partA} to {partB}. Spirit reserved / headroom {reserved.map(result =>
+    <p>Skill part {partA} to {partB}. Spirit reserved / headroom {reserved.map((result, index) =>
       result.used.value === null ? 'Unknown: ' + (result.used.reason ?? 'reservation incomplete')
         : fmt(result.used.value) + ' / ' + (result.remaining.value === null
-          ? 'unknown' : fmt(result.remaining.value)),
+          ? 'unknown' : fmt(result.remaining.value)) +
+          (evaluateBuildMetricEligibility(pair[index], 'reservation.remaining').status === 'eligible' ? '' : ' (provisional)'),
     ).join(' to ')}</p>
     <p>{pair.map(evaluation => 'Set ' + evaluation.input.weaponSet + ' / ' +
       (evaluation.result.offence?.skillName ?? evaluation.result.offence?.skillId ?? 'No modeled skill')).join(' → ')}</p>
@@ -90,13 +94,13 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
       <p key={'after:' + issueIndex}>After · {row.label} · {row.text}</p>,
     )}
     <div className="experiment-scroll"><table><thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Change</th><th>Relative</th></tr></thead><tbody>
-      {showOffence && row('Average hit', a.offence!.averageHit, b.offence!.averageHit, false, gate.canCompareMetric('offence.averageHit'))}
-      {showOffence && row('Hits model · DPS', a.offence!.dps, b.offence!.dps, false, gate.canCompareOffence)}
-      {showOffence && row('Critical chance', a.offence!.criticalChance, b.offence!.criticalChance, true, gate.canCompareOffence)}
+      {showOffence && row('Average hit', a.offence!.averageHit, b.offence!.averageHit, false, gate.canCompareMetric('offence.averageHit'), 'offence.averageHit')}
+      {showOffence && row('Hits model · DPS', a.offence!.dps, b.offence!.dps, false, gate.canCompareOffence, 'offence.dps')}
+      {showOffence && row('Critical chance', a.offence!.criticalChance, b.offence!.criticalChance, true, gate.canCompareOffence, 'offence.criticalChance')}
       {Object.entries(a.resources).map(([key, value]) => row(key, value.value,
-        b.resources[key as keyof typeof b.resources].value, false, gate.canCompareMetric(`resources.${key}`)))}
+        b.resources[key as keyof typeof b.resources].value, false, gate.canCompareMetric(`resources.${key}`), `resources.${key}`))}
       {Object.entries(a.resistances).map(([key, value]) => row(key + ' resistance', value.effective,
-        b.resistances[key as keyof typeof b.resistances].effective, true, gate.canCompareMetric(`resistances.${key}`)))}
+        b.resistances[key as keyof typeof b.resistances].effective, true, gate.canCompareMetric(`resistances.${key}`), `resistances.${key}`))}
     </tbody></table></div>
     {[a, b].map((result, index) => <details key={index}>
       <summary>{index ? 'After' : 'Before'} · {result.diagnostics.length} diagnostics</summary>

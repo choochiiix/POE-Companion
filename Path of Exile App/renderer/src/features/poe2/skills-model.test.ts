@@ -26,9 +26,12 @@ test('skill groups keep an independent selected group per weapon set', () => {
 
 test('normalizing and duplicating a group retains the selected calculation part', () => {
   const groups = readSkillGroups([
-    { groupId: 'one', skillId: 'fireball', selected: true, weaponSet: 1, skillPart: 2 },
+    { groupId: 'one', skillId: 'fireball', selected: true, weaponSet: 1, skillPart: 2,
+      skillDefinitionId: 'fireballPlayer', statSetId: 'selected-set' },
   ], [active('fireball')]);
   assert.equal(groups[0].skillPart, 2);
+  assert.equal(groups[0].skillDefinitionId, 'fireballPlayer');
+  assert.equal(groups[0].statSetId, 'selected-set');
   const copies = duplicateSkillGroup(groups, groups[0]);
   assert.equal(copies[1].skillPart, 2);
   assert.equal(readSkillGroups(copies, [active('fireball')])[1].skillPart, 2);
@@ -37,9 +40,9 @@ test('normalizing and duplicating a group retains the selected calculation part'
 test('support metadata follows membership and duplicates independently', () => {
   const support = { ...active('support'), kind: 'support' as const, gemType: 'support' as const };
   const groups = readSkillGroups([{ groupId: 'one', skillId: 'fireball', enabled: false,
-    supports: ['support'], supportMetadata: { support: { level: 3, quality: 10, enabled: false }, removed: { level: 5 } } }], [active('fireball'), support]);
+    supports: ['support'], supportMetadata: { support: { level: 3, quality: 10, enabled: false, statSetId: 'support-set' }, removed: { level: 5 } } }], [active('fireball'), support]);
   assert.equal(groups[0].enabled, false);
-  assert.deepEqual(groups[0].supportMetadata, { support: { level: 3, quality: 10, enabled: false } });
+  assert.deepEqual(groups[0].supportMetadata, { support: { level: 3, quality: 10, enabled: false, statSetId: 'support-set' } });
   const copy = duplicateSkillGroup(groups, groups[0]);
   assert.deepEqual(copy[1].supportMetadata, groups[0].supportMetadata);
   assert.notEqual(copy[1].supportMetadata, groups[0].supportMetadata);
@@ -73,6 +76,22 @@ test('support compatibility resolves exact postfix type rules and leaves dynamic
     allowedTypes: ['SupportedByUnknownCondition'], excludedTypes: null, addedTypes: null, supportsGemsOnly: false,
   } }] };
   assert.equal(supportCompatibility(active('fireball'), unknown, ['Spell']).state, 'unverified');
+});
+
+test('source type lists match any remaining postfix stack entry', () => {
+  const support: SkillGem = {
+    ...active('support'), kind: 'support', gemType: 'support',
+    skillDefinitions: [{ ...active('support').skillDefinitions[0], supportRules: {
+      allowedTypes: ['Spell'], excludedTypes: ['Triggered', 'Persistent', 'FixedCastTime'],
+      addedTypes: null, supportsGemsOnly: false,
+    } }],
+  };
+  const known = ['Spell', 'Triggered', 'Persistent', 'FixedCastTime'];
+  const persistent = active('persistent');
+  persistent.skillDefinitions[0].types.push('Persistent');
+  assert.equal(supportCompatibility(active('spell'), support, known).state, 'eligible');
+  assert.equal(supportCompatibility(persistent, support, known).state, 'ineligible');
+  assert.equal(supportCompatibility(active('spell'), support, ['Spell']).state, 'unverified');
 });
 
 test('pinned gem snapshot excludes DNT rows and supplies per-level spell damage and local art', () => {

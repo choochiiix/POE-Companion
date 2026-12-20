@@ -41,8 +41,22 @@ export interface Poe2Modifier {
   readonly notConditions?: readonly string[];
   readonly weaponSet?: number;
   readonly skillId?: string;
+  /** Restrict an offensive modifier to hits from the selected actor kind. */
+  readonly skillKind?: 'attack' | 'spell';
+  /** Added damage endpoints for a typed BASE damage modifier. The scalar value must be zero. */
+  readonly damageRange?: Poe2DamageRange;
   /** Local modifiers are resolved into item properties before player aggregation. */
   readonly scope?: 'local' | 'global';
+}
+
+export type Poe2IssueDomain = 'strength' | 'dexterity' | 'intelligence' | 'life' | 'mana' |
+  'spirit' | 'reservation' | 'armour' | 'evasion' | 'energyShield' | 'ward' | 'accuracy' |
+  'resistance' | `${Poe2ResistanceType}Resistance` | 'offence' | 'mitigation' | 'stunThreshold';
+
+export interface Poe2UnsupportedIssue {
+  readonly effect: string;
+  /** Empty means that the effect's scope is unknown. */
+  readonly domains: readonly Poe2IssueDomain[];
 }
 
 export interface Poe2ModifierSource {
@@ -50,6 +64,7 @@ export interface Poe2ModifierSource {
   readonly kind: 'equipment' | 'passive' | 'skill' | 'configuration' | 'character';
   readonly modifiers: readonly Poe2Modifier[];
   readonly unsupported?: readonly string[];
+  readonly unsupportedIssues?: readonly Poe2UnsupportedIssue[];
 }
 
 /** Class/source bases and level are inputs; equipment and tree effects stay in sources. */
@@ -90,6 +105,8 @@ export interface Poe2RequirementResult {
 
 export interface Poe2ReservationSupportInput {
   readonly id: string;
+  readonly level?: number;
+  readonly sourceId?: string;
   /** Source-backed flat Spirit cost from the support's selected level. */
   readonly addedSpirit?: number;
   /** Source-backed supported-skill multiplier, as a factor (1.2 = 20% more). */
@@ -100,6 +117,9 @@ export interface Poe2ReservationSupportInput {
 export interface Poe2ReservationGroupInput {
   readonly sourceId: string;
   readonly skillId: string;
+  /** Selected stat set and part, when the source provides them. */
+  readonly statSetId?: string;
+  readonly partId?: string;
   readonly name?: string;
   readonly level: number;
   readonly weaponSet: number;
@@ -115,6 +135,18 @@ export interface Poe2DamageRange {
   readonly max: number;
 }
 
+/** Source-resolved scope of the player hit model. */
+export interface Poe2SkillMechanicProfile {
+  readonly definitionId: string;
+  readonly statSetId: string;
+  readonly level: number;
+  readonly actor: 'player';
+  readonly delivery: 'strike' | 'spell' | 'projectile' | 'other';
+  readonly formula: 'weapon' | 'spell-base';
+  readonly hitReasons: readonly string[];
+  readonly dpsReasons: readonly string[];
+}
+
 export interface Poe2SkillInput {
   readonly id: string;
   readonly name?: string;
@@ -125,9 +157,13 @@ export interface Poe2SkillInput {
   readonly damageEffectiveness?: number;
   /** Seconds per activation before speed modifiers. */
   readonly baseTime: number;
-  /** Exact pinned per-skill attack speed modifier, in percentage points. */
+  /** Exact pinned per-skill attack speed multiplier adjustment, in percentage points. */
   readonly baseSpeedModifier?: number;
   readonly skillPart?: number;
+  readonly skillDefinitionId?: string;
+  readonly statSetId?: string;
+  readonly supportMechanicsVerified?: boolean;
+  readonly mechanicProfile?: Poe2SkillMechanicProfile;
   /** Critical chance in percentage points. */
   readonly baseCritChance?: number;
   /** Critical hit multiplier as a factor (e.g. 1.5 = 150% damage). */
@@ -208,6 +244,9 @@ export interface Poe2ResistanceResult {
 export interface Poe2ReservationGroupResult {
   readonly sourceId: string;
   readonly skillId: string;
+  readonly statSetId?: string;
+  readonly partId?: string;
+  readonly supports?: readonly Poe2ReservationSupportInput[];
   readonly name?: string;
   readonly level: number;
   readonly cost: number | null;
@@ -241,8 +280,12 @@ export interface Poe2OffenceResult {
 export interface Poe2CalculationResult {
   readonly version: 1;
   readonly ruleset: string;
+  readonly characterIdentity?: { readonly className?: string; readonly level?: number };
+  readonly resistancePenalty: number;
+  readonly skillIdentity?: { readonly skillId: string; readonly skillPart: number; readonly supportIds: readonly string[];
+    readonly skillDefinitionId?: string; readonly statSetId?: string; readonly mechanicProfile?: Poe2SkillMechanicProfile; readonly supportMechanicsVerified: boolean };
   readonly status: 'supported-subset' | 'partial';
-  readonly diagnostics: readonly { sourceId: string; effect: string }[];
+  readonly diagnostics: readonly { sourceId: string; effect: string; domains?: readonly Poe2IssueDomain[] }[];
   readonly attributes: Readonly<Record<Poe2Attribute, Poe2Metric>>;
   readonly resources: Readonly<Record<Poe2Pool, Poe2Metric>>;
   readonly resistances: Readonly<Record<Poe2ResistanceType, Poe2ResistanceResult>>;

@@ -1,19 +1,7 @@
 import type { Poe2CalculationResult } from '../../../../../calculation-engine/poe2/index.ts';
-import { isPoe2MetricAuthoritative } from '../../../../../calculation-engine/poe2/engine.ts';
-import { evaluatePoe2Phase4Eligibility } from '../../../../../calculation-engine/poe2/eligibility.ts';
-import type { Poe2Phase4LegalityDomain, Poe2Phase4LegalityState } from '../../../../../calculation-engine/poe2/eligibility.ts';
+import { evaluateBuildMetricEligibility, type evaluateBuild } from '../evaluation.ts';
 
-export interface ConstraintEligibilityContext {
-  legality?: Partial<Record<Poe2Phase4LegalityDomain, Poe2Phase4LegalityState>>;
-  context?: {
-    className?: string;
-    level?: number;
-    resistancePenalty?: number;
-    skillId?: string;
-    skillPart?: number;
-    supportIds?: readonly string[];
-  };
-}
+export type ConstraintEligibilityContext = ReturnType<typeof evaluateBuild>;
 
 /** Reasons a proposed change fails the fixed Lab recommendation constraints. */
 export function assessment(
@@ -25,10 +13,11 @@ export function assessment(
 ): string[] {
   const reasons: string[] = [];
   const eligibility = (result: Poe2CalculationResult, metricId: string, context?: ConstraintEligibilityContext) =>
-    evaluatePoe2Phase4Eligibility({ result, metricId, ...(context?.legality ? { legality: context.legality } : {}),
-      ...(context?.context ? { context: context.context } : {}) });
+    context?.result === result ? evaluateBuildMetricEligibility(context, metricId) :
+      { status: 'unknown' as const, reasons: ['A matching canonical build evaluation is required.',
+        ...(result.validity[metricId]?.reasons ?? [])] };
   const authoritative = (result: Poe2CalculationResult, metricId: string, context?: ConstraintEligibilityContext) =>
-    isPoe2MetricAuthoritative(result, metricId, context?.legality) && eligibility(result, metricId, context).status === 'eligible';
+    eligibility(result, metricId, context).status === 'eligible';
   if (!Number.isInteger(cost) || cost < 0 || cost > 5) reasons.push('Passive cost must be between 0 and 5 points.');
   for (const type of ['fire', 'cold', 'lightning'] as const) {
     const value = after.resistances[type]?.effective;

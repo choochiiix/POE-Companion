@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { evaluateBuild } from '../../../../renderer/src/features/poe2/evaluation.ts';
 
 const here = new URL('.', import.meta.url);
@@ -261,8 +261,8 @@ if (failures.length) {
       'A raw zero Spirit pool is compared with PoB2 trace.spiritBase because the PoB2 display metric floors an empty pool to 1.',
     ],
   };
-  writeFileSync(new URL('../whole-build-typescript-report-phase3.2-reference-driven.json', here),
-    `${JSON.stringify(report, null, 2)}\n`);
+  // The reviewed Phase 3.2 report is protected evidence. Verification evaluates
+  // the captures in memory and must not rewrite that historical artifact.
   console.log(`PASS ${fixtureInputs.fixtures.length} captured inputs; ${counts.progression} character/defence assertions; ` +
     `${counts.offence} offence assertions; ${counts.incomingHit} incoming-hit probes; ` +
     `${referenceRows.length} manual/import pairs and 3 inactive-set checks; tolerance ` +

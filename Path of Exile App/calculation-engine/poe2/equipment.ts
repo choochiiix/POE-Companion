@@ -69,14 +69,16 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
         bounds[damageAdd[1] === 'minimum' ? 'min' : 'max'] += stat.value;
         continue;
       }
-      const combinedDefence = stat.id.match(/^local_(armour|evasion)(?:_and_(armour|evasion|energy_shield))+(?:_rating)?_\+%$/);
+      const combinedDefence = stat.id.match(/^local_(armour|evasion|energy_shield)(?:_and_(armour|evasion|energy_shield|stun_threshold))+(?:_rating)?_\+%$/);
       if (combinedDefence) {
         const names = [...stat.id.matchAll(/armour|evasion|energy_shield/g)].map(match => match[0]!);
         for (const name of new Set(names)) {
           const pool = (name === 'energy_shield' ? 'energyShield' : name) as Poe2Pool;
+          if (finite(input.baseStats?.[pool]) === undefined) continue;
           modifiers.push({ id: `${sourceId(line, index)}:${stat.id}:${pool}`, stat: pool,
             kind: 'INC', value: stat.value, scope: 'local' });
         }
+        if (stat.id.includes('stun_threshold')) diagnostics.push(`${sourceId(line, index)}: unsupported stun threshold`);
         continue;
       }
       const mapped = mapStatId(stat.id);

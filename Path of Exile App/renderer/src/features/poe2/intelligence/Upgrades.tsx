@@ -7,7 +7,7 @@ import type {Poe2TreeData} from '../tree-types'
 import type {Poe2CalculationData} from '../calculations-adapter'
 import {supportAssessment} from '../skills-model'
 import {equipmentPatch,getEquippedItem} from '../character-model'
-import {evaluateBuild} from '../evaluation'
+import {comparisonGate,evaluateBuild} from '../evaluation'
 import {issues} from './audit'
 import {assessment} from './constraints'
 import {pathEdits} from './paths'
@@ -62,6 +62,8 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
        const afterEvaluation=evaluate(edit.build)
        const after=afterEvaluation.result
        const reasons=assessment(before,after,edit.cost,beforeEvaluation,afterEvaluation)
+       const comparable=comparisonGate(build,edit.build,beforeEvaluation,afterEvaluation).canCompareMetric('offence.dps')
+       if(!comparable)reasons.push('Hit DPS inputs or eligibility do not permit a comparable result.')
        const candidateGroup=Array.isArray(edit.build.poe2Skills)
          ? edit.build.poe2Skills.find(g=>g.selected&&(g.weaponSet??1)===(edit.build.weaponSet??1))
          : undefined
@@ -80,7 +82,7 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
        if(reservationEligibility.status!=='eligible')
          reasons.push(`Remaining Spirit is not eligible: ${reservationEligibility.reasons.join(' ')||'reward or reservation inputs are unresolved'}`)
        reasons.push(...issues(edit.build,after).map(r=>r.text))
-       const gain=evaluateBuildMetricEligibility(beforeEvaluation,'offence.dps').status==='eligible'&&
+       const gain=comparable&&evaluateBuildMetricEligibility(beforeEvaluation,'offence.dps').status==='eligible'&&
          evaluateBuildMetricEligibility(afterEvaluation,'offence.dps').status==='eligible'&&before.offence&&after.offence
         ?after.offence.dps-before.offence.dps:NaN
        show(rows=>[...rows,{...edit,gain,reasons}].sort((a,b)=>a.reasons.length-b.reasons.length||b.gain-a.gain))

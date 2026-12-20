@@ -1,0 +1,1625 @@
+{
+  "schemaVersion": 1,
+  "id": "poe2-phase33-scoped-rolls-inputs",
+  "targetPatch": "poe2-1.0.0-hotfix9",
+  "sourceIdentity": {
+    "gameData": "RePoE 1.0.0.2.8 / 5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "tree": "GGG 1.0.0 / 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+    "externalReference": "PoB2 v0.26.0 / 3d6df1a6600976d50131baa5698e606f31e51db5"
+  },
+  "evidenceBoundary": "Controlled, source-pinned PoB2 reference inputs. PoB2 is executed only by capture.py; these fixtures are never production inputs.",
+  "fixtures": [
+    {
+      "id": "phase33-scoped-rolls-attack-0",
+      "context": {
+        "className": "Warrior",
+        "level": 1,
+        "passiveStartNode": "47175",
+        "allocatedPassives": [
+          "47175"
+        ],
+        "passivePointBudget": 0,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemSkewer",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": []
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "rolls": []
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+            "rolls": []
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 250,
+          "enemyDistance": 40,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "enemyFireResist": 20,
+          "enemyColdResist": 10,
+          "enemyLightningResist": 25,
+          "enemyChaosResist": 15,
+          "distanceMeters": 4,
+          "fireResistance": 20,
+          "coldResistance": 10,
+          "lightningResistance": 25,
+          "chaosResistance": 15
+        },
+        "incomingHits": [],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent."
+      },
+      "companionBuild": {
+        "className": "Warrior",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Warrior",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "47175"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 0,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "real-attack-skewer-level-one-plain-sword:main",
+            "name": "Skewer",
+            "skillId": "Metadata/Items/Gems/SkillGemSkewer",
+            "level": 1,
+            "quality": 0,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Scoped Sword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": []
+            },
+            "off-hand": {
+              "itemId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseType": "Twig Focus",
+              "itemClass": "Focus",
+              "name": "Scoped Focus",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": []
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "gloves": {
+            "itemId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseType": "Stocky Mitts",
+            "itemClass": "Gloves",
+            "name": "Scoped Mitts",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": []
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 250,
+            "enemyDistance": 40,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "enemyFireResist": 20,
+            "enemyColdResist": 10,
+            "enemyLightningResist": 25,
+            "enemyChaosResist": 15,
+            "distanceMeters": 4,
+            "fireResistance": 20,
+            "coldResistance": 10,
+            "lightningResistance": 25,
+            "chaosResistance": 15,
+            "evasion": 250,
+            "resistances": {
+              "fire": 20,
+              "cold": 10,
+              "lightning": 25,
+              "chaos": 15
+            }
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Warrior\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"6\" ascendancyInternalId=\"\" nodes=\"47175\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemSkewer\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nScoped Sword\nShortsword\nItem Level: 40\nImplicits: 0\n</Item><Item id=\"2\">Rarity: RARE\nScoped Mitts\nStocky Mitts\nItem Level: 40\nImplicits: 0\n</Item><Item id=\"3\">Rarity: RARE\nScoped Focus\nTwig Focus\nItem Level: 40\nImplicits: 0\n</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Weapon 1\" itemId=\"1\" active=\"true\"/><Slot name=\"Gloves\" itemId=\"2\" active=\"true\"/><Slot name=\"Weapon 2\" itemId=\"3\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"250\"/><Input name=\"enemyDistance\" number=\"40\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"20\"/><Input name=\"enemyColdResist\" number=\"10\"/><Input name=\"enemyLightningResist\" number=\"25\"/><Input name=\"enemyChaosResist\" number=\"15\"/><Input name=\"fireResistance\" number=\"20\"/><Input name=\"coldResistance\" number=\"10\"/><Input name=\"lightningResistance\" number=\"25\"/><Input name=\"chaosResistance\" number=\"15\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-scoped-rolls-attack-1",
+      "context": {
+        "className": "Warrior",
+        "level": 1,
+        "passiveStartNode": "47175",
+        "allocatedPassives": [
+          "47175"
+        ],
+        "passivePointBudget": 0,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemSkewer",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": [
+              "20% increased Elemental Damage with Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "rolls": [
+              "Adds 2 to 4 Physical Damage to Attacks",
+              "Adds 3 to 6 Fire Damage to Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+            "rolls": [
+              "28% increased Critical Hit Chance for Spells"
+            ]
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 250,
+          "enemyDistance": 40,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "enemyFireResist": 20,
+          "enemyColdResist": 10,
+          "enemyLightningResist": 25,
+          "enemyChaosResist": 15,
+          "distanceMeters": 4,
+          "fireResistance": 20,
+          "coldResistance": 10,
+          "lightningResistance": 25,
+          "chaosResistance": 15
+        },
+        "incomingHits": [],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent."
+      },
+      "companionBuild": {
+        "className": "Warrior",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Warrior",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "47175"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 0,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "real-attack-skewer-level-one-plain-sword:main",
+            "name": "Skewer",
+            "skillId": "Metadata/Items/Gems/SkillGemSkewer",
+            "level": 1,
+            "quality": 0,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Scoped Sword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "WeaponElementalDamage1",
+                  "text": "20% increased Elemental Damage with Attacks",
+                  "stats": [
+                    {
+                      "id": "elemental_damage_with_attack_skills_+%",
+                      "value": 20
+                    }
+                  ]
+                }
+              ]
+            },
+            "off-hand": {
+              "itemId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseType": "Twig Focus",
+              "itemClass": "Focus",
+              "name": "Scoped Focus",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "SpellCriticalStrikeChance1",
+                  "text": "28% increased Critical Hit Chance for Spells",
+                  "stats": [
+                    {
+                      "id": "spell_critical_strike_chance_+%",
+                      "value": 28
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "gloves": {
+            "itemId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseType": "Stocky Mitts",
+            "itemClass": "Gloves",
+            "name": "Scoped Mitts",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              {
+                "id": "AddedPhysicalDamage2",
+                "text": "Adds 2 to 4 Physical Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_physical_damage",
+                    "value": 2
+                  },
+                  {
+                    "id": "attack_maximum_added_physical_damage",
+                    "value": 4
+                  }
+                ]
+              },
+              {
+                "id": "AddedFireDamage2",
+                "text": "Adds 3 to 6 Fire Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_fire_damage",
+                    "value": 3
+                  },
+                  {
+                    "id": "attack_maximum_added_fire_damage",
+                    "value": 6
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 250,
+            "enemyDistance": 40,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "enemyFireResist": 20,
+            "enemyColdResist": 10,
+            "enemyLightningResist": 25,
+            "enemyChaosResist": 15,
+            "distanceMeters": 4,
+            "fireResistance": 20,
+            "coldResistance": 10,
+            "lightningResistance": 25,
+            "chaosResistance": 15,
+            "evasion": 250,
+            "resistances": {
+              "fire": 20,
+              "cold": 10,
+              "lightning": 25,
+              "chaos": 15
+            }
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Warrior\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"6\" ascendancyInternalId=\"\" nodes=\"47175\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemSkewer\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nScoped Sword\nShortsword\nItem Level: 40\nImplicits: 0\n20% increased Elemental Damage with Attacks</Item><Item id=\"2\">Rarity: RARE\nScoped Mitts\nStocky Mitts\nItem Level: 40\nImplicits: 0\nAdds 2 to 4 Physical Damage to Attacks\nAdds 3 to 6 Fire Damage to Attacks</Item><Item id=\"3\">Rarity: RARE\nScoped Focus\nTwig Focus\nItem Level: 40\nImplicits: 0\n28% increased Critical Hit Chance for Spells</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Weapon 1\" itemId=\"1\" active=\"true\"/><Slot name=\"Gloves\" itemId=\"2\" active=\"true\"/><Slot name=\"Weapon 2\" itemId=\"3\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"250\"/><Input name=\"enemyDistance\" number=\"40\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"20\"/><Input name=\"enemyColdResist\" number=\"10\"/><Input name=\"enemyLightningResist\" number=\"25\"/><Input name=\"enemyChaosResist\" number=\"15\"/><Input name=\"fireResistance\" number=\"20\"/><Input name=\"coldResistance\" number=\"10\"/><Input name=\"lightningResistance\" number=\"25\"/><Input name=\"chaosResistance\" number=\"15\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-scoped-rolls-attack-2",
+      "context": {
+        "className": "Warrior",
+        "level": 1,
+        "passiveStartNode": "47175",
+        "allocatedPassives": [
+          "47175"
+        ],
+        "passivePointBudget": 0,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemSkewer",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": [
+              "34% increased Elemental Damage with Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "rolls": [
+              "Adds 3 to 6 Physical Damage to Attacks",
+              "Adds 5 to 9 Fire Damage to Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+            "rolls": [
+              "32% increased Critical Hit Chance for Spells"
+            ]
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 250,
+          "enemyDistance": 40,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "enemyFireResist": 20,
+          "enemyColdResist": 10,
+          "enemyLightningResist": 25,
+          "enemyChaosResist": 15,
+          "distanceMeters": 4,
+          "fireResistance": 20,
+          "coldResistance": 10,
+          "lightningResistance": 25,
+          "chaosResistance": 15
+        },
+        "incomingHits": [],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent."
+      },
+      "companionBuild": {
+        "className": "Warrior",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Warrior",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "47175"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 0,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "real-attack-skewer-level-one-plain-sword:main",
+            "name": "Skewer",
+            "skillId": "Metadata/Items/Gems/SkillGemSkewer",
+            "level": 1,
+            "quality": 0,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Scoped Sword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "WeaponElementalDamage1",
+                  "text": "34% increased Elemental Damage with Attacks",
+                  "stats": [
+                    {
+                      "id": "elemental_damage_with_attack_skills_+%",
+                      "value": 34
+                    }
+                  ]
+                }
+              ]
+            },
+            "off-hand": {
+              "itemId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseType": "Twig Focus",
+              "itemClass": "Focus",
+              "name": "Scoped Focus",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "SpellCriticalStrikeChance1",
+                  "text": "32% increased Critical Hit Chance for Spells",
+                  "stats": [
+                    {
+                      "id": "spell_critical_strike_chance_+%",
+                      "value": 32
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "gloves": {
+            "itemId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseType": "Stocky Mitts",
+            "itemClass": "Gloves",
+            "name": "Scoped Mitts",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              {
+                "id": "AddedPhysicalDamage2",
+                "text": "Adds 3 to 6 Physical Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_physical_damage",
+                    "value": 3
+                  },
+                  {
+                    "id": "attack_maximum_added_physical_damage",
+                    "value": 6
+                  }
+                ]
+              },
+              {
+                "id": "AddedFireDamage2",
+                "text": "Adds 5 to 9 Fire Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_fire_damage",
+                    "value": 5
+                  },
+                  {
+                    "id": "attack_maximum_added_fire_damage",
+                    "value": 9
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 250,
+            "enemyDistance": 40,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "enemyFireResist": 20,
+            "enemyColdResist": 10,
+            "enemyLightningResist": 25,
+            "enemyChaosResist": 15,
+            "distanceMeters": 4,
+            "fireResistance": 20,
+            "coldResistance": 10,
+            "lightningResistance": 25,
+            "chaosResistance": 15,
+            "evasion": 250,
+            "resistances": {
+              "fire": 20,
+              "cold": 10,
+              "lightning": 25,
+              "chaos": 15
+            }
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Warrior\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"6\" ascendancyInternalId=\"\" nodes=\"47175\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemSkewer\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nScoped Sword\nShortsword\nItem Level: 40\nImplicits: 0\n34% increased Elemental Damage with Attacks</Item><Item id=\"2\">Rarity: RARE\nScoped Mitts\nStocky Mitts\nItem Level: 40\nImplicits: 0\nAdds 3 to 6 Physical Damage to Attacks\nAdds 5 to 9 Fire Damage to Attacks</Item><Item id=\"3\">Rarity: RARE\nScoped Focus\nTwig Focus\nItem Level: 40\nImplicits: 0\n32% increased Critical Hit Chance for Spells</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Weapon 1\" itemId=\"1\" active=\"true\"/><Slot name=\"Gloves\" itemId=\"2\" active=\"true\"/><Slot name=\"Weapon 2\" itemId=\"3\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"250\"/><Input name=\"enemyDistance\" number=\"40\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"20\"/><Input name=\"enemyColdResist\" number=\"10\"/><Input name=\"enemyLightningResist\" number=\"25\"/><Input name=\"enemyChaosResist\" number=\"15\"/><Input name=\"fireResistance\" number=\"20\"/><Input name=\"coldResistance\" number=\"10\"/><Input name=\"lightningResistance\" number=\"25\"/><Input name=\"chaosResistance\" number=\"15\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-scoped-rolls-spell-0",
+      "context": {
+        "className": "Sorceress",
+        "level": 1,
+        "passiveStartNode": "54447",
+        "allocatedPassives": [
+          "54447"
+        ],
+        "passivePointBudget": 0,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemFirebolt",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": []
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "rolls": []
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+            "rolls": []
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 0,
+          "enemyDistance": 0,
+          "enemyFireResist": 0,
+          "enemyColdResist": 0,
+          "enemyLightningResist": 0,
+          "enemyChaosResist": 0,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "fireResistance": 0,
+          "coldResistance": 0,
+          "lightningResistance": 0,
+          "chaosResistance": 0
+        },
+        "incomingHits": [],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent."
+      },
+      "companionBuild": {
+        "className": "Sorceress",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Sorceress",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "54447"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 0,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-diverse-firebolt:main",
+            "name": "Firebolt",
+            "skillId": "Metadata/Items/Gems/SkillGemFirebolt",
+            "level": 1,
+            "quality": 0,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Scoped Sword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": []
+            },
+            "off-hand": {
+              "itemId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseType": "Twig Focus",
+              "itemClass": "Focus",
+              "name": "Scoped Focus",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": []
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "gloves": {
+            "itemId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseType": "Stocky Mitts",
+            "itemClass": "Gloves",
+            "name": "Scoped Mitts",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": []
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 0,
+            "enemyDistance": 0,
+            "enemyFireResist": 0,
+            "enemyColdResist": 0,
+            "enemyLightningResist": 0,
+            "enemyChaosResist": 0,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "fireResistance": 0,
+            "coldResistance": 0,
+            "lightningResistance": 0,
+            "chaosResistance": 0,
+            "evasion": 0,
+            "resistances": {
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            }
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Sorceress\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"7\" ascendancyInternalId=\"\" nodes=\"54447\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemFirebolt\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nScoped Sword\nShortsword\nItem Level: 40\nImplicits: 0\n</Item><Item id=\"2\">Rarity: RARE\nScoped Mitts\nStocky Mitts\nItem Level: 40\nImplicits: 0\n</Item><Item id=\"3\">Rarity: RARE\nScoped Focus\nTwig Focus\nItem Level: 40\nImplicits: 0\n</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Weapon 1\" itemId=\"1\" active=\"true\"/><Slot name=\"Gloves\" itemId=\"2\" active=\"true\"/><Slot name=\"Weapon 2\" itemId=\"3\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"0\"/><Input name=\"enemyDistance\" number=\"0\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"fireResistance\" number=\"0\"/><Input name=\"coldResistance\" number=\"0\"/><Input name=\"lightningResistance\" number=\"0\"/><Input name=\"chaosResistance\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-scoped-rolls-spell-1",
+      "context": {
+        "className": "Sorceress",
+        "level": 1,
+        "passiveStartNode": "54447",
+        "allocatedPassives": [
+          "54447"
+        ],
+        "passivePointBudget": 0,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemFirebolt",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": [
+              "20% increased Elemental Damage with Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "rolls": [
+              "Adds 2 to 4 Physical Damage to Attacks",
+              "Adds 3 to 6 Fire Damage to Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+            "rolls": [
+              "28% increased Critical Hit Chance for Spells"
+            ]
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 0,
+          "enemyDistance": 0,
+          "enemyFireResist": 0,
+          "enemyColdResist": 0,
+          "enemyLightningResist": 0,
+          "enemyChaosResist": 0,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "fireResistance": 0,
+          "coldResistance": 0,
+          "lightningResistance": 0,
+          "chaosResistance": 0
+        },
+        "incomingHits": [],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent."
+      },
+      "companionBuild": {
+        "className": "Sorceress",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Sorceress",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "54447"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 0,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-diverse-firebolt:main",
+            "name": "Firebolt",
+            "skillId": "Metadata/Items/Gems/SkillGemFirebolt",
+            "level": 1,
+            "quality": 0,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Scoped Sword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "WeaponElementalDamage1",
+                  "text": "20% increased Elemental Damage with Attacks",
+                  "stats": [
+                    {
+                      "id": "elemental_damage_with_attack_skills_+%",
+                      "value": 20
+                    }
+                  ]
+                }
+              ]
+            },
+            "off-hand": {
+              "itemId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseType": "Twig Focus",
+              "itemClass": "Focus",
+              "name": "Scoped Focus",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "SpellCriticalStrikeChance1",
+                  "text": "28% increased Critical Hit Chance for Spells",
+                  "stats": [
+                    {
+                      "id": "spell_critical_strike_chance_+%",
+                      "value": 28
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "gloves": {
+            "itemId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseType": "Stocky Mitts",
+            "itemClass": "Gloves",
+            "name": "Scoped Mitts",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              {
+                "id": "AddedPhysicalDamage2",
+                "text": "Adds 2 to 4 Physical Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_physical_damage",
+                    "value": 2
+                  },
+                  {
+                    "id": "attack_maximum_added_physical_damage",
+                    "value": 4
+                  }
+                ]
+              },
+              {
+                "id": "AddedFireDamage2",
+                "text": "Adds 3 to 6 Fire Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_fire_damage",
+                    "value": 3
+                  },
+                  {
+                    "id": "attack_maximum_added_fire_damage",
+                    "value": 6
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 0,
+            "enemyDistance": 0,
+            "enemyFireResist": 0,
+            "enemyColdResist": 0,
+            "enemyLightningResist": 0,
+            "enemyChaosResist": 0,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "fireResistance": 0,
+            "coldResistance": 0,
+            "lightningResistance": 0,
+            "chaosResistance": 0,
+            "evasion": 0,
+            "resistances": {
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            }
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Sorceress\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"7\" ascendancyInternalId=\"\" nodes=\"54447\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemFirebolt\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nScoped Sword\nShortsword\nItem Level: 40\nImplicits: 0\n20% increased Elemental Damage with Attacks</Item><Item id=\"2\">Rarity: RARE\nScoped Mitts\nStocky Mitts\nItem Level: 40\nImplicits: 0\nAdds 2 to 4 Physical Damage to Attacks\nAdds 3 to 6 Fire Damage to Attacks</Item><Item id=\"3\">Rarity: RARE\nScoped Focus\nTwig Focus\nItem Level: 40\nImplicits: 0\n28% increased Critical Hit Chance for Spells</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Weapon 1\" itemId=\"1\" active=\"true\"/><Slot name=\"Gloves\" itemId=\"2\" active=\"true\"/><Slot name=\"Weapon 2\" itemId=\"3\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"0\"/><Input name=\"enemyDistance\" number=\"0\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"fireResistance\" number=\"0\"/><Input name=\"coldResistance\" number=\"0\"/><Input name=\"lightningResistance\" number=\"0\"/><Input name=\"chaosResistance\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-scoped-rolls-spell-2",
+      "context": {
+        "className": "Sorceress",
+        "level": 1,
+        "passiveStartNode": "54447",
+        "allocatedPassives": [
+          "54447"
+        ],
+        "passivePointBudget": 0,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemFirebolt",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": [
+              "34% increased Elemental Damage with Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "rolls": [
+              "Adds 3 to 6 Physical Damage to Attacks",
+              "Adds 5 to 9 Fire Damage to Attacks"
+            ]
+          },
+          {
+            "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+            "rolls": [
+              "32% increased Critical Hit Chance for Spells"
+            ]
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 0,
+          "enemyDistance": 0,
+          "enemyFireResist": 0,
+          "enemyColdResist": 0,
+          "enemyLightningResist": 0,
+          "enemyChaosResist": 0,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "fireResistance": 0,
+          "coldResistance": 0,
+          "lightningResistance": 0,
+          "chaosResistance": 0
+        },
+        "incomingHits": [],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent."
+      },
+      "companionBuild": {
+        "className": "Sorceress",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Sorceress",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "54447"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 0,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 0,
+            "2": 0,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-diverse-firebolt:main",
+            "name": "Firebolt",
+            "skillId": "Metadata/Items/Gems/SkillGemFirebolt",
+            "level": 1,
+            "quality": 0,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Scoped Sword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "WeaponElementalDamage1",
+                  "text": "34% increased Elemental Damage with Attacks",
+                  "stats": [
+                    {
+                      "id": "elemental_damage_with_attack_skills_+%",
+                      "value": 34
+                    }
+                  ]
+                }
+              ]
+            },
+            "off-hand": {
+              "itemId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseId": "Metadata/Items/Armours/Focii/FourFocus1",
+              "baseType": "Twig Focus",
+              "itemClass": "Focus",
+              "name": "Scoped Focus",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": [
+                {
+                  "id": "SpellCriticalStrikeChance1",
+                  "text": "32% increased Critical Hit Chance for Spells",
+                  "stats": [
+                    {
+                      "id": "spell_critical_strike_chance_+%",
+                      "value": 32
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "gloves": {
+            "itemId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+            "baseType": "Stocky Mitts",
+            "itemClass": "Gloves",
+            "name": "Scoped Mitts",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              {
+                "id": "AddedPhysicalDamage2",
+                "text": "Adds 3 to 6 Physical Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_physical_damage",
+                    "value": 3
+                  },
+                  {
+                    "id": "attack_maximum_added_physical_damage",
+                    "value": 6
+                  }
+                ]
+              },
+              {
+                "id": "AddedFireDamage2",
+                "text": "Adds 5 to 9 Fire Damage to Attacks",
+                "stats": [
+                  {
+                    "id": "attack_minimum_added_fire_damage",
+                    "value": 5
+                  },
+                  {
+                    "id": "attack_maximum_added_fire_damage",
+                    "value": 9
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 0,
+            "enemyDistance": 0,
+            "enemyFireResist": 0,
+            "enemyColdResist": 0,
+            "enemyLightningResist": 0,
+            "enemyChaosResist": 0,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "fireResistance": 0,
+            "coldResistance": 0,
+            "lightningResistance": 0,
+            "chaosResistance": 0,
+            "evasion": 0,
+            "resistances": {
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            }
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Sorceress\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"7\" ascendancyInternalId=\"\" nodes=\"54447\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemFirebolt\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nScoped Sword\nShortsword\nItem Level: 40\nImplicits: 0\n34% increased Elemental Damage with Attacks</Item><Item id=\"2\">Rarity: RARE\nScoped Mitts\nStocky Mitts\nItem Level: 40\nImplicits: 0\nAdds 3 to 6 Physical Damage to Attacks\nAdds 5 to 9 Fire Damage to Attacks</Item><Item id=\"3\">Rarity: RARE\nScoped Focus\nTwig Focus\nItem Level: 40\nImplicits: 0\n32% increased Critical Hit Chance for Spells</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Weapon 1\" itemId=\"1\" active=\"true\"/><Slot name=\"Gloves\" itemId=\"2\" active=\"true\"/><Slot name=\"Weapon 2\" itemId=\"3\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"0\"/><Input name=\"enemyDistance\" number=\"0\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"fireResistance\" number=\"0\"/><Input name=\"coldResistance\" number=\"0\"/><Input name=\"lightningResistance\" number=\"0\"/><Input name=\"chaosResistance\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    }
+  ]
+}

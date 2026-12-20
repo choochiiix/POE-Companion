@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { derivePoe2BuildLegality } from './build-legality.ts';
+import { calculatePoe2, poe2Rules } from '../../../../calculation-engine/poe2/index.ts';
+
+test('passive legality rejects a tree belonging to a different character class', () => {
+  const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.json', import.meta.url), 'utf8'));
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const build = { className: 'Warrior', tree: { className: 'Sorceress', allocatedNodeIds: [],
+    pointBudgetProvenance: 'verified', passivePointBudget: 0, ascendancyPointBudget: 0,
+    weaponSetPointBudgets: { '1': 0, '2': 0, '3': 0 } } };
+  assert.equal(derivePoe2BuildLegality(build, { tree }, result).passives, 'illegal');
+});
+
+test('skill legality checks the selected stat set and its exact level', () => {
+  const data = { skills: { gems: [{ id: 'skill', kind: 'active', skillDefinitions: [
+    { id: 'grant', primary: true, statSets: [
+      { id: 'first', levels: [{ level: 1 }] }, { id: 'second', levels: [{ level: 2 }] },
+    ] },
+  ] }] } };
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const state = (part?: number, level = 1, statSetId?: string) => derivePoe2BuildLegality({
+    poe2Skills: [{ skillId: 'skill', level, selected: true, ...(part === undefined ? {} : { skillPart: part }),
+      ...(statSetId === undefined ? {} : { statSetId }) }],
+  }, data, result).skill;
+  assert.equal(state(), 'unknown');
+  assert.equal(state(1), 'unknown'); // No matching calculated gem requirements were supplied.
+  assert.equal(state(2), 'illegal');
+  assert.equal(state(2, 2), 'unknown');
+  assert.equal(state(2, 2, 'first'), 'illegal');
+});
+
+test('equipment legality checks active hand combinations without inspecting inactive sets', () => {
+  const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const met = (slot: string) => ({ sourceId: `weapon-set-1:${slot}`, slot,
+    status: 'met' as const, deficits: {}, reasons: [] });
+  const state = (mainClass?: string, offClass?: string) => {
+    const hands = { ...(mainClass ? { 'main-hand': { itemClass: mainClass } } : {}),
+      ...(offClass ? { 'off-hand': { itemClass: offClass } } : {}) };
+    const result = { ...base, requirements: Object.keys(hands).map(met) };
+    return derivePoe2BuildLegality({ weaponSet: 1, weaponSets: { '1': hands } }, {}, result).equipment;
+  };
+  assert.equal(state('Two Hand Sword', 'TowerShield'), 'illegal');
+  assert.equal(state('Bow', 'Quiver'), 'verified');
+  assert.equal(state('Spear', 'Focus'), 'verified');
+  assert.equal(state('Wand', 'Quiver'), 'illegal');
+  assert.equal(state('One Hand Sword', 'One Hand Sword'), 'unknown');
+  assert.equal(derivePoe2BuildLegality({ weaponSet: 1, weaponSets: {
+    '1': {}, '2': { 'main-hand': { itemClass: 'One Hand Sword' } },
+  } }, {}, base).equipment, 'verified');
+  assert.equal(derivePoe2BuildLegality({ weaponSet: 1, weaponSets: { '1': {} },
+    equipment: { 'main-hand': { itemClass: 'One Hand Sword' } } }, {}, base).equipment, 'unknown');
+});
+
+test('selected skill weapon restrictions reject an incompatible active weapon', () => {
+  const data = { skills: { gems: [{ id: 'strike', kind: 'active', card: { weapons: 'One Hand Sword, Two Hand Sword' },
+    skillDefinitions: [{ id: 'strike-grant', primary: true, statSets: [{ id: 'strike', levels: [{ level: 1 }] }] }] }] } };
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const build = { weaponSet: 1, weaponSets: { '1': { 'main-hand': { itemClass: 'Bow' } } },
+    poe2Skills: [{ skillId: 'strike', level: 1, skillPart: 1, selected: true }] };
+  assert.equal(derivePoe2BuildLegality(build, data, result).skill, 'illegal');
+  assert.equal(derivePoe2BuildLegality({ ...build, weaponSets: { '1': {
+    'main-hand': { itemClass: 'One Hand Sword' } } } }, data, result).skill, 'unknown');
+});
+
+test('equipment requires a requirement result for each equipped slot', () => {
+  const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const result = { ...base, requirements: [{ sourceId: 'equipment:helmet', slot: 'helmet',
+    status: 'met' as const, deficits: {}, reasons: [] }] };
+  const build = { equipment: { helmet: { itemClass: 'Helmet' }, boots: { itemClass: 'Boots' } } };
+  assert.equal(derivePoe2BuildLegality(build, {}, result).equipment, 'unknown');
+});
+
+test('reservation legality checks persistent groups independently of the selected offensive skill', () => {
+  const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [],
+    reservationGroups: [{ sourceId: 'skill-group:aura', skillId: 'aura', statSetId: 'aura-set',
+      level: 1, weaponSet: 1, enabled: true, persistent: true, baseSpirit: 0 }] });
+  const result = { ...base, reservation: { ...base.reservation, capacity: { value: 30 },
+    remaining: { value: 30 }, overReserved: false }, validity: { ...base.validity,
+    'reservation.remaining': { status: 'verified' as const, reasons: [] } },
+    requirements: [{ sourceId: 'skill-group:aura', itemId: 'aura', slot: 'active-gem',
+      status: 'met' as const, deficits: {}, reasons: [] }] };
+  const data = { skills: { gems: [
+    { id: 'aura', kind: 'active', gemType: 'spirit', skillDefinitions: [
+      { id: 'aura-def', primary: true, statSets: [{ id: 'aura-set', levels: [{ level: 1 }] }] },
+    ] },
+    { id: 'strike', kind: 'active', card: { weapons: 'Bow' } },
+  ] } };
+  const build = { poe2Skills: [
+    { groupId: 'aura', skillId: 'aura', level: 1 },
+    { groupId: 'strike', skillId: 'strike', level: 1, selected: true },
+  ] };
+  const legality = derivePoe2BuildLegality(build, data, result);
+  assert.equal(legality.skill, 'illegal');
+  assert.equal(legality.reservation, 'verified');
+  assert.equal(derivePoe2BuildLegality(build, data, { ...result, requirements: [
+    { ...result.requirements[0]!, status: 'unmet' },
+  ] }).reservation, 'illegal');
+});
+
+test('equipment legality ignores only explicitly out-of-scope stun threshold diagnostics', () => {
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [{
+    id: 'equipment:helmet', kind: 'equipment', modifiers: [],
+    unsupportedIssues: [{ effect: 'Stun threshold', domains: ['stunThreshold'] }],
+  }] });
+  const met = { sourceId: 'equipment:helmet', slot: 'helmet', status: 'met' as const, deficits: {}, reasons: [] };
+  const build = { equipment: { helmet: { itemClass: 'Helmet' } } };
+  assert.equal(derivePoe2BuildLegality(build, {}, { ...result, requirements: [met] }).equipment, 'verified');
+  assert.equal(derivePoe2BuildLegality(build, {}, { ...result, requirements: [met],
+    diagnostics: [...result.diagnostics, { sourceId: 'equipment:helmet', effect: 'Unknown effect' }],
+  }).equipment, 'unknown');
+});

@@ -30,6 +30,7 @@ import type {
   Poe2ResistanceResult,
   Poe2ResistanceType,
   Poe2Stat,
+  Poe2UnsupportedIssue,
 } from './model.ts';
 import { poe2DamageTypes } from './model.ts';
 
@@ -42,6 +43,9 @@ const stats: readonly string[] = [
   'reservationEfficiency', ...poe2DamageTypes.map(type => `${type}Damage`),
   ...resistanceTypes.flatMap(type => [`${type}Resistance`, `${type}MaximumResistance`]),
 ];
+const issueDomains: readonly string[] = ['strength', 'dexterity', 'intelligence', 'life', 'mana',
+  'spirit', 'reservation', 'armour', 'evasion', 'energyShield', 'ward', 'accuracy', 'resistance',
+  ...resistanceTypes.map(type => `${type}Resistance`), 'offence', 'mitigation', 'stunThreshold'];
 
 function assertFiniteNonNegative(value: number, label: string): void {
   if (!Number.isFinite(value) || value < 0) throw new RangeError(`${label} must be finite and non-negative`);
@@ -57,11 +61,29 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   if (modifier.kind === 'MORE' && modifier.value < -100) {
     throw new RangeError(`PoE2 MORE modifier below -100 in source ${source.id}`);
   }
+  if (modifier.kind === 'BASE' && ['attackSpeed', 'castSpeed', 'actionSpeed'].includes(modifier.stat)) {
+    throw new TypeError(`PoE2 speed requires an increased or more modifier in source ${source.id}`);
+  }
   if (modifier.weaponSet !== undefined && ![1, 2, 3].includes(modifier.weaponSet)) {
     throw new RangeError(`Invalid weapon-set scope in source ${source.id}`);
   }
   if (modifier.scope !== undefined && modifier.scope !== 'local' && modifier.scope !== 'global') {
     throw new TypeError(`Invalid modifier scope in source ${source.id}`);
+  }
+  if (modifier.skillKind !== undefined &&
+      (!['attack', 'spell'].includes(modifier.skillKind) ||
+       !['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'attackSpeed', 'castSpeed',
+         'actionSpeed', 'critChance', 'critMultiplier', 'accuracy',
+         ...poe2DamageTypes.map(type => `${type}Damage`)].includes(modifier.stat))) {
+    throw new TypeError(`Invalid skill-kind scope in source ${source.id}`);
+  }
+  if (modifier.damageRange !== undefined) {
+    const range = modifier.damageRange;
+    if (!range || modifier.scope === 'local' || modifier.kind !== 'BASE' || modifier.value !== 0 ||
+        !poe2DamageTypes.some(type => modifier.stat === `${type}Damage`) ||
+        !Number.isFinite(range.min) || !Number.isFinite(range.max) || range.min < 0 || range.max < range.min) {
+      throw new TypeError(`Invalid added damage range in source ${source.id}`);
+    }
   }
   if (modifier.conditions?.some(condition => typeof condition !== 'string') ||
       modifier.notConditions?.some(condition => typeof condition !== 'string')) {
@@ -85,6 +107,11 @@ function validate(input: Poe2CalculationInput): void {
     if (!source || typeof source.id !== 'string' || !source.id || sourceIds.has(source.id) ||
         !Array.isArray(source.modifiers)) throw new TypeError('Invalid or duplicate PoE2 modifier source');
     sourceIds.add(source.id);
+    if (source.unsupportedIssues !== undefined && (!Array.isArray(source.unsupportedIssues) ||
+      source.unsupportedIssues.some((issue: Poe2UnsupportedIssue) => !issue || typeof issue.effect !== 'string' ||
+        !Array.isArray(issue.domains) || issue.domains.some((domain: string) => !issueDomains.includes(domain))))) {
+      throw new TypeError(`Invalid unsupported issue in source ${source.id}`);
+    }
     const modifierIds = new Set<string>();
     for (const modifier of source.modifiers) {
       assertModifier(source, modifier);
@@ -141,13 +168,24 @@ function validate(input: Poe2CalculationInput): void {
       throw new TypeError(`Invalid slot restriction for ${item.sourceId}`);
     }
   }
-  for (const group of input.reservationGroups ?? []) validateReservationGroup(group);
+  const reservationIds = new Set<string>();
+  for (const group of input.reservationGroups ?? []) {
+    validateReservationGroup(group);
+    if (reservationIds.has(group.sourceId)) {
+      throw new TypeError(`Duplicate PoE2 reservation source ${group.sourceId}`);
+    }
+    reservationIds.add(group.sourceId);
+  }
   if (input.skill) {
     if (!input.skill.id || !['attack', 'spell'].includes(input.skill.kind)) {
       throw new TypeError('Invalid PoE2 skill input');
     }
     assertFiniteNonNegative(input.skill.baseTime, 'PoE2 skill base time');
     if (input.skill.baseTime === 0) throw new RangeError('PoE2 skill base time must be above zero');
+    if (input.skill.baseSpeedModifier !== undefined &&
+        (!Number.isFinite(input.skill.baseSpeedModifier) || input.skill.baseSpeedModifier < -100)) {
+      throw new RangeError('PoE2 skill speed modifier must be finite and at least -100');
+    }
     if (input.skill.skillPart !== undefined && (!Number.isInteger(input.skill.skillPart) || input.skill.skillPart < 1)) {
       throw new RangeError('PoE2 skill part must be a positive integer');
     }
@@ -198,6 +236,9 @@ function validateReservationGroup(group: Poe2ReservationGroupInput): void {
   if (group.baseSpirit !== undefined) assertFiniteNonNegative(group.baseSpirit, `${group.sourceId} Spirit reservation`);
   for (const support of group.supports ?? []) {
     if (!support.id) throw new TypeError(`Invalid support in ${group.sourceId}`);
+    if (support.level !== undefined && (!Number.isInteger(support.level) || support.level < 1)) {
+      throw new TypeError(`Invalid support level in ${group.sourceId}`);
+    }
     if (support.addedSpirit !== undefined) assertFiniteNonNegative(support.addedSpirit, `${support.id} added Spirit`);
     if (support.multiplier !== undefined && (!Number.isFinite(support.multiplier) || support.multiplier < 0)) {
       throw new RangeError(`${support.id} Spirit reservation multiplier must be finite and non-negative`);
@@ -422,6 +463,9 @@ function reservationResult(
     if (row.cost === null) incomplete = true;
     else knownUsed += row.cost;
     groups.push({ sourceId: group.sourceId, skillId: group.skillId,
+      ...(group.statSetId !== undefined ? { statSetId: group.statSetId } : {}),
+      ...(group.partId !== undefined ? { partId: group.partId } : {}),
+      ...(group.supports !== undefined ? { supports: group.supports.map(support => ({ ...support })) } : {}),
       ...(group.name ? { name: group.name } : {}), level: group.level, cost: row.cost,
       ...(row.reason ? { reason: row.reason } : {}) });
   }
@@ -464,12 +508,21 @@ function offence(
   let nonCriticalHitAfterResistance = 0;
   let criticalHitAfterResistance = 0;
   const speedStat = skill.kind === 'attack' ? 'attackSpeed' : 'castSpeed';
+  if (modifiers.some(modifier => (modifier.stat === speedStat || modifier.stat === 'actionSpeed') &&
+      modifier.kind === 'MORE' && modifier.value < -100)) {
+    throw new RangeError('PoE2 more speed factor must be non-negative');
+  }
   const speed = stackModifiers(0, modifiers, modifier => modifier.stat === speedStat || modifier.stat === 'actionSpeed',
     'offence.speed-crit');
-  const rate = (1 / skill.baseTime) * (1 + (speed.increased + (skill.baseSpeedModifier ?? 0)) / 100) * speed.more;
-  const criticalMultiplier = Math.max(1, (skill.critMultiplier ?? poe2Rules.baseCriticalMultiplier) + modifiers
-    .filter(modifier => modifier.stat === 'critMultiplier' && modifier.kind === 'BASE')
-    .reduce((sum, modifier) => sum + modifier.value, 0) / 100);
+  if (speed.increased < -100 || !Number.isFinite(speed.more)) {
+    throw new RangeError('PoE2 global speed factor must be finite and non-negative');
+  }
+  const rate = (1 / skill.baseTime) * (1 + (skill.kind === 'attack' ? skill.baseSpeedModifier ?? 0 : 0) / 100) *
+    (1 + speed.increased / 100) * speed.more;
+  if (!Number.isFinite(rate) || rate < 0) throw new RangeError('PoE2 activation rate must be finite and non-negative');
+  const criticalBonus = stackModifiers(((skill.critMultiplier ?? poe2Rules.baseCriticalMultiplier) - 1) * 100,
+    modifiers, modifier => modifier.stat === 'critMultiplier', 'offence.speed-crit').value;
+  const criticalMultiplier = 1 + Math.max(0, criticalBonus) / 100;
   const effectiveAccuracy = playerAccuracy.value !== null && input.enemy?.distanceMeters !== undefined
     ? accuracyAtDistance(playerAccuracy.value, input.enemy.distanceMeters) : playerAccuracy.value;
   const chanceToHit = skill.kind === 'attack' && effectiveAccuracy !== null && input.enemy?.evasion !== undefined
@@ -492,24 +545,25 @@ function offence(
     const baseMax = directBase.max + (weaponBase ? weaponBase.max * effectiveness : 0);
     const relevantStat = `${type}Damage` as Poe2Stat;
     const typed = modifiers.filter(modifier => modifier.stat === relevantStat);
-    const flat = typed.filter(modifier => modifier.kind === 'BASE').reduce((sum, modifier) => sum + modifier.value, 0);
+    const flat = typed.filter(modifier => modifier.kind === 'BASE');
+    const addedEffectiveness = skill.damageEffectiveness ?? 0;
+    const flatMin = flat.reduce((sum, modifier) => sum + (modifier.damageRange?.min ?? modifier.value), 0) * addedEffectiveness;
+    const flatMax = flat.reduce((sum, modifier) => sum + (modifier.damageRange?.max ?? modifier.value), 0) * addedEffectiveness;
     const scaling = stackModifiers(0, modifiers, modifier => modifier.kind !== 'BASE' && (
       modifier.stat === relevantStat || modifier.stat === 'damage' ||
       modifier.stat === 'attackDamage' && skill.kind === 'attack' ||
       modifier.stat === 'spellDamage' && skill.kind === 'spell' ||
       modifier.stat === 'elementalDamage' && type !== 'physical' && type !== 'chaos'
     ));
-    const scaledMin = Math.max(0, (baseMin + flat) * (1 + scaling.increased / 100) * scaling.more);
-    const scaledMax = Math.max(0, (baseMax + flat) * (1 + scaling.increased / 100) * scaling.more);
+    const scaledMin = Math.max(0, (baseMin + flatMin) * (1 + scaling.increased / 100) * scaling.more);
+    const scaledMax = Math.max(0, (baseMax + flatMax) * (1 + scaling.increased / 100) * scaling.more);
     // PoB2 rounds the final minimum and maximum damage rolls to game integers in calcDamage.
     const min = Math.floor(scaledMin + 0.5);
     const max = Math.floor(scaledMax + 0.5);
     const average = (min + max) / 2;
     const resistanceScale = enemyResistanceScale(type, input);
     const afterResistance = average * resistanceScale;
-    const criticalMin = Math.floor(min * criticalScale + 0.5);
-    const criticalMax = Math.floor(max * criticalScale + 0.5);
-    const criticalAverage = (criticalMin + criticalMax) / 2;
+    const criticalAverage = average * criticalScale;
     rawAverageHit += average;
     nonCriticalHitAfterResistance += afterResistance;
     criticalHitAfterResistance += criticalAverage * resistanceScale;
@@ -563,33 +617,83 @@ function incomingHit(
   return { raw, afterDefences: complete ? afterDefences : null, byType };
 }
 
-function unsupportedAffectsMetric(effect: string, metricId: string): boolean {
+/** Inputs consumed by each metric, including derived inputs. */
+function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<string> {
+  const dependencies = new Set<string>();
+  const add = (...values: string[]) => values.forEach(value => dependencies.add(value));
+  if (metricId === 'attributes.strength') add('strength');
+  if (metricId === 'attributes.dexterity') add('dexterity');
+  if (metricId === 'attributes.intelligence') add('intelligence');
+  if (metricId === 'resources.life') add('life', 'strength');
+  if (metricId === 'resources.mana') add('mana', 'intelligence');
+  if (metricId === 'resources.spirit' || metricId === 'reservation.capacity') add('spirit');
+  if (metricId === 'reservation.used') add('reservation');
+  if (metricId === 'reservation.remaining') add('spirit', 'reservation');
+  if (metricId === 'resources.armour') add('armour');
+  if (metricId === 'resources.evasion' || metricId === 'defences.playerEvasion' ||
+      metricId === 'defences.incomingChanceToHit' || metricId === 'defences.chanceToEvadeIncomingHit') add('evasion');
+  if (metricId === 'resources.energyShield') add('energyShield');
+  if (metricId === 'resources.ward') add('ward');
+  if (metricId.startsWith('resistances.')) add('resistance', metricId.slice('resistances.'.length) + 'Resistance');
+  if (metricId === 'defences.playerAccuracy' || metricId === 'defences.outgoingChanceToHit' ||
+      (metricId.startsWith('offence.') && input.skill?.kind === 'attack')) add('accuracy', 'dexterity');
+  if (metricId.startsWith('offence.')) add('offence');
+  if (metricId === 'incomingHit.afterDefences') {
+    add('mitigation');
+    if ((input.incomingHit?.damage.physical ?? 0) > 0) add('armour');
+    for (const type of resistanceTypes) {
+      if ((input.incomingHit?.damage[type] ?? 0) > 0) add('resistance', type + 'Resistance');
+    }
+  }
+  return dependencies;
+}
+
+function unsupportedAffectsMetric(effect: string, metricId: string, input: Poe2CalculationInput): boolean {
   const text = effect.toLowerCase();
+  // Unknown gem quality can change the skill's hit, reservation, or granted
+  // effects. A generic quality diagnostic does not identify the affected stat.
+  if (/\b(?:skill|support|gem)\b/.test(text) && /quality/.test(text) &&
+      /missing|invalid|unresolved|not normalized|unavailable/.test(text)) {
+    return metricDependencies(metricId, input).size > 0;
+  }
   const calculationText = text.replace(/\bmovement speed\b/g, '');
   const domains = new Set<string>();
-  if (/\b(life|strength)\b/.test(calculationText)) domains.add('life');
-  if (/\b(mana|intelligence)\b/.test(calculationText)) domains.add('mana');
-  if (/\b(dexterity|accuracy)\b/.test(calculationText)) domains.add('accuracy');
-  if (/\bspirit\b|reservation|persistent/.test(calculationText)) domains.add('spirit');
+  if (/\blife\b/.test(calculationText)) domains.add('life');
+  if (/\bstrength\b/.test(calculationText)) domains.add('strength');
+  if (/\bmana\b/.test(calculationText)) domains.add('mana');
+  if (/\bintelligence\b/.test(calculationText)) domains.add('intelligence');
+  if (/\bdexterity\b/.test(calculationText)) domains.add('dexterity');
+  if (/\baccuracy\b/.test(calculationText)) domains.add('accuracy');
+  if (/\battributes?\b/.test(calculationText)) {
+    domains.add('strength'); domains.add('dexterity'); domains.add('intelligence');
+  }
+  if (/\bspirit\b/.test(calculationText)) domains.add('spirit');
+  if (/reservation|\breserv(?:e|es|ed|ing)\b|persistent/.test(calculationText)) domains.add('reservation');
   if (/armou?r|defen[cs]e/.test(calculationText)) domains.add('armour');
+  if (/defen[cs]e/.test(calculationText)) { domains.add('evasion'); domains.add('energyShield'); }
   if (/evasion/.test(calculationText)) domains.add('evasion');
   if (/energy shield|\bes\b/.test(calculationText)) domains.add('energyShield');
   if (/resistan|\bresist\b/.test(calculationText)) domains.add('resistance');
+  if (/damage[^\n.]*\b(?:taken|recouped)\b|damage (?:from|is taken) as|taken as|damage shifting|\b(?:take|takes|taking|recoup)\b[^\n.]*damage/.test(calculationText)) domains.add('mitigation');
+  if (/\b(?:unknown|unresolved) (?:conditional )?damage\b/.test(calculationText)) domains.add('mitigation');
+  if (/\bward\b/.test(calculationText)) domains.add('ward');
   if (/damage|conversion|penetration|projectile|\bskill\b|\bsupport\b|\battack\b|\bspell\b|critical|\bcrit\b|\bhit\b|\bspeed\b/.test(calculationText)) {
     domains.add('offence');
   }
-  if (!domains.size) return !/\bmovement speed\b/.test(text);
-  if (metricId === 'resources.life' || metricId === 'attributes.strength') return domains.has('life');
-  if (metricId === 'resources.mana' || metricId === 'attributes.intelligence') return domains.has('mana');
-  if (metricId === 'attributes.dexterity' || metricId === 'defences.playerAccuracy') return domains.has('accuracy');
-  if (metricId === 'resources.spirit' || metricId.startsWith('reservation.')) return domains.has('spirit');
-  if (metricId === 'resources.armour') return domains.has('armour');
-  if (metricId === 'resources.evasion' || metricId === 'defences.playerEvasion') return domains.has('evasion');
-  if (metricId === 'resources.energyShield') return domains.has('energyShield');
-  if (metricId.startsWith('resistances.')) return domains.has('resistance');
-  if (metricId.startsWith('offence.') || metricId === 'defences.outgoingChanceToHit') return domains.has('offence') || domains.has('accuracy');
-  if (metricId === 'incomingHit.afterDefences') return domains.has('armour') || domains.has('resistance');
-  return false;
+  if (/\b(?:skill|support)\b/.test(calculationText) &&
+      /no normalized|unresolved (?:skill|support) effect|mechanics (?:are )?unresolved/.test(calculationText)) {
+    return metricDependencies(metricId, input).size > 0;
+  }
+  const dependencies = metricDependencies(metricId, input);
+  if (!domains.size) return dependencies.size > 0 && !/^\s*(?:[+-]?\d+(?:\.\d+)?%?\s+)?(?:increased |reduced )?movement speed\s*$/.test(text);
+  return [...domains].some(domain => dependencies.has(domain));
+}
+
+function sourceIssuesAffectingMetric(source: Poe2ModifierSource, metricId: string, input: Poe2CalculationInput): string[] {
+  const dependencies = metricDependencies(metricId, input);
+  const structured = (source.unsupportedIssues ?? []).filter(issue => issue.domains.length === 0
+    ? dependencies.size > 0 : issue.domains.some(domain => dependencies.has(domain))).map(issue => issue.effect);
+  return [...structured, ...(source.unsupported ?? []).filter(effect => unsupportedAffectsMetric(effect, metricId, input))];
 }
 
 function requirementAffectsMetric(
@@ -607,25 +711,16 @@ function requirementAffectsMetric(
     return metricId.startsWith('offence.') || metricId.startsWith('reservation.');
   }
   const source = input.sources.find(row => row.id === requirement.sourceId);
+  if (source && sourceIssuesAffectingMetric(source, metricId, input).length) return true;
   if (source?.modifiers.some(modifier => {
     const stat = modifier.stat;
-    if (metricId === 'resources.life') return stat === 'life' || stat === 'strength';
-    if (metricId === 'resources.mana') return stat === 'mana' || stat === 'intelligence';
-    if (metricId === 'resources.spirit' || metricId.startsWith('reservation.')) return stat === 'spirit';
-    if (metricId === 'resources.armour') return stat === 'armour';
-    if (metricId === 'resources.evasion' || metricId === 'defences.playerEvasion') return stat === 'evasion';
-    if (metricId === 'resources.energyShield') return stat === 'energyShield';
-    if (metricId.startsWith('resistances.')) return stat === `${metricId.slice('resistances.'.length)}Resistance`;
-    if (metricId === 'attributes.strength') return stat === 'strength';
-    if (metricId === 'attributes.dexterity') return stat === 'dexterity';
-    if (metricId === 'attributes.intelligence') return stat === 'intelligence';
-    if (metricId === 'defences.playerAccuracy') return stat === 'accuracy' || stat === 'dexterity';
-    if (metricId.startsWith('offence.') || metricId === 'defences.outgoingChanceToHit') {
-      return ['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'physicalDamage', 'fireDamage',
-        'coldDamage', 'lightningDamage', 'chaosDamage', 'attackSpeed', 'castSpeed', 'actionSpeed',
-        'critChance', 'critMultiplier', 'accuracy', 'dexterity'].includes(stat);
-    }
-    if (metricId === 'incomingHit.afterDefences') return stat === 'armour' || stat.endsWith('Resistance');
+    const dependencies = metricDependencies(metricId, input);
+    if (dependencies.has(stat)) return true;
+    if (stat.endsWith('MaximumResistance')) return dependencies.has(stat.replace('MaximumResistance', 'Resistance'));
+    if (stat.endsWith('Resistance')) return dependencies.has(stat);
+    if (['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'physicalDamage', 'fireDamage',
+      'coldDamage', 'lightningDamage', 'chaosDamage', 'attackSpeed', 'castSpeed', 'actionSpeed',
+      'critChance', 'critMultiplier'].includes(stat)) return dependencies.has('offence');
     return false;
   })) return true;
   // Weapon requirements affect an attack's equipped damage even when the base
@@ -647,8 +742,7 @@ function metricValidity(
   hit: Poe2CalculationResult['incomingHit'],
   diagnostics: Poe2CalculationResult['diagnostics'],
 ): Readonly<Record<string, Poe2MetricValidity>> {
-  const unsupportedFor = (metricId: string) => input.sources.flatMap(source => (source.unsupported ?? [])
-    .filter(effect => unsupportedAffectsMetric(effect, metricId))
+  const unsupportedFor = (metricId: string) => input.sources.flatMap(source => sourceIssuesAffectingMetric(source, metricId, input)
     .map(effect => `${source.id}: ${effect}`));
   const diagnosticReasons = diagnostics.map(row => `${row.sourceId}: ${row.effect}`);
   const validity: Record<string, Poe2MetricValidity> = {};
@@ -659,7 +753,9 @@ function metricValidity(
     }
     const relevantRequirements = requirements.filter(row => requirementAffectsMetric(row, id, input));
     const illegal = relevantRequirements.filter(row => row.status === 'unmet' || row.status === 'invalid')
-      .flatMap(row => row.reasons.map(reason => `${row.sourceId}: ${reason}`));
+      .flatMap(row => row.reasons.length
+        ? row.reasons.map(reason => `${row.sourceId}: ${reason}`)
+        : [`${row.sourceId}: equipment or skill requirements are ${row.status}.`]);
     const unresolved = relevantRequirements.filter(row => row.status === 'unknown')
       .flatMap(row => row.reasons.map(reason => `${row.sourceId}: ${reason}`));
     const unsupported = unsupportedFor(id);
@@ -709,8 +805,9 @@ function metricValidity(
         (offenceResult.criticalChance > 0 && offenceResult.criticalMultiplier === null)) {
       reasons.push('Critical chance and multiplier are required for authoritative expected damage.');
     }
-    define('offence.averageHit', offenceResult.averageHit, reasons);
-    define('offence.dps', offenceResult.dps, reasons);
+    define('offence.averageHit', offenceResult.averageHit, [...reasons, ...(input.skill.mechanicProfile?.hitReasons ?? [])]);
+    define('offence.dps', offenceResult.dps, [...reasons, ...(input.skill.mechanicProfile?.hitReasons ?? []),
+      ...(input.skill.mechanicProfile?.dpsReasons ?? [])]);
   } else if (offenceResult) {
     const reasons: string[] = [];
     for (const type of resistanceTypes) {
@@ -722,8 +819,9 @@ function metricValidity(
         (offenceResult.criticalChance > 0 && offenceResult.criticalMultiplier === null)) {
       reasons.push('Critical chance and multiplier are required for authoritative expected damage.');
     }
-    define('offence.averageHit', offenceResult.averageHit, reasons);
-    define('offence.dps', offenceResult.dps, reasons);
+    define('offence.averageHit', offenceResult.averageHit, [...reasons, ...(input.skill?.mechanicProfile?.hitReasons ?? [])]);
+    define('offence.dps', offenceResult.dps, [...reasons, ...(input.skill?.mechanicProfile?.hitReasons ?? []),
+      ...(input.skill?.mechanicProfile?.dpsReasons ?? [])]);
   } else {
     define('offence.averageHit', null, diagnosticReasons);
     define('offence.dps', null, diagnosticReasons);
@@ -742,9 +840,14 @@ function metricValidity(
 }
 
 /** Pure PoE2-only normalized calculation entry point. It has no storage or game-data reads. */
+function activeModifiers(input: Poe2CalculationInput): Poe2Contribution[] {
+  return collectActiveModifiers(input, input.skill?.id)
+    .filter(modifier => modifier.skillKind === undefined || modifier.skillKind === input.skill?.kind);
+}
+
 export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResult {
   validate(input);
-  const modifiers = [...collectActiveModifiers(input, input.skill?.id), ...campaignRewardContributions(input)]
+  const modifiers = [...activeModifiers(input), ...campaignRewardContributions(input)]
     .sort((left, right) => left.sourceId.localeCompare(right.sourceId) || left.id.localeCompare(right.id));
   const progression = resolveProgression(input, modifiers);
   const resourceBases = progression.resourceBases;
@@ -767,8 +870,9 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   const incomingAccuracy = incomingChanceToHit(input, resources);
   const reservation = reservationResult(input, resources.spirit, campaignSpiritStateKnown(input));
   const requirements = resolveRequirements(input, progression, modifiers);
-  const diagnostics = [
+  const diagnostics: Array<{ sourceId: string; effect: string; domains?: readonly import('./model.ts').Poe2IssueDomain[] }> = [
     ...input.sources.flatMap(source => (source.unsupported ?? []).map(effect => ({ sourceId: source.id, effect }))),
+    ...input.sources.flatMap(source => (source.unsupportedIssues ?? []).map(issue => ({ sourceId: source.id, effect: issue.effect, domains: issue.domains }))),
     ...(['strength', 'dexterity', 'intelligence', 'life', 'mana', 'spirit',
       'fireResistance', 'coldResistance', 'lightningResistance'] as const)
       .flatMap(metric => {
@@ -781,7 +885,12 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
     ...reservation.groups.filter(row => row.cost === null)
       .map(row => ({ sourceId: row.sourceId, effect: row.reason ?? 'Spirit reservation is unresolved.' })),
   ];
-  const offenceResult = offence(input, modifiers, playerAccuracy);
+  const missingAddedEffectiveness = input.skill !== undefined && input.skill.damageEffectiveness === undefined &&
+    modifiers.some(modifier => modifier.kind === 'BASE' && poe2DamageTypes.some(type => modifier.stat === `${type}Damage`) &&
+      (modifier.damageRange ? modifier.damageRange.max !== 0 : modifier.value !== 0));
+  if (missingAddedEffectiveness) diagnostics.push({ sourceId: `skill:${input.skill!.id}`,
+    effect: 'Added damage effectiveness is unavailable for the selected skill.' });
+  const offenceResult = missingAddedEffectiveness ? null : offence(input, modifiers, playerAccuracy);
   if (input.skill && offenceResult) {
     if (input.skill.baseCritChance === undefined) {
       diagnostics.push({ sourceId: `skill:${input.skill.id}`, effect: 'Base critical chance is unavailable; expected critical damage is not established.' });
@@ -798,6 +907,18 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   const result: Poe2CalculationResult = {
     version: 1,
     ruleset: input.ruleset,
+    resistancePenalty: input.resistancePenalty ?? 0,
+    ...(input.skill ? { skillIdentity: { skillId: input.skill.id, skillPart: input.skill.skillPart ?? 1,
+      ...(input.skill.mechanicProfile ? { mechanicProfile: input.skill.mechanicProfile } : {}),
+      supportMechanicsVerified: input.skill.supportMechanicsVerified === true,
+      ...(input.skill.skillDefinitionId === undefined ? {} : { skillDefinitionId: input.skill.skillDefinitionId }),
+      ...(input.skill.statSetId === undefined ? {} : { statSetId: input.skill.statSetId }),
+      supportIds: input.sources.filter(source => source.id.startsWith('support:'))
+        .map(source => source.id.slice('support:'.length)).sort() } } : {}),
+    ...(input.character ? { characterIdentity: {
+      ...(input.character.className === undefined ? {} : { className: input.character.className }),
+      ...(input.character.level === undefined ? {} : { level: input.character.level }),
+    } } : {}),
     status: diagnostics.length ? 'partial' : 'supported-subset',
     diagnostics,
     attributes: progression.attributes,
@@ -858,7 +979,7 @@ export function isPoe2MetricAuthoritative(
 /** Resolves only requirements for preview surfaces that evaluate many candidates. */
 export function calculatePoe2Requirements(input: Poe2CalculationInput): Poe2RequirementResult[] {
   validate(input);
-  const modifiers = collectActiveModifiers(input, input.skill?.id);
+  const modifiers = activeModifiers(input);
   const progression = resolveProgression(input, modifiers);
   return resolveRequirements(input, progression, modifiers);
 }

@@ -21,7 +21,12 @@ try{
  const btn=name=>page.getByRole('button',{name,exact:typeof name==='string'})
  const select=(name,value)=>page.locator('select[aria-label="'+name+'"]').selectOption(value,{force:true})
  const read=s=>page.evaluate(k=>localStorage.getItem('poe-companion.poe2.'+k+'.v1'),s)
- const native=JSON.stringify({level:60,className:'Sorceress',baseStats:{armour:1000,life:800}})
+ // The source-matched Sorceress start is a complete zero-allocation tree.
+ // The combat graph requires established passive legality.
+ const native=JSON.stringify({level:60,className:'Sorceress',baseStats:{armour:1000,life:800},
+  tree:{allocatedNodeIds:['54447'],className:'Sorceress',ascendancy:'None',
+   passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0},
+   pointBudgetProvenance:'verified'}})
  await page.goto(origin)
  await page.evaluate(v=>{localStorage.setItem('poe-companion.poe2.build.v1',v);localStorage.setItem('poe-companion.game.v1',JSON.stringify('poe2'));localStorage.setItem('poe1-sentinel','safe')},native)
  await page.reload()
@@ -92,7 +97,14 @@ try{
  await btn('Save recipe').click()
  await btn('Replay as new session').click()
  await btn('Run 500 trials').click()
- await btn('Cancel batch').click()
+ // The worker can finish during Playwright's multi-frame actionability check.
+ // Click in the same browser task that observes the cancel control.
+ await page.waitForFunction(() => {
+  const cancel = [...document.querySelectorAll('button')].find(button => button.textContent?.trim() === 'Cancel batch')
+  if (!cancel || cancel.disabled) return false
+  cancel.click()
+  return true
+ }, undefined, {polling: 10})
  await page.getByText(/Cancelled ·/).waitFor()
  await btn('Run 500 trials').click()
  await page.getByText(/Complete · 500 trials/).waitFor()

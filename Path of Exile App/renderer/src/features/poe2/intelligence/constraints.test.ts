@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Poe2CalculationResult } from '../../../../../calculation-engine/poe2/index.ts';
 import { assessment } from './constraints.ts';
+import { evaluateBuildForMetric } from '../evaluation.ts';
 
 function result(overrides: { life?: number | null; resistance?: number; dps?: number; diagnostics?: string[] } = {}) {
   const resistance = overrides.resistance ?? 75;
@@ -26,7 +27,17 @@ test('blocks ranking when synthetic numeric results lack registered evidence and
   assert.ok(reasons.some(reason => reason.includes('Baseline hit DPS is not eligible')));
   assert.ok(reasons.some(reason => reason.includes('Candidate hit DPS is not eligible')));
   assert.ok(reasons.some(reason => reason.includes('Life is not eligible')));
-  assert.ok(reasons.some(reason => reason.includes('equipment legality is not established')));
+  assert.ok(reasons.some(reason => reason.includes('canonical build evaluation is required')));
+});
+
+test('constraints reject legality claims or evaluations belonging to a different result', () => {
+  const { evaluation, eligibility } = evaluateBuildForMetric({}, {}, 'resources.life');
+  assert.notEqual(eligibility.status, 'eligible');
+  const before = result({ dps: 100 });
+  const after = result({ dps: 110 });
+  const reasons = assessment(before, after, 0,
+    { legality: { equipment: 'verified', passives: 'verified' } } as never, evaluation);
+  assert.ok(reasons.some(reason => reason.includes('canonical build evaluation is required')));
 });
 
 test('rejects invalid and unknown passive costs', () => {

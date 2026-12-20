@@ -4,9 +4,80 @@ import { comparisonGate, evaluateBuild, sweep } from './evaluation.ts';
 import { adaptPoe2Build } from './calculations-adapter.ts';
 import { poe2CampaignRewardIds } from '../../../../calculation-engine/poe2/model.ts';
 
+test('historical support bookkeeping leaves live unknown import effects intact', () => {
+  const issues = [
+    { domain: 'skills', path: '/skills/1', sourceId: 'Metadata/Gems/Test', status: 'unsupported',
+      message: 'Metadata/Gems/Test support levels and quality are preserved but not calculated', affectsCalculation: true },
+    { domain: 'skills', path: '/skills/2', status: 'unsupported',
+      message: 'Metadata/Gems/Test support gem variant remains source-only', affectsCalculation: true },
+  ];
+  const build = { className: 'Warrior', level: 10, poe2Skills: [],
+    pobSource: { report: { issues, counts: {} } } };
+  const evaluation = evaluateBuild(build, data);
+  const source = evaluation.input.sources.find(row => row.id === 'pob-source');
+  assert.deepEqual(source?.unsupported, issues.map(issue => issue.message));
+  assert.equal(build.pobSource.report.issues.length, 2);
+});
+
+test('mapped item diagnostics follow source identity across equipment changes', () => {
+  const issue = { domain: 'equipment', path: '/equipment/1', sourceId: '42',
+    status: 'unsupported', message: 'Helmet / Unrecognized effect', affectsCalculation: true };
+  const base = { className: 'Warrior', level: 10, pobSource: { report: { issues: [issue], counts: {} } } };
+  const moved = evaluateBuild({ ...base, equipment: {}, weaponSets: { '2': { 'main-hand': { pobItemId: '42' } } } }, data);
+  assert.ok(moved.input.sources.find(row => row.id === 'pob-source'));
+  const removed = evaluateBuild({ ...base, equipment: {} }, data);
+  assert.equal(removed.input.sources.find(row => row.id === 'pob-source'), undefined);
+  const sourceOnly = evaluateBuild({ ...base, equipment: {},
+    pobSource: { report: { issues: [{ ...issue, sourceId: undefined }], counts: {} } } }, data);
+  assert.ok(sourceOnly.input.sources.find(row => row.id === 'pob-source'));
+});
+
+test('mapped skill part notes defer to current group validation while source-only variants remain', () => {
+  const issues = [
+    { domain: 'skills', path: '/skills/1', sourceId: 'pob-3',
+      status: 'unsupported', message: 'Gem part 2 is stored only', affectsCalculation: true },
+    { domain: 'skills', path: '/skills/2', sourceId: 'Gem',
+      status: 'unsupported', message: 'Gem active gem variant remains source-only', affectsCalculation: true },
+  ];
+  const result = evaluateBuild({ className: 'Warrior', level: 10,
+    poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 2 }],
+    pobSource: { report: { issues, counts: {} } } }, data);
+  assert.deepEqual(result.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issues[1].message]);
+});
+
 const data = {
   characters: { classes: [{ name: 'Warrior', ascendancies: [], baseStats: { life: 16, mana: 30, strength: 12, dexterity: 7, intelligence: 7 } }] },
 };
+
+test('mapped support notes follow their original group and preserve incomplete current metadata', () => {
+  const issue = { domain: 'skills', path: '/skills/1', sourceId: 'pob-3',
+    status: 'unsupported', message: 'Gem support levels and quality are preserved but not calculated', affectsCalculation: true };
+  const base = { className: 'Warrior', level: 10, pobSource: { report: { issues: [issue], counts: {} } } };
+  const removed = evaluateBuild({ ...base, poe2Skills: [] }, data);
+  assert.equal(removed.input.sources.find(row => row.id === 'pob-source'), undefined);
+  const current = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem',
+    supports: ['Support'], supportMetadata: { Support: { level: 1, quality: 10 } } }] }, data);
+  assert.deepEqual(current.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issue.message]);
+  const resolved = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem',
+    supports: ['Support'], supportMetadata: { Support: { level: 1, quality: 0 } } }] }, data);
+  assert.equal(resolved.input.sources.find(row => row.id === 'pob-source'), undefined);
+});
+
+test('legacy unsupported import issues without an explicit calculation flag remain blockers', () => {
+  const issue = { domain: 'skills', path: '/skills/1', status: 'unsupported',
+    message: 'Unknown active skill effect' };
+  const evaluation = evaluateBuild({ className: 'Warrior', level: 10,
+    pobSource: { report: { issues: [issue] } } }, data);
+  assert.deepEqual(evaluation.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issue.message]);
+});
+
+test('partial mapping coverage cannot suppress an explicitly unsupported material issue', () => {
+  const issue = { domain: 'equipment', path: '/equipment/1', status: 'unsupported',
+    message: '1 of 2 records mapped; remaining equipment effect is unknown.', affectsCalculation: true };
+  const evaluation = evaluateBuild({ className: 'Warrior', level: 10,
+    pobSource: { report: { issues: [issue] } } }, data);
+  assert.deepEqual(evaluation.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issue.message]);
+});
 
 test('preserved PoB2 metadata and inactive configuration notes do not taint calculations', () => {
   const build = {
@@ -27,6 +98,14 @@ test('eligibility uses the same defaulted character identity as calculation inpu
   const evaluation = evaluateBuild({}, data);
   assert.deepEqual(evaluation.context.className, 'Warrior');
   assert.deepEqual(evaluation.context.level, 1);
+});
+
+test('disabled supports are excluded from the evaluated skill context', () => {
+  const evaluation = evaluateBuild({ className: 'Warrior', level: 1, poe2Skills: [
+    { skillId: 'skill', selected: true, supports: ['enabled', 'disabled'],
+      supportMetadata: { disabled: { enabled: false } } },
+  ] }, data);
+  assert.deepEqual(evaluation.context.supportIds, ['enabled']);
 });
 
 test('material unresolved PoB2 effects remain calculation blockers', () => {
@@ -91,6 +170,21 @@ test('comparison checks actual metric context even when the caller passes its de
   assert.equal(gate.canCompareMetric('offence.dps'), false);
 });
 
+test('incoming hit comparisons require matching enemy Accuracy', () => {
+  const build = { className: 'Warrior', level: 10, weaponSet: 1 };
+  const legality = { equipment: 'verified', passives: 'verified', skill: 'verified', reservation: 'verified' } as const;
+  const before = { ...evaluateBuild(build, data, 0, undefined, undefined, { accuracy: 100 }), legality };
+  const after = { ...evaluateBuild(build, data, 0, undefined, undefined, { accuracy: 500 }), legality };
+  assert.equal(comparisonGate(build, build, before, before).canCompareMetric('defences.incomingChanceToHit'), true);
+  const gate = comparisonGate(build, build, before, after);
+  assert.equal(gate.canCompareMetric('defences.incomingChanceToHit'), false);
+  assert.equal(gate.canCompareMetric('defences.chanceToEvadeIncomingHit'), false);
+  const unrelated = { ...evaluateBuild(build, data, 0, 50, undefined,
+    { accuracy: 100, evasion: 900, distanceMeters: 12 }), legality };
+  assert.equal(comparisonGate(build, build, before, unrelated).canCompareMetric('defences.incomingChanceToHit'), true);
+  assert.equal(comparisonGate(build, build, before, unrelated).canCompareMetric('defences.chanceToEvadeIncomingHit'), true);
+});
+
 test('relevant campaign and resistance contexts are compared per metric', () => {
   const rewards = Object.fromEntries(poe2CampaignRewardIds.map(id => [id, 'absent']));
   const beforeBuild = { className: 'Warrior', level: 10, weaponSet: 1,
@@ -119,6 +213,16 @@ test('candidate gem level changes remain comparable with matching encounter and 
   assert.equal(gate.samePart, true);
   assert.equal(gate.sameEncounterContext, true);
   assert.equal(gate.canCompare, true);
+});
+
+test('comparison treats different explicit definitions or stat sets as different skill parts', () => {
+  const skill = { skillId: 'manual-strike', selected: true, level: 1, skillPart: 1,
+    skillDefinitionId: 'first-grant', statSetId: 'first-set' };
+  const before = { className: 'Warrior', level: 10, weaponSet: 1, poe2Skills: [skill] };
+  for (const changed of [{ skillDefinitionId: 'second-grant' }, { statSetId: 'second-set' }]) {
+    const after = { ...before, poe2Skills: [{ ...skill, ...changed }] };
+    assert.equal(comparisonGate(before, after, evaluateBuild(before, data), evaluateBuild(after, data)).samePart, false);
+  }
 });
 
 test('Combat retains calculated hit values as provisional until independent validation is registered', () => {
@@ -190,4 +294,54 @@ test('pinned gem requirement weights resolve exact active-gem and support-gem le
   assert.deepEqual(level2Active.requiredAttributes, { strength: 9, dexterity: 0, intelligence: 0 });
   assert.equal(level2Active.requiredLevel, 3);
   assert.equal(level2Active.requirementsKnown, true);
+});
+
+test('real Phase 3.3 support candidates compare in the same offence context', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (path: string) => JSON.parse(readFileSync(new URL('../../../../' + path, import.meta.url), 'utf8'));
+  const ref = 'calculation-engine/poe2/validation/reference-driven/';
+  const data = {
+    characters: read('renderer/public/poe2/character/classes.json'),
+    tree: read('renderer/public/poe2/tree/tree.json'),
+    items: read('renderer/public/poe2/items/items.json'),
+    skills: read('renderer/public/poe2/skills/data.json'),
+  };
+  const baseline = read(ref + 'phase33-offence-context-inputs.json').fixtures
+    .find((row: { id: string }) => row.id.includes('skewer')).companionBuild;
+  const candidate = read(ref + 'phase33-support-inputs.json').fixtures
+    .find((row: { id: string }) => row.id === 'phase33-support-heightened-accuracy-i').companionBuild;
+  const before = evaluateBuild(baseline, data);
+  const after = evaluateBuild(candidate, data);
+  const gate = comparisonGate(baseline, candidate, before, after);
+  assert.equal(gate.canCompareMetric('offence.dps'), true);
+  assert.notEqual(after.result.offence?.dps, before.result.offence?.dps);
+
+  const changedIncomingAccuracy = structuredClone(candidate);
+  changedIncomingAccuracy.calculation.enemy.accuracy = 123;
+  const incoming = evaluateBuild(changedIncomingAccuracy, data);
+  assert.equal(comparisonGate(baseline, changedIncomingAccuracy, before, incoming).canCompareMetric('offence.dps'), true);
+  const changedDistance = structuredClone(candidate);
+  changedDistance.calculation.enemy.distanceMeters = 25;
+  const distant = evaluateBuild(changedDistance, data);
+  assert.equal(comparisonGate(baseline, changedDistance, before, distant).canCompareMetric('offence.dps'), false);
+
+  const spell = read(ref + 'phase33-offence-context-inputs.json').fixtures
+    .find((row: { id: string }) => row.id.includes('power-siphon')).companionBuild;
+  const changedSpellTarget = structuredClone(spell);
+  changedSpellTarget.calculation.enemy.evasion = 1234;
+  changedSpellTarget.calculation.enemy.distanceMeters = 25;
+  const spellBefore = evaluateBuild(spell, data);
+  const spellAfter = evaluateBuild(changedSpellTarget, data);
+  assert.equal(comparisonGate(spell, changedSpellTarget, spellBefore, spellAfter).canCompareMetric('offence.dps'), true);
+
+  const changedEncounter = structuredClone(candidate);
+  changedEncounter.calculation.enemy.evasion += 100;
+  const different = evaluateBuild(changedEncounter, data);
+  assert.equal(comparisonGate(baseline, changedEncounter, before, different).canCompareMetric('offence.dps'), false);
+
+  const unsupported = structuredClone(candidate);
+  unsupported.poe2Skills[0].supports = ['missing-support'];
+  unsupported.poe2Skills[0].supportMetadata = {};
+  const invalid = evaluateBuild(unsupported, data);
+  assert.equal(comparisonGate(baseline, unsupported, before, invalid).canCompareMetric('offence.dps'), false);
 });

@@ -32,11 +32,13 @@ test('PoE2 comparator refuses historical evidence, path escapes, and ambiguous o
       'whole-build-typescript-report-phase3.1-baseline.json',
       'whole-build-typescript-report-phase3.1.json',
       'whole-build-typescript-report-phase3.2-baseline.json',
+      'whole-build-typescript-report-phase3.2-reference-driven.json',
       'whole-build-reference.json',
       'whole-build-report.json',
     ]) {
       assert.throws(() => resolvePoe2ReportDestination(['--output', name], validation), /protected historical evidence/);
     }
+    assert.throws(() => resolvePoe2ReportDestination(['--output', 'reference-driven/capture.json'], validation), /protected historical evidence/);
     assert.throws(() => resolvePoe2ReportDestination(['--output', '..\\outside.json'], validation), /within/);
     assert.throws(() => resolvePoe2ReportDestination(['--output', 'one.json', 'two.json'], validation), /Usage/);
     assert.throws(() => resolvePoe2ReportDestination(['--output', 'one.json', '--output=two.json'], validation), /either/);

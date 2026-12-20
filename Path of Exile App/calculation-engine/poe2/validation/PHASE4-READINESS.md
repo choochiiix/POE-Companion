@@ -1,8 +1,11 @@
 # Phase 4 calculation input contract
 
-Status: **bounded subset verified** against pinned PoB2 v0.26.0 numerical results. This is evidence of
+Status: **partial Phase 3.3 generalization**; the bounded Phase 3.2 subset was verified against pinned PoB2 v0.26.0 numerical results. This is evidence of
 reference compatibility for the inputs below, not full game parity or unrestricted optimizer readiness.
-The exact metric and class/level/skill/reservation allowlists are enforced by
+Attribute, Life, Mana, resistances, player Accuracy, Armour, Evasion, Energy Shield and directional incoming
+hit/evade eligibility now use the released class and level 1–100
+domain, with the requested identity matched against the calculation result. Per-metric mechanic
+coverage and context restrictions are enforced by
 [`eligibility.ts`](../eligibility.ts); applicable item, tree, skill, and reservation legality is derived
 by the renderer's build models. Unknown and illegal results remain blocked.
 
@@ -35,7 +38,7 @@ external values.
 
 ## Supported optimizer input scope
 
-The registry exposes the following metrics only within their registered captured contexts:
+The registry exposes these metrics subject to their registered rules, inputs and legality:
 
 - Attributes: Strength, Dexterity, Intelligence; Life and Mana.
 - Equipment and defence: Spirit, Armour, Evasion, Energy Shield; fire/cold/lightning/chaos resistance;
@@ -43,27 +46,54 @@ The registry exposes the following metrics only within their registered captured
 - Reservation: capacity, used, and remaining Spirit.
 - Offence: average hit and single repeating-hit DPS; incoming hit after supported defences.
 
-Class/level pairs are compared exactly, never as independent class and level lists. Character progression
-evidence covers Ranger 1/2/80/100, Warrior 1/80, and Sorceress 1. The captured offence configurations
-cover Warrior 1/3 with Skewer part 1 and Sorceress 1/3 with Power Siphon part 1. Defence is limited to
-the captured Warrior level 10 context; the equipment Armour scope also includes the captured Warrior
-level 3 attack variants. Resistance evidence covers explicit penalties 0 and −60 only. Reservation
-capacity/use/remaining covers Warrior level 50 with exactly Herald of Ash level 1 and no support.
+The common progression gate accepts all ten released classes and integer levels 1–100 when runtime
+inputs and applicable legality are complete. A 1,000-case actual-adapter analytical test checks the
+source class bases and progression equations. A separate 50-case pinned PoB2 capture covers all ten
+classes at levels 1, 2, 37, 99 and 100 with explicit absent rewards; a further 20 cases cover
+penalties −37 and −120. The 730 exact attribute, resource, rating and resistance comparisons pass
+through `scripts/verify-poe2-phase33-progression.mjs`.
+These include many zero defensive ratings and do not independently establish all equipment effects. The older
+Phase 3.2 reference cases include Ranger 1/2/80/100, Warrior 1/80, and Sorceress 1. Offence captures
+include Warrior 1/3 with Skewer part 1, Sorceress 1/3 with Power Siphon part 1, and both skills on
+Monk level 10. The common class/level domain now applies to these established offence configurations,
+defence ratings, resistance and incoming landed-hit calculations. Elemental resistance penalties must
+match the calculated input and fall between −200 and 0. Reservation eligibility checks the selected
+source stat set, levels, support identity, computed cost, and applicable legality rather than a captured
+configuration. Eight new pinned cases cover no reservation, Heralds of Ice and Thunder, Withering Presence,
+Archmage, two heralds, a disabled gem and over-reservation; these are representative evidence, not an
+allowlist.
+The pinned RePoE item export does not contain intrinsic sceptre Spirit capacity. Until a pinned game
+source supplies that base property, sceptre capacity cannot be treated as established from its class alone.
 
-Supported offence candidates must retain the exact captured skill, part and permitted link set:
+A separate seeded mixed corpus (`0x33c0ffee`) contains 30 explicit builds across all ten classes,
+levels 37, 50, 80 and 99, two established offence mechanics, three support selections, rolled gear,
+a passive effect and six reservation configurations. The pinned-reference verifier checks 360 numeric
+values and the legality/eligibility of each build. It is still a limited sample of item, passive and
+skill families, and does not close their catalog-wide coverage gaps.
 
-| Skill | Part | Supported links | Core exclusions |
-| --- | --- | --- | --- |
-| `Metadata/Items/Gems/SkillGemSkewer` | 1 | none; `Metadata/Items/Gems/SupportGemHeavySwing` | No conversion, penetration, ailments, DoT, multiple hits, triggers, or conditional delivery. |
-| `Metadata/Items/Gems/SkillGemPowerSiphon` | 1 | none; `Metadata/Items/Gem/SupportGemDeliberation` | Same single-hit scope; no unsupported projectile or conditional effect. |
+Offence eligibility requires a matching selected definition and stat set, a source-derived mechanic
+profile with no unresolved effects relevant to the metric, verified support mechanics, complete inputs,
+and applicable legality. Firebolt and Frostbolt provide new pinned-reference positive cases for average
+hit; their whole-skill DPS remains unknown because delivery multiplicity is not established. Four new
+Skewer support configurations, Considered Casting, and Rapid Casting pass their captured hit and DPS
+comparisons. The reviewed Ice Nova base set also passes hit and DPS checks at multiple gem levels;
+alternate sets remain unresolved. Charged Slash's
+conversion and timing differ from the reference and remain unsupported. Coverage of unreviewed skill
+flags and effects remains conservative; these examples do not establish full catalog coverage.
+Attack DPS also has a temporary timing restriction: the pinned RePoE skill export lacks the game
+client's additional attack-time field. The audited Skewer definition at gem levels 1–2 is covered by
+the controlled reference cases; other attacks remain provisional until independent pinned timing data
+is available. Armour Breaker demonstrates the gap: hit damage matches, but its additional attack time
+changes activation rate and DPS. The reference remains development evidence, not a runtime provider.
 
-Both offence metrics require the same supported class/level pair, weapon set, selected skill/part,
-support set, target Evasion/distance and target resistances across candidates. Accuracy, critical
+Both offence metrics require the same class and level, weapon set, selected skill/part,
+target Evasion/distance and target resistances across candidates. Each link set must independently
+be supported and legal. Accuracy, critical
 chance/multiplier, local weapon rolls, and all materially relevant source requirements must be known.
 Only normalized explicit `BASE`, `INC`, and `MORE` modifiers and the locally resolved item properties
 covered by the registered data are eligible. Candidate item, passive, or gem-level changes must also
 pass the exact legality models. Unsupported effects, imported point-budget guesses, missing source
-records, and a context outside an allowlist yield `unknown` or `rejected`; a numeric subtotal is not an
+records, or unreviewed effects yield `unknown` or `rejected`; a numeric subtotal is not an
 eligibility result.
 
 `evaluatePoe2Phase4Eligibility()` is the central gate. `validity[metricId].status === 'verified'` means

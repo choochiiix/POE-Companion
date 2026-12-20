@@ -37,7 +37,14 @@ export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) 
       const row = evaluation.result.requirements.find(entry => entry.sourceId === sourceId);
       if (!row) return { reason: 'Item requirements are unavailable from the pinned local data.' };
       const deficits = Object.entries(row.deficits).map(([stat, value]) => `${stat} short by ${value}`).join(', ');
-      return row.status === 'met' ? {} : {
+      if (row.status === 'met') {
+        const legality = evaluation.legality.equipment;
+        return legality === 'verified' ? {} : {
+          reason: legality === 'illegal' ? 'The resulting equipment combination is illegal.'
+            : 'Item requirements are met. The resulting equipment combination remains unverified.',
+        };
+      }
+      return {
         reason: [...row.reasons, ...(deficits ? [deficits] : [])].join(' ') || `Requirement status: ${row.status}.`,
       };
     } catch {

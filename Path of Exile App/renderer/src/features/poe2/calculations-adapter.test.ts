@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adaptPoe2Build, candidatePoe2Requirement, parsePoe2StatLine } from './calculations-adapter.ts';
+import { adaptPoe2Build, candidatePoe2Requirement, parsePoe2StatLine, reviewedSupportLine } from './calculations-adapter.ts';
+import { readFileSync } from 'node:fs';
 import { evaluatePoe2 } from '../../../../calculation-engine/poe2/provider.ts';
+import { calculatePoe2, poe2Rules } from '../../../../calculation-engine/poe2/index.ts';
+
+test('reviewed support effects require matching source identity, text and signed value', () => {
+  const data = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const gem = data.gems.find((row: { name: string }) => row.name === 'Considered Casting');
+  const lines = gem.skillDefinitions[0].statSets[0].staticLines;
+  assert.ok(lines.every(reviewedSupportLine));
+  assert.equal(reviewedSupportLine({ ...lines[0], text: 'Supported Spell Skills have 15% less Cast Speed while moving' }), false);
+  assert.equal(reviewedSupportLine({ ...lines[0], valuesById: { [lines[0].sourceIds[0]]: 15 } }), false);
+});
 
 const characterData = {
   game: 'poe2',
@@ -11,6 +22,31 @@ const characterData = {
     baseStats: { life: 16, mana: 30, strength: 12, dexterity: 7, intelligence: 7 },
   }],
 };
+
+test('static support resource conversion leaves Spirit reservation unresolved', () => {
+  const skills = { gems: [
+    { id: 'aura', name: 'Aura', gemType: 'spirit', skillDefinitions: [
+      { id: 'aura-def', primary: true, types: ['Spell'], statSets: [
+        { id: 'aura-set', levels: [{ level: 1, reservations: { spirit: 30 } }] },
+      ] },
+    ] },
+    { id: 'support', name: 'Atziri’s Communion', gemType: 'support', skillDefinitions: [
+      { supportRules: { allowedTypes: ['Spell'], excludedTypes: [], costMultiplier: 100 }, statSets: [
+        { id: 'support-set', staticLines: [{ text: 'Supported Skills Reserve a percentage of your maximum\\nLife equal to 66% of base Spirit Reservation' }],
+          levels: [{ level: 1, statLines: [] }] },
+      ] },
+    ] },
+  ], skillTypes: ['Spell'] };
+  const input = adaptPoe2Build({ className: 'Warrior', level: 1, poe2Skills: [
+    { groupId: 'group', skillId: 'aura', level: 1, quality: 0, supports: ['support'],
+      supportMetadata: { support: { level: 1, quality: 0 } } },
+  ] }, { characters: characterData, skills });
+  const group = input.reservationGroups?.[0];
+  assert.equal(group?.statSetId, 'aura-set');
+  assert.equal(group?.supports?.[0]?.level, 1);
+  assert.ok(group?.supports?.[0]?.unresolved?.some(reason => reason.includes('resource reservation')));
+  assert.equal(evaluatePoe2(input).result.reservation.used.value, null);
+});
 
 test('PoE2 character resources use the pinned level gains and class attributes', () => {
   const input = adaptPoe2Build({ className: 'Warrior', level: 10 }, { characters: characterData });
@@ -80,7 +116,48 @@ test('generic attribute allocation requires an explicit choice', () => {
   assert.deepEqual(selected.modifiers.map(mod => [mod.stat, mod.value]), [['dexterity', 5]]);
   const unknown = adaptPoe2Build({ tree: { allocatedNodeIds: ['1'] } }, data).sources.find(source => source.id === 'passive:1')!;
   assert.equal(unknown.modifiers.length, 0);
-  assert.ok(unknown.unsupported?.some(text => text.includes('attribute selection')));
+  assert.ok(unknown.unsupportedIssues?.some(issue => issue.effect.includes('attribute selection') &&
+    ['strength', 'dexterity', 'intelligence'].every(domain => issue.domains.some(value => value === domain))));
+  const result = calculatePoe2({ version: 1, ruleset: poe2Rules.id, sources: [unknown],
+    pools: { life: 100, armour: 100 }, character: { level: 10, baseAttributes: { strength: 10, dexterity: 10, intelligence: 10 } } });
+  assert.equal(result.validity['attributes.dexterity']?.status, 'unsupported');
+  assert.equal(result.validity['resources.armour']?.status, 'verified');
+});
+
+test('source-linked combined and percentage attributes normalize without conditional clauses', () => {
+  const values = (line: string) => parsePoe2StatLine(line, 'node')
+    .map(row => [row.stat, row.kind, row.value]);
+  assert.deepEqual(values('+10 to [Strength|Strength] and [Dexterity|Dexterity]'),
+    [['strength', 'BASE', 10], ['dexterity', 'BASE', 10]]);
+  assert.deepEqual(values('+3 to all [Attributes|Attributes]'),
+    [['strength', 'BASE', 3], ['dexterity', 'BASE', 3], ['intelligence', 'BASE', 3]]);
+  assert.deepEqual(values('20% less [Attributes]'),
+    [['strength', 'MORE', -20], ['dexterity', 'MORE', -20], ['intelligence', 'MORE', -20]]);
+  assert.deepEqual(values('2% increased Spell Damage per 10 [Strength]'), []);
+});
+
+test('source-linked hybrid ratings and maximum pools retain each component', () => {
+  const values = (line: string) => parsePoe2StatLine(line, 'node')
+    .map(row => [row.stat, row.kind, row.value]);
+  assert.deepEqual(values('20% increased [Armour], [Evasion] and [EnergyShield|Energy Shield]'), [
+    ['armour', 'INC', 20], ['evasion', 'INC', 20], ['energyShield', 'INC', 20],
+  ]);
+  assert.deepEqual(values('3% increased maximum Life, Mana and [EnergyShield|Energy Shield]'), [
+    ['life', 'INC', 3], ['mana', 'INC', 3], ['energyShield', 'INC', 3],
+  ]);
+  assert.deepEqual(values('-5% to all Resistances'), [
+    ['fireResistance', 'BASE', -5], ['coldResistance', 'BASE', -5],
+    ['lightningResistance', 'BASE', -5], ['chaosResistance', 'BASE', -5],
+  ]);
+  assert.deepEqual(values('20% increased [Armour], [Evasion] and [EnergyShield|Energy Shield] while Leeching'), []);
+});
+
+test('unresolved passive melee damage does not become global physical damage', () => {
+  const data = { tree: { nodes: { '1': { id: '1', stats: ['20% increased [Melee] [Physical] Damage'] } } } };
+  const input = adaptPoe2Build({ tree: { allocatedNodeIds: ['1'] } }, data);
+  const passive = input.sources.find(source => source.id === 'passive:1')!;
+  assert.deepEqual(passive.modifiers, []);
+  assert.ok(passive.unsupported?.some(text => text.includes('[Melee] [Physical] Damage')));
 });
 
 test('passive variants store and calculate the source effect ID, not its option index', () => {
@@ -93,12 +170,314 @@ test('passive variants store and calculate the source effect ID, not its option 
   assert.deepEqual(passive.modifiers.map(mod => [mod.stat, mod.value]), [['strength', 9]]);
 });
 
+test('missing passive choices remain unresolved and duplicate allocations apply once', () => {
+  const data = { tree: { nodes: {
+    '1': { id: '1', isMultipleChoiceVariant: true, isMastery: true, stats: ['+5 to Strength'] },
+  } } };
+  const input = adaptPoe2Build({ tree: { allocatedNodeIds: ['1', '1'] } }, data);
+  const sources = input.sources.filter(source => source.id === 'passive:1');
+  assert.equal(sources.length, 1);
+  assert.equal(sources[0]!.modifiers.length, 1);
+  assert.ok(sources[0]!.unsupported?.some(text => text.includes('variant effect')));
+  assert.ok(sources[0]!.unsupported?.some(text => text.includes('mastery effect')));
+});
+
+test('paired flat maximum resources retain both values without accepting conditional clauses', () => {
+  assert.deepEqual(parsePoe2StatLine('+12 to maximum Life and Mana', 'item')
+    .map(mod => [mod.stat, mod.kind, mod.value]), [['life', 'BASE', 12], ['mana', 'BASE', 12]]);
+  assert.deepEqual(parsePoe2StatLine('+12 to maximum Life and Mana while moving', 'item'), []);
+});
+
+test('exact structured global item rolls resolve without display text', () => {
+  const input = adaptPoe2Build({ equipment: { ring: { explicitMods: [
+    { stats: [{ id: 'additional_all_attributes', value: 8 }] },
+    { stats: [{ id: 'base_resist_all_elements_%', value: 12 }] },
+    { stats: [{ id: 'base_maximum_fire_damage_resistance_%', value: 1 }] },
+    { stats: [{ id: 'spell_damage_+%', value: 20 }] },
+    { stats: [{ id: 'local_physical_damage_+%', value: 50 }] },
+  ] } } });
+  const source = input.sources.find(row => row.id === 'equipment:ring')!;
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.kind, mod.value]), [
+    ['strength', 'BASE', 8], ['dexterity', 'BASE', 8], ['intelligence', 'BASE', 8],
+    ['fireResistance', 'BASE', 12], ['coldResistance', 'BASE', 12], ['lightningResistance', 'BASE', 12],
+    ['fireMaximumResistance', 'BASE', 1], ['spellDamage', 'INC', 20],
+  ]);
+  assert.ok(source.unsupported?.some(text => text.includes('Unresolved structured item effect')));
+});
+
+test('textless local defence rolls resolve once and unknown local IDs remain unresolved', () => {
+  const input = adaptPoe2Build({ equipment: { chest: {
+    baseStats: { armour: 100 },
+    explicitMods: [
+      { stats: [{ id: 'local_armour_+%', value: 20 }] },
+      { stats: [{ id: 'local_unknown_armour', value: 50 }] },
+    ],
+  } } });
+  const source = input.sources.find(row => row.id === 'equipment:chest')!;
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.kind, mod.value]), [['armour', 'BASE', 120]]);
+  assert.ok(source.unsupported?.some(text => text.includes('Unresolved structured item effect')));
+  assert.ok(!source.unsupported?.some(text => text.includes('explicitMods:0')));
+});
+
+test('structured flat and percent local defence rolls scale together', () => {
+  const input = adaptPoe2Build({ equipment: { chest: {
+    baseStats: { armour: 100, evasion: 80, energyShield: 40 },
+    explicitMods: [
+      { text: '+20 to Armour', stats: [{ id: 'local_base_physical_damage_reduction_rating', value: 20 }] },
+      { text: '+10 to Evasion Rating', stats: [{ id: 'local_base_evasion_rating', value: 10 }] },
+      { stats: [{ id: 'local_energy_shield', value: 5 }] },
+      { stats: [{ id: 'local_armour_and_evasion_and_energy_shield_+%', value: 20 }] },
+    ],
+  } } });
+  const source = input.sources.find(row => row.id === 'equipment:chest')!;
+  assert.deepEqual(Object.fromEntries(source.modifiers.map(mod => [mod.stat, mod.value])),
+    { armour: 144, evasion: 108, energyShield: 54 });
+  assert.equal(source.unsupported, undefined);
+});
+
+test('RePoE local armour percentage uses the physical reduction rating identity', () => {
+  const input = adaptPoe2Build({ equipment: { chest: {
+    baseStats: { armour: 100 },
+    explicitMods: [{ text: '20% increased Armour', stats: [{ id: 'local_physical_damage_reduction_rating_+%', value: 20 }] }],
+  } } });
+  const source = input.sources.find(row => row.id === 'equipment:chest')!;
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.value]), [['armour', 120]]);
+  assert.equal(source.unsupported, undefined);
+});
+
+test('structured hybrid defence translations do not produce unresolved diagnostics', () => {
+  for (const [label, id, expected] of [
+    ['Armour and Evasion', 'local_armour_and_evasion_+%', { armour: 120, evasion: 120, energyShield: 100 }],
+    ['Armour and Energy Shield', 'local_armour_and_energy_shield_+%', { armour: 120, evasion: 100, energyShield: 120 }],
+    ['Evasion and Energy Shield', 'local_evasion_and_energy_shield_+%', { armour: 100, evasion: 120, energyShield: 120 }],
+  ] as const) {
+    const input = adaptPoe2Build({ equipment: { chest: {
+      baseStats: { armour: 100, evasion: 100, energyShield: 100 },
+      explicitMods: [{ text: `20% increased ${label}`, stats: [{ id, value: 20 }] }],
+    } } });
+    const source = input.sources.find(row => row.id === 'equipment:chest')!;
+    assert.equal(source.unsupported, undefined);
+    assert.deepEqual(Object.fromEntries(source.modifiers.map(mod => [mod.stat, mod.value])), expected);
+  }
+});
+
+test('attack-only ranges and spell-only critical and elemental attack rolls retain scope', () => {
+  const input = adaptPoe2Build({ equipment: { ring: { explicitMods: [
+    { stats: [{ id: 'attack_minimum_added_fire_damage', value: 2 }, { id: 'attack_maximum_added_fire_damage', value: 5 }] },
+    { stats: [{ id: 'spell_critical_strike_chance_+%', value: 30 }] },
+    { stats: [{ id: 'base_spell_critical_strike_multiplier_+', value: 12 }] },
+    { stats: [{ id: 'elemental_damage_with_attack_skills_+%', value: 20 }] },
+  ] } } });
+  const source = input.sources.find(row => row.id === 'equipment:ring')!;
+  assert.equal(source.unsupported, undefined);
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.skillKind, mod.damageRange]), [
+    ['fireDamage', 'attack', { min: 2, max: 5 }], ['critChance', 'spell', undefined],
+    ['critMultiplier', 'spell', undefined], ['elementalDamage', 'attack', undefined],
+  ]);
+  assert.deepEqual(parsePoe2StatLine('Adds 2 to 5 Fire Damage to Attacks', 'ring')[0]?.damageRange, { min: 2, max: 5 });
+  assert.equal(parsePoe2StatLine('20% increased Elemental Damage with Attacks', 'ring')[0]?.skillKind, 'attack');
+  assert.equal(parsePoe2StatLine('30% increased Critical Hit Chance for Spells', 'ring')[0]?.skillKind, 'spell');
+  assert.deepEqual(parsePoe2StatLine('20% increased Elemental Damage with Attacks while moving', 'ring'), []);
+});
+
+test('weapon spell multipliers and attack critical rolls retain their source scope', () => {
+  const input = adaptPoe2Build({ equipment: { ring: { explicitMods: [
+    { stats: [{ id: 'wand_mod_all_spell_damage_+%_final', value: 20 }] },
+    { stats: [{ id: 'staff_mod_all_spell_damage_+%_final', value: 30 }] },
+    { stats: [{ id: 'foci_mod_all_spell_damage_+%_final', value: 10 }] },
+    { stats: [{ id: 'attack_critical_strike_chance_+%', value: 15 }] },
+    { stats: [{ id: 'attack_critical_strike_multiplier_+', value: 12 }] },
+  ] } } });
+  const source = input.sources.find(row => row.id === 'equipment:ring')!;
+  assert.equal(source.unsupported, undefined);
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.kind, mod.skillKind]), [
+    ['spellDamage', 'MORE', 'spell'], ['spellDamage', 'MORE', 'spell'], ['spellDamage', 'MORE', 'spell'],
+    ['critChance', 'INC', 'attack'], ['critMultiplier', 'INC', 'attack'],
+  ]);
+  assert.equal(parsePoe2StatLine('12% increased Critical Damage Bonus for Attack Damage', 'ring')[0]?.skillKind, 'attack');
+  assert.equal(parsePoe2StatLine('15% increased Critical Hit Chance for Attacks', 'ring')[0]?.skillKind, 'attack');
+});
+
+test('pinned critical bonus translations distinguish increased from flat bonus', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8'));
+  for (const [id, label, skillKind] of [
+    ['base_spell_critical_strike_multiplier_+', 'Critical Spell Damage Bonus', 'spell'],
+    ['attack_critical_strike_multiplier_+', 'Critical Damage Bonus for Attack Damage', 'attack'],
+  ]) {
+    const mod = catalog.mods.find((row: { stats: { id: string }[] }) => row.stats.some(stat => stat.id === id));
+    assert.match(mod.text, new RegExp(`% increased ${label}$`));
+    const parsed = parsePoe2StatLine(`12% increased ${label}`, id)[0]!;
+    assert.deepEqual([parsed.stat, parsed.kind, parsed.skillKind, parsed.value], ['critMultiplier', 'INC', skillKind, 12]);
+  }
+});
+
+test('local weapon critical bonus is flat and applies only to the selected main-hand attack', () => {
+  const weapon = { explicitMods: [{
+    text: '+12% to Critical Damage Bonus',
+    stats: [{ id: 'local_critical_strike_multiplier_+', value: 12 }],
+  }] };
+  const input = adaptPoe2Build({ weaponSets: { '1': { 'main-hand': weapon }, '2': { 'main-hand': weapon } } });
+  const source = input.sources.find(row => row.id === 'weapon-set-1:main-hand')!;
+  assert.equal(source.unsupported, undefined);
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.kind, mod.value, mod.skillKind, mod.weaponSet]),
+    [['critMultiplier', 'BASE', 12, 'attack', 1]]);
+  assert.equal(input.sources.some(row => row.id === 'weapon-set-2:main-hand'), false);
+});
+
+test('conditional or mismatched local critical translations remain unresolved', () => {
+  for (const text of ['+12% to Critical Damage Bonus while moving', '+20% to Critical Damage Bonus']) {
+    const input = adaptPoe2Build({ weaponSets: { '1': { 'main-hand': { explicitMods: [{
+      text, stats: [{ id: 'local_critical_strike_multiplier_+', value: 12 }],
+    }] } } } });
+    const source = input.sources.find(row => row.id === 'weapon-set-1:main-hand')!;
+    assert.equal(source.modifiers.some(mod => mod.stat === 'critMultiplier'), false);
+    assert.ok(source.unsupported?.length);
+  }
+});
+
+test('bow skill damage uses the selected definition and excludes non-bow skills', () => {
+  const data = { skills: { gems: [
+    { id: 'bow', skillDefinitions: [{ id: 'bow-def', types: ['Attack', 'Bow'] }] },
+    { id: 'spell', skillDefinitions: [{ id: 'spell-def', types: ['Spell'] }] },
+  ] } };
+  const equipment = { ring: { explicitMods: [{
+    text: '20% increased Damage with Bow Skills', stats: [{ id: 'damage_+%_with_bow_skills', value: 20 }],
+  }] } };
+  const bow = adaptPoe2Build({ equipment, poe2Skills: [{ id: 'bow', selected: true }] }, data);
+  const source = bow.sources.find(row => row.id === 'equipment:ring')!;
+  assert.equal(source.unsupported, undefined);
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.kind, mod.value, mod.skillId]), [['damage', 'INC', 20, 'bow']]);
+  const spell = adaptPoe2Build({ equipment, poe2Skills: [{ id: 'spell', selected: true }] }, data);
+  assert.deepEqual(spell.sources.find(row => row.id === 'equipment:ring')?.modifiers, []);
+  const unknown = adaptPoe2Build({ equipment }, data);
+  assert.ok(unknown.sources.find(row => row.id === 'equipment:ring')?.unsupported?.length);
+});
+
+test('passive melee and projectile damage requires an unambiguous selected delivery', () => {
+  const data = {
+    skills: { gems: [
+      { id: 'strike', skillDefinitions: [{ id: 'strike-def', types: ['Attack', 'Melee', 'Hit'] }] },
+      { id: 'shot', skillDefinitions: [{ id: 'shot-def', types: ['Attack', 'Projectile', 'Hit'] }] },
+      { id: 'mixed', skillDefinitions: [{ id: 'mixed-def', types: ['Attack', 'Projectile', 'Area', 'Hit'] }] },
+    ] },
+    tree: { nodes: { '1': { id: '1', stats: ['10% increased [Melee] Damage', '12% increased [Projectile] Damage'] } } },
+  };
+  const build = { tree: { allocatedNodeIds: ['1'] } };
+  const source = (id: string) => adaptPoe2Build({ ...build, poe2Skills: [{ id, selected: true }] }, data)
+    .sources.find(row => row.id === 'passive:1')!;
+  assert.deepEqual(source('strike').modifiers.map(mod => [mod.stat, mod.value, mod.skillId]), [['damage', 10, 'strike']]);
+  assert.deepEqual(source('shot').modifiers.map(mod => [mod.stat, mod.value, mod.skillId]), [['damage', 12, 'shot']]);
+  assert.ok(source('mixed').unsupported?.some(text => text.includes('Projectile')));
+});
+
+test('source-linked skill speed applies to attack and cast rate only', () => {
+  assert.deepEqual(parsePoe2StatLine('4% increased [SkillSpeed|Skill Speed]', 'passive')
+    .map(mod => [mod.stat, mod.kind, mod.value]), [['attackSpeed', 'INC', 4], ['castSpeed', 'INC', 4]]);
+  assert.deepEqual(parsePoe2StatLine('10% less Skill Speed while moving', 'passive'), []);
+});
+
+test('Skewer travel delivery does not assume generic melee damage applies', () => {
+  const skills = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const skewer = skills.gems.find((row: { name: string }) => row.name === 'Skewer');
+  assert.ok(skewer.skillDefinitions.some((row: { types: string[] }) => row.types.includes('Travel')));
+  const input = adaptPoe2Build({
+    poe2Skills: [{ skillId: skewer.id, selected: true }],
+    tree: { allocatedNodeIds: ['1'] },
+  }, { skills, tree: { nodes: { '1': { id: '1', stats: ['10% increased [Melee] Damage'] } } } });
+  const passive = input.sources.find(row => row.id === 'passive:1')!;
+  assert.equal(passive.modifiers.length, 0);
+  assert.ok(passive.unsupported?.some(text => text.includes('Melee')));
+});
+
+test('real passive choice instructions require a selected linked option', () => {
+  const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.json', import.meta.url), 'utf8'));
+  const selected = adaptPoe2Build({ tree: { allocatedNodeIds: ['34566', '37'] } }, { tree });
+  const parent = selected.sources.find(row => row.id === 'passive:34566')!;
+  const option = selected.sources.find(row => row.id === 'passive:37')!;
+  assert.equal(parent.unsupported, undefined);
+  assert.ok(option.modifiers.some(mod => mod.stat === 'strength' && mod.kind === 'INC' && mod.value === 15));
+  const missing = adaptPoe2Build({ tree: { allocatedNodeIds: ['34566'] } }, { tree });
+  assert.ok(missing.sources.find(row => row.id === 'passive:34566')?.unsupported?.some(text => text.includes('choice option')));
+});
+
+test('equipped spell levels affect pinned skill rows without changing saved gem requirements', () => {
+  const skills = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const gem = skills.gems.find((row: { name: string }) => row.name === 'Firebolt');
+  const group = { skillId: gem.id, statSetId: 'FireboltPlayer', level: 1, quality: 0, selected: true };
+  const build = { poe2Skills: [group], equipment: { ring: { explicitMods: [{
+    text: '+1 to Level of all Spell Skills', stats: [{ id: 'spell_skill_gem_level_+', value: 1 }],
+  }] } } };
+  const before = JSON.stringify(build);
+  const boosted = adaptPoe2Build(build, { skills });
+  const levelTwo = adaptPoe2Build({ poe2Skills: [{ ...group, level: 2 }] }, { skills });
+  assert.deepEqual(boosted.skill?.damage, levelTwo.skill?.damage);
+  assert.equal(boosted.skill?.mechanicProfile?.level, 2);
+  assert.equal(boosted.equipment?.find(row => row.kind === 'active-gem')?.requiredLevel, 0);
+  assert.equal(levelTwo.equipment?.find(row => row.kind === 'active-gem')?.requiredLevel, 3);
+  assert.equal(JSON.stringify(build), before);
+  assert.equal(boosted.sources.find(row => row.id === 'equipment:ring')?.unsupported, undefined);
+});
+
+test('spell levels do not raise attack levels and missing boosted rows stay unresolved', () => {
+  const skills = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const skewer = skills.gems.find((row: { name: string }) => row.name === 'Skewer');
+  const equipment = { 'main-hand': { weapon: { physicalDamageMin: 10, physicalDamageMax: 20,
+    attackTimeMs: 1000, baseCritChance: 5, accuracy: 50 } }, ring: { explicitMods: [{ text: '+1 to Level of all Spell Skills',
+    stats: [{ id: 'spell_skill_gem_level_+', value: 1 }] }] } };
+  const group = { skillId: skewer.id, level: 1, quality: 0, selected: true };
+  const input = adaptPoe2Build({ equipment, poe2Skills: [group] }, { skills });
+  assert.equal(input.skill?.mechanicProfile?.level, 1);
+  const firebolt = skills.gems.find((row: { name: string }) => row.name === 'Firebolt');
+  const outOfRange = adaptPoe2Build({ equipment, poe2Skills: [{ ...group, skillId: firebolt.id, statSetId: 'FireboltPlayer', level: 40 }] }, { skills });
+  assert.equal(outOfRange.skill, undefined);
+  assert.ok(outOfRange.sources.some(row => row.unsupported?.some(text => text.includes('level 41'))));
+});
+
+test('gem levels retain distinct rolls and ignore duplicate item representations', () => {
+  const skills = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const gem = skills.gems.find((row: { name: string }) => row.name === 'Firebolt');
+  const roll = { text: '+1 to Level of all Spell Skills', stats: [{ id: 'spell_skill_gem_level_+', value: 1 }] };
+  const group = { skillId: gem.id, statSetId: 'FireboltPlayer', level: 1, quality: 0, selected: true };
+  const input = adaptPoe2Build({ poe2Skills: [group], equipment: {
+    ring: { explicit: [roll, roll], explicitMods: [roll, roll], modLines: [roll, roll] },
+  } }, { skills });
+  assert.equal(input.skill?.mechanicProfile?.level, 3);
+  const unresolved = adaptPoe2Build({ poe2Skills: [group], equipment: {
+    ring: { explicit: [{ text: '-1 to Level of all Spell Skills', stats: [{ id: 'spell_skill_gem_level_+', value: -1 }] }] },
+  } }, { skills });
+  assert.ok(unresolved.sources.some(source => source.unsupported?.some(reason => reason.includes('skill applicability are unresolved'))));
+});
+
 test('unverified imported supports remain inert and produce a diagnostic', () => {
   const build = { poe2Skills: [{ skillId: 'hit', selected: true, supports: ['support'], supportMetadata: { support: { verified: false } } }] };
   const data = { skills: { gems: [{ id: 'hit' }, { id: 'support', modifiers: [{ stat: 'damage', kind: 'MORE', value: 50 }] }] } };
   const input = adaptPoe2Build(build, data);
   assert.equal(input.sources.some(source => source.id === 'support:support'), false);
   assert.ok(input.sources.some(source => source.unsupported?.some(text => text.includes('compatibility is unverified'))));
+});
+
+test('active skill quality is explicit and unsupported nonzero quality remains diagnostic', () => {
+  const data = { skills: { gems: [{ id: 'hit', kind: 'active', skillDefinitions: [{ id: 'hit', primary: true,
+    types: ['Spell'], castTimeMs: 1000, statSets: [{ id: 'hit', levels: [{ level: 1,
+      damage: { fire: { min: 1, max: 2 } } }] }] }] }] } };
+  const evaluate = (quality?: number) => adaptPoe2Build({ poe2Skills: [{ skillId: 'hit', level: 1,
+    selected: true, ...(quality === undefined ? {} : { quality }) }] }, data);
+  assert.ok(evaluate().sources.some(source => source.unsupported?.some(text => text.includes('quality is missing'))));
+  assert.ok(evaluate(10).sources.some(source => source.unsupported?.some(text => text.includes('quality effects'))));
+  assert.ok(!evaluate(0).sources.some(source => source.unsupported?.some(text => text.includes('quality'))));
+});
+
+test('a source-described series of strikes does not appear as complete offence', () => {
+  const data = { skills: { gems: [{ id: 'multi', kind: 'active', skillDefinitions: [{ id: 'multi-grant', primary: true,
+    description: 'Advance while hitting enemies around you with a series of spinning Strikes.',
+    types: ['Attack', 'Hit', 'Strike', 'Melee'], statSets: [{ id: 'hit', levels: [{ level: 1,
+      damageMultiplier: 40 }] }] }] }] } };
+  const input = adaptPoe2Build({ weaponSets: { '1': { 'main-hand': { weapon: {
+    physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000, baseCritChance: 5,
+  } } } }, poe2Skills: [{ skillId: 'multi', level: 1, quality: 0, selected: true, skillPart: 1 }] }, data);
+  assert.ok(input.skill);
+  assert.ok(input.sources.some(source => source.unsupported?.some(text => text.includes('multiple strikes'))));
+  assert.equal(evaluatePoe2(input).result.validity['offence.dps']?.status, 'unsupported');
 });
 
 test('weapon-local damage rolls affect only the weapon profile and are not global player damage', () => {
@@ -164,9 +543,20 @@ test('active gem level and selected stat set use exact pinned level rows without
   const selected = adaptPoe2Build(build, data);
   assert.deepEqual(selected.skill?.damage.fire, { min: 7, max: 8 });
   assert.equal(selected.skill?.baseTime, 1);
-  const absent = adaptPoe2Build({ poe2Skills: [{ skillId: 'fireball', level: 3, selected: true }] }, data);
+  const selectedById = adaptPoe2Build({ poe2Skills: [{ skillId: 'fireball', level: 2, selected: true,
+    statSetId: 'FireballExplosion' }] }, data);
+  assert.equal(selectedById.skill?.skillPart, 2);
+  assert.deepEqual(selectedById.skill?.damage.fire, { min: 7, max: 8 });
+  const absent = adaptPoe2Build({ poe2Skills: [{ skillId: 'fireball', level: 3, skillPart: 1, selected: true }] }, data);
   assert.equal(absent.skill, undefined);
   assert.ok(absent.sources.some(source => source.unsupported?.some(reason => reason.includes('level 3'))));
+  const ambiguous = adaptPoe2Build({ poe2Skills: [{ skillId: 'fireball', level: 1, selected: true }] }, data);
+  assert.equal(ambiguous.skill, undefined);
+  assert.ok(ambiguous.sources.some(source => source.unsupported?.some(reason => reason.includes('part is ambiguous'))));
+  const mismatch = adaptPoe2Build({ poe2Skills: [{ skillId: 'fireball', level: 1, selected: true,
+    statSetId: 'Fireball', skillPart: 2 }] }, data);
+  assert.equal(mismatch.skill, undefined);
+  assert.ok(mismatch.sources.some(source => source.unsupported?.some(reason => reason.includes('do not identify'))));
 });
 
 test('weapon-local attack speed, critical chance, and accuracy resolve before player modifiers', () => {
@@ -203,8 +593,14 @@ test('text-only real weapon rolls resolve locally and supported static hit modif
         { id: 'heavy-swing', name: 'Heavy Swing', kind: 'support', gemType: 'support', requirementWeights: { strength: 0, dexterity: 0, intelligence: 0 },
           skillDefinitions: [{ id: 'SupportMeleePhysicalDamagePlayer', supportRules: { allowedTypes: ['Melee'], excludedTypes: null,
             addedTypes: null, supportsGemsOnly: false, costMultiplier: 100 }, statSets: [{
-            staticLines: [{ text: 'Supported Skills deal 35% more Melee Physical Damage' },
-              { text: 'Supported Skills have 10% less Attack Speed' }], levels: [{ level: 1, statLines: [] }],
+            staticLines: [
+              { text: 'Supported Skills deal 35% more Melee Physical Damage',
+                sourceIds: ['support_melee_physical_damage_+%_final'],
+                valuesById: { 'support_melee_physical_damage_+%_final': 35 } },
+              { text: 'Supported Skills have 10% less Attack Speed',
+                sourceIds: ['support_melee_physical_damage_attack_speed_+%_final'],
+                valuesById: { 'support_melee_physical_damage_attack_speed_+%_final': -10 } },
+            ], levels: [{ level: 1, statLines: [] }],
           }] }] },
       ],
     },
@@ -214,8 +610,8 @@ test('text-only real weapon rolls resolve locally and supported static hit modif
       'Adds 2 to 5 Physical Damage', 'Adds 2 to 5 Fire Damage',
       '49% increased Physical Damage', '7% increased Attack Speed', '16% increased Critical Hit Chance',
     ] } } },
-    poe2Skills: [{ groupId: 'skewer', skillId: 'skewer', name: 'Skewer', level: 1, selected: true,
-      weaponSet: 1, supports: ['heavy-swing'], supportMetadata: { 'heavy-swing': { level: 1, verified: true } } }],
+    poe2Skills: [{ groupId: 'skewer', skillId: 'skewer', name: 'Skewer', level: 1, quality: 0, selected: true,
+      weaponSet: 1, supports: ['heavy-swing'], supportMetadata: { 'heavy-swing': { level: 1, quality: 0, verified: true } } }],
   }, data);
   assert.deepEqual(input.skill?.weaponDamage?.physical, { min: 12, max: 21 });
   assert.deepEqual(input.skill?.weaponDamage?.fire, { min: 2, max: 5 });
@@ -244,6 +640,25 @@ test('armour local rolls resolve once before character-wide modifiers are applie
   assert.equal(result.requirements[0]?.status, 'met');
 });
 
+test('rating increases on an item without a local defence base remain character modifiers', () => {
+  const input = adaptPoe2Build({ equipment: {
+    ring: { explicit: ['20% increased Armour'] },
+    'body-armour': { baseStats: { armour: 100 }, explicit: ['20% increased Armour'] },
+  } });
+  assert.deepEqual(input.sources.flatMap(source => source.modifiers)
+    .filter(modifier => modifier.stat === 'armour')
+    .map(modifier => [modifier.kind, modifier.value]), [['INC', 20], ['BASE', 120]]);
+});
+
+test('unknown item classes do not inherit the currently equipped slot', () => {
+  const input = adaptPoe2Build({ equipment: { helmet: { itemId: 'unknown', itemClass: 'Unknown',
+    requirements: { level: 1, strength: 0, dexterity: 0, intelligence: 0 } } } }, { characters: characterData });
+  const row = input.equipment?.find(item => item.slot === 'helmet');
+  assert.ok(row);
+  assert.equal(row.allowedSlots, undefined);
+  assert.equal(row.requirementsKnown, false);
+});
+
 test('candidate equipment requirements use the canonical engine attributes without a full result pass', () => {
   const data = {
     characters: characterData,
@@ -257,4 +672,132 @@ test('candidate equipment requirements use the canonical engine attributes witho
   const requirement = candidatePoe2Requirement(input, build, data, candidate, 'helmet');
   assert.equal(requirement?.status, 'met');
   assert.deepEqual(requirement?.deficits, {});
+});
+
+test('equipped sceptres with missing intrinsic Spirit cannot establish a complete Spirit result', () => {
+  const items = JSON.parse(readFileSync(new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8'));
+  const base = items.bases.find((row: { name: string }) => row.name === 'Stoic Sceptre');
+  assert.ok(base);
+  const input = adaptPoe2Build({ className: 'Warrior', level: 10, baseStats: { baseSpirit: 0 }, equipment: {
+    'main-hand': { itemId: base.id, baseId: base.id },
+  } }, { characters: characterData, items });
+  const source = input.sources.find(row => row.id === 'weapon-set-1:main-hand');
+  assert.ok(source?.unsupportedIssues?.some(issue => issue.effect.includes('unresolved intrinsic Spirit') &&
+    issue.domains.includes('spirit')));
+  assert.equal(evaluatePoe2(input).result.validity['resources.spirit']?.status, 'unsupported');
+  const isolated = calculatePoe2({ version: 1, ruleset: poe2Rules.id, sources: [source!], pools: { life: 100, spirit: 0 } });
+  assert.equal(isolated.validity['reservation.capacity']?.status, 'unsupported');
+  assert.notEqual(isolated.validity['resources.life']?.status, 'unsupported');
+  const unrelated = adaptPoe2Build({ equipment: { ring: { itemClass: 'Ring' } } }, { items });
+  assert.equal(unrelated.sources.some(row => row.unsupported?.some(reason => reason.includes('intrinsic Spirit'))), false);
+});
+
+test('explicit pinned base Spirit is applied once when game data supplies it', () => {
+  const items = { bases: [{ id: 'sceptre-base', itemClass: 'Sceptre', baseStats: { spirit: 75 } }] };
+  const input = adaptPoe2Build({ equipment: { 'main-hand': { baseId: 'sceptre-base' } } }, { items });
+  assert.deepEqual(input.sources.flatMap(source => source.modifiers)
+    .filter(modifier => modifier.stat === 'spirit').map(modifier => [modifier.kind, modifier.value]), [['BASE', 75]]);
+  assert.equal(input.sources.some(source => source.unsupported?.some(reason => reason.includes('intrinsic Spirit'))), false);
+});
+
+test('mixed local defence and global rolls retain each independent source', () => {
+  const input = adaptPoe2Build({ equipment: { chest: {
+    baseStats: { armour: 100 },
+    explicitMods: [
+      { text: '20% increased Armour and Stun Threshold', stats: [
+        { id: 'local_armour_and_stun_threshold_+%', value: 20 },
+      ] },
+      { text: '20% increased Armour and 10% increased maximum Life', stats: [
+        { id: 'local_armour_+%', value: 20 }, { id: 'maximum_life_+%', value: 10 },
+      ] },
+    ],
+  } } });
+  const source = input.sources.find(row => row.id === 'equipment:chest')!;
+  assert.equal(source.modifiers.find(mod => mod.stat === 'armour')?.value, 140);
+  assert.equal(source.modifiers.find(mod => mod.stat === 'life')?.value, 10);
+  assert.ok(source.unsupportedIssues?.some(issue => issue.domains.includes('stunThreshold')));
+  assert.equal(source.unsupported, undefined);
+});
+
+test('pinned Beetle’s local armour and flat stun threshold rolls resolve independently', () => {
+  const input = adaptPoe2Build({ equipment: { chest: {
+    baseStats: { armour: 100 },
+    explicitMods: [{ id: 'LocalArmourAndStunThreshold1', text: '10% increased Armour\n+11 to Stun Threshold', stats: [
+      { id: 'local_physical_damage_reduction_rating_+%', value: 10 },
+      { id: 'stun_threshold_+', value: 11 },
+    ] }],
+  } } });
+  const source = input.sources.find(row => row.id === 'equipment:chest')!;
+  assert.deepEqual(source.modifiers.map(mod => [mod.stat, mod.value]), [['armour', 110]]);
+  assert.ok(source.unsupportedIssues?.some(issue => issue.domains.includes('stunThreshold')));
+  assert.equal(source.unsupported, undefined);
+});
+
+test('unknown structured sibling remains unresolved without discarding a known roll', () => {
+  const input = adaptPoe2Build({ equipment: { chest: {
+    baseStats: { armour: 100 },
+    explicitMods: [{ text: '20% increased Armour and an unknown effect', stats: [
+      { id: 'local_armour_+%', value: 20 }, { id: 'unknown_sibling', value: 5 },
+    ] }],
+  } } });
+  const source = input.sources.find(row => row.id === 'equipment:chest')!;
+  assert.equal(source.modifiers.find(mod => mod.stat === 'armour')?.value, 120);
+  assert.ok(source.unsupported?.some(effect => effect.includes('Unresolved structured item effect')));
+});
+
+test('text-only added attack damage retains scope and unverified spell text remains unresolved', () => {
+  for (const [actor, kind] of [['Attacks', 'attack']] as const) {
+    const mods = parsePoe2StatLine(`Adds 2 to 7 Chaos Damage to ${actor}`, 'ring');
+    assert.deepEqual(mods.map(mod => [mod.stat, mod.skillKind, mod.damageRange]),
+      [['chaosDamage', kind, { min: 2, max: 7 }]]);
+  }
+  assert.deepEqual(parsePoe2StatLine('Adds 2 to 7 Chaos Damage to Spells', 'ring'), []);
+  assert.deepEqual(parsePoe2StatLine('Adds 7 to 2 Chaos Damage to Spells', 'ring'), []);
+  assert.deepEqual(parsePoe2StatLine('Adds 2 to 7 Chaos Damage to Spells while moving', 'ring'), []);
+});
+
+test('structured spell and attack pairs reject conditional and mismatched identities', () => {
+  const pair = (actor: string, element: string) => [
+    { id: `${actor}_minimum_added_${element}_damage`, value: 3 },
+    { id: `${actor}_maximum_added_${element}_damage`, value: 8 },
+  ];
+  const input = adaptPoe2Build({ equipment: { ring: { explicitMods: [
+    { stats: pair('spell', 'fire') },
+    { stats: pair('attack', 'cold') },
+    { text: 'Adds 3 to 8 Fire Damage to Spells while moving', stats: pair('spell', 'fire') },
+    { stats: [pair('spell', 'fire')[0], pair('spell', 'cold')[1]] },
+    { stats: pair('spell', 'fire').map(stat => ({ ...stat, id: stat.id + '_while_unarmed' })) },
+  ] } } });
+  const mods = input.sources.flatMap(source => source.modifiers);
+  assert.deepEqual(mods.filter(mod => mod.damageRange).map(mod => [mod.stat, mod.skillKind, mod.damageRange]),
+    [['coldDamage', 'attack', { min: 3, max: 8 }]]);
+  assert.ok(input.sources.some(source => source.unsupported?.length));
+});
+
+test('unlinked spell physical damage remains unresolved', () => {
+  const sources = adaptPoe2Build({ equipment: { ring: { explicitMods: [
+    { stats: [{ id: 'spell_physical_damage_+%', value: 25 }] },
+  ] } } }).sources;
+  assert.deepEqual(sources.flatMap(source => source.modifiers), []);
+  assert.ok(sources.some(source => source.unsupported?.length));
+  const parsed = parsePoe2StatLine('15% reduced [Spell] [Physical] Damage', 'node');
+  assert.deepEqual(parsed, []);
+  assert.deepEqual(parsePoe2StatLine('15% increased Spell Physical Damage while moving', 'node'), []);
+});
+
+test('delivery damage on passives is restricted to the resolved selected skill', () => {
+  const data = {
+    tree: { nodes: { p: { id: 'p', stats: ['12% increased Projectile Damage'] } } },
+    skills: { gems: [{ id: 'projectile', skillDefinitions: [{ id: 'projectile', primary: true, types: ['Spell', 'Projectile'] }] }] },
+  };
+  const build = { tree: { allocatedNodeIds: ['p'] }, poe2Skills: [{ skillId: 'projectile', selected: true }] };
+  const result = adaptPoe2Build(build, data);
+  const mod = result.sources.find(source => source.id === 'passive:p')?.modifiers[0];
+  assert.deepEqual([mod?.stat, mod?.kind, mod?.value, mod?.skillId], ['damage', 'INC', 12, 'projectile']);
+  const mixed = { ...data, skills: { gems: [{ id: 'projectile', skillDefinitions: [
+    { id: 'projectile', primary: true, types: ['Spell', 'Projectile', 'Area'] },
+  ] }] } };
+  const unresolved = adaptPoe2Build(build, mixed).sources.find(source => source.id === 'passive:p');
+  assert.equal(unresolved?.modifiers.length, 0);
+  assert.ok(unresolved?.unsupported?.length);
 });

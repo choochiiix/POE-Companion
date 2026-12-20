@@ -82,6 +82,8 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
         ...(Number.isInteger(value.quality) && Number(value.quality) >= 0 && Number(value.quality) <= 100 ? { quality: Number(value.quality) } : {}),
         ...(typeof value.enabled === 'boolean' ? { enabled: value.enabled } : {}),
         ...(typeof value.verified === 'boolean' ? { verified: value.verified } : {}),
+        ...(typeof value.statSetId === 'string' && value.statSetId.length > 0 && value.statSetId.length <= 256
+          ? { statSetId: value.statSetId } : {}),
       };
     }
     const isSelected = row.selected === true && !selected.has(weaponSet);
@@ -101,6 +103,10 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
       // The calculation adapter treats non-default parts as unresolved. Dropping
       // this field during navigation would silently calculate the first part.
       ...(typeof row.skillPart === 'number' ? { skillPart: row.skillPart } : {}),
+      ...(typeof row.skillDefinitionId === 'string' && row.skillDefinitionId.length > 0 && row.skillDefinitionId.length <= 256
+        ? { skillDefinitionId: row.skillDefinitionId } : {}),
+      ...(typeof row.statSetId === 'string' && row.statSetId.length > 0 && row.statSetId.length <= 256
+        ? { statSetId: row.statSetId } : {}),
       ...(typeof row.enabled === 'boolean' ? { enabled: row.enabled } : {}),
       ...(Object.keys(supportMetadata).length ? { supportMetadata } : {}),
     });
@@ -140,8 +146,11 @@ function evaluateExpression(
       stack.push(null);
     }
   }
-  if (stack.length !== 1) return { value: null, unknown: ['Malformed support type expression'] };
-  return { value: stack[0], unknown: [...unknown] };
+  // PoB2 CalcTools.doesTypeExpressionMatch matches any remaining stack
+  // entry. Source lists without operators therefore represent alternatives.
+  const value = stack.some(entry => entry === true) ? true
+    : stack.some(entry => entry === null) ? null : false;
+  return { value, unknown: [...unknown] };
 }
 
 function ruleResult(rules: SkillSupportRules, activeTypes: string[], knownTypes: Set<string>): SupportCompatibility {

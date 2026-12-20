@@ -7,6 +7,7 @@ const protectedReportNames = new Set([
   'whole-build-typescript-report-phase3.1-baseline.json',
   'whole-build-typescript-report-phase3.1.json',
   'whole-build-typescript-report-phase3.2-baseline.json',
+  'whole-build-typescript-report-phase3.2-reference-driven.json',
   'whole-build-reference.json',
   'whole-build-report.json',
 ]);
@@ -36,6 +37,9 @@ export function resolvePoe2ReportDestination(args: readonly string[], validation
   if (!relative || relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) {
     throw new Error('Report output must be within calculation-engine/poe2/validation/.');
   }
+  if (relative.split(path.sep)[0]?.toLowerCase() === 'reference-driven') {
+    throw new Error('Refusing to overwrite protected historical evidence in reference-driven/.');
+  }
   if (protectedReportNames.has(path.basename(target).toLowerCase())) {
     throw new Error(`Refusing to overwrite protected historical evidence: ${path.basename(target)}`);
   }
@@ -53,6 +57,9 @@ export function resolvePoe2ReportDestination(args: readonly string[], validation
   if (!canonicalRelative || canonicalRelative.startsWith(`..${path.sep}`) ||
       canonicalRelative === '..' || path.isAbsolute(canonicalRelative)) {
     throw new Error('Report output must be within calculation-engine/poe2/validation/.');
+  }
+  if (canonicalRelative.split(path.sep)[0]?.toLowerCase() === 'reference-driven') {
+    throw new Error('Refusing to overwrite protected historical evidence in reference-driven/.');
   }
   const protectedTargets = [...protectedReportNames].map(name => path.join(directory, name).toLowerCase());
   if (protectedTargets.includes(canonicalTarget.toLowerCase())) {

@@ -4,7 +4,7 @@ import {SpringSelect} from '@/components/ui/spring-select'
 import {Input} from '@/components/ui/input'
 import type {Poe2DamageType} from '../../../../calculation-engine/poe2/index.ts'
 import {useLab} from './intelligence/lab'
-import {evaluateBuild,sweep} from './evaluation'
+import {evaluateBuild,evaluateBuildMetricEligibility,sweep} from './evaluation'
 import {Comparison,fmt} from './Comparison'
 import type {Poe2CalculationData} from './calculations-adapter'
 const key='poe-companion.poe2.scenario.v1'
@@ -41,10 +41,12 @@ export function Combat({data,amount,type,penalty,restore}:{data?:Poe2Calculation
  }}>Save preset</Button><Button variant="outline" onClick={load}>Load preset</Button><Button variant="outline" onClick={()=>{restore(1000,'physical',0);lab.setEncounter({penalty:0,enemy:0});say('')}}>Reset scenario</Button></div>
  <p role="status">{message}</p>
  {!curves?<p>Supply a positive hit, valid penalty and enemy resistance between −100 and 100 with local data loaded.</p>:<>
- {curves.map(({result:r,input},i)=><details key={i}><summary>{i?'B · '+other?.name:'A · '+lab.entries.find(e=>e.id===lab.id)?.name} · set {input.weaponSet} · {r.offence?.skillName??'No modeled skill'} · average hit {fmt(r.offence?.averageHit)}</summary>
+ {curves.map((evaluation,i)=>{const {result:r,input}=evaluation
+ const hitEligible=evaluateBuildMetricEligibility(evaluation,'offence.averageHit').status==='eligible'
+ return <details key={i}><summary>{i?'B · '+other?.name:'A · '+lab.entries.find(e=>e.id===lab.id)?.name} · set {input.weaponSet} · {r.offence?.skillName??'No modeled skill'} · average hit {fmt(hitEligible?r.offence?.averageHit:null)}</summary>
  {curves[i]?.points.some(point=>!point.trusted)&&<p>Incoming-hit values are withheld unless Armour and every applicable resistance are verified. {curves[i]?.points.find(point=>!point.trusted)?.reason}</p>}
- {r.offence&&Object.entries(r.offence.damage).map(([t,d])=><p key={t}>{t} · {fmt(d.min)}–{fmt(d.max)} · mean {fmt(d.average)}</p>)}
- <p>{r.diagnostics.length} unresolved effects · partial model</p></details>)}
+ {hitEligible&&r.offence&&Object.entries(r.offence.damage).map(([t,d])=><p key={t}>{t} · {fmt(d.min)}–{fmt(d.max)} · mean {fmt(d.average)}</p>)}
+ <p>{r.diagnostics.length} unresolved effects · partial model</p></details>})}
  {(['taken','reduction'] as const).map(field=>{
  const values=curves.flatMap(c=>c.points.flatMap(p=>p[field]===null?[]:[p[field]]))
  if(!values.length)return <p key={field}>No verified {field} values are available for this hit and campaign state.</p>

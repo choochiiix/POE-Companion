@@ -3,6 +3,18 @@ import test from 'node:test';
 import { commonEncounter, validEncounterValue } from './encounter.ts';
 import { mappingIssueAffectsCalculation, mappingReport } from './report.ts';
 
+test('coverage counts preserve explicitly material issue status outside coverage', () => {
+  const issue = { domain: 'equipment', path: '/equipment/1', status: 'unsupported' as const,
+    message: '1 of 2 records mapped; remaining effect is unknown.', affectsCalculation: true };
+  const coverage = { domain: 'equipment', path: '/equipment/coverage', status: 'mapped' as const,
+    message: '1 of 2 records mapped.' };
+  assert.equal(mappingIssueAffectsCalculation(issue), true);
+  assert.equal(mappingIssueAffectsCalculation(coverage), false);
+  const report = mappingReport([issue, coverage, { ...issue, status: 'invalid', message: 'Invalid: 1 of 2 records mapped.' }], {});
+  assert.equal(report.issues.filter(row => row.affectsCalculation).length, 2);
+  assert.ok(report.issues.some(row => row.status === 'mapped' && row.path === coverage.path));
+});
+
 test('only complete equal resistance channels can be applied to the common Lab context', () => {
   assert.deepEqual(commonEncounter({ resistancePenalty: -10, enemyFireResist: 20, enemyColdResist: 20, enemyLightningResist: 20, enemyChaosResist: 20 }), { penalty: -10, enemy: 20 });
   assert.equal(commonEncounter({ resistancePenalty: -10, enemyFireResist: 20 }), null);

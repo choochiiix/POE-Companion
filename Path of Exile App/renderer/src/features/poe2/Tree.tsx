@@ -15,7 +15,7 @@ import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
 import { recommendTreePaths, compareTreeSnapshots } from './mechanics-model';
 import { useCalculationData } from './Comparison';
-import { evaluateBuild } from './evaluation';
+import { comparisonGate, evaluateBuild } from './evaluation';
 import { useLab } from './intelligence/lab';
 import { ProposalPreview } from './ProposalPreview';
 
@@ -180,9 +180,13 @@ export default function Tree({ build, patch, active }: Props) {
     score({})
     const local=calculation.data
     if(!active||!local||objective==='cost'||!recommendations?.paths.length||recommendations.errors.length)return
+    const metricId=objective==='life'?'resources.life':objective==='cold'?'resistances.cold':'offence.averageHit'
+    const evaluate=(b:Props['build'])=>evaluateBuild(b,local,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter)
+    let baseline:ReturnType<typeof evaluateBuild>
     const metric=(b:Props['build'])=>{
-      const r=evaluateBuild(b,local,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter).result
-      if(r.status==='partial'||r.diagnostics.length)return null
+      const evaluation=b===build?baseline:evaluate(b)
+      if(!comparisonGate(build,b,baseline,evaluation).canCompareMetric(metricId))return null
+      const r=evaluation.result
       if(objective==='life')return r.resources.life.value
       if(objective==='cold')return r.resistances.cold.effective
       return r.offence?.averageHit??null
@@ -191,6 +195,7 @@ export default function Tree({ build, patch, active }: Props) {
     let i=0,timer=0
     const paths=recommendations.paths
     try{
+      baseline=evaluate(build)
       const before=metric(build)
       if(before===null)return
       const chunk=()=>{
@@ -213,7 +218,18 @@ export default function Tree({ build, patch, active }: Props) {
   })
   const recommendationMetric=useMemo(()=>{
     if(!recommendationBuild||!calculation.data)return undefined;
-    try {const before=evaluateBuild(build,calculation.data,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter).result,after=evaluateBuild(recommendationBuild,calculation.data,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter).result;if(before.status==='partial'||after.status==='partial'||before.diagnostics.length||after.diagnostics.length)return undefined;return {before,after};} catch {return undefined;}
+    try {
+      const before=evaluateBuild(build,calculation.data,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter)
+      const after=evaluateBuild(recommendationBuild,calculation.data,lab.encounter.penalty,lab.encounter.enemy,undefined,lab.encounter)
+      const gate=comparisonGate(build,recommendationBuild,before,after)
+      return {
+        before:{offence:gate.canCompareMetric('offence.averageHit')?before.result.offence:null,
+          resources:{life:{value:gate.canCompareMetric('resources.life')?before.result.resources.life.value:null}}},
+        after:{offence:gate.canCompareMetric('offence.averageHit')?after.result.offence:null,
+          resources:{life:{value:gate.canCompareMetric('resources.life')?after.result.resources.life.value:null}},
+          diagnostics:after.result.diagnostics},
+      }
+    } catch {return undefined;}
   },[recommendationBuild,calculation.data,build,lab.encounter]);
   const compareBuild=lab.entries.find(row=>row.id===compareId)?.build??lab.build;
   const variantSnapshot=validSnapshot(compareBuild.tree,String(compareBuild.className??'Warrior'),String(compareBuild.ascendancy??''),Number(compareBuild.level??1));

@@ -491,12 +491,18 @@ function validateKnownFields(build: Build): void {
       }
       if (skill.enabled !== undefined && typeof skill.enabled !== 'boolean') throw new TypeError(`Build skill row ${index + 1} has an invalid enabled state.`);
       if (skill.skillPart !== undefined && (!Number.isInteger(skill.skillPart) || Number(skill.skillPart) < 1 || Number(skill.skillPart) > 100)) throw new TypeError(`Build skill row ${index + 1} has an invalid skill part.`);
+      for (const key of ['skillDefinitionId', 'statSetId'] as const) {
+        if (skill[key] !== undefined && (typeof skill[key] !== 'string' || skill[key].length < 1 || skill[key].length > 256)) {
+          throw new TypeError(`Build skill row ${index + 1} has an invalid ${key}.`);
+        }
+      }
       if (skill.supportMetadata !== undefined) {
         if (!skill.supportMetadata || typeof skill.supportMetadata !== 'object' || Array.isArray(skill.supportMetadata) || Object.keys(skill.supportMetadata).length > 12) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
         for (const [id, metadata] of Object.entries(skill.supportMetadata)) {
-          if (id.length < 1 || id.length > 256 || !isRecord(metadata) || Object.keys(metadata).some(key => !['level', 'quality', 'enabled', 'verified'].includes(key))) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
+          if (id.length < 1 || id.length > 256 || !isRecord(metadata) || Object.keys(metadata).some(key => !['level', 'quality', 'enabled', 'verified', 'statSetId'].includes(key))) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
           if (metadata.enabled !== undefined && typeof metadata.enabled !== 'boolean') throw new TypeError('Invalid support enabled state.');
           if (metadata.verified !== undefined && typeof metadata.verified !== 'boolean') throw new TypeError('Invalid support verification state.');
+          if (metadata.statSetId !== undefined && (typeof metadata.statSetId !== 'string' || metadata.statSetId.length < 1 || metadata.statSetId.length > 256)) throw new TypeError('Invalid support stat set ID.');
           if (metadata.level !== undefined && (!Number.isInteger(metadata.level) || Number(metadata.level) < 1 || Number(metadata.level) > 100)) throw new TypeError('Invalid support level.');
           if (metadata.quality !== undefined && (!Number.isInteger(metadata.quality) || Number(metadata.quality) < 0 || Number(metadata.quality) > 100)) throw new TypeError('Invalid support quality.');
         }

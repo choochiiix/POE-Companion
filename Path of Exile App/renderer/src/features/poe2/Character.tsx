@@ -202,7 +202,8 @@ export default function Character({ build, patch, active }: Props) {
       try { requirement = candidatePoe2Requirement(calculationInput, build, calculationData, item, slot); }
       catch { return ['Requirements could not be resolved from the current character data.']; }
     }
-    if (!requirement || requirement.status === 'met') return [];
+    if (!requirement) return ['Item requirements are unavailable from the current calculation inputs.'];
+    if (requirement.status === 'met') return [];
     return requirement.reasons.length ? [...requirement.reasons] : [`Requirement status: ${requirement.status}.`];
   }
 

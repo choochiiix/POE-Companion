@@ -17,22 +17,55 @@ const strings = (value: unknown): string[] => Array.isArray(value)
 const records = (value: unknown): Row[] => Array.isArray(value)
   ? value.map(object).filter((row): row is Row => row !== undefined) : [];
 
-function equipmentLegality(build: Build, result: Poe2CalculationResult): Poe2Phase4LegalityState {
+function equipmentLegality(build: Build, data: Poe2CalculationData, result: Poe2CalculationResult): Poe2Phase4LegalityState {
   const requirements = result.requirements.filter(row => row.slot !== 'active-gem' && row.slot !== 'support-gem');
   const equipment = object(build.equipment) ?? {};
-  const hasEquippedItem = Object.values(equipment).some(value => !!object(value));
-  const hasWeaponSetItems = Object.values(object(build.weaponSets) ?? {}).some(set =>
-    Object.values(object(set) ?? {}).some(value => !!object(value)));
+  const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
+  const selectedSet = object(object(build.weaponSets)?.[String(activeSet)]);
+  // The adapter retains legacy equipment hands where the active set has no item.
+  const overridden = (slot: string) => Boolean(object(selectedSet?.[slot]));
+  const hasEquippedItem = Object.entries(equipment).some(([slot, value]) =>
+    !overridden(slot) && !!object(value));
+  const hasWeaponSetItems = Object.values(selectedSet ?? {})
+    .some(value => !!object(value));
   if ((hasEquippedItem || hasWeaponSetItems) && requirements.length === 0) return 'unknown';
+  const expectedSlots = new Set(Object.entries(equipment)
+    .filter(([slot, item]) => !!object(item) && !overridden(slot))
+    .map(([slot]) => slot));
+  for (const [slot, item] of Object.entries(selectedSet ?? {})) {
+    if (object(item)) expectedSlots.add(slot);
+  }
+  if ([...expectedSlots].some(slot => !requirements.some(row => row.slot === slot))) return 'unknown';
   if (requirements.some(row => row.status === 'unmet' || row.status === 'invalid')) return 'illegal';
   if (requirements.some(row => row.status !== 'met')) return 'unknown';
-  if (result.diagnostics.some(row => row.sourceId.startsWith('equipment:') || row.sourceId.startsWith('weapon-set-'))) {
+  const hands = { ...equipment, ...Object.fromEntries(Object.entries(selectedSet ?? {}).filter(([, item]) => !!object(item))) };
+  const main = object(hands['main-hand']), off = object(hands['off-hand']);
+  const bases = records(object(data.items)?.bases);
+  const itemClass = (item: Row | undefined): string | undefined => {
+    if (!item) return undefined;
+    const id = item.baseId ?? item.itemId ?? item.id;
+    const base = bases.find(row => row.id === id);
+    return typeof base?.itemClass === 'string' ? base.itemClass :
+      typeof item.itemClass === 'string' ? item.itemClass : undefined;
+  };
+  const mainClass = itemClass(main), offClass = itemClass(off);
+  if (main && !mainClass || off && !offClass) return 'unknown';
+  if (off && offClass === 'Quiver' && mainClass !== 'Bow') return 'illegal';
+  const twoHanded = mainClass && /^(?:Two Hand |Bow$|Crossbow$|Staff$|Warstaff$)/i.test(mainClass);
+  if (off && twoHanded && !(mainClass === 'Bow' && offClass === 'Quiver')) return 'illegal';
+  if (main && off && offClass && /^(?:One Hand |Wand$|Sceptre$|Dagger$|Claw$|Flail$)/i.test(offClass)) {
+    // Combined-hand damage and dual-wield-specific effects are not modeled yet.
+    return 'unknown';
+  }
+  if (result.diagnostics.some(row =>
+    (row.sourceId.startsWith('equipment:') || row.sourceId.startsWith('weapon-set-')) &&
+    !(row.domains?.length && row.domains.every(domain => domain === 'stunThreshold')))) {
     return 'unknown';
   }
   return 'verified';
 }
 
-function passiveLegality(build: Build, data: Poe2CalculationData): Poe2Phase4LegalityState {
+function passiveLegality(build: Build, data: Poe2CalculationData, result: Poe2CalculationResult): Poe2Phase4LegalityState {
   const raw = object(build.tree);
   const tree = object(data.tree) as unknown as Poe2TreeData | undefined;
   if (!raw || !tree || !Array.isArray(raw.allocatedNodeIds)) return 'unknown';
@@ -40,7 +73,13 @@ function passiveLegality(build: Build, data: Poe2CalculationData): Poe2Phase4Leg
   const ascendancy = typeof raw.ascendancy === 'string' ? raw.ascendancy : 'None';
   const classRow = tree.classes.find(row => row.name === className);
   if (!classRow) return 'unknown';
+  if (typeof raw.className === 'string' && raw.className !== className) return 'illegal';
+  if (typeof build.ascendancy === 'string' && build.ascendancy && raw.ascendancy !== undefined &&
+      raw.ascendancy !== build.ascendancy &&
+      !classRow.ascendancies.some(row => row.name === build.ascendancy && row.id === raw.ascendancy)) return 'illegal';
   const allocatedNodeIds = strings(raw.allocatedNodeIds);
+  if (allocatedNodeIds.length !== raw.allocatedNodeIds.length ||
+      new Set(allocatedNodeIds).size !== allocatedNodeIds.length) return 'illegal';
   const startIds = rootsFor(tree, className, ascendancy);
   const nonRootAllocations = allocatedNodeIds.filter(id => !startIds.includes(id));
   const provenance = raw.pointBudgetProvenance;
@@ -53,9 +92,9 @@ function passiveLegality(build: Build, data: Poe2CalculationData): Poe2Phase4Leg
   const setBudgets = object(raw.weaponSetPointBudgets) ??
     (provenance === 'controlled-level-only' ? { '1': 0, '2': 0, '3': 0 } : undefined);
   const budgets = [passiveBudget, ascendancyBudget];
-  if (budgets.some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0) ||
+  if (budgets.some(value => typeof value !== 'number' || !Number.isInteger(value) || value < 0) ||
       !setBudgets || [1, 2, 3].some(set => typeof setBudgets[String(set)] !== 'number' ||
-        !Number.isFinite(setBudgets[String(set)] as number) || (setBudgets[String(set)] as number) < 0)) {
+        !Number.isInteger(setBudgets[String(set)] as number) || (setBudgets[String(set)] as number) < 0)) {
     return 'unknown';
   }
   const snapshot: TreeSnapshot = {
@@ -73,19 +112,22 @@ function passiveLegality(build: Build, data: Poe2CalculationData): Poe2Phase4Leg
   };
   const errors = validateTreeSnapshot(snapshot, indexTree(tree, className), startIds,
     classRow.treeIndex, ascendancyId(tree, className, ascendancy));
-  return errors.length ? 'illegal' : 'verified';
+  if (errors.length) return 'illegal';
+  if (result.diagnostics.some(row => row.sourceId.startsWith('passive:'))) return 'unknown';
+  return 'verified';
 }
 
 function skillLegality(
   build: Build,
   data: Poe2CalculationData,
   result: Poe2CalculationResult,
+  requestedGroup?: Record<string, unknown>,
 ): Poe2Phase4LegalityState {
   const skills = object(data.skills);
   const gems = records(skills?.gems);
   const groups = records(build.poe2Skills);
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
-  const selected = groups.filter(group => group.selected === true &&
+  const selected = requestedGroup ? [requestedGroup] : groups.filter(group => group.selected === true &&
     (group.weaponSet === undefined || group.weaponSet === activeSet));
   if (selected.length !== 1) return selected.length ? 'illegal' : 'unknown';
   const group = selected[0]!;
@@ -95,13 +137,40 @@ function skillLegality(
   const level = group.level;
   if (!active) return 'unknown';
   if (active.kind !== 'active') return 'illegal';
+  const restrictions = object(active.card)?.weapons;
+  // Weapon restrictions govern using the skill. A persistent group's Spirit
+  // reservation is established independently of its attack's weapon use.
+  if (!requestedGroup && typeof restrictions === 'string' && restrictions.trim()) {
+    const aliases: Record<string, string> = { Quarterstaff: 'Warstaff' };
+    const classes = restrictions.split(',').map(value => value.trim());
+    const known = new Set(['Unarmed', 'One Hand Mace', 'Two Hand Mace', 'One Hand Sword',
+      'Two Hand Sword', 'Dagger', 'Bow', 'Spear', 'Crossbow', 'Quarterstaff']);
+    if (classes.some(value => !known.has(value))) return 'unknown';
+    const selectedSet = object(object(build.weaponSets)?.[String(activeSet)]);
+    const hand = selectedSet ? object(selectedSet['main-hand']) : object(object(build.equipment)?.['main-hand']);
+    const id = hand?.baseId ?? hand?.itemId ?? hand?.id;
+    const base = records(object(data.items)?.bases).find(row => row.id === id);
+    const weaponClass = typeof base?.itemClass === 'string' ? base.itemClass :
+      typeof hand?.itemClass === 'string' ? hand.itemClass : hand ? undefined : 'Unarmed';
+    if (!weaponClass) return 'unknown';
+    if (!classes.some(value => (aliases[value] ?? value) === weaponClass)) return 'illegal';
+  }
   if (typeof level !== 'number' || !Number.isInteger(level) || level < 1) return 'unknown';
   const skillDefinitions = records(active.skillDefinitions);
-  const hasLevel = skillDefinitions.some(definition => records(definition.statSets).some(set =>
-    records(set.levels).some(row => row.level === level)));
-  if (!hasLevel) return 'illegal';
+  const requestedDefinition = typeof group.skillDefinitionId === 'string' ? group.skillDefinitionId : undefined;
+  const primaries = skillDefinitions.filter(definition => definition.primary === true);
+  const definition = requestedDefinition ? skillDefinitions.find(row => row.id === requestedDefinition)
+    : primaries.length === 1 ? primaries[0] : skillDefinitions.length === 1 ? skillDefinitions[0] : undefined;
+  if (!definition) return requestedDefinition ? 'illegal' : 'unknown';
   const part = group.skillPart;
   if (part !== undefined && (typeof part !== 'number' || !Number.isInteger(part) || part < 1)) return 'illegal';
+  const statSets = records(definition.statSets);
+  const setId = typeof group.statSetId === 'string' ? group.statSetId : undefined;
+  const statSet = setId ? statSets.find(row => row.id === setId)
+    : typeof part === 'number' ? statSets[part - 1] : statSets.length === 1 ? statSets[0] : undefined;
+  if (!statSet) return setId || part !== undefined ? 'illegal' : 'unknown';
+  if (setId && typeof part === 'number' && statSets[part - 1] !== statSet) return 'illegal';
+  if (!records(statSet.levels).some(row => row.level === level)) return 'illegal';
   const knownTypes = strings(skills?.skillTypes);
   let unknown = false;
   for (const supportId of strings(group.supports)) {
@@ -117,14 +186,29 @@ function skillLegality(
     const compatible = supportCompatibility(active as unknown as SkillGem, support as unknown as SkillGem, knownTypes);
     if (compatible.state === 'ineligible') return 'illegal';
     if (compatible.state !== 'eligible') unknown = true;
-    const hasSupportLevel = records(support.skillDefinitions).some(definition =>
-      records(definition.statSets).some(set => records(set.levels).some(row => row.level === metadata.level)));
-    if (!hasSupportLevel) return 'illegal';
+    const supportDefinitions = records(support.skillDefinitions).filter(definition => object(definition.supportRules));
+    if (supportDefinitions.length !== 1) { unknown = true; continue; }
+    const supportSets = records(supportDefinitions[0]?.statSets);
+    const supportSetId = typeof metadata.statSetId === 'string' ? metadata.statSetId : undefined;
+    const supportSet = supportSetId ? supportSets.find(row => row.id === supportSetId)
+      : supportSets.length === 1 ? supportSets[0] : undefined;
+    if (!supportSet) { if (supportSetId) return 'illegal'; unknown = true; continue; }
+    if (!records(supportSet.levels).some(row => row.level === metadata.level)) return 'illegal';
   }
-  const skillRequirements = result.requirements.filter(row => row.slot === 'active-gem' || row.slot === 'support-gem');
+  const groupIndex = groups.indexOf(group);
+  const groupId = typeof group.groupId === 'string' ? group.groupId : String(groupIndex);
+  const skillRequirements = result.requirements.filter(row =>
+    (row.slot === 'active-gem' || row.slot === 'support-gem') &&
+    (!requestedGroup || row.sourceId === `skill-group:${groupId}` ||
+      row.sourceId.startsWith('support:') && row.sourceId.endsWith(`:${groupId}`)));
+  if (!skillRequirements.some(row => row.slot === 'active-gem' && row.itemId === skillId)) unknown = true;
+  for (const supportId of strings(group.supports)) {
+    if (object(object(group.supportMetadata)?.[supportId])?.enabled === false) continue;
+    if (!skillRequirements.some(row => row.slot === 'support-gem' && row.itemId === supportId)) unknown = true;
+  }
   if (skillRequirements.some(row => row.status === 'unmet' || row.status === 'invalid')) return 'illegal';
   if (skillRequirements.some(row => row.status !== 'met')) unknown = true;
-  if (result.diagnostics.some(row => row.sourceId.startsWith('skill:') || row.sourceId.startsWith('support:'))) unknown = true;
+  if (!requestedGroup && result.diagnostics.some(row => row.sourceId.startsWith('skill:') || row.sourceId.startsWith('support:'))) unknown = true;
   return unknown ? 'unknown' : 'verified';
 }
 
@@ -132,10 +216,7 @@ function reservationLegality(
   build: Build,
   data: Poe2CalculationData,
   result: Poe2CalculationResult,
-  skillState: Poe2Phase4LegalityState,
 ): Poe2Phase4LegalityState {
-  if (skillState === 'illegal') return 'illegal';
-  if (skillState !== 'verified') return 'unknown';
   if (result.reservation.overReserved === true) return 'illegal';
   if (result.reservation.overReserved === null ||
       result.reservation.capacity.value === null || result.reservation.used.value === null ||
@@ -146,15 +227,24 @@ function reservationLegality(
   const enabledGroups = records(build.poe2Skills).filter(group => group.enabled !== false &&
     (group.weaponSet === undefined || group.weaponSet === activeSet));
   const gems = records(object(data.skills)?.gems);
-  const knownPersistent = enabledGroups.every(group => {
+  let unknown = false;
+  for (const group of enabledGroups) {
     const skillId = typeof group.skillId === 'string' ? group.skillId : '';
     const gem = gems.find(row => row.id === skillId);
-    const persistent = gem?.gemType === 'spirit' || records(gem?.skillDefinitions).some(definition =>
-      records(definition.statSets).some(set => strings(set.types).some(type =>
-        /^(?:Persistent|HasReservation|OngoingSkill)$/i.test(type))));
-    return !persistent || result.reservation.groups.some(row => row.skillId === skillId && row.cost !== null);
-  });
-  return knownPersistent ? 'verified' : 'unknown';
+    if (!gem) { unknown = true; continue; }
+    const persistent = gem.gemType === 'spirit' || records(gem.skillDefinitions).some(definition =>
+      strings(definition.types).some(type => /^(?:Persistent|HasReservation|OngoingSkill)$/i.test(type)));
+    if (!persistent) continue;
+    if (!result.reservation.groups.some(row => row.skillId === skillId && row.level === group.level &&
+      (typeof group.groupId !== 'string' || row.sourceId === `skill-group:${group.groupId}`) && row.cost !== null)) {
+      unknown = true;
+      continue;
+    }
+    const state = skillLegality(build, data, result, group);
+    if (state === 'illegal') return 'illegal';
+    if (state !== 'verified') unknown = true;
+  }
+  return unknown ? 'unknown' : 'verified';
 }
 
 export function derivePoe2BuildLegality(
@@ -164,9 +254,9 @@ export function derivePoe2BuildLegality(
 ): Legality {
   const skill = skillLegality(build, data, result);
   return {
-    equipment: equipmentLegality(build, result),
-    passives: passiveLegality(build, data),
+    equipment: equipmentLegality(build, data, result),
+    passives: passiveLegality(build, data, result),
     skill,
-    reservation: reservationLegality(build, data, result, skill),
+    reservation: reservationLegality(build, data, result),
   };
 }

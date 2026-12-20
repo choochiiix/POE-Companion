@@ -22,6 +22,7 @@
     "calculations:data": "node scripts/build-calculation-ui.mjs",
     "poe2:compare-reference": "node --experimental-strip-types scripts/compare-poe2-captured.mjs",
     "poe2:verify-phase31": "node --experimental-strip-types scripts/verify-poe2-phase31-corpus.mjs",
+    "poe2:verify-phase33": "node --experimental-strip-types scripts/verify-poe2-phase33.mjs",
     "poe2:verify-phase32": "node --experimental-strip-types scripts/verify-poe2-phase32.mjs",
     "poe2:check-independence": "node --experimental-strip-types scripts/test-poe2-independence.mjs",
     "typecheck": "tsc --project crafting-engine/tsconfig.json && tsc --project crafting-data/tsconfig.json && tsc --project calculation-engine/tsconfig.json"
