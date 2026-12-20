@@ -64,7 +64,11 @@
     },
     {
       "path": "pob2-provenance.json",
-      "sha256": "984080fa43a35dfc2f12374a6dd6f7e8d583abea4fb2844b8ac269a7f925ac31"
+      "sha256": "7a1972c7aea8b9b7c16036daec1d144ee514e41c2dc53f644de71d8f1f7dcb93"
+    },
+    {
+      "path": "raw/pob2/src/Data/Bases/sceptre.lua",
+      "sha256": "dd16f8ceed5cc0b7eaa164caeef5c2298dee1d6ddecc4da769c0e16b88ed0340"
     },
     {
       "path": "raw/pob2/src/Data/Uniques/Special/Generated.lua",
@@ -216,8 +220,8 @@
   "outputs": [
     {
       "path": "renderer/public/poe2/items/items.json",
-      "bytes": 51156101,
-      "sha256": "b5334162363c6465ef1ff6d6dee9abf11ddf9b4e0c4d9bee01b561911bbfa36a"
+      "bytes": 51156425,
+      "sha256": "1d10a72fb287f178d88644811783d5f76f942bd762b0a25eb0b2fae4051c9487"
     },
     {
       "path": "renderer/public/poe2/items/art/",

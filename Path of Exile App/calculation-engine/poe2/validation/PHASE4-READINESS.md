@@ -8,6 +8,15 @@ domain, with the requested identity matched against the calculation result. Per-
 coverage and context restrictions are enforced by
 [`eligibility.ts`](../eligibility.ts); applicable item, tree, skill, and reservation legality is derived
 by the renderer's build models. Unknown and illegal results remain blocked.
+The [machine-readable Phase 3.3 coverage matrix](phase33-coverage-matrix.json) records
+source inventories separately from applicability, numeric reference evidence, and legality.
+
+Mastery effect data remains a concrete source gap. The pinned GGG 1.0.0 tree has 435 mastery
+markers and no selectable effect records. After verifying the pinned PoB2 v0.26.0 archive hash,
+`TreeData/0_5/tree.json` contained 368 mastery-marker records with empty `stats`, and
+`TreeData/0_5/tree.lua` contained no `masteryEffects` data table. The adapter leaves a selected
+mastery without a normalized effect unresolved, so dependent metrics remain blocked. No effect
+text or numeric values are inferred from the marker name or artwork.
 
 ## Phase 3.2 reference-driven result
 
@@ -62,8 +71,11 @@ source stat set, levels, support identity, computed cost, and applicable legalit
 configuration. Eight new pinned cases cover no reservation, Heralds of Ice and Thunder, Withering Presence,
 Archmage, two heralds, a disabled gem and over-reservation; these are representative evidence, not an
 allowlist.
-The pinned RePoE item export does not contain intrinsic sceptre Spirit capacity. Until a pinned game
-source supplies that base property, sceptre capacity cannot be treated as established from its class alone.
+Pinned PoB2 v0.26.0 base data supplies an intrinsic Spirit value of 100 for each of the 16 released
+sceptres. The item generator verifies the source hash and base identities, and the calculation adapter
+applies the property through the local item resolver. Structured `local_spirit_+%` rolls use the same
+item-local calculation path and remain scoped to their weapon set. Unknown campaign reward state still
+leaves the corresponding capacity and reservation authority conditional.
 
 A separate seeded mixed corpus (`0x33c0ffee`) contains 30 explicit builds across all ten classes,
 levels 37, 50, 80 and 99, two established offence mechanics, three support selections, rolled gear,
@@ -80,11 +92,15 @@ comparisons. The reviewed Ice Nova base set also passes hit and DPS checks at mu
 alternate sets remain unresolved. Charged Slash's
 conversion and timing differ from the reference and remain unsupported. Coverage of unreviewed skill
 flags and effects remains conservative; these examples do not establish full catalog coverage.
-Attack DPS also has a temporary timing restriction: the pinned RePoE skill export lacks the game
-client's additional attack-time field. The audited Skewer definition at gem levels 1–2 is covered by
-the controlled reference cases; other attacks remain provisional until independent pinned timing data
-is available. Armour Breaker demonstrates the gap: hit damage matches, but its additional attack time
-changes activation rate and DPS. The reference remains development evidence, not a runtime provider.
+The RePoE skill export omits additional attack timing, so the generator now supplements exact
+per-definition grant and per-level values from the pinned PoB2 v0.26.0 skill tables. A source-mapped
+level row with no `additionalAttackTime` field means zero. A missing grant or level row stays unknown.
+PoB2 scales weapon attack rate by the skill speed modifier and adds additional time divided by the
+same factor. This is equivalent to adding the exact additional time to the weapon period before the
+engine applies that skill speed factor. Armour Breaker supplies 0.15 seconds at its levels and Skewer
+has a mapped zero. Current adapter tests exercise selected levels 1, 10 and 20. The broader real
+attack/support and mixed-build reference gate remains open, and PoB2 remains development evidence
+only, not a runtime provider.
 
 Both offence metrics require the same class and level, weapon set, selected skill/part,
 target Evasion/distance and target resistances across candidates. Each link set must independently

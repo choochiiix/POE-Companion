@@ -30,13 +30,13 @@ for (const input of inputs.fixtures) {
   assert.ok(offence, input.id);
   const metrics = captured.reference.metrics;
   for (const [actual, expected] of [[offence.averageHit, metrics.AverageDamage],
-    [offence.criticalChance, metrics.CritChance], [offence.chanceToHit, metrics.HitChance]]) {
+    [offence.criticalChance, metrics.CritChance], [offence.chanceToHit, metrics.HitChance],
+    [offence.rate, metrics.Speed], [offence.dps, metrics.TotalDPS]]) {
     assert.ok(Number.isFinite(actual) && Number.isFinite(expected) &&
       Math.abs(actual - expected) <= Math.max(1e-6, Math.abs(expected) * 1e-9), `${input.id}: ${actual} vs ${expected}`);
   }
   assert.equal(evaluateBuildMetricEligibility(evaluation, 'offence.averageHit').status, 'eligible');
-  assert.equal(evaluateBuildMetricEligibility(evaluation, 'offence.dps').status, 'unknown');
-  assert.ok(Math.abs(offence.rate - metrics.Speed) > 1e-6, 'unresolved additional attack time remains visible');
+  assert.equal(evaluateBuildMetricEligibility(evaluation, 'offence.dps').status, 'eligible');
   assert.equal(evaluation.legality?.skill, 'verified', input.id);
-  console.log('PASS ' + input.id);
+  console.log('PASS ' + input.id + ' · additional attack time, rate, and DPS match pinned reference');
 }

@@ -35,8 +35,13 @@ const pob2ProgressionSource = {
 } as const;
 const pob2OffenceSource = {
   label: 'Pinned PoB2 v0.26.0 offence and hit calculation source (development reference)',
-  pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcOffence.lua:182-222,2881-2937,4058-4062,4817-4833; src/Modules/CalcDefence.lua:37-69,442-459; src/Modules/CalcSetup.lua:978-983; src/Classes/Item.lua:2682-2683; src/Data/Bases/sword.lua:16-23; src/Data/Misc.lua:292-297,334-338',
+  pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcOffence.lua:182-222,2881-2955,4058-4062,4817-4833; src/Modules/CalcDefence.lua:37-69,442-459; src/Modules/CalcSetup.lua:978-983; src/Classes/Item.lua:2682-2683; src/Data/Bases/sword.lua:16-23; src/Data/Misc.lua:292-297,334-338',
   revision: '3d6df1a6600976d50131baa5698e606f31e51db5 · archive SHA-256 7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8',
+} as const;
+const pob2SceptreSource = {
+  label: 'Pinned PoB2 v0.26.0 sceptre base records (development data source)',
+  pathOrUrl: 'data-sources/poe2/items/raw/pob2/src/Data/Bases/sceptre.lua',
+  revision: '3d6df1a6600976d50131baa5698e606f31e51db5 · source SHA-256 dd16f8ceed5cc0b7eaa164caeef5c2298dee1d6ddecc4da769c0e16b88ed0340',
 } as const;
 const pob2GemRequirementSource = {
   label: 'Pinned PoB2 v0.26.0 in-game gem requirement rule (development reference)',
@@ -151,11 +156,11 @@ export const poe2RuleRegistry = Object.freeze({
     {
       id: 'resources.spirit-capacity', mechanic: 'Spirit capacity',
       targetPatch: 'poe2-1.0.0-hotfix9', formulaId: 'explicit-spirit-base-v1',
-      formula: 'Explicit known reward base + item and supported modifier contributions; omitted reward states remain unknown.',
+      formula: 'Explicit known reward base + intrinsic item Spirit + supported modifier contributions; omitted reward states remain unknown.',
       inputs: ['Explicit Spirit base and provenance', 'Active equipment/modifiers'], outputs: ['Maximum Spirit (points)'],
       order: 'Resolve known capacity sources before reservation.',
       limits: 'Class/level does not imply quest completion; a known reward subtotal is not authoritative while any relevant Spirit reward state is unknown.',
-      source: [
+      source: [pob2SceptreSource,
         { label: 'Mobalytics 1.0 Campaign Checklist', pathOrUrl: 'https://mobalytics.gg/poe-2/profile/mordarim/guides/poe-0-5-campaign-checklist-stats-rewards-skillpoints-and-more', revision: 'Updated 2026-12-15; post-Hotfix 9 secondary source' },
         { label: 'RePoE item records', pathOrUrl: 'data-sources/poe2/items/raw/base_items.json', revision: '5fd57bd592f1d08a9768e3283aa14ba7fbc71511 · 1.0.0.2.8' },
       ],
@@ -280,13 +285,13 @@ export const poe2RuleRegistry = Object.freeze({
     {
       id: 'offence.speed-crit', mechanic: 'Activation rate and critical expectation', targetPatch: 'poe2-1.0.0-hotfix9',
       formulaId: 'activation-critical-v1',
-      formula: 'Round the item base attack rate × local item speed factor to two decimals, then apply the exact skill attack-speed multiplier and supported global speed factors. Base critical damage is 2× (default +100% critical damage bonus). Apply supported flat/increased/more modifiers to the critical damage bonus and multiply the already-rounded hit range average by the resulting multiplier; attacks make a second accuracy check on critical rolls, so effective critical chance = modified critical chance × attack hit chance. AverageDamage and DPS then include attack hit chance.',
+      formula: 'Round item base attack rate × local item speed factor to two decimals, convert to a weapon period, add exact per-level additionalAttackTime in seconds, then apply the exact skill attack-speed modifier and supported global speed factors to rate. A source-mapped level row without the field means zero; a missing row remains unknown. Base critical damage is 2× (default +100% critical damage bonus). Apply supported flat/increased/more modifiers to the critical damage bonus and multiply the already-rounded hit range average by the resulting multiplier; attacks make a second accuracy check on critical rolls, so effective critical chance = modified critical chance × attack hit chance. AverageDamage and DPS then include attack hit chance.',
       inputs: ['Source activation time', 'Resolved weapon attack time', 'Exact per-skill attack speed multiplier', 'Eligible speed/crit modifiers', 'Attack target Evasion and distance'],
       outputs: ['Rate, rounded hit ranges, effective critical chance, expected damage per activation, and single-target hit DPS'],
-      order: 'Round the local weapon rate before skill speed, resolve and round local weapon damage before skill effectiveness, apply supported global modifiers, round each final non-critical damage endpoint, apply enemy resistance and the critical multiplier without another endpoint rounding, apply crit probability and the attack critical accuracy check, then apply hit chance and activation rate.',
+      order: 'Round the local weapon rate before converting it to period; add exact additional attack time in seconds; then apply skill and global speed factors to rate. Resolve and round local weapon damage before skill effectiveness, apply supported global modifiers, round each final non-critical damage endpoint, apply enemy resistance and the critical multiplier without another endpoint rounding, apply crit probability and the attack critical accuracy check, then apply hit chance and activation rate.',
       limits: 'No action-rate cap, multistrike, triggers, conversion, or unsupported conditional effect is modeled.',
       source: [pob2OffenceSource],
-      status: 'conditional', limitation: 'Reference semantics are mapped to the actual selected-hand output; attacks require explicit target Evasion and distance.',
+      status: 'conditional', limitation: 'Attack timing parameters come from the exact pinned PoB2 skill grant and level rows. This establishes reference compatibility only; attacks require explicit target Evasion and distance, and skills without a mapped timing row remain provisional.',
       tests: ['PoE2 offence: speed, critical chance/multiplier boundaries'],
     },
     {
@@ -308,9 +313,9 @@ export const poe2RuleRegistry = Object.freeze({
       inputs: ['Per-metric runtime validity', 'Registered real-input numerical evidence', 'Applicable equipment/passive/skill/reservation legality', 'Matching comparison context'],
       outputs: ['eligible, rejected, or unknown per-metric outcome'],
       order: 'Resolve runtime validity first, then evidence scope and applicable legality, then pairwise comparison context.',
-      limits: 'Released classes and integer levels 1–100 use common progression rules. Offence and reservation require resolved source mechanic profiles, matching identities and applicable legality; attack timing remains restricted where independent source data is missing. Synthetic analytical cases do not independently establish reference agreement.',
+      limits: 'Released classes and integer levels 1–100 use common progression rules. Offence and reservation require resolved source mechanic profiles, matching identities and applicable legality; attack timing remains restricted where exact pinned per-level source rows are missing. Synthetic analytical cases do not independently establish reference agreement.',
       source: [{ label: 'Phase 3.3 metric-scope registry', pathOrUrl: 'calculation-engine/poe2/eligibility.ts', revision: 'Phase 3.3 in progress' }],
-      status: 'conditional', limitation: 'Unknown effects, incomplete inputs and illegal applicable build state remain ineligible. Attack timing and intrinsic sceptre Spirit are not fully available in the pinned game export.',
+      status: 'conditional', limitation: 'Unknown effects, incomplete inputs and illegal applicable build state remain ineligible. RePoE omits some PoB2-only mechanics; exact sceptre Spirit and per-level attack timing are supplemented from pinned PoB2 data while broader catalog completeness remains open.',
       tests: ['PoE2 Phase 3.2: runtime completeness remains separate from bounded evidence, exact context, and legality eligibility', 'PoE2 Phase 3.3: source profiles, scoped effects and independent candidate legality'],
     },
   ] satisfies readonly Poe2RuleRecord[]),

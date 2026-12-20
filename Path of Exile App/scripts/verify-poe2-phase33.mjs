@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const checks = [
   ['full Phase 3.2 regression', ['scripts/verify-poe2-phase32.mjs']],
@@ -10,7 +11,7 @@ const checks = [
   ['attack support speed and damage combinations', ['scripts/verify-poe2-phase33-attack-support.mjs']],
   ['melee support hit-only combinations', ['scripts/verify-poe2-phase33-melee-support.mjs']],
   ['diverse offence captures and eligibility', ['scripts/probe-poe2-phase33-diverse-offence.mjs']],
-  ['Armour Breaker timing exclusion', ['scripts/probe-poe2-phase33-armour-breaker.mjs']],
+  ['Armour Breaker attack timing capture', ['scripts/probe-poe2-phase33-armour-breaker.mjs']],
   ['Ice Nova base hit and DPS', ['scripts/probe-poe2-phase33-ice-nova.mjs']],
   ['Ice Nova level changes', ['scripts/probe-poe2-phase33-ice-nova-levels.mjs']],
   ['item-granted spell levels', ['scripts/probe-poe2-phase33-ice-nova-spell-amulet.mjs']],
@@ -25,9 +26,11 @@ const checks = [
   ['class and level domain', ['--test', 'renderer/src/features/poe2/progression-domain.test.ts']],
   ['catalog parser inventory', ['scripts/audit-poe2-phase33-catalog.mjs', '--summary']],
   ['structured item stat inventory', ['scripts/audit-poe2-structured-item-stats.mjs', '--summary']],
+  ['pinned sceptre Spirit source integrity', ['scripts/verify-poe2-sceptre-spirit.mjs']],
   ['tree parser inventory', ['scripts/audit-poe2-phase33-tree.mjs']],
   ['reservation source inventory', ['scripts/audit-poe2-phase33-reservation.mjs', '--summary']],
   ['skill source inventory', ['scripts/audit-poe2-phase33-skills.mjs', '--summary']],
+  ['measured coverage and open-gate matrix', ['scripts/audit-poe2-phase33-coverage-matrix.mjs']],
 ];
 let failed = false;
 for (const [label, args] of checks) {
@@ -38,19 +41,32 @@ for (const [label, args] of checks) {
     failed = true;
   }
 }
-// These gates require evidence beyond parser recognition and the focused captures above.
-// Keep partial development runs useful while making release checks explicitly strict.
-const openGates = [
-  'Complete structured item and passive applicability and reference coverage',
-  'Full selectable skill, support and Spirit mechanical coverage',
-  'Mixed-build coverage beyond the current two offence mechanics and limited item/passive families',
-  'Complete legality, dependency closure and comparison-context coverage',
-  'Full consumer and source correctness verification',
-];
-for (const gate of openGates) console.log(`OPEN: ${gate}`);
-console.log('PARTIAL: passing focused checks does not establish Phase 3.3 completion.');
-if (process.argv.includes('--require-complete')) {
-  console.error('FAIL Phase 3.3 completion: mandatory evidence remains open.');
+let openGates = [];
+try {
+  const matrix = JSON.parse(readFileSync(new URL('../calculation-engine/poe2/validation/phase33-coverage-matrix.json', import.meta.url), 'utf8'));
+  if (matrix.schemaVersion !== 2 || !Array.isArray(matrix.completionGateIds) ||
+      !Array.isArray(matrix.openCompletionGates))
+    throw new Error('Coverage matrix schema or open-gate inventory is invalid.');
+  const requiredGateIds = new Set(['item-and-passive-coverage', 'skill-support-spirit-coverage',
+    'mixed-build-coverage', 'legality-and-dependency-closure', 'consumer-source-correctness']);
+  const actualGateIds = new Set(matrix.completionGateIds);
+  for (const missing of [...requiredGateIds].filter(id => !actualGateIds.has(id))) {
+    throw new Error(`Coverage matrix is missing required gate evidence: ${missing}`);
+  }
+  openGates = matrix.openCompletionGates;
+  for (const gate of openGates) {
+    console.log(`OPEN: ${gate.gate}`);
+    console.log(`  Completion criterion: ${gate.completionCriterion}`);
+    if (gate.scopeNote) console.log(`  Scope note: ${gate.scopeNote}`);
+    console.log(`  Measured evidence: ${JSON.stringify(gate.evidence)}`);
+  }
+  if (!openGates.length) console.log('PASS Phase 3.3 coverage, source evidence, comparison and eligibility gates.');
+} catch (error) {
+  console.error('FAIL measured Phase 3.3 coverage matrix:', error);
+  failed = true;
+}
+if (process.argv.includes('--require-complete') && openGates.length) {
+  console.error(`FAIL Phase 3.3 completion: ${openGates.length} measured mandatory gates remain open.`);
   failed = true;
 }
 if (failed) process.exitCode = 1;

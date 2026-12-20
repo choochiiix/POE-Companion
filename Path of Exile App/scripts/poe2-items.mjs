@@ -37,6 +37,20 @@ const pobProvenance = JSON.parse(await readFile(path.join(root, 'data-sources/po
 if (pobProvenance.revision !== pobRevision || pobProvenance.version !== 'v0.26.0') {
   throw new Error('PoB2 unique source pin mismatch.');
 }
+const sceptreBaseSource = pobProvenance.files.find(entry =>
+  entry.sourcePath === 'src/Data/Bases/sceptre.lua');
+if (!sceptreBaseSource) throw new Error('Pinned PoB2 sceptre base source is missing from provenance.');
+const sceptreBaseBytes = await readFile(path.join(raw, 'pob2', sceptreBaseSource.sourcePath));
+if (hash(sceptreBaseBytes) !== sceptreBaseSource.sha256) {
+  throw new Error(`PoB2 item source digest mismatch: ${sceptreBaseSource.sourcePath}`);
+}
+const sceptreSpiritById = new Map();
+for (const match of sceptreBaseBytes.toString('utf8').matchAll(
+  /itemBases\["([^"]+)"\]\s*=\s*\{([\s\S]*?)\n\}/g,
+)) {
+  const spirit = match[2].match(/\bspirit\s*=\s*(\d+)\s*,/);
+  if (spirit) sceptreSpiritById.set(match[1], Number(spirit[1]));
+}
 const clean = value => typeof value === 'string'
   ? value.replace(/\{(?:tags|variant):[^}]+\}/gi, '').replace(/\[(?:[^\]|]+\|)?([^\]]+)\]/g, '$1').trim()
   : '';
@@ -207,6 +221,11 @@ for (const [id, source] of Object.entries(baseData)) {
     modPoolGroups: poolInfo ? [{ tags: tags.slice(), prefix: [], suffix: [], conditionalMods: poolInfo.pool.conditional_mods ?? null }] : [],
     allowedSlots, icon, flavorText: '', source: { dataset: 'RePoE base_items.json', recordId: id }, availability: 'released',
   };
+  if (itemClass.toLowerCase().includes('sceptre')) {
+    const spirit = sceptreSpiritById.get(id);
+    if (spirit === undefined) throw new Error(`Released sceptre base has no pinned Spirit value: ${id}`);
+    item.baseStats.spirit = spirit;
+  }
   item.search = [name, itemClass, category, ...tags.map(tag => itemTags.get(tag) ?? tag), ...implicit.map(line => line.text)].join(' ').toLowerCase();
   bases.push(item);
 }

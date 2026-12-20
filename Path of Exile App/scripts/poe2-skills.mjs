@@ -32,6 +32,7 @@ for (const [, id, body] of lua('Gems').matchAll(/^\t\["([^"]+)"\] = \{([\s\S]*?)
 }
 const requirements = new Map();
 const criticalChances = new Map();
+const additionalAttackTimes = new Map();
 for (const file of ['act_int', 'act_str', 'act_dex']) {
   for (const [, id, body] of lua(file).matchAll(/^skills\["([^"]+)"\] = \{([\s\S]*?)^\}/gm)) {
     const levels = body.match(/\n\tlevels = \{([\s\S]*?)\n\t\}/)?.[1] || '';
@@ -39,6 +40,8 @@ for (const file of ['act_int', 'act_str', 'act_dex']) {
       .map(([, level, value]) => [level, Number(value)])));
     criticalChances.set(id, Object.fromEntries([...levels.matchAll(/\[(\d+)\] = \{[^\n]*?critChance = ([\d.]+)/g)]
       .map(([, level, value]) => [level, Number(value)])));
+    additionalAttackTimes.set(id, Object.fromEntries([...levels.matchAll(/^\s*\[(\d+)\] = \{([^\n]*)/gm)]
+      .map(([, level, row]) => [level, Number(row.match(/\badditionalAttackTime = ([\d.]+)/)?.[1] ?? 0)])));
   }
 }
 const byIcon = new Map();
@@ -94,6 +97,7 @@ function normalizeSkill(id) {
           baseCritChance: criticalChances.get(id)?.[level],
           damageMultiplier: setLevel.damage_multiplier ?? set.static?.damage_multiplier,
           attackSpeedModifier: skillLevel.attack_speed_multiplier ?? row.static?.attack_speed_multiplier,
+          additionalAttackTime: additionalAttackTimes.get(id)?.[level],
           reservations: skillLevel.reservations ?? row.static?.reservations,
           costs: Object.fromEntries(Object.entries(skillLevel.costs ?? {}).filter(([, value]) => typeof value === 'number')),
           statLines: statLines(setLevel),

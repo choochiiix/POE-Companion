@@ -45,7 +45,13 @@ speed factor and 20% increased attack speed apply separately to the 1.55/s weapo
 reference gives 1.302/s; the former additive implementation gave 1.395/s. The engine now applies the
 factors independently. The strict attack/support verifier checks 60 values, including this case.
 
-The separate phase33-spirit-reservation and phase33-spirit-diverse captures cover selected persistent configurations. Exact selected stat sets and known reservation values are required. Unknown or non-neutral support cost interactions remain unresolved where applicability is unverified. The phase33-diverse-offence capture explores additional spell and attack cases; unsupported timing and conversion remain excluded from eligible full DPS. The seeded phase33-mixed-v4 verifier checks 360 values and eligibility across 30 builds, but its two offence mechanics and limited item/passive families do not establish complete differential coverage. Inventory scripts report source/profile coverage rather than legal-build eligibility. Generalized equipment/passive and skill coverage remain open. Use --require-complete to require the completion gates.
+The separate phase33-spirit-reservation and phase33-spirit-diverse captures cover selected persistent configurations. Exact selected stat sets and known reservation values are required. Unknown or non-neutral support cost interactions remain unresolved where applicability is unverified. Pinned additional-attack-time data now lets the Armour Breaker capture match rate and total DPS, while missing timing rows and multistrike delivery remain excluded. The seeded phase33-mixed-v4 verifier checks 360 values and eligibility across 30 builds, but its two offence mechanics and limited item/passive families do not establish complete differential coverage. Inventory scripts report source/profile coverage rather than legal-build eligibility. Generalized equipment/passive and skill coverage remain open. The strict `--require-complete` path regenerates the coverage matrix, prints measured open-gate evidence, and exits nonzero while any mandatory gate remains open.
+
+Generate the machine-readable Phase 3.3 family inventory and remaining-gap matrix with
+`node --experimental-strip-types scripts/audit-poe2-phase33-coverage-matrix.mjs`. It combines
+the item, tree, and skill audits with pinned sceptre-base and local Spirit counts. The matrix
+separates recognized source records from applicability, numerical comparison, and legality
+evidence. It does not close the strict completion gates.
 
 Two additional exploration cases in `reference-driven/phase33-hit-inputs.json` and
 `phase33-hit-candidate.json` use real Whirling Assault levels 1 and 2 with a Wrapped
@@ -146,17 +152,16 @@ See [passive capture](reference-driven/phase33-passive-hybrid-candidate.json) an
 Run `node --experimental-strip-types scripts/verify-poe2-phase33-passive-hybrid.mjs` and
 `node --experimental-strip-types scripts/verify-poe2-phase33-skill-support.mjs` from the app directory.
 
-Catalog inventories are reproducible with the `audit-poe2-phase33-skills.mjs`,
-`audit-poe2-phase33-tree.mjs` and `audit-poe2-structured-item-stats.mjs` scripts.
-The item audit classifies 3,108 modifiers and 911 distinct stat IDs, including 427
-global-mapped and 2,294 unresolved records. The tree text audit recognizes 1,278 of
-6,443 lines across 4,881 stat-bearing nodes. The skill audit counts 801 hit-clean
-profiles with source fields across 18 gems and 82 DPS-clean profiles with source fields
-across three gems. These are gem/definition/stat-set/level inventory profiles assuming
-one weapon, and do not establish legal builds or numeric agreement. The support audit
-finds 16 fully reviewed definitions among 816 and 21 gems with explicit Spirit
-values among 49 selectable Spirit gems. Source-line review and explicit reservation
-values alone do not establish compatibility or legal reservation.
-Missing additional attack time in the pinned export prevents general attack DPS
-verification. Intrinsic sceptre Spirit is absent from the pinned item export.
-Unsupported mechanics, unresolved source lines and incomplete legality remain gated.
+Catalog inventory counts and family gaps are retained in
+[`phase33-coverage-matrix.json`](phase33-coverage-matrix.json), generated with
+`node --experimental-strip-types scripts/audit-poe2-phase33-coverage-matrix.mjs`.
+The current item-domain audit classifies 3,108 modifiers and 911 distinct stat IDs,
+including 345 global-mapped, 494 unresolved, 275 local-context, 79 mixed-context,
+78 skill-level-context, 36 attack-range, six local-weapon and six bow-skill records.
+The tree text audit recognizes 1,278 of 6,443 lines across 4,881 stat-bearing nodes.
+The skill audit finds 18 active gems with hit-clean profiles, four with DPS-clean
+profiles, 14 fully reviewed supports, and 21 Spirit gems with explicit reservation
+values. These are inventory profiles, not proof of end-to-end applicability or numeric
+agreement. The pinned PoB2 data supplements per-level attack timing and intrinsic
+Spirit for all 16 released sceptres. Unknown source rows, unreviewed support mechanics,
+and incomplete legality remain gated.
