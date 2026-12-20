@@ -1,5 +1,12 @@
 # Calculation consumer audit
 
+## Current consumer verification
+
+The supported Doctor fixture uses a legal ring candidate, canonical evaluation, and the existing constraint checks. The integrated check records 8.544375 to 25.633125 hit DPS, 3,068 Life and 75% elemental resistances. Illegal and unknown variants are blocked, and an unchanged candidate fails the improvement objective. The isolated Doctor UI reports approved candidates and the Rare Editor preview preserves the working build.
+
+The strict workflow runner executes workspace, build flow, vault, cards, PoB workflow, transfer, semantic roundtrip, import diagnostics, Build Intelligence and consumer browser checks. The shared evaluation and legality tests exercise negative and contextual cases. Earlier sections below describe prior reviews.
+
+
 ## Rule-family review
 
 The isolated workspace, build flow, vault, item cards, PoB workflow, transfer,

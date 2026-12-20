@@ -117,7 +117,8 @@ function passiveLegality(build: Build, data: Poe2CalculationData, result: Poe2Ca
   const errors = validateTreeSnapshot(snapshot, indexTree(tree, className), startIds,
     classRow.treeIndex, ascendancyId(tree, className, ascendancy));
   if (errors.length) return 'illegal';
-  if (result.diagnostics.some(row => row.sourceId.startsWith('passive:'))) return 'unknown';
+  // Allocation legality is established by the tree and budgets above. Effect
+  // resolution is checked separately by the metric's runtime validity.
   return 'verified';
 }
 
@@ -132,7 +133,7 @@ function skillLegality(
   const groups = records(build.poe2Skills);
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
   const selected = requestedGroup ? [requestedGroup] : groups.filter(group => group.selected === true &&
-    (group.weaponSet === undefined || group.weaponSet === activeSet));
+    (group.weaponSet ?? 1) === activeSet);
   if (selected.length !== 1) return selected.length ? 'illegal' : 'unknown';
   const group = selected[0]!;
   if (group.enabled === false) return 'illegal';
@@ -243,7 +244,8 @@ function reservationLegality(
       result.validity['reservation.remaining']?.status !== 'verified') return 'unknown';
   if (result.reservation.groups.some(group => group.cost === null)) return 'unknown';
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
-  const activeGroups = records(build.poe2Skills).filter(group => (group.weaponSet ?? 1) === activeSet);
+  const groups = records(build.poe2Skills);
+  const activeGroups = groups.filter(group => (group.weaponSet ?? 1) === activeSet);
   const enabledGroups = activeGroups.filter(group => group.enabled !== false);
   const gems = records(object(data.skills)?.gems);
   let unknown = false;
@@ -256,7 +258,7 @@ function reservationLegality(
       records(definition.statSets).some(set => records(set.levels).some(level =>
         object(level.reservations)?.spirit !== undefined)));
     if (!persistent) continue;
-    const groupId = typeof group.groupId === 'string' ? group.groupId : String(activeGroups.indexOf(group));
+    const groupId = typeof group.groupId === 'string' ? group.groupId : String(groups.indexOf(group));
     if (!result.reservation.groups.some(row => row.skillId === skillId &&
       typeof group.level === 'number' && row.level >= group.level &&
       row.sourceId === `skill-group:${groupId}` && row.cost !== null)) {

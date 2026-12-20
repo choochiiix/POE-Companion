@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { globalItemStat, parsePoe2StatLine, poe2GemLevelStatScopes } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { globalItemStat, parsePoe2StatLine, poe2GemLevelStatScopes, resolvedLocalItemStat } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { mapScopedStatLine } from '../calculation-engine/poe2/scoped-stat-lines.ts';
+import { deferredPassiveFamily } from '../calculation-engine/poe2/passive-stat-lines.ts';
+import { mapAddedDamageStats } from '../calculation-engine/poe2/added-damage-mapping.ts';
+import { contextualItemStat } from '../calculation-engine/poe2/item-stat-mapping.ts';
 import { createFamilyInventory, modifierShape } from './poe2-phase33-evidence.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../renderer/public/poe2/' + name, import.meta.url), 'utf8'));
@@ -43,41 +47,75 @@ function add(row) {
     problems.push('Invalid source roll bounds');
   if (/^unreviewed/.test(row.disposition)) problems.push('Unmapped source semantics');
   familyInventory.add(row.statId !== undefined
-    ? ['item', row.statId, row.domain, row.disposition, row.mapping ?? null]
-    : ['tree', row.disposition, row.text?.replace(/[-+]?\d+(?:\.\d+)?/g, '#') ?? 'mastery',
-      row.effects?.map(modifierShape) ?? []], row.id, problems);
+    ? row.mapping ? ['item', row.disposition, row.mapping]
+      : ['item', row.disposition, row.statId]
+    : row.effects?.length ? ['tree', row.disposition, row.effects.map(modifierShape)]
+      : ['tree', row.disposition, row.text?.replace(/[-+]?\d+(?:\.\d+)?/g, '#') ?? 'mastery'], row.id, problems);
   components.push(row);
+}
+const basesByMod = new Map();
+for (const base of items.bases) for (const id of base.modPool ?? []) {
+  const bases = basesByMod.get(id) ?? [];
+  bases.push(base);
+  basesByMod.set(id, bases);
+}
+function localContext(id, mod) {
+  return (basesByMod.get(mod.id) ?? []).some(base => {
+    const stats = base.baseStats ?? {};
+    const pools = {};
+    for (const [source, target] of [['armour','armour'], ['evasion','evasion'],
+      ['energy_shield','energyShield'], ['spirit','spirit']])
+      if (Number.isFinite(stats[source])) pools[target] = stats[source];
+    if (Number.isFinite(stats.physical_damage_reduction_rating))
+      pools.armour = stats.physical_damage_reduction_rating;
+    if (Number.isFinite(stats.evasion_rating)) pools.evasion = stats.evasion_rating;
+    return resolvedLocalItemStat(id, Number(stats.physical_damage_min) > 0, pools);
+  });
 }
 for (const mod of items.mods) {
   for (const [componentIndex, stat] of (mod.stats ?? []).entries()) {
     const id = stat.id;
     const mapping = globalItemStat(id);
-    const disposition = mapping ? 'supported-global-context' :
+    const contextual = contextualItemStat(id);
+    const pairs = mapAddedDamageStats((mod.stats ?? []).map(s => ({ id: s.id, value: s.min })), mod.id);
+    const paired = pairs.consumed.includes(componentIndex);
+    const disposition = mod.domain !== 'item' && !(mod.domain === 'misc' && mod.id.startsWith('Jewel'))
+      ? mod.domain === 'flask' ? 'deferred-flask-domain' : 'outside-character-domain'
+      : mapping ? 'supported-global-context' : contextual ? 'supported-scoped-context' :
       Object.hasOwn(poe2GemLevelStatScopes, id) ? 'supported-gem-context' :
       id === 'local_critical_strike_multiplier_+' ? 'supported-local-critical-main-hand-context' :
       id === 'damage_+%_with_bow_skills' ? 'supported-bow-context' :
-      /^attack_(minimum|maximum)_added_(physical|fire|cold|lightning|chaos)_damage$/.test(id) ? 'supported-attack-pair-context' :
-      /^local_(?:base_physical_damage_reduction_rating|base_evasion_rating|energy_shield|spirit_\+%|(?:armour|evasion_rating|physical_damage_reduction_rating|energy_shield)_\+%|(?:armour|evasion|energy_shield)(?:_and_(?:armour|evasion|energy_shield|stun_threshold))+_\+%|(?:minimum|maximum)_added_(?:physical|fire|cold|lightning|chaos)_damage|(?:physical|fire|cold|lightning|chaos)_damage_\+%|attack_speed_\+%|critical_strike_chance_\+%|accuracy_rating(?:_\+%)?)$/.test(id) ? 'supported-local-context' :
+      paired ? 'supported-added-pair-context' :
+      localContext(id, mod) ? 'supported-local-context' :
       /^stun_threshold_\+(?:%)?$/.test(id) ? 'deferred-stun-threshold' :
       /^(?:map_|heist_|sanctum_|expedition_|delirium_|ritual_|abyss_)/.test(id) ? 'outside-character-domain' :
       /^(?:allies_in_presence_|nearby_allies_)/.test(id) ? 'other-actor' :
       itemExclusion(id) ??
       'unreviewed';
     add({ modifierId: mod.id, statId: id, componentIndex, min: stat.min, max: stat.max,
-      domain: mod.domain, tags: mod.tags, disposition, ...(mapping ? { mapping } : {}) });
+      domain: mod.domain, tags: mod.tags, disposition,
+      ...((disposition.startsWith('supported-') && (mapping || contextual)) ? { mapping: mapping ?? contextual } : {}) });
   }
 }
 for (const [id, node] of Object.entries(tree.nodes)) {
   for (const [index, text] of (node.stats ?? []).entries()) {
     const effects = parsePoe2StatLine(text, id + ':' + index);
+    const scoped = effects.length ? undefined : [
+      { skillId: 'audit', kind: 'attack', weaponClass: 'Bow', melee: true, projectile: true, attackArea: true, weaponHands: 2, meleeWeapon: true },
+      ...['Spear','Sword','Dagger','Crossbow','Axe','Mace','Flail','Claw','Warstaff','Staff','Wand'].map(weaponClass =>
+        ({ skillId: 'audit', kind: 'attack', weaponClass, melee: true, projectile: true, attackArea: true, weaponHands: 1, meleeWeapon: true })),
+      { skillId: 'audit', kind: 'spell' },
+    ].map(context => mapScopedStatLine(text, id + ':' + index, context)).find(result => result?.length);
     add({ nodeId: id, line: index, text, disposition: node.isGenericAttribute ?
-      'supported-attribute-choice-context' : effects.length ? 'supported-text-context' : treeExclusion(text) ?? 'unreviewed-tree-line',
-      ...(effects.length ? { effects } : {}) });
+      'supported-attribute-choice-context' : effects.length ? 'supported-text-context' : scoped?.length ? 'supported-scoped-context' :
+      deferredPassiveFamily(text) ? 'deferred-' + deferredPassiveFamily(text) :
+      (treeExclusion(text)?.startsWith('supported-') ? 'unreviewed-tree-line' : treeExclusion(text)) ?? 'unreviewed-tree-line',
+      ...(effects.length ? { effects } : scoped?.length ? { effects: scoped } : {}) });
   }
   if (node.isMastery) add({ nodeId: id, disposition: 'missing-mastery-effect-data' });
 }
 console.log(JSON.stringify({ schemaVersion: 1, counts,
   ...(process.argv.includes('--families') ? { familyInventory: familyInventory.result() } : {}),
-  limitations: ['Context categories require actual item, roll, scope and selected skill checks. Local identity patterns are inventory candidates. Unreviewed records remain open.',
+  limitations: ['Context categories require actual item, roll, scope and selected skill checks. Local classification requires a matching pooled base; selected equipment must still be verified. Unreviewed records remain open.',
     'Tree text recognition does not establish numerical correctness or selected variant effects.'],
   ...(!process.argv.includes('--summary') && !process.argv.includes('--families') ? { components } : {}) }, null, 2));

@@ -1,5 +1,12 @@
 # Current handoff — December 20, 2026
 
+## Current Phase 3.3 handoff
+
+The independent engine now resolves additional scoped passives, local properties, source-selected attack and spell profiles, support effects and Spirit-to-life reservation. The Doctor has a verified positive legal candidate and blocked negative cases. The strict result and remaining source gaps are recorded in the [current family matrix](../calculation-engine/poe2/validation/phase33-rule-family-coverage.json).
+
+Phase 4 general optimization remains open. Use the [canonical input contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md) for bounded previews. Preserve saved data, source identities and the independent calculation boundary. Earlier sections below describe prior reviews.
+
+
 ## Rule-family review
 
 Phase 3.3 remains open. The shared item stat and scoped passive translators now

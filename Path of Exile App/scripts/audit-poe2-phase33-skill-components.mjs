@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { qualityOutsideHitAndReservation, reviewedSupportLine, skillMechanicProfile } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { qualityOutsideHitAndReservation } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { resolveSupportEffect } from '../renderer/src/features/poe2/support-effects.ts';
+import { resolveSupportDamageEffect } from '../renderer/src/features/poe2/support-damage-effects.ts';
+import { activeSpellDamage } from '../renderer/src/features/poe2/active-spell-damage.ts';
+import { independentActiveHitEffects } from '../renderer/src/features/poe2/active-mechanic-profile.ts';
 import { createFamilyInventory } from './poe2-phase33-evidence.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('../renderer/public/poe2/skills/data.json', import.meta.url), 'utf8'));
@@ -29,8 +33,6 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
       for (const level of set.levels ?? []) {
         const identity = [gem.id, definition.id, set.id, level.level];
         const kind = definition.types?.includes('Attack') ? 'attack' : 'spell';
-        const profile = gem.gemType === 'active'
-          ? skillMechanicProfile(definition, set, level, level.level, kind, true) : undefined;
         for (const [section, lines] of [
           ['static', set.staticLines], ['level', level.statLines],
           ['quality', set.qualityLines], ['alternate-quality', set.alternateQualityLines],
@@ -39,6 +41,12 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
             const ids = line.sourceIds ?? [];
             let disposition = 'unreviewed';
             if (!ids.length) disposition = 'missing-source-identity';
+            else if (gem.gemType === 'active' && independentActiveHitEffects(ids))
+              disposition = 'outside-hit-magnitude';
+            else if (gem.gemType === 'active' && kind === 'attack' &&
+                section !== 'quality' && section !== 'alternate-quality' && ids.length === 1 &&
+                ids[0] === 'global_always_hit' && line.valuesById?.global_always_hit === 1)
+              disposition = 'supported-attack-accuracy-context';
             else if (section === 'alternate-quality') disposition = 'alternate-quality-unresolved';
             else if (ids.every(id => /^(?:.*_to_convert_to_|.*_damage_%_to_gain_as_|.*_damage_%_to_convert_to_)/.test(id)))
               disposition = 'deferred-conversion-candidate';
@@ -46,10 +54,16 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
               disposition = 'delivery-context';
             else if (section === 'quality' && qualityOutsideHitAndReservation({ qualityLines: [line] }))
               disposition = 'quality-outside-hit-and-reservation';
-            else if (section !== 'quality' && gem.gemType === 'support' && reviewedSupportLine(line))
-              disposition = 'reviewed-support-line';
-            else if (section !== 'quality' && profile && !profile.hitReasons.length)
-              disposition = 'profile-hit-context';
+            else if (section !== 'quality' && gem.gemType === 'support') {
+              const mapped = resolveSupportEffect(line, gem.id) ??
+                resolveSupportDamageEffect(line, gem.id, definition.types ?? []);
+              disposition = mapped?.length ? 'supported-support-context' : 'unreviewed-support';
+            } else if (section === 'level' && gem.gemType === 'active' && kind === 'spell' &&
+                ids.every(id => /^spell_(?:minimum|maximum)_base_(?:physical|fire|cold|lightning|chaos)_damage$/.test(id))) {
+              const resolved = activeSpellDamage(level);
+              disposition = !resolved.issues.length && Object.keys(resolved.damage).length
+                ? 'supported-spell-level-context' : 'missing-spell-range';
+            }
             add([...identity, section, index], disposition, { gemType: gem.gemType, sourceIds: ids,
               text: line.text, valuesById: line.valuesById });
           }
@@ -62,7 +76,7 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
 }
 console.log(JSON.stringify({ schemaVersion: 1, counts,
   ...(process.argv.includes('--families') ? { familyInventory: families.result() } : {}),
-  limitations: ['Profile context does not prove each line independently applies.',
+  limitations: ['Mappings require selected skill, delivery and source context; unresolved lines remain open.',
     'Absent Spirit cost may mean a non-reserving skill or missing source data.',
     'Quality and alternate quality require separate applicability and numerical evidence.'],
   ...(!summary && !process.argv.includes('--families') ? { components } : {}) }, null, 2));

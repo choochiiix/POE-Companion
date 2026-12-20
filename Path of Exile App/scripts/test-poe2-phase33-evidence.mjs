@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkDispositionInventory, checkNumericEvidence, createFamilyInventory, modifierShape } from './poe2-phase33-evidence.mjs';
+import { checkConsumerEvidence, checkDispositionInventory, checkNumericEvidence, createFamilyInventory, modifierShape } from './poe2-phase33-evidence.mjs';
 
 test('family inventory retains occurrence counts and failures across repeated values', () => {
   const inventory = createFamilyInventory();
@@ -36,4 +36,20 @@ test('numeric coverage requires eligible matching values for every family', () =
     assert.ok(checkNumericEvidence(['life'], [{ ...row, ...change }]).problems.length);
   }
   assert.ok(checkNumericEvidence(['life', 'spirit'], [row]).problems.length);
+});
+
+test('consumer coverage rejects missing and unsuccessful production assertions', () => {
+  const row = { consumer: 'doctor', caseId: 'positive', source: 'evaluateBuild', assertion: 'objective met', passed: true };
+  assert.deepEqual(checkConsumerEvidence(['doctor'], [row]).problems, []);
+  assert.ok(checkConsumerEvidence(['doctor', 'vault'], [row]).problems.length);
+  for (const change of [{ passed: false }, { assertion: '' }, { source: '' }])
+    assert.ok(checkConsumerEvidence(['doctor'], [{ ...row, ...change }]).problems.length);
+});
+
+test('excluded effects require explicit safety proof and cannot mask in-scope gaps', () => {
+  const row = { id: 'x', status: 'not-applicable', metric: 'offence.dps', provenance: 'source:x',
+    reason: 'different weapon', safetyTest: 'weapon-mismatch', inScopeUnresolved: false };
+  assert.deepEqual(checkDispositionInventory(['x'], [row]).problems, []);
+  assert.ok(checkDispositionInventory(['x'], [{ ...row, inScopeUnresolved: true }]).problems.length);
+  assert.ok(checkDispositionInventory(['x'], [{ ...row, safetyTest: '' }]).problems.length);
 });

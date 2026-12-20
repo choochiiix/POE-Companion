@@ -1,5 +1,6 @@
 import type { Poe2DamageRange, Poe2DamageType, Poe2Modifier, Poe2Pool } from './model.ts';
 import { poe2DamageTypes } from './model.ts';
+import { mapLocalAddedDamageStats } from './added-damage-mapping.ts';
 
 export type Poe2EquipmentSlot = 'main-hand' | 'off-hand' | string;
 
@@ -63,16 +64,24 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
   }
   const qualityScale = 1 + (input.quality ?? 0) / 100;
   const diagnostics: string[] = [];
-  const modifiers = [...(input.modifiers ?? [])].filter(modifier => modifier.scope !== 'global');
+  const modifiers = [...(input.modifiers ?? [])];
   const damageAdds: Partial<Record<Poe2DamageType, { min: number; max: number }>> = {};
   const lineRows = [...(input.implicit ?? []), ...(input.explicit ?? [])];
   for (const [index, line] of lineRows.entries()) {
-    for (const stat of line.stats ?? []) {
-      const damageAdd = stat.id.match(/^local_(minimum|maximum)_added_(physical|fire|cold|lightning|chaos)_damage$/);
-      if (damageAdd) {
-        const type = damageAdd[2] as Poe2DamageType;
+    const stats = line.stats ?? [];
+    const added = mapLocalAddedDamageStats(stats);
+    for (const type of poe2DamageTypes) {
+      const range = added.ranges[type];
+      if (range) {
         const bounds = damageAdds[type] ??= { min: 0, max: 0 };
-        bounds[damageAdd[1] === 'minimum' ? 'min' : 'max'] += stat.value;
+        bounds.min += range.min;
+        bounds.max += range.max;
+      }
+    }
+    for (const [statIndex, stat] of stats.entries()) {
+      if (added.consumed.includes(statIndex)) continue;
+      if (!Number.isFinite(stat.value)) {
+        diagnostics.push(`${sourceId(line, index)}: invalid item stat ${stat.id}`);
         continue;
       }
       const combinedDefence = stat.id.match(/^local_(armour|evasion|energy_shield)(?:_and_(armour|evasion|energy_shield|stun_threshold))+(?:_rating)?_\+%$/);
@@ -81,7 +90,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
         for (const name of new Set(names)) {
           const pool = (name === 'energy_shield' ? 'energyShield' : name) as Poe2Pool;
           if (finite(input.baseStats?.[pool]) === undefined) continue;
-          modifiers.push({ id: `${sourceId(line, index)}:${stat.id}:${pool}`, stat: pool,
+          modifiers.push({ id: `${sourceId(line, index)}:${stat.id}:${index}:${pool}`, stat: pool,
             kind: 'INC', value: stat.value, scope: 'local' });
         }
         if (stat.id.includes('stun_threshold')) diagnostics.push(`${sourceId(line, index)}: unsupported stun threshold`);
@@ -92,7 +101,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
         diagnostics.push(`${sourceId(line, index)}: unsupported item stat ${stat.id}`);
         continue;
       }
-      modifiers.push({ id: `${sourceId(line, index)}:${stat.id}:${index}`, stat: mapped.stat,
+      modifiers.push({ id: `${sourceId(line, index)}:${stat.id}:${index}:${statIndex}`, stat: mapped.stat,
         kind: mapped.kind, value: stat.value, scope: mapped.global ? 'global' : 'local' });
     }
     if (!(line.stats?.length) && line.text.trim()) {
@@ -179,10 +188,16 @@ function mapStatId(id: string): { stat: Poe2Modifier['stat']; kind: Poe2Modifier
     'local_physical_damage_+%': { stat: 'physicalDamage', kind: 'INC' },
     'local_attack_speed_+%': { stat: 'attackSpeed', kind: 'INC' },
     'local_armour_+%': { stat: 'armour', kind: 'INC' },
+    'local_physical_damage_reduction_rating_+%': { stat: 'armour', kind: 'INC' },
+    local_base_physical_damage_reduction_rating: { stat: 'armour', kind: 'BASE' },
+    local_base_evasion_rating: { stat: 'evasion', kind: 'BASE' },
+    local_energy_shield: { stat: 'energyShield', kind: 'BASE' },
     'local_evasion_rating_+%': { stat: 'evasion', kind: 'INC' },
     'local_energy_shield_+%': { stat: 'energyShield', kind: 'INC' },
     'local_ward_+%': { stat: 'ward', kind: 'INC' },
     'local_spirit_+%': { stat: 'spirit', kind: 'INC' },
+    'base_spirit': { stat: 'spirit', kind: 'BASE', global: true },
+    'spirit_+%': { stat: 'spirit', kind: 'INC', global: true },
     'local_accuracy_rating_+%': { stat: 'accuracy', kind: 'INC' },
     local_accuracy_rating: { stat: 'accuracy', kind: 'BASE' },
     'local_critical_strike_chance_+%': { stat: 'critChance', kind: 'INC' },

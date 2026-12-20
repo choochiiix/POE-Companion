@@ -1,5 +1,14 @@
 # PoE2 Phase 3 calculation guide
 
+## Current Phase 3.3 implementation
+
+The [current family matrix](validation/phase33-rule-family-coverage.json) measures source dispositions and executable rule evidence. The strict completion decision remains open. The production path resolves selected skill definitions and exact level rows, local and global equipment properties, scoped tree effects, support applicability and Spirit-to-life reservation. Hit-only and whole-DPS capability are separate. Source capabilities alone do not establish legal build eligibility.
+
+The active profile uses complete source effects to distinguish independent hit quantities from delivery and conditional mechanics. Explicit cannot-be-evaded attack flags bypass target Evasion for that attack. Passive effects outside the modeled domain retain scoped diagnostics. The melee support regression follows the selected hit's delivery; the mixed v6-02 Archmage case remains blocked for unresolved persistent offence while its reservation can be known.
+
+Run `node --experimental-strip-types scripts/verify-poe2-phase33.mjs --require-complete` from the app directory. The new mixed numerical report and historical reports are separate. The [Phase 4 contract](validation/PHASE4-READINESS.md) defines canonical evaluation and exclusions. Earlier sections below describe prior reviews.
+
+
 ## Rule-family review
 
 Global item stat translation now shares `item-stat-mapping.ts` and

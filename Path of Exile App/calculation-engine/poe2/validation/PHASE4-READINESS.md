@@ -1,5 +1,32 @@
 # Phase 4 calculation input contract
 
+## Current Phase 3.3 decision
+
+General Phase 4 optimization remains **not ready**. The strict verifier retains the five mandatory gates. Item/passive and skill/support/Spirit source coverage remain open. The generated [current matrix](phase33-rule-family-coverage.json) records the actual outcomes and unresolved examples. Earlier sections below are historical.
+
+The supported input contract uses `evaluateBuild`, `evaluateBuildMetricEligibility` and `comparisonGate`. Evaluate each candidate independently with the same objective and applicable encounter context. Preserve actual source IDs and rolls, class and level, campaign rewards, allocated tree and attribute choices, active weapon set, selected skill definition/stat set/part/level/quality, linked supports and persistent groups. A normalized engine result alone cannot establish legality.
+
+Eligible objectives are the individually verified attributes, pools, resistances, ratings, directional hit chance, supported hit/critical/rate/DPS and Spirit capacity/reservation metrics. Eligibility is metric-specific. Attack accuracy requires target Evasion unless the selected source explicitly cannot be evaded. Incoming hit chance requires enemy Accuracy. Incoming landed damage requires applicable hit and resistance inputs. Unsupported conversion, penetration, routing, ailments, recovery, minions, triggers, complex delivery, conditions and persistent offensive buffs remain gated where material. Atziri's Communion converts Spirit reservation to a life reservation, which must be known and validated. Unknown values cannot authorize a candidate.
+
+The [Phase 3 guide](../PHASE3.md) and [consumer audit](CONSUMER-AUDIT.md) describe implementation and evidence. Source profile counts describe capabilities under their stated assumptions, not legal build counts. The independent TypeScript engine remains the sole production calculator.
+
+## Bounded candidate contract
+
+| Candidate change | Required context and eligible objectives |
+| --- | --- |
+| Equipment or rolls | Exact base, item quality and rolled/local state, slot and weapon set, requirements and applicable scope. Evaluate verified pools, ratings, resistances and supported offence. |
+| Passives | Connected allocation, class/variant and attribute choices, active weapon-set allocation and selected skill/weapon scope. Evaluate verified attributes, pools, resistances and scoped offence. |
+| Skill level or quality | Exact selected grant, stat set, part, level and quality, weapon and timing data. Evaluate supported hit, critical and rate metrics. Whole DPS also requires resolved delivery. |
+| Linked support | Selected level, quality, compatibility, duplicate and requirement checks, source effect scope and active group. Evaluate supported metrics and reservation independently. |
+| Persistent group | Enabled state, active set, source cost, support conversion and life/Spirit availability. Evaluate capacity, used and remaining reservation where verified. |
+| Encounter | Explicit campaign state and matching objective-specific enemy inputs. Attack hit chance needs target Evasion unless always-hit applies. Damage needs relevant target resistances. Incoming chance needs enemy Accuracy. |
+
+Use `evaluateBuildMetricEligibility` for each objective and `comparisonGate`
+for candidate pairs. Preserve diagnostic reasons and reject illegal, unknown or
+unsupported objectives. Known intermediate values do not authorize whole DPS.
+The [final review](PHASE33-FINAL-REVIEW.md) records open coverage and verification.
+
+
 ## Rule-family completion review
 
 Phase 4 general optimization remains **not ready**. The strict verifier reports

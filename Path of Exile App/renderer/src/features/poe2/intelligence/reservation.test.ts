@@ -27,14 +27,14 @@ test('a generic support cost percentage is not assumed to scale Spirit', () => {
    { primary: true, types: ['Spell'], statSets: [{ levels: [{ level: 1, reservations: { spirit: 30 } }] }] },
   ] },
   { id: 'support', kind: 'support', name: 'Support', grantIds: [], skillDefinitions: [
-   { supportRules: { allowedTypes: ['Spell'], excludedTypes: [], costMultiplier: 120 },
+   { supportRules: { allowedTypes: ['Spell'], excludedTypes: null, addedTypes: null, costMultiplier: 120 },
     statSets: [{ levels: [{ level: 1, statLines: [] }] }] },
   ] },
  ] } as unknown as SkillsSnapshot;
  const value = reservation({ poe2Skills: [{ skillId: 'aura', level: 1, quality: 0, supports: ['support'],
   supportMetadata: { support: { level: 1, quality: 0 } } }] }, catalog);
- assert.equal(value.used, null);
- assert.ok(value.unknown.some(reason => reason.includes('cost multiplier applicability')));
+ assert.equal(value.used, 30);
+ assert.deepEqual(value.unknown, []);
 });
 test('reports missing reservation data and linked multipliers conservatively', () => {
  const value = reservation({ poe2Skills: [{ skillId: 'b', level: 1 }, { skillId: 'a', level: 1, supports: ['support'] }] }, data);
