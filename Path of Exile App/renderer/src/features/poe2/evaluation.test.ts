@@ -32,7 +32,7 @@ test('mapped item diagnostics follow source identity across equipment changes', 
   assert.ok(sourceOnly.input.sources.find(row => row.id === 'pob-source'));
 });
 
-test('mapped skill part notes defer to current group validation while source-only variants remain', () => {
+test('mapped skill part notes reconcile only against the current resolved part identity', () => {
   const issues = [
     { domain: 'skills', path: '/skills/1', sourceId: 'pob-3',
       status: 'unsupported', message: 'Gem part 2 is stored only', affectsCalculation: true },
@@ -40,13 +40,29 @@ test('mapped skill part notes defer to current group validation while source-onl
       status: 'unsupported', message: 'Gem active gem variant remains source-only', affectsCalculation: true },
   ];
   const result = evaluateBuild({ className: 'Warrior', level: 10,
-    poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 2 }],
+    poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 2, level: 1 }],
     pobSource: { report: { issues, counts: {} } } }, data);
   assert.deepEqual(result.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issues[1].message]);
+  const wrongPart = evaluateBuild({ className: 'Warrior', level: 10,
+    poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 1, level: 1 }],
+    pobSource: { report: { issues: [issues[0]], counts: {} } } }, data);
+  assert.deepEqual(wrongPart.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issues[0].message]);
+  const unresolvedSet = evaluateBuild({ className: 'Warrior', level: 10,
+    poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 2, statSetId: 'missing', level: 1 }],
+    pobSource: { report: { issues: [issues[0]], counts: {} } } }, data);
+  assert.deepEqual(unresolvedSet.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issues[0].message]);
 });
 
 const data = {
   characters: { classes: [{ name: 'Warrior', ascendancies: [], baseStats: { life: 16, mana: 30, strength: 12, dexterity: 7, intelligence: 7 } }] },
+  skills: { gems: [
+    { id: 'Gem', kind: 'active', skillDefinitions: [{ id: 'gem-definition', primary: true, statSets: [
+      { id: 'gem-part-1', levels: [{ level: 1 }] }, { id: 'gem-part-2', levels: [{ level: 1 }] },
+    ] }] },
+    { id: 'Support', kind: 'support', skillDefinitions: [{ id: 'support-definition', supportRules: {}, statSets: [
+      { id: 'support-set', levels: [{ level: 1 }, { level: 2 }] },
+    ] }] },
+  ] },
 };
 
 test('mapped support notes follow their original group and preserve incomplete current metadata', () => {
@@ -55,12 +71,25 @@ test('mapped support notes follow their original group and preserve incomplete c
   const base = { className: 'Warrior', level: 10, pobSource: { report: { issues: [issue], counts: {} } } };
   const removed = evaluateBuild({ ...base, poe2Skills: [] }, data);
   assert.equal(removed.input.sources.find(row => row.id === 'pob-source'), undefined);
-  const current = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem',
+  const current = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 1, level: 1,
     supports: ['Support'], supportMetadata: { Support: { level: 1, quality: 10 } } }] }, data);
   assert.deepEqual(current.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issue.message]);
-  const resolved = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem',
-    supports: ['Support'], supportMetadata: { Support: { level: 1, quality: 0 } } }] }, data);
+  const resolved = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 1,
+    level: 1, supports: ['Support'], supportMetadata: { Support: { level: 1, quality: 0, statSetId: 'support-set' } } }] }, data);
   assert.equal(resolved.input.sources.find(row => row.id === 'pob-source'), undefined);
+  const staleDefinition = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 1,
+    level: 1, supports: ['Support'], supportMetadata: { Support: { level: 3, quality: 0, statSetId: 'missing' } } }] }, data);
+  assert.deepEqual(staleDefinition.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issue.message]);
+  const unverified = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 1,
+    level: 1, supports: ['Support'], supportMetadata: { Support: {
+      level: 1, quality: 0, statSetId: 'support-set', verified: false,
+    } } }] }, data);
+  assert.deepEqual(unverified.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issue.message]);
+  const disabled = evaluateBuild({ ...base, poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 1,
+    level: 1, supports: ['Support'], supportMetadata: { Support: {
+      enabled: false, level: 99, quality: 20, statSetId: 'missing', verified: false,
+    } } }] }, data);
+  assert.equal(disabled.input.sources.find(row => row.id === 'pob-source'), undefined);
 });
 
 test('legacy unsupported import issues without an explicit calculation flag remain blockers', () => {

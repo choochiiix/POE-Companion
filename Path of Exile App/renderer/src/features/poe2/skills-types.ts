@@ -15,6 +15,8 @@ export interface SkillLevelData {
   damageMultiplier?: number;
   requiredLevel?: number;
   attackSpeedModifier?: number;
+  /** Pinned PoB2 additionalAttackTime in seconds. Applied after the skill speed multiplier. */
+  additionalAttackTime?: number;
   reservations?: Record<string, number>;
 }
 

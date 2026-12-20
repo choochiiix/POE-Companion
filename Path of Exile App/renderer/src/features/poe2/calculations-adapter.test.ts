@@ -448,6 +448,54 @@ test('gem levels retain distinct rolls and ignore duplicate item representations
   assert.ok(unresolved.sources.some(source => source.unsupported?.some(reason => reason.includes('skill applicability are unresolved'))));
 });
 
+test('structured gem-level families use exact damage, delivery, and attribute-requirement scopes', () => {
+  const cases = [
+    ['spell_skill_gem_level_+', '+1 to Level of all Spell Skills', ['Spell', 'Fire', 'Hit'],
+      { strength: 0, dexterity: 0, intelligence: 100 }, true],
+    ['fire_spell_skill_gem_level_+', '+1 to Level of all Fire Spell Skills', ['Spell', 'Fire', 'Hit'],
+      { strength: 0, dexterity: 0, intelligence: 100 }, true],
+    ['cold_spell_skill_gem_level_+', '+1 to Level of all Cold Spell Skills', ['Spell', 'Cold', 'Hit'],
+      { strength: 0, dexterity: 0, intelligence: 100 }, true],
+    ['cold_spell_skill_gem_level_+', '+1 to Level of all Cold Spell Skills', ['Spell', 'Fire', 'Hit'],
+      { strength: 0, dexterity: 0, intelligence: 100 }, false],
+    ['lightning_spell_skill_gem_level_+', '+1 to Level of all Lightning Spell Skills', ['Spell', 'Lightning', 'Hit'],
+      { strength: 0, dexterity: 0, intelligence: 100 }, true],
+    ['chaos_spell_skill_gem_level_+', '+1 to Level of all Chaos Spell Skills', ['Spell', 'Chaos', 'Hit'],
+      { strength: 0, dexterity: 0, intelligence: 100 }, true],
+    ['physical_spell_skill_gem_level_+', '+1 to Level of all Physical Spell Skills', ['Spell', 'Physical', 'Hit'],
+      { strength: 0, dexterity: 0, intelligence: 100 }, true],
+    ['melee_skill_gem_level_+', '+1 to Level of all Melee Skills', ['Attack', 'Melee', 'Hit'],
+      { strength: 100, dexterity: 0, intelligence: 0 }, true],
+    ['projectile_skill_gem_level_+', '+1 to Level of all Projectile Skills', ['Attack', 'Projectile', 'Hit'],
+      { strength: 0, dexterity: 100, intelligence: 0 }, true],
+    ['strength_skill_gem_level_+', '+1 to Level of all Skills with a Strength requirement',
+      ['Attack', 'Melee', 'Hit'], { strength: 100, dexterity: 0, intelligence: 0 }, true],
+    ['dexterity_skill_gem_level_+', '+1 to Level of all Skills with a Dexterity requirement',
+      ['Attack', 'Melee', 'Hit'], { strength: 100, dexterity: 0, intelligence: 0 }, false],
+    ['dexterity_skill_gem_level_+', '+1 to Level of all Skills with a Dexterity requirement',
+      ['Attack', 'Melee', 'Hit'], { strength: 0, dexterity: 100, intelligence: 0 }, true],
+    ['intelligence_skill_gem_level_+', '+1 to Level of all Skills with an Intelligence requirement',
+      ['Spell', 'Fire', 'Hit'], { strength: 0, dexterity: 0, intelligence: 100 }, true],
+  ] as const;
+  for (const [statId, text, types, requirementWeights, applies] of cases) {
+    const data = { skills: { gems: [{ id: 'scoped-gem', name: 'Scoped Gem', kind: 'active', gemType: 'active',
+      requirementWeights, skillDefinitions: [{ id: 'scoped-definition', primary: true, types, castTimeMs: 1000,
+        statSets: [{ id: 'scoped-set', levels: [1, 2].map(level => ({ level,
+          damage: { fire: { min: level, max: level + 1 } }, damageEffectiveness: level / 10,
+        })) }] }] }] } };
+    const input = adaptPoe2Build({ className: 'Warrior', level: 10,
+      weaponSets: { '1': { 'main-hand': { weapon: {
+        physicalDamageMin: 1, physicalDamageMax: 2, attackTimeMs: 1000, baseCritChance: 5,
+      } } } },
+      equipment: { amulet: { explicitMods: [{ text, stats: [{ id: statId, value: 1 }] }] } },
+      poe2Skills: [{ skillId: 'scoped-gem', level: 1, quality: 0, selected: true }],
+    }, data);
+    assert.ok(input.skill, statId);
+    assert.equal(input.skill.mechanicProfile?.level, applies ? 2 : 1, statId);
+    assert.equal(input.sources.find(source => source.id === 'equipment:amulet')?.unsupported, undefined, statId);
+  }
+});
+
 test('unverified imported supports remain inert and produce a diagnostic', () => {
   const build = { poe2Skills: [{ skillId: 'hit', selected: true, supports: ['support'], supportMetadata: { support: { verified: false } } }] };
   const data = { skills: { gems: [{ id: 'hit' }, { id: 'support', modifiers: [{ stat: 'damage', kind: 'MORE', value: 50 }] }] } };
@@ -525,6 +573,21 @@ test('RePoE exact local roll stats preserve ranges and explicitly global damage 
  assert.deepEqual(input.sources.flatMap(source=>source.modifiers).filter(mod=>mod.stat==='physicalDamage').map(mod=>mod.value),[15]);
 });
 
+test('identical local and global item text keeps each source record independently', () => {
+  const input = adaptPoe2Build({ weaponSets: { '1': { 'main-hand': {
+    weapon: { physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000 },
+    explicit: [
+      { text: '20% increased Physical Damage', stats: [{ id: 'local_physical_damage_+%', value: 20 }] },
+      { text: '20% increased Physical Damage', stats: [{ id: 'physical_damage_+%', value: 20 }] },
+    ],
+  } } }, poe2Skills: [{ id: 'strike', selected: true, kind: 'attack', baseTime: 1,
+    calculation: { damageEffectiveness: 1, damage: {}, kind: 'attack' } }] });
+  const weapon = input.sources.find(source => source.id === 'weapon-set-1:main-hand');
+  assert.deepEqual(input.skill?.weaponDamage?.physical, { min: 12, max: 24 });
+  assert.deepEqual(weapon?.modifiers.filter(modifier => modifier.stat === 'physicalDamage')
+    .map(modifier => [modifier.kind, modifier.value]), [['INC', 20]]);
+});
+
 test('active gem level and selected stat set use exact pinned level rows without fallback', () => {
   const data = { skills: { gems: [{ id: 'fireball', name: 'Fireball', kind: 'active', gemType: 'active',
     skillDefinitions: [{ id: 'fireball-skill', primary: true, types: ['Spell', 'Hit'], castTimeMs: 1000,
@@ -575,6 +638,53 @@ test('weapon-local attack speed, critical chance, and accuracy resolve before pl
   assert.equal(input.skill?.baseCritChance, 6);
   assert.equal(input.skill?.accuracy, 60);
   assert.equal(input.sources.find(source => source.id === 'weapon-set-1:main-hand')?.modifiers.length, 0);
+});
+
+test('pinned Armour Breaker and Skewer timing rows drive selected-level attack time', () => {
+  const data = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const weaponSets = { '1': { 'main-hand': { weapon: {
+    physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000, baseCritChance: 5,
+  } } } };
+  const adapt = (name: string, level: number) => {
+    const gem = data.gems.find((row: { name: string }) => row.name === name);
+    assert.ok(gem, `${name} is present in the pinned generated skill catalog`);
+    const result = adaptPoe2Build({ weaponSets, poe2Skills: [{ skillId: gem.id, level, selected: true }] },
+      { characters: characterData, skills: data });
+    assert.ok(result.skill, `${name} level ${level} resolves through the production adapter`);
+    return result.skill;
+  };
+  for (const level of [1, 10, 20]) {
+    const skill = adapt('Armour Breaker', level);
+    assert.equal(skill.baseTime, 1.15);
+    assert.equal(skill.baseSpeedModifier, undefined);
+  }
+  for (const level of [1, 10, 20]) {
+    const skill = adapt('Skewer', level);
+    assert.equal(skill.baseTime, 1);
+    assert.equal(skill.baseSpeedModifier, -30);
+  }
+
+  const fasterData = structuredClone(data);
+  const fasterGem = fasterData.gems.find((row: { name: string }) => row.name === 'Armour Breaker');
+  const fasterRow = fasterGem.skillDefinitions[0].statSets[0].levels.find((row: { level: number }) => row.level === 1);
+  fasterRow.attackSpeedModifier = 50;
+  const fasterInput = adaptPoe2Build({ weaponSets, poe2Skills: [
+    { skillId: fasterGem.id, level: 1, selected: true },
+  ] }, { skills: fasterData });
+  assert.equal(fasterInput.skill?.baseTime, 1.15);
+  assert.equal(fasterInput.skill?.baseSpeedModifier, 50);
+  const fasterRate = evaluatePoe2(fasterInput).result.offence?.rate;
+  assert.ok(fasterRate !== null && fasterRate !== undefined);
+  assert.ok(Math.abs(fasterRate - (1.5 / 1.15)) < 1e-12);
+
+  const missingTimingData = structuredClone(data);
+  const missingTimingGem = missingTimingData.gems.find((row: { name: string }) => row.name === 'Armour Breaker');
+  const missingTimingRow = missingTimingGem.skillDefinitions[0].statSets[0].levels.find((row: { level: number }) => row.level === 1);
+  delete missingTimingRow.additionalAttackTime;
+  const missingTiming = adaptPoe2Build({ weaponSets, poe2Skills: [
+    { skillId: missingTimingGem.id, level: 1, selected: true },
+  ] }, { skills: missingTimingData });
+  assert.ok(missingTiming.skill?.mechanicProfile?.dpsReasons?.some(reason => reason.includes('additional attack timing')));
 });
 
 test('text-only real weapon rolls resolve locally and supported static hit modifiers apply to the selected skill', () => {
@@ -674,7 +784,7 @@ test('candidate equipment requirements use the canonical engine attributes witho
   assert.deepEqual(requirement?.deficits, {});
 });
 
-test('equipped sceptres with missing intrinsic Spirit cannot establish a complete Spirit result', () => {
+test('equipped sceptres resolve exact intrinsic Spirit from pinned base metadata', () => {
   const items = JSON.parse(readFileSync(new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8'));
   const base = items.bases.find((row: { name: string }) => row.name === 'Stoic Sceptre');
   assert.ok(base);
@@ -682,11 +792,14 @@ test('equipped sceptres with missing intrinsic Spirit cannot establish a complet
     'main-hand': { itemId: base.id, baseId: base.id },
   } }, { characters: characterData, items });
   const source = input.sources.find(row => row.id === 'weapon-set-1:main-hand');
-  assert.ok(source?.unsupportedIssues?.some(issue => issue.effect.includes('unresolved intrinsic Spirit') &&
-    issue.domains.includes('spirit')));
-  assert.equal(evaluatePoe2(input).result.validity['resources.spirit']?.status, 'unsupported');
-  const isolated = calculatePoe2({ version: 1, ruleset: poe2Rules.id, sources: [source!], pools: { life: 100, spirit: 0 } });
-  assert.equal(isolated.validity['reservation.capacity']?.status, 'unsupported');
+  assert.notEqual(source?.unsupportedIssues?.some(issue => issue.effect.includes('unresolved intrinsic Spirit') &&
+    issue.domains.includes('spirit')), true);
+  assert.deepEqual(source?.modifiers.filter(modifier => modifier.stat === 'spirit')
+    .map(modifier => [modifier.kind, modifier.value]), [['BASE', 100]]);
+  assert.equal(evaluatePoe2(input).result.resources.spirit.value, 100);
+  const isolated = calculatePoe2({ version: 1, ruleset: poe2Rules.id, sources: [source!],
+    pools: { life: 100, spirit: 0 }, weaponSet: 1 });
+  assert.equal(isolated.reservation.capacity.value, 100);
   assert.notEqual(isolated.validity['resources.life']?.status, 'unsupported');
   const unrelated = adaptPoe2Build({ equipment: { ring: { itemClass: 'Ring' } } }, { items });
   assert.equal(unrelated.sources.some(row => row.unsupported?.some(reason => reason.includes('intrinsic Spirit'))), false);
@@ -698,6 +811,28 @@ test('explicit pinned base Spirit is applied once when game data supplies it', (
   assert.deepEqual(input.sources.flatMap(source => source.modifiers)
     .filter(modifier => modifier.stat === 'spirit').map(modifier => [modifier.kind, modifier.value]), [['BASE', 75]]);
   assert.equal(input.sources.some(source => source.unsupported?.some(reason => reason.includes('intrinsic Spirit'))), false);
+});
+
+test('local sceptre Spirit increase resolves once and remains weapon-set scoped', () => {
+  const items = { bases: [{ id: 'sceptre-base', itemClass: 'Sceptre', baseStats: { spirit: 100 } }] };
+  const sceptre = { itemId: 'sceptre-base', baseId: 'sceptre-base', explicitMods: [{
+    text: '15% increased Spirit', stats: [{ id: 'local_spirit_+%', value: 15 }],
+  }] };
+  const build = { className: 'Warrior', level: 1, baseStats: { baseSpirit: 0 },
+    weaponSets: { '1': { 'main-hand': sceptre }, '2': { 'main-hand': sceptre } } };
+  const data = { characters: characterData, items };
+  const firstSet = adaptPoe2Build(build, data);
+  const firstSource = firstSet.sources.find(source => source.id === 'weapon-set-1:main-hand');
+  assert.deepEqual(firstSource?.modifiers.filter(modifier => modifier.stat === 'spirit')
+    .map(modifier => [modifier.kind, modifier.value]), [['BASE', 115]]);
+  assert.equal(firstSource?.unsupported, undefined);
+  assert.equal(firstSet.sources.some(source => source.id === 'weapon-set-2:main-hand'), false);
+  assert.equal(evaluatePoe2(firstSet).result.resources.spirit.value, 115);
+  const secondSet = adaptPoe2Build({ ...build, weaponSet: 2 }, data);
+  assert.equal(secondSet.sources.some(source => source.id === 'weapon-set-1:main-hand'), false);
+  assert.deepEqual(secondSet.sources.find(source => source.id === 'weapon-set-2:main-hand')?.modifiers
+    .filter(modifier => modifier.stat === 'spirit').map(modifier => [modifier.kind, modifier.value]), [['BASE', 115]]);
+  assert.equal(evaluatePoe2(secondSet).result.resources.spirit.value, 115);
 });
 
 test('mixed local defence and global rolls retain each independent source', () => {

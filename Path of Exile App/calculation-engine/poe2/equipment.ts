@@ -38,7 +38,7 @@ export interface Poe2ItemModifierLine {
   readonly stats?: readonly { readonly id: string; readonly value: number }[];
 }
 
-const poolKeys: readonly Poe2Pool[] = ['armour', 'evasion', 'energyShield'];
+const poolKeys: readonly Poe2Pool[] = ['armour', 'evasion', 'energyShield', 'spirit'];
 const damageWords: Record<Poe2DamageType, string> = {
   physical: 'physical', fire: 'fire', cold: 'cold', lightning: 'lightning', chaos: 'chaos',
 };
@@ -116,8 +116,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
       if (local.length) diagnostics.push(`No catalogue ${pool} base for ${input.sourceId}; local scaling is unavailable.`);
       continue;
     }
-    // Armour, Evasion, and Energy Shield are displayed as integer item properties.
-    // Round each item's local result before character totals are assembled.
+    // Item-local ratings and capacity are integer properties before character aggregation.
     properties[pool] = input.alreadyRolled ? base : Math.round(applyLocalModifiers(base, local));
   }
 
@@ -175,6 +174,7 @@ function mapStatId(id: string): { stat: Poe2Modifier['stat']; kind: Poe2Modifier
     'local_armour_+%': { stat: 'armour', kind: 'INC' },
     'local_evasion_rating_+%': { stat: 'evasion', kind: 'INC' },
     'local_energy_shield_+%': { stat: 'energyShield', kind: 'INC' },
+    'local_spirit_+%': { stat: 'spirit', kind: 'INC' },
     'local_accuracy_rating_+%': { stat: 'accuracy', kind: 'INC' },
     local_accuracy_rating: { stat: 'accuracy', kind: 'BASE' },
     'local_critical_strike_chance_+%': { stat: 'critChance', kind: 'INC' },
@@ -190,11 +190,12 @@ function parseConservativeLine(text: string, id: string): Poe2Modifier[] {
   const typeName = increased?.[2]?.toLowerCase();
   if (typeName) return [{ id, stat: `${typeName}Damage` as Poe2Modifier['stat'], kind: 'INC',
     value: Number(increased?.[1] ?? 0), scope: 'local' }];
-  const localPoolIncrease = text.match(/^(\d+(?:\.\d+)?)% increased (Armour|Armor|Evasion(?: Rating)?|Energy Shield)$/i);
+  const localPoolIncrease = text.match(/^(\d+(?:\.\d+)?)% increased (Armour|Armor|Evasion(?: Rating)?|Energy Shield|Spirit)$/i);
   if (localPoolIncrease) {
     const property = localPoolIncrease[2]!.toLowerCase();
     const stat = property.includes('armour') || property === 'armor' ? 'armour'
-      : property.startsWith('evasion') ? 'evasion' : 'energyShield';
+      : property.startsWith('evasion') ? 'evasion'
+      : property === 'spirit' ? 'spirit' : 'energyShield';
     return [{ id, stat, kind: 'INC', value: Number(localPoolIncrease[1]), scope: 'local' }];
   }
   const localIncrease = text.match(/^(\d+(?:\.\d+)?)% increased (Attack Speed|Critical Hit Chance|Critical Strike Chance|Accuracy Rating)$/i);

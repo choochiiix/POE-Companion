@@ -6,6 +6,13 @@
   "retrievedOn": "2026-12-14",
   "files": [
     {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Bases/sceptre.lua",
+      "sourcePath": "src/Data/Bases/sceptre.lua",
+      "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Bases/sceptre.lua",
+      "bytes": 6013,
+      "sha256": "dd16f8ceed5cc0b7eaa164caeef5c2298dee1d6ddecc4da769c0e16b88ed0340"
+    },
+    {
       "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/Generated.lua",
       "sourcePath": "src/Data/Uniques/Special/Generated.lua",
       "url": "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Uniques/Special/Generated.lua",

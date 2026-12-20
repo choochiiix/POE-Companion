@@ -1,0 +1,908 @@
+{
+  "schemaVersion": 2,
+  "targetPatch": "poe2-1.0.0-hotfix9",
+  "purpose": "Separate source recognition, applicable interpretation, numerical comparison, and legality evidence. Inventory counts do not imply that all records are applicable or verified.",
+  "sourcePins": {
+    "gameData": "RePoE 1.0.0.2.8 / 5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "tree": "GGG 1.0.0 / 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+    "developmentReference": "PoB2 v0.26.0 / 3d6df1a6600976d50131baa5698e606f31e51db5"
+  },
+  "inventories": {
+    "items": {
+      "totalModifiers": 3108,
+      "distinctStatIds": 911,
+      "itemDomainCounts": {
+        "global-mapped": 345,
+        "unresolved": 494,
+        "local-context-required": 275,
+        "mixed-context-required": 79,
+        "attack-range-roll-required": 36,
+        "skill-level-context-required": 78,
+        "local-weapon-context-required": 6,
+        "bow-skill-context-required": 6
+      },
+      "unresolvedFamilies": {
+        "other-actor": {
+          "records": 93,
+          "examples": [
+            {
+              "id": "NearbyAlliesAllResistances1",
+              "text": "Allies in your Presence have +(3-5)% to all Elemental Resistances"
+            },
+            {
+              "id": "NearbyAlliesAllResistances2",
+              "text": "Allies in your Presence have +(6-8)% to all Elemental Resistances"
+            },
+            {
+              "id": "NearbyAlliesAllResistances3",
+              "text": "Allies in your Presence have +(9-11)% to all Elemental Resistances"
+            },
+            {
+              "id": "NearbyAlliesAllResistances4",
+              "text": "Allies in your Presence have +(12-14)% to all Elemental Resistances"
+            }
+          ]
+        },
+        "other-mechanic": {
+          "records": 130,
+          "examples": [
+            {
+              "id": "LocalArmourAndStunThreshold1",
+              "text": "(6-13)% increased Armour\n+(8-13) to Stun Threshold"
+            },
+            {
+              "id": "LocalArmourAndStunThreshold2",
+              "text": "(14-20)% increased Armour\n+(14-24) to Stun Threshold"
+            },
+            {
+              "id": "LocalArmourAndStunThreshold3",
+              "text": "(21-26)% increased Armour\n+(25-40) to Stun Threshold"
+            },
+            {
+              "id": "LocalArmourAndStunThreshold4",
+              "text": "(27-32)% increased Armour\n+(41-63) to Stun Threshold"
+            }
+          ]
+        },
+        "context-or-scope-unresolved": {
+          "records": 13,
+          "examples": [
+            {
+              "id": "ReducedLocalAttributeRequirements1",
+              "text": "15% reduced Attribute Requirements"
+            },
+            {
+              "id": "ReducedLocalAttributeRequirements2",
+              "text": "20% reduced Attribute Requirements"
+            },
+            {
+              "id": "ReducedLocalAttributeRequirements3",
+              "text": "25% reduced Attribute Requirements"
+            },
+            {
+              "id": "ReducedLocalAttributeRequirements4",
+              "text": "30% reduced Attribute Requirements"
+            }
+          ]
+        },
+        "unreviewed-identity": {
+          "records": 66,
+          "examples": [
+            {
+              "id": "AttackerTakesDamage1",
+              "text": "(1-2) to (3-4) Physical Thorns damage"
+            },
+            {
+              "id": "AttackerTakesDamage2",
+              "text": "(5-7) to (7-10) Physical Thorns damage"
+            },
+            {
+              "id": "AttackerTakesDamage3",
+              "text": "(11-16) to (17-23) Physical Thorns damage"
+            },
+            {
+              "id": "AttackerTakesDamage4",
+              "text": "(24-35) to (36-53) Physical Thorns damage"
+            }
+          ]
+        },
+        "recovery": {
+          "records": 78,
+          "examples": [
+            {
+              "id": "TrapCooldownRecoveryWeapon1",
+              "text": "(15-23)% increased Cooldown Recovery Rate for throwing Traps"
+            },
+            {
+              "id": "TrapCooldownRecoveryWeapon2",
+              "text": "(24-31)% increased Cooldown Recovery Rate for throwing Traps"
+            },
+            {
+              "id": "TrapCooldownRecoveryWeapon3",
+              "text": "(32-38)% increased Cooldown Recovery Rate for throwing Traps"
+            },
+            {
+              "id": "LifeRegeneration1",
+              "text": "(1-2) Life Regeneration per second"
+            }
+          ]
+        },
+        "gem-level": {
+          "records": 7,
+          "examples": [
+            {
+              "id": "GlobalTrapSkillGemLevel1",
+              "text": "+1 to Level of all Trap Skills"
+            },
+            {
+              "id": "GlobalTrapSkillGemLevel2",
+              "text": "+2 to Level of all Trap Skills"
+            },
+            {
+              "id": "GlobalTrapSkillGemLevel3",
+              "text": "+3 to Level of all Trap Skills"
+            },
+            {
+              "id": "GlobalTrapSkillGemLevelWeapon2",
+              "text": "+2 to Level of all Trap Skills"
+            }
+          ]
+        },
+        "other-mechanic + recovery": {
+          "records": 3,
+          "examples": [
+            {
+              "id": "LightRadiusAndManaRegeneration1",
+              "text": "5% increased Light Radius\n(8-12)% increased Mana Regeneration Rate"
+            },
+            {
+              "id": "LightRadiusAndManaRegeneration2",
+              "text": "10% increased Light Radius\n(13-17)% increased Mana Regeneration Rate"
+            },
+            {
+              "id": "LightRadiusAndManaRegeneration3",
+              "text": "15% increased Light Radius\n(18-22)% increased Mana Regeneration Rate"
+            }
+          ]
+        },
+        "conversion-or-ailment": {
+          "records": 82,
+          "examples": [
+            {
+              "id": "ReducedBleedDuration1",
+              "text": "(40-36)% reduced Duration of Bleeding on You"
+            },
+            {
+              "id": "ReducedBleedDuration2",
+              "text": "(45-41)% reduced Duration of Bleeding on You"
+            },
+            {
+              "id": "ReducedBleedDuration3",
+              "text": "(50-46)% reduced Duration of Bleeding on You"
+            },
+            {
+              "id": "ReducedBleedDuration4",
+              "text": "(55-51)% reduced Duration of Bleeding on You"
+            }
+          ]
+        },
+        "critical-scope-or-condition": {
+          "records": 5,
+          "examples": [
+            {
+              "id": "ReducedExtraDamageFromCrits1___",
+              "text": "Hits against you have (21-27)% reduced Critical Damage Bonus"
+            },
+            {
+              "id": "ReducedExtraDamageFromCrits2__",
+              "text": "Hits against you have (28-34)% reduced Critical Damage Bonus"
+            },
+            {
+              "id": "ReducedExtraDamageFromCrits3",
+              "text": "Hits against you have (35-41)% reduced Critical Damage Bonus"
+            },
+            {
+              "id": "ReducedExtraDamageFromCrits4__",
+              "text": "Hits against you have (42-47)% reduced Critical Damage Bonus"
+            }
+          ]
+        },
+        "defence-mechanic": {
+          "records": 17,
+          "examples": [
+            {
+              "id": "AdditionalPhysicalDamageReduction1",
+              "text": "4% additional Physical Damage Reduction"
+            },
+            {
+              "id": "AdditionalPhysicalDamageReduction2",
+              "text": "5% additional Physical Damage Reduction"
+            },
+            {
+              "id": "AdditionalPhysicalDamageReduction3",
+              "text": "6% additional Physical Damage Reduction"
+            },
+            {
+              "id": "AdditionalPhysicalDamageReduction4",
+              "text": "7% additional Physical Damage Reduction"
+            }
+          ]
+        }
+      },
+      "localSpiritRollRecords": 15
+    },
+    "passiveTree": {
+      "nodes": 5592,
+      "statBearingNodes": 4881,
+      "lines": 6443,
+      "recognizedLines": 1278,
+      "allLinesRecognizedNodes": 732,
+      "unresolvedLines": 5165,
+      "deferredMeleeLines": 0,
+      "choices": {
+        "genericAttributes": 305,
+        "variants": 15,
+        "variantEffects": 47,
+        "choiceParents": 1,
+        "choiceOptions": 3,
+        "masteryMarkers": 435,
+        "masteryEffectRecords": 0,
+        "classOverrideRecords": 221
+      },
+      "commonUnresolvedPatterns": [
+        [
+          "+# to any Attribute",
+          305
+        ],
+        [
+          "#% faster start of Energy Shield Recharge",
+          76
+        ],
+        [
+          "#% increased Mana Regeneration Rate",
+          75
+        ],
+        [
+          "Minions deal #% increased Damage",
+          55
+        ],
+        [
+          "#% increased Block chance",
+          54
+        ],
+        [
+          "Gain Deflection Rating equal to #% of Evasion Rating",
+          53
+        ],
+        [
+          "#% increased Stun Buildup",
+          53
+        ],
+        [
+          "#% increased Area of Effect for Attacks",
+          51
+        ],
+        [
+          "#% increased Freeze Buildup",
+          44
+        ],
+        [
+          "#% increased Projectile Damage",
+          43
+        ],
+        [
+          "#% increased Skill Effect Duration",
+          43
+        ],
+        [
+          "#% increased Flammability Magnitude",
+          41
+        ],
+        [
+          "+#% of Armour also applies to Elemental Damage",
+          39
+        ],
+        [
+          "#% increased Stun Threshold",
+          37
+        ],
+        [
+          "#% reduced Slowing Potency of Debuffs on You",
+          34
+        ],
+        [
+          "Minions have #% increased maximum Life",
+          31
+        ],
+        [
+          "#% increased Life Regeneration rate",
+          31
+        ],
+        [
+          "#% increased chance to Shock",
+          29
+        ],
+        [
+          "#% increased Presence Area of Effect",
+          29
+        ],
+        [
+          "#% increased Magnitude of Poison you inflict",
+          28
+        ],
+        [
+          "#% increased Movement Speed",
+          28
+        ],
+        [
+          "#% increased Mana Recovery from Flasks",
+          27
+        ],
+        [
+          "Damage Penetrates #% Lightning Resistance",
+          26
+        ],
+        [
+          "#% increased Life Recovery from Flasks",
+          26
+        ],
+        [
+          "#% increased Melee Damage",
+          26
+        ]
+      ],
+      "limitation": "Text recognition only; generic attribute choices, variants, applicability, class overrides, legality and external validation are not counted as supported."
+    },
+    "skills": {
+      "totals": {
+        "support": {
+          "rows": 4869,
+          "missingSourceFields": 3706,
+          "support": {
+            "no-lines": 511,
+            "all-reviewed": 16,
+            "partly-reviewed": 46,
+            "none-reviewed": 4296,
+            "linesWithoutIdentity": 0
+          }
+        },
+        "active": {
+          "rows": 40102,
+          "missingSourceFields": 17684,
+          "active": {
+            "profiles": 31345,
+            "hitClean": 864,
+            "dpsClean": 160,
+            "hitCleanWithSourceFields": 801,
+            "dpsCleanWithSourceFields": 160
+          }
+        },
+        "spirit": {
+          "rows": 3616,
+          "missingSourceFields": 3048,
+          "spirit": {
+            "explicit": 568,
+            "explicitZero": 0,
+            "missing": 3048,
+            "unresolved": 3049
+          }
+        }
+      },
+      "distinctCoverage": {
+        "support.all": {
+          "gems": 717,
+          "definitions": 816,
+          "statSets": 826
+        },
+        "active.all": {
+          "gems": 632,
+          "definitions": 776,
+          "statSets": 1043
+        },
+        "spirit.all": {
+          "gems": 49,
+          "definitions": 103,
+          "statSets": 104
+        },
+        "active.hitCleanWithSourceFields": {
+          "gems": 18,
+          "definitions": 18,
+          "statSets": 22
+        },
+        "active.dpsCleanWithSourceFields": {
+          "gems": 4,
+          "definitions": 4,
+          "statSets": 4
+        },
+        "spirit.explicit": {
+          "gems": 21,
+          "definitions": 21,
+          "statSets": 21
+        },
+        "support.allReviewed": {
+          "gems": 14,
+          "definitions": 14,
+          "statSets": 14
+        }
+      },
+      "distinctUnreviewedSupportSourceIds": 927,
+      "unreviewedSupportSourceIds": [
+        [
+          "active_skill_base_area_of_effect_radius",
+          1411
+        ],
+        [
+          "base_skill_effect_duration",
+          722
+        ],
+        [
+          "spell_maximum_base_lightning_damage",
+          360
+        ],
+        [
+          "spell_minimum_base_lightning_damage",
+          360
+        ],
+        [
+          "base_skill_detonation_time",
+          282
+        ],
+        [
+          "active_skill_base_physical_damage_%_to_convert_to_lightning",
+          280
+        ],
+        [
+          "cannot_electrocute",
+          280
+        ],
+        [
+          "number_of_chains",
+          243
+        ],
+        [
+          "base_number_of_projectiles",
+          242
+        ],
+        [
+          "never_shock",
+          242
+        ],
+        [
+          "spell_maximum_base_physical_damage",
+          240
+        ],
+        [
+          "spell_minimum_base_physical_damage",
+          240
+        ],
+        [
+          "active_skill_base_physical_damage_%_to_convert_to_fire",
+          200
+        ],
+        [
+          "never_ignite",
+          165
+        ],
+        [
+          "cannot_break_armour",
+          164
+        ]
+      ]
+    },
+    "sceptreBases": {
+      "count": 16,
+      "spiritValues": [
+        100
+      ],
+      "source": "data-sources/poe2/items/raw/pob2/src/Data/Bases/sceptre.lua",
+      "integrityGuard": "scripts/verify-poe2-sceptre-spirit.mjs"
+    }
+  },
+  "families": [
+    {
+      "family": "class attributes and level progression",
+      "ruleIds": [
+        "progression.attributes.class-start",
+        "progression.life",
+        "progression.mana"
+      ],
+      "supportedSemantics": [
+        "Released class base attributes",
+        "integer levels 1–100",
+        "shared Life/Mana progression"
+      ],
+      "sourceRecognition": "complete for all ten released classes and pinned base fields",
+      "applicability": "common formulas accept every released class and legal level; applicable reward state remains explicit",
+      "numericalVerification": "verified for 730 pinned-reference comparisons across 50 class/level and 20 penalty cases",
+      "legality": "shared requirement and metric eligibility checks; reward uncertainty remains dependency-specific",
+      "evidence": [
+        "scripts/verify-poe2-phase33-progression.mjs",
+        "renderer/src/features/poe2/progression-domain.test.ts"
+      ],
+      "remainingGap": "Pinned PoB2 compatibility is not game-client confirmation. Unknown reward state can block dependent metrics."
+    },
+    {
+      "family": "ordinary structured item effects",
+      "ruleIds": [
+        "equipment.local-properties",
+        "skills.level-scaling",
+        "modifiers.stacking",
+        "offence.hit-damage",
+        "offence.speed-crit"
+      ],
+      "supportedSemantics": [
+        "exact mapped global effects",
+        "local defence and weapon effects",
+        "item-granted skill levels with typed or attribute-requirement scope",
+        "selected-skill and weapon-set scopes"
+      ],
+      "sourceRecognition": {
+        "global-mapped": 345,
+        "unresolved": 494,
+        "local-context-required": 275,
+        "mixed-context-required": 79,
+        "attack-range-roll-required": 36,
+        "skill-level-context-required": 78,
+        "local-weapon-context-required": 6,
+        "bow-skill-context-required": 6
+      },
+      "applicability": "partial; local bases, skill identity, scope, exact roll, and unresolved sibling effects are evaluated per item",
+      "numericalVerification": "selected local damage, defence, critical, speed, scoped attack/spell, and composite Armour cases",
+      "legality": "applicable item requirements are checked; whole-catalog item legality is not established",
+      "evidence": [
+        "scripts/audit-poe2-structured-item-stats.mjs --summary",
+        "scripts/verify-poe2-phase33-equipment-modifiers.mjs",
+        "scripts/verify-poe2-phase33-scoped-rolls.mjs"
+      ],
+      "remainingGap": "Hundreds of item-domain records remain unresolved or require context; inventory classification is not end-to-end validation."
+    },
+    {
+      "family": "passive tree effects and choices",
+      "ruleIds": [
+        "modifiers.stacking",
+        "progression.attributes.class-start",
+        "defence.energy-shield"
+      ],
+      "supportedSemantics": [
+        "recognized ordinary text lines",
+        "generic attribute selections",
+        "source-backed variants and explicit choice options"
+      ],
+      "sourceRecognition": {
+        "nodes": 5592,
+        "statBearingNodes": 4881,
+        "lines": 6443,
+        "recognizedLines": 1278,
+        "allLinesRecognizedNodes": 732,
+        "choices": {
+          "genericAttributes": 305,
+          "variants": 15,
+          "variantEffects": 47,
+          "choiceParents": 1,
+          "choiceOptions": 3,
+          "masteryMarkers": 435,
+          "masteryEffectRecords": 0,
+          "classOverrideRecords": 221
+        }
+      },
+      "applicability": "partial; node selection, variants, generic attributes, choice parents, weapon sets, and legality remain distinct inputs",
+      "numericalVerification": "selected passive and hybrid cases only",
+      "legality": "selected real build legality is checked; mastery selections have no imported effect records",
+      "evidence": [
+        "scripts/audit-poe2-phase33-tree.mjs",
+        "scripts/verify-poe2-phase33-passive-hybrid.mjs",
+        "scripts/verify-poe2-phase33-equipment-modifiers.mjs"
+      ],
+      "remainingGap": "435 mastery markers have zero selectable mastery effect records; remaining ordinary tree lines and applicability are incomplete."
+    },
+    {
+      "family": "active skill hit and attack timing",
+      "ruleIds": [
+        "skills.level-scaling",
+        "offence.hit-damage",
+        "offence.speed-crit"
+      ],
+      "supportedSemantics": [
+        "exact definition/stat-set/level rows",
+        "five damage types",
+        "per-level attack speed and additionalAttackTime when a pinned PoB2 row exists"
+      ],
+      "sourceRecognition": {
+        "support.all": {
+          "gems": 717,
+          "definitions": 816,
+          "statSets": 826
+        },
+        "active.all": {
+          "gems": 632,
+          "definitions": 776,
+          "statSets": 1043
+        },
+        "spirit.all": {
+          "gems": 49,
+          "definitions": 103,
+          "statSets": 104
+        },
+        "active.hitCleanWithSourceFields": {
+          "gems": 18,
+          "definitions": 18,
+          "statSets": 22
+        },
+        "active.dpsCleanWithSourceFields": {
+          "gems": 4,
+          "definitions": 4,
+          "statSets": 4
+        },
+        "spirit.explicit": {
+          "gems": 21,
+          "definitions": 21,
+          "statSets": 21
+        },
+        "support.allReviewed": {
+          "gems": 14,
+          "definitions": 14,
+          "statSets": 14
+        }
+      },
+      "applicability": "partial; complete profile inputs and single-hit delivery are required; missing timing rows remain provisional",
+      "numericalVerification": "selected Skewer, Power Siphon, Firebolt, Frostbolt, Ice Nova, support, and mixed cases; Armour Breaker rate and DPS now match its pinned reference",
+      "legality": "exact selected skill identity, level, part, equipment, and applicable requirements feed the shared legality gate",
+      "evidence": [
+        "scripts/audit-poe2-phase33-skills.mjs --summary",
+        "scripts/probe-poe2-phase33-armour-breaker.mjs",
+        "scripts/verify-poe2-phase33-skill-support.mjs"
+      ],
+      "remainingGap": "Full selectable definition/part/level coverage and broader independent real-build comparisons remain open; multistrike delivery stays deferred."
+    },
+    {
+      "family": "support interpretation and reservation",
+      "ruleIds": [
+        "resources.spirit-capacity",
+        "resources.spirit-reservation"
+      ],
+      "supportedSemantics": [
+        "reviewed support stat lines",
+        "exact Spirit gem level costs",
+        "pinned sceptre Spirit and structured local Spirit rolls"
+      ],
+      "sourceRecognition": {
+        "support": {
+          "rows": 4869,
+          "missingSourceFields": 3706,
+          "support": {
+            "no-lines": 511,
+            "all-reviewed": 16,
+            "partly-reviewed": 46,
+            "none-reviewed": 4296,
+            "linesWithoutIdentity": 0
+          }
+        },
+        "spirit": {
+          "rows": 3616,
+          "missingSourceFields": 3048,
+          "spirit": {
+            "explicit": 568,
+            "explicitZero": 0,
+            "missing": 3048,
+            "unresolved": 3049
+          }
+        },
+        "localSpiritRollRecords": 15,
+        "releasedSceptreBases": 16
+      },
+      "applicability": "partial; enabled support identity, compatibility, level/quality, group, active set, and campaign capacity are required",
+      "numericalVerification": "selected support swaps and Spirit configurations; all released sceptre base values pass integrity validation",
+      "legality": "reservation and skill legality are checked per active group; unsupported support mechanics remain visible",
+      "evidence": [
+        "scripts/audit-poe2-phase33-skills.mjs --summary",
+        "scripts/verify-poe2-sceptre-spirit.mjs",
+        "scripts/verify-poe2-phase33-spirit-reservation.mjs"
+      ],
+      "remainingGap": "Unreviewed support semantics, campaign reward uncertainty, and complete Spirit family comparisons remain open."
+    },
+    {
+      "family": "consumer, dependency, and mixed-build eligibility",
+      "ruleIds": [
+        "validity.phase4-objective-eligibility"
+      ],
+      "supportedSemantics": [
+        "metric-specific validity",
+        "actual source identity",
+        "applicable legality and pairwise comparison context"
+      ],
+      "sourceRecognition": "shared adapter and profile inventory only",
+      "applicability": "partially enforced across renderer consumers; full consumer audit is open",
+      "numericalVerification": "selected mixed builds and candidate changes only",
+      "legality": "metric gates reject unknown or illegal dependencies in covered cases",
+      "evidence": [
+        "scripts/verify-poe2-phase33.mjs",
+        "renderer/src/features/poe2/evaluation.test.ts"
+      ],
+      "remainingGap": "Broad mixed-build, consumer, dependency closure, and current source correctness coverage is incomplete."
+    }
+  ],
+  "deferredMechanics": [
+    "conversion",
+    "penetration",
+    "exposure",
+    "ailments",
+    "damage over time",
+    "minions",
+    "triggers",
+    "recovery",
+    "multi-hit delivery and routing",
+    "complex conditionals"
+  ],
+  "consumerCoverage": {
+    "expectedConsumerGroups": [
+      "Character and calculations",
+      "comparison and combat",
+      "Build Lab and Build Doctor",
+      "tree and path previews",
+      "upgrades and Proposal Preview",
+      "Rare Editor",
+      "Item Vault and equipment previews",
+      "Build Intelligence preview and variants"
+    ],
+    "representativeVerifiedFlows": [
+      {
+        "group": "Character and calculations",
+        "evidence": [
+          "scripts/test-poe2-workspace-qa.mjs",
+          "scripts/test-react-character-defence-qa.mjs"
+        ]
+      },
+      {
+        "group": "tree and path previews",
+        "evidence": [
+          "scripts/test-poe2-workspace-qa.mjs",
+          "scripts/test-react-tree-qa.mjs"
+        ]
+      },
+      {
+        "group": "Item Vault and equipment previews",
+        "evidence": [
+          "scripts/test-poe2-item-vault.mjs",
+          "scripts/test-poe2-item-cards.mjs",
+          "scripts/test-react-gear-editor-qa.mjs"
+        ]
+      },
+      {
+        "group": "Build Intelligence preview and variants",
+        "evidence": [
+          "scripts/test-build-intelligence.mjs",
+          "scripts/test-react-theorycrafting-qa.mjs"
+        ]
+      }
+    ],
+    "unreviewedConsumerGroups": [
+      "comparison and combat",
+      "Build Lab and Build Doctor",
+      "upgrades and Proposal Preview",
+      "Rare Editor"
+    ]
+  },
+  "completionGateIds": [
+    "item-and-passive-coverage",
+    "skill-support-spirit-coverage",
+    "mixed-build-coverage",
+    "legality-and-dependency-closure",
+    "consumer-source-correctness"
+  ],
+  "openCompletionGates": [
+    {
+      "id": "item-and-passive-coverage",
+      "gate": "Complete structured item and passive applicability and reference coverage",
+      "completionCriterion": "All in-scope item and tree effects have verified meaning, applicability and representative numerical evidence.",
+      "scopeNote": "Inventory categories include deferred and other-actor records; unresolved in-scope denominators are not yet fully proven.",
+      "evidence": {
+        "modifierRecords": 3108,
+        "unresolvedItemRecords": 494,
+        "contextRequiredItemRecords": 480,
+        "treeLines": 6443,
+        "unresolvedTreeLines": 5165,
+        "masteryMarkers": 435,
+        "masteryEffectRecords": 0
+      }
+    },
+    {
+      "id": "skill-support-spirit-coverage",
+      "gate": "Full selectable skill, support and Spirit mechanical coverage",
+      "completionCriterion": "Every selectable definition, part, level, support effect and Spirit cost is resolved or explicitly deferred with safe metric gating.",
+      "scopeNote": "Gem totals include deferred skills and definitions with no in-scope hit or reservation mechanic.",
+      "evidence": {
+        "activeGems": {
+          "total": 632,
+          "dpsCleanWithSourceFields": 4
+        },
+        "supports": {
+          "total": 717,
+          "fullyReviewed": 14
+        },
+        "spirit": {
+          "gems": 49,
+          "withExplicitCost": 21,
+          "rowsMissingCost": 3048
+        }
+      }
+    },
+    {
+      "id": "mixed-build-coverage",
+      "gate": "Mixed-build coverage beyond the current two offence mechanics and limited item/passive families",
+      "completionCriterion": "Independent mixed-build evidence spans additional attack and spell mechanics, ordinary item/passive families, and supported candidate changes.",
+      "evidence": {
+        "capturedBuilds": 30,
+        "distinctSkillMechanics": [
+          "Metadata/Items/Gems/SkillGemPowerSiphon",
+          "Metadata/Items/Gems/SkillGemSkewer"
+        ],
+        "captureFixtureAlignment": true
+      }
+    },
+    {
+      "id": "legality-and-dependency-closure",
+      "gate": "Complete legality, dependency closure and comparison-context coverage",
+      "completionCriterion": "All supported candidate-changing inputs share verified dependency, legality and context checks, with unresolved prerequisites blocking affected metrics.",
+      "evidence": {
+        "masteryMarkers": 435,
+        "masteryEffectRecords": 0,
+        "activeRowsMissingSourceFields": 17684,
+        "supportRowsMissingSourceFields": 3706
+      }
+    },
+    {
+      "id": "consumer-source-correctness",
+      "gate": "Full consumer and source correctness verification",
+      "completionCriterion": "Every calculation consumer is audited against the canonical adapter, metric labels, eligibility reasons and source provenance.",
+      "evidence": {
+        "expectedConsumerGroups": [
+          "Character and calculations",
+          "comparison and combat",
+          "Build Lab and Build Doctor",
+          "tree and path previews",
+          "upgrades and Proposal Preview",
+          "Rare Editor",
+          "Item Vault and equipment previews",
+          "Build Intelligence preview and variants"
+        ],
+        "representativeVerifiedFlows": [
+          {
+            "group": "Character and calculations",
+            "evidence": [
+              "scripts/test-poe2-workspace-qa.mjs",
+              "scripts/test-react-character-defence-qa.mjs"
+            ]
+          },
+          {
+            "group": "tree and path previews",
+            "evidence": [
+              "scripts/test-poe2-workspace-qa.mjs",
+              "scripts/test-react-tree-qa.mjs"
+            ]
+          },
+          {
+            "group": "Item Vault and equipment previews",
+            "evidence": [
+              "scripts/test-poe2-item-vault.mjs",
+              "scripts/test-poe2-item-cards.mjs",
+              "scripts/test-react-gear-editor-qa.mjs"
+            ]
+          },
+          {
+            "group": "Build Intelligence preview and variants",
+            "evidence": [
+              "scripts/test-build-intelligence.mjs",
+              "scripts/test-react-theorycrafting-qa.mjs"
+            ]
+          }
+        ],
+        "unreviewedConsumerGroups": [
+          "comparison and combat",
+          "Build Lab and Build Doctor",
+          "upgrades and Proposal Preview",
+          "Rare Editor"
+        ]
+      }
+    }
+  ]
+}

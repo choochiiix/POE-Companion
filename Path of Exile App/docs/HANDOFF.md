@@ -1,12 +1,15 @@
-# Current handoff — December 19, 2026
+# Current handoff — December 20, 2026
 
 ## Phase 3.3 work in progress
 
 Phase 3.3 remains open and is not ready for general Phase 4 optimization. Offence and
-reservation eligibility now use source mechanic profiles, actual identities, input validity and
-build legality rather than fixture membership. Attack DPS retains a temporary, narrow timing gate:
-the pinned game export lacks additional attack time, and Armour Breaker demonstrates that assuming
-zero gives the wrong rate. Sceptre intrinsic Spirit is also absent and remains unknown. Attributes,
+reservation eligibility use source mechanic profiles, actual identities, input validity and
+build legality rather than fixture membership. Since the earlier handoff, the skill generator has
+added exact pinned PoB2 additional-attack-time values by grant and level, including Armour Breaker's
+0.15 seconds. The item generator now imports intrinsic Spirit 100 for all 16 released sceptres from
+pinned PoB2 base data, and local `local_spirit_+%` rolls resolve through the item property engine.
+Missing source rows remain unknown. These changes do not close the broad source-coverage or numerical
+reference gates. Attributes,
 Life, Mana, resistances, Accuracy, defensive ratings,
 and directional incoming hit/evade now
 use the released-class and integer-level 1–100 domain, with calculation identity
@@ -52,10 +55,18 @@ nine equipment/passive cases (90 matches), scoped attack/spell modifiers (90 mat
 eight Spirit setups, and additional skill/support captures. Firebolt and Frostbolt have
 reference-matched eligible average hits; their total DPS remains provisional. The historical
 ten-build report remains separate (40 matches, 50 mismatches, 10 unavailable, 160 not comparable).
-The full app suite passed 237 tests; 130 colocated PoE2 renderer tests passed in a subsequent run.
-Strict manifest and crafting audits passed. Isolated workspace, item-vault, item-card, build-flow,
-PoB workflow, transfer, round-trip and build-intelligence browser checks passed in this work session.
-The full structured source coverage, broader attack timing and complete consumer audit remain open.
+Fresh verification for this handoff passed app typecheck, 244 app tests, 110 calculation tests,
+80 colocated adapter/evaluation tests, renderer typecheck, and the Vite production build. The Phase
+3.1 and 3.2 verifiers, non-strict Phase 3.3 suite, strict source manifest, crafting audit, PoE1
+release reference, and independence check passed. The strict Phase 3.3 completion option remains
+open. The new Armour Breaker and support timing comparisons include activation rate and total DPS,
+bringing the pinned melee/support check to 60 values. Isolated workspace, item-vault, item-card,
+build-flow, PoB workflow, transfer, semantic round-trip, Build Intelligence, and renderer layout
+checks passed. The whole-build TypeScript report is preserved separately at
+`calculation-engine/poe2/validation/whole-build-typescript-report-phase3.3-final.json`; it verifies
+capture integrity and reports 40 matches, 50 mismatches, 10 unavailable and 160 non-comparable
+values. The full structured source coverage, broad attack/support reference coverage, mixed-build
+coverage, and complete legality/dependency/consumer audits remain open.
 
 Resume update: item-granted skill levels are resolved from applicable equipment without changing
 the saved gem level or its equip requirements. Pinned amulet controls and +1 spell-skill cases match
@@ -63,6 +74,13 @@ Ice Nova hit/DPS (7.84 → 9.52) and Firebolt's per-hit result; Firebolt DPS rem
 Composite local Armour and Stun Threshold rolls retain their independent values; the unsupported
 stun component is scoped so it does not invalidate unrelated Armour metrics. Three pinned source
 rolls match the reference. Legacy or unrecognized sibling effects remain unresolved.
+
+December 20 source-data update: the pinned PoB2 base record contains Spirit 100 for all 16 released
+sceptres. The adapter now calculates local Spirit modifiers once, preserves weapon-set scope, and
+tests both active weapon sets. The skill generator imports exact additional attack-time values from
+pinned skill tables; per-level rows without that optional field are represented as zero only when the
+grant and level row are present. The full Phase 3.3 verifier still reports mandatory catalog and
+eligibility gates open.
 
 ## PoE2 Phase 3.2 - December 19, 2026
 
@@ -247,12 +265,16 @@ remaining unknown for Firebolt and Frostbolt. See the
 [validation guide](../calculation-engine/poe2/validation/README.md) for evidence and commands.
 
 The current catalog audits classify source records and mechanic profiles. They do not
-establish universal eligibility. The pinned item audit finds 427 global-mapped and
-2,294 unresolved modifiers out of 3,108. The tree text audit recognizes 1,278 of 6,443
-lines. The skill audit finds 801 hit-clean profiles with source fields across 18 gems
-and 82 DPS-clean profiles with source fields across three gems. These counts assume
-one weapon and do not establish legal builds or numerical reference agreement.
-The pinned export lacks general additional attack timing and intrinsic sceptre Spirit.
-Keep unsupported effects and incomplete legality visible. The
+establish universal eligibility. The generated [Phase 3.3 coverage matrix](../calculation-engine/poe2/validation/phase33-coverage-matrix.json)
+records current counts and remaining family gaps. The item audit finds 345 globally mapped,
+494 unresolved, 275 local-context, 79 mixed-context, 78 skill-level-context, 36 attack-range,
+six local-weapon and six bow-skill records among 3,108 modifiers. The tree text audit recognizes 1,278 of 6,443
+lines. The skill audit finds 18 active gems with hit-clean source profiles, four with
+DPS-clean source profiles, 14 fully reviewed support gems, and 21 Spirit gems with explicit
+reservation rows. These are inventory profiles, not proof of end-to-end applicability or
+numerical reference agreement.
+The RePoE snapshot lacks general additional attack timing and intrinsic sceptre Spirit, so the
+current generator supplements these fields from pinned PoB2 source data. Keep unsupported effects and
+incomplete legality visible. The
 [Phase 4 contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md) describes
 the supported domain and open evidence gaps. Phase 4 readiness remains open.

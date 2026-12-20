@@ -35,15 +35,14 @@ for (const input of inputs.fixtures) {
     const factor = 1 - Number(input.companionBuild.calculation.enemy.resistances?.[type] ?? 0) / 100;
     for (const [suffix,key] of [['Min','min'],['Max','max']]) pairs.push([type + ' ' + key,r.damage[type][key],out[prefix + suffix] / factor]);
   }
-  const nova = false;
-  if (nova) pairs.push(['DPS',r.dps,m.TotalDPS]);
   assert.equal(evaluateBuildMetricEligibility(evaluation,'offence.averageHit').status,'eligible',input.id);
-  assert.equal(evaluateBuildMetricEligibility(evaluation,'offence.dps').status,nova ? 'eligible' : 'unknown',input.id);
+  pairs.push(['activation rate',r.rate,m.Speed], ['DPS',r.dps,m.TotalDPS]);
+  assert.equal(evaluateBuildMetricEligibility(evaluation,'offence.dps').status,'eligible',input.id);
   for (const [label, actual, expected] of pairs) {
     assert.ok(Number.isFinite(actual) && Number.isFinite(expected), input.id + ' ' + label);
     assert.ok(Math.abs(actual-expected) <= Math.max(1e-6,Math.abs(expected)*1e-9), input.id + ' ' + label + ': ' + actual + ' vs ' + expected);
     count++;
   }
 }
-assert.equal(count,52);
+assert.equal(count,60);
 console.log('Matched', count, 'pinned melee/support values.');

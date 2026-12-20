@@ -25,27 +25,72 @@ function sameValue(a:unknown,b:unknown){return JSON.stringify(canonical(a))===JS
 // have been placed in canonical groups. Their current levels, quality and
 // compatibility are validated by the adapter. Other import omissions may
 // describe source-only effects that never entered the canonical build.
-function isReconciledImportIssue(issue:MappingIssue,build:Build):boolean {
+type RecordValue=Record<string,unknown>
+
+function record(value:unknown):RecordValue|undefined {
+ return value&&typeof value==='object'&&!Array.isArray(value)?value as RecordValue:undefined
+}
+
+function rows(value:unknown):RecordValue[] {
+ return Array.isArray(value)?value.map(record).filter((row):row is RecordValue=>row!==undefined):[]
+}
+
+function resolvedGemGroup(group:RecordValue,data:Poe2CalculationData):boolean {
+ const skills=record(data.skills)
+ const gem=rows(skills?.gems).find(row=>row.id===group.skillId)
+ if(!gem||gem.kind!=='active')return false
+ const definitions=rows(gem.skillDefinitions)
+ const requestedDefinition=typeof group.skillDefinitionId==='string'?group.skillDefinitionId:undefined
+ const primary=definitions.filter(definition=>definition.primary===true)
+ const definition=requestedDefinition?definitions.find(row=>row.id===requestedDefinition)
+  :primary.length===1?primary[0]:definitions.length===1?definitions[0]:undefined
+ if(!definition)return false
+ const statSets=rows(definition.statSets)
+ const requestedSet=typeof group.statSetId==='string'?group.statSetId:undefined
+ const part=group.skillPart
+ const statSet=requestedSet?statSets.find(row=>row.id===requestedSet)
+  :typeof part==='number'?statSets[part-1]:statSets.length===1?statSets[0]:undefined
+ if(!statSet)return false
+ if(requestedSet&&typeof part==='number'&&statSets[part-1]!==statSet)return false
+ return rows(statSet.levels).some(row=>row.level===group.level)
+}
+
+function resolvedSupport(group:RecordValue,supportId:string,data:Poe2CalculationData):boolean {
+ const supportMetadata=record(group.supportMetadata)
+ const metadata=record(supportMetadata?.[supportId])
+ if(!metadata||metadata.verified===false||metadata.enabled===false||metadata.quality!==0||!Number.isInteger(metadata.level)||Number(metadata.level)<1)return false
+ const gem=rows(record(data.skills)?.gems).find(row=>row.id===supportId)
+ if(!gem||gem.kind!=='support')return false
+ const definitions=rows(gem.skillDefinitions).filter(definition=>record(definition.supportRules))
+ if(definitions.length!==1)return false
+ const statSets=rows(definitions[0]?.statSets)
+ const requestedSet=typeof metadata.statSetId==='string'?metadata.statSetId:undefined
+ const statSet=requestedSet?statSets.find(row=>row.id===requestedSet):statSets.length===1?statSets[0]:undefined
+ return !!statSet&&rows(statSet.levels).some(row=>row.level===metadata.level)
+}
+
+function isReconciledImportIssue(issue:MappingIssue,build:Build,data:Poe2CalculationData):boolean {
  // A mapped group's part is now validated from the current canonical group.
  // The synthetic group identity includes the original PoB socket-group index.
  // Source-only variant and granted-skill notes do not receive this identity.
  if(issue.domain==='skills'&&/^pob-\d+$/.test(issue.sourceId??'')&&Array.isArray(build.poe2Skills)&&
   build.poe2Skills.every(group=>group&&typeof group==='object'&&typeof group.groupId==='string')){
-  const partNote=/^\S+ part \d+ is stored only$/.test(issue.message)
+  const partMatch=/^\S+ part (\d+) is stored only$/.exec(issue.message)
   const supportNote=/^\S+ support levels and quality are preserved but not calculated$/.test(issue.message)
-  if(partNote||supportNote){
+  if(partMatch||supportNote){
    const groups=(build.poe2Skills as Record<string,unknown>[]).filter(group=>
     group.groupId===issue.sourceId||group.groupId===issue.sourceId+'-1'||group.groupId===issue.sourceId+'-2')
-   if(!groups.length||partNote)return true
-   return groups.every(group=>{
-    if(!Array.isArray(group.supports)||!group.supportMetadata||typeof group.supportMetadata!=='object')return false
-    const metadata=group.supportMetadata as Record<string,unknown>
-    return group.supports.every(id=>{
+   if(!groups.length)return true
+   if(partMatch){
+    const part=Number(partMatch[1])
+    return groups.every(group=>group.skillPart===part&&resolvedGemGroup(group,data))
+   }
+   return groups.every(group=>resolvedGemGroup(group,data)&&Array.isArray(group.supports)&&
+    group.supports.every(id=>{
      if(typeof id!=='string')return false
-     const entry=metadata[id] as Record<string,unknown>|undefined
-     return !!entry&&Number.isInteger(entry.level)&&Number(entry.level)>0&&entry.quality===0
-    })
-   })
+     const metadata=record(record(group.supportMetadata)?.[id])
+     return metadata?.enabled===false||resolvedSupport(group,id,data)
+    }))
   }
  }
  // New imports attach the PoB inventory ID only to issues from successfully
@@ -77,7 +122,7 @@ export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:numb
   }):[]
  const material=unresolved.filter(issue=>mappingIssueAffectsCalculation({
   ...issue,affectsCalculation:issue.affectsCalculation??true,
- })&&!isReconciledImportIssue(issue,build)).map(issue=>issue.message)
+ })&&!isReconciledImportIssue(issue,build,data)).map(issue=>issue.message)
  const enemyInput={...(adapted.enemy??{}),...(enemyContext?.accuracy===undefined?{}:{accuracy:enemyContext.accuracy}),...(enemyContext?.evasion===undefined?{}:{evasion:enemyContext.evasion}),...(enemyContext?.distanceMeters===undefined?{}:{distanceMeters:enemyContext.distanceMeters}),resistances:{...(adapted.enemy?.resistances??{}),...(enemy===undefined?{}:{fire:enemy,cold:enemy,lightning:enemy,chaos:enemy})}}
  const input={...adapted,resistancePenalty:penalty??adapted.resistancePenalty??0,
  sources:material.length?[...adapted.sources,{id:'pob-source',kind:'configuration' as const,modifiers:[],unsupported:material}]:adapted.sources,

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { globalItemStat, resolvedLocalItemStat, structuredAttackRange } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { globalItemStat, poe2GemLevelStatScopes, resolvedLocalItemStat, structuredAttackRange } from '../renderer/src/features/poe2/calculations-adapter.ts';
 
 const catalog = JSON.parse(readFileSync(new URL('../renderer/public/poe2/items/items.json', import.meta.url), 'utf8'));
-const representativeBases = { armour: 1, evasion: 1, energyShield: 1 };
+const representativeBases = { armour: 1, evasion: 1, energyShield: 1, spirit: 1 };
 const counts = {};
 const itemDomainCounts = {};
 const itemDomainUnresolvedFamilies = {};
@@ -26,20 +26,23 @@ for (const mod of catalog.mods) {
   const effects = (mod.stats ?? []).map(stat => {
     const global = globalItemStat(stat.id);
     const local = !global && resolvedLocalItemStat(stat.id, true, representativeBases);
+    const gemLevel = !global && !local ? poe2GemLevelStatScopes[stat.id] : undefined;
     const contextual = stat.id === 'local_critical_strike_multiplier_+' ? 'local-weapon' :
       stat.id === 'damage_+%_with_bow_skills' ? 'bow-skill' : undefined;
-    const scope = global ? 'global' : local ? 'local' : contextual ?? 'unknown';
+    const scope = global ? 'global' : local ? 'local' : gemLevel ? 'skill-level' : contextual ?? 'unknown';
     const entry = ids.get(stat.id) ?? { scope, records: 0, example: mod.id };
     entry.records++;
     ids.set(stat.id, entry);
     return { id: stat.id, scope, min: stat.min, max: stat.max,
       reason: global ? 'Exact global stat mapping; requires an exact roll.' :
         local ? 'Exact local stat mapping; requires matching item properties and an exact roll.' :
+        gemLevel ? `Exact item-granted gem-level mapping; requires selected skill ${gemLevel.label} applicability and an exact roll.` :
         contextual === 'local-weapon' ? 'Requires the selected main-hand weapon and exact translation.' :
         contextual === 'bow-skill' ? 'Requires a resolved selected skill definition with the Bow type.' :
           `No reviewed mapping for this identity: ${unresolvedFamily(stat.id)}.`,
-      ...(!global && !local ? { family: unresolvedFamily(stat.id) } : {}),
+      ...(scope === 'unknown' ? { family: unresolvedFamily(stat.id) } : {}),
       ...(global ? { mapping: global } : {}),
+      ...(gemLevel ? { skillLevelScope: gemLevel } : {}),
       ...(local ? { requires: stat.id.includes('damage') || stat.id.includes('speed') ||
         stat.id.includes('critical') || stat.id.includes('accuracy') ? 'weapon or matching defence base' : 'matching defence base' } : {}) };
   });
@@ -47,6 +50,7 @@ for (const mod of catalog.mods) {
   const classification = !effects.length ? 'no-structured-stats' : scopes.has('unknown') ? 'unresolved' :
     scopes.size === 1 && scopes.has('local-weapon') ? 'local-weapon-context-required' :
     scopes.size === 1 && scopes.has('bow-skill') ? 'bow-skill-context-required' :
+    scopes.size === 1 && scopes.has('skill-level') ? 'skill-level-context-required' :
     attackRange ? 'attack-range-roll-required' : scopes.size > 1 ? 'mixed-context-required' : scopes.has('local') ? 'local-context-required' : 'global-mapped';
   const resolvedClassification = attackRange ? 'attack-range-roll-required' : classification;
   counts[resolvedClassification] = (counts[resolvedClassification] ?? 0) + 1;
