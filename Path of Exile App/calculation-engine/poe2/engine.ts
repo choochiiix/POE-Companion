@@ -401,6 +401,13 @@ function resolveRequirements(
     for (const attribute of attributes) {
       const required = item.requiredAttributes?.[attribute];
       if (required === undefined || required === 0) continue;
+      const uncertain = input.sources.flatMap(source =>
+        sourceIssuesAffectingMetric(source, `attributes.${attribute}`, input)
+          .map(effect => `${source.id}: ${effect}`));
+      if (uncertain.length) {
+        reasons.push(`Effective ${attribute} for the requirement is unresolved (${uncertain.join(', ')}).`);
+        continue;
+      }
       const current = progression.attributes[attribute].value;
       if (current === null) { reasons.push(`Effective ${attribute} is unavailable.`); continue; }
       if (current < required) {

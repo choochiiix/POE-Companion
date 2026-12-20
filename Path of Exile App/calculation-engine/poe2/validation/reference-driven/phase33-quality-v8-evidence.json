@@ -1,0 +1,860 @@
+{
+  "schemaVersion": 1,
+  "reference": {
+    "name": "Path of Building Community PoE2",
+    "version": "v0.26.0",
+    "commit": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "archiveSha256": "7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8"
+  },
+  "inputSha256": "935cc85dbe5201627fa7ce4e4d5fb7b1ba0229719f56e37bf94002b0a64447ac",
+  "captureScriptSha256": "e6c81c8ddb892fc78f11dbe4ee4f47e15cb29b22276fb7426de703792746d605",
+  "runnerSha256": "f4326eb34f07180b9289ddd6310e171af985184a4ad2abb28fbb711f21905821",
+  "cases": [
+    {
+      "id": "phase33-quality-v8-ice-strike-1-0",
+      "skillId": "Metadata/Items/Gems/SkillGemIceStrike",
+      "level": 1,
+      "quality": 0,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "attack_speed_+%",
+      "qualityLines": [
+        {
+          "text": "{attack_speed_+%}% increased Attack Speed",
+          "valuesById": {
+            "attack_speed_+%": 1000
+          },
+          "sourceIds": [
+            "attack_speed_+%"
+          ]
+        }
+      ],
+      "xmlSha256": "61bf9c2eee4e9c3acf6a61f33dd78fa0c15163260091e8572645c200bb297c48",
+      "buildSha256": "2755a8430175d728087f8d22d9127d47c849341bbfdc78a6abaf7f33bdbd187b",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: PerformsFinalStrike.",
+          "Unreviewed active skill effect: active_skill_base_physical_damage_%_to_convert_to_cold.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 1.96,
+          "actual": 1.9599999999999997,
+          "delta": -2.220446049250313e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 3.667512,
+          "actual": 3.99432,
+          "delta": 0.3268080000000002,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 7.18832352,
+          "actual": 7.8288671999999995,
+          "delta": 0.6405436799999995,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-ice-strike-1-1",
+      "skillId": "Metadata/Items/Gems/SkillGemIceStrike",
+      "level": 1,
+      "quality": 1,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "attack_speed_+%",
+      "qualityLines": [
+        {
+          "text": "{attack_speed_+%}% increased Attack Speed",
+          "valuesById": {
+            "attack_speed_+%": 1000
+          },
+          "sourceIds": [
+            "attack_speed_+%"
+          ]
+        }
+      ],
+      "xmlSha256": "af914c9cef148a80f8e57151e2fc9b1856f022fd6b220b580a4ca7530dea4db2",
+      "buildSha256": "b9aad8090c84fab25774f9bd6181ef1a93ad432884366095ef89a9f51cca86e4",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: PerformsFinalStrike.",
+          "Unreviewed active skill effect: active_skill_base_physical_damage_%_to_convert_to_cold.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 1.9796,
+          "actual": 1.9795999999999998,
+          "delta": -2.220446049250313e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 3.667512,
+          "actual": 3.99432,
+          "delta": 0.3268080000000002,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 7.2602067552,
+          "actual": 7.907155872,
+          "delta": 0.6469491168000001,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-ice-strike-1-20",
+      "skillId": "Metadata/Items/Gems/SkillGemIceStrike",
+      "level": 1,
+      "quality": 20,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "attack_speed_+%",
+      "qualityLines": [
+        {
+          "text": "{attack_speed_+%}% increased Attack Speed",
+          "valuesById": {
+            "attack_speed_+%": 1000
+          },
+          "sourceIds": [
+            "attack_speed_+%"
+          ]
+        }
+      ],
+      "xmlSha256": "7c401eac78280e3fc6e58f331d8d08b51970362050065692e955dfe380450ddd",
+      "buildSha256": "3610e734ff1e7f0101c4c40d9df5b8e8dbd58ea056c93d227842c85f436b315c",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: PerformsFinalStrike.",
+          "Unreviewed active skill effect: active_skill_base_physical_damage_%_to_convert_to_cold.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 2.352,
+          "actual": 2.3519999999999994,
+          "delta": -4.440892098500626e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 3.667512,
+          "actual": 3.99432,
+          "delta": 0.3268080000000002,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 8.625988224,
+          "actual": 9.394640639999999,
+          "delta": 0.7686524159999983,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-ice-strike-2-0",
+      "skillId": "Metadata/Items/Gems/SkillGemIceStrike",
+      "level": 2,
+      "quality": 0,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "attack_speed_+%",
+      "qualityLines": [
+        {
+          "text": "{attack_speed_+%}% increased Attack Speed",
+          "valuesById": {
+            "attack_speed_+%": 1000
+          },
+          "sourceIds": [
+            "attack_speed_+%"
+          ]
+        }
+      ],
+      "xmlSha256": "44ecca13fb94f0a8527999525ca25df848da53184784752bfb14545fea869100",
+      "buildSha256": "a887b1b48d11a1f31cab01dba984bd82c43b39e54a7d6fae2c0ebf9b8c921ee4",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: PerformsFinalStrike.",
+          "Unreviewed active skill effect: active_skill_base_physical_damage_%_to_convert_to_cold.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 1.96,
+          "actual": 1.9599999999999997,
+          "delta": -2.220446049250313e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 4.35744,
+          "actual": 4.720560000000001,
+          "delta": 0.36312000000000033,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 8.5405824,
+          "actual": 9.2522976,
+          "delta": 0.7117152000000004,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-ice-strike-2-1",
+      "skillId": "Metadata/Items/Gems/SkillGemIceStrike",
+      "level": 2,
+      "quality": 1,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "attack_speed_+%",
+      "qualityLines": [
+        {
+          "text": "{attack_speed_+%}% increased Attack Speed",
+          "valuesById": {
+            "attack_speed_+%": 1000
+          },
+          "sourceIds": [
+            "attack_speed_+%"
+          ]
+        }
+      ],
+      "xmlSha256": "7e0f510b8f528c3f5b098a01d321fb1d4bc4a05d1b8c92b0e2b3934e5ee9bfea",
+      "buildSha256": "6a95cebcabb4517b85dcd66c44cd74a75b3409fe45814c46ba916661f7f5a258",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: PerformsFinalStrike.",
+          "Unreviewed active skill effect: active_skill_base_physical_damage_%_to_convert_to_cold.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 1.9796,
+          "actual": 1.9795999999999998,
+          "delta": -2.220446049250313e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 4.35744,
+          "actual": 4.720560000000001,
+          "delta": 0.36312000000000033,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 8.625988224,
+          "actual": 9.344820576,
+          "delta": 0.7188323519999997,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-ice-strike-2-20",
+      "skillId": "Metadata/Items/Gems/SkillGemIceStrike",
+      "level": 2,
+      "quality": 20,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "attack_speed_+%",
+      "qualityLines": [
+        {
+          "text": "{attack_speed_+%}% increased Attack Speed",
+          "valuesById": {
+            "attack_speed_+%": 1000
+          },
+          "sourceIds": [
+            "attack_speed_+%"
+          ]
+        }
+      ],
+      "xmlSha256": "70347063ad163bd989852555d945c284071588f0c652dcd5dc941b225ca047f7",
+      "buildSha256": "02cffa03812ae052deaf941de5de67c2a8c096a6bb44a7d6afb24d4fcb5cdcba",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: PerformsFinalStrike.",
+          "Unreviewed active skill effect: active_skill_base_physical_damage_%_to_convert_to_cold.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 2.352,
+          "actual": 2.3519999999999994,
+          "delta": -4.440892098500626e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 4.35744,
+          "actual": 4.720560000000001,
+          "delta": 0.36312000000000033,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 10.24869888,
+          "actual": 11.10275712,
+          "delta": 0.8540582400000005,
+          "tolerance": 0.000001,
+          "status": "mismatch"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-flicker-strike-1-0",
+      "skillId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+      "level": 1,
+      "quality": 0,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "active_skill_critical_strike_chance_+%_final",
+      "qualityLines": [
+        {
+          "text": "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance",
+          "valuesById": {
+            "active_skill_critical_strike_chance_+%_final": 1000
+          },
+          "sourceIds": [
+            "active_skill_critical_strike_chance_+%_final"
+          ]
+        }
+      ],
+      "xmlSha256": "5f745a0b0dc747587a0c0b24a507df4c4c533ae430af7fbc6656c49d49e1a9eb",
+      "buildSha256": "d9b077baa7373636e9569368209430b72dcd20d0df8051079840ede18ec21e31",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: ConsumesCharges, SkillConsumesPowerChargesOnUse.",
+          "Unreviewed active skill effect: cannot_gain_power_charges_during_skill.",
+          "Unreviewed active skill effect: flicker_strike_additional_flickers_from_power_charges, flicker_strike_repeat_attack_speed_+%_final.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 0.7,
+          "actual": 0.7,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 5.80992,
+          "actual": 5.809920000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 4.066944,
+          "actual": 4.066944,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-flicker-strike-1-1",
+      "skillId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+      "level": 1,
+      "quality": 1,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "active_skill_critical_strike_chance_+%_final",
+      "qualityLines": [
+        {
+          "text": "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance",
+          "valuesById": {
+            "active_skill_critical_strike_chance_+%_final": 1000
+          },
+          "sourceIds": [
+            "active_skill_critical_strike_chance_+%_final"
+          ]
+        }
+      ],
+      "xmlSha256": "ac7ed4351828ea6f7ff5a5344ff638a1766b5d97adf049897b9b2d96b9756b26",
+      "buildSha256": "e3bf2b377e15b50c2ac8e428ecdfc183ddabab3bd09c1ebada4f9b2fd6040511",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: ConsumesCharges, SkillConsumesPowerChargesOnUse.",
+          "Unreviewed active skill effect: cannot_gain_power_charges_during_skill.",
+          "Unreviewed active skill effect: flicker_strike_additional_flickers_from_power_charges, flicker_strike_repeat_attack_speed_+%_final.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 0.7,
+          "actual": 0.7,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.868,
+          "actual": 6.868,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 5.8136192,
+          "actual": 5.813619200000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 4.06953344,
+          "actual": 4.06953344,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-flicker-strike-1-20",
+      "skillId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+      "level": 1,
+      "quality": 20,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "active_skill_critical_strike_chance_+%_final",
+      "qualityLines": [
+        {
+          "text": "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance",
+          "valuesById": {
+            "active_skill_critical_strike_chance_+%_final": 1000
+          },
+          "sourceIds": [
+            "active_skill_critical_strike_chance_+%_final"
+          ]
+        }
+      ],
+      "xmlSha256": "4d4dac7bd5cd7c0e7bed9fb753f8c26c2196792e4d6958797553efce3b53eb1d",
+      "buildSha256": "2d8292de040f70304e0beae3b693e481af9db32727b7da96f9292fea8020390d",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: ConsumesCharges, SkillConsumesPowerChargesOnUse.",
+          "Unreviewed active skill effect: cannot_gain_power_charges_during_skill.",
+          "Unreviewed active skill effect: flicker_strike_additional_flickers_from_power_charges, flicker_strike_repeat_attack_speed_+%_final.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 0.7,
+          "actual": 0.7,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 8.16,
+          "actual": 8.16,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 5.883904,
+          "actual": 5.883904,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 4.1187328,
+          "actual": 4.1187328,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-flicker-strike-2-0",
+      "skillId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+      "level": 2,
+      "quality": 0,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "active_skill_critical_strike_chance_+%_final",
+      "qualityLines": [
+        {
+          "text": "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance",
+          "valuesById": {
+            "active_skill_critical_strike_chance_+%_final": 1000
+          },
+          "sourceIds": [
+            "active_skill_critical_strike_chance_+%_final"
+          ]
+        }
+      ],
+      "xmlSha256": "ad3c40f259250e8d6e35ba80e1ee975849ea81c0f3e0be8d34bf46556c983c2e",
+      "buildSha256": "579f259684f1a45a62081d50a749d3804245dd533fbb0e875b2c736194e06213",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: ConsumesCharges, SkillConsumesPowerChargesOnUse.",
+          "Unreviewed active skill effect: cannot_gain_power_charges_during_skill.",
+          "Unreviewed active skill effect: flicker_strike_additional_flickers_from_power_charges, flicker_strike_repeat_attack_speed_+%_final.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 0.7,
+          "actual": 0.7,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.8,
+          "actual": 6.800000000000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 6.17304,
+          "actual": 6.17304,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 4.321128,
+          "actual": 4.321128,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-flicker-strike-2-1",
+      "skillId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+      "level": 2,
+      "quality": 1,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "active_skill_critical_strike_chance_+%_final",
+      "qualityLines": [
+        {
+          "text": "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance",
+          "valuesById": {
+            "active_skill_critical_strike_chance_+%_final": 1000
+          },
+          "sourceIds": [
+            "active_skill_critical_strike_chance_+%_final"
+          ]
+        }
+      ],
+      "xmlSha256": "3c506acb807591f5d97ad477a5f9bdab8dde36367e3598d171e278626f770c13",
+      "buildSha256": "be5ae903a20936e8fc35b1a4d6f443d2d5daf50b787af130d56d106d2362b9c6",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: ConsumesCharges, SkillConsumesPowerChargesOnUse.",
+          "Unreviewed active skill effect: cannot_gain_power_charges_during_skill.",
+          "Unreviewed active skill effect: flicker_strike_additional_flickers_from_power_charges, flicker_strike_repeat_attack_speed_+%_final.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 0.7,
+          "actual": 0.7,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 6.868,
+          "actual": 6.868,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 6.1769704,
+          "actual": 6.176970400000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 4.32387928,
+          "actual": 4.323879280000001,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 0.000001,
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "phase33-quality-v8-flicker-strike-2-20",
+      "skillId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+      "level": 2,
+      "quality": 20,
+      "authoritativeWholeSkill": false,
+      "qualityStatId": "active_skill_critical_strike_chance_+%_final",
+      "qualityLines": [
+        {
+          "text": "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance",
+          "valuesById": {
+            "active_skill_critical_strike_chance_+%_final": 1000
+          },
+          "sourceIds": [
+            "active_skill_critical_strike_chance_+%_final"
+          ]
+        }
+      ],
+      "xmlSha256": "a3dc31fad2b097ae06310ff7d7b585d432faa03104ec34dd34048afb7284ae24",
+      "buildSha256": "f294f149d5733ad7b15aa5c63a20daec54f130f82a70a1426df72dd0e1067247",
+      "eligibility": {
+        "status": "unknown",
+        "metricId": "offence.dps",
+        "runtimeStatus": "conditional",
+        "verificationStatus": "verified",
+        "reasons": [
+          "Unreviewed skill flags: ConsumesCharges, SkillConsumesPowerChargesOnUse.",
+          "Unreviewed active skill effect: cannot_gain_power_charges_during_skill.",
+          "Unreviewed active skill effect: flicker_strike_additional_flickers_from_power_charges, flicker_strike_repeat_attack_speed_+%_final.",
+          "Whole-skill hit multiplicity or timing is unresolved for Area."
+        ]
+      },
+      "comparisons": [
+        {
+          "metric": "rate",
+          "field": "Speed",
+          "expected": 0.7,
+          "actual": 0.7,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "critical chance",
+          "field": "CritChance",
+          "expected": 8.16,
+          "actual": 8.16,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "average hit",
+          "field": "AverageDamage",
+          "expected": 6.251648,
+          "actual": 6.251648,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        },
+        {
+          "metric": "dps",
+          "field": "TotalDPS",
+          "expected": 4.3761536,
+          "actual": 4.3761536,
+          "delta": 0,
+          "tolerance": 0.000001,
+          "status": "match"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { skillMechanicProfile, reviewedSupportLine, reservationGroupsForBuild } from '../renderer/src/features/poe2/calculations-adapter.ts';
+import { skillMechanicProfile, reviewedSupportLine, reservationGroupsForBuild, qualityOutsideHitAndReservation } from '../renderer/src/features/poe2/calculations-adapter.ts';
 
 const catalog = JSON.parse(readFileSync(new URL('../renderer/public/poe2/skills/data.json', import.meta.url), 'utf8'));
 const rows = [];
@@ -56,6 +56,8 @@ for (const gem of catalog.gems.filter(g => g.selectable)) {
         }
         rows.push({ gemId: gem.id, gemType: gem.gemType, definitionId: definition.id, statSetId: set.id,
           level: level.level, types, missing, sourceIds,
+          normalQuality: { hitAndReservationIndependent: qualityOutsideHitAndReservation(set),
+            sourceIds: [...new Set((set.qualityLines ?? []).flatMap(line => line.sourceIds ?? []))] },
           active: gem.gemType === 'active' ? { profileAvailable: Boolean(profile), hitClean, dpsClean,
             hitReasons: profile?.hitReasons ?? [], dpsReasons: profile?.dpsReasons ?? [] } : null,
           support: gem.gemType === 'support' ? { lines: lines.length, reviewed,

@@ -46,7 +46,11 @@ test('mapped skill part notes reconcile only against the current resolved part i
   const wrongPart = evaluateBuild({ className: 'Warrior', level: 10,
     poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 1, level: 1 }],
     pobSource: { report: { issues: [issues[0]], counts: {} } } }, data);
-  assert.deepEqual(wrongPart.input.sources.find(row => row.id === 'pob-source')?.unsupported, [issues[0].message]);
+  assert.equal(wrongPart.input.sources.find(row => row.id === 'pob-source'), undefined);
+  const replaced = evaluateBuild({ className: 'Warrior', level: 10,
+    poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Other', skillPart: 1, level: 1 }],
+    pobSource: { report: { issues: [issues[0]], counts: {} } } }, data);
+  assert.equal(replaced.input.sources.find(row => row.id === 'pob-source'), undefined);
   const unresolvedSet = evaluateBuild({ className: 'Warrior', level: 10,
     poe2Skills: [{ groupId: 'pob-3-1', skillId: 'Gem', skillPart: 2, statSetId: 'missing', level: 1 }],
     pobSource: { report: { issues: [issues[0]], counts: {} } } }, data);

@@ -50,10 +50,11 @@ test('attack timing coverage stays limited to the verified single-weapon baselin
   const definition = source('Skewer');
   const set = definition.statSets[0];
   assert.deepEqual(skillMechanicProfile(definition, set, set.levels[0], 1, 'attack', true)?.dpsReasons, []);
-  assert.ok(skillMechanicProfile(definition, set, set.levels[2], 3, 'attack', true)?.dpsReasons
-    .some(reason => reason.includes('Additional attack time')));
+  assert.deepEqual(skillMechanicProfile(definition, set, set.levels[2], 3, 'attack', true)?.dpsReasons, []);
+  assert.ok(skillMechanicProfile(definition, set, { ...set.levels[2], additionalAttackTime: undefined }, 3, 'attack', true)?.dpsReasons
+    .some(reason => reason.includes('additional attack timing')));
   assert.ok(skillMechanicProfile(definition, set, set.levels[0], 1, 'attack', false)?.dpsReasons
-    .some(reason => reason.includes('Additional attack time')));
+    .some(reason => reason.includes('Dual-wield')));
 });
 
 test('only the uninfused Ice Nova set establishes a single direct hit', () => {

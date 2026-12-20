@@ -16,7 +16,7 @@ test('PoB implicit count keeps rolled ring modifiers in their own sections', () 
   assert.equal(parsed.instance.quality, 10);
   assert.deepEqual(parsed.instance.implicit.map(line => line.text), ['+20% to Fire Resistance']);
   assert.deepEqual(parsed.instance.explicit.map(line => line.text), ['+50 to maximum Life']);
-  assert.ok(parsed.unknown.some(line => line.includes('Base item quality')));
+  assert.equal(parsed.instance.quality, 10);
 });
 
 test('ring roll edits reach the independent calculation once', () => {

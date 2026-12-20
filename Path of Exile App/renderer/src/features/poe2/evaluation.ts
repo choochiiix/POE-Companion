@@ -81,11 +81,16 @@ function isReconciledImportIssue(issue:MappingIssue,build:Build,data:Poe2Calcula
    const groups=(build.poe2Skills as Record<string,unknown>[]).filter(group=>
     group.groupId===issue.sourceId||group.groupId===issue.sourceId+'-1'||group.groupId===issue.sourceId+'-2')
    if(!groups.length)return true
+   // A replacement can retain the editor's group ID. The historical note
+   // describes the original gem, whose identity is the first message token.
+   const originalGem=issue.message.split(' ')[0]
+   const currentGroups=groups.filter(group=>group.skillId===originalGem)
+   if(!currentGroups.length)return true
    if(partMatch){
     const part=Number(partMatch[1])
-    return groups.every(group=>group.skillPart===part&&resolvedGemGroup(group,data))
+    return currentGroups.every(group=>group.skillPart!==part||resolvedGemGroup(group,data))
    }
-   return groups.every(group=>resolvedGemGroup(group,data)&&Array.isArray(group.supports)&&
+   return currentGroups.every(group=>resolvedGemGroup(group,data)&&Array.isArray(group.supports)&&
     group.supports.every(id=>{
      if(typeof id!=='string')return false
      const metadata=record(record(group.supportMetadata)?.[id])
@@ -134,7 +139,7 @@ export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:numb
   ...(input.weaponSet?{weaponSet:input.weaponSet}:{})}
  const legality=derivePoe2BuildLegality(legalityBuild,data,evaluated.result)
  const selected=Array.isArray(build.poe2Skills)
-  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet??1)===(build.weaponSet??1))
+  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet===undefined||group.weaponSet===(build.weaponSet??1)))
   :undefined
  const enabledSupports=(group:Record<string,unknown>|undefined)=>{
   const metadata=group?.supportMetadata&&typeof group.supportMetadata==='object'&&!Array.isArray(group.supportMetadata)
@@ -187,14 +192,14 @@ export function comparisonGate(
  sameEncounter=true,
 ){
  const selected=(build:Build)=>Array.isArray(build.poe2Skills)
-  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet??1)===(build.weaponSet??1))
+  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet===undefined||group.weaponSet===(build.weaponSet??1)))
   :undefined
  const beforeSkill=selected(beforeBuild),afterSkill=selected(afterBuild)
- const sameSet=before.input.weaponSet===after.input.weaponSet
+ const sameSet=(before.input.weaponSet??1)===(after.input.weaponSet??1)
  const sameSkill=Boolean(beforeSkill&&afterSkill&&beforeSkill.skillId===afterSkill.skillId)
- const samePart=(beforeSkill?.skillPart??1)===(afterSkill?.skillPart??1)&&
-  (beforeSkill?.skillDefinitionId??null)===(afterSkill?.skillDefinitionId??null)&&
-  (beforeSkill?.statSetId??null)===(afterSkill?.statSetId??null)
+ const samePart=(before.context.skillPart??beforeSkill?.skillPart??1)===(after.context.skillPart??afterSkill?.skillPart??1)&&
+  (before.context.skillDefinitionId??beforeSkill?.skillDefinitionId??null)===(after.context.skillDefinitionId??afterSkill?.skillDefinitionId??null)&&
+  (before.context.statSetId??beforeSkill?.statSetId??null)===(after.context.statSetId??afterSkill?.statSetId??null)
  const sameCharacter=before.input.character?.className===after.input.character?.className&&
   before.input.character?.level===after.input.character?.level
  const sameCampaign=sameValue(before.input.campaignRewards??{},after.input.campaignRewards??{})
@@ -227,7 +232,7 @@ export function comparisonGate(
   const contextMatches=sameEncounter&&sameCharacter&&sameSet&&knownMetric&&
    (!needsCampaignContext||sameCampaign)&&(!needsPenalty||samePenalty)&&
    (!needsOffenceTarget||sameOffenceTarget)&&(!needsAttackTarget||sameAttackTarget)&&
-   (!needsEnemyAccuracy||sameEnemyAccuracy)&&
+   (!needsEnemyAccuracy||sameEnemyAccuracy&&typeof before.input.enemy?.accuracy==='number'&&Number.isFinite(before.input.enemy.accuracy))&&
    (!needsIncomingHit||sameIncomingHit)&&(!needsSkillContext||(sameSkill&&samePart))
   return contextMatches&&evaluateBuildMetricEligibility(before,metricId).status==='eligible'&&
    evaluateBuildMetricEligibility(after,metricId).status==='eligible'

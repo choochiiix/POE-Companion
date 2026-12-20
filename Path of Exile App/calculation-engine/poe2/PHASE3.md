@@ -1,5 +1,15 @@
 # PoE2 Phase 3 calculation guide
 
+## Phase 3.3 completion review
+
+Phase 3.3 remains open. The current strict evidence and source coverage are
+recorded in [the readiness contract](validation/PHASE4-READINESS.md) and
+[coverage matrix](validation/phase33-coverage-matrix.json). The mixed
+corpus distinguishes positive numerical evidence from unsupported persistent
+effects and illegal requirements. Ordinary quality, local composite damage,
+passive identity and import reconciliation have additional regression coverage.
+Run `pnpm run poe2:verify-phase33 -- --require-complete` from the app directory.
+
 Target patch: `poe2-1.0.0-hotfix9`. The independent engine is the only production calculation path. Its
 versioned formula and provenance records live in `rules.ts`; `calculatePoe2()` remains a pure evaluator
 of normalized input. Renderer adapters resolve local records and current build context before calling it.

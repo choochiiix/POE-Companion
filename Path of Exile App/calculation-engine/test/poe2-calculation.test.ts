@@ -7,6 +7,21 @@ import { poe2ReferenceFixtures } from '../poe2/reference-fixtures.ts';
 
 const allCampaignRewardsAbsent = Object.fromEntries(poe2CampaignRewardIds.map(id => [id, 'absent'])) as Poe2CampaignRewardState;
 
+test('unresolved attributes cannot establish equipment requirements from a subtotal', () => {
+  const result = calculatePoe2({
+    version: 1, ruleset: poe2Rules.id, pools: {},
+    character: { className: 'Warrior', level: 10, baseAttributes: { strength: 20, dexterity: 10, intelligence: 10 } },
+    sources: [
+      { id: 'tree', kind: 'passive', modifiers: [],
+        unsupportedIssues: [{ effect: 'Unknown strength choice', domains: ['strength'] }] },
+      { id: 'belt', kind: 'equipment', modifiers: [{ id: 'life', stat: 'life', kind: 'BASE', value: 10 }] },
+    ],
+    equipment: [{ sourceId: 'belt', slot: 'belt', requirementsKnown: true, requiredAttributes: { strength: 15 } }],
+  });
+  assert.equal(result.requirements[0]?.status, 'unknown');
+  assert.notEqual(result.validity['resources.life']?.status, 'verified');
+});
+
 test('skill attack speed multiplier is independent of increased and more speed', () => {
   const input = { version: 1 as const, ruleset: poe2Rules.id, pools: {}, sources: [],
     skill: { id: 'strike', kind: 'attack' as const, baseTime: 1 / 1.55,
