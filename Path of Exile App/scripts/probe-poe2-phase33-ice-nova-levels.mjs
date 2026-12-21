@@ -1,3 +1,4 @@
+import { evaluateHistoricalSpellBuild } from './phase33-historical-spell-context.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -30,7 +31,7 @@ for (const input of inputs.fixtures) {
   assert.equal(input.companionBuild.poe2Skills[0].statSetId, 'IceNovaPlayer');
   assert.deepEqual(captured.reference.trace.selectedGroupGemIds, [input.context.selectedSkillGroup]);
   assert.equal(captured.reference.trace.activeEffectLevelScalars.levelRequirement, expectedLevel === 2 ? 3 : 0);
-  const evaluation = evaluateBuild(input.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(input, data);
   const offence = evaluation.result.offence;
   assert.ok(offence, input.id);
   const metrics = captured.reference.metrics;

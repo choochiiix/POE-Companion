@@ -1,5 +1,50 @@
 # Phase 4 calculation input contract
 
+## December 21 readiness decision
+
+General Phase 4 optimization remains **unready**. The latest legal sweeps show
+19 selectable active DPS identities and 79 demonstrated supports, below the
+required 50 and 100. The Spirit runtime audit leaves 680 rows without verified
+numeric cost dispositions. The skill worklist has 2,621 unresolved families.
+See the [final review](PHASE33-FINAL-REVIEW.md) and rerun
+`node --experimental-strip-types scripts/check-poe2-phase33-skill-completion.mjs`
+for current evidence. The [generated matrix](phase33-rule-family-coverage.json)
+records the last completed full verification.
+
+For bounded candidates, use `evaluateBuild`, `evaluateBuildMetricEligibility` and
+`comparisonGate`. Supply the exact selected grant, stat set, level, quality,
+enabled links, active weapon set and required encounter conditions. Conditional
+hit scenarios and resource conversions must be independently verified for the
+objective. Missing source costs, unsupported delivery and unmapped additional
+quality keep affected metrics unavailable. A verified hit alone cannot authorize
+whole-skill DPS. The earlier reviews below are historical.
+
+## Skill and Spirit completion review
+
+General Phase 4 optimization remains **unready**. Use the metric-specific
+eligibility and comparison contract below for bounded candidates only. A
+selected primary hit cannot establish the total DPS of a skill with unresolved
+secondary hits, triggers, repeats or conditional delivery.
+
+The current legal sweep demonstrates 12 active DPS identities and 41 support
+identities against targets of 50 and 100. The generated
+[coverage matrix](phase33-rule-family-coverage.json) contains the exact
+identities and evaluated profiles. It also records 2,661 unresolved source
+families and 2,688 Spirit rows without a verified cost disposition.
+
+The engine now resolves source-identified gain-as-extra and penetration for
+legal linked supports. Gain uses the base remaining after intrinsic conversion
+and does not recursively gain from other gained damage. Penetration follows
+the pinned PoB2 `CalcOffence.lua` zero-floor rule. Reservation efficiency is
+resolved separately from generic skill cost multipliers. Unknown reservation
+costs and socket-dependent costs without socket relationships remain blocked.
+
+Run `node --experimental-strip-types scripts/check-poe2-phase33-skill-completion.mjs`
+for the measured identities, selected profiles and gate failures. The generated
+[worklist](phase33-skill-worklist.json) and [Spirit source evidence](../../../docs/PHASE33-SPIRIT-SOURCE-EVIDENCE.md)
+record unresolved source scope. The [current matrix](phase33-rule-family-coverage.json)
+records the strict decision. Earlier reviews below are historical.
+
 ## December 20 high-impact status
 
 General optimization remains **not ready**. Strict verification exits 1 with

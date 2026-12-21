@@ -1,0 +1,697 @@
+{
+  "schemaVersion": 1,
+  "id": "poe2-phase33-exsanguinate-isolated-inputs",
+  "targetPatch": "poe2-1.0.0-hotfix9",
+  "sourceIdentity": {
+    "gameData": "RePoE 1.0.0.2.8 / 5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "tree": "GGG 1.0.0 / 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+    "externalReference": "PoB2 v0.26.0 / 3d6df1a6600976d50131baa5698e606f31e51db5"
+  },
+  "evidenceBoundary": "Controlled, source-pinned PoB2 reference inputs. PoB2 is executed only by capture.py; these fixtures are never production inputs.",
+  "fixtures": [
+    {
+      "id": "phase33-exsanguinate-isolated-quality-0",
+      "context": {
+        "className": "Warrior",
+        "level": 10,
+        "passiveStartNode": "47175",
+        "allocatedPassives": [
+          "47175",
+          "38646"
+        ],
+        "passivePointBudget": 9,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemExsanguinate",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "slot": "helmet",
+            "baseId": "Metadata/Items/Armours/Helmets/FourHelmetStr1",
+            "rolls": [
+              "+30 to maximum Life",
+              "+10% to Fire Resistance"
+            ]
+          },
+          {
+            "slot": "boots",
+            "baseId": "Metadata/Items/Armours/Boots/FourBootsDex1",
+            "rolls": [
+              "20% increased Evasion",
+              "+15% to Cold Resistance"
+            ]
+          },
+          {
+            "slot": "body-armour",
+            "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1",
+            "rolls": [
+              "20% increased Armour",
+              "20% increased Energy Shield",
+              "+10% to Lightning Resistance"
+            ]
+          },
+          {
+            "slot": "main-hand",
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": []
+          },
+          {
+            "baseId": "Metadata/Items/Amulets/FourAmulet7",
+            "rolls": [
+              "+35 to maximum Life"
+            ]
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 0,
+          "enemyDistance": 0,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "enemyFireResist": 0,
+          "enemyColdResist": 0,
+          "enemyLightningResist": 0,
+          "enemyChaosResist": 0,
+          "fireResistance": 0,
+          "coldResistance": 0,
+          "lightningResistance": 0,
+          "chaosResistance": 0
+        },
+        "incomingHits": [
+          {
+            "id": "physical-100",
+            "damageType": "Physical",
+            "amount": 100,
+            "enemyAccuracy": 100
+          },
+          {
+            "id": "physical-1000",
+            "damageType": "Physical",
+            "amount": 1000,
+            "enemyAccuracy": 100
+          },
+          {
+            "id": "fire-100",
+            "damageType": "Fire",
+            "amount": 100,
+            "enemyAccuracy": 100
+          }
+        ],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent.",
+        "selectedQuality": 0,
+        "noOtherTargets": true
+      },
+      "companionBuild": {
+        "className": "Warrior",
+        "level": 10,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Warrior",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "47175",
+            "38646"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 9,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 9,
+            "2": 9,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-exsanguinate-isolated-quality-0:main",
+            "name": "Exsanguinate",
+            "skillId": "Metadata/Items/Gems/SkillGemExsanguinate",
+            "level": 1,
+            "quality": 0,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {},
+            "statSetId": "ExsanguinatePlayer",
+            "skillDefinitionId": "exsanguinate"
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Plain Shortsword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": []
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "helmet": {
+            "itemId": "Metadata/Items/Armours/Helmets/FourHelmetStr1",
+            "baseId": "Metadata/Items/Armours/Helmets/FourHelmetStr1",
+            "baseType": "Rusted Greathelm",
+            "itemClass": "Helmet",
+            "name": "Stout Greathelm",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              "+30 to maximum Life",
+              "+10% to Fire Resistance"
+            ]
+          },
+          "boots": {
+            "itemId": "Metadata/Items/Armours/Boots/FourBootsDex1",
+            "baseId": "Metadata/Items/Armours/Boots/FourBootsDex1",
+            "baseType": "Rawhide Boots",
+            "itemClass": "Boots",
+            "name": "Evasive Boots",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              "20% increased Evasion",
+              "+15% to Cold Resistance"
+            ]
+          },
+          "body-armour": {
+            "itemId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1",
+            "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1",
+            "baseType": "Pilgrim Vestments",
+            "itemClass": "Body Armour",
+            "name": "Pilgrim Vestments",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              "20% increased Armour",
+              "20% increased Energy Shield",
+              "+10% to Lightning Resistance"
+            ]
+          },
+          "amulet": {
+            "itemId": "Metadata/Items/Amulets/FourAmulet7",
+            "baseId": "Metadata/Items/Amulets/FourAmulet7",
+            "baseType": "Bloodstone Amulet",
+            "itemClass": "Amulet",
+            "name": "Test Lapis",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 0,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "implicit": [
+              "+35 to maximum Life"
+            ],
+            "explicit": []
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 0,
+            "enemyDistance": 0,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "enemyFireResist": 0,
+            "enemyColdResist": 0,
+            "enemyLightningResist": 0,
+            "enemyChaosResist": 0,
+            "fireResistance": 0,
+            "coldResistance": 0,
+            "lightningResistance": 0,
+            "chaosResistance": 0,
+            "evasion": 0,
+            "accuracy": 100,
+            "resistances": {
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            }
+          }
+        }
+      },
+      "incomingHits": [
+        {
+          "id": "physical-100",
+          "damageType": "Physical",
+          "amount": 100,
+          "enemyAccuracy": 100
+        },
+        {
+          "id": "physical-1000",
+          "damageType": "Physical",
+          "amount": 1000,
+          "enemyAccuracy": 100
+        },
+        {
+          "id": "fire-100",
+          "damageType": "Fire",
+          "amount": 100,
+          "enemyAccuracy": 100
+        }
+      ],
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"10\" characterLevelAutoMode=\"false\" className=\"Warrior\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"6\" ascendancyInternalId=\"\" nodes=\"47175,38646\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemExsanguinate\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nStout Greathelm\nRusted Greathelm\nItem Level: 1\nImplicits: 0\n+30 to maximum Life\n+10% to Fire Resistance</Item><Item id=\"2\">Rarity: RARE\nEvasive Boots\nRawhide Boots\nItem Level: 1\nImplicits: 0\n20% increased Evasion\n+15% to Cold Resistance</Item><Item id=\"3\">Rarity: RARE\nPilgrim Vestments\nPilgrim Vestments\nItem Level: 1\nImplicits: 0\n20% increased Armour\n20% increased Energy Shield\n+10% to Lightning Resistance</Item><Item id=\"4\">Rarity: RARE\nPlain Shortsword\nShortsword\nItem Level: 1\nImplicits: 0</Item><Item id=\"5\">Rarity: RARE\nTest Lapis\nBloodstone Amulet\nItem Level: 10\nImplicits: 1\n+35 to maximum Life</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Helmet\" itemId=\"1\" active=\"true\"/><Slot name=\"Boots\" itemId=\"2\" active=\"true\"/><Slot name=\"Body Armour\" itemId=\"3\" active=\"true\"/><Slot name=\"Weapon 1\" itemId=\"4\" active=\"true\"/><Slot name=\"Amulet\" itemId=\"5\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"0\"/><Input name=\"enemyDistance\" number=\"0\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"fireResistance\" number=\"0\"/><Input name=\"coldResistance\" number=\"0\"/><Input name=\"lightningResistance\" number=\"0\"/><Input name=\"chaosResistance\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-exsanguinate-isolated-quality-20",
+      "context": {
+        "className": "Warrior",
+        "level": 10,
+        "passiveStartNode": "47175",
+        "allocatedPassives": [
+          "47175",
+          "38646"
+        ],
+        "passivePointBudget": 9,
+        "pointBudgetProvenance": "verified",
+        "weaponSet": 1,
+        "selectedSkillGroup": "Metadata/Items/Gems/SkillGemExsanguinate",
+        "selectedSkillLevel": 1,
+        "selectedSupportIds": [],
+        "equippedItems": [
+          {
+            "slot": "helmet",
+            "baseId": "Metadata/Items/Armours/Helmets/FourHelmetStr1",
+            "rolls": [
+              "+30 to maximum Life",
+              "+10% to Fire Resistance"
+            ]
+          },
+          {
+            "slot": "boots",
+            "baseId": "Metadata/Items/Armours/Boots/FourBootsDex1",
+            "rolls": [
+              "20% increased Evasion",
+              "+15% to Cold Resistance"
+            ]
+          },
+          {
+            "slot": "body-armour",
+            "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1",
+            "rolls": [
+              "20% increased Armour",
+              "20% increased Energy Shield",
+              "+10% to Lightning Resistance"
+            ]
+          },
+          {
+            "slot": "main-hand",
+            "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+            "rolls": []
+          },
+          {
+            "baseId": "Metadata/Items/Amulets/FourAmulet7",
+            "rolls": [
+              "+35 to maximum Life"
+            ]
+          }
+        ],
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "enemy": {
+          "enemyLevel": 1,
+          "enemyArmour": 0,
+          "enemyEvasion": 0,
+          "enemyDistance": 0,
+          "enemyFirePen": 0,
+          "enemyColdPen": 0,
+          "enemyLightningPen": 0,
+          "enemyChaosPen": 0,
+          "enemyFireResist": 0,
+          "enemyColdResist": 0,
+          "enemyLightningResist": 0,
+          "enemyChaosResist": 0,
+          "fireResistance": 0,
+          "coldResistance": 0,
+          "lightningResistance": 0,
+          "chaosResistance": 0
+        },
+        "incomingHits": [
+          {
+            "id": "physical-100",
+            "damageType": "Physical",
+            "amount": 100,
+            "enemyAccuracy": 100
+          },
+          {
+            "id": "physical-1000",
+            "damageType": "Physical",
+            "amount": 1000,
+            "enemyAccuracy": 100
+          },
+          {
+            "id": "fire-100",
+            "damageType": "Fire",
+            "amount": 100,
+            "enemyAccuracy": 100
+          }
+        ],
+        "itemRollSemantics": "Raw PoB2 item text contains the exact sampled rolls; the Companion form uses the same explicit values on an unrolled pinned base unless a case explicitly compares its already-rolled equivalent.",
+        "selectedQuality": 20,
+        "noOtherTargets": true
+      },
+      "companionBuild": {
+        "className": "Warrior",
+        "level": 10,
+        "weaponSet": 1,
+        "tree": {
+          "schemaVersion": 1,
+          "className": "Warrior",
+          "ascendancy": "None",
+          "allocatedNodeIds": [
+            "47175",
+            "38646"
+          ],
+          "nodeWeaponSets": {},
+          "attributeSelections": {},
+          "variantSelections": {},
+          "masterySelections": {},
+          "passivePointBudget": 9,
+          "ascendancyPointBudget": 0,
+          "weaponSetPointBudgets": {
+            "1": 9,
+            "2": 9,
+            "3": 0
+          },
+          "pointBudgetProvenance": "verified"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-exsanguinate-isolated-quality-20:main",
+            "name": "Exsanguinate",
+            "skillId": "Metadata/Items/Gems/SkillGemExsanguinate",
+            "level": 1,
+            "quality": 20,
+            "supports": [],
+            "selected": true,
+            "weaponSet": 1,
+            "skillPart": 1,
+            "enabled": true,
+            "supportMetadata": {},
+            "statSetId": "ExsanguinatePlayer",
+            "skillDefinitionId": "exsanguinate"
+          }
+        ],
+        "weaponSets": {
+          "1": {
+            "main-hand": {
+              "itemId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1",
+              "baseType": "Shortsword",
+              "itemClass": "One Hand Sword",
+              "name": "Plain Shortsword",
+              "rarity": "Rare",
+              "requirements": {
+                "level": 1,
+                "strength": 0,
+                "dexterity": 0,
+                "intelligence": 0
+              },
+              "explicit": []
+            }
+          },
+          "2": {},
+          "3": {}
+        },
+        "equipment": {
+          "helmet": {
+            "itemId": "Metadata/Items/Armours/Helmets/FourHelmetStr1",
+            "baseId": "Metadata/Items/Armours/Helmets/FourHelmetStr1",
+            "baseType": "Rusted Greathelm",
+            "itemClass": "Helmet",
+            "name": "Stout Greathelm",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              "+30 to maximum Life",
+              "+10% to Fire Resistance"
+            ]
+          },
+          "boots": {
+            "itemId": "Metadata/Items/Armours/Boots/FourBootsDex1",
+            "baseId": "Metadata/Items/Armours/Boots/FourBootsDex1",
+            "baseType": "Rawhide Boots",
+            "itemClass": "Boots",
+            "name": "Evasive Boots",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              "20% increased Evasion",
+              "+15% to Cold Resistance"
+            ]
+          },
+          "body-armour": {
+            "itemId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1",
+            "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1",
+            "baseType": "Pilgrim Vestments",
+            "itemClass": "Body Armour",
+            "name": "Pilgrim Vestments",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 1,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "explicit": [
+              "20% increased Armour",
+              "20% increased Energy Shield",
+              "+10% to Lightning Resistance"
+            ]
+          },
+          "amulet": {
+            "itemId": "Metadata/Items/Amulets/FourAmulet7",
+            "baseId": "Metadata/Items/Amulets/FourAmulet7",
+            "baseType": "Bloodstone Amulet",
+            "itemClass": "Amulet",
+            "name": "Test Lapis",
+            "rarity": "Rare",
+            "requirements": {
+              "level": 0,
+              "strength": 0,
+              "dexterity": 0,
+              "intelligence": 0
+            },
+            "implicit": [
+              "+35 to maximum Life"
+            ],
+            "explicit": []
+          }
+        },
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          },
+          "enemy": {
+            "enemyLevel": 1,
+            "enemyArmour": 0,
+            "enemyEvasion": 0,
+            "enemyDistance": 0,
+            "enemyFirePen": 0,
+            "enemyColdPen": 0,
+            "enemyLightningPen": 0,
+            "enemyChaosPen": 0,
+            "enemyFireResist": 0,
+            "enemyColdResist": 0,
+            "enemyLightningResist": 0,
+            "enemyChaosResist": 0,
+            "fireResistance": 0,
+            "coldResistance": 0,
+            "lightningResistance": 0,
+            "chaosResistance": 0,
+            "evasion": 0,
+            "accuracy": 100,
+            "resistances": {
+              "fire": 0,
+              "cold": 0,
+              "lightning": 0,
+              "chaos": 0
+            }
+          }
+        }
+      },
+      "incomingHits": [
+        {
+          "id": "physical-100",
+          "damageType": "Physical",
+          "amount": 100,
+          "enemyAccuracy": 100
+        },
+        {
+          "id": "physical-1000",
+          "damageType": "Physical",
+          "amount": 1000,
+          "enemyAccuracy": 100
+        },
+        {
+          "id": "fire-100",
+          "damageType": "Fire",
+          "amount": 100,
+          "enemyAccuracy": 100
+        }
+      ],
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"10\" characterLevelAutoMode=\"false\" className=\"Warrior\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"6\" ascendancyInternalId=\"\" nodes=\"47175,38646\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemExsanguinate\" level=\"1\" quality=\"20\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"><Item id=\"1\">Rarity: RARE\nStout Greathelm\nRusted Greathelm\nItem Level: 1\nImplicits: 0\n+30 to maximum Life\n+10% to Fire Resistance</Item><Item id=\"2\">Rarity: RARE\nEvasive Boots\nRawhide Boots\nItem Level: 1\nImplicits: 0\n20% increased Evasion\n+15% to Cold Resistance</Item><Item id=\"3\">Rarity: RARE\nPilgrim Vestments\nPilgrim Vestments\nItem Level: 1\nImplicits: 0\n20% increased Armour\n20% increased Energy Shield\n+10% to Lightning Resistance</Item><Item id=\"4\">Rarity: RARE\nPlain Shortsword\nShortsword\nItem Level: 1\nImplicits: 0</Item><Item id=\"5\">Rarity: RARE\nTest Lapis\nBloodstone Amulet\nItem Level: 10\nImplicits: 1\n+35 to maximum Life</Item><ItemSet id=\"1\" weaponSet=\"1\"><Slot name=\"Helmet\" itemId=\"1\" active=\"true\"/><Slot name=\"Boots\" itemId=\"2\" active=\"true\"/><Slot name=\"Body Armour\" itemId=\"3\" active=\"true\"/><Slot name=\"Weapon 1\" itemId=\"4\" active=\"true\"/><Slot name=\"Amulet\" itemId=\"5\" active=\"true\"/></ItemSet></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"enemyLevel\" number=\"1\"/><Input name=\"enemyArmour\" number=\"0\"/><Input name=\"enemyEvasion\" number=\"0\"/><Input name=\"enemyDistance\" number=\"0\"/><Input name=\"enemyFirePen\" number=\"0\"/><Input name=\"enemyColdPen\" number=\"0\"/><Input name=\"enemyLightningPen\" number=\"0\"/><Input name=\"enemyChaosPen\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"fireResistance\" number=\"0\"/><Input name=\"coldResistance\" number=\"0\"/><Input name=\"lightningResistance\" number=\"0\"/><Input name=\"chaosResistance\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    }
+  ]
+}

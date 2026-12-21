@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
-import { duplicateSkillGroup, readSkillGroups, supportAssessment } from './skills-model';
+import { duplicateSkillGroup, readSkillGroups, supportAssessment, socketedSkillKind, isSocketableSpiritSkill, skillInfusionOptions, hasFrostboltOriginOption, hasFrostboltTargetOptions, hasMinionCountOption, hasFrenzyChargeOption, hasFlickerStrikeChargeOption, hasSalvoSealOption, projectileHitLimit, hasStealthProjectileOption, hasDarknessProjectileOption } from './skills-model';
 import type { SkillGem, SkillsSnapshot } from './skills-types';
 import { weaponSetsFor } from './weaponSets';
 import './skills.css';
@@ -140,6 +140,11 @@ export default function Skills({ build, patch, active }: Props) {
     gem,
     assessment: supportAssessment(selectedGem, gem, catalog?.skillTypes ?? []),
   })).filter(row => row.assessment.state === 'eligible' || row.assessment.state === 'recommended'), [catalog?.skillTypes, gems, selectedGem]);
+  const socketKind = selectedGroup && typeof selectedGroup.skillId === 'string'
+    ? socketedSkillKind(selectedGroup.skillId) : undefined;
+  const socketedIds = Array.isArray(selectedGroup?.socketedSkillIds)
+    ? selectedGroup.socketedSkillIds as string[] : undefined;
+  const socketOptions = socketKind ? gems.filter(gem => isSocketableSpiritSkill(gem, socketKind)) : [];
   const selectedSupports = Array.isArray(selectedGroup?.supports) ? selectedGroup.supports as string[] : [];
 
   useEffect(() => { setVisibleLimit(180); }, [query, kind]);
@@ -274,6 +279,97 @@ export default function Skills({ build, patch, active }: Props) {
         {selectedGem.kind === 'active' && <div className="poe2-skill-controls">
           <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))} /></label>
           {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))} /></label>}
+          {editing && hasMinionCountOption(selectedGem) && <label>Active minions
+            <Input type="number" min="0" step="1" aria-label="Active minions"
+              value={typeof selectedGroup.activeMinionCount === 'number' ? selectedGroup.activeMinionCount : ''}
+              onChange={event => {
+                const value = event.target.valueAsNumber;
+                updateSelected({ activeMinionCount: Number.isSafeInteger(value) && value >= 0 ? value : undefined });
+              }} />
+          </label>}
+          {editing && skillInfusionOptions(selectedGem).length > 0 && <label>Consumed infusion
+            <Select aria-label="Consumed infusion" value={String(selectedGroup.skillInfusion ?? '')}
+              onChange={event => updateSelected({ skillInfusion: event.target.value || undefined })}>
+              <option value="">Unknown</option>
+              {skillInfusionOptions(selectedGem).map(option => <option key={option} value={option}>
+                {option === 'none' ? 'None' : option === 'fire' ? 'Fire' : option === 'cold' ? 'Cold' : 'Lightning'}
+              </option>)}
+            </Select>
+          </label>}
+          {editing && hasFrostboltOriginOption(selectedGem) && <label>Nova origin
+            <Select aria-label="Nova origin" value={typeof selectedGroup.nearFrostbolt === 'boolean'
+              ? selectedGroup.nearFrostbolt ? 'frostbolt' : 'player' : ''}
+              onChange={event => updateSelected({ nearFrostbolt: event.target.value === ''
+                ? undefined : event.target.value === 'frostbolt' })}>
+              <option value="">Unknown</option>
+              <option value="player">Player</option>
+              <option value="frostbolt">Frostbolt</option>
+            </Select>
+          </label>}
+          {editing && hasFrostboltTargetOptions(selectedGem) && ([
+            ['firstEnemyHit', 'First enemy hit by Frostbolt'],
+            ['terrainExplosionHitsTarget', 'Terrain explosion hits target'],
+          ] as const).map(([key, label]) => <label key={key}>{label}
+            <Select aria-label={label} value={typeof selectedGroup[key] === 'boolean'
+              ? selectedGroup[key] ? 'yes' : 'no' : ''}
+              onChange={event => updateSelected({ [key]: event.target.value === ''
+                ? undefined : event.target.value === 'yes' })}>
+              <option value="">Unknown</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </Select>
+          </label>)}
+          {editing && hasFrenzyChargeOption(selectedGem) && <label>Frenzy Charges before use
+            <Input aria-label="Frenzy Charges before use" type="number" min="0" step="1"
+              value={typeof selectedGroup.frenzyCharges === 'number' ? selectedGroup.frenzyCharges : ''} placeholder="Unknown"
+              onChange={event => {
+                const value = event.target.valueAsNumber;
+                if (event.target.value === '') updateSelected({ frenzyCharges: undefined });
+                else if (Number.isSafeInteger(value) && value >= 0) updateSelected({ frenzyCharges: value });
+              }} />
+          </label>}
+          {editing && hasFlickerStrikeChargeOption(selectedGem) && <label>Power Charges before use
+            <Input aria-label="Power Charges before use" type="number" min="0" step="1"
+              value={typeof selectedGroup.powerCharges === 'number' ? selectedGroup.powerCharges : ''} placeholder="Unknown"
+              onChange={event => {
+                const value = event.target.valueAsNumber;
+                if (event.target.value === '') updateSelected({ powerCharges: undefined });
+                else if (Number.isSafeInteger(value) && value >= 0) updateSelected({ powerCharges: value });
+              }} />
+          </label>}
+          {editing && hasSalvoSealOption(selectedGem) && <label>Seals before use
+            <Select aria-label="Seals before use" value={String(selectedGroup.seals ?? '')}
+              onChange={event => updateSelected({ seals: event.target.value === '' ? undefined : Number(event.target.value) })}>
+              <option value="">Unknown</option>
+              {Array.from({ length: 11 }, (_, count) => <option key={count} value={count}>{count}</option>)}
+            </Select>
+          </label>}
+          {editing && projectileHitLimit(selectedGem) !== undefined && <label>Projectile hits
+            <Select aria-label="Projectile hits" value={String(selectedGroup.projectileHits ?? '')}
+              onChange={event => updateSelected({ projectileHits: event.target.value === ''
+                ? undefined : Number(event.target.value) })}>
+              <option value="">Unknown</option>
+              {Array.from({ length: projectileHitLimit(selectedGem)! }, (_, index) => index + 1)
+                .map(count => <option key={count} value={count}>{count}</option>)}
+            </Select>
+          </label>}
+          {editing && hasStealthProjectileOption(selectedGem) && <label>Used from Stealth
+            <Select aria-label="Used from Stealth" value={typeof selectedGroup.fromStealth === 'boolean'
+              ? selectedGroup.fromStealth ? 'yes' : 'no' : ''}
+              onChange={event => updateSelected({ fromStealth: event.target.value === ''
+                ? undefined : event.target.value === 'yes' })}>
+              <option value="">Unknown</option><option value="yes">Yes</option><option value="no">No</option>
+            </Select>
+          </label>}
+          {editing && hasDarknessProjectileOption(selectedGem) && <label>Darkness spent
+            <Input aria-label="Darkness spent" type="number" min="0" step="1"
+              value={typeof selectedGroup.darknessSpent === 'number' ? selectedGroup.darknessSpent : ''} placeholder="Unknown"
+              onChange={event => {
+                const value = event.target.valueAsNumber;
+                if (event.target.value === '') updateSelected({ darknessSpent: undefined });
+                else if (Number.isSafeInteger(value) && value >= 0) updateSelected({ darknessSpent: value });
+              }} />
+          </label>}
           {editing && <label>Weapon set<Select aria-label="Skill weapon set" value={String(selectedGroup.weaponSet ?? build.weaponSet ?? 1)} onChange={event => updateSelected({ weaponSet: Number(event.target.value) })}>
             {weaponSetsFor(build).map(set => <option key={set} value={set}>Set {set}</option>)}
           </Select></label>}
@@ -303,6 +399,21 @@ export default function Skills({ build, patch, active }: Props) {
               {group.selected === true && <label><input type="checkbox" checked={group.enabled !== false} onChange={event => updateSelected({ enabled: event.target.checked })} /> Enabled</label>}
             </div>) : <p>No skill groups in this weapon set yet.</p>}
           </section>
+          {selectedGroup?.skillId === selectedGem.id && socketKind && <div className="poe2-skill-supports">
+            <h4>Socketed {socketKind} skills</h4>
+            {socketedIds === undefined ? <>
+              <p>Socketed skills are unknown. Configure them to calculate Spirit reservation.</p>
+              <Button variant="outline" onClick={() => updateSelected({ socketedSkillIds: [] })}>Configure socketed skills</Button>
+            </> : <>
+              <p>Select the skills actually socketed in this gem.</p>
+              {socketOptions.map(gem => <label key={gem.id}>
+                <input type="checkbox" checked={socketedIds.includes(gem.id)}
+                  onChange={event => updateSelected({ socketedSkillIds: event.target.checked
+                    ? [...socketedIds, gem.id] : socketedIds.filter(id => id !== gem.id) })} />
+                {' '}{gem.name}
+              </label>)}
+            </>}
+          </div>}
           {selectedGroup?.skillId === selectedGem.id && <div className="poe2-skill-supports"><h4>Supports · {selectedSupports.length}/5</h4>
             <div className="poe2-skill-support-add"><Select aria-label="Eligible support gem" value={supportId} disabled={!selectedGroup} onChange={event => setSupportId(event.target.value)}>
               <option value="">Choose an eligible support</option>{supportOptions.map(row => <option key={row.gem.id} value={row.gem.id}>{row.gem.name}{row.assessment.state === 'recommended' ? ' · recommended' : ''}</option>)}

@@ -12,12 +12,14 @@ for (const name of ['Power Siphon', 'Chaos Bolt', 'Bone Cage', 'Freezing Shards'
     const set = definition.statSets[0];
     for (const level of [1, 10, 20]) {
       const row = set.levels.find((entry: { level: number }) => entry.level === level);
-      const profile = skillMechanicProfile(definition, set, row, level, 'spell');
+      const profile = skillMechanicProfile(definition, set, row, level, 'spell', undefined, undefined, undefined,
+        name === 'Power Siphon' ? { targetInCullingRange: true } : undefined);
       assert.deepEqual(profile?.hitReasons, []);
       const damage = activeSpellDamage(row);
       assert.deepEqual(damage.issues, []);
       assert.ok(Object.keys(damage.damage).length);
-      if (['Bone Cage', 'Freezing Shards', 'Reap'].includes(name)) assert.ok(profile?.dpsReasons.length);
+      if (['Bone Cage', 'Freezing Shards'].includes(name)) assert.ok(profile?.dpsReasons.length);
+      if (name === 'Reap') assert.deepEqual(profile?.dpsReasons, []);
     }
   });
 }

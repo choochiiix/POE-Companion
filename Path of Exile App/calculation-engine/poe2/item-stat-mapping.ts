@@ -1,4 +1,5 @@
 import type { Poe2Stat, Poe2Modifier, Poe2IssueDomain } from './model.ts';
+import { poe2ReservationSkillType } from './scoped-spirit-efficiency.ts';
 
 export interface DeferredItemStatFamily {
   readonly family: 'other-actor' | 'recovery' | 'ailment' | 'routing' | 'conditional-offence' |
@@ -185,7 +186,10 @@ export function contextualItemStat(id: string): ContextualItemStat | undefined {
   return undefined;
 }
 
-export function globalItemStat(id: string): { stats: Poe2Stat[]; kind: Poe2Modifier['kind']; skillKind?: 'attack' | 'spell' } | undefined {
+export function globalItemStat(id: string): { stats: Poe2Stat[]; kind: Poe2Modifier['kind']; skillKind?: 'attack' | 'spell'; reservationSkillType?: NonNullable<Poe2Modifier['reservationSkillType']> } | undefined {
+  const reservationSkillType = poe2ReservationSkillType(id);
+  if (reservationSkillType) return { stats: ['reservationEfficiency'], kind: 'INC', reservationSkillType };
+  if (id === 'base_spirit_reservation_efficiency_+%') return { stats: ['spiritReservationEfficiency'], kind: 'INC' };
   if (id === 'base_projectile_speed_+%') return { stats: ['projectileSpeed'], kind: 'INC' };
   if (id === 'quiver_mod_effect_+%') return { stats: ['quiverEffect'], kind: 'INC' };
   if (id === 'base_reservation_efficiency_+%') return { stats: ['reservationEfficiency'], kind: 'INC' };

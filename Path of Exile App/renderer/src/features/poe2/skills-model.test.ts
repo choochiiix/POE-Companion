@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { duplicateSkillGroup, readSkillGroups, supportCompatibility } from './skills-model.ts';
+import { duplicateSkillGroup, readSkillGroups, supportCompatibility, skillInfusionOptions, hasFrostboltTargetOptions, hasFrenzyChargeOption, hasFlickerStrikeChargeOption, hasProjectileHitsOption, projectileHitLimit } from './skills-model.ts';
 import type { SkillGem } from './skills-types.ts';
 
 const active = (id: string): SkillGem => ({
@@ -12,6 +12,123 @@ const active = (id: string): SkillGem => ({
   requirementWeights: { strength: 0, dexterity: 0, intelligence: 0 }, weaponTypes: [], maxQuality: 0,
   qualityApplicable: false, skillDefinitions: [{ id: `${id}Player`, displayName: id, description: '', types: ['Spell'],
     manuallyCasted: true, weaponRestrictions: [], castTimeMs: 1000, statSets: [], primary: true }], recommendedSupportIds: [],
+});
+
+test('infusion context is explicit, skill-specific and preserved through copies', () => {
+  const arc = active('arc');
+  arc.skillDefinitions[0].id = 'projectile_arc';
+  const fireball = active('fireball');
+  fireball.skillDefinitions[0].id = 'fireball';
+  assert.deepEqual(skillInfusionOptions(arc), ['none', 'lightning']);
+  assert.deepEqual(skillInfusionOptions(fireball), ['none', 'fire']);
+  const groups = readSkillGroups([
+    { groupId: 'a', skillId: 'arc', skillInfusion: 'lightning' },
+    { groupId: 'b', skillId: 'fireball', skillInfusion: 'fire' },
+    { groupId: 'c', skillId: 'fireball', skillInfusion: 'lightning' },
+    { groupId: 'd', skillId: 'arc' },
+    { groupId: 'e', skillId: 'arc', skillInfusion: 'none' },
+  ], [arc, fireball]);
+  assert.deepEqual(groups.map(group => group.skillInfusion), ['lightning', 'fire', undefined, undefined, 'none']);
+  const copies = duplicateSkillGroup(groups, groups[0]);
+  assert.equal(copies.at(-1)?.skillInfusion, 'lightning');
+});
+
+test('Frostbolt targeting context is tri-state and restricted to its source definition', () => {
+  const frostbolt = active('frostbolt');
+  frostbolt.skillDefinitions[0]!.id = 'frost_bolt';
+  const other = active('other');
+  assert.equal(hasFrostboltTargetOptions(frostbolt), true);
+  assert.equal(hasFrostboltTargetOptions(other), false);
+  const groups = readSkillGroups([
+    { groupId: 'a', skillId: 'frostbolt', firstEnemyHit: true, terrainExplosionHitsTarget: false },
+    { groupId: 'b', skillId: 'frostbolt', firstEnemyHit: 'true', terrainExplosionHitsTarget: 1 },
+    { groupId: 'c', skillId: 'other', firstEnemyHit: true, terrainExplosionHitsTarget: true },
+  ], [frostbolt, other]);
+  assert.deepEqual(groups.map(group => [group.firstEnemyHit, group.terrainExplosionHitsTarget]),
+    [[true, false], [undefined, undefined], [undefined, undefined]]);
+  const copy = duplicateSkillGroup(groups, groups[0]!).at(-1)!;
+  assert.equal(copy.firstEnemyHit, true);
+  assert.equal(copy.terrainExplosionHitsTarget, false);
+});
+
+test('charge counts are explicit nonnegative integers restricted to the supported gems', () => {
+  const spear = active('Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow');
+  spear.skillDefinitions[0]!.id = 'player_ranged_spear';
+  const flicker = active('Metadata/Items/Gems/SkillGemFlickerStrike');
+  flicker.skillDefinitions[0]!.id = 'flicker_strike';
+  assert.equal(hasFrenzyChargeOption(spear), true);
+  assert.equal(hasFlickerStrikeChargeOption(flicker), true);
+  const groups = readSkillGroups([
+    { groupId: 'a', skillId: spear.id, frenzyCharges: 0, powerCharges: 4 },
+    { groupId: 'b', skillId: flicker.id, powerCharges: 2, frenzyCharges: 3 },
+    { groupId: 'c', skillId: flicker.id, powerCharges: -1 },
+    { groupId: 'd', skillId: spear.id, frenzyCharges: '0' },
+  ], [spear, flicker]);
+  assert.deepEqual(groups.map(group => [group.frenzyCharges, group.powerCharges]),
+    [[0, undefined], [undefined, 2], [undefined, undefined], [undefined, undefined]]);
+  assert.equal(duplicateSkillGroup(groups, groups[1]!).at(-1)?.powerCharges, 2);
+});
+
+test('pinned spear skills preserve explicit Frenzy Charge counts', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const spears: SkillGem[] = catalog.gems.filter((gem: SkillGem) =>
+    gem.name === 'Lightning Spear' || gem.name === 'Glacial Lance');
+  assert.equal(spears.length, 2);
+  assert.ok(spears.every(hasFrenzyChargeOption));
+  const groups = readSkillGroups(spears.map(gem => ({ skillId: gem.id, frenzyCharges: 0 })), spears);
+  assert.deepEqual(groups.map(group => group.frenzyCharges), [0, 0]);
+});
+
+test('Freezing Shards projectile hit counts require an explicit value from one to five', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const shards: SkillGem = catalog.gems.find((gem: SkillGem) => gem.name === 'Freezing Shards');
+  const other = active('other');
+  assert.equal(hasProjectileHitsOption(shards), true);
+  assert.equal(hasProjectileHitsOption(other), false);
+  const groups = readSkillGroups([
+    ...[1, 5, 0, 6, 1.5, '2', undefined].map((projectileHits, index) =>
+      ({ groupId: String(index), skillId: shards.id, projectileHits })),
+    { groupId: 'other', skillId: other.id, projectileHits: 3 },
+  ], [shards, other]);
+  assert.deepEqual(groups.map(group => group.projectileHits),
+    [1, 5, undefined, undefined, undefined, undefined, undefined, undefined]);
+  assert.equal(duplicateSkillGroup(groups, groups[0]!).at(-1)?.projectileHits, 1);
+});
+
+test('multi-hit attack context is explicit and limited to its source gem', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const gems: SkillGem[] = catalog.gems.filter((gem: SkillGem) =>
+    gem.name === 'Ethereal Knives' || gem.name === 'Whirling Blades');
+  const knives = gems.find(gem => gem.name === 'Ethereal Knives')!;
+  const blades = gems.find(gem => gem.name === 'Whirling Blades')!;
+  assert.equal(projectileHitLimit(knives), 10);
+  assert.equal(projectileHitLimit(blades), 20);
+  const groups = readSkillGroups([
+    { skillId: knives.id, projectileHits: 10, fromStealth: false, darknessSpent: 0 },
+    { skillId: blades.id, projectileHits: 20, fromStealth: false, darknessSpent: 0 },
+    { skillId: knives.id, projectileHits: 11, fromStealth: 'false' },
+    { skillId: blades.id, projectileHits: 21, darknessSpent: -1 },
+  ], gems);
+  assert.deepEqual(groups.map(group => [group.projectileHits, group.fromStealth, group.darknessSpent]), [
+    [10, false, undefined], [20, undefined, 0], [undefined, undefined, undefined], [undefined, undefined, undefined],
+  ]);
+});
+
+test('Comet and Ice Nova preserve validated infusion and origin independently', () => {
+  const comet = active('comet');
+  comet.skillDefinitions[0].id = 'comet';
+  const nova = active('nova');
+  nova.skillDefinitions[0].id = 'ice_nova';
+  assert.deepEqual(skillInfusionOptions(comet), ['none', 'fire']);
+  assert.deepEqual(skillInfusionOptions(nova), ['none', 'cold']);
+  const groups = readSkillGroups([
+    { groupId: 'a', skillId: 'comet', skillInfusion: 'fire', nearFrostbolt: true },
+    { groupId: 'b', skillId: 'nova', skillInfusion: 'cold', nearFrostbolt: false },
+    { groupId: 'c', skillId: 'nova', skillInfusion: 'fire', nearFrostbolt: 'false' },
+    { groupId: 'd', skillId: 'nova' },
+  ], [comet, nova]);
+  assert.deepEqual(groups.map(group => group.skillInfusion), ['fire', 'cold', undefined, undefined]);
+  assert.deepEqual(groups.map(group => group.nearFrostbolt), [undefined, false, undefined, undefined]);
 });
 
 test('skill groups keep an independent selected group per weapon set', () => {
@@ -167,4 +284,23 @@ test('skill parts separate same-skill stat sets from additional grants', () => {
   assert.match(gemCard(plague, 4, 0, bearer).effects.join(' '), /Stores/);
   assert.match(gemCard(plague, 4, 0, nova).effects.join(' '), /Nova radius/);
   assert.equal(Object.fromEntries(gemCard(plague, 4, 0, nova).facts).Reservation, undefined);
+});
+
+test('socketed skill relationships preserve explicit emptiness and reject invalid imports', () => {
+  const blasphemy = active('Metadata/Items/Gems/SkillGemBlasphemy');
+  const curse = active('curse');
+  curse.skillDefinitions[0].types = ['AppliesCurse'];
+  const banner = active('banner');
+  banner.skillDefinitions[0].types = ['Banner'];
+  const gems = [blasphemy, curse, banner];
+  const group = { groupId: 'one', skillId: blasphemy.id };
+  assert.equal(readSkillGroups([group], gems)[0].socketedSkillIds, undefined);
+  assert.deepEqual(readSkillGroups([{ ...group, socketedSkillIds: [] }], gems)[0].socketedSkillIds, []);
+  const valid = readSkillGroups([{ ...group, socketedSkillIds: ['curse'] }], gems);
+  assert.deepEqual(valid[0].socketedSkillIds, ['curse']);
+  assert.equal(readSkillGroups([{ ...group, socketedSkillIds: ['curse', 'banner'] }], gems)[0].socketedSkillIds, undefined);
+  assert.equal(readSkillGroups([{ ...group, socketedSkillIds: ['curse', 'curse'] }], gems)[0].socketedSkillIds, undefined);
+  const copy = duplicateSkillGroup(valid, valid[0]);
+  assert.deepEqual(copy[1].socketedSkillIds, ['curse']);
+  assert.notEqual(copy[1].socketedSkillIds, valid[0].socketedSkillIds);
 });

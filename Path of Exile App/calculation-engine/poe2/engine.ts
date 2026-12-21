@@ -1,3 +1,6 @@
+import { calculatePoe2UpfrontManaCost } from './upfront-mana-cost.ts';
+import { roundCriticalChancePercent } from './critical-chance-rounding.ts';
+import { combineDualWieldHands } from './dual-wield-aggregation.ts';
 import {
   accuracyAtDistance,
   armourReduction,
@@ -48,6 +51,7 @@ const stats: readonly string[] = [
   'accuracyPenalty',
   'evadeChanceMax', 'physicalDamageReductionMax',
   'nonMinionReservationEfficiency',
+  'damageGainAs', 'elementalPenetration', ...resistanceTypes.map(type => `${type}Penetration`),
   'evasionGainAsArmour', 'armourDefense', 'armourAppliesToElemental', 'armourAppliesToChaos', 'evasionAppliesToPhysical',
   'elementalDamageTaken',
   'maximumLifeOverride', 'spellBaseCritChanceOverride', 'cannotGainSpiritFromEquipment', 'noSpiritOverride',
@@ -56,8 +60,8 @@ const stats: readonly string[] = [
   'halvedLifeFromStrength', 'noManaOverride',
   'excessAttackHitCriticalChance',
   'gemRequirementsUseHighestAttribute',
-  'attackSpeed', 'castSpeed', 'actionSpeed', 'critChance', 'critMultiplier', 'accuracy',
-  'quiverEffect', 'jewelleryEffect', 'reservationEfficiency', 'heraldReservationEfficiency', 'physicalDamageReduction', 'attributeRequirements', 'itemAttributeRequirements', 'weaponAttributeRequirements',
+  'attackSpeed', 'castSpeed', 'actionSpeed', 'critChance', 'critMultiplier', 'cannotCrit', 'accuracy',
+  'quiverEffect', 'jewelleryEffect', 'reservationEfficiency', 'spiritReservationEfficiency', 'scopedReservationEfficiencyMore', 'heraldReservationEfficiency', 'physicalDamageReduction', 'attributeRequirements', 'itemAttributeRequirements', 'weaponAttributeRequirements',
   ...poe2DamageTypes.map(type => `${type}Damage`),
   ...resistanceTypes.flatMap(type => [`${type}Resistance`, `${type}MaximumResistance`]),
 ];
@@ -76,6 +80,18 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   }
   if (!['BASE', 'INC', 'MORE'].includes(modifier.kind) || !Number.isFinite(modifier.value)) {
     throw new RangeError(`Invalid PoE2 modifier value in source ${source.id}`);
+  }
+  if (modifier.stat === 'damageGainAs' || modifier.gainAs !== undefined) {
+    const gain = modifier.gainAs;
+    if (modifier.stat !== 'damageGainAs' || modifier.kind !== 'BASE' || !gain ||
+        !(gain.from === 'all' || poe2DamageTypes.includes(gain.from)) ||
+        !poe2DamageTypes.includes(gain.to) || modifier.value < 0) {
+      throw new TypeError(`Invalid damage gain in source ${source.id}`);
+    }
+  }
+  if ((modifier.stat === 'elementalPenetration' || resistanceTypes.some(type => modifier.stat === `${type}Penetration`)) &&
+      (modifier.kind !== 'BASE' || modifier.value < 0)) {
+    throw new TypeError(`Invalid penetration in source ${source.id}`);
   }
   if (modifier.stat === 'bowProjectileSpeedConversion' && (modifier.kind !== 'BASE' || modifier.value !== 1 ||
       modifier.perAttribute || modifier.perResource || modifier.perEquippedDefence || modifier.lowestAttribute)) {
@@ -159,8 +175,16 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   if (['quiverEffect', 'jewelleryEffect'].includes(modifier.stat) && modifier.kind !== 'INC') {
     throw new TypeError('Item bonus effect requires increased/reduced modifiers.');
   }
-  if (['reservationEfficiency', 'heraldReservationEfficiency'].includes(modifier.stat) && modifier.kind !== 'INC') {
+  if (['reservationEfficiency', 'spiritReservationEfficiency', 'heraldReservationEfficiency'].includes(modifier.stat) && modifier.kind !== 'INC') {
     throw new TypeError('Reservation efficiency requires increased/reduced modifiers.');
+  }
+  if (modifier.stat === 'scopedReservationEfficiencyMore' &&
+      (modifier.kind !== 'MORE' || !modifier.reservationSkillType)) {
+    throw new TypeError('Scoped reservation efficiency requires more/less modifiers.');
+  }
+  if (modifier.reservationSkillType && (!['reservationEfficiency', 'scopedReservationEfficiencyMore'].includes(modifier.stat) ||
+      !['Minion', 'CreatesUndeadMinion', 'CreatesCompanion', 'Herald', 'Meta'].includes(modifier.reservationSkillType))) {
+    throw new TypeError('Invalid reservation skill type.');
   }
   if (modifier.stat === 'nonMinionReservationEfficiency' && modifier.kind !== 'MORE') {
     throw new TypeError('Non-Minion reservation efficiency requires more/less modifiers.');
@@ -337,6 +361,42 @@ function validate(input: Poe2CalculationInput): void {
     if (!input.skill.id || !['attack', 'spell'].includes(input.skill.kind)) {
       throw new TypeError('Invalid PoE2 skill input');
     }
+    if (input.skill.hitsPerUse !== undefined &&
+        (!Number.isSafeInteger(input.skill.hitsPerUse) || input.skill.hitsPerUse < 1)) {
+      throw new RangeError('PoE2 hits per use must be a positive safe integer');
+    }
+    if (input.skill.verifiedSupportIds !== undefined &&
+        (!Array.isArray(input.skill.verifiedSupportIds) ||
+         input.skill.verifiedSupportIds.some(id => typeof id !== 'string' || !id.trim()) ||
+         new Set(input.skill.verifiedSupportIds).size !== input.skill.verifiedSupportIds.length)) {
+      throw new TypeError('PoE2 verified support identities must be unique nonempty strings');
+    }
+    if (input.skill.dualWield) {
+      if (input.skill.kind !== 'attack' ||
+          !['alternating', 'separate-hits'].includes(input.skill.dualWield.mode)) {
+        throw new TypeError('Invalid PoE2 dual-wield mode');
+      }
+      for (const hand of [input.skill.dualWield.mainHand, input.skill.dualWield.offHand]) {
+        if (!hand || !hand.weaponDamage) throw new TypeError('PoE2 dual-wield hand damage is required');
+        for (const range of Object.values(hand.weaponDamage)) {
+          if (!range) continue;
+          assertFiniteNonNegative(range.min, 'PoE2 hand minimum damage');
+          assertFiniteNonNegative(range.max, 'PoE2 hand maximum damage');
+          if (range.max < range.min) throw new RangeError('PoE2 hand damage range is reversed');
+        }
+        for (const value of [hand.baseTime, hand.baseSpeedModifier, hand.baseCritChance,
+          hand.critMultiplier, hand.accuracy, hand.weaponBaseAccuracy]) {
+          if (value !== undefined && !Number.isFinite(value)) throw new RangeError('PoE2 hand values must be finite');
+        }
+        if ((hand.baseTime !== undefined && hand.baseTime <= 0) ||
+            (hand.baseSpeedModifier !== undefined && hand.baseSpeedModifier < -100) ||
+            (hand.baseCritChance !== undefined && (hand.baseCritChance < 0 || hand.baseCritChance > 100)) ||
+            (hand.critMultiplier !== undefined && hand.critMultiplier < 1) ||
+            (hand.accuracy !== undefined && hand.accuracy < 0) ||
+            (hand.weaponBaseAccuracy !== undefined && hand.weaponBaseAccuracy < 0))
+          throw new RangeError('Invalid PoE2 dual-wield hand values');
+      }
+    }
     if (input.skill.baseTime !== undefined) assertFiniteNonNegative(input.skill.baseTime, 'PoE2 skill base time');
     if (input.skill.baseTime === 0) throw new RangeError('PoE2 skill base time must be above zero');
     if (input.skill.baseSpeedModifier !== undefined &&
@@ -499,17 +559,30 @@ function resistance(
   };
 }
 
-function enemyResistanceScale(type: Poe2DamageType, input: Poe2CalculationInput): number {
+function enemyResistanceScale(type: Poe2DamageType, input: Poe2CalculationInput, modifiers: readonly Poe2Contribution[]): number {
   if (type === 'physical') return 1;
   const resistance = input.enemy?.resistances?.[type] ?? 0;
-  return Math.max(0, 1 - resistance / 100);
+  const penetration = modifiers.filter(modifier => modifier.stat === `${type}Penetration` ||
+    modifier.stat === 'elementalPenetration' && type !== 'chaos')
+    .reduce((sum, modifier) => sum + modifier.value, 0);
+  // PoB2 CalcOffence.lua calcPenResist defaults the penetration floor to zero.
+  const effective = resistance > 0 ? Math.max(0, resistance - penetration) : resistance;
+  return Math.max(0, 1 - effective / 100);
 }
 
 function accuracyRating(
   input: Poe2CalculationInput,
   attributes: Poe2CalculationResult['attributes'],
   modifiers: readonly Poe2Contribution[],
+  handAccuracy?: number,
 ): Poe2Metric {
+  if (input.skill?.dualWield && handAccuracy === undefined) {
+    const hands = [input.skill.dualWield.mainHand, input.skill.dualWield.offHand]
+      .map(hand => accuracyRating(input, attributes, modifiers, hand.accuracy ?? 0));
+    if (hands[0]!.value === null || hands[1]!.value === null)
+      return { value: null, reason: 'Both hand Accuracy values are required.' };
+    return { value: (hands[0]!.value + hands[1]!.value) / 2 };
+  }
   const character = input.character;
   const dexterity = attributes.dexterity.value;
   const inherentMultiplier = modifiers.some(modifier => modifier.stat === 'doubledInherentAttributeBonuses') ? 2 : 1;
@@ -517,7 +590,7 @@ function accuracyRating(
     ? deriveBaseAccuracy(character.level, dexterity) + (inherentMultiplier - 1) * poe2Rules.accuracyPerDexterity * dexterity
     : undefined);
   if (base === undefined) return { value: null, reason: 'Player Accuracy needs a known character level and Dexterity or an explicit rating.' };
-  const localWeaponAccuracy = input.skill?.kind === 'attack' ? input.skill.accuracy ?? 0 : 0;
+  const localWeaponAccuracy = handAccuracy ?? (input.skill?.kind === 'attack' ? input.skill.accuracy ?? 0 : 0);
   const raw = stackModifiers(base + localWeaponAccuracy, modifiers, modifier => modifier.stat === 'accuracy', 'defence.accuracy-evasion');
   const value = Math.max(0, Math.round(raw.value));
   return {
@@ -705,19 +778,26 @@ function reservationResult(
   for (const group of input.reservationGroups ?? []) {
     if (group.weaponSet !== (input.weaponSet ?? 1) || !group.enabled || !group.persistent) continue;
     const globalEfficiency = modifiers.reduce((sum, mod) => sum +
-      (mod.stat === 'reservationEfficiency' ? mod.value :
+      (mod.stat === 'reservationEfficiency' && (!mod.reservationSkillType ||
+        (group.skillTypes?.includes(mod.reservationSkillType) !== !!mod.reservationSkillTypeNegated)) ? mod.value :
         mod.stat === 'heraldReservationEfficiency' && group.skillTypes?.includes('Herald') ? mod.value : 0), 0);
-    const unknownHerald = !group.skillTypes && modifiers.some(mod => mod.stat === 'heraldReservationEfficiency');
+    const unknownHerald = !group.skillTypes?.length && modifiers.some(mod =>
+      mod.stat === 'heraldReservationEfficiency' || !!mod.reservationSkillType);
+    const spiritEfficiency = modifiers.reduce((sum, mod) =>
+      sum + (mod.stat === 'spiritReservationEfficiency' ? mod.value : 0), 0);
     const nonMinion = modifiers.filter(mod => mod.stat === 'nonMinionReservationEfficiency');
     const unknownMinion = !group.skillTypes && nonMinion.length > 0;
     const isMinion = group.skillTypes?.some(type => type.toLowerCase() === 'minion');
     const efficiency = (group.reservationEfficiency ?? 0) + globalEfficiency;
     // More/less multiplies the efficiency factor after increased/reduced.
-    const adjustedEfficiency = isMinion || !nonMinion.length ? efficiency
-      : ((1 + efficiency / 100) * moreMultiplier(nonMinion) - 1) * 100;
+    const scopedMore = modifiers.filter(mod => mod.stat === 'scopedReservationEfficiencyMore' &&
+      mod.reservationSkillType && (group.skillTypes?.includes(mod.reservationSkillType) !== !!mod.reservationSkillTypeNegated));
+    const efficiencyMore = (isMinion || !nonMinion.length ? 1 : moreMultiplier(nonMinion)) * moreMultiplier(scopedMore);
     const row = unknownHerald || unknownMinion ? { cost: null, lifePercent: null,
       reason: 'Scoped reservation efficiency requires a known skill type.' } :
-      resolvePoe2ReservationCosts({ ...group, reservationEfficiency: adjustedEfficiency });
+      resolvePoe2ReservationCosts({ ...group, reservationEfficiency: efficiency,
+        spiritReservationEfficiency: (group.spiritReservationEfficiency ?? 0) + spiritEfficiency,
+        reservationEfficiencyMore: efficiencyMore });
     if (row.cost === null) incomplete = true;
     else knownUsed += row.cost;
     lifePercent += row.lifePercent ?? 0;
@@ -766,9 +846,48 @@ function offence(
   input: Poe2CalculationInput,
   modifiers: readonly Poe2Contribution[],
   playerAccuracy: Poe2Metric,
+  attributes: Poe2CalculationResult['attributes'],
 ): Poe2CalculationResult['offence'] {
   const skill = input.skill;
   if (!skill) return null;
+  if (skill.dualWield) {
+    const { dualWield, hitsPerUse, baseTime: _time, baseSpeedModifier: _speed, baseCritChance: _crit,
+      critMultiplier: _multiplier, accuracy: _accuracy, weaponBaseAccuracy: _baseAccuracy,
+      weaponClass: _class, ...common } = skill;
+    const calculateHand = (hand: typeof dualWield.mainHand) => {
+      const handSkill = { ...common, ...hand };
+      const handInput = { ...input, skill: handSkill };
+      const handModifiers = modifiers.map(modifier => modifier.weaponAccuracyPercent === undefined
+        ? modifier : { ...modifier, value: Math.ceil((hand.weaponBaseAccuracy ?? 0) * modifier.weaponAccuracyPercent / 100) });
+      return offence(handInput, handModifiers, accuracyRating(handInput, attributes, handModifiers), attributes);
+    };
+    const main = calculateHand(dualWield.mainHand);
+    const off = calculateHand(dualWield.offHand);
+    if (!main || !off) return null;
+    const combined = main.rate !== null && off.rate !== null && main.rate > 0 && off.rate > 0
+      ? combineDualWieldHands({ time: 1 / main.rate, averageDamage: main.averageHit },
+        { time: 1 / off.rate, averageDamage: off.averageHit }, dualWield.mode) : undefined;
+    const mean = (a: number | null, b: number | null) => a === null || b === null ? null : (a + b) / 2;
+    const damage = Object.fromEntries(poe2DamageTypes.map(type => [type, {
+      min: (main.damage[type].min + off.damage[type].min) / 2,
+      max: (main.damage[type].max + off.damage[type].max) / 2,
+      average: (main.damage[type].average + off.damage[type].average) / 2,
+      afterResistance: (main.damage[type].afterResistance + off.damage[type].afterResistance) / 2,
+    }])) as NonNullable<Poe2CalculationResult['offence']>['damage'];
+    const before = main.dpsBeforeHitChance !== null && off.dpsBeforeHitChance !== null &&
+      main.rate !== null && off.rate !== null && main.rate > 0 && off.rate > 0
+      ? ((main.dpsBeforeHitChance / main.rate + off.dpsBeforeHitChance / off.rate) / 2) *
+        (combined?.speed ?? 0) * (dualWield.mode === 'separate-hits' ? 2 : 1) : null;
+    return { skillId: skill.id, ...(skill.name === undefined ? {} : { skillName: skill.name }),
+      averageHit: combined?.averageDamage ?? (main.averageHit + off.averageHit) / 2,
+      rawAverageHit: (main.rawAverageHit + off.rawAverageHit) / 2,
+      rate: combined?.speed ?? null,
+      dps: combined?.dps == null ? null : combined.dps * (hitsPerUse ?? 1),
+      dpsBeforeHitChance: before === null ? null : before * (hitsPerUse ?? 1),
+      chanceToHit: mean(main.chanceToHit, off.chanceToHit),
+      criticalChance: mean(main.criticalChance, off.criticalChance),
+      criticalMultiplier: mean(main.criticalMultiplier, off.criticalMultiplier), damage };
+  }
   const damage = {} as Record<Poe2DamageType, { min: number; max: number; average: number; afterResistance: number }>;
   let rawAverageHit = 0;
   let nonCriticalHitAfterResistance = 0;
@@ -788,7 +907,8 @@ function offence(
   if (rate !== null && (!Number.isFinite(rate) || rate < 0)) throw new RangeError('PoE2 activation rate must be finite and non-negative');
   const criticalBonus = stackModifiers(((skill.critMultiplier ?? poe2Rules.baseCriticalMultiplier) - 1) * 100,
     modifiers, modifier => modifier.stat === 'critMultiplier', 'offence.speed-crit').value;
-  const criticalMultiplier = 1 + Math.max(0, criticalBonus) / 100;
+  const cannotCrit = modifiers.some(modifier => modifier.stat === 'cannotCrit' && modifier.value > 0);
+  const criticalMultiplier = cannotCrit ? 0 : 1 + Math.max(0, criticalBonus) / 100;
   const effectiveAccuracy = playerAccuracy.value !== null && input.enemy?.distanceMeters !== undefined
     ? adjustedAccuracyAtDistance(playerAccuracy.value, input.enemy.distanceMeters, modifiers) : playerAccuracy.value;
   const chanceToHit = skill.kind === 'attack' && skill.mechanicProfile?.alwaysHits ? 100
@@ -808,8 +928,8 @@ function offence(
   const uncappedHitChance = effectiveAccuracy !== null && effectiveAccuracy > 0 && input.enemy?.evasion !== undefined
     ? Math.max(5, Math.round(125 * effectiveAccuracy / (effectiveAccuracy + 0.3 * input.enemy.evasion))) : 0;
   const excessCrit = Math.max(0, uncappedHitChance - 100) * excessCritPercent / 100;
-  const baseCrit = critBase === undefined ? null : clamp(
-    stackModifiers(critBase + excessCrit, modifiers, modifier => modifier.stat === 'critChance', 'offence.speed-crit').value,
+  const baseCrit = cannotCrit ? 0 : critBase === undefined ? null : clamp(
+    roundCriticalChancePercent(stackModifiers(critBase + excessCrit, modifiers, modifier => modifier.stat === 'critChance', 'offence.speed-crit').value),
     poe2Rules.minimumCriticalChance,
     poe2Rules.maximumCriticalChance,
   );
@@ -837,6 +957,17 @@ function offence(
     physical.min *= (100 - conversion.percent) / 100;
     physical.max *= (100 - conversion.percent) / 100;
   }
+  // Gain from the post-conversion base. Snapshot prevents gained damage from
+  // recursively granting additional damage to itself or another type.
+  const gainBase = Object.fromEntries(poe2DamageTypes.map(type => [type, { ...unscaled[type] }])) as typeof unscaled;
+  for (const modifier of modifiers) {
+    if (modifier.stat !== 'damageGainAs' || !modifier.gainAs) continue;
+    const { from, to } = modifier.gainAs;
+    for (const source of from === 'all' ? poe2DamageTypes : [from]) {
+      unscaled[to].min += gainBase[source].min * modifier.value / 100;
+      unscaled[to].max += gainBase[source].max * modifier.value / 100;
+    }
+  }
   for (const type of poe2DamageTypes) {
     const { min: baseMin, max: baseMax } = unscaled[type];
     const relevantStat = `${type}Damage` as Poe2Stat;
@@ -854,7 +985,7 @@ function offence(
     const min = Math.floor(scaledMin + 0.5);
     const max = Math.floor(scaledMax + 0.5);
     const average = (min + max) / 2;
-    const resistanceScale = enemyResistanceScale(type, input);
+    const resistanceScale = enemyResistanceScale(type, input, modifiers);
     const afterResistance = average * resistanceScale;
     const criticalAverage = average * criticalScale;
     rawAverageHit += average;
@@ -866,14 +997,15 @@ function offence(
   const expectedLandedHit = nonCriticalHitAfterResistance * (1 - criticalWeight) +
     criticalHitAfterResistance * criticalWeight;
   const averageHit = expectedLandedHit * hitChanceScale;
-  const dpsBeforeHitChance = rate === null ? null : expectedLandedHit * rate;
+  const hitsPerUse = skill.hitsPerUse ?? 1;
+  const dpsBeforeHitChance = rate === null ? null : expectedLandedHit * rate * hitsPerUse;
   return {
     skillId: skill.id,
     ...(skill.name !== undefined ? { skillName: skill.name } : {}),
     averageHit,
     rawAverageHit,
     rate,
-    dps: rate === null ? null : averageHit * rate,
+    dps: rate === null ? null : averageHit * rate * hitsPerUse,
     dpsBeforeHitChance,
     chanceToHit,
     criticalChance,
@@ -936,6 +1068,7 @@ function incomingHit(
 function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<string> {
   const dependencies = new Set<string>();
   const add = (...values: string[]) => values.forEach(value => dependencies.add(value));
+  if (metricId === 'skillManaCost') add('cost');
   if (metricId === 'attributes.strength') add('strength');
   if (metricId === 'attributes.dexterity') add('dexterity');
   if (metricId === 'attributes.intelligence') add('intelligence');
@@ -1004,6 +1137,7 @@ function unsupportedAffectsMetric(effect: string, metricId: string, input: Poe2C
     domains.add('strength'); domains.add('dexterity'); domains.add('intelligence');
   }
   if (/\bspirit\b/.test(calculationText)) domains.add('spirit');
+  if (/\bcost\b|\bcost efficiency\b/.test(calculationText)) domains.add('cost');
   if (/reservation|\breserv(?:e|es|ed|ing)\b|persistent/.test(calculationText)) domains.add('reservation');
   if (/armou?r|defen[cs]e/.test(calculationText)) domains.add('armour');
   if (/defen[cs]e/.test(calculationText)) { domains.add('evasion'); domains.add('energyShield'); }
@@ -1044,12 +1178,12 @@ function requirementAffectsMetric(
 ): boolean {
   if (requirement.sourceId.startsWith('skill-group:')) {
     if (requirement.itemId === input.skill?.id &&
-        (metricId.startsWith('offence.') || metricId === 'defences.outgoingChanceToHit')) return true;
+        (metricId.startsWith('offence.') || metricId === 'defences.outgoingChanceToHit' || metricId === 'skillManaCost')) return true;
     return metricId.startsWith('reservation.') &&
       input.reservationGroups?.some(group => group.sourceId === requirement.sourceId && group.persistent) === true;
   }
   if (requirement.sourceId.startsWith('support:')) {
-    return metricId.startsWith('offence.') || metricId.startsWith('reservation.');
+    return metricId.startsWith('offence.') || metricId.startsWith('reservation.') || metricId === 'skillManaCost';
   }
   const source = input.sources.find(row => row.id === requirement.sourceId);
   if (source && sourceIssuesAffectingMetric(source, metricId, input).length) return true;
@@ -1061,7 +1195,7 @@ function requirementAffectsMetric(
     if (stat.endsWith('Resistance')) return dependencies.has(stat);
     if (['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'physicalDamage', 'fireDamage',
       'coldDamage', 'lightningDamage', 'chaosDamage', 'attackSpeed', 'castSpeed', 'actionSpeed',
-      'critChance', 'critMultiplier', 'spellBaseCritChanceOverride'].includes(stat)) return dependencies.has('offence');
+      'critChance', 'critMultiplier', 'cannotCrit', 'spellBaseCritChanceOverride'].includes(stat)) return dependencies.has('offence');
     return false;
   })) return true;
   // Weapon requirements affect an attack's equipped damage even when the base
@@ -1109,7 +1243,10 @@ function metricValidity(
     ...(metricId.startsWith('offence.') && input.skill?.kind === 'attack'
       ? active.filter(mod => mod.weaponAccuracyPercent !== undefined &&
         (!input.skill?.mechanicProfile || (input.skill.mechanicProfile.formula === 'weapon' &&
-          input.skill.weaponBaseAccuracy === undefined)))
+          (input.skill.dualWield
+            ? input.skill.dualWield.mainHand.weaponBaseAccuracy === undefined ||
+              input.skill.dualWield.offHand.weaponBaseAccuracy === undefined
+            : input.skill.weaponBaseAccuracy === undefined))))
         .map(mod => `${mod.sourceId}: weapon base Accuracy or weapon attack scope is unknown.`)
       : []),
     ...lifeScaled.flatMap(mod => {
@@ -1227,7 +1364,9 @@ function metricValidity(
       endpointReasons.push('An authoritative attack block chance is required for block-scaled shield damage.');
     }
   }
-  if (input.skill?.kind === 'attack' && !input.skill.weaponClass &&
+  if (input.skill?.kind === 'attack' && (input.skill.dualWield
+      ? !input.skill.dualWield.mainHand.weaponClass || !input.skill.dualWield.offHand.weaponClass
+      : !input.skill.weaponClass) &&
       modifiers.some(modifier => modifier.stat === 'bowProjectileSpeedConversion') &&
       modifiers.some(modifier => modifier.stat === 'projectileSpeed' && modifier.kind === 'INC')) {
     endpointReasons.push('The selected weapon class is required for projectile speed conversion to bow damage.');
@@ -1265,6 +1404,7 @@ function metricValidity(
     define('offence.averageHit', null, diagnosticReasons);
     define('offence.dps', null, diagnosticReasons);
   }
+  define('skillManaCost', input.skill?.upfrontManaCost ? calculatePoe2UpfrontManaCost(input.skill.upfrontManaCost) ?? null : null);
   define('reservation.capacity', reservation.capacity.value, noSpirit ? [] : campaignReasons('spirit'));
   define('reservation.used', reservation.used.value, reservation.used.reason ? [reservation.used.reason] : []);
   define('reservation.remaining', reservation.remaining.value, [
@@ -1342,7 +1482,7 @@ function itemBonusScalingProblems(input: Poe2CalculationInput, metricId: string)
       ? stat.replace('MaximumResistance', 'Resistance') : stat;
     if (['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'physicalDamage',
       'fireDamage', 'coldDamage', 'lightningDamage', 'chaosDamage', 'attackSpeed',
-      'castSpeed', 'actionSpeed', 'critChance', 'critMultiplier', 'spellBaseCritChanceOverride'].includes(stat)) return 'offence';
+      'castSpeed', 'actionSpeed', 'critChance', 'critMultiplier', 'cannotCrit', 'spellBaseCritChanceOverride'].includes(stat)) return 'offence';
     return stat;
   };
   return input.sources.filter(source => source.kind === 'equipment' &&
@@ -1472,7 +1612,15 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
       type === 'chaos' ? 0 : input.resistancePenalty ?? 0, resistanceModifiers),
   ])) as Record<Poe2ResistanceType, Poe2ResistanceResult>;
   const playerAccuracy = accuracyRating(input, progression.attributes, modifiers);
-  const outgoingChance = outgoingChanceToHit(input, playerAccuracy, modifiers);
+  const handChances = input.skill?.dualWield
+    ? [input.skill.dualWield.mainHand, input.skill.dualWield.offHand].map(hand =>
+      outgoingChanceToHit(input, accuracyRating(input, progression.attributes, modifiers, hand.accuracy ?? 0), modifiers))
+    : undefined;
+  const outgoingChance = handChances
+    ? handChances.every(chance => chance.value !== null)
+      ? { value: (handChances[0]!.value! + handChances[1]!.value!) / 2 }
+      : { value: null, reason: 'Both hand Accuracy values and target Evasion are required.' }
+    : outgoingChanceToHit(input, playerAccuracy, modifiers);
   const incomingAccuracy = incomingChanceToHit(input, resources, modifiers);
   const noSpirit = modifiers.some(modifier => modifier.stat === 'noSpiritOverride');
   const reservation = reservationResult(input, modifiers, resources.spirit,
@@ -1499,9 +1647,12 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
       (modifier.damageRange ? modifier.damageRange.max !== 0 : modifier.value !== 0));
   if (missingAddedEffectiveness) diagnostics.push({ sourceId: `skill:${input.skill!.id}`,
     effect: 'Added damage effectiveness is unavailable for the selected skill.' });
-  const offenceResult = missingAddedEffectiveness ? null : offence(input, modifiers, playerAccuracy);
+  const offenceResult = missingAddedEffectiveness ? null : offence(input, modifiers, playerAccuracy, progression.attributes);
   if (input.skill && offenceResult) {
-    if (input.skill.baseCritChance === undefined && !(input.skill.kind === 'spell' &&
+    if (!modifiers.some(modifier => modifier.stat === 'cannotCrit' && modifier.value > 0) &&
+        (input.skill.dualWield
+          ? input.skill.dualWield.mainHand.baseCritChance === undefined || input.skill.dualWield.offHand.baseCritChance === undefined
+          : input.skill.baseCritChance === undefined) && !(input.skill.kind === 'spell' &&
         modifiers.some(modifier => modifier.stat === 'spellBaseCritChanceOverride'))) {
       diagnostics.push({ sourceId: `skill:${input.skill.id}`, effect: 'Base critical chance is unavailable; expected critical damage is not established.' });
     }
@@ -1514,6 +1665,7 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
       }
     }
   }
+  const manaCost = input.skill?.upfrontManaCost ? calculatePoe2UpfrontManaCost(input.skill.upfrontManaCost) : undefined;
   const result: Poe2CalculationResult = {
     version: 1,
     ruleset: input.ruleset,
@@ -1523,8 +1675,9 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
       supportMechanicsVerified: input.skill.supportMechanicsVerified === true,
       ...(input.skill.skillDefinitionId === undefined ? {} : { skillDefinitionId: input.skill.skillDefinitionId }),
       ...(input.skill.statSetId === undefined ? {} : { statSetId: input.skill.statSetId }),
-      supportIds: input.sources.filter(source => source.id.startsWith('support:'))
-        .map(source => source.id.slice('support:'.length)).sort() } } : {}),
+      supportIds: input.skill.verifiedSupportIds !== undefined ? [...input.skill.verifiedSupportIds].sort()
+        : input.sources.filter(source => source.id.startsWith('support:'))
+          .map(source => source.id.slice('support:'.length)).sort() } } : {}),
     ...(input.character ? { characterIdentity: {
       ...(input.character.className === undefined ? {} : { className: input.character.className }),
       ...(input.character.level === undefined ? {} : { level: input.character.level }),
@@ -1536,6 +1689,7 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
     resistances,
     requirements,
     reservation,
+    skillManaCost: manaCost === undefined ? { value: null, reason: 'Verified flat upfront Mana cost inputs are unavailable.' } : { value: manaCost },
     defences: {
       playerAccuracy,
       playerEvasion: resources.evasion,
@@ -1603,3 +1757,5 @@ export type {
   Poe2Pool,
   Poe2Stat,
 } from './model.ts';
+
+

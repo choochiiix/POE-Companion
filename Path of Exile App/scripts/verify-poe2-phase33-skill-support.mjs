@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { evaluateBuild, evaluateBuildMetricEligibility } from '../renderer/src/features/poe2/evaluation.ts';
+import { evaluateHistoricalSpellBuild } from './phase33-historical-spell-context.mjs';
 const ref = new URL('../calculation-engine/poe2/validation/reference-driven/', import.meta.url);
 const read = p => readFileSync(new URL(p, ref));
 const json = p => JSON.parse(read(p));
@@ -26,7 +27,7 @@ for (const input of inputs.fixtures) {
   assert.deepEqual(input.context, row.context);
   assert.equal(row.reference.context.class, input.context.className);
   assert.equal(row.reference.context.level, input.context.level);
-  const evaluation = evaluateBuild(input.companionBuild, data), r = evaluation.result.offence;
+  const evaluation = evaluateHistoricalSpellBuild(input, data), r = evaluation.result.offence;
   assert.ok(r, input.id);
   const m = row.reference.metrics, out = row.reference.trace.outputScalars;
   const pairs = [['critical chance',r.criticalChance,m.CritChance],['critical multiplier',r.criticalMultiplier,m.CritMultiplier],

@@ -40,9 +40,8 @@ for (const input of inputs.fixtures) {
     matches++;
   }
   const eligibility = evaluateBuildMetricEligibility(evaluation, 'offence.averageHit');
-  assert.equal(eligibility.status, input.context.selectedQuality === 0 ? 'eligible' : 'unknown');
-  if (input.context.selectedQuality !== 0)
-    assert.ok(eligibility.reasons.some(reason => reason.includes('quality')));
+  assert.equal(eligibility.status, 'eligible', input.id);
+  assert.deepEqual(eligibility.reasons, [], input.id);
 }
 assert.equal(matches, 6);
-console.log('Matched', matches, 'Firebolt selected-part request values. Quality 20 remains conservatively blocked.');
+console.log('Matched', matches, 'Firebolt selected-part request values with eligible hit profiles.');

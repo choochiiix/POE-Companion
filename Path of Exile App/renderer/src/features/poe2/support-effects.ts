@@ -5,6 +5,7 @@ import type { Poe2Modifier, Poe2Stat } from '../../../../calculation-engine/poe2
 export function resolveSupportEffect(
   line: { text?: unknown; sourceIds?: unknown; valuesById?: unknown },
   id: string,
+  weaponSet?: number,
 ): Poe2Modifier[] | undefined {
   if (typeof line.text !== 'string' || !Array.isArray(line.sourceIds) ||
       line.sourceIds.length !== 1 || typeof line.sourceIds[0] !== 'string' ||
@@ -12,6 +13,26 @@ export function resolveSupportEffect(
   const source = line.sourceIds[0];
   const value = (line.valuesById as Record<string, unknown>)[source];
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  const rigwald = source === 'support_rigwald_attack_speed_+%_in_weapon_set_one' ? 1
+    : source === 'support_rigwald_attack_speed_+%_in_weapon_set_two' ? 2 : undefined;
+  if (rigwald !== undefined) {
+    if (weaponSet !== 1 && weaponSet !== 2) return undefined;
+    const operation = rigwald === 1 ? 'increased' : 'reduced';
+    const numeral = rigwald === 1 ? 'I' : 'II';
+    const expected = `Supported Skills have ${Math.abs(value)}% ${operation} Attack Speed if used in Weapon Set ${numeral}`;
+    if ((rigwald === 1 ? value >= 0 : value <= 0) &&
+        line.text.replace(/\s+/g, ' ').toLowerCase() === expected.toLowerCase()) {
+      return weaponSet === rigwald ? [{ id: id + ':attackSpeed', stat: 'attackSpeed', kind: 'INC', value }] : [];
+    }
+    return undefined;
+  }
+  // The source stores base critical chance in hundredths of a percentage point.
+  if (source === 'additional_base_critical_strike_chance' && Number.isSafeInteger(value)) {
+    const match = line.text.match(/^\+(\d+(?:\.\d+)?)% to Critical Hit Chance$/);
+    if (match && Number(match[1]) === value / 100) {
+      return [{ id: id + ':critChance', stat: 'critChance', kind: 'BASE', value: value / 100 }];
+    }
+  }
   // Precision is collected only for an active supported skill.
   const precision = line.text.match(/^(\d+(?:\.\d+)?)% Increased Accuracy Rating while a Supported Skill is active$/i);
   if (precision && source === 'support_precision_accuracy_rating_+%' && Number(precision[1]) === value) {

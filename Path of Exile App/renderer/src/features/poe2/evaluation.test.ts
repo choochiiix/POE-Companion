@@ -363,8 +363,8 @@ test('real Phase 3.3 support candidates compare in the same offence context', as
   const changedSpellTarget = structuredClone(spell);
   changedSpellTarget.calculation.enemy.evasion = 1234;
   changedSpellTarget.calculation.enemy.distanceMeters = 25;
-  const spellBefore = evaluateBuild(spell, data);
-  const spellAfter = evaluateBuild(changedSpellTarget, data);
+  const spellBefore = evaluateBuild(spell, data, undefined, undefined, undefined, { targetInCullingRange: true });
+  const spellAfter = evaluateBuild(changedSpellTarget, data, undefined, undefined, undefined, { targetInCullingRange: true });
   assert.equal(comparisonGate(spell, changedSpellTarget, spellBefore, spellAfter).canCompareMetric('offence.dps'), true);
 
   const changedEncounter = structuredClone(candidate);

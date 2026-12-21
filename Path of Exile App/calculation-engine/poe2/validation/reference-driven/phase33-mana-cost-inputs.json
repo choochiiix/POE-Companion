@@ -1,0 +1,1163 @@
+{
+  "schemaVersion": 1,
+  "id": "poe2-phase33-mana-cost-inputs",
+  "targetPatch": "poe2-1.0.0-hotfix9",
+  "sourceIdentity": {
+    "gameData": "RePoE 1.0.0.2.8 / 5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "tree": "GGG 1.0.0 / 73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+    "externalReference": "PoB2 v0.26.0 / 3d6df1a6600976d50131baa5698e606f31e51db5"
+  },
+  "evidenceBoundary": "Controlled flat upfront Mana cost probes. Only the isolated pinned PoB2 capture runner executes PoB2.",
+  "fixtures": [
+    {
+      "id": "phase33-mana-cost-arc",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": []
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-arc",
+            "skillId": "Metadata/Items/Gems/SkillGemArc",
+            "name": "Arc",
+            "level": 1,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [],
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemArc\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-efficiency",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Efficiency I"
+          ]
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-efficiency",
+            "skillId": "Metadata/Items/Gems/SkillGemArc",
+            "name": "Arc",
+            "level": 1,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [
+              "Metadata/Items/Gems/SupportGemInspiration"
+            ],
+            "supportMetadata": {
+              "Metadata/Items/Gems/SupportGemInspiration": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              }
+            }
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemArc\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemInspiration\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-zenith",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Zenith II"
+          ]
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-zenith",
+            "skillId": "Metadata/Items/Gems/SkillGemArc",
+            "name": "Arc",
+            "level": 1,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [
+              "Metadata/Items/Gem/SupportGemZenithTwo"
+            ],
+            "supportMetadata": {
+              "Metadata/Items/Gem/SupportGemZenithTwo": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              }
+            }
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemArc\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemZenithTwo\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-combined",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Efficiency I",
+            "Zenith II"
+          ]
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-combined",
+            "skillId": "Metadata/Items/Gems/SkillGemArc",
+            "name": "Arc",
+            "level": 1,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [
+              "Metadata/Items/Gems/SupportGemInspiration",
+              "Metadata/Items/Gem/SupportGemZenithTwo"
+            ],
+            "supportMetadata": {
+              "Metadata/Items/Gems/SupportGemInspiration": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gem/SupportGemZenithTwo": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              }
+            }
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemArc\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemInspiration\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemZenithTwo\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-multipliers",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-multipliers",
+            "skillId": "Metadata/Items/Gems/SkillGemArc",
+            "name": "Arc",
+            "level": 1,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [
+              "Metadata/Items/Gem/SupportGemConsideredCasting",
+              "Metadata/Items/Gems/SupportGemBrutality"
+            ],
+            "supportMetadata": {
+              "Metadata/Items/Gem/SupportGemConsideredCasting": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gems/SupportGemBrutality": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              }
+            }
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemArc\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemConsideredCasting\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemBrutality\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-boundary-base",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Fireball",
+          "level": 13,
+          "supports": []
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-boundary-base",
+            "skillId": "Metadata/Items/Gem/SkillGemFireball",
+            "name": "Fireball",
+            "level": 13,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [],
+            "supportMetadata": {}
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gem/SkillGemFireball\" level=\"13\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-boundary-multipliers",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Fireball",
+          "level": 13,
+          "supports": [
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-boundary-multipliers",
+            "skillId": "Metadata/Items/Gem/SkillGemFireball",
+            "name": "Fireball",
+            "level": 13,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [
+              "Metadata/Items/Gem/SupportGemConsideredCasting",
+              "Metadata/Items/Gems/SupportGemBrutality"
+            ],
+            "supportMetadata": {
+              "Metadata/Items/Gem/SupportGemConsideredCasting": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gems/SupportGemBrutality": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              }
+            }
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gem/SkillGemFireball\" level=\"13\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemConsideredCasting\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemBrutality\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-boundary-combined",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Fireball",
+          "level": 13,
+          "supports": [
+            "Efficiency I",
+            "Zenith II",
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-boundary-combined",
+            "skillId": "Metadata/Items/Gem/SkillGemFireball",
+            "name": "Fireball",
+            "level": 13,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [
+              "Metadata/Items/Gems/SupportGemInspiration",
+              "Metadata/Items/Gem/SupportGemZenithTwo",
+              "Metadata/Items/Gem/SupportGemConsideredCasting",
+              "Metadata/Items/Gems/SupportGemBrutality"
+            ],
+            "supportMetadata": {
+              "Metadata/Items/Gems/SupportGemInspiration": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gem/SupportGemZenithTwo": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gem/SupportGemConsideredCasting": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gems/SupportGemBrutality": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              }
+            }
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gem/SkillGemFireball\" level=\"13\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemInspiration\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemZenithTwo\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemConsideredCasting\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemBrutality\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    },
+    {
+      "id": "phase33-mana-cost-combined-multipliers",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Efficiency I",
+            "Zenith II",
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "companionBuild": {
+        "className": "Ranger",
+        "level": 1,
+        "weaponSet": 1,
+        "tree": {
+          "allocatedNodeIds": [
+            "50459"
+          ],
+          "className": "Ranger",
+          "pointBudget": 0,
+          "unspentPoints": 0,
+          "pointBudgetProvenance": "controlled-level-only"
+        },
+        "poe2Skills": [
+          {
+            "groupId": "phase33-mana-cost-combined-multipliers",
+            "skillId": "Metadata/Items/Gems/SkillGemArc",
+            "name": "Arc",
+            "level": 1,
+            "quality": 0,
+            "selected": true,
+            "enabled": true,
+            "weaponSet": 1,
+            "supports": [
+              "Metadata/Items/Gems/SupportGemInspiration",
+              "Metadata/Items/Gem/SupportGemZenithTwo",
+              "Metadata/Items/Gem/SupportGemConsideredCasting",
+              "Metadata/Items/Gems/SupportGemBrutality"
+            ],
+            "supportMetadata": {
+              "Metadata/Items/Gems/SupportGemInspiration": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gem/SupportGemZenithTwo": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gem/SupportGemConsideredCasting": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              },
+              "Metadata/Items/Gems/SupportGemBrutality": {
+                "level": 1,
+                "quality": 0,
+                "enabled": true
+              }
+            }
+          }
+        ],
+        "weaponSets": {
+          "1": {},
+          "2": {}
+        },
+        "equipment": {},
+        "calculation": {
+          "resistancePenalty": 0,
+          "campaignRewards": {
+            "act1.beira.cold-resistance": "absent",
+            "act1.king-in-mists.spirit": "absent",
+            "act1.candlemass.life": "absent",
+            "act2.sisters.lightning-resistance": "absent",
+            "act3.blackjaw.fire-resistance": "absent",
+            "act3.ignagduk.spirit": "absent",
+            "act4.hinekora.mana": "absent",
+            "act4.tawhoa.dexterity": "absent",
+            "act4.tawhoa.lightning-resistance": "absent",
+            "act4.tasalio.intelligence": "absent",
+            "act4.tasalio.cold-resistance": "absent",
+            "act4.ngamahu.strength": "absent",
+            "act4.ngamahu.fire-resistance": "absent",
+            "act5.mysterious-vial.life": "absent",
+            "act5.heart-of-the-blight.spirit": "absent",
+            "endgame.vorana.elemental-resistance": "absent",
+            "endgame.uhtred.spirit": "absent",
+            "endgame.medved.life-mana": "absent"
+          }
+        }
+      },
+      "pobQuestInputs": {
+        "questAct 1ClearfellBeira": false,
+        "questAct 1FreythornKing In The Mists": false,
+        "questAct 1Ogham ManorCandlemass": false,
+        "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+        "questAct 3Azak BogIgnagduk": false,
+        "questAct 3Jiquani's MachinariumBlackjaw": false,
+        "questAct 4Eye of HinekoraSilent Hall": false,
+        "questAct 4Eye of HinekoraTribal Medicine": "None",
+        "questAct 4Halls Of The DeadTawhoa's Test": "None",
+        "questAct 4Halls Of The DeadTasalio's Test": "None",
+        "questAct 4Halls Of The DeadNgamahu's Test": "None",
+        "questAct 4Abandoned PrisonGoddess of Justice": "None",
+        "questInterlude 2Khari CrossingMolten Shrine": false,
+        "questInterlude 2QimahSeven Pillars": "None",
+        "questInterlude 3Kriar VillageLythara": false
+      },
+      "referenceXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><PathOfBuilding2><Build level=\"1\" characterLevelAutoMode=\"false\" className=\"Ranger\" ascendClassName=\"None\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/><Tree activeSpec=\"1\"><Spec treeVersion=\"1_0\" classInternalId=\"2\" ascendancyInternalId=\"\" nodes=\"50459\"/></Tree><Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\" set1=\"true\" set2=\"false\" mainActiveSkill=\"1\"><Gem gemId=\"Metadata/Items/Gems/SkillGemArc\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemInspiration\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemZenithTwo\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gem/SupportGemConsideredCasting\" level=\"1\" quality=\"0\" enabled=\"true\"/><Gem gemId=\"Metadata/Items/Gems/SupportGemBrutality\" level=\"1\" quality=\"0\" enabled=\"true\"/></Skill></SkillSet></Skills><Items activeItemSet=\"1\" weaponSet=\"1\"></Items><Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"resistancePenalty\" number=\"0\"/><Input name=\"enemyFireResist\" number=\"0\"/><Input name=\"enemyColdResist\" number=\"0\"/><Input name=\"enemyLightningResist\" number=\"0\"/><Input name=\"enemyChaosResist\" number=\"0\"/><Input name=\"questAct 1ClearfellBeira\" boolean=\"false\"/><Input name=\"questAct 1FreythornKing In The Mists\" boolean=\"false\"/><Input name=\"questAct 1Ogham ManorCandlemass\" boolean=\"false\"/><Input name=\"questAct 2Spires of DesharSisters of Garukhan Shrine\" boolean=\"false\"/><Input name=\"questAct 3Azak BogIgnagduk\" boolean=\"false\"/><Input name=\"questAct 3Jiquani's MachinariumBlackjaw\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraSilent Hall\" boolean=\"false\"/><Input name=\"questAct 4Eye of HinekoraTribal Medicine\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTawhoa's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadTasalio's Test\" string=\"None\"/><Input name=\"questAct 4Halls Of The DeadNgamahu's Test\" string=\"None\"/><Input name=\"questAct 4Abandoned PrisonGoddess of Justice\" string=\"None\"/><Input name=\"questInterlude 2Khari CrossingMolten Shrine\" boolean=\"false\"/><Input name=\"questInterlude 2QimahSeven Pillars\" string=\"None\"/><Input name=\"questInterlude 3Kriar VillageLythara\" boolean=\"false\"/></ConfigSet></Config></PathOfBuilding2>"
+    }
+  ]
+}

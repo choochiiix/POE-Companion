@@ -25,6 +25,32 @@ test('ordinary support source effects retain signed values and actor scope', () 
     'support_bloodlust_damage_+%_final_vs_bleeding_enemies', 30), undefined);
 });
 
+test('base critical chance is a flat percentage point bonus', () => {
+  const source = 'additional_base_critical_strike_chance';
+  const line = { text: '+5% to Critical Hit Chance', sourceIds: [source], valuesById: { [source]: 500 } };
+  const modifiers = resolveSupportEffect(line, 'base')!;
+  assert.deepEqual(modifiers, [{ id: 'base:critChance', stat: 'critChance', kind: 'BASE', value: 5 }]);
+  assert.equal(resolveSupportEffect({ ...line, valuesById: { [source]: 5 } }, 'base'), undefined);
+  const result = calculatePoe2({
+    version: 1, ruleset: poe2Rules.id, pools: {},
+    skill: { id: 'spell', kind: 'spell', baseTime: 1, baseCritChance: 5,
+      damage: { fire: { min: 100, max: 100 } } },
+    sources: [{ id: 'support', kind: 'skill', modifiers }],
+  }).offence!;
+  assert.equal(result.criticalChance, 10);
+});
+
+test('Rigwald attack speed follows the selected weapon set', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const lines = gems.find((g: { name: string }) => g.name === "Rigwald's Ferocity")
+    .skillDefinitions[0].statSets[0].staticLines;
+  assert.equal(resolveSupportEffect(lines[0], 'rigwald'), undefined);
+  assert.deepEqual(lines.flatMap((line: Parameters<typeof resolveSupportEffect>[0]) =>
+    resolveSupportEffect(line, 'rigwald', 1) ?? []).map((m: { value: number }) => m.value), [30]);
+  assert.deepEqual(lines.flatMap((line: Parameters<typeof resolveSupportEffect>[0]) =>
+    resolveSupportEffect(line, 'rigwald', 2) ?? []).map((m: { value: number }) => m.value), [-10]);
+});
+
 test('all pinned resolved support lines agree with their source values', () => {
   const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
   let resolved = 0;

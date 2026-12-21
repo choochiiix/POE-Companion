@@ -1,8 +1,9 @@
-import type { Poe2CalculationResult } from '../../../../calculation-engine/poe2/model.ts';
+import type { Poe2CalculationResult, Poe2SkillInput } from '../../../../calculation-engine/poe2/model.ts';
 import type { Poe2Phase4LegalityDomain, Poe2Phase4LegalityState } from '../../../../calculation-engine/poe2/eligibility.ts';
 import { ascendancyId, indexTree, rootsFor, validateTreeSnapshot } from './tree-model.ts';
 import type { Poe2TreeData, TreeSnapshot, WeaponSetId } from './tree-types.ts';
-import { supportCompatibility } from './skills-model.ts';
+import { resolveGroupSupports } from './phase33-group-support-resolution.ts';
+import type { GroupSupportLink } from './phase33-group-support-resolution.ts';
 import type { SkillGem } from './skills-types.ts';
 import type { Build } from './platform.ts';
 import type { Poe2CalculationData } from './calculations-adapter.ts';
@@ -17,7 +18,9 @@ const strings = (value: unknown): string[] => Array.isArray(value)
 const records = (value: unknown): Row[] => Array.isArray(value)
   ? value.map(object).filter((row): row is Row => row !== undefined) : [];
 
-function equipmentLegality(build: Build, data: Poe2CalculationData, result: Poe2CalculationResult): Poe2Phase4LegalityState {
+function equipmentLegality(
+  build: Build, data: Poe2CalculationData, result: Poe2CalculationResult, adaptedSkill?: Poe2SkillInput,
+): Poe2Phase4LegalityState {
   const requirements = result.requirements.filter(row => row.slot !== 'active-gem' && row.slot !== 'support-gem');
   const equipment = object(build.equipment) ?? {};
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
@@ -54,12 +57,27 @@ function equipmentLegality(build: Build, data: Poe2CalculationData, result: Poe2
   };
   const mainClass = itemClass(main), offClass = itemClass(off);
   if (main && !mainClass || off && !offClass) return 'unknown';
+  const oneHandWeapon = (value: string | undefined) => !!value &&
+    /^(?:One Hand (?:Sword|Axe|Mace)|Wand|Sceptre|Dagger|Claw|Flail|Spear)$/.test(value);
+  if (off && oneHandWeapon(offClass) && !main) return 'illegal';
   if (off && offClass === 'Quiver' && mainClass !== 'Bow') return 'illegal';
   const twoHanded = mainClass && /^(?:Two Hand |Bow$|Crossbow$|Staff$|Warstaff$)/i.test(mainClass);
   if (off && twoHanded && !(mainClass === 'Bow' && offClass === 'Quiver')) return 'illegal';
-  if (main && off && offClass && /^(?:One Hand |Wand$|Sceptre$|Dagger$|Claw$|Flail$|Spear$)/i.test(offClass)) {
-    // Combined-hand damage and dual-wield-specific effects are not modeled yet.
-    return 'unknown';
+  if (main && off && oneHandWeapon(offClass)) {
+    if (!oneHandWeapon(mainClass)) return 'illegal';
+    const dual = adaptedSkill?.dualWield;
+    if (!dual || adaptedSkill?.kind !== 'attack' ||
+        !['alternating', 'separate-hits'].includes(dual.mode) ||
+        result.skillIdentity?.skillId !== adaptedSkill.id ||
+        !adaptedSkill.statSetId || result.skillIdentity.statSetId !== adaptedSkill.statSetId ||
+        !adaptedSkill.mechanicProfile ||
+        adaptedSkill.mechanicProfile.statSetId !== adaptedSkill.statSetId) return 'unknown';
+    const validHand = (hand: typeof dual.mainHand, expectedClass: string | undefined) =>
+      hand.weaponClass === expectedClass && typeof hand.baseTime === 'number' &&
+      Number.isFinite(hand.baseTime) && hand.baseTime > 0 &&
+      Object.values(hand.weaponDamage).length > 0 && Object.values(hand.weaponDamage).every(range =>
+        range && Number.isFinite(range.min) && Number.isFinite(range.max) && range.min >= 0 && range.max >= range.min);
+    if (!validHand(dual.mainHand, mainClass) || !validHand(dual.offHand, offClass)) return 'unknown';
   }
   if (result.diagnostics.some(row =>
     (row.sourceId.startsWith('equipment:') || row.sourceId.startsWith('weapon-set-')) &&
@@ -127,6 +145,7 @@ function skillLegality(
   data: Poe2CalculationData,
   result: Poe2CalculationResult,
   requestedGroup?: Record<string, unknown>,
+  adaptedSkill?: Poe2SkillInput,
 ): Poe2Phase4LegalityState {
   const skills = object(data.skills);
   const gems = records(skills?.gems);
@@ -160,6 +179,15 @@ function skillLegality(
       typeof hand?.itemClass === 'string' ? hand.itemClass : hand ? undefined : 'Unarmed';
     if (!weaponClass) return 'unknown';
     if (!classes.some(value => (aliases[value] ?? value) === weaponClass)) return 'illegal';
+    if (adaptedSkill?.dualWield) {
+      const off = selectedSet ? object(selectedSet['off-hand']) : object(object(build.equipment)?.['off-hand']);
+      const offId = off?.baseId ?? off?.itemId ?? off?.id;
+      const offBase = records(object(data.items)?.bases).find(row => row.id === offId);
+      const offClass = typeof offBase?.itemClass === 'string' ? offBase.itemClass :
+        typeof off?.itemClass === 'string' ? off.itemClass : undefined;
+      if (!offClass) return 'unknown';
+      if (!classes.some(value => (aliases[value] ?? value) === offClass)) return 'illegal';
+    }
   }
   if (typeof level !== 'number' || !Number.isInteger(level) || level < 1) return 'unknown';
   const skillDefinitions = records(active.skillDefinitions);
@@ -178,12 +206,14 @@ function skillLegality(
   if (setId && typeof part === 'number' && statSets[part - 1] !== statSet) return 'illegal';
   if (!records(statSet.levels).some(row => row.level === level)) return 'illegal';
   const knownTypes = strings(skills?.skillTypes);
+  // Ballistics excludes this source type, which has no active grant in the
+  // current catalog and is therefore absent from the active-type index.
+  knownTypes.push('FixedSpeedProjectile');
   let unknown = false;
   const supportIds = strings(group.supports).filter(id =>
     object(object(group.supportMetadata)?.[id])?.enabled !== false);
-  if (new Set(supportIds).size !== supportIds.length) return 'unknown';
-  const supportEffects = new Set<string>();
-  for (const supportId of supportIds) {
+  const links: GroupSupportLink[] = [];
+  for (const [index, supportId] of supportIds.entries()) {
     const support = gems.find(gem => gem.id === supportId);
     const metadata = object(object(group.supportMetadata)?.[supportId]);
     if (metadata?.enabled === false) continue;
@@ -193,27 +223,25 @@ function skillLegality(
       unknown = true;
       continue;
     }
-    // A support links to the selected grant, whose types can differ from other
-    // grants of the same gem.
-    const selectedActive = { ...active, skillDefinitions: [definition] };
-    const compatible = supportCompatibility(selectedActive as unknown as SkillGem, support as unknown as SkillGem, knownTypes,
-      typeof definition.id === 'string' ? definition.id : undefined);
-    if (compatible.state === 'ineligible') return 'illegal';
-    if (compatible.state !== 'eligible') unknown = true;
     const supportDefinitions = records(support.skillDefinitions).filter(definition => object(definition.supportRules));
     if (supportDefinitions.length !== 1) { unknown = true; continue; }
-    // PoB's addBestSupport (CalcSetup.lua) supersedes a second instance of
-    // the same granted effect. These links cannot both contribute to the model.
-    const effectId = supportDefinitions[0]?.id;
-    if (typeof effectId !== 'string') { unknown = true; continue; }
-    if (supportEffects.has(effectId)) return 'unknown';
-    supportEffects.add(effectId);
+    if (typeof supportDefinitions[0]?.id !== 'string') { unknown = true; continue; }
     const supportSets = records(supportDefinitions[0]?.statSets);
     const supportSetId = typeof metadata.statSetId === 'string' ? metadata.statSetId : undefined;
     const supportSet = supportSetId ? supportSets.find(row => row.id === supportSetId)
       : supportSets.length === 1 ? supportSets[0] : undefined;
     if (!supportSet) { if (supportSetId) return 'illegal'; unknown = true; continue; }
     if (!records(supportSet.levels).some(row => row.level === metadata.level)) return 'illegal';
+    const quality = metadata.quality ?? 0;
+    if (typeof quality !== 'number' || !Number.isSafeInteger(quality) || quality < 0 ||
+        (typeof support.maxQuality === 'number' && quality > support.maxQuality)) return 'illegal';
+    links.push({ instanceId: String(index), gem: support as unknown as SkillGem, level: metadata.level, quality });
+  }
+  if (links.length && (typeof definition.id !== 'string' || !Array.isArray(definition.types) || !definition.types.length)) unknown = true;
+  else if (links.length && typeof definition.id === 'string') {
+    const compatibility = resolveGroupSupports(active as unknown as SkillGem, definition.id, links, knownTypes);
+    if (compatibility.state === 'ineligible') return 'illegal';
+    if (compatibility.state !== 'eligible') unknown = true;
   }
   const groupIndex = groups.indexOf(group);
   const groupId = typeof group.groupId === 'string' ? group.groupId : String(groupIndex);
@@ -276,10 +304,11 @@ export function derivePoe2BuildLegality(
   build: Build,
   data: Poe2CalculationData,
   result: Poe2CalculationResult,
+  adaptedSkill?: Poe2SkillInput,
 ): Legality {
-  const skill = skillLegality(build, data, result);
+  const skill = skillLegality(build, data, result, undefined, adaptedSkill);
   return {
-    equipment: equipmentLegality(build, data, result),
+    equipment: equipmentLegality(build, data, result, adaptedSkill),
     passives: passiveLegality(build, data, result),
     skill,
     reservation: reservationLegality(build, data, result),

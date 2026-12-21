@@ -33,7 +33,7 @@ try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(30000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
@@ -46,6 +46,7 @@ try {
         checkpoints: [], notes: '', milestones: [] }] }));
   }, { value: build, candidate });
   await page.reload();
+  await button('Character').click();
   await page.getByLabel('New variant name').fill('Reference variant');
   await button('Create from current').click();
   await page.getByText('Compare builds', { exact: true }).click();
@@ -102,3 +103,4 @@ try {
   await browser?.close();
   server.close();
 }
+

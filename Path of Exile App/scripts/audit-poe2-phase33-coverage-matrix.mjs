@@ -159,6 +159,13 @@ const itemGateCheck = run('scripts/verify-poe2-phase33-item-passive.mjs');
 const itemProblems = [...itemSweep.problems,
   ...(!itemGateCheck.passed ? ['Focused item/passive verification failed; run poe2:verify-phase33-item-passive.'] : [])];
 const skillProblems = skillSweep.problems;
+const completionRun = run('scripts/check-poe2-phase33-skill-completion.mjs');
+let skillCompletion;
+try {
+  skillCompletion = JSON.parse(completionRun.stdout);
+} catch {
+  skillCompletion = { passed: false, problems: ['Skill completion check failed: ' + completionRun.stderr] };
+}
 function summarizeFamilies(inventory) {
   const summary = {};
   for (const family of inventory?.families ?? []) {
@@ -204,11 +211,12 @@ if (itemProblems.length || !familyMath.passed) open('item-and-passive-coverage',
   'All ordinary source families have implemented mappings and verified applicability.',
   { componentCounts: components.counts, unresolvedFamilies: itemProblems.length,
     problems: itemProblems.slice(0, 20), limitations: components.limitations });
-if (skillProblems.length || !capabilityAudit.passed || !familyMath.passed) open('skill-support-spirit-coverage', 'Skill, support and Spirit interpretation',
+if (skillProblems.length || !capabilityAudit.passed || !familyMath.passed || !completionRun.passed || !skillCompletion.passed) open('skill-support-spirit-coverage', 'Skill, support and Spirit interpretation',
   'All ordinary skill, support and Spirit families have complete mappings and verified applicability.',
   { totals: skills.totals, distinctCoverage: skills.distinctCoverage, componentCounts: skillComponents.counts,
     unreviewedSupportSourceIds: skills.distinctUnreviewedSupportSourceIds,
-    unresolvedFamilies: skillProblems.length, problems: skillProblems.slice(0, 20) });
+    unresolvedFamilies: skillProblems.length, problems: skillProblems.slice(0, 20),
+    completionProblems: skillCompletion.problems });
 if (!numericCheck.passed || !qualityCheck.passed || numericFailures.some(row => row.authoritative) || familyCheck.problems.length || candidateProblems.length) open('mixed-build-coverage', 'Mixed-build numerical evidence',
   'Recomputed captures match and every required family has eligible, source-backed numeric evidence.',
   { builds: numeric.cases.length, counts: numericCounts,
@@ -244,6 +252,11 @@ const matrix = {
       dispositions: summarizeFamilies(sweep.inventory),
       unresolvedExamples: sweep.problems.slice(0, 50) }])),
   capabilityAudit: { passed: capabilityAudit.passed, ...capabilities },
+  skillCompletion: { passed: completionRun.passed && skillCompletion.passed,
+    activeIds: skillCompletion.activeIds ?? [], supportIds: skillCompletion.supportIds ?? [],
+    activeProfiles: skillCompletion.activeProfiles ?? [], supportProfiles: skillCompletion.supportProfiles ?? [],
+    spirit: skillCompletion.spirit, unresolvedFamilies: skillCompletion.unresolvedFamilies,
+    problems: skillCompletion.problems },
   sourceDispositionCounts: { itemsAndPassives: components.counts, skillsAndSupports: skillComponents.counts },
   analyticalEvidence: { passed: familyMath.passed,
     sourceBackedFamilies: familyMath.passed ? analyticalFamilies.filter(([, test]) =>

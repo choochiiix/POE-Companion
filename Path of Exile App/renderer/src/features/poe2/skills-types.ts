@@ -109,17 +109,42 @@ export interface SkillsSnapshot {
 }
 
 export interface PoE2SkillGroup {
+  hexblastIsolatedTarget?: boolean;
+  hexblastCurseReapplied?: boolean;
+  hexblastCurseExpiredFraction?: number;
   groupId: string;
   name: string;
   skillId: string;
   level: number;
   quality: number;
   supports: string[];
+  /** Explicit socketed active gem IDs. Absent when unknown. */
+  socketedSkillIds?: string[];
+  /** Explicit active minion count for supported per-minion Spirit reservations. */
+  activeMinionCount?: number;
   selected: boolean;
   weaponSet: 1 | 2 | 3;
   skillPart?: number;
   skillDefinitionId?: string;
   statSetId?: string;
+  /** Explicit consumed infusion for supported skills. Absent means unknown. */
+  skillInfusion?: 'none' | 'fire' | 'cold' | 'lightning';
+  /** Explicit Ice Nova origin. Absent means unknown. */
+  nearFrostbolt?: boolean;
+  /** Explicit Frostbolt hit and terrain targeting state. Absent means unknown. */
+  firstEnemyHit?: boolean;
+  terrainExplosionHitsTarget?: boolean;
+  /** Explicit Frenzy Charges before the supported Spear Throw use. */
+  frenzyCharges?: number;
+  /** Explicit Power Charges before Flicker Strike use. */
+  powerCharges?: number;
+  /** Explicit seals before Freezing Salvo use. */
+  seals?: number;
+  /** Explicit landed projectile count for Freezing Shards. */
+  projectileHits?: number;
+  /** Explicit attack origin and resource expenditure for multi-hit projectiles. */
+  fromStealth?: boolean;
+  darknessSpent?: number;
   enabled?: boolean;
   supportMetadata?: Record<string, { level?: number; quality?: number; enabled?: boolean; verified?: boolean; statSetId?: string }>;
   [key: string]: unknown;

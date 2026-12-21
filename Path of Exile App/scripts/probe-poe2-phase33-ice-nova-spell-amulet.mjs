@@ -1,3 +1,4 @@
+import { evaluateHistoricalSpellBuild } from './phase33-historical-spell-context.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -33,7 +34,7 @@ for (const input of inputs.fixtures) {
   assert.equal(amulet.explicit.length, boosted ? 1 : 0);
   if (boosted) assert.deepEqual(amulet.explicit[0], { id: 'GlobalSpellGemsLevel1',
     text: '+1 to Level of all Spell Skills', stats: [{ id: 'spell_skill_gem_level_+', value: 1 }] });
-  const evaluation = evaluateBuild(input.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(input, data);
   const offence = evaluation.result.offence;
   assert.ok(offence, input.id);
   const metrics = captured.reference.metrics;

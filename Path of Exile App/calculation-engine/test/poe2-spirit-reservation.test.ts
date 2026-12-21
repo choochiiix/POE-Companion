@@ -87,3 +87,15 @@ test('reservation efficiency scales Spirit and converted life after the multipli
   ] }), { cost: 0, lifePercent: 58.24 });
   assert.equal(resolvePoe2ReservationCosts({ ...input, reservationEfficiency: -100 }).cost, null);
 });
+
+test('source-backed support reservation efficiency adds to skill efficiency', () => {
+  const effects = resolvePoe2SpiritSupportLines([{
+    sourceIds: ['base_spirit_reservation_efficiency_+%'],
+    valuesById: { 'base_spirit_reservation_efficiency_+%': 25 },
+  }]);
+  assert.equal(effects.spiritReservationEfficiency, 25);
+  assert.deepEqual(resolvePoe2ReservationCosts({ ...group, baseSpirit: 100,
+    reservationEfficiency: 25, supports: [{ id: 'efficiency', ...effects }] }),
+  { cost: 67, lifePercent: 0 });
+  assert.ok(resolvePoe2SpiritSupportLines([{ sourceIds: ['base_reservation_efficiency_+%'] }]).unresolved);
+});

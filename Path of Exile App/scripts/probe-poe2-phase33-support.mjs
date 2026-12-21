@@ -1,3 +1,4 @@
+import { evaluateHistoricalSpellBuild } from './phase33-historical-spell-context.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ for (const fixture of supportInputs.fixtures) {
   assert.equal(hash(JSON.stringify(canonical(fixture.companionBuild))), captured.companionBuildSha256, fixture.id);
   assert.equal(captured.reference.context.class, fixture.context.className, fixture.id);
   assert.equal(captured.reference.context.level, fixture.context.level, fixture.id);
-  const evaluation = evaluateBuild(fixture.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(fixture, data);
   const actual = evaluation.result.offence;
   assert.ok(actual, fixture.id);
   for (const [metric, value, expected] of [

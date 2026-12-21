@@ -1,7 +1,58 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { isNonHitSupportEffect, resolveSupportDamageEffect } from './support-damage-effects.ts';
+import { isNonHitSupportEffect, resolveSupportDamageEffect, resolveSupportGainEffect } from './support-damage-effects.ts';
+
+test('gain and penetration require matching source scope and value', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const first = (name: string) => gems.find((g: { name: string }) => g.name === name)
+    .skillDefinitions[0].statSets[0].staticLines[0];
+  const cold = first('Cold Attunement');
+  assert.deepEqual(resolveSupportGainEffect(cold, 'cold'), { kind: 'gain', from: 'all', to: 'cold', value: 25 });
+  assert.equal(resolveSupportGainEffect({ ...cold, text: cold.text + ' while moving' }, 'cold'), undefined);
+  assert.equal(resolveSupportGainEffect({ ...cold, valuesById: { [cold.sourceIds[0]]: 30 } }, 'cold'), undefined);
+  assert.deepEqual(resolveSupportGainEffect(first('Elemental Penetration'), 'pen'), {
+    kind: 'penetration', type: 'elemental', value: 30,
+  });
+  const source = 'non_skill_base_physical_damage_%_to_gain_as_chaos';
+  assert.deepEqual(resolveSupportGainEffect({
+    text: 'Supported Skills Gain 40% of Physical Damage as Extra Chaos Damage',
+    sourceIds: [source], valuesById: { [source]: 40 },
+  }, 'extra'), { kind: 'gain', from: 'physical', to: 'chaos', value: 40 });
+});
+
+test('Heavy Projectiles applies only to unambiguous projectile hits', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const line = gems.find((g: { name: string }) => g.name === 'Heavy Projectiles II')
+    .skillDefinitions[0].statSets[0].staticLines[0];
+  assert.deepEqual(resolveSupportDamageEffect(line, 'heavy', ['Attack', 'Projectile']),
+    [{ id: 'heavy', stat: 'damage', kind: 'MORE', value: 15 }]);
+  assert.equal(resolveSupportDamageEffect(line, 'heavy', ['Attack', 'Melee']), undefined);
+  assert.equal(resolveSupportDamageEffect(line, 'heavy', ['Attack', 'Projectile', 'Area']), undefined);
+});
+
+test('secondary ailment clauses retain their independent source validation', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  for (const name of ['Deadly Poison I', 'Deep Cuts I', 'Swift Affliction I', 'Pin']) {
+    const lines = gems.find((g: { name: string }) => g.name === name)
+      .skillDefinitions.find((d: { supportRules?: unknown }) => d.supportRules).statSets[0].staticLines;
+    const line = lines.find((item: Parameters<typeof isNonHitSupportEffect>[0]) => isNonHitSupportEffect(item));
+    assert.ok(line, name);
+    assert.equal(isNonHitSupportEffect({ ...line, text: line.text + ' while moving' }), false);
+  }
+});
+
+test('secondary resource, movement and delay clauses validate their own source units', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  for (const name of ['Extraction', 'Deliberation', 'Overextend', 'Short Fuse II']) {
+    const lines = gems.find((g: { name: string }) => g.name === name)
+      .skillDefinitions.find((d: { supportRules?: unknown }) => d.supportRules).statSets[0].staticLines;
+    const line = lines.find((item: Parameters<typeof isNonHitSupportEffect>[0]) => isNonHitSupportEffect(item));
+    assert.ok(line, name);
+    assert.equal(isNonHitSupportEffect({ ...line, text: line.text + ' while moving' }), false);
+    assert.equal(isNonHitSupportEffect({ ...line, valuesById: { [line.sourceIds[0]]: -999 } }), false);
+  }
+});
 import { resolveSupportEffect } from './support-effects.ts';
 
 test('source identity, value and selected delivery determine scoped support damage', () => {

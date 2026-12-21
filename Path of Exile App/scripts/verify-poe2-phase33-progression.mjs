@@ -1,3 +1,4 @@
+import { evaluateHistoricalSpellBuild } from './phase33-historical-spell-context.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -35,7 +36,7 @@ for (const fixture of inputs.fixtures) {
   assert.equal(hash(JSON.stringify(canonical(fixture.companionBuild))), captured.companionBuildSha256, fixture.id);
   assert.equal(captured.reference.context.class, fixture.context.className, fixture.id);
   assert.equal(captured.reference.context.level, fixture.context.level, fixture.id);
-  const evaluation = evaluateBuild(fixture.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(fixture, data);
   const expected = captured.reference.metrics;
   const pairs = [
     ['attributes.strength', expected.Str, evaluation.result.attributes.strength.value],
@@ -90,7 +91,7 @@ for (const fixture of penaltyInputs.fixtures) {
   assert.equal(captured.reference.context.class, fixture.context.className, fixture.id);
   assert.equal(captured.reference.context.level, fixture.context.level, fixture.id);
   assert.equal(captured.reference.trace.configInputs.resistancePenalty, fixture.context.resistancePenalty, fixture.id);
-  const evaluation = evaluateBuild(fixture.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(fixture, data);
   for (const [type, key] of [['fire', 'FireResist'], ['cold', 'ColdResist'],
     ['lightning', 'LightningResist'], ['chaos', 'ChaosResist']]) {
     assert.equal(evaluation.result.resistances[type].effective, captured.reference.metrics[key], `${fixture.id} ${type}`);
@@ -123,7 +124,7 @@ for (const fixture of hitInputs.fixtures) {
   assert.equal(hash(JSON.stringify(canonical(fixture.companionBuild))), captured.companionBuildSha256, fixture.id);
   assert.equal(captured.reference.context.class, fixture.context.className, fixture.id);
   assert.equal(captured.reference.context.level, fixture.context.level, fixture.id);
-  const evaluation = evaluateBuild(fixture.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(fixture, data);
   const result = evaluation.result.offence;
   assert.ok(result, fixture.id);
   assert.ok(Math.abs(result.averageHit - captured.reference.metrics.AverageDamage) < 1e-9, fixture.id);
@@ -146,7 +147,7 @@ for (const fixture of offenceInputs.fixtures) {
   assert.equal(hash(JSON.stringify(canonical(fixture.companionBuild))), captured.companionBuildSha256, fixture.id);
   assert.equal(captured.reference.context.class, fixture.context.className, fixture.id);
   assert.equal(captured.reference.context.level, fixture.context.level, fixture.id);
-  const evaluation = evaluateBuild(fixture.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(fixture, data);
   const actual = evaluation.result.offence;
   assert.ok(actual, fixture.id);
   for (const [id, value, expected] of [['offence.averageHit', actual.averageHit, captured.reference.metrics.AverageDamage],
@@ -177,7 +178,7 @@ for (const fixture of criticalInputs.fixtures) {
   assert.equal(hash(JSON.stringify(canonical(fixture.companionBuild))), captured.companionBuildSha256, fixture.id);
   assert.equal(captured.reference.context.class, fixture.context.className, fixture.id);
   assert.equal(captured.reference.context.level, fixture.context.level, fixture.id);
-  const evaluation = evaluateBuild(fixture.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(fixture, data);
   const actual = evaluation.result.offence;
   assert.ok(actual, fixture.id);
   for (const [id, value, expected] of [['critical multiplier', actual.criticalMultiplier, captured.reference.metrics.CritMultiplier],

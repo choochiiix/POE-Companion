@@ -1,8 +1,20 @@
 import type { Poe2CalculationInput } from '../../../../calculation-engine/poe2/index.ts';
-import { defaultProjectileAttack, independentAttackHitEffects, isDefaultMeleeStrike, isDirectProjectileAttack, selectedIntrinsicPhysicalConversion } from './attack-profile.ts';
-import { additiveSpellCastTimeSeconds, reviewedSpellDelivery, spellSecondaryEffect, spellSeparateEffectFlag } from './spell-delivery-profile.ts';
+import { defaultProjectileAttack, independentAttackHitEffects, isDefaultMeleeStrike, isDirectAttackWave, isDirectProjectileAttack, isPrimaryArrowWithSecondaryTargets, isPrimaryConditionalStrike, selectedIntrinsicPhysicalConversion } from './attack-profile.ts';
+import { additiveSpellCastTimeSeconds, directChainingSpell, reviewedSpellDelivery, spellSecondaryEffect, spellSeparateEffectFlag } from './spell-delivery-profile.ts';
 import { isHitNeutralDescription, isHitOnlyActiveEffect, isNonHitActiveEffect, withoutPairedActiveDisplayIds } from './non-hit-active-effects.ts';
 import { selectedSupplementaryAttackSpeed } from './selected-attack-speed.ts';
+import { arcInfusionMoreDamage, reviewedBaseFireballExplosion, reviewedReapSweep, reviewedUninfusedArc, reviewedBoneBlastRune } from './phase33-spell-rules.ts';
+import { activeHitPrerequisite } from './phase33-active-prerequisites.ts';
+import type { Phase33EvaluationContext } from './support-combat-context.ts';
+import { reviewedMeleeImpact, reviewedSeparateMeleeImpact, reviewedLeapSlam, reviewedCullingStrike,
+  reviewedComboOpening, reviewedChayulaStrike, reviewedTriggeredStrike, reviewedRepeatedStrike } from './phase33-melee-rules.ts';
+import { directPoisonburstArrow, reviewedStormWave, reviewedChargedSlash } from './phase33-attack-rules.ts';
+import { reviewedPrimaryProjectileHit } from './phase33-projectile-rules.ts';
+import { reviewedFirstFrostboltHit } from './phase33-frostbolt-scenario.ts';
+import { reviewedIsolatedExsanguinate } from './phase33-exsanguinate-scenario.ts';
+import { reviewedFreezingShardsHits } from './phase33-freezing-shards-scenario.ts';
+import { reviewedUnsealedSalvo } from './phase33-sealed-attack-scenario.ts';
+import { reviewedUnchargedSpearThrow, reviewedUnchargedFlickerStrike, reviewedUnchargedLightningSpear, reviewedUnchargedGlacialLance } from './phase33-attack-context-rules.ts';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -34,6 +46,9 @@ export function skillMechanicProfile(
   definition: JsonRecord | undefined, statSet: JsonRecord | undefined,
   levelRow: JsonRecord | undefined, level: number, kind: 'attack' | 'spell', singleWeapon?: boolean,
   gemSourceId?: string, shieldDamageResolved?: boolean,
+  context?: Phase33EvaluationContext & { skillInfusion?: string; nearFrostbolt?: boolean;
+    firstEnemyHit?: boolean; terrainExplosionHitsTarget?: boolean; frenzyCharges?: number; powerCharges?: number; projectileHits?: number;
+    multiHitProjectilesVerified?: boolean; unsealedSalvoVerified?: boolean },
 ): NonNullable<Poe2CalculationInput['skill']>['mechanicProfile'] {
   const definitionId = stringValue(definition?.id);
   const statSetId = stringValue(statSet?.id);
@@ -41,6 +56,17 @@ export function skillMechanicProfile(
   const types = Array.isArray(definition?.types) ? definition.types.filter((t): t is string => typeof t === 'string') : [];
   const hitReasons: string[] = [];
   const dpsReasons: string[] = [];
+  const validInfusions: Record<string, readonly string[]> = {
+    comet: ['none','fire'], ice_nova: ['none','cold'], projectile_arc: ['none','lightning'], fireball: ['none','fire'],
+  };
+  const infusion = context?.skillInfusion && validInfusions[definitionId]?.includes(context.skillInfusion)
+    ? context.skillInfusion : undefined;
+  const prerequisite = activeHitPrerequisite(definitionId, statSetId, {
+    ...(context?.targetInCullingRange !== undefined ? { targetInCullingRange: context.targetInCullingRange } : {}),
+    ...(infusion !== undefined ? { fireInfusion: infusion === 'fire', coldInfusion: infusion === 'cold' } : {}),
+    ...(context?.nearFrostbolt !== undefined ? { nearFrostbolt: context.nearFrostbolt } : {}),
+  });
+  if (prerequisite) hitReasons.push(prerequisite);
   const definitionSets = Array.isArray(definition?.statSets) ? definition.statSets.map(record).filter(Boolean) : [];
   const matchingSets = definitionSets.filter(set => set?.id === statSetId);
   const setLevels = Array.isArray(statSet?.levels) ? statSet.levels.map(record).filter(Boolean) : [];
@@ -72,6 +98,9 @@ export function skillMechanicProfile(
     const ids = record(value)?.sourceIds;
     return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
   });
+  if (sourceIds.some(id => ['skill_minimum_use_time_ms', 'skill_added_attack_time_by_distance_ms',
+    'base_skill_detonation_time'].includes(id)))
+    dpsReasons.push('Source use-time or detonation constraints require verified activation timing.');
   const alwaysHits = kind === 'attack' && lines.some(value => {
     const line = record(value);
     const ids = line?.sourceIds;
@@ -81,8 +110,63 @@ export function skillMechanicProfile(
   const defaultStrike = kind === 'attack' && isDefaultMeleeStrike(gemSourceId, types, sourceIds, singleWeapon);
   const defaultShot = kind === 'attack' ? defaultProjectileAttack(gemSourceId, types, sourceIds) : undefined;
   const directAttack = kind === 'attack' && isDirectProjectileAttack(types, sourceIds, singleWeapon);
-  const impactSpell = kind === 'spell' && !!definition && !!statSet && reviewedSpellDelivery(definition, statSet, levelRow);
-  if (kind === 'attack' && finite(levelRow.additionalAttackTime) === undefined && !defaultStrike && !defaultShot)
+  const primaryArrow = kind === 'attack' && singleWeapon === true &&
+    isPrimaryArrowWithSecondaryTargets(types, sourceIds, definition?.description);
+  const directWave = kind === 'attack' && singleWeapon === true &&
+    isDirectAttackWave(types, sourceIds, definition?.description);
+  const primaryStrike = kind === 'attack' && singleWeapon === true &&
+    isPrimaryConditionalStrike(definitionId, statSetId, types, sourceIds);
+  const directChain = kind === 'spell' && !!definition && directChainingSpell(definition, types, sourceIds);
+  if (primaryStrike)
+    dpsReasons.push('Conditional secondary damage requires a separate trigger and target-state calculation.');
+  const isolatedExsanguinate = directChain && !!definition && !!statSet &&
+    reviewedIsolatedExsanguinate(definition, statSet, levelRow, context?.noOtherTargets);
+  if (directChain && !isolatedExsanguinate)
+    dpsReasons.push('Chained hits may return to the target; target topology is unresolved.');
+  if (primaryArrow && types.includes('Chains'))
+    dpsReasons.push('Secondary chaining beams may return to the target; target topology is unresolved.');
+  const fireballImpact = kind === 'spell' && !!definition && !!statSet && reviewedBaseFireballExplosion(definition, statSet, levelRow);
+  const arc = kind === 'spell' && !!definition && !!statSet && reviewedUninfusedArc(definition, statSet, levelRow) &&
+    arcInfusionMoreDamage(statSet, levelRow, context?.skillInfusion) !== undefined;
+  if (definitionId === 'projectile_arc' && !arc) hitReasons.push('Arc requires an explicit verified Lightning Infusion state.');
+  if (arc && context?.noOtherTargets !== true) dpsReasons.push('Arc chain target topology is unresolved.');
+  const reapSweep = kind === 'spell' && !!definition && !!statSet && reviewedReapSweep(definition, statSet, levelRow);
+  const impactSpell = fireballImpact || (kind === 'spell' && !!definition && !!statSet && reviewedSpellDelivery(definition, statSet, levelRow));
+  const meleeImpact = kind === 'attack' && !!definition && !!statSet && reviewedMeleeImpact(definition, statSet, levelRow, singleWeapon);
+  const separateMelee = kind === 'attack' && singleWeapon === true && !!definition && !!statSet && reviewedSeparateMeleeImpact(definition, statSet, levelRow);
+  const leapSlam = kind === 'attack' && !!definition && !!statSet && reviewedLeapSlam(definition, statSet, levelRow, singleWeapon);
+  const poisonburst = kind === 'attack' && directPoisonburstArrow(definitionId, statSetId, types, sourceIds, singleWeapon);
+  const stormWave = kind === 'attack' && !!definition && !!statSet && reviewedStormWave(definition, statSet, levelRow, singleWeapon);
+  const primaryProjectileHit = kind === 'spell' && !!definition && !!statSet && reviewedPrimaryProjectileHit(definition, statSet, levelRow);
+  const firstFrostbolt = kind === 'spell' && !!definition && !!statSet && reviewedFirstFrostboltHit(definition, statSet, levelRow, context);
+  const freezingShards = kind === 'spell' && !!definition && !!statSet &&
+    reviewedFreezingShardsHits(definition, statSet, levelRow, context) !== undefined;
+  const multiHitProjectiles = kind === 'attack' && context?.multiHitProjectilesVerified === true;
+  const unsealedSalvo = kind === 'attack' && context?.unsealedSalvoVerified === true &&
+    !!definition && !!statSet && reviewedUnsealedSalvo(definition, statSet, levelRow,
+      { seals: 0, quality: 0, supportCount: 0, singleWeapon });
+  const unchargedSpear = kind === 'attack' && !!definition && !!statSet &&
+    !!reviewedUnchargedSpearThrow(gemSourceId, definition, statSet, levelRow, singleWeapon, context?.frenzyCharges);
+  const unchargedFlicker = kind === 'attack' && !!definition && !!statSet &&
+    reviewedUnchargedFlickerStrike(definition, statSet, levelRow, singleWeapon, context?.powerCharges);
+  const unchargedLightningSpear = kind === 'attack' && !!definition && !!statSet &&
+    reviewedUnchargedLightningSpear(definition, statSet, levelRow, singleWeapon, context?.frenzyCharges);
+  const unchargedGlacialLance = kind === 'attack' && !!definition && !!statSet &&
+    reviewedUnchargedGlacialLance(definition, statSet, levelRow, singleWeapon, context?.frenzyCharges);
+  const boneBlast = kind === 'spell' && !!definition && !!statSet && reviewedBoneBlastRune(definition, statSet, levelRow);
+  const triggeredStrike = kind === 'attack' && !!definition && !!statSet && reviewedTriggeredStrike(definition, statSet, levelRow, singleWeapon);
+  const repeatedStrike = kind === 'attack' && !!definition && !!statSet && reviewedRepeatedStrike(definition, statSet, levelRow, singleWeapon);
+  const chargedSlash = kind === 'attack' && !!definition && !!statSet && reviewedChargedSlash(definition, statSet, levelRow, singleWeapon);
+  if (triggeredStrike || repeatedStrike) dpsReasons.push('Conditional follow-up effects or strike count are unresolved.');
+  if (primaryProjectileHit && !firstFrostbolt) dpsReasons.push('Separate damage over time or terrain explosions are unresolved.');
+  if (boneBlast) dpsReasons.push('Rune detonation requires verified target occupancy and cascade state.');
+  const cullingStrike = kind === 'attack' && !!definition && !!statSet && reviewedCullingStrike(definition, statSet, levelRow, singleWeapon);
+  const comboOpening = kind === 'attack' && !!definition && !!statSet && reviewedComboOpening(definition, statSet, levelRow, singleWeapon);
+  const chayula = kind === 'attack' && !!definition && !!statSet && reviewedChayulaStrike(definition, statSet, levelRow, singleWeapon);
+  if (cullingStrike || comboOpening || chayula) dpsReasons.push('Conditional follow-up strikes or socketed effects are unresolved.');
+  if (meleeImpact || separateMelee || leapSlam) dpsReasons.push('Minimum use time, distance or separate impacts require verified delivery timing.');
+  if (fireballImpact && context?.skillInfusion !== 'none') dpsReasons.push('Infusion-triggered firebolts require separate delivery state.');
+  if (kind === 'attack' && finite(levelRow.additionalAttackTime) === undefined && !defaultStrike && !defaultShot && !unchargedSpear)
     dpsReasons.push('Pinned per-level additional attack timing is unavailable for this skill definition.');
   if (kind === 'spell' && !(finite(definition?.castTimeMs)! > 0))
     dpsReasons.push('Pinned spell cast timing is unavailable for this skill definition.');
@@ -116,7 +200,7 @@ export function skillMechanicProfile(
   const directArea = kind === 'spell' && types.includes('Area') &&
     types.every(type => directAreaTypes.has(type)) &&
     sourceIds.some(id => /^spell_minimum_base_/.test(id)) &&
-    sourceIds.every(rangeOrRadius) &&
+    sourceIds.every(id => rangeOrRadius(id) || independentActiveHitEffects([id])) &&
     definitionSets.every(set => {
       if (!set) return false;
       const staticLines = Array.isArray(set.staticLines) ? set.staticLines : [];
@@ -127,7 +211,8 @@ export function skillMechanicProfile(
       })).every(line => {
         const ids = record(line)?.sourceIds;
         return Array.isArray(ids) && ids.length > 0 &&
-          ids.every(id => typeof id === 'string' && rangeOrRadius(id));
+          ids.every(id => typeof id === 'string') &&
+          (ids.every(id => rangeOrRadius(id)) || independentActiveHitEffects(ids));
       });
     });
   // A projectile-only spell with one source set and no count, chaining,
@@ -143,6 +228,24 @@ export function skillMechanicProfile(
   const separateSpellFlags = kind === 'spell' ? types.filter(spellSeparateEffectFlag) : [];
   if (separateSpellFlags.length) dpsReasons.push('Separate spell effects or delivery are unresolved for ' + separateSpellFlags.join(', ') + '.');
   const unknownTypes = types.filter(t => !knownTypes.has(t) && !separateSpellFlags.includes(t) &&
+    !(unsealedSalvo && ['HasSeals','GroundTargetedProjectile','ProjectileNoCollision','CannotChain',
+      'MirageArcherCanUse','Barrageable'].includes(t)) &&
+    !(cullingStrike && t === 'Palm') && !(comboOpening && ['PerformsFinalStrike','SkillConsumesShock'].includes(t)) &&
+    !(chayula && ['Meta','Palm'].includes(t)) &&
+    !((unchargedSpear || unchargedLightningSpear || unchargedGlacialLance) && ['ConsumesCharges','SkillConsumesFrenzyChargesOnUse',
+      'MirageArcherCanUse','ProjectilesNumberModifiersNotApplied','Barrageable','UsableWhileMounted'].includes(t)) &&
+    !(unchargedFlicker && ['ConsumesCharges','SkillConsumesPowerChargesOnUse'].includes(t)) &&
+    !(chargedSlash && ['ReadiedSkill','Projectile','RangedAttack','ProjectilesNotFromUser'].includes(t)) &&
+    !(triggeredStrike && ['Palm','EmpowersOtherSkill'].includes(t)) &&
+    !(stormWave && t === 'CreatesFissure') &&
+    !(boneBlast && ['CreatesGroundRune','Necrotic','Bone'].includes(t)) &&
+    !(poisonburst && ['CanBecomeArrowRain','MirageArcherCanUse'].includes(t)) &&
+    !(meleeImpact && ['Jumping','Detonator'].includes(t)) &&
+    !(separateMelee && ['Jumping','DetonatesAfterTime','Limit'].includes(t)) &&
+    !(leapSlam && ['Jumping','ConsumesFullyBrokenArmour'].includes(t)) &&
+    !(primaryStrike && ['Movement','SkillConsumesBleeding','CannotSpiritStrike','SkillConsumesParried','SkillConsumesShock'].includes(t)) &&
+    !(directWave && ['Wind','AttackInPlaceIsDefault','Movement','Jumping'].includes(t)) &&
+    !(primaryArrow && ['CanBecomeArrowRain','MirageArcherCanUse','Barrageable'].includes(t)) &&
     !(defaultShot && ['MirageArcherCanUse','Barrageable','CrossbowSkill'].includes(t)));
   if (unknownTypes.length) hitReasons.push('Unreviewed skill flags: ' + unknownTypes.join(', ') + '.');
   // A melee strike with only knockback, on-hit armour break, and a
@@ -157,11 +260,22 @@ export function skillMechanicProfile(
   const deliveryDeferred = types.filter(t => (['Projectile','ProjectilesFromUser','Duration','Area','ConsumesInfusion',
     'Chains','ProjectileNoCollision','Cascadable','CreatesGroundEffect'].includes(t) &&
     !(directProjectile && ['Projectile','ProjectilesFromUser'].includes(t)) &&
-    !((defaultShot || directAttack || impactSpell) && ['Projectile','ProjectilesFromUser'].includes(t)) &&
-    !(t === 'Area' && (singleArmourBreakStrike || defaultStrike || directArea || impactSpell)) &&
+    !(arc && ['Projectile','Chains','ConsumesInfusion'].includes(t)) &&
+    !(fireballImpact && context?.skillInfusion === 'none' && t === 'ConsumesInfusion') &&
+    !((defaultShot || directAttack || primaryArrow || impactSpell) && ['Projectile','ProjectilesFromUser'].includes(t)) &&
+    !(t === 'Area' && (unsealedSalvo || singleArmourBreakStrike || defaultStrike || directArea || impactSpell || reapSweep || meleeImpact || separateMelee || leapSlam || poisonburst || cullingStrike || comboOpening || chayula || primaryArrow || directWave || primaryStrike || stormWave || primaryProjectileHit || boneBlast || triggeredStrike || repeatedStrike || chargedSlash || unchargedSpear || unchargedFlicker || unchargedLightningSpear || unchargedGlacialLance)) &&
+    !((unsealedSalvo || unchargedSpear || unchargedLightningSpear || unchargedGlacialLance || freezingShards || multiHitProjectiles) && ['Projectile','ProjectilesFromUser','Duration','ProjectileNoCollision'].includes(t)) &&
+    !(chargedSlash && ['Projectile','RangedAttack'].includes(t)) &&
+    !(primaryProjectileHit && ['Projectile','ProjectilesFromUser','Duration'].includes(t)) &&
+    !(boneBlast && ['Duration','Cascadable'].includes(t)) &&
+    !(t === 'Duration' && poisonburst) &&
+    !(poisonburst && ['Projectile','ProjectilesFromUser'].includes(t)) &&
+    !(t === 'Duration' && reapSweep) &&
+    !(t === 'Chains' && primaryArrow) &&
+    !(t === 'Chains' && directChain) &&
     !(directArea && ['ConsumesInfusion','Cascadable'].includes(t)) &&
     !(baseNova && ['Duration','Area','ConsumesInfusion','Cascadable','CreatesGroundEffect'].includes(t))) ||
-    (t === 'Travel' && !(types.includes('Strike') && singleWeapon === true)));
+    (t === 'Travel' && !(types.includes('Strike') && singleWeapon === true) && !meleeImpact && !separateMelee && !leapSlam));
   if (deliveryDeferred.length) dpsReasons.push('Whole-skill hit multiplicity or timing is unresolved for ' + deliveryDeferred.join(', ') + '.');
   if (types.includes('Cooldown')) dpsReasons.push('Cooldown-limited activation timing is unresolved.');
   for (const value of lines) {
@@ -170,6 +284,36 @@ export function skillMechanicProfile(
     // Translation-only quality display IDs accompany some radius/duration
     // lines. They carry no damage operation of their own.
     const effectIds = withoutPairedActiveDisplayIds(ids);
+    if (triggeredStrike || repeatedStrike || chargedSlash || unchargedGlacialLance || multiHitProjectiles) continue;
+    if (unsealedSalvo && ids.length === 1 && ['base_maximum_seals_for_skill',
+      'base_modifiers_to_number_of_projectiles_instead_apply_to_repeats','base_skill_seal_gain_interval_ms'].includes(ids[0]!)) continue;
+    if (unchargedLightningSpear && ids.length === 1 && ['lightning_burst_display',
+      'lightning_spear_additional_number_to_split_when_charged','projectiles_can_split_from_terrain',
+      'projectiles_cannot_fork'].includes(ids[0]!)) continue;
+    if (unchargedFlicker && ids.length > 0 && ids.every(id => ['cannot_gain_power_charges_during_skill',
+      'flicker_strike_additional_flickers_from_power_charges','flicker_strike_repeat_attack_speed_+%_final'].includes(id))) continue;
+    if (primaryProjectileHit && ids.length === 1 && ids[0] === 'always_pierce') continue;
+    if (freezingShards && ids.length === 1 && ids[0] === 'base_number_of_projectiles') continue;
+    if (boneBlast && ids.length === 1 && ids[0] === 'base_skill_effect_duration') continue;
+    if (arc && ids.length === 1 && ['arc_chains_gained_from_infusion_consumption',
+      'arc_damage_+%_final_from_infusion_consumption', 'number_of_chains'].includes(ids[0]!)) continue;
+    if (cullingStrike && ids.length === 1 && (ids[0] === 'skill_maximum_culling_dashes' ||
+        /^skill_grant_X_(?:power|frenzy)_charges_against_(?:normal_and_magic_monsters|rare_monsters|unique_monsters)$/.test(ids[0]!))) continue;
+    if (reapSweep && ids.length === 1 && ['base_skill_effect_duration', 'kill_enemy_on_hit_if_under_10%_life',
+      'active_skill_life_gained_on_cull'].includes(ids[0]!)) continue;
+    if (meleeImpact && ids.length === 1 && ids[0] === 'skill_minimum_use_time_ms') continue;
+    if ((separateMelee || leapSlam) && ids.length === 1 &&
+        ['base_skill_detonation_time','skill_minimum_use_time_ms','skill_added_attack_time_by_distance_ms'].includes(ids[0]!)) continue;
+    if (primaryStrike && ids.length === 1 &&
+        ['active_skill_knockback_distance_+%_final','consume_parry_debuff_on_hit_to_gain_X_frenzy_charges'].includes(ids[0]!)) continue;
+    if (directChain && ids.length > 0 && ids.every(id =>
+      ['active_skill_damage_+%_final_per_time_chained','blood_tendrils_beam_count',
+        'quality_display_exsanguinate_beam_targets_is_gem','inflict_%_of_damage_as_corrupted_blood_on_hit',
+        'number_of_chains'].includes(id))) continue;
+    if (directWave && ids.length === 1 && ids[0] === 'base_chance_to_daze_%') continue;
+    if (primaryArrow && ids.length > 0 && ids.every(id =>
+      ['base_projectiles_cannot_chain','lightning_arrow_maximum_number_of_extra_targets',
+        'quality_display_lightning_arrow_is_gem'].includes(id))) continue;
     if (kind === 'attack' && effectIds.length === 1 &&
         effectIds[0] === 'supplementary_stat_container_attack_speed_+%_final' &&
         typeof supplementaryAttackSpeed === 'number') continue;
@@ -232,3 +376,4 @@ export function skillMechanicProfile(
     delivery: types.includes('Projectile') ? 'projectile' : types.includes('Strike') ? 'strike' : kind === 'spell' ? 'spell' : 'other',
     formula: kind === 'attack' ? 'weapon' : 'spell-base', hitReasons, dpsReasons };
 }
+

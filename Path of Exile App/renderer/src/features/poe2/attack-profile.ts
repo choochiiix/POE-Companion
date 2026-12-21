@@ -86,6 +86,89 @@ export function isDirectProjectileAttack(
     sourceIds.every(id => utility.has(id));
 }
 
+/**
+ * Bow attacks with a primary arrow and a secondary effect directed away
+ * from its impact. The secondary targets do not add hits to the primary
+ * target. Require the pinned description and stat identities as well as tags.
+ */
+export function isPrimaryArrowWithSecondaryTargets(
+  types: readonly string[],
+  sourceIds: readonly string[],
+  description: unknown,
+): boolean {
+  if (typeof description !== 'string' ||
+      !['Attack', 'Hit', 'RangedAttack', 'Projectile', 'ProjectilesFromUser', 'Bow']
+        .every(type => types.includes(type))) return false;
+  const ice = /^Fire an icy arrow that sprays a cone of ice shards when it hits a target\.$/.test(description);
+  const lightning = /^Fire a charged arrow at the target\. On hitting an enemy or wall, the arrow will fire Chaining Lightning beams at nearby enemies\.$/.test(description);
+  if (!ice && !lightning) return false;
+  const allowedTypes = new Set(['Attack','Hit','RangedAttack','Projectile','ProjectilesFromUser',
+    'Bow','UsableWhileMoving','Triggerable','MirageArcherCanUse','Totemable','Barrageable',
+    'Cold','Lightning', ...(lightning ? ['Area','Chains','CanBecomeArrowRain'] : [])]);
+  const allowedStats = new Set(['active_skill_base_physical_damage_%_to_convert_to_cold',
+    'active_skill_base_physical_damage_%_to_convert_to_lightning',
+    'active_skill_chill_effect_+%_final','active_skill_hit_damage_freeze_multiplier_+%_final',
+    ...(lightning ? ['active_skill_base_area_of_effect_radius','base_projectiles_cannot_chain',
+      'lightning_arrow_maximum_number_of_extra_targets','quality_display_lightning_arrow_is_gem'] : [])]);
+  return types.every(type => allowedTypes.has(type)) && sourceIds.every(id => allowedStats.has(id));
+}
+
+/** Single directional attack waves. Movement changes the character's position
+ * and the daze/knockback effects change target state after the hit.
+ */
+export function isDirectAttackWave(
+  types: readonly string[],
+  sourceIds: readonly string[],
+  description: unknown,
+): boolean {
+  if (typeof description !== 'string' ||
+      !['Attack','Hit','Melee','Area'].every(type => types.includes(type))) return false;
+  const frost = /^Flip backwards and send forth a Freezing wave in front of you, immediately Freezing enemies which are Primed for Freeze\.$/.test(description);
+  const wind = /^Batter enemies at range by generating a gust of wind as you swing\. Enemies will be Dazed and Knocked Back based on how close they are to you\.$/.test(description);
+  if (!frost && !wind) return false;
+  const allowedTypes = new Set(['Attack','Hit','Melee','Area','Cold','AttackInPlaceIsDefault',
+    'Movement','Jumping','CanCancelActions','Wind']);
+  const allowedStats = new Set(['active_skill_base_area_of_effect_radius',
+    'active_skill_base_physical_damage_%_to_convert_to_cold','active_skill_chill_effect_+%_final',
+    'active_skill_hit_damage_freeze_multiplier_+%_final','active_skill_hit_damage_stun_multiplier_+%_final',
+    'base_chance_to_daze_%','global_knockback']);
+  return types.every(type => allowedTypes.has(type)) && sourceIds.every(id => allowedStats.has(id));
+}
+
+/**
+ * The primary strike of these skills is a separate source stat set from
+ * their conditional explosion or shockwave. Only that selected strike is
+ * modeled here. The separate source set retains its own eligibility checks.
+ */
+export function isPrimaryConditionalStrike(
+  definitionId: unknown,
+  selectedSetId: unknown,
+  types: readonly string[],
+  sourceIds: readonly string[],
+): boolean {
+  const primarySets: Readonly<Record<string, string>> = {
+    blade_of_night: 'BladeOfNightPlayer',
+    blood_hunt: 'BloodHuntPlayer',
+    engage: 'EngagePlayer',
+    shattering_palm: 'ShatteringPalmPlayer',
+    siphoning_strike: 'SiphoningStrikePlayer',
+  };
+  if (typeof definitionId !== 'string' || primarySets[definitionId] !== selectedSetId ||
+      !['Attack','Hit','Strike','Melee','Area'].every(type => types.includes(type))) return false;
+  const allowedTypes = new Set(['Attack','Hit','Strike','Melee','Area','AttackInPlace',
+    'Movement','Physical','Spear','CannotSpiritStrike','SkillConsumesBleeding',
+    'GeneratesCharges','CanCancelActions','SkillConsumesParried','Cold','Lightning',
+    'SkillConsumesShock']);
+  const allowedStats = new Set(['active_skill_attack_speed_+%_final_while_dual_wielding',
+    'melee_range_+','active_skill_hit_damage_stun_multiplier_+%_final',
+    'active_skill_knockback_distance_+%_final','display_skill_hits_with_both_weapons_when_dual_wielding',
+    'active_skill_damage_+%_final_while_dual_wielding','global_knockback',
+    'consume_parry_debuff_on_hit_to_gain_X_frenzy_charges',
+    'active_skill_base_area_of_effect_radius','active_skill_base_physical_damage_%_to_convert_to_cold',
+    'global_always_hit']);
+  return types.every(type => allowedTypes.has(type)) && sourceIds.every(id => allowedStats.has(id));
+}
+
 /** Source effects that do not change the damage of one landed attack hit.
  * Delivery effects still require separate whole-activation checks.
  */
