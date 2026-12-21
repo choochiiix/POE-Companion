@@ -209,7 +209,7 @@ export function skillMechanicProfile(
       ids.includes('spell_minimum_base_' + element + '_damage') && ids.includes('spell_maximum_base_' + element + '_damage'));
     // Pin magnitude and permission affect the resulting debuff, not the
     // physical damage of the landed hit. Duration still gates whole-skill DPS.
-    if (effectIds.every(id => ['active_skill_pins_as_though_dealt_damage_+%_final',
+    if (effectIds.length > 0 && effectIds.every(id => ['active_skill_pins_as_though_dealt_damage_+%_final',
       'base_all_damage_can_pin'].includes(id))) continue;
     // Radius, ailment magnitude and knockback do not change one hit's damage.
     const independent = independentActiveHitEffects(effectIds);

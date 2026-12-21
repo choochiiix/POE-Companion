@@ -1,4 +1,5 @@
 import { shieldSourceFields } from './poe2-shield-source.mjs';
+import { statSetCriticalChance } from './poe2-critical-chance.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -79,6 +80,7 @@ function normalizeSkill(id) {
   if (!row) return null;
   const active = row.active_skill ?? {};
   const perLevels = row.per_level ?? {};
+  const primarySet = row.stat_sets?.[0];
   const statSets = (row.stat_sets ?? []).map(set => {
     const levels = set.per_level ?? {};
     const allLevels = new Set([...Object.keys(levels), ...Object.keys(perLevels)].filter(key => /^\d+$/.test(key)));
@@ -97,10 +99,7 @@ function normalizeSkill(id) {
           ...shieldSourceFields(set, setLevel),
           requiredLevel: requirements.get(id)?.[level],
           // RePoE stores static critical chance in hundredths of a percent.
-          // Prefer the selected stat set's value when available, including zero.
-          baseCritChance: typeof (setLevel.crit_chance ?? set.static?.crit_chance) === 'number'
-            ? (setLevel.crit_chance ?? set.static.crit_chance) / 100
-            : criticalChances.get(id)?.[level],
+          baseCritChance: statSetCriticalChance(set, primarySet, level, criticalChances.get(id)?.[level]),
           damageMultiplier: setLevel.damage_multiplier ?? set.static?.damage_multiplier,
           attackSpeedModifier: skillLevel.attack_speed_multiplier ?? row.static?.attack_speed_multiplier,
           additionalAttackTime: additionalAttackTimes.get(id)?.[level],

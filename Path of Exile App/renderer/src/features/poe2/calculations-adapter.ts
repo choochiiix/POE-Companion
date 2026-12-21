@@ -36,6 +36,7 @@ import { resolveSupportEffect } from './support-effects.ts';
 import { resolveConditionalSupportedGemLevelBonus, resolveQualityHitEffect, resolveQualityReservationEfficiency, resolveSupportedGemQualityBonus } from './support-quality-effects.ts';
 export { globalItemStat } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
 import { resolvePoe2Item } from '../../../../calculation-engine/poe2/equipment.ts';
+import { resolvePoe2EquipmentGrant } from '../../../../calculation-engine/poe2/gem-requirements.ts';
 import { poe2DamageTypes } from '../../../../calculation-engine/poe2/model.ts';
 import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
 import {
@@ -790,12 +791,34 @@ function requirementsForBuild(
       ? set!.levels.map(record).find(row => row?.level === level) : undefined;
     const weights = record(gem?.requirementWeights) ?? {};
     const sourceRequiredLevel = finite(record(levelRow)?.requiredLevel);
-    // Default attacks are granted by the weapon. Their pinned rows have no
-    // gem level requirement and explicitly specify zero attribute weights.
-    // The equipped weapon's own requirements are still checked separately.
+    const grantIds = Array.isArray(gem?.grantIds)
+      ? gem.grantIds.filter((id): id is string => typeof id === 'string') : [];
     const innateDefault = !!levelRow && /^Metadata\/Items\/Gem\/SkillGemPlayerDefault[A-Za-z0-9]+$/.test(skillId) &&
       ['strength', 'dexterity', 'intelligence'].every(attribute => weights[attribute] === 0);
-    const requiredLevel = sourceRequiredLevel ?? (innateDefault ? 1 : undefined);
+    const granted = innateDefault && selectedWeapons.some(([, item]) => {
+      const baseId = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id);
+      const itemId = stringValue(item.id) ?? baseId;
+      const base = baseId ? lookupRows(data?.items, ['bases'], baseId) : undefined;
+      // Default attacks can also be established by the pinned gem card's
+      // weapon requirements and the exact equipped base's item class.
+      const cardWeapons = stringValue(record(gem?.card)?.weapons)?.split(',').map(value => value.trim().toLowerCase()) ?? [];
+      const baseClass = stringValue(base?.itemClass)?.toLowerCase();
+      const matchingClass = !!baseId && base?.id === baseId && !!baseClass && cardWeapons.includes(baseClass) &&
+        selectedWeapons.filter(([, weapon]) => !!weapon).length === 1;
+      if (matchingClass && !!primary) return true;
+      // A single source grant and a single normalized definition establish the
+      // correspondence without guessing between multiple granted skills.
+      return !!baseId && !!itemId && !!primary && defs.length === 1 && grantIds.length === 1 && !!resolvePoe2EquipmentGrant({
+        itemId, baseId, active: true,
+        base: base && stringValue(base.id) ? {
+          id: String(base.id),
+          skillsGranted: Array.isArray(base.skillsGranted)
+            ? base.skillsGranted.filter((id): id is string => typeof id === 'string') : [],
+        } : undefined,
+        gemId: skillId, gemGrantIds: grantIds, selectedSkillId: grantIds[0]!,
+      });
+    });
+    const requiredLevel = sourceRequiredLevel ?? (granted ? 1 : undefined);
     const activeRequiredAttributes = gemAttributeRequirements(weights, requiredLevel, false);
     gemRequirements.push({
       sourceId: `skill-group:${stringValue(group.groupId) ?? index}`,
