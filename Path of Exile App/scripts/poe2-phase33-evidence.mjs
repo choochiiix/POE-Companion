@@ -29,9 +29,25 @@ export function createFamilyInventory() {
 }
 
 export function modifierShape(mod) {
-  return Object.fromEntries(Object.entries(mod)
+  const shape = Object.fromEntries(Object.entries(mod)
     .filter(([key]) => !['id', 'value', 'damageRange', 'sourceId'].includes(key))
     .sort(([a], [b]) => a.localeCompare(b)));
+  if (mod.damageRange) shape.range = true;
+  if (mod.perAttribute) shape.perAttribute = {
+    attribute: mod.perAttribute.attribute, divisor: true, capped: mod.perAttribute.maximum !== undefined,
+  };
+  if (mod.perEquippedDefence) shape.perEquippedDefence = {
+    itemClass: mod.perEquippedDefence.itemClass, pools: mod.perEquippedDefence.pools, divisor: true,
+    ...(mod.perEquippedDefence.percent !== undefined ? { percent: true } : {}),
+  };
+  if (mod.perResource) shape.perResource = { resource: mod.perResource.resource, divisor: true };
+  if (mod.lowestAttribute) shape.lowestAttribute = { divisor: true };
+  return shape;
+}
+
+export function statTextShape(text) {
+  return text.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, (_, key, display) => display ?? key)
+    .replace(/\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().replace(/[.,;]+$/, '');
 }
 
 export function checkDispositionInventory(expectedIds, rows) {

@@ -11,10 +11,12 @@ export function useCalculationData() {
   const [state, set] = useState<{ data?: Poe2CalculationData; error?: string }>({});
   useEffect(() => {
     let live = true;
-    Promise.all(['tree/tree', 'skills/data', 'items/items', 'character/classes'].map(path =>
-      fetchJson('/poe2/' + path + '.json'),
-    )).then(([tree, skills, items, characters]) => {
-      if (live) set({ data: { tree, skills, items, characters, snapshotId: 'poe2-1.0.0-hotfix9', patch: '1.0.0 Hotfix 9' } });
+    Promise.all([
+      ...['tree/tree', 'skills/data', 'items/items', 'character/classes'].map(path =>
+        fetchJson('/poe2/' + path + '.json')),
+      fetchJson('/poe2/augments/index.json').catch(() => undefined),
+    ]).then(([tree, skills, items, characters, augments]) => {
+      if (live) set({ data: { tree, skills, items, characters, augments, snapshotId: 'poe2-1.0.0-hotfix9', patch: '1.0.0 Hotfix 9' } });
     }).catch(error => { if (live) set({ error: String(error) }); });
     return () => { live = false; };
   }, []);

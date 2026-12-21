@@ -37,7 +37,7 @@ for (const [i, input] of inputs.fixtures.entries()) {
       { id: 'stun_threshold_+', value: stun }] });
   const evaluation = evaluateBuild(input.companionBuild, data);
   const r = evaluation.result, m = captured.reference.metrics;
-  assert.ok(r.diagnostics.some(row => /stun threshold/i.test(row.effect)), input.id + ' scoped stun diagnostic');
+  assert.ok(r.diagnostics.some(row => row.domains?.includes('stunThreshold')), input.id + ' scoped stun diagnostic');
   const pairs = [['resources.armour', r.resources.armour.value, m.Armour],
     ['resources.evasion', r.resources.evasion.value, m.Evasion],
     ['resources.energyShield', r.resources.energyShield.value, m.EnergyShield],

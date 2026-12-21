@@ -358,7 +358,7 @@ function assertTreeMaps(tree: Record<string, JsonValue>, label: string): void {
       throw new TypeError(`${label}.attributeSelections must be an object with at most 5592 nodes.`);
     }
     for (const [nodeId, attribute] of Object.entries(tree.attributeSelections)) {
-      if (nodeId.length > 128 || !['strength', 'dexterity', 'intelligence'].includes(String(attribute))) {
+      if (nodeId.length > 128 || !['strength', 'dexterity', 'intelligence', 'damage', 'defences', 'costEfficiency'].includes(String(attribute))) {
         throw new TypeError(`${label}.attributeSelections contains an invalid node or attribute choice.`);
       }
     }

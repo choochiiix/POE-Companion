@@ -8,7 +8,11 @@ export interface DeferredItemStatFamily {
 
 // Exact source identities. A matching sibling never exempts the rest of a mod.
 const deferredItemStats: Readonly<Record<string, DeferredItemStatFamily>> = Object.fromEntries([
+  ...['fire', 'cold', 'lightning'].map(type => [
+    `non_skill_base_all_damage_%_to_gain_as_${type}`, { family: 'routing', domains: ['offence'] },
+  ] as const),
   ...[
+    'allies_in_presence_life_regeneration_rate_per_minute',
     'minion_skill_gem_level_+', 'minion_maximum_life_+%', 'minion_attack_and_cast_speed_+%',
     'minion_chaos_resistance_%', 'minion_critical_strike_multiplier_+', 'minion_damage_+%',
     'minion_elemental_resistance_%', 'minion_additional_physical_damage_reduction_%',
@@ -88,6 +92,7 @@ const deferredItemStats: Readonly<Record<string, DeferredItemStatFamily>> = Obje
     'offering_duration_+%', 'parry_skill_effect_duration_+%', 'banner_duration_+%', 'shade_duration_+%',
   ].map(id => [id, { family: 'separate-mechanic', domains: ['duration'] }] as const),
   ...[
+    'stun_threshold_+', 'stun_threshold_+%',
     'stun_threshold_+%_when_not_stunned_recently', 'parry_stun_threshold_+%_during_parry',
   ].map(id => [id, { family: 'separate-mechanic', domains: ['stunThreshold'] }] as const),
   ...[
@@ -98,7 +103,7 @@ const deferredItemStats: Readonly<Record<string, DeferredItemStatFamily>> = Obje
     'base_reduce_enemy_lightning_resistance_%',
   ].map(id => [id, { family: 'separate-mechanic', domains: ['offence'] }] as const),
   ...[
-    'quiver_mod_effect_+%', 'shapeshift_form_stats_effect_+%',
+    'shapeshift_form_stats_effect_+%',
     'local_jewel_small_passive_in_radius_effect_+%', 'local_jewel_notable_passive_in_radius_effect_+%',
     'local_jewel_effect_base_radius', 'local_jewel_display_radius_change',
   ].map(id => [id, { family: 'separate-mechanic', domains: [] }] as const),
@@ -125,6 +130,18 @@ const deferredItemStats: Readonly<Record<string, DeferredItemStatFamily>> = Obje
     'offering_life_+%', 'totem_life_+%', 'shade_maximum_life_+%',
   ].map(id => [id, { family: 'other-actor', domains: ['minion'] }] as const),
   ...[
+    'base_movement_velocity_+%',
+  ].map(id => [id, { family: 'separate-mechanic', domains: ['movement'] }] as const),
+  ...[
+    'base_projectile_speed_+%',
+  ].map(id => [id, { family: 'separate-mechanic', domains: ['projectile'] }] as const),
+  ...[
+    'light_radius_+%', 'base_item_found_rarity_+%', 'charm_charges_gained_+%',
+  ].map(id => [id, { family: 'separate-mechanic', domains: ['utility'] }] as const),
+  ...[
+    'flask_charges_gained_+%',
+  ].map(id => [id, { family: 'recovery', domains: ['recovery'] }] as const),
+  ...[
     'sand_disk_movement_speed_+%', 'movement_speed_penalty_+%_while_performing_action',
   ].map(id => [id, { family: 'separate-mechanic', domains: ['movement'] }] as const),
 ]);
@@ -144,10 +161,14 @@ export interface ContextualItemStat {
   readonly stats: Poe2Stat[];
   readonly kind: 'INC';
   readonly scope: ItemOffenceScope;
+  readonly skillKind?: 'attack' | 'spell';
 }
 
 /** These IDs describe scope, not generic player damage. */
 export function contextualItemStat(id: string): ContextualItemStat | undefined {
+  if (id === 'projectile_attack_damage_+%') {
+    return { stats: ['damage'], kind: 'INC', scope: { delivery: 'projectile' }, skillKind: 'attack' };
+  }
   if (id === 'damage_+%_with_bow_skills') {
     return { stats: ['damage'], kind: 'INC', scope: { skillTag: 'bow' } };
   }
@@ -168,6 +189,11 @@ export function contextualItemStat(id: string): ContextualItemStat | undefined {
 }
 
 export function globalItemStat(id: string): { stats: Poe2Stat[]; kind: Poe2Modifier['kind']; skillKind?: 'attack' | 'spell' } | undefined {
+  if (id === 'quiver_mod_effect_+%') return { stats: ['quiverEffect'], kind: 'INC' };
+  if (id === 'base_reservation_efficiency_+%') return { stats: ['reservationEfficiency'], kind: 'INC' };
+  if (id === 'global_item_attribute_requirements_+%') {
+    return { stats: ['itemAttributeRequirements'], kind: 'INC' };
+  }
   if (id === 'base_additional_physical_damage_reduction_%') {
     return { stats: ['physicalDamageReduction'], kind: 'BASE' };
   }

@@ -98,7 +98,7 @@ export interface Poe2TreeData {
 
 export type WeaponSetId = 1 | 2 | 3;
 export type TreeAllocationMode = 0 | WeaponSetId;
-export type AttributeChoice = 'strength' | 'dexterity' | 'intelligence';
+export type AttributeChoice = 'strength' | 'dexterity' | 'intelligence' | 'damage' | 'defences' | 'costEfficiency';
 
 export interface TreeSnapshot {
   className: string;

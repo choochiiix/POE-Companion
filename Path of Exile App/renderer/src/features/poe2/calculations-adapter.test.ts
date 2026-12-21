@@ -711,8 +711,9 @@ test('active gem level and selected stat set use exact pinned level rows without
   assert.ok(mismatch.sources.some(source => source.unsupported?.some(reason => reason.includes('do not identify'))));
 });
 
-test('weapon-local attack speed, critical chance, and accuracy resolve before player modifiers', () => {
+test('weapon-local speed and critical chance resolve locally while Accuracy joins the player stack', () => {
   const input = adaptPoe2Build({
+    baseStats: { baseAccuracy: 0 },
     weaponSets: { '1': { 'main-hand': { weapon: {
       physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000, baseCritChance: 5, accuracy: 50,
     }, explicit: [{ text: 'local rolls', stats: [
@@ -725,8 +726,11 @@ test('weapon-local attack speed, critical chance, and accuracy resolve before pl
   });
   assert.ok(Math.abs((input.skill?.baseTime ?? 0) - 1 / 1.2) < 1e-12);
   assert.equal(input.skill?.baseCritChance, 6);
-  assert.equal(input.skill?.accuracy, 60);
-  assert.equal(input.sources.find(source => source.id === 'weapon-set-1:main-hand')?.modifiers.length, 0);
+  assert.equal(input.skill?.accuracy, 50);
+  const source = input.sources.find(source => source.id === 'weapon-set-1:main-hand');
+  assert.deepEqual(source?.modifiers.map(mod => [mod.stat, mod.kind, mod.value, mod.skillKind]),
+    [['accuracy', 'INC', 20, 'attack']]);
+  assert.equal(calculatePoe2(input).defences.playerAccuracy.value, 60);
 });
 
 test('pinned Armour Breaker and Skewer timing rows drive selected-level attack time', () => {

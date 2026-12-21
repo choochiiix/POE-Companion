@@ -273,3 +273,16 @@ PoB2 agreement establishes only compatibility with the pinned reference for the 
 Game-client confirmation was not captured. Unsupported conversion, penetration, exposure, ailments,
 DoT, recovery, minions, triggers, avoidance, block, deflection, damage shifting, guard, Energy Shield
 routing, Ward, complex uniques, and unnormalized item/socket/support effects remain outside this contract.
+
+## Phase 3.3 equipment and passive completion
+
+The focused `item-and-passive-coverage` gate passes. The current generated matrix
+retains the separate skill, support and Spirit gate as open. Phase 4 readiness
+therefore remains incomplete. Run `pnpm run poe2:verify-phase33-item-passive`
+from the app directory.
+
+The audit covers 12,283 source components and 4,881 stat-bearing tree nodes.
+All stat-bearing nodes are reviewed, and 1,467 contain only supported dispositions.
+Other effects include separately deferred mechanics and unavailable source fields.
+Runtime dependency checks preserve unknown results where those effects can change
+a requested metric. See [equipment and passive evidence](PHASE33-EQUIPMENT-PASSIVE-EVIDENCE.md).

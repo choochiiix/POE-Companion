@@ -28,9 +28,23 @@ export const poe2CampaignRewardIds = [
 export type Poe2CampaignRewardId = typeof poe2CampaignRewardIds[number];
 export type Poe2CampaignRewardState = Partial<Record<Poe2CampaignRewardId, 'present' | 'absent'>>;
 export type Poe2Stat = Poe2Pool | Poe2Attribute |
+  'fireResistanceGrantsColdLightningHalf' | 'chaosResistanceDoubled' | 'maximumFireGrantsColdLightning' |
+  'projectileSpeed' | 'bowProjectileSpeedConversion' | 'blockChance' | 'blockChanceMax' | 'blockChanceMaxOverride' |
+  'accuracyPenalty' |
+  'nonMinionReservationEfficiency' |
+  'evadeChanceMax' | 'physicalDamageReductionMax' |
+  'evasionGainAsArmour' | 'armourDefense' | 'armourAppliesToElemental' | 'armourAppliesToChaos' | 'evasionAppliesToPhysical' |
+  'elementalDamageTaken' |
+  'maximumLifeOverride' | 'spellBaseCritChanceOverride' | 'cannotGainSpiritFromEquipment' | 'noSpiritOverride' |
+  'chaosDamageImmunity' | 'bleedingImmunity' |
+  'doubledInherentAttributeBonuses' |
+  'halvedLifeFromStrength' | 'noManaOverride' |
+  'gemRequirementsUseHighestAttribute' |
+  'excessAttackHitCriticalChance' |
   'damage' | 'attackDamage' | 'spellDamage' | 'elementalDamage' |
   'attackSpeed' | 'castSpeed' | 'actionSpeed' | 'critChance' | 'critMultiplier' | 'accuracy' |
-  'reservationEfficiency' | 'physicalDamageReduction' | `${Poe2DamageType}Damage` | `${Poe2ResistanceType}Resistance` |
+  'quiverEffect' | 'jewelleryEffect' | 'reservationEfficiency' | 'heraldReservationEfficiency' | 'physicalDamageReduction' | 'attributeRequirements' | 'itemAttributeRequirements' | 'weaponAttributeRequirements' |
+  `${Poe2DamageType}Damage` | `${Poe2ResistanceType}Resistance` |
   `${Poe2ResistanceType}MaximumResistance`;
 
 /** Normalized, source-tagged modifier. Percentages are percentage points. */
@@ -39,6 +53,8 @@ export interface Poe2Modifier {
   readonly stat: Poe2Stat;
   readonly kind: 'BASE' | 'INC' | 'MORE';
   readonly value: number;
+  /** Generic resistance families remain distinct from specific FireResist in PoB2. */
+  readonly resistanceGroup?: 'elemental' | 'all';
   readonly conditions?: readonly string[];
   readonly notConditions?: readonly string[];
   readonly weaponSet?: number;
@@ -47,20 +63,31 @@ export interface Poe2Modifier {
   readonly skillKind?: 'attack' | 'spell';
   /** Added damage endpoints for a typed BASE damage modifier. The scalar value must be zero. */
   readonly damageRange?: Poe2DamageRange;
+  /** Added physical damage equal to a percentage of the selected weapon's
+   * local BASE Accuracy, as used by Penetrate. */
+  readonly weaponAccuracyPercent?: number;
   /** Physical hit maximum only. Used for Heft's maximum-endpoint multiplier. */
   readonly damageEndpoint?: 'maximum';
   /** Local modifiers are resolved into item properties before player aggregation. */
   readonly scope?: 'local' | 'global';
   /** Locally resolved item property, before global defence scaling. */
   readonly equipmentDefence?: { readonly itemClass: Poe2DefenceItemClass | 'Other'; readonly itemId: string };
-  /** Increased defence from an equipped item of this class only. */
+  /** Increased or more defence from an equipped item of this class only. */
   readonly equippedDefenceClass?: Poe2DefenceItemClass;
+  /** Scale this modifier by complete units of a matching equipped item's ratings. */
+  readonly perEquippedDefence?: { readonly itemClass: Poe2DefenceItemClass; readonly divisor: number;
+    readonly percent?: number;
+    readonly pools: readonly ('armour' | 'evasion' | 'energyShield')[] };
+  readonly perAttribute?: { readonly attribute: Poe2Attribute; readonly divisor: number; readonly maximum?: number };
+  readonly perResource?: { readonly resource: 'mana' | 'life'; readonly divisor: number };
+  readonly perBlockChance?: { readonly divisor: number };
+  readonly lowestAttribute?: { readonly divisor: number };
 }
 
 export type Poe2IssueDomain = 'strength' | 'dexterity' | 'intelligence' | 'life' | 'mana' |
   'spirit' | 'reservation' | 'armour' | 'evasion' | 'energyShield' | 'ward' | 'accuracy' |
   'resistance' | `${Poe2ResistanceType}Resistance` | 'offence' | 'mitigation' | 'stunThreshold' |
-  'recovery' | 'minion' | 'ailment' | 'movement' | 'duration' | 'area' | 'projectile';
+  'recovery' | 'minion' | 'ailment' | 'movement' | 'duration' | 'area' | 'projectile' | 'cost' | 'thorns' | 'utility';
 
 export interface Poe2UnsupportedIssue {
   readonly effect: string;
@@ -69,6 +96,11 @@ export interface Poe2UnsupportedIssue {
 }
 
 export interface Poe2ModifierSource {
+  readonly equipmentBaseClass?: string;
+  readonly quiverScalingUnresolved?: boolean;
+  readonly weaponSet?: number;
+  readonly equipmentClass?: Poe2DefenceItemClass | 'Other';
+  readonly defenceKnown?: boolean;
   readonly id: string;
   readonly kind: 'equipment' | 'passive' | 'skill' | 'configuration' | 'character';
   readonly modifiers: readonly Poe2Modifier[];
@@ -91,6 +123,7 @@ export interface Poe2CharacterInput {
 }
 
 export interface Poe2ItemRequirementInput {
+  readonly weapon?: boolean;
   readonly sourceId: string;
   readonly kind?: 'equipment' | 'active-gem' | 'support-gem';
   readonly itemId?: string;
@@ -126,6 +159,7 @@ export interface Poe2ReservationSupportInput {
 }
 
 export interface Poe2ReservationGroupInput {
+  readonly skillTypes?: readonly string[];
   readonly sourceId: string;
   readonly skillId: string;
   /** Selected stat set and part, when the source provides them. */
@@ -165,6 +199,8 @@ export interface Poe2SkillInput {
   readonly id: string;
   readonly name?: string;
   readonly kind: 'attack' | 'spell';
+  /** Source-resolved class of the weapon used by this attack. */
+  readonly weaponClass?: string;
   readonly damage: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
   /** Optional weapon-local damage range and normalized effectiveness (1 = 100%). */
   readonly weaponDamage?: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
@@ -186,6 +222,8 @@ export interface Poe2SkillInput {
   readonly critMultiplier?: number;
   /** Item-local accuracy rating added to the character's derived rating. */
   readonly accuracy?: number;
+  /** Selected weapon's local BASE Accuracy before global or increased scaling. */
+  readonly weaponBaseAccuracy?: number;
 }
 
 export interface Poe2EnemyInput {
@@ -204,6 +242,8 @@ export interface Poe2CalculationInput {
   readonly ruleset: string;
   readonly sources: readonly Poe2ModifierSource[];
   readonly weaponSet?: number;
+  /** Equipped shield's locally resolved attack block chance, before global modifiers. */
+  readonly baseBlockChance?: number;
   readonly conditions?: readonly string[];
   /** Explicit already-computed base overrides; absent keys remain source-derived or unknown. */
   readonly pools: Partial<Record<Poe2Pool, number>>;
