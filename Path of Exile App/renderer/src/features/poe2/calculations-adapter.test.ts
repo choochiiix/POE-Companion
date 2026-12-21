@@ -590,7 +590,7 @@ test('a source-described series of strikes does not appear as complete offence',
   const data = { skills: { gems: [{ id: 'multi', kind: 'active', skillDefinitions: [{ id: 'multi-grant', primary: true,
     description: 'Advance while hitting enemies around you with a series of spinning Strikes.',
     types: ['Attack', 'Hit', 'Strike', 'Melee'], statSets: [{ id: 'hit', levels: [{ level: 1,
-      damageMultiplier: 40 }] }] }] }] } };
+      damageMultiplier: 40, additionalAttackTime: 0 }] }] }] }] } };
   const input = adaptPoe2Build({ weaponSets: { '1': { 'main-hand': { weapon: {
     physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000, baseCritChance: 5,
   } } } }, poe2Skills: [{ skillId: 'multi', level: 1, quality: 0, selected: true, skillPart: 1 }] }, data);
@@ -774,6 +774,10 @@ test('pinned Armour Breaker and Skewer timing rows drive selected-level attack t
     { skillId: missingTimingGem.id, level: 1, selected: true },
   ] }, { skills: missingTimingData });
   assert.ok(missingTiming.skill?.mechanicProfile?.dpsReasons?.some(reason => reason.includes('additional attack timing')));
+  const untimed = evaluatePoe2(missingTiming).result;
+  assert.ok(untimed.offence?.averageHit);
+  assert.equal(untimed.offence?.rate, null);
+  assert.equal(untimed.offence?.dps, null);
 });
 
 test('text-only real weapon rolls resolve locally and supported static hit modifiers apply to the selected skill', () => {
@@ -788,7 +792,7 @@ test('text-only real weapon rolls resolve locally and supported static hit modif
         { id: 'skewer', name: 'Skewer', kind: 'active', gemType: 'active', requirementWeights: { strength: 0, dexterity: 0, intelligence: 0 },
           skillDefinitions: [{ id: 'Skewer', primary: true, types: ['Attack', 'Hit', 'Melee', 'Physical'],
             statSets: [{ id: 'SkewerPlayer', levels: [{ level: 1, requiredLevel: 0, damageMultiplier: 90,
-              attackSpeedModifier: -30, statLines: [] }] }] }] },
+              attackSpeedModifier: -30, additionalAttackTime: 0, statLines: [] }] }] }] },
         { id: 'heavy-swing', name: 'Heavy Swing', kind: 'support', gemType: 'support', requirementWeights: { strength: 0, dexterity: 0, intelligence: 0 },
           skillDefinitions: [{ id: 'SupportMeleePhysicalDamagePlayer', supportRules: { allowedTypes: ['Melee'], excludedTypes: null,
             addedTypes: null, supportsGemsOnly: false, costMultiplier: 100 }, statSets: [{
@@ -856,6 +860,24 @@ test('unknown item classes do not inherit the currently equipped slot', () => {
   assert.ok(row);
   assert.equal(row.allowedSlots, undefined);
   assert.equal(row.requirementsKnown, false);
+});
+
+test('local attribute requirement rolls use the pinned base without double reduction', () => {
+  const data = JSON.parse(readFileSync(new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8'));
+  const mod = data.mods.find((row: { id: string }) => row.id === 'ReducedLocalAttributeRequirements1');
+  const base = data.bases.find((row: { modPool?: string[]; requirements?: { strength: number } }) =>
+    row.modPool?.includes(mod.id) && (row.requirements?.strength ?? 0) > 0);
+  assert.ok(base && mod);
+  const requirements = base.requirements;
+  const item = { baseId: base.id, itemClass: base.itemClass, requirements,
+    explicit: [{ id: mod.id, text: mod.text, stats: mod.stats }] };
+  const get = (value: object) => adaptPoe2Build({ equipment: { 'main-hand': value } }, { items: data })
+    .equipment?.find(row => row.slot === 'main-hand');
+  const expected = Object.fromEntries(['strength', 'dexterity', 'intelligence'].map(attribute =>
+    [attribute, Math.floor(requirements[attribute] * 0.85)]));
+  assert.deepEqual(get(item)?.requiredAttributes, expected);
+  assert.deepEqual(get({ ...item, requirements: { ...requirements, ...expected } })?.requiredAttributes, expected);
+  assert.equal(get({ ...item, requirements: { ...requirements, strength: 999 } })?.requirementsKnown, false);
 });
 
 test('candidate equipment requirements use the canonical engine attributes without a full result pass', () => {

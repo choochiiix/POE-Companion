@@ -7,7 +7,7 @@ import {
   playerHitChance,
   poe2Rules,
 } from './rules.ts';
-import { collectActiveModifiers, stackModifiers } from './modifiers.ts';
+import { collectActiveModifiers, moreMultiplier, stackModifiers } from './modifiers.ts';
 import { resolvePoe2ReservationCosts } from './spirit-reservation.ts';
 import { resolveProgression } from './progression.ts';
 import { campaignRewardContributions, campaignSpiritStateKnown, validatePoe2CampaignRewardState,
@@ -33,7 +33,7 @@ import type {
   Poe2Stat,
   Poe2UnsupportedIssue,
 } from './model.ts';
-import { poe2DamageTypes } from './model.ts';
+import { poe2DamageTypes, poe2DefenceItemClasses } from './model.ts';
 
 const pools: readonly Poe2Pool[] = ['life', 'mana', 'spirit', 'energyShield', 'armour', 'evasion', 'ward'];
 const attributes: readonly Poe2Attribute[] = ['strength', 'dexterity', 'intelligence'];
@@ -41,7 +41,7 @@ const resistanceTypes: readonly Poe2ResistanceType[] = ['fire', 'cold', 'lightni
 const stats: readonly string[] = [
   ...pools, ...attributes, 'damage', 'attackDamage', 'spellDamage', 'elementalDamage',
   'attackSpeed', 'castSpeed', 'actionSpeed', 'critChance', 'critMultiplier', 'accuracy',
-  'reservationEfficiency', ...poe2DamageTypes.map(type => `${type}Damage`),
+  'reservationEfficiency', 'physicalDamageReduction', ...poe2DamageTypes.map(type => `${type}Damage`),
   ...resistanceTypes.flatMap(type => [`${type}Resistance`, `${type}MaximumResistance`]),
 ];
 const issueDomains: readonly string[] = ['strength', 'dexterity', 'intelligence', 'life', 'mana',
@@ -66,11 +66,25 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   if (modifier.kind === 'BASE' && ['attackSpeed', 'castSpeed', 'actionSpeed'].includes(modifier.stat)) {
     throw new TypeError(`PoE2 speed requires an increased or more modifier in source ${source.id}`);
   }
+  if (modifier.stat === 'physicalDamageReduction' && modifier.kind !== 'BASE') {
+    throw new TypeError(`Physical damage reduction requires flat percentage points in source ${source.id}`);
+  }
   if (modifier.weaponSet !== undefined && ![1, 2, 3].includes(modifier.weaponSet)) {
     throw new RangeError(`Invalid weapon-set scope in source ${source.id}`);
   }
   if (modifier.scope !== undefined && modifier.scope !== 'local' && modifier.scope !== 'global') {
     throw new TypeError(`Invalid modifier scope in source ${source.id}`);
+  }
+  const defencePool = ['armour', 'evasion', 'energyShield'].includes(modifier.stat);
+  if (modifier.equipmentDefence !== undefined &&
+      (!defencePool || modifier.kind !== 'BASE' || source.kind !== 'equipment' ||
+       ![...poe2DefenceItemClasses, 'Other'].includes(modifier.equipmentDefence.itemClass) ||
+       typeof modifier.equipmentDefence.itemId !== 'string' || !modifier.equipmentDefence.itemId)) {
+    throw new TypeError(`Invalid equipment defence in source ${source.id}`);
+  }
+  if (modifier.equippedDefenceClass !== undefined &&
+      (!defencePool || modifier.kind !== 'INC' || !poe2DefenceItemClasses.includes(modifier.equippedDefenceClass))) {
+    throw new TypeError(`Invalid equipped defence scope in source ${source.id}`);
   }
   if (modifier.skillKind !== undefined &&
       (!['attack', 'spell'].includes(modifier.skillKind) ||
@@ -86,6 +100,11 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
         !Number.isFinite(range.min) || !Number.isFinite(range.max) || range.min < 0 || range.max < range.min) {
       throw new TypeError(`Invalid added damage range in source ${source.id}`);
     }
+  }
+  if (modifier.damageEndpoint !== undefined &&
+      (modifier.damageEndpoint !== 'maximum' || modifier.stat !== 'physicalDamage' ||
+       modifier.kind !== 'MORE' || modifier.value < 0 || modifier.scope === 'local')) {
+    throw new TypeError(`Invalid maximum physical hit modifier in source ${source.id}`);
   }
   if (modifier.conditions?.some(condition => typeof condition !== 'string') ||
       modifier.notConditions?.some(condition => typeof condition !== 'string')) {
@@ -182,7 +201,7 @@ function validate(input: Poe2CalculationInput): void {
     if (!input.skill.id || !['attack', 'spell'].includes(input.skill.kind)) {
       throw new TypeError('Invalid PoE2 skill input');
     }
-    assertFiniteNonNegative(input.skill.baseTime, 'PoE2 skill base time');
+    if (input.skill.baseTime !== undefined) assertFiniteNonNegative(input.skill.baseTime, 'PoE2 skill base time');
     if (input.skill.baseTime === 0) throw new RangeError('PoE2 skill base time must be above zero');
     if (input.skill.baseSpeedModifier !== undefined &&
         (!Number.isFinite(input.skill.baseSpeedModifier) || input.skill.baseSpeedModifier < -100)) {
@@ -213,6 +232,11 @@ function validate(input: Poe2CalculationInput): void {
     }
     if (input.skill.damageEffectiveness !== undefined && input.skill.damageEffectiveness < 0) {
       throw new RangeError('PoE2 damage effectiveness must be non-negative');
+    }
+    const conversion = input.skill.intrinsicPhysicalConversion;
+    if (conversion && (input.skill.kind !== 'attack' || !['fire', 'cold', 'lightning', 'chaos'].includes(conversion.destination) ||
+        !Number.isFinite(conversion.percent) || conversion.percent < 0 || conversion.percent > 100)) {
+      throw new RangeError('Invalid intrinsic physical conversion');
     }
   }
   if (input.enemy) {
@@ -260,11 +284,24 @@ function poolMetric(
   const ruleId = pool === 'life' ? 'progression.life' : pool === 'mana' ? 'progression.mana' :
     pool === 'spirit' ? 'resources.spirit-capacity' : pool === 'armour' ? 'defence.armour-hit' :
     pool === 'evasion' ? 'defence.player-evasion' : pool === 'energyShield' ? 'defence.energy-shield' : undefined;
-  const raw = stackModifiers(base, modifiers, modifier => modifier.stat === pool, ruleId);
-  const value = Math.max(0, Math.round(raw.value));
+  const scoped = modifiers.filter(modifier => modifier.stat === pool && modifier.equippedDefenceClass !== undefined);
+  const raw = stackModifiers(base, modifiers,
+    modifier => modifier.stat === pool && modifier.equippedDefenceClass === undefined, ruleId);
+  // Scoped increases join the global increased pool for each matching item's
+  // locally resolved property. Global more multipliers still apply to that term.
+  const scopedValue = modifiers.reduce((total, property) => {
+    if (property.stat !== pool || !property.equipmentDefence) return total;
+    const increase = scoped.reduce((sum, modifier) =>
+      sum + (modifier.equippedDefenceClass === property.equipmentDefence!.itemClass ? modifier.value : 0), 0);
+    return total + property.value * increase / 100 * raw.more;
+  }, 0);
+  const adjusted = scoped.length ? { ...raw, value: raw.value + scopedValue,
+    contributions: [...raw.contributions, ...scoped] } : raw;
+  if (!Number.isFinite(adjusted.value)) throw new RangeError('PoE2 calculation overflow');
+  const value = Math.max(0, Math.round(adjusted.value));
   return {
     value,
-    breakdown: { ...raw, value, ...(components ? { components } : {}) },
+    breakdown: { ...adjusted, value, ...(components ? { components } : {}) },
   };
 }
 
@@ -527,9 +564,9 @@ function offence(
   if (speed.increased < -100 || !Number.isFinite(speed.more)) {
     throw new RangeError('PoE2 global speed factor must be finite and non-negative');
   }
-  const rate = (1 / skill.baseTime) * (1 + (skill.kind === 'attack' ? skill.baseSpeedModifier ?? 0 : 0) / 100) *
+  const rate = skill.baseTime === undefined ? null : (1 / skill.baseTime) * (1 + (skill.kind === 'attack' ? skill.baseSpeedModifier ?? 0 : 0) / 100) *
     (1 + speed.increased / 100) * speed.more;
-  if (!Number.isFinite(rate) || rate < 0) throw new RangeError('PoE2 activation rate must be finite and non-negative');
+  if (rate !== null && (!Number.isFinite(rate) || rate < 0)) throw new RangeError('PoE2 activation rate must be finite and non-negative');
   const criticalBonus = stackModifiers(((skill.critMultiplier ?? poe2Rules.baseCriticalMultiplier) - 1) * 100,
     modifiers, modifier => modifier.stat === 'critMultiplier', 'offence.speed-crit').value;
   const criticalMultiplier = 1 + Math.max(0, criticalBonus) / 100;
@@ -548,26 +585,40 @@ function offence(
   const criticalChance = baseCrit === null ? null
     : baseCrit * (skill.kind === 'attack' && chanceToHit !== null ? hitChanceScale : 1);
   const criticalScale = criticalMultiplier;
-  for (const type of poe2DamageTypes) {
-    const directBase = skill.damage[type] ?? { min: 0, max: 0 };
-    const weaponBase = skill.weaponDamage?.[type];
+  const unscaled = Object.fromEntries(poe2DamageTypes.map(type => {
+    const direct = skill.damage[type];
+    const weapon = skill.weaponDamage?.[type];
     const effectiveness = skill.damageEffectiveness ?? 0;
-    const baseMin = directBase.min + (weaponBase ? weaponBase.min * effectiveness : 0);
-    const baseMax = directBase.max + (weaponBase ? weaponBase.max * effectiveness : 0);
+    const flat = modifiers.filter(modifier => modifier.stat === `${type}Damage` && modifier.kind === 'BASE');
+    return [type, {
+      min: (direct?.min ?? 0) + (weapon?.min ?? 0) * effectiveness +
+        flat.reduce((sum, modifier) => sum + (modifier.damageRange?.min ?? modifier.value), 0) * effectiveness,
+      max: (direct?.max ?? 0) + (weapon?.max ?? 0) * effectiveness +
+        flat.reduce((sum, modifier) => sum + (modifier.damageRange?.max ?? modifier.value), 0) * effectiveness,
+    }];
+  })) as Record<Poe2DamageType, { min: number; max: number }>;
+  const conversion = skill.intrinsicPhysicalConversion;
+  if (conversion) {
+    const fraction = conversion.percent / 100;
+    const physical = unscaled.physical;
+    unscaled[conversion.destination].min += physical.min * fraction;
+    unscaled[conversion.destination].max += physical.max * fraction;
+    physical.min *= (100 - conversion.percent) / 100;
+    physical.max *= (100 - conversion.percent) / 100;
+  }
+  for (const type of poe2DamageTypes) {
+    const { min: baseMin, max: baseMax } = unscaled[type];
     const relevantStat = `${type}Damage` as Poe2Stat;
-    const typed = modifiers.filter(modifier => modifier.stat === relevantStat);
-    const flat = typed.filter(modifier => modifier.kind === 'BASE');
-    const addedEffectiveness = skill.damageEffectiveness ?? 0;
-    const flatMin = flat.reduce((sum, modifier) => sum + (modifier.damageRange?.min ?? modifier.value), 0) * addedEffectiveness;
-    const flatMax = flat.reduce((sum, modifier) => sum + (modifier.damageRange?.max ?? modifier.value), 0) * addedEffectiveness;
-    const scaling = stackModifiers(0, modifiers, modifier => modifier.kind !== 'BASE' && (
+    const scaling = stackModifiers(0, modifiers, modifier => modifier.kind !== 'BASE' && !modifier.damageEndpoint && (
       modifier.stat === relevantStat || modifier.stat === 'damage' ||
       modifier.stat === 'attackDamage' && skill.kind === 'attack' ||
       modifier.stat === 'spellDamage' && skill.kind === 'spell' ||
       modifier.stat === 'elementalDamage' && type !== 'physical' && type !== 'chaos'
     ));
-    const scaledMin = Math.max(0, (baseMin + flatMin) * (1 + scaling.increased / 100) * scaling.more);
-    const scaledMax = Math.max(0, (baseMax + flatMax) * (1 + scaling.increased / 100) * scaling.more);
+    const scaledMin = Math.max(0, baseMin * (1 + scaling.increased / 100) * scaling.more);
+    const maximumScale = type === 'physical'
+      ? moreMultiplier(modifiers.filter(modifier => modifier.damageEndpoint === 'maximum')) : 1;
+    const scaledMax = Math.max(0, baseMax * (1 + scaling.increased / 100) * scaling.more * maximumScale);
     // PoB2 rounds the final minimum and maximum damage rolls to game integers in calcDamage.
     const min = Math.floor(scaledMin + 0.5);
     const max = Math.floor(scaledMax + 0.5);
@@ -584,14 +635,14 @@ function offence(
   const expectedLandedHit = nonCriticalHitAfterResistance * (1 - criticalWeight) +
     criticalHitAfterResistance * criticalWeight;
   const averageHit = expectedLandedHit * hitChanceScale;
-  const dpsBeforeHitChance = expectedLandedHit * rate;
+  const dpsBeforeHitChance = rate === null ? null : expectedLandedHit * rate;
   return {
     skillId: skill.id,
     ...(skill.name !== undefined ? { skillName: skill.name } : {}),
     averageHit,
     rawAverageHit,
     rate,
-    dps: averageHit * rate,
+    dps: rate === null ? null : averageHit * rate,
     dpsBeforeHitChance,
     chanceToHit,
     criticalChance,
@@ -604,9 +655,12 @@ function incomingHit(
   input: Poe2CalculationInput,
   resources: Poe2CalculationResult['resources'],
   resistances: Poe2CalculationResult['resistances'],
+  modifiers: readonly Poe2Contribution[],
 ): Poe2CalculationResult['incomingHit'] {
   if (!input.incomingHit) return null;
   const armour = resources.armour.value;
+  const flatPhysicalReduction = clamp(modifiers.filter(modifier => modifier.stat === 'physicalDamageReduction')
+    .reduce((sum, modifier) => sum + modifier.value, 0), 0, poe2Rules.physicalReductionCap);
   const byType = {} as Record<Poe2DamageType, { raw: number; afterDefences: number | null }>;
   let raw = 0;
   let afterDefences = 0;
@@ -614,7 +668,8 @@ function incomingHit(
   for (const type of poe2DamageTypes) {
     const amount = input.incomingHit.damage[type] ?? 0;
     const physicalArmourUnknown = type === 'physical' && amount > 0 && armour === null;
-    const reduction = type === 'physical' && armour !== null ? armourReduction(armour, amount) / 100 : 0;
+    const reduction = type === 'physical' && armour !== null
+      ? clamp(armourReduction(armour, amount) + flatPhysicalReduction, 0, poe2Rules.physicalReductionCap) / 100 : 0;
     const playerResistance = type === 'physical' ? 0 : resistances[type].effective;
     const rawTaken = physicalArmourUnknown
       ? null
@@ -744,6 +799,7 @@ function requirementAffectsMetric(
 
 function metricValidity(
   input: Poe2CalculationInput,
+  modifiers: readonly Poe2Contribution[],
   resolvedAttributes: Poe2CalculationResult['attributes'],
   resources: Poe2CalculationResult['resources'],
   resistances: Poe2CalculationResult['resistances'],
@@ -806,8 +862,11 @@ function metricValidity(
   define('defences.chanceToEvadeIncomingHit', defences.chanceToEvadeIncomingHit.value,
     defences.chanceToEvadeIncomingHit.value === null
       ? ['Enemy Accuracy and player Evasion are required for an authoritative incoming chance to evade.'] : []);
+  const endpointReasons = input.skill?.intrinsicPhysicalConversion?.percent &&
+    modifiers.some(modifier => modifier.damageEndpoint === 'maximum')
+    ? ['Maximum physical hit scaling with physical conversion is unverified.'] : [];
   if (input.skill?.kind === 'attack' && offenceResult) {
-    const reasons = input.skill?.mechanicProfile?.alwaysHits ? [] : [...campaignReasons('dexterity')];
+    const reasons = [...endpointReasons, ...(input.skill?.mechanicProfile?.alwaysHits ? [] : campaignReasons('dexterity'))];
     if (offenceResult.chanceToHit === null) reasons.push('Attacker Accuracy and target Evasion are both required for authoritative attack hit DPS.');
     for (const type of resistanceTypes) {
       if (offenceResult.damage[type].average > 0 && input.enemy?.resistances?.[type] === undefined) {
@@ -819,10 +878,10 @@ function metricValidity(
       reasons.push('Critical chance and multiplier are required for authoritative expected damage.');
     }
     define('offence.averageHit', offenceResult.averageHit, [...reasons, ...(input.skill.mechanicProfile?.hitReasons ?? [])]);
-    define('offence.dps', offenceResult.dps, [...reasons, ...(input.skill.mechanicProfile?.hitReasons ?? []),
+    define('offence.dps', offenceResult.dps, [...reasons, ...(offenceResult.rate === null ? ['Skill activation timing is required for authoritative DPS.'] : []), ...(input.skill.mechanicProfile?.hitReasons ?? []),
       ...(input.skill.mechanicProfile?.dpsReasons ?? [])]);
   } else if (offenceResult) {
-    const reasons: string[] = [];
+    const reasons: string[] = [...endpointReasons];
     for (const type of resistanceTypes) {
       if (offenceResult.damage[type].average > 0 && input.enemy?.resistances?.[type] === undefined) {
         reasons.push(`Target ${type} resistance is required for authoritative damage.`);
@@ -833,7 +892,7 @@ function metricValidity(
       reasons.push('Critical chance and multiplier are required for authoritative expected damage.');
     }
     define('offence.averageHit', offenceResult.averageHit, [...reasons, ...(input.skill?.mechanicProfile?.hitReasons ?? [])]);
-    define('offence.dps', offenceResult.dps, [...reasons, ...(input.skill?.mechanicProfile?.hitReasons ?? []),
+    define('offence.dps', offenceResult.dps, [...reasons, ...(offenceResult.rate === null ? ['Skill activation timing is required for authoritative DPS.'] : []), ...(input.skill?.mechanicProfile?.hitReasons ?? []),
       ...(input.skill?.mechanicProfile?.dpsReasons ?? [])]);
   } else {
     define('offence.averageHit', null, diagnosticReasons);
@@ -949,7 +1008,7 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
       chanceToEvadeIncomingHit: incomingAccuracy.chanceToEvade,
     },
     offence: offenceResult,
-    incomingHit: incomingHit(input, resources, resistances),
+    incomingHit: incomingHit(input, resources, resistances, modifiers),
     assumptions: [
       'Only normalized modifiers and the explicitly supported PoE2 subset are calculated.',
       'Class Life/Mana progression uses the pinned class base plus source-backed level and attribute additions; quest rewards are included only when their individual states are explicit.',
@@ -964,7 +1023,7 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
     ],
     validity: {},
   };
-  const validity = metricValidity(input, result.attributes, result.resources, result.resistances,
+  const validity = metricValidity(input, modifiers, result.attributes, result.resources, result.resistances,
     result.defences, result.requirements, result.reservation, result.offence, result.incomingHit, result.diagnostics);
   const completed: Poe2CalculationResult = { ...result, validity };
   const check = (value: unknown): void => {

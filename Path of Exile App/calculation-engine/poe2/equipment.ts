@@ -1,6 +1,6 @@
 import type { Poe2DamageRange, Poe2DamageType, Poe2Modifier, Poe2Pool } from './model.ts';
 import { poe2DamageTypes } from './model.ts';
-import { mapLocalAddedDamageStats } from './added-damage-mapping.ts';
+import { mapAddedDamageStats, mapLocalAddedDamageStats } from './added-damage-mapping.ts';
 
 export type Poe2EquipmentSlot = 'main-hand' | 'off-hand' | string;
 
@@ -70,6 +70,8 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
   for (const [index, line] of lineRows.entries()) {
     const stats = line.stats ?? [];
     const added = mapLocalAddedDamageStats(stats);
+    const globalAdded = mapAddedDamageStats(stats, `${input.sourceId}:${sourceId(line, index)}:${index}`);
+    modifiers.push(...globalAdded.modifiers);
     for (const type of poe2DamageTypes) {
       const range = added.ranges[type];
       if (range) {
@@ -79,7 +81,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
       }
     }
     for (const [statIndex, stat] of stats.entries()) {
-      if (added.consumed.includes(statIndex)) continue;
+      if (added.consumed.includes(statIndex) || globalAdded.consumed.includes(statIndex)) continue;
       if (!Number.isFinite(stat.value)) {
         diagnostics.push(`${sourceId(line, index)}: invalid item stat ${stat.id}`);
         continue;
@@ -102,7 +104,8 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
         continue;
       }
       modifiers.push({ id: `${sourceId(line, index)}:${stat.id}:${index}:${statIndex}`, stat: mapped.stat,
-        kind: mapped.kind, value: stat.value, scope: mapped.global ? 'global' : 'local' });
+        kind: mapped.kind, value: stat.id === 'local_critical_strike_chance' ? stat.value / 100 : stat.value,
+        scope: mapped.global ? 'global' : 'local' });
     }
     if (!(line.stats?.length) && line.text.trim()) {
       const flat = line.text.match(/^Adds (\d+) to (\d+) (Physical|Fire|Cold|Lightning|Chaos) Damage$/i);
@@ -150,8 +153,8 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
     const max = sourceMax ?? 0;
     if (max < min) continue;
     const scale = input.alreadyRolled ? 1 : (1 + inc / 100) * more * (type === 'physical' ? qualityScale : 1);
-    const rolledMin = (min + flat + added.min) * scale;
-    const rolledMax = (max + flat + added.max) * scale;
+    const rolledMin = (min + (input.alreadyRolled ? 0 : flat) + added.min) * scale;
+    const rolledMax = (max + (input.alreadyRolled ? 0 : flat) + added.max) * scale;
     // Item-local weapon ranges are integer rolls before skill effectiveness and
     // character-wide damage modifiers are applied by the offence stage.
     damage[type] = { min: Math.max(0, input.alreadyRolled ? rolledMin : Math.round(rolledMin)),
@@ -160,10 +163,25 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
 
   const attackTime = finite(stats.attackTimeSeconds);
   const attackTimeMs = finite(stats.attackTimeMs);
-  const attackTimeSeconds = attackTime !== undefined && attackTime > 0 ? attackTime
+  const baseAttackTime = attackTime !== undefined && attackTime > 0 ? attackTime
     : attackTimeMs !== undefined && attackTimeMs > 0 ? attackTimeMs / 1000 : undefined;
-  const criticalChancePercent = finite(stats.baseCritChancePercent);
-  const accuracy = finite(stats.accuracy);
+  const localFor = (stat: Poe2Modifier['stat']) =>
+    modifiers.filter(modifier => modifier.stat === stat && modifier.scope !== 'global');
+  const speed = applyLocalModifiers(1, localFor('attackSpeed'));
+  const rate = baseAttackTime === undefined ? undefined
+    : input.alreadyRolled ? 1 / baseAttackTime
+    : Math.round(Math.round(100 / baseAttackTime) * speed) / 100;
+  const attackTimeSeconds = rate !== undefined && rate > 0 ? 1 / rate : undefined;
+  const baseCrit = finite(stats.baseCritChancePercent);
+  const criticalChancePercent = baseCrit === undefined ? undefined
+    : input.alreadyRolled ? baseCrit : applyLocalModifiers(baseCrit, localFor('critChance'));
+  const baseAccuracy = finite(stats.accuracy);
+  const accuracyMods = localFor('accuracy');
+  const flatAccuracy = accuracyMods.filter(modifier => modifier.kind === 'BASE')
+    .reduce((sum, modifier) => sum + modifier.value, 0);
+  const accuracy = baseAccuracy === undefined
+    ? (!input.alreadyRolled && flatAccuracy ? applyLocalModifiers(0, accuracyMods) : undefined)
+    : input.alreadyRolled ? baseAccuracy : applyLocalModifiers(baseAccuracy, accuracyMods);
   return { sourceId: input.sourceId, ...(input.itemId ? { itemId: input.itemId } : {}),
     ...(input.baseId ? { baseId: input.baseId } : {}), slot: input.slot,
     ...(input.weaponSet !== undefined ? { weaponSet: input.weaponSet } : {}), properties, damage,
@@ -201,6 +219,7 @@ function mapStatId(id: string): { stat: Poe2Modifier['stat']; kind: Poe2Modifier
     'local_accuracy_rating_+%': { stat: 'accuracy', kind: 'INC' },
     local_accuracy_rating: { stat: 'accuracy', kind: 'BASE' },
     'local_critical_strike_chance_+%': { stat: 'critChance', kind: 'INC' },
+    local_critical_strike_chance: { stat: 'critChance', kind: 'BASE' },
     additional_strength: { stat: 'strength', kind: 'BASE', global: true },
     additional_dexterity: { stat: 'dexterity', kind: 'BASE', global: true },
     additional_intelligence: { stat: 'intelligence', kind: 'BASE', global: true },

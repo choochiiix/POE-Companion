@@ -23,6 +23,7 @@
     "Keep only gems and gem bases marked released; exclude DNT and unused names. Active/spirit gems also need at least one granted skill definition; every remaining support is discoverable.",
     "Preserve grant IDs, exact type arrays and postfix support eligibility rules.",
     "Convert source stat_text, per-level costs, explicit spell damage ranges, and static quality stat rows into readable stat sets.",
+    "Preserve paired off-hand base physical ranges and shield interval coefficients by matching static stat indexes to per-level values.",
     "Map source DDS references or base visual_identity DDS references only to matching local WebP artwork; missing art remains null."
   ],
   "inputs": [
@@ -85,7 +86,7 @@
   "outputs": [
     {
       "path": "renderer/public/poe2/skills/data.json",
-      "sha256": "3cce72215518ec5d9279192ddd58113d85a0c3595e03c4187c47244d1f6766be",
+      "sha256": "cedb947e1e78a34d6a0327084956183d52101c6a924c9694cbf0aaa1c73b4a85",
       "gemCount": 1398,
       "counts": {
         "active": 632,

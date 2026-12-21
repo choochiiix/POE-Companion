@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { defaultProjectileAttack, isDefaultMeleeStrike, isSingleMeleeStrike, resolveAttackTiming } from './attack-profile.ts';
+import { adaptPoe2Build } from './calculations-adapter.ts';
+import { defaultProjectileAttack, independentAttackHitEffects, intrinsicPhysicalConversion, splitIntrinsicPhysicalRange, isDefaultMeleeStrike, isDirectProjectileAttack, isSingleMeleeStrike, resolveAttackTiming } from './attack-profile.ts';
 import { independentActiveHitEffects, skillMechanicProfile } from './active-mechanic-profile.ts';
 
 test('pinned cannot-be-evaded flag applies only to the selected attack', () => {
@@ -82,4 +83,69 @@ test('default projectile attacks retain separate bow and crossbow delivery', () 
       assert.equal(defaultProjectileAttack(gem.id, [...definition.types, 'Duration'], ids), undefined);
     }
   }
+});
+
+test('direct projectile attacks retain source utility and reject additional delivery', () => {
+  const data = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const gem = data.gems.find((entry: { name: string }) => entry.name === 'Cobra Lash');
+  const definition = gem.skillDefinitions[0];
+  const set = definition.statSets[0];
+  for (const level of [1, 10, 20, 40]) {
+    const row = set.levels.find((entry: { level: number }) => entry.level === level);
+    assert.ok(row);
+    const ids: string[] = [...set.staticLines, ...row.statLines]
+      .flatMap((line: { sourceIds: string[] }) => line.sourceIds);
+    assert.equal(isDirectProjectileAttack(definition.types, ids, true), true);
+    assert.equal(isDirectProjectileAttack(definition.types, ids, false), false);
+    assert.equal(isDirectProjectileAttack([...definition.types, 'Area'], ids, true), false);
+    assert.equal(isDirectProjectileAttack(definition.types, [...ids, 'base_number_of_projectiles'], true), false);
+    assert.ok(row.damageMultiplier > 0);
+    assert.equal(row.additionalAttackTime, 0);
+  }
+});
+
+test('independent attack effects exclude conversion and unknown damage operations', () => {
+  assert.equal(independentAttackHitEffects(['active_skill_shock_chance_+%_final',
+    'active_skill_base_secondary_area_of_effect_radius'], true), true);
+  assert.equal(independentAttackHitEffects(['display_skill_hits_with_both_weapons_when_dual_wielding',
+    'active_skill_damage_+%_final_while_dual_wielding'], true), true);
+  assert.equal(independentAttackHitEffects(['active_skill_damage_+%_final_while_dual_wielding'], false), false);
+  assert.equal(independentAttackHitEffects(['active_skill_base_physical_damage_%_to_convert_to_fire'], true), false);
+  assert.equal(independentAttackHitEffects(['unknown_damage'], true), false);
+});
+
+test('pinned Ice Shot converts physical damage before modifiers', () => {
+  const data = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const gem = data.gems.find((entry: { name: string }) => entry.name === 'Ice Shot');
+  const set = gem.skillDefinitions[0].statSets[0];
+  const line = set.staticLines.find((entry: { sourceIds: string[] }) =>
+    entry.sourceIds.includes('active_skill_base_physical_damage_%_to_convert_to_cold'));
+  const conversion = intrinsicPhysicalConversion(line.sourceIds, line.valuesById);
+  assert.deepEqual(conversion, { destination: 'cold', percent: 80 });
+  assert.deepEqual(splitIntrinsicPhysicalRange({ min: 10, max: 20 }, conversion!), [
+    { source: 'physical', destination: 'physical', min: 2, max: 4 },
+    { source: 'physical', destination: 'cold', min: 8, max: 16 },
+  ]);
+  assert.equal(intrinsicPhysicalConversion(line.sourceIds, {}), undefined);
+  assert.equal(intrinsicPhysicalConversion([...line.sourceIds, 'gain_as'], line.valuesById), undefined);
+  assert.equal(splitIntrinsicPhysicalRange({ min: 20, max: 10 }, conversion!), undefined);
+  for (const percent of [0, 25, 100]) {
+    const portions = splitIntrinsicPhysicalRange({ min: 20, max: 40 }, { destination: 'fire', percent })!;
+    assert.equal(portions.reduce((sum, portion) => sum + portion.min, 0), 20);
+    assert.equal(portions.reduce((sum, portion) => sum + portion.max, 0), 40);
+  }
+  assert.equal(intrinsicPhysicalConversion(line.sourceIds, { [line.sourceIds[0]]: NaN }), undefined);
+  assert.equal(intrinsicPhysicalConversion(line.sourceIds, { [line.sourceIds[0]]: 101 }), undefined);
+});
+
+
+test('selected Ice Shot stat set supplies its actual intrinsic conversion to the engine', () => {
+  const skills = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const gem = skills.gems.find((entry: { name: string }) => entry.name === 'Ice Shot');
+  const definition = gem.skillDefinitions[0];
+  const input = adaptPoe2Build({ weaponSets: { '1': { 'main-hand': { weapon: {
+    physicalDamageMin: 10, physicalDamageMax: 20, attackTimeMs: 1000, baseCritChance: 5,
+  }, itemClass: 'Bow' } } }, poe2Skills: [{ skillId: gem.id, skillDefinitionId: definition.id,
+    statSetId: definition.statSets[0].id, level: 1, selected: true }] }, { skills });
+  assert.deepEqual(input.skill?.intrinsicPhysicalConversion, { destination: 'cold', percent: 80 });
 });

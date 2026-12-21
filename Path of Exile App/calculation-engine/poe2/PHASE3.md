@@ -1,5 +1,37 @@
 # PoE2 Phase 3 calculation guide
 
+## December 20 high-impact review
+
+The independent TypeScript engine remains the sole production calculator.
+Strict verification exits 1 with item/passive and skill/support/Spirit
+coverage open. Mixed numerical, legality/dependency and consumer/source
+correctness passed, including ten fresh browser workflows. General Phase 4
+optimization remains unready.
+The independence check exited 0. Build and typechecks passed, as did the
+303 app, 169 calculation and 250 renderer tests. Quality checks matched
+48 scalar comparisons across 12 cases.
+
+The final production eligibility sweep compares the same harness against
+HEAD `ea5d954` and the worktree. Hit records increased from 16 to 39 and DPS
+records from 6 to 19 in the sampled contexts. The current totals include
+12 and 11 innate-default records respectively, plus 27 and 8 other active
+gem records. Source kind does not establish socketability.
+The sweep uses levels 1 and 20, quality
+zero, no supports, a source-selected class, real attribute gear and one matching
+weapon where applicable. It does not prove every compatible build or level.
+Run `& ./scripts/compare-poe2-phase33-legal-baseline.ps1` from the app directory.
+See the [final review](validation/PHASE33-FINAL-REVIEW.md) for limitations.
+The catalog screen covers 632 active and 49 Spirit rows. Its 467 rows with
+damage-evidence tags include actor and DoT flags. A source-profile screen
+reports 44 hit and 20 DPS gems under screening assumptions. The targets of
+50 complete DPS gems and 100 complete supports remain unmet.
+Catalog source fields include source kind, damage types, typed conversions
+and shield-physical evidence.
+Fishing records are classified as source-only. Four ancillary non-hit
+support mappings do not establish complete support coverage.
+
+### Earlier reviews
+
 ## Current Phase 3.3 implementation
 
 The [current family matrix](validation/phase33-rule-family-coverage.json) measures source dispositions and executable rule evidence. The strict completion decision remains open. The production path resolves selected skill definitions and exact level rows, local and global equipment properties, scoped tree effects, support applicability and Spirit-to-life reservation. Hit-only and whole-DPS capability are separate. Source capabilities alone do not establish legal build eligibility.

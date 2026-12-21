@@ -64,3 +64,105 @@ export function defaultProjectileAttack(
   if (types.includes('CrossbowSkill') && !types.includes('Bow')) return 'crossbow';
   return undefined;
 }
+
+/** Single-target projectile attacks whose source effects only change chaining,
+ * ailments or dual-wield speed. These do not add hits to the initial target.
+ * The caller must still resolve weapon requirements and per-level timing.
+ */
+export function isDirectProjectileAttack(
+  types: readonly string[],
+  sourceIds: readonly string[],
+  singleWeapon: boolean | undefined,
+): boolean {
+  const allowedTypes = new Set(['Attack', 'Hit', 'RangedAttack', 'Projectile',
+    'ProjectilesFromUser', 'UsableWhileMoving', 'Physical', 'Fire', 'Cold', 'Lightning',
+    'Chaos', 'ProjectileSpeed', 'Totemable', 'Triggerable', 'Barrageable', 'Bow']);
+  const utility = new Set(['active_skill_attack_speed_+%_final_while_dual_wielding',
+    'number_of_additional_chains_when_ambushing', 'poisons_you_inflict_can_stack_infintely',
+    'skill_specific_stat_description_mode']);
+  return singleWeapon === true && ['Attack', 'Hit', 'Projectile', 'ProjectilesFromUser', 'RangedAttack']
+    .every(type => types.includes(type)) && types.every(type => allowedTypes.has(type)) &&
+    sourceIds.includes('poisons_you_inflict_can_stack_infintely') &&
+    sourceIds.every(id => utility.has(id));
+}
+
+/** Source effects that do not change the damage of one landed attack hit.
+ * Delivery effects still require separate whole-activation checks.
+ */
+export function independentAttackHitEffects(
+  ids: readonly string[],
+  singleWeapon: boolean | undefined,
+): boolean {
+  const utility = new Set([
+    'active_skill_base_area_of_effect_radius',
+    'active_skill_base_secondary_area_of_effect_radius',
+    'active_skill_base_tertiary_area_of_effect_radius',
+    'active_skill_hit_damage_stun_multiplier_+%_final',
+    'active_skill_chill_effect_+%_final',
+    'active_skill_hit_damage_freeze_multiplier_+%_final',
+    'active_skill_shock_chance_+%_final',
+    'active_skill_ignite_chance_+%_final',
+    'active_skill_projectile_speed_+%_final',
+    'global_knockback', 'global_maim_on_hit', 'global_bleed_on_hit',
+    'cannot_daze', 'melee_range_+', 'base_chance_to_poison_on_hit_%',
+  ]);
+  const singleWeaponOnly = new Set([
+    'active_skill_attack_speed_+%_final_while_dual_wielding',
+    'active_skill_damage_+%_final_while_dual_wielding',
+    'display_skill_hits_with_both_weapons_when_dual_wielding',
+  ]);
+  return ids.length > 0 && ids.every(id => utility.has(id) ||
+    (singleWeapon === true && singleWeaponOnly.has(id)));
+}
+
+export type IntrinsicElement = 'fire' | 'cold' | 'lightning' | 'chaos';
+
+/** Read only an explicit skill-local physical conversion stat. Composite lines,
+ * gain-as effects and missing values require separate handling.
+ */
+export function intrinsicPhysicalConversion(
+  ids: readonly string[],
+  values: Readonly<Record<string, unknown>>,
+): { destination: IntrinsicElement; percent: number } | undefined {
+  if (ids.length !== 1) return undefined;
+  const id = ids[0]!;
+  const match = /^active_skill_base_physical_damage_%_to_convert_to_(fire|cold|lightning|chaos)$/.exec(id);
+  const percent = values[id];
+  if (!match || typeof percent !== 'number' || !Number.isFinite(percent) || percent < 0 || percent > 100)
+    return undefined;
+  return { destination: match[1] as IntrinsicElement, percent };
+}
+
+/** Resolve at most one explicit conversion from the selected stat set. */
+export function selectedIntrinsicPhysicalConversion(
+  lines: readonly unknown[],
+): ReturnType<typeof intrinsicPhysicalConversion> {
+  const candidates = lines.flatMap(value => {
+    if (!value || typeof value !== 'object') return [];
+    const line = value as { sourceIds?: unknown; valuesById?: unknown };
+    if (!Array.isArray(line.sourceIds) || !line.sourceIds.some(id => typeof id === 'string' &&
+      /^active_skill_base_physical_damage_%_to_convert_to_(fire|cold|lightning|chaos)$/.test(id))) return [];
+    return [line];
+  });
+  if (candidates.length !== 1) return undefined;
+  const line = candidates[0]!;
+  if (!line.valuesById || typeof line.valuesById !== 'object') return undefined;
+  return intrinsicPhysicalConversion(line.sourceIds as string[], line.valuesById as Record<string, unknown>);
+}
+
+/** Split a single physical source before damage modifiers. Apply modifiers
+ * matching the destination damage type to each resulting portion.
+ */
+export function splitIntrinsicPhysicalRange(
+  range: { min: number; max: number },
+  conversion: { destination: IntrinsicElement; percent: number },
+): { source: 'physical'; destination: 'physical' | IntrinsicElement; min: number; max: number }[] | undefined {
+  if (![range.min, range.max, conversion.percent].every(Number.isFinite) ||
+      range.min < 0 || range.max < range.min || conversion.percent < 0 || conversion.percent > 100)
+    return undefined;
+  const fraction = conversion.percent / 100;
+  return [
+    { source: 'physical', destination: 'physical', min: range.min * ((100 - conversion.percent) / 100), max: range.max * ((100 - conversion.percent) / 100) },
+    { source: 'physical', destination: conversion.destination, min: range.min * fraction, max: range.max * fraction },
+  ];
+}

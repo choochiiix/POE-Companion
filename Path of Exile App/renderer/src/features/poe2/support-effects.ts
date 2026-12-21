@@ -12,6 +12,21 @@ export function resolveSupportEffect(
   const source = line.sourceIds[0];
   const value = (line.valuesById as Record<string, unknown>)[source];
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  // Precision is collected only for an active supported skill.
+  const precision = line.text.match(/^(\d+(?:\.\d+)?)% Increased Accuracy Rating while a Supported Skill is active$/i);
+  if (precision && source === 'support_precision_accuracy_rating_+%' && Number(precision[1]) === value) {
+    return [{ id: id + ':accuracy', stat: 'accuracy', kind: 'INC', value }];
+  }
+  // Pure Brutality prevents these damage types from being dealt. Apply the
+  // restriction to the selected skill's final typed hits.
+  if (value === 1 && source === 'base_deal_no_chaos_damage' &&
+      line.text === 'Supported Skills deal no Chaos Damage') {
+    return [{ id: id + ':chaosDamage', stat: 'chaosDamage', kind: 'MORE', value: -100 }];
+  }
+  if (value === 1 && source === 'deal_no_elemental_damage' &&
+      line.text === 'Supported Skills deal no Elemental Damage') {
+    return [{ id: id + ':elementalDamage', stat: 'elementalDamage', kind: 'MORE', value: -100 }];
+  }
   const match = line.text.match(/^Supported (Skills|Spells|Spell Skills|Attacks) (?:deal|have) (\d+(?:\.\d+)?)% (more|less|increased|reduced) (.+)$/i);
   if (!match) return undefined;
   const [, actor, amount, operation, label] = match;

@@ -176,7 +176,7 @@ for (const [beforeId,afterId,metric,ruleId] of [
  assert.ok(Math.abs(actualDelta-expectedDelta)<=Math.max(a.tolerance,b.tolerance));
  candidateComparisons.push({beforeId,afterId,metric,ruleId,expectedDelta,actualDelta});
 }
-const output = new URL('../phase33-mixed-numerical-evidence-final.json',ref);
+const output = new URL('../phase33-mixed-numerical-high-impact-evidence.json',ref);
 // Shared provenance and complete contexts remain in the pinned input files.
 // Keep one representative per rule/metric while retaining every numerical comparison.
 const sources = Object.fromEntries(['v4','v6','v7'].map(version => {

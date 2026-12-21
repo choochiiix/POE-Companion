@@ -88,11 +88,16 @@ test('pinned projectile spell has an independent hit and deferred whole-skill ou
   assert.equal(profile?.delivery, 'projectile');
 });
 
-test('unreviewed conversion and unknown actors cannot establish a hit', () => {
+test('only exact intrinsic conversion and known actors can establish a hit', () => {
   const definition = source('Glacial Cascade');
   const set = definition.statSets[0];
   const profile = skillMechanicProfile(definition, set, set.levels[0], 1, 'attack');
-  assert.ok(profile?.hitReasons.some(reason => reason.includes('convert')));
+  assert.ok(!profile?.hitReasons.some(reason => reason.includes('convert')));
+  const invalidSet = { ...set, staticLines: [...set.staticLines, {
+    sourceIds: ['active_skill_base_physical_damage_%_to_convert_to_fire'], valuesById: {},
+  }] };
+  const invalid = skillMechanicProfile({ ...definition, statSets: [invalidSet] }, invalidSet, set.levels[0], 1, 'attack');
+  assert.ok(invalid?.hitReasons.some(reason => reason.includes('convert')));
   const unknown = skillMechanicProfile({ ...definition, types: ['Minion', 'Hit'] }, set, set.levels[0], 1, 'attack');
   assert.ok(unknown?.hitReasons.some(reason => reason.includes('Minion')));
 });

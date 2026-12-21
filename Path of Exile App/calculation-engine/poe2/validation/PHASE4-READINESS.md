@@ -1,5 +1,33 @@
 # Phase 4 calculation input contract
 
+## December 20 high-impact status
+
+General optimization remains **not ready**. Strict verification exits 1 with
+item/passive and skill/support/Spirit gates open. Mixed numerical,
+legality/dependency and consumer/source gates passed, including ten fresh
+browser workflows. Use the
+metric-specific contract below only when each candidate independently passes
+eligibility and comparison checks. A hit-only result cannot authorize DPS.
+
+The final same-harness production sweep found 39 eligible hit records and
+19 DPS records, compared with 16 and 6 at HEAD. The hit count includes
+12 innate-default and 27 other active gem records. DPS includes 11
+innate-default and 8 other active gem records. Source kind does not establish
+socketability. The sweep samples levels 1 and 20,
+quality zero, no supports, source-selected class and attribute gear, and one
+compatible low-requirement weapon. Run
+`& ./scripts/compare-poe2-phase33-legal-baseline.ps1` from the app directory
+to repeat the comparison. These results do not establish coverage for other
+levels, links, gear, quality or encounter contexts. See the
+[final review](PHASE33-FINAL-REVIEW.md) for gate and evidence details.
+The final strict run exited 1 with these two coverage gates open. The
+independence check, build and typechecks passed.
+The separate source-profile screen reports 44 hit and 20 DPS gems under
+screening assumptions. These counts do not establish legal eligibility.
+The targets of 50 complete DPS gems and 100 complete supports remain unmet.
+
+### Earlier contract and reviews
+
 ## Current Phase 3.3 decision
 
 General Phase 4 optimization remains **not ready**. The strict verifier retains the five mandatory gates. Item/passive and skill/support/Spirit source coverage remain open. The generated [current matrix](phase33-rule-family-coverage.json) records the actual outcomes and unresolved examples. Earlier sections below are historical.

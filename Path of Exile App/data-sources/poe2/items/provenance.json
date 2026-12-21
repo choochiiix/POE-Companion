@@ -220,8 +220,8 @@
   "outputs": [
     {
       "path": "renderer/public/poe2/items/items.json",
-      "bytes": 51156425,
-      "sha256": "1d10a72fb287f178d88644811783d5f76f942bd762b0a25eb0b2fae4051c9487"
+      "bytes": 51207031,
+      "sha256": "0c52966005861b450aa9e3d5675f0548a8f31b694610daef7e952e7d48f353f9"
     },
     {
       "path": "renderer/public/poe2/items/art/",

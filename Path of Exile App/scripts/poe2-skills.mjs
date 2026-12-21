@@ -1,3 +1,5 @@
+import { shieldSourceFields } from './poe2-shield-source.mjs';
+import { statSetCriticalChance } from './poe2-critical-chance.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -78,6 +80,7 @@ function normalizeSkill(id) {
   if (!row) return null;
   const active = row.active_skill ?? {};
   const perLevels = row.per_level ?? {};
+  const primarySet = row.stat_sets?.[0];
   const statSets = (row.stat_sets ?? []).map(set => {
     const levels = set.per_level ?? {};
     const allLevels = new Set([...Object.keys(levels), ...Object.keys(perLevels)].filter(key => /^\d+$/.test(key)));
@@ -93,8 +96,10 @@ function normalizeSkill(id) {
         const skillLevel = perLevels[level] ?? {};
         return {
           level,
+          ...shieldSourceFields(set, setLevel),
           requiredLevel: requirements.get(id)?.[level],
-          baseCritChance: criticalChances.get(id)?.[level],
+          // RePoE stores static critical chance in hundredths of a percent.
+          baseCritChance: statSetCriticalChance(set, primarySet, level, criticalChances.get(id)?.[level]),
           damageMultiplier: setLevel.damage_multiplier ?? set.static?.damage_multiplier,
           attackSpeedModifier: skillLevel.attack_speed_multiplier ?? row.static?.attack_speed_multiplier,
           additionalAttackTime: additionalAttackTimes.get(id)?.[level],
@@ -250,7 +255,7 @@ const provenance = {
   sourceCommit, sourceVersion, patch, snapshotVersion, retrievedAt: '2026-12-14',
   attribution: 'Path of Exile game data and artwork are owned by Grinding Gear Games; RePoE is an unofficial export. Not affiliated with or endorsed by GGG.',
   generator: 'scripts/poe2-skills.mjs',
-  normalization: ['Keep only gems and gem bases marked released; exclude DNT and unused names. Active/spirit gems also need at least one granted skill definition; every remaining support is discoverable.', 'Preserve grant IDs, exact type arrays and postfix support eligibility rules.', 'Convert source stat_text, per-level costs, explicit spell damage ranges, and static quality stat rows into readable stat sets.', 'Map source DDS references or base visual_identity DDS references only to matching local WebP artwork; missing art remains null.'],
+  normalization: ['Keep only gems and gem bases marked released; exclude DNT and unused names. Active/spirit gems also need at least one granted skill definition; every remaining support is discoverable.', 'Preserve grant IDs, exact type arrays and postfix support eligibility rules.', 'Convert source stat_text, per-level costs, explicit spell damage ranges, and static quality stat rows into readable stat sets.', 'Preserve paired off-hand base physical ranges and shield interval coefficients by matching static stat indexes to per-level values.', 'Map source DDS references or base visual_identity DDS references only to matching local WebP artwork; missing art remains null.'],
   inputs: provenanceInputs,
   outputs: [
     { path: 'renderer/public/poe2/skills/data.json', sha256: outputHash, gemCount: normalized.length, counts, artwork: snapshot.artwork },

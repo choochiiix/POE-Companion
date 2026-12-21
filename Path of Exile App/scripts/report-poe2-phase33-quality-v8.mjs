@@ -41,9 +41,9 @@ for (const row of input.fixtures) {
  const eligibility=evaluateBuildMetricEligibility(e,'offence.dps');
  assert.equal(eligibility.status,'unknown',row.id);
  assert.ok(eligibility.reasons.length>0,row.id);
- if (gem.name==='Ice Strike')
-  assert.equal(comparisons.find(c=>c.metric==='average hit').status,'mismatch',row.id);
- else for (const comparison of comparisons) assert.equal(comparison.status,'match',row.id);
+ // The selected Ice Strike hit now includes its physical-to-cold conversion.
+ // Matching these scalar fields does not establish whole-skill eligibility.
+ for (const comparison of comparisons) assert.equal(comparison.status,'match',row.id+' '+comparison.metric);
  cases.push({id:row.id,skillId:gem.skillId,level:gem.level,quality:gem.quality,
   authoritativeWholeSkill:false,qualityStatId:qualityId,
   qualityLines:lines,xmlSha256:c.referenceXmlSha256,buildSha256:c.companionBuildSha256,
@@ -60,7 +60,7 @@ for (const skill of ['Ice Strike','Flicker Strike']) for (const level of [1,2]) 
 }
 const report={schemaVersion:1,reference:capture.reference,inputSha256:capture.inputSha256,
  captureScriptSha256:capture.captureScriptSha256,runnerSha256:capture.runnerSha256,cases};
-const output=new URL('phase33-quality-v8-evidence.json',ref), serialized=JSON.stringify(report,null,2)+'\n';
+const output=new URL('phase33-quality-v8-high-impact-evidence.json',ref), serialized=JSON.stringify(report,null,2)+'\n';
 if (process.argv.includes('--check')) assert.equal(readFileSync(output,'utf8'),serialized);
 else writeFileSync(output,serialized);
 for (const c of cases) console.log(c.id,c.eligibility.status,c.comparisons.map(x=>x.metric+':'+x.status).join(', '));

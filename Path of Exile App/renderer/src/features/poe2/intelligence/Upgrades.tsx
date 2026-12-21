@@ -83,7 +83,8 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
          reasons.push(`Remaining Spirit is not eligible: ${reservationEligibility.reasons.join(' ')||'reward or reservation inputs are unresolved'}`)
        reasons.push(...issues(edit.build,after).map(r=>r.text))
        const gain=comparable&&evaluateBuildMetricEligibility(beforeEvaluation,'offence.dps').status==='eligible'&&
-         evaluateBuildMetricEligibility(afterEvaluation,'offence.dps').status==='eligible'&&before.offence&&after.offence
+         evaluateBuildMetricEligibility(afterEvaluation,'offence.dps').status==='eligible'&&
+         typeof before.offence?.dps==='number'&&typeof after.offence?.dps==='number'
         ?after.offence.dps-before.offence.dps:NaN
        show(rows=>[...rows,{...edit,gain,reasons}].sort((a,b)=>a.reasons.length-b.reasons.length||b.gain-a.gain))
      }catch{show(rows=>[...rows,{...edit,gain:0,reasons:['Unavailable calculation']}])}

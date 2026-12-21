@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { contextualItemStat, globalItemStat } from '../poe2/item-stat-mapping.ts';
+import { contextualItemStat, globalItemStat, itemStatDeferredFamily } from '../poe2/item-stat-mapping.ts';
 
 test('ordinary global item stats retain operation and recipient scope', () => {
   assert.deepEqual(globalItemStat('damage_+%'), { stats: ['damage'], kind: 'INC' });
@@ -32,6 +32,43 @@ test('paired attributes and resistances preserve each component', () => {
     stats: ['coldResistance', 'lightningResistance'], kind: 'BASE',
   });
   assert.equal(globalItemStat('cold_damage_resistance_%_per_power_charge'), undefined);
+});
+
+test('bow skill damage is scoped to the skill tag, separately from bow weapon damage', () => {
+  assert.deepEqual(contextualItemStat('damage_+%_with_bow_skills'), {
+    stats: ['damage'], kind: 'INC', scope: { skillTag: 'bow' },
+  });
+  assert.deepEqual(contextualItemStat('bow_damage_+%'), {
+    stats: ['damage'], kind: 'INC', scope: { weapon: 'bow' },
+  });
+  assert.equal(globalItemStat('damage_+%_with_bow_skills'), undefined);
+  assert.equal(contextualItemStat('projectile_damage_+%_if_youve_dealt_melee_hit_recently'), undefined);
+});
+
+test('pinned Herald and triggered spell jewel effects require their respective skill scopes', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../renderer/public/poe2/items/items.json', import.meta.url), 'utf8')) as {
+    mods: { id: string; stats: { id: string }[] }[];
+  };
+  for (const [id, statId, stat, skillTag] of [
+    ['JewelHeraldDamage', 'damage_+%_with_herald_skills', 'damage', 'herald'],
+    ['JewelTriggeredSpellDamage', 'triggered_spell_spell_damage_+%', 'spellDamage', 'triggeredSpell'],
+  ] as const) {
+    assert.ok(catalog.mods.find(mod => mod.id === id)?.stats.some(row => row.id === statId));
+    assert.deepEqual(contextualItemStat(statId), { stats: [stat], kind: 'INC', scope: { skillTag } });
+    assert.equal(itemStatDeferredFamily(statId), undefined);
+    assert.equal(globalItemStat(statId), undefined);
+  }
+});
+
+test('deferred source IDs retain their specific dependencies and reject unknown siblings', () => {
+  assert.deepEqual(itemStatDeferredFamily('minion_damage_+%'), { family: 'other-actor', domains: ['minion'] });
+  assert.deepEqual(itemStatDeferredFamily('mana_regeneration_rate_+%'), { family: 'recovery', domains: ['recovery'] });
+  assert.deepEqual(itemStatDeferredFamily('ignite_chance_+%'), { family: 'ailment', domains: ['ailment'] });
+  assert.deepEqual(itemStatDeferredFamily('damage_+%_against_enemies_with_fully_broken_armour'),
+    { family: 'conditional-offence', domains: ['offence'] });
+  assert.equal(itemStatDeferredFamily('damage_+%_unknown_condition'), undefined);
+  assert.equal(itemStatDeferredFamily('base_maximum_life'), undefined);
+  assert.equal(itemStatDeferredFamily('base_additional_physical_damage_reduction_%'), undefined);
 });
 
 test('pinned item and jewel records resolve with their actual units and scope', () => {

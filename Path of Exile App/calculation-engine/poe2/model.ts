@@ -3,6 +3,8 @@ export type Poe2DamageType = typeof poe2DamageTypes[number];
 export type Poe2ResistanceType = Exclude<Poe2DamageType, 'physical'>;
 export type Poe2Pool = 'life' | 'mana' | 'spirit' | 'energyShield' | 'armour' | 'evasion' | 'ward';
 export type Poe2Attribute = 'strength' | 'dexterity' | 'intelligence';
+export type Poe2DefenceItemClass = 'Shield' | 'Focus' | 'Body Armour' | 'Helmet' | 'Gloves' | 'Boots';
+export const poe2DefenceItemClasses: readonly Poe2DefenceItemClass[] = ['Shield', 'Focus', 'Body Armour', 'Helmet', 'Gloves', 'Boots'];
 export const poe2CampaignRewardIds = [
   'act1.beira.cold-resistance',
   'act1.king-in-mists.spirit',
@@ -28,7 +30,7 @@ export type Poe2CampaignRewardState = Partial<Record<Poe2CampaignRewardId, 'pres
 export type Poe2Stat = Poe2Pool | Poe2Attribute |
   'damage' | 'attackDamage' | 'spellDamage' | 'elementalDamage' |
   'attackSpeed' | 'castSpeed' | 'actionSpeed' | 'critChance' | 'critMultiplier' | 'accuracy' |
-  'reservationEfficiency' | `${Poe2DamageType}Damage` | `${Poe2ResistanceType}Resistance` |
+  'reservationEfficiency' | 'physicalDamageReduction' | `${Poe2DamageType}Damage` | `${Poe2ResistanceType}Resistance` |
   `${Poe2ResistanceType}MaximumResistance`;
 
 /** Normalized, source-tagged modifier. Percentages are percentage points. */
@@ -45,8 +47,14 @@ export interface Poe2Modifier {
   readonly skillKind?: 'attack' | 'spell';
   /** Added damage endpoints for a typed BASE damage modifier. The scalar value must be zero. */
   readonly damageRange?: Poe2DamageRange;
+  /** Physical hit maximum only. Used for Heft's maximum-endpoint multiplier. */
+  readonly damageEndpoint?: 'maximum';
   /** Local modifiers are resolved into item properties before player aggregation. */
   readonly scope?: 'local' | 'global';
+  /** Locally resolved item property, before global defence scaling. */
+  readonly equipmentDefence?: { readonly itemClass: Poe2DefenceItemClass | 'Other'; readonly itemId: string };
+  /** Increased defence from an equipped item of this class only. */
+  readonly equippedDefenceClass?: Poe2DefenceItemClass;
 }
 
 export type Poe2IssueDomain = 'strength' | 'dexterity' | 'intelligence' | 'life' | 'mana' |
@@ -129,6 +137,8 @@ export interface Poe2ReservationGroupInput {
   readonly enabled: boolean;
   readonly persistent: boolean;
   readonly baseSpirit?: number;
+  /** Applicable increased reservation efficiency, in percentage points. */
+  readonly reservationEfficiency?: number;
   readonly supports?: readonly Poe2ReservationSupportInput[];
   readonly unresolved?: readonly string[];
 }
@@ -159,8 +169,10 @@ export interface Poe2SkillInput {
   /** Optional weapon-local damage range and normalized effectiveness (1 = 100%). */
   readonly weaponDamage?: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
   readonly damageEffectiveness?: number;
+  /** One unconditional skill-local physical conversion, in percentage points. */
+  readonly intrinsicPhysicalConversion?: { readonly destination: Exclude<Poe2DamageType, 'physical'>; readonly percent: number };
   /** Seconds per activation before speed modifiers. */
-  readonly baseTime: number;
+  readonly baseTime?: number;
   /** Exact pinned per-skill attack speed multiplier adjustment, in percentage points. */
   readonly baseSpeedModifier?: number;
   readonly skillPart?: number;
@@ -275,9 +287,9 @@ export interface Poe2OffenceResult {
   /** Expected hit after supported enemy resistance, criticals and attack accuracy. */
   readonly averageHit: number;
   readonly rawAverageHit: number;
-  readonly rate: number;
-  readonly dps: number;
-  readonly dpsBeforeHitChance: number;
+  readonly rate: number | null;
+  readonly dps: number | null;
+  readonly dpsBeforeHitChance: number | null;
   readonly chanceToHit: number | null;
   readonly criticalChance: number | null;
   readonly criticalMultiplier: number | null;
