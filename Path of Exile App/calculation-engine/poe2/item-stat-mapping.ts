@@ -133,9 +133,6 @@ const deferredItemStats: Readonly<Record<string, DeferredItemStatFamily>> = Obje
     'base_movement_velocity_+%',
   ].map(id => [id, { family: 'separate-mechanic', domains: ['movement'] }] as const),
   ...[
-    'base_projectile_speed_+%',
-  ].map(id => [id, { family: 'separate-mechanic', domains: ['projectile'] }] as const),
-  ...[
     'light_radius_+%', 'base_item_found_rarity_+%', 'charm_charges_gained_+%',
   ].map(id => [id, { family: 'separate-mechanic', domains: ['utility'] }] as const),
   ...[
@@ -189,6 +186,7 @@ export function contextualItemStat(id: string): ContextualItemStat | undefined {
 }
 
 export function globalItemStat(id: string): { stats: Poe2Stat[]; kind: Poe2Modifier['kind']; skillKind?: 'attack' | 'spell' } | undefined {
+  if (id === 'base_projectile_speed_+%') return { stats: ['projectileSpeed'], kind: 'INC' };
   if (id === 'quiver_mod_effect_+%') return { stats: ['quiverEffect'], kind: 'INC' };
   if (id === 'base_reservation_efficiency_+%') return { stats: ['reservationEfficiency'], kind: 'INC' };
   if (id === 'global_item_attribute_requirements_+%') {

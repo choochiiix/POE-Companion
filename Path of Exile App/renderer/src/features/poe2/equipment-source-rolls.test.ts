@@ -5,6 +5,22 @@ import { resolvePoe2Item } from '../../../../calculation-engine/poe2/equipment.t
 import { globalItemStat } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
 import { adaptPoe2Build } from './calculations-adapter.ts';
 
+test('structured projectile speed item rolls reach bow damage conversion once', () => {
+  const catalog = JSON.parse(readFileSync(
+    new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8',
+  ));
+  const affix = catalog.mods.find((row: { id: string }) => row.id === 'ProjectileSpeed2');
+  const stat = affix.stats[0];
+  assert.deepEqual(globalItemStat(stat.id), { stats: ['projectileSpeed'], kind: 'INC' });
+  const adapted = adaptPoe2Build({ weaponSets: { '1': { 'off-hand': {
+    itemClass: 'Quiver', explicitMods: [{ id: affix.id, text: affix.text,
+      stats: [{ id: stat.id, value: 20 }] }],
+  } } } });
+  const source = adapted.sources.find(row => row.id === 'weapon-set-1:off-hand')!;
+  assert.deepEqual(source.modifiers.filter(mod => mod.stat === 'projectileSpeed')
+    .map(mod => mod.value), [20]);
+});
+
 test('pinned sceptre spirit and mana affix keeps local and global rolls separate', () => {
   const catalog = JSON.parse(readFileSync(
     new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8',

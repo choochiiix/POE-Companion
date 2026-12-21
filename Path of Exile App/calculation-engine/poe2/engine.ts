@@ -974,6 +974,13 @@ function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<
       if ((input.incomingHit?.damage[type] ?? 0) > 0 && !(type === 'chaos' && chaosImmune)) add('resistance', type + 'Resistance');
     }
   }
+  // Converted modifiers retain the uncertainty of their original fire source.
+  const transforms = resistanceTransformsFromModifiers(collectActiveModifiers(input, input.skill?.id));
+  if ((transforms.includes('fireGrantsColdLightningHalf') ||
+       transforms.includes('maximumFireGrantsColdLightning')) &&
+      (dependencies.has('coldResistance') || dependencies.has('lightningResistance'))) {
+    add('fireResistance');
+  }
   return dependencies;
 }
 
@@ -1171,7 +1178,10 @@ function metricValidity(
     validity[id] = { status, reasons: allReasons };
   };
   const campaignReasons = (metric: string) => {
-    const ids = unknownCampaignRewardIds(input, metric);
+    const fireConversion = (metric === 'coldResistance' || metric === 'lightningResistance') &&
+      resistanceTransformsFromModifiers(active).includes('fireGrantsColdLightningHalf');
+    const ids = [...new Set([...unknownCampaignRewardIds(input, metric),
+      ...(fireConversion ? unknownCampaignRewardIds(input, 'fireResistance') : [])])];
     return ids.length ? [`Campaign reward context is unknown for ${metric}: ${ids.join(', ')}.`] : [];
   };
   const distanceReasons = input.skill?.kind === 'attack' && !input.skill.mechanicProfile?.alwaysHits &&
@@ -1381,7 +1391,7 @@ function activeModifiers(input: Poe2CalculationInput): Poe2Contribution[] {
     collected.push(...converted);
   }
   const attributes = collected.some(modifier => modifier.perAttribute || modifier.lowestAttribute)
-    ? resolveProgression(input, collected).attributes : undefined;
+    ? resolveProgression(input, [...collected, ...campaignRewardContributions(input)]).attributes : undefined;
   let resolved = collected
     .map(modifier => {
       if (modifier.perBlockChance) {
