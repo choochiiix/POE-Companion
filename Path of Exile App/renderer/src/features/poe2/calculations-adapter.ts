@@ -1,5 +1,6 @@
 import { calculatePoe2Requirements, poe2Rules } from '../../../../calculation-engine/poe2/index.ts';
 import { evaluatePoe2 } from '../../../../calculation-engine/poe2/provider.ts';
+import { poe2DefenceItemClasses } from '../../../../calculation-engine/poe2/model.ts';
 import type {
   Poe2CharacterInput,
   Poe2CalculationInput,
@@ -17,19 +18,24 @@ import type {
   Poe2IssueDomain,
   Poe2UnsupportedIssue,
 } from '../../../../calculation-engine/poe2/index.ts';
-import { contextualItemStat, globalItemStat } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
+import { contextualItemStat, globalItemStat, itemStatDeferredFamily } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
+import { equippedDefenceIncrease } from '../../../../calculation-engine/poe2/equipped-defence-mapping.ts';
 import { mapScopedStatLine } from '../../../../calculation-engine/poe2/scoped-stat-lines.ts';
-import { deferredPassiveFamily } from '../../../../calculation-engine/poe2/passive-stat-lines.ts';
-import { resolvePoe2SpiritSupportLines } from '../../../../calculation-engine/poe2/spirit-reservation.ts';
+import { deferredPassiveFamily, mapOrdinaryPassiveStatLine } from '../../../../calculation-engine/poe2/passive-stat-lines.ts';
+import { isPoe2ReservationInWeaponSet, resolvePoe2SpiritSupportLines } from '../../../../calculation-engine/poe2/spirit-reservation.ts';
 import { skillMechanicProfile } from './active-mechanic-profile.ts';
 import { activeSpellDamage } from './active-spell-damage.ts';
-import { defaultProjectileAttack, isDefaultMeleeStrike, isSingleMeleeStrike, resolveAttackTiming } from './attack-profile.ts';
+import { resolveShieldPhysicalDamage, shieldDamageRule } from './shield-attack-profile.ts';
+import { combineAttackSpeedFactors, selectedSupplementaryAttackSpeed } from './selected-attack-speed.ts';
+import { defaultProjectileAttack, isDefaultMeleeStrike, isSingleMeleeStrike, resolveAttackTiming, selectedIntrinsicPhysicalConversion } from './attack-profile.ts';
+import { additiveSpellCastTimeSeconds } from './spell-delivery-profile.ts';
 export { skillMechanicProfile } from './active-mechanic-profile.ts';
 import { mapAddedDamageStats } from '../../../../calculation-engine/poe2/added-damage-mapping.ts';
-import { resolveSupportDamageEffect } from './support-damage-effects.ts';
+import { isNonHitSupportEffect, resolveSupportDamageEffect } from './support-damage-effects.ts';
 import { resolveSupportEffect } from './support-effects.ts';
+import { resolveConditionalSupportedGemLevelBonus, resolveQualityHitEffect, resolveQualityReservationEfficiency, resolveSupportedGemQualityBonus } from './support-quality-effects.ts';
 export { globalItemStat } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
-import { applyLocalModifiers, resolvePoe2Item } from '../../../../calculation-engine/poe2/equipment.ts';
+import { resolvePoe2Item } from '../../../../calculation-engine/poe2/equipment.ts';
 import { poe2DamageTypes } from '../../../../calculation-engine/poe2/model.ts';
 import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
 import {
@@ -244,6 +250,7 @@ export function parsePoe2StatLine(text: string, id: string): Poe2Modifier[] {
 }
 
 function issueDomainForStat(stat: Poe2Stat): Poe2IssueDomain | undefined {
+  if (stat === 'physicalDamageReduction') return 'mitigation';
   if (['strength', 'dexterity', 'intelligence', 'life', 'mana', 'spirit', 'armour', 'evasion',
     'energyShield', 'ward', 'accuracy'].includes(stat)) return stat as Poe2IssueDomain;
   if (/^(fire|cold|lightning|chaos)(?:Maximum)?Resistance$/.test(stat))
@@ -301,13 +308,15 @@ function lines(value: unknown): string[] {
 
 const weaponPhysicalRangePattern = /^Adds?\s+(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s+Physical Damage$/i;
 
-type SelectedSkillContext = { id: string; kind?: 'attack' | 'spell'; bow: boolean; melee?: boolean; projectile?: boolean; spellArea?: boolean; weaponHands?: 1 | 2;
-  weaponClass?: string; meleeWeapon?: boolean; attackArea?: boolean };
+type SelectedSkillContext = { id: string; kind?: 'attack' | 'spell'; bow: boolean; herald?: boolean; triggeredSpell?: boolean; channel?: boolean; melee?: boolean; projectile?: boolean; spellArea?: boolean; weaponHands?: 1 | 2;
+  weaponClass?: string; meleeWeapon?: boolean; martialWeapon?: boolean; attackArea?: boolean; holdingShield?: boolean; dualWielding?: boolean };
 
 function contextualItemApplies(id: string, context: SelectedSkillContext | undefined): boolean | undefined {
   const mapping = contextualItemStat(id);
   if (!mapping || !context?.kind) return undefined;
   const scope = mapping.scope;
+  if ('skillTag' in scope) return scope.skillTag === 'bow' ? context.bow
+    : scope.skillTag === 'herald' ? context.herald : context.triggeredSpell;
   if ('delivery' in scope) return scope.delivery === 'melee' ? context.melee : context.projectile;
   if (context.kind === 'spell') return false;
   if (!context.weaponClass) return undefined;
@@ -322,6 +331,7 @@ function addLineModifiers(
   sourceId: string,
   skillContext?: SelectedSkillContext,
   issues?: Poe2UnsupportedIssue[],
+  movementState?: 'moving' | 'stationary',
 ): void {
   const values = lines(value);
   for (const [index, text] of values.entries()) {
@@ -330,9 +340,18 @@ function addLineModifiers(
       projectile: skillContext.projectile, attackArea: skillContext.attackArea,
       spellArea: skillContext.spellArea,
       weaponHands: skillContext.weaponHands, meleeWeapon: skillContext.meleeWeapon,
-      weaponClass: skillContext.weaponClass,
+      weaponClass: skillContext.weaponClass, martialWeapon: skillContext.martialWeapon,
+      ...(skillContext.holdingShield !== undefined ? { holdingShield: skillContext.holdingShield } : {}),
+      ...(skillContext.dualWielding !== undefined ? { dualWielding: skillContext.dualWielding } : {}),
     });
     if (scoped !== undefined) { target.push(...scoped); continue; }
+    const ordinary = mapOrdinaryPassiveStatLine(text, `${sourceId}:line:${index}`, {
+      ...(movementState ? { movementState } : {}),
+      ...(skillContext?.kind ? { skillId: skillContext.id, skillKind: skillContext.kind } : {}),
+      ...(skillContext?.channel !== undefined ? { channel: skillContext.channel } : {}),
+      ...(skillContext?.triggeredSpell !== undefined ? { triggered: skillContext.triggeredSpell } : {}),
+    });
+    if (ordinary !== undefined) { target.push(...ordinary); continue; }
     const deferred = deferredPassiveFamily(text);
     if (deferred && issues) {
       const domain: Poe2IssueDomain = deferred === 'conversion' || deferred === 'armour-break' ? 'offence'
@@ -511,8 +530,10 @@ export function structuredAddedRange(
 export const poe2GemLevelStatScopes: Readonly<Record<string, {
   label: string;
   types?: readonly string[];
+  gemTag?: string;
   requirementAttribute?: 'strength' | 'dexterity' | 'intelligence';
 }>> = {
+  'trap_skill_gem_level_+': { label: 'Trap', gemTag: 'trap' },
   'spell_skill_gem_level_+': { label: 'Spell', types: ['Spell'] },
   'melee_skill_gem_level_+': { label: 'Melee', types: ['Melee'] },
   'projectile_skill_gem_level_+': { label: 'Projectile', types: ['Projectile'] },
@@ -527,7 +548,7 @@ export const poe2GemLevelStatScopes: Readonly<Record<string, {
 };
 
 function gemLevelEffect(line: { text: string; stats?: Array<{ id: string; value: number }> }):
-  { value: number; types?: readonly string[]; requirementAttribute?: 'strength' | 'dexterity' | 'intelligence' } | undefined {
+  { value: number; types?: readonly string[]; gemTag?: string; requirementAttribute?: 'strength' | 'dexterity' | 'intelligence' } | undefined {
   const exactScopeLabel = (scope: (typeof poe2GemLevelStatScopes)[string]) =>
     scope.requirementAttribute ? scope.label : `${scope.label} Skills`;
   if (line.stats?.length === 1) {
@@ -536,17 +557,19 @@ function gemLevelEffect(line: { text: string; stats?: Array<{ id: string; value:
     if (!scope || !Number.isInteger(stat.value) || stat.value < 0) return undefined;
     if (line.text && line.text.trim() !== `+${stat.value} to Level of all ${exactScopeLabel(scope)}`) return undefined;
     return { value: stat.value, ...(scope.types ? { types: scope.types } : {}),
+      ...(scope.gemTag ? { gemTag: scope.gemTag } : {}),
       ...(scope.requirementAttribute ? { requirementAttribute: scope.requirementAttribute } : {}) };
   }
   if (line.stats?.length) return undefined;
   const match = line.text.trim().match(/^\+(\d+) to Level of all (.+)$/);
   const scope = match && Object.values(poe2GemLevelStatScopes).find(row => exactScopeLabel(row) === match[2]);
   return match && scope ? { value: Number(match[1]), ...(scope.types ? { types: scope.types } : {}),
+    ...(scope.gemTag ? { gemTag: scope.gemTag } : {}),
     ...(scope.requirementAttribute ? { requirementAttribute: scope.requirementAttribute } : {}) } : undefined;
 }
 
 function equippedGemLevelBonus(build: Poe2CalculationBuild, weaponSet: number, definition: JsonRecord | undefined,
-  requirementWeights: JsonRecord | undefined):
+  requirementWeights: JsonRecord | undefined, gem: JsonRecord | undefined):
   { bonus: number; known: boolean } {
   const types = Array.isArray(definition?.types) && definition.types.length &&
     definition.types.every(type => typeof type === 'string') ? definition.types : undefined;
@@ -573,7 +596,10 @@ function equippedGemLevelBonus(build: Poe2CalculationBuild, weaponSet: number, d
               /(?:level of .*(?:skills|gems)|(?:skills|gems).*levels?)/i.test(line.text)) known = false;
           continue;
         }
-        if (effect.requirementAttribute) {
+        if (effect.gemTag) {
+          if (!Array.isArray(gem?.tags)) known = false;
+          else if (gem.tags.includes(effect.gemTag)) bonus += effect.value;
+        } else if (effect.requirementAttribute) {
           const weight = finite(requirementWeights?.[effect.requirementAttribute]);
           if (weight === undefined) known = false;
           else if (weight > 0) bonus += effect.value;
@@ -693,10 +719,28 @@ function requirementsForBuild(
   const gearRequirements = all.map(([slot, item]) => {
     const id = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id) ?? '';
     const base = lookupRows(data?.items, ['bases', 'items'], id);
-    const requirements = record(item.requirements) ?? record(base?.requirements);
+    const suppliedRequirements = record(item.requirements);
+    const baseRequirements = record(base?.requirements);
+    const requirementLines = ['implicit', 'explicit', 'implicitMods', 'explicitMods']
+      .flatMap(field => itemModifierLines(item[field]));
+    const localRequirementChange = requirementLines.flatMap(line => line.stats ?? [])
+      .filter(stat => stat.id === 'local_attribute_requirements_+%');
+    const requirementPercent = localRequirementChange.reduce((sum, stat) => sum + stat.value, 0);
+    const requirements = localRequirementChange.length ? baseRequirements : suppliedRequirements ?? baseRequirements;
+    // Imported items may already contain the adjusted requirements. Accept either
+    // the pinned base or its calculated result, and reject conflicting values.
+    const requirementValuesAgree = !localRequirementChange.length || !!baseRequirements &&
+      Number.isFinite(requirementPercent) && requirementPercent >= -100 &&
+      (['strength', 'dexterity', 'intelligence'] as const).every(attribute => {
+        const baseValue = numberFrom(baseRequirements, [attribute]);
+        const supplied = numberFrom(suppliedRequirements, [attribute]);
+        return baseValue !== undefined && (supplied === undefined || supplied === baseValue ||
+          supplied === Math.floor(baseValue * (1 + requirementPercent / 100)));
+      });
     const attributes = Object.fromEntries((['strength', 'dexterity', 'intelligence'] as const).flatMap(attribute => {
       const value = numberFrom(requirements, [attribute]);
-      return value === undefined ? [] : [[attribute, value]];
+      return value === undefined ? [] : [[attribute, localRequirementChange.length
+        ? Math.max(0, Math.floor(value * (1 + requirementPercent / 100))) : value]];
     })) as Poe2ItemRequirementInput['requiredAttributes'];
     const weaponSet = selectedWeapons.some(([activeSlot, active]) => activeSlot === slot && active === item) ? activeWeaponSet : undefined;
     const itemClass = (stringValue(item.itemClass) ?? stringValue(base?.itemClass) ?? '').toLowerCase();
@@ -720,7 +764,7 @@ function requirementsForBuild(
       ...(numberFrom(requirements, ['level']) !== undefined ? { requiredLevel: numberFrom(requirements, ['level']) } : {}),
       ...(attributes ? { requiredAttributes: attributes } : {}),
       ...(allowed ? { allowedSlots: allowed } : {}),
-      requirementsKnown: requirements !== undefined && allowed !== undefined && allowed.length > 0,
+      requirementsKnown: requirements !== undefined && requirementValuesAgree && allowed !== undefined && allowed.length > 0,
     };
   });
   const groups = Array.isArray(build.poe2Skills) ? build.poe2Skills.map(record).filter((row): row is JsonRecord => !!row) : [];
@@ -745,11 +789,18 @@ function requirementsForBuild(
     const levelRow = Array.isArray(set?.levels)
       ? set!.levels.map(record).find(row => row?.level === level) : undefined;
     const weights = record(gem?.requirementWeights) ?? {};
-    const activeRequiredAttributes = gemAttributeRequirements(weights, finite(record(levelRow)?.requiredLevel), false);
+    const sourceRequiredLevel = finite(record(levelRow)?.requiredLevel);
+    // Default attacks are granted by the weapon. Their pinned rows have no
+    // gem level requirement and explicitly specify zero attribute weights.
+    // The equipped weapon's own requirements are still checked separately.
+    const innateDefault = !!levelRow && /^Metadata\/Items\/Gem\/SkillGemPlayerDefault[A-Za-z0-9]+$/.test(skillId) &&
+      ['strength', 'dexterity', 'intelligence'].every(attribute => weights[attribute] === 0);
+    const requiredLevel = sourceRequiredLevel ?? (innateDefault ? 1 : undefined);
+    const activeRequiredAttributes = gemAttributeRequirements(weights, requiredLevel, false);
     gemRequirements.push({
       sourceId: `skill-group:${stringValue(group.groupId) ?? index}`,
       kind: 'active-gem', itemId: skillId, slot: 'active-gem', weaponSet: activeWeaponSet,
-      ...(finite(record(levelRow)?.requiredLevel) !== undefined ? { requiredLevel: finite(record(levelRow)?.requiredLevel) } : {}),
+      ...(requiredLevel !== undefined ? { requiredLevel } : {}),
       ...(activeRequiredAttributes ? { requiredAttributes: activeRequiredAttributes } : {}),
       requirementsKnown: Boolean(gem && levelRow && activeRequiredAttributes),
     });
@@ -891,7 +942,8 @@ function addItemSource(
     }) : [];
     const gemLevelLines = itemLinesForField.filter(line => !!gemLevelEffect(line));
     const structuredStatLines = itemLinesForField.filter(line => line.stats?.some(stat =>
-      stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) ||
+      stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) || !!itemStatDeferredFamily(stat.id) ||
+      !!equippedDefenceIncrease(stat.id, stat.value) ||
       ['stun_threshold_+', 'stun_threshold_+%'].includes(stat.id)) ||
       line.stats?.some(stat => /^(?:global|spell|attack|spell_and_attack)_(?:minimum|maximum)_added_(?:physical|fire|cold|lightning|chaos)_damage$/.test(stat.id)));
     const filteredLines = filterItemLineOccurrences(item[field], [
@@ -912,10 +964,18 @@ function addItemSource(
     // globally scoped stat identities with exact rolled values.
     for (const [index, line] of itemLinesForField.entries()) {
       if (localCritLines.includes(line) || bowLines.includes(line) || gemLevelLines.includes(line)) continue;
-      const hasTypedIdentity = line.stats?.some(stat => stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) ||
+      const hasTypedIdentity = line.stats?.some(stat => stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) || !!itemStatDeferredFamily(stat.id) ||
+        !!equippedDefenceIncrease(stat.id, stat.value) ||
         ['stun_threshold_+', 'stun_threshold_+%'].includes(stat.id)) ||
         line.stats?.some(stat => /^(?:global|spell|attack|spell_and_attack)_(?:minimum|maximum)_added_(?:physical|fire|cold|lightning|chaos)_damage$/.test(stat.id));
       if (!line.stats?.length || (line.text && !mixedLines.includes(line) && !hasTypedIdentity)) continue;
+      if (line.stats.every(stat => !!itemStatDeferredFamily(stat.id))) {
+        for (const stat of line.stats) {
+          const deferred = itemStatDeferredFamily(stat.id)!;
+          issues.push({ effect: `${sourceId}:${field}:${index}: ${deferred.family} ${stat.id}`, domains: deferred.domains });
+        }
+        continue;
+      }
       if (/\b(?:if|while|when|unless|per|recently|during)\b/i.test(line.text)) {
         unsupported.push('Conditional structured item effect: ' + sourceId + ':' + field + ':' + index);
         continue;
@@ -933,11 +993,26 @@ function addItemSource(
       if (remaining.every(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats))) continue;
       const mapped = remaining.filter(stat => !resolvedLocalItemStat(stat.id, weaponItem, baseStats))
         .map(stat => {
+          if (stat.id === 'local_attribute_requirements_+%') {
+            return { stat, mapping: { stats: [] as Poe2Stat[], kind: 'INC' as const } };
+          }
+          const deferred = itemStatDeferredFamily(stat.id);
+          if (deferred) {
+            issues.push({ effect: `${sourceId}:${field}:${index}: ${deferred.family} ${stat.id}`, domains: deferred.domains });
+            return { stat, mapping: { stats: [] as Poe2Stat[], kind: 'INC' as const } };
+          }
+          const defence = equippedDefenceIncrease(stat.id, stat.value);
+          if (defence) {
+            for (const pool of defence.pools) modifiers.push({ id: `${sourceId}:${field}:${index}:${stat.id}:${pool}`,
+              stat: pool, kind: 'INC', value: defence.value, scope: 'global', equippedDefenceClass: defence.itemClass });
+            return { stat, mapping: { stats: [] as Poe2Stat[], kind: 'INC' as const } };
+          }
           const contextual = contextualItemStat(stat.id);
           if (contextual) {
             const applies = contextualItemApplies(stat.id, bowContext);
             if (applies === undefined) {
-              issues.push({ effect: `Unresolved item scope: ${sourceId}:${stat.id}`,
+              if ('skillTag' in contextual.scope) unsupported.push(`Unresolved item scope: ${sourceId}:${stat.id}`);
+              else issues.push({ effect: `Unresolved item scope: ${sourceId}:${stat.id}`,
                 domains: contextual.stats.includes('accuracy') ? ['accuracy'] : ['offence'] });
               return { stat, mapping: { ...contextual, stats: [] as Poe2Stat[] } };
             }
@@ -1004,8 +1079,15 @@ function addItemSource(
       issues.push({ effect: diagnostic, domains: ['stunThreshold'] });
     } else unsupported.push(diagnostic);
   }
+  const itemClass = stringValue(pinnedBase?.itemClass) ?? stringValue(item.itemClass);
+  const shieldClass = itemClass === 'Shield' || ['TowerShield', 'CrestShield', 'Targe', 'Buckler'].includes(itemClass ?? '') ||
+    (Array.isArray(pinnedBase?.tags) && pinnedBase.tags.includes('shield'));
+  const defenceClass = shieldClass ? 'Shield' : poe2DefenceItemClasses.find(value => value === itemClass) ?? 'Other';
   const resolvedProperties: Poe2Modifier[] = Object.entries(resolved.properties).flatMap(([pool, value]) =>
-    value === undefined ? [] : [makeModifier(`${sourceId}:resolved:${pool}`, pool as Poe2Pool, 'BASE', value)]);
+    value === undefined ? [] : [{ ...makeModifier(`${sourceId}:resolved:${pool}`, pool as Poe2Pool, 'BASE', value),
+      ...(['armour', 'evasion', 'energyShield'].includes(pool) && itemClass ? {
+        equipmentDefence: { itemId: sourceId, itemClass: defenceClass },
+      } as const : {}) }]);
   const localPropertyIds = new Set(modifiers.filter(modifier =>
     ['armour', 'evasion', 'energyShield', 'spirit'].includes(modifier.stat) &&
     baseStats[modifier.stat as Poe2Pool] !== undefined && modifier.scope !== 'global')
@@ -1039,6 +1121,9 @@ function adaptTree(
 ): void {
   const tree = record(build.tree);
   if (!tree) return;
+  const configuredMovement = record(build.calculation)?.movementState;
+  const movementState = configuredMovement === 'moving' || configuredMovement === 'stationary'
+    ? configuredMovement : undefined;
   if (tree.pointBudgetProvenance === 'unverified') {
     warnings.push('Imported passive tree point budget is unverified; legality cannot be established from this allocation.');
   }
@@ -1091,7 +1176,7 @@ function adaptTree(
         nodeStats = nodeStats.filter(text =>
           text !== 'Select a Skill learned from your time with a Warband\nEnables a set of passives associated with the selected Skill');
       }
-      addLineModifiers(modifiers, unsupported, nodeStats, nodeId, skillContext, issues);
+      addLineModifiers(modifiers, unsupported, nodeStats, nodeId, skillContext, issues, movementState);
     }
     const selectedVariant = record(tree.variantSelections)?.[id];
     if (effectiveNode.isMultipleChoiceVariant === true && selectedVariant === undefined) {
@@ -1102,7 +1187,7 @@ function adaptTree(
     }
     if (typeof selectedVariant === 'number' && Number.isInteger(selectedVariant)) {
       const variant = asRows(effectiveNode.variantEffects ?? effectiveNode.variants).find(row => row.effectId === selectedVariant);
-      if (variant) addLineModifiers(modifiers, unsupported, variant.stats ?? variant.effects, `${nodeId}:variant:${selectedVariant}`, skillContext, issues);
+      if (variant) addLineModifiers(modifiers, unsupported, variant.stats ?? variant.effects, `${nodeId}:variant:${selectedVariant}`, skillContext, issues, movementState);
       else unsupported.push(`Selected passive variant ${selectedVariant} has no normalized effect record.`);
     }
     const mastery = record(tree.masterySelections)?.[id];
@@ -1115,7 +1200,7 @@ function adaptTree(
     if (typeof mastery === 'string') {
       const masteryMap = record(effectiveNode.masteryEffects) ?? record(effectiveNode.masteries);
       const masteryRow = record(masteryMap?.[mastery]) ?? asRows(effectiveNode.masteryEffects ?? effectiveNode.masteries).find(row => row.id === mastery);
-      if (masteryRow) addLineModifiers(modifiers, unsupported, masteryRow.stats ?? masteryRow.effects, `${nodeId}:mastery:${mastery}`, skillContext, issues);
+      if (masteryRow) addLineModifiers(modifiers, unsupported, masteryRow.stats ?? masteryRow.effects, `${nodeId}:mastery:${mastery}`, skillContext, issues, movementState);
       else unsupported.push(`Selected mastery ${mastery} has no normalized effect record.`);
     }
     addSource(sources, nodeId, 'passive', modifiers, unsupported, issues);
@@ -1195,6 +1280,16 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
     !lineRolls.some(line => line.stat === modifier.stat && line.kind === modifier.kind && line.value === modifier.value))
     .map(modifier => ({ ...modifier, scope: 'local' as const }));
   const alreadyRolled = source.alreadyRolled === true || source.rolled === true || item.alreadyRolled === true || item.rolled === true;
+  const attackTimeMs = numberFrom(source, ['attackTimeMs', 'attack_time', 'attackTime']);
+  const importedAttackRate = numberFrom(source, ['attackRate', 'attacksPerSecond', 'baseAttackRate']);
+  const displayedSeconds = attackTimeMs === undefined ? undefined : attackTimeMs > 20 ? attackTimeMs / 1000 : attackTimeMs;
+  const baseRate = displayedSeconds !== undefined && displayedSeconds > 0 ? Math.round(100 / displayedSeconds) / 100 : undefined;
+  const critRaw = numberFrom(source, ['baseCritChancePercent', 'baseCritChance', 'criticalStrikeChance', 'critical_strike_chance', 'critChance']);
+  const baseCrit = source.critical_strike_chance === critRaw && critRaw !== undefined && critRaw > 100 ? critRaw / 100 : critRaw;
+  const accuracy = numberFrom(source, ['accuracy', 'baseAccuracy']);
+  if (baseRate !== undefined && baseRate > 0) canonicalStats.attackTimeSeconds = 1 / baseRate;
+  if (baseCrit !== undefined) canonicalStats.baseCritChancePercent = baseCrit;
+  if (accuracy !== undefined) canonicalStats.accuracy = accuracy;
   const resolved = resolvePoe2Item({
     sourceId: 'weapon-profile', slot: 'main-hand',
     alreadyRolled,
@@ -1204,35 +1299,55 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
     explicit: itemModifierRows,
   });
   if (Object.keys(resolved.damage).length) profile.damage = resolved.damage;
-  const attackTimeMs = numberFrom(source, ['attackTimeMs', 'attack_time', 'attackTime']);
-  const importedAttackRate = numberFrom(source, ['attackRate', 'attacksPerSecond', 'baseAttackRate']);
-  const resolvedLocalModifiers = resolved.modifiers;
-  const localSpeed = resolvedLocalModifiers.filter(modifier => modifier.stat === 'attackSpeed' && modifier.kind !== 'BASE');
-  const speedFactor = alreadyRolled ? 1 : applyLocalModifiers(1, localSpeed);
   if (alreadyRolled && importedAttackRate !== undefined && importedAttackRate > 0) {
     profile.baseTime = 1 / (Math.round(importedAttackRate * 100) / 100);
-  } else if (attackTimeMs !== undefined && attackTimeMs > 0 && speedFactor > 0) {
-    // RePoE stores displayed attack time in rounded milliseconds; recover the
-    // game's two-decimal base attack rate before applying local weapon speed.
-    const displayedSeconds = attackTimeMs > 20 ? attackTimeMs / 1000 : attackTimeMs;
-    const baseRate = Math.round((1 / displayedSeconds) * 100) / 100;
-    const localAttackRate = Math.round(baseRate * speedFactor * 100) / 100;
-    profile.baseTime = 1 / localAttackRate;
-  }
-  const critRaw = numberFrom(source, ['baseCritChancePercent', 'baseCritChance', 'criticalStrikeChance', 'critical_strike_chance', 'critChance']);
-  const baseCrit = source.critical_strike_chance === critRaw && critRaw !== undefined && critRaw > 100 ? critRaw / 100 : critRaw;
-  const critMods = resolvedLocalModifiers.filter(modifier => modifier.stat === 'critChance');
-  const crit = baseCrit === undefined ? undefined : alreadyRolled ? baseCrit : applyLocalModifiers(baseCrit, critMods);
+  } else if (resolved.attackTimeSeconds !== undefined) profile.baseTime = resolved.attackTimeSeconds;
+  const crit = resolved.criticalChancePercent;
   if (crit !== undefined && crit >= 0 && crit <= 100) profile.baseCritChance = crit;
-  const accuracy = numberFrom(source, ['accuracy', 'baseAccuracy']);
-  const accuracyMods = resolvedLocalModifiers.filter(modifier => modifier.stat === 'accuracy');
-  const localFlatAccuracy = accuracyMods.filter(modifier => modifier.kind === 'BASE')
-    .reduce((sum, modifier) => sum + modifier.value, 0);
-  const resolvedAccuracy = accuracy === undefined
-    ? localFlatAccuracy || undefined
-    : alreadyRolled ? accuracy : applyLocalModifiers(accuracy, accuracyMods);
+  const resolvedAccuracy = resolved.accuracy;
   if (resolvedAccuracy !== undefined && resolvedAccuracy >= 0) profile.accuracy = resolvedAccuracy;
   return profile;
+}
+
+function selectedLinesHaveWeaponOverride(set: JsonRecord | undefined, row: JsonRecord | undefined): boolean {
+  const lines = [...(Array.isArray(set?.staticLines) ? set.staticLines : []),
+    ...(Array.isArray(row?.statLines) ? row.statLines : [])];
+  return lines.some(line => Array.isArray(record(line)?.sourceIds) &&
+    (record(line)!.sourceIds as unknown[]).some(id => typeof id === 'string' &&
+      /^(?:main|off)_hand_weapon_(?:minimum|maximum)_/.test(id)));
+}
+
+function shieldAttackDamage(
+  row: JsonRecord,
+  offHand: JsonRecord | undefined,
+  data: Poe2CalculationData | undefined,
+): Poe2DamageRange | undefined {
+  const base = record(row.basePhysicalOffHand);
+  const per = record(row.shieldPhysicalPerInterval);
+  const baseMin = finite(base?.min);
+  const baseMax = finite(base?.max);
+  const min = finite(per?.min);
+  const max = finite(per?.max);
+  const ids = Array.isArray(per?.ids) ? per.ids.filter((id): id is string => typeof id === 'string') : [];
+  if (!offHand || baseMin === undefined || baseMax === undefined || min === undefined || max === undefined) return undefined;
+  const rule = shieldDamageRule(ids, { min, max });
+  if (!rule) return undefined;
+  const baseId = stringValue(offHand.baseId) ?? stringValue(offHand.itemId) ?? stringValue(offHand.id);
+  const pinnedBase = baseId ? lookupRows(data?.items, ['bases'], baseId) : undefined;
+  const itemClass = stringValue(pinnedBase?.itemClass) ?? stringValue(offHand.itemClass);
+  if (!['Shield', 'TowerShield', 'CrestShield', 'Targe', 'Buckler'].includes(itemClass ?? '')) return undefined;
+  const sources: Poe2ModifierSource[] = [];
+  addItemSource(sources, 'shield-profile', offHand, data);
+  const source = sources[0];
+  const armour = source?.modifiers.find(modifier => modifier.id === 'shield-profile:resolved:armour')?.value;
+  const evasion = source?.modifiers.find(modifier => modifier.id === 'shield-profile:resolved:evasion')?.value;
+  // A pinned base's absent defence is zero. Custom items must supply the
+  // required defence explicitly.
+  const knownBase = !!record(pinnedBase?.baseStats);
+  return resolveShieldPhysicalDamage({ min: baseMin, max: baseMax }, rule, {
+    armour: armour ?? (knownBase ? 0 : undefined),
+    evasion: evasion ?? (knownBase ? 0 : undefined),
+  });
 }
 
 function skillInput(
@@ -1243,6 +1358,7 @@ function skillInput(
   data: Poe2CalculationData | undefined,
   unsupported: string[],
   singleWeapon?: boolean,
+  offHand?: JsonRecord,
 ): Poe2CalculationInput['skill'] | undefined {
   const nestedDefinitions = Array.isArray(definition?.skillDefinitions)
     ? definition.skillDefinitions.map(record).filter((entry): entry is JsonRecord => Boolean(entry))
@@ -1306,7 +1422,7 @@ function skillInput(
   }
   const baseStats = { ...characterStats, ...(record(definition?.baseStats) ?? {}) };
   const profile = weaponProfile(weapon, data);
-  const spellDamage = activeSpellDamage(levelRow);
+  const spellDamage = activeSpellDamage(levelRow, statSet);
   unsupported.push(...spellDamage.issues);
   const damage = numericRanges(levelRow?.damage) ?? numericRanges(levelCalculation?.damage) ??
     numericRanges(calculation.damage) ?? (!pinnedStatSets ? numericRanges(group.damage) : undefined) ??
@@ -1333,13 +1449,31 @@ function skillInput(
     return undefined;
   }
   const kind = explicitKind ?? (hasSpell ? 'spell' : 'attack');
+  const shieldSource = kind === 'attack' &&
+    (levelRow?.basePhysicalOffHand !== undefined || levelRow?.shieldPhysicalPerInterval !== undefined);
+  const weaponSource = kind === 'attack' && (!pinnedStatSets ||
+    (!types.some(type => ['NonWeaponAttack', 'ShieldSkill', 'Shapeshift', 'Concoction'].includes(type)) &&
+      !selectedLinesHaveWeaponOverride(statSet, levelRow)));
   const directTime = numberFrom(levelCalculation, ['baseTime', 'attackTime', 'castTime']) ??
     numberFrom(calculation, ['baseTime', 'attackTime', 'castTime']) ??
     (directBuildCalculation ? numberFrom(group, ['baseTime']) : undefined);
   const castTimeMs = finite(nested?.castTimeMs);
+  const castAddition = kind === 'spell' && statSet && levelRow ? additiveSpellCastTimeSeconds(statSet, levelRow) : undefined;
+  const selectedLines = [...(Array.isArray(statSet?.staticLines) ? statSet.staticLines : []),
+    ...(Array.isArray(levelRow?.statLines) ? levelRow.statLines : [])];
+  const hasCastAddition = selectedLines.some(value => {
+    const ids = record(value)?.sourceIds;
+    return Array.isArray(ids) && ids.includes('base_spell_cast_time_ms');
+  });
   const sourceBaseTime = directTime ?? (kind === 'spell' && castTimeMs !== undefined && castTimeMs > 0
-    ? castTimeMs / 1000 : kind === 'attack' ? profile.baseTime : undefined);
-  const attackSpeedModifier = numberFrom(levelRow, ['attackSpeedModifier']);
+    ? hasCastAddition && castAddition === undefined ? undefined : castTimeMs / 1000 + (castAddition ?? 0)
+    : weaponSource ? profile.baseTime : undefined);
+  const baseAttackSpeedModifier = numberFrom(levelRow, ['attackSpeedModifier']);
+  const supplementarySpeed = kind === 'attack' && statSet && levelRow
+    ? selectedSupplementaryAttackSpeed(statSet, levelRow) : undefined;
+  const attackSpeedModifier = supplementarySpeed === undefined ? baseAttackSpeedModifier
+    : supplementarySpeed === null ? undefined
+      : combineAttackSpeedFactors(baseAttackSpeedModifier ?? 0, supplementarySpeed);
   const additionalAttackTime = numberFrom(levelRow, ['additionalAttackTime']);
   const sourceIds = [...(Array.isArray(statSet?.staticLines) ? statSet.staticLines : []),
     ...(Array.isArray(levelRow?.statLines) ? levelRow.statLines : [])]
@@ -1355,39 +1489,45 @@ function skillInput(
   // therefore the source weapon time plus the exact additionalAttackTime.
   const attackTiming = kind === 'attack' && directTime === undefined
     ? resolveAttackTiming(sourceBaseTime, additionalAttackTime ?? (defaultStrike || defaultProjectile ? 0 : undefined), attackSpeedModifier) : undefined;
-  const baseTime = kind === 'attack' && directTime === undefined
-    ? attackTiming?.baseTime ?? (additionalAttackTime === undefined ? sourceBaseTime : undefined) : sourceBaseTime;
+  const baseTime = supplementarySpeed === null || (supplementarySpeed !== undefined && attackSpeedModifier === undefined)
+    ? undefined : kind === 'attack' && directTime === undefined
+    ? attackTiming?.baseTime ?? (!pinnedStatSets ? sourceBaseTime : undefined) : sourceBaseTime;
   const multiplier = numberFrom(levelRow, ['damageMultiplier']) ?? numberFrom(levelCalculation, ['damageMultiplier']);
   const damageEffectiveness = numberFrom(levelRow, ['damageEffectiveness']) ??
     numberFrom(levelCalculation, ['damageEffectiveness']) ?? numberFrom(calculation, ['damageEffectiveness']) ??
     (multiplier !== undefined ? multiplier / 100 : defaultStrike || defaultProjectile ? 1 : undefined);
-  const weaponDamage = kind === 'attack' && damageEffectiveness !== undefined ? profile.damage : undefined;
+  const shieldDamage = shieldSource && levelRow ? shieldAttackDamage(levelRow, offHand, data) : undefined;
+  if (shieldSource && !shieldDamage) unsupported.push('Selected shield attack requires a verified equipped shield and exact source damage.');
+  const weaponDamage = damageEffectiveness === undefined ? undefined : shieldSource
+    ? shieldDamage ? { physical: shieldDamage } : undefined
+    : weaponSource ? profile.damage : undefined;
   if ((!damage || !Object.keys(damage).length) && (!weaponDamage || !Object.keys(weaponDamage).length)) {
     unsupported.push(`Selected level ${selectedLevel} has no normalized hit damage range.`);
     return undefined;
   }
-  if (baseTime === undefined || baseTime <= 0) {
-    unsupported.push(kind === 'attack' ? 'Selected attack has no resolved weapon attack time.' : 'Selected spell has no pinned cast time.');
-    return undefined;
-  }
   const id = stringValue(group.skillId) ?? stringValue(group.id) ?? 'selected-skill';
-  const baseCritChance = numberFrom(levelRow, ['baseCritChance', 'critChance']) ?? numberFrom(levelCalculation, ['baseCritChance', 'critChance']) ??
+  const sourceCritChance = numberFrom(levelRow, ['baseCritChance', 'critChance']) ?? numberFrom(levelCalculation, ['baseCritChance', 'critChance']) ??
     numberFrom(calculation, ['baseCritChance', 'critChance']) ??
-    numberFrom(nested, ['baseCritChance', 'critChance', 'criticalStrikeChance']) ??
-    (kind === 'attack' ? profile.baseCritChance : undefined);
+    (!pinnedStatSets ? numberFrom(nested, ['baseCritChance', 'critChance', 'criticalStrikeChance']) : undefined) ??
+    (weaponSource ? profile.baseCritChance : undefined);
+  const baseCritChance = sourceCritChance !== undefined && sourceCritChance >= 0 && sourceCritChance <= 100
+    ? sourceCritChance : undefined;
+  const intrinsicConversion = kind === 'attack' ? selectedIntrinsicPhysicalConversion(selectedLines) : undefined;
   const critMultiplier = numberFrom(levelRow, ['critMultiplier']) ?? numberFrom(calculation, ['critMultiplier']) ?? numberFrom(nested, ['critMultiplier']);
-  const accuracy = numberFrom(calculation, ['accuracy']) ?? numberFrom(nested, ['accuracy']) ?? numberFrom(baseStats, ['baseAccuracy']) ?? profile.accuracy;
+  const accuracy = numberFrom(calculation, ['accuracy']) ?? (!pinnedStatSets ? numberFrom(nested, ['accuracy']) : undefined) ??
+    numberFrom(baseStats, ['baseAccuracy']) ?? (weaponSource ? profile.accuracy : undefined);
   return {
     id,
     ...(stringValue(nested?.id) ? { skillDefinitionId: stringValue(nested?.id) } : {}),
     ...(stringValue(statSet?.id) ? { statSetId: stringValue(statSet?.id) } : {}),
     name: stringValue(group.name) ?? stringValue(definition?.name) ?? stringValue(nested?.displayName),
     kind,
-    mechanicProfile: skillMechanicProfile(nested, statSet, levelRow, selectedLevel, kind, singleWeapon, stringValue(definition?.id)),
+    mechanicProfile: skillMechanicProfile(nested, statSet, levelRow, selectedLevel, kind, singleWeapon, stringValue(definition?.id), !!shieldDamage),
     damage: damage ?? {},
     ...(weaponDamage ? { weaponDamage } : {}),
     ...(damageEffectiveness !== undefined ? { damageEffectiveness } : {}),
-    baseTime,
+    ...(intrinsicConversion ? { intrinsicPhysicalConversion: intrinsicConversion } : {}),
+    ...(baseTime !== undefined && baseTime > 0 ? { baseTime } : {}),
     ...(attackSpeedModifier !== undefined ? { baseSpeedModifier: attackSpeedModifier } : {}),
     ...(statSet ? { skillPart: statSets.indexOf(statSet) + 1 }
       : requestedPart !== undefined ? { skillPart: requestedPart } : {}),
@@ -1517,6 +1657,72 @@ export function qualityOutsideHitAndReservation(statSet: JsonRecord | undefined)
   });
 }
 
+/** Count only supports whose selected source and compatibility are established. */
+function verifiedOtherSupportCount(group: JsonRecord, gem: JsonRecord, definition: JsonRecord,
+  data: Poe2CalculationData | undefined, currentId: string): number | undefined {
+  const gems = dataRows(data?.skills, ['gems']);
+  const types = Array.isArray(record(data?.skills)?.skillTypes)
+    ? (record(data?.skills)!.skillTypes as unknown[]).filter((type): type is string => typeof type === 'string') : [];
+  const metadata = record(group.supportMetadata) ?? {};
+  const ids = Array.isArray(group.supports) ? group.supports.filter((id): id is string => typeof id === 'string' && record(metadata[id])?.enabled !== false) : [];
+  if (!ids.includes(currentId) || new Set(ids).size !== ids.length) return undefined;
+  for (const id of ids) {
+    const meta = record(metadata[id]);
+    const support = gems.find(row => row.id === id);
+    if (!meta || meta.verified === false || !support || !Number.isInteger(meta.level) || Number(meta.level) < 1 ||
+        !Number.isInteger(meta.quality) || Number(meta.quality) < 0 ||
+        supportCompatibility(gem as unknown as SkillGem, support as unknown as SkillGem, types,
+          stringValue(definition.id)).state !== 'eligible' ||
+        (Array.isArray(support.incompatibleSupportIds) && support.incompatibleSupportIds.some(other => ids.includes(String(other))))) return undefined;
+    const defs = Array.isArray(support.skillDefinitions) ? support.skillDefinitions.map(record).filter(Boolean) : [];
+    const def = defs.find(row => record(row?.supportRules));
+    const sets = Array.isArray(def?.statSets) ? def.statSets.map(record).filter(Boolean) : [];
+    const set = stringValue(meta.statSetId) ? sets.find(row => row?.id === meta.statSetId) : sets.length === 1 ? sets[0] : undefined;
+    if (!Array.isArray(set?.levels) || !set.levels.some(row => record(row)?.level === meta.level)) return undefined;
+  }
+  return ids.length - 1;
+}
+
+/** Resolve bonuses from enabled, compatible supports at their exact source levels. */
+function supportedGemBonuses(group: JsonRecord, gem: JsonRecord | undefined, definition: JsonRecord | undefined,
+  data: Poe2CalculationData | undefined): { level: number; quality: number } {
+  const result = { level: 0, quality: 0 };
+  if (!gem || !definition) return result;
+  const gems = dataRows(data?.skills, ['gems']);
+  const knownTypes = Array.isArray(record(data?.skills)?.skillTypes)
+    ? (record(data?.skills)!.skillTypes as unknown[]).filter((type): type is string => typeof type === 'string') : [];
+  const ids = Array.isArray(group.supports) ? group.supports.filter((id): id is string => typeof id === 'string') : [];
+  for (const id of new Set(ids)) {
+    if (ids.filter(value => value === id).length !== 1) continue;
+    const meta = record(record(group.supportMetadata)?.[id]);
+    const support = gems.find(row => row.id === id);
+    const level = finite(meta?.level);
+    const quality = finite(meta?.quality);
+    if (meta?.enabled === false || meta?.verified === false || !support || level === undefined ||
+        !Number.isInteger(level) || level < 1 || quality === undefined || !Number.isInteger(quality) || quality < 0) continue;
+    if (supportCompatibility(gem as unknown as SkillGem, support as unknown as SkillGem, knownTypes,
+      stringValue(definition.id)).state !== 'eligible') continue;
+    const defs = Array.isArray(support.skillDefinitions)
+      ? support.skillDefinitions.map(record).filter((row): row is JsonRecord => !!row) : [];
+    const def = defs.find(row => record(row.supportRules)) ?? (defs.length === 1 ? defs[0] : undefined);
+    const sets = Array.isArray(def?.statSets)
+      ? def.statSets.map(record).filter((row): row is JsonRecord => !!row) : [];
+    const set = resolveStatSet(sets, stringValue(meta?.statSetId), undefined);
+    const row = Array.isArray(set?.levels) ? set.levels.map(record).find(entry => entry?.level === level) : undefined;
+    if (!row) continue;
+    const lines = [...(Array.isArray(set?.staticLines) ? set.staticLines : []),
+      ...(Array.isArray(row.statLines) ? row.statLines : [])];
+    const otherSupportCount = verifiedOtherSupportCount(group, gem, definition, data, id);
+    for (const value of lines) {
+      const line = record(value);
+      if (!line) continue;
+      result.level += resolveConditionalSupportedGemLevelBonus(line, otherSupportCount) ?? 0;
+      result.quality += resolveSupportedGemQualityBonus(line) ?? 0;
+    }
+  }
+  return result;
+}
+
 /** Normal gem quality uses thousandths of a stat per quality point in
  * RePoE. Truncate the product as the pinned reference does before applying
  * the resulting stat. Unknown translations remain unresolved. */
@@ -1526,22 +1732,12 @@ function skillQualityModifiers(statSet: JsonRecord | undefined, quality: number,
   if (!statSet || !Array.isArray(statSet.qualityLines)) return { complete: false, modifiers: [] };
   const modifiers: Poe2Modifier[] = [];
   let complete = true;
-  const rules: Record<string, readonly [Poe2Stat, Poe2Modifier['kind'], string]> = {
-    'active_skill_cast_speed_+%_final': ['castSpeed', 'MORE', 'more Cast Speed'],
-    'base_cast_speed_+%': ['castSpeed', 'INC', 'increased Cast Speed'],
-    'attack_speed_+%': ['attackSpeed', 'INC', 'increased Attack Speed'],
-    'active_skill_critical_strike_chance_+%_final': ['critChance', 'MORE', 'more Critical Hit Chance'],
-  };
   for (const [index, value] of statSet.qualityLines.entries()) {
     const line = record(value);
-    const ids = Array.isArray(line?.sourceIds) ? line.sourceIds : [];
-    const id = ids.length === 1 && typeof ids[0] === 'string' ? ids[0] : undefined;
-    const rule = id ? rules[id] : undefined;
-    const raw = id ? finite(record(line?.valuesById)?.[id]) : undefined;
-    const text = stringValue(line?.text);
-    if (id && rule && raw !== undefined && text?.toLowerCase() ===
-        `{${id}}% ${rule[2]}`.toLowerCase()) {
-      modifiers.push({ ...makeModifier(`quality:${skillId}:${index}`, rule[0], rule[1], Math.trunc(raw * quality / 1000)),
+    if (line && resolveQualityReservationEfficiency(line, quality) !== undefined) continue;
+    const effect = line && resolveQualityHitEffect(line, quality);
+    if (effect) {
+      modifiers.push({ ...makeModifier(`quality:${skillId}:${index}`, effect.stat, effect.kind, effect.value),
         scope: 'global', skillId });
     } else if (!qualityOutsideHitAndReservation({ qualityLines: [value] })) complete = false;
   }
@@ -1568,7 +1764,12 @@ function adaptSkills(
     const def = requested ? defs.find(row => row.id === requested)
       : defs.find(row => row.primary === true) ?? (defs.length === 1 ? defs[0] : undefined);
     const types = Array.isArray(def?.types) ? def.types : [];
-    if (gem?.gemType !== 'spirit' && !types.some(type => ['Persistent', 'HasReservation', 'OngoingSkill'].includes(String(type)))) continue;
+    const hasReservation = Array.isArray(def?.statSets) && def.statSets.some(set => {
+      const levels = record(set)?.levels;
+      return Array.isArray(levels) && levels.some(row => record(record(row)?.reservations)?.spirit !== undefined);
+    });
+    if (!(gem?.gemType === 'spirit' && !types.length) && !hasReservation &&
+        !types.some(type => ['Persistent', 'HasReservation', 'OngoingSkill'].includes(String(type)))) continue;
     const sets = Array.isArray(def?.statSets) ? def.statSets.map(record).filter((row): row is JsonRecord => !!row) : [];
     const set = resolveStatSet(sets, stringValue(group.statSetId), finite(group.skillPart));
     const level = finite(group.level);
@@ -1651,6 +1852,7 @@ function adaptSkills(
   const requestedDefinition = stringValue(selected.skillDefinitionId);
   const selectedDefinition = requestedDefinition ? gemDefinitions.find(row => row.id === requestedDefinition)
     : gemDefinitions.find(row => row.primary === true) ?? (gemDefinitions.length === 1 ? gemDefinitions[0] : undefined);
+  const supportBonuses = supportedGemBonuses(selected, roots.find(row => row.id === id), selectedDefinition, data);
   let qualityModifiers: Poe2Modifier[] = [];
   if (definition) {
     const quality = finite(selected.quality);
@@ -1661,7 +1863,7 @@ function adaptSkills(
         ? resolveStatSet(selectedDefinition.statSets.map(record).filter((row): row is JsonRecord => !!row),
           stringValue(selected.statSetId), finite(selected.skillPart))
         : undefined;
-      const result = skillQualityModifiers(set, quality, id);
+      const result = skillQualityModifiers(set, quality + supportBonuses.quality, id);
       qualityModifiers = result.modifiers;
       if (!result.complete) unsupported.push('Selected skill quality effects are not normalized.');
     }
@@ -1669,12 +1871,13 @@ function adaptSkills(
   if (qualityModifiers.length) addSource(sources, `quality:${id}`, 'skill', qualityModifiers, []);
   const singleWeapon = singleWeaponForProfile(selectedWeaponItems(build, activeWeaponSet), data);
   const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, selectedDefinition,
-    record(definition?.requirementWeights));
+    record(definition?.requirementWeights), definition);
   if (!gemBonus.known) unsupported.push('Equipped skill level modifiers or their skill applicability are unresolved.');
   const savedLevel = finite(selected.level);
   const effectiveSelected = savedLevel === undefined || !gemBonus.known ? selected :
-    { ...selected, level: savedLevel + gemBonus.bonus };
-  const skill = skillInput(effectiveSelected, definition, weapon, characterStats, data, unsupported, singleWeapon);
+    { ...selected, level: savedLevel + gemBonus.bonus + supportBonuses.level };
+  const offHand = selectedWeaponItems(build, activeWeaponSet).find(([slot]) => slot === 'off-hand')?.[1];
+  const skill = skillInput(effectiveSelected, definition, weapon, characterStats, data, unsupported, singleWeapon, offHand);
   if (!definition && !record(selected.calculation)) unsupported.push(`Selected skill ${id || '(missing ID)'} is absent from the loaded skill snapshot.`);
   if (!skill && !unsupported.length) unsupported.push(`No normalized base damage and action time are available for ${stringValue(selected.name) ?? id}; offence is suppressed.`);
   const supportIds = Array.isArray(selected.supports)
@@ -1691,6 +1894,8 @@ function adaptSkills(
   const types = Array.isArray(activeDefinition?.types)
     ? activeDefinition!.types.filter((type): type is string => typeof type === 'string') : [];
   for (const supportId of supportIds) {
+    const otherSupportCount = activeGem && activeDefinition
+      ? verifiedOtherSupportCount(selected, activeGem, activeDefinition, data, supportId) : undefined;
     const metadata = record(record(selected.supportMetadata)?.[supportId]);
     if (metadata?.enabled === false) continue;
     if (metadata?.verified === false) { unsupported.push(`Support ${supportId} compatibility is unverified; its effects are not calculated.`); continue; }
@@ -1754,6 +1959,9 @@ function adaptSkills(
     const supportMods = supportLines.flatMap((lineValue, index) => {
       const text = stringValue(record(lineValue)?.text);
       if (!text) return [];
+      const bonusLine = record(lineValue) ?? {};
+      if (resolveConditionalSupportedGemLevelBonus(bonusLine, otherSupportCount) !== undefined ||
+          resolveSupportedGemQualityBonus(bonusLine) !== undefined || isNonHitSupportEffect(bonusLine)) return [];
       const scopedEffect = resolveSupportDamageEffect(record(lineValue) ?? {},
         `support:${supportId}:level:${metadata.level}:${index}`, types);
       if (scopedEffect !== undefined && scopedSupportResolved(lineValue)) {
@@ -1786,7 +1994,8 @@ function adaptSkills(
       }
       return parsed.map(modifier => ({ ...modifier, skillId: id }));
     });
-    const reviewedForSelection = (line: unknown) => scopedSupportResolved(line) ||
+    const reviewedForSelection = (line: unknown) => resolveConditionalSupportedGemLevelBonus(record(line) ?? {}, otherSupportCount) !== undefined ||
+      resolveSupportedGemQualityBonus(record(line) ?? {}) !== undefined || isNonHitSupportEffect(record(line) ?? {}) || scopedSupportResolved(line) ||
       resolveSupportEffect(record(line) ?? {}, 'review') !== undefined ||
       (resolveSupportDamageEffect(record(line) ?? {}, 'review', types) === undefined && reviewedSupportLine(line));
     if (supportLines.length > 0 && supportLines.every(reviewedForSelection)) verifiedSupports.add(supportId);
@@ -1818,7 +2027,18 @@ export function reservationGroupsForBuild(
   const gems = dataRows(data?.skills, ['gems']);
   const knownTypes = Array.isArray(record(data?.skills)?.skillTypes)
     ? (record(data?.skills)!.skillTypes as unknown[]).filter((type): type is string => typeof type === 'string') : [];
-  return groups.filter(group => (finite(group.weaponSet) ?? 1) === activeWeaponSet).map((group, index) => {
+  return groups.filter(group => {
+    const groupSet = finite(group.weaponSet) ?? 1;
+    const skillId = stringValue(group.skillId) ?? stringValue(group.id);
+    const gem = gems.find(row => row.id === skillId);
+    const definitions = Array.isArray(gem?.skillDefinitions)
+      ? gem.skillDefinitions.map(record).filter((row): row is JsonRecord => !!row) : [];
+    const selectedId = stringValue(group.skillDefinitionId);
+    const definition = selectedId ? definitions.find(row => row.id === selectedId)
+      : definitions.find(row => row.primary === true) ?? (definitions.length === 1 ? definitions[0] : undefined);
+    const types = Array.isArray(definition?.types) ? definition.types : [];
+    return isPoe2ReservationInWeaponSet(groupSet, activeWeaponSet, types);
+  }).map((group, index) => {
     const skillId = stringValue(group.skillId) ?? stringValue(group.id) ?? '';
     const gem = gems.find(row => row.id === skillId);
     const skillDefinitions = Array.isArray(gem?.skillDefinitions)
@@ -1827,7 +2047,7 @@ export function reservationGroupsForBuild(
     const primary = selectedDefinition ? skillDefinitions.find(row => row.id === selectedDefinition)
       : skillDefinitions.find(row => row.primary === true) ?? (skillDefinitions.length === 1 ? skillDefinitions[0] : undefined);
     const isPersistent = gem
-      ? gem.gemType === 'spirit' || (primary ? [primary] : skillDefinitions).some(row =>
+      ? (gem.gemType === 'spirit' && !primary) || (primary ? [primary] : skillDefinitions).some(row =>
         (Array.isArray(row.types) && row.types.some(type => typeof type === 'string' &&
           /^(?:Persistent|HasReservation|OngoingSkill)$/i.test(type))) ||
         (Array.isArray(row.statSets) && row.statSets.some(set => {
@@ -1841,8 +2061,9 @@ export function reservationGroupsForBuild(
       weaponSet: activeWeaponSet, enabled: group.enabled !== false, persistent: false,
     };
     const savedLevel = finite(group.level);
-    const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, primary, record(gem?.requirementWeights));
-    const level = savedLevel === undefined || !gemBonus.known ? undefined : savedLevel + gemBonus.bonus;
+    const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, primary, record(gem?.requirementWeights), gem);
+    const supportBonuses = supportedGemBonuses(group, gem, primary, data);
+    const level = savedLevel === undefined || !gemBonus.known ? undefined : savedLevel + gemBonus.bonus + supportBonuses.level;
     const validLevel = level !== undefined && Number.isInteger(level) && level >= 1 ? level : 1;
     const unresolved: string[] = [];
     if (!gem || !primary) unresolved.push(`Gem ${skillId || '(missing ID)'} is absent from the pinned skill data.`);
@@ -1857,8 +2078,15 @@ export function reservationGroupsForBuild(
       unresolved.push('Selected persistent skill stat set or part is missing, ambiguous, or inconsistent.');
     }
     const quality = finite(group.quality);
+    const effectiveQuality = (quality ?? 0) + supportBonuses.quality;
+    const qualityLines = Array.isArray(selectedSet?.qualityLines) ? selectedSet.qualityLines.map(record) : [];
+    const reservationQualityKnown = !!selectedSet && Array.isArray(selectedSet.qualityLines) && qualityLines.every(line =>
+      !!line && (resolveQualityReservationEfficiency(line, effectiveQuality) !== undefined ||
+        qualityOutsideHitAndReservation({ qualityLines: [line] })));
+    const reservationEfficiency = qualityLines.reduce((sum, line) =>
+      sum + (line ? resolveQualityReservationEfficiency(line, effectiveQuality) ?? 0 : 0), 0);
     if (quality === undefined || !Number.isInteger(quality) || quality < 0 ||
-        (quality > 0 && !qualityOutsideHitAndReservation(selectedSet))) {
+        (effectiveQuality > 0 && !reservationQualityKnown)) {
       unresolved.push('Persistent skill quality is missing, invalid, or not normalized.');
     }
     const levelRows = Array.isArray(selectedSet?.levels)
@@ -1951,6 +2179,7 @@ export function reservationGroupsForBuild(
       enabled: group.enabled !== false,
       persistent: true,
       ...(baseSpirit !== undefined ? { baseSpirit } : {}),
+      ...(reservationEfficiency ? { reservationEfficiency } : {}),
       ...(supports.length ? { supports } : {}),
       ...(unresolved.length ? { unresolved } : {}),
     };
@@ -2003,15 +2232,36 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
   const meleeWeapon = typeof base?.itemClass === 'string'
     ? /^(?:One Hand|Two Hand) (?:Sword|Axe|Mace)$|^(?:Spear|Dagger|Claw|Warstaff|Flail|Staff)$/.test(base.itemClass)
     : undefined;
+  const martialWeapon = Array.isArray(base?.tags) ? tags.includes('weapon')
+    : !mainHand ? false : undefined;
+  const offHand = selectedWeaponItems(build, weaponSet).find(([slot]) => slot === 'off-hand')?.[1];
+  const offId = stringValue(offHand?.baseId) ?? stringValue(offHand?.itemId) ?? stringValue(offHand?.id);
+  const offBase = offId ? lookupRows(data?.items, ['bases', 'items'], offId) : undefined;
+  const offClass = stringValue(offBase?.itemClass) ?? stringValue(offHand?.itemClass);
+  const holdingShield = !offHand ? false : offClass
+    ? ['Shield', 'TowerShield', 'CrestShield', 'Targe', 'Buckler'].includes(offClass) : undefined;
+  const offSingle = singleWeaponForProfile(selectedWeaponItems(build, weaponSet), data);
+  const dualWielding = !offHand ? false : offSingle === true ? false
+    : offSingle === false && tags.includes('onehand') && Array.isArray(offBase?.tags) && offBase.tags.includes('onehand')
+      ? true : undefined;
   const attackArea = !singleStatSet ? undefined : !types.includes('Attack') || !types.includes('Area') ? false
     : types.some(type => ['Melee', 'Projectile', 'Travel', 'Duration', 'Minion', 'Totem', 'Channel', 'DamageOverTime'].includes(String(type)))
       ? undefined : true;
+  const enabledSupports = Array.isArray(selected?.supports) ? selected.supports.filter(supportId =>
+    typeof supportId === 'string' && record(record(selected?.supportMetadata)?.[supportId])?.enabled !== false) : [];
+  const triggeredSpell = !types.includes('Spell') ? false : types.includes('Triggered') ? true
+    : enabledSupports.length ? undefined : false;
   return { id, kind: types.includes('Attack') ? 'attack' : 'spell', bow: types.includes('Bow'),
+    herald: types.includes('Herald'), channel: types.includes('Channel'),
+    ...(triggeredSpell !== undefined ? { triggeredSpell } : {}),
     ...(attackArea !== undefined ? { attackArea } : {}),
     ...(spellArea !== undefined ? { spellArea } : {}),
     ...(weaponHands ? { weaponHands } : {}),
     ...(weaponClass ? { weaponClass: weaponClass + 's' } : {}),
     ...(meleeWeapon !== undefined ? { meleeWeapon } : {}),
+    ...(martialWeapon !== undefined ? { martialWeapon } : {}),
+    ...(holdingShield !== undefined ? { holdingShield } : {}),
+    ...(dualWielding !== undefined ? { dualWielding } : {}),
     melee: !singleStatSet ? undefined : types.includes('Melee') ? singleStrike || (!mixed && !types.includes('Projectile')) ? true : undefined : false,
     projectile: !singleStatSet ? undefined : types.includes('Projectile') ? mixed || types.includes('Melee') ? undefined : true : false };
 }
@@ -2069,6 +2319,8 @@ export function adaptPoe2Build(
     version: 1,
     ruleset: poe2Rules.id,
     sources,
+    ...(calculation.movementState === 'moving' || calculation.movementState === 'stationary'
+      ? { conditions: [calculation.movementState] } : {}),
     weaponSet: activeWeaponSet,
     pools: suppliedPools,
     character,

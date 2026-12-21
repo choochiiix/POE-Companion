@@ -1,5 +1,41 @@
 # PoE2 calculation validation
 
+## High-impact comparison
+
+From the app directory run
+`& ./scripts/compare-poe2-phase33-legal-baseline.ps1` to compare the current
+production evaluator with HEAD. Use `-Revision <commit>` for another baseline.
+The script archives source into an isolated temporary directory under
+`node_modules`, runs the identical harness against both trees and removes the
+temporary archive. It requires the bundled `node_modules/pob2-python/python.exe`
+and Node with TypeScript stripping and module hooks.
+
+The final sampled comparison reports 16 → 39 hit records and 6 → 19 DPS
+records, across 1,147 sets and 2,226 level rows. Current hit records include
+12 innate-default and 27 other active gem records. DPS includes 11
+innate-default and 8 other active gem records. Source kind does not establish
+socketability. The sample uses levels 1 and 20,
+quality zero, no supports, source-selected class and attribute gear and one
+matching weapon where applicable. It is a lower bound for those contexts.
+Run `node --experimental-strip-types scripts/report-poe2-phase33-legal-coverage.mjs --details`
+for per-gem blocker reasons, or add `--all-levels` to test every available level.
+Strict verification exits 1 with item/passive and skill/support/Spirit
+coverage open. Mixed numerical, legality/dependency and consumer/source
+correctness passed, including ten fresh browser workflows. The mixed report
+matches 1,806 values with two preserved non-authoritative mismatches. Quality
+checks match four scalars in each of 12 cases, for 48 comparisons.
+The independence check exited 0. App, calculation and renderer suites passed
+303, 169 and 250 tests respectively. Build and typechecks passed.
+The source-profile screen reports 44 hit and 20 DPS gems under its assumptions.
+The catalog contains 632 active and 49 Spirit rows, with 467 rows carrying
+one or more damage-evidence tags. Its `sourceKind`, `sourceDamageTypes`, typed conversion and
+shield-physical evidence fields describe source data. Fishing records are
+source-only. Four ancillary non-hit support mappings were added. These screens include non-player and DoT
+evidence. They do not establish legal eligibility. The targets of 50 complete
+DPS gems and 100 complete supports remain unmet.
+
+### Earlier verification records
+
 ## Current verification
 
 Run `node --experimental-strip-types scripts/verify-poe2-phase33.mjs --require-complete` from the app directory with Playwright and Edge available. The strict matrix executes isolated consumer workflows and writes `phase33-rule-family-coverage.json`. Set `PLAYWRIGHT_MODULE` to the installed Playwright module when needed. The matrix reports family and member dispositions separately from source-profile capabilities. Unresolved groups remain visible.

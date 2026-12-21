@@ -1,5 +1,64 @@
 # Phase 3.3 final review
 
+## December 20 high-impact review
+
+Phase 4 general optimization remains **not ready**. Strict verification exits
+1 with item/passive coverage and skill/support/Spirit coverage open. Mixed
+numerical coverage, legality/dependency closure and consumer/source correctness
+pass. The consumer check ran ten fresh browser workflows. Earlier review
+results below are historical.
+
+The final strict run retained these results. The independence check exited 0,
+and the build and typechecks passed. The catalog classifies fishing records as
+source-only. Four ancillary non-hit support mappings were added without
+claiming complete support coverage.
+
+The mixed recomputation matches 1,806 values with two preserved
+non-authoritative Archmage mismatches. Quality checks match four scalar values
+in each of 12 cases, for 48 comparisons.
+The separate reference comparison reports 42 matches, 48 mismatches,
+10 unavailable and 160 not comparable. The app, calculation and renderer
+suites passed 303, 169 and 250 tests respectively.
+
+The same production eligibility sweep against HEAD `ea5d954` and the current
+worktree found 16 → 39 distinct eligible hit records (21 → 49 sets) and 6 → 19
+eligible DPS records (7 → 20 sets). The current hit total comprises 12
+innate-default and 27 other active gem records. DPS comprises 11
+innate-default and 8 other active gem records. The source kind does not
+establish socketability. The sweep sampled 2,226 rows across 1,147 sets
+at levels 1 and 20, quality zero, no supports, using a source-selected class,
+real attribute gear and one compatible low-requirement weapon where applicable.
+The final integration sweep reproduced these counts and found no lost eligible
+gem IDs. New other active hit records include Bone Blast, Bone Cage, Blade Conduit, Blade of Night,
+Charged Staff, Cobra Lash, Essence Drain, Lightning Warp, Shattering Palm,
+Spark and Vile Disruption. New other active DPS records include Cobra Lash and Firebolt.
+The remaining additions are the innate-default records described above.
+These counts are lower bounds for these contexts, not a
+complete survey of all legal builds. Thirty-four gems lacked a matching
+low-requirement weapon in the sampled inventory.
+
+Hit level rows increased from 42 to 98 and DPS level rows from 14 to 40.
+Both runs tested the same 2,226 rows and 1,147 sets.
+
+The catalog screen contains 681 rows, including 632 active and 49 Spirit
+rows. Of these, 467 have at least one source damage-evidence tag, including
+actor, DoT and hit flags. The catalog includes `sourceDamageTypes`,
+source kind, typed conversion columns and shield-physical evidence. A separate source-profile screen identifies 44 hit
+and 20 DPS gems under its assumptions. Neither screen proves legal build
+eligibility. The target of 50 complete DPS gems and 100 complete support gems
+remains unmet. Unreviewed ordinary families and source-specific applicability
+keep both coverage gates open.
+
+Run `& ./scripts/compare-poe2-phase33-legal-baseline.ps1` from the app directory
+to repeat the comparison. The script archives the selected revision into a
+temporary ignored directory, runs the identical harness on both trees and
+cleans up. Use `-Revision <commit>` to select another baseline. The current
+harness accepts `--all-levels` and `--details` when run directly with Node.
+The latter includes per-gem reasons. Source-profile counts and unresolved
+groups in the historical review below use different denominators.
+
+### Earlier review records
+
 ## Decision
 
 **Phase 4 general optimization is not ready.** Strict verification exits 1 with

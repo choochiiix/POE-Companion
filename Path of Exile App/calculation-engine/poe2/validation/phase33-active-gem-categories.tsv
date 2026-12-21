@@ -1,0 +1,682 @@
+gem	id	gemType	sets	sourceHitSets	sourceDpsSets	actorsAndDelivery	damageEvidence	blockerCategories	sourceDamageTypes	conversions	sourceKind
+Abyssal Apparition	Metadata/Items/Gem/SkillGemTriggeredAbyssalApparition	active	1	0	0	InbuiltTrigger,Triggered,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Abyssal Pact	Metadata/Items/Gems/SkillGemAbyssalPact	active	1	0	0	Area,Minion,spell	hit-flag,other-actor-or-delivery,spell-base	effect,flags,timing	physical		gem-record
+Accelerated Growth	Metadata/Items/Gems/SkillGemTriggeredAcceleratedGrowthOnDrench	active	1	0	0	Area,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	flags,timing	physical		gem-record
+Acidic Concoction	Metadata/Items/Gem/SkillGemAscendancyPoisonousConcoction	active	3	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Alchemist's Boon	Metadata/Items/Gem/SkillGemAlchemistsBoon	active	1	0	0	other		actor			gem-record
+Align Fate	Metadata/Items/Gem/SkillGemAscendancyAlignFate	active	1	0	0	other		actor			gem-record
+Ancestral Cry	Metadata/Items/Gem/SkillGemAncestralCry	active	3	0	0	Area,Cooldown,Duration,InbuiltTrigger,Projectile,Triggered,attack,other	hit-flag,weapon-scaling	actor,flags,timing		physical->fire	gem-record
+Ancestral Spirits	Metadata/Items/Gem/SkillGemAscendancyAncestralSpirits	active	1	0	0	Duration,InbuiltTrigger,Minion,Triggered,other	other-actor-or-delivery	actor			gem-record
+Ancestral Warrior Totem	Metadata/Items/Gems/SkillGemAncestralWarriorTotem	spirit	2	0	0	Area,Duration,other		actor,reservation			gem-record
+Anchor Drop	Metadata/Items/Gem/SkillGemAnchorDrop	active	1	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Animus Exchange	Metadata/Items/Gems/SkillGemAnimusExchange	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,timing			gem-record
+Animus Splinters	Metadata/Items/Gems/SkillGemAnimusSplinters	spirit	2	0	0	Cooldown,other		actor,reservation			gem-record
+Apocalypse	Metadata/Items/Gems/SkillGemAscendancyApocalypse	active	5	0	0	Area,Duration,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	actor,critical,damage-source,effect,flags,timing	cold,fire,lightning		gem-record
+Arc	Metadata/Items/Gems/SkillGemArc	active	1	0	0	Projectile,spell	hit-flag,spell-base	effect,timing	lightning		gem-record
+Arcane Parry	Metadata/Items/Gem/SkillGemArcaneParry	active	2	0	0	Area,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Archmage	Metadata/Items/Gem/SkillGemArchmage	active	1	0	0	other		actor			gem-record
+Archon of Chayula	Metadata/Items/Gems/SkillGemArchonOfChayula	active	2	0	0	Area,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,flags,timing		physical->chaos	gem-record
+Arctic Armour	Metadata/Items/Gems/SkillGemArcticArmour	active	1	0	0	Cooldown,spell	hit-flag,spell-base	delivery,effect,reservation,timing	cold		gem-record
+Arctic Cyclone	Metadata/Items/Gem/SkillGemArcticCyclone	active	3	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold	gem-record
+Arctic Howl	Metadata/Items/Gem/SkillGemWolfArcticHowl	active	1	0	0	Area,Cooldown,Duration,other	hit-flag	actor			gem-record
+Arctic Tomb	Metadata/Items/Gems/SkillGemArcticTombPlayer	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,spell	hit-flag	actor,critical,damage-source,effect,flags,reservation,timing			gem-record
+Armour Breaker	Metadata/Items/Gems/SkillGemArmourBreaker	active	1	1	1	Area,attack	hit-flag,weapon-scaling				gem-record
+Armour Piercing Rounds	Metadata/Items/Gem/SkillGemArmourPiercingRounds	active	2	0	0	Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing			gem-record
+Arohongui's Bloodmoon	Metadata/Items/Gems/SkillGemArohonguiBloodMoon	active	2	0	0	Area,Duration,InbuiltTrigger,Projectile,Triggered,spell	hit-flag,spell-base	critical,effect,flags,timing	cold		gem-record
+Artillery Ballista	Metadata/Items/Gems/SkillGemRipwireBallista	active	2	0	0	Area,Duration,attack,other	hit-flag,weapon-scaling	actor,flags,timing			gem-record
+Assassin's Mark	Metadata/Items/Gems/SkillGemAssassinsMark	active	1	0	0	Cooldown,Duration,other		actor			gem-record
+Attrition	Metadata/Items/Gem/SkillGemAttrition	active	1	0	0	other		actor			gem-record
+Axe Slash	Metadata/Items/Gem/SkillGemPlayerDefault1HAxe	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Axe Slash	Metadata/Items/Gem/SkillGemPlayerDefault2HAxe	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Axe Slash	Metadata/Items/Gem/SkillGemPlayerDefaultAxeAxe	active	1	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,flags,timing			innate-default
+Azmerian Swarms	Metadata/Items/Gems/SkillGemAzmerianSwarm	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Azmerian Wolf	Metadata/Items/Gems/SkillGemAzmerianWolf	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Ball Lightning	Metadata/Items/Gems/SkillGemBallLightning	active	3	0	0	Area,Duration,Projectile,spell	hit-flag,spell-base	critical,delivery,effect,timing	fire,lightning		gem-record
+Barkskin	Metadata/Items/Gem/SkillGemBarkskin	active	1	0	0	Duration,other		actor			gem-record
+Barrage	Metadata/Items/Gems/SkillGemBarrage	active	1	0	0	Cooldown,spell		actor,critical,damage-source,delivery,effect,timing			gem-record
+Barrier Invocation	Metadata/Items/Gems/SkillGemBarrierInvocation	spirit	2	0	0	Cooldown,other		actor,reservation			gem-record
+Bastion of Light	Metadata/Items/Gems/SkillGemBastionOfLight	active	1	0	0	Area,Duration,other		actor			gem-record
+Batwing Brume	Metadata/Items/Gems/SkillGemBatwingBrume	active	1	0	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Beetle Swarm	Metadata/Items/Gem/SkillGemBeetleSwarm	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Berserk	Metadata/Items/Gem/SkillGemBerserk	active	1	0	0	other		actor			gem-record
+Bind Spectre	Metadata/Items/Gems/SkillGemBindSpectre	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Bitter Dead	Metadata/Items/Gems/SkillGemBitterDead	active	4	0	0	Area,Duration,spell	damage-over-time,hit-flag,spell-base	critical,damage-source,delivery,effect,flags,timing	cold		gem-record
+Black Powder Blitz	Metadata/Items/Gem/SkillGemBlackPowderBlitz	active	2	0	0	Area,Cooldown,other	hit-flag	actor		physical->fire	gem-record
+Blade Conduit	Metadata/Items/Gems/SkillGemBladeConduit	active	1	1	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	timing		physical->lightning	gem-record
+Blade of Night	Metadata/Items/Gems/SkillGemBladeOfNight	active	4	1	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Blade Plunge	Metadata/Items/Gems/SkillGemBladePlunge	active	7	0	0	Area,Channel,Duration,InbuiltTrigger,Triggered,attack	damage-over-time,hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Blade Vortex	Metadata/Items/Gems/SkillGemBladeVortex	active	3	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Blades of the Blackguard	Metadata/Items/Gems/SkillGemWeaponmasterTriggeredBladePillar	active	2	0	0	Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->lightning	gem-record
+Blasphemy	Metadata/Items/Gems/SkillGemBlasphemy	spirit	2	0	0	Area,other		actor,reservation			gem-record
+Blazing Glare	Metadata/Items/Gems/SkillGemBlazingGlare	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	effect,flags,timing	fire		gem-record
+Blazing Vortex	Metadata/Items/Gem/SkillGemBlazingVortex	active	2	0	0	Area,Cooldown,Duration,attack	damage-over-time,hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Bleeding Concoction	Metadata/Items/Gem/SkillGemAscendancyBleedingConcoction	active	1	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,timing			gem-record
+Blessing of Lunaris	Metadata/Items/Gem/SkillGemBlessingOfLunaris	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,other,spell	hit-flag,spell-base	actor,flags,timing	cold		gem-record
+Blink	Metadata/Items/Gem/SkillGemBlink	active	2	0	0	Cooldown,other,spell		actor,critical,damage-source,effect,timing			gem-record
+Blood Boil	Metadata/Items/Gem/SkillGemAscendancyBloodBoil	active	1	0	0	Area,Duration,other		actor			gem-record
+Blood Hunt	Metadata/Items/Gems/SkillGemBloodHunt	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Blood Nova	Metadata/Items/Gems/SkillGemTriggeredBloodNovaFromLifeFlask	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	damage-over-time,hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Blood of the Arena	Metadata/Items/Gems/SkillGemAscendancyBloodOfTheArena	active	1	0	0	other		actor			gem-record
+Blood Pool	Metadata/Items/Gems/SkillGemTriggeredSandDiskBloodGround	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,other	damage-over-time	actor			gem-record
+Blood Rage	Metadata/Items/Gems/SkillGemBloodRage	active	1	0	0	Cooldown,other		actor			gem-record
+Blood Reservoir	Metadata/Items/Gems/SkillGemLeechBearer	active	2	0	0	Area,Duration,other		actor			gem-record
+Blood Sacrifice	Metadata/Items/Gem/SkillGemBloodSacrifice	active	1	0	0	Duration,other		actor			gem-record
+Bloodhound's Mark	Metadata/Items/Gem/SkillGemBloodhoundsMark	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,other	damage-over-time,hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing			gem-record
+Bloodied Blade	Metadata/Items/Gems/SkillGemBloodiedBlade	active	3	0	0	Area,Channel,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Bloodmoon Crystals	Metadata/Items/Gems/SkillGemTriggeredBloodMoonCrystal	active	1	0	0	Area,Cooldown,InbuiltTrigger,Projectile,Triggered,spell	hit-flag	critical,damage-source,effect,flags,timing			gem-record
+Bloodstalker	Metadata/Items/Gems/SkillGemAscendancyBloodstalker	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Projectile,Triggered,attack,spell	hit-flag,weapon-scaling	actor,critical,damage-source,effect,flags,timing			gem-record
+Bolstered Bulwark	Metadata/Items/Gem/SkillGemAscendancyCommandSquireShieldWall	active	1	0	0	other		actor			gem-record
+Bone Blast	Metadata/Items/Gem/SkillGemBoneBlast	active	1	1	0	Area,Duration,spell	hit-flag,spell-base	delivery,timing	physical		gem-record
+Bone Cage	Metadata/Items/Gem/SkillGemBoneCage	active	1	1	0	Area,Duration,spell	hit-flag,spell-base	timing	physical		gem-record
+Bone Offering	Metadata/Items/Gems/SkillGemBoneOffering	active	1	0	0	Area,Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Bone Shrapnel	Metadata/Items/Gems/SkillGemTriggeredBoneShrapnelOnPin	active	1	0	0	Area,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	effect,flags,timing	physical		gem-record
+Boneshatter	Metadata/Items/Gems/SkillGemBoneshatter	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,timing			gem-record
+Bonespear Field	Metadata/Items/Gems/SkillGemBonespearField	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Bonestorm	Metadata/Items/Gem/SkillGemBonestorm	active	2	0	0	Area,Channel,Projectile,spell	hit-flag,spell-base	delivery,effect,flags,timing	physical		gem-record
+Bow Shot	Metadata/Items/Gem/SkillGemPlayerDefaultBow	active	1	1	1	Projectile,attack	hit-flag,weapon-scaling				innate-default
+Briarpatch	Metadata/Items/Gems/SkillGemBriarpatch	active	1	0	0	Area,Duration,spell	hit-flag	damage-source,delivery,effect,reservation,timing			gem-record
+Bunkerbuster	Metadata/Items/Gems/SkillGemBunkerbuster	active	1	0	0	Area,Cooldown,spell	hit-flag,spell-base	effect,timing	physical		gem-record
+Buried Blade	Metadata/Items/Gems/SkillGemTriggeredBuriedBladeFromFrenzyCharge	active	1	0	0	Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Burning Effigy	Metadata/Items/Gem/SkillGemFlameEffigy	active	2	0	0	Area,Duration,Projectile,other,spell	hit-flag,spell-base	actor,flags,timing	fire		gem-record
+Bursting Fen Toad	Metadata/Items/Gem/SkillGemExplodingPoisonToad	active	1	0	0	Area,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Cackling Companions	Metadata/Items/Gems/SkillGemHyenaCackle	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Cadigan's Masterwork	Metadata/Items/Gem/SkillGemAscendancyCadigansMasterwork	active	1	0	0	other		actor			gem-record
+Called Shots	Metadata/Items/Gem/SkillGemAscendanyMetaDeadeyeMarks	spirit	2	0	0	Area,other		actor,reservation			gem-record
+Candlemaker's Incinerate	Metadata/Items/Gems/SkillGemCandlemakersIncinerate	active	1	0	0	Area,Channel,Duration,spell	damage-over-time,hit-flag,spell-base	delivery,effect,flags,timing	fire		gem-record
+Cast on Block	Metadata/Items/Gems/SkillGemCastOnBlock	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Charm Use	Metadata/Items/Gems/SkillGemCastOnCharmUse	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Critical	Metadata/Items/Gems/SkillGemCastOnCritical	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Death	Metadata/Items/Gems/SkillGemCastOnDeath	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Dodge	Metadata/Items/Gems/SkillGemCastOnDodge	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Elemental Ailment	Metadata/Items/Gems/SkillGemCastOnElementalAilment	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Freeze	Metadata/Items/Gems/SkillGemCastOnFreeze	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Ignite	Metadata/Items/Gems/SkillGemCastOnIgnite	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Melee Kill	Metadata/Items/Gems/SkillGemCastOnMeleeKill	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Melee Stun	Metadata/Items/Gems/SkillGemCastOnMeleeStun	spirit	2	0	0	other		actor,reservation			gem-record
+Cast on Minion Death	Metadata/Items/Gems/SkillGemCastOnMinionDeath	spirit	2	0	0	Minion,other	other-actor-or-delivery	actor,reservation			gem-record
+Cast on Shock	Metadata/Items/Gems/SkillGemCastOnShock	spirit	2	0	0	other		actor,reservation			gem-record
+Cast when Damage Taken	Metadata/Items/Gems/SkillGemCastWhenDamageTaken	spirit	2	0	0	other		actor,reservation			gem-record
+Cast when Stunned	Metadata/Items/Gems/SkillGemCastWhenStunned	spirit	2	0	0	other		actor,reservation			gem-record
+Cast while Channelling	Metadata/Items/Gems/SkillGemCastWhileChannelling	spirit	2	0	0	other		actor,reservation			gem-record
+Chaos Bolt	Metadata/Items/Gems/SkillGemChaosbolt	active	1	1	1	Projectile,spell	hit-flag,spell-base		chaos		gem-record
+Chaotic Surge	Metadata/Items/Gem/SkillGemChaoticInfusion	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->chaos	gem-record
+Charge Regulation	Metadata/Items/Gem/SkillGemChargeInfusion	active	1	0	0	other		actor			gem-record
+Charged Slash	Metadata/Items/Gems/SkillGemChargedSlash	active	3	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,timing		physical->lightning	gem-record
+Charged Staff	Metadata/Items/Gems/SkillGemChargedStaff	active	2	1	0	Area,Duration,attack,spell	hit-flag,weapon-scaling	actor,critical,damage-source,delivery,effect,flags,timing		physical->lightning	gem-record
+Chargedflame	Metadata/Items/Gems/SkillGemBlueflameBracersChargedflame	active	2	0	0	Area,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing			gem-record
+Chayula's Grasp	Metadata/Items/Gems/SkillGemChayulasGrasp	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	critical,damage-source,effect,flags,timing	chaos,physical		gem-record
+Claw Stab	Metadata/Items/Gem/SkillGemPlayerDefaultClaw	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Claw Stab	Metadata/Items/Gem/SkillGemPlayerDefaultClawClaw	active	1	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,flags,timing			innate-default
+Cloak of Darkness	Metadata/Items/Gems/SkillGemCloakOfDarkness	active	1	0	0	other		actor			gem-record
+Cluster Grenade	Metadata/Items/Gem/SkillGemClusterGrenade	active	2	0	0	Area,Cooldown,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Cluster Trap	Metadata/Items/Gems/SkillGemClusterTrap	active	3	0	0	Area,Cooldown,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,delivery,flags,timing			gem-record
+Cobra Lash	Metadata/Items/Gems/SkillGemCobraLash	active	1	1	1	Projectile,attack	hit-flag,weapon-scaling	damage-source			gem-record
+Coiling Bolts	Metadata/Items/Gems/SkillGemCoilingBolts	active	2	0	0	Projectile,spell	hit-flag,spell-base	delivery,effect,timing	chaos,physical		gem-record
+Combat Frenzy	Metadata/Items/Gem/SkillGemCombatFrenzy	active	1	0	0	other		actor			gem-record
+Comet	Metadata/Items/Gems/SkillGemComet	active	2	2	2	Area,spell	hit-flag,spell-base		cold,fire		gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown1	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown2	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown3	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown4	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown5	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown6	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown7	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown8	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/ReservationSkillGemUnknown9	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown1	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown10	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown11	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown12	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown13	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown14	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown15	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown16	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown17	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown18	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown19	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown2	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown20	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown21	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown22	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown23	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown24	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown25	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown26	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown27	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown3	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown4	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown5	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown6	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown7	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown8	active	1	0	0	other		actor			gem-record
+Coming Soon	Metadata/Items/Gems/SkillGemUnknown9	active	1	0	0	other		actor			gem-record
+Companion: {0}	Metadata/Items/Gems/SkillGemSummonBeast	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Concussive Trap	Metadata/Items/Gems/SkillGemConcussiveTrap	active	4	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing		physical->cold,physical->fire	gem-record
+Conductive Runes	Metadata/Items/Gems/SkillGemAscendancyConductiveRunes	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Conductive Runes	Metadata/Items/Gems/SkillGemConductiveRunes	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Conductivity	Metadata/Items/Gems/SkillGemConductivity	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Conduit	Metadata/Items/Gem/SkillGemTrapConduit	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,flags,timing		physical->lightning	gem-record
+Conduit of the Stormy Seas	Metadata/Items/Gems/SkillGemBrinerotConduit	active	5	0	0	Area,Cooldown,Duration,InbuiltTrigger,Projectile,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing		physical->lightning	gem-record
+Consecrate	Metadata/items/Gems/SkillGemStaffConsecrate	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,effect,timing			gem-record
+Contagion	Metadata/Items/Gems/SkillGemContagion	active	1	0	0	Area,Duration,spell	damage-over-time	actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Contingency Plan	Metadata/Items/Gems/SkillGemContingencyPlan	active	1	0	0	Cooldown,Duration,other		actor			gem-record
+Convalescence	Metadata/Items/Gem/SkillGemConvalescence	active	2	0	0	Cooldown,Duration,other,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Covenant of Beidat	Metadata/Items/Gem/SkillGemAscendancyCovenantOfBeidat	active	1	0	0	Area,Cooldown,Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Covenant of Ghorr	Metadata/Items/Gem/SkillGemAscendancyCovenantOfGhorr	active	1	0	0	Area,Cooldown,Duration,Minion,spell	damage-over-time,other-actor-or-delivery	actor,critical,damage-source,effect,flags,timing			gem-record
+Covenant of K'Tash	Metadata/Items/Gem/SkillGemAscendancyCovenantOfKtash	active	1	0	0	Area,Cooldown,Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Crackling Palm	Metadata/Items/Gems/SkillGemCracklingPalm	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing			gem-record
+Crater	Metadata/Items/Gems/SkillGemTriggeredCraterFromEnduranceCharge	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	flags,timing		physical->fire	gem-record
+Cross Slash	Metadata/Items/Gem/SkillGemWolfCrossSlash	active	2	0	0	Area,Cooldown,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Crossbow Shot	Metadata/Items/Gem/SkillGemPlayerDefaultCrossbow	active	2	1	0	Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing			innate-default
+Crushing Earth	Metadata/Items/Gems/SkillGemCrushingEarth	active	1	0	0	Area,Channel,Duration,Projectile,spell	hit-flag,spell-base	delivery,effect,flags,timing	physical		gem-record
+Crushing Fear	Metadata/Items/Gems/SkillGemCrushingFear	active	2	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,other,timing		physical->chaos	gem-record
+Cull The Weak	Metadata/Items/Gem/SkillGemCullTheWeak	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,other,timing			gem-record
+Curse on Block	Metadata/Items/Gems/SkillGemCastCurseOnBlock	spirit	2	0	0	other		actor,reservation			gem-record
+Curtain Call	Metadata/Items/Gems/SkillGemCurtainCall	active	1	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Cyclone	Metadata/Items/Gem/SkillGemCyclone	active	3	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Dagger Stab	Metadata/Items/Gem/SkillGemPlayerDefaultDagger	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Dagger Stab	Metadata/Items/Gem/SkillGemPlayerDefaultDaggerDagger	active	1	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			innate-default
+Dancing Mirages	Metadata/Items/Gem/SkillGemDancingMirages	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,reservation,timing			gem-record
+Dark Effigy	Metadata/Items/Gem/SkillGemDarkEffigy	active	2	0	0	Area,Duration,Projectile,other,spell	hit-flag,spell-base	actor,flags,timing	chaos		gem-record
+Dark Pact	Metadata/Items/Gems/SkillGemDarkPact	active	1	0	0	Area,Minion,spell	hit-flag,other-actor-or-delivery,spell-base	effect,flags,timing	chaos		gem-record
+Dart Traps	Metadata/Items/Gems/SkillGemAscendancyDartTraps	active	1	0	0	Cooldown,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	delivery,flags,timing			gem-record
+Dead Ringer	Metadata/Items/Gems/SkillGemDeadRinger	spirit	2	0	0	Minion,other	other-actor-or-delivery	actor,reservation			gem-record
+Decompose	Metadata/Items/Gems/SkillGemCorpseCloud	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	critical,damage-source,effect,flags,timing	fire		gem-record
+Decompose	Metadata/Items/Gems/SkillGemCorpsewadeCorpseCloud	active	2	0	0	Area,Duration,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	critical,damage-source,effect,flags,timing	fire		gem-record
+Defiance Banner	Metadata/Items/Gem/SkillGemDefianceBanner	active	2	0	0	Area,Duration,other		actor			gem-record
+Demon Form	Metadata/Items/Gem/SkillGemAscendancyDemonForm	active	1	0	0	Cooldown,other		actor			gem-record
+Demon Magus	Metadata/Items/Gems/SkillGemDemonMagus	spirit	2	0	0	Minion,other	other-actor-or-delivery	actor,reservation			gem-record
+Despair	Metadata/Items/Gems/SkillGemDespair	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Detonate	Metadata/Items/Gems/SkillGemDetonate	active	1	0	0	other		actor			gem-record
+Detonate Dead	Metadata/Items/Gems/SkillGemDetonateDead	active	1	0	0	Area,spell	hit-flag,spell-base	effect,flags,timing	fire		gem-record
+Detonate Living	Metadata/Items/Gems/SkillGemDetonateLiving	active	2	1	0	Area,spell	hit-flag,spell-base	critical,delivery,effect,timing	physical		gem-record
+Detonate Minion	Metadata/Items/Gem/SkillGemDetonateMinion	active	1	0	0	Area,Cooldown,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Detonating Arrow	Metadata/Items/Gem/SkillGemDetonatingArrow	active	2	0	0	Area,Channel,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Devour	Metadata/Items/Gem/SkillGemWyvernDevour	active	1	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Discipline	Metadata/Items/Gems/SkillGemDiscipline	active	1	0	0	other		actor			gem-record
+Disengage	Metadata/Items/Gems/SkillGemDisengage	active	2	0	0	Area,Cooldown,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Dominate	Metadata/Items/Gems/SkillGemDominate	active	2	0	0	Area,Duration,InbuiltTrigger,Minion,Triggered,other,spell	other-actor-or-delivery	actor,critical,damage-source,delivery,timing			gem-record
+Dread Banner	Metadata/Items/Gem/SkillGemDreadBanner	active	2	0	0	Area,Duration,other		actor			gem-record
+Dreamer's Path	Metadata/Items/Gems/SkillGemChayulaCloneBodySwap	active	1	0	0	Area,Cooldown,spell	hit-flag,spell-base	critical,flags,timing	chaos		gem-record
+Duplicity	Metadata/Items/Gems/SkillGemDuplicity	active	2	0	0	Area,Channel,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing			gem-record
+Earthquake	Metadata/Items/Gems/SkillGemEarthquake	active	2	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Earthrend	Metadata/Items/Gems/SkillGemEarthrend	active	4	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Earthshatter	Metadata/Items/Gems/SkillGemEarthshatter	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Echoing Strikes	Metadata/Items/Gems/SkillGemEchoingStrikes	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Eclipse	Metadata/Items/Gems/SkillGemEclipse	active	1	0	0	spell		actor,critical,damage-source,delivery,effect,flags			gem-record
+Electrocuting Arrow	Metadata/Items/Gem/SkillGemElectrocutingArrow	active	1	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->lightning	gem-record
+Electrocution Trap	Metadata/Items/Gems/SkillGemElectrocutionTrap	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,flags,timing		physical->lightning	gem-record
+Elemental Conflux	Metadata/Items/Gem/SkillGemElementalConflux	active	1	0	0	Duration,other		actor			gem-record
+Elemental Discharge	Metadata/Items/Gems/SkillGemTriggeredElementalDischargeOnConsumeIgnite	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	effect,flags,timing	cold,fire,lightning		gem-record
+Elemental Expression	Metadata/Items/Gem/SkillGemAscendancyElementalExpression	active	4	0	0	Area,Cooldown,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold,physical->fire,physical->lightning	gem-record
+Elemental Invocation	Metadata/Items/Gem/SkillGemElementalInvocation	spirit	2	0	0	Cooldown,other		actor,reservation			gem-record
+Elemental Siphon	Metadata/Items/Gem/SkillGemElementalSiphon	active	4	0	0	Cooldown,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,timing			gem-record
+Elemental Storm	Metadata/Items/Gem/SkillGemAscendancyElementalStorm	active	4	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	critical,damage-source,effect,flags,timing	cold,fire,lightning		gem-record
+Elemental Sundering	Metadata/Items/Gem/SkillGemElementalSundering	active	4	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold,physical->fire,physical->lightning	gem-record
+Elemental Surge	Metadata/Items/Gem/SkillGemAscendancyInfuseWeapon	active	3	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold,physical->fire,physical->lightning	gem-record
+Elemental Weakness	Metadata/Items/Gem/SkillGemElementalWeakness	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Ember Fusillade	Metadata/Items/Gem/SkillGemUniqueDuskVigilTriggeredBlazingCluster	active	3	0	0	Area,Duration,InbuiltTrigger,Projectile,Triggered,spell	hit-flag,spell-base	effect,flags,timing	fire,lightning		gem-record
+Ember Fusillade	Metadata/Items/Gems/SkillGemEmberFusillade	active	3	0	0	Area,Duration,Projectile,spell	hit-flag,spell-base	damage-source,delivery,effect,timing	fire,lightning		gem-record
+Emergency Reload	Metadata/Items/Gem/SkillGemEmergencyReload	active	1	0	0	Cooldown,other		actor			gem-record
+Empower Medallion	Metadata/Items/Gems/SkillGemEmpoweredMedallion	active	1	0	0	Channel,Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Encase in Jade	Metadata/Items/Gem/SkillGemAscendancyEncasedInJade	active	1	0	0	Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Enduring Legacy	Metadata/Items/Gems/SkillGemEnduringLegacyReservation	spirit	2	0	0	other		actor,reservation			gem-record
+Enervating Nova	Metadata/Items/Gems/SkillGemEnervatingNova	active	1	0	0	Area,Duration,spell	hit-flag,spell-base	effect,timing	lightning		gem-record
+Enfeeble	Metadata/Items/Gems/SkillGemEnfeeble	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Engage	Metadata/Items/Gems/SkillGemEngage	active	2	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Engulf in Darkness	Metadata/Items/Gem/SkillGemEngulfInDarknessFromHitWithChaosSkills	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	flags,timing			gem-record
+Entangle	Metadata/Items/Gem/SkillGemEntangle	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	physical		gem-record
+Escape Shot	Metadata/Items/Gems/SkillGemEscapeShot	active	2	0	0	Area,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	flags,timing		physical->cold	gem-record
+Essence Drain	Metadata/Items/Gems/SkillGemEssenceDrain	active	2	1	0	Duration,Projectile,spell	damage-over-time,hit-flag,spell-base	damage-source,delivery,effect,timing	chaos		gem-record
+Eternal March	Metadata/Items/Gems/SkillGemEternalMarch	active	1	0	0	Cooldown,Minion,spell	other-actor-or-delivery	actor,critical,damage-source,effect,flags,timing			gem-record
+Eternal Rage	Metadata/Items/Gems/SkillGemEternalRage	active	1	0	0	other		actor			gem-record
+Eternal Screams	Metadata/Items/Gems/SkillGemEternalScreams	active	1	0	0	Duration,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	effect,flags,timing	physical		gem-record
+Ethereal Knives	Metadata/Items/Gems/SkillGemEtherealKnives	active	2	0	0	Projectile,attack	hit-flag,weapon-scaling	delivery,effect,timing			gem-record
+Eviscerate	Metadata/Items/Gems/SkillGemEviscerate	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Explosive Concoction	Metadata/Items/Gem/SkillGemAscendancyExplosiveConcoction	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,timing			gem-record
+Explosive Grenade	Metadata/Items/Gem/SkillGemExplosiveGrenade	active	1	0	0	Area,Cooldown,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Explosive Shot	Metadata/Items/Gem/SkillGemExplosiveShot	active	4	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->fire	gem-record
+Explosive Spear	Metadata/Items/Gem/SkillGemExplosiveSpear	active	3	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Explosive Transmutation	Metadata/Items/Gems/SkillGemExplosiveTransmutation	active	6	0	0	Area,Cooldown,InbuiltTrigger,Triggered,other,spell	hit-flag,spell-base	actor,critical,flags,timing	chaos,cold,fire,lightning,physical		gem-record
+Exsanguinate	Metadata/Items/Gems/SkillGemExsanguinate	active	1	0	0	spell	hit-flag,spell-base	effect,timing	physical		gem-record
+Eye of Winter	Metadata/Items/Gems/SkillGemEyeOfWinter	active	1	0	0	Projectile,spell	hit-flag,spell-base	delivery,effect,timing	cold		gem-record
+Ezomyte Standard	Metadata/Items/Gems/SkillGemCulturalBannerEzomyte	spirit	2	0	0	Area,other		actor,reservation			gem-record
+Falling Thunder	Metadata/Items/Gems/SkillGemFallingThunder	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,timing		physical->lightning	gem-record
+Fangs of Agnar	Metadata/Items/Gems/SkillGemFangsOfAgnar	active	3	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->cold	gem-record
+Fangs of Frost	Metadata/Items/Gem/SkillGemFangsOfFrost	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	flags,timing		physical->cold	gem-record
+Feast of Flesh	Metadata/Items/Gem/SkillGemFeastOfFlesh	active	1	0	0	Area,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Feasting Blade	Metadata/Items/Gems/SkillGemBloodHarvestReservation	active	1	0	0	Duration,other		actor			gem-record
+Feral Invocation	Metadata/Items/Gem/SkillGemFeralInvocation	spirit	2	0	0	Cooldown,other		actor,reservation			gem-record
+Ferocious Roar	Metadata/Items/Gems/SkillGemFerociousRoar	spirit	2	0	0	Area,Cooldown,other		actor,reservation			gem-record
+Fervent Cry	Metadata/Items/Gem/SkillGemAscendancyCommandSquireWarcry	active	1	0	0	other		actor			gem-record
+Fire Spell on Hit	Metadata/Items/Gem/SkillGemAscendancyFireSpellOnHit	spirit	2	0	0	other		actor,reservation			gem-record
+Fire Trap	Metadata/Items/Gems/SkillGemFireTrap	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,flags,timing		physical->fire	gem-record
+Fireball	Metadata/Items/Gem/SkillGemFireball	active	3	3	0	Area,Projectile,spell	hit-flag,spell-base	timing	fire		gem-record
+Firebolt	Metadata/Items/Gems/SkillGemFirebolt	active	2	2	1	Area,Projectile,spell	hit-flag,spell-base	timing	fire		gem-record
+Firestorm	Metadata/Items/Gems/SkillGemFirestorm	active	3	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	cold,fire,lightning		gem-record
+Flail Strike	Metadata/Items/Gem/SkillGemPlayerDefaultFlail	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Flame Breath	Metadata/Items/Gem/SkillGemWyvernFlameBreath	active	1	0	0	Area,Channel,Cooldown,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Flame Wall	Metadata/Items/Gems/SkillGemFlameWall	active	3	0	0	Area,Duration,spell	damage-over-time,hit-flag,spell-base	damage-source,delivery,effect,flags,timing	fire		gem-record
+Flameblast	Metadata/Items/Gems/SkillGemFlameblast	active	1	0	0	Area,Channel,spell	hit-flag,spell-base	delivery,effect,flags,timing	fire		gem-record
+Flamewalker	Metadata/Items/Gems/SkillGemFlamewalker	active	1	0	0	Area,other	hit-flag	actor			gem-record
+Flammability	Metadata/Items/Gems/SkillGemFlammability	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Flash Grenade	Metadata/Items/Gem/SkillGemFlashGrenade	active	1	0	0	Area,Cooldown,Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing			gem-record
+Flesh Chunks	Metadata/Items/Gems/SkillGemTriggeredFleshChunksOnKill	active	1	0	0	Area,Cooldown,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Flicker Strike	Metadata/Items/Gems/SkillGemFlickerStrike	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Forge Hammer	Metadata/Items/Gem/SkillGemForgeHammer	active	3	0	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Forge of the Molten One	Metadata/Items/Gem/SkillGemAscendancyRedbladeForge	active	4	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing		physical->fire	gem-record
+Fortifying Cry	Metadata/Items/Gem/SkillGemFortifyingCry	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,shield-physical,weapon-scaling	actor,effect,flags,timing	physical		gem-record
+Fragmentation Rounds	Metadata/Items/Gem/SkillGemFragmentationRounds	active	3	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold	gem-record
+Fragments Of The Past	Metadata/Items/Gems/SkillGemAscendancyFragmentsOfThePast	active	2	0	0	Area,Duration,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing		physical->cold	gem-record
+Fragments Of The Past	Metadata/Items/Gems/SkillGemFragmentsOfThePast	active	2	0	0	Area,Duration,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing		physical->cold	gem-record
+Freezing Mark	Metadata/Items/Gem/SkillGemFreezingMark	active	1	0	0	Cooldown,Duration,other		actor			gem-record
+Freezing Salvo	Metadata/Items/Gem/SkillGemFreezingSalvo	active	1	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing		physical->cold	gem-record
+Freezing Shards	Metadata/Items/Gems/SkillGemFreezingShards	active	1	1	0	Projectile,spell	hit-flag,spell-base	timing	cold		gem-record
+Freezing Trap	Metadata/Items/Gems/SkillGemFreezingTrap	active	4	0	0	Area,Cooldown,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing		physical->cold	gem-record
+Frost Bomb	Metadata/Items/Gems/SkillGemFrostBomb	active	1	0	0	Area,Cooldown,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	cold		gem-record
+Frost Darts	Metadata/Items/Gem/SkillGemFrostDarts	active	3	3	0	Area,Projectile,spell	hit-flag,spell-base	delivery,timing	cold		gem-record
+Frost Wall	Metadata/Items/Gems/SkillGemFrostWall	active	2	0	0	Area,Cooldown,Duration,spell	hit-flag,spell-base	critical,effect,flags,timing	cold,lightning		gem-record
+Frostbolt	Metadata/Items/Gems/SkillGemFrostbolt	active	2	2	0	Area,Projectile,spell	hit-flag,spell-base	timing	cold		gem-record
+Frostflame	Metadata/Items/Gems/SkillGemBlueflameBracersFrostflame	active	2	0	0	Duration,InbuiltTrigger,Triggered,other,spell	hit-flag,spell-base	actor,flags,timing	cold		gem-record
+Frostflame Nova	Metadata/Items/Gems/SkillGemFrostflameNova	active	2	0	0	Area,spell	hit-flag,spell-base	critical,damage-source,effect,timing	cold		gem-record
+Frozen Locus	Metadata/Items/Gem/SkillGemFrozenLocus	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold	gem-record
+Fulminating Concoction	Metadata/Items/Gem/SkillGemAscendancyFulminatingConcoction	active	1	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	effect,timing			gem-record
+Fulmination	Metadata/Items/Gem/SkillGemFulmination	active	1	0	0	other	hit-flag	actor			gem-record
+Fungal Terrain	Metadata/Items/Gems/SkillGemFungalTerrain	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	critical,damage-source,delivery,effect,flags,timing	physical		gem-record
+Furious Slam	Metadata/Items/Gems/SkillGemFuriousSlam	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Fury of the Mountain	Metadata/Items/Gem/SkillGemBearFuryOfTheMountain	active	1	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Future-Past	Metadata/Items/Gems/SkillGemFuturePast	active	1	0	0	Duration,other		actor			gem-record
+Galvanic Field	Metadata/Items/Gems/SkillGemGalvanicField	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	critical,damage-source,delivery,effect,flags,timing	lightning		gem-record
+Galvanic Rounds	Metadata/Items/Gem/SkillGemShockburstRounds	active	3	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Gas Arrow	Metadata/Items/Gem/SkillGemGasArrow	active	3	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Gas Grenade	Metadata/Items/Gem/SkillGemGasGrenade	active	3	0	0	Area,Cooldown,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->fire	gem-record
+Gathering Storm	Metadata/Items/Gem/SkillGemGatheringStorm	active	4	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	effect,timing		physical->lightning	gem-record
+Gelid Palm	Metadata/Items/Gems/SkillGemGelidPalm	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing			gem-record
+Gemini Surge	Metadata/Items/Gem/SkillGemGeminiSurge	active	2	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold,physical->fire	gem-record
+Geyser	Metadata/Items/Gem/SkillGemGeyser	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	delivery,effect,flags,timing	cold		gem-record
+Ghost Dance	Metadata/Items/Gems/SkillGemGhostDance	active	1	0	0	other		actor			gem-record
+Glacial Bolt	Metadata/Items/Gem/SkillGemGlacialBolt	active	3	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold	gem-record
+Glacial Cascade	Metadata/Items/Gems/SkillGemGlacialCascade	active	2	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->cold	gem-record
+Glacial Lance	Metadata/Items/Gems/SkillGemGlacialLance	active	2	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	delivery,flags,timing		physical->cold	gem-record
+Gladiator's Prowess	Metadata/Items/Gems/SkillGemGladiatorsProwess	active	4	0	0	Area,Channel,Duration,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Graven Stakes	Metadata/Items/Gem/SkillGemGravenStakes	active	3	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Grenade	Metadata/Items/Gem/SkillGemPlayerDefaultGrenadeLauncher	active	1	0	0	Area,Cooldown,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing			innate-default
+Grim Bargain	Metadata/Items/Gems/SkillGemGrimBargain	active	1	0	0	other		actor			gem-record
+Grim Feast	Metadata/Items/Gem/SkillGemGrimFeast	active	2	0	0	Cooldown,Minion,other,spell	other-actor-or-delivery	actor,critical,damage-source,flags,timing			gem-record
+Grim Pillars	Metadata/Items/Gems/SkillGemGrimPillars	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	critical,effect,flags,timing	cold		gem-record
+Guillotine	Metadata/Items/Gem/SkillGemGuillotineDrop	active	1	0	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	effect,other,timing			gem-record
+Haemorrhage	Metadata/Items/Gems/SkillGemHaemorrhage	active	3	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Hailstorm Rounds	Metadata/Items/Gem/SkillGemHailstormRounds	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold	gem-record
+Hammer of the Gods	Metadata/Items/Gem/SkillGemHammerOfTheGods	active	1	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Hand of Chayula	Metadata/Items/Gem/SkillGemHandOfChayula	spirit	2	0	0	Area,attack,other	hit-flag,weapon-scaling	actor,flags,reservation,timing		physical->chaos	gem-record
+Harbinger of Madness	Metadata/Items/Gems/SkillGemHarbingerOfMadness	active	1	0	0	Area,other	hit-flag	actor			gem-record
+Heart of Ice	Metadata/Items/Gem/SkillGemHeartOfIce	active	1	0	0	spell	spell-base	actor,critical,effect,reservation,timing	cold		gem-record
+Herald of Ash	Metadata/Items/Gems/SkillGemHeraldOfAsh	active	2	0	0	Area,attack	hit-flag	damage-source,effect,reservation,timing			gem-record
+Herald of Ash	Metadata/Items/Gems/UniqueSkillGemHeraldOfAsh	active	2	0	0	Area,attack	hit-flag	damage-source,effect,reservation,timing			gem-record
+Herald of Blood	Metadata/Items/Gem/SkillGemHeraldOfBlood	active	2	0	0	Area,attack	hit-flag	damage-source,effect,reservation,timing			gem-record
+Herald of Chayula	Metadata/Items/Gem/SkillGemHeraldOfChayula	active	3	0	0	Area,attack	hit-flag	actor,damage-source,effect,flags,reservation,timing			gem-record
+Herald of Ice	Metadata/Items/Gems/SkillGemHeraldOfIce	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing		physical->cold	gem-record
+Herald of Ice	Metadata/Items/Gems/UniqueSkillGemHeraldOfIce	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing		physical->cold	gem-record
+Herald of Plague	Metadata/Items/Gem/SkillGemHeraldOfPlague	active	1	0	0	other		actor			gem-record
+Herald of the Royal Queen	Metadata/Items/Gems/SkillGemUniqueAtziriHerald	active	2	0	0	Area,attack	hit-flag	damage-source,effect,reservation,timing			gem-record
+Herald of Thunder	Metadata/Items/Gems/SkillGemHeraldOfThunder	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing		physical->lightning	gem-record
+Herald of Thunder	Metadata/Items/Gems/UniqueSkillGemHeraldOfThunder	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing		physical->lightning	gem-record
+Hexblast	Metadata/Items/Gems/SkillGemHexblast	active	1	0	0	Area,spell	hit-flag,spell-base	effect,timing	chaos		gem-record
+High Velocity Rounds	Metadata/Items/Gem/SkillGemHighVelocityRounds	active	3	0	0	Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing			gem-record
+His Dark Horizon	Metadata/Items/Gems/SkillGemDarkTempest	active	3	0	0	Area,Cooldown,spell	spell-base	actor,critical,damage-source,effect,flags,timing	cold		gem-record
+His Foul Emergence	Metadata/Items/Gems/SkillGemHisFoulEmergence	active	1	1	0	Area,Cooldown,Duration,spell	hit-flag,spell-base	timing	chaos,physical		gem-record
+His Grave Command	Metadata/Items/Gems/SkillGemGraveCommand	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+His Scattering Calamity	Metadata/Items/Gems/SkillGemScatteringCalamity	active	2	0	0	Area,Duration,Projectile,spell	hit-flag,spell-base	delivery,effect,timing	lightning		gem-record
+His Vile Intrusion	Metadata/Items/Gems/SkillGemVileDisruption	active	1	1	0	Area,Duration,spell	hit-flag,spell-base	delivery,timing	physical		gem-record
+His Winnowing Flame	Metadata/Items/Gems/SkillGemHisWinnowingFlame	active	2	0	0	Area,InbuiltTrigger,Triggered,other,spell	hit-flag,spell-base	actor,delivery,flags,other,timing	fire		gem-record
+Hollow Focus	Metadata/Items/Gem/SkillGemAscendancyHollowFocus	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing			gem-record
+Hollow Form	Metadata/Items/Gem/SkillGemAscendancyHollowForm	spirit	2	0	0	Channel,attack,other		actor,damage-source,effect,flags,reservation,timing			gem-record
+Hollow Resonance	Metadata/Items/Gem/SkillGemAscendancyHollowResonance	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	flags,timing			gem-record
+Hollow Shell	Metadata/Items/Gems/SkillGemHollowShell	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Holyflame Link	Metadata/Items/Gem/SkillGemHolyflameLink	active	1	0	0	Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Honourbound Blade	Metadata/Items/Gems/SkillGemHonourboundBlade	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,flags,timing			gem-record
+Hydra Familiar	Metadata/Items/Gem/SkillGemHydra	spirit	2	0	0	Minion,other	other-actor-or-delivery	actor,reservation			gem-record
+Hypothermia	Metadata/Items/Gems/SkillGemHypothermia	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Ice Fragments	Metadata/Items/Gem/SkillGemIceFragments	active	1	0	0	Area,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	damage-source,flags,timing		physical->cold	gem-record
+Ice Fragments	Metadata/Items/Gems/SkillGemTriggeredIceFragmentsOnHit	active	1	0	0	Area,Cooldown,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->cold	gem-record
+Ice Nova	Metadata/Items/Gems/SkillGemIceNova	active	3	3	1	Area,Duration,spell	hit-flag,spell-base	timing	cold		gem-record
+Ice Shards	Metadata/Items/Gem/SkillGemIceShards	active	3	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold	gem-record
+Ice Shot	Metadata/Items/Gem/SkillGemIceShot	active	2	0	0	Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing		physical->cold	gem-record
+Ice Strike	Metadata/Items/Gems/SkillGemIceStrike	active	2	0	0	Area,attack	hit-flag,weapon-scaling	flags,timing		physical->cold	gem-record
+Ice-Tipped Arrows	Metadata/Items/Gem/SkillGemIceTippedArrows	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Projectile,Triggered,attack,spell	hit-flag,weapon-scaling	actor,critical,damage-source,effect,flags,timing		physical->cold	gem-record
+Icestorm	Metadata/Items/Gem/SkillGemIcestorm	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	cold		gem-record
+Idle Hands	Metadata/Items/Gem/SkillGemIdleHands	active	1	0	0	other		actor			gem-record
+Impaling Blade	Metadata/Items/Gems/SkillGemTriggeredImpalingBladeOnStun	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Impurity	Metadata/Items/Gems/SkillGemImpurity	active	1	0	0	other		actor			gem-record
+Incendiary Shot	Metadata/Items/Gem/SkillGemIncendiaryShot	active	3	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing		physical->fire	gem-record
+Incinerate	Metadata/Items/Gems/SkillGemIncinerate	active	2	0	0	Area,Channel,Duration,spell	damage-over-time,hit-flag,spell-base	delivery,effect,flags,timing	fire		gem-record
+Inevitable Agony	Metadata/Items/Gem/SkillGemAscendancyInevitableAgony	active	1	0	0	Area,Cooldown,Duration,spell		actor,critical,damage-source,effect,timing			gem-record
+Infernal Cry	Metadata/Items/Gems/SkillGemInfernalCry	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing		physical->fire	gem-record
+Infernal Step	Metadata/Items/Gems/SkillGemInfernalStep	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,timing			gem-record
+Intimidate	Metadata/Items/Gems/SkillGemIntimidate	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,flags,timing			gem-record
+Into the Breach	Metadata/Items/Gem/SkillGemAscendancyIntoTheBreach	active	1	0	0	other		actor			gem-record
+Into The Shadows	Metadata/Items/Gems/SkillGemAscendancyIntoTheShadows	active	1	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Iron Ward	Metadata/Items/Gem/SkillGemIronWard	active	2	0	0	Area,other	hit-flag	actor			gem-record
+Izaro's Prototype	Metadata/Items/Gems/SkillGemIzarosPrototype	active	2	0	0	Area,Duration,other		actor			gem-record
+Jagged Edge	Metadata/Items/Gems/SkillGemJaggedEdge	active	1	0	0	Duration,other		actor			gem-record
+Kalguuran Standard	Metadata/Items/Gems/SkillGemCulturalBannerKalguur	spirit	3	0	0	Area,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,delivery,effect,flags,reservation,timing		physical->lightning	gem-record
+Karui Standard	Metadata/Items/Gems/SkillGemCulturalBannerKarui	spirit	2	0	0	Area,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,flags,reservation,timing			gem-record
+Keeper of the Flame	Metadata/Items/Gems/SkillGemChayulaClone	spirit	2	0	0	Minion,other	other-actor-or-delivery	actor,reservation			gem-record
+Kelari, the Tainted Sands	Metadata/Items/Gem/SkillGemAscendancySummonSandDjinn	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Kelari's Deception	Metadata/Items/Gem/SkillGemAscendancyCommandSandExplodeTeleport	active	1	0	0	other		actor			gem-record
+Kelari's Judgement	Metadata/Items/Gem/SkillGemAscendancyCommandSandDaggerSlam	active	1	0	0	Channel,other		actor			gem-record
+Kelari's Malediction	Metadata/Items/Gem/SkillGemAscendancyCorpseBeetles	active	2	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Killing Palm	Metadata/Items/Gems/SkillGemKillingPalm	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,other,timing			gem-record
+Kinetic Overload	Metadata/Items/Gems/SkillGemKineticOverload	active	1	0	0	Area,Channel,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Leap Slam	Metadata/Items/Gems/SkillGemLeapSlam	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Leylines	Metadata/Items/Gem/SkillGemAscendancyLeylines	active	1	0	0	Area,other		actor			gem-record
+Leylines	Metadata/Items/Gems/SkillGemLeylines	active	1	0	0	Area,other		actor			gem-record
+Liberator's Chariot	Metadata/Items/Gem/SkillGemMountedCharge	active	3	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Life Remnants	Metadata/Items/Gem/SkillGemAscendancyLifeRemnants	active	1	0	0	other		actor			gem-record
+Lightless Stalker	Metadata/Items/Gem/SkillGemLightlessStalker	active	2	0	0	Duration,InbuiltTrigger,Minion,Triggered,other,spell	other-actor-or-delivery	actor,critical,damage-source,effect,reservation,timing			gem-record
+Lightning Arrow	Metadata/Items/Gems/SkillGemLightningArrow	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Lightning Bolt	Metadata/Items/Gem/SkillGemUniqueBreachLightningBolt	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	flags,timing	lightning		gem-record
+Lightning Bolt	Metadata/Items/Gems/SkillGemLightningBolt	active	1	1	0	Area,spell	hit-flag,spell-base	timing	lightning		gem-record
+Lightning Conduit	Metadata/Items/Gems/SkillGemLightningConduit	active	1	0	0	Area,spell	hit-flag,spell-base	effect,timing	lightning		gem-record
+Lightning Rod	Metadata/Items/Gem/SkillGemLightningRod	active	1	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Lightning Spear	Metadata/Items/Gems/SkillGemLightningSpear	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing		physical->lightning	gem-record
+Lightning Warp	Metadata/Items/Gems/SkillGemLightningWarp	active	1	1	0	Area,Duration,spell	hit-flag,spell-base	delivery,timing	lightning		gem-record
+Lingering Illusion	Metadata/Items/Gems/SkillGemLingeringIllusion	active	2	0	0	Duration,other		actor			gem-record
+Living Bomb	Metadata/Items/Gem/SkillGemLivingBombPlayer	active	1	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	fire		gem-record
+Lunar Assault	Metadata/Items/Gem/SkillGemLunarAssault	active	1	0	0	Area,attack	hit-flag,weapon-scaling	flags,timing		physical->cold	gem-record
+Lunar Blessing	Metadata/Items/Gem/SkillGemWolfLunarBlessing	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing		physical->cold	gem-record
+Mace Strike	Metadata/Items/Gem/SkillGemPlayerDefault1HMace	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Mace Strike	Metadata/Items/Gem/SkillGemPlayerDefault2HMace	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Mace Strike	Metadata/Items/Gem/SkillGemPlayerDefaultMaceMace	active	1	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,flags,timing			innate-default
+Magma Barrier	Metadata/Items/Gem/SkillGemMagmaBarrier	active	2	0	0	Area,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Magnetic Salvo	Metadata/Items/Gem/SkillGemMagneticSalvo	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	delivery,flags,timing		physical->lightning	gem-record
+Malice	Metadata/Items/Gem/SkillGemMalice	active	1	0	0	Duration,other		actor			gem-record
+Maligaro's Extraction	Metadata/Items/Gems/SkillGemMaligarosPerfection	active	2	0	0	Area,Channel,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Mana Battery	Metadata/Items/Gems/SkillGemEternalManaTempest	active	1	0	0	Cooldown,InbuiltTrigger,Triggered,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Mana Drain	Metadata/Items/Gem/SkillGemManaDrain	active	1	0	0	spell		actor,critical,damage-source,effect			gem-record
+Mana Remnants	Metadata/Items/Gem/SkillGemManaRemnants	active	1	0	0	other		actor			gem-record
+Mana Tempest	Metadata/Items/Gems/SkillGemManaTempest	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Manifest Weapon	Metadata/Items/Gem/SkillGemAscendancyManifestWeapon	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Mantra of Destruction	Metadata/Items/Gem/SkillGemMantraOfDestruction	active	1	0	0	spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Maraketh Standard	Metadata/Items/Gems/SkillGemCulturalBannerMaraketh	spirit	2	0	0	Area,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,effect,flags,reservation,timing			gem-record
+Maul	Metadata/Items/Gems/SkillGemBearMaul	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Meditate	Metadata/Items/Gem/SkillGemAscendancyMeditate	active	1	0	0	Channel,Cooldown,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Midnight Zenith	Metadata/Items/Gems/SkillGemMidnightStar	active	2	0	0	Area,Duration,other	hit-flag	actor			gem-record
+Mirage Deadeye	Metadata/Items/Gem/SkillGemAscendancyMirageDeadeye	spirit	3	0	0	Cooldown,Duration,other		actor,reservation			gem-record
+Mirror of Refraction	Metadata/Items/Gems/SkillGemMirrorOfRefraction	active	1	0	0	Duration,other		actor			gem-record
+Mist Raven	Metadata/Items/Gems/SkillGemMistRaven	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Molten Blast	Metadata/Items/Gem/SkillGemMoltenBlast	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	delivery,timing		physical->fire	gem-record
+Molten Crash	Metadata/Items/Gems/SkillGemMoltenCrash	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Molten Forge	Metadata/Items/Gem/SkillGemMoltenForge	active	3	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->fire	gem-record
+Molten Shower	Metadata/Items/Gems/SkillGemMoltenShower	active	1	0	0	Area,Cooldown,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	flags,timing		physical->fire	gem-record
+Moment of Vulnerability	Metadata/Items/Gem/SkillGemAscendancyMomentOfVulnerability	active	1	0	0	Area,Cooldown,spell	hit-flag,spell-base	critical,delivery,effect,timing	physical		gem-record
+Moonbeams	Metadata/Items/Gems/SkillGemTriggeredMoonbeamFromPowerCharge	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	flags,timing		physical->cold	gem-record
+Mortar Cannon	Metadata/Items/Gem/SkillGemMortarCannon	spirit	2	0	0	Cooldown,Duration,other		actor,reservation			gem-record
+Mountain's Wake	Metadata/Items/Gems/SkillGemMountainsWake	active	1	0	0	Area,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Navira, the Last Mirage	Metadata/Items/Gem/SkillGemAscendancySummonWaterDjinn	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Navira's Fracturing	Metadata/Items/Gem/SkillGemAscendancyCommandWaterDjinnGroundBurst	active	1	0	0	other		actor			gem-record
+Navira's Oasis	Metadata/Items/Gem/SkillGemAscendancyCommandWaterDjinnOasis	active	1	0	0	other		actor			gem-record
+Navira's Well	Metadata/Items/Gem/SkillGemAscendancyCommandWaterDjinnESRecharge	active	1	0	0	other		actor			gem-record
+Nightmare	Metadata/Items/Gems/SkillGemNightmare	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Null Trap	Metadata/Items/Gems/SkillGemNullTrap	active	3	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,flags,timing		physical->chaos	gem-record
+Oaksworn Flame	Metadata/Items/Gems/SkillGemOakswornFlame	active	1	0	0	Area,other		actor			gem-record
+Oil Barrage	Metadata/Items/Gem/SkillGemOilBarrage	active	3	0	0	Area,Channel,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->fire,physical->lightning	gem-record
+Oil Grenade	Metadata/Items/Gem/SkillGemOilGrenade	active	2	0	0	Area,Cooldown,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->fire	gem-record
+Orb of Storms	Metadata/Items/Gems/SkillGemOrbOfStorms	active	1	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	lightning		gem-record
+Overwhelming Presence	Metadata/Items/Gem/SkillGemOverwhelmingPresence	active	1	0	0	other		actor			gem-record
+Pain Offering	Metadata/Items/Gems/SkillGemPainOffering	active	1	0	0	Area,Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Parry	Metadata/Items/Gem/SkillGemParry	active	2	0	0	Area,Channel,Duration,attack	hit-flag,shield-physical,weapon-scaling	damage-source,delivery,effect,flags,timing	physical		gem-record
+Parry	Metadata/Items/Gem/SkillGemParryDagger	active	1	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	delivery,flags,timing			gem-record
+Parry	Metadata/Items/Gem/SkillGemParryQuarterstaff	active	1	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	delivery,flags,timing			gem-record
+Parry	Metadata/Items/Gem/SkillGemParrySword	active	1	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	delivery,flags,timing			gem-record
+Parry	Metadata/Items/Gem/SkillGemParrySwordTwoHand	active	1	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	delivery,flags,timing			gem-record
+Perfect Draw	Metadata/Items/Gems/SkillGemPerfectDraw	active	2	0	0	Area,Channel,Cooldown,attack	hit-flag,weapon-scaling	effect,timing			gem-record
+Perfect Squall	Metadata/Items/Gems/SkillGemPerfectSquall	active	3	0	0	Area,Channel,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,timing			gem-record
+Perfect Strike	Metadata/Items/Gem/SkillGemPerfectStrike	active	2	0	0	Area,Channel,attack	hit-flag,weapon-scaling	effect,timing		physical->fire	gem-record
+Perforate	Metadata/Items/Gems/SkillGemPerforate	active	6	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Permafrost Bolts	Metadata/Items/Gem/SkillGemPermafrostBolts	active	3	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing		physical->cold	gem-record
+Pestilent Volley	Metadata/Items/Gems/SkillGemPestilentVolley	active	4	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing		physical->fire	gem-record
+Phantasmal Arrow	Metadata/Items/Gem/SkillGemPhantasmalArrow	active	2	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Pinnacle of Power	Metadata/Items/Gem/SkillGemPinnacleOfPower	active	1	0	0	Cooldown,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Plague Bearer	Metadata/Items/Gems/SkillGemPlagueBearer	active	2	0	0	Area,other	hit-flag	actor			gem-record
+Plasma Blast	Metadata/Items/Gem/SkillGemPlasmaBlast	active	3	0	0	Area,Channel,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Playtest Attack	Metadata/Items/Gem/SkillGemPlaytestAttack	active	1	0	0	Area,attack	hit-flag	damage-source,timing			gem-record
+Playtest Slam	Metadata/Items/Gem/SkillGemPlaytestSlam	active	1	0	0	Area,attack	hit-flag	damage-source,timing			gem-record
+Playtest Spell	Metadata/Items/Gem/SkillGemPlaytestSpell	active	2	1	0	Area,Projectile,spell	hit-flag,spell-base	critical,damage-source,timing	chaos,cold,fire,lightning,physical		gem-record
+Poison Trap	Metadata/Items/Gems/SkillGemPoisonTrap	active	3	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing		physical->fire	gem-record
+Poisonburst Arrow	Metadata/Items/Gem/SkillGemPoisonBurstArrow	active	2	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Pounce	Metadata/Items/Gems/SkillGemWolfPounce	spirit	4	0	0	Area,Cooldown,Duration,InbuiltTrigger,Minion,Triggered,attack,other	hit-flag,other-actor-or-delivery,weapon-scaling	actor,damage-source,flags,reservation,timing			gem-record
+Power Leylines	Metadata/Items/Gems/SkillGemPowerLeylines	active	1	0	0	Area,other		actor			gem-record
+Power Siphon	Metadata/Items/Gems/SkillGemPowerSiphon	active	1	1	1	spell	hit-flag,spell-base		physical		gem-record
+Powered by Verisium	Metadata/Items/Gems/SkillGemPoweredByVerisium	active	1	0	0	Cooldown,spell		actor,critical,damage-source,delivery,effect,timing			gem-record
+Primal Avatar	Metadata/Items/Gem/SkillGemPrimalAvatar	active	1	0	0	Duration,other		actor			gem-record
+Primal Bounty	Metadata/Items/Gem/SkillGemPrimalBounty	active	1	0	0	InbuiltTrigger,Triggered,other		actor			gem-record
+Primal Strikes	Metadata/Items/Gem/SkillGemPrimalStrikes	active	4	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Profane Ritual	Metadata/Items/Gem/SkillGemProfaneRitual	active	1	0	0	Area,Duration,spell	damage-over-time	actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Projected Mirage	Metadata/Items/Gem/SkillGemMirageArcher	spirit	3	0	0	Cooldown,Duration,other		actor,reservation			gem-record
+Punch	Metadata/Items/Gem/SkillGemPlayerDefaultUnarmed	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Purity of Fire	Metadata/Items/Gems/SkillGemPurityOfFire	active	1	0	0	other		actor			gem-record
+Purity of Ice	Metadata/Items/Gems/SkillGemPurityOfIce	active	1	0	0	other		actor			gem-record
+Purity of Lightning	Metadata/Items/Gems/SkillGemPurityOfLightning	active	1	0	0	other		actor			gem-record
+Pyromantic Pact	Metadata/Items/Gem/SkillGemAscendancyPyromanticPact	active	1	0	0	other		actor			gem-record
+Quarterstaff Strike	Metadata/Items/Gem/SkillGemPlayerDefaultQuarterstaff	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Queen's Procession	Metadata/Items/Gem/SkillGemAscendancyQueensProcession	active	1	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,reservation,timing			gem-record
+Radiance	Metadata/Items/Gems/SkillGemRadiance	active	1	0	0	Area,other	hit-flag	actor			gem-record
+Raging Spirits	Metadata/Items/Gem/SkillGemRagingSpirits	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Rain of Arrows	Metadata/Items/Gems/SkillGemRainOfArrows	active	1	0	0	Area,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing			gem-record
+Rain of Blades	Metadata/Items/Gems/SkillGemRainOfBlades	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,flags,timing			gem-record
+Rain of Steel	Metadata/Items/Gems/SkillGemRainOfSteel	active	3	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Raise Husk	Metadata/Items/Gems/SkillGemRaiseHusk	active	1	0	0	Duration,InbuiltTrigger,Minion,Triggered,other	other-actor-or-delivery	actor			gem-record
+Raise Shield	Metadata/Items/Gem/SkillGemShieldBlock	active	1	0	0	Area,Channel,attack	hit-flag,shield-physical,weapon-scaling	effect,flags,timing	physical		gem-record
+Raise Zombie	Metadata/Items/Gems/SkillGemRaiseZombie	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Rake	Metadata/Items/Gem/SkillGemRake	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Rampage	Metadata/Items/Gems/SkillGemBearRampage	active	1	0	0	Area,Channel,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Rapid Assault	Metadata/Items/Gems/SkillGemRapidAssault	active	3	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Rapid Reposition	Metadata/Items/Gem/SkillGemAscendancyCommandSquireLeapSlam	active	1	0	0	other		actor			gem-record
+Rapid Shot	Metadata/Items/Gem/SkillGemRapidShot	active	2	0	0	Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->fire	gem-record
+Ravenous Swarm	Metadata/Items/Gem/SkillGemRavenousSwarm	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Reap	Metadata/Items/Gems/SkillGemReap	active	1	1	0	Area,Duration,spell	hit-flag,spell-base	other,timing	physical		gem-record
+Reaper's Invocation	Metadata/Items/Gem/SkillGemReapersInvocation	spirit	2	0	0	Cooldown,other		actor,reservation			gem-record
+Redirection	Metadata/Items/Gem/SkillGemRedirection	active	1	0	0	Area,Channel,Duration,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Reflection	Metadata/Items/Gems/SkillGemReflection	active	1	0	0	spell		actor,critical,damage-source			gem-record
+Refutation	Metadata/Items/Gems/SkillGemRefutation	active	1	0	0	Cooldown,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Release Toxins	Metadata/Items/Gem/SkillGemReleaseToxins	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->fire	gem-record
+Remnants of Kalguur	Metadata/Items/Gem/SkillGemAscendancyRemnantsOfKalguur	active	1	0	0	other		actor			gem-record
+Remnants of Kalguur	Metadata/Items/Gems/SkillGemRemnantsOfKalguur	active	1	0	0	other		actor			gem-record
+Removed Skill	Metadata/Items/Gem/SkillGemUnusable	active	1	0	0	other		actor			gem-record
+Rend	Metadata/Items/Gems/SkillGemRend	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Rending Dash	Metadata/Items/Gems/SkillGemRendingDash	active	1	0	0	Area,Cooldown,attack	hit-flag,weapon-scaling	damage-source,effect,flags,other,timing			gem-record
+Rending Dash	Metadata/Items/Gems/UniqueSkillGemRendingDash	active	1	0	0	Area,Cooldown,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Repulsion	Metadata/Items/Gems/SkillGemRepulsion	active	2	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,spell	hit-flag,weapon-scaling	actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Requiem	Metadata/Items/Gem/SkillGemCrossbowRequiem	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing		physical->cold	gem-record
+Resonating Shield	Metadata/Items/Gem/SkillGemResonatingShield	active	1	0	0	Area,Channel,attack	hit-flag,shield-physical,weapon-scaling	effect,flags,timing	physical		gem-record
+Rhoa Mount	Metadata/Items/Gems/SkillGemRhoaMount	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Righteous Descent	Metadata/Items/Gems/SkillGemRighteousDescent	active	2	0	0	Area,Cooldown,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->lightning	gem-record
+Rite of Restoration	Metadata/Items/Gems/SkillGemSigilOfLife	active	1	0	0	Area,Cooldown,Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Ritual Sacrifice	Metadata/Items/Gem/SkillGemAscendancyRitualSacrifice	active	1	0	0	Duration,other		actor			gem-record
+Rolling Magma	Metadata/Items/Gems/SkillGemRollingMagma	active	1	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing		physical->fire	gem-record
+Rolling Slam	Metadata/Items/Gems/SkillGemRollingSlam	active	3	1	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,timing			gem-record
+Runic Reprieve	Metadata/Items/Gems/SkillGemRunicReprieve	active	1	0	0	Channel,spell		actor,critical,damage-source,effect,flags			gem-record
+Runic Tempering	Metadata/Items/Gems/SkillGemRunicTempering	active	1	0	0	Channel,Cooldown,other	hit-flag	actor			gem-record
+Ruzhan, the Blazing Sword	Metadata/Items/Gem/SkillGemAscendancySummonFireDjinn	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Ruzhan's Fury	Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnMassFusillade	active	1	0	0	other		actor			gem-record
+Ruzhan's Gambit	Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnFlameRunes	active	1	0	0	other		actor			gem-record
+Ruzhan's Reckoning	Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnMeteor	active	1	0	0	other		actor			gem-record
+Sacrifice	Metadata/Items/Gem/SkillGemSacrifice	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Sand Blink	Metadata/Items/Gem/SkillGemBlinkSandPlayer	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,timing			gem-record
+Sand of the Dunes	Metadata/Items/Gems/SkillGemAscendancySandOfTheSlums	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Sand Scour	Metadata/Items/Gems/SkillGemSandScour	active	3	0	0	Area,Channel,Duration,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Sandblast	Metadata/Items/Gems/SkillGemSandblast	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Sanguine Revelry	Metadata/Items/Gem/SkillGemSanguineRevelry	active	1	0	0	other		actor			gem-record
+Savage Fury	Metadata/Items/Gems/SkillGemSavageFury	active	2	0	0	Duration,other		actor			gem-record
+Scapegoat	Metadata/Items/Gems/SkillGemAscendancyScapegoat	active	2	0	0	Cooldown,Duration,InbuiltTrigger,Triggered,other		actor			gem-record
+Scavenged Plating	Metadata/Items/Gem/SkillGemScavengedPlating	active	1	0	0	Duration,other		actor			gem-record
+Scrap Collector	Metadata/Items/Gem/SkillGemScrapCollector	active	1	0	0	other		actor			gem-record
+Seething Metal	Metadata/Items/Gems/SkillGemSeethingMetal	active	2	0	0	Area,Duration,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,delivery,flags,reservation,timing			gem-record
+Seismic Cry	Metadata/Items/Gems/SkillGemSeismicCry	active	1	0	0	Area,Cooldown,other	hit-flag	actor			gem-record
+Self Sacrifice	Metadata/Items/Gems/SkillGemLiguriumSelfSacrificePlayer	active	1	0	0	other		actor			gem-record
+Serpent Bearer	Metadata/Items/Gems/SkillGemSerpentBearer	active	2	0	0	Area,InbuiltTrigger,Triggered,other	hit-flag	actor			gem-record
+Shadow Assault	Metadata/Items/Gem/SkillGemShadowAssault	active	3	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Shadow Extraction	Metadata/Items/Gems/SkillGemShadowExtraction	active	2	1	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Shadow Illusion	Metadata/Items/Gem/SkillGemShadowIllusion	active	3	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Shadowstep	Metadata/Items/Gem/SkillGemShadowstep	active	1	0	0	Cooldown,Duration,spell		actor,critical,damage-source,effect,timing			gem-record
+Shard of Winter	Metadata/Items/Gems/SkillGemShardOfWinter	active	2	0	0	Area,Duration,InbuiltTrigger,Projectile,Triggered,spell	hit-flag,spell-base	critical,effect,flags,timing	cold		gem-record
+Shard Scavenger	Metadata/Items/Gem/SkillGemShardScavenger	active	1	0	0	Duration,other		actor			gem-record
+Shattering Concoction	Metadata/Items/Gem/SkillGemAscendancyShatteringConcoction	active	1	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	delivery,effect,timing			gem-record
+Shattering Palm	Metadata/Items/Gems/SkillGemShatteringPalm	active	2	1	0	Area,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	flags,timing		physical->cold	gem-record
+Shattering Spite	Metadata/Items/Gems/SkillGemShatteringSpite	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,timing		physical->fire,physical->lightning	gem-record
+Shield Charge	Metadata/Items/Gems/SkillGemShieldCharge	active	2	0	0	Area,Channel,attack	hit-flag,shield-physical,weapon-scaling	damage-source,effect,flags,timing	physical		gem-record
+Shield Throw	Metadata/Items/Gems/SkillGemShieldThrowParryDash	active	1	0	0	Projectile,attack	hit-flag,shield-physical,weapon-scaling	delivery,effect,flags,timing	physical		gem-record
+Shield Wall	Metadata/Items/Gem/SkillGemShieldWall	active	1	0	0	Area,Duration,attack	hit-flag,shield-physical,weapon-scaling	damage-source,effect,flags,timing	physical		gem-record
+Shock and Awe	Metadata/Items/Gems/SkillGemShockAndAwe	active	2	0	0	Cooldown,Duration,Projectile,attack,spell	hit-flag,weapon-scaling	actor,critical,damage-source,delivery,effect,flags,timing		physical->lightning	gem-record
+Shockburst Shards	Metadata/Items/Gem/SkillGemGalvanicShards	active	3	0	0	Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Shockchain Arrow	Metadata/Items/Gem/SkillGemShockchainArrow	active	2	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Shockwave Totem	Metadata/Items/Gems/SkillGemShockwaveTotem	active	3	0	0	Area,Duration,attack,other	hit-flag,weapon-scaling	actor,flags,timing			gem-record
+Shrapnel Trap	Metadata/Items/Gems/SkillGemShrapnelTrap	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,flags,timing			gem-record
+Shred	Metadata/Items/Gem/SkillGemWolfShred	active	4	0	0	Area,InbuiltTrigger,Projectile,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->cold	gem-record
+Shroud	Metadata/Items/Gems/SkillGemShroud	active	1	0	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Siege Ballista	Metadata/Items/Gems/SkillGemArtilleryBallista	active	3	0	0	Area,Duration,Projectile,attack,other	hit-flag,weapon-scaling	actor,flags,timing		physical->fire	gem-record
+Siege Cascade	Metadata/Items/Gem/SkillGemSiegeCascade	active	3	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Siege of Sands	Metadata/Items/Gems/SkillGemSiegeOfSands	active	2	0	0	Area,Channel,Cooldown,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Siege of Time	Metadata/Items/Gems/SkillGemSiegeOfTime	active	3	0	0	Area,Channel,Cooldown,Duration,InbuiltTrigger,Triggered,attack,spell	hit-flag,weapon-scaling	actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Sigil of Power	Metadata/Items/Gems/SkillGemSigilOfPower	active	1	0	0	Area,Cooldown,Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Siphon Elements	Metadata/Items/Gem/SkillGemSiphonElements	active	1	0	0	other		actor			gem-record
+Siphoning Strike	Metadata/Items/Gem/SkillGemSiphoningStrike	active	2	0	0	Area,attack	hit-flag,weapon-scaling	flags,timing		physical->lightning	gem-record
+Siren's Scales	Metadata/Items/Gems/SkillGemSirensScales	active	1	0	0	other		actor			gem-record
+Skeletal Arsonist	Metadata/Items/Gems/SkillGemSkeletalArsonist	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Brute	Metadata/Items/Gems/SkillGemSkeletalBrute	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Cleric	Metadata/Items/Gems/SkillGemSkeletalCleric	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Frost Mage	Metadata/Items/Gems/SkillGemSkeletalFrostMage	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Reaver	Metadata/Items/Gems/SkillGemSkeletalReaver	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Sniper	Metadata/Items/Gems/SkillGemSkeletalSniper	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Sniper	Metadata/Items/Gems/SkillGemSkeletalWarrior	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Storm Mage	Metadata/Items/Gems/SkillGemSkeletalStormMage	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skeletal Warrior	Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Skewer	Metadata/Items/Gems/SkillGemSkewer	active	1	1	1	attack	hit-flag,weapon-scaling				gem-record
+Skittering Stone	Metadata/Items/Gems/SkillGemTriggeredSkitteringStoneOnSlam	active	1	0	0	Cooldown,Duration,InbuiltTrigger,Triggered,other		actor			gem-record
+Skyfall	Metadata/Items/Gems/SkillGemSkyfall	active	2	0	0	Area,Duration,Minion,spell	hit-flag,other-actor-or-delivery,spell-base	critical,effect,flags,timing	cold,physical		gem-record
+Slicing Winds	Metadata/Items/Gems/SkillGemSlicingWinds	active	2	0	0	Area,Duration,attack,spell	hit-flag,weapon-scaling	actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Smash to Smithereens	Metadata/Items/Gems/SkillGemSmashToSmithereens	active	1	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Snap	Metadata/Items/Gem/SkillGemColdSnap	active	3	0	0	Area,spell	hit-flag,spell-base	critical,delivery,flags,timing	cold,fire,lightning		gem-record
+Snipe	Metadata/Items/Gem/SkillGemSnipe	active	3	0	0	Area,Channel,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,timing		physical->cold	gem-record
+Sniper's Mark	Metadata/Items/Gems/SkillGemSnipersMark	active	1	0	0	Cooldown,Duration,other		actor			gem-record
+Soaring Midnight	Metadata/Items/Gems/SkillGemGlacialClash	active	2	0	0	Area,Cooldown,Projectile,attack	hit-flag,shield-physical,weapon-scaling	damage-source,delivery,effect,flags,timing	physical	physical->cold	gem-record
+Solar Orb	Metadata/Items/Gem/SkillGemSolarOrb	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	fire		gem-record
+Sorcery Ward	Metadata/Items/Gem/SkillGemAscendancySorceryWard	active	1	0	0	spell		actor,critical,damage-source,effect,reservation			gem-record
+Soul Crystal: {0}	Metadata/Items/Gems/SkillGemSoulCrystal	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Soul Extraction	Metadata/Items/Gems/SkillGemSoulExtraction	active	1	0	0	Area,Channel,Duration,spell	damage-over-time	actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Soul Offering	Metadata/Items/Gem/SkillGemSoulOffering	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Soulrend	Metadata/Items/Gems/SkillGemSoulrend	active	2	0	0	Duration,Projectile,spell	damage-over-time,hit-flag,spell-base	damage-source,delivery,effect,timing	chaos		gem-record
+Spark	Metadata/Items/Gem/SkillGemUniqueEarthboundTriggeredSpark	active	2	0	0	Duration,InbuiltTrigger,Projectile,Triggered,spell	hit-flag,spell-base	delivery,flags,timing	cold,lightning		gem-record
+Spark	Metadata/Items/Gems/SkillGemSpark	active	2	2	0	Duration,Projectile,spell	hit-flag,spell-base	delivery,timing	cold,lightning		gem-record
+Spear of Solaris	Metadata/Items/Gem/SkillGemSpearOfSolaris	active	3	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Spear Stab	Metadata/Items/Gem/SkillGemPlayerDefaultSpear	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Spear Stab	Metadata/Items/Gem/SkillGemPlayerDefaultSpearOffHand	active	1	1	1	Area,attack	hit-flag,weapon-scaling				innate-default
+Spear Throw	Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	flags,timing			innate-default
+Spearfield	Metadata/Items/Gems/SkillGemSpearfield	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Spectre: {0}	Metadata/Items/Gems/SkillGemSummonSpectre	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Spell Totem	Metadata/Items/Gems/SkillGemSpellTotem	spirit	2	0	0	Duration,other		actor,reservation			gem-record
+Spellslinger	Metadata/Items/Gem/SkillGemSpellslinger	spirit	2	0	0	Cooldown,other		actor,reservation			gem-record
+Spinning Inferno	Metadata/Items/Gems/SkillGemSpinningInferno	active	1	1	0	Area,attack	hit-flag,weapon-scaling	damage-source,timing		physical->fire	gem-record
+Spiral Volley	Metadata/Items/Gems/SkillGemSpiralVolley	active	1	0	0	Projectile,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing			gem-record
+Spiralling Conspiracy	Metadata/Items/Gems/SkillGemSpiralingConspiracy	active	2	0	0	Area,Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Spirit of Ngamahu	Metadata/Items/Gems/SkillGemSummonSpiritOfNgamahu	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	actor,critical,damage-source,delivery,effect,flags,reservation,timing	fire		gem-record
+Spirit Vessel	Metadata/Items/Gems/SkillGemSpiritVessel	spirit	2	0	0	Minion,other	other-actor-or-delivery	actor,reservation			gem-record
+Spirits of Solerai	Metadata/Items/Gems/SkillGemSpiritsOfSolerai	active	2	0	0	Area,Duration,spell	hit-flag,spell-base	actor,critical,damage-source,flags,reservation,timing	fire		gem-record
+Staggering Palm	Metadata/Items/Gems/SkillGemStaggeringPalm	active	2	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing			gem-record
+Stampede	Metadata/Items/Gem/SkillGemStampede	active	3	0	0	Area,Duration,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing			gem-record
+Starborn Onslaught	Metadata/Items/Gems/SkillGemStarbornOnslaught	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->cold	gem-record
+Stone Ward	Metadata/Items/Gem/SkillGemStoneWard	active	2	0	0	other		actor			gem-record
+Storm Caster	Metadata/Items/Gems/SkillGemByrnabasTornadoCold	active	2	0	0	Area,Duration,InbuiltTrigger,Triggered,other,spell	hit-flag,spell-base	actor,delivery,flags,timing	cold		gem-record
+Storm Caster	Metadata/Items/Gems/SkillGemByrnabasTornadoLightning	active	2	0	0	Area,Duration,InbuiltTrigger,Triggered,other,spell	hit-flag,spell-base	actor,delivery,flags,timing	lightning		gem-record
+Storm Lance	Metadata/Items/Gem/SkillGemStormLance	active	4	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->lightning	gem-record
+Storm Wave	Metadata/Items/Gem/SkillGemStormWave	active	1	0	0	Area,attack	hit-flag,weapon-scaling	flags,timing		physical->lightning	gem-record
+Stormblast Bolts	Metadata/Items/Gem/SkillGemStormblastBolts	active	3	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Stormcaller Arrow	Metadata/Items/Gem/SkillGemStormcallerArrow	active	2	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->lightning	gem-record
+Stormhunt	Metadata/Items/Gem/SkillGemStormhunt	active	2	0	0	Area,Channel,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing		physical->lightning	gem-record
+Sulphite Grenade	Metadata/Items/Gem/SkillGemSulphiteGrenade	active	1	0	0	Area,Cooldown,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,flags,timing		physical->lightning	gem-record
+Summon Companion	Metadata/Items/Gems/SkillGemSummonMercenaryCompanion	spirit	3	0	0	Minion,attack,other	hit-flag,other-actor-or-delivery	actor,damage-source,flags,reservation,timing			gem-record
+Summon Infernal Hound	Metadata/Items/Gem/SkillGemAscendancySummonInfernalHound	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Summon Squire	Metadata/Items/Gems/SkillGemAscendancySquireCompanion	spirit	2	0	0	Minion,other	other-actor-or-delivery	actor,reservation			gem-record
+Sunder	Metadata/Items/Gems/SkillGemSunder	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Supercharged Slam	Metadata/Items/Gems/SkillGemSuperchargedSlam	active	2	0	0	Area,Channel,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Supporting Fire	Metadata/Items/Gems/SkillGemAscendancySupportingFire	active	2	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Suspend in Time	Metadata/Items/Gem/SkillGemUniqueSandsOfTimeSuspendInTime	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,other		actor			gem-record
+Sword Slash	Metadata/Items/Gem/SkillGemPlayerDefault1HSword	active	4	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			innate-default
+Sword Slash	Metadata/Items/Gem/SkillGemPlayerDefault2HSword	active	4	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			innate-default
+Sword Slash	Metadata/Items/Gem/SkillGemPlayerDefaultSwordShield	active	4	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			innate-default
+Sword Slash	Metadata/Items/Gem/SkillGemPlayerDefaultSwordSword	active	4	0	0	Area,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			innate-default
+Tame Beast	Metadata/Items/Gem/SkillGemTameBeast	active	1	0	0	Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Tasalio's Charge	Metadata/Items/Gems/SkillGemTasaliosCharge	active	3	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing		physical->cold	gem-record
+Tear Through Reality	Metadata/Items/Gems/SkillGemTearThroughReality	active	2	0	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->chaos	gem-record
+Temper Weapon	Metadata/Items/Gem/SkillGemAscendancyTemperWeapon	active	2	0	0	Area,Channel,Cooldown,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,flags,timing		physical->fire	gem-record
+Tempest Bell	Metadata/Items/Gem/SkillGemTempestBell	active	3	0	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Tempest Flurry	Metadata/Items/Gems/SkillGemTempestFlurry	active	3	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,flags,timing		physical->lightning	gem-record
+Tempest of the Snowy Peaks	Metadata/Items/Gems/SkillGemTempestOfTheMutewind	active	3	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing		physical->cold	gem-record
+Temporal Chains	Metadata/Items/Gems/SkillGemTemporalChains	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Temporal Rift	Metadata/Items/Gem/SkillGemAscendancyTemporalRift	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,reservation,timing			gem-record
+The Stars Answer	Metadata/Items/Gems/SkillGemTheStarsAnswer	active	3	0	0	Area,Duration,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	actor,critical,damage-source,delivery,effect,flags,timing	cold,physical		gem-record
+Thrashing Vines	Metadata/Items/Gem/SkillGemThrashingVines	active	1	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	physical		gem-record
+Thundergod's Wrath	Metadata/Items/Gems/SkillGemLightningSpellOnHit	spirit	2	0	0	other		actor,reservation			gem-record
+Thunderous Impact	Metadata/Items/Gems/SkillGemTriggeredThunderousImpact	active	1	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Thunderous Leap	Metadata/Items/Gem/SkillGemThunderousLeap	active	1	0	0	Area,attack	hit-flag,weapon-scaling	flags,timing		physical->lightning	gem-record
+Thunderstorm	Metadata/Items/Gems/SkillGemThunderstorm	active	1	0	0	Area,Duration,spell	hit-flag,spell-base	delivery,effect,flags,timing	lightning		gem-record
+Time Freeze	Metadata/Items/Gem/SkillGemAscendancyTimeFreeze	active	1	0	0	Area,Cooldown,Duration,spell		actor,critical,damage-source,delivery,timing			gem-record
+Time of Need	Metadata/Items/Gem/SkillGemTimeOfNeed	active	1	0	0	other		actor			gem-record
+Time Snap	Metadata/Items/Gem/SkillGemAscendancyTimeSnap	active	1	0	0	Cooldown,spell		actor,critical,damage-source,timing			gem-record
+Tornado	Metadata/Items/Gems/SkillGemTornado	active	1	0	0	Area,Duration,spell	damage-over-time	actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Tornado Shot	Metadata/Items/Gem/SkillGemTornadoShot	active	2	0	0	Area,Duration,attack	damage-over-time,hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Toxic Domain	Metadata/Items/Gem/SkillGemToxicDomain	active	2	0	0	Area,Cooldown,Duration,attack	hit-flag,weapon-scaling	damage-source,delivery,effect,flags,timing			gem-record
+Toxic Growth	Metadata/Items/Gem/SkillGemToxicGrowth	active	2	0	0	Area,Projectile,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing			gem-record
+Toxic Pustules	Metadata/Items/Gems/SkillGemTriggeredToxicPustuleOnPoison	active	1	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	flags,timing			gem-record
+Trail of Caltrops	Metadata/Items/Gems/SkillGemTrailOfCaltrops	active	2	0	0	Area,Duration,InbuiltTrigger,Projectile,Triggered,attack,other	hit-flag,weapon-scaling	actor,damage-source,effect,flags,timing			gem-record
+Transience	Metadata/Items/Gems/SkillGemTransience	active	1	0	0	other		actor			gem-record
+Trinity	Metadata/Items/Gem/SkillGemTrinity	active	1	0	0	other		actor			gem-record
+Triskelion Cascade	Metadata/Items/Gems/SkillGemTriskelionCascade	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,timing			gem-record
+Twister	Metadata/Items/Gem/SkillGemTwister	active	1	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Unbound Avatar	Metadata/Items/Gem/SkillGemAscendancyUnboundAvatar	active	1	0	0	Cooldown,Duration,other		actor			gem-record
+Unearth	Metadata/Items/Gem/SkillGemUnearth	active	1	0	0	Area,Duration,Minion,spell	hit-flag,other-actor-or-delivery,spell-base	effect,flags,timing	physical		gem-record
+Unleash	Metadata/Items/Gem/SkillGemAscendancyUnleash	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,timing			gem-record
+Unleash	Metadata/items/Gems/SkillGemStaffUnleash	active	1	0	0	Cooldown,spell		actor,critical,damage-source,effect,timing			gem-record
+Untether	Metadata/Items/Gem/SkillGemAbyssalLivingBomb	active	1	0	0	Area,Duration,spell	hit-flag,spell-base	effect,flags,timing	physical		gem-record
+Vaal Standard	Metadata/Items/Gems/SkillGemCulturalBannerVaal	spirit	2	0	0	Area,Duration,InbuiltTrigger,Triggered,other,spell	damage-over-time	actor,critical,damage-source,delivery,flags,reservation,timing			gem-record
+Valako's Charge	Metadata/Items/Gems/SkillGemValakosCharge	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,spell	hit-flag,spell-base	damage-source,effect,flags,timing	lightning		gem-record
+Vaulting Impact	Metadata/Items/Gem/SkillGemVaultingImpact	active	2	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Verisium Manifestations	Metadata/Items/Gems/SkillGemVerisiumManifestation	active	2	0	0	Cooldown,Duration,Minion,other	other-actor-or-delivery	actor			gem-record
+Vine Arrow	Metadata/Items/Gem/SkillGemVineArrow	active	2	0	0	Area,Duration,attack	damage-over-time,hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Viper Strike	Metadata/Items/Gems/SkillGemViperStrike	active	3	0	0	Area,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Viper's Bite	Metadata/Items/Gems/SkillGemVipersBite	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,timing			gem-record
+Virtuous Barrier	Metadata/Items/Gems/SkillGemAscendancyVirtuousBarrier	active	1	0	0	other		actor			gem-record
+Vivid Stampede	Metadata/Items/Gem/SkillGemAscendancyVividStampede	active	1	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing		physical->lightning	gem-record
+Void Illusion	Metadata/Items/Gem/SkillGemAscendancyVoidIllusion	active	3	0	0	Area,Cooldown,Duration,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Volatile Dead	Metadata/Items/Gems/SkillGemVolatileDead	active	3	0	0	Area,Duration,spell	hit-flag,spell-base	damage-source,effect,flags,timing	fire		gem-record
+Volcanic Fissure	Metadata/Items/Gems/SkillGemVolcanicFissure	active	1	0	0	Area,Duration,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->fire	gem-record
+Volcano	Metadata/Items/Gems/SkillGemVolcano	active	3	0	0	Area,Channel,Duration,Projectile,spell	hit-flag,spell-base	delivery,effect,flags,timing	fire		gem-record
+Voltaic Barrier	Metadata/Items/Gems/SkillGemVoltaicBarrier	active	2	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	effect,flags,timing		physical->lightning	gem-record
+Voltaic Grenade	Metadata/Items/Gems/SkillGemVoltaicGrenade	active	1	0	0	Area,Cooldown,Duration,Projectile,attack	hit-flag,weapon-scaling	flags,timing		physical->lightning	gem-record
+Voltaic Mark	Metadata/Items/Gem/SkillGemVoltaicMark	active	1	0	0	Cooldown,Duration,other		actor			gem-record
+Vulnerability	Metadata/Items/Gems/SkillGemVulnerability	active	1	0	0	Area,Duration,spell		actor,critical,damage-source,delivery,effect,flags,timing			gem-record
+Walking Calamity	Metadata/Items/Gems/SkillGemWalkingCalamity	active	3	0	0	Area,Duration,InbuiltTrigger,Triggered,attack	hit-flag,weapon-scaling	delivery,effect,flags,timing		physical->fire	gem-record
+War Banner	Metadata/Items/Gem/SkillGemWarBanner	active	2	0	0	Area,Duration,other		actor			gem-record
+Wardbound Minions	Metadata/Items/Gems/SkillGemWardboundMinions	active	1	0	0	Duration,Minion,spell	other-actor-or-delivery	actor,critical,damage-source,effect,flags,timing			gem-record
+Warmth	Metadata/Items/Gems/SkillGemWarmth	active	1	0	0	other		actor			gem-record
+Wave of Frost	Metadata/Items/Gems/SkillGemWaveOfFrost	active	1	0	0	Area,attack	hit-flag,weapon-scaling	flags,timing		physical->cold	gem-record
+Weaver's Trap	Metadata/Items/Gems/SkillGemWeaverTrap	spirit	2	0	0	attack,other		actor,damage-source,effect,flags,reservation			gem-record
+Werewolf Pack	Metadata/Items/Gems/SkillGemWerewolfPack	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Whirling Assault	Metadata/Items/Gems/SkillGemWhirlingAssault	active	1	1	0	Area,attack	hit-flag,weapon-scaling	damage-source,timing			gem-record
+Whirling Blades	Metadata/Items/Gems/SkillGemWhirlingBlades	active	1	0	0	Projectile,attack	hit-flag,weapon-scaling	delivery,timing			gem-record
+Whirling Slash	Metadata/Items/Gems/SkillGemWhirlingSlash	active	2	0	0	Area,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Whirlwind Lance	Metadata/Items/Gem/SkillGemWhirlwindLance	active	2	0	0	Area,Duration,Projectile,attack	hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record
+Whispers of the Damned	Metadata/Items/Gems/SkillGemWhispersOfTheDamned	active	1	0	0	Area,Cooldown,Duration,other		actor			gem-record
+Wild Protector	Metadata/Items/Gem/SkillGemWildProtector	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Wildwood's Gifts	Metadata/Items/Gems/SkillGemAncientGifts	active	1	0	0	other		actor			gem-record
+Wind Blast	Metadata/Items/Gems/SkillGemWindBlast	active	1	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Wind Dancer	Metadata/Items/Gem/SkillGemWindDancer	active	2	0	0	Area,Cooldown,InbuiltTrigger,Triggered,attack,other	hit-flag,weapon-scaling	actor,effect,flags,timing			gem-record
+Wind Serpent's Fury	Metadata/Items/Gem/SkillGemWindSerpentsFury	active	2	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Wing Blast	Metadata/Items/Gem/SkillGemWingBlast	active	2	0	0	Area,attack	hit-flag,weapon-scaling	effect,flags,timing			gem-record
+Wither	Metadata/Items/Gems/SkillGemWither	active	1	0	0	Area,Channel,Duration,spell		actor,critical,damage-source,effect,flags,timing			gem-record
+Withering Presence	Metadata/Items/Gem/SkillGemWitheringPresence	active	1	0	0	Duration,other		actor			gem-record
+Withering Presence	Metadata/Items/Gems/UniqueSkillGemWitheringPresence	active	1	0	0	Duration,other		actor			gem-record
+Withering Presence	Metadata/Items/Gems/UniqueSkillGemWitheringPresence2	active	1	0	0	Duration,other		actor			gem-record
+Wolf Pack	Metadata/Items/Gems/SkillGemWolfPack	active	1	0	0	Minion,other	other-actor-or-delivery	actor			gem-record
+Worldcutter	Metadata/Items/Gems/SkillGemWorldcutter	active	3	0	0	Area,Channel,Duration,attack	damage-over-time,hit-flag,weapon-scaling	damage-source,effect,flags,timing			gem-record

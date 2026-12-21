@@ -33,6 +33,11 @@ const pob2ProgressionSource = {
   pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcSetup.lua:960-983; src/Modules/CalcPerform.lua:701-718; src/Modules/CalcDefence.lua:87-96; src/Data/Misc.lua:292-295',
   revision: '3d6df1a6600976d50131baa5698e606f31e51db5 · archive SHA-256 7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8',
 } as const;
+const pob2PhysicalReductionSource = {
+  label: 'Pinned PoB2 v0.26.0 physical damage reduction calculation',
+  pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcDefence.lua:1875-1888,2519-2567; src/Data/Misc.lua',
+  revision: '3d6df1a6600976d50131baa5698e606f31e51db5 · archive SHA-256 7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8',
+} as const;
 const pob2OffenceSource = {
   label: 'Pinned PoB2 v0.26.0 offence and hit calculation source (development reference)',
   pathOrUrl: 'node_modules/pob2.zip#src/Modules/CalcOffence.lua:182-222,2881-2955,4058-4062,4817-4833; src/Modules/CalcDefence.lua:37-69,442-459; src/Modules/CalcSetup.lua:978-983; src/Classes/Item.lua:2682-2683; src/Data/Bases/sword.lua:16-23; src/Data/Misc.lua:292-297,334-338',
@@ -205,11 +210,11 @@ export const poe2RuleRegistry = Object.freeze({
     {
       id: 'defence.armour-hit', mechanic: 'Armour against physical hits', targetPatch: 'poe2-1.0.0-hotfix9',
       formulaId: 'armour-hit-size-v1',
-      formula: 'reduction (%) = clamp(100 × armour / (armour + 10 × physical hit), 0, 90); taken hit damage = round(raw hit × (1 − reduction fraction)).',
+      formula: 'reduction (%) = clamp(armour reduction + flat physical reduction, 0, 90); taken hit damage = round(raw hit × (1 − reduction fraction)).',
       inputs: ['Resolved armour rating', 'Physical hit size'], outputs: ['Physical hit reduction (%)'],
       order: 'For each hit, calculate the size-dependent Armour fraction, apply supported resistance/taken factors, then round the resulting damage to an integer.',
       limits: 'Physical hits only unless an explicit separately verified modifier is modeled.',
-      source: [communityArmour], status: 'patch-aligned-community',
+      source: [communityArmour, pob2PhysicalReductionSource], status: 'patch-aligned-community',
       limitation: 'Damage shifting and special Armour application are out of scope.',
       tests: ['PoE2 defence: variable hit size, zero, cap, mixed damage'],
     },

@@ -135,3 +135,32 @@ test('default projectile attacks distinguish direct hits from crossbow reload ti
     assert.ok(unverified?.dpsReasons.length);
   }
 });
+
+test('static damage belongs to the selected stat set and is not duplicated by levels', () => {
+  for (const [name, setId, element] of [
+    ['Blazing Glare', 'BlazingGlarePlayer', 'fire'],
+    ['Ice Nova', 'IceNovaPlayerOnFrostbolt', 'cold'],
+  ]) {
+    const gem = catalog.gems.find((entry: { name: string }) => entry.name === name);
+    const set = gem.skillDefinitions[0].statSets.find((entry: { id: string }) => entry.id === setId);
+    for (const level of [1, 10, 20]) {
+      const row = set.levels.find((entry: { level: number }) => entry.level === level);
+      const result = activeSpellDamage(row, set);
+      assert.deepEqual(result.issues, []);
+      assert.ok(result.damage[element as keyof typeof result.damage]);
+      const staticRange = set.staticLines.find((line: { sourceIds: string[] }) =>
+        line.sourceIds.includes('spell_minimum_base_' + element + '_damage'));
+      assert.deepEqual(result.damage[element as keyof typeof result.damage],
+        { min: staticRange.values[0], max: staticRange.values[1] });
+    }
+    const range = set.staticLines.find((line: { sourceIds: string[] }) =>
+      line.sourceIds.includes('spell_minimum_base_' + element + '_damage'));
+    assert.ok(activeSpellDamage({ ...set.levels[0], statLines: [range] }, set).issues.length);
+  }
+});
+
+test('numeric source values override display-derived positional values', () => {
+  const row = { valuesById: { spell_minimum_base_fire_damage: 12, spell_maximum_base_fire_damage: 18 },
+    statLines: [{ sourceIds: ['spell_minimum_base_fire_damage', 'spell_maximum_base_fire_damage'], values: [1, 2] }] };
+  assert.deepEqual(activeSpellDamage(row).damage.fire, { min: 12, max: 18 });
+});

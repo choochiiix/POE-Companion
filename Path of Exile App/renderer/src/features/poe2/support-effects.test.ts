@@ -76,3 +76,40 @@ test('pinned support values drive typed hits, speed and critical chance', () => 
   assert.equal(result.rate, 1.2);
   assert.equal(result.criticalChance, 8);
 });
+
+test('pinned Precision and Heightened Accuracy resolve distinct accuracy operations', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const resolve = (name: string) => {
+    const gem = gems.find((g: { name: string }) => g.name === name);
+    return gem.skillDefinitions[0].statSets[0].staticLines.flatMap(
+      (line: Parameters<typeof resolveSupportEffect>[0]) => resolveSupportEffect(line, name) ?? [],
+    );
+  };
+  assert.deepEqual(resolve('Precision II').map((m: { stat: string; kind: string; value: number }) =>
+    [m.stat, m.kind, m.value]), [['accuracy', 'INC', 50]]);
+  assert.deepEqual(resolve('Heightened Accuracy II').map((m: { stat: string; kind: string; value: number }) =>
+    [m.stat, m.kind, m.value]), [['accuracy', 'MORE', 50]]);
+  assert.equal(resolveSupportEffect({
+    text: 'Supported Skills have 30% more Accuracy Rating if used while Empowered',
+    sourceIds: ['support_discount_accuracy_rating_+%_final_if_empowered'],
+    valuesById: { 'support_discount_accuracy_rating_+%_final_if_empowered': 30 },
+  }, 'conditional'), undefined);
+});
+
+test('Pure Brutality removes elemental and chaos hits without removing physical damage', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const gem = gems.find((row: { name: string }) => row.name === 'Pure Brutality');
+  const modifiers = gem.skillDefinitions[0].statSets[0].staticLines.flatMap(
+    (line: Parameters<typeof resolveSupportEffect>[0]) => resolveSupportEffect(line, 'brutality') ?? [],
+  );
+  const result = calculatePoe2({
+    version: 1, ruleset: poe2Rules.id, pools: {},
+    skill: { id: 'spell', kind: 'spell', baseTime: 1, baseCritChance: 0,
+      damage: { physical: { min: 100, max: 100 }, fire: { min: 100, max: 100 },
+        chaos: { min: 100, max: 100 } } },
+    sources: [{ id: 'support', kind: 'skill', modifiers }],
+  }).offence!;
+  assert.equal(result.damage.physical.afterResistance, 130);
+  assert.equal(result.damage.fire.afterResistance, 0);
+  assert.equal(result.damage.chaos.afterResistance, 0);
+});

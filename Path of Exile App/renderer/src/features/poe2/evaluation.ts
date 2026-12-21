@@ -213,7 +213,10 @@ export function comparisonGate(
  const sameEnemyAccuracy=before.input.enemy?.accuracy===after.input.enemy?.accuracy
  const sameEnemy=sameTargetResistances&&sameAttackTarget&&sameEnemyAccuracy
  const sameIncomingHit=sameValue(before.input.incomingHit??null,after.input.incomingHit??null)
- const sameEncounterContext=sameEncounter&&samePenalty&&sameCampaign&&sameEnemy&&sameIncomingHit&&sameCharacter
+ const movementConditions=(conditions:readonly string[]|undefined)=>
+  ['moving','stationary'].filter(condition=>conditions?.includes(condition))
+ const sameMovement=sameValue(movementConditions(before.input.conditions),movementConditions(after.input.conditions))
+ const sameEncounterContext=sameEncounter&&samePenalty&&sameCampaign&&sameEnemy&&sameIncomingHit&&sameCharacter&&sameMovement
  const canCompare=sameEncounterContext&&sameSet&&sameSkill&&samePart
  const canCompareMetric=(metricId:string)=>{
   const needsSkillContext=metricId.startsWith('offence.')||metricId==='defences.outgoingChanceToHit'
@@ -229,7 +232,7 @@ export function comparisonGate(
   const knownMetric=needsCampaignContext||metricId.startsWith('resources.')||metricId==='defences.playerAccuracy'||
    metricId==='defences.playerEvasion'||metricId==='defences.outgoingChanceToHit'||metricId==='defences.incomingChanceToHit'||
    metricId==='defences.chanceToEvadeIncomingHit'||metricId==='incomingHit.afterDefences'
-  const contextMatches=sameEncounter&&sameCharacter&&sameSet&&knownMetric&&
+ const contextMatches=sameEncounter&&sameCharacter&&sameSet&&sameMovement&&knownMetric&&
    (!needsCampaignContext||sameCampaign)&&(!needsPenalty||samePenalty)&&
    (!needsOffenceTarget||sameOffenceTarget)&&(!needsAttackTarget||sameAttackTarget)&&
    (!needsEnemyAccuracy||sameEnemyAccuracy&&typeof before.input.enemy?.accuracy==='number'&&Number.isFinite(before.input.enemy.accuracy))&&

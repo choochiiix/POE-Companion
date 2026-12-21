@@ -1,5 +1,31 @@
 # Current handoff — December 20, 2026
 
+## High-impact integration status
+
+General Phase 4 optimization remains unready. Strict verification exits 1
+with item/passive and skill/support/Spirit coverage open. Mixed numerical,
+legality/dependency and consumer/source correctness passed, including ten
+fresh browser workflows.
+The independence check exited 0. Build and typechecks passed, along with
+303 app, 169 calculation and 250 renderer tests. Quality checks matched 48
+scalar comparisons across 12 cases.
+The [final review](../calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md)
+records the provisional comparison and limitations.
+
+Run `& ./scripts/compare-poe2-phase33-legal-baseline.ps1` from the app
+directory to repeat the same production eligibility sweep against HEAD and the
+worktree. The final sample found 16 → 39 eligible hit records and 6 → 19
+eligible DPS records. Current hit records include 12 innate-default and 27
+other active gem records. DPS includes 11 innate-default and 8 other active
+gem records. Source kind does not establish socketability.
+The sample covers levels 1 and 20, quality zero and no supports,
+using source-selected class and attribute gear and one matching weapon.
+The separate source-profile screen reports 44 hit and 20 DPS gems under
+screening assumptions. The targets of 50 complete DPS gems and 100 complete
+supports remain unmet.
+Use the [Phase 4 contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md)
+for metric-specific candidates. Earlier handoff sections are historical.
+
 ## Current Phase 3.3 handoff
 
 The independent engine now resolves additional scoped passives, local properties, source-selected attack and spell profiles, support effects and Spirit-to-life reservation. The Doctor has a verified positive legal candidate and blocked negative cases. The strict result and remaining source gaps are recorded in the [current family matrix](../calculation-engine/poe2/validation/phase33-rule-family-coverage.json).

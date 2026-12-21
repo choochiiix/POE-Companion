@@ -10,6 +10,10 @@ export interface Poe2LineContext {
   readonly spellArea?: boolean;
   readonly weaponHands?: 1 | 2;
   readonly meleeWeapon?: boolean;
+  /** Whether the equipped weapon is a martial weapon, including for spells. */
+  readonly martialWeapon?: boolean;
+  readonly holdingShield?: boolean;
+  readonly dualWielding?: boolean;
   /** Singular canonical item class, for example Bow or Spear. */
   readonly weaponClass?: string;
 }
@@ -24,10 +28,57 @@ export function mapScopedStatLine(
 ): Poe2Modifier[] | undefined {
   const line = text.trim().replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g,
     (_match, key: string, display: string | undefined) => display ?? key)
-    .replace(/[.,;]+$/, '').replace(/\s+/g, ' ');
+    .replace(/[.,;]+$/, '').replace(/\s+/g, ' ')
+    .replace(/^Attack Skills deal ([+-]?\d+(?:\.\d+)?% (?:increased|reduced|more|less)) Damage(?= while )/i, '$1 Attack Damage');
   const match = /^([+-]?\d+(?:\.\d+)?)% (increased|reduced|more|less) (.+)$/i.exec(line);
   if (!match) return undefined;
   const clause = match[3]!;
+  if (/^Melee Attack Speed$/i.test(clause)) {
+    if (!context?.kind) return undefined;
+    if (context.kind !== 'attack' || context.melee === false) return [];
+    if (context.melee === undefined) return undefined;
+    const direction = match[2]!.toLowerCase();
+    return [{ id, stat: 'attackSpeed',
+      value: Math.abs(Number(match[1])) * (direction === 'less' || direction === 'reduced' ? -1 : 1),
+      kind: direction === 'more' || direction === 'less' ? 'MORE' : 'INC',
+      scope: 'global', skillId: context.skillId, skillKind: 'attack' }];
+  }
+  const equipmentCondition = /^(Attack Damage|Attack Speed|Accuracy Rating) while (holding a Shield|Dual Wielding)$/i.exec(clause);
+  if (equipmentCondition) {
+    const label = equipmentCondition[1]!.toLowerCase();
+    if (!context?.kind) return undefined;
+    if (context.kind !== 'attack' && label !== 'accuracy rating') return [];
+    const applies = equipmentCondition[2]!.toLowerCase() === 'dual wielding'
+      ? context.dualWielding : context.holdingShield;
+    if (applies === undefined) return undefined;
+    if (!applies) return [];
+    const direction = match[2]!.toLowerCase();
+    return [{ id, stat: label === 'attack damage' ? 'attackDamage' : label === 'attack speed' ? 'attackSpeed' : 'accuracy',
+      value: Math.abs(Number(match[1])) * (direction === 'less' || direction === 'reduced' ? -1 : 1),
+      kind: direction === 'more' || direction === 'less' ? 'MORE' : 'INC',
+      scope: 'global', ...(label === 'accuracy rating' ? {} : { skillId: context.skillId, skillKind: 'attack' as const }) }];
+  }
+  const martial = /^(Spell|Attack) Damage while wielding a Martial Weapon$/i.exec(clause);
+  if (martial) {
+    const kind = martial[1]!.toLowerCase();
+    if (!context?.kind) return undefined;
+    if (context.kind !== kind || context.martialWeapon === false) return [];
+    if (context.martialWeapon === undefined) return undefined;
+    return mapScopedStatLine(line.replace(/ while wielding a Martial Weapon$/i, ''), id, context);
+  }
+  const areaClause = /^(?:(Attack|Spell) )?Area Damage$/i.exec(clause);
+  if (areaClause && areaClause[1]?.toLowerCase() !== 'spell') {
+    if (!context?.kind) return undefined;
+    if (areaClause[1] && context.kind !== 'attack') return [];
+    const area = context.kind === 'attack' ? context.attackArea : context.spellArea;
+    if (area === undefined) return undefined;
+    if (!area) return [];
+    const direction = match[2]!.toLowerCase();
+    return [{ id, stat: context.kind === 'attack' ? 'attackDamage' : 'spellDamage',
+      value: Math.abs(Number(match[1])) * (direction === 'less' || direction === 'reduced' ? -1 : 1),
+      kind: direction === 'more' || direction === 'less' ? 'MORE' : 'INC',
+      scope: 'global', skillId: context.skillId, skillKind: context.kind }];
+  }
   if (/^Spell Area Damage$/i.test(clause)) {
     if (!context?.kind) return undefined;
     if (context.kind !== 'spell' || context.spellArea === false) return [];
@@ -38,15 +89,18 @@ export function mapScopedStatLine(
       kind: direction === 'more' || direction === 'less' ? 'MORE' : 'INC',
       scope: 'global', skillId: context.skillId, skillKind: 'spell' }];
   }
-  const weaponSpeed = /^Attack Speed with (Bows|Spears|Swords|Daggers|Crossbows|Axes|Maces|Flails|Claws|Warstaves|Quarterstaves|Staves|Wands|(?:One|Two) Handed (?:Melee )?Weapons)$/i.exec(clause);
-  if (weaponSpeed) {
-    const mapped = mapScopedStatLine(line.replace(/Attack Speed with/i, 'Damage with'), id, context);
-    return mapped?.map(modifier => ({ ...modifier, stat: 'attackSpeed' }));
+  const weaponStat = /^(Attack Speed|Accuracy Rating|Critical (?:Strike|Hit) Chance|Critical Damage Bonus) with (Bows|Spears|Swords|Daggers|Crossbows|Axes|Maces|Flails|Claws|Warstaves|Quarterstaves|Staves|Wands|(?:One|Two) Handed (?:Melee )?Weapons)$/i.exec(clause);
+  if (weaponStat) {
+    const mapped = mapScopedStatLine(line.replace(weaponStat[1] + ' with', 'Damage with'), id, context);
+    const label = weaponStat[1]!.toLowerCase();
+    const stat = label === 'attack speed' ? 'attackSpeed' : label === 'accuracy rating'
+      ? 'accuracy' : label.includes('chance') ? 'critChance' : 'critMultiplier';
+    return mapped?.map(modifier => ({ ...modifier, stat }));
   }
-  const critical = /^(Critical (?:Strike|Hit) Chance for (Attacks|Spells)|Critical (Spell|Attack) Damage Bonus|Critical Damage Bonus for (Attacks|Spells))$/i.exec(clause);
+  const critical = /^(Critical (?:Strike|Hit) Chance for (Attacks|Spells)|Critical (Spell|Attack) Damage Bonus|Critical Damage Bonus for (Attacks|Spells)|Critical Damage Bonus for (Attack|Spell) Damage)$/i.exec(clause);
   if (critical) {
     if (!context?.kind) return undefined;
-    const kind = (critical[2] ?? critical[3] ?? critical[4])!.toLowerCase().startsWith('attack') ? 'attack' : 'spell';
+    const kind = (critical[2] ?? critical[3] ?? critical[4] ?? critical[5])!.toLowerCase().startsWith('attack') ? 'attack' : 'spell';
     if (context.kind !== kind) return [];
     const direction = match[2]!.toLowerCase();
     return [{ id, stat: clause.toLowerCase().includes('chance') ? 'critChance' : 'critMultiplier',

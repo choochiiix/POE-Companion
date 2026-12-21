@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { globalItemStat, parsePoe2StatLine, poe2GemLevelStatScopes, resolvedLocalItemStat } from '../renderer/src/features/poe2/calculations-adapter.ts';
 import { mapScopedStatLine } from '../calculation-engine/poe2/scoped-stat-lines.ts';
-import { deferredPassiveFamily } from '../calculation-engine/poe2/passive-stat-lines.ts';
+import { deferredPassiveFamily, mapOrdinaryPassiveStatLine } from '../calculation-engine/poe2/passive-stat-lines.ts';
+import { equippedDefenceIncrease } from '../calculation-engine/poe2/equipped-defence-mapping.ts';
 import { mapAddedDamageStats } from '../calculation-engine/poe2/added-damage-mapping.ts';
-import { contextualItemStat } from '../calculation-engine/poe2/item-stat-mapping.ts';
+import { contextualItemStat, itemStatDeferredFamily } from '../calculation-engine/poe2/item-stat-mapping.ts';
 import { createFamilyInventory, modifierShape } from './poe2-phase33-evidence.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../renderer/public/poe2/' + name, import.meta.url), 'utf8'));
@@ -12,7 +13,14 @@ const tree = read('tree/tree.json');
 const counts = {};
 const components = [];
 const familyInventory = createFamilyInventory();
+// Fishing equipment rewards and fishing interactions do not contribute to
+// character build calculations. Keep the pinned identities explicit.
+const fishingItemStats = new Set([
+  'fishing_line_strength_+%', 'fishing_pool_consumption_+%', 'fishing_lure_type',
+  'fishing_hook_type', 'fishing_range_+%', 'fish_quantity_+%', 'fish_rarity_+%',
+]);
 function itemExclusion(id) {
+  if (fishingItemStats.has(id)) return 'outside-character-domain';
   if (/^(?:base_life_regeneration_rate_per_minute|mana_regeneration_rate_\+%|base_life_gained_on_enemy_death|base_mana_gained_on_enemy_death|base_life_leech_amount_\+%|damage_taken_goes_to_life_over_4_seconds_%|damage_taken_goes_to_mana_%)$/.test(id)) return 'deferred-recovery-or-routing';
   if (/^(?:non_skill_base_all_damage_%_to_gain_as_(?:physical|fire|cold|lightning|chaos)|base_chance_to_pierce_%|ignite_chance_\+%|shock_chance_\+%|hit_damage_freeze_multiplier_\+%)$/.test(id)) return 'deferred-damage-mechanic';
   if (/^(?:base_movement_velocity_\+%|base_projectile_speed_\+%|light_radius_\+%|base_item_found_rarity_\+%|flask_charges_gained_\+%|charm_charges_gained_\+%)$/.test(id)) return 'outside-requested-metrics';
@@ -82,6 +90,8 @@ for (const mod of items.mods) {
     const disposition = mod.domain !== 'item' && !(mod.domain === 'misc' && mod.id.startsWith('Jewel'))
       ? mod.domain === 'flask' ? 'deferred-flask-domain' : 'outside-character-domain'
       : mapping ? 'supported-global-context' : contextual ? 'supported-scoped-context' :
+      equippedDefenceIncrease(id, stat.min) ? 'supported-equipped-defence-context' :
+      id === 'local_attribute_requirements_+%' ? 'supported-item-requirement-context' :
       Object.hasOwn(poe2GemLevelStatScopes, id) ? 'supported-gem-context' :
       id === 'local_critical_strike_multiplier_+' ? 'supported-local-critical-main-hand-context' :
       id === 'damage_+%_with_bow_skills' ? 'supported-bow-context' :
@@ -90,6 +100,7 @@ for (const mod of items.mods) {
       /^stun_threshold_\+(?:%)?$/.test(id) ? 'deferred-stun-threshold' :
       /^(?:map_|heist_|sanctum_|expedition_|delirium_|ritual_|abyss_)/.test(id) ? 'outside-character-domain' :
       /^(?:allies_in_presence_|nearby_allies_)/.test(id) ? 'other-actor' :
+      itemStatDeferredFamily(id) ? 'deferred-' + itemStatDeferredFamily(id).family :
       itemExclusion(id) ??
       'unreviewed';
     add({ modifierId: mod.id, statId: id, componentIndex, min: stat.min, max: stat.max,
@@ -99,12 +110,12 @@ for (const mod of items.mods) {
 }
 for (const [id, node] of Object.entries(tree.nodes)) {
   for (const [index, text] of (node.stats ?? []).entries()) {
-    const effects = parsePoe2StatLine(text, id + ':' + index);
+    const effects = mapOrdinaryPassiveStatLine(text, id + ':' + index) ?? parsePoe2StatLine(text, id + ':' + index);
     const scoped = effects.length ? undefined : [
-      { skillId: 'audit', kind: 'attack', weaponClass: 'Bow', melee: true, projectile: true, attackArea: true, weaponHands: 2, meleeWeapon: true },
+      { skillId: 'audit', kind: 'attack', weaponClass: 'Bow', melee: true, projectile: true, attackArea: true, weaponHands: 2, meleeWeapon: true, holdingShield: true, dualWielding: true },
       ...['Spear','Sword','Dagger','Crossbow','Axe','Mace','Flail','Claw','Warstaff','Staff','Wand'].map(weaponClass =>
         ({ skillId: 'audit', kind: 'attack', weaponClass, melee: true, projectile: true, attackArea: true, weaponHands: 1, meleeWeapon: true })),
-      { skillId: 'audit', kind: 'spell' },
+      { skillId: 'audit', kind: 'spell', martialWeapon: true, spellArea: true },
     ].map(context => mapScopedStatLine(text, id + ':' + index, context)).find(result => result?.length);
     add({ nodeId: id, line: index, text, disposition: node.isGenericAttribute ?
       'supported-attribute-choice-context' : effects.length ? 'supported-text-context' : scoped?.length ? 'supported-scoped-context' :

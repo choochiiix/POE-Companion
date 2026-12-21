@@ -8,13 +8,15 @@ const number = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 
 /** Read paired source stats from the exact selected level. Display text is not a data contract. */
-export function activeSpellDamage(level: Row | undefined): {
+export function activeSpellDamage(level: Row | undefined, statSet?: Row): {
   damage: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
   issues: string[];
 } {
   const damage: Partial<Record<Poe2DamageType, Poe2DamageRange>> = {};
   const issues: string[] = [];
-  const lines = Array.isArray(level?.statLines) ? level.statLines.map(row).filter(Boolean) : [];
+  const lines = [...(Array.isArray(statSet?.staticLines) ? statSet.staticLines : []),
+    ...(Array.isArray(level?.statLines) ? level.statLines : [])].map(row).filter(Boolean);
+  const levelValues = row(level?.valuesById);
   for (const element of elements) {
     const minId = 'spell_minimum_base_' + element + '_damage';
     const maxId = 'spell_maximum_base_' + element + '_damage';
@@ -27,7 +29,8 @@ export function activeSpellDamage(level: Row | undefined): {
       for (const id of [minId, maxId]) {
         const index = ids.indexOf(id);
         if (index < 0) continue;
-        const value = number(keyed?.[id]) ?? number(positional[index]);
+        const sourceValue = number(levelValues?.[id]);
+        const value = sourceValue ?? number(keyed?.[id]) ?? number(positional[index]);
         if (values.has(id) || value === undefined || value < 0) invalid = true;
         else values.set(id, value);
       }

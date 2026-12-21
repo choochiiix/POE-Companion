@@ -53,10 +53,12 @@ for (const input of inputs.fixtures) {
   const metrics = captured.reference.metrics;
   if (input.id === chargedId) {
     assert.ok(result, 'Charged Slash numerical result must be available for the diagnostic');
-    assert.notEqual(result.damage.physical.min, captured.reference.trace.mainHandOutputScalars.PhysicalMin);
-    assert.equal(result.damage.lightning.min, 0);
+    assert.equal(result.damage.physical.min, captured.reference.trace.mainHandOutputScalars.PhysicalMin);
+    const lightningFactor = 1 - Number(input.companionBuild.calculation?.enemy?.lightningResistance ?? 0) / 100;
+    assert.ok(Math.abs(result.damage.lightning.min * lightningFactor -
+      captured.reference.trace.mainHandOutputScalars.LightningMin) < 1e-6);
     assert.ok(captured.reference.trace.mainHandOutputScalars.LightningMin > 0);
-    assert.ok(Math.abs(result.rate - metrics.Speed) > 1e-6);
+    assert.ok(Math.abs(result.rate - metrics.Speed) < 1e-6);
   }
   if (input.id === plungeId) {
     assert.equal(result, null);
@@ -105,5 +107,5 @@ for (const input of inputs.fixtures) {
   if (first) console.log('  First observed divergence:', first);
 }
 console.log({ matches, mismatches, unsupported });
-assert.deepEqual({ matches, mismatches, unsupported }, { matches: 85, mismatches: 7, unsupported: 5 });
+assert.deepEqual({ matches, mismatches, unsupported }, { matches: 92, mismatches: 0, unsupported: 5 });
 console.log('Exploratory numeric comparison only. Skill legality and full mechanic equivalence remain unverified.');

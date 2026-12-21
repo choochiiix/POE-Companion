@@ -42,7 +42,7 @@ test('skill attack speed multiplier is independent of increased and more speed',
     skill: { id: 'strike', kind: 'attack' as const, baseTime: 1 / 1.55,
       baseSpeedModifier: -30, damage: { physical: { min: 10, max: 10 } } } };
   const rate = (kind: 'attack' | 'spell', modifiers: Parameters<typeof calculatePoe2>[0]['sources']) =>
-    calculatePoe2({ ...input, skill: { ...input.skill, kind }, sources: modifiers }).offence!.rate;
+    calculatePoe2({ ...input, skill: { ...input.skill, kind }, sources: modifiers }).offence!.rate!;
   assert.ok(Math.abs(rate('attack', []) - 1.55 * 0.7) < 1e-10);
   const source = { id: 'speed', kind: 'passive' as const, modifiers: [
     { id: 'inc', stat: 'attackSpeed' as const, kind: 'INC' as const, value: 20 },

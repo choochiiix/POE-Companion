@@ -372,6 +372,13 @@ test('real Phase 3.3 support candidates compare in the same offence context', as
   const different = evaluateBuild(changedEncounter, data);
   assert.equal(comparisonGate(baseline, changedEncounter, before, different).canCompareMetric('offence.dps'), false);
 
+  const moving = { ...before, input: { ...before.input, conditions: ['moving'] } };
+  const stationary = { ...before, input: { ...before.input, conditions: ['stationary'] } };
+  const alsoMoving = { ...before, input: { ...before.input, conditions: ['moving', 'moving'] } };
+  assert.equal(comparisonGate(baseline, baseline, moving, stationary).canCompareMetric('offence.dps'), false);
+  assert.equal(comparisonGate(baseline, baseline, moving, alsoMoving).canCompareMetric('offence.dps'), true);
+  assert.equal(comparisonGate(baseline, baseline, moving, before).sameEncounterContext, false);
+
   const unsupported = structuredClone(candidate);
   unsupported.poe2Skills[0].supports = ['missing-support'];
   unsupported.poe2Skills[0].supportMetadata = {};

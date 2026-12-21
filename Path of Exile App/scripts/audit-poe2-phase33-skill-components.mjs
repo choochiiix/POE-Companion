@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { qualityOutsideHitAndReservation } from '../renderer/src/features/poe2/calculations-adapter.ts';
 import { resolveSupportEffect } from '../renderer/src/features/poe2/support-effects.ts';
-import { resolveSupportDamageEffect } from '../renderer/src/features/poe2/support-damage-effects.ts';
+import { isNonHitSupportEffect, resolveSupportDamageEffect } from '../renderer/src/features/poe2/support-damage-effects.ts';
+import { resolveQualityHitEffect, resolveQualityReservationEfficiency, resolveSupportedGemLevelBonus,
+  resolveSupportedGemQualityBonus } from '../renderer/src/features/poe2/support-quality-effects.ts';
 import { activeSpellDamage } from '../renderer/src/features/poe2/active-spell-damage.ts';
 import { independentActiveHitEffects } from '../renderer/src/features/poe2/active-mechanic-profile.ts';
 import { createFamilyInventory } from './poe2-phase33-evidence.mjs';
@@ -48,6 +50,10 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
                 ids[0] === 'global_always_hit' && line.valuesById?.global_always_hit === 1)
               disposition = 'supported-attack-accuracy-context';
             else if (section === 'alternate-quality') disposition = 'alternate-quality-unresolved';
+            else if (section === 'quality' && resolveQualityReservationEfficiency(line, 10) !== undefined)
+              disposition = 'supported-reservation-quality-context';
+            else if (section === 'quality' && gem.gemType === 'active' && resolveQualityHitEffect(line, 10))
+              disposition = 'supported-hit-quality-context';
             else if (ids.every(id => /^(?:.*_to_convert_to_|.*_damage_%_to_gain_as_|.*_damage_%_to_convert_to_)/.test(id)))
               disposition = 'deferred-conversion-candidate';
             else if (ids.every(id => /^(?:base_skill_effect_duration|base_number_of_projectiles|number_of_chains|always_pierce)$/.test(id)))
@@ -56,11 +62,13 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
               disposition = 'quality-outside-hit-and-reservation';
             else if (section !== 'quality' && gem.gemType === 'support') {
               const mapped = resolveSupportEffect(line, gem.id) ??
-                resolveSupportDamageEffect(line, gem.id, definition.types ?? []);
-              disposition = mapped?.length ? 'supported-support-context' : 'unreviewed-support';
+                resolveSupportDamageEffect(line, gem.id, ['Attack', 'Melee', 'Area']);
+              disposition = resolveSupportedGemLevelBonus(line) !== undefined || resolveSupportedGemQualityBonus(line) !== undefined
+                ? 'supported-gem-bonus-context' : isNonHitSupportEffect(line) ? 'outside-hit-magnitude'
+                : mapped !== undefined ? 'supported-support-context' : 'unreviewed-support';
             } else if (section === 'level' && gem.gemType === 'active' && kind === 'spell' &&
                 ids.every(id => /^spell_(?:minimum|maximum)_base_(?:physical|fire|cold|lightning|chaos)_damage$/.test(id))) {
-              const resolved = activeSpellDamage(level);
+              const resolved = activeSpellDamage(level, set);
               disposition = !resolved.issues.length && Object.keys(resolved.damage).length
                 ? 'supported-spell-level-context' : 'missing-spell-range';
             }

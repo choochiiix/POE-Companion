@@ -1,5 +1,16 @@
 import type { Poe2ReservationGroupInput } from './model.ts';
 
+/** ReserveInAllSets skills remain reserved when their originating weapon set
+ * is inactive. Call once per saved group, using its selected definition types.
+ */
+export function isPoe2ReservationInWeaponSet(
+  groupWeaponSet: number,
+  activeWeaponSet: number,
+  skillTypes: readonly unknown[] = [],
+): boolean {
+  return groupWeaponSet === activeWeaponSet || skillTypes.includes('ReserveInAllSets');
+}
+
 type ReservationWithConversion = Omit<Poe2ReservationGroupInput, 'supports'> & {
   readonly supports?: readonly (NonNullable<Poe2ReservationGroupInput['supports']>[number] & {
     /** Percentage points of maximum life per base Spirit, after source-unit conversion. */
@@ -19,10 +30,16 @@ export function resolvePoe2ReservationCosts(group: ReservationWithConversion): {
   if (group.baseSpirit === undefined) unresolved.push('The exact selected skill level has no Spirit reservation value.');
   if (unresolved.length) return { cost: null, lifePercent: null, reason: [...new Set(unresolved)].join(' ') };
   const flat = (group.baseSpirit ?? 0) + (group.supports ?? []).reduce((sum, support) => sum + (support.addedSpirit ?? 0), 0);
+  const efficiency = group.reservationEfficiency ?? 0;
+  if (!Number.isFinite(efficiency) || efficiency <= -100) {
+    return { cost: null, lifePercent: null, reason: 'Reservation efficiency is invalid.' };
+  }
   const multiplier = Math.floor((group.supports ?? []).reduce((product, support) => product * (support.multiplier ?? 1), 1) * 10000) / 10000;
+  const effectiveMultiplier = multiplier / (1 + efficiency / 100);
   const conversion = (group.supports ?? []).reduce((sum, support) => sum + (support.lifePercentPerSpirit ?? 0), 0);
-  const cost = conversion > 0 ? 0 : Math.max(0, Math.floor(flat * multiplier + 0.5));
-  const lifePercent = conversion > 0 ? Math.max(0, Math.floor(flat * conversion * multiplier * 100 + 0.5) / 100) : 0;
+  const convertsToLife = conversion > 0;
+  const cost = convertsToLife ? 0 : Math.max(0, Math.floor(flat * effectiveMultiplier + 0.5));
+  const lifePercent = convertsToLife ? Math.max(0, Math.floor(flat * conversion * effectiveMultiplier * 100 + 0.5) / 100) : 0;
   if (!Number.isFinite(cost) || !Number.isFinite(lifePercent)) throw new RangeError(`Spirit reservation overflow in ${group.sourceId}`);
   return { cost, lifePercent };
 }
@@ -52,8 +69,11 @@ export function resolvePoe2SpiritSupportLines(lines: readonly Poe2SpiritSupportL
   for (const line of lines) {
     for (const id of line.sourceIds ?? []) {
       const value = line.valuesById?.[id];
-      if (value === undefined || !Number.isFinite(value)) continue;
       if (id === 'skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit') {
+        if (value === undefined || !Number.isFinite(value) || value < 0) {
+          unresolved.push('Spirit-to-Life reservation conversion value is unavailable or invalid.');
+          continue;
+        }
         lifePercentPerSpirit = (lifePercentPerSpirit ?? 0) + value / 100;
       }
     }
