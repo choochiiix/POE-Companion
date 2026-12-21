@@ -331,3 +331,12 @@ current generator supplements these fields from pinned PoB2 source data. Keep un
 incomplete legality visible. The
 [Phase 4 contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md) describes
 the supported domain and open evidence gaps. Phase 4 readiness remains open.
+
+## Phase 3.3 equipment and passive gate
+
+The focused `pnpm run poe2:verify-phase33-item-passive` command passes from the
+app directory. The current generated rule-family matrix has zero unresolved
+item/passive families. The skill, support and Spirit gate remains open, so Phase 4
+readiness remains incomplete. Production calculations still use the independent
+TypeScript engine. See the [equipment and passive evidence](../calculation-engine/poe2/validation/PHASE33-EQUIPMENT-PASSIVE-EVIDENCE.md)
+for source scope, tests and conservative exclusions.

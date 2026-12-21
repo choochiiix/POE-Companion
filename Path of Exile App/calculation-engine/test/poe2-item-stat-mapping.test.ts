@@ -45,6 +45,17 @@ test('bow skill damage is scoped to the skill tag, separately from bow weapon da
   assert.equal(contextualItemStat('projectile_damage_+%_if_youve_dealt_melee_hit_recently'), undefined);
 });
 
+test('projectile attack damage requires both projectile delivery and an attack', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../renderer/public/poe2/items/items.json', import.meta.url), 'utf8')) as {
+    mods: { stats?: { id: string }[] }[];
+  };
+  assert.ok(catalog.mods.some(mod => mod.stats?.some(stat => stat.id === 'projectile_attack_damage_+%')));
+  assert.deepEqual(contextualItemStat('projectile_attack_damage_+%'), {
+    stats: ['damage'], kind: 'INC', scope: { delivery: 'projectile' }, skillKind: 'attack',
+  });
+  assert.equal(globalItemStat('projectile_attack_damage_+%'), undefined);
+});
+
 test('pinned Herald and triggered spell jewel effects require their respective skill scopes', () => {
   const catalog = JSON.parse(readFileSync(new URL('../../renderer/public/poe2/items/items.json', import.meta.url), 'utf8')) as {
     mods: { id: string; stats: { id: string }[] }[];
@@ -61,6 +72,12 @@ test('pinned Herald and triggered spell jewel effects require their respective s
 });
 
 test('deferred source IDs retain their specific dependencies and reject unknown siblings', () => {
+  for (const type of ['fire', 'cold', 'lightning']) {
+    assert.deepEqual(itemStatDeferredFamily(`non_skill_base_all_damage_%_to_gain_as_${type}`),
+      { family: 'routing', domains: ['offence'] });
+  }
+  assert.deepEqual(itemStatDeferredFamily('allies_in_presence_life_regeneration_rate_per_minute'),
+    { family: 'other-actor', domains: ['minion'] });
   assert.deepEqual(itemStatDeferredFamily('minion_damage_+%'), { family: 'other-actor', domains: ['minion'] });
   assert.deepEqual(itemStatDeferredFamily('mana_regeneration_rate_+%'), { family: 'recovery', domains: ['recovery'] });
   assert.deepEqual(itemStatDeferredFamily('ignite_chance_+%'), { family: 'ailment', domains: ['ailment'] });

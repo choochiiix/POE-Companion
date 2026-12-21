@@ -28,6 +28,9 @@ export function resolveProgression(
   modifiers: readonly Poe2Contribution[],
 ): Poe2ProgressionResult {
   const character = input.character;
+  const inherentMultiplier = modifiers.some(modifier => modifier.stat === 'doubledInherentAttributeBonuses') ? 2 : 1;
+  const lifePerStrength = modifiers.some(modifier => modifier.stat === 'halvedLifeFromStrength')
+    ? poe2Rules.lifePerStrength / 2 : poe2Rules.lifePerStrength;
   const resolvedAttributes = Object.fromEntries(attributes.map(attribute => {
     const base = character?.baseAttributes?.[attribute];
     if (base === undefined) {
@@ -63,12 +66,14 @@ export function resolveProgression(
     const attributeValue = resolvedAttributes[attribute].value;
     if (level === undefined || base === undefined || attributeValue === null) continue;
     const perLevel = pool === 'life' ? poe2Rules.lifePerLevel : poe2Rules.manaPerLevel;
-    const perAttribute = pool === 'life' ? poe2Rules.lifePerStrength : poe2Rules.manaPerIntelligence;
+    const perAttribute = (pool === 'life' ? lifePerStrength : poe2Rules.manaPerIntelligence) * inherentMultiplier;
     const levelContribution = perLevel * level;
     const attributeContribution = perAttribute * attributeValue;
-    const total = pool === 'life'
+    const baseTotal = pool === 'life'
       ? deriveBaseLife(base, level, attributeValue)
       : deriveBaseMana(base, level, attributeValue);
+    const total = baseTotal + (perAttribute -
+      (pool === 'life' ? poe2Rules.lifePerStrength : poe2Rules.manaPerIntelligence)) * attributeValue;
     resourceBases[pool] = Math.round(total);
     resourceComponents[pool] = [
       { id: 'class-base', label: 'Pinned class base', value: base, unit: 'points' },

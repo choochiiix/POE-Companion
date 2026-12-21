@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { deferredExtraDomains } from '../poe2/deferred-extra-mechanics.ts';
+
+test('deferred source clauses retain their affected domain', () => {
+  assert.deepEqual(deferredExtraDomains('+2 to [StunThreshold|Stun Threshold] per [Strength|Strength]'), ['stunThreshold']);
+  assert.deepEqual(deferredExtraDomains('Body Armour grants 100% increased [Thorns|Thorns] damage'), ['thorns']);
+  assert.deepEqual(deferredExtraDomains('Your [Warcry|Warcries] cause your [MoltenFissure|Molten Fissures] to [Aftershock]'), ['offence']);
+  assert.deepEqual(deferredExtraDomains('Immune to [Bleeding] while affected by an [Archon] [Buff]'), ['ailment']);
+  assert.deepEqual(deferredExtraDomains('Every five [Rage] also grants you 2% increased [Minion] Attack Speed'), ['minion']);
+  assert.deepEqual(deferredExtraDomains('Remove [Shock] on you when you use a Mana [Flask]'), ['ailment']);
+  assert.deepEqual(deferredExtraDomains('Your [Warcry|Warcries] cause your [MoltenFissure|Molten Fissures] to [Aftershock]'), ['offence']);
+  assert.deepEqual(deferredExtraDomains('Your [Totem] [Limit] is doubled'), ['minion']);
+  assert.equal(deferredExtraDomains('[Ignite|Ignites] you inflict [AilmentSpread|spread] to other Enemies that'), undefined);
+  assert.deepEqual(deferredExtraDomains('Grants Skill: <underline>{Time Freeze}'), ['utility']);
+  assert.deepEqual(deferredExtraDomains('Select a Skill learned from your time with a Warband'), ['utility']);
+  assert.deepEqual(deferredExtraDomains('Grants Skill: <underline>{Pyromantic Pact}'), ['offence', 'cost']);
+  assert.deepEqual(deferredExtraDomains('Grants Skill: <underline>{Demon Form}'), ['offence', 'recovery']);
+  assert.equal(deferredExtraDomains('Grants Skill: <underline>{Unknown Skill}'), undefined);
+  assert.deepEqual(deferredExtraDomains('Grants Skill: <underline>{Summon Infernal Hound}'), ['minion']);
+  assert.deepEqual(deferredExtraDomains('20% of [Spell] Damage [LifeLeech|Leeched as Life]'), ['recovery']);
+  assert.deepEqual(deferredExtraDomains('[Grenade|Grenades] have 15% chance to activate a second time'), ['offence']);
+  assert.deepEqual(deferredExtraDomains('Grants Skill: <underline>{Sorcery Ward}'), ['mitigation']);
+  assert.equal(deferredExtraDomains('Grants Skill: <underline>{Ritual Sacrifice}'), undefined);
+  assert.deepEqual(deferredExtraDomains('[Warcry|Warcries] Explode [Corpse|Corpses] dealing 25% of their Life as [Physical] Damage'), ['offence']);
+  assert.deepEqual(deferredExtraDomains('Regenerate Mana equal to 6% of maximum Life per second'), ['recovery']);
+  assert.deepEqual(deferredExtraDomains('[Offering] Skills have 30% reduced Duration'), ['duration']);
+  assert.equal(deferredExtraDomains('Regenerate 3% of maximum Life per second'), undefined);
+  assert.equal(deferredExtraDomains('Body Armour grants 15% increased maximum Life'), undefined);
+  assert.equal(deferredExtraDomains('Bleeding you inflict is Aggravated and grants Life'), undefined);
+});

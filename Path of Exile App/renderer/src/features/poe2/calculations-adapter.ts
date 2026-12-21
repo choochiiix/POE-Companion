@@ -21,7 +21,30 @@ import type {
 import { contextualItemStat, globalItemStat, itemStatDeferredFamily } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
 import { equippedDefenceIncrease } from '../../../../calculation-engine/poe2/equipped-defence-mapping.ts';
 import { mapScopedStatLine } from '../../../../calculation-engine/poe2/scoped-stat-lines.ts';
-import { deferredPassiveFamily, mapOrdinaryPassiveStatLine } from '../../../../calculation-engine/poe2/passive-stat-lines.ts';
+import { isScopedCriticalTravelLine, mapScopedCriticalTravel } from '../../../../calculation-engine/poe2/scoped-critical-travel.ts';
+import { conditionalDefenceDomains, conditionalOffenceDomains, deferredPassiveFamily, mapOrdinaryPassiveStatLine, routingPassiveDomains } from '../../../../calculation-engine/poe2/passive-stat-lines.ts';
+import { deferredTreeMechanicDomains } from '../../../../calculation-engine/poe2/deferred-tree-mechanics.ts';
+import { deferredTriggerDomains } from '../../../../calculation-engine/poe2/deferred-trigger-mechanics.ts';
+import { deferredActorMechanicDomains } from '../../../../calculation-engine/poe2/deferred-actor-mechanics.ts';
+import { deferredExtraDomains } from '../../../../calculation-engine/poe2/deferred-extra-mechanics.ts';
+import { deferredExtraTreeMechanicDomains, mapExtraScopedStatLine } from '../../../../calculation-engine/poe2/scoped-extra-mechanics.ts';
+import { mapProjectileSpeedSource } from '../../../../calculation-engine/poe2/bow-projectile-speed.ts';
+import { mapShieldBlockDamage, mapBlockChanceSource, resolveLocalShieldBlock } from '../../../../calculation-engine/poe2/shield-block-scaling.ts';
+import { mapKeystoneOverrides } from '../../../../calculation-engine/poe2/keystone-overrides.ts';
+import { isSmallPassiveForEffect, parseSmallPassiveSkillEffect, resolveSmallPassiveSkillEffect, scaleSmallPassiveModifier } from '../../../../calculation-engine/poe2/small-passive-effect.ts';
+import { mapNormalBodyArmourBonus } from '../../../../calculation-engine/poe2/normal-body-armour-bonuses.ts';
+import { mapSlotDefenceModifiers } from '../../../../calculation-engine/poe2/slot-defence-multipliers.ts';
+import { mapBodyArmourApplication } from '../../../../calculation-engine/poe2/body-armour-application.ts';
+import { mapCombinedDefenceReduction } from '../../../../calculation-engine/poe2/combined-defence-reduction.ts';
+import { mapWildsurgeIncantation } from '../../../../calculation-engine/poe2/wildsurge-incantation.ts';
+import { deferredSourceMechanicDomains } from '../../../../calculation-engine/poe2/deferred-source-mechanics.ts';
+import { isPassiveVariantInstruction } from '../../../../calculation-engine/poe2/passive-variant-instructions.ts';
+import { deferredResourceMechanic } from '../../../../calculation-engine/poe2/deferred-resource-mechanics.ts';
+import { parsePassiveGemLevelLine, resolvePassiveGemLevels } from '../../../../calculation-engine/poe2/passive-gem-levels.ts';
+import { countSocketedSupports, mapSocketedSupportResistance } from '../../../../calculation-engine/poe2/socketed-support-resistances.ts';
+import { countNonIdolEquipmentAugments, mapNonIdolAugmentResistance } from '../../../../calculation-engine/poe2/equipment-augment-count.ts';
+import { attributeAlternativeModifiers, hasTravellersWisdom, isTravellersWisdomDescription } from '../../../../calculation-engine/poe2/attribute-alternatives.ts';
+import { mapRuneforgingWard } from '../../../../calculation-engine/poe2/runeforging-scaling.ts';
 import { isPoe2ReservationInWeaponSet, resolvePoe2SpiritSupportLines } from '../../../../calculation-engine/poe2/spirit-reservation.ts';
 import { skillMechanicProfile } from './active-mechanic-profile.ts';
 import { activeSpellDamage } from './active-spell-damage.ts';
@@ -58,6 +81,7 @@ export interface Poe2CalculationData {
   readonly skills?: unknown;
   readonly items?: unknown;
   readonly characters?: unknown;
+  readonly augments?: unknown;
   readonly snapshotId?: string;
   readonly patch?: string;
 }
@@ -286,6 +310,8 @@ function normalizedModifiers(value: unknown, sourceId: string, unsupported: stri
       stat,
       kind: kind as Poe2Modifier['kind'],
       value: amount,
+      ...(row.resistanceGroup === 'elemental' || row.resistanceGroup === 'all'
+        ? { resistanceGroup: row.resistanceGroup } : {}),
       ...(typeof row.weaponSet === 'number' ? { weaponSet: row.weaponSet } : {}),
       ...(typeof row.skillId === 'string' ? { skillId: row.skillId } : {}),
       ...(row.scope === 'global' || row.local === false ? { scope: 'global' as const } : row.scope === 'local' || row.local === true ? { scope: 'local' as const } : {}),
@@ -309,12 +335,13 @@ function lines(value: unknown): string[] {
 
 const weaponPhysicalRangePattern = /^Adds?\s+(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s+Physical Damage$/i;
 
-type SelectedSkillContext = { id: string; kind?: 'attack' | 'spell'; bow: boolean; herald?: boolean; triggeredSpell?: boolean; channel?: boolean; melee?: boolean; projectile?: boolean; spellArea?: boolean; weaponHands?: 1 | 2;
+type SelectedSkillContext = { id: string; kind?: 'attack' | 'spell'; bow: boolean; herald?: boolean; skillTypes?: readonly string[]; triggeredSpell?: boolean; channel?: boolean; melee?: boolean; projectile?: boolean; spellArea?: boolean; enemyDistanceMeters?: number; weaponHands?: 1 | 2;
   weaponClass?: string; meleeWeapon?: boolean; martialWeapon?: boolean; attackArea?: boolean; holdingShield?: boolean; dualWielding?: boolean };
 
 function contextualItemApplies(id: string, context: SelectedSkillContext | undefined): boolean | undefined {
   const mapping = contextualItemStat(id);
   if (!mapping || !context?.kind) return undefined;
+  if (mapping.skillKind && mapping.skillKind !== context.kind) return false;
   const scope = mapping.scope;
   if ('skillTag' in scope) return scope.skillTag === 'bow' ? context.bow
     : scope.skillTag === 'herald' ? context.herald : context.triggeredSpell;
@@ -325,7 +352,7 @@ function contextualItemApplies(id: string, context: SelectedSkillContext | undef
   return weapon === scope.weapon || (scope.weapon === 'quarterstaff' && weapon === 'warstaff');
 }
 
-function addLineModifiers(
+export function addLineModifiers(
   target: Poe2Modifier[],
   unsupported: string[],
   value: unknown,
@@ -333,19 +360,106 @@ function addLineModifiers(
   skillContext?: SelectedSkillContext,
   issues?: Poe2UnsupportedIssue[],
   movementState?: 'moving' | 'stationary',
+  normalBodyArmour?: boolean | null,
+  usingQuarterstaff?: boolean,
 ): void {
-  const values = lines(value);
+  // Tree descriptions can contain several independent effects in one source
+  // string. Keep each clause visible even when a sibling is understood.
+  // The pinned descriptions also wrap sentences before lowercase continuations.
+  // Preserve line breaks that introduce independent clauses.
+  const values = lines(value).map(text => text.replace(/\r?\n[ \t]*(?=[a-z])/g, ' ')).flatMap(text =>
+    deferredSourceMechanicDomains(text) || isScopedCriticalTravelLine(text) || mapOrdinaryPassiveStatLine(text, 'compound-check') !== undefined || deferredResourceMechanic(text) ||
+      mapWildsurgeIncantation(text, 'compound-check', undefined)
+      ? [text] : text.split(/\r?\n/)).filter(text => text.trim());
   for (const [index, text] of values.entries()) {
-    const scoped = mapScopedStatLine(text, `${sourceId}:line:${index}`, skillContext && {
+    const runeforging = mapRuneforgingWard(text, `${sourceId}:line:${index}`);
+    if (runeforging) { target.push(...runeforging); continue; }
+    const wildsurge = mapWildsurgeIncantation(text, `${sourceId}:line:${index}`, skillContext ? {
+      skillId: skillContext.id, ...(skillContext.kind ? { kind: skillContext.kind } : {}),
+      ...(skillContext.skillTypes ? { skillTypes: skillContext.skillTypes } : {}),
+    } : undefined);
+    if (wildsurge) {
+      target.push(...wildsurge.modifiers);
+      if (issues) issues.push(...wildsurge.issues);
+      else unsupported.push(...wildsurge.issues.map(issue => issue.effect));
+      continue;
+    }
+    const block = mapBlockChanceSource(text, `${sourceId}:line:${index}`);
+    if (block) { target.push(...block); continue; }
+    // This effect scales ordinary tree nodes during tree adaptation.
+    if (parseSmallPassiveSkillEffect(text) !== undefined) continue;
+    const projectileSpeed = mapProjectileSpeedSource(text, `${sourceId}:line:${index}`);
+    if (projectileSpeed) { target.push(...projectileSpeed); continue; }
+    if (/^Can only use a Normal Body Armour$/i.test(plainStatText(text).trim().replace(/[.,;]+$/, ''))) {
+      if (normalBodyArmour !== true && normalBodyArmour !== null) {
+        if (issues) issues.push({ effect: `Normal Body Armour restriction is not satisfied or its rarity is unknown: ${text}`, domains: [] });
+        else unsupported.push(`Unresolved equipment restriction: ${text}`);
+      }
+      continue;
+    }
+    const quarterstaff = /^(.+) while wielding a Quarterstaff$/i.exec(plainStatText(text).trim().replace(/[.,;]+$/, ''));
+    if (quarterstaff) {
+      const mapped = mapOrdinaryPassiveStatLine(quarterstaff[1]!, `${sourceId}:line:${index}`);
+      if (mapped?.length && mapped.every(mod => ['armour', 'evasion', 'energyShield', 'spellDamage',
+        'attackSpeed', 'castSpeed'].includes(mod.stat))) {
+        if (usingQuarterstaff === true) target.push(...mapped);
+        else if (usingQuarterstaff === undefined) {
+          if (issues) issues.push({ effect: `Unknown equipped weapon class: ${text}`,
+            domains: mapped.map(mod => mod.stat === 'spellDamage' || mod.stat === 'attackSpeed' ||
+              mod.stat === 'castSpeed' ? 'offence' : mod.stat as Poe2IssueDomain) });
+          else unsupported.push(`Unresolved modifier: ${text}`);
+        }
+        continue;
+      }
+    }
+    const overrides = mapKeystoneOverrides(text, `${sourceId}:line:${index}`);
+    if (overrides) { target.push(...overrides); continue; }
+    const slotDefence = mapSlotDefenceModifiers(text, `${sourceId}:line:${index}`);
+    if (slotDefence) { target.push(...slotDefence); continue; }
+    const combinedDefence = mapCombinedDefenceReduction(text, `${sourceId}:line:${index}`);
+    if (combinedDefence) { target.push(...combinedDefence); continue; }
+    const bodyApplication = mapBodyArmourApplication(text, `${sourceId}:line:${index}`);
+    if (bodyApplication) {
+      if (normalBodyArmour === true) target.push(...bodyApplication);
+      else if (normalBodyArmour === undefined) {
+        if (issues) issues.push({ effect: `Unknown body armour rarity: ${text}`, domains: ['mitigation'] });
+        else unsupported.push(`Unresolved modifier: ${text}`);
+      }
+      continue;
+    }
+    const bodyBonus = mapNormalBodyArmourBonus(text, `${sourceId}:line:${index}`);
+    if (bodyBonus) {
+      if (normalBodyArmour === true) target.push(bodyBonus);
+      else if (normalBodyArmour === undefined) {
+        if (issues) issues.push({ effect: `Unknown body armour rarity: ${text}`, domains: [bodyBonus.stat as Poe2IssueDomain] });
+        else unsupported.push(`Unresolved modifier: ${text}`);
+      }
+      continue;
+    }
+    const scopedContext = skillContext && {
       skillId: skillContext.id, kind: skillContext.kind, melee: skillContext.melee,
       projectile: skillContext.projectile, attackArea: skillContext.attackArea,
       spellArea: skillContext.spellArea,
+      enemyDistanceMeters: skillContext.enemyDistanceMeters,
+      ...(skillContext.herald !== undefined ? { herald: skillContext.herald } : {}),
+      ...(skillContext.skillTypes ? { skillTypes: skillContext.skillTypes } : {}),
+      ...(movementState ? { movementState } : {}),
       weaponHands: skillContext.weaponHands, meleeWeapon: skillContext.meleeWeapon,
       weaponClass: skillContext.weaponClass, martialWeapon: skillContext.martialWeapon,
       ...(skillContext.holdingShield !== undefined ? { holdingShield: skillContext.holdingShield } : {}),
       ...(skillContext.dualWielding !== undefined ? { dualWielding: skillContext.dualWielding } : {}),
-    });
+    };
+    const scoped = mapScopedCriticalTravel(text, `${sourceId}:line:${index}`, scopedContext) ??
+      mapShieldBlockDamage(text, `${sourceId}:line:${index}`, scopedContext) ??
+      mapScopedStatLine(text, `${sourceId}:line:${index}`, scopedContext) ??
+      mapExtraScopedStatLine(text, `${sourceId}:line:${index}`, scopedContext);
     if (scoped !== undefined) { target.push(...scoped); continue; }
+    if (isScopedCriticalTravelLine(text)) {
+      const effect = `Critical bonus requires an explicit Arrow or Ambushing skill flag and applicable distance: ${text}`;
+      if (issues) issues.push({ effect, domains: ['offence'] });
+      else unsupported.push(effect);
+      continue;
+    }
     const ordinary = mapOrdinaryPassiveStatLine(text, `${sourceId}:line:${index}`, {
       ...(movementState ? { movementState } : {}),
       ...(skillContext?.kind ? { skillId: skillContext.id, skillKind: skillContext.kind } : {}),
@@ -354,10 +468,21 @@ function addLineModifiers(
     });
     if (ordinary !== undefined) { target.push(...ordinary); continue; }
     const deferred = deferredPassiveFamily(text);
+    const conditionalDomains = deferredSourceMechanicDomains(text) ?? routingPassiveDomains(text) ?? conditionalDefenceDomains(text) ??
+      conditionalOffenceDomains(text) ?? deferredTreeMechanicDomains(text) ??
+      deferredActorMechanicDomains(text) ?? deferredTriggerDomains(text) ??
+      deferredExtraDomains(text) ?? deferredExtraTreeMechanicDomains(text) ?? deferredResourceMechanic(text)?.domains;
+    if (conditionalDomains && issues) {
+      issues.push({ effect: `Unresolved condition: ${text}`, domains: conditionalDomains });
+      continue;
+    }
     if (deferred && issues) {
-      const domain: Poe2IssueDomain = deferred === 'conversion' || deferred === 'armour-break' ? 'offence'
-        : deferred === 'stun' ? 'stunThreshold' : deferred === 'flask' ? 'recovery'
-          : deferred === 'other-actor' ? 'minion' : deferred;
+      const domain: Poe2IssueDomain = deferred === 'conversion' || deferred === 'penetration' ||
+        deferred === 'armour-break' || deferred === 'conditional-offence' ||
+        deferred === 'rage' || deferred === 'charge' || deferred === 'skill-mechanic' ? 'offence'
+        : deferred === 'routing' ? 'mitigation'
+          : deferred === 'stun' ? 'stunThreshold' : deferred === 'flask' ? 'recovery'
+            : deferred === 'other-actor' ? 'minion' : deferred;
       issues.push({ effect: `Deferred ${deferred}: ${text}`, domains: [domain] });
       continue;
     }
@@ -493,6 +618,17 @@ function itemModifierLines(value: unknown): Array<{ id?: string; text: string; s
   });
 }
 
+function localShieldBlockIncrease(line: ReturnType<typeof itemModifierLines>[number]): number | undefined {
+  const match = /^(\d+(?:\.\d+)?)% (increased|reduced) Block chance$/i.exec(line.text.trim());
+  const value = match ? Number(match[1]) * (match[2]!.toLowerCase() === 'reduced' ? -1 : 1) : undefined;
+  if (line.stats?.length) {
+    return line.stats.length === 1 && line.stats[0]!.id === 'local_block_chance_+%' &&
+      (!line.text || value === line.stats[0]!.value)
+      ? line.stats[0]!.value : undefined;
+  }
+  return value;
+}
+
 function filterItemLineOccurrences(
   value: unknown,
   excludedRows: readonly { text: string }[],
@@ -507,6 +643,16 @@ function filterItemLineOccurrences(
     remaining.set(text, count - 1);
     return false;
   });
+}
+
+function isLocalItemText(text: string, weapon: boolean, bases: Partial<Record<Poe2Pool, number>>): boolean {
+  if (weapon && /^(?:Adds \d+(?:\.\d+)? to \d+(?:\.\d+)? (?:Physical|Fire|Cold|Lightning|Chaos) Damage|\d+(?:\.\d+)?% increased (?:Physical Damage|Attack Speed|Critical (?:Hit|Strike) Chance|Accuracy Rating)|\+\d+(?:\.\d+)? to Accuracy Rating)$/i.test(text)) return true;
+  const defence = /^\d+(?:\.\d+)?% increased (Armour|Armor|Evasion(?: Rating)?|Energy Shield|Spirit)$/i.exec(text);
+  if (!defence) return false;
+  const name = defence[1]!.toLowerCase();
+  const pool = name === 'armour' || name === 'armor' ? 'armour' : name.startsWith('evasion') ? 'evasion'
+    : name === 'energy shield' ? 'energyShield' : 'spirit';
+  return bases[pool] !== undefined;
 }
 
 export function structuredAttackRange(stats: readonly { id: string; value: number }[]):
@@ -610,6 +756,33 @@ function equippedGemLevelBonus(build: Poe2CalculationBuild, weaponSet: number, d
     }
   }
   return { bonus, known };
+}
+
+function passiveGemLevelBonus(build: Poe2CalculationBuild, data: Poe2CalculationData | undefined,
+  weaponSet: number, gem: JsonRecord | undefined): { bonus: number; known: boolean } {
+  const tags = Array.isArray(gem?.tags) && gem.tags.every(tag => typeof tag === 'string')
+    ? gem.tags as string[] : undefined;
+  return resolvePassiveGemLevels({ tree: build.tree, treeData: data?.tree, weaponSet,
+    className: normalizeCharacterIdentity(build, characterClasses(data)).className, ...(tags ? { gemTags: tags } : {}) });
+}
+
+function socketedSupportCounts(build: Poe2CalculationBuild, data: Poe2CalculationData | undefined, weaponSet: number) {
+  const groups = (Array.isArray(build.poe2Skills) ? build.poe2Skills : []).map(record)
+    .filter((group): group is JsonRecord => !!group).map(group => {
+      const metadata = record(group.supportMetadata) ?? {};
+      return {
+        weaponSet: finite(group.weaponSet) ?? 1, enabled: group.enabled !== false,
+        ...(Array.isArray(group.supports) && group.supports.every(id => typeof id === 'string')
+          ? { supports: group.supports as string[] } : {}),
+        supportMetadata: Object.fromEntries(Object.entries(metadata).map(([id, value]) =>
+          [id, { enabled: record(value)?.enabled !== false }])),
+      };
+    });
+  const gems = dataRows(data?.skills, ['gems']).flatMap(gem => {
+    const id = stringValue(gem.id), kind = stringValue(gem.gemType), color = stringValue(gem.color);
+    return id && kind ? [{ id, kind, ...(color ? { color } : {}) }] : [];
+  });
+  return countSocketedSupports(groups, gems, weaponSet);
 }
 
 export function resolvedLocalItemStat(id: string, weapon: boolean, bases: Partial<Record<Poe2Pool, number>>): boolean {
@@ -762,6 +935,7 @@ function requirementsForBuild(
       sourceId: weaponSet === undefined ? `equipment:${slot}` : `weapon-set-${weaponSet}:${slot}`,
       ...(id ? { itemId: id } : {}), slot,
       ...(weaponSet !== undefined ? { weaponSet } : {}),
+      ...(Array.isArray(base?.tags) ? { weapon: base.tags.includes('weapon') } : {}),
       ...(numberFrom(requirements, ['level']) !== undefined ? { requiredLevel: numberFrom(requirements, ['level']) } : {}),
       ...(attributes ? { requiredAttributes: attributes } : {}),
       ...(allowed ? { allowedSlots: allowed } : {}),
@@ -931,6 +1105,7 @@ function addItemSource(
   }
   const baseId = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id) ?? '';
   const pinnedBase = lookupRows(data?.items, ['bases'], baseId);
+  const isShieldBase = ['Shield', 'TowerShield', 'CrestShield', 'Targe', 'Buckler'].includes(stringValue(pinnedBase?.itemClass) ?? '');
   if ((stringValue(pinnedBase?.itemClass) ?? stringValue(item.itemClass))?.toLowerCase() === 'sceptre' &&
       baseStats.spirit === undefined) {
     issues.push({ effect: `Equipped sceptre ${baseId || '(unknown base)'} has unresolved intrinsic Spirit in the pinned game data.`,
@@ -940,11 +1115,14 @@ function addItemSource(
     item.implicitMods !== undefined || item.explicitMods !== undefined;
   const lineFields = ['implicit', 'explicit', 'implicitMods', 'explicitMods', 'modLines', 'lines'];
   if (!splitModLines) lineFields.unshift('modifiers');
+  let quiverScalingUnresolved = false;
   for (const field of lineFields) {
     const itemLinesForField = itemModifierLines(item[field]);
+    const localBlockLines = isShieldBase ? itemLinesForField.filter(line => localShieldBlockIncrease(line) !== undefined) : [];
     const localStatLines = itemLinesForField.filter(line =>
-      line.stats?.length && line.stats.every(stat =>
-        resolvedLocalItemStat(stat.id, weaponItem, baseStats) || stat.id === 'local_spirit_+%'));
+      line.stats?.length ? line.stats.every(stat =>
+        resolvedLocalItemStat(stat.id, weaponItem, baseStats) || stat.id === 'local_spirit_+%')
+        : isLocalItemText(line.text, weaponItem, baseStats));
     const mixedLines = itemLinesForField.filter(line => line.stats?.some(stat =>
       resolvedLocalItemStat(stat.id, weaponItem, baseStats)) && line.stats.some(stat =>
       !resolvedLocalItemStat(stat.id, weaponItem, baseStats) || stat.id.includes('stun_threshold')));
@@ -964,6 +1142,7 @@ function addItemSource(
       return !!translation && Number(translation[1]) === line.stats[0]!.value;
     }) : [];
     const gemLevelLines = itemLinesForField.filter(line => !!gemLevelEffect(line));
+    if (gemLevelLines.length) quiverScalingUnresolved = true;
     const structuredStatLines = itemLinesForField.filter(line => line.stats?.some(stat =>
       stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) || !!itemStatDeferredFamily(stat.id) ||
       !!equippedDefenceIncrease(stat.id, stat.value) ||
@@ -971,10 +1150,11 @@ function addItemSource(
       line.stats?.some(stat => /^(?:global|spell|attack|spell_and_attack)_(?:minimum|maximum)_added_(?:physical|fire|cold|lightning|chaos)_damage$/.test(stat.id)));
     const filteredLines = filterItemLineOccurrences(item[field], [
       ...localStatLines, ...structuredStatLines, ...bowLines, ...gemLevelLines, ...mixedLines,
+      ...localBlockLines,
       ...(weaponItem ? localCritLines : []),
     ]).filter(line => !weaponItem ||
       !/^Adds \d+(?:\.\d+)? to \d+(?:\.\d+)? (?:Physical|Fire|Cold|Lightning|Chaos) Damage$/i.test(line));
-    addLineModifiers(modifiers, unsupported, filteredLines, `${sourceId}:${field}`, bowContext);
+    addLineModifiers(modifiers, unsupported, filteredLines, `${sourceId}:${field}`, bowContext, issues);
     if (bowContext?.bow) for (const [index, line] of bowLines.entries()) {
       modifiers.push({ ...makeModifier(`${sourceId}:${field}:bow-damage:${index}`, 'damage', 'INC', line.stats![0]!.value),
         scope: 'global', skillId: bowContext.id });
@@ -986,13 +1166,13 @@ function addItemSource(
     // Structured imported rolls can lack display text. Only accept complete
     // globally scoped stat identities with exact rolled values.
     for (const [index, line] of itemLinesForField.entries()) {
-      if (localCritLines.includes(line) || bowLines.includes(line) || gemLevelLines.includes(line)) continue;
+      if (localCritLines.includes(line) || bowLines.includes(line) || gemLevelLines.includes(line) || localBlockLines.includes(line)) continue;
       const hasTypedIdentity = line.stats?.some(stat => stat.id.startsWith('local_') || !!globalItemStat(stat.id) || !!contextualItemStat(stat.id) || !!itemStatDeferredFamily(stat.id) ||
         !!equippedDefenceIncrease(stat.id, stat.value) ||
         ['stun_threshold_+', 'stun_threshold_+%'].includes(stat.id)) ||
         line.stats?.some(stat => /^(?:global|spell|attack|spell_and_attack)_(?:minimum|maximum)_added_(?:physical|fire|cold|lightning|chaos)_damage$/.test(stat.id));
       if (!line.stats?.length || (line.text && !mixedLines.includes(line) && !hasTypedIdentity)) continue;
-      if (line.stats.every(stat => !!itemStatDeferredFamily(stat.id))) {
+      if (line.stats.every(stat => stat.id !== 'block_chance_+%' && !!itemStatDeferredFamily(stat.id))) {
         for (const stat of line.stats) {
           const deferred = itemStatDeferredFamily(stat.id)!;
           issues.push({ effect: `${sourceId}:${field}:${index}: ${deferred.family} ${stat.id}`, domains: deferred.domains });
@@ -1016,6 +1196,9 @@ function addItemSource(
       if (remaining.every(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats))) continue;
       const mapped = remaining.filter(stat => !resolvedLocalItemStat(stat.id, weaponItem, baseStats))
         .map(stat => {
+          if (stat.id === 'block_chance_+%') {
+            return { stat, mapping: { stats: ['blockChance'] as Poe2Stat[], kind: 'INC' as const } };
+          }
           if (stat.id === 'local_attribute_requirements_+%') {
             return { stat, mapping: { stats: [] as Poe2Stat[], kind: 'INC' as const } };
           }
@@ -1053,8 +1236,12 @@ function addItemSource(
           continue;
         }
         for (const stat of entry.mapping!.stats) {
+          const resistanceGroup = entry.stat.id === 'base_resist_all_elements_%' ||
+            entry.stat.id === 'additional_maximum_all_elemental_resistances_%' ? 'elemental'
+            : entry.stat.id === 'additional_maximum_all_resistances_%' ? 'all' : undefined;
           modifiers.push({ id: `${sourceId}:${field}:${index}:${statIndex}:${stat}`,
             stat, kind: entry.mapping!.kind, value: entry.stat.value, scope: 'global',
+            ...(resistanceGroup ? { resistanceGroup } : {}),
             ...('skillKind' in entry.mapping! && entry.mapping!.skillKind ? { skillKind: entry.mapping!.skillKind } : {}),
             ...('scoped' in entry && entry.scoped ? { skillId: entry.scoped.id } : {}) });
         }
@@ -1081,8 +1268,7 @@ function addItemSource(
     baseStats[modifier.stat as Poe2Pool] !== undefined && modifier.scope !== 'global');
   const localLines = itemLines.filter(line => !/\b(?:if|while|when|unless|per|recently|during)\b/i.test(line.text)).filter(line =>
     line.stats?.length ? line.stats.some(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats)) :
-    ((weaponItem || Object.keys(baseStats).length > 0) && /^(?:Adds \d+ to \d+ (?:Physical|Fire|Cold|Lightning|Chaos) Damage|\d+% increased Physical Damage)$/i.test(line.text)) ||
-    (weaponItem && /^\+\d+(?:\.\d+)? to Accuracy Rating$/i.test(line.text)));
+    isLocalItemText(line.text, weaponItem, baseStats));
   const resolved = resolvePoe2Item({
     sourceId,
     slot: sourceId.split(':').at(-1) ?? 'unknown',
@@ -1115,15 +1301,31 @@ function addItemSource(
     ['armour', 'evasion', 'energyShield', 'spirit'].includes(modifier.stat) &&
     baseStats[modifier.stat as Poe2Pool] !== undefined && modifier.scope !== 'global')
     .map(modifier => modifier.id));
+  // Weapon Accuracy rolls apply to attacks with the selected hand. Keep their
+  // increased values in the character stack so they add to global increases.
+  const alreadyRolled = item.alreadyRolled === true || item.rolled === true || record(item.weapon)?.alreadyRolled === true;
+  const handAccuracy = weaponItem && sourceId.endsWith(':main-hand') && !alreadyRolled
+    ? [...modifiers, ...resolved.modifiers].filter(modifier =>
+      modifier.stat === 'accuracy' && modifier.scope !== 'global')
+      .map(modifier => ({ ...modifier, scope: 'global' as const, skillKind: 'attack' as const }))
+    : [];
   const effectiveModifiers = modifiers.filter(modifier => {
     if (modifier.scope === 'global') return true;
     if (localPropertyIds.has(modifier.id)) return false;
     if (weaponItem && ['physicalDamage', 'attackSpeed', 'critChance', 'accuracy'].includes(modifier.stat) &&
         !modifier.conditions?.length && !modifier.skillId) return false;
     return true;
-  }).concat(resolvedProperties);
+  }).concat(resolvedProperties, handAccuracy);
   const scoped = weaponSet === undefined ? effectiveModifiers : effectiveModifiers.map(modifier => ({ ...modifier, weaponSet }));
   addSource(sources, sourceId, 'equipment', scoped, unsupported, issues);
+  const source = sources.at(-1);
+  if (source?.id === sourceId) sources[sources.length - 1] = {
+    ...source, equipmentClass: defenceClass,
+    ...(itemClass ? { equipmentBaseClass: itemClass } : {}),
+    ...(itemClass === 'Quiver' && quiverScalingUnresolved ? { quiverScalingUnresolved: true } : {}),
+    ...(weaponSet !== undefined ? { weaponSet } : {}),
+    defenceKnown: !!pinnedBase || Object.keys(baseStats).length > 0,
+  };
 }
 
 function treeNodes(data: Poe2CalculationData | undefined): Map<string, JsonRecord> {
@@ -1147,6 +1349,26 @@ function adaptTree(
   const configuredMovement = record(build.calculation)?.movementState;
   const movementState = configuredMovement === 'moving' || configuredMovement === 'stationary'
     ? configuredMovement : undefined;
+  const bodyArmour = record(record(build.equipment)?.['body-armour']);
+  const rarity = stringValue(bodyArmour?.rarity)?.toLowerCase();
+  const normalBodyArmour = !bodyArmour ? null : rarity === 'normal' ? true
+    : rarity && ['magic', 'rare', 'unique'].includes(rarity) ? false : undefined;
+  const weaponClasses = selectedWeaponItems(build, weaponSet).map(([, item]) => {
+    const baseId = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id);
+    return stringValue(baseId ? lookupRows(data?.items, ['bases', 'items'], baseId)?.itemClass : undefined)
+      ?? stringValue(item.itemClass);
+  });
+  const usingQuarterstaff = weaponClasses.some(type => type === 'Warstaff') ? true
+    : weaponClasses.some(type => !type) ? undefined : false;
+  const supportCounts = socketedSupportCounts(build, data, weaponSet);
+  const activeItems = [
+    ...Object.entries(record(build.equipment) ?? {}).filter(([slot]) => !['main-hand', 'off-hand'].includes(slot))
+      .map(([, item]) => item).filter(item => !!record(item)),
+    ...selectedWeaponItems(build, weaponSet).map(([, item]) => item),
+  ];
+  const augmentCatalog = record(data?.augments)?.entries;
+  const augmentCounts = countNonIdolEquipmentAugments(activeItems,
+    Array.isArray(augmentCatalog) ? augmentCatalog : undefined);
   if (tree.pointBudgetProvenance === 'unverified') {
     warnings.push('Imported passive tree point budget is unverified; legality cannot be established from this allocation.');
   }
@@ -1155,6 +1377,8 @@ function adaptTree(
     : [];
   const nodeSets = record(tree.nodeWeaponSets);
   const nodes = treeNodes(data);
+  const className = normalizeCharacterIdentity(build, characterClasses(data)).className;
+  const smallPassiveEffect = resolveSmallPassiveSkillEffect({ tree, treeData: data?.tree, className, weaponSet });
   for (const id of new Set(allocated)) {
     const assignedSets = Array.isArray(nodeSets?.[id]) ? nodeSets[id] as unknown[] : undefined;
     if (assignedSets?.length && !assignedSets.includes(weaponSet)) continue;
@@ -1168,7 +1392,6 @@ function adaptTree(
     const issues: Poe2UnsupportedIssue[] = [];
     const dataTree = record(data?.tree);
     const classOverrides = record(dataTree?.classNodeOverrides) ?? record(dataTree?.classOverrides);
-    const className = normalizeCharacterIdentity(build, characterClasses(data)).className;
     const classRows = record(classOverrides?.[className]);
     const effectiveNode = { ...node, ...record(classRows?.[id]) };
     const modifiers = normalizedModifiers(effectiveNode.modifiers, nodeId, unsupported, issues);
@@ -1177,11 +1400,48 @@ function adaptTree(
       const stat = choice === 'strength' || choice === 'dexterity' || choice === 'intelligence' ? choice : undefined;
       const attributeLines = lines(effectiveNode.stats);
       const match = attributeLines.length === 1 ? /^\+(\d+) to any \[Attributes\|Attribute\]$/.exec(attributeLines[0]) : null;
-      if (stat && match) modifiers.push(makeModifier(`${nodeId}:attribute`, stat, 'BASE', Number(match[1])));
+      const alternative = attributeAlternativeModifiers(choice, nodeId, hasTravellersWisdom(tree, weaponSet));
+      if (alternative && match && Number(match[1]) === 5) {
+        modifiers.push(...alternative);
+        if (choice === 'costEfficiency') issues.push({ effect: `Passive ${id}: skill cost efficiency is outside the supported calculation scope.`, domains: ['cost'] });
+      }
+      else if (stat && match) modifiers.push(makeModifier(`${nodeId}:attribute`, stat, 'BASE', Number(match[1])));
       else issues.push({ effect: `Passive ${id} needs a verified attribute selection.`,
         domains: ['strength', 'dexterity', 'intelligence'] });
     } else {
-      let nodeStats = lines(effectiveNode.stats);
+      // Direct gem-level passives are resolved against each selected gem's tags
+      // before its level table is read.
+      let nodeStats = lines(effectiveNode.stats).filter(text =>
+        !parsePassiveGemLevelLine(text) && !isTravellersWisdomDescription(text, id));
+      nodeStats = nodeStats.filter((text, lineIndex) => {
+        const runeforging = id === '15622' ? mapRuneforgingWard(text, `${nodeId}:runeforging:${lineIndex}`) : undefined;
+        if (runeforging) {
+          modifiers.push(...runeforging);
+          return false;
+        }
+        const augmentRule = mapNonIdolAugmentResistance(text, nodeId, 0);
+        if (augmentRule) {
+          const mapped = mapNonIdolAugmentResistance(text, `${nodeId}:augment-count:${lineIndex}`,
+            augmentCounts.known ? augmentCounts.count : null);
+          if (mapped) modifiers.push(...mapped);
+          else issues.push({ effect: `Equipped augment types are unknown: ${text}`,
+            domains: ['fireResistance', 'coldResistance', 'lightningResistance'] });
+          return false;
+        }
+        const recognized = mapSocketedSupportResistance(text, nodeId, { r: 0, g: 0, b: 0 });
+        if (recognized === undefined) return true;
+        const mapped = mapSocketedSupportResistance(text, `${nodeId}:socket-count:${lineIndex}`, supportCounts.counts);
+        if (mapped) modifiers.push(...mapped);
+        else {
+          const plain = plainStatText(text);
+          const domains: Poe2IssueDomain[] = /all Maximum Elemental Resistances/i.test(plain)
+            ? ['fireResistance', 'coldResistance', 'lightningResistance']
+            : /Maximum Fire Resistance/i.test(plain) ? ['fireResistance']
+              : /Maximum Cold Resistance/i.test(plain) ? ['coldResistance'] : ['lightningResistance'];
+          issues.push({ effect: `Socketed support colours are unknown: ${text}. ${supportCounts.reasons.join(' ')}`, domains });
+        }
+        return false;
+      });
       if (effectiveNode.type === 'choiceParent') {
         const choices = [...new Set(allocated)].filter(childId =>
           nodes.get(childId)?.multipleChoiceParent === id &&
@@ -1196,10 +1456,9 @@ function adaptTree(
           typeof record(tree.variantSelections)?.[id] === 'number' &&
           asRows(effectiveNode.variantEffects ?? effectiveNode.variants).some(row =>
             row.effectId === record(tree.variantSelections)?.[id])) {
-        nodeStats = nodeStats.filter(text =>
-          text !== 'Select a Skill learned from your time with a Warband\nEnables a set of passives associated with the selected Skill');
+        nodeStats = nodeStats.filter(text => !isPassiveVariantInstruction(text, effectiveNode));
       }
-      addLineModifiers(modifiers, unsupported, nodeStats, nodeId, skillContext, issues, movementState);
+      addLineModifiers(modifiers, unsupported, nodeStats, nodeId, skillContext, issues, movementState, normalBodyArmour, usingQuarterstaff);
     }
     const selectedVariant = record(tree.variantSelections)?.[id];
     if (effectiveNode.isMultipleChoiceVariant === true && selectedVariant === undefined) {
@@ -1210,7 +1469,7 @@ function adaptTree(
     }
     if (typeof selectedVariant === 'number' && Number.isInteger(selectedVariant)) {
       const variant = asRows(effectiveNode.variantEffects ?? effectiveNode.variants).find(row => row.effectId === selectedVariant);
-      if (variant) addLineModifiers(modifiers, unsupported, variant.stats ?? variant.effects, `${nodeId}:variant:${selectedVariant}`, skillContext, issues, movementState);
+      if (variant) addLineModifiers(modifiers, unsupported, variant.stats ?? variant.effects, `${nodeId}:variant:${selectedVariant}`, skillContext, issues, movementState, normalBodyArmour, usingQuarterstaff);
       else unsupported.push(`Selected passive variant ${selectedVariant} has no normalized effect record.`);
     }
     const mastery = record(tree.masterySelections)?.[id];
@@ -1223,10 +1482,12 @@ function adaptTree(
     if (typeof mastery === 'string') {
       const masteryMap = record(effectiveNode.masteryEffects) ?? record(effectiveNode.masteries);
       const masteryRow = record(masteryMap?.[mastery]) ?? asRows(effectiveNode.masteryEffects ?? effectiveNode.masteries).find(row => row.id === mastery);
-      if (masteryRow) addLineModifiers(modifiers, unsupported, masteryRow.stats ?? masteryRow.effects, `${nodeId}:mastery:${mastery}`, skillContext, issues, movementState);
+      if (masteryRow) addLineModifiers(modifiers, unsupported, masteryRow.stats ?? masteryRow.effects, `${nodeId}:mastery:${mastery}`, skillContext, issues, movementState, normalBodyArmour, usingQuarterstaff);
       else unsupported.push(`Selected mastery ${mastery} has no normalized effect record.`);
     }
-    addSource(sources, nodeId, 'passive', modifiers, unsupported, issues);
+    const scaledModifiers = isSmallPassiveForEffect(effectiveNode)
+      ? modifiers.map(modifier => scaleSmallPassiveModifier(modifier, smallPassiveEffect)) : modifiers;
+    addSource(sources, nodeId, 'passive', scaledModifiers, unsupported, issues);
   }
 }
 
@@ -1278,6 +1539,7 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   baseTime?: number;
   baseCritChance?: number;
   accuracy?: number;
+  weaponBaseAccuracy?: number;
 } {
   if (!item) return {};
   const source = { ...itemCatalogRecord(item, data), ...item };
@@ -1327,8 +1589,17 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   } else if (resolved.attackTimeSeconds !== undefined) profile.baseTime = resolved.attackTimeSeconds;
   const crit = resolved.criticalChancePercent;
   if (crit !== undefined && crit >= 0 && crit <= 100) profile.baseCritChance = crit;
-  const resolvedAccuracy = resolved.accuracy;
+  const resolvedAccuracy = finite(canonicalStats.accuracy);
   if (resolvedAccuracy !== undefined && resolvedAccuracy >= 0) profile.accuracy = resolvedAccuracy;
+  const baseId = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id);
+  const catalog = baseId ? lookupRows(data?.items, ['bases', 'items'], baseId) : undefined;
+  const baseAccuracyStats = catalog ? record(catalog.baseStats) : !alreadyRolled ? record(item.baseStats) : undefined;
+  if ((catalog || baseAccuracyStats) && !resolved.diagnostics.some(message => /accuracy/i.test(message))) {
+    const baseAccuracy = numberFrom(baseAccuracyStats, ['accuracy', 'baseAccuracy']) ?? 0;
+    profile.weaponBaseAccuracy = baseAccuracy + resolved.modifiers
+      .filter(mod => mod.stat === 'accuracy' && mod.kind === 'BASE' && mod.scope !== 'global')
+      .reduce((sum, mod) => sum + mod.value, 0);
+  }
   return profile;
 }
 
@@ -1538,7 +1809,7 @@ function skillInput(
   const intrinsicConversion = kind === 'attack' ? selectedIntrinsicPhysicalConversion(selectedLines) : undefined;
   const critMultiplier = numberFrom(levelRow, ['critMultiplier']) ?? numberFrom(calculation, ['critMultiplier']) ?? numberFrom(nested, ['critMultiplier']);
   const accuracy = numberFrom(calculation, ['accuracy']) ?? (!pinnedStatSets ? numberFrom(nested, ['accuracy']) : undefined) ??
-    numberFrom(baseStats, ['baseAccuracy']) ?? (weaponSource ? profile.accuracy : undefined);
+    (weaponSource ? profile.accuracy : undefined);
   return {
     id,
     ...(stringValue(nested?.id) ? { skillDefinitionId: stringValue(nested?.id) } : {}),
@@ -1557,6 +1828,8 @@ function skillInput(
     ...(baseCritChance !== undefined ? { baseCritChance } : {}),
     ...(critMultiplier !== undefined ? { critMultiplier } : {}),
     ...(accuracy !== undefined ? { accuracy } : {}),
+    ...(weaponSource && singleWeapon === true && profile.weaponBaseAccuracy !== undefined
+      ? { weaponBaseAccuracy: profile.weaponBaseAccuracy } : {}),
   };
 }
 
@@ -1895,10 +2168,11 @@ function adaptSkills(
   const singleWeapon = singleWeaponForProfile(selectedWeaponItems(build, activeWeaponSet), data);
   const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, selectedDefinition,
     record(definition?.requirementWeights), definition);
-  if (!gemBonus.known) unsupported.push('Equipped skill level modifiers or their skill applicability are unresolved.');
+  const treeGemBonus = passiveGemLevelBonus(build, data, activeWeaponSet, definition);
+  if (!gemBonus.known || !treeGemBonus.known) unsupported.push('Equipped or passive skill level modifiers or their skill applicability are unresolved.');
   const savedLevel = finite(selected.level);
-  const effectiveSelected = savedLevel === undefined || !gemBonus.known ? selected :
-    { ...selected, level: savedLevel + gemBonus.bonus + supportBonuses.level };
+  const effectiveSelected = savedLevel === undefined || !gemBonus.known || !treeGemBonus.known ? selected :
+    { ...selected, level: savedLevel + gemBonus.bonus + treeGemBonus.bonus + supportBonuses.level };
   const offHand = selectedWeaponItems(build, activeWeaponSet).find(([slot]) => slot === 'off-hand')?.[1];
   const skill = skillInput(effectiveSelected, definition, weapon, characterStats, data, unsupported, singleWeapon, offHand);
   if (!definition && !record(selected.calculation)) unsupported.push(`Selected skill ${id || '(missing ID)'} is absent from the loaded skill snapshot.`);
@@ -2070,7 +2344,8 @@ export function reservationGroupsForBuild(
     const primary = selectedDefinition ? skillDefinitions.find(row => row.id === selectedDefinition)
       : skillDefinitions.find(row => row.primary === true) ?? (skillDefinitions.length === 1 ? skillDefinitions[0] : undefined);
     const isPersistent = gem
-      ? (gem.gemType === 'spirit' && !primary) || (primary ? [primary] : skillDefinitions).some(row =>
+      ? (gem.gemType === 'spirit' && (!primary || !Array.isArray(primary.types) || !primary.types.length)) ||
+        (primary ? [primary] : skillDefinitions).some(row =>
         (Array.isArray(row.types) && row.types.some(type => typeof type === 'string' &&
           /^(?:Persistent|HasReservation|OngoingSkill)$/i.test(type))) ||
         (Array.isArray(row.statSets) && row.statSets.some(set => {
@@ -2085,8 +2360,10 @@ export function reservationGroupsForBuild(
     };
     const savedLevel = finite(group.level);
     const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, primary, record(gem?.requirementWeights), gem);
+    const treeGemBonus = passiveGemLevelBonus(build, data, activeWeaponSet, gem);
     const supportBonuses = supportedGemBonuses(group, gem, primary, data);
-    const level = savedLevel === undefined || !gemBonus.known ? undefined : savedLevel + gemBonus.bonus + supportBonuses.level;
+    const level = savedLevel === undefined || !gemBonus.known || !treeGemBonus.known ? undefined :
+      savedLevel + gemBonus.bonus + treeGemBonus.bonus + supportBonuses.level;
     const validLevel = level !== undefined && Number.isInteger(level) && level >= 1 ? level : 1;
     const unresolved: string[] = [];
     if (!gem || !primary) unresolved.push(`Gem ${skillId || '(missing ID)'} is absent from the pinned skill data.`);
@@ -2201,6 +2478,7 @@ export function reservationGroupsForBuild(
       weaponSet: activeWeaponSet,
       enabled: group.enabled !== false,
       persistent: true,
+      ...(Array.isArray(primary?.types) ? { skillTypes: primary.types.filter((type): type is string => typeof type === 'string') } : {}),
       ...(baseSpirit !== undefined ? { baseSpirit } : {}),
       ...(reservationEfficiency ? { reservationEfficiency } : {}),
       ...(supports.length ? { supports } : {}),
@@ -2275,12 +2553,13 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
   const triggeredSpell = !types.includes('Spell') ? false : types.includes('Triggered') ? true
     : enabledSupports.length ? undefined : false;
   return { id, kind: types.includes('Attack') ? 'attack' : 'spell', bow: types.includes('Bow'),
+    skillTypes: types.filter((type): type is string => typeof type === 'string'),
     herald: types.includes('Herald'), channel: types.includes('Channel'),
     ...(triggeredSpell !== undefined ? { triggeredSpell } : {}),
     ...(attackArea !== undefined ? { attackArea } : {}),
     ...(spellArea !== undefined ? { spellArea } : {}),
     ...(weaponHands ? { weaponHands } : {}),
-    ...(weaponClass ? { weaponClass: weaponClass + 's' } : {}),
+    ...(weaponClass ? { weaponClass } : {}),
     ...(meleeWeapon !== undefined ? { meleeWeapon } : {}),
     ...(martialWeapon !== undefined ? { martialWeapon } : {}),
     ...(holdingShield !== undefined ? { holdingShield } : {}),
@@ -2304,7 +2583,27 @@ export function adaptPoe2Build(
   const { pools: suppliedPools, baseResistances } = poolValues(build);
   const equipment = record(build.equipment) ?? {};
   const activeWeapons = selectedWeaponItems(build, activeWeaponSet);
-  const bowContext = selectedBowContext(build, data, activeWeaponSet);
+  const shieldItem = activeWeapons.find(([slot]) => slot === 'off-hand')?.[1];
+  const shieldBaseId = shieldItem && (stringValue(shieldItem.baseId) ?? stringValue(shieldItem.itemId) ?? stringValue(shieldItem.id));
+  const shieldBase = shieldBaseId ? lookupRows(data?.items, ['bases'], shieldBaseId) : undefined;
+  const shieldClass = stringValue(shieldBase?.itemClass);
+  const shieldBaseBlock = finite(record(shieldBase?.baseStats)?.block);
+  let shieldBlock: number | undefined;
+  if (shieldClass && ['Shield', 'TowerShield', 'CrestShield', 'Targe', 'Buckler'].includes(shieldClass) &&
+      shieldItem && shieldBaseBlock !== undefined) {
+    const split = ['implicit', 'explicit', 'implicitMods', 'explicitMods'].some(field => shieldItem[field] !== undefined);
+    const fields = [...(split ? [] : ['modifiers']), 'implicit', 'explicit', 'implicitMods', 'explicitMods', 'modLines', 'lines'];
+    const lines = fields.flatMap(field => itemModifierLines(shieldItem[field]));
+    const unknown = lines.some(line => /block/i.test(`${line.text} ${line.stats?.map(stat => stat.id).join(' ') ?? ''}`) &&
+      localShieldBlockIncrease(line) === undefined &&
+      !line.stats?.every(stat => stat.id === 'block_chance_+%') && !mapBlockChanceSource(line.text, 'check') &&
+      !/blocked hits/i.test(line.text));
+    if (!unknown) shieldBlock = resolveLocalShieldBlock(shieldBaseBlock,
+      lines.reduce((sum, line) => sum + (localShieldBlockIncrease(line) ?? 0), 0));
+  }
+  const selectedContext = selectedBowContext(build, data, activeWeaponSet);
+  const enemyDistance = numberFrom(record(record(build.calculation)?.enemy), ['distanceMeters', 'distance']);
+  const bowContext = selectedContext && { ...selectedContext, enemyDistanceMeters: enemyDistance };
   for (const [slot, itemValue] of Object.entries(equipment)) {
     const item = record(itemValue);
     if (item && !['main-hand', 'off-hand'].includes(slot)) {
@@ -2345,6 +2644,7 @@ export function adaptPoe2Build(
     ...(calculation.movementState === 'moving' || calculation.movementState === 'stationary'
       ? { conditions: [calculation.movementState] } : {}),
     weaponSet: activeWeaponSet,
+    ...(shieldBlock !== undefined && shieldBlock >= 0 ? { baseBlockChance: shieldBlock } : {}),
     pools: suppliedPools,
     character,
     ...(campaignRewards ? { campaignRewards: campaignRewards as Poe2CampaignRewardState } : {}),
@@ -2354,7 +2654,8 @@ export function adaptPoe2Build(
     ...(resistancePenalty !== undefined ? { resistancePenalty } : {}),
     ...(Object.keys(enemyInput.resistances).length || enemyInput.accuracy !== undefined || enemyInput.evasion !== undefined
       ? { enemy: enemyInput } : {}),
-    ...(skill ? { skill } : {}),
+    ...(skill ? { skill: { ...skill, ...(bowContext?.weaponClass && skill.kind === 'attack'
+      ? { weaponClass: bowContext.weaponClass } : {}) } } : {}),
     ...(incomingHit ? { incomingHit } : {}),
   };
 }

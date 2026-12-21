@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const checks = [
+  ['focused item and passive gate', ['scripts/verify-poe2-phase33-item-passive.mjs']],
   ['full Phase 3.2 regression', ['scripts/verify-poe2-phase32.mjs']],
   ['progression and offence captures', ['scripts/verify-poe2-phase33-progression.mjs']],
   ['support captures and eligibility probe', ['scripts/probe-poe2-phase33-support.mjs']],

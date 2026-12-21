@@ -28,40 +28,75 @@
     "components": {
       "schemaVersion": 1,
       "counts": {
-        "supported-global-context": 479,
-        "other-actor": 190,
+        "supported-global-context": 481,
+        "other-actor": 116,
         "supported-local-context": 557,
         "deferred-stun-threshold": 49,
-        "supported-item-requirement-context": 5,
-        "outside-requested-metrics": 38,
-        "deferred-separate-mechanic": 248,
+        "supported-item-requirement-context": 6,
+        "deferred-separate-mechanic": 282,
         "supported-added-pair-context": 72,
         "supported-gem-context": 85,
-        "deferred-other-actor": 116,
-        "deferred-recovery": 448,
+        "deferred-other-actor": 77,
+        "deferred-recovery": 500,
         "supported-local-critical-main-hand-context": 6,
-        "deferred-ailment": 459,
-        "deferred-routing": 20,
-        "deferred-damage-mechanic": 36,
-        "supported-scoped-context": 290,
+        "deferred-ailment": 612,
+        "deferred-routing": 82,
+        "supported-scoped-context": 398,
         "deferred-flask-domain": 105,
-        "deferred-conditional-offence": 14,
+        "supported-block-context": 2,
+        "deferred-conditional-offence": 319,
         "supported-equipped-defence-context": 4,
         "outside-character-domain": 3288,
-        "deferred-flask": 111,
-        "unreviewed-tree-line": 2780,
-        "supported-text-context": 1300,
-        "deferred-duration": 151,
-        "deferred-minion": 146,
+        "deferred-duration": 360,
+        "deferred-tree-mechanic": 311,
+        "deferred-extra-mechanic": 265,
+        "supported-text-context": 1461,
+        "deferred-actor-mechanic": 400,
+        "deferred-minion": 303,
         "missing-mastery-effect-data": 435,
-        "deferred-mitigation": 146,
-        "deferred-penetration": 65,
-        "deferred-stun": 108,
-        "deferred-area": 129,
+        "deferred-penetration": 73,
+        "deferred-resource-cost": 9,
+        "deferred-mitigation": 85,
+        "deferred-charge": 19,
+        "deferred-stun": 150,
+        "deferred-rage": 35,
+        "supported-variant-selection-context": 2,
+        "deferred-trigger-mechanic": 134,
+        "deferred-flask": 120,
+        "deferred-area": 146,
         "supported-attribute-choice-context": 305,
-        "deferred-movement": 55,
-        "deferred-projectile": 19,
-        "deferred-armour-break": 24
+        "deferred-conditional-defence": 85,
+        "deferred-source-mechanic": 45,
+        "deferred-skill-mechanic": 199,
+        "deferred-thorns": 13,
+        "deferred-movement": 83,
+        "deferred-cost": 51,
+        "deferred-projectile": 33,
+        "deferred-armour-break": 24,
+        "deferred-resource-charge": 4,
+        "deferred-resource-movement": 8,
+        "deferred-conversion": 27,
+        "deferred-resource-area": 5,
+        "deferred-resource-skill-mechanic": 5,
+        "deferred-resource-rage": 7,
+        "missing-source-armour-flags": 1,
+        "deferred-reservation": 11,
+        "deferred-resource-duration": 3,
+        "missing-source-skill-scope": 2,
+        "deferred-mixed-tree": 5,
+        "deferred-resource-reservation": 3,
+        "supported-passive-gem-context": 3,
+        "deferred-resource-recovery": 5,
+        "supported-small-passive-context": 1,
+        "supported-socket-count-context": 4,
+        "supported-attribute-unlock-context": 1,
+        "supported-augment-count-context": 1
+      },
+      "treeNodeCoverage": {
+        "statBearing": 4881,
+        "fullySupported": 1467,
+        "reviewed": 4881,
+        "unresolved": 0
       },
       "limitations": [
         "Context categories require actual item, roll, scope and selected skill checks. Local classification requires a matching pooled base; selected equipment must still be verified. Unreviewed records remain open.",
@@ -222,7 +257,7 @@
             "explicit": 568,
             "explicitZero": 0,
             "missing": 3048,
-            "unresolved": 841
+            "unresolved": 2369
           }
         }
       },
@@ -362,60 +397,56 @@
   "familyCoverage": {
     "itemsAndPassives": {
       "members": 12283,
-      "families": 2601,
-      "unresolvedFamilies": 1388,
+      "families": 2578,
+      "unresolvedFamilies": 0,
       "dispositions": {
         "deferred-ailment": {
-          "families": 55,
-          "members": 459
+          "families": 89,
+          "members": 612
         },
         "deferred-conditional-offence": {
-          "families": 7,
-          "members": 14
-        },
-        "deferred-damage-mechanic": {
-          "families": 3,
-          "members": 36
+          "families": 90,
+          "members": 319
         },
         "deferred-flask-domain": {
           "families": 20,
           "members": 105
         },
         "deferred-other-actor": {
-          "families": 20,
-          "members": 116
+          "families": 18,
+          "members": 77
         },
         "deferred-recovery": {
-          "families": 52,
-          "members": 448
+          "families": 69,
+          "members": 500
         },
         "deferred-routing": {
-          "families": 4,
-          "members": 20
+          "families": 15,
+          "members": 82
         },
         "deferred-separate-mechanic": {
-          "families": 98,
-          "members": 248
+          "families": 101,
+          "members": 282
         },
         "deferred-stun-threshold": {
           "families": 2,
           "members": 49
         },
         "other-actor": {
-          "families": 40,
-          "members": 190
+          "families": 15,
+          "members": 116
         },
         "outside-character-domain": {
           "families": 666,
           "members": 3288
         },
-        "outside-requested-metrics": {
-          "families": 5,
-          "members": 38
-        },
         "supported-added-pair-context": {
           "families": 8,
           "members": 72
+        },
+        "supported-block-context": {
+          "families": 1,
+          "members": 2
         },
         "supported-equipped-defence-context": {
           "families": 2,
@@ -426,12 +457,12 @@
           "members": 85
         },
         "supported-global-context": {
-          "families": 46,
-          "members": 479
+          "families": 47,
+          "members": 481
         },
         "supported-item-requirement-context": {
-          "families": 1,
-          "members": 5
+          "families": 2,
+          "members": 6
         },
         "supported-local-context": {
           "families": 23,
@@ -442,668 +473,187 @@
           "members": 6
         },
         "supported-scoped-context": {
-          "families": 23,
-          "members": 290
+          "families": 31,
+          "members": 398
+        },
+        "deferred-actor-mechanic": {
+          "families": 351,
+          "members": 400
         },
         "deferred-area": {
-          "families": 8,
-          "members": 129
+          "families": 12,
+          "members": 146
         },
         "deferred-armour-break": {
           "families": 1,
           "members": 24
         },
-        "deferred-duration": {
-          "families": 15,
-          "members": 151
-        },
-        "deferred-flask": {
-          "families": 7,
-          "members": 111
-        },
-        "deferred-minion": {
-          "families": 10,
-          "members": 146
-        },
-        "deferred-mitigation": {
-          "families": 3,
-          "members": 146
-        },
-        "deferred-movement": {
-          "families": 7,
-          "members": 55
-        },
-        "deferred-penetration": {
-          "families": 3,
-          "members": 65
-        },
-        "deferred-projectile": {
-          "families": 2,
+        "deferred-charge": {
+          "families": 6,
           "members": 19
         },
-        "deferred-stun": {
+        "deferred-conditional-defence": {
+          "families": 37,
+          "members": 85
+        },
+        "deferred-conversion": {
+          "families": 11,
+          "members": 27
+        },
+        "deferred-cost": {
+          "families": 9,
+          "members": 51
+        },
+        "deferred-duration": {
+          "families": 54,
+          "members": 360
+        },
+        "deferred-extra-mechanic": {
+          "families": 243,
+          "members": 265
+        },
+        "deferred-flask": {
+          "families": 14,
+          "members": 120
+        },
+        "deferred-minion": {
+          "families": 40,
+          "members": 303
+        },
+        "deferred-mitigation": {
+          "families": 12,
+          "members": 85
+        },
+        "deferred-mixed-tree": {
+          "families": 5,
+          "members": 5
+        },
+        "deferred-movement": {
+          "families": 13,
+          "members": 83
+        },
+        "deferred-penetration": {
+          "families": 6,
+          "members": 73
+        },
+        "deferred-projectile": {
+          "families": 7,
+          "members": 33
+        },
+        "deferred-rage": {
           "families": 3,
-          "members": 108
+          "members": 35
+        },
+        "deferred-reservation": {
+          "families": 5,
+          "members": 11
+        },
+        "deferred-resource-area": {
+          "families": 5,
+          "members": 5
+        },
+        "deferred-resource-charge": {
+          "families": 4,
+          "members": 4
+        },
+        "deferred-resource-cost": {
+          "families": 9,
+          "members": 9
+        },
+        "deferred-resource-duration": {
+          "families": 3,
+          "members": 3
+        },
+        "deferred-resource-movement": {
+          "families": 8,
+          "members": 8
+        },
+        "deferred-resource-rage": {
+          "families": 7,
+          "members": 7
+        },
+        "deferred-resource-recovery": {
+          "families": 5,
+          "members": 5
+        },
+        "deferred-resource-reservation": {
+          "families": 3,
+          "members": 3
+        },
+        "deferred-resource-skill-mechanic": {
+          "families": 5,
+          "members": 5
+        },
+        "deferred-skill-mechanic": {
+          "families": 32,
+          "members": 199
+        },
+        "deferred-source-mechanic": {
+          "families": 33,
+          "members": 45
+        },
+        "deferred-stun": {
+          "families": 14,
+          "members": 150
+        },
+        "deferred-thorns": {
+          "families": 2,
+          "members": 13
+        },
+        "deferred-tree-mechanic": {
+          "families": 193,
+          "members": 311
+        },
+        "deferred-trigger-mechanic": {
+          "families": 71,
+          "members": 134
         },
         "missing-mastery-effect-data": {
           "families": 1,
           "members": 435
         },
+        "missing-source-armour-flags": {
+          "families": 1,
+          "members": 1
+        },
+        "missing-source-skill-scope": {
+          "families": 2,
+          "members": 2
+        },
         "supported-attribute-choice-context": {
           "families": 1,
           "members": 305
         },
-        "supported-text-context": {
-          "families": 67,
-          "members": 1300
+        "supported-attribute-unlock-context": {
+          "families": 1,
+          "members": 1
         },
-        "unreviewed-tree-line": {
-          "families": 1388,
-          "members": 2780
+        "supported-augment-count-context": {
+          "families": 1,
+          "members": 1
+        },
+        "supported-passive-gem-context": {
+          "families": 3,
+          "members": 3
+        },
+        "supported-small-passive-context": {
+          "families": 1,
+          "members": 1
+        },
+        "supported-socket-count-context": {
+          "families": 4,
+          "members": 4
+        },
+        "supported-text-context": {
+          "families": 129,
+          "members": 1461
+        },
+        "supported-variant-selection-context": {
+          "families": 2,
+          "members": 2
         }
       },
-      "unresolvedExamples": [
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Accuracy] Rating is Doubled\nNever deal [Critical|Critical Hits]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"44017\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Adaptation|Adapt] to the highest [ElementalDamage|Elemental Damage Type] of each [Hit] you take"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"58646\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Adaptation|Adaptations] have a duration of # seconds"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"61983\",3]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies] in your [Presence] gain added [Attack] Damage equal\nto #% of your main hand Weapon's damage"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"16249\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies] in your [Presence] have #% increased [Glory] generation"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"40687\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies] in your [Presence] Regenerate # [Rage] per second if you have gained [Rage] [Recently]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"53187\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies] in your [Presence] Regenerate #% of your Maximum Life per second"
-          ],
-          "members": 2,
-          "example": "[\"tree\",\"13468\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies|Allies] in your [Presence|Presence] deal #% increased Damage"
-          ],
-          "members": 6,
-          "example": "[\"tree\",\"10305\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies|Allies] in your [Presence|Presence] have # to [Accuracy|Accuracy] Rating"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"37872\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies|Allies] in your [Presence|Presence] have #% increased [Attack|Attack] Speed"
-          ],
-          "members": 3,
-          "example": "[\"tree\",\"13108\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Allies|Allies] in your [Presence|Presence] have #% increased Cast Speed"
-          ],
-          "members": 2,
-          "example": "[\"tree\",\"13108\",2]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Ambushing] [Hit|Hits] inflict [CorruptedBlood|Corrupted Blood] equal to #% of Damage"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"8478\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[AncestralBoost|Ancestrally Boosted] [Attack|Attacks] deal #% increased Damage"
-          ],
-          "members": 7,
-          "example": "[\"tree\",\"4331\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[ArcaneSurge|Arcane Surge] grants more Life Regeneration Rate instead of Mana Regeneration Rate"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"58215\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Archon] Buffs also grant #% increased [CriticalDamageBonus|Critical Damage Bonus]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"11428\",2]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Archon] Buffs also grant #% increased Movement Speed"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"41394\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Archon] Buffs also grant #% to all [ElementalDamage|Elemental] [Resistances]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"41394\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Archon] Buffs have no recovery period after you lose one"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"26214\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Archon] recovery period expires #% faster"
-          ],
-          "members": 4,
-          "example": "[\"tree\",\"15825\",2]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Archon] recovery period expires #% slower"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"11428\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[ArmourBreak|Break Armour] equal to #% of [Hit|Hit Damage] dealt"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"58704\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[ArmourBreak|Fully Broken Armour] you inflict also increases [Cold] and [Lightning] Damage Taken from [Hit|Hits]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"22726\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[ArmourBreak|Fully Broken Armour] you inflict also increases [Fire] Damage Taken from [Hit|Hits]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"28542\",2]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[ArmourBreak|Fully Broken Armour] you inflict increases all Damage Taken from [Hit|Hits] instead"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"36659\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack] [Hit|Hits] [Aggravate] any [Bleeding] on targets which is older than # seconds"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"6655\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack] Damage Penetrates #% of Enemy [ElementalDamage|Elemental] [Resistances]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"3985\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack|Attacks] [Gain] #% of Damage as extra [Chaos|Chaos] Damage"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"19644\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack|Attacks] gain added [Physical] damage equal to #% of their Life Cost"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"49874\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack|Attacks] have #% chance to [Maim|Maim] on [Hit]"
-          ],
-          "members": 2,
-          "example": "[\"tree\",\"41580\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack|Attacks] used by [Ballista|Ballistas] have #% increased [Attack] Speed"
-          ],
-          "members": 2,
-          "example": "[\"tree\",\"37302\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack|Attacks] used by Totems have #% increased [Attack] Speed"
-          ],
-          "members": 6,
-          "example": "[\"tree\",\"15275\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack|Attacks] using your Weapons have Added [Physical] Damage equal\nto #% of the [Accuracy] Rating on the Weapon"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"41008\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attack|Attacks] with [One-Handed] [MartialWeapon|Weapons] have #% increased Chance to inflict [Ailments|Ailments]"
-          ],
-          "members": 3,
-          "example": "[\"tree\",\"5108\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Attributes|Attribute] Requirements of Gems can be satisified by your highest Attribute"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"53108\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Aura] Skills have #% increased [BuffMagnitude|Magnitudes]"
-          ],
-          "members": 13,
-          "example": "[\"tree\",\"12066\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Banner] [Buff|Buffs] linger on you for # seconds after you leave the Area"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"62455\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Banner] Skills have #% increased Area of Effect"
-          ],
-          "members": 6,
-          "example": "[\"tree\",\"5098\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Banner] Skills have #% increased Duration"
-          ],
-          "members": 5,
-          "example": "[\"tree\",\"3731\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Banner|Banners] also grant #% to all [ElementalDamage|Elemental] [Resistances] for affected targets"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"4661\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Banner|Banners] gain # [Glory] per second"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"10371\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Bleeding] you inflict is [Aggravate|Aggravated]\nBase [Bleeding] Duration is # second\n#% more [BuffMagnitude|Magnitude] of [Bleeding] you inflict"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"9085\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Blind] enemies # metres in front of you every # seconds while [ActiveBlocking|Blocking]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"37846\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Blind] you inflict with [Hit|Hits] against Enemies is also applied to You"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"25619\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[BoneSkill|Bone Spells] remove # [Defiler] if able to gain #% increased Critical Hit Chance"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"26563\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Boosted|Boosted Skills] deal #% increased Damage"
-          ],
-          "members": 3,
-          "example": "[\"tree\",\"37739\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Boosted|Boosted Skills] have #% increased Area of Effect"
-          ],
-          "members": 2,
-          "example": "[\"tree\",\"40121\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Boosted|Boosted Skills] have a #% chance to [Intimidate] on hit"
-          ],
-          "members": 3,
-          "example": "[\"tree\",\"16981\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Bow|Bow] [Attack|Attacks] have [CullingStrike|Culling Strike]"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"17894\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Buff|Buffs] on you expire #% slower"
-          ],
-          "members": 5,
-          "example": "[\"tree\",\"18678\",0]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        },
-        {
-          "key": [
-            "tree",
-            "unreviewed-tree-line",
-            "[Burning] Enemies you kill have a #% chance to Explode, dealing a\ntenth of their maximum Life as [Fire] Damage"
-          ],
-          "members": 1,
-          "example": "[\"tree\",\"21206\",1]",
-          "problems": [
-            "Unmapped source semantics"
-          ]
-        }
-      ]
+      "unresolvedExamples": []
     },
     "skillsAndSupports": {
       "members": 251925,
@@ -2800,40 +2350,69 @@
   },
   "sourceDispositionCounts": {
     "itemsAndPassives": {
-      "supported-global-context": 479,
-      "other-actor": 190,
+      "supported-global-context": 481,
+      "other-actor": 116,
       "supported-local-context": 557,
       "deferred-stun-threshold": 49,
-      "supported-item-requirement-context": 5,
-      "outside-requested-metrics": 38,
-      "deferred-separate-mechanic": 248,
+      "supported-item-requirement-context": 6,
+      "deferred-separate-mechanic": 282,
       "supported-added-pair-context": 72,
       "supported-gem-context": 85,
-      "deferred-other-actor": 116,
-      "deferred-recovery": 448,
+      "deferred-other-actor": 77,
+      "deferred-recovery": 500,
       "supported-local-critical-main-hand-context": 6,
-      "deferred-ailment": 459,
-      "deferred-routing": 20,
-      "deferred-damage-mechanic": 36,
-      "supported-scoped-context": 290,
+      "deferred-ailment": 612,
+      "deferred-routing": 82,
+      "supported-scoped-context": 398,
       "deferred-flask-domain": 105,
-      "deferred-conditional-offence": 14,
+      "supported-block-context": 2,
+      "deferred-conditional-offence": 319,
       "supported-equipped-defence-context": 4,
       "outside-character-domain": 3288,
-      "deferred-flask": 111,
-      "unreviewed-tree-line": 2780,
-      "supported-text-context": 1300,
-      "deferred-duration": 151,
-      "deferred-minion": 146,
+      "deferred-duration": 360,
+      "deferred-tree-mechanic": 311,
+      "deferred-extra-mechanic": 265,
+      "supported-text-context": 1461,
+      "deferred-actor-mechanic": 400,
+      "deferred-minion": 303,
       "missing-mastery-effect-data": 435,
-      "deferred-mitigation": 146,
-      "deferred-penetration": 65,
-      "deferred-stun": 108,
-      "deferred-area": 129,
+      "deferred-penetration": 73,
+      "deferred-resource-cost": 9,
+      "deferred-mitigation": 85,
+      "deferred-charge": 19,
+      "deferred-stun": 150,
+      "deferred-rage": 35,
+      "supported-variant-selection-context": 2,
+      "deferred-trigger-mechanic": 134,
+      "deferred-flask": 120,
+      "deferred-area": 146,
       "supported-attribute-choice-context": 305,
-      "deferred-movement": 55,
-      "deferred-projectile": 19,
-      "deferred-armour-break": 24
+      "deferred-conditional-defence": 85,
+      "deferred-source-mechanic": 45,
+      "deferred-skill-mechanic": 199,
+      "deferred-thorns": 13,
+      "deferred-movement": 83,
+      "deferred-cost": 51,
+      "deferred-projectile": 33,
+      "deferred-armour-break": 24,
+      "deferred-resource-charge": 4,
+      "deferred-resource-movement": 8,
+      "deferred-conversion": 27,
+      "deferred-resource-area": 5,
+      "deferred-resource-skill-mechanic": 5,
+      "deferred-resource-rage": 7,
+      "missing-source-armour-flags": 1,
+      "deferred-reservation": 11,
+      "deferred-resource-duration": 3,
+      "missing-source-skill-scope": 2,
+      "deferred-mixed-tree": 5,
+      "deferred-resource-reservation": 3,
+      "supported-passive-gem-context": 3,
+      "deferred-resource-recovery": 5,
+      "supported-small-passive-context": 1,
+      "supported-socket-count-context": 4,
+      "supported-attribute-unlock-context": 1,
+      "supported-augment-count-context": 1
     },
     "skillsAndSupports": {
       "unreviewed-support": 8529,
@@ -2896,296 +2475,6 @@
   ],
   "openCompletionGates": [
     {
-      "id": "item-and-passive-coverage",
-      "gate": "Structured item and passive interpretation",
-      "completionCriterion": "All ordinary source families have implemented mappings and verified applicability.",
-      "evidence": {
-        "componentCounts": {
-          "supported-global-context": 479,
-          "other-actor": 190,
-          "supported-local-context": 557,
-          "deferred-stun-threshold": 49,
-          "supported-item-requirement-context": 5,
-          "outside-requested-metrics": 38,
-          "deferred-separate-mechanic": 248,
-          "supported-added-pair-context": 72,
-          "supported-gem-context": 85,
-          "deferred-other-actor": 116,
-          "deferred-recovery": 448,
-          "supported-local-critical-main-hand-context": 6,
-          "deferred-ailment": 459,
-          "deferred-routing": 20,
-          "deferred-damage-mechanic": 36,
-          "supported-scoped-context": 290,
-          "deferred-flask-domain": 105,
-          "deferred-conditional-offence": 14,
-          "supported-equipped-defence-context": 4,
-          "outside-character-domain": 3288,
-          "deferred-flask": 111,
-          "unreviewed-tree-line": 2780,
-          "supported-text-context": 1300,
-          "deferred-duration": 151,
-          "deferred-minion": 146,
-          "missing-mastery-effect-data": 435,
-          "deferred-mitigation": 146,
-          "deferred-penetration": 65,
-          "deferred-stun": 108,
-          "deferred-area": 129,
-          "supported-attribute-choice-context": 305,
-          "deferred-movement": 55,
-          "deferred-projectile": 19,
-          "deferred-armour-break": 24
-        },
-        "unresolvedFamilies": 1388,
-        "problems": [
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Accuracy] Rating is Doubled\nNever deal [Critical|Critical Hits]"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"44017\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Adaptation|Adapt] to the highest [ElementalDamage|Elemental Damage Type] of each [Hit] you take"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"58646\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Adaptation|Adaptations] have a duration of # seconds"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"61983\",3]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies] in your [Presence] gain added [Attack] Damage equal\nto #% of your main hand Weapon's damage"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"16249\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies] in your [Presence] have #% increased [Glory] generation"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"40687\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies] in your [Presence] Regenerate # [Rage] per second if you have gained [Rage] [Recently]"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"53187\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies] in your [Presence] Regenerate #% of your Maximum Life per second"
-            ],
-            "members": 2,
-            "example": "[\"tree\",\"13468\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies|Allies] in your [Presence|Presence] deal #% increased Damage"
-            ],
-            "members": 6,
-            "example": "[\"tree\",\"10305\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies|Allies] in your [Presence|Presence] have # to [Accuracy|Accuracy] Rating"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"37872\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies|Allies] in your [Presence|Presence] have #% increased [Attack|Attack] Speed"
-            ],
-            "members": 3,
-            "example": "[\"tree\",\"13108\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Allies|Allies] in your [Presence|Presence] have #% increased Cast Speed"
-            ],
-            "members": 2,
-            "example": "[\"tree\",\"13108\",2]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Ambushing] [Hit|Hits] inflict [CorruptedBlood|Corrupted Blood] equal to #% of Damage"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"8478\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[AncestralBoost|Ancestrally Boosted] [Attack|Attacks] deal #% increased Damage"
-            ],
-            "members": 7,
-            "example": "[\"tree\",\"4331\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[ArcaneSurge|Arcane Surge] grants more Life Regeneration Rate instead of Mana Regeneration Rate"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"58215\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Archon] Buffs also grant #% increased [CriticalDamageBonus|Critical Damage Bonus]"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"11428\",2]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Archon] Buffs also grant #% increased Movement Speed"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"41394\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Archon] Buffs also grant #% to all [ElementalDamage|Elemental] [Resistances]"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"41394\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Archon] Buffs have no recovery period after you lose one"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"26214\",1]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Archon] recovery period expires #% faster"
-            ],
-            "members": 4,
-            "example": "[\"tree\",\"15825\",2]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          },
-          {
-            "key": [
-              "tree",
-              "unreviewed-tree-line",
-              "[Archon] recovery period expires #% slower"
-            ],
-            "members": 1,
-            "example": "[\"tree\",\"11428\",0]",
-            "problems": [
-              "Unmapped source semantics"
-            ]
-          }
-        ],
-        "limitations": [
-          "Context categories require actual item, roll, scope and selected skill checks. Local classification requires a matching pooled base; selected equipment must still be verified. Unreviewed records remain open.",
-          "Tree text recognition does not establish numerical correctness or selected variant effects."
-        ]
-      }
-    },
-    {
       "id": "skill-support-spirit-coverage",
       "gate": "Skill, support and Spirit interpretation",
       "completionCriterion": "All ordinary skill, support and Spirit families have complete mappings and verified applicability.",
@@ -3220,7 +2509,7 @@
               "explicit": 568,
               "explicitZero": 0,
               "missing": 3048,
-              "unresolved": 841
+              "unresolved": 2369
             }
           }
         },

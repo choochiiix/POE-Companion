@@ -178,3 +178,26 @@ The current unknown groups include genuine unsupported mechanics alongside
 unreviewed source data; they cannot all be counted as implemented.
 Rerun strict verification and isolated workflows after changes. No optimizer
 search is included in this work.
+
+## Equipment and passive completion
+
+Gate 1, `item-and-passive-coverage`, passes the focused verifier. The generated
+[rule-family matrix](phase33-rule-family-coverage.json) records the current
+classification and the separate open skill, support and Spirit gate. The strict
+command remains nonzero while that gate is open.
+
+The source sweep covers 12,283 components. The prior matrix recorded 1,388
+unresolved grouped keys and 2,780 unreviewed tree lines. The current sweep has
+zero unresolved families and zero unreviewed tree lines. It records 3,389
+supported component occurrences and 5,052 deferred occurrences, alongside
+3,288 outside the character domain, 116 other-actor occurrences and 438
+missing-source occurrences. Supported counts include contextual candidates and
+cannot establish arbitrary build eligibility. Grouping changed from 2,601 to
+2,578 keys as source meanings were refined, so the family totals are not a
+one-to-one count of new equations.
+
+The focused verifier checks 90 equipment/passive, 40 passive-hybrid and 90
+scoped reference values with eligibility assertions. See
+[rule evidence](PHASE33-EQUIPMENT-PASSIVE-EVIDENCE.md) for source scope and
+implementation tests. The independent TypeScript engine remains the sole
+production calculator.

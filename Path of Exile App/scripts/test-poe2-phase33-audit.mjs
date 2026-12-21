@@ -8,18 +8,24 @@ function summary(script) {
   }));
 }
 
-test('component audit exposes unresolved source records alongside production mappings', () => {
-  const { counts } = summary('audit-poe2-phase33-components.mjs');
-  for (const category of ['supported-global-context', 'supported-local-context', 'supported-scoped-context',
-    'outside-character-domain', 'unreviewed-tree-line', 'missing-mastery-effect-data'])
-    assert.ok(counts[category] > 0, category);
-});
-
-test('pinned fishing stat identities are outside character calculations', () => {
-  const result = JSON.parse(execFileSync(process.execPath,
+let componentAudit;
+function components() {
+  return componentAudit ??= JSON.parse(execFileSync(process.execPath,
     ['--experimental-strip-types', 'scripts/audit-poe2-phase33-components.mjs'], {
       cwd: new URL('../', import.meta.url), encoding: 'utf8', maxBuffer: 300000000,
     }));
+}
+
+test('component audit exposes unresolved source records alongside production mappings', () => {
+  const { counts } = components();
+  for (const category of ['supported-global-context', 'supported-local-context', 'supported-scoped-context',
+    'outside-character-domain', 'missing-mastery-effect-data'])
+    assert.ok(counts[category] > 0, category);
+  assert.equal(counts['unreviewed-tree-line'] ?? 0, 0);
+});
+
+test('pinned fishing stat identities are outside character calculations', () => {
+  const result = components();
   const ids = ['fishing_line_strength_+%', 'fishing_pool_consumption_+%', 'fishing_lure_type',
     'fishing_hook_type', 'fishing_range_+%', 'fish_quantity_+%', 'fish_rarity_+%'];
   for (const id of ids) {

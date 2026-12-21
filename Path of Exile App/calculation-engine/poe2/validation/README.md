@@ -241,3 +241,16 @@ values. These are inventory profiles, not proof of end-to-end applicability or n
 agreement. The pinned PoB2 data supplements per-level attack timing and intrinsic
 Spirit for all 16 released sceptres. Unknown source rows, unreviewed support mechanics,
 and incomplete legality remain gated.
+
+## Equipment and passive gate
+
+Run `pnpm run poe2:verify-phase33-item-passive` from the app directory for the
+focused source sweep, numerical tests and pinned reference comparisons. The
+current [matrix](phase33-rule-family-coverage.json) records Gate 1 as passing.
+The separate skill, support and Spirit gate remains open. The full strict command
+is `pnpm run poe2:verify-phase33 -- --require-complete`.
+
+The [equipment and passive evidence](PHASE33-EQUIPMENT-PASSIVE-EVIDENCE.md)
+records source identities, scope and regression tests. Historical counts above
+remain available for comparison. Missing source data and separate mechanics
+remain visible through runtime dependency checks.

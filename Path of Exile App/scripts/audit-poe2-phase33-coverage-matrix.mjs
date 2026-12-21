@@ -155,7 +155,9 @@ const skillSweep = familySweep('scripts/audit-poe2-phase33-skill-components.mjs'
   [/unreviewed/, /missing-/, /alternate-quality-unresolved/]);
 const capabilityAudit = run('scripts/audit-poe2-phase33-capabilities.mjs');
 const capabilities = capabilityAudit.passed ? JSON.parse(capabilityAudit.stdout) : null;
-const itemProblems = itemSweep.problems;
+const itemGateCheck = run('scripts/verify-poe2-phase33-item-passive.mjs');
+const itemProblems = [...itemSweep.problems,
+  ...(!itemGateCheck.passed ? ['Focused item/passive verification failed; run poe2:verify-phase33-item-passive.'] : [])];
 const skillProblems = skillSweep.problems;
 function summarizeFamilies(inventory) {
   const summary = {};

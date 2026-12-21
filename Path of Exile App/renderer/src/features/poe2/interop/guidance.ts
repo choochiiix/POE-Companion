@@ -205,6 +205,15 @@ export function importPob(xml:string,data:Poe2CalculationData){
     attributeSelections[nodeId]=choice
    }
   }
+  for (const other of attributeOverride?.querySelectorAll(':scope > other') ?? []) {
+   const sourceId=other.getAttribute('id')??'',nodeId=sourceToNode.get(sourceId),node=nodeId?nodes[nodeId]:undefined
+   const name=other.getAttribute('dn')?.toLowerCase()
+   const choice=name==='damage'||name==='defences'?name:name==='cost efficiency'?'costEfficiency':undefined
+   if(!choice||!nodeId||!allocated.includes(nodeId)||!(node as {isGenericAttribute?:boolean}|undefined)?.isGenericAttribute||attributeSelections[nodeId]!==undefined){
+    omissions.push('Unknown or duplicate alternate attribute override '+sourceId);unresolvedTree=true;continue
+   }
+   attributeSelections[nodeId]=choice
+  }
   for(const variant of overrides?.querySelectorAll(':scope > VariantOverride')??[]){
    const sourceId=variant.getAttribute('nodeId')??'',effectId=Number(variant.getAttribute('effectId')),nodeId=sourceToNode.get(sourceId)
    const node=nodeId?nodes[nodeId]:undefined

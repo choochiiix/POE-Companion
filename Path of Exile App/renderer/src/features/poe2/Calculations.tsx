@@ -80,18 +80,20 @@ export default function Calculations({ build, active }: Props) {
       loadFirst<unknown>(['/poe2/skills/data.json']),
       loadFirst<unknown>(['/poe2/items/items.json']),
       loadFirst<unknown>(['/poe2/character/classes.json']),
-    ]).then(([tree, skills, items, characters]) => {
+      loadFirst<unknown>(['/poe2/augments/index.json']),
+    ]).then(([tree, skills, items, characters, augments]) => {
       if (!alive) return;
       const value: Poe2CalculationData = {
         ...(tree.value !== undefined ? { tree: tree.value } : {}),
         ...(skills.value !== undefined ? { skills: skills.value } : {}),
         ...(items.value !== undefined ? { items: items.value } : {}),
         ...(characters.value !== undefined ? { characters: characters.value } : {}),
+        ...(augments.value !== undefined ? { augments: augments.value } : {}),
         snapshotId: 'poe2-1.0.0-hotfix9',
         patch: '1.0.0 Hotfix 9',
       };
       setData(value);
-      setSourceIssues([tree.error, skills.error, items.error, characters.error].filter((issue): issue is string => Boolean(issue)));
+      setSourceIssues([tree.error, skills.error, items.error, characters.error, augments.error].filter((issue): issue is string => Boolean(issue)));
       setLoading(false);
     });
     return () => { alive = false; };
