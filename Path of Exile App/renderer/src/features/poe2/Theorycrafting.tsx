@@ -22,6 +22,7 @@ import {
 import './theorycrafting.css';
 import { mechanicCatalogVersion, mechanics, mechanicSources } from './mechanics-model';
 import { useLab } from './intelligence/lab';
+import { ColdSpellEvidence } from './ColdSpellEvidence';
 
 type StartMode = 'skill' | 'unique' | 'mechanic';
 type SkillGroupSave = {
@@ -246,6 +247,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
       {mode === 'mechanic' && selectedMechanic && <Panel title={selectedMechanic.name} description={selectedMechanic.summary}>
         <Button variant="outline" onClick={()=>{try{lab.create(`${selectedMechanic.name} experiment`,{...lab.build,poe2MechanicDraft:{id:selectedMechanic.id,catalogVersion:mechanicCatalogVersion}})}catch(e){window.alert(String(e))}}}>Create experiment variant</Button>
         <div className="poe2-theory-cards">{selectedMechanic.edges.map((edge,index)=><article className="poe2-theory-card" key={`${edge.from}-${edge.to}-${index}`}><div className="poe2-theory-card-title"><h3>{edge.from.replaceAll('-',' ')} → {edge.to.replaceAll('-',' ')}</h3><span className="poe2-evidence-badge">{edge.evidence}</span></div><p>{edge.note}</p>{edge.condition&&<p className="poe2-theory-evidence">Condition: {edge.condition}</p>}</article>)}</div>
+        {selectedMechanic.id === 'freeze' && <ColdSpellEvidence />}
         {!selectedMechanic.edges.length&&<p>No reviewed edge is currently cataloged for this mechanic.</p>}
         <p className="source-note">Source candidates use keyword matching only and are not verified synergies.</p>
         <div className="poe2-theory-cards">{(['skill','item','passive'] as const).flatMap(kind=>mechanicMatches.filter(s=>s.type===kind).slice(0,10)).map(source=><article className="poe2-theory-card" key={`${source.type}-${source.id}`}><div className="poe2-theory-card-title"><h3>{source.name}</h3><span className="poe2-evidence-badge">candidate</span></div><p>{source.type} · {source.id}</p><p>{source.detail.slice(0,350)}</p><p>{source.condition}</p>{source.type==='skill'&&<Button variant="outline" onClick={()=>useSkillInBuild(activeSkills.find(g=>g.id===source.id)!,undefined,true)}>Seed variant with {source.name}</Button>}{source.type==='passive'&&<Button variant="outline" onClick={()=>goToTree(source.id)}>Inspect in Tree</Button>}</article>)}</div>
