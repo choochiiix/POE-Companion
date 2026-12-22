@@ -1,51 +1,35 @@
-import {meets} from '../../../../crafting-engine/poe2/objective.ts'
-import {CraftSession,createItem,createEngine,SeededRng,type Catalog} from '../../../../crafting-engine/poe2/index.ts'
-import type {SavedRecipe, RecipeTarget} from './Crafting'
-self.onmessage = async ({data}:{data:{catalog:Catalog,recipe:SavedRecipe}}) => {
- const {catalog,recipe}=data
- const base=catalog.bases.find(row=>row.id===recipe.baseId)!
- const localEngine=createEngine(catalog,base)
- const required=recipe.targets.filter(t=>t.priority==='Required')
- const predicates=required.map(t=>recipe.anyTier?{statId:t.statId,minimum:t.minimum}:t)
- const groups=recipe.anyTarget?[predicates]:predicates.map(t=>[t])
- const progress=(message:string)=>self.postMessage({message})
- try {
-    const trials = 500;
-    const samples:Record<string,number>[]=[]
-    let stopped=0, preferred=0
-    const optional=recipe.targets.filter(t=>t.priority==='Preferred')
-    let completed = 0, successes = 0;
+import { recipeTrialSeed, simulateRecipe, type RecipeTrial } from '../../../../crafting-engine/poe2/recipe-simulation.ts';
+import type { Catalog } from '../../../../crafting-engine/poe2/engine.ts';
+import type { SavedRecipe } from './Crafting';
 
-
-
-      for (let trial = 0; trial < trials; trial += 1) {
-
-        const trialSeed = (recipe.seed + Math.imul(trial, 0x9e3779b1)) >>> 0;
-        const session = new CraftSession(localEngine, createItem(base, recipe.itemLevel), new SeededRng(trialSeed));
-        let valid = true;
-        for (const step of recipe.steps) {
-          if (step.omen) session.toggleOmen(step.omen);
-          if (!session.apply(step.currency).ok) { valid = false; break; }
-        }
-        const hit=(target:RecipeTarget)=>session.item.modifiers.some(mod=>(recipe.anyTier||mod.id===target.modId)&&(mod.values[target.statId]??-Infinity)>=target.minimum)
-        if(!valid)stopped++
-        if(valid&&meets(session.item,groups))successes++
-        if(valid&&optional.length&&optional.every(hit))preferred++
-        samples.push(session.spent as Record<string,number>)
-        completed += 1;
-        if (trial % 10 === 0) {
-          const lastSeed = (recipe.seed + Math.imul(trial, 0x9e3779b1)) >>> 0;
-          progress(`Uniform eligible-ID model · ${completed}/${trials} · ${successes} successes · replay seed ${lastSeed}`);
-          await new Promise<void>((resolve) => setTimeout(resolve, 0));
-        }
+self.onmessage = async ({ data }: { data: { catalog: Catalog; recipe: SavedRecipe } }) => {
+  const { catalog, recipe } = data;
+  try {
+    const trials: RecipeTrial[] = [];
+    const total = 500;
+    while (trials.length < total) {
+      const start = trials.length;
+      const count = start === 0 ? 1 : Math.min(10, total - start);
+      const result = simulateRecipe(catalog, { ...recipe, seed: recipeTrialSeed(recipe.seed, start) }, count);
+      trials.push(...result.trials);
+      if (trials.length < total) {
+        self.postMessage({ message: `Uniform eligible-ID model · ${trials.length}/${total} · ${trials.filter(row => row.success).length} successes · replay seed ${trials.at(-1)!.seed}` });
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
       }
-      const spend=[...new Set(samples.flatMap(row=>Object.keys(row)))].map(id=>{
-        const values=samples.map(s=>s[id]??0).sort((a,b)=>a-b)
-        const median=(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2
-        return id+' '+median+' ('+values[0]+'–'+values.at(-1)+')'
-      }).join(', ')
-      progress(`Complete · ${completed} trials · ${successes}/${completed} required-target successes · uniform eligible-ID model, not live-game odds. Seed ${recipe.seed}. ${stopped} stopped on rejected steps. ${optional.length?preferred+' met preferred targets.':''} Median counts (range) · ${spend||'none'}`);
-
- } catch {progress('Batch stopped on an unavailable action.')}
- self.postMessage({done:true})
-}
+    }
+    const ids = new Set(recipe.steps.flatMap(step => [step.currency, ...(step.omen ? [step.omen] : [])]));
+    const spend = [...ids].map(id => {
+      const values = trials.map(row => row.spent[id] ?? 0).sort((a, b) => a - b);
+      const median = (values[249] + values[250]) / 2;
+      const mean = values.reduce((sum, n) => sum + n, 0) / total;
+      return `${id} ${median} (${values[0]}-${values.at(-1)}; mean ${mean})`;
+    }).join(', ');
+    const successes = trials.filter(row => row.success).length;
+    const stopped = trials.filter(row => row.rejection).length;
+    const preferred = trials.filter(row => row.preferred).length;
+    const optional = recipe.targets.some(target => target.priority === 'Preferred');
+    self.postMessage({ message: `Complete · ${total} trials · ${successes}/${total} required-target successes · uniform eligible-ID model, not live-game odds. Seed ${recipe.seed}. ${stopped} stopped on rejected steps. ${optional ? preferred + ' met preferred targets.' : ''} Median counts (range; mean) · ${spend || 'none'}`, done: true });
+  } catch {
+    self.postMessage({ message: 'Batch stopped on an unavailable action.', done: true });
+  }
+};
