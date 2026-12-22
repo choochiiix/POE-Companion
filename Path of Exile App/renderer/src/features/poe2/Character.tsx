@@ -40,6 +40,7 @@ import { PasteItem } from './PasteItem';
 import { Doctor } from './intelligence/Doctor';
 import { Comparison } from './Comparison';
 import { MilestoneTransition } from './intelligence/MilestoneTransition';
+import type { MilestoneSnapshot } from './intelligence/milestone-transition';
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import type { Poe2CampaignRewardId } from '../../../../calculation-engine/poe2/model.ts';
 
@@ -111,6 +112,11 @@ const campaignChoices = [
   { key: 'ngamahu', label: 'Act 4 · Ngamahu', attribute: 'act4.ngamahu.strength', resistance: 'act4.ngamahu.fire-resistance', attributeLabel: '+5 Strength', resistanceLabel: '+5% Fire Resistance' },
 ] as const;
 
+function MilestoneComparison({ before, after }: { before: MilestoneSnapshot; after: MilestoneSnapshot }) {
+  const [open, setOpen] = useState(false);
+  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Compare previous milestone</summary>{open && <MilestoneTransition before={before} after={after}/>}</details>;
+}
+
 export default function Character({ build, patch, active }: Props) {
   const lab = useLab();
   const [variantName, setVariantName] = useState('');
@@ -118,8 +124,9 @@ export default function Character({ build, patch, active }: Props) {
   const [milestoneName, setMilestoneName] = useState('');
   const [milestoneLevel, setMilestoneLevel] = useState('');
   const [milestoneNotes, setMilestoneNotes] = useState('');
+  const [milestoneMoveStatus, setMilestoneMoveStatus] = useState('');
   const [compareId, setCompareId] = useState('');
-  useEffect(()=>{setLevelDraft(undefined);setCompareId(lab.id==='working'?'':'working');setMilestoneName('');setMilestoneLevel('');setMilestoneNotes('')},[lab.id]);
+  useEffect(()=>{setLevelDraft(undefined);setCompareId(lab.id==='working'?'':'working');setMilestoneName('');setMilestoneLevel('');setMilestoneNotes('');setMilestoneMoveStatus('')},[lab.id]);
   const [archiveDraft, setArchiveDraft] = useState<{ raw: string; names: string[] }>();
   const [characterData, setCharacterData] = useState<Poe2CharacterData | null>(null);
   const [catalog, setCatalog] = useState<Poe2ItemRecord[]>([]);
@@ -297,7 +304,7 @@ export default function Character({ build, patch, active }: Props) {
         {lab.id !== 'working' && <details><summary>Notes and progression milestones</summary>
           <label>Variant notes<textarea maxLength={4000} value={lab.notes} onChange={event => lab.setNotes(event.target.value)} rows={3}/></label>
           <div><label>Milestone name<Input maxLength={200} value={milestoneName} onChange={event => setMilestoneName(event.target.value)}/></label><label>Target level<Input type="number" min={1} max={100} value={milestoneLevel} onChange={event => setMilestoneLevel(event.target.value)}/></label><label>Notes / goals<Input maxLength={4000} value={milestoneNotes} onChange={event => setMilestoneNotes(event.target.value)}/></label><Button type="button" size="sm" variant="outline" onClick={() => { try { lab.addMilestone(milestoneName, Number(milestoneLevel), milestoneNotes); setMilestoneName(''); setMilestoneLevel(''); setMilestoneNotes(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not add milestone.'); } }}>Add milestone snapshot</Button></div>
-          <ol>{lab.milestones.map((milestone, index) => <li key={milestone.id}><strong>{milestone.name}</strong> · Target level {milestone.level} · Captured level {typeof milestone.build.level === 'number' && Number.isInteger(milestone.build.level) && milestone.build.level >= 1 && milestone.build.level <= 100 ? milestone.build.level : 'unknown'}<p>{milestone.notes || 'No notes'}</p><label><input type="checkbox" checked={milestone.done.length > 0} onChange={event => lab.updateMilestone(milestone.id, { done: event.target.checked ? ['Reviewed'] : [] })}/> Reviewed</label>{index > 0 && <details><summary>Compare previous milestone</summary><MilestoneTransition before={lab.milestones[index - 1]!} after={milestone}/></details>}<Button type="button" size="sm" variant="outline" onClick={() => { const label = `${lab.entries.find(entry => entry.id === lab.id)?.name} · ${milestone.name}`.slice(0, 200); lab.create(label, milestone.build); }}>Test milestone in new variant</Button></li>)}</ol>
+          <p role="status" aria-live="polite">{milestoneMoveStatus}</p><ol>{lab.milestones.map((milestone, index) => <li key={milestone.id} tabIndex={-1}><strong>{milestone.name}</strong> · Target level {milestone.level} · Captured level {typeof milestone.build.level === 'number' && Number.isInteger(milestone.build.level) && milestone.build.level >= 1 && milestone.build.level <= 100 ? milestone.build.level : 'unknown'}<p>{milestone.notes || 'No notes'}</p><label><input type="checkbox" checked={milestone.done.length > 0} onChange={event => lab.updateMilestone(milestone.id, { done: event.target.checked ? ['Reviewed'] : [] })}/> Reviewed</label>{index > 0 && <MilestoneComparison before={lab.milestones[index - 1]!} after={milestone}/>}{([-1, 1] as const).map(direction => <Button key={direction} type="button" size="sm" variant="outline" aria-label={`Move ${milestone.name} ${direction === -1 ? 'earlier' : 'later'}`} disabled={direction === -1 ? index === 0 : index === lab.milestones.length - 1} onClick={event => { const row = event.currentTarget.closest('li'); setMilestoneMoveStatus(''); const result = lab.moveMilestone(milestone.id, direction); if (result) { if (result === 'saved') setMilestoneMoveStatus(`${milestone.name} moved to position ${index + direction + 1} of ${lab.milestones.length}.`); requestAnimationFrame(() => row?.focus()); } }}>{direction === -1 ? 'Move earlier' : 'Move later'}</Button>)}<Button type="button" size="sm" variant="outline" onClick={() => { const label = `${lab.entries.find(entry => entry.id === lab.id)?.name} · ${milestone.name}`.slice(0, 200); lab.create(label, milestone.build); }}>Test milestone in new variant</Button></li>)}</ol>
           <p>Milestones retain the build snapshot and notes. They never grant levels, points, or auto-allocate.</p>
         </details>}
         <PasteItem build={build} />
