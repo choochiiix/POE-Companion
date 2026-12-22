@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { ItemCatalogData } from './items-types';
-import { fetchJson } from '@/adapters/api';
+import { evictItemJsonIfSame, fetchJson } from '@/adapters/api';
 import { recover } from '../../../../crafting-engine/poe2/recover.ts';
 import { createEngine, parseCatalog, type Item } from '../../../../crafting-engine/poe2/engine.ts';
 import { craftedSnapshot, recoverPobRareDraft, structuredSnapshot, type ItemData, type StoredItemSnapshot } from './item-editor/item-bridge';
@@ -13,8 +13,11 @@ type Mode = 'Library' | 'Rare Editor' | 'Item Vault';
 type Start = { entry?: VaultEntry; snapshot?: StoredItemSnapshot; baseId?: string };
 type Workspace = {
   data?: ItemData;
+  catalog?: ItemCatalogData;
   error: string;
+  catalogError: string;
   retry: () => void;
+  demand: () => void;
   mode: Mode;
   show: (mode: Mode) => void;
   start: (draft: Start | null) => void;
@@ -23,30 +26,94 @@ type Workspace = {
   updated: (entry: VaultEntry) => void;
   onDirty: (value: boolean) => void;
 };
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+const strings = (value: unknown) => Array.isArray(value) && value.every(item => typeof item === 'string');
+const lines = (value: unknown) => Array.isArray(value) && value.every(line => record(line) && typeof line.id === 'string' && typeof line.text === 'string' && Array.isArray(line.stats));
+const finite = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
+function validLibraryReport(catalog: ItemCatalogData): boolean {
+  const report = catalog.report;
+  if (!record(catalog.counts) || !record(report) || !record(report.artwork) || !record(report.uniqueDetails) || !record(report.exclusions)) return false;
+  return (['matched', 'missing'] as const).every(key => finite(report.artwork[key])) &&
+    (['matched', 'missing'] as const).every(key => finite(report.uniqueDetails[key])) &&
+    (['bases', 'uniques'] as const).every(key => finite(report.exclusions[key])) && strings(report.limitations) &&
+    Array.isArray(report.diagnostics) && report.diagnostics.every(row => record(row) && typeof row.recordId === 'string' && typeof row.message === 'string') &&
+    ['bases', 'uniques', 'mods'].every(key => catalog.counts[key] === undefined || finite(catalog.counts[key]));
+}
+function validLibraryRows(value: unknown): boolean {
+  return Array.isArray(value) && value.every(item => record(item) && typeof item.id === 'string' && typeof item.name === 'string' &&
+    typeof item.baseType === 'string' && typeof item.itemClass === 'string' && typeof item.category === 'string' &&
+    typeof item.rarity === 'string' && finite(item.level) && record(item.baseStats) && strings(item.properties) &&
+    (item.search === undefined || typeof item.search === 'string') && (item.variant === undefined || typeof item.variant === 'string') &&
+    (item.variantId === undefined || typeof item.variantId === 'string') && (item.baseId === undefined || typeof item.baseId === 'string') &&
+    (item.modPoolLinks === undefined || (Array.isArray(item.modPoolLinks) && item.modPoolLinks.every(link => record(link) && typeof link.id === 'string' && typeof link.family === 'string' && typeof link.affixType === 'string'))) &&
+    strings(item.allowedSlots) && strings(item.tags) && strings(item.modPool) && lines(item.implicit) &&
+    lines(item.explicit) && lines(item.modifiers) && Array.isArray(item.variants) &&
+    item.variants.every(variant => record(variant) && typeof variant.id === 'string' && typeof variant.label === 'string' &&
+      lines(variant.implicit) && lines(variant.explicit)) && record(item.requirements) &&
+    (['level', 'strength', 'dexterity', 'intelligence'] as const).every(key => finite((item.requirements as Record<string, unknown>)[key])) && record(item.source) &&
+    typeof item.source.dataset === 'string' && typeof item.source.recordId === 'string');
+}
+function validAugments(value: unknown): value is { entries: ItemData['augments'] } {
+  return record(value) && Array.isArray(value.entries) && value.entries.length > 0 && value.entries.every(item =>
+    record(item) && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.type === 'string' &&
+    Array.isArray(item.targets) && item.targets.every(target => record(target) && typeof target.category === 'string' &&
+      strings(target.effects) && strings(target.bonded)));
+}
+
 const Context = createContext<Workspace | null>(null);
 export const useItems = () => useContext(Context)!;
 
+/** Request the shared catalog after a consumer actually needs it. */
+export function useItemDataDemand(enabled = true) {
+  const workspace = useItems();
+  const demand = workspace?.demand;
+  useEffect(() => { if (enabled) demand?.(); }, [enabled, demand]);
+}
+
 export function ItemWorkspace({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
-  const [data, setData] = useState<ItemData>();
-  const [error, fail] = useState('');
+  const [catalogBundle, setCatalogBundle] = useState<{ catalog: ItemCatalogData; parsed: ReturnType<typeof parseCatalog> }>();
+  const [augments, setAugments] = useState<ItemData['augments']>();
+  const data = useMemo<ItemData | undefined>(() => catalogBundle && augments
+    ? { catalog: catalogBundle.parsed, uniques: catalogBundle.catalog.uniques, augments } : undefined, [catalogBundle, augments]);
+  const [catalogError, failCatalog] = useState('');
+  const [augmentError, failAugments] = useState('');
   const [attempt, retry] = useState(0);
+  const [requested, setRequested] = useState(false);
+  const demand = useCallback(() => setRequested(true), []);
   const [mode, show] = useState<Mode>('Library');
   const [draft, setDraft] = useState<Start>();
   const [revision, bump] = useState(0);
   const [dirty, onDirty] = useState(false);
   const [pending, confirm] = useState<Start | null>();
   useEffect(() => {
-    if (data || !enabled) return;
+    if (catalogBundle || !enabled || !requested) return;
     let live = true;
-    Promise.all([fetchJson<ItemCatalogData>('/poe2/items/items.json'),
-      fetchJson<{ entries: ItemData['augments'] }>('/poe2/augments/index.json')])
-      .then(([catalog, augments]) => {
-        if (!live) return;
-        if (!Array.isArray(augments.entries) || !augments.entries.length) throw Error('Missing augments');
-        setData({ catalog: parseCatalog(catalog), uniques: catalog.uniques, augments: augments.entries });
-      }).catch(e => { if (live) fail(String(e)); });
+    const request = fetchJson<ItemCatalogData>('/poe2/items/items.json');
+    request.then(catalog => {
+      try {
+        const parsed = parseCatalog(catalog);
+        if (!validLibraryRows(catalog.bases) || !validLibraryRows(catalog.uniques) || !validLibraryReport(catalog)) throw Error('Invalid item library records or coverage report');
+        if (live) setCatalogBundle({ catalog, parsed });
+      } catch (error) {
+        evictItemJsonIfSame('/poe2/items/items.json', request);
+        throw error;
+      }
+    }).catch(error => { if (live) failCatalog(String(error)); });
     return () => { live = false; };
-  }, [attempt, data, enabled]);
+  }, [attempt, catalogBundle, enabled, requested]);
+  useEffect(() => {
+    if (augments || !enabled || !requested) return;
+    let live = true;
+    const request = fetchJson<{ entries: ItemData['augments'] }>('/poe2/augments/index.json');
+    request.then(value => {
+      if (!validAugments(value)) {
+        evictItemJsonIfSame('/poe2/augments/index.json', request);
+        throw Error('Missing or invalid augments');
+      }
+      if (live) setAugments(value.entries);
+    }).catch(error => { if (live) failAugments(String(error)); });
+    return () => { live = false; };
+  }, [attempt, augments, enabled, requested]);
 
   function replace(next: Start | null) {
     confirm(undefined);
@@ -56,7 +123,7 @@ export function ItemWorkspace({ children, enabled = true }: { children: ReactNod
     show(next ? 'Rare Editor' : 'Library');
     if (next) location.hash = 'items';
   }
-  return <Context.Provider value={{ data, error, retry: () => { fail(''); retry(n => n + 1); },
+  return <Context.Provider value={{ data, catalog: catalogBundle?.catalog, catalogError, error: catalogError || augmentError, demand, retry: () => { failCatalog(''); failAugments(''); setRequested(true); retry(n => n + 1); },
     mode, show, draft, revision, onDirty, updated: entry => setDraft(prev => ({...prev,entry})), start: next => dirty ? confirm(next) : replace(next) }}>
     <ItemVaultProvider data={data}>{children}</ItemVaultProvider>
     <Dialog open={pending !== undefined} onOpenChange={open => { if (!open) confirm(undefined); }}>
@@ -71,6 +138,7 @@ export function ItemWorkspace({ children, enabled = true }: { children: ReactNod
 }
 
 export function ItemLoading() {
+  useItemDataDemand();
   const { error, retry } = useItems();
   return error ? <div role="alert">{error} <Button onClick={retry}>Retry item data</Button></div>
     : <span role="status">Loading item data…</span>;
@@ -80,6 +148,7 @@ type Capture = { source: 'crafted'; craft: Item } |
   { source: 'equipped' | 'catalog' | 'clipboard'; item: Record<string, unknown> };
 
 export function CaptureItem(props: Capture) {
+  useItemDataDemand();
   const { data, start, show } = useItems();
   const vault = useItemVault();
   const [message, report] = useState('');

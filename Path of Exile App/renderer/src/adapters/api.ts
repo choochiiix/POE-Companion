@@ -19,3 +19,11 @@ export function fetchJson<T>(path: string): Promise<T> {
   }
   return pending.get(key) as Promise<T>;
 }
+
+/** Evict only the exact rejected catalog request, never its replacement. */
+export function evictItemJsonIfSame(path: '/poe2/items/items.json' | '/poe2/augments/index.json', request: Promise<unknown>): boolean {
+  const key = cacheIdentity('poe2', poe2SnapshotVersion, path);
+  if (pending.get(key) !== request) return false;
+  pending.delete(key);
+  return true;
+}

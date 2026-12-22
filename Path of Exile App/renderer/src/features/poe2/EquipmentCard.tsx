@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import type { Engine, Item } from '../../../../crafting-engine/poe2/engine.ts';
 import { Artwork } from './Artwork';
 import { ItemCard } from './ItemCard';
-import { useItems } from './ItemWorkspace';
+import { useItemDataDemand, useItems } from './ItemWorkspace';
 import { buildItemInstance, craftedSnapshot } from './item-editor/item-bridge';
 
 type Props = { item: Record<string, unknown>; source?: string } |
@@ -11,6 +11,7 @@ type Props = { item: Record<string, unknown>; source?: string } |
 // All equipment views use the same display model. Never infer raw rolls from a
 // saved item's adjusted text, or change what is passed to equip / save actions.
 export function EquipmentCard(props: Props) {
+  useItemDataDemand();
   const data = useItems()?.data;
   const craft = 'craft' in props ? props.craft : undefined;
   const engine = 'engine' in props ? props.engine : undefined;
