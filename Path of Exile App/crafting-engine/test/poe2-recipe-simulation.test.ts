@@ -97,6 +97,50 @@ test('pinned Iron Ring reproduces the Workshop seed and target cases', () => {
   assert.equal(omen.rejected, 0);
   assert.equal(omen.meanSpend['Omen of Sinistral Coronation'], 1);
 });
+test('Alchemy pool exhaustion rejects only that trial and includes zero spend in the mean', () => {
+  const mods = [
+    ['p1', 'prefix', ['a']], ['p2', 'prefix', ['b']], ['p3', 'prefix', ['c']],
+    ['s1', 'suffix', ['d']], ['blocker', 'suffix', ['a', 'b']],
+  ].map(([id, affixType, groups]) => ({ id, name: id, text: id, domain: 'item', affixType, groups,
+    tags: [], requiredLevel: 1, spawnWeights: [{ tag: 'ring', weight: 1 }],
+    levelRange: { min: 1, max: 1 }, tier: '1', stats: [{ id: 'life', min: 10, max: 10 }], sourceRecord: {} }));
+  const overlap = parseCatalog({ game: 'poe2', patch: 'test', bases: [{ id: 'ring', name: 'Ring',
+    baseType: 'Ring', itemClass: 'Ring', category: 'Ring', rarity: 'normal', tags: ['ring'], level: 1,
+    dropLevel: 1, requirements: {}, allowedSlots: ['ring-one'], baseStats: {}, implicit: [], explicit: [],
+    modPool: mods.map(row => row.id), icon: null, source: {} }], mods });
+  const scenario: SimulationRecipe = { ...recipe, seed: 42, steps: [{ currency: 'alchemy' }],
+    targets: [{ modId: 'p1', statId: 'life', minimum: 10, priority: 'Required' }] };
+  const result = simulateRecipe(overlap, scenario, 25);
+  assert.equal(result.trials.length, 25);
+  assert.equal(result.rejected, 10);
+  assert.equal(result.meanSpend.alchemy, 15 / 25);
+  assert.equal(result.trials.filter(row => !row.rejection).length, 15);
+  for (const trial of result.trials.filter(row => row.rejection)) {
+    assert.equal(trial.rejection?.step, 0);
+    assert.match(trial.rejection!.reason, /could not complete four eligible affixes/);
+    assert.equal(trial.success, false);
+    assert.deepEqual(trial.spent, {});
+  }
+  const afterPriorSpend = simulateRecipe(overlap, { ...scenario, steps: [
+    { currency: 'transmutation' }, { currency: 'alchemy' },
+  ] }, 25);
+  assert.ok(afterPriorSpend.rejected > 0);
+  assert.ok(afterPriorSpend.trials.filter(row => row.rejection).every(row =>
+    row.rejection?.step === 1 && row.spent.transmutation === 1 && row.spent.alchemy === undefined));
+});
+
+test('unexpected session errors still escape the simulator', () => {
+  const original = CraftSession.prototype.apply;
+  try {
+    CraftSession.prototype.apply = () => { throw new Error('Unexpected engine failure'); };
+    assert.throws(() => simulateRecipe(catalog, { ...recipe, steps: [{ currency: 'alchemy' }] }, 1), /Unexpected engine failure/);
+    CraftSession.prototype.apply = () => { throw new Error('The selected base could not complete four eligible affixes.'); };
+    assert.throws(() => simulateRecipe(catalog, recipe, 1), /could not complete four/);
+    assert.throws(() => simulateRecipe(catalog, { ...recipe, steps: [
+      { currency: 'alchemy', omen: 'Omen of Sinistral Alchemy' },
+    ] }, 1), /could not complete four/);
+  } finally { CraftSession.prototype.apply = original; }
+});
 test('bounds and validates recipe inputs before sampling', () => {
   for (const n of [0, -1, 1.5, MAX_RECIPE_TRIALS + 1, NaN]) assert.throws(() => simulateRecipe(catalog, recipe, n));
   assert.throws(() => simulateRecipe(catalog, { ...recipe, steps: Array(MAX_RECIPE_STEPS + 1).fill({ currency: 'transmutation' }) }, 1));

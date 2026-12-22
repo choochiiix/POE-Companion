@@ -76,8 +76,18 @@ export function simulateRecipe(catalog: Catalog, recipe: SimulationRecipe, trial
     let rejection: RecipeTrial['rejection'];
     for (const [index, step] of recipe.steps.entries()) {
       if (step.omen) session.toggleOmen(step.omen);
-      const result = session.apply(step.currency);
-      if (!result.ok) { rejection = { step: index, reason: result.reason }; break; }
+      try {
+        const result = session.apply(step.currency);
+        if (!result.ok) { rejection = { step: index, reason: result.reason }; break; }
+      } catch (error) {
+        // The current Alchemy implementation throws this exact error when its
+        // four-roll pool is exhausted. CraftSession has already rolled back RNG
+        // and spend. Do not convert other exceptions into recipe rejections.
+        if (step.currency !== 'alchemy' || step.omen || !(error instanceof Error) ||
+            error.message !== 'The selected base could not complete four eligible affixes.') throw error;
+        rejection = { step: index, reason: error.message };
+        break;
+      }
     }
     const spent = Object.fromEntries(Object.entries(session.spent).filter((entry): entry is [string, number] => entry[1] !== undefined));
     for (const [id, count] of Object.entries(spent)) totals.set(id, (totals.get(id) ?? 0) + count);
