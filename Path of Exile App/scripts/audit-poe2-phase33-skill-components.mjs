@@ -15,11 +15,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { qualityOutsideHitAndReservation } from '../renderer/src/features/poe2/calculations-adapter.ts';
 import { resolveSupportEffect } from '../renderer/src/features/poe2/support-effects.ts';
 import { isNonHitSupportEffect, resolveSupportDamageEffect, resolveSupportGainEffect } from '../renderer/src/features/poe2/support-damage-effects.ts';
-import { resolveQualityHitEffect, resolveQualityReservationEfficiency, resolveSupportedGemLevelBonus,
+import { resolveConditionalSupportedGemLevelBonus, resolveQualityHitEffect, resolveQualityReservationEfficiency, resolveSupportedGemLevelBonus,
   resolveSupportedGemQualityBonus } from '../renderer/src/features/poe2/support-quality-effects.ts';
 import { activeSpellDamage } from '../renderer/src/features/poe2/active-spell-damage.ts';
 import { independentActiveHitEffects, skillMechanicProfile } from '../renderer/src/features/poe2/active-mechanic-profile.ts';
-import { selectedIntrinsicPhysicalConversion } from '../renderer/src/features/poe2/attack-profile.ts';
+import { selectedPhysicalConversions } from '../renderer/src/features/poe2/attack-profile.ts';
 import { createFamilyInventory } from './poe2-phase33-evidence.mjs';
 import { isActiveQualityHitNeutral, resolveActiveQualityGainAsClauses } from '../renderer/src/features/poe2/phase33-active-quality-rules.ts';
 import { resolvePhase33SupportDamage } from '../renderer/src/features/poe2/phase33-support-damage-rules.ts';
@@ -40,6 +40,14 @@ import { activeMeleeDisposition } from './poe2-phase33-active-dispositions.mjs';
 import { classifySourceNoop } from './poe2-phase33-source-dispositions.mjs';
 import { isDeferredSupportChildDefinition } from '../renderer/src/features/poe2/phase33-support-child-actor.ts';
 import { legalSkillScenarios } from './poe2-phase33-legal-contexts.mjs';
+import { readHitTerm } from '../calculation-engine/poe2/conditional-hit.ts';
+import { componentTiming } from '../calculation-engine/poe2/delivery.ts';
+import { actionLimits } from '../calculation-engine/poe2/action-limits.ts';
+import { armourBreakId, breakOnHit, breakSupport } from '../calculation-engine/poe2/armour-break.ts';
+import { windowSource, windowStat } from '../calculation-engine/poe2/effect-window.ts';
+import { persistentComponent, componentStat } from '../calculation-engine/poe2/persistent-components.ts';
+import { nonCalculationReason } from '../calculation-engine/poe2/components/restrictions.ts';
+import { sourcesAt, componentWitness } from './poe2-component-witness.mjs';
 
 if (process.argv.includes('--write-worklist') || process.argv.includes('--check-worklist'))
   process.argv.push('--worklist-summary');
@@ -51,6 +59,9 @@ const components = [];
 const families = createFamilyInventory();
 const worklist = new Map();
 const compactWorklist = new Map();
+// Retain exact source positions even after a rule leaves the compact worklist.
+const exportMembers = process.argv.includes('--phase34-members');
+const members = new Map();
 const reviewedDeliveryIds = {
   bone_blast: ['base_skill_effect_duration'],
   blade_conduit: ['base_skill_effect_duration', 'display_skill_hits_with_both_weapons_when_dual_wielding'],
@@ -83,6 +94,15 @@ function objectiveCandidates(ids = []) {
 }
 function add(parts, disposition, details) {
   counts[disposition] = (counts[disposition] ?? 0) + 1;
+  if (exportMembers) {
+    const [gem, definition, set, level, section, index] = parts;
+    const key = JSON.stringify([gem, definition, set, section, index, details.sourceIds ?? [],
+      details.text?.replace(/[-+]?\d+(?:\.\d+)?/g, '#'), disposition,
+      ...(process.argv.includes('--lineage') ? [details.before ?? disposition] : [])]);
+    if (!members.has(key)) members.set(key, []);
+    members.get(key).push(level);
+    return;
+  }
   if (process.argv.includes('--families') || process.argv.includes('--worklist') || process.argv.includes('--worklist-summary')) {
     const text = details.text?.replace(/[-+]?\d+(?:\.\d+)?/g, '#');
     const invalid = details.sourceIds && (!details.sourceIds.length ||
@@ -120,9 +140,14 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
       if (!set.levels?.length) add([gem.id, definition.id, set.id, 'levels'], 'missing-levels', { gemType: gem.gemType });
       for (const level of set.levels ?? []) {
         const identity = [gem.id, definition.id, set.id, level.level];
+        let positions;
+        const persistent = persistentComponent(definition, set, level, 20, true);
+        const window = gem.gemType === 'active' && windowSource(definition, set, level, 20);
+        const limits = gem.gemType === 'active' ? actionLimits(set, level) : [];
+        const armourBreak = gem.gemType === 'active' && breakOnHit(definition, set, level, 20);
         const kind = definition.types?.includes('Attack') ? 'attack' : 'spell';
         const conversion = gem.gemType === 'active' && kind === 'attack'
-          ? selectedIntrinsicPhysicalConversion([...(set.staticLines ?? []), ...(level.statLines ?? [])]) : undefined;
+          ? selectedPhysicalConversions([...(set.staticLines ?? []), ...(level.statLines ?? [])]) : undefined;
         for (const [section, lines] of [
           ['static', set.staticLines], ['level', level.statLines],
           ['quality', set.qualityLines], ['alternate-quality', set.alternateQualityLines],
@@ -132,12 +157,25 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
             let disposition = classifySourceNoop(line) ?? 'unreviewed';
             if (disposition === 'source-noop') { /* exact pinned display sentinel */ }
             else if (!ids.length) disposition = 'missing-source-identity';
+            else if (window && windowStat(window, ids, section)) disposition = 'supported-' + window.kind + '-window';
+            else if (persistent && ids.length === 1 && componentStat(persistent, ids[0], section))
+              disposition = 'supported-' + persistent.kind + '-component';
             else if (gem.gemType === 'support' && isDeferredSupportChildDefinition(definition))
               disposition = 'deferred-support-child-actor';
+            else if (armourBreak && ids.length === 1 && ((section === 'level' && ids[0] === armourBreakId) ||
+                (section === 'quality' && ids[0] === armourBreak.qualityId))) disposition = 'supported-armour-break';
+            else if (gem.gemType === 'support' && section === 'static' && breakSupport(line) !== undefined)
+              disposition = 'supported-armour-break-support';
+            else if (gem.gemType === 'active' && definition.types?.includes('Hit') && readHitTerm(line, section))
+              disposition = 'supported-conditional-hit-context';
+            else if (gem.gemType === 'active' && ids.length === 1 && section !== 'alternate-quality' &&
+                componentTiming(set, level, 20).some(term => term.id === ids[0] &&
+                  (term.quality !== undefined) === (section === 'quality')))
+              disposition = 'supported-component-timing';
             else if ((section === 'static' || section === 'level') && reviewedDelivery(gem, definition, set, level, line, kind))
               disposition = 'supported-delivery-context';
             else if (conversion && (section === 'static' || section === 'level') && ids.length === 1 &&
-                ids[0] === `active_skill_base_physical_damage_%_to_convert_to_${conversion.destination}`)
+                conversion.some(part => ids[0] === `active_skill_base_physical_damage_%_to_convert_to_${part.destination}`))
               disposition = 'supported-attack-conversion-context';
             else if (gem.gemType === 'active' && independentActiveHitEffects(ids))
               disposition = 'outside-hit-magnitude';
@@ -148,6 +186,8 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
             else if ((section === 'static' || section === 'level') &&
                 activeMeleeDisposition(gem, definition, set, level, line))
               disposition = activeMeleeDisposition(gem, definition, set, level, line);
+            else if (section === 'static' && limits.some(limit => limit.index === index))
+              disposition = 'supported-action-limit';
             else if (section === 'alternate-quality') {
               const types = definition.types ?? [];
               const persistent = types.some(type => ['Persistent','HasReservation','OngoingSkill','ReserveInAllSets'].includes(type));
@@ -243,8 +283,23 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
               disposition = !resolved.issues.length && Object.keys(resolved.damage).length
                 ? 'supported-spell-level-context' : 'missing-spell-range';
             }
+            const before = disposition;
+            if (disposition === 'unreviewed-support' && section === 'static' &&
+                [0, 1, 2].some(n => (resolveConditionalSupportedGemLevelBonus(line, n) ?? 0) > 0))
+              disposition = 'supported-conditional-gem-level';
+            // An isolated formula can establish component semantics. It cannot
+            // discharge an existing unresolved whole-skill DPS or delivery guard.
+            if (['unreviewed','unreviewed-support','alternate-quality-unresolved',
+                'deferred-conversion-candidate'].includes(disposition)) {
+              positions ??= sourcesAt(gem, definition, set, level);
+              const source = positions.get(section + '/' + index);
+              if (!source || source.ids.join('\n') !== ids.join('\n')) throw new Error('Component coordinate mismatch');
+              const witness = componentWitness(source);
+              if (witness) disposition = 'supported-component-' + witness.domain + '-scenario';
+              else if (nonCalculationReason(source)) disposition = 'proven-display-only';
+            }
             add([...identity, section, index], disposition, { gemType: gem.gemType, sourceIds: ids,
-              text: line.text, valuesById: line.valuesById });
+              text: line.text, valuesById: line.valuesById, ...(exportMembers ? { before } : {}) });
           }
         }
         add([...identity, 'reservation'], Number.isFinite(level.reservations?.spirit)
@@ -254,6 +309,7 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
   }
 }
 const output = JSON.stringify({ schemaVersion: 1, counts,
+  ...(exportMembers ? { members: [...members].map(([key, levels]) => [...JSON.parse(key), levels]) } : {}),
   ...(process.argv.includes('--worklist-summary') ? { sourceCommit: catalog.sourceCommit,
     worklist: [...compactWorklist.values()].sort((a,b) => JSON.stringify(a.key).localeCompare(JSON.stringify(b.key)))
       .map(f => ({ ...f, selectedSets: [...f.selectedSets].map(s => JSON.parse(s)).sort(),

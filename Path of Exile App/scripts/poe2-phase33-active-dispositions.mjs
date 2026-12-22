@@ -15,7 +15,7 @@ const followup = new Set(['cannot_heavy_stun', 'skill_grant_X_endurance_charges_
   'active_skill_poison_effect_+%_final']);
 const pairedDual = ['display_skill_hits_with_both_weapons_when_dual_wielding',
   'active_skill_damage_+%_final_while_dual_wielding'];
-const modeledDualDefinitions = new Set(['boneshatter', 'viper_strike', 'vipers_bite', 'engage']);
+const modeledDualDefinitions = new Set(['boneshatter', 'viper_strike', 'vipers_bite', 'engage', 'Skewer']);
 
 /** Audit only the exact selected source context accepted by a runtime melee
  * rule. These dispositions describe hit scope and preserve unresolved DPS.

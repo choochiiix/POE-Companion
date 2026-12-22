@@ -24,7 +24,10 @@ try {
   await nav('Item library');
   const colors = new Set();
   async function capture(rarity) {
-    const card = page.locator('.design-card[data-rarity="'+rarity+'"]:visible');
+    // Crafting can still show the same item during the transition to the
+    // vault. Wait for the destination before measuring the responsive card.
+    const destination = rarity === 'Rare' ? page : page.getByRole('region',{name:'Item vault',exact:true});
+    const card = destination.locator('.design-card[data-rarity="'+rarity+'"]:visible');
     const face = card.locator('.item-tooltip');
     await face.waitFor();
     colors.add(await face.locator('h3').evaluate(el => getComputedStyle(el).color));
@@ -32,6 +35,7 @@ try {
     assert.doesNotMatch(text,/attack_time|Metadata\/|additional_all|Raw |0 Str|0 Int|0 Dex/);
     for (const width of [1440,832,390]) {
       await page.setViewportSize({width,height:947});
+      await face.waitFor({state:'visible'});
       await face.scrollIntoViewIfNeeded();
       await face.screenshot({path:'.validation/item-card-'+rarity+'-'+width+'.png'});
       assert.ok(await face.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth),rarity+' overflow '+width);

@@ -87,6 +87,14 @@ function metricValue(evaluation, metric) {
 }
 const baselineCache = new WeakMap();
 const positiveSupportProfiles = [];
+// The first legal pairing can change when another skill gains coverage.
+// Keep searching for a previous pairing and remeasure it from scratch.
+// A missing prior pairing remains visible to the strict regression check.
+const previousPairs = new Map(read(new URL('../phase34-baseline.json', ref)).supportProfiles
+  .map(profile => [profile.gemId,profile]));
+const additionalSupportProfiles = [];
+const samePair = (a,b) => ['definitionId','statSetId','level','quality','activeGemId','activeDefinitionId','metric']
+  .every(field => a[field] === b[field]) && JSON.stringify(a.scenario) === JSON.stringify(b.scenario);
 const unproven = [];
 const deferredSupportChildren = [];
 const generated = legalPoe2Contexts(data);
@@ -214,7 +222,8 @@ for (const support of data.skills.gems.filter(g => g.selectable && g.gemType ===
         meleeHitInPast4Seconds: true, meleeHitInPast8Seconds: true }) !== undefined) ||
     resolveQualityReservationEfficiency(line, 10) !== undefined ||
     /spirit|reservation|supported skill gems/i.test(line.text ?? ''));
-  let evidence;
+  let evidence, firstAlternative;
+  const previousPair = previousPairs.get(support.id);
   if (definition && hasCandidate) for (const context of availableContexts()) {
     const active = gems.get(context.group.skillId);
     const definitionId = context.group.skillDefinitionId ?? active.skillDefinitions.find(d => d.primary)?.id ??
@@ -275,12 +284,18 @@ for (const support of data.skills.gems.filter(g => g.selectable && g.gemType ===
       if (evidence) break;
 
     }
-    if (evidence) break;
+    if (evidence) {
+      if (!previousPair || samePair(evidence,previousPair)) break;
+      firstAlternative ??= evidence;
+      evidence = undefined;
+    }
   }
+  if (firstAlternative && evidence) additionalSupportProfiles.push(firstAlternative);
+  evidence ??= firstAlternative;
   if (evidence) positiveSupportProfiles.push(evidence);
   else unproven.push(support.id);
 }
-console.log(JSON.stringify({ schemaVersion: 1, positiveSupportProfiles, unproven, deferredSupportChildren,
+console.log(JSON.stringify({ schemaVersion: 1, positiveSupportProfiles, additionalSupportProfiles, unproven, deferredSupportChildren,
   scope: 'Legal linked offensive metric changes at available quality, preferentially level 20. Reference build contexts only; unproven does not establish global incompatibility.' }));
 
 

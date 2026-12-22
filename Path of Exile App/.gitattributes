@@ -2,6 +2,10 @@
 data-sources/poe2/** -text
 renderer/public/poe2/** -text
 
+# Keep the generated skill columns identical to generator output on Windows.
+calculation-engine/poe2/components/columns.generated.ts text eol=lf
+calculation-engine/poe2/persistent-stats.generated.ts text eol=lf
+
 # Reference captures record byte-level hashes of these LF text inputs and runners.
 calculation-engine/poe2/validation/** text eol=lf
 calculation-engine/reference/** text eol=lf

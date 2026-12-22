@@ -7,6 +7,10 @@ import {evaluateBuild, evaluateBuildMetricEligibility} from '../renderer/src/fea
  */
 function baseLegalSkillScenarios(gem, definition, set) {
   let scenarios = [{}];
+  if (set.staticLines?.some(line => line.sourceIds?.includes('active_skill_damage_+%_final_vs_immobilised_enemies')))
+    return [{ supportCombat: { enemyImmobilised: true } }, { supportCombat: { enemyImmobilised: false } }];
+  if (set.qualityLines?.some(line => line.sourceIds?.includes('active_skill_damage_+%_final_vs_fully_broken_armour')))
+    return [{ supportCombat: { targetArmourFullyBroken: true } }];
   if (definition.id === 'ice_nova') {
     if (set.id === 'IceNovaPlayer') scenarios = [{ skillInfusion: 'none', nearFrostbolt: false }];
     else if (set.id === 'IceNovaPlayerOnFrostbolt') scenarios = [{ skillInfusion: 'none', nearFrostbolt: true }];
