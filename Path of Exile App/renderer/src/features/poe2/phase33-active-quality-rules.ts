@@ -67,3 +67,22 @@ export function resolveActiveQualityGainAs(line: QualityLine, quality: number): 
   const { sourceId: _sourceId, ...effect } = effects[0]!;
   return effect;
 }
+
+/** Recognize the pinned Ice Nova quality stat independently of target state. */
+export function iceNovaChilledQualityValue(line: QualityLine, quality: number): number | undefined {
+  const id = 'active_skill_damage_+%_final_vs_chilled_enemies';
+  const raw = line.valuesById && typeof line.valuesById === 'object' ? (line.valuesById as Record<string, unknown>)[id] : undefined;
+  if (!Array.isArray(line.sourceIds) || line.sourceIds.length !== 1 || line.sourceIds[0] !== id ||
+      line.text !== '{active_skill_damage_+%_final_vs_chilled_enemies}% more Damage with Hits against Enemies that are Chilled' ||
+      !Number.isSafeInteger(quality) || quality < 0 || typeof raw !== 'number' || raw < 0 ||
+      !Number.isSafeInteger(raw * quality)) return undefined;
+  return Math.trunc(raw * quality / 1000);
+}
+
+/** Evaluate the recognized stat against a known target state. */
+export function resolveIceNovaChilledQuality(line: QualityLine, quality: number, chilled: unknown): number | undefined {
+  const value = iceNovaChilledQualityValue(line, quality);
+  if (value === undefined) return undefined;
+  if (value === 0 || chilled === false) return 0;
+  return chilled === true ? value : undefined;
+}

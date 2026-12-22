@@ -1,3 +1,5 @@
+import { resolveIceNovaChilledQuality } from '../renderer/src/features/poe2/phase33-active-quality-rules.ts';
+import { reviewedHexblastHit } from '../renderer/src/features/poe2/phase33-hexblast-scenario.ts';
 import { resolveConditionalSupportState } from '../renderer/src/features/poe2/phase33-conditional-support-state.ts';
 import { resolveAdditionalActiveQuality, resolveAdditionalReservationQuality } from '../renderer/src/features/poe2/phase33-additional-quality.ts';
 import { resolveFullLifeSupportAlwaysHit } from '../renderer/src/features/poe2/phase33-full-life-accuracy.ts';
@@ -152,10 +154,18 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
               if (persistent && resolveAdditionalReservationQuality([line], 10).unresolved === 0)
                 disposition = 'supported-alternate-reservation-quality-context';
               else if (gem.gemType === 'active' && types.includes('Hit') && !persistent &&
-                  resolveAdditionalActiveQuality([line], 10).unresolved === 0)
+                  resolveAdditionalActiveQuality([line], 10, { skillId: gem.id, targetOnFullLife: true }).unresolved === 0)
                 disposition = 'supported-alternate-hit-quality-context';
               else disposition = 'alternate-quality-unresolved';
             }
+            else if (section === 'quality' && gem.id === 'Metadata/Items/Gems/SkillGemIceNova' &&
+                ['IceNovaPlayer', 'IceNovaPlayerOnFrostbolt', 'IceNovaColdInfusedPlayer'].includes(set.id) &&
+                resolveIceNovaChilledQuality(line, 10, true) !== undefined)
+              disposition = 'supported-hit-quality-context';
+            else if (section === 'quality' && gem.id === 'Metadata/Items/Gems/SkillGemHexblast' &&
+                reviewedHexblastHit(definition, set, level, { isolatedTarget: true, curseReappliedEachUse: true,
+                  curseExpiredFraction: 0.5, quality: 10 }))
+              disposition = 'supported-hit-quality-context';
             else if (section === 'quality' && resolveQualityReservationEfficiency(line, 10) !== undefined)
               disposition = 'supported-reservation-quality-context';
             else if (section === 'quality' && gem.gemType === 'active' && resolveQualityHitEffect(line, 10))

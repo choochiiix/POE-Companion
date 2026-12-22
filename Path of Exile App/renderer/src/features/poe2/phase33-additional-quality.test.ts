@@ -101,3 +101,31 @@ test('pinned Cold and Lightning clauses resolve together, in either source order
     }
   }
 });
+
+test('Flicker full-life quality rejects unknown state and altered clauses', () => {
+  const flicker = gems.find((gem: any) => gem.name === 'Flicker Strike');
+  const line = flicker.skillDefinitions[0].statSets[0].alternateQualityLines[0];
+  const context = { skillId: flicker.id, targetOnFullLife: true };
+  assert.equal(resolveAdditionalActiveQuality([line], 24, context).effects[0]?.effect.value, 36);
+  assert.equal(resolveAdditionalActiveQuality([line], 13, context).effects[0]?.effect.value, 19);
+  assert.equal(resolveAdditionalActiveQuality([line], 24, { ...context, targetOnFullLife: false }).effects[0]?.effect.value, 0);
+  assert.equal(resolveAdditionalActiveQuality([line], 24, { skillId: flicker.id }).unresolved, 1);
+  assert.deepEqual(resolveAdditionalActiveQuality([line], 24, { skillId: flicker.id, recognizeOnly: true }),
+    { effects: [], unresolved: 0 });
+  assert.equal(resolveAdditionalActiveQuality([{ ...line, text: line.text + ' while moving' }], 24,
+    { skillId: flicker.id, recognizeOnly: true }).unresolved, 1);
+  assert.equal(resolveAdditionalActiveQuality([{ ...line, text: line.text + ' while moving' }], 24, context).unresolved, 1);
+  assert.equal(resolveAdditionalActiveQuality([{ ...line, sourceIds: [...line.sourceIds, 'unknown'] }], 24, context).unresolved, 1);
+});
+
+test('Ice Nova chilled quality validates exact source and truncates', async () => {
+  const { resolveIceNovaChilledQuality } = await import('./phase33-active-quality-rules.ts');
+  const ice = gems.find((gem: any) => gem.name === 'Ice Nova');
+  const line = ice.skillDefinitions[0].statSets[0].qualityLines[0];
+  assert.equal(resolveIceNovaChilledQuality(line, 20, true), 20);
+  assert.equal(resolveIceNovaChilledQuality({ ...line, valuesById: { [line.sourceIds[0]]: 500 } }, 3, true), 1);
+  assert.equal(resolveIceNovaChilledQuality(line, 20, false), 0);
+  assert.equal(resolveIceNovaChilledQuality(line, 20, undefined), undefined);
+  assert.equal(resolveIceNovaChilledQuality({ ...line, text: line.text + ' while moving' }, 20, true), undefined);
+  assert.equal(resolveIceNovaChilledQuality({ ...line, sourceIds: [...line.sourceIds, 'unknown'] }, 20, true), undefined);
+});

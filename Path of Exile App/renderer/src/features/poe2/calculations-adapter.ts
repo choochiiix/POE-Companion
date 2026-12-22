@@ -5,7 +5,7 @@ import { grenadeCooldownQuality, singleGrenadeCooldown } from './phase33-grenade
 import { groundImpactCooldown } from './phase33-ground-impact-cooldown.ts';
 import { resolveConditionalSupportState } from './phase33-conditional-support-state.ts';
 import { reviewedFrostDartsHits } from './phase33-frost-darts-scenario.ts';
-import { reviewedHexblastHit } from './phase33-hexblast-scenario.ts';
+import { hexblastQualityBonus, reviewedHexblastHit } from './phase33-hexblast-scenario.ts';
 import { resolveExciseLine } from './phase33-excise-support.ts';
 import { resolveConstellationSupport } from './phase33-constellation-support.ts';
 import { resolveFullLifeSupportAlwaysHit } from './phase33-full-life-accuracy.ts';
@@ -87,7 +87,7 @@ import {
 import { supportCompatibility as baseSupportCompatibility, socketedSkillKind } from './skills-model.ts';
 import { isReviewedSupportTypeAddition, selectedSupportCompatibility } from './phase33-support-compatibility.ts';
 import { socketedSpiritReservation } from './spirit-socket-reservation.ts';
-import { isActiveQualityHitNeutral, resolveActiveQualityGainAsClauses } from './phase33-active-quality-rules.ts';
+import { isActiveQualityHitNeutral, resolveActiveQualityGainAsClauses, resolveIceNovaChilledQuality, iceNovaChilledQualityValue } from './phase33-active-quality-rules.ts';
 import { resolveAdditionalActiveQuality, resolveAdditionalReservationQuality } from './phase33-additional-quality.ts';
 import { resolveTypedSupportedGemLevel } from './phase33-support-utility-rules.ts';
 import { resolvePhase33SupportDamage } from './phase33-support-damage-rules.ts';
@@ -1450,7 +1450,7 @@ function advancedQualitySet(
   if (sets.some(set => Array.isArray(set.levels) && set.levels.some(level => record(record(level)?.reservations)?.spirit !== undefined))) return undefined;
   const set = resolveStatSet(sets, stringValue(group.statSetId), finite(group.skillPart));
   if (!set || !Array.isArray(set.levels) || set.levels.filter(level => record(level)?.level === group.level).length !== 1 ||
-      resolveAdditionalActiveQuality(set.alternateQualityLines, effectiveQuality).unresolved) return undefined;
+      resolveAdditionalActiveQuality(set.alternateQualityLines, effectiveQuality, { skillId: stringValue(group.skillId), recognizeOnly: true }).unresolved) return undefined;
   return set;
 }
 
@@ -2260,13 +2260,14 @@ function supportedGemBonuses(group: JsonRecord, gem: JsonRecord | undefined, def
  * RePoE. Truncate the product as the pinned reference does before applying
  * the resulting stat. Unknown translations remain unresolved. */
 function skillQualityModifiers(statSet: JsonRecord | undefined, quality: number, skillId: string, firstEnemyHit?: boolean,
-  additionalLines?: unknown):
-  { complete: boolean; modifiers: Poe2Modifier[] } {
-  if (quality === 0) return { complete: true, modifiers: [] };
-  if (!statSet || !Array.isArray(statSet.qualityLines)) return { complete: false, modifiers: [] };
+  additionalLines?: unknown, targetChilled?: boolean, targetOnFullLife?: boolean):
+  { complete: boolean; modifiers: Poe2Modifier[]; missingCondition: boolean } {
+  if (quality === 0) return { complete: true, modifiers: [], missingCondition: false };
+  if (!statSet || !Array.isArray(statSet.qualityLines)) return { complete: false, modifiers: [], missingCondition: false };
   const modifiers: Poe2Modifier[] = [];
   const sourceIndices = new Map<string, number>();
   let complete = true;
+  let missingCondition = false;
   for (const [index, value] of statSet.qualityLines.entries()) {
     const line = record(value);
     if (skillId === 'Metadata/Items/Gems/SkillGemFreezingShards' && statSet.id === 'FreezingShardsPlayer' &&
@@ -2295,6 +2296,19 @@ function skillQualityModifiers(statSet: JsonRecord | undefined, quality: number,
         line.sourceIds[0] === 'blood_tendrils_beam_count' &&
         line.text === 'Fires tendrils at up to +{blood_tendrils_beam_count} Targets' &&
         Number.isSafeInteger(record(line.valuesById)?.blood_tendrils_beam_count)) continue;
+    if (skillId === 'Metadata/Items/Gems/SkillGemIceNova' &&
+        ['IceNovaPlayer', 'IceNovaPlayerOnFrostbolt', 'IceNovaColdInfusedPlayer'].includes(String(statSet.id))) {
+      const value = line && resolveIceNovaChilledQuality(line, quality, targetChilled);
+      if (value !== undefined) {
+        if (value) modifiers.push({ ...makeModifier('quality:ice-nova:chilled', 'damage', 'MORE', value), scope: 'global', skillId });
+        continue;
+      }
+      if (line && iceNovaChilledQualityValue(line, quality) !== undefined && typeof targetChilled !== 'boolean') {
+        missingCondition = true;
+        continue;
+      }
+    }
+    if (skillId.endsWith('/SkillGemHexblast') && hexblastQualityBonus(statSet, quality) !== undefined) continue;
     if (skillId.endsWith('/SkillGemArc') && Array.isArray(line?.sourceIds) && line.sourceIds.length === 1 &&
         line.sourceIds[0] === 'number_of_chains' && line.text === 'Chains +{number_of_chains} times' &&
         Number.isSafeInteger(record(line.valuesById)?.number_of_chains)) continue;
@@ -2314,8 +2328,12 @@ function skillQualityModifiers(statSet: JsonRecord | undefined, quality: number,
     } else if (!(line && isActiveQualityHitNeutral(line)) && !qualityOutsideHitAndReservation({ qualityLines: [value] })) complete = false;
   }
   if (additionalLines !== undefined) {
-    const additional = resolveAdditionalActiveQuality(additionalLines, quality);
-    if (additional.unresolved) complete = false;
+    const additional = resolveAdditionalActiveQuality(additionalLines, quality, { skillId, targetOnFullLife });
+    if (additional.unresolved) {
+      const recognized = resolveAdditionalActiveQuality(additionalLines, quality, { skillId, recognizeOnly: true });
+      if (typeof targetOnFullLife !== 'boolean' && recognized.unresolved === 0) missingCondition = true;
+      else complete = false;
+    }
     for (const [index, entry] of additional.effects.entries()) {
       const existingIndex = sourceIndices.get(entry.sourceId);
       if (existingIndex !== undefined) {
@@ -2333,7 +2351,7 @@ function skillQualityModifiers(statSet: JsonRecord | undefined, quality: number,
       }
     }
   }
-  return { complete, modifiers };
+  return { complete, modifiers, missingCondition };
 }
 
 function adaptSkills(
@@ -2463,9 +2481,11 @@ function adaptSkills(
       const result = skillQualityModifiers(set, effectiveSkillQuality(quality, supportBonuses.quality, build, data, activeWeaponSet), id,
         typeof selected.firstEnemyHit === 'boolean' ? selected.firstEnemyHit : undefined,
         advancedQualitySet(build, data, activeWeaponSet)?.id === set?.id
-          ? set?.alternateQualityLines : undefined);
+          ? set?.alternateQualityLines : undefined, context?.supportCombat?.targetChilled, context?.supportCombat?.targetOnFullLife);
       qualityModifiers = result.modifiers;
       if (!result.complete) unsupported.push('Selected skill quality effects are not normalized.');
+      if (result.missingCondition) addSource(sources, `quality-condition:${id}`, 'skill', [], [],
+        [{ effect: 'Selected skill quality requires a known target state.', domains: ['offence'] }]);
     }
   }
   if (qualityModifiers.length) addSource(sources, `quality:${id}`, 'skill', qualityModifiers, []);
@@ -2495,7 +2515,11 @@ function adaptSkills(
   const dualWeapons = mainProfile && offProfile && weaponCard ? {
     main: mainProfile, off: offProfile, requirements: weaponCard.split(',').map(value => value.trim()).filter(Boolean),
   } : undefined;
-  const skill = skillInput(effectiveSelected, definition, weapon, characterStats, data, unsupported, singleWeapon, offHand, context, dualWeapons);
+  let skill = skillInput(effectiveSelected, definition, weapon, characterStats, data, unsupported, singleWeapon, offHand, context, dualWeapons);
+  if (id === 'Metadata/Items/Gems/SkillGemFlickerStrike' && advancedQualityAllocated(build, data, activeWeaponSet) &&
+      (finite(effectiveSelected.quality) ?? 0) > 0 && skill?.mechanicProfile)
+    skill = { ...skill, mechanicProfile: { ...skill.mechanicProfile, dpsReasons: [...skill.mechanicProfile.dpsReasons,
+      'Flicker Strike full-life additional quality is verified for the opening hit only.'] } };
   if (skill?.dualWield?.mode === 'separate-hits' && selectedDefinition) {
     const set = Array.isArray(selectedDefinition.statSets) ? selectedDefinition.statSets.map(record)
       .find(row => row?.id === skill.mechanicProfile?.statSetId) : undefined;
@@ -2523,7 +2547,7 @@ function adaptSkills(
     const hit = set && level ? reviewedHexblastHit(selectedDefinition, set, level, {
       isolatedTarget: selected.hexblastIsolatedTarget === true, curseReappliedEachUse: selected.hexblastCurseReapplied === true,
       curseExpiredFraction: finite(selected.hexblastCurseExpiredFraction),
-      quality: finite(selected.quality) !== undefined ? Number(selected.quality) + supportBonuses.quality : undefined,
+      quality: finite(effectiveSelected.quality),
     }) : undefined;
     if (hit && hit.moreDamageMultiplier !== 1) addSource(sources, `hexblast-curse:${id}`, 'skill', [{
       id: 'expired-curse', stat: 'damage', kind: 'MORE', value: (hit.moreDamageMultiplier - 1) * 100, skillId: id,

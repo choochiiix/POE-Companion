@@ -14,8 +14,13 @@ test('Hexblast requires an isolated repeatedly cursed target and known curse age
   assert.deepEqual(reviewedHexblastHit(hex, set, set.levels[0], { ...context, curseExpiredFraction: 0.49 }),
     { moreDamageMultiplier: 1 });
   for (const change of [{ isolatedTarget: false }, { curseReappliedEachUse: false },
-    { curseExpiredFraction: 1 }, { curseExpiredFraction: NaN }, { quality: 1 }])
+    { curseExpiredFraction: 1 }, { curseExpiredFraction: NaN }, { quality: -1 }])
     assert.equal(reviewedHexblastHit(hex, set, set.levels[0], { ...context, ...change }), undefined);
+  assert.deepEqual(reviewedHexblastHit(hex, set, set.levels[0], { ...context, quality: 20 }), { moreDamageMultiplier: 3.5 });
+  assert.deepEqual(reviewedHexblastHit(hex, set, set.levels[0], { ...context, quality: 20, curseExpiredFraction: 0.49 }), { moreDamageMultiplier: 1 });
+  assert.equal(reviewedHexblastHit(hex, { ...set, qualityLines: [{ ...set.qualityLines[0], text: set.qualityLines[0].text + ' while moving' }] }, set.levels[0], { ...context, quality: 20 }), undefined);
+  assert.equal(reviewedHexblastHit(hex, { ...set, qualityLines: [] }, set.levels[0], { ...context, quality: 20 }), undefined);
+  assert.equal(reviewedHexblastHit(hex, set, set.levels[0], { ...context, quality: 20, curseExpiredFraction: Infinity }), undefined);
   assert.equal(reviewedHexblastHit(hex, set, set.levels[0]), undefined);
 });
 
