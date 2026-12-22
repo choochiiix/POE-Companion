@@ -1,4 +1,4 @@
-import { CaptureItem, ItemLoading, useItems } from './ItemWorkspace';
+import { CaptureItem, ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { useItemVault } from './item-vault/provider';
 import RareEditor from './item-editor/RareEditor';
 import ItemVault from './item-vault/ItemVault';
@@ -9,7 +9,6 @@ import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
 
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
-import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
@@ -26,7 +25,7 @@ import {
   safeWeaponSet,
   selectedVariant,
 } from './items-model';
-import type { ItemCatalogData, ItemFilters, ItemRecord, ItemVariant } from './items-types';
+import type { ItemFilters, ItemRecord, ItemVariant } from './items-types';
 import './items.css';
 
 const PAGE_SIZE = 54;
@@ -42,13 +41,11 @@ function hasThirdWeaponSet(build: Record<string, unknown>): boolean {
 }
 
 export default function Items({ build, patch, active }: Props) {
-  const { data, mode, show, draft, start, revision, onDirty, updated } = useItems();
+  useItemDataDemand(active);
+  const { data, catalog, catalogError: loadError, retry: retryItems, mode, show, draft, start, revision, onDirty, updated } = useItems();
   const vault = useItemVault();
   const [editing, setEditing] = useState(false);
   if (mode === 'Rare Editor' && !editing) setEditing(true);
-  const [catalog, setCatalog] = useState<ItemCatalogData>();
-  const [loadError, setLoadError] = useState('');
-  const [retry, setRetry] = useState(0);
   const [filters, setFilters] = useState<ItemFilters>(initialItemFilters);
   const [selectedId, setSelectedId] = useState('');
   const [variantIds, setVariantIds] = useState<Record<string, string>>({});
@@ -59,21 +56,6 @@ export default function Items({ build, patch, active }: Props) {
   const [poolSearch, setPoolSearch] = useState('');
   const [poolType, setPoolType] = useState<'all' | 'prefix' | 'suffix'>('all');
 
-  useEffect(() => {
-    if (!active || catalog) return;
-    let current = true;
-    fetchJson<ItemCatalogData>('/poe2/items/items.json')
-      .then(data => {
-        if (current) {
-          setCatalog(data);
-          setLoadError('');
-        }
-      })
-      .catch(() => {
-        if (current) setLoadError('The offline PoE2 item catalog could not load. Retry the local data read.');
-      });
-    return () => { current = false; };
-  }, [active, catalog, retry]);
 
   useEffect(() => {
     setWeaponSetTarget(safeWeaponSet(build.weaponSet, hasThirdWeaponSet(build)));
@@ -184,7 +166,7 @@ export default function Items({ build, patch, active }: Props) {
       {item.tags.slice(0, 18).map(tag => <span key={tag}>{tag}</span>)}
     </div>}
     <CaptureItem key={item.id + itemVariantId} source="catalog" item={{ ...makeItemInstance(item, variant), allowedSlots: item.allowedSlots, icon: item.icon }}/>
-    {!!item.allowedSlots.length && item.baseId && <section className="poe2-item-equip" aria-label="Add item to the PoE2 build">
+    {!!data && !!item.allowedSlots.length && item.baseId && <section className="poe2-item-equip" aria-label="Add item to the PoE2 build">
       <label>
         Equipment slot
         <Select value={selectedSlot} onChange={event => setTargetSlot(event.target.value)}>
@@ -265,7 +247,7 @@ export default function Items({ build, patch, active }: Props) {
     </div>
     {!catalog ? <div className="poe2-items-load" role={loadError ? 'alert' : 'status'}>
       <p>{loadError || 'Loading the local PoE2 item catalog…'}</p>
-      {loadError && <Button variant="outline" size="sm" onClick={() => { setLoadError(''); setRetry(value => value + 1); }}>Retry</Button>}
+      {loadError && <Button variant="outline" size="sm" onClick={retryItems}>Retry</Button>}
     </div> : <>
       <Panel title="Item filters">
         <div className="poe2-items-toolbar" role="group" aria-label="Item catalog type">

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { EQUIPMENT_SLOTS, equipmentPatch, getEquippedItem } from './character-model';
 import { useLab } from './intelligence/lab';
-import { useItems } from './ItemWorkspace';
+import { ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { ProposalPreview } from './ProposalPreview';
 import { weaponSetsFor } from './weaponSets';
 import type { StoredItemSnapshot } from './item-editor/item-bridge';
@@ -11,6 +11,7 @@ import { useCalculationData } from './Comparison';
 import { evaluateBuild } from './evaluation';
 
 export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) {
+  useItemDataDemand();
   const { data } = useItems();
   const { data: calculationData } = useCalculationData();
   const { build, entries, id } = useLab();
@@ -51,6 +52,7 @@ export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) 
       return { reason: 'Item requirements could not be resolved from the local calculation inputs.' };
     }
   }, [build, calculationData, item, selected?.key, selected?.weapon, set]);
+  if (!data) return <ItemLoading/>;
   if (!selected) return <p>No verified equipment destination for this reference.</p>;
   const before = getEquippedItem(build, selected.key, set);
   const other = selected.weapon && getEquippedItem(build, selected.key === 'main-hand' ? 'off-hand' : 'main-hand', set);
