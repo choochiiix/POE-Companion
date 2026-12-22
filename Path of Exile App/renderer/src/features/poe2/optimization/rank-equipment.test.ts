@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
 import { createDraft, minimumRoll, structuredSnapshot } from '../item-editor/item-bridge.ts';
 import { rankEquipmentLife, MAX_RING_CANDIDATES, type RingCandidate } from './rank-equipment.ts';
+import { makeItemInstance } from '../items-model.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL('../../../../public/poe2/' + path, import.meta.url), 'utf8'));
 const build = JSON.parse(readFileSync(new URL('../intelligence/doctor-supported-fixture.json', import.meta.url), 'utf8'));
@@ -81,6 +82,35 @@ test('denies identity-less replacements and spoofed catalog slots', () => {
     assert.equal(row.status, 'denied');
     assert.ok(!('rank' in row) && !('delta' in row));
     if (row.status === 'denied') assert.match(row.reasons.join(' '), /identity|catalog|slot/i);
+  }
+});
+test('checks structured item class and pinned Unique identity and base pairing', () => {
+  const helmetBase = itemData.catalog.bases.find(row => row.allowedSlots.includes('helmet'))!;
+  const helmet = structuredSnapshot(itemData, createDraft(itemData, helmetBase.id, 82)).item;
+  const fakeHelmet = { ...helmet, baseId: base.id, allowedSlots: ['ring-one'] };
+  const unique = items.uniques.find((row: { baseId: string }) => row.baseId === base.id);
+  assert.ok(unique);
+  const genuine = { ...makeItemInstance(unique), allowedSlots: unique.allowedSlots };
+  const invented = { ...genuine, itemId: 'unique:invented' };
+  const otherRing = itemData.catalog.bases.find(row => row.id !== base.id && row.allowedSlots.includes('ring-one'))!;
+  const wrongBase = { ...genuine, baseId: otherRing.id };
+  const crafted = { ...item, itemId: 'arbitrary-crafted-instance' };
+  const rows = rankEquipmentLife(build, data, [candidate('helmet', fakeHelmet), candidate('invented', invented),
+    candidate('wrong-base', wrongBase), candidate('crafted', crafted), candidate('genuine', genuine)]);
+  const byId = (id: string) => rows.find(row => row.id === id)!;
+  for (const id of ['helmet', 'invented', 'wrong-base']) {
+    const row = byId(id);
+    assert.equal(row.status, 'denied');
+    assert.ok(!('rank' in row) && !('delta' in row));
+    if (row.status === 'denied') assert.match(row.reasons.join(' '), /class|unique|catalog/i);
+  }
+  assert.equal(byId('crafted').status, 'ranked');
+  // Genuine pinned identity passes these new checks; unresolved unique modifiers
+  // can still be rejected by the independent canonical evaluator.
+  const genuineRow = byId('genuine');
+  if (genuineRow.status === 'denied') {
+    assert.ok(genuineRow.reasons.length);
+    assert.doesNotMatch(genuineRow.reasons.join(' '), /Unique identity|item class/i);
   }
 });
 test('rejects over the documented cap rather than truncating', () => {

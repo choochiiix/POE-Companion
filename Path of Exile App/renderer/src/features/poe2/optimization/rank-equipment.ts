@@ -51,11 +51,25 @@ export function rankEquipmentLife(build: Build, data: Poe2CalculationData,
     const stableId = itemStableId(candidate.item);
     const baseId = candidate.item.baseId ?? stableId;
     const catalog = isRecord(data.items) ? data.items : {};
-    const records = [catalog.bases, catalog.uniques].flatMap(rows => Array.isArray(rows) ? rows.filter(isRecord) : []);
-    const matches = records.filter(row => row.id === baseId);
+    const bases = Array.isArray(catalog.bases) ? catalog.bases.filter(isRecord) : [];
+    const uniques = Array.isArray(catalog.uniques) ? catalog.uniques.filter(isRecord) : [];
+    const matches = bases.filter(row => row.id === baseId);
     if (!stableId || typeof baseId !== 'string' || !baseId || matches.length !== 1 ||
         !Array.isArray(matches[0].allowedSlots) || !matches[0].allowedSlots.includes(candidate.slot))
       return denied(['Candidate identity or pinned catalog slot legality is not established.']);
+    const canonicalBase = matches[0];
+    if (candidate.item.itemClass !== undefined &&
+        (typeof canonicalBase.itemClass !== 'string' || candidate.item.itemClass !== canonicalBase.itemClass))
+      return denied(['Candidate item class does not match its pinned catalog base.']);
+    const uniqueMatches = uniques.filter(row => row.id === stableId);
+    const uniqueRarity = typeof candidate.item.rarity === 'string' && candidate.item.rarity.toLowerCase() === 'unique';
+    if (uniqueRarity || uniqueMatches.length) {
+      const unique = uniqueMatches[0];
+      if (!uniqueRarity || uniqueMatches.length !== 1 || unique.baseId !== baseId ||
+          unique.itemClass !== canonicalBase.itemClass || !Array.isArray(unique.allowedSlots) ||
+          !unique.allowedSlots.includes(candidate.slot))
+        return denied(['Unique identity or its pinned catalog base and slot pairing is not established.']);
+    }
     if (baselineEligibility.status !== 'eligible') return denied(baselineEligibility.reasons);
     if (typeof baselineLife !== 'number' || !Number.isFinite(baselineLife)) return denied(['Baseline Life is nonfinite or unavailable.']);
     try {
