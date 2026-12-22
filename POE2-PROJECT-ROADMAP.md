@@ -2,7 +2,11 @@
 
 ## Current project status
 
-**Current focus: Phase 3.3 — calculation generalization and coverage.** Phase 4 remains planned. The independent TypeScript engine already handles many ordinary character, equipment, passive and skill calculations. The remaining focus is completing source-backed skill, support gem and Spirit mechanics, resolving material unknowns and passing the full strict validation suite.
+**December 22, 2026 · Phase 3.4 remains blocked. Phase 4 stays closed.** The original skill audit now has **44 open groups**, down from 2,476 at `3fc236c2` and 2,329 at the first checkpoint. That meets the owner’s target of at most 100. Of the 2,285 groups addressed since the checkpoint, 2,279 have isolated numerical scenarios. The remaining six use three existing conditional level rules and three documented display exclusions. See the [review](Path%20of%20Exile%20App/calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) and [44 follow-up cases](Path%20of%20Exile%20App/calculation-engine/poe2/validation/PHASE34-REMAINING.md).
+
+Siege Cascade gained conditional hit coverage. Legal manually cast DPS and support identities remain at 50 and 101. Scenarios alone cannot qualify a build for ranking. Six reservation modifiers remain in the 44. The separate 680 missing cost rows for 17 original grants remain blocked while Spirit research is parked.
+
+### Earlier PR #8 checkpoint
 
 PR #7 is merged into `main` (`e0eda95`). PR #8 (`f434417`) adds three shared quality-rule forms and reduces the unresolved family count from 2,487 to 2,483. The 17 Spirit grants still lack verified cost dispositions. Phase 3.3 and Phase 4 readiness remain open. See the
 [Phase 3.3 review](Path%20of%20Exile%20App/calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md).
@@ -18,6 +22,7 @@ This document tracks project milestones and readiness. Update it after significa
 | 3.1 | Complete milestone | Source-backed rules and initial numerical validation |
 | 3.2 | Complete milestone | Broader reference-backed implementation and readiness safeguards |
 | 3.3 | **In progress** | Generalized mathematical rules, source coverage and readiness gates |
+| 3.4 | **In progress** | Shared calculation rules, component evidence, reproducible source checks and strict verification |
 | 4 | Planned | Constrained build optimization |
 | 5 | Planned | Character-aware crafting intelligence |
 | 6 | Planned | Mechanic interaction explorer |

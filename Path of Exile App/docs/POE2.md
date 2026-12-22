@@ -1,6 +1,6 @@
 # PoE2 workspace and coverage
 
-See the [project roadmap](../../POE2-PROJECT-ROADMAP.md) for current phase and coverage progress. The supported calculation scope and remaining dependencies are documented in the [current Phase 3.3 review](../calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md).
+See the [project roadmap](../../POE2-PROJECT-ROADMAP.md) for current phase and coverage progress. The [Phase 3.4 review](../calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) describes the supported calculations and [remaining source groups](../calculation-engine/poe2/validation/PHASE34-REMAINING.md).
 
 Open **Item library → Rare Editor** to design gear or **Item Vault** to reuse a saved copy. See [equipment snapshots and archives](POE2-ITEM-VAULT.md).
 
@@ -24,6 +24,14 @@ In PoE2, **Settings → Export build** downloads the current build. **Import bui
 - In the Item library, expand **Crafting modifiers** on a base and filter by affix type, family or text. Results show up to 100 matches at a time. Crafting exposes the same prefix and suffix filters for eligible rolls.
 - In the Compendium, search by name, stat, tag or ID. Exact names appear first. Expand conditional interactions on active skills and uniques to inspect matches. Source details remain expandable.
 - In Theorycrafting, filter a skill's interactions by uniques, passives or ascendancies. Adding a support uses the selected matching group in the active weapon set, or another matching group in that set if available. Groups in other sets keep their selections.
+
+## Exploring a component
+
+Choose **Explore component formulas** on a Skills card. If the effect comes from a separate grant, check **Formula source**. The catalog preview can show a secondary effect without changing the part selected for your build. For the current character, expand the selected gem’s component formulas under **Character → Calculations**.
+
+Read the condition before choosing **Yes**. Enter the amount before the effect in the units shown. For example, a level-one Barrage at 20% quality applies a 45% penalty to its repeats. An eligible subtotal of 100 gives 55. The level line alone uses the 50% base penalty. The two views describe the same modifier at different stages, so use the adjusted result once.
+
+The preview is temporary. It never adds damage to a saved build or changes the upgrade order. When a required condition or reservation is unknown, the dependent build result stays unavailable. See the [worked recovery example](../START-HERE.md) and [coverage notes](../calculation-engine/poe2/validation/PHASE34-CONTINUATION.md).
 
 ## Skill parts
 

@@ -1,5 +1,13 @@
 # PoE2 QA record
 
+## December 22, 2026 · Skills and Character component calculations
+
+The production renderer build and both typechecks passed. The application, calculation and recursive renderer suites passed 670, 526 and 581 tests respectively. These suites overlap. The [command record](../calculation-engine/poe2/validation/phase34-commands.json) distinguishes the focused checks from the full suites.
+
+Two isolated Edge scripts passed at 1,440 and 390 pixels with reduced motion. [Component QA](../scripts/test-poe2-component-scenarios.mjs) verified the selected active gem and support, unspecified and inactive conditions, level and quality changes, invalid values, keyboard controls and reload. It checked that preview inputs left saved data unchanged. [Encounter QA](../scripts/test-poe2-phase34-encounter.mjs) exercised the changed enemy condition, independent effect windows and post-hit Armour break.
+
+All 12 consumer workflows and the independence check passed. They included eight approved Doctor recommendations, rejected comparisons, reservation checks, item previews and import round trips. This evidence applies to the tested PoE2 build. The [strict checks](../calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) still report unresolved skill and Spirit work. The historical migration baseline remains unavailable.
+
 ## December 15, 2026 crafting workshop
 
 The production renderer build, both type checks, 191 app tests and 46 renderer tests passed. The PoE1 keyboard pan test now waits for the canvas redraw before checking for a changed image. Its original assertion remains in place.

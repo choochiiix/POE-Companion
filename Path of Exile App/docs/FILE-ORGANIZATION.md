@@ -1,5 +1,11 @@
 # File organization
 
+The independent PoE2 engine owns `conditional-hit.ts`, `delivery.ts`, `action-limits.ts`, `armour-break.ts`, `persistent-components.ts`, `effect-window.ts` and `passive-gem-levels.ts`. Only `scripts/generate-poe2-persistent-stats.mjs` writes `persistent-stats.generated.ts`. Calculations, ActionWindow and EffectWindow render selected components and session assumptions. The [validation guide](../calculation-engine/poe2/validation/README.md) lists the inventory, replay, comparison, drift and benchmark scripts. Keep measured timings separate from deterministic evidence.
+
+The `calculation-engine/poe2/components/` directory owns the source normalizer, dispatcher, validated inputs and rule modules. `scripts/generate-poe2-component-columns.mjs` owns `columns.generated.ts`. The paired component tests use live snapshot fixtures. Under `renderer/src/features/poe2/`, `ComponentDetails.tsx` loads `ComponentScenarios.tsx` only when the panel opens. The latter owns all transient field values.
+
+The [scenario audit](../scripts/report-poe2-phase34-component-scenarios.mjs) writes the machine report and [remaining work](../calculation-engine/poe2/validation/PHASE34-REMAINING.md). Edit the observations in `scripts/poe2-phase34-remaining.mjs`, then regenerate. The separate worklist and inventory have their own generators. Follow the order in the validation guide.
+
 [PoE2 crafting workshop](POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
 
 PoE2 screens and models live in renderer/src/features/poe2. Keep renderer/public/poe2 alongside renderer/dist. Source records live in data-sources/poe2. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)

@@ -1,6 +1,14 @@
 # Next-task guide
 
-## Current priority — Phase 3.3 closure
+## December 22, 2026 · Remaining calculation work
+
+The owner’s target of at most 100 unresolved source groups has been met. Start with the [44 documented cases](../calculation-engine/poe2/validation/PHASE34-REMAINING.md). Pick a case with a reproducible observation and follow its inventory ID to the exact levels and source tuple. The 23 hit-only groups need evidence of repeat timing, state changes, costs or target behavior before enabling DPS. Fifteen further cases have uncertain units, virtual hits or flags. Six depend on the parked reservation work.
+
+Keep the [scenario scope](../calculation-engine/poe2/validation/PHASE34-CONTINUATION.md) explicit. To promote a formula to an automatic build metric, establish its actor and dependencies, implement the ordered interaction, then test changes on previously unseen builds and a negative control. Preserve prior eligible profiles and the Phase 4 boundary. Rebuild the renderer and run both strict verifiers in sequence.
+
+The owner has parked further Spirit research. Retain the existing unknowns, eligibility checks and [recorded experiments](PHASE33-SPIRIT-SOURCE-EVIDENCE.md) while advancing independent mechanics.
+
+## Earlier priority — Phase 3.3 closure
 
 The [project roadmap](../../POE2-PROJECT-ROADMAP.md) tracks completed and planned phases. PR #7 is merged (`e0eda95`), and PR #8 (`f434417`) retains 50 qualifying active DPS gems, 101 support identities and four passing mandatory gates. Its strict verifier exits 1 due to 2,483 unresolved skill/support source-family groups and 680 Spirit cost rows across 17 grants.
 

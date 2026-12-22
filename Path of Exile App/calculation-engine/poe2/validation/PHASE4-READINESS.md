@@ -1,5 +1,9 @@
 # Phase 4 calculation input contract
 
+## December 22, 2026 · Closed
+
+The [strict matrix](phase33-rule-family-coverage.json) still reports an open skill, support and Spirit gate. The [Phase 3.4 review](PHASE34-FINAL-REVIEW.md) adds conditional hit, timing, Energy and summon evidence. The owner’s at-most-100 target for this pass is met with [44 groups open](PHASE34-REMAINING.md). The 2,279 isolated scenarios require explicit assumptions and remain outside automatic scoring. Six unresolved reservation modifiers are counted in the 44. The 680 missing original costs are tracked independently. A component estimate, a skill with missing target state, and a group without verified affordability cannot establish a rankable whole-skill upgrade. Preserve the eligibility and comparison gates. The following milestones are historical.
+
 ## Additional quality continuation
 
 Phase 4 remains unready. Three additional-quality source forms have been mapped,

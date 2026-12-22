@@ -1,5 +1,13 @@
 # Pinned Spirit table investigation
 
+## December 22, 2026 · Grant and field reconciliation
+
+The [pinned skill exporter](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Export/Scripts/skills.lua#L229-L252) suppresses a zero SpiritReservation. The [reservation calculation](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Modules/CalcDefence.lua#L199-L249) can apply a selected entity, extra reservation, a socket multiplier or a resource substitution. An absent exported field does not establish the amount paid.
+
+The complete [RePoE tree at the pin](https://api.github.com/repos/repoe-fork/poe2/git/trees/5fd57bd592f1d08a9768e3283aa14ba7fbc71511?recursive=1) contained 13,775 paths and no GrantedEffectsPerLevel table. The GGG [skills asset](https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/assets/skills.json) contains artwork coordinates. The [per-grant evidence](../calculation-engine/poe2/validation/phase34-spirit.json) joins normalized records to raw grant IDs by stat set membership, including support grants with distinct definition IDs. The two Hydra rows use their stat-set level and static data.
+
+The original 17 grants have no cost in the level or static reservation fields at levels 1–40. Additional sources with missing bases include 88 sets across 78 grants. Multiple sets can share a payer. Preserve the original denominator and report these discoveries separately.
+
 The 17 unresolved grants were checked against the pinned RePoE skill records and PoB2 skill, minion, and cost tables. All 17 exact grant IDs occur in the pinned PoB2 skill blocks. None has a numeric spiritReservationFlat or spiritReservationPercent, a minionId reference, or an exact matching Minions.lua key. The raw RePoE grant records contain no Spirit or reservation field keys.
 
 The audit returned these IDs: `MetaDeadeyeMarksPlayer`, `MetaCastOnBlockPlayer`, `MetaCastOnCharmUsePlayer`, `MetaCastCurseOnBlockPlayer`, `DemonMagusPlayer`, `CulturalBannerEzomytePlayer`, `MetaCastFireSpellOnHitPlayer`, `CulturalBannerKalguurPlayer`, `CulturalBannerKaruiPlayer`, `MetaCastLightningSpellOnHitPlayer`, `ChayulaClonePlayer`, `CulturalBannerMarakethPlayer`, `MetaMirageDeadeyePlayer`, `MetaSpellslingerPlayer`, `SpiritVesselPlayer`, `SquireCompanionPlayer`, and `CulturalBannerVaalPlayer`. For every ID the audit reports `skillBlockFound: true`, empty explicit flat and percent cost arrays, no minion reference, and no direct minion identity. Keep these grants unresolved until a source links the exact skill to a numeric reservation; a generic default for a minion or banner is not enough.

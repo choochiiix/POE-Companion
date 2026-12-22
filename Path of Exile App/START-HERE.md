@@ -1,5 +1,13 @@
 # Start here
 
+In PoE2 **Skills**, select **Self Sacrifice** and set Quality to 20%. Open **Explore component formulas**, expand the recovery line under Quality contribution, confirm that the condition applies and enter 200 for Life sacrificed. The selected 300% base and 30% bonus recover 660 Life over four seconds. **Source values** shows the coefficient and rounding. Change the preview level or gem to clear the example.
+
+In **Character → Calculations**, open the skill or support’s **component formulas** for its selected level, skill part and quality. Leave a condition unspecified if you do not know whether it applies. These values stay in the panel. They never change saved build data, DPS, Doctor recommendations or upgrade rankings. The [remaining groups](calculation-engine/poe2/validation/PHASE34-REMAINING.md) explain why some effects still need evidence.
+
+In PoE2 Character, open Calculations and the encounter conditions to set Enemy immobilised. Expand the conditional hit to inspect the source and multiplier. Summon and Energy scenarios under Spirit reservation use session-only inputs. An unavailable result needs the specified context or additional source evidence. See the [current limits](calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md).
+
+Under Offence, expand **Action limit** for the selected skill. For example, Ball Lightning with a 1,000 ms active window and the first opportunity at 0 ms shows five opportunities. Target movement may reduce the actual hits. Armour Breaker shows Armour lost after a landed hit separately from damage, including quality and applicable Armour Demolisher bonuses.
+
 [PoE2 crafting workshop](docs/POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
 
 Choose **PoE1** or **PoE2** under the app name. PoE1 is the default. PoE2 has separate saves and Settings import and export. [PoE2 guide](docs/POE2.md) · [QA record](docs/POE2-QA.md)

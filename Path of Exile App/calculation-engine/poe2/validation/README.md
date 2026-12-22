@@ -1,6 +1,38 @@
 # PoE2 calculation validation
 
-## Current validation status — PR #8
+## Phase 3.4 · December 22, 2026
+
+Phase 4 remains closed. Start with the [review](PHASE34-FINAL-REVIEW.md), [source summary](PHASE34-INVENTORY.md) and [strict result](phase34-verification.json). The existing Phase 3.3 criteria still apply. A successful inventory check demonstrates reproducibility only.
+
+Run commands from the app directory with Node 22.18 or newer. Use both existing pnpm lockfiles and a current renderer build. On Windows with Edge and Playwright installed locally, set `$env:PLAYWRIGHT_MODULE = 'playwright'`. The isolated browser scripts use temporary profiles. In PowerShell quote the npm argument separator as `'--'` if the shell consumes it.
+
+| Command | Purpose |
+| --- | --- |
+| `node --experimental-strip-types scripts/generate-poe2-component-columns.mjs --check` | Rebuild and compare exact source coordinates, coefficients and headers for the 1,973 stat sets. Only this generator writes `columns.generated.ts` with `--write`. |
+| `node --experimental-strip-types scripts/audit-poe2-phase33-skill-components.mjs --check-worklist` | Verify the worklist and delivery context. Refresh with `--write-worklist` after a reviewed change. |
+| `npm run poe2:component-scenarios -- --check` | Recompute the [scenario evidence](phase34-component-scenarios.json) and [44 follow-ups](PHASE34-REMAINING.md). Use `--write` after reviewing the [remaining-case notes](../../../scripts/poe2-phase34-remaining.mjs). |
+| `node --experimental-strip-types scripts/test-poe2-component-quality.mjs` | Optional exhaustive check. After checking the inventory and scenarios, exercise all 28,721 numerical quality occurrences at every integer quality from 1 through 20. |
+| `node --experimental-strip-types --test "calculation-engine/test/poe2-component-*.test.ts"` | Run the component math, normalization, unit and invalid-input tests. |
+| `node --experimental-strip-types scripts/test-poe2-component-scenarios.mjs` | Verify selected and catalog inputs, keyboard use, narrow layout, quality, reload and saved-build isolation in Edge. |
+| `node scripts/generate-poe2-persistent-stats.mjs --check` | Verify positional RePoE data for 18 persistent, two damage-over-time and three Armour break sets against the skill catalog. Use `--write` to regenerate the engine file after reviewing the inputs. |
+| `npm run poe2:audit-phase34 -- --check` | Regenerate and compare the inventory, summary and Spirit evidence. Use `--write` to refresh after a reviewed rule change. |
+| `npm run poe2:diff-sources -- <old> <new>` | Compare two catalog roots like `renderer/public/poe2`, two matching catalog JSON files or two raw ID maps. Exit 1 identifies changes. A source ID can have several possible bindings. Inspect the exact set and its applicability before accepting a change. |
+| `npm run poe2:benchmark-phase34` | Measure the selected passive graph, builds and candidate batch. Compare full results to a separately loaded catalog. Timings are observations only. |
+| `node scripts/test-poe2-phase34-generated.mjs --check` | Run seed 340001 and the 1,600-case equipment and quality cross-product. Use `--write` to refresh the deterministic evidence. Replay one of the first 10,000 cases with `node scripts/test-poe2-phase34-generated.mjs --seed=340001 --case=7976`. Stratified failures include a reduced input. Cross-product assertions identify the six coordinates. |
+| `node scripts/report-poe2-phase34-reference.mjs --check` | Compare component magnitudes to hashed development exports. Use `--write` for a reviewed change. |
+| `node scripts/report-poe2-phase34-witnesses.mjs --check` | Repeat the extended level and quality sweep and compare with the preserved witness baseline. The Phase 3.3 link audit remeasures previous pairings when a new earlier match appears, and records the extra match separately. Use `--write` to refresh current evidence. |
+| `node --test scripts/test-poe2-phase34-verifier.mjs` | Exercise invalid evidence, controlled source changes and held-out Duelist and Druid builds including level 20 and 40 spell rows. |
+| `node scripts/test-poe2-phase34-encounter.mjs` | Exercise encounter state, summons, Energy, effect windows, projectile limits, Glory and Armour break in the built browser UI. |
+| `npm run poe2:verify-phase33 -- --require-complete` | Run the original strict suite, including the five-gate matrix. |
+| `npm run poe2:verify-phase34 -- --require-complete` | Run the original strict contract again, check fresh matrix values and verify the independent evidence, consumer workflows and guards. Write the machine result even on open gates. |
+
+When rules change, regenerate the affected column files first, then the worklist, component scenarios and Phase 3.4 inventory. Repeat all four checks before rebuilding and running the browser suites. Keep the [starting key digest and denominators](PHASE34-CONTINUATION.md) fixed on this snapshot. A finite scenario is evidence of a callable component. To support automatic application or ranking, require separate production coverage and a matching legal build.
+
+The source diff uses the baseline and current witness reports. `legalMetrics` lists hit or DPS eligibility at gem granularity. `witnesses` identifies relevant baseline profiles. `scenarioGroups` lists potentially affected scenario IDs. The rules include the domain and operation for those entries. `declaredUnits` lists units found in the inputs, while `potentialUnits` lists interpretations suggested by the source inventory. Review applicability at the exact line, including quality and parent context.
+
+Keep the two strict runs sequential because each regenerates the matrix. Run the full app and recursive renderer suites and both typechecks separately. The pinned network research scripts are development checks. Neither a fresh installation nor a running game is required to audit the local snapshot. Preserve the baseline files at their recorded revision. The whole-build comparison accepts `--output=whole-build-typescript-report-phase3.4.json` to keep the earlier report intact.
+
+## Historical validation status — PR #8
 
 The generated [completion matrix](phase33-rule-family-coverage.json) at PR #8 records 50 legal active DPS identities, 101 legal support identities, four passing mandatory gates and one open gate (`skill-support-spirit-coverage`). The remaining requirements are 2,483 unresolved source families and 680 Spirit cost rows across 17 grants. The complete strict verifier exited 1. The recorded 1,806 mixed numerical matches and two provisional Archmage differences are distinct from the historical whole-build report (42 matches, 48 differences, 10 unavailable, 160 non-comparable). See [current evidence](PHASE33-FINAL-REVIEW.md).
 
