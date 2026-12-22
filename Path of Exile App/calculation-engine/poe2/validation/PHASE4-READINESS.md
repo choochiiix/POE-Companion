@@ -3,7 +3,8 @@
 ## December 22 PR 7 readiness decision
 
 General Phase 4 optimization remains **unready**. The sampled active target
-now demonstrates 50 eligible selectable manually cast DPS identities. The
+now demonstrates 50 eligible selectable manually cast DPS identities and
+101 qualifying support identities. The
 [current completion matrix](phase33-rule-family-coverage.json) records the
 exact support profiles, remaining source dispositions, and all five gate
 results. The 17 grant identities without authoritative Spirit costs remain

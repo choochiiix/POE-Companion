@@ -5,7 +5,10 @@
 Phase 3.3 remains **open** while unresolved ordinary source families and
 missing Spirit cost dispositions remain. The sampled legal profile sweep now
 demonstrates 50 distinct selectable manually cast active DPS gem identities,
-compared with 19 at the reviewed PR head. The generated [completion
+compared with 19 at the reviewed PR head. The support sweep demonstrates
+101 distinct legal support identities (69 DPS and 32 average-hit witnesses),
+compared with 79 at the reviewed head. The current rule-family audit identifies
+2,487 unresolved families. The generated [completion
 matrix](phase33-rule-family-coverage.json) records the exact qualifying
 active and support IDs, their profiles, and the five mandatory gates.
 
@@ -49,9 +52,14 @@ fields in the historical corpus. The earlier captured artifacts are preserved.
 App and renderer typechecks, the 453-test app suite and 495-test recursive
 PoE2 renderer suite passed. The production bundle is rebuilt. The isolated
 consumer, scenario, socketed Spirit and independence checks use ephemeral
-loopback servers and fresh Edge profiles. The final strict gate results and
-support profiles are recorded in the generated matrix; the known external
-source gaps prevent claiming general Phase 4 readiness.
+loopback servers and fresh Edge profiles. The full strict verifier exited 1.
+Item/passive, mixed-build numerical evidence, and legality/dependency closure
+passed. Skill/support/Spirit coverage remains open; the consumer gate was
+also open because `test-poe2-consumer-qa.mjs` failed during the 12-workflow
+run. Its isolated retry passed with eight approved Doctor candidates and an
+isolated Rare Editor preview. The full gate matrix is being recomputed after
+that retry. The all-level and quality-boundary sweep is also outstanding.
+The known external source gaps prevent claiming general Phase 4 readiness.
 
 ## December 21 wrap-up
 
