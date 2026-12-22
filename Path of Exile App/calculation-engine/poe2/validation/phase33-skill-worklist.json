@@ -11,12 +11,12 @@
     "delivery-context": 13925,
     "supported-attack-conversion-context": 7840,
     "supported-support-context": 158,
-    "alternate-quality-unresolved": 13280,
+    "alternate-quality-unresolved": 12960,
     "explicit-spirit-cost": 3400,
     "supported-attack-accuracy-context": 1280,
     "deferred-conversion-candidate": 2004,
     "supported-reservation-quality-context": 440,
-    "supported-alternate-hit-quality-context": 2000,
+    "supported-alternate-hit-quality-context": 2320,
     "source-noop": 600,
     "supported-hit-context-dps-unresolved": 270,
     "supported-delivery-context": 520,
@@ -89,138 +89,6 @@
           "Metadata/Items/Gems/SkillGemFireTrap",
           "fire_trap",
           "FireTrapPlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_base_all_damage_%_to_gain_as_cold",
-          "active_skill_base_all_damage_%_to_gain_as_lightning"
-        ],
-        "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage\nGains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
-      ],
-      "members": 80,
-      "sourceIds": [
-        "active_skill_base_all_damage_%_to_gain_as_cold",
-        "active_skill_base_all_damage_%_to_gain_as_lightning"
-      ],
-      "representativeText": "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage\nGains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gem/SkillGemClusterGrenade",
-          "cluster_grenade",
-          "ClusterGrenadeMiniPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemClusterGrenade",
-          "cluster_grenade",
-          "ClusterGrenadePlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_base_all_damage_%_to_gain_as_cold",
-          "active_skill_base_all_damage_%_to_gain_as_lightning"
-        ],
-        "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage\nGains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
-      ],
-      "members": 40,
-      "sourceIds": [
-        "active_skill_base_all_damage_%_to_gain_as_cold",
-        "active_skill_base_all_damage_%_to_gain_as_lightning"
-      ],
-      "representativeText": "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage\nGains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gem/SkillGemFlashGrenade",
-          "flash_grenade",
-          "FlashGrenadePlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_base_all_damage_%_to_gain_as_cold"
-        ],
-        "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
-      ],
-      "members": 80,
-      "sourceIds": [
-        "active_skill_base_all_damage_%_to_gain_as_cold"
-      ],
-      "representativeText": "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gems/SkillGemGlacialLance",
-          "glacial_lance",
-          "GlacialLancePlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemGlacialLance",
-          "glacial_lance",
-          "GlacialLanceWallsPlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_base_all_damage_%_to_gain_as_lightning"
-        ],
-        "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
-      ],
-      "members": 120,
-      "sourceIds": [
-        "active_skill_base_all_damage_%_to_gain_as_lightning"
-      ],
-      "representativeText": "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gem/SkillGemOilBarrage",
-          "oil_barrage",
-          "OilBarrageEmpoweredPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemOilBarrage",
-          "oil_barrage",
-          "OilBarrageOilPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemOilBarrage",
-          "oil_barrage",
-          "OilBarragePlayer"
         ]
       ],
       "objectives": [

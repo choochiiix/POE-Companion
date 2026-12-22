@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { calculatePoe2 } from '../../../../calculation-engine/poe2/index.ts';
 import { adaptPoe2Build } from './calculations-adapter.ts';
-import { evaluateBuild } from './evaluation.ts';
+import { evaluateBuild, evaluateBuildMetricEligibility } from './evaluation.ts';
+import { validateBuild } from './platform.ts';
 
 const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.json', import.meta.url), 'utf8'));
 const catalog = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
@@ -122,4 +123,98 @@ test('actual source quality reaches the selected skill and follows node allocati
     assert.ok(!disabled.sources.find(source => source.id === 'quality:' + gem.id)?.modifiers
       .some(modifier => modifier.stat === stat && modifier.kind === 'MORE'));
   }
+});
+
+test('connected Gemling quality path scales both grenade gains from one hit', () => {
+  const items = JSON.parse(readFileSync(new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8'));
+  const fullCharacters = JSON.parse(readFileSync(new URL('../../../public/poe2/character/classes.json', import.meta.url), 'utf8'));
+  const fixture = JSON.parse(readFileSync(new URL('../../../../calculation-engine/poe2/validation/reference-driven/phase33-melee-support-inputs.json', import.meta.url), 'utf8')).fixtures[0].companionBuild;
+  const flash = catalog.gems.find((gem: any) => gem.name === 'Flash Grenade');
+  const crossbow = items.bases.find((base: any) => base.id.endsWith('/FourCrossbow1'));
+  const mod = items.mods.find((row: any) => row.id === 'LocalAddedPhysicalDamageTwoHand9');
+  const build = { ...fixture, className: 'Mercenary', ascendancy: 'Gemling Legionnaire', level: 90,
+    tree: { ...fixture.tree, className: 'Mercenary', ascendancy: 'Gemling Legionnaire',
+      allocatedNodeIds: ['50986', '55536', '34882', '11641', '45248', '14429'], ascendancyPointBudget: 8 },
+    weaponSets: { '1': { 'main-hand': { itemId: crossbow.id, baseId: crossbow.id, baseType: crossbow.baseType,
+      itemClass: crossbow.itemClass, name: crossbow.name, rarity: 'Rare', requirements: crossbow.requirements,
+      implicit: [], modifiers: [], tags: crossbow.tags, level: crossbow.level, baseStats: crossbow.baseStats,
+      explicit: [{ id: mod.id, text: mod.text, stats: mod.stats.map((stat: any) => ({ id: stat.id, min: stat.min, max: stat.max, value: stat.min })) }] } } },
+    poe2Skills: [{ groupId: 'flash', name: flash.name, skillId: flash.id, skillDefinitionId: 'flash_grenade',
+      statSetId: 'FlashGrenadePlayer', level: 1, quality: 20, supports: [], selected: true, enabled: true,
+      weaponSet: 1, supportCombat: { oneGrenadeHit: true, heat: 0, playerOutsideGrenadeBlast: true } }] };
+  assert.doesNotThrow(() => validateBuild(build));
+  const data = { tree, skills: catalog, items, characters: fullCharacters };
+  const scenario = { supportCombat: { oneGrenadeHit: true, heat: 0, playerOutsideGrenadeBlast: true } };
+  const enabled = evaluateBuild(build, data, undefined, undefined, undefined, scenario);
+  const disabled = evaluateBuild({ ...build, tree: { ...build.tree, allocatedNodeIds: build.tree.allocatedNodeIds.filter((id: string) => id !== '14429') } }, data, undefined, undefined, undefined, scenario);
+  const gains = enabled.input.sources.find(source => source.id === 'quality:' + flash.id)?.modifiers.filter(m => m.stat === 'damageGainAs');
+  assert.deepEqual(gains?.map(m => [m.gainAs?.to, m.value]).sort(), [['cold', 12], ['lightning', 12]]);
+  assert.equal(disabled.input.sources.find(source => source.id === 'quality:' + flash.id)?.modifiers.filter(m => m.stat === 'damageGainAs').length ?? 0, 0);
+  assert.equal(evaluateBuildMetricEligibility(enabled, 'offence.averageHit').status, 'eligible');
+  assert.equal(enabled.input.skill?.cooldownSeconds, Math.ceil((5 / 1.24) / 0.033) * 0.033);
+  assert.equal(disabled.input.skill?.cooldownSeconds, enabled.input.skill?.cooldownSeconds);
+  assert.equal(evaluateBuildMetricEligibility(disabled, 'offence.averageHit').status, 'eligible');
+  assert.deepEqual([enabled.result.offence!.damage.physical.min, enabled.result.offence!.damage.physical.max], [40, 69]);
+  for (const type of ['cold', 'lightning'] as const) {
+    assert.deepEqual([enabled.result.offence!.damage[type].min, enabled.result.offence!.damage[type].max], [5, 8]);
+    assert.deepEqual([disabled.result.offence!.damage[type].min, disabled.result.offence!.damage[type].max], [0, 0]);
+  }
+  const unknown = evaluateBuild(build, data);
+  assert.notEqual(evaluateBuildMetricEligibility(unknown, 'offence.averageHit').status, 'eligible');
+  const inactive = evaluateBuild({ ...build, tree: { ...build.tree, nodeWeaponSets: { '34882': [2], '14429': [2] } } }, data, undefined, undefined, undefined, scenario);
+  assert.equal(inactive.input.sources.find(source => source.id === 'quality:' + flash.id)?.modifiers.some(m => m.stat === 'damageGainAs') ?? false, false);
+  const zero = evaluateBuild({ ...build, poe2Skills: [{ ...build.poe2Skills[0], quality: 0 }] }, data);
+  assert.deepEqual(zero.input.sources.find(source => source.id === 'quality:' + flash.id)?.modifiers.filter(m => m.stat === 'damageGainAs').map(m => m.value), [2, 2]);
+  const zeroControl = evaluateBuild({ ...build, tree: { ...build.tree, allocatedNodeIds: build.tree.allocatedNodeIds.filter((id: string) => id !== '14429') },
+    poe2Skills: [{ ...build.poe2Skills[0], quality: 0 }] }, data);
+  assert.equal(zeroControl.input.sources.find(source => source.id === 'quality:' + flash.id)?.modifiers
+    .some(m => m.stat === 'damageGainAs') ?? false, false);
+  const glacial = catalog.gems.find((gem: any) => gem.name === 'Glacial Lance');
+  const spear = items.bases.find((base: any) => base.itemClass === 'Spear' && base.availability === 'released' &&
+    Object.values(base.requirements).every((value: any) => typeof value !== 'number' || value <= 1));
+  const glacialBuild = { ...build, weaponSets: { '1': { 'main-hand': { ...spear, itemId: spear.id, baseId: spear.id,
+    implicit: [], explicit: [], modifiers: [] } } }, poe2Skills: [{ ...build.poe2Skills[0], skillId: glacial.id,
+    skillDefinitionId: 'glacial_lance', statSetId: 'GlacialLancePlayer', frenzyCharges: 0 }] };
+  const glacialEvaluation = evaluateBuild(glacialBuild, data);
+  const glacialInput = glacialEvaluation.input;
+  assert.equal(evaluateBuildMetricEligibility(glacialEvaluation, 'offence.averageHit').status, 'eligible');
+  assert.ok(glacialInput.sources.find(source => source.id === 'quality:' + glacial.id)?.modifiers
+    .some(m => m.stat === 'damageGainAs' && m.gainAs?.to === 'cold' && m.value === 36));
+  const oil = catalog.gems.find((gem: any) => gem.name === 'Oil Barrage');
+  const oilBuild = { ...build, poe2Skills: [{ ...build.poe2Skills[0], skillId: oil.id,
+    skillDefinitionId: 'oil_barrage', statSetId: 'OilBarragePlayer' }] };
+  assert.notEqual(evaluateBuildMetricEligibility(evaluateBuild(oilBuild, data), 'offence.dps').status, 'eligible');
+});
+
+test('persistent Trinity uses effective quality for unresolved effect scope', () => {
+  const trinity = catalog.gems.find((gem: { name: string }) => gem.name === 'Trinity');
+  const persistent = { groupId: 'trinity', skillId: trinity.id, skillDefinitionId: 'trinity',
+    statSetId: 'TrinityPlayer', level: 1, quality: 0, selected: false, enabled: true, weaponSet: 1, supports: [] };
+  const build = { className: 'Mercenary', ascendancy: 'Gemling Legionnaire', level: 10, weaponSet: 1,
+    weaponSets, tree: { ascendancy: 'Gemling Legionnaire', allocatedNodeIds: ['34882', '45248'] },
+    poe2Skills: [{ ...group, groupId: 'selected' }, persistent] };
+  const data = { tree, characters, skills: { gems: [armour, trinity] } };
+  const passive = evaluateBuild(build, data);
+  const socketed = evaluateBuild({ ...build, tree: { ...build.tree, nodeWeaponSets: { '34882': [2], '45248': [2] } },
+    poe2Skills: [build.poe2Skills[0], { ...persistent, quality: 4 }] }, data);
+  const issues = (evaluation: typeof passive) => evaluation.input.sources.find(source => source.id === 'persistent-effects:trinity')?.unsupportedIssues;
+  assert.deepEqual(issues(passive), issues(socketed));
+  assert.deepEqual(passive.input.reservationGroups, socketed.input.reservationGroups);
+  assert.deepEqual(issues(passive)?.[0]?.domains, []);
+  assert.notEqual(evaluateBuildMetricEligibility(passive, 'offence.dps').status, 'eligible');
+  const inactive = evaluateBuild({ ...build, tree: { ...build.tree, nodeWeaponSets: { '34882': [2], '45248': [2] } } }, data);
+  assert.ok(issues(inactive)?.[0]?.domains.includes('offence'));
+  assert.notDeepEqual(issues(inactive), issues(passive));
+  const malformed = evaluateBuild({ ...build, tree: { ...build.tree, allocatedNodeIds: [] },
+    poe2Skills: [build.poe2Skills[0], { ...persistent, quality: '4' }] }, data);
+  assert.deepEqual(issues(malformed)?.[0]?.domains, []);
+  for (const changed of [{ ...persistent, enabled: false }, { ...persistent, weaponSet: 2 }]) {
+    const evaluation = evaluateBuild({ ...build, poe2Skills: [build.poe2Skills[0], changed] }, data);
+    assert.equal(issues(evaluation), undefined);
+  }
+  // Reservation alone must still qualify a definition for the persistent-effect scan.
+  const reservationOnly = { ...trinity, gemType: 'active', skillDefinitions: trinity.skillDefinitions.map((def: any) => ({ ...def, types: [] })) };
+  const reservationData = { ...data, skills: { gems: [armour, reservationOnly] } };
+  const reservationEffect = evaluateBuild(build, reservationData);
+  assert.deepEqual(issues(reservationEffect), issues(passive));
 });

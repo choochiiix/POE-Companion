@@ -1,9 +1,9 @@
 import { resolveQualityHitEffect } from './support-quality-effects.ts';
 import { resolveQualityReservationEfficiency } from './support-quality-effects.ts';
-import { resolveActiveQualityGainAs } from './phase33-active-quality-rules.ts';
+import { resolveActiveQualityGainAsClauses } from './phase33-active-quality-rules.ts';
 
 type HitEffect = NonNullable<ReturnType<typeof resolveQualityHitEffect>>;
-type GainEffect = NonNullable<ReturnType<typeof resolveActiveQualityGainAs>>;
+type GainEffect = Omit<NonNullable<ReturnType<typeof resolveActiveQualityGainAsClauses>>[number], 'sourceId'>;
 type AdditionalEffect =
   | { sourceId: string; kind: 'hit'; effect: HitEffect }
   | { sourceId: string; kind: 'gain'; effect: GainEffect };
@@ -25,11 +25,11 @@ export function resolveAdditionalActiveQuality(
     if (!value || typeof value !== 'object' || Array.isArray(value)) { unresolved++; continue; }
     const line = value as { sourceIds?: unknown; text?: unknown; valuesById?: unknown };
     const ids = line.sourceIds;
-    if (!Array.isArray(ids) || ids.length !== 1 || typeof ids[0] !== 'string') { unresolved++; continue; }
-    const hit = resolveQualityHitEffect(line, quality);
+    if (!Array.isArray(ids) || ids.length === 0 || ids.some(id => typeof id !== 'string')) { unresolved++; continue; }
+    const hit = ids.length === 1 ? resolveQualityHitEffect(line, quality) : undefined;
     if (hit) { effects.push({ sourceId: ids[0], kind: 'hit', effect: hit }); continue; }
-    const gain = resolveActiveQualityGainAs(line, quality);
-    if (gain) { effects.push({ sourceId: ids[0], kind: 'gain', effect: gain }); continue; }
+    const gain = resolveActiveQualityGainAsClauses(line, quality);
+    if (gain) { for (const { sourceId, ...effect } of gain) effects.push({ sourceId, kind: 'gain', effect }); continue; }
     unresolved++;
   }
   return { effects, unresolved };
