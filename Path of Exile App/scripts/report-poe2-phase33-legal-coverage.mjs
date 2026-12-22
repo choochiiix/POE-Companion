@@ -1,14 +1,25 @@
+import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { evaluateBuild, evaluateBuildMetricEligibility } from '../renderer/src/features/poe2/evaluation.ts';
-import { legalSkillScenarios } from './poe2-phase33-legal-contexts.mjs';
+import { resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const ref = new URL('../calculation-engine/poe2/validation/reference-driven/', import.meta.url);
+const runtimeArg = process.argv.indexOf('--runtime-root');
+const gemIdsArg = process.argv.indexOf('--gem-ids');
+const includeHitProfiles = process.argv.includes('--hit-profiles');
+if (runtimeArg !== -1) assert.ok(process.argv[runtimeArg + 1], '--runtime-root requires an app directory');
+const gemIds = gemIdsArg === -1 ? undefined : new Set(JSON.parse(process.argv[gemIdsArg + 1]));
+const runtime = runtimeArg === -1 ? new URL('../', import.meta.url)
+  : pathToFileURL(resolve(process.argv[runtimeArg + 1]) + sep);
+const { evaluateBuild, evaluateBuildMetricEligibility } = await import(new URL('renderer/src/features/poe2/evaluation.ts', runtime));
+const { legalSkillScenarios } = await import(new URL('scripts/poe2-phase33-legal-contexts.mjs', runtime));
+const ref = new URL('calculation-engine/poe2/validation/reference-driven/', runtime);
 const data = Object.fromEntries([
   ['characters', 'character/classes.json'], ['tree', 'tree/tree.json'],
   ['items', 'items/items.json'], ['skills', 'skills/data.json'],
-].map(([key, path]) => [key, JSON.parse(readFileSync(new URL('../renderer/public/poe2/' + path, import.meta.url)))]));
+].map(([key, path]) => [key, JSON.parse(readFileSync(new URL('renderer/public/poe2/' + path, runtime)))]));
 const eligible = new Set();
 const positiveDpsProfiles = [];
+const positiveHitProfiles = [];
 const statuses = {};
 for (const file of readdirSync(ref).filter(name => /^phase33-.*-inputs\.json$/.test(name))) {
   const input = JSON.parse(readFileSync(new URL(file, ref)));
@@ -135,7 +146,9 @@ function failure(metric, reason, gem) {
   detail.reasons.add(key);
   perGem.set(gem.id, detail);
 }
-for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'active')) {
+const activeGems = data.skills.gems.filter(g => g.selectable && g.kind === 'active' && (!gemIds || gemIds.has(g.id)));
+if (gemIds) assert.equal(new Set(activeGems.map(gem => gem.id)).size, gemIds.size, 'Unknown gem in the selected sweep');
+for (const gem of activeGems) {
   // Retain the previous fixture selection for controlled coverage comparisons.
   const defaultClasses = process.argv.includes('--legacy-weapon-selection') ? undefined : defaultWeaponClasses(gem);
   const restrictions = String(gem.card?.weapons ?? '').split(',').map(s => s.trim()).filter(Boolean);
@@ -189,6 +202,11 @@ for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'activ
       for (const [metric, path] of [['hit', 'offence.averageHit'], ['dps', 'offence.dps']]) {
         const eligibility = evaluateBuildMetricEligibility(evaluation, path);
         if (eligibility.status === 'eligible') {
+          const averageHit = evaluation.result.offence?.averageHit;
+          if (includeHitProfiles && metric === 'hit' && Number.isFinite(averageHit) && averageHit > 0) {
+            positiveHitProfiles.push({ gemId: gem.id, definitionId: definition.id, statSetId: set.id,
+              level: row.level, quality, scenario, averageHit });
+          }
           if (metric === 'dps' && Number.isFinite(evaluation.result.offence?.dps) && evaluation.result.offence.dps > 0) {
             positiveDpsProfiles.push({ gemId: gem.id, definitionId: definition.id, statSetId: set.id,
               level: row.level, quality, scenario, dps: evaluation.result.offence.dps,
@@ -220,6 +238,7 @@ const summarize = metric => {
 };
 console.log(JSON.stringify({ sweep: { sets: sweep.sets, rows: sweep.rows, noWeapon: sweep.noWeapon,
   positiveDpsProfiles,
+  ...(includeHitProfiles ? { positiveHitProfiles } : {}),
   hit: summarize(sweep.hit), dps: summarize(sweep.dps),
   failures: Object.entries(sweep.failures).map(([reason, value]) => ({
     reason, rows: value.rows, gems: value.gems.size, examples: value.examples,

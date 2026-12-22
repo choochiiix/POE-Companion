@@ -1481,13 +1481,17 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
   ) {
     if (value < 0) return;
     const type = id.includes('fire') ? 'Fire' : id.includes('chaos') ? 'Chaos' : 'Physical';
+    const quality = source.section === 'quality' || source.section === 'alternate-quality';
+    const base = quality ? source.base[id] : 0;
+    if (base !== undefined && (!Number.isFinite(base) || base < 0)) return;
+    const total = value + (base ?? 0);
     return equation(
       'actor-life-damage',
       `${actor}: hit/explosion; requires relevant minion/corpse maximum Life`,
-      `Damage = maximum Life × ${value} / 1000; source value is per mille`,
+      `Damage = maximum Life × ${total} / 1000; source value is per mille`,
       [amount('Actor maximum Life')],
-      [`Base ${type} damage`],
-      (life) => [(life * value) / 1000],
+      [`${quality && base === undefined ? 'Added' : 'Base'} ${type} damage`],
+      (life) => [(life * total) / 1000],
     );
   }
   if (id === 'viper_bite_%_chance_to_summon_additional_snake') {

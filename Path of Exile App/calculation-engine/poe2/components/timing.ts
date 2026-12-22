@@ -196,7 +196,7 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
     case 'spellflux_frequency_+%_final':
       return more('Visage frequency', v, 'events/s');
     case 'harvester_minion_resummon_speed_+%_final':
-      return more('Undead minion revival speed with corpse substitution enabled', v, 'revivals/s');
+      return more(quality && base[id] === undefined ? 'Isolated quality contribution to undead minion revival speed' : 'Undead minion revival speed with corpse substitution enabled', total, 'revivals/s');
     case 'ignite_duration_+%_per_shotgun_pellet_hit':
       return scaled(
         'Ignite duration for fragments in one hit',
@@ -380,12 +380,12 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
     case 'toxic_domain_healing_per_minute_+':
       return rate('Uncapped regeneration for one eligible recipient', total, 'Life');
     case 'blood_boil_phys_damage_per_minute_%_corrupted_blood':
-      return percentRate(
-        'Physical damage for the indicated single one-second application',
-        v,
-        'Corrupted Blood per Blood Boil',
-        'physical damage',
-        'Blood Boils',
+      return equation(
+        'relative-rate', quality && base[id] === undefined ? 'Isolated quality contribution for one Blood Boil application' : 'Physical damage for a single one-second application',
+        'Corrupted Blood x percentage per minute / 6000 x Blood Boils x min(seconds, 1).',
+        [amount('Corrupted Blood per Blood Boil'), amount('Time active (s)'), count('Blood Boils')],
+        ['physical damage per second', 'Total physical damage'],
+        (pool, time, boils) => { const rate = pool * total * boils / 6000; return [rate, rate * Math.min(time, 1)]; },
       );
     case 'blood_sacrament_enemies_in_presence_gain_%_of_your_maximum_life_as_corrupted_blood_per_second':
       return percentRate('One enemy in your Presence', v * 60, 'Maximum Life', 'Corrupted Blood');

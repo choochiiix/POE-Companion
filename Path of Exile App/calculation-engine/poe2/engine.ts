@@ -880,18 +880,20 @@ function offence(
     const baseline = offence({ ...input, skill: selected },
       withStepModifier(attackSequence.find(step => step.statSetId === selected.statSetId)?.damageMore), playerAccuracy, attributes);
     if (!baseline) return null;
+    // A selected part’s delivery is not a description of the aggregate sequence.
+    const { delivery: _partDelivery, ...sequenceBaseline } = baseline;
     let seconds = 0, damage = 0, beforeHitChance = 0, uses = 0;
     for (const step of attackSequence) {
       const stepModifiers = withStepModifier(step.damageMore);
       const result = offence({ ...input, skill: { ...commonStepInput, ...step } }, stepModifiers, playerAccuracy, attributes);
       if (!result || !result.rate || result.dpsBeforeHitChance === null)
-        return { ...baseline, dps: null, dpsBeforeHitChance: null };
+        return { ...sequenceBaseline, dps: null, dpsBeforeHitChance: null };
       seconds = attackSequenceSharesActivation ? Math.max(seconds, step.uses / result.rate) : seconds + step.uses / result.rate;
       damage += step.uses * step.hitsPerUse * result.averageHit;
       beforeHitChance += step.uses * result.dpsBeforeHitChance / result.rate;
       uses = attackSequenceSharesActivation ? Math.max(uses, step.uses) : uses + step.uses;
     }
-    return { ...baseline, rate: uses / seconds, dps: damage / seconds, dpsBeforeHitChance: beforeHitChance / seconds };
+    return { ...sequenceBaseline, rate: uses / seconds, dps: damage / seconds, dpsBeforeHitChance: beforeHitChance / seconds };
   }
   if (skill.dualWield) {
     const { dualWield, hitsPerUse, baseTime: _time, baseSpeedModifier: _speed, baseCritChance: _crit,

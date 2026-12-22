@@ -1149,15 +1149,23 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
       ['Wither chance (%)'],
       (chaosDamage, threshold) => [(chaosDamage / threshold) * percent],
     );
-  if (id === 'skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage')
+  if (id === 'skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage') {
+    const quality = source.section === 'quality' || source.section === 'alternate-quality';
+    const base = quality ? source.base[id] : 0;
+    const total = percent + (base ?? 0);
     return equation(
       'bleed-explosion-from-blood-loss',
       'Unscalable Physical Attack damage dealt by this skill when it explodes a Bleeding enemy',
-      'Highest expected remaining Bleeding damage × sourced percentage / 100',
-      [amount('Highest expected remaining Bleeding damage')],
-      ['Unscalable Physical Attack damage'],
-      (bleed) => [(bleed * percent) / 100],
+      quality && base === undefined
+        ? 'Accumulated Blood Loss x quality increment / 100; the base percentage is unavailable.'
+        : quality
+          ? 'Accumulated Blood Loss x (verified base percentage + quality increment) / 100.'
+          : 'Accumulated Blood Loss x sourced percentage / 100.',
+      [amount('Exploded enemy Blood Loss')],
+      [quality && base === undefined ? 'Added unscalable Physical Attack damage' : 'Unscalable Physical Attack damage'],
+      (loss) => [(loss * total) / 100],
     );
+  }
   if (
     id === 'inflict_exposure_on_hit_%_chance' ||
     id === 'hinder_chance_%_on_spreading_poioson' ||

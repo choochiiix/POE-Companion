@@ -239,3 +239,24 @@ test('chain and block scenarios clamp against targets and distance', () => {
   assert.ok(block);
   assert.deepEqual(evaluateEquation(block, [1, 2]), [1, 0]);
 });
+import { componentFixture, componentRun } from './poe2-component-fixture.ts';
+
+test('pinned child quality uses matching bases without counting projectile input twice', () => {
+  const cluster='base_number_of_projectiles|base_skill_detonation_time';
+  assert.deepEqual(componentRun('ClusterTrapBombletPlayer',cluster,[15],1,20,'alternate-quality'),[18,3.5]);
+  const parent=componentFixture('ClusterTrapPlayer',cluster,1,20,'alternate-quality');
+  assert.match(resolveComponent(parent.source)!.outputs[1]!,/increment/i);
+  const vine='poison_vine_arrow_vine_stored_poison_damage_+%_final';
+  assert.deepEqual(componentRun('VineArrowFlowerPlayer',vine+'|display_statset_hide_usage_stats',[100],1,0,'level'),[50]);
+  assert.deepEqual(componentRun('VineArrowFlowerPlayer',vine,[100],1,0,'quality'),[50]);
+  assert.deepEqual(componentRun('VineArrowFlowerPlayer',vine,[100],1,20,'quality'),[60]);
+  assert.match(resolveComponent(componentFixture('VineArrowPlayer',vine,1,20,'quality').source)!.outputs[0]!,/Additional/);
+  const cap='explosive_concoction_number_of_secondary_projectiles';
+  for(const [enemies,expected] of [[0,0],[3,3],[5,5],[7,6]]) {
+    assert.deepEqual(componentRun('ExplosiveConcoctionSecondPlayer',cap,[enemies!],1,20,'quality'),[expected]);
+    assert.deepEqual(componentRun('ExplosiveConcoctionSecondPlayer',cap,[enemies!],1,0,'static'),[Math.min(enemies!,4)]);
+    assert.deepEqual(componentRun('ExplosiveConcoctionSecondPlayer',cap,[enemies!],1,0,'quality'),[Math.min(enemies!,4)]);
+  }
+  const parentCap=resolveComponent(componentFixture('ExplosiveConcoctionPlayer',cap,1,20,'quality').source)!;
+  assert.match(parentCap.outputs[0]!,/entered base cap/i);assert.equal(evaluateEquation(parentCap,[]),undefined);assert.equal(evaluateEquation(parentCap,[4]),undefined);assert.deepEqual(evaluateEquation(parentCap,[4,5]),[5]);assert.deepEqual(evaluateEquation(parentCap,[4,7]),[6]);
+});

@@ -441,15 +441,33 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
     );
   }
   if (radiusIds.has(id)) {
-    if (value <= 0) return;
+    const quality = source.section === 'quality' || source.section === 'alternate-quality';
+    const base = quality ? source.base[id] : 0;
+    if (!source.raw.every(Number.isFinite) || (!quality && value < 0) ||
+        (base !== undefined && (!Number.isFinite(base) || base < 0))) return;
+    if (base === undefined) return equation(
+      'circular-area-distance', 'Scenario using a supplied pre-quality radius; pinned base radius unavailable.',
+      'Scenario radius = supplied pre-quality radius + signed quality increment in decimetres / 10; area = pi x radius squared. Point inclusion uses distance <= radius.',
+      [amount('Known pre-quality radius (m)'), amount('Distance from centre (m)', 0, 100000)],
+      ['Scenario radius (m)', 'Scenario circular area (m²)', 'Point is in region (0 or 1)'],
+      (supplied, distance) => {
+        const radius = supplied + value / 10;
+        if (!Number.isFinite(radius) || radius <= 0) return undefined;
+        return [radius, Math.PI * radius * radius, distance <= radius ? 1 : 0];
+      },
+    );
+    const radius = base + value;
+    if (!Number.isFinite(radius) || radius <= 0) return;
     return equation(
       'circular-area-distance',
       'For a circular affected region whose base radius belongs to the selected skill.',
-      'The source radius is in decimetres: metres = source / 10; area = π × radius². Point inclusion uses distance ≤ radius.',
+      quality
+        ? 'Radius in metres = (verified base radius + quality increment) / 10; area = pi x radius squared. Point inclusion uses distance <= radius.'
+        : 'Radius in metres = source decimetres / 10; area = pi x radius squared. Point inclusion uses distance <= radius.',
       [amount('Distance from centre (m)', 0, 100000)],
       ['Radius (m)', 'Circular area (m²)', 'Point is in region (0 or 1)'],
       (distance) => {
-        const r = value / 10;
+        const r = radius / 10;
         return [r, Math.PI * r * r, distance <= r ? 1 : 0];
       },
     );

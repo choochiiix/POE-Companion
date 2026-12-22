@@ -18,6 +18,7 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
     ids.length === expected.length && expected.every((id, i) => ids[i] === id);
   const n = v[0]!;
   const nonnegInt = (x: number) => Number.isSafeInteger(x) && x >= 0;
+  if (source.section.endsWith('quality') && pair('base_number_of_projectiles', 'base_skill_detonation_time') && source.base.base_skill_detonation_time !== undefined && (!Number.isFinite(source.base.base_skill_detonation_time) || source.base.base_skill_detonation_time < 0)) return;
   if (
     pair('base_number_of_projectiles', 'base_skill_detonation_time') &&
     nonnegInt(v[0]!) &&
@@ -26,10 +27,10 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
     return equation(
       'projectile-and-detonation',
       'Selected skill: added projectiles and detonation delay',
-      'Effective projectiles = base count + source addition; delay milliseconds ÷ 1000 = seconds',
+      'Effective projectiles = base count + source addition; delay includes the matching base when available, in seconds',
       [count('Base projectiles per use')],
-      ['Effective projectiles per use', 'Detonation delay (s)'],
-      (base) => [base + v[0]!, v[1]! / 1000],
+      ['Effective projectiles per use', source.section.endsWith('quality') && source.base.base_skill_detonation_time === undefined ? 'Detonation delay increment (s)' : 'Detonation delay (s)'],
+      (base) => [base + v[0]!, ((source.section.endsWith('quality') ? source.base.base_skill_detonation_time ?? 0 : 0) + v[1]!) / 1000],
     );
   if (
     pair('base_number_of_projectiles', 'skill_can_fire_arrows') &&
@@ -552,19 +553,20 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
       ['Additional chains'],
       (charge) => [Math.floor(charge / 40) * n],
     );
-  if (
-    one('explosive_concoction_number_of_secondary_projectiles') &&
-    nonnegInt(n) &&
-    ['ExplosiveConcoctionSecondPlayer', 'ExplosiveConcoctionPlayer'].includes(source.setId)
-  )
-    return equation(
-      'ignited-target-projectile-cap',
-      'Explosive Concoction secondary throw: additional projectiles at Ignited enemies',
-      'Additional projectiles are capped by the number of Ignited enemies, up to the selected source limit',
-      [count('Ignited enemies')],
-      ['Additional projectiles'],
-      (enemies) => [Math.min(enemies, n)],
-    );
+  if (one('explosive_concoction_number_of_secondary_projectiles') && nonnegInt(n) &&
+    ['ExplosiveConcoctionSecondPlayer', 'ExplosiveConcoctionPlayer'].includes(source.setId)) {
+    const base = source.base.explosive_concoction_number_of_secondary_projectiles;
+    if (source.section === 'quality' && base === undefined)
+      return equation('ignited-target-projectile-cap', 'Explosive Concoction scenario using an entered base cap',
+        'The child base cap is not present on this set; scenario projectiles = min(Ignited enemies, entered pre-quality cap + quality bonus).',
+        [count('Assumed pre-quality projectile cap'), count('Ignited enemies')], ['Scenario projectiles with entered base cap'],
+        (enteredBase, enemies) => [Math.min(enemies, enteredBase + n)]);
+    const cap = source.section === 'quality' ? (base ?? 0) + n : n;
+    if (!nonnegInt(cap)) return;
+    return equation('ignited-target-projectile-cap', 'Explosive Concoction secondary throw at Ignited enemies',
+      'Additional projectiles = min(Ignited enemies, base cap plus quality bonus)',
+      [count('Ignited enemies')], ['Additional projectiles'], (enemies) => [Math.min(enemies, cap)]);
+  }
   if (
     one('number_of_additional_chains_to_add_after_hitting_the_first_poisoned_target') &&
     nonnegInt(n) &&
@@ -1379,19 +1381,14 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
       ['Allowed floating swords'],
       (requested) => [Math.min(requested, n)],
     );
-  if (
-    one('poison_vine_arrow_vine_stored_poison_damage_+%_final') &&
-    source.section === 'quality' &&
-    n >= 0
-  )
-    return equation(
-      'vine-stored-poison-damage',
-      'Vine Arrow plant after it is Poisoned',
-      'Plant Chaos damage per second = applied Poison damage per second × source percent / 100',
-      [amount('Poison damage per second')],
-      ['Plant Chaos damage per second'],
-      (poison) => [(poison * n) / 100],
-    );
+  if (one('poison_vine_arrow_vine_stored_poison_damage_+%_final') && source.section === 'quality' && n >= 0) {
+    const base = source.base['poison_vine_arrow_vine_stored_poison_damage_+%_final'];
+    const hasBase = typeof base === 'number' && Number.isFinite(base) && base >= -100 && base <= 0;
+    return equation('vine-stored-poison-damage', 'Vine Arrow plant after it is Poisoned',
+      hasBase ? 'Plant Chaos DPS = Poison DPS x (100 + base penalty + quality bonus) / 100' : 'Incremental plant Chaos DPS from quality = Poison DPS x bonus / 100',
+      [amount('Poison damage per second')], [hasBase ? 'Plant Chaos damage per second' : 'Additional plant Chaos damage per second'],
+      (poison) => [poison * (hasBase ? 100 + base + n : n) / 100]);
+  }
   if (
     one('skeletal_chains_aoe_%_health_dealt_as_physical_damage') &&
     n >= 0 &&

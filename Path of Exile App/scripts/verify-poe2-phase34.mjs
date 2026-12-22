@@ -114,6 +114,14 @@ child('component scenarios', ['scripts/report-poe2-phase34-component-scenarios.m
   report.scenarios = counts;
   report.exclusions.displayOnlyGroups = counts.displayOnlyGroups;
 });
+child('quality dispatch sweep', ['scripts/test-poe2-component-quality.mjs'], (stdout, record) => {
+  const result = JSON.parse(stdout);
+  assert.equal(result.kind, 'dispatch-only');
+  assert.ok(result.occurrences > 0 && result.operations > 0);
+  assert.equal(result.qualityMin, 1); assert.equal(result.qualityMax, 20);
+  assert.equal(result.checked, result.occurrences * 20);
+  record.dispatch = result;
+});
 child('component regressions', ['--test', '--test-reporter=tap',
   ...[...scenarioDomains, 'source', 'units'].map(name => 'calculation-engine/test/poe2-component-' + name + '.test.ts'),
   'renderer/src/features/poe2/dual-wield-phase34.test.ts',
@@ -126,18 +134,25 @@ child('component regressions', ['--test', '--test-reporter=tap',
 child('extended active and support profiles', ['scripts/report-poe2-phase34-witnesses.mjs','--check'], (stdout, record) => {
   const result = JSON.parse(stdout);
   assert.deepEqual(result, read(validation + 'phase34-witnesses.json'));
-  for (const metric of ['hit','dps','damageProfiles','supportProfiles']) assert.deepEqual(result[metric].lost, []);
+  for (const metric of ['hit','dps','hitProfiles','damageProfiles','supportProfiles']) {
+    assert.deepEqual(result[metric].lost, []);
+    assert.deepEqual(result[metric].changed ?? [], []);
+  }
   record.hit = result.hit;
   record.dps = result.dps;
   record.rows = result.rows;
 });
-child('offline source diff', ['scripts/diff-poe2-sources.mjs','renderer/public/poe2','renderer/public/poe2'], (stdout, record) => {
+child('offline source diff', ['scripts/diff-poe2-sources.mjs','--pinned-baseline','renderer/public/poe2'], (stdout, record) => {
   const result = JSON.parse(stdout);
   assert.ok(result.previous > 0 && result.current === result.previous && !result.changes.length);
   record.records = result.current;
 });
 child('numerical and failure controls', ['--test','--test-reporter=tap',
-  'scripts/test-poe2-phase34-verifier.mjs','calculation-engine/test/poe2-phase34-delivery.test.ts',
+  'scripts/test-poe2-phase34-verifier.mjs','scripts/test-poe2-source-diff.mjs',
+  'scripts/test-poe2-phase34-hit-profiles.mjs',
+  'calculation-engine/test/poe2-phase34-delivery.test.ts',
+  'calculation-engine/test/poe2-attack-sequence.test.ts',
+  'calculation-engine/test/poe2-component-quality-composition.test.ts',
   'calculation-engine/test/poe2-gain-penetration.test.ts','renderer/src/features/poe2/phase34-components.test.ts',
   'renderer/src/features/poe2/phase34-conditional-hit.test.ts'], (stdout, record) => {
   record.passed = Number(/# pass (\d+)/.exec(stdout)?.[1]);

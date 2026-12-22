@@ -386,3 +386,18 @@ test('rarity-specific charge gains and Dodge Roll Energy use the pinned values a
   assert.ok(dodge);
   assert.deepEqual(evaluateEquation(dodge, [2.5]), [5]);
 });
+
+import { componentFixture } from './poe2-component-fixture.ts';
+test('pinned corpse explosion combines per-mille quality and marks an unknown base', () => {
+  const id = 'corpse_explosion_monster_life_permillage_physical';
+  for (const [q, expected] of [[0, 66], [20, 86]]) {
+    const src = componentFixture('DetonateLivingExplodePlayer', id, 1, q, 'quality').source;
+    const rule = resolveComponent(src); assert.ok(rule); assert.deepEqual(evaluateEquation(rule, [1000]), [expected]);
+    const isolated = resolveComponent({ ...src, base: {} }); assert.ok(isolated);
+    assert.deepEqual(evaluateEquation(isolated, [1000]), [q === 20 ? 20 : 0]);
+  }
+});
+
+test('pinned quality is evaluated through the component registry', () => {
+  assert.deepEqual(run('DetonateLivingExplodePlayer', 'corpse_explosion_monster_life_permillage_physical', [1000], 1, 20, 'quality'), [86]);
+});

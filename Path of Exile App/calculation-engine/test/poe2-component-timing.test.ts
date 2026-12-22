@@ -349,3 +349,22 @@ test('paired exposure requires both time and range and lockout needs all uses', 
     [1000],
   );
 });
+
+import { componentFixture, componentRun } from './poe2-component-fixture.ts';
+test('pinned Sacrifice and Blood Boil combine quality with their base once', () => {
+  const sacrifice = 'harvester_minion_resummon_speed_+%_final';
+  for (const [q, expected] of [[0, 41], [20, 46]]) {
+    const rule = resolveComponent(componentFixture('SacrificePlayer', sacrifice, 1, q, 'quality').source); assert.ok(rule);
+    assert.ok(Math.abs(evaluateEquation(rule, [100])![0]! - expected!) < 1e-10);
+  }
+  const boil = 'blood_boil_phys_damage_per_minute_%_corrupted_blood';
+  for (const [q, rate] of [[0, 1], [20, 2]]) {
+    const rule = resolveComponent(componentFixture('BloodBoilPlayer', boil, 1, q, 'quality').source); assert.ok(rule);
+    for (const seconds of [0, 0.5, 1, 10]) assert.deepEqual(evaluateEquation(rule, [600, seconds, 1]), [rate, rate! * Math.min(seconds, 1)]);
+  }
+});
+
+test('pinned quality is evaluated through the component registry', () => {
+  assert.ok(Math.abs(Number(componentRun('SacrificePlayer', 'harvester_minion_resummon_speed_+%_final', [100], 1, 20, 'quality')?.[0]) - 46) < 1e-10);
+  assert.deepEqual(componentRun('BloodBoilPlayer', 'blood_boil_phys_damage_per_minute_%_corrupted_blood', [600, 10, 1], 1, 20, 'quality'), [2, 2]);
+});

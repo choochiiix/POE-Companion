@@ -52,4 +52,4 @@ for (const [key, row] of rows) {
   }
 }
 assert.equal(checked, occurrences * 20);
-console.log(JSON.stringify({ occurrences, qualityMin: 1, qualityMax: 20, checked, operations: operations.size }));
+console.log(JSON.stringify({ kind: 'dispatch-only', occurrences, qualityMin: 1, qualityMax: 20, checked, operations: operations.size }));

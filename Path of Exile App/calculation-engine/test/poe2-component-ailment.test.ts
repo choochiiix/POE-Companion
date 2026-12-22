@@ -545,3 +545,23 @@ test('counts all five Elemental Ailment types for per-type damage effects', () =
   assert.deepEqual(evaluateEquation(bell, [100, 5]), [150]);
   assert.equal(evaluateEquation(bell, [100, 6]), undefined);
 });
+
+import { componentFixture, componentRun } from './poe2-component-fixture.ts';
+test('pinned Herald of Blood uses accumulated Blood Loss and combines verified quality', () => {
+  const id = 'skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage';
+  const baseKey = id + '|quality_display_herald_of_blood_is_gem';
+  assert.deepEqual(componentRun('HeraldOfBloodExplosionPlayer', baseKey, [1000], 1, 0, 'static'), [150]);
+  const src = componentFixture('HeraldOfBloodPlayer', id, 1, 20, 'quality').source;
+  const rule = resolveComponent(src); assert.ok(rule);
+  assert.equal(rule.formula, 'Accumulated Blood Loss x quality increment / 100; the base percentage is unavailable.');
+  assert.deepEqual(evaluateEquation(rule, [1000]), [40]);
+  const withBase = resolveComponent({ ...src, base: { [id]: 15 } }); assert.ok(withBase);
+  assert.equal(withBase.formula, 'Accumulated Blood Loss x (verified base percentage + quality increment) / 100.');
+  assert.deepEqual(evaluateEquation(withBase, [1000]), [190]);
+  const isolated = resolveComponent({ ...src, base: {} }); assert.ok(isolated);
+  assert.deepEqual(evaluateEquation(isolated, [1000]), [40]);
+});
+
+test('pinned quality is evaluated through the component registry', () => {
+  assert.deepEqual(componentRun('HeraldOfBloodPlayer', 'skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage', [1000], 1, 20, 'quality'), [40]);
+});

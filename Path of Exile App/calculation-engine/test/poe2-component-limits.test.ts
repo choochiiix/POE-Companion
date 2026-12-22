@@ -164,3 +164,48 @@ test('Raise Husk quality adds its scaled count to the pinned base cap', () => {
   assert.ok(quality);
   assert.deepEqual(evaluateEquation(quality, [10, 5]), [12, 7]);
 });
+
+import { componentFixture, componentRun } from './poe2-component-fixture.ts';
+test('pinned Acidic Concoction combines radius quality with the verified base', () => {
+  const key = 'active_skill_base_area_of_effect_radius';
+  for (const q of [0, 1, 20]) {
+    const src = componentFixture('AcidicConcoctionPlayer', key, 1, q, 'quality').source;
+    const rule = resolveComponent(src); assert.ok(rule);
+    assert.equal(rule.formula, 'Radius in metres = (verified base radius + quality increment) / 10; area = pi x radius squared. Point inclusion uses distance <= radius.');
+    const radius = q === 20 ? 2.2 : 1.8;
+    for (const distance of [1, radius, radius + 0.001]) {
+      const result = evaluateEquation(rule, [distance]); assert.ok(result);
+      assert.equal(result[0], radius); assert.ok(Math.abs(result[1]! - Math.PI * radius * radius) < 1e-10);
+      assert.equal(result[2], distance <= radius ? 1 : 0);
+    }
+    const increment = resolveComponent({ ...src, base: {} }); assert.ok(increment);
+    assert.equal(increment.inputs[0]?.label, 'Known pre-quality radius (m)');
+    const assumedRadius = 1.8 + (q === 20 ? 0.4 : 0);
+    assert.deepEqual(evaluateEquation(increment, [1.8, 1]), [assumedRadius, Math.PI * assumedRadius ** 2, 1]);
+    assert.equal(evaluateEquation(increment, []), undefined);
+  }
+});
+
+test('pinned quality is evaluated through the component registry', () => {
+  assert.equal(componentRun('AcidicConcoctionPlayer', 'active_skill_base_area_of_effect_radius', [1], 1, 20, 'quality')?.[0], 2.2);
+});
+
+test('signed radius quality requires a valid resulting base radius', () => {
+  const id = 'active_skill_base_secondary_area_of_effect_radius';
+  const src = componentFixture('HollowFocusPlayer', id, 1, 20, 'quality').source;
+  const rule = resolveComponent(src); assert.ok(rule);
+  assert.equal(evaluateEquation(rule, [2.6])?.[0], 2.6);
+  const increment = resolveComponent({ ...src, base: {} }); assert.ok(increment);
+  assert.equal(increment.inputs[0]?.label, 'Known pre-quality radius (m)');
+  assert.deepEqual(evaluateEquation(increment, [3, 2.6]), [2.6, Math.PI * 2.6 ** 2, 1]);
+  assert.equal(evaluateEquation(increment, [0.4, 0]), undefined);
+  assert.equal(evaluateEquation(increment, [0.3, 0]), undefined);
+  assert.equal(evaluateEquation(increment, []), undefined);
+  const zero = componentFixture('HollowFocusPlayer', id, 1, 1, 'quality').source;
+  const zeroRule = resolveComponent({ ...zero, base: {} }); assert.ok(zeroRule);
+  assert.deepEqual(evaluateEquation(zeroRule, [3, 3]), [3, Math.PI * 9, 1]);
+  for (const base of [4, 3, -1, NaN, Infinity])
+    assert.equal(resolveComponent({ ...src, base: { [id]: base } }), undefined);
+  assert.equal(resolveComponent({ ...src, raw: [NaN] }), undefined);
+  assert.equal(resolveComponent({ ...src, values: [Infinity] }), undefined);
+});

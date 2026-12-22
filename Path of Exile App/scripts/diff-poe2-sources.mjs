@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { baseline, hash, keyOf, read, validation } from './poe2-phase34-evidence.mjs';
+import { baseline, hash, keyOf, read, root, validation } from './poe2-phase34-evidence.mjs';
 import { hitRules } from '../calculation-engine/poe2/conditional-hit.ts';
 
 const canonical = value => Array.isArray(value) ? value.map(canonical) :
@@ -13,6 +14,26 @@ const inputs = ['skills/data','tree/tree','items/items','character/classes','aug
 function load(path) {
   const read = p => JSON.parse(readFileSync(p, 'utf8'));
   return statSync(path).isDirectory() ? inputs.map(id => [id,read(resolve(path,id + '.json'))]) : [['input',read(path)]];
+}
+function loadPinnedBaseline() {
+  return inputs.map(id => {
+    const path = `renderer/public/poe2/${id}.json`;
+    const pin = baseline.snapshot[path];
+    assert.match(pin ?? '', /^[0-9a-f]{64}$/, `Missing Phase 3.4 SHA-256 pin for ${path}`);
+    const object = `${baseline.revision}:./${path}`;
+    const git = spawnSync('git', ['--no-replace-objects', 'cat-file', 'blob', object], {
+      cwd: root,
+      env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
+      maxBuffer: 128 * 1024 * 1024,
+    });
+    if (git.error || git.status !== 0) {
+      const detail = git.error?.message || git.stderr?.toString('utf8').trim() || git.signal ||
+        `git cat-file exited ${git.status}`;
+      throw new Error(`Cannot read pinned baseline Git object ${object}: ${detail}`);
+    }
+    assert.equal(hash(git.stdout), pin, `Pinned baseline SHA-256 mismatch for ${object}`);
+    return [id, JSON.parse(git.stdout.toString('utf8'))];
+  });
 }
 function records(documents) {
   const result = new Map();
@@ -150,8 +171,17 @@ export function diffSources(before, after) {
 }
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
-  assert.equal(args.length, 2, 'Expected two catalog files or two poe2 directories');
-  const report = diffSources(load(args[0]),load(args[1]));
+  assert.equal(args.length, 2, 'Expected --pinned-baseline <candidate-poe2-directory> or two catalog paths');
+  const pinned = args[0] === '--pinned-baseline';
+  if (pinned) assert.ok(statSync(args[1]).isDirectory(), 'Expected a candidate poe2 directory');
+  const report = diffSources(pinned ? loadPinnedBaseline() : load(args[0]), load(args[1]));
   console.log(JSON.stringify(report, null, 2));
-  if (report.changes.length) process.exitCode = 1;
+  if (report.changes.length) {
+    if (pinned) {
+      const [first] = report.changes;
+      console.error(`Source diff against ${baseline.revision}: ${report.changes.length} affected records. ` +
+        `First: ${JSON.stringify(first.id)} ${first.kind} at ${first.fields[0]?.path || '/'}.`);
+    }
+    process.exitCode = 1;
+  }
 }
