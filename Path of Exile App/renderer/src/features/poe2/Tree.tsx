@@ -89,6 +89,8 @@ export default function Tree({ build, patch, active }: Props) {
   const [query, setQuery] = useState('');
   const [matchIndex, setMatchIndex] = useState(-1);
   const [resultPage, setResultPage] = useState(0);
+  const resultsList = useRef<HTMLUListElement>(null);
+  const focusPagedResult = useRef(false);
   const [treeView, setTreeView] = useState('passive');
   const [currentId, setCurrentId] = useState('');
   const searchReveal = useRef('');
@@ -141,8 +143,15 @@ export default function Tree({ build, patch, active }: Props) {
   useEffect(() => setHoveredId(''), [treeView, currentId]);
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? [...nodes.values()].filter(node => node.search.includes(q)) : [];
-  }, [nodes, query]);
+    const views = new Set(cls?.ascendancies.map(row => row.id) ?? []);
+    return q ? [...nodes.values()].filter(node => (!node.ascendancyId || views.has(node.ascendancyId)) && node.search.includes(q)) : [];
+  }, [nodes, query, cls]);
+  useEffect(() => { setResultPage(0); setMatchIndex(-1); }, [nodes]);
+  useEffect(() => {
+    if (!focusPagedResult.current) return;
+    focusPagedResult.current = false;
+    resultsList.current?.querySelector('button')?.focus();
+  }, [resultPage]);
   const reach = useMemo(() => reachable(nodes, roots, allocated), [nodes, roots, allocated]);
   const availableWeaponSets = allocated.has('50042') ? [1, 2, 3] as const : [1, 2] as const;
   const counts = useMemo(() => countPoints(nodes, roots, snapshot, allocationMode === 0 ? 1 : allocationMode), [nodes, roots, snapshot, allocationMode]);
@@ -412,7 +421,7 @@ export default function Tree({ build, patch, active }: Props) {
     <section className="poe2-tree-controls" aria-label="Passive tree controls">
       <label>Class<Select value={cls.name} onChange={e => setIdentity(e.target.value, '')}>{data.classes.map(row => <option key={row.name}>{row.name}</option>)}</Select></label>
       <label>Ascendancy<Select value={asc} onChange={e => setIdentity(cls.name, e.target.value)}><option value="">Not selected</option>{cls.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}</Select></label>
-      <label>Tree view<Select value={treeView} onChange={e => { searchReveal.current = ''; setTreeView(e.target.value); setCurrentId(''); }}>{<option value="passive">Passive tree</option>}{data.classes.flatMap(row => row.ascendancies).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>
+      <label>Tree view<Select value={treeView} onChange={e => { searchReveal.current = ''; setTreeView(e.target.value); setCurrentId(''); }}>{<option value="passive">Passive tree</option>}{cls.ascendancies.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>
       <label className="poe2-tree-search">Search nodes<Input type="search" placeholder="Name or stat" value={query} onChange={e => {setQuery(e.target.value);setMatchIndex(-1);setResultPage(0);}} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); goToMatch(); } }} /></label>
       <label>Allocation set<Select value={String(allocationMode)} onChange={e => setAllocationMode(Number(e.target.value) as 0 | WeaponSetId)}><option value="0">All sets</option>{availableWeaponSets.map(n => <option value={n} key={n}>Weapon set {n}</option>)}</Select></label>
       {snapshot.pointBudgetProvenance === 'unverified' && <p role="note">Imported tree point budget is unknown. The displayed budget is a planning value and does not verify legality.</p>}
@@ -424,12 +433,12 @@ export default function Tree({ build, patch, active }: Props) {
     {query.trim() && <section className="poe2-tree-results" aria-label="Search results">
       <p role="status">{matches.length ? `${matches.length} matching nodes. Showing ${resultPage * 20 + 1}–${Math.min((resultPage + 1) * 20, matches.length)}.` : 'No matching nodes.'}</p>
       {matches.length > 0 && <>
-        <ul>{matches.slice(resultPage * 20, (resultPage + 1) * 20).map((node, offset) => <li key={node.id}>
+        <ul ref={resultsList}>{matches.slice(resultPage * 20, (resultPage + 1) * 20).map((node, offset) => <li key={node.id}>
           <button type="button" aria-pressed={currentId === node.id} onClick={() => selectMatch(resultPage * 20 + offset)}>
             <strong>{node.name || 'Starting point'}</strong><span>{node.ascendancyName || 'Passive tree'} · Node {node.id}</span>
           </button>
         </li>)}</ul>
-        {matches.length > 20 && <div className="poe2-tree-results-pages"><Button variant="outline" disabled={resultPage === 0} onClick={() => setResultPage(page => page - 1)}>Previous results</Button><span>Page {resultPage + 1} of {Math.ceil(matches.length / 20)}</span><Button variant="outline" disabled={(resultPage + 1) * 20 >= matches.length} onClick={() => setResultPage(page => page + 1)}>Next results</Button></div>}
+        {matches.length > 20 && <div className="poe2-tree-results-pages"><Button variant="outline" disabled={resultPage === 0} onClick={event => { focusPagedResult.current = event.detail === 0; setResultPage(page => page - 1); }}>Previous results</Button><span>Page {resultPage + 1} of {Math.ceil(matches.length / 20)}</span><Button variant="outline" disabled={(resultPage + 1) * 20 >= matches.length} onClick={event => { focusPagedResult.current = event.detail === 0; setResultPage(page => page + 1); }}>Next results</Button></div>}
       </>}
     </section>}
     <section className="poe2-tree-intelligence" aria-label="Tree intelligence">
