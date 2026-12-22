@@ -381,12 +381,12 @@
         "delivery-context": 13925,
         "supported-attack-conversion-context": 7840,
         "supported-support-context": 158,
-        "alternate-quality-unresolved": 13280,
+        "alternate-quality-unresolved": 12960,
         "explicit-spirit-cost": 3400,
         "supported-attack-accuracy-context": 1280,
         "deferred-conversion-candidate": 2004,
         "supported-reservation-quality-context": 440,
-        "supported-alternate-hit-quality-context": 2000,
+        "supported-alternate-hit-quality-context": 2320,
         "source-noop": 600,
         "supported-hit-context-dps-unresolved": 270,
         "supported-delivery-context": 520,
@@ -668,19 +668,19 @@
     "skillsAndSupports": {
       "members": 251925,
       "families": 3311,
-      "unresolvedFamilies": 2439,
+      "unresolvedFamilies": 2435,
       "dispositions": {
         "alternate-quality-unresolved": {
-          "families": 183,
-          "members": 13280
+          "families": 179,
+          "members": 12960
         },
         "outside-hit-magnitude": {
           "families": 345,
           "members": 40918
         },
         "supported-alternate-hit-quality-context": {
-          "families": 9,
-          "members": 2000
+          "families": 13,
+          "members": 2320
         },
         "supported-alternate-reservation-quality-context": {
           "families": 3,
@@ -813,104 +813,6 @@
             "Metadata/Items/Gems/SkillGemFireTrap",
             "fire_trap",
             "FireTrapPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_base_all_damage_%_to_gain_as_cold",
-              "active_skill_base_all_damage_%_to_gain_as_lightning"
-            ],
-            "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage\nGains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
-          ],
-          "members": 80,
-          "example": [
-            "Metadata/Items/Gem/SkillGemClusterGrenade",
-            "cluster_grenade",
-            "ClusterGrenadePlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_base_all_damage_%_to_gain_as_cold",
-              "active_skill_base_all_damage_%_to_gain_as_lightning"
-            ],
-            "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage\nGains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
-          ],
-          "members": 40,
-          "example": [
-            "Metadata/Items/Gem/SkillGemFlashGrenade",
-            "flash_grenade",
-            "FlashGrenadePlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_base_all_damage_%_to_gain_as_cold"
-            ],
-            "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
-          ],
-          "members": 80,
-          "example": [
-            "Metadata/Items/Gems/SkillGemGlacialLance",
-            "glacial_lance",
-            "GlacialLancePlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_base_all_damage_%_to_gain_as_lightning"
-            ],
-            "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
-          ],
-          "members": 120,
-          "example": [
-            "Metadata/Items/Gem/SkillGemOilBarrage",
-            "oil_barrage",
-            "OilBarragePlayer",
             1,
             "alternate-quality",
             0
@@ -1974,6 +1876,102 @@
             "Metadata/Items/Gems/SkillGemClusterTrap",
             "cluster_trap",
             "ClusterTrapPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_projectiles"
+            ],
+            "Fires {base_number_of_projectiles} fragments per shot"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemIncendiaryShot",
+            "incendiary_shot",
+            "IncendiaryShotPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_projectiles"
+            ],
+            "Fires {base_number_of_projectiles} Projectiles in a circle"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemSpark",
+            "spark",
+            "SparkColdInfusedPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_projectiles"
+            ],
+            "Fires +{base_number_of_projectiles} Projectiles"
+          ],
+          "members": 680,
+          "example": [
+            "Metadata/Items/Gems/SkillGemChargedSlash",
+            "charged_slash",
+            "ChargedSlashPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_spirits_of_solerai_allowed"
+            ],
+            "+{base_number_of_spirits_of_solerai_allowed} to Spirit Limit"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemSpiritsOfSolerai",
+            "spirits_of_solerai",
+            "SpiritsOfSoleraiPlayer",
             1,
             "alternate-quality",
             0
@@ -5786,7 +5784,7 @@
       "costGems": 21,
       "costRowsBySource": 568
     },
-    "unresolvedFamilies": 2483,
+    "unresolvedFamilies": 2479,
     "problems": [
       "Spirit source rows without a verified cost disposition",
       "Unresolved source families remain"
@@ -5869,12 +5867,12 @@
       "delivery-context": 13925,
       "supported-attack-conversion-context": 7840,
       "supported-support-context": 158,
-      "alternate-quality-unresolved": 13280,
+      "alternate-quality-unresolved": 12960,
       "explicit-spirit-cost": 3400,
       "supported-attack-accuracy-context": 1280,
       "deferred-conversion-candidate": 2004,
       "supported-reservation-quality-context": 440,
-      "supported-alternate-hit-quality-context": 2000,
+      "supported-alternate-hit-quality-context": 2320,
       "source-noop": 600,
       "supported-hit-context-dps-unresolved": 270,
       "supported-delivery-context": 520,
@@ -6015,12 +6013,12 @@
           "delivery-context": 13925,
           "supported-attack-conversion-context": 7840,
           "supported-support-context": 158,
-          "alternate-quality-unresolved": 13280,
+          "alternate-quality-unresolved": 12960,
           "explicit-spirit-cost": 3400,
           "supported-attack-accuracy-context": 1280,
           "deferred-conversion-candidate": 2004,
           "supported-reservation-quality-context": 440,
-          "supported-alternate-hit-quality-context": 2000,
+          "supported-alternate-hit-quality-context": 2320,
           "source-noop": 600,
           "supported-hit-context-dps-unresolved": 270,
           "supported-delivery-context": 520,
@@ -6032,7 +6030,7 @@
           "supported-gem-bonus-context": 9
         },
         "unreviewedSupportSourceIds": 923,
-        "unresolvedFamilies": 2439,
+        "unresolvedFamilies": 2435,
         "problems": [
           {
             "key": [
@@ -6075,104 +6073,6 @@
               "Metadata/Items/Gems/SkillGemFireTrap",
               "fire_trap",
               "FireTrapPlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_base_all_damage_%_to_gain_as_cold",
-                "active_skill_base_all_damage_%_to_gain_as_lightning"
-              ],
-              "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage\nGains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
-            ],
-            "members": 80,
-            "example": [
-              "Metadata/Items/Gem/SkillGemClusterGrenade",
-              "cluster_grenade",
-              "ClusterGrenadePlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_base_all_damage_%_to_gain_as_cold",
-                "active_skill_base_all_damage_%_to_gain_as_lightning"
-              ],
-              "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage\nGains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
-            ],
-            "members": 40,
-            "example": [
-              "Metadata/Items/Gem/SkillGemFlashGrenade",
-              "flash_grenade",
-              "FlashGrenadePlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_base_all_damage_%_to_gain_as_cold"
-              ],
-              "Gains {active_skill_base_all_damage_%_to_gain_as_cold}% of damage as Cold damage"
-            ],
-            "members": 80,
-            "example": [
-              "Metadata/Items/Gems/SkillGemGlacialLance",
-              "glacial_lance",
-              "GlacialLancePlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_base_all_damage_%_to_gain_as_lightning"
-              ],
-              "Gains {active_skill_base_all_damage_%_to_gain_as_lightning}% of damage as Lightning damage"
-            ],
-            "members": 120,
-            "example": [
-              "Metadata/Items/Gem/SkillGemOilBarrage",
-              "oil_barrage",
-              "OilBarragePlayer",
               1,
               "alternate-quality",
               0
@@ -6512,6 +6412,102 @@
               "Metadata/Items/Gem/SkillGemUnearth",
               "unearth",
               "UnearthPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_minion_damage_+%_final"
+              ],
+              "Minions deal {active_skill_minion_damage_+%_final}% more damage"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gem/SkillGemRagingSpirits",
+              "raging_spirits",
+              "RagingSpiritsPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_minion_life_+%_final"
+              ],
+              "Minions have {active_skill_minion_life_+%_final}% more Maximum Life"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gems/SkillGemSkeletalBrute",
+              "summon_skeleton_brute",
+              "SummonSkeletalBrutesPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_projectile_damage_+%_final_for_each_remaining_chain"
+              ],
+              "Projectiles deal {active_skill_projectile_damage_+%_final_for_each_remaining_chain}% more Damage with Hits for each remaining Chain"
+            ],
+            "members": 120,
+            "example": [
+              "Metadata/Items/Gems/SkillGemArc",
+              "projectile_arc",
+              "ArcPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_quality_duration_+%_final"
+              ],
+              "{active_skill_quality_duration_+%_final}% more Skill Effect Duration"
+            ],
+            "members": 400,
+            "example": [
+              "Metadata/Items/Gem/SkillGemBarkskin",
+              "barkskin",
+              "BarkskinPlayer",
               1,
               "alternate-quality",
               0
