@@ -81,6 +81,12 @@ export function SupportCombatContextFields({ value, onChange }: {
         ['priorPierces', 'Enemies pierced before this hit'],
         ['enemyPoisonStacks', 'Poisons on target'],
         ['stationaryMs', 'Continuous stationary time at use and hit (ms)'],
+        ['distinctCooldownSkillsInPast8Seconds', 'Different cooldown skills used in the past 8 seconds'],
+        ['distinctSpellsCastInPast8Seconds', 'Different spells cast in the past 8 seconds'],
+        ['secondsSinceDodgeOrTravel', 'Seconds since last Dodge Roll or Travel Skill'],
+        ['secondsSinceLastSupportedCritical', 'Seconds since any linked skill last critically hit'],
+        ['comboBeforeUse', 'Combo available before use'],
+        ['heat', 'Crossbow Heat before use'],
       ] as const).map(([key, label]) => <label key={key}>{label}
         <Input type="number" min="0" step="1" value={context[key] ?? ''} onChange={event => {
           const next = { ...context };

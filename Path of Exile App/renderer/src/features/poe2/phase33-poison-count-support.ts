@@ -15,9 +15,9 @@ export function resolvePoisonCountSupportDamage(
       enemyPoisonStacks! < 0 || !Array.isArray(line.sourceIds) || line.sourceIds.length !== 2 ||
       line.sourceIds[0] !== per || line.sourceIds[1] !== cap ||
       !line.valuesById || typeof line.valuesById !== 'object') return undefined;
-  // The catalog combines the two source IDs into one translation key.
-  // The cap is fixed by the pinned stat description and granted effect.
-  const value = (line.valuesById as Record<string, unknown>)[per + '\n' + cap];
+  const values = line.valuesById as Record<string, unknown>;
+  const value = values[per] ?? values[per + '\n' + cap];
+  if (values[cap] !== undefined && values[cap] !== 40) return undefined;
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value !== 8 ||
       line.text !== 'Supported Skills deal 8% more Damage with Hits for each Poison on the Enemy, up to 40%')
     return undefined;
@@ -46,7 +46,8 @@ export function resolveStationarySupportDamage(
   const per = 'support_unmoving_damage_+%_final_per_250_ms_stationary';
   const cap = 'support_unmoving_damage_multiplier_cap';
   if (line.sourceIds.length !== 2 || line.sourceIds[0] !== per || line.sourceIds[1] !== cap ||
-      values[per + '\n' + cap] !== 3 ||
+      (values[per] ?? values[per + '\n' + cap]) !== 3 ||
+      (values[cap] !== undefined && values[cap] !== 45) ||
       line.text.replace(/\s+/g, ' ') !==
         'Supported Skills deal 3% more Damage with Hits for each quarter second you have been stationary, up to 45% This Damage bonus resets when you move')
     return undefined;

@@ -8310,13 +8310,11 @@
           ]
         },
         "reservation.remaining": {
-          "status": "rejected",
+          "status": "eligible",
           "metricId": "reservation.remaining",
           "runtimeStatus": "verified",
           "verificationStatus": "verified",
-          "reasons": [
-            "skill legality is failed."
-          ]
+          "reasons": []
         }
       },
       "comparisons": [
@@ -9087,13 +9085,11 @@
           ]
         },
         "reservation.remaining": {
-          "status": "rejected",
+          "status": "eligible",
           "metricId": "reservation.remaining",
           "runtimeStatus": "verified",
           "verificationStatus": "verified",
-          "reasons": [
-            "skill legality is failed."
-          ]
+          "reasons": []
         }
       },
       "comparisons": [
@@ -13474,13 +13470,11 @@
           ]
         },
         "reservation.remaining": {
-          "status": "rejected",
+          "status": "eligible",
           "metricId": "reservation.remaining",
           "runtimeStatus": "verified",
           "verificationStatus": "verified",
-          "reasons": [
-            "skill legality is failed."
-          ]
+          "reasons": []
         }
       },
       "comparisons": [

@@ -25,10 +25,10 @@ test('additional quality resolves only exact unconditional source hit modifiers'
 test('additional reservation quality resolves pinned generic and Spirit efficiency', () => {
   const cast = lines('Cast on Elemental Ailment');
   const rage = lines('Eternal Rage');
-  assert.deepEqual(resolveAdditionalReservationQuality(cast, 20), { efficiency: 40, unresolved: 0 });
-  assert.deepEqual(resolveAdditionalReservationQuality(rage, 20), { efficiency: 15, unresolved: 0 });
-  assert.deepEqual(resolveAdditionalReservationQuality([...cast, ...rage], 7), { efficiency: 19, unresolved: 0 });
+  assert.deepEqual(resolveAdditionalReservationQuality(cast, 20), { efficiency: 40, spiritEfficiency: 0, unresolved: 0 });
+  assert.deepEqual(resolveAdditionalReservationQuality(rage, 20), { efficiency: 0, spiritEfficiency: 15, unresolved: 0 });
+  assert.deepEqual(resolveAdditionalReservationQuality([...cast, ...rage], 7), { efficiency: 14, spiritEfficiency: 5, unresolved: 0 });
   assert.equal(resolveAdditionalReservationQuality([{ ...rage[0], text: rage[0].text + ' while moving' }], 20).unresolved, 1);
   assert.equal(resolveAdditionalReservationQuality(lines('Frost Wall'), 20).unresolved, 1);
-  assert.deepEqual(resolveAdditionalReservationQuality(lines('Frost Wall'), 0), { efficiency: 0, unresolved: 0 });
+  assert.deepEqual(resolveAdditionalReservationQuality(lines('Frost Wall'), 0), { efficiency: 0, spiritEfficiency: 0, unresolved: 0 });
 });

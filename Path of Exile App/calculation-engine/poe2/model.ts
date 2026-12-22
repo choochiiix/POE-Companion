@@ -222,6 +222,7 @@ export interface Poe2DualWieldHandInput {
 
 export interface Poe2SkillInput {
   readonly id: string;
+  readonly groupSourceId?: string;
   readonly name?: string;
   readonly kind: 'attack' | 'spell';
   /** Verified attack delivery with two independently resolved eligible weapons. */
@@ -243,6 +244,16 @@ export interface Poe2SkillInput {
   readonly intrinsicPhysicalConversion?: { readonly destination: Exclude<Poe2DamageType, 'physical'>; readonly percent: number };
   /** Seconds per activation before speed modifiers. */
   readonly baseTime?: number;
+  /** Verified time between replenished cooldown uses, in seconds. */
+  readonly cooldownSeconds?: number;
+  /** Ordered source-resolved steps of a complete repeated attack sequence. */
+  readonly attackSequenceSharesActivation?: boolean;
+  readonly attackSequence?: readonly {
+    readonly statSetId: string; readonly uses: number; readonly hitsPerUse: number; readonly baseTime: number;
+    readonly baseSpeedModifier?: number; readonly damageEffectiveness: number;
+    readonly damageMore?: number;
+    readonly intrinsicPhysicalConversion?: NonNullable<Poe2SkillInput['intrinsicPhysicalConversion']>;
+  }[];
   /** Present only for verified flat upfront Mana costs without conversion. */
   readonly upfrontManaCost?: Poe2UpfrontManaCostInput;
   /** Exact pinned per-skill attack speed multiplier adjustment, in percentage points. */

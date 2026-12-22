@@ -125,3 +125,25 @@ export function reviewedUnchargedGlacialLance(
   const ids = lines.flatMap(line => Array.isArray(line?.sourceIds) ? line.sourceIds : []);
   return ids.length === expected.length && expected.every(id => ids.includes(id));
 }
+
+/** No power charges means no secondary projectiles from this cone slam. */
+export function reviewedUnchargedFallingThunder(
+  definition: Record<string, unknown>, selected: Record<string, unknown>, level: Record<string, unknown>,
+  singleWeapon: boolean | undefined, powerCharges: number | undefined,
+): boolean {
+  const flags = ['Attack','Hit','Melee','Area','Slam','Projectile','RangedAttack','ProjectilesNotFromUser',
+    'Lightning','ConsumesCharges','SkillConsumesPowerChargesOnUse','AttackInPlace'];
+  if (singleWeapon !== true || powerCharges !== 0 || definition.id !== 'falling_thunder' ||
+      selected.id !== 'FallingThunderPlayer' ||
+      definition.description !== 'Suffuse your Quarterstaff with electrical energy, then Slam the ground to deal damage in a large cone in front of you. Consumes your Power Charges to fire Lightning Projectiles forwards from the impact.' ||
+      !Array.isArray(definition.statSets) || definition.statSets.length !== 2 ||
+      !['FallingThunderPlayer','FallingThunderProjectilePlayer'].every(id =>
+        definition.statSets && (definition.statSets as {id?: unknown}[]).some(set => set.id === id)) ||
+      !Array.isArray(definition.types) || definition.types.length !== flags.length ||
+      !flags.every(flag => (definition.types as unknown[]).includes(flag)) ||
+      !Array.isArray(selected.staticLines) || selected.staticLines.length !== 2 ||
+      !Array.isArray(level.statLines) || level.statLines.length !== 0) return false;
+  const ids = selected.staticLines.flatMap(line => Array.isArray(line?.sourceIds) ? line.sourceIds : []);
+  return ids.length === 2 && ids.includes('active_skill_base_area_of_effect_radius') &&
+    ids.includes('active_skill_base_physical_damage_%_to_convert_to_lightning');
+}

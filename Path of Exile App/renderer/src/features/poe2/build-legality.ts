@@ -1,3 +1,4 @@
+import { resolveSkillGroupDefinition, selectedSkillGroups, skillGroupApplies, skillGroupPersistent } from './selected-skill-group.ts';
 import type { Poe2CalculationResult, Poe2SkillInput } from '../../../../calculation-engine/poe2/model.ts';
 import type { Poe2Phase4LegalityDomain, Poe2Phase4LegalityState } from '../../../../calculation-engine/poe2/eligibility.ts';
 import { ascendancyId, indexTree, rootsFor, validateTreeSnapshot } from './tree-model.ts';
@@ -151,8 +152,7 @@ function skillLegality(
   const gems = records(skills?.gems);
   const groups = records(build.poe2Skills);
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
-  const selected = requestedGroup ? [requestedGroup] : groups.filter(group => group.selected === true &&
-    (group.weaponSet ?? 1) === activeSet);
+  const selected = requestedGroup ? [requestedGroup] : selectedSkillGroups(groups, activeSet);
   if (selected.length !== 1) return selected.length ? 'illegal' : 'unknown';
   const group = selected[0]!;
   if (group.enabled === false) return 'illegal';
@@ -190,11 +190,8 @@ function skillLegality(
     }
   }
   if (typeof level !== 'number' || !Number.isInteger(level) || level < 1) return 'unknown';
-  const skillDefinitions = records(active.skillDefinitions);
   const requestedDefinition = typeof group.skillDefinitionId === 'string' ? group.skillDefinitionId : undefined;
-  const primaries = skillDefinitions.filter(definition => definition.primary === true);
-  const definition = requestedDefinition ? skillDefinitions.find(row => row.id === requestedDefinition)
-    : primaries.length === 1 ? primaries[0] : skillDefinitions.length === 1 ? skillDefinitions[0] : undefined;
+  const { definition } = resolveSkillGroupDefinition(group, data.skills);
   if (!definition) return requestedDefinition ? 'illegal' : 'unknown';
   const part = group.skillPart;
   if (part !== undefined && (typeof part !== 'number' || !Number.isInteger(part) || part < 1)) return 'illegal';
@@ -265,7 +262,8 @@ function reservationLegality(
   data: Poe2CalculationData,
   result: Poe2CalculationResult,
 ): Poe2Phase4LegalityState {
-  if (result.reservation.overReserved === true) return 'illegal';
+  if (result.reservation.overReserved === true || result.validity['reservation.used']?.status === 'illegal' ||
+      result.validity['reservation.remaining']?.status === 'illegal') return 'illegal';
   if (result.reservation.overReserved === null ||
       result.reservation.capacity.value === null || result.reservation.used.value === null ||
       result.reservation.remaining.value === null ||
@@ -273,19 +271,14 @@ function reservationLegality(
   if (result.reservation.groups.some(group => group.cost === null)) return 'unknown';
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
   const groups = records(build.poe2Skills);
-  const activeGroups = groups.filter(group => (group.weaponSet ?? 1) === activeSet);
-  const enabledGroups = activeGroups.filter(group => group.enabled !== false);
+  const activeGroups = groups.filter(group => skillGroupApplies(group, activeSet, data.skills));
+  const enabledGroups = activeGroups.filter(group => group.enabled !== false && skillGroupPersistent(group, data.skills));
   const gems = records(object(data.skills)?.gems);
   let unknown = false;
   for (const group of enabledGroups) {
     const skillId = typeof group.skillId === 'string' ? group.skillId : '';
     const gem = gems.find(row => row.id === skillId);
     if (!gem) { unknown = true; continue; }
-    const persistent = gem.gemType === 'spirit' || records(gem.skillDefinitions).some(definition =>
-      strings(definition.types).some(type => /^(?:Persistent|HasReservation|OngoingSkill)$/i.test(type)) ||
-      records(definition.statSets).some(set => records(set.levels).some(level =>
-        object(level.reservations)?.spirit !== undefined)));
-    if (!persistent) continue;
     const groupId = typeof group.groupId === 'string' ? group.groupId : String(groups.indexOf(group));
     if (!result.reservation.groups.some(row => row.skillId === skillId &&
       typeof group.level === 'number' && row.level >= group.level &&
@@ -297,6 +290,7 @@ function reservationLegality(
     if (state === 'illegal') return 'illegal';
     if (state !== 'verified') unknown = true;
   }
+  if (result.reservation.groups.length !== enabledGroups.length) unknown = true;
   return unknown ? 'unknown' : 'verified';
 }
 

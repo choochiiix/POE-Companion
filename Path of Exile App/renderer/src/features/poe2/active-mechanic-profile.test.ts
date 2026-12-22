@@ -22,6 +22,36 @@ test('identified pin effects remain hit-neutral', () => {
   assert.deepEqual(skillMechanicProfile(definition, set, level, 1, 'spell')?.hitReasons, []);
 });
 
+test('zero or missing display-only dummy values are ignored, while nonzero values remain unresolved', () => {
+  const level = { level: 1, statLines: [] };
+  const line = (value?: number) => ({ sourceIds: ['dummy_stat_display_nothing'],
+    ...(value === undefined ? {} : { valuesById: { dummy_stat_display_nothing: value } }) });
+  const set = { id: 'set', levels: [level], staticLines: [line()] };
+  const definition = { id: 'skill', types: ['Spell', 'Hit'], statSets: [set] };
+  assert.deepEqual(skillMechanicProfile(definition, set, level, 1, 'spell')?.hitReasons, []);
+  set.staticLines = [line(0)];
+  assert.deepEqual(skillMechanicProfile(definition, set, level, 1, 'spell')?.hitReasons, []);
+  set.staticLines = [line(1)];
+  assert.ok(skillMechanicProfile(definition, set, level, 1, 'spell')?.hitReasons.some(reason =>
+    reason.includes('dummy_stat_display_nothing')));
+});
+
+test('unshocked Lightning Conduit has one hit and no conditional extra bolts', () => {
+  const data = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  const gem = data.gems.find((entry: { name: string }) => entry.name === 'Lightning Conduit');
+  const definition = gem.skillDefinitions.find((entry: { id: string }) => entry.id === 'lightning_conduit');
+  const set = definition.statSets.find((entry: { id: string }) => entry.id === 'LightningConduitPlayer');
+  const level = set.levels.find((entry: { level: number }) => entry.level === 1);
+  const safe = skillMechanicProfile(definition, set, level, 1, 'spell', undefined,
+    gem.id, undefined, { noOtherTargets: true, supportCombat: { targetShocked: false } });
+  const unknown = skillMechanicProfile(definition, set, level, 1, 'spell', undefined, gem.id);
+  const multipleTargets = skillMechanicProfile(definition, set, level, 1, 'spell', undefined,
+    gem.id, undefined, { noOtherTargets: false, supportCombat: { targetShocked: false } });
+  assert.deepEqual(safe?.dpsReasons, []);
+  assert.ok((unknown?.dpsReasons.length ?? 0) > 0);
+  assert.ok((multipleTargets?.dpsReasons.length ?? 0) > 0);
+});
+
 test('a direct area spell permits hit-neutral shock chance alongside its radius and damage', () => {
   const level = { level: 1, statLines: [
     { sourceIds: ['spell_minimum_base_lightning_damage', 'spell_maximum_base_lightning_damage'] },

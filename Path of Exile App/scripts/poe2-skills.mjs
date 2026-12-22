@@ -35,6 +35,7 @@ for (const [, id, body] of lua('Gems').matchAll(/^\t\["([^"]+)"\] = \{([\s\S]*?)
 const requirements = new Map();
 const criticalChances = new Map();
 const additionalAttackTimes = new Map();
+const grenadeBaseMultipliers = new Map();
 for (const file of ['act_int', 'act_str', 'act_dex']) {
   for (const [, id, body] of lua(file).matchAll(/^skills\["([^"]+)"\] = \{([\s\S]*?)^\}/gm)) {
     const levels = body.match(/\n\tlevels = \{([\s\S]*?)\n\t\}/)?.[1] || '';
@@ -42,6 +43,10 @@ for (const file of ['act_int', 'act_str', 'act_dex']) {
       .map(([, level, value]) => [level, Number(value)])));
     criticalChances.set(id, Object.fromEntries([...levels.matchAll(/\[(\d+)\] = \{[^\n]*?critChance = ([\d.]+)/g)]
       .map(([, level, value]) => [level, Number(value)])));
+    if (body.includes('[SkillType.Grenade] = true') && !body.replace(levels, '').includes('baseMultiplier =')) {
+      grenadeBaseMultipliers.set(id, Object.fromEntries([...levels.matchAll(/^\s*\[(\d+)\] = \{([^\n]*)/gm)]
+        .map(([, level, row]) => [level, Number(row.match(/\bbaseMultiplier = ([\d.]+)/)?.[1] ?? 1) * 100])));
+    }
     additionalAttackTimes.set(id, Object.fromEntries([...levels.matchAll(/^\s*\[(\d+)\] = \{([^\n]*)/gm)]
       .map(([, level, row]) => [level, Number(row.match(/\badditionalAttackTime = ([\d.]+)/)?.[1] ?? 0)])));
   }
@@ -66,11 +71,16 @@ function statLines(record) {
   const lines = [];
   for (const [id, text] of Object.entries(record?.stat_text ?? {})) {
     if (typeof text !== 'string' || !text.trim()) continue;
-    const values = (record.stats ?? []).filter(row => row && typeof row.id === 'string' && id.split('\n').includes(row.id))
-      .map(row => row.value).filter(value => typeof value === 'number');
+    const sourceIds = id.split('\n');
+    const sourceStats = (record.stats ?? []).filter(row => row && typeof row.id === 'string' &&
+      sourceIds.includes(row.id) && typeof row.value === 'number');
+    const values = Object.fromEntries(sourceStats.map(row => [row.id, row.value]));
+    // Keep the historical compound-key value alongside the exact individual
+    // coefficients so existing captured and imported source consumers remain readable.
+    if (sourceIds.length > 1 && sourceStats.length) values[id] = sourceStats[0].value;
     const readableText = readable(text);
     const damage = readableText.match(/(?:deals?\s+)?([\d,.]+)\s+to\s+([\d,.]+)\s+(physical|fire|cold|lightning|chaos) damage/i);
-    lines.push({ text: readableText, ...(values.length ? { valuesById: { [id]: values[0] } } : {}), ...(damage ? { values: [Number(damage[1].replaceAll(',', '')), Number(damage[2].replaceAll(',', ''))] } : {}), sourceIds: id.split('\n') });
+    lines.push({ text: readableText, ...(sourceStats.length ? { valuesById: values } : {}), ...(damage ? { values: [Number(damage[1].replaceAll(',', '')), Number(damage[2].replaceAll(',', ''))] } : {}), sourceIds });
   }
   return lines;
 }
@@ -100,9 +110,15 @@ function normalizeSkill(id) {
           requiredLevel: requirements.get(id)?.[level],
           // RePoE stores static critical chance in hundredths of a percent.
           baseCritChance: statSetCriticalChance(set, primarySet, level, criticalChances.get(id)?.[level]),
-          damageMultiplier: setLevel.damage_multiplier ?? set.static?.damage_multiplier,
+          damageMultiplier: setLevel.damage_multiplier ?? set.static?.damage_multiplier ??
+            (set === primarySet ? grenadeBaseMultipliers.get(id)?.[level] : undefined) ??
+            (id === 'TempestFlurryPlayer' && set.id === 'TempestFlurryPlayerThirdStrike'
+              ? primarySet?.per_level?.[level]?.damage_multiplier ?? primarySet?.static?.damage_multiplier : undefined),
           attackSpeedModifier: skillLevel.attack_speed_multiplier ?? row.static?.attack_speed_multiplier,
           additionalAttackTime: additionalAttackTimes.get(id)?.[level],
+          cooldownMs: skillLevel.cooldown ?? row.static?.cooldown,
+          storedUses: skillLevel.stored_uses ?? row.static?.stored_uses,
+          cooldownBypassType: skillLevel.cooldown_bypass_type ?? row.static?.cooldown_bypass_type,
           reservations: skillLevel.reservations ?? row.static?.reservations,
           costs: Object.fromEntries(Object.entries(skillLevel.costs ?? {}).filter(([, value]) => typeof value === 'number')),
           statLines: statLines(setLevel),
@@ -255,7 +271,7 @@ const provenance = {
   sourceCommit, sourceVersion, patch, snapshotVersion, retrievedAt: '2026-12-14',
   attribution: 'Path of Exile game data and artwork are owned by Grinding Gear Games; RePoE is an unofficial export. Not affiliated with or endorsed by GGG.',
   generator: 'scripts/poe2-skills.mjs',
-  normalization: ['Keep only gems and gem bases marked released; exclude DNT and unused names. Active/spirit gems also need at least one granted skill definition; every remaining support is discoverable.', 'Preserve grant IDs, exact type arrays and postfix support eligibility rules.', 'Convert source stat_text, per-level costs, explicit spell damage ranges, and static quality stat rows into readable stat sets.', 'Preserve paired off-hand base physical ranges and shield interval coefficients by matching static stat indexes to per-level values.', 'Map source DDS references or base visual_identity DDS references only to matching local WebP artwork; missing art remains null.'],
+  normalization: ['Keep only gems and gem bases marked released; exclude DNT and unused names. Active/spirit gems also need at least one granted skill definition; every remaining support is discoverable.', 'Preserve grant IDs, exact type arrays and postfix support eligibility rules.', 'Convert source stat_text, per-level costs, explicit spell damage ranges, and static quality stat rows into readable stat sets.', 'Preserve each numeric compound stat coefficient under its exact source identity, also retaining the legacy compound key.', 'Preserve paired off-hand base physical ranges and shield interval coefficients by matching static stat indexes to per-level values.', 'Map source DDS references or base visual_identity DDS references only to matching local WebP artwork; missing art remains null.'],
   inputs: provenanceInputs,
   outputs: [
     { path: 'renderer/public/poe2/skills/data.json', sha256: outputHash, gemCount: normalized.length, counts, artwork: snapshot.artwork },

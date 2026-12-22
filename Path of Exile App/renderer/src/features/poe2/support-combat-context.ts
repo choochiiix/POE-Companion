@@ -6,6 +6,29 @@ export interface SupportCombatContext {
   enemyBleeding?: boolean;
   playerOnLowLife?: boolean;
   enemyOnLowLife?: boolean;
+  targetOnFullLife?: boolean;
+  targetHasBloodLoss?: boolean;
+  targetParried?: boolean;
+  targetShocked?: boolean;
+  targetWithered?: boolean;
+  targetChilled?: boolean;
+  targetFrozen?: boolean;
+  hasAnyCharge?: boolean;
+  secondsSinceLastSupportedCritical?: number;
+  comboBeforeUse?: number;
+  oneGrenadeHit?: boolean;
+  completeStrikeCombo?: boolean;
+  bothRollingSlamImpacts?: boolean;
+  rollingSlamSecondHeavyStunned?: boolean;
+  playerOutsideGrenadeBlast?: boolean;
+  boneBlastOneRuneHit?: boolean;
+  bothDelayedArrowHits?: boolean;
+  sparkSingleHit?: boolean;
+  heat?: number;
+  targetArmourFullyBroken?: boolean;
+  distinctSpellsCastInPast8Seconds?: number;
+  secondsSinceDodgeOrTravel?: number;
+  distinctCooldownSkillsInPast8Seconds?: number;
   projectileAttackHitPast8s?: boolean;
   projectileAttackHitRecently?: boolean;
   meleeHitPast8s?: boolean;
@@ -43,6 +66,23 @@ export const supportContextConditions = [
   ['enemyBleeding', 'Enemy bleeding'],
   ['playerOnLowLife', 'Player on Low Life'],
   ['enemyOnLowLife', 'Enemy on Low Life'],
+  ['targetOnFullLife', 'Target on Full Life'],
+  ['targetHasBloodLoss', 'Target has Blood Loss before each strike'],
+  ['targetParried', 'Target is Parried before each strike'],
+  ['targetShocked', 'Target is Shocked before each strike'],
+  ['targetWithered', 'Target is Withered before each hit'],
+  ['targetChilled', 'Target is Chilled before each hit'],
+  ['targetFrozen', 'Target is Frozen before each hit'],
+  ['hasAnyCharge', 'Player has any Charge'],
+  ['bothRollingSlamImpacts', 'Both Rolling Slam impacts hit the target'],
+  ['rollingSlamSecondHeavyStunned', 'Target is Heavy Stunned before second Rolling Slam impact'],
+  ['completeStrikeCombo', 'Repeat the complete strike combo on the same target'],
+  ['oneGrenadeHit', 'Only the initial grenade explosion hits the target per use'],
+  ['playerOutsideGrenadeBlast', 'Player is outside the grenade blast area'],
+  ['boneBlastOneRuneHit', 'One Bone Blast rune hits the target on each cast'],
+  ['bothDelayedArrowHits', 'Both the arrow and its delayed impact hit the same target on each use'],
+  ['sparkSingleHit', 'Exactly one Spark projectile from each cast hits the target'],
+  ['targetArmourFullyBroken', 'Target Armour fully broken before each hit'],
   ['projectileAttackHitPast8s', 'Projectile Attack Hit in the past 8 seconds'],
   ['projectileAttackHitRecently', 'Projectile Attack Hit Recently'],
   ['meleeHitPast8s', 'Melee Hit in the past 8 seconds'],
@@ -72,7 +112,7 @@ export function normalizeSupportCombatContext(value: unknown): SupportCombatCont
     context.stunBuildup = row.stunBuildup;
   if (typeof row.elementalAilmentCount === 'number' && Number.isSafeInteger(row.elementalAilmentCount) && row.elementalAilmentCount >= 0)
     context.elementalAilmentCount = row.elementalAilmentCount;
-  for (const key of ['priorChains', 'priorPierces', 'enemyPoisonStacks', 'stationaryMs'] as const) {
+  for (const key of ['priorChains', 'priorPierces', 'enemyPoisonStacks', 'stationaryMs', 'distinctCooldownSkillsInPast8Seconds', 'distinctSpellsCastInPast8Seconds', 'secondsSinceDodgeOrTravel', 'secondsSinceLastSupportedCritical', 'comboBeforeUse', 'heat'] as const) {
     const value = row[key];
     if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) context[key] = value;
   }

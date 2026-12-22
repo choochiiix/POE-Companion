@@ -1,3 +1,14 @@
+import { resolveConditionalSupportState } from '../renderer/src/features/poe2/phase33-conditional-support-state.ts';
+import { resolveAdditionalActiveQuality, resolveAdditionalReservationQuality } from '../renderer/src/features/poe2/phase33-additional-quality.ts';
+import { resolveFullLifeSupportAlwaysHit } from '../renderer/src/features/poe2/phase33-full-life-accuracy.ts';
+import { resolveExciseLine } from '../renderer/src/features/poe2/phase33-excise-support.ts';
+import { resolveConstellationSupport } from '../renderer/src/features/poe2/phase33-constellation-support.ts';
+import { resolvePoisonCountSupportDamage, resolveStationarySupportDamage } from '../renderer/src/features/poe2/phase33-poison-count-support.ts';
+import { resolveConditionalSupportGain } from '../renderer/src/features/poe2/phase33-conditional-gain.ts';
+import { resolveAilmentCountDamage } from '../renderer/src/features/poe2/phase33-ailment-count-damage.ts';
+import { resolveProjectileEventSupport } from '../renderer/src/features/poe2/phase33-projectile-event-support.ts';
+import { resolveCorpseConditionalDamage, isProfanityCorpseConsumption } from '../renderer/src/features/poe2/phase33-corpse-conditional-damage.ts';
+import { isReviewedSupportNonHitClause } from '../renderer/src/features/poe2/phase33-support-non-hit-clauses.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { qualityOutsideHitAndReservation } from '../renderer/src/features/poe2/calculations-adapter.ts';
 import { resolveSupportEffect } from '../renderer/src/features/poe2/support-effects.ts';
@@ -5,7 +16,7 @@ import { isNonHitSupportEffect, resolveSupportDamageEffect, resolveSupportGainEf
 import { resolveQualityHitEffect, resolveQualityReservationEfficiency, resolveSupportedGemLevelBonus,
   resolveSupportedGemQualityBonus } from '../renderer/src/features/poe2/support-quality-effects.ts';
 import { activeSpellDamage } from '../renderer/src/features/poe2/active-spell-damage.ts';
-import { independentActiveHitEffects } from '../renderer/src/features/poe2/active-mechanic-profile.ts';
+import { independentActiveHitEffects, skillMechanicProfile } from '../renderer/src/features/poe2/active-mechanic-profile.ts';
 import { selectedIntrinsicPhysicalConversion } from '../renderer/src/features/poe2/attack-profile.ts';
 import { createFamilyInventory } from './poe2-phase33-evidence.mjs';
 import { isActiveQualityHitNeutral, resolveActiveQualityGainAs } from '../renderer/src/features/poe2/phase33-active-quality-rules.ts';
@@ -24,6 +35,9 @@ import { resolveBallisticsLine } from '../renderer/src/features/poe2/phase33-sup
 import { isPostHitRageLoss } from '../renderer/src/features/poe2/phase33-resource-effects.ts';
 import { resolveConditionalHitSupport } from '../renderer/src/features/poe2/phase33-conditional-hit-support.ts';
 import { activeMeleeDisposition } from './poe2-phase33-active-dispositions.mjs';
+import { classifySourceNoop } from './poe2-phase33-source-dispositions.mjs';
+import { isDeferredSupportChildDefinition } from '../renderer/src/features/poe2/phase33-support-child-actor.ts';
+import { legalSkillScenarios } from './poe2-phase33-legal-contexts.mjs';
 
 if (process.argv.includes('--write-worklist') || process.argv.includes('--check-worklist'))
   process.argv.push('--worklist-summary');
@@ -35,6 +49,22 @@ const components = [];
 const families = createFamilyInventory();
 const worklist = new Map();
 const compactWorklist = new Map();
+const reviewedDeliveryIds = {
+  bone_blast: ['base_skill_effect_duration'],
+  blade_conduit: ['base_skill_effect_duration', 'display_skill_hits_with_both_weapons_when_dual_wielding'],
+  his_foul_emergence: ['base_skill_effect_duration'],
+  phantasmal_arrow: ['base_skill_effect_duration', 'active_skill_ignite_proliferation_radius'],
+  stormcaller_arrow: ['base_skill_effect_duration', 'active_skill_shock_as_though_damage_+%_final'],
+  spark: ['base_skill_effect_duration', 'base_number_of_projectiles', 'spark_min_time_between_target_clearing_ms'],
+};
+function reviewedDelivery(gem, definition, set, level, line, kind) {
+  if (gem.gemType !== 'active' || line.sourceIds?.length !== 1 ||
+      !reviewedDeliveryIds[definition.id]?.includes(line.sourceIds[0])) return false;
+  const scenario = legalSkillScenarios(gem, definition, set)[0];
+  const profile = skillMechanicProfile(definition, set, level, level.level, kind, true, gem.id, false,
+    { ...scenario, skillQuality: 0 });
+  return profile && !profile.hitReasons.length && !profile.dpsReasons.length;
+}
 function objectiveCandidates(ids = []) {
   const result = new Set();
   for (const id of ids) {
@@ -97,8 +127,13 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
         ]) {
           for (const [index, line] of (lines ?? []).entries()) {
             const ids = line.sourceIds ?? [];
-            let disposition = 'unreviewed';
-            if (!ids.length) disposition = 'missing-source-identity';
+            let disposition = classifySourceNoop(line) ?? 'unreviewed';
+            if (disposition === 'source-noop') { /* exact pinned display sentinel */ }
+            else if (!ids.length) disposition = 'missing-source-identity';
+            else if (gem.gemType === 'support' && isDeferredSupportChildDefinition(definition))
+              disposition = 'deferred-support-child-actor';
+            else if ((section === 'static' || section === 'level') && reviewedDelivery(gem, definition, set, level, line, kind))
+              disposition = 'supported-delivery-context';
             else if (conversion && (section === 'static' || section === 'level') && ids.length === 1 &&
                 ids[0] === `active_skill_base_physical_damage_%_to_convert_to_${conversion.destination}`)
               disposition = 'supported-attack-conversion-context';
@@ -111,7 +146,16 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
             else if ((section === 'static' || section === 'level') &&
                 activeMeleeDisposition(gem, definition, set, level, line))
               disposition = activeMeleeDisposition(gem, definition, set, level, line);
-            else if (section === 'alternate-quality') disposition = 'alternate-quality-unresolved';
+            else if (section === 'alternate-quality') {
+              const types = definition.types ?? [];
+              const persistent = types.some(type => ['Persistent','HasReservation','OngoingSkill','ReserveInAllSets'].includes(type));
+              if (persistent && resolveAdditionalReservationQuality([line], 10).unresolved === 0)
+                disposition = 'supported-alternate-reservation-quality-context';
+              else if (gem.gemType === 'active' && types.includes('Hit') && !persistent &&
+                  resolveAdditionalActiveQuality([line], 10).unresolved === 0)
+                disposition = 'supported-alternate-hit-quality-context';
+              else disposition = 'alternate-quality-unresolved';
+            }
             else if (section === 'quality' && resolveQualityReservationEfficiency(line, 10) !== undefined)
               disposition = 'supported-reservation-quality-context';
             else if (section === 'quality' && gem.gemType === 'active' && resolveQualityHitEffect(line, 10))
@@ -133,7 +177,25 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
                 atMaximumRage: false, rage: 50, consumedPowerCharge: true, usedManaFlaskInPast8Seconds: true,
                 projectileAttackHitPast8s: true, projectileAttackHitRecently: true,
                 meleeHitPast8s: true, meleeHitRecently: true, enemyIsolated: true };
-              const conditional = resolveExtraSupportDamage(line, gem.id, ['Attack','Hit','Melee'], combat) ??
+              const playerTypes = ['Attack','Hit','Melee'];
+              const projectileTypes = ['Attack','Hit','Projectile','ProjectilesFromUser'];
+              const excise = resolveExciseLine(line, gem.id);
+              const constellation = resolveConstellationSupport(line, gem.id, {
+                playerHit: true, nonInstantCooldownSkill: true, distinctCooldownSkillsInPast8Seconds: 3 });
+              const extraContext = { ...combat, enemyPoisonStacks: 3, stationaryMs: 2500, corpsesConsumedOnUse: 1 };
+              const supportState = [playerTypes, projectileTypes, ['Spell','Hit','Projectile']].map(types =>
+                resolveConditionalSupportState(line, gem.id, types, { ...extraContext, targetFrozen: true,
+                  targetArmourFullyBroken: true, distinctSpellsCastInPast8Seconds: 3, secondsSinceDodgeOrTravel: 5, secondsSinceLastSupportedCritical: 5, hasAnyCharge: true, comboBeforeUse: 10 }))
+                .find(effect => effect !== undefined);
+              const conditional = resolvePoisonCountSupportDamage(line, gem.id, 3, true) ??
+                resolveStationarySupportDamage(line, gem.id, 2500, true) ??
+                resolveConditionalSupportGain(line, gem.id, playerTypes, extraContext) ??
+                resolveConditionalSupportGain(line, gem.id, projectileTypes, extraContext) ??
+                resolveAilmentCountDamage(line, gem.id, playerTypes, { enemyElementalAilmentCount: 1 }) ??
+                resolveProjectileEventSupport(line, gem.id, projectileTypes, { priorChains: 1, priorPierces: 1, forked: true }) ??
+                resolveCorpseConditionalDamage(line, gem.id, playerTypes, extraContext) ??
+                resolveCorpseConditionalDamage(line, gem.id, ['Spell','Hit'], extraContext) ??
+                resolveExtraSupportDamage(line, gem.id, ['Attack','Hit','Melee'], combat) ??
                 resolveConditionalDeliveryDamage(line, gem.id, ['Attack','Hit','Melee'], combat) ??
                 resolveConditionalDeliveryDamage(line, gem.id, ['Attack','Hit','Projectile'], combat) ??
                 resolveBlindedSupportCritical(line, gem.id, ['Attack','Hit'], true) ??
@@ -153,7 +215,15 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
               disposition = resolveSupportedGemLevelBonus(line) !== undefined || resolveSupportedGemQualityBonus(line) !== undefined ||
                 resolveTypedSupportedGemLevel(line, ['Fire', 'Cold', 'Lightning', 'Physical', 'Chaos', 'Minion']) !== undefined
                 ? 'supported-gem-bonus-context' : isPostHitRageLoss(line) ? 'supported-hit-context-dps-unresolved'
-                : isNonHitSupportEffect(line) || isRetaliateStunOnly(line) ? 'outside-hit-magnitude'
+                : supportState?.dpsReason ? 'supported-hit-context-dps-unresolved'
+                : supportState ? 'supported-support-context'
+                : excise?.kind === 'cooldown' || constellation && constellation.kind !== 'hit' ||
+                    isProfanityCorpseConsumption(line) ? 'supported-hit-context-dps-unresolved'
+                : excise?.kind === 'modifier' || constellation?.kind === 'hit' ||
+                    resolveFullLifeSupportAlwaysHit(line, playerTypes, true) !== undefined ? 'supported-support-context'
+                : isNonHitSupportEffect(line) || isRetaliateStunOnly(line) ||
+                    isReviewedSupportNonHitClause(line, playerTypes) || isReviewedSupportNonHitClause(line, projectileTypes)
+                    ? 'outside-hit-magnitude'
                 : gain && (gain.kind === 'gain' || gain.type !== 'physical') ? 'supported-gain-or-penetration-context'
                 : mapped !== undefined || (gem.name === 'Ballistics' && resolveBallisticsLine(line, gem.id) !== undefined)
                   ? 'supported-support-context' : 'unreviewed-support';

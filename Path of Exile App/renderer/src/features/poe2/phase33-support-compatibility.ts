@@ -40,6 +40,18 @@ const ordinaryAddedTypes = new Set([
 /** Source-reviewed additions whose group-wide exclusions are checked below.
  * SupportedBy markers may already have been removed by the group resolver. */
 export function isReviewedSupportTypeAddition(grantId: unknown, additions: readonly unknown[]): boolean {
+  if (['SupportComboFinisherPlayer','SupportComboFinisherPlayerTwo','SupportCulminationPlayer','SupportCulminationPlayerTwo'].includes(String(grantId)))
+    return additions.includes('ComboStacking') && additions.includes('HasUsageCondition') &&
+      additions.every(type => ['ComboStacking','HasUsageCondition','SupportedByComboFinisher','SupportedByComboMastery'].includes(String(type)));
+  if (grantId === 'SupportRageforgedPlayer' || grantId === 'SupportRageforgedPlayerTwo')
+    return additions.length === 1 && additions[0] === 'ConsumesRage';
+  if (grantId === 'SupportChargeInhibitionPlayer') return additions.length === 1 && additions[0] === 'CannotConsumeCharges';
+  if (grantId === 'SupportBitingFrostPlayer' || grantId === 'SupportBitingFrostPlayerTwo')
+    return additions.includes('SkillConsumesFreeze') && additions.every(type => type === 'SkillConsumesFreeze' || type === 'SupportedByBitingFrost');
+  if (grantId === 'SupportExploitWeaknessPlayer')
+    return additions.includes('ConsumesFullyBrokenArmour') && additions.every(type => type === 'ConsumesFullyBrokenArmour' || type === 'SupportedByExploitWeakness');
+  if (grantId === 'SupportExcisePlayer') return additions.includes('Cooldown') &&
+    additions.every(type => type === 'Cooldown' || type === 'SupportedByExcise');
   if (grantId === 'SupportImmolatePlayer') return additions.length === 1 && additions[0] === 'Duration';
   if (grantId === 'SupportDauntlessPlayer') return (
     (additions.length === 1 && additions[0] === 'HasUsageCondition') ||

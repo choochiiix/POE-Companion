@@ -5,6 +5,7 @@ import { verifyExternalManaCostEffects } from './external-mana-cost.ts';
 import { resolveSelectedUpfrontManaCost, type ManaCostSupportSelection } from './selected-mana-cost.ts';
 import type { SkillGem } from './skills-types.ts';
 import { normalizeSupportCombatContext, type Phase33EvaluationContext } from './support-combat-context.ts';
+import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 
 type Row = Record<string, unknown>;
 const row = (v: unknown): Row | undefined =>
@@ -26,10 +27,8 @@ export function buildSelectedManaCost(
     source.id === 'skill:' + input.skill!.id &&
     source.unsupported?.some(effect => /skill level|gem level|quality effects/i.test(effect)));
   if (unresolvedLevel) return undefined;
-  const groups = rows(b.poe2Skills).filter(g => g.selected === true &&
-    (g.weaponSet === undefined || g.weaponSet === (input.weaponSet ?? 1)));
-  if (groups.length !== 1 || groups[0]!.enabled === false) return undefined;
-  const group = groups[0]!;
+  const group = resolveSelectedSkillGroup(b.poe2Skills, input.weaponSet ?? 1);
+  if (!group) return undefined;
   if (group.skillId !== input.skill.id) return undefined;
   const skillData = row(catalog.skills);
   const gems = rows(skillData?.gems);

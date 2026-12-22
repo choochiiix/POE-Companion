@@ -8,6 +8,8 @@ const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.jso
 const catalog = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
 const armour = catalog.gems.find((gem: { name: string }) => gem.name === 'Armour Breaker');
 const arc = catalog.gems.find((gem: { name: string }) => gem.name === 'Arc');
+const fireball = catalog.gems.find((gem: { name: string }) => gem.name === 'Fireball');
+const castOnElementalAilment = catalog.gems.find((gem: { name: string }) => gem.name === 'Cast on Elemental Ailment');
 const characters = { game: 'poe2', classes: [{
   name: 'Mercenary', ascendancies: [], baseStats: { life: 16, mana: 30, strength: 7, dexterity: 12, intelligence: 7 },
 }] };
@@ -19,7 +21,8 @@ const group = { skillId: armour.id, level: 1, quality: 20, selected: true, suppo
 
 function adapt(gem: typeof armour, groups: unknown[], state = treeState) {
   return adaptPoe2Build({ className: 'Mercenary', ascendancy: 'Gemling Legionnaire', level: 10,
-    tree: state, weaponSets, poe2Skills: groups }, { tree, characters, skills: { gems: [gem, arc] } });
+    tree: state, weaponSets, poe2Skills: groups }, { tree, characters,
+      skills: { gems: [gem, arc, fireball, castOnElementalAilment] } });
 }
 
 test('allocated Advanced Thaumaturgy adds mapped quality to the selected hit', () => {
@@ -34,9 +37,11 @@ test('allocated Advanced Thaumaturgy adds mapped quality to the selected hit', (
   assert.ok(Math.abs(hit / plainHit - 1.2) < 0.01);
 });
 
-test('additional quality remains unresolved for other socketed skills or unmapped lines', () => {
+test('additional quality follows the selected socketed skill and gates unmapped lines', () => {
+  const multi = adapt(armour, [group, { skillId: arc.id, quality: 20, level: 1, selected: false }]);
+  assert.equal(multi.sources.find(source => source.id === 'passive:14429'), undefined);
+  assert.ok(multi.sources.find(source => source.id === 'quality:' + armour.id)?.modifiers.some(mod => mod.value === 20));
   for (const groups of [
-    [group, { skillId: arc.id, quality: 20, level: 1, selected: false }],
     [{ ...group, supports: ['unverified'] }],
     [{ ...group, skillId: arc.id }],
   ]) {
@@ -46,6 +51,26 @@ test('additional quality remains unresolved for other socketed skills or unmappe
   const inactive = adapt(armour, [group], { ...treeState, nodeWeaponSets: { '14429': [2] } } as typeof treeState);
   assert.equal(inactive.sources.find(source => source.id === 'passive:14429'), undefined);
   assert.equal(inactive.sources.find(source => source.id === 'quality:' + armour.id)?.modifiers.length ?? 0, 0);
+});
+
+test('Advanced Thaumaturgy follows each selected socketed group and reservation quality', () => {
+  const groups = [
+    { ...group, groupId: 'armour-breaker', selected: true },
+    { skillId: fireball.id, groupId: 'fireball', level: 1, quality: 20, selected: false, supports: [] },
+    { skillId: castOnElementalAilment.id, groupId: 'cast-on-elemental-ailment',
+      skillDefinitionId: castOnElementalAilment.skillDefinitions[0].id,
+      statSetId: castOnElementalAilment.skillDefinitions[0].statSets[0].id,
+      level: 1, quality: 20, weaponSet: 1, selected: false, enabled: true, supports: [] },
+  ];
+  const input = adapt(armour, groups);
+  assert.ok(input.sources.find(source => source.id === 'quality:' + armour.id)?.modifiers
+    .some(modifier => modifier.value > 0));
+  assert.equal(input.sources.find(source => source.id === 'quality:' + fireball.id), undefined,
+    'unselected socketed skill does not receive hit quality modifiers');
+  const reservation = input.reservationGroups?.find(group => group.skillId === castOnElementalAilment.id);
+  assert.ok(reservation, 'reservation group remains present alongside another selected socketed group');
+  assert.equal(reservation.reservationEfficiency, 40,
+    '20 quality points scale the pinned 2% reservation efficiency per point');
 });
 
 test('same source MORE quality stats combine additively before multiplication', () => {

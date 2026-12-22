@@ -133,6 +133,7 @@ for (const metric of ['armour', 'dexterity', 'average damage']) {
 const dependencyTest = run('--test', [
   'calculation-engine/test/poe2-calculation.test.ts', 'calculation-engine/test/poe2-eligibility.test.ts',
   'renderer/src/features/poe2/build-legality.test.ts', 'renderer/src/features/poe2/evaluation.test.ts',
+  'renderer/src/features/poe2/phase33-weapon-set-regression.test.ts',
   'scripts/test-poe2-phase33-evidence.mjs',
 ]);
 const consumerTest = run('--test', ['renderer/src/features/poe2/evaluation.test.ts']);

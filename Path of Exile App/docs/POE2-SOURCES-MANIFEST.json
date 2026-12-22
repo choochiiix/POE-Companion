@@ -3,26 +3,26 @@
   "game": "poe2",
   "patch": "1.0.0 Hotfix 9",
   "snapshotVersion": "poe2-1.0.0-hotfix9",
-  "generatedAt": "2026-12-15T22:25:15.557Z",
+  "generatedAt": "2026-12-21T18:41:57.741Z",
   "generatedBy": {
     "path": "scripts/poe2-manifest.mjs",
     "version": "1.0.0",
-    "sha256": "f5a4dee5a92cb911ae4a395d2156ed2e1c6bdd784dd4972d787f87871c31775a"
+    "sha256": "e1f99fa55b084f1030f6c9e56f3ccc39c5c653568333f6ce0634947af961e7bf"
   },
   "hashAlgorithm": "SHA-256",
   "roots": [
     {
       "path": "data-sources/poe2",
       "exists": true,
-      "fileCount": 1136,
-      "totalBytes": 105067356,
+      "fileCount": 1137,
+      "totalBytes": 105074191,
       "skipped": []
     },
     {
       "path": "renderer/public/poe2",
       "exists": true,
       "fileCount": 2255,
-      "totalBytes": 98797166,
+      "totalBytes": 100190446,
       "skipped": []
     }
   ],
@@ -979,13 +979,13 @@
     },
     {
       "path": "data-sources/poe2/items/pob2-provenance.json",
-      "sizeBytes": 14551,
-      "sha256": "984080fa43a35dfc2f12374a6dd6f7e8d583abea4fb2844b8ac269a7f925ac31"
+      "sizeBytes": 14957,
+      "sha256": "7a1972c7aea8b9b7c16036daec1d144ee514e41c2dc53f644de71d8f1f7dcb93"
     },
     {
       "path": "data-sources/poe2/items/provenance.json",
-      "sizeBytes": 8974,
-      "sha256": "8668a2890d7d4b01f2c694b69c7d5d4f2bb6020c6a50aaa596edec44a2930f3d"
+      "sizeBytes": 9123,
+      "sha256": "7edb3e737aa539ee07474a2643f1d06f38669454759227830c5f791073da3d5e"
     },
     {
       "path": "data-sources/poe2/items/raw/augments.json",
@@ -1021,6 +1021,11 @@
       "path": "data-sources/poe2/items/raw/pob2/LICENSE.md",
       "sizeBytes": 66619,
       "sha256": "b61f62cf2b8e301ef2a4a3c5f7de9460fea53327edf9f260b7c746502fc6bf97"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/pob2/src/Data/Bases/sceptre.lua",
+      "sizeBytes": 6013,
+      "sha256": "dd16f8ceed5cc0b7eaa164caeef5c2298dee1d6ddecc4da769c0e16b88ed0340"
     },
     {
       "path": "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/Generated.lua",
@@ -5424,8 +5429,8 @@
     },
     {
       "path": "data-sources/poe2/skills/provenance.json",
-      "sizeBytes": 41122,
-      "sha256": "02f92f9d36036cc58892e73de4b955ba910ec7ff4c9cbdc558ea1194ccf39bae"
+      "sizeBytes": 41389,
+      "sha256": "cbad5a7b44e9dddde3c062262c3c750f461aa6a16fa5d0e1d6afb437cfa4d573"
     },
     {
       "path": "data-sources/poe2/skills/raw/exported-version.txt",
@@ -12604,8 +12609,8 @@
     },
     {
       "path": "renderer/public/poe2/items/items.json",
-      "sizeBytes": 51156101,
-      "sha256": "b5334162363c6465ef1ff6d6dee9abf11ddf9b4e0c4d9bee01b561911bbfa36a"
+      "sizeBytes": 51207031,
+      "sha256": "0c52966005861b450aa9e3d5675f0548a8f31b694610daef7e952e7d48f353f9"
     },
     {
       "path": "renderer/public/poe2/skills/assets/Art/2DArt/BuffIcons/4k/consecrated.webp",
@@ -16764,8 +16769,8 @@
     },
     {
       "path": "renderer/public/poe2/skills/data.json",
-      "sizeBytes": 11955526,
-      "sha256": "c16ceffcdb883328f72cb6230759c5e15181bf6963c1a1ba0ed7e1623d3898ed"
+      "sizeBytes": 13297876,
+      "sha256": "7b750d7f1a5efdda83603ff0be8def4341e44af897d54d08ebc1f4ad11d11799"
     },
     {
       "path": "renderer/public/poe2/theory/index.json",
@@ -17741,6 +17746,7 @@
       "revision": "3d6df1a6600976d50131baa5698e606f31e51db5",
       "sourceVersion": "v0.26.0",
       "inputs": [
+        "data-sources/poe2/items/raw/pob2/src/Data/Bases/sceptre.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/Generated.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/New.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/race.lua",
@@ -17794,6 +17800,7 @@
         "data-sources/poe2/items/raw/tag_details.json",
         "data-sources/poe2/items/raw/stat_translations/advanced_mod_stat_descriptions.json",
         "data-sources/poe2/items/pob2-provenance.json",
+        "data-sources/poe2/items/raw/pob2/src/Data/Bases/sceptre.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/Generated.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/New.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/race.lua",
@@ -20533,6 +20540,8 @@
         "Keep only gems and gem bases marked released; exclude DNT and unused names. Active/spirit gems also need at least one granted skill definition; every remaining support is discoverable.",
         "Preserve grant IDs, exact type arrays and postfix support eligibility rules.",
         "Convert source stat_text, per-level costs, explicit spell damage ranges, and static quality stat rows into readable stat sets.",
+        "Preserve each numeric compound stat coefficient under its exact source identity, also retaining the legacy compound key.",
+        "Preserve paired off-hand base physical ranges and shield interval coefficients by matching static stat indexes to per-level values.",
         "Map source DDS references or base visual_identity DDS references only to matching local WebP artwork; missing art remains null."
       ],
       "unresolved": {
@@ -21485,8 +21494,8 @@
     }
   ],
   "coverage": {
-    "fileCount": 3391,
-    "totalBytes": 203864522,
+    "fileCount": 3392,
+    "totalBytes": 205264637,
     "unmappedFiles": [],
     "missingInputs": [],
     "missingOutputs": [],

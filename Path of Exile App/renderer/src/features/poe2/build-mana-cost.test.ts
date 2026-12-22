@@ -23,6 +23,20 @@ test('selected catalog skill and compatible support assemble exact level cost', 
   assert.equal(result.base, 9);
   assert.equal(result.moreGenericCost, 0.7);
 });
+
+test('legacy selected groups default to weapon set one when resolving Mana cost', () => {
+  const legacy = build.poe2Skills[0]!;
+  const fireball = gem('Fireball');
+  const selected = { ...legacy, weaponSet: 2, skillId: fireball.id, supports: [], supportMetadata: {} };
+  const secondDefinition = fireball.skillDefinitions[0];
+  const second = { ...input, weaponSet: 2 as const, skill: { ...input.skill!, id: fireball.id,
+    mechanicProfile: { ...input.skill!.mechanicProfile!, definitionId: secondDefinition.id,
+      statSetId: secondDefinition.statSets[0].id } } };
+  const both = { ...build, poe2Skills: [legacy, selected] };
+  assert.equal(buildSelectedManaCost(both, { skills }, input)?.moreGenericCost, 0.7);
+  assert.ok(buildSelectedManaCost(both, { skills }, second));
+  assert.equal(buildSelectedManaCost({ ...both, poe2Skills: [legacy] }, { skills }, second), undefined);
+});
 test('ambiguous groups, missing metadata, duplicate and incompatible supports fail closed', () => {
   const group = build.poe2Skills[0]!;
   const run = (groups: unknown[]) => buildSelectedManaCost({ ...build, poe2Skills: groups }, { skills }, input);

@@ -10,7 +10,7 @@ export function skillInfusionOptions(gem: SkillGem): Array<'none' | 'fire' | 'co
   if (gem.skillDefinitions.some(definition => definition.id === 'projectile_arc')) return ['none', 'lightning'];
   if (gem.skillDefinitions.some(definition => definition.id === 'fireball')) return ['none', 'fire'];
   if (gem.skillDefinitions.some(definition => definition.id === 'comet')) return ['none', 'fire'];
-  if (gem.skillDefinitions.some(definition => definition.id === 'ice_nova')) return ['none', 'cold'];
+  if (gem.skillDefinitions.some(definition => ['ice_nova', 'frost_darts', 'spark'].includes(definition.id))) return ['none', 'cold'];
   return [];
 }
 
@@ -33,8 +33,7 @@ export function hasFrenzyChargeOption(gem: SkillGem): boolean {
 }
 
 export function hasFlickerStrikeChargeOption(gem: SkillGem): boolean {
-  return gem.id === 'Metadata/Items/Gems/SkillGemFlickerStrike' &&
-    gem.skillDefinitions.some(definition => definition.id === 'flicker_strike');
+  return gem.skillDefinitions.some(definition => definition.id === 'flicker_strike' || definition.id === 'falling_thunder');
 }
 
 export function hasSalvoSealOption(gem: SkillGem): boolean {
@@ -44,6 +43,7 @@ export function hasSalvoSealOption(gem: SkillGem): boolean {
 
 export function projectileHitLimit(gem: SkillGem): number | undefined {
   const rules: Record<string, readonly [string, number]> = {
+    'Metadata/Items/Gem/SkillGemFrostDarts': ['frost_darts', 3],
     'Metadata/Items/Gems/SkillGemFreezingShards': ['freezing_shards', 5],
     'Metadata/Items/Gems/SkillGemEtherealKnives': ['ethereal_knives', 10],
     'Metadata/Items/Gems/SkillGemWhirlingBlades': ['whirling_blades', 20],
@@ -182,6 +182,8 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
     if (isSelected) selected.add(weaponSet);
 
     rows.push({
+      ...(skill.skillDefinitions.some(definition => definition.id === 'bone_cage') && typeof row.boneCageSingleSpike === 'boolean'
+        ? { boneCageSingleSpike: row.boneCageSingleSpike } : {}),
       ...(hasHexblastScenario(skill) && typeof row.hexblastIsolatedTarget === 'boolean'
         ? { hexblastIsolatedTarget: row.hexblastIsolatedTarget } : {}),
       ...(hasHexblastScenario(skill) && typeof row.hexblastCurseReapplied === 'boolean'

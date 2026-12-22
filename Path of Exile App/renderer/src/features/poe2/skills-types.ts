@@ -109,6 +109,7 @@ export interface SkillsSnapshot {
 }
 
 export interface PoE2SkillGroup {
+  boneCageSingleSpike?: boolean;
   hexblastIsolatedTarget?: boolean;
   hexblastCurseReapplied?: boolean;
   hexblastCurseExpiredFraction?: number;

@@ -42,11 +42,12 @@ export function resolveAdditionalActiveQuality(
  */
 export function resolveAdditionalReservationQuality(
   lines: unknown, quality: number,
-): { efficiency: number; unresolved: number } {
-  if (!Number.isSafeInteger(quality) || quality < 0) return { efficiency: 0, unresolved: 1 };
-  if (quality === 0) return { efficiency: 0, unresolved: 0 };
-  if (!Array.isArray(lines)) return { efficiency: 0, unresolved: 1 };
+): { efficiency: number; spiritEfficiency: number; unresolved: number } {
+  if (!Number.isSafeInteger(quality) || quality < 0) return { efficiency: 0, spiritEfficiency: 0, unresolved: 1 };
+  if (quality === 0) return { efficiency: 0, spiritEfficiency: 0, unresolved: 0 };
+  if (!Array.isArray(lines)) return { efficiency: 0, spiritEfficiency: 0, unresolved: 1 };
   let efficiency = 0;
+  let spiritEfficiency = 0;
   let unresolved = 0;
   const spiritId = 'base_spirit_reservation_efficiency_+%';
   for (const value of lines) {
@@ -61,8 +62,8 @@ export function resolveAdditionalReservationQuality(
         typeof line.text === 'string' &&
         line.text.toLowerCase() === `{${spiritId}}% increased Spirit Reservation Efficiency`.toLowerCase() &&
         typeof raw === 'number' && raw >= 0 && Number.isSafeInteger(raw * quality)) {
-      efficiency += Math.trunc(raw * quality / 1000);
+      spiritEfficiency += Math.trunc(raw * quality / 1000);
     } else unresolved++;
   }
-  return { efficiency, unresolved };
+  return { efficiency, spiritEfficiency, unresolved };
 }

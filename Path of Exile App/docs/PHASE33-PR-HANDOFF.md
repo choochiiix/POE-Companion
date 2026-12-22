@@ -1,5 +1,23 @@
 # Phase 3.3 skill, support and Spirit handoff
 
+## December 22 continuation
+
+The PR review corrections are integrated and the sampled active sweep reaches
+50 selectable manually cast DPS gem identities. The canonical runtime now
+uses shared selected-group and persistent applicability decisions, including
+weapon swaps and reservation-efficiency dependencies. The source-backed
+single-hit, delayed attack and cooldown profiles have focused regressions.
+The secondary trigger/proxy support actors and unsupported alternate effects
+remain independently gated.
+
+The current evidence matrix records the legal support identities, source
+family count and strict gate decision. All 17 missing-cost Spirit grant IDs
+remain documented in [the pinned-source investigation](PHASE33-SPIRIT-PINNED-TABLES.md).
+Phase 4 general optimization remains unready while any mandatory Phase 3.3
+gate is open. See the [December 22 review](../calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md)
+for the current correctness and numerical evidence. The older handoff below
+is retained as historical scope and baseline.
+
 This draft contains partial implementation. Phase 4 readiness remains open.
 The latest completed legal sweeps recorded 19 selectable active DPS identities
 and 79 supports against targets of 50 and 100. Re-run the completion check for

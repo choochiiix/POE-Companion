@@ -41,8 +41,10 @@ export function isProfanityCorpseConsumption(line: Line): boolean {
   if (line.sourceIds.length !== 2 || !ids.every((id, index) => line.sourceIds instanceof Array && line.sourceIds[index] === id))
     return false;
   const values = line.valuesById as Record<string, unknown>;
-  const distance = values[ids.join('\n')];
+  const distance = values[ids[0]!] ?? values[ids.join('\n')];
+  const count = values[ids[1]!];
   const text = line.text.replace(/\s+/g, ' ');
-  return distance === 50 && (text === 'Supported Skills consume a Corpse within 5 metres on use, if possible' ||
-    text === 'Supported Skills consume up to 10 Corpses within 5 metres on use, if possible');
+  return distance === 50 && ((count === undefined || count === 1) &&
+    text === 'Supported Skills consume a Corpse within 5 metres on use, if possible' ||
+    (count === undefined || count === 10) && text === 'Supported Skills consume up to 10 Corpses within 5 metres on use, if possible');
 }

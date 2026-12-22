@@ -1,3 +1,4 @@
+import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 import {adaptPoe2Build,type Poe2CalculationData} from './calculations-adapter.ts'
 import {evaluatePoe2} from '../../../../calculation-engine/poe2/provider.ts'
 import {isPoe2MetricAuthoritative} from '../../../../calculation-engine/poe2/engine.ts'
@@ -151,9 +152,7 @@ export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:numb
   ...(input.character?.level?{level:input.character.level}:{}),
   ...(input.weaponSet?{weaponSet:input.weaponSet}:{})}
  const legality=derivePoe2BuildLegality(legalityBuild,data,evaluated.result,input.skill)
- const selected=Array.isArray(build.poe2Skills)
-  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet===undefined||group.weaponSet===(build.weaponSet??1)))
-  :undefined
+ const selected=resolveSelectedSkillGroup(build.poe2Skills,input.weaponSet??1)
  const enabledSupports=(group:Record<string,unknown>|undefined)=>{
   const metadata=group?.supportMetadata&&typeof group.supportMetadata==='object'&&!Array.isArray(group.supportMetadata)
    ?group.supportMetadata as Record<string,unknown>:{}
@@ -204,10 +203,8 @@ export function comparisonGate(
  after:ReturnType<typeof evaluateBuild>,
  sameEncounter=true,
 ){
- const selected=(build:Build)=>Array.isArray(build.poe2Skills)
-  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet===undefined||group.weaponSet===(build.weaponSet??1)))
-  :undefined
- const beforeSkill=selected(beforeBuild),afterSkill=selected(afterBuild)
+ const beforeSkill=resolveSelectedSkillGroup(beforeBuild.poe2Skills,before.input.weaponSet??1)
+ const afterSkill=resolveSelectedSkillGroup(afterBuild.poe2Skills,after.input.weaponSet??1)
  const sameSet=(before.input.weaponSet??1)===(after.input.weaponSet??1)
  const sameSkill=Boolean(beforeSkill&&afterSkill&&beforeSkill.skillId===afterSkill.skillId)
  const samePart=(before.context.skillPart??beforeSkill?.skillPart??1)===(after.context.skillPart??afterSkill?.skillPart??1)&&
@@ -217,6 +214,10 @@ export function comparisonGate(
   (beforeSkill?.nearFrostbolt??null)===(afterSkill?.nearFrostbolt??null)&&
   (beforeSkill?.firstEnemyHit??null)===(afterSkill?.firstEnemyHit??null)&&
   (beforeSkill?.terrainExplosionHitsTarget??null)===(afterSkill?.terrainExplosionHitsTarget??null)&&
+  (beforeSkill?.boneCageSingleSpike??null)===(afterSkill?.boneCageSingleSpike??null)&&
+  (beforeSkill?.hexblastIsolatedTarget??null)===(afterSkill?.hexblastIsolatedTarget??null)&&
+  (beforeSkill?.hexblastCurseReapplied??null)===(afterSkill?.hexblastCurseReapplied??null)&&
+  (beforeSkill?.hexblastCurseExpiredFraction??null)===(afterSkill?.hexblastCurseExpiredFraction??null)&&
   (beforeSkill?.frenzyCharges??null)===(afterSkill?.frenzyCharges??null)&&
   (beforeSkill?.powerCharges??null)===(afterSkill?.powerCharges??null)
   &&(beforeSkill?.seals??null)===(afterSkill?.seals??null)

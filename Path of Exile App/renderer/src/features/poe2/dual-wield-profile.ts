@@ -32,7 +32,8 @@ export function selectedDualWieldDamageMore(selected: Row, level: Row): number |
   const line = matches[0]!;
   const ids = line.sourceIds;
   if (!Array.isArray(ids) || ids.length !== 2 || !ids.includes(display) || !ids.includes(damage)) return undefined;
-  const value = finite(row(line.valuesById)?.[ids.join('\n')]);
+  const values = row(line.valuesById);
+  const value = finite(values?.[damage] ?? values?.[ids.join('\n')]);
   return value !== undefined && value >= -100 ? value : undefined;
 }
 

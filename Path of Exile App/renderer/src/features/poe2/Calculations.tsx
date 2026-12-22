@@ -1,3 +1,4 @@
+import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 import { useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { fetchJson } from '@/adapters/api';
@@ -125,9 +126,7 @@ export default function Calculations({ build, active }: Props) {
   const hasBaseResources = Object.values(calculation?.resources ?? {}).some(metric => metric.value !== null);
   const isPartial = calculation?.status === 'partial' || diagnostics.length > 0 || !hasBaseResources || sourceIssues.length > 0;
   const offence = calculation?.offence;
-  const selectedSkill = Array.isArray(build.poe2Skills)
-    ? (build.poe2Skills as Record<string, unknown>[]).find(skill => skill.selected === true && (skill.weaponSet === undefined || skill.weaponSet === (build.weaponSet ?? 1)))
-    : undefined;
+  const selectedSkill = resolveSelectedSkillGroup(build.poe2Skills, evaluated?.input.weaponSet ?? Number(build.weaponSet ?? 1));
   const skillName = typeof selectedSkill?.name === 'string' ? selectedSkill.name : 'Selected skill';
 
   return <div className="poe2-calculations" aria-label="PoE 2 build calculations">

@@ -1,3 +1,4 @@
+import { resolveSelectedSkillGroup } from '../selected-skill-group.ts';
 import {useEffect,useRef,useState} from 'react'
 import {Button} from '@/components/ui/button'
 import {Comparison,fmt} from '../Comparison'
@@ -36,7 +37,7 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
    const paths=pathEdits(build,data.tree as Poe2TreeData)
    const edits:Edit[]=paths.map(p=>({...p,label:'Path '+p.path.join(' > ')}))
    const groups:Build[]=Array.isArray(build.poe2Skills)?build.poe2Skills:[]
-   const group=groups.find(g=>g.selected&&(g.weaponSet??1)===(build.weaponSet??1))
+   const group=resolveSelectedSkillGroup(groups,Number(build.weaponSet??1)) as Build|undefined
    const active=skills.gems.find(g=>g.id===group?.skillId)
    const supports=group?.supports
    if(group&&active&&Array.isArray(supports)&&supports.length){
@@ -64,12 +65,8 @@ export function Upgrades({data}:{data:Poe2CalculationData}){
        const reasons=assessment(before,after,edit.cost,beforeEvaluation,afterEvaluation)
        const comparable=comparisonGate(build,edit.build,beforeEvaluation,afterEvaluation).canCompareMetric('offence.dps')
        if(!comparable)reasons.push('Hit DPS inputs or eligibility do not permit a comparable result.')
-       const candidateGroup=Array.isArray(edit.build.poe2Skills)
-         ? edit.build.poe2Skills.find(g=>g.selected&&(g.weaponSet??1)===(edit.build.weaponSet??1))
-         : undefined
-       const baselineGroup=Array.isArray(build.poe2Skills)
-         ? build.poe2Skills.find(g=>g.selected&&(g.weaponSet??1)===(build.weaponSet??1))
-         : undefined
+       const candidateGroup=resolveSelectedSkillGroup(edit.build.poe2Skills,afterEvaluation.input.weaponSet??1)
+       const baselineGroup=resolveSelectedSkillGroup(build.poe2Skills,beforeEvaluation.input.weaponSet??1)
        if(beforeEvaluation.input.weaponSet!==afterEvaluation.input.weaponSet||candidateGroup?.skillId!==baselineGroup?.skillId||candidateGroup?.skillPart!==baselineGroup?.skillPart)
          reasons.push('Weapon set, selected skill, or skill part changed; hit DPS cannot be compared.')
        if(beforeEvaluation.input.skill?.kind==='attack'&&

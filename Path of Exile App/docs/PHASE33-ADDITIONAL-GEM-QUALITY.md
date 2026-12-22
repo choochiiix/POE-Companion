@@ -28,11 +28,16 @@ multiple source IDs. The source IDs and values remain available in the catalog.
 
 ## Implementation boundary
 
-The existing calculation does not activate these lines. Supporting them
-requires verifying the allocated ascendancy node and its applicability to the
-socketed skill, mapping the relevant source stats and their conditions, and
-adding the resulting modifiers alongside ordinary quality. Unmapped effects
-must remain visible as unresolved. Examples include Arc's remaining-chain
-damage and Fireball's chance to fire additional projectiles, which require
-separate delivery context. The allocated passive establishes activation for
-applicable socketed skills.
+The adapter resolves Advanced Thaumaturgy against the active weapon set and
+selected socketed offensive skill, and separately resolves each enabled
+persistent group's additional reservation quality. Verified quality effects are
+combined with ordinary quality at their effective quality value. For example,
+the pinned Cast on Elemental Ailment alternate reservation efficiency coefficient
+of 2000 contributes 40 percentage points at quality 20. The production
+regressions cover selection between socketed groups and the independent
+persistent reservation calculation.
+
+Unmapped additional effects remain visible as metric dependencies. Remaining
+alternate-quality families require individual source and runtime evidence,
+including effects on remaining-chain damage, additional projectiles, duration
+and other delivery mechanics. The 183 source IDs are a catalog inventory.

@@ -150,6 +150,7 @@ export function isPrimaryConditionalStrike(
     blade_of_night: 'BladeOfNightPlayer',
     blood_hunt: 'BloodHuntPlayer',
     engage: 'EngagePlayer',
+    fangs_of_frost: 'FangsOfFrostPlayer',
     shattering_palm: 'ShatteringPalmPlayer',
     siphoning_strike: 'SiphoningStrikePlayer',
   };
@@ -158,14 +159,15 @@ export function isPrimaryConditionalStrike(
   const allowedTypes = new Set(['Attack','Hit','Strike','Melee','Area','AttackInPlace',
     'Movement','Physical','Spear','CannotSpiritStrike','SkillConsumesBleeding',
     'GeneratesCharges','CanCancelActions','SkillConsumesParried','Cold','Lightning',
-    'SkillConsumesShock']);
+    'SkillConsumesShock', 'CreatesGroundEffect', 'Duration']);
   const allowedStats = new Set(['active_skill_attack_speed_+%_final_while_dual_wielding',
     'melee_range_+','active_skill_hit_damage_stun_multiplier_+%_final',
     'active_skill_knockback_distance_+%_final','display_skill_hits_with_both_weapons_when_dual_wielding',
     'active_skill_damage_+%_final_while_dual_wielding','global_knockback',
     'consume_parry_debuff_on_hit_to_gain_X_frenzy_charges',
     'active_skill_base_area_of_effect_radius','active_skill_base_physical_damage_%_to_convert_to_cold',
-    'global_always_hit']);
+    'global_always_hit', 'active_skill_chill_effect_+%_final',
+    'active_skill_hit_damage_freeze_multiplier_+%_final']);
   return types.every(type => allowedTypes.has(type)) && sourceIds.every(id => allowedStats.has(id));
 }
 

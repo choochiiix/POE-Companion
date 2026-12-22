@@ -5,13 +5,54 @@ import {evaluateBuild, evaluateBuildMetricEligibility} from '../renderer/src/fea
  * These fields belong to the canonical skill group. The scenario is also
  * carried through the evaluation harness for reproducible evidence.
  */
-export function legalSkillScenarios(gem, definition, set) {
+function baseLegalSkillScenarios(gem, definition, set) {
+  let scenarios = [{}];
+  if (definition.id === 'ice_nova') {
+    if (set.id === 'IceNovaPlayer') scenarios = [{ skillInfusion: 'none', nearFrostbolt: false }];
+    else if (set.id === 'IceNovaPlayerOnFrostbolt') scenarios = [{ skillInfusion: 'none', nearFrostbolt: true }];
+    else if (set.id === 'IceNovaColdInfusedPlayer') scenarios = [{ skillInfusion: 'cold', nearFrostbolt: false }];
+  } else if (definition.id === 'comet') scenarios = [{ skillInfusion: set.id === 'CometFireInfusionPlayer' ? 'fire' : 'none' }];
+  else if (definition.id === 'fireball') scenarios = [{ skillInfusion: 'none' }];
+  else if (definition.id === 'projectile_arc') scenarios = [{ skillInfusion: 'none', noOtherTargets: true }];
+  else if (definition.id === 'rolling_slam') scenarios = [{ supportCombat: { bothRollingSlamImpacts: true, rollingSlamSecondHeavyStunned: false } }];
+  else if (['ice_strike','tempest_flurry'].includes(definition.id)) scenarios = [{ supportCombat: { completeStrikeCombo: true } }];
+  if (['flash_grenade','explosive_grenade','shock_grenade','cluster_grenade','sulphite_grenade'].includes(definition.id))
+    return [{ supportCombat: { oneGrenadeHit: true, heat: 0, playerOutsideGrenadeBlast: true } }];
+  if (definition.id === 'frost_darts' && set.id === 'FrostDartsPlayer')
+    return [{ skillInfusion: 'none', projectileHits: 1, supportCombat: { targetFrozen: false, targetChilled: false } }];
+  if (definition.id === 'lightning_conduit' && set.id === 'LightningConduitPlayer')
+    return [{ noOtherTargets: true, supportCombat: { targetShocked: false } }];
+  if (definition.id === 'bone_blast' && set.id === 'BoneBlastPlayer')
+    return [{ noOtherTargets: true, supportCombat: { boneBlastOneRuneHit: true } }];
+  if (definition.id === 'blade_conduit' && set.id === 'BladeConduitPlayer')
+    return [{ noOtherTargets: true, supportCombat: { targetShocked: false } }];
+  if (definition.id === 'his_foul_emergence' && set.id === 'HisFoulEmergencePlayer')
+    return [{ noOtherTargets: true, supportCombat: { targetWithered: false } }];
+  if (definition.id === 'spark' && set.id === 'SparkPlayer')
+    return [{ skillInfusion: 'none', noOtherTargets: true, supportCombat: { sparkSingleHit: true } }];
+  if (['phantasmal_arrow', 'stormcaller_arrow'].includes(definition.id))
+    return [{ noOtherTargets: true, supportCombat: { bothDelayedArrowHits: true, targetShocked: false } }];
+  if (definition.id === 'lightning_arrow') return [{ noOtherTargets: true }];
+  if (definition.id === 'blood_hunt') return [{ supportCombat: { targetHasBloodLoss: false } }];
+  if (definition.id === 'disengage') return [{ supportCombat: { targetParried: false } }];
+  if (definition.id === 'engage') return [{ supportCombat: { targetParried: false } }];
+  if (definition.id === 'fangs_of_frost' && set.id === 'FangsOfFrostPlayer')
+    return [{ supportCombat: { targetParried: false } }];
+  if (definition.id === 'siphoning_strike') return [{ supportCombat: { targetShocked: false } }];
+  if (definition.id === 'power_siphon') return [{ targetInCullingRange: true }];
+  if (definition.id === 'ethereal_knives') return [{ fromStealth: false, projectileHits: 1 }];
+  if (definition.id === 'whirling_blades') return [{ darknessSpent: 0, projectileHits: 1 }];
+  if (definition.id === 'bone_cage' && set.id === 'BoneCagePlayer')
+    return [{ boneCageSingleSpike: true }];
+  if (definition.id === 'hexblast' && set.id === 'HexblastPlayer')
+    return [{ hexblastIsolatedTarget: true, hexblastCurseReapplied: true, hexblastCurseExpiredFraction: 0.5 }];
   if (definition.id === 'freezing_salvo' && set.id === 'FreezingSalvoPlayer')
     return [{ seals: 0 }];
   if (definition.id === 'exsanguinate' && set.id === 'ExsanguinatePlayer')
     return [{ noOtherTargets: true }];
   if (definition.id === 'player_ranged_spear' && set.id === 'SpearThrowPlayer')
     return [{ frenzyCharges: 0 }];
+  if (definition.id === 'falling_thunder' && set.id === 'FallingThunderPlayer') return [{ powerCharges: 0 }];
   if (definition.id === 'flicker_strike' && set.id === 'FlickerStrikePlayer')
     return [{ powerCharges: 0 }];
   if ((definition.id === 'lightning_spear' && set.id === 'LightningSpearPlayer') ||
@@ -21,7 +62,11 @@ export function legalSkillScenarios(gem, definition, set) {
     return [{ firstEnemyHit: true, terrainExplosionHitsTarget: false }];
   if (definition.id === 'freezing_shards' && set.id === 'FreezingShardsPlayer')
     return [{ projectileHits: 1 }];
-  return [{}];
+  return scenarios;
+}
+
+export function legalSkillScenarios(gem, definition, set) {
+  return baseLegalSkillScenarios(gem, definition, set);
 }
 
 /** Generate legal representative active contexts from pinned catalog data.
@@ -143,7 +188,7 @@ for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'activ
         build.weaponSets = { '1': {}, '2': {}, '3': {} };
         if (main) build.weaponSets['1']['main-hand'] = asItem(weapons.get(main));
         if (off) build.weaponSets['1']['off-hand'] = asItem(off === 'shield' ? shield : weapons.get(off));
-        const scenario = legalSkillScenarios(gem, definition, set)[0];
+        for (const scenario of legalSkillScenarios(gem, definition, set)) {
         build.poe2Skills = [{ groupId: 'sweep', name: gem.name, skillId: gem.id,
           skillDefinitionId: definition.id, statSetId: set.id, level: row.level, quality: 0,
           supports: [], selected: true, enabled: true, weaponSet: 1, ...scenario }];
@@ -155,6 +200,7 @@ for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'activ
         const value = metric === 'offence.dps' ? evaluation.result.offence?.dps : evaluation.result.offence?.averageHit;
         if (!(Number.isFinite(value) && value > 0)) continue;
         yield { build, group: build.poe2Skills[0], scenario, metric, baseline: evaluation.result.offence };
+        }
         // One valid weapon per level suffices for unqualified skills. Explicit
         // weapon restrictions retain each legal class for support applicability.
         if (defaults !== undefined || !restrictions.length || shieldSkill) break;

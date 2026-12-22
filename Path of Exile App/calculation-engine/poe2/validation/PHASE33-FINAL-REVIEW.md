@@ -1,5 +1,58 @@
 # Phase 3.3 final review
 
+## December 22 PR 7 continuation
+
+Phase 3.3 remains **open** while unresolved ordinary source families and
+missing Spirit cost dispositions remain. The sampled legal profile sweep now
+demonstrates 50 distinct selectable manually cast active DPS gem identities,
+compared with 19 at the reviewed PR head. The generated [completion
+matrix](phase33-rule-family-coverage.json) records the exact qualifying
+active and support IDs, their profiles, and the five mandatory gates.
+
+The review repairs include one selected-group resolver for weapon-set
+defaults, exact group identity in requirement collection and Spirit costs,
+metric-specific reservation-efficiency dependencies, source-preserving Mana
+reference recapture, and ordinary local Ward property resolution. Ward's
+100 base plus 50% local increase is a synthetic arithmetic regression; no
+spawnable affix is inferred. The editor allows disabling and re-enabling the
+same selected group. A legal persistent configuration can be evaluated
+independently of the chosen offensive skill.
+
+The added active evidence covers an isolated unshocked Lightning Conduit,
+one Bone Blast rune hit per use, the non-Parried Fangs of Frost primary
+strike, both timed Phantasmal and Stormcaller Arrow impacts, cooldown-capped
+Blade Conduit and His Foul Emergence without their ground debuffs, and the
+uninfused single-landed-projectile Spark encounter. Attack sequence steps
+resolve their own source damage effectiveness, conversion and action timing.
+Other supported scenarios retain their explicit delivery and resource
+conditions. Hexblast's hit stays available only with the evidenced curse
+state; sustained curse reapplication timing remains unresolved.
+
+Additional gem quality applies to the selected socketed offensive skill and
+independently to enabled persistent groups. The Cast on Elemental Ailment
+alternate coefficient demonstrates 40% increased reservation efficiency at
+20 quality. Supports granting triggered or proxy children keep the child's
+source damage separate from the linked active hit. Their unresolved delivery
+continues to gate whole DPS.
+
+The exact pinned Spirit investigation finds 680 missing cost rows belonging
+to 17 grant identities. The [source census and grant investigation](../../../docs/PHASE33-SPIRIT-PINNED-TABLES.md)
+records the checked tables, the exact IDs, and the distinction between a
+missing cost and a known zero cost. No generic substitute cost is used.
+
+The mixed numerical evidence recomputes 1,806 matching values across 92
+builds, with two preserved non-authoritative Archmage mismatches. The separate
+[whole-build comparison](whole-build-typescript-report-phase3.3-solo-review.json)
+reports 42 matches, 48 differences, 10 unavailable and 160 non-comparable
+fields in the historical corpus. The earlier captured artifacts are preserved.
+
+App and renderer typechecks, the 453-test app suite and 495-test recursive
+PoE2 renderer suite passed. The production bundle is rebuilt. The isolated
+consumer, scenario, socketed Spirit and independence checks use ephemeral
+loopback servers and fresh Edge profiles. The final strict gate results and
+support profiles are recorded in the generated matrix; the known external
+source gaps prevent claiming general Phase 4 readiness.
+
 ## December 21 wrap-up
 
 Phase 3.3 remains **open**. Phase 4 general optimization is unready. The legal

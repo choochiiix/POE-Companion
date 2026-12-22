@@ -39,10 +39,10 @@ def main() -> None:
     if sha256(ARCHIVE.read_bytes()) != PIN["archiveSha256"]:
         raise ValueError("Pinned PoB2 archive SHA-256 mismatch")
 
-    input_bytes = input_path.read_bytes()
+    input_bytes = input_path.read_text(encoding="utf-8").encode()
     inputs = json.loads(input_bytes)
     lua_script = (HERE / "phase33-mana-cost-reference.lua").read_text(encoding="utf-8")
-    runner_bytes = Path(__file__).read_bytes()
+    runner_bytes = Path(__file__).read_text(encoding="utf-8").encode()
 
     original_cwd = Path.cwd()
     with tempfile.TemporaryDirectory(prefix="pob2-phase32-", dir=HERE) as temporary:

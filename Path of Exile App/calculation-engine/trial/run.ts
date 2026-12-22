@@ -7,7 +7,7 @@ export function compareTrial() {
   const capture = JSON.parse(readFileSync(new URL('../reference/build-capture.json', import.meta.url), 'utf8'));
   const pin = JSON.parse(readFileSync(new URL('../reference/pin.json', import.meta.url), 'utf8'));
   if (capture.kind !== 'executed-pob-headless-build' || capture.archiveSha256 !== pin.sha256) throw new Error('Invalid trial oracle');
-  const hash = (path: URL) => createHash('sha256').update(readFileSync(path)).digest('hex');
+  const hash = (path: URL) => createHash('sha256').update(readFileSync(path, 'utf8').replace(/\r\n/g, '\n')).digest('hex');
   if (hash(new URL('../reference/trial.lua', import.meta.url)) !== capture.trialScriptSha256
     || hash(new URL('../reference/run-build-trial.py', import.meta.url)) !== capture.runnerSha256) throw new Error('Reference tooling changed; recapture PoB trial');
   for (const [path, expected] of Object.entries(capture.localSourceHashes)) {

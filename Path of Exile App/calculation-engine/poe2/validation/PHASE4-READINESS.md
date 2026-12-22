@@ -1,5 +1,26 @@
 # Phase 4 calculation input contract
 
+## December 22 PR 7 readiness decision
+
+General Phase 4 optimization remains **unready**. The sampled active target
+now demonstrates 50 eligible selectable manually cast DPS identities. The
+[current completion matrix](phase33-rule-family-coverage.json) records the
+exact support profiles, remaining source dispositions, and all five gate
+results. The 17 grant identities without authoritative Spirit costs remain
+unavailable for their affected reservation objectives. The corresponding
+680 level rows and the remaining ordinary family gaps prevent completion.
+
+The bounded evaluation contract remains `evaluateBuild`,
+`evaluateBuildMetricEligibility` and `comparisonGate`. Persistent reservation
+legality checks the actual applicable groups through a weapon swap, including
+always-reserved groups in another set. An unrelated offensive skill selection
+is unnecessary for a verified reservation objective. Exact source identity,
+level, quality, applicable equipment and supports, and required encounter
+conditions must accompany offence comparisons. Explicit single-hit and
+multiple-impact cases establish only the encounter they describe; unknown
+secondary delivery, trigger children, debuff state and resource supply keep
+material objectives ineligible.
+
 ## December 21 readiness decision
 
 General Phase 4 optimization remains **unready**. The latest legal sweeps show

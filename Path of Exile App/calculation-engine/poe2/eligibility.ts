@@ -98,7 +98,10 @@ function scope(
 const characterLegality = ['equipment', 'passives'] as const;
 const offenceLegality = ['equipment', 'passives', 'skill', 'reservation'] as const;
 const defenceLegality = ['equipment', 'passives'] as const;
-const reservationLegality = ['skill', 'reservation'] as const;
+// Reservation legality checks every enabled persistent group's own skill and
+// support requirements. The separately selected offensive skill can be absent.
+const reservationLegality = ['reservation'] as const;
+const remainingReservationLegality = ['equipment', 'passives', 'reservation'] as const;
 
 const sourceBackedReason = 'Pinned PoB2 v0.26.0 numerical fixtures establish this bounded input scope.';
 const progressionReason = 'Pinned class records and common progression rules are checked against PoB2 across all released classes and boundary levels.';
@@ -136,7 +139,7 @@ export const poe2Phase4MetricScope: Readonly<Record<string, Poe2Phase4MetricScop
   'defences.chanceToEvadeIncomingHit': scope(defenceCases, defenceLegality, defenceReason, progressionDomain),
   'reservation.capacity': scope(reservationCases, characterLegality, progressionReason, progressionDomain),
   'reservation.used': scope(reservationCases, reservationLegality, sourceBackedReason, { ...progressionDomain, requireReservationProfile: true }),
-  'reservation.remaining': scope(reservationCases, offenceLegality, sourceBackedReason, { ...progressionDomain, requireReservationProfile: true }),
+  'reservation.remaining': scope(reservationCases, remainingReservationLegality, sourceBackedReason, { ...progressionDomain, requireReservationProfile: true }),
   'offence.averageHit': scope([...attackCases, ...spellCases, 'phase33-monk-10-real-attack-skewer-level-one-plain-sword', 'phase33-monk-10-real-spell-power-siphon-level-one-plain'], offenceLegality, sourceBackedReason, { ...progressionDomain, requireMechanicProfile: true }),
   'offence.dps': scope([...attackCases, ...spellCases, 'phase33-monk-10-real-attack-skewer-level-one-plain-sword', 'phase33-monk-10-real-spell-power-siphon-level-one-plain'], offenceLegality, sourceBackedReason, { ...progressionDomain, requireMechanicProfile: true }),
   'incomingHit.afterDefences': scope(defenceCases, defenceLegality, defenceReason, resistanceDomain),

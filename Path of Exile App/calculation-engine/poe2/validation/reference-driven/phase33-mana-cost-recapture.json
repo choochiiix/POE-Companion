@@ -1,0 +1,4611 @@
+{
+  "schemaVersion": 1,
+  "kind": "poe2-phase32-reference-driven-candidate",
+  "reference": {
+    "name": "Path of Building Community PoE2",
+    "version": "v0.26.0",
+    "commit": "3d6df1a6600976d50131baa5698e606f31e51db5",
+    "archiveSha256": "7c4a867ffb747ef972efe83c98f7daa610c6eda8b85836d92d1b54623a02e1d8"
+  },
+  "inputSha256": "42523f8f80e30aa21cdc0842f63b2345abe2b9e31311eae993ec8064a70d00af",
+  "captureScriptSha256": "2079a823969bc3a9bd29ee171d7126ca5b5fb9862bc6bfd9c323ba68d706b088",
+  "runnerSha256": "bbcaff84b9c4207681433ebf43c928fb6b64d3de1af399790b3cd61a916c3da9",
+  "fixtures": [
+    {
+      "id": "phase33-mana-cost-arc",
+      "referenceXmlSha256": "f5a196395d45476a2ce96600ed5988086c2c76b76b327b7a3de02ca20c34d3f5",
+      "companionBuildSha256": "0614ebbed5eb990d7c8e4acee6be76dfd299c51c317b974c98a11f2b8838f4a9",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": []
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 11.445,
+          "AverageHit": 11.445,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 9,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 8,
+          "Speed": 0.90909090909091,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 10.404545454545
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "3",
+            "PvPDamageMultiplier",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 1,
+            "critChance": 9,
+            "levelRequirement": 0
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "19",
+            "2",
+            "22",
+            "234",
+            "3",
+            "30",
+            "31",
+            "330",
+            "7"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 8,
+            "breakdown": [
+              "8.00 ^8(base mana cost)",
+              "= 8"
+            ],
+            "cost": 8,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 1,
+            "manaEfficiency": 0,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 0,
+            "FireHitAverage": 0,
+            "FireMax": 0,
+            "FireMaxBase": 0,
+            "FireMin": 0,
+            "FireMinBase": 0,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 21,
+            "LightningHitAverage": 10.5,
+            "LightningMax": 20,
+            "LightningMaxBase": 20,
+            "LightningMin": 1,
+            "LightningMinBase": 1,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 0,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 0,
+            "PhysicalMax": 0,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 0,
+            "PhysicalMinBase": 0,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545,
+            "TotalMax": 20,
+            "TotalMin": 1
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemArc"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "LightningMax",
+            "LightningMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-efficiency",
+      "referenceXmlSha256": "241f8cf9312659b38e300b759a83c9695888a7b07a37331cf6371984cb533d7c",
+      "companionBuildSha256": "60839c75ace8a7ce1397735fa1d21fdfe6a61508489c9549bfe3455389ac15ac",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Efficiency I"
+          ]
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 11.445,
+          "AverageHit": 11.445,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 9,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 6,
+          "Speed": 0.90909090909091,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 10.404545454545
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "3",
+            "PvPDamageMultiplier",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 1,
+            "critChance": 9,
+            "levelRequirement": 0
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "19",
+            "2",
+            "22",
+            "234",
+            "3",
+            "30",
+            "31",
+            "330",
+            "7"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 8,
+            "breakdown": [
+              "8.00 ^8(base mana cost)",
+              "x 0.70 ^8(more/less cost)",
+              "= 6"
+            ],
+            "cost": 6,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 0.7,
+            "manaEfficiency": 0,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 0,
+            "FireHitAverage": 0,
+            "FireMax": 0,
+            "FireMaxBase": 0,
+            "FireMin": 0,
+            "FireMinBase": 0,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 21,
+            "LightningHitAverage": 10.5,
+            "LightningMax": 20,
+            "LightningMaxBase": 20,
+            "LightningMin": 1,
+            "LightningMinBase": 1,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 0,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 0,
+            "PhysicalMax": 0,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 0,
+            "PhysicalMinBase": 0,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545,
+            "TotalMax": 20,
+            "TotalMin": 1
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemArc",
+            "Metadata/Items/Gems/SkillGemEfficiencySupport"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "LightningMax",
+            "LightningMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-zenith",
+      "referenceXmlSha256": "6ce3a37f892487631b52b130215295118e2305b032ab6f79ddd72909eb03dc96",
+      "companionBuildSha256": "fbe0c72a00400ce5749325c6bc1c443dc64694dab85fcac46be04083f8c37b4e",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Zenith II"
+          ]
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 11.445,
+          "AverageHit": 11.445,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 9,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 6,
+          "Speed": 0.90909090909091,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 10.404545454545
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "3",
+            "PvPDamageMultiplier",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 1,
+            "critChance": 9,
+            "levelRequirement": 0
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "19",
+            "2",
+            "22",
+            "234",
+            "3",
+            "30",
+            "31",
+            "330",
+            "7"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 8,
+            "breakdown": [
+              "8.00 ^8(base mana cost)",
+              "/ 1.25 ^8(mana cost efficiency)",
+              "= 6"
+            ],
+            "cost": 6,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 1,
+            "manaEfficiency": 25,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 0,
+            "FireHitAverage": 0,
+            "FireMax": 0,
+            "FireMaxBase": 0,
+            "FireMin": 0,
+            "FireMinBase": 0,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 21,
+            "LightningHitAverage": 10.5,
+            "LightningMax": 20,
+            "LightningMaxBase": 20,
+            "LightningMin": 1,
+            "LightningMinBase": 1,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 0,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 0,
+            "PhysicalMax": 0,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 0,
+            "PhysicalMinBase": 0,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545,
+            "TotalMax": 20,
+            "TotalMin": 1
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemArc",
+            "Metadata/Items/Gems/SkillGemZenithSupportTwo"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "LightningMax",
+            "LightningMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-combined",
+      "referenceXmlSha256": "5af1a30f157945fc0cb5d28f62d1bbf310d1994bb44a2d9ff3d327f1f804a71d",
+      "companionBuildSha256": "6dbad731144839d09036567f7a3d89d49e413846b4fe0d11784642105a4e58fa",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Efficiency I",
+            "Zenith II"
+          ]
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 11.445,
+          "AverageHit": 11.445,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 9,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 5,
+          "Speed": 0.90909090909091,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 10.404545454545
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "3",
+            "PvPDamageMultiplier",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 1,
+            "critChance": 9,
+            "levelRequirement": 0
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "19",
+            "2",
+            "22",
+            "234",
+            "3",
+            "30",
+            "31",
+            "330",
+            "7"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 8,
+            "breakdown": [
+              "8.00 ^8(base mana cost)",
+              "x 0.70 ^8(more/less cost)",
+              "/ 1.25 ^8(mana cost efficiency)",
+              "= 5"
+            ],
+            "cost": 5,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 0.7,
+            "manaEfficiency": 25,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 0,
+            "FireHitAverage": 0,
+            "FireMax": 0,
+            "FireMaxBase": 0,
+            "FireMin": 0,
+            "FireMinBase": 0,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 21,
+            "LightningHitAverage": 10.5,
+            "LightningMax": 20,
+            "LightningMaxBase": 20,
+            "LightningMin": 1,
+            "LightningMinBase": 1,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 0,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 0,
+            "PhysicalMax": 0,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 0,
+            "PhysicalMinBase": 0,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545,
+            "TotalMax": 20,
+            "TotalMin": 1
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 11.445,
+            "AverageHit": 11.445,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.90909090909091,
+            "TotalDPS": 10.404545454545
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemArc",
+            "Metadata/Items/Gems/SkillGemEfficiencySupport",
+            "Metadata/Items/Gems/SkillGemZenithSupportTwo"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "LightningMax",
+            "LightningMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-multipliers",
+      "referenceXmlSha256": "cb57cbe66ff002bc5d001dc7d767d6d3426c335b39963f0d034760f3b12b6cb9",
+      "companionBuildSha256": "4bc854387adeb0a76f13f3985efbd1e1f773993bc4cfc0f728aaf8047d611b2a",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 9.12875,
+          "AverageHit": 9.12875,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 9,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 11,
+          "Speed": 0.77272727272727,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 7.0540340909091
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "3",
+            "PvPDamageMultiplier",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 1,
+            "critChance": 9,
+            "levelRequirement": 0
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "19",
+            "2",
+            "22",
+            "234",
+            "3",
+            "30",
+            "31",
+            "330",
+            "7"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 8,
+            "breakdown": [
+              "8.00 ^8(base mana cost)",
+              "x 1.3799 ^8(cost multiplier)",
+              "= 11"
+            ],
+            "cost": 11,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 1,
+            "manaEfficiency": 0,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1.3799
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 9.12875,
+            "AverageHit": 9.12875,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 0,
+            "FireHitAverage": 0,
+            "FireMax": 0,
+            "FireMaxBase": 0,
+            "FireMin": 0,
+            "FireMinBase": 0,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 15,
+            "LightningHitAverage": 7.5,
+            "LightningMax": 14,
+            "LightningMaxBase": 20,
+            "LightningMin": 1,
+            "LightningMinBase": 1,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 1.75,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 0.875,
+            "PhysicalMax": 1.75,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 0,
+            "PhysicalMinBase": 0,
+            "Speed": 0.77272727272727,
+            "TotalDPS": 7.0540340909091,
+            "TotalMax": 15.75,
+            "TotalMin": 1
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 9.12875,
+            "AverageHit": 9.12875,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.77272727272727,
+            "TotalDPS": 7.0540340909091
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemArc",
+            "Metadata/Items/Gems/SkillGemConsideredCastingSupport",
+            "Metadata/Items/Gems/SkillGemBrutalitySupport"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "LightningMax",
+            "LightningMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-boundary-base",
+      "referenceXmlSha256": "6735b6e31093916e5c71aad76b0c85d982e963adfc8df269b06d53cea1afadac",
+      "companionBuildSha256": "a3ced527abd8e455a2488c4d994bd931a1422702d4c05f3d40c044726781e1c1",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Fireball",
+          "level": 13,
+          "supports": []
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 139.1,
+          "AverageHit": 139.1,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 7,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 50,
+          "Speed": 0.83333333333333,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 115.91666666667
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 52.34700012207,
+            "critChance": 7,
+            "levelRequirement": 52
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "igniteCfg",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "2",
+            "22",
+            "234",
+            "28",
+            "3",
+            "31",
+            "330",
+            "57",
+            "7",
+            "72",
+            "8"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 50,
+            "breakdown": [
+              "50.00 ^8(base mana cost)",
+              "= 50"
+            ],
+            "cost": 50,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 1,
+            "manaEfficiency": 0,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 139.1,
+            "AverageHit": 139.1,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 7,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 260,
+            "FireHitAverage": 130,
+            "FireMax": 156,
+            "FireMaxBase": 156,
+            "FireMin": 104,
+            "FireMinBase": 104,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 0,
+            "LightningHitAverage": 0,
+            "LightningMax": 0,
+            "LightningMaxBase": 0,
+            "LightningMin": 0,
+            "LightningMinBase": 0,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 0,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 0,
+            "PhysicalMax": 0,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 0,
+            "PhysicalMinBase": 0,
+            "Speed": 0.83333333333333,
+            "TotalDPS": 115.91666666667,
+            "TotalMax": 156,
+            "TotalMin": 104
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 139.1,
+            "AverageHit": 139.1,
+            "CritChance": 7,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.83333333333333,
+            "TotalDPS": 115.91666666667
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 13,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemFireball"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "FireMax",
+            "FireMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-boundary-multipliers",
+      "referenceXmlSha256": "dede08cacc511ec1493a5d9d3d3603be40b90c9dcafce5e0cda233db54589c88",
+      "companionBuildSha256": "77f20405c458a1ade45d14a2797c8ca097e89346bc139b0d4e3b56572f3c40db",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Fireball",
+          "level": 13,
+          "supports": [
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 105.395,
+          "AverageHit": 105.395,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 7,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 68,
+          "Speed": 0.70833333333333,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 74.654791666667
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 52.34700012207,
+            "critChance": 7,
+            "levelRequirement": 52
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "igniteCfg",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "2",
+            "22",
+            "234",
+            "28",
+            "3",
+            "31",
+            "330",
+            "57",
+            "7",
+            "72",
+            "8"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 50,
+            "breakdown": [
+              "50.00 ^8(base mana cost)",
+              "x 1.3799 ^8(cost multiplier)",
+              "= 68"
+            ],
+            "cost": 68,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 1,
+            "manaEfficiency": 0,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1.3799
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 105.395,
+            "AverageHit": 105.395,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 7,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 175,
+            "FireHitAverage": 87.5,
+            "FireMax": 105,
+            "FireMaxBase": 156,
+            "FireMin": 70,
+            "FireMinBase": 104,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 0,
+            "LightningHitAverage": 0,
+            "LightningMax": 0,
+            "LightningMaxBase": 0,
+            "LightningMin": 0,
+            "LightningMinBase": 0,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 22,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 11,
+            "PhysicalMax": 13.25,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 8.75,
+            "PhysicalMinBase": 0,
+            "Speed": 0.70833333333333,
+            "TotalDPS": 74.654791666667,
+            "TotalMax": 118.25,
+            "TotalMin": 78.75
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 105.395,
+            "AverageHit": 105.395,
+            "CritChance": 7,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.70833333333333,
+            "TotalDPS": 74.654791666667
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 13,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemFireball",
+            "Metadata/Items/Gems/SkillGemConsideredCastingSupport",
+            "Metadata/Items/Gems/SkillGemBrutalitySupport"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "FireMax",
+            "FireMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-boundary-combined",
+      "referenceXmlSha256": "1b04e1fab4e7eb44c307dbd825879a9886d43a02d3be54458cbc20b253f6aefc",
+      "companionBuildSha256": "694eb2199a59747847857ed2418792de02f5226beb432fd5964f8575d8cca54e",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Fireball",
+          "level": 13,
+          "supports": [
+            "Efficiency I",
+            "Zenith II",
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 105.395,
+          "AverageHit": 105.395,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 7,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 38,
+          "Speed": 0.70833333333333,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 74.654791666667
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 52.34700012207,
+            "critChance": 7,
+            "levelRequirement": 52
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "igniteCfg",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "2",
+            "22",
+            "234",
+            "28",
+            "3",
+            "31",
+            "330",
+            "57",
+            "7",
+            "72",
+            "8"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 50,
+            "breakdown": [
+              "50.00 ^8(base mana cost)",
+              "x 1.3799 ^8(cost multiplier)",
+              "x 0.70 ^8(more/less cost)",
+              "/ 1.25 ^8(mana cost efficiency)",
+              "= 38"
+            ],
+            "cost": 38,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 0.7,
+            "manaEfficiency": 25,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1.3799
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 105.395,
+            "AverageHit": 105.395,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 7,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 175,
+            "FireHitAverage": 87.5,
+            "FireMax": 105,
+            "FireMaxBase": 156,
+            "FireMin": 70,
+            "FireMinBase": 104,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 0,
+            "LightningHitAverage": 0,
+            "LightningMax": 0,
+            "LightningMaxBase": 0,
+            "LightningMin": 0,
+            "LightningMinBase": 0,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 22,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 11,
+            "PhysicalMax": 13.25,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 8.75,
+            "PhysicalMinBase": 0,
+            "Speed": 0.70833333333333,
+            "TotalDPS": 74.654791666667,
+            "TotalMax": 118.25,
+            "TotalMin": 78.75
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 105.395,
+            "AverageHit": 105.395,
+            "CritChance": 7,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.70833333333333,
+            "TotalDPS": 74.654791666667
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 13,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemFireball",
+            "Metadata/Items/Gems/SkillGemEfficiencySupport",
+            "Metadata/Items/Gems/SkillGemZenithSupportTwo",
+            "Metadata/Items/Gems/SkillGemConsideredCastingSupport",
+            "Metadata/Items/Gems/SkillGemBrutalitySupport"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "FireMax",
+            "FireMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "phase33-mana-cost-combined-multipliers",
+      "referenceXmlSha256": "4ddf15926e5c9c585e878297364435eda074e5783ebb2e91fa6e6daf63fe6993",
+      "companionBuildSha256": "d0d2baa1d853b405c10a2aa574760766d16d3c375ad8683e7c990c14677d958c",
+      "context": {
+        "className": "Ranger",
+        "level": 1,
+        "passiveStartNode": "50459",
+        "allocatedPassives": [
+          "50459"
+        ],
+        "availableUnspentPassivePoints": 0,
+        "weaponSet": 1,
+        "selectedSkillGroup": 1,
+        "resistancePenalty": 0,
+        "campaignRewards": "All 18 supported reward states explicitly absent; no reward modifiers are part of this controlled character input.",
+        "pobQuestRewards": {
+          "questAct 1ClearfellBeira": false,
+          "questAct 1FreythornKing In The Mists": false,
+          "questAct 1Ogham ManorCandlemass": false,
+          "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+          "questAct 3Azak BogIgnagduk": false,
+          "questAct 3Jiquani's MachinariumBlackjaw": false,
+          "questAct 4Eye of HinekoraSilent Hall": false,
+          "questAct 4Eye of HinekoraTribal Medicine": "None",
+          "questAct 4Halls Of The DeadTawhoa's Test": "None",
+          "questAct 4Halls Of The DeadTasalio's Test": "None",
+          "questAct 4Halls Of The DeadNgamahu's Test": "None",
+          "questAct 4Abandoned PrisonGoddess of Justice": "None",
+          "questInterlude 2Khari CrossingMolten Shrine": false,
+          "questInterlude 2QimahSeven Pillars": "None",
+          "questInterlude 3Kriar VillageLythara": false
+        },
+        "encounter": "No enemy or incoming-hit input; only player-owned progression and defensive ratings are compared.",
+        "manaCostCase": {
+          "skill": "Arc",
+          "level": 1,
+          "supports": [
+            "Efficiency I",
+            "Zenith II",
+            "Considered Casting",
+            "Brutality I"
+          ]
+        }
+      },
+      "reference": {
+        "context": {
+          "class": "Ranger",
+          "level": 1,
+          "questRewards": {
+            "questAct 1ClearfellBeira": false,
+            "questAct 1FreythornKing In The Mists": false,
+            "questAct 1Ogham ManorCandlemass": false,
+            "questAct 2Spires of DesharSisters of Garukhan Shrine": false,
+            "questAct 3Azak BogIgnagduk": false,
+            "questAct 3Jiquani's MachinariumBlackjaw": false,
+            "questAct 4Abandoned PrisonGoddess of Justice": "None",
+            "questAct 4Eye of HinekoraSilent Hall": false,
+            "questAct 4Eye of HinekoraTribal Medicine": "None",
+            "questAct 4Halls Of The DeadNgamahu's Test": "None",
+            "questAct 4Halls Of The DeadTasalio's Test": "None",
+            "questAct 4Halls Of The DeadTawhoa's Test": "None",
+            "questInterlude 2Khari CrossingMolten Shrine": false,
+            "questInterlude 2QimahSeven Pillars": "None",
+            "questInterlude 3Kriar VillageLythara": false
+          },
+          "skillGroup": 1,
+          "skillName": null,
+          "weaponSet": 1
+        },
+        "metrics": {
+          "Accuracy": 90,
+          "Armour": 0,
+          "AverageDamage": 9.12875,
+          "AverageHit": 9.12875,
+          "ChaosResist": 0,
+          "ColdResist": 0,
+          "CritChance": 9,
+          "CritMultiplier": 2,
+          "Dex": 15,
+          "EnergyShield": 0,
+          "Evasion": 7,
+          "FireResist": 0,
+          "HitChance": 100,
+          "Int": 7,
+          "Life": 42,
+          "LightningResist": 0,
+          "MainHandAccuracy": null,
+          "MainHandAverageHit": null,
+          "MainHandChaosMax": null,
+          "MainHandChaosMin": null,
+          "MainHandColdMax": null,
+          "MainHandColdMin": null,
+          "MainHandFireMax": null,
+          "MainHandFireMin": null,
+          "MainHandLightningMax": null,
+          "MainHandLightningMin": null,
+          "MainHandPhysicalMax": 5,
+          "MainHandPhysicalMin": 2,
+          "Mana": 48,
+          "ManaCost": 6,
+          "Speed": 0.77272727272727,
+          "Spirit": 1,
+          "SpiritUnreserved": 1,
+          "Str": 7,
+          "TotalDPS": 7.0540340909091
+        },
+        "trace": {
+          "accuracyBase": 90,
+          "activeEffectLevelKeys": [
+            "1",
+            "2",
+            "3",
+            "PvPDamageMultiplier",
+            "actorLevel",
+            "cost",
+            "critChance",
+            "levelRequirement",
+            "statInterpolation"
+          ],
+          "activeEffectLevelScalars": {
+            "actorLevel": 1,
+            "critChance": 9,
+            "levelRequirement": 0
+          },
+          "activeSkillFlags": [],
+          "activeSkillKeys": [
+            "activeEffect",
+            "actor",
+            "baseSkillModList",
+            "buffList",
+            "conversionTable",
+            "decaySkillDataCache",
+            "dotCfg",
+            "dotChaosCfg",
+            "dotColdCfg",
+            "dotFireCfg",
+            "dotLightningCfg",
+            "dotPhysicalCfg",
+            "effectList",
+            "extraSkillModList",
+            "gainTable",
+            "minionList",
+            "skillCfg",
+            "skillData",
+            "skillModList",
+            "skillTypes",
+            "socketGroup",
+            "supportList",
+            "weapon1Flags",
+            "weapon2Flags"
+          ],
+          "activeSkillTypeKeys": [
+            "125",
+            "141",
+            "15",
+            "19",
+            "2",
+            "22",
+            "234",
+            "3",
+            "30",
+            "31",
+            "330",
+            "7"
+          ],
+          "baseLife": 42,
+          "baseMana": 48,
+          "coldResistBase": 0,
+          "configInputs": {
+            "enemyChaosResist": 0,
+            "enemyColdResist": 0,
+            "enemyFireResist": 0,
+            "enemyLightningResist": 0,
+            "resistancePenalty": 0
+          },
+          "dexterity": 15,
+          "enemyBaseAccuracy": 2114,
+          "enemyBaseArmour": 8063,
+          "enemyBaseEvasion": 1175,
+          "enemyDistanceMod": 20,
+          "extraLife": 0,
+          "extraMana": 0,
+          "fireResistBase": 0,
+          "incomingHitProbes": [],
+          "increasedLife": 0,
+          "increasedMana": 0,
+          "intelligence": 7,
+          "lifeBreakdown": [],
+          "lightningResistBase": 0,
+          "mainHandOutputScalars": [],
+          "manaBreakdown": [],
+          "manaCostProbe": {
+            "base": 8,
+            "breakdown": [
+              "8.00 ^8(base mana cost)",
+              "x 1.3799 ^8(cost multiplier)",
+              "x 0.70 ^8(more/less cost)",
+              "/ 1.25 ^8(mana cost efficiency)",
+              "= 6"
+            ],
+            "cost": 6,
+            "genericEfficiency": 0,
+            "genericInc": 0,
+            "genericMore": 0.7,
+            "manaEfficiency": 25,
+            "manaInc": 0,
+            "manaMore": 1,
+            "supportMultiplier": 1.3799
+          },
+          "modifierSources": {
+            "Accuracy": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 6
+              },
+              {
+                "source": "Dexterity",
+                "type": "BASE",
+                "value": 90
+              }
+            ],
+            "AttackSpeed": [],
+            "ColdResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "CritChance": [],
+            "Damage": [
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "MORE",
+                "value": -10
+              },
+              {
+                "source": "Base",
+                "type": "INC",
+                "value": 2
+              }
+            ],
+            "FireResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Life": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 12
+              },
+              {
+                "source": "Strength",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "LightningResist": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ],
+            "Mana": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 4
+              },
+              {
+                "source": "Intelligence",
+                "type": "BASE",
+                "value": 14
+              }
+            ],
+            "Spirit": [
+              {
+                "source": "Base",
+                "type": "BASE",
+                "value": 0
+              }
+            ]
+          },
+          "moreLife": 1,
+          "moreMana": 1,
+          "outputScalars": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 9.12875,
+            "AverageHit": 9.12875,
+            "ChaosCritAverage": 0,
+            "ChaosHitAverage": 0,
+            "ChaosMax": 0,
+            "ChaosMaxBase": 0,
+            "ChaosMin": 0,
+            "ChaosMinBase": 0,
+            "ChaosResist": 0,
+            "ColdCritAverage": 0,
+            "ColdHitAverage": 0,
+            "ColdMax": 0,
+            "ColdMaxBase": 0,
+            "ColdMin": 0,
+            "ColdMinBase": 0,
+            "ColdResist": 0,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "DpsMultiplier": 1,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "FireCritAverage": 0,
+            "FireHitAverage": 0,
+            "FireMax": 0,
+            "FireMaxBase": 0,
+            "FireMin": 0,
+            "FireMinBase": 0,
+            "FireResist": 0,
+            "HitChance": 100,
+            "LightningCritAverage": 15,
+            "LightningHitAverage": 7.5,
+            "LightningMax": 14,
+            "LightningMaxBase": 20,
+            "LightningMin": 1,
+            "LightningMinBase": 1,
+            "LightningResist": 0,
+            "PhysicalCritAverage": 1.75,
+            "PhysicalDamageReduction": 0,
+            "PhysicalHitAverage": 0.875,
+            "PhysicalMax": 1.75,
+            "PhysicalMaxBase": 0,
+            "PhysicalMin": 0,
+            "PhysicalMinBase": 0,
+            "Speed": 0.77272727272727,
+            "TotalDPS": 7.0540340909091,
+            "TotalMax": 15.75,
+            "TotalMin": 1
+          },
+          "playerOutput": {
+            "Accuracy": 90,
+            "AccuracyHitChance": 100,
+            "Armour": 0,
+            "AverageDamage": 9.12875,
+            "AverageHit": 9.12875,
+            "CritChance": 9,
+            "CritMultiplier": 2,
+            "EnergyShield": 0,
+            "Evasion": 7,
+            "HitChance": 100,
+            "Speed": 0.77272727272727,
+            "TotalDPS": 7.0540340909091
+          },
+          "selectedGroupGemDetails": [
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            },
+            {
+              "keys": [
+                "color",
+                "corruptLevel",
+                "corrupted",
+                "count",
+                "displayEffect",
+                "enableGlobal1",
+                "enableGlobal2",
+                "enabled",
+                "gemData",
+                "gemId",
+                "level",
+                "nameSpec",
+                "quality",
+                "reqDex",
+                "reqInt",
+                "reqLevel",
+                "reqStr",
+                "skillId",
+                "skillMinionSkillStatSetIndexLookup",
+                "skillMinionSkillStatSetIndexLookupCalcs",
+                "statSet",
+                "statSetCalcs",
+                "supportEffect"
+              ],
+              "values": {
+                "enabled": null,
+                "gemId": null,
+                "level": 1,
+                "quality": 0
+              }
+            }
+          ],
+          "selectedGroupGemIds": [
+            "Metadata/Items/Gems/SkillGemArc",
+            "Metadata/Items/Gems/SkillGemEfficiencySupport",
+            "Metadata/Items/Gems/SkillGemZenithSupportTwo",
+            "Metadata/Items/Gems/SkillGemConsideredCastingSupport",
+            "Metadata/Items/Gems/SkillGemBrutalitySupport"
+          ],
+          "selectedGroupKeys": [
+            "displayGemList",
+            "displayLabel",
+            "displaySkillList",
+            "displaySkillListCalcs",
+            "enabled",
+            "forcedBoth",
+            "gemList",
+            "mainActiveSkill",
+            "mainActiveSkillCalcs",
+            "set1",
+            "set2",
+            "set3",
+            "usingSkillSet"
+          ],
+          "selectedGroupScalars": {
+            "displayLabel": null,
+            "enabled": null,
+            "mainActiveSkill": 1,
+            "mainActiveSkillCalcs": 1,
+            "usingSkillSet": 1
+          },
+          "selectedSkillDataKeys": [
+            "CritChance",
+            "LightningMax",
+            "LightningMin"
+          ],
+          "selectedSkillDataScalars": [],
+          "skillModSources": null,
+          "spiritBase": 0,
+          "strength": 7,
+          "totalLife": 0,
+          "totalMana": 0,
+          "weaponData1Keys": [
+            "AttackRate",
+            "CritChance",
+            "PhysicalMax",
+            "PhysicalMin",
+            "type"
+          ],
+          "weaponData1Scalars": {
+            "AttackRate": 1.65,
+            "CritChance": 5,
+            "PhysicalMax": 5,
+            "PhysicalMin": 2
+          }
+        }
+      }
+    }
+  ]
+}

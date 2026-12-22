@@ -54,13 +54,8 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
   const a = beforeEvaluation.result;
   const b = afterEvaluation.result;
   const reserved = [a.reservation, b.reservation];
-  const selectedSkill = (build: Build) => Array.isArray(build.poe2Skills)
-    ? build.poe2Skills.find(group => group.selected && (group.weaponSet ?? 1) === (build.weaponSet ?? 1))
-    : undefined;
-  const skillA = selectedSkill(before);
-  const skillB = selectedSkill(after);
-  const partA = skillA?.skillPart ?? 1;
-  const partB = skillB?.skillPart ?? 1;
+  const partA = beforeEvaluation.context.skillPart ?? 1;
+  const partB = afterEvaluation.context.skillPart ?? 1;
   const gate = comparisonGate(before, after, beforeEvaluation, afterEvaluation, validEncounter);
   const showOffence = gate.sameSet && gate.sameSkill && gate.samePart && Boolean(a.offence && b.offence);
 

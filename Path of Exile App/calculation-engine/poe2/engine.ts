@@ -12,7 +12,7 @@ import {
 } from './rules.ts';
 import { collectActiveModifiers, moreMultiplier, stackModifiers } from './modifiers.ts';
 import { resolveAttackBlockChance } from './shield-block-scaling.ts';
-import { resolvePoe2ReservationCosts } from './spirit-reservation.ts';
+import { isPoe2ReservationInWeaponSet, resolvePoe2ReservationCosts } from './spirit-reservation.ts';
 import { resolveProgression } from './progression.ts';
 import { resistanceTransformStats, resistanceTransformsFromModifiers, transformResistanceModifiers } from './resistance-passive-transforms.ts';
 import { campaignRewardContributions, campaignSpiritStateKnown, validatePoe2CampaignRewardState,
@@ -399,6 +399,20 @@ function validate(input: Poe2CalculationInput): void {
     }
     if (input.skill.baseTime !== undefined) assertFiniteNonNegative(input.skill.baseTime, 'PoE2 skill base time');
     if (input.skill.baseTime === 0) throw new RangeError('PoE2 skill base time must be above zero');
+    if (input.skill.cooldownSeconds !== undefined &&
+        (!Number.isFinite(input.skill.cooldownSeconds) || input.skill.cooldownSeconds <= 0))
+      throw new RangeError('PoE2 skill cooldown must be positive and finite');
+    if (input.skill.attackSequence) {
+      if (input.skill.kind !== 'attack' || input.skill.dualWield || input.skill.cooldownSeconds || !input.skill.attackSequence.length)
+        throw new RangeError('Invalid PoE2 attack sequence');
+      for (const step of input.skill.attackSequence) {
+        if (!step.statSetId || ![step.uses, step.hitsPerUse].every(value => Number.isSafeInteger(value) && value > 0) ||
+            !Number.isFinite(step.baseTime) || step.baseTime <= 0 || !Number.isFinite(step.damageEffectiveness) ||
+            step.damageEffectiveness <= 0 || (step.damageMore !== undefined && (!Number.isFinite(step.damageMore) || step.damageMore < -100)) || (step.baseSpeedModifier !== undefined &&
+              (!Number.isFinite(step.baseSpeedModifier) || step.baseSpeedModifier <= -100)))
+          throw new RangeError('Invalid PoE2 attack sequence step');
+      }
+    }
     if (input.skill.baseSpeedModifier !== undefined &&
         (!Number.isFinite(input.skill.baseSpeedModifier) || input.skill.baseSpeedModifier < -100)) {
       throw new RangeError('PoE2 skill speed modifier must be finite and at least -100');
@@ -776,7 +790,7 @@ function reservationResult(
   let incomplete = false;
   let lifePercent = 0;
   for (const group of input.reservationGroups ?? []) {
-    if (group.weaponSet !== (input.weaponSet ?? 1) || !group.enabled || !group.persistent) continue;
+    if (!isPoe2ReservationInWeaponSet(group.weaponSet, input.weaponSet ?? 1, group.skillTypes) || !group.enabled || !group.persistent) continue;
     const globalEfficiency = modifiers.reduce((sum, mod) => sum +
       (mod.stat === 'reservationEfficiency' && (!mod.reservationSkillType ||
         (group.skillTypes?.includes(mod.reservationSkillType) !== !!mod.reservationSkillTypeNegated)) ? mod.value :
@@ -786,7 +800,7 @@ function reservationResult(
     const spiritEfficiency = modifiers.reduce((sum, mod) =>
       sum + (mod.stat === 'spiritReservationEfficiency' ? mod.value : 0), 0);
     const nonMinion = modifiers.filter(mod => mod.stat === 'nonMinionReservationEfficiency');
-    const unknownMinion = !group.skillTypes && nonMinion.length > 0;
+    const unknownMinion = !group.skillTypes?.length && nonMinion.length > 0;
     const isMinion = group.skillTypes?.some(type => type.toLowerCase() === 'minion');
     const efficiency = (group.reservationEfficiency ?? 0) + globalEfficiency;
     // More/less multiplies the efficiency factor after increased/reduced.
@@ -850,6 +864,29 @@ function offence(
 ): Poe2CalculationResult['offence'] {
   const skill = input.skill;
   if (!skill) return null;
+  if (skill.attackSequence) {
+    const { attackSequence, attackSequenceSharesActivation, ...selected } = skill;
+    const { baseSpeedModifier: _selectedSpeed, intrinsicPhysicalConversion: _selectedConversion,
+      ...commonStepInput } = selected;
+    const withStepModifier = (damageMore: number | undefined): Poe2Contribution[] => damageMore
+      ? [...modifiers, { id: 'sequence-part-more', stat: 'damage', kind: 'MORE', value: damageMore,
+          sourceId: 'skill:' + skill.id }] : [...modifiers];
+    const baseline = offence({ ...input, skill: selected },
+      withStepModifier(attackSequence.find(step => step.statSetId === selected.statSetId)?.damageMore), playerAccuracy, attributes);
+    if (!baseline) return null;
+    let seconds = 0, damage = 0, beforeHitChance = 0, uses = 0;
+    for (const step of attackSequence) {
+      const stepModifiers = withStepModifier(step.damageMore);
+      const result = offence({ ...input, skill: { ...commonStepInput, ...step } }, stepModifiers, playerAccuracy, attributes);
+      if (!result || !result.rate || result.dpsBeforeHitChance === null)
+        return { ...baseline, dps: null, dpsBeforeHitChance: null };
+      seconds = attackSequenceSharesActivation ? Math.max(seconds, step.uses / result.rate) : seconds + step.uses / result.rate;
+      damage += step.uses * step.hitsPerUse * result.averageHit;
+      beforeHitChance += step.uses * result.dpsBeforeHitChance / result.rate;
+      uses = attackSequenceSharesActivation ? Math.max(uses, step.uses) : uses + step.uses;
+    }
+    return { ...baseline, rate: uses / seconds, dps: damage / seconds, dpsBeforeHitChance: beforeHitChance / seconds };
+  }
   if (skill.dualWield) {
     const { dualWield, hitsPerUse, baseTime: _time, baseSpeedModifier: _speed, baseCritChance: _crit,
       critMultiplier: _multiplier, accuracy: _accuracy, weaponBaseAccuracy: _baseAccuracy,
@@ -902,8 +939,10 @@ function offence(
   if (speed.increased < -100 || !Number.isFinite(speed.more)) {
     throw new RangeError('PoE2 global speed factor must be finite and non-negative');
   }
-  const rate = skill.baseTime === undefined ? null : (1 / skill.baseTime) * (1 + (skill.kind === 'attack' ? skill.baseSpeedModifier ?? 0 : 0) / 100) *
+  const actionRate = skill.baseTime === undefined ? null : (1 / skill.baseTime) * (1 + (skill.kind === 'attack' ? skill.baseSpeedModifier ?? 0 : 0) / 100) *
     (1 + speed.increased / 100) * speed.more;
+  const rate = actionRate === null || skill.cooldownSeconds === undefined ? actionRate
+    : Math.min(actionRate, 1 / skill.cooldownSeconds);
   if (rate !== null && (!Number.isFinite(rate) || rate < 0)) throw new RangeError('PoE2 activation rate must be finite and non-negative');
   const criticalBonus = stackModifiers(((skill.critMultiplier ?? poe2Rules.baseCriticalMultiplier) - 1) * 100,
     modifiers, modifier => modifier.stat === 'critMultiplier', 'offence.speed-crit').value;
@@ -1176,14 +1215,20 @@ function requirementAffectsMetric(
   metricId: string,
   input: Poe2CalculationInput,
 ): boolean {
+  const reservationGroups = (input.reservationGroups ?? []).filter(group =>
+    group.enabled && group.persistent &&
+    isPoe2ReservationInWeaponSet(group.weaponSet, input.weaponSet ?? 1, group.skillTypes));
+  const affectsReservedCost = metricId === 'reservation.used' || metricId === 'reservation.remaining';
   if (requirement.sourceId.startsWith('skill-group:')) {
-    if (requirement.itemId === input.skill?.id &&
+    if ((input.skill?.groupSourceId ? requirement.sourceId === input.skill.groupSourceId : requirement.itemId === input.skill?.id) &&
         (metricId.startsWith('offence.') || metricId === 'defences.outgoingChanceToHit' || metricId === 'skillManaCost')) return true;
-    return metricId.startsWith('reservation.') &&
-      input.reservationGroups?.some(group => group.sourceId === requirement.sourceId && group.persistent) === true;
+    return affectsReservedCost && reservationGroups.some(group => group.sourceId === requirement.sourceId);
   }
   if (requirement.sourceId.startsWith('support:')) {
-    return metricId.startsWith('offence.') || metricId.startsWith('reservation.') || metricId === 'skillManaCost';
+    const belongsTo = (groupId: string) => requirement.sourceId === `support:${requirement.itemId}:${groupId.slice('skill-group:'.length)}`;
+    if (affectsReservedCost) return reservationGroups.some(group => belongsTo(group.sourceId));
+    return (!input.skill?.groupSourceId || belongsTo(input.skill.groupSourceId)) &&
+      (metricId.startsWith('offence.') || metricId === 'defences.outgoingChanceToHit' || metricId === 'skillManaCost');
   }
   const source = input.sources.find(row => row.id === requirement.sourceId);
   if (source && sourceIssuesAffectingMetric(source, metricId, input).length) return true;
@@ -1191,6 +1236,19 @@ function requirementAffectsMetric(
     const stat = modifier.stat;
     const dependencies = metricDependencies(metricId, input);
     if (dependencies.has(stat)) return true;
+    if (affectsReservedCost && ['reservationEfficiency', 'spiritReservationEfficiency',
+      'scopedReservationEfficiencyMore', 'heraldReservationEfficiency', 'nonMinionReservationEfficiency'].includes(stat)) {
+      return reservationGroups.some(group => {
+        if (stat === 'spiritReservationEfficiency' && group.supports?.some(support =>
+          (support.lifePercentPerSpirit ?? 0) > 0)) return false;
+        if (!group.skillTypes?.length) return true;
+        if (stat === 'heraldReservationEfficiency') return group.skillTypes.includes('Herald');
+        if (stat === 'nonMinionReservationEfficiency') return !group.skillTypes.some(type => type.toLowerCase() === 'minion');
+        if (modifier.reservationSkillType)
+          return group.skillTypes.includes(modifier.reservationSkillType) !== !!modifier.reservationSkillTypeNegated;
+        return true;
+      });
+    }
     if (stat.endsWith('MaximumResistance')) return dependencies.has(stat.replace('MaximumResistance', 'Resistance'));
     if (stat.endsWith('Resistance')) return dependencies.has(stat);
     if (['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'physicalDamage', 'fireDamage',

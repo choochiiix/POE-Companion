@@ -1,3 +1,5 @@
+import { resolveSelectedSkillGroup, selectedSkillGroups } from './selected-skill-group.ts';
+import { hasHexblastScenario } from './skills-model';
 import { gemCard, gemParts } from './gem-card';
 import { Artwork } from './Artwork';
 import { useId, useEffect, useMemo, useState } from 'react';
@@ -120,13 +122,15 @@ export default function Skills({ build, patch, active }: Props) {
 
   useEffect(() => {
     const rows = Array.isArray(build.poe2Skills) ? build.poe2Skills as Array<Record<string, unknown>> : [];
-    const group = rows.find(row => row.selected === true && Number(row.weaponSet ?? 1) === Number(build.weaponSet ?? 1));
+    const group = resolveSelectedSkillGroup(rows, Number(build.weaponSet ?? 1));
     if (typeof group?.skillId === 'string') setSelectedId(group.skillId);
   }, [build.poe2Skills, build.weaponSet]);
 
   const gems = catalog?.gems ?? [];
-  const selectedGroup = groups.find(group => group.selected === true &&
-    (group.weaponSet === undefined || group.weaponSet === (build.weaponSet ?? 1)));
+  // The editor must retain access to a disabled group's controls so it can be
+  // enabled again. Calculation requires an enabled, unambiguous selection.
+  const editingGroups = selectedSkillGroups(groups, Number(build.weaponSet ?? 1));
+  const selectedGroup = editingGroups.length === 1 ? editingGroups[0] : undefined;
   const selectedGem = gems.find(gem => gem.id === selectedId) ?? gems.find(gem => gem.id === selectedGroup?.skillId);
   const matching = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -306,6 +310,32 @@ export default function Skills({ build, patch, active }: Props) {
               <option value="frostbolt">Frostbolt</option>
             </Select>
           </label>}
+          {editing && selectedGem.skillDefinitions.some(definition => definition.id === 'bone_cage') && <label>One spike hits the target per cast
+            <Select aria-label="One spike hits the target per cast" value={typeof selectedGroup.boneCageSingleSpike === 'boolean' ? selectedGroup.boneCageSingleSpike ? 'yes' : 'no' : ''}
+              onChange={event => updateSelected({ boneCageSingleSpike: event.target.value === '' ? undefined : event.target.value === 'yes' })}>
+              <option value="">Unknown</option><option value="yes">Yes</option><option value="no">No</option>
+            </Select>
+          </label>}
+          {editing && hasHexblastScenario(selectedGem) && <>
+            {([
+              ['hexblastIsolatedTarget', 'Only one cursed target'],
+              ['hexblastCurseReapplied', 'Curse reapplied before every cast'],
+            ] as const).map(([key, label]) => <label key={key}>{label}
+              <Select aria-label={label} value={typeof selectedGroup[key] === 'boolean' ? selectedGroup[key] ? 'yes' : 'no' : ''}
+                onChange={event => updateSelected({ [key]: event.target.value === '' ? undefined : event.target.value === 'yes' })}>
+                <option value="">Unknown</option><option value="yes">Yes</option><option value="no">No</option>
+              </Select>
+            </label>)}
+            <label>Curse duration expired
+              <Select aria-label="Curse duration expired" value={typeof selectedGroup.hexblastCurseExpiredFraction === 'number'
+                ? selectedGroup.hexblastCurseExpiredFraction >= 0.5 ? 'mature' : 'fresh' : ''}
+                onChange={event => updateSelected({ hexblastCurseExpiredFraction: event.target.value === ''
+                  ? undefined : event.target.value === 'mature' ? 0.5 : 0 })}>
+                <option value="">Unknown</option><option value="fresh">Less than half</option><option value="mature">At least half</option>
+              </Select>
+            </label>
+            <p>Hexblast requires zero quality for this calculation. Curse application time is excluded.</p>
+          </>}
           {editing && hasFrostboltTargetOptions(selectedGem) && ([
             ['firstEnemyHit', 'First enemy hit by Frostbolt'],
             ['terrainExplosionHitsTarget', 'Terrain explosion hits target'],
