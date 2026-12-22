@@ -88,9 +88,11 @@ export function drawPoe2Tree(
     const size = Math.max(minSize, worldSize * unit);
     const keyType = node.isKeystone ? 'keystone' : node.isNotable ? 'notable' : 'normal';
     const state = allocated.has(node.id) ? 'Active' : 'Inactive';
-    const icon = unit > .065 ? sprites?.('skills', `${keyType}${state}:${node.icon ?? ''}`) ??
-      sprites?.('skills', `normal${state}:${node.icon ?? ''}`) : undefined;
-    const frameKey = node.isKeystone ? `KeystoneFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
+    const sheet = allocated.has(node.id) ? 'skills' : 'skills-disabled';
+    const icon = unit > .065 && node.type !== 'classStart' && node.type !== 'ascendancyStart' && node.icon
+      ? sprites?.(sheet, `${keyType}${state}:${node.icon}`) ?? sprites?.(sheet, `normal${state}:${node.icon}`) : undefined;
+    const frameKey = node.isJewelSocket ? `JewelFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
+      node.isKeystone ? `KeystoneFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
       node.isNotable ? `NotableFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
       `PSSkillFrame${allocated.has(node.id) ? 'Active' : reachable.has(node.id) ? 'Highlighted' : ''}`;
     const frame = unit > .065 ? sprites?.('frame', frameKey) : undefined;
@@ -106,12 +108,17 @@ export function drawPoe2Tree(
       }
       continue;
     }
-    if (node.isJewelSocket) {
-      const jewel = sprites?.('jewel', `JewelFrame${allocated.has(node.id) ? 'Allocated' : 'Unallocated'}`);
-      if (jewel) draw(jewel);
-    } else if (icon) draw(icon, size * .68);
+    if (icon && !node.isJewelSocket) draw(icon, size * .68);
+    else if (frame && !node.isJewelSocket) {
+      ctx.beginPath(); ctx.arc(x, y, size * .34, 0, Math.PI * 2);
+      ctx.fillStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.fill();
+    }
     if (frame) draw(frame, size);
-    else { ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2); ctx.fillStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.fill(); }
+    else {
+      ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+      if (icon && !node.isJewelSocket) { ctx.strokeStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.lineWidth = 1; ctx.stroke(); }
+      else { ctx.fillStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.fill(); }
+    }
     if (preview.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = '#f2d28e'; ctx.lineWidth = 2; ctx.stroke(); }
     else if (highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = '#f7e1ab'; ctx.lineWidth = 2; ctx.stroke(); }
     if (selected === node.id) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 6, 0, Math.PI * 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
