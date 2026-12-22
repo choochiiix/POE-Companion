@@ -1,5 +1,7 @@
 # PoE2 workspace and coverage
 
+See the [project roadmap](../../POE2-PROJECT-ROADMAP.md) for current phase and coverage progress. The supported calculation scope and remaining dependencies are documented in the [current Phase 3.3 review](../calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md).
+
 Open **Item library → Rare Editor** to design gear or **Item Vault** to reuse a saved copy. See [equipment snapshots and archives](POE2-ITEM-VAULT.md).
 
 [Build Intelligence](BUILD-INTELLIGENCE.md) covers the active build selector, Character experiments, Combat Sandbox, search and Settings transfers. Existing route edits and PoB file imports target the selected build. Reload returns to Working Character.
@@ -17,7 +19,7 @@ In PoE2, **Settings → Export build** downloads the current build. **Import bui
 ## Planning and comparing setups
 
 - In Character, choose an equipment slot to compare the equipped item with candidate stats. Empty slots stay compact. Expand Class story for flavor text.
-- In Skills, select a gem to see its description, tags, costs, weapon and level requirements, modifiers and quality effects where available. Preview level and quality before creating a group. Editing the active group changes its saved values. Bonus levels represent the difference above the natural cap. Their source is not inferred. Quality is a preview and does not affect calculated totals. Switch skill parts on the card with a click, Left/Right, Home or End. The tabs change the displayed part without editing the build or changing the calculation target. Expand **Gem details** for source IDs. Use **Duplicate** to try a second setup with the same level, quality and supports. The copy becomes active for that weapon set. Switching groups leaves the original intact.
+- In Skills, select a gem to see its description, tags, costs, weapon and level requirements, modifiers and quality effects where available. Preview level and quality before creating a group. Editing the active group changes its saved values. Bonus levels represent the difference above the natural cap. Their source is not inferred. Verified quality effects contribute to calculations for the actual selected source and applicable context; unresolved material effects gate dependent results. Switch skill parts on the card with a click, Left/Right, Home or End. The tabs change the displayed part without editing the build or changing the calculation target. Expand **Gem details** for source IDs. Use **Duplicate** to try a second setup with the same level, quality and supports. The copy becomes active for that weapon set. Switching groups leaves the original intact.
 - In the tree, hover a node to preview the highlighted route and its passive and ascendancy costs. Click to pin the node. Moving off the canvas restores the pinned selection. Allocation still checks the build's budgets.
 - In the Item library, expand **Crafting modifiers** on a base and filter by affix type, family or text. Results show up to 100 matches at a time. Crafting exposes the same prefix and suffix filters for eligible rolls.
 - In the Compendium, search by name, stat, tag or ID. Exact names appear first. Expand conditional interactions on active skills and uniques to inspect matches. Source details remain expandable.

@@ -1,5 +1,11 @@
 # PoE2 calculation validation
 
+## Current validation status — PR #8
+
+The generated [completion matrix](phase33-rule-family-coverage.json) at PR #8 records 50 legal active DPS identities, 101 legal support identities, four passing mandatory gates and one open gate (`skill-support-spirit-coverage`). The remaining requirements are 2,483 unresolved source families and 680 Spirit cost rows across 17 grants. The complete strict verifier exited 1. The recorded 1,806 mixed numerical matches and two provisional Archmage differences are distinct from the historical whole-build report (42 matches, 48 differences, 10 unavailable, 160 non-comparable). See [current evidence](PHASE33-FINAL-REVIEW.md).
+
+From the app directory, run `npm run poe2:verify-phase33 -- --require-complete` to revalidate the full completion contract. Rerun `node --experimental-strip-types scripts/check-poe2-phase33-skill-completion.mjs` for focused completion evidence. Earlier comparison sections are historical.
+
 ## High-impact comparison
 
 From the app directory run

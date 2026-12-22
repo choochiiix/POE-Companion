@@ -2,7 +2,7 @@
 
 ## Project
 
-POE Companion is a local-first Path of Exile 1 workspace for character builds, crafting, passive trees, skills and item reference. The renderer uses React 19, TypeScript, Vite, Tailwind and Radix. A loopback Node HTTP server serves the built UI and offline data. The Windows Electron app wraps the same server and renderer.
+POE Companion is a local-first Path of Exile 1 and 2 workspace for character builds, crafting, passive trees, skills and item reference. The renderer uses React 19, TypeScript, Vite, Tailwind and Radix. A loopback Node HTTP server serves the built UI and offline data. The Windows Electron app wraps the same server and renderer. The [PoE2 project roadmap](POE2-PROJECT-ROADMAP.md) tracks phase progress and readiness.
 
 This guide applies repository-wide. Honor more specific `AGENTS.md` files in their subtrees. Run app commands in `Path of Exile App/` unless a different directory is shown. Read the [app README](Path%20of%20Exile%20App/README.md), [start guide](Path%20of%20Exile%20App/START-HERE.md) and [handoff](Path%20of%20Exile%20App/docs/HANDOFF.md). See [file organization](Path%20of%20Exile%20App/docs/FILE-ORGANIZATION.md) for finer ownership. Resolve historical discrepancies using current source and scripts.
 

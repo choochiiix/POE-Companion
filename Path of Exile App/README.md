@@ -14,6 +14,8 @@ Use Node.js 22.18 or newer. From this directory, run `npm start` or open `Start 
 
 ### PoE2 calculations
 
+The [project roadmap](../POE2-PROJECT-ROADMAP.md) tracks all phases and the current completion decision. Phase 3.3 is in progress. The active DPS and support coverage targets have been met (50 and 101); the remaining gate concerns ordinary source-family interpretation and Spirit reservation evidence. See the [current validation review](calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md) and [Phase 4 readiness contract](calculation-engine/poe2/validation/PHASE4-READINESS.md).
+
 Production PoE2 calculations use the independent TypeScript engine in `calculation-engine/poe2/`. Character, comparisons, Combat, Build Lab, item previews, and Build Doctor share this calculation path. The engine reports unsupported effects and leaves values unavailable when required inputs are missing; it does not claim full game parity. Normal startup, previews, and Electron do not require or launch Path of Building, Python, Lua, or network access.
 
 PoB2 XML and compressed codes are supported as local build input formats. Imported calculated totals remain inert metadata. The pinned PoB2 v0.26.0 fixture corpus is an external development reference only; compare captured values with `npm run poe2:compare-reference`. An optional, explicit capture command is documented in [calculation validation](calculation-engine/poe2/validation/README.md); it requires a separately staged, hash-verified reference environment and is not part of app setup, build, or normal use.

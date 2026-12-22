@@ -83,16 +83,16 @@ export function CaptureItem(props: Capture) {
   const { data, start, show } = useItems();
   const vault = useItemVault();
   const [message, report] = useState('');
-  if (!data) return <ItemLoading/>;
   const item = props.source === 'crafted' ? undefined : props.item;
+  const recoveredPobDraft = useMemo(() => props.source === 'equipped' && data && item
+    ? recoverPobRareDraft(data, item) : undefined, [props.source, data, item]);
+  if (!data) return <ItemLoading/>;
   const baseId = props.source === 'crafted' ? props.craft.base.id : String(props.item.baseId);
   const base = data.catalog.bases.find(b => b.id === baseId);
   const matched = props.source === 'equipped' && vault.entries.find(e => e.snapshot.raw &&
     e.snapshot.item.itemId === item?.itemId && JSON.stringify(e.snapshot.item) === JSON.stringify(item));
   const editable = base?.modPool.length && base.allowedSlots.length && item?.rarity !== 'Unique'
     && !/heistequipment|flask|charm|waystone|currency|gem|soulcore|socketable/i.test(base.itemClass);
-  const recoveredPobDraft = useMemo(() => props.source === 'equipped' && data && item
-    ? recoverPobRareDraft(data, item) : undefined, [props.source, data, item]);
   function capture(edit: boolean) {
     if (!data) return;
     try {

@@ -1,5 +1,9 @@
 # PoE2 sources, versions, and coverage
 
+## Current source-coverage investigation
+
+Phase 3.3 retains the existing source pins. PR #8 identifies five granting ascendancy relationships for the 17 Spirit grants lacking verified costs. The current audit still records 680 unresolved cost rows and 2,483 unresolved skill/support source family groups. See the [Spirit evidence](PHASE33-SPIRIT-SOURCE-EVIDENCE.md), [pinned-table investigation](PHASE33-SPIRIT-PINNED-TABLES.md), and [current calculation review](../calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md).
+
 # Rule-family source provenance
 
 The new stat translators use the existing pinned RePoE item and skill snapshots,

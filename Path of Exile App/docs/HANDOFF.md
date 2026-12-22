@@ -1,6 +1,12 @@
-# Current handoff — December 20, 2026
+# Current handoff
 
-## High-impact integration status
+## Current Phase 3.3 status — PR #8
+
+PR #7 is merged into main at `e0eda95`. PR #8 at `f434417` records 50 legal active DPS gems and 101 legal support identities. Both coverage targets are met. The remaining gate is `skill-support-spirit-coverage`, with 2,483 unresolved source-family groups and 680 missing Spirit cost rows across 17 grant identities. Four other gates pass in the measured matrix. The strict verifier exits 1; Phase 4 remains planned.
+
+PR #8 adds shared Fire damage, Attack Speed and gain-as-Fire quality rules and records five granting ascendancy relationships. The remaining work is bulk ordinary rule interpretation and authoritative Spirit cost disposition, followed by complete strict validation. See the [roadmap](../../POE2-PROJECT-ROADMAP.md), [next-task guide](NEXT-TASK.md), [current review](../calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md) and [Spirit evidence](PHASE33-SPIRIT-PINNED-TABLES.md). Earlier handoff sections are historical.
+
+## Historical high-impact integration status — December 20, 2026
 
 General Phase 4 optimization remains unready. Strict verification exits 1
 with item/passive and skill/support/Spirit coverage open. Mixed numerical,
