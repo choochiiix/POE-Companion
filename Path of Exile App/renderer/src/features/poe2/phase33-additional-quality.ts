@@ -14,7 +14,7 @@ type AdditionalEffect =
  * combine ordinary and additional values of the same source stat.
  */
 export function resolveAdditionalActiveQuality(
-  lines: unknown, quality: number,
+  lines: unknown, quality: number, context?: { skillId?: string; targetOnFullLife?: boolean; recognizeOnly?: boolean },
 ): { effects: AdditionalEffect[]; unresolved: number } {
   if (!Number.isSafeInteger(quality) || quality < 0) return { effects: [], unresolved: 1 };
   if (quality === 0) return { effects: [], unresolved: 0 };
@@ -26,6 +26,21 @@ export function resolveAdditionalActiveQuality(
     const line = value as { sourceIds?: unknown; text?: unknown; valuesById?: unknown };
     const ids = line.sourceIds;
     if (!Array.isArray(ids) || ids.length === 0 || ids.some(id => typeof id !== 'string')) { unresolved++; continue; }
+    const flickerId = 'active_skill_damage_+%_final_against_enemies_on_full_life';
+    const raw = line.valuesById && typeof line.valuesById === 'object'
+      ? (line.valuesById as Record<string, unknown>)[flickerId] : undefined;
+    if (context?.skillId === 'Metadata/Items/Gems/SkillGemFlickerStrike' && ids.length === 1 && ids[0] === flickerId &&
+        line.text === '{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life' &&
+        typeof raw === 'number' && raw >= 0 && Number.isSafeInteger(raw * quality)) {
+      // Recognition checks the source without asserting an encounter state or emitting a modifier.
+      if (context.recognizeOnly) continue;
+      const value = Math.trunc(raw * quality / 1000);
+      if (value === 0 || context.targetOnFullLife === false || context.targetOnFullLife === true) {
+        effects.push({ sourceId: flickerId, kind: 'hit', effect: { stat: 'damage', kind: 'MORE',
+          value: context.targetOnFullLife === true ? value : 0 } });
+      } else unresolved++;
+      continue;
+    }
     const hit = ids.length === 1 ? resolveQualityHitEffect(line, quality) : undefined;
     if (hit) { effects.push({ sourceId: ids[0], kind: 'hit', effect: hit }); continue; }
     const gain = resolveActiveQualityGainAsClauses(line, quality);

@@ -2,9 +2,23 @@ type Row = Record<string, unknown>;
 const record = (value: unknown): Row | undefined =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Row : undefined;
 
+/** Exact pinned quality stat, in the same units as the static conditional bonus. */
+export function hexblastQualityBonus(selected: Row, quality: number): number | undefined {
+  const id = 'hexblast_damage_+%_final_while_curse_is_50%_expired';
+  const lines = selected.qualityLines;
+  if (selected.id !== 'HexblastPlayer' || !Number.isSafeInteger(quality) || quality < 0 ||
+      !Array.isArray(lines) || lines.length !== 1) return undefined;
+  const line = record(lines[0]);
+  const ids = line?.sourceIds;
+  const raw = record(line?.valuesById)?.[id];
+  if (!Array.isArray(ids) || ids.length !== 1 || ids[0] !== id ||
+      line?.text !== 'Deals {hexblast_damage_+%_final_while_curse_is_50%_expired}% more damage if at least 50% of\nremoved Curse duration had expired' ||
+      typeof raw !== 'number' || raw < 0 || !Number.isSafeInteger(raw * quality)) return undefined;
+  return Math.trunc(raw * quality / 1000);
+}
+
 /** One curse on one target, reapplied before every cast. Hexblast removes the
- * curse, so sustained use requires explicit reapplication. Quality is excluded
- * until its conditional bonus is mapped. */
+ * curse, so sustained use requires explicit reapplication. */
 export function reviewedHexblastHit(
   definition: Row, selected: Row, level: Row,
   context?: { isolatedTarget?: boolean; curseReappliedEachUse?: boolean;
@@ -12,7 +26,7 @@ export function reviewedHexblastHit(
 ): { moreDamageMultiplier: number } | undefined {
   const fraction = context?.curseExpiredFraction;
   if (context?.isolatedTarget !== true || context.curseReappliedEachUse !== true ||
-      context.quality !== 0 || typeof fraction !== 'number' || !Number.isFinite(fraction) ||
+      typeof context.quality !== 'number' || hexblastQualityBonus(selected, context.quality) === undefined || typeof fraction !== 'number' || !Number.isFinite(fraction) ||
       fraction < 0 || fraction >= 1 || definition.id !== 'hexblast' || selected.id !== 'HexblastPlayer' ||
       definition.description !== 'Detonate a Curse on every enemy in an area, causing explosions of Chaos damage but removing the Curse. The explosions are larger and more damaging from Curses for which at least half of the duration has expired.' ||
       !Array.isArray(definition.statSets) || definition.statSets.length !== 1 ||
@@ -35,5 +49,5 @@ export function reviewedHexblastHit(
   const bonus = lines.map(record).find(line => (line?.sourceIds as unknown[]).includes(bonusId));
   const value = record(bonus?.valuesById)?.[bonusId];
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return undefined;
-  return { moreDamageMultiplier: fraction >= 0.5 ? 1 + value / 100 : 1 };
+  return { moreDamageMultiplier: fraction >= 0.5 ? 1 + (value + hexblastQualityBonus(selected, context.quality)!) / 100 : 1 };
 }

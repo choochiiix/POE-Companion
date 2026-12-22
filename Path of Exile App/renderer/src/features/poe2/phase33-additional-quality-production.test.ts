@@ -180,6 +180,55 @@ test('connected Gemling quality path scales both grenade gains from one hit', ()
   assert.equal(evaluateBuildMetricEligibility(glacialEvaluation, 'offence.averageHit').status, 'eligible');
   assert.ok(glacialInput.sources.find(source => source.id === 'quality:' + glacial.id)?.modifiers
     .some(m => m.stat === 'damageGainAs' && m.gainAs?.to === 'cold' && m.value === 36));
+  const flicker = catalog.gems.find((gem: any) => gem.name === 'Flicker Strike');
+  const mace = items.bases.find((base: any) => base.itemClass === 'Warstaff' && base.availability === 'released' && Object.values(base.requirements).every((n: any) => typeof n !== 'number' || n <= 1));
+  const flickerBuild = { ...build, weaponSets: { '1': { 'main-hand': { ...mace, itemId: mace.id, baseId: mace.id,
+    implicit: [], explicit: [], modifiers: [] } } }, poe2Skills: [{ ...build.poe2Skills[0], skillId: flicker.id,
+    skillDefinitionId: 'flicker_strike', statSetId: 'FlickerStrikePlayer', powerCharges: 0 }] };
+  const flickerRun = (targetOnFullLife?: boolean, b = flickerBuild) =>
+    evaluateBuild(b, data, undefined, undefined, undefined, { supportCombat: { targetOnFullLife } });
+  const flickerTrue = flickerRun(true), flickerFalse = flickerRun(false), flickerUnknown = flickerRun();
+  assert.ok(flickerTrue.input.sources.find(source => source.id === 'quality:' + flicker.id)?.modifiers
+    .some(m => m.stat === 'damage' && m.kind === 'MORE' && m.value === 36));
+  assert.ok(!flickerFalse.input.sources.find(source => source.id === 'quality:' + flicker.id)?.modifiers
+    .some(m => m.stat === 'damage' && m.value !== 0));
+  assert.equal(evaluateBuildMetricEligibility(flickerTrue, 'offence.averageHit').status, 'eligible', JSON.stringify(evaluateBuildMetricEligibility(flickerTrue, 'offence.averageHit')));
+  assert.notEqual(evaluateBuildMetricEligibility(flickerTrue, 'offence.dps').status, 'eligible');
+  assert.notEqual(evaluateBuildMetricEligibility(flickerUnknown, 'offence.averageHit').status, 'eligible');
+  const flickerInvalid = flickerRun('invalid' as unknown as boolean);
+  assert.deepEqual(flickerInvalid.result.validity['offence.averageHit'], flickerUnknown.result.validity['offence.averageHit']);
+  assert.ok(!flickerUnknown.input.sources.find(source => source.id === 'quality:' + flicker.id)?.modifiers
+    .some(mod => mod.stat === 'damage'));
+  assert.equal(flickerUnknown.input.sources.find(source => source.id === 'passive:14429'), undefined);
+  const malformedSkills = structuredClone(catalog);
+  const badFlicker = malformedSkills.gems.find((gem: any) => gem.id === flicker.id);
+  badFlicker.skillDefinitions[0].statSets[0].alternateQualityLines[0].text += ' while moving';
+  const malformedFlicker = evaluateBuild(flickerBuild, { ...data, skills: malformedSkills }, undefined, undefined, undefined,
+    { supportCombat: { targetOnFullLife: true } });
+  assert.deepEqual(malformedFlicker.input.sources.find(source => source.id === 'passive:14429')?.unsupportedIssues?.[0]?.domains, []);
+  assert.deepEqual(flickerUnknown.input.sources.find(source => source.id === 'quality-condition:' + flicker.id)
+    ?.unsupportedIssues?.map(issue => issue.domains), [['offence']]);
+  for (const metric of ['resources.life', 'resources.mana', 'resources.spirit', 'resources.armour',
+    'resistances.fire', 'resistances.cold', 'resistances.lightning', 'reservation.used']) {
+    assert.equal(evaluateBuildMetricEligibility(flickerFalse, metric).status, 'eligible', metric);
+    assert.deepEqual(flickerUnknown.result.validity[metric], flickerFalse.result.validity[metric], metric);
+    assert.deepEqual(evaluateBuildMetricEligibility(flickerUnknown, metric), evaluateBuildMetricEligibility(flickerFalse, metric), metric);
+  }
+  const noNotable = flickerRun(true, { ...flickerBuild, tree: { ...flickerBuild.tree,
+    allocatedNodeIds: flickerBuild.tree.allocatedNodeIds.filter((id: string) => id !== '14429') } });
+  assert.ok(!noNotable.input.sources.find(source => source.id === 'quality:' + flicker.id)?.modifiers
+    .some(m => m.stat === 'damage'));
+  assert.equal(flickerFalse.result.offence?.averageHit, noNotable.result.offence?.averageHit);
+  assert.deepEqual([flickerTrue.result.offence!.damage.physical.min, flickerTrue.result.offence!.damage.physical.max], [8, 13]);
+  assert.deepEqual([flickerFalse.result.offence!.damage.physical.min, flickerFalse.result.offence!.damage.physical.max], [6, 10]);
+  assert.ok(flickerTrue.result.offence!.averageHit > flickerFalse.result.offence!.averageHit);
+  const inactiveNotable = flickerRun(true, { ...flickerBuild, tree: { ...flickerBuild.tree,
+    nodeWeaponSets: { '14429': [2] } } });
+  assert.ok(!inactiveNotable.input.sources.find(source => source.id === 'quality:' + flicker.id)?.modifiers
+    .some(m => m.stat === 'damage'));
+
+  const charged = flickerRun(true, { ...flickerBuild, poe2Skills: [{ ...flickerBuild.poe2Skills[0], powerCharges: 1 }] });
+  assert.notEqual(evaluateBuildMetricEligibility(charged, 'offence.averageHit').status, 'eligible');
   const oil = catalog.gems.find((gem: any) => gem.name === 'Oil Barrage');
   const oilBuild = { ...build, poe2Skills: [{ ...build.poe2Skills[0], skillId: oil.id,
     skillDefinitionId: 'oil_barrage', statSetId: 'OilBarragePlayer' }] };

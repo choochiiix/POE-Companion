@@ -129,6 +129,22 @@ test('reviewed Hexblast curse age changes one hit, sustained delivery stays unre
   assert.deepEqual(high.input.skill?.mechanicProfile?.hitReasons, []);
   assert.ok(high.input.skill?.mechanicProfile?.dpsReasons.length);
   assert.equal(high.result.offence?.averageHit, low.result.offence!.averageHit * 3);
+  const qualityFresh = evaluate({ quality: 20 });
+  const qualityExpired = evaluate({ quality: 20, hexblastCurseExpiredFraction: 0.5 });
+  assert.equal(qualityFresh.result.offence?.averageHit, low.result.offence?.averageHit);
+  assert.ok(Math.abs(qualityExpired.result.offence!.averageHit - low.result.offence!.averageHit * 3.5) < 0.3);
+  assert.deepEqual(qualityExpired.input.skill?.mechanicProfile?.hitReasons, []);
+  assert.equal(evaluateBuildMetricEligibility(qualityExpired, 'offence.averageHit').status, 'eligible');
+  assert.equal(evaluateBuildMetricEligibility(qualityFresh, 'offence.averageHit').status, 'eligible');
+  assert.notEqual(evaluateBuildMetricEligibility(qualityExpired, 'offence.dps').status, 'eligible');
+  assert.ok(qualityExpired.input.skill?.mechanicProfile?.dpsReasons.length);
+  const condition = qualityExpired.input.sources.find(source => source.id.startsWith('hexblast-curse:'));
+  assert.equal(condition?.modifiers.length, 1);
+  assert.equal(condition?.modifiers[0]?.value, 250);
+  for (const invalid of [{ hexblastIsolatedTarget: false }, { hexblastCurseReapplied: false },
+    { hexblastCurseExpiredFraction: undefined }, { hexblastCurseExpiredFraction: 1 }]) {
+    assert.ok(evaluate({ quality: 20, ...invalid }).input.skill?.mechanicProfile?.hitReasons.length);
+  }
   const unknown = evaluate({ hexblastCurseExpiredFraction: undefined });
   assert.ok(unknown.input.skill?.mechanicProfile?.hitReasons.length);
 });
@@ -424,5 +440,40 @@ test('complete strike combos use the exact time and hit count of every source pa
     const unknown = evaluateBuild({ ...setup, poe2Skills: [active] }, data);
     assert.equal(unknown.input.skill?.attackSequence, undefined);
     assert.ok(unknown.input.skill?.mechanicProfile?.dpsReasons.length);
+  }
+});
+
+test('Ice Nova quality requires the chilled state before the hit', () => {
+  const ice = group('Ice Nova', { selected: true, quality: 20, skillInfusion: 'none', nearFrostbolt: false });
+  const run = (targetChilled?: boolean) => evaluateBuild({ ...build, poe2Skills: [ice] }, data,
+    undefined, undefined, undefined, { supportCombat: { targetChilled } });
+  const chilled = run(true), unchilled = run(false), unknown = run();
+  assert.equal(chilled.input.sources.find(source => source.id === 'quality:' + ice.skillId)?.modifiers[0]?.value, 20);
+  assert.equal(unchilled.input.sources.find(source => source.id === 'quality:' + ice.skillId)?.modifiers.length ?? 0, 0);
+  assert.equal(chilled.result.validity['offence.averageHit']?.status, 'verified');
+  assert.equal(unchilled.result.validity['offence.averageHit']?.status, 'verified');
+  assert.equal(evaluateBuildMetricEligibility(chilled, 'offence.averageHit').status, 'eligible');
+  assert.equal(evaluateBuildMetricEligibility(unchilled, 'offence.averageHit').status, 'eligible');
+  const invalidDelivery = evaluateBuild({ ...build, poe2Skills: [{ ...ice, nearFrostbolt: true }] }, data,
+    undefined, undefined, undefined, { supportCombat: { targetChilled: true } });
+  assert.notEqual(evaluateBuildMetricEligibility(invalidDelivery, 'offence.averageHit').status, 'eligible');
+  assert.notEqual(unknown.result.validity['offence.averageHit']?.status, 'verified');
+  const invalidState = run('invalid' as unknown as boolean);
+  assert.deepEqual(invalidState.result.validity['offence.averageHit'], unknown.result.validity['offence.averageHit']);
+  assert.ok(!unknown.input.sources.find(source => source.id === 'quality:' + ice.skillId)?.modifiers.some(mod => mod.stat === 'damage'));
+  const malformedData = structuredClone(data);
+  const badIce = malformedData.skills.gems.find((entry: { id: string }) => entry.id === ice.skillId);
+  badIce.skillDefinitions[0].statSets[0].qualityLines[0].text += ' while moving';
+  const malformed = evaluateBuild({ ...build, poe2Skills: [ice] }, malformedData, undefined, undefined, undefined,
+    { supportCombat: { targetChilled: true } });
+  assert.notEqual(evaluateBuildMetricEligibility(malformed, 'offence.averageHit').status, 'eligible');
+  assert.equal(malformed.input.sources.find(source => source.id === 'quality-condition:' + ice.skillId), undefined);
+  const stateIssue = unknown.input.sources.find(source => source.id === 'quality-condition:' + ice.skillId);
+  assert.deepEqual(stateIssue?.unsupportedIssues?.map(issue => issue.domains), [['offence']]);
+  for (const metric of ['resources.life', 'resources.mana', 'resources.spirit', 'resources.armour',
+    'resistances.fire', 'resistances.cold', 'resistances.lightning', 'reservation.used']) {
+    assert.equal(evaluateBuildMetricEligibility(unchilled, metric).status, 'eligible', metric);
+    assert.deepEqual(unknown.result.validity[metric], unchilled.result.validity[metric], metric);
+    assert.deepEqual(evaluateBuildMetricEligibility(unknown, metric), evaluateBuildMetricEligibility(unchilled, metric), metric);
   }
 });

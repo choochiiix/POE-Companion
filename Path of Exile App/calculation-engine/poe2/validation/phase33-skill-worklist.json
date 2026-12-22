@@ -3,20 +3,20 @@
   "counts": {
     "unreviewed-support": 1691,
     "no-explicit-spirit-cost": 45187,
-    "unreviewed": 101544,
+    "unreviewed": 101384,
     "outside-hit-magnitude": 40918,
     "supported-spell-level-context": 6050,
-    "supported-hit-quality-context": 1400,
+    "supported-hit-quality-context": 1560,
     "deferred-support-child-actor": 8435,
     "delivery-context": 13925,
     "supported-attack-conversion-context": 7840,
     "supported-support-context": 158,
-    "alternate-quality-unresolved": 12960,
+    "alternate-quality-unresolved": 12920,
     "explicit-spirit-cost": 3400,
     "supported-attack-accuracy-context": 1280,
     "deferred-conversion-candidate": 2004,
     "supported-reservation-quality-context": 440,
-    "supported-alternate-hit-quality-context": 2320,
+    "supported-alternate-hit-quality-context": 2360,
     "source-noop": 600,
     "supported-hit-context-dps-unresolved": 270,
     "supported-delivery-context": 520,
@@ -221,33 +221,6 @@
       ],
       "objectives": [
         "scope requires review"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_damage_+%_final_against_enemies_on_full_life"
-        ],
-        "{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life"
-      ],
-      "members": 40,
-      "sourceIds": [
-        "active_skill_damage_+%_final_against_enemies_on_full_life"
-      ],
-      "representativeText": "{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gems/SkillGemFlickerStrike",
-          "flicker_strike",
-          "FlickerStrikePlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
       ]
     },
     {
@@ -16213,43 +16186,6 @@
         "quality",
         "unreviewed",
         [
-          "active_skill_damage_+%_final_vs_chilled_enemies"
-        ],
-        "{active_skill_damage_+%_final_vs_chilled_enemies}% more Damage with Hits against Enemies that are Chilled"
-      ],
-      "members": 120,
-      "sourceIds": [
-        "active_skill_damage_+%_final_vs_chilled_enemies"
-      ],
-      "representativeText": "{active_skill_damage_+%_final_vs_chilled_enemies}% more Damage with Hits against Enemies that are Chilled",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gems/SkillGemIceNova",
-          "ice_nova",
-          "IceNovaColdInfusedPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemIceNova",
-          "ice_nova",
-          "IceNovaPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemIceNova",
-          "ice_nova",
-          "IceNovaPlayerOnFrostbolt"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "quality",
-        "unreviewed",
-        [
           "active_skill_damage_+%_final_vs_fully_broken_armour"
         ],
         "{active_skill_damage_+%_final_vs_fully_broken_armour}% more damage against targets with Fully Broken Armour"
@@ -20125,33 +20061,6 @@
       ],
       "objectives": [
         "scope requires review"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "quality",
-        "unreviewed",
-        [
-          "hexblast_damage_+%_final_while_curse_is_50%_expired"
-        ],
-        "Deals {hexblast_damage_+%_final_while_curse_is_#%_expired}% more damage if at least #% of\nremoved Curse duration had expired"
-      ],
-      "members": 40,
-      "sourceIds": [
-        "hexblast_damage_+%_final_while_curse_is_50%_expired"
-      ],
-      "representativeText": "Deals {hexblast_damage_+%_final_while_curse_is_50%_expired}% more damage if at least 50% of\nremoved Curse duration had expired",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gems/SkillGemHexblast",
-          "hexblast",
-          "HexblastPlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
       ]
     },
     {
