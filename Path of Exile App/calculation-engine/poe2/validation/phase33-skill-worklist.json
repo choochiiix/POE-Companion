@@ -3,20 +3,20 @@
   "counts": {
     "unreviewed-support": 1691,
     "no-explicit-spirit-cost": 45187,
-    "unreviewed": 101584,
+    "unreviewed": 101544,
     "outside-hit-magnitude": 40918,
     "supported-spell-level-context": 6050,
-    "supported-hit-quality-context": 1360,
+    "supported-hit-quality-context": 1400,
     "deferred-support-child-actor": 8435,
     "delivery-context": 13925,
     "supported-attack-conversion-context": 7840,
     "supported-support-context": 158,
-    "alternate-quality-unresolved": 14120,
+    "alternate-quality-unresolved": 13280,
     "explicit-spirit-cost": 3400,
     "supported-attack-accuracy-context": 1280,
     "deferred-conversion-candidate": 2004,
     "supported-reservation-quality-context": 440,
-    "supported-alternate-hit-quality-context": 1160,
+    "supported-alternate-hit-quality-context": 2000,
     "source-noop": 600,
     "supported-hit-context-dps-unresolved": 270,
     "supported-delivery-context": 520,
@@ -66,38 +66,6 @@
       ],
       "objectives": [
         "scope requires review"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_attack_speed_+%_final"
-        ],
-        "{active_skill_attack_speed_+%_final}% more Attack Speed"
-      ],
-      "members": 80,
-      "sourceIds": [
-        "active_skill_attack_speed_+%_final"
-      ],
-      "representativeText": "{active_skill_attack_speed_+%_final}% more Attack Speed",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gem/SkillGemArmourPiercingRounds",
-          "armour_piercing_rounds",
-          "ArmourPiercingBoltsPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemRapidShot",
-          "rapid_shot",
-          "RapidShotPlayer"
-        ]
-      ],
-      "objectives": [
-        "rate / DPS"
       ]
     },
     {
@@ -216,58 +184,6 @@
           "Metadata/Items/Gems/SkillGemGlacialLance",
           "glacial_lance",
           "GlacialLanceWallsPlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_base_all_damage_%_to_gain_as_fire"
-        ],
-        "Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage"
-      ],
-      "members": 240,
-      "sourceIds": [
-        "active_skill_base_all_damage_%_to_gain_as_fire"
-      ],
-      "representativeText": "Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gem/SkillGemExplosiveSpear",
-          "explosive_spear",
-          "ExplosiveSpearExplodePlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemExplosiveSpear",
-          "explosive_spear",
-          "ExplosiveSpearInfusedExplodePlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemExplosiveSpear",
-          "explosive_spear",
-          "ExplosiveSpearPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemForgeHammer",
-          "forge_hammer",
-          "ForgeHammerFissurePlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemForgeHammer",
-          "forge_hammer",
-          "ForgeHammerPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemForgeHammer",
-          "forge_hammer",
-          "ForgeHammerRecallPlayer"
         ]
       ],
       "objectives": [
@@ -638,93 +554,6 @@
           "Metadata/Items/Gem/SkillGemLivingBombPlayer",
           "living_bomb_player",
           "LivingBombPlayer"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "alternate-quality",
-        "alternate-quality-unresolved",
-        [
-          "active_skill_fire_damage_+%_final"
-        ],
-        "Deals {active_skill_fire_damage_+%_final}% more Fire Damage"
-      ],
-      "members": 520,
-      "sourceIds": [
-        "active_skill_fire_damage_+%_final"
-      ],
-      "representativeText": "Deals {active_skill_fire_damage_+%_final}% more Fire Damage",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gem/SkillGemGasArrow",
-          "gas_arrow",
-          "GasArrowGasDegenPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemGasArrow",
-          "gas_arrow",
-          "GasArrowGasExplosionPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemGasArrow",
-          "gas_arrow",
-          "GasArrowPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemGasGrenade",
-          "toxic_grenade",
-          "ToxicGrenadeCloudExplosionPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemGasGrenade",
-          "toxic_grenade",
-          "ToxicGrenadeCloudPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemGasGrenade",
-          "toxic_grenade",
-          "ToxicGrenadePlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemSpearOfSolaris",
-          "spear_of_solaris",
-          "SpearOfSolarisGroundPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemSpearOfSolaris",
-          "spear_of_solaris",
-          "SpearOfSolarisImpactPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemSpearOfSolaris",
-          "spear_of_solaris",
-          "SpearOfSolarisPulsePlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemFlameWall",
-          "flame_wall",
-          "FlameWallLingeringIgnitePlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemFlameWall",
-          "flame_wall",
-          "FlameWallPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemFlameWall",
-          "flame_wall",
-          "FlameWallProjectileBuffPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemVolcanicFissure",
-          "volcanic_fissure",
-          "VolcanicFissurePlayer"
         ]
       ],
       "objectives": [
@@ -16657,33 +16486,6 @@
       ],
       "objectives": [
         "delivery / context"
-      ]
-    },
-    {
-      "key": [
-        "skill",
-        "active",
-        "quality",
-        "unreviewed",
-        [
-          "active_skill_fire_damage_+%_final"
-        ],
-        "Deals {active_skill_fire_damage_+%_final}% more Fire Damage"
-      ],
-      "members": 40,
-      "sourceIds": [
-        "active_skill_fire_damage_+%_final"
-      ],
-      "representativeText": "Deals {active_skill_fire_damage_+%_final}% more Fire Damage",
-      "selectedSets": [
-        [
-          "Metadata/Items/Gems/SkillGemSpiritsOfSolerai",
-          "spirits_of_solerai_spell",
-          "SpiritsOfSoleraiSpell"
-        ]
-      ],
-      "objectives": [
-        "damage / dependent DPS"
       ]
     },
     {

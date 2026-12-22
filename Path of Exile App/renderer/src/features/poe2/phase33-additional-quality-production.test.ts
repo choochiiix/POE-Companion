@@ -3,12 +3,16 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { calculatePoe2 } from '../../../../calculation-engine/poe2/index.ts';
 import { adaptPoe2Build } from './calculations-adapter.ts';
+import { evaluateBuild } from './evaluation.ts';
 
 const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.json', import.meta.url), 'utf8'));
 const catalog = JSON.parse(readFileSync(new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
 const armour = catalog.gems.find((gem: { name: string }) => gem.name === 'Armour Breaker');
 const arc = catalog.gems.find((gem: { name: string }) => gem.name === 'Arc');
 const fireball = catalog.gems.find((gem: { name: string }) => gem.name === 'Fireball');
+const rapidShot = catalog.gems.find((gem: { name: string }) => gem.name === 'Rapid Shot');
+const volcanicFissure = catalog.gems.find((gem: { name: string }) => gem.name === 'Volcanic Fissure');
+const forgeHammer = catalog.gems.find((gem: { name: string }) => gem.name === 'Forge Hammer');
 const castOnElementalAilment = catalog.gems.find((gem: { name: string }) => gem.name === 'Cast on Elemental Ailment');
 const characters = { game: 'poe2', classes: [{
   name: 'Mercenary', ascendancies: [], baseStats: { life: 16, mana: 30, strength: 7, dexterity: 12, intelligence: 7 },
@@ -35,6 +39,20 @@ test('allocated Advanced Thaumaturgy adds mapped quality to the selected hit', (
   const hit = calculatePoe2({ ...input, enemy: { evasion: 0 } }).offence!.averageHit;
   const plainHit = calculatePoe2({ ...plain, enemy: { evasion: 0 } }).offence!.averageHit;
   assert.ok(Math.abs(hit / plainHit - 1.2) < 0.01);
+});
+
+test('Forge Hammer gain-as-fire additional quality reaches evaluateBuild', () => {
+  const selected = { skillId: forgeHammer.id, skillDefinitionId: 'forge_hammer', statSetId: 'ForgeHammerPlayer',
+    level: 1, quality: 20, selected: true, supports: [] };
+  const build = { className: 'Mercenary', ascendancy: 'Gemling Legionnaire', level: 10,
+    tree: treeState, weaponSets, poe2Skills: [selected] };
+  const data = { tree, characters, skills: { gems: [forgeHammer] } };
+  const modifiers = evaluateBuild(build, data).input.sources.find(source => source.id === 'quality:' + forgeHammer.id)?.modifiers;
+  assert.ok(modifiers?.some(modifier => modifier.stat === 'damageGainAs' && modifier.value === 20 &&
+    modifier.gainAs?.from === 'all' && modifier.gainAs?.to === 'fire'));
+  const withoutNode = evaluateBuild({ ...build, tree: { ...treeState, allocatedNodeIds: [] } }, data).input;
+  assert.ok(!withoutNode.sources.find(source => source.id === 'quality:' + forgeHammer.id)?.modifiers
+    .some(modifier => modifier.stat === 'damageGainAs'));
 });
 
 test('additional quality follows the selected socketed skill and gates unmapped lines', () => {
@@ -85,4 +103,23 @@ test('same source MORE quality stats combine additively before multiplication', 
     .filter(mod => mod.stat === 'physicalDamage' && mod.kind === 'MORE');
   assert.equal(modifiers?.length, 1);
   assert.equal(modifiers?.[0]?.value, 30);
+});
+
+test('actual source quality reaches the selected skill and follows node allocation', () => {
+  for (const [gem, definitionId, setId, stat] of [
+    [rapidShot, 'rapid_shot', 'RapidShotPlayer', 'attackSpeed'],
+    [volcanicFissure, 'volcanic_fissure', 'VolcanicFissurePlayer', 'fireDamage'],
+  ] as const) {
+    const selected = { skillId: gem.id, skillDefinitionId: definitionId, statSetId: setId,
+      level: 1, quality: 20, selected: true, supports: [] };
+    const build = { className: 'Mercenary', ascendancy: 'Gemling Legionnaire', level: 10,
+      tree: treeState, weaponSets, poe2Skills: [selected] };
+    const data = { tree, characters, skills: { gems: [gem, arc, fireball, castOnElementalAilment] } };
+    const enabled = evaluateBuild(build, data).input;
+    const disabled = evaluateBuild({ ...build, tree: { ...treeState, allocatedNodeIds: [] } }, data).input;
+    assert.ok(enabled.sources.find(source => source.id === 'quality:' + gem.id)?.modifiers
+      .some(modifier => modifier.stat === stat && modifier.kind === 'MORE' && modifier.value === 20));
+    assert.ok(!disabled.sources.find(source => source.id === 'quality:' + gem.id)?.modifiers
+      .some(modifier => modifier.stat === stat && modifier.kind === 'MORE'));
+  }
 });

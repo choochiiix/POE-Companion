@@ -1,5 +1,36 @@
 # Phase 3.3 final review
 
+## Additional quality continuation
+
+Phase 3.3 remains open. The shared quality resolver now recognizes the pinned
+`active_skill_fire_damage_+%_final` "Deals ... more Fire Damage" wording,
+`active_skill_attack_speed_+%_final` more Attack Speed, and unconditional
+`active_skill_base_all_damage_%_to_gain_as_fire`. It scales the source
+coefficient using the existing quality truncation and applies the modifier to
+the selected socketed skill. Tests cover all 21 matching additional-quality
+stat sets and selected Rapid Shot, Volcanic Fissure and Forge Hammer paths, including
+an unallocated-node control. Other unresolved mechanics still gate their
+dependent metrics; these mappings do not establish whole-skill DPS.
+
+The fast family inventory now reports 2,483 unresolved groups, down from
+2,487. The 17 missing Spirit grant identities and 680 required rows remain
+unresolved. Five granting ascendancy nodes have been recorded in the
+[Spirit evidence](../../../docs/PHASE33-SPIRIT-SOURCE-EVIDENCE.md); ownership
+alone does not establish a reservation amount. Phase 4 is not ready.
+
+The fresh strict verifier exited 1 with only `skill-support-spirit-coverage`
+open. The measured matrix passed item/passive, mixed numerical evidence,
+legality/dependency closure and consumer/source correctness, including the
+isolated browser workflows. It retained 50 active DPS and 101 support
+identities, 568 explicit Spirit cost rows, 80 socket-configured rows, 2,288
+other proven source dispositions and zero Spirit cost mismatches. The 318
+calculation tests and 453 app tests passed; the recursive renderer suite
+passed 497 tests before the final gain-as-fire addition, followed by 13 focused
+quality and gain tests. Renderer and app typechecks and the rebuilt renderer
+passed through local executables. The independent historical whole-build
+comparison reported 42 matches, 48 differences, 10 unavailable and 160
+non-comparable fields; it is not an authoritative zero-mismatch result.
+
 ## December 22 PR 7 continuation
 
 Phase 3.3 remains **open** while unresolved ordinary source families and

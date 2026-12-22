@@ -6,6 +6,25 @@ The source inventory contains 49 Spirit gems and 104 definition/stat-set rows, i
 
 ## Missing-cost identities
 
+### Pinned granting-node relationships
+
+The pinned GGG tree snapshot (`73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18`)
+identifies five of the grant owners below. These statements establish ownership,
+not a Spirit amount or an independently non-reserving disposition:
+
+| Raw grant | Tree node | Ascendancy |
+| --- | --- | --- |
+| `MetaDeadeyeMarksPlayer` | 59913, Called Shots | Deadeye |
+| `MetaMirageDeadeyePlayer` | 5817, Mirage Deadeye | Deadeye |
+| `DemonMagusPlayer` | 13174, Vassal of K'Tash | Infernalist |
+| `ChayulaClonePlayer` | 18826, Order of the Keepers | Acolyte of Chayula |
+| `SquireCompanionPlayer` | 52006, Esteemed Mentor | Knight |
+
+These relationships are visible in `renderer/public/poe2/tree/tree.json` and
+the exact grant-to-name rows below. The tree's grant text gives no reservation
+formula or amount. The other twelve identities still require ownership and cost
+investigation; the five named here also remain cost-unresolved.
+
 The flags below come from the RePoE raw active_skill.types array. The last column checks the corresponding pinned PoB2 skill block for HasReservation. None of these blocks has a spiritReservationFlat value. Two rows are secondary definitions with no HasReservation flag and are not proof of independently reserving skills.
 
 | Gem | Raw grant | Stat set | Raw types | PoB HasReservation |

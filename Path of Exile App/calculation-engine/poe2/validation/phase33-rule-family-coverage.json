@@ -373,20 +373,20 @@
       "counts": {
         "unreviewed-support": 1691,
         "no-explicit-spirit-cost": 45187,
-        "unreviewed": 101584,
+        "unreviewed": 101544,
         "outside-hit-magnitude": 40918,
         "supported-spell-level-context": 6050,
-        "supported-hit-quality-context": 1360,
+        "supported-hit-quality-context": 1400,
         "deferred-support-child-actor": 8435,
         "delivery-context": 13925,
         "supported-attack-conversion-context": 7840,
         "supported-support-context": 158,
-        "alternate-quality-unresolved": 14120,
+        "alternate-quality-unresolved": 13280,
         "explicit-spirit-cost": 3400,
         "supported-attack-accuracy-context": 1280,
         "deferred-conversion-candidate": 2004,
         "supported-reservation-quality-context": 440,
-        "supported-alternate-hit-quality-context": 1160,
+        "supported-alternate-hit-quality-context": 2000,
         "source-noop": 600,
         "supported-hit-context-dps-unresolved": 270,
         "supported-delivery-context": 520,
@@ -668,19 +668,19 @@
     "skillsAndSupports": {
       "members": 251925,
       "families": 3311,
-      "unresolvedFamilies": 2443,
+      "unresolvedFamilies": 2439,
       "dispositions": {
         "alternate-quality-unresolved": {
-          "families": 186,
-          "members": 14120
+          "families": 183,
+          "members": 13280
         },
         "outside-hit-magnitude": {
           "families": 345,
           "members": 40918
         },
         "supported-alternate-hit-quality-context": {
-          "families": 6,
-          "members": 1160
+          "families": 9,
+          "members": 2000
         },
         "supported-alternate-reservation-quality-context": {
           "families": 3,
@@ -707,8 +707,8 @@
           "members": 6050
         },
         "unreviewed": {
-          "families": 1611,
-          "members": 101584
+          "families": 1610,
+          "members": 101544
         },
         "quality-outside-hit-and-reservation": {
           "families": 2,
@@ -723,8 +723,8 @@
           "members": 280
         },
         "supported-hit-quality-context": {
-          "families": 8,
-          "members": 1360
+          "families": 9,
+          "members": 1400
         },
         "supported-reservation-quality-context": {
           "families": 2,
@@ -789,30 +789,6 @@
             "Metadata/Items/Gems/SkillGemGladiatorsProwess",
             "gladiators_prowess",
             "GladiatorsProwessPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_attack_speed_+%_final"
-            ],
-            "{active_skill_attack_speed_+%_final}% more Attack Speed"
-          ],
-          "members": 80,
-          "example": [
-            "Metadata/Items/Gem/SkillGemArmourPiercingRounds",
-            "armour_piercing_rounds",
-            "ArmourPiercingBoltsPlayer",
             1,
             "alternate-quality",
             0
@@ -911,30 +887,6 @@
             "Metadata/Items/Gems/SkillGemGlacialLance",
             "glacial_lance",
             "GlacialLancePlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_base_all_damage_%_to_gain_as_fire"
-            ],
-            "Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage"
-          ],
-          "members": 240,
-          "example": [
-            "Metadata/Items/Gem/SkillGemExplosiveSpear",
-            "explosive_spear",
-            "ExplosiveSpearPlayer",
             1,
             "alternate-quality",
             0
@@ -1202,30 +1154,6 @@
             "Metadata/Items/Gem/SkillGemLivingBombPlayer",
             "living_bomb_player",
             "LivingBombPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_fire_damage_+%_final"
-            ],
-            "Deals {active_skill_fire_damage_+%_final}% more Fire Damage"
-          ],
-          "members": 520,
-          "example": [
-            "Metadata/Items/Gems/SkillGemFlameWall",
-            "flame_wall",
-            "FlameWallPlayer",
             1,
             "alternate-quality",
             0
@@ -1980,6 +1908,79 @@
           "problems": [
             "Applicability or rule evidence incomplete"
           ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_frozen_locus_allowed"
+            ],
+            ""
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemFrozenLocus",
+            "frozen_locus",
+            "FrozenLocusExplodePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_frozen_locus_allowed"
+            ],
+            "Limit {base_number_of_frozen_locus_allowed} Ice Crystals"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemFrozenLocus",
+            "frozen_locus",
+            "FrozenLocusPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_projectiles",
+              "base_skill_detonation_time"
+            ],
+            "Fires +{base_number_of_projectiles} Projectiles\n+{base_skill_detonation_time/milliseconds_to_seconds_#dp_if_required} seconds to Detonation Time"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gems/SkillGemClusterTrap",
+            "cluster_trap",
+            "ClusterTrapPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
         }
       ]
     }
@@ -1993,7 +1994,7 @@
       "selectable.active": 632,
       "statSets.active": 1043,
       "levels.active": 40102,
-      "active.qualityHitSets": 34,
+      "active.qualityHitSets": 35,
       "spirit.explicitLevels": 3400,
       "spirit.explicitSets": 124,
       "support.mappedSets": 66,
@@ -2009,7 +2010,7 @@
       "active.spell.dpsSets": 4
     },
     "distinctGems": {
-      "active.qualityHitSets": 19,
+      "active.qualityHitSets": 20,
       "spirit.explicitSets": 120,
       "support.mappedSets": 66,
       "active.attack.hitSets": 42,
@@ -5785,7 +5786,7 @@
       "costGems": 21,
       "costRowsBySource": 568
     },
-    "unresolvedFamilies": 2487,
+    "unresolvedFamilies": 2483,
     "problems": [
       "Spirit source rows without a verified cost disposition",
       "Unresolved source families remain"
@@ -5860,20 +5861,20 @@
     "skillsAndSupports": {
       "unreviewed-support": 1691,
       "no-explicit-spirit-cost": 45187,
-      "unreviewed": 101584,
+      "unreviewed": 101544,
       "outside-hit-magnitude": 40918,
       "supported-spell-level-context": 6050,
-      "supported-hit-quality-context": 1360,
+      "supported-hit-quality-context": 1400,
       "deferred-support-child-actor": 8435,
       "delivery-context": 13925,
       "supported-attack-conversion-context": 7840,
       "supported-support-context": 158,
-      "alternate-quality-unresolved": 14120,
+      "alternate-quality-unresolved": 13280,
       "explicit-spirit-cost": 3400,
       "supported-attack-accuracy-context": 1280,
       "deferred-conversion-candidate": 2004,
       "supported-reservation-quality-context": 440,
-      "supported-alternate-hit-quality-context": 1160,
+      "supported-alternate-hit-quality-context": 2000,
       "source-noop": 600,
       "supported-hit-context-dps-unresolved": 270,
       "supported-delivery-context": 520,
@@ -6006,20 +6007,20 @@
         "componentCounts": {
           "unreviewed-support": 1691,
           "no-explicit-spirit-cost": 45187,
-          "unreviewed": 101584,
+          "unreviewed": 101544,
           "outside-hit-magnitude": 40918,
           "supported-spell-level-context": 6050,
-          "supported-hit-quality-context": 1360,
+          "supported-hit-quality-context": 1400,
           "deferred-support-child-actor": 8435,
           "delivery-context": 13925,
           "supported-attack-conversion-context": 7840,
           "supported-support-context": 158,
-          "alternate-quality-unresolved": 14120,
+          "alternate-quality-unresolved": 13280,
           "explicit-spirit-cost": 3400,
           "supported-attack-accuracy-context": 1280,
           "deferred-conversion-candidate": 2004,
           "supported-reservation-quality-context": 440,
-          "supported-alternate-hit-quality-context": 1160,
+          "supported-alternate-hit-quality-context": 2000,
           "source-noop": 600,
           "supported-hit-context-dps-unresolved": 270,
           "supported-delivery-context": 520,
@@ -6031,7 +6032,7 @@
           "supported-gem-bonus-context": 9
         },
         "unreviewedSupportSourceIds": 923,
-        "unresolvedFamilies": 2443,
+        "unresolvedFamilies": 2439,
         "problems": [
           {
             "key": [
@@ -6050,30 +6051,6 @@
               "Metadata/Items/Gems/SkillGemGladiatorsProwess",
               "gladiators_prowess",
               "GladiatorsProwessPlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_attack_speed_+%_final"
-              ],
-              "{active_skill_attack_speed_+%_final}% more Attack Speed"
-            ],
-            "members": 80,
-            "example": [
-              "Metadata/Items/Gem/SkillGemArmourPiercingRounds",
-              "armour_piercing_rounds",
-              "ArmourPiercingBoltsPlayer",
               1,
               "alternate-quality",
               0
@@ -6172,30 +6149,6 @@
               "Metadata/Items/Gems/SkillGemGlacialLance",
               "glacial_lance",
               "GlacialLancePlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_base_all_damage_%_to_gain_as_fire"
-              ],
-              "Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage"
-            ],
-            "members": 240,
-            "example": [
-              "Metadata/Items/Gem/SkillGemExplosiveSpear",
-              "explosive_spear",
-              "ExplosiveSpearPlayer",
               1,
               "alternate-quality",
               0
@@ -6478,15 +6431,15 @@
               "alternate-quality",
               "alternate-quality-unresolved",
               [
-                "active_skill_fire_damage_+%_final"
+                "active_skill_freeze_duration_+%_final"
               ],
-              "Deals {active_skill_fire_damage_+%_final}% more Fire Damage"
+              "{active_skill_freeze_duration_+%_final}% more Freeze Duration on Enemies"
             ],
-            "members": 520,
+            "members": 80,
             "example": [
-              "Metadata/Items/Gems/SkillGemFlameWall",
-              "flame_wall",
-              "FlameWallPlayer",
+              "Metadata/Items/Gem/SkillGemHailstormRounds",
+              "hailstorm_rounds",
+              "HailstormRoundsPlayer",
               1,
               "alternate-quality",
               0
@@ -6502,15 +6455,63 @@
               "alternate-quality",
               "alternate-quality-unresolved",
               [
-                "active_skill_freeze_duration_+%_final"
+                "active_skill_hundred_times_generates_glory_per_shock"
               ],
-              "{active_skill_freeze_duration_+%_final}% more Freeze Duration on Enemies"
+              "This Skill generates {active_skill_hundred_times_generates_glory_per_shock/divide_by_one_hundred_#dp_if_required} Glory when you Shock a target"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gems/SkillGemShockAndAwe",
+              "shock_and_awe",
+              "ShockAndAwePlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_minion_attack_speed_+%_final"
+              ],
+              ""
             ],
             "members": 80,
             "example": [
-              "Metadata/Items/Gem/SkillGemHailstormRounds",
-              "hailstorm_rounds",
-              "HailstormRoundsPlayer",
+              "Metadata/Items/Gems/SkillGemSummonBeast",
+              "summon_beast",
+              "SummonBeastPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_minion_attack_speed_+%_final"
+              ],
+              "{active_skill_minion_attack_speed_+%_final}% more Minion Attack Speed"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gem/SkillGemUnearth",
+              "unearth",
+              "UnearthPlayer",
               1,
               "alternate-quality",
               0
