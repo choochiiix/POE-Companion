@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "3fc236c20e8d6b84159d1c2dfa70fc797f7cf8d6",
+  "rows": 121400,
+  "statSets": 1147,
+  "counts": [
+    "gems",
+    "statSets",
+    "profiles"
+  ],
+  "hit": {
+    "before": [
+      73,
+      89,
+      6820
+    ],
+    "after": [
+      74,
+      91,
+      7137
+    ],
+    "gained": [
+      "Metadata/Items/Gem/SkillGemSiegeCascade"
+    ],
+    "lost": []
+  },
+  "dps": {
+    "before": [
+      57,
+      64,
+      4795
+    ],
+    "after": [
+      57,
+      64,
+      4875
+    ],
+    "gained": [],
+    "lost": []
+  },
+  "damageProfiles": {
+    "before": 4795,
+    "after": 4875,
+    "lost": [],
+    "gained": [
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",1,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",1,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",2,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",2,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",3,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",3,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",4,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",4,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",5,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",5,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",6,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",6,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",7,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",7,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",8,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",8,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",9,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",9,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",10,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",10,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",11,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",11,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",12,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",12,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",13,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",13,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",14,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",14,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",15,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",15,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",16,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",16,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",17,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",17,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",18,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",18,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",19,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",19,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",20,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",20,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",21,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",21,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",22,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",22,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",23,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",23,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",24,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",24,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",25,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",25,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",26,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",26,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",27,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",27,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",28,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",28,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",29,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",29,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",30,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",30,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",31,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",31,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",32,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",32,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",33,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",33,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",34,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",34,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",35,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",35,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",36,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",36,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",37,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",37,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",38,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",38,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",39,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",39,20,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",40,10,{},true]",
+      "[\"Metadata/Items/Gems/SkillGemArmourBreaker\",\"armour_breaker\",\"ArmourBreakerPlayer\",40,20,{},true]"
+    ],
+    "changed": []
+  },
+  "supportProfiles": {
+    "before": 101,
+    "after": 101,
+    "lost": [],
+    "gained": [],
+    "changed": []
+  },
+  "additionalSupportProfiles": [
+    {
+      "gemId": "Metadata/Items/Gem/SupportGemDiallasDesire",
+      "definitionId": "SupportDiallasDesirePlayer",
+      "statSetId": "SupportDiallasDesirePlayer",
+      "level": 1,
+      "quality": 0,
+      "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+      "activeDefinitionId": "armour_breaker",
+      "metric": "offence.dps",
+      "before": 2.1919712525667348,
+      "value": 2.4659676591375765,
+      "scenario": {
+        "distanceMeters": 2,
+        "supportCombat": {}
+      }
+    }
+  ],
+  "activeDigest": "7df5118b9ee40a5e99524966b73370c68336cd5381037bed04910560fa68a44f",
+  "supportDigest": "a001962241fe178aa981e430f6fd2fa676dc015f4a09a525ac24dd647d8b7498"
+}
