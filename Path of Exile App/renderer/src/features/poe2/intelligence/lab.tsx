@@ -36,6 +36,7 @@ type LabApi = {
   notes: string; setNotes: (notes: string) => void;
   milestones: Milestone[]; addMilestone: (name: string, level: number, notes: string) => void;
   updateMilestone: (id: string, changes: Partial<Pick<Milestone, 'name' | 'level' | 'notes' | 'done'>>) => void;
+  moveMilestone: (id: string, direction: -1 | 1) => 'saved' | 'session' | false;
   checkpoint: (name: string) => void;
   restoreCheckpoint: (variantId: string, checkpointId: string) => void;
   archive: () => string;
@@ -180,6 +181,16 @@ export function LabProvider({ children }: { children: ReactNode }) {
     milestones: active?.milestones ?? [],
     addMilestone: (name, level, notes) => { if (!active) throw new TypeError('Select a variant to add a milestone.'); if (active.milestones.length >= 30) throw new TypeError('Milestone limit reached.'); if (!Number.isInteger(level) || level < 1 || level > 100) throw new TypeError('Milestone level must be 1–100.'); const milestone: Milestone = { id: crypto.randomUUID(), name: cleanName(name), level, notes: notes.slice(0, 4000), done: [], build: validateBuild(build) }; commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones: [...v.milestones, milestone] } : v) }); },
     updateMilestone: (milestoneId, changes) => { if (!active) return; commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones: v.milestones.map(m => m.id === milestoneId ? { ...m, ...changes, name: changes.name === undefined ? m.name : cleanName(changes.name), notes: (changes.notes ?? m.notes).slice(0, 4000), level: Math.max(1, Math.min(100, Math.round(changes.level ?? m.level))) } : m) } : v) }); },
+    moveMilestone: (milestoneId, direction) => {
+      if (!active || !milestoneId || active.milestones.filter(m => m.id === milestoneId).length !== 1) return false;
+      const index = active.milestones.findIndex(m => m.id === milestoneId);
+      const target = index + direction;
+      if (target < 0 || target >= active.milestones.length) return false;
+      const milestones = [...active.milestones];
+      [milestones[index], milestones[target]] = [milestones[target]!, milestones[index]!];
+      if (!commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones } : v) })) return false;
+      return sessionOnly.current ? 'session' : 'saved';
+    },
     checkpoint: name => { if (!active) throw new TypeError('Select a variant to checkpoint.'); if (active.checkpoints.length >= maxCheckpoints) throw new TypeError('Checkpoint limit reached (20).'); commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, checkpoints: [...v.checkpoints, { id: crypto.randomUUID(), name: cleanName(name), createdAt: Date.now(), build: validateBuild(build) }] } : v) }); },
     restoreCheckpoint: (variantId, checkpointId) => { const v = store.variants.find(row => row.id === variantId); const cp = v?.checkpoints.find(row => row.id === checkpointId); if (!v || !cp) throw new TypeError('Checkpoint no longer exists.'); create(`${v.name} checkpoint`, cp.build); },
     archive: () => JSON.stringify({ format: archiveFormat, version: 1, game: 'poe2', snapshotVersion: poe2SnapshotVersion, variants: store.variants }),

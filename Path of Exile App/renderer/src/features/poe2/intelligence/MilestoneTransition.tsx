@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Comparison } from '../Comparison';
 import { summarizeMilestoneTransitions } from './milestone-transition';
 import type { MilestoneSnapshot } from './milestone-transition';
@@ -5,6 +6,7 @@ import type { MilestoneSnapshot } from './milestone-transition';
 const describe = (value: unknown) => value === undefined ? 'not captured' : JSON.stringify(value);
 
 export function MilestoneTransition({ before, after }: { before: MilestoneSnapshot; after: MilestoneSnapshot }) {
+  const [metricsOpen, setMetricsOpen] = useState(false);
   const transition = summarizeMilestoneTransitions([before, after])[0];
   const { tree, equipment, skills } = transition;
   return <div style={{ overflowWrap: 'anywhere' }}>
@@ -28,6 +30,6 @@ export function MilestoneTransition({ before, after }: { before: MilestoneSnapsh
       {skills.unmatchedAfter.map(row => <p key={`after-${row.index}`}>Unmatched current group: set {row.set}, {row.skillId ?? 'unknown skill'} (row {row.index + 1}).</p>)}
       {skills.limitations.map(text => <p key={text}>{text}</p>)}
     </>}
-    {!transition.numeric.comparable ? <p role="status">Numeric comparison unavailable: {transition.numeric.reason}</p> : <details><summary>Compare modeled metrics</summary><p>{transition.numeric.reason}</p><Comparison before={before.build} after={after.build}/></details>}
+    {!transition.numeric.comparable ? <p role="status">Numeric comparison unavailable: {transition.numeric.reason}</p> : <details onToggle={event => setMetricsOpen(event.currentTarget.open)}><summary>Compare modeled metrics</summary>{metricsOpen && <><p>{transition.numeric.reason}</p><Comparison before={before.build} after={after.build}/></>}</details>}
   </div>;
 }

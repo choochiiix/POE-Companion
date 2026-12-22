@@ -54,7 +54,7 @@ try {
     assert.match(await items.nth(1).innerText(), /Same · Target level 15 · Captured level 100/);
     assert.match(await items.nth(2).innerText(), /Changed · Target level 10 · Captured level 99/);
     assert.match(await items.nth(3).innerText(), /Legacy · Target level 50 · Captured level unknown/);
-    const open = async i => { const summary = items.nth(i).getByText('Compare previous milestone', { exact: true }); await summary.focus(); await page.keyboard.press('Enter'); };
+    const open = async i => { const summary = items.nth(i).getByText('Compare previous milestone', { exact: true }); await summary.focus(); await page.keyboard.press('Enter'); await items.nth(i).getByText(/Saved order:/).waitFor(); };
     await open(1);
     await items.nth(1).getByText('Compare modeled metrics', { exact: true }).click();
     const rows = items.nth(1).locator('.experiment tbody tr'); await rows.first().waitFor();
