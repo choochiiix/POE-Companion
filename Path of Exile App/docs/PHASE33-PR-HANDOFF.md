@@ -4,7 +4,8 @@
 
 The PR review corrections are integrated and the sampled sweeps reach
 50 selectable manually cast DPS gem identities and 101 qualifying support
-identities. The canonical runtime now
+identities. The exhaustive 121,400-row level and quality sweep reconfirms
+the active count with no evaluation exceptions. The canonical runtime now
 uses shared selected-group and persistent applicability decisions, including
 weapon swaps and reservation-efficiency dependencies. The source-backed
 single-hit, delayed attack and cooldown profiles have focused regressions.

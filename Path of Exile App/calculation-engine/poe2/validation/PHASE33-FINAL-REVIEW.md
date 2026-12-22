@@ -62,7 +62,11 @@ gate matrix then passed all required consumer workflows and retained the
 three earlier passing gates. Its sole open completion gate is
 `skill-support-spirit-coverage`, which remains blocked by the missing cost
 rows and unresolved source families. The all-level and quality-boundary
-sweep is outstanding.
+sweep completed successfully, evaluating 121,400 rows across 1,147 source
+stat sets. It reconfirmed 50 qualifying distinct manually cast active DPS
+identities across 4,515 positive legal profiles, with zero evaluation
+exceptions. Reproduce it with
+`node --experimental-strip-types scripts/report-poe2-phase33-legal-coverage.mjs --details --all-levels --quality-boundaries`.
 The known external source gaps prevent claiming general Phase 4 readiness.
 
 ## December 21 wrap-up

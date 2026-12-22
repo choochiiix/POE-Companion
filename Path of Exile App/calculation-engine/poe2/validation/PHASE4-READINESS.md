@@ -4,7 +4,8 @@
 
 General Phase 4 optimization remains **unready**. The sampled active target
 now demonstrates 50 eligible selectable manually cast DPS identities and
-101 qualifying support identities. The
+101 qualifying support identities. The exhaustive 121,400-row level and
+quality sweep reconfirms the 50 active identities. The
 [current completion matrix](phase33-rule-family-coverage.json) records the
 exact support profiles, remaining source dispositions, and all five gate
 results. The final measured matrix has only the skill/support/Spirit gate
