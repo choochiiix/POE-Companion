@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createRequire } from 'node:module';
+import { makeServer } from '../crafting-ui/server.mjs';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const server = makeServer();
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const origin = `http://127.0.0.1:${server.address().port}`;
+let browser;
+try {
+  browser = await chromium.launch({ channel: 'msedge', headless: true });
+  for (const width of [1440, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(origin);
+    await page.getByRole('button', { name: 'PoE2', exact: true }).click();
+    await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Skill tree', exact: true }).click();
+    const search = page.getByRole('searchbox', { name: 'Search nodes' });
+    await search.waitFor();
+    await page.evaluate(() => localStorage.setItem('p8-sentinel', 'unchanged'));
+    const save = () => page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
+    const before = await save();
+    await search.fill('Strength');
+    const results = page.getByRole('region', { name: 'Search results' });
+    const choices = results.locator('li button');
+    assert.equal(await choices.count(), 20);
+    const names = await choices.allTextContents();
+    assert.equal(new Set(names).size, names.length, 'Duplicate names have unique context and IDs');
+    await search.focus();
+    for (let i = 0; i < 20 && !await choices.first().evaluate(el => el === document.activeElement); i++) await page.keyboard.press('Tab');
+    assert.equal(await choices.first().evaluate(el => el === document.activeElement), true, 'Tab reaches result');
+    assert.notEqual(await choices.first().evaluate(el => getComputedStyle(el).outlineStyle), 'none', 'Visible focus outline');
+    const firstId = (await choices.first().innerText()).match(/Node (\d+)/)[1];
+    await page.keyboard.press('Enter');
+    await page.locator('.poe2-tree-inspector').getByText(`NODE ${firstId}`, { exact: true }).waitFor();
+    await choices.nth(1).focus();
+    const secondId = (await choices.nth(1).innerText()).match(/Node (\d+)/)[1];
+    await page.keyboard.press('Space');
+    await page.locator('.poe2-tree-inspector').getByText(`NODE ${secondId}`, { exact: true }).waitFor();
+    await results.getByRole('button', { name: 'Next results' }).click();
+    assert.match(await results.innerText(), /Page 2 of/);
+    await search.fill('no-such-node-xyz');
+    await results.getByText('No matching nodes.').waitFor();
+    await search.fill('Life Flask Charges');
+    const asc = results.getByRole('button', { name: /Pathfinder · Node 16$/ });
+    await asc.focus(); await page.keyboard.press('Enter');
+    await page.locator('.poe2-tree-inspector').getByText('NODE 16', { exact: true }).waitFor();
+    assert.match(await page.locator('.poe2-tree-inspector').innerText(), /Pathfinder · (Allocated|Connected|Not connected)/);
+    assert.equal(await page.getByLabel('Tree view', { exact: true }).inputValue(), 'Ranger3');
+    await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
+    await asc.focus(); await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    const canvas = page.locator('.poe2-tree-canvas');
+    const box = await canvas.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.locator('.poe2-tree-inspector').getByText('NODE 16', { exact: true }).waitFor();
+    assert.equal(await save(), before, 'Inspection preserves active build save');
+    assert.equal(await page.evaluate(() => localStorage.getItem('p8-sentinel')), 'unchanged');
+    assert.ok(await results.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Results fit viewport');
+    assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true);
+    // Exercise pointer inspection and the existing explicit allocation, refund, and undo controls.
+    await page.getByLabel('Passive point budget').fill('100');
+    await search.fill('3936');
+    await search.press('Enter');
+    await page.locator('.poe2-tree-inspector').getByText('NODE 3936', { exact: true }).waitFor();
+    await page.waitForTimeout(300);
+    const passiveBox = await canvas.boundingBox();
+    await page.mouse.click(passiveBox.x + passiveBox.width / 2, passiveBox.y + passiveBox.height / 2);
+    await page.locator('.poe2-tree-inspector').getByText('NODE 3936', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Allocate shortest path' }).click();
+    assert.ok(JSON.parse(await save()).tree.allocatedNodeIds.includes('3936'));
+    await page.getByRole('button', { name: 'Refund node' }).click();
+    assert.ok(!JSON.parse(await save()).tree.allocatedNodeIds.includes('3936'));
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    assert.ok(JSON.parse(await save()).tree.allocatedNodeIds.includes('3936'));
+    assert.deepEqual(errors, []);
+    console.log(`PASS ${width}px keyboard results, focus, paging, no results, cross-tree center, save and reduced motion`);
+    await context.close();
+  }
+} finally {
+  await browser?.close();
+  server.close();
+}
