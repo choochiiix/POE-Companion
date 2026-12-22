@@ -7,9 +7,11 @@ now demonstrates 50 eligible selectable manually cast DPS identities and
 101 qualifying support identities. The
 [current completion matrix](phase33-rule-family-coverage.json) records the
 exact support profiles, remaining source dispositions, and all five gate
-results. The 17 grant identities without authoritative Spirit costs remain
-unavailable for their affected reservation objectives. The corresponding
-680 level rows and the remaining ordinary family gaps prevent completion.
+results. The final measured matrix has only the skill/support/Spirit gate
+open. The full strict verifier exited 1. The 17 grant identities without
+authoritative Spirit costs remain unavailable for their affected reservation
+objectives. The corresponding 680 level rows and the remaining ordinary
+family gaps prevent completion.
 
 The bounded evaluation contract remains `evaluateBuild`,
 `evaluateBuildMetricEligibility` and `comparisonGate`. Persistent reservation

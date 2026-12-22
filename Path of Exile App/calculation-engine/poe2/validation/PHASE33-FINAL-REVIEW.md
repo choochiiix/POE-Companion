@@ -57,8 +57,12 @@ Item/passive, mixed-build numerical evidence, and legality/dependency closure
 passed. Skill/support/Spirit coverage remains open; the consumer gate was
 also open because `test-poe2-consumer-qa.mjs` failed during the 12-workflow
 run. Its isolated retry passed with eight approved Doctor candidates and an
-isolated Rare Editor preview. The full gate matrix is being recomputed after
-that retry. The all-level and quality-boundary sweep is also outstanding.
+isolated Rare Editor preview. A fresh execution of the complete measured
+gate matrix then passed all required consumer workflows and retained the
+three earlier passing gates. Its sole open completion gate is
+`skill-support-spirit-coverage`, which remains blocked by the missing cost
+rows and unresolved source families. The all-level and quality-boundary
+sweep is outstanding.
 The known external source gaps prevent claiming general Phase 4 readiness.
 
 ## December 21 wrap-up
