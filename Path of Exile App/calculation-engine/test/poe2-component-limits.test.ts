@@ -209,3 +209,15 @@ test('signed radius quality requires a valid resulting base radius', () => {
   assert.equal(resolveComponent({ ...src, raw: [NaN] }), undefined);
   assert.equal(resolveComponent({ ...src, values: [Infinity] }), undefined);
 });
+
+test('missing-base scenario includes decimal boundaries for signed pinned quality', () => {
+  for (const [set, id, base, boundary] of [
+    ['AcidicConcoctionPlayer', 'active_skill_base_area_of_effect_radius', 1.4, 1.8],
+    ['HollowFocusPlayer', 'active_skill_base_secondary_area_of_effect_radius', 1.2, 0.8],
+  ] as const) {
+    const src = componentFixture(set, id, 1, 20, 'quality').source;
+    const rule = resolveComponent({ ...src, base: {} }); assert.ok(rule);
+    assert.equal(evaluateEquation(rule, [base, boundary])?.[2], 1, set);
+    assert.equal(evaluateEquation(rule, [base, boundary + 1e-9])?.[2], 0, set);
+  }
+});

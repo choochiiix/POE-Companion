@@ -453,7 +453,9 @@ export function resolveComponent(source: ComponentSource): Equation | undefined 
       (supplied, distance) => {
         const radius = supplied + value / 10;
         if (!Number.isFinite(radius) || radius <= 0) return undefined;
-        return [radius, Math.PI * radius * radius, distance <= radius ? 1 : 0];
+        // Bound arithmetic error from combining the supplied radius and signed increment.
+        const tolerance = 2 * Number.EPSILON * Math.max(supplied, Math.abs(value / 10), radius, distance);
+        return [radius, Math.PI * radius * radius, distance - radius <= tolerance ? 1 : 0];
       },
     );
     const radius = base + value;
