@@ -35,7 +35,7 @@ try {
       try {
         render([nodes[1].id]); const activeCalls=[...calls]; const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
         const digest=Array.from(pixels).reduce((sum,v,i)=> (sum+v*((i%23)+1))%1000000007,0);
-        calls.length=0; render([],undefined); const fallback=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+        calls.length=0; fills=0; render([nodes[1].id],()=>undefined); const fallbackCalls=[...calls], fallbackFills=fills; const fallback=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
         const fallbackDigest=Array.from(fallback).reduce((sum,v,i)=> (sum+v*((i%23)+1))%1000000007,0);
         calls.length=0; fills=0; render([nodes[1].id],(atlas,key)=>atlas==='frame'?undefined:sprites(atlas,key)); const noFrameCalls=[...calls], noFrameFills=fills;
         calls.length=0; render(nodes.map(n=>n.id)); const allActiveCalls=[...calls];
@@ -45,12 +45,14 @@ try {
         const jewel = {...jewelSource,x:0,y:0,isJewelSocket:true,links:new Set(),search:''};
         calls.length=0; drawPoe2Tree(canvas,[jewel],new Map([[jewel.id,jewel]]),new Set(),new Set(),camera,sprites);
         const jewelCalls=[...calls], jewelFrame=sprites('frame','JewelFrameUnallocated');
-        return { nodes:nodes.map(n=>({id:n.id,icon:n.icon,type:n.type})),activeCalls,noFrameCalls,noFrameFills,allActiveCalls,allInactiveCalls,coarseCalls,jewelCalls,jewelRect:jewelFrame.rect,digest,fallbackDigest,canvas:[canvas.width,canvas.height], expected:nodes.map((n,i)=>{const type=i===0?'normal':n.type;const on=i===1;const sprite=sprites(on?'skills':'skills-disabled',`${type}${on?'Active':'Inactive'}:${n.icon}`);return {src:new URL(sprite.image.src).pathname,rect:sprite.rect};}) };
+        return { nodes:nodes.map(n=>({id:n.id,icon:n.icon,type:n.type})),activeCalls,noFrameCalls,noFrameFills,allActiveCalls,allInactiveCalls,coarseCalls,jewelCalls,jewelRect:jewelFrame.rect,digest,fallbackDigest,fallbackCalls,fallbackFills,canvas:[canvas.width,canvas.height], expected:nodes.map((n,i)=>{const type=i===0?'normal':n.type;const on=i===1;const sprite=sprites(on?'skills':'skills-disabled',`${type}${on?'Active':'Inactive'}:${n.icon}`);return {src:new URL(sprite.image.src).pathname,rect:sprite.rect};}) };
       } finally {CanvasRenderingContext2D.prototype.drawImage=original;CanvasRenderingContext2D.prototype.fill=originalFill;canvas.remove()}
     });
     assert.deepEqual(result.canvas,[600,400]);
     for(const expected of result.expected) assert.ok(result.activeCalls.some(call=>call.src===expected.src && call.args.slice(0,4).join(',')===[expected.rect.x,expected.rect.y,expected.rect.w,expected.rect.h].join(',')),JSON.stringify(expected));
     assert.notEqual(result.digest,result.fallbackDigest);
+    assert.equal(result.fallbackCalls.length,0, 'empty sprite lookup must not draw any images');
+    assert.equal(result.fallbackFills,3, 'each representative node draws its neutral fallback');
     assert.equal(result.noFrameCalls.filter(row=>row.src.includes('/skills')).length,3);
     assert.equal(result.noFrameFills,0, 'missing frames must not cover valid icons');
     assert.equal(result.allActiveCalls.filter(row=>row.src.endsWith('/skills.webp')).length,3);
