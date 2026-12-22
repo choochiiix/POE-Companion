@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createEngine, createItem, parseCatalog, SeededRng } from '../poe2/engine.ts';
 import { CraftSession } from '../poe2/session.ts';
-import { simulateRecipe, MAX_RECIPE_STEPS, MAX_RECIPE_TARGETS, MAX_RECIPE_TRIALS, type SimulationRecipe } from '../poe2/recipe-simulation.ts';
+import { simulateRecipe, recipeTrialSeed, MAX_RECIPE_STEPS, MAX_RECIPE_TARGETS, MAX_RECIPE_TRIALS, type SimulationRecipe } from '../poe2/recipe-simulation.ts';
 
 const mod = (id: string, side: string, stat: string) => ({ id, name: id, text: id, domain: 'item', affixType: side,
   groups: side === 'prefix' ? ['life-family'] : [id], tags: [], requiredLevel: 1,
@@ -83,6 +83,13 @@ test('pinned Iron Ring reproduces the Workshop seed and target cases', () => {
   const lightning = { modId: 'AddedLightningDamage6', statId: 'attack_maximum_added_lightning_damage', minimum: 20, priority: 'Required' as const };
   const scenario: SimulationRecipe = { patch: pinned.patch, baseId: ring.id, itemLevel: 82, seed: 42,
     steps: [{ currency: 'transmutation' }, { currency: 'augmentation' }], targets: [mana] };
+  const full = simulateRecipe(pinned, scenario, 500);
+  assert.equal(full.successes, 5);
+  assert.equal(full.rejected, 0);
+  assert.deepEqual(full.meanSpend, { transmutation: 1, augmentation: 1 });
+  const rejected = simulateRecipe(pinned, { ...scenario, steps: [...scenario.steps, { currency: 'augmentation' }] }, 500);
+  assert.equal(rejected.rejected, 500);
+  assert.equal(rejected.meanSpend.augmentation, 1);
   const result = simulateRecipe(pinned, scenario, 2);
   assert.deepEqual(result.trials.map(row => row.seed), [42, 2654435803]);
   assert.equal(result.successes, 1);
@@ -154,4 +161,11 @@ test('bounds and validates recipe inputs before sampling', () => {
     { ...recipe, steps: [{ currency: 'transmutation', omen: 'Omen of Sinistral Coronation' }] },
   ]) assert.throws(() => simulateRecipe(catalog, invalid, 1));
   assert.equal(simulateRecipe(catalog, { ...recipe, steps: [] }, 1).trials.length, 1);
+});
+
+test('chunk seeds reproduce a single bounded simulation', () => {
+  const whole = simulateRecipe(catalog, recipe, 25);
+  const chunks = [[0, 1], [1, 10], [11, 10], [21, 4]].flatMap(([start, count]) =>
+    simulateRecipe(catalog, { ...recipe, seed: recipeTrialSeed(recipe.seed, start!) }, count!).trials);
+  assert.deepEqual(chunks, whole.trials);
 });

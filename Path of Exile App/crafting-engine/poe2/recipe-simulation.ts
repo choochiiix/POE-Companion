@@ -26,6 +26,10 @@ export type RecipeSimulation = {
   readonly meanSpend: Readonly<Record<string, number>>;
 };
 
+export function recipeTrialSeed(seed: number, index: number): number {
+  return (seed + Math.imul(index, 0x9e3779b1)) >>> 0;
+}
+
 /** Replays the Workshop sampled recipe model. Eligible modifier IDs are sampled uniformly;
  * these samples are neither live-game odds nor market costs. Rejected actions stop that
  * trial, consume no currency or omen, and remain in every aggregate's denominator.
@@ -71,7 +75,7 @@ export function simulateRecipe(catalog: Catalog, recipe: SimulationRecipe, trial
     if (step.omen) totals.set(step.omen, 0);
   }
   for (let i = 0; i < trialCount; i++) {
-    const seed = (recipe.seed + Math.imul(i, 0x9e3779b1)) >>> 0;
+    const seed = recipeTrialSeed(recipe.seed, i);
     const session = new CraftSession(engine, createItem(base, recipe.itemLevel), new SeededRng(seed));
     let rejection: RecipeTrial['rejection'];
     for (const [index, step] of recipe.steps.entries()) {

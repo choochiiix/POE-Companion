@@ -95,6 +95,13 @@ try{
  await page.getByLabel('Target minimum').fill('1')
  await btn('Add target').click()
  await btn('Save recipe').click()
+ await page.getByText(/Portable recipe/).click()
+ const recipeDownloadPromise = page.waitForEvent('download')
+ await btn('Export recipe').click()
+ const recipeDownload = await recipeDownloadPromise
+ const exported = await (await import('node:fs/promises')).readFile(await recipeDownload.path())
+ await page.getByLabel(/Load JSON for review/).setInputFiles({name:'recipe.json',mimeType:'application/json',buffer:exported})
+ await page.getByText('Review the loaded recipe before replay. Save explicitly to persist.').waitFor()
  await btn('Replay as new session').click()
  await btn('Run 500 trials').click()
  // The worker can finish during Playwright's multi-frame actionability check.
@@ -108,6 +115,58 @@ try{
  await page.getByText(/Cancelled ·/).waitFor()
  await btn('Run 500 trials').click()
  await page.getByText(/Complete · 500 trials/).waitFor()
+ assert.match(await page.getByText(/Complete · 500 trials/).innerText(), /uniform eligible-ID model, not live-game odds.*mean/i)
+ await btn('Run 500 trials').click()
+ await page.getByText(/Uniform eligible-ID model.*\/500/).waitFor()
+ await btn('Character').click()
+ await btn('Crafting').click()
+ assert.equal(await page.getByText(/Complete · 500 trials/).count(), 0)
+ // Controlled worker callbacks deliberately fire after terminate, which native
+ // workers normally suppress. This exercises both stale message and error guards.
+ await page.evaluate(() => {
+  window.__qaWorkers = []
+  window.__qaNativeWorker = window.Worker
+  window.Worker = class {
+   constructor() { this.terminated = false; window.__qaWorkers.push(this) }
+   postMessage() {}
+   terminate() { this.terminated = true }
+   onmessage = null
+   onerror = null
+  }
+ })
+ const emit = async (index, message) => page.evaluate(({index, message}) => {
+  const old = window.__qaWorkers[index]
+  old.onmessage({data:{message}})
+  old.onerror({message:'injected stale error'})
+ }, {index, message})
+ await btn('Run 500 trials').click()
+ await page.waitForFunction(() => window.__qaWorkers.length === 1)
+ await btn('Character').click()
+ await btn('Crafting').click()
+ assert.equal(await page.evaluate(() => window.__qaWorkers[0].terminated), true)
+ await btn('Run 500 trials').click()
+ await page.waitForFunction(() => window.__qaWorkers.length === 2)
+ await emit(0, 'STALE ROUTE PROGRESS')
+ assert.equal(await page.getByText(/STALE ROUTE PROGRESS|Worker could not run this recipe/).count(), 0)
+ assert.equal(await page.evaluate(() => window.__qaWorkers[1].terminated), false)
+ await page.evaluate(() => window.__qaWorkers[1].onmessage({data:{message:'CURRENT ROUTE PROGRESS'}}))
+ await page.getByText('CURRENT ROUTE PROGRESS').waitFor()
+ assert.equal(await page.getByText(/STALE ROUTE PROGRESS|Worker could not run this recipe/).count(), 0)
+ assert.equal(await page.evaluate(() => window.__qaWorkers[1].terminated), false)
+ await btn('Fork session').click()
+ assert.equal(await page.evaluate(() => window.__qaWorkers[1].terminated), true)
+ await btn('Run 500 trials').click()
+ await page.waitForFunction(() => window.__qaWorkers.length === 3)
+ await emit(1, 'STALE SESSION PROGRESS')
+ assert.equal(await page.getByText(/STALE SESSION PROGRESS|Worker could not run this recipe/).count(), 0)
+ assert.equal(await page.evaluate(() => window.__qaWorkers[2].terminated), false)
+ await page.evaluate(() => window.__qaWorkers[2].onmessage({data:{message:'CURRENT SESSION PROGRESS'}}))
+ await page.getByText('CURRENT SESSION PROGRESS').waitFor()
+ assert.equal(await page.getByText(/STALE SESSION PROGRESS|Worker could not run this recipe/).count(), 0)
+ assert.equal(await page.evaluate(() => window.__qaWorkers[2].terminated), false)
+ await btn('Cancel batch').click()
+ await page.evaluate(() => { window.Worker = window.__qaNativeWorker })
+ console.log('PASS controlled stale progress and errors after route and session changes')
  console.log('PASS fork, saved recipe, replay and 500 trials')
  await btn(/Preview · Compare crafted item/).click()
  await page.getByText('Changed input · weaponSets').waitFor()

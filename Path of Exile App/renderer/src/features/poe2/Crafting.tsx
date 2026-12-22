@@ -310,7 +310,7 @@ export default function Crafting({ build, patch, active }: Props) {
       if(data.message)setBatchStatus(data.message)
       if(data.done)stopBatch()
     }
-    worker.onerror=()=>{stopBatch();setBatchStatus('Worker could not run this recipe.')}
+    worker.onerror=()=>{if(batch.current!==worker)return;stopBatch();setBatchStatus('Worker could not run this recipe.')}
     worker.postMessage({catalog,recipe})
   }
 
