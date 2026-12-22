@@ -88,3 +88,23 @@ export function spellSeparateEffectFlag(flag: string): boolean {
   return ['Sustained', 'CreatesGroundRune', 'DamageOverTime', 'AppliesDecay',
     'GeneratesInfusion', 'GeneratesRemnants', 'Movement', 'GamepadDoNotForceSkillAtLocation'].includes(flag);
 }
+
+/**
+ * Exsanguinate's tendrils chain to other targets. The initial target has
+ * zero prior chains; the chain-count damage modifier applies only later.
+ * Corrupted Blood is a separate damage-over-time effect.
+ */
+export function directChainingSpell(
+  definition: Row, types: readonly string[], sourceIds: readonly string[],
+): boolean {
+  if (definition.id !== 'exsanguinate' ||
+      definition.description !== 'Expel your own blood as Chaining blood tendrils in a cone in front of you. Enemies Hit by the tendrils take Physical damage and are inflicted with Corrupted Blood.') return false;
+  const allowedTypes = new Set(['Spell','Hit','Totemable','Chains','Multicastable','Triggerable',
+    'Physical','Unleashable','UsableWhileMoving']);
+  const allowedStats = new Set(['active_skill_damage_+%_final_per_time_chained',
+    'blood_tendrils_beam_count','quality_display_exsanguinate_beam_targets_is_gem',
+    'inflict_%_of_damage_as_corrupted_blood_on_hit','number_of_chains',
+    'spell_minimum_base_physical_damage','spell_maximum_base_physical_damage']);
+  return types.includes('Chains') && types.every(type => allowedTypes.has(type)) &&
+    sourceIds.includes('spell_minimum_base_physical_damage') && sourceIds.every(id => allowedStats.has(id));
+}

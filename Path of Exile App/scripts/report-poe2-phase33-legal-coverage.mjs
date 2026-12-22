@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { evaluateBuild, evaluateBuildMetricEligibility } from '../renderer/src/features/poe2/evaluation.ts';
+import { legalSkillScenarios } from './poe2-phase33-legal-contexts.mjs';
 
 const ref = new URL('../calculation-engine/poe2/validation/reference-driven/', import.meta.url);
 const data = Object.fromEntries([
@@ -7,6 +8,7 @@ const data = Object.fromEntries([
   ['items', 'items/items.json'], ['skills', 'skills/data.json'],
 ].map(([key, path]) => [key, JSON.parse(readFileSync(new URL('../renderer/public/poe2/' + path, import.meta.url)))]));
 const eligible = new Set();
+const positiveDpsProfiles = [];
 const statuses = {};
 for (const file of readdirSync(ref).filter(name => /^phase33-.*-inputs\.json$/.test(name))) {
   const input = JSON.parse(readFileSync(new URL(file, ref)));
@@ -151,7 +153,7 @@ for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'activ
       !types.includes('NonWeaponAttack') ? weapons.get(inferredClass) : undefined);
     sweep.sets++;
     const levels = (set.levels ?? []).filter(row => process.argv.includes('--all-levels') ||
-      row.level === 1 || row.level === 20);
+      row.level === 1 || row.level === 20 || (process.argv.includes('--midpoints') && row.level === 10));
     for (const row of levels) {
       // Level 20 gems require a high-level character. The fixture's empty
       // tree remains legal; equipment uses a real low-requirement base.
@@ -169,11 +171,15 @@ for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'activ
         itemClass: offHand.itemClass, name: offHand.name, rarity: 'Normal',
         requirements: offHand.requirements, explicit: [],
       };
+      const qualities = process.argv.includes('--quality-boundaries') && gem.maxQuality > 0
+        ? [...new Set([0, Math.floor(gem.maxQuality / 2), gem.maxQuality])] : [0];
+      for (const quality of qualities) {
+      const scenario = legalSkillScenarios(gem, definition, set)[0];
       build.poe2Skills = [{ groupId: 'sweep', name: gem.name, skillId: gem.id,
-        skillDefinitionId: definition.id, statSetId: set.id, level: row.level, quality: 0,
-        supports: [], selected: true, enabled: true, weaponSet: 1 }];
+        skillDefinitionId: definition.id, statSetId: set.id, level: row.level, quality,
+        supports: [], selected: true, enabled: true, weaponSet: 1, ...scenario }];
       let evaluation;
-      try { evaluation = evaluateBuild(build, data); }
+      try { evaluation = evaluateBuild(build, data, undefined, undefined, undefined, scenario); }
       catch (error) {
         sweep.rows++;
         failure('evaluation', error.message, gem);
@@ -183,6 +189,11 @@ for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'activ
       for (const [metric, path] of [['hit', 'offence.averageHit'], ['dps', 'offence.dps']]) {
         const eligibility = evaluateBuildMetricEligibility(evaluation, path);
         if (eligibility.status === 'eligible') {
+          if (metric === 'dps' && Number.isFinite(evaluation.result.offence?.dps) && evaluation.result.offence.dps > 0) {
+            positiveDpsProfiles.push({ gemId: gem.id, definitionId: definition.id, statSetId: set.id,
+              level: row.level, quality, scenario, dps: evaluation.result.offence.dps,
+              manuallyCasted: definition.manuallyCasted === true });
+          }
           sweep[metric].gems.add(gem.id);
           sweep[metric].sets.add(JSON.stringify([gem.id, definition.id, set.id]));
           sweep[metric].rows++;
@@ -192,6 +203,7 @@ for (const gem of data.skills.gems.filter(g => g.selectable && g.kind === 'activ
             failure(metric, reason, gem);
           }
         }
+      }
       }
     }
   }
@@ -207,6 +219,7 @@ const summarize = metric => {
   skillIds: [...metric.gems].sort() };
 };
 console.log(JSON.stringify({ sweep: { sets: sweep.sets, rows: sweep.rows, noWeapon: sweep.noWeapon,
+  positiveDpsProfiles,
   hit: summarize(sweep.hit), dps: summarize(sweep.dps),
   failures: Object.entries(sweep.failures).map(([reason, value]) => ({
     reason, rows: value.rows, gems: value.gems.size, examples: value.examples,
@@ -217,6 +230,6 @@ console.log(JSON.stringify({ sweep: { sets: sweep.sets, rows: sweep.rows, noWeap
   ...(process.argv.includes('--details') ? { perGem: [...perGem].map(([id, value]) => ({
     id, name: value.name, reasons: [...value.reasons].sort(),
   })) } : {}),
-  scope: 'Class chosen from pinned starting attributes, real low-requirement base gear with source attribute affixes where needed, one matching weapon or no weapon for spells. Quality zero, no supports, levels 1 and 20 (or all levels with --all-levels). Context failures do not prove global ineligibility.' },
+  scope: 'Class chosen from pinned starting attributes, real low-requirement base gear with source attribute affixes where needed, one matching weapon or no weapon for spells. No supports. Levels 1 and 20 by default, with --midpoints or --all-levels; --quality-boundaries adds available midpoint and maximum quality. Context failures do not prove global ineligibility.' },
   statuses, distinctEligibleSelectedSkills: eligible.size,
   skillIds: [...eligible].sort(), scope: 'Existing reference input fixtures evaluated through production eligibility; repeated fixtures are counted as rows.' }, null, 2));

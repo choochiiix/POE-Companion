@@ -9,7 +9,7 @@ export function compareCorpus() {
   const cases: TrialScenario[] = load('./cases.json');
   const capture = load('../reference/corpus-capture.json');
   const pin = load('../reference/pin.json');
-  const hash = (path: string) => createHash('sha256').update(readFileSync(new URL(path, import.meta.url))).digest('hex');
+  const hash = (path: string) => createHash('sha256').update(readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
   if (capture.archiveSha256 !== pin.sha256 || capture.kind !== 'executed-pob-headless-build'
     || capture.trialScriptSha256 !== hash('../reference/corpus.lua') || capture.runnerSha256 !== hash('../reference/run-build-trial.py')) throw new Error('Stale corpus tooling');
   for (const [path, expected] of Object.entries(capture.localSourceHashes)) if (hash('../../' + path) !== expected) throw new Error('Stale corpus source: ' + path);

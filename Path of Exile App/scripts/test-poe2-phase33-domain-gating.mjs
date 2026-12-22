@@ -78,7 +78,8 @@ test('item requirement reductions apply before legality without reducing levels 
 });
 test('passive reservation efficiency applies to matching persistent skills only', () => {
   const mapped = mapOrdinaryPassiveStatLine('20% increased Reservation Efficiency of [Herald] Skills', 'herald');
-  assert.equal(mapped?.[0]?.stat, 'heraldReservationEfficiency');
+  assert.equal(mapped?.[0]?.stat, 'reservationEfficiency');
+  assert.equal(mapped?.[0]?.reservationSkillType, 'Herald');
   const groups = ['Herald', 'Other'].map((type, index) => ({
     sourceId: String(index), skillId: type, skillTypes: [type], level: 1, weaponSet: 1,
     enabled: true, persistent: true, baseSpirit: 60,

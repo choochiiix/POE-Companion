@@ -82,7 +82,7 @@ test('utility and ailment effects preserve direct spell hits across levels', () 
         if (!level) continue;
         const profile = skillMechanicProfile(def, set, level, level.level, 'spell');
         assert.deepEqual(profile?.hitReasons, [], name + '/' + set.id + '/' + level.level);
-        if (name === 'Chaos Bolt') assert.deepEqual(profile?.dpsReasons, []);
+        if (name === 'Chaos Bolt' || name === 'Reap') assert.deepEqual(profile?.dpsReasons, []);
         else assert.ok(profile?.dpsReasons.length, name);
         assert.ok(Object.keys(activeSpellDamage(level).damage).length, name);
       }
@@ -108,7 +108,8 @@ test('direct area impacts support one activation without assuming repeated hits'
     assert.ok(set);
     for (const index of [0, 4, 19]) {
       const level = set.levels[index];
-      const profile = skillMechanicProfile(def, set, level, level.level, 'spell');
+      const profile = skillMechanicProfile(def, set, level, level.level, 'spell', undefined, undefined, false,
+        { skillInfusion: id === 'CometPlayer' ? 'none' : 'fire' });
       assert.deepEqual(profile?.hitReasons, []);
       assert.deepEqual(profile?.dpsReasons, []);
       assert.ok(Object.keys(activeSpellDamage(level).damage).length);

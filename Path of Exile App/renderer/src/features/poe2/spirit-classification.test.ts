@@ -30,3 +30,12 @@ test('pinned persistent groups distinguish known costs from missing dynamic cost
   assert.deepEqual(groups.map(group => group.baseSpirit), [100, 60, undefined]);
   assert.ok(groups[2].unresolved?.length);
 });
+
+test('trigger energy loss does not make the known Spirit cost unresolved', () => {
+  const [group] = reservationGroupsForBuild({ poe2Skills: [{
+    skillId: gemId('Cast while Channelling'), skillDefinitionId: 'cast_while_channelling',
+    statSetId: 'MetaCastWhileChannellingPlayer', level: 11, quality: 0,
+  }] }, { skills }, 1);
+  assert.equal(group?.baseSpirit, 100);
+  assert.equal(group?.unresolved, undefined);
+});

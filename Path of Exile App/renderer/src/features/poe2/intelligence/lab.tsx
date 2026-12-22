@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { readBuildSnapshot,replaceBuild, useBuild, validateBuild, type Build } from '../platform';
 import { poe2SnapshotVersion } from '../platform';
 import { readEncounterPresets, validateEncounterPresets, writeEncounterPresets, type EncounterPreset, type EncounterPresetInput } from './encounter-presets.ts';
+import { normalizeSupportCombatContext, supportContextConditions, type Phase33EvaluationContext } from '../support-combat-context.ts';
 
 const storageKey = 'poe-companion.poe2.lab.v1';
 const archiveFormat = 'poe-companion-poe2-lab';
@@ -12,7 +13,7 @@ type Milestone = { id: string; name: string; level: number; build: Build; notes:
 type Variant = { id: string; name: string; build: Build; updatedAt: number; checkpoints: Checkpoint[]; notes: string; milestones: Milestone[] };
 type Store = { schemaVersion: 1; variants: Variant[] };
 type Entry = { id: string; name: string; build: Build };
-type Encounter = {penalty:number, enemy:number, accuracy?:number, evasion?:number, distanceMeters?:number}
+type Encounter = {penalty:number, enemy:number, accuracy?:number, evasion?:number, distanceMeters?:number} & Phase33EvaluationContext
 type RingObjective = {life:number, cold:number, chaos:number, slot:'ring-one', baselineId:string, build:Build, encounter:Encounter}
 type LabApi = {
   encounter: Encounter
@@ -140,18 +141,29 @@ export function LabProvider({ children }: { children: ReactNode }) {
       if (!clean || clean.length > 100) throw new TypeError('Preset names must contain 1–100 characters.');
       if (encounterPresets.length >= 20) throw new TypeError('Encounter preset limit reached (20).');
       if (encounterPresets.some(preset => preset.name.toLocaleLowerCase() === clean.toLocaleLowerCase())) throw new TypeError('A preset with this name already exists.');
-      const next = validateEncounterPresets([...encounterPresets, { id: crypto.randomUUID(), name: clean, penalty: encounter.penalty, enemy: encounter.enemy, ...(referenceInputs?.length ? { referenceInputs: structuredClone(referenceInputs) } : {}) }]);
+      const next = validateEncounterPresets([...encounterPresets, { id: crypto.randomUUID(), name: clean, penalty: encounter.penalty, enemy: encounter.enemy,
+        targetInCullingRange: encounter.targetInCullingRange, noOtherTargets: encounter.noOtherTargets,
+        ...(encounter.supportCombat ? { supportCombat: structuredClone(encounter.supportCombat) } : {}),
+        ...(referenceInputs?.length ? { referenceInputs: structuredClone(referenceInputs) } : {}) }]);
       const persisted = writeEncounterPresets(next);
       changeEncounterPresets(next);
       setWarning(persisted ? '' : 'Encounter preset is available for this session; browser storage denied or full.');
     },
-    applyEncounterPreset: presetId => { const preset = encounterPresets.find(row => row.id === presetId); if (preset) changeEncounter({ penalty: preset.penalty, enemy: preset.enemy }); },
+    applyEncounterPreset: presetId => { const preset = encounterPresets.find(row => row.id === presetId); if (preset) changeEncounter({ ...encounter, penalty: preset.penalty, enemy: preset.enemy, supportCombat: preset.supportCombat, targetInCullingRange: preset.targetInCullingRange, noOtherTargets: preset.noOtherTargets }); },
     removeEncounterPreset: presetId => { const next = encounterPresets.filter(row => row.id !== presetId); const persisted = writeEncounterPresets(next); changeEncounterPresets(next); setWarning(persisted ? '' : 'Preset removal applies for this session; browser storage denied.'); },
     setEncounter: next => {
       const ratings = [next.accuracy, next.evasion];
       const ratingsValid = ratings.every(value => value === undefined || (Number.isFinite(value) && value >= 0 && value <= 1e9));
       const distanceValid = next.distanceMeters === undefined || (Number.isFinite(next.distanceMeters) && next.distanceMeters >= 0 && next.distanceMeters <= 1000);
-      if(next.penalty>=-200 && next.penalty<=0 && next.enemy>=-100 && next.enemy<=100 && ratingsValid && distanceValid) changeEncounter(next)
+      const scenarioValid = [next.targetInCullingRange,next.noOtherTargets].every(value=>value===undefined||typeof value==='boolean');
+      const support = normalizeSupportCombatContext(next.supportCombat);
+      const supportValid = next.supportCombat===undefined || (!!next.supportCombat &&
+        typeof next.supportCombat==='object' && !Array.isArray(next.supportCombat) &&
+        supportContextConditions.every(([key])=>next.supportCombat?.[key]===support[key]) &&
+        Object.entries(next.supportCombat).every(([key, value]) =>
+          value === (support as Record<string, unknown>)[key])
+      );
+      if(next.penalty>=-200 && next.penalty<=0 && next.enemy>=-100 && next.enemy<=100 && ratingsValid && distanceValid && scenarioValid && supportValid) changeEncounter(next)
     },
     sendRing: (life,cold,chaos) => {
       setRing({life,cold,chaos,slot:'ring-one',baselineId:id,build:structuredClone(build),encounter})

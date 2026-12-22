@@ -90,6 +90,27 @@ test('distinct support gems sharing a granted effect cannot establish stacking l
   assert.equal(derivePoe2BuildLegality(build, data, result).skill, 'unknown');
 });
 
+test('skill legality resolves compatible enabled support links and validates their metadata', () => {
+  const catalog = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8'));
+  const find = (name: string) => catalog.gems.find((gem: { name: string }) => gem.name === name);
+  const active = find('Fireball'), cold = find('Cold Attunement'), fire = find('Fire Attunement');
+  const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
+  const build = { poe2Skills: [{ groupId: 'g', skillId: active.id, level: 1, selected: true,
+    statSetId: active.skillDefinitions[0].statSets[0].id,
+    supports: [cold.id, fire.id], supportMetadata: {
+      [cold.id]: { level: 1, quality: 0 }, [fire.id]: { level: 1, quality: 0 },
+    } }] };
+  const result = { ...base, requirements: [
+    { sourceId: 'skill-group:g', itemId: active.id, slot: 'active-gem', status: 'met' as const, deficits: {}, reasons: [] },
+    ...[cold, fire].map(gem => ({ sourceId: `support:${gem.id}:g`, itemId: gem.id,
+      slot: 'support-gem', status: 'met' as const, deficits: {}, reasons: [] })),
+  ] };
+  assert.equal(derivePoe2BuildLegality(build, { skills: catalog }, result).skill, 'verified');
+  const invalid = { ...build, poe2Skills: [{ ...build.poe2Skills[0]!,
+    supportMetadata: { ...build.poe2Skills[0]!.supportMetadata, [cold.id]: { level: 1, quality: -1 } } }] };
+  assert.equal(derivePoe2BuildLegality(invalid, { skills: catalog }, result).skill, 'illegal');
+});
+
 test('equipment requires a requirement result for each equipped slot', () => {
   const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
   const result = { ...base, requirements: [{ sourceId: 'equipment:helmet', slot: 'helmet',
@@ -152,4 +173,31 @@ test('unassigned skill groups belong to weapon set one', () => {
   const requirements = [{ sourceId: 'skill-group:1', itemId: 'second-set', slot: 'active-gem',
     status: 'met' as const, deficits: {}, reasons: [] }];
   assert.equal(derivePoe2BuildLegality(build, data, { ...result, requirements }).skill, 'verified');
+});
+
+test('equipment recognizes only matching adapted dual-wield hands and active requirements', () => {
+  const hand = { weaponClass: 'One Hand Mace', weaponDamage: { physical: { min: 10, max: 20 } },
+    baseTime: 1, baseCritChance: 5 };
+  const skill = { id: 'strike', kind: 'attack' as const, damage: {}, damageEffectiveness: 1,
+    statSetId: 'strike-set', mechanicProfile: { definitionId: 'grant', statSetId: 'strike-set',
+      level: 1, actor: 'player' as const, delivery: 'strike' as const, formula: 'weapon' as const,
+      hitReasons: [], dpsReasons: [] },
+    dualWield: { mode: 'alternating' as const, mainHand: hand, offHand: hand } };
+  const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [], skill });
+  const requirements = ['main-hand', 'off-hand'].map(slot => ({
+    sourceId: 'weapon-set-1:' + slot, slot, status: 'met' as const, deficits: {}, reasons: [],
+  }));
+  const result = { ...base, requirements };
+  const build = { weaponSet: 1, weaponSets: { '1': {
+    'main-hand': { itemClass: 'One Hand Mace' }, 'off-hand': { itemClass: 'One Hand Mace' },
+  } } };
+  assert.equal(derivePoe2BuildLegality(build, {}, result, skill).equipment, 'verified');
+  assert.equal(derivePoe2BuildLegality(build, {}, result).equipment, 'unknown');
+  assert.equal(derivePoe2BuildLegality(build, {}, result, { ...skill, dualWield: {
+    ...skill.dualWield, offHand: { ...hand, weaponClass: 'Dagger' },
+  } }).equipment, 'unknown');
+  assert.equal(derivePoe2BuildLegality(build, {}, { ...result, requirements: requirements.slice(0, 1) }, skill).equipment, 'unknown');
+  assert.equal(derivePoe2BuildLegality(build, {}, { ...result, requirements: [
+    requirements[0]!, { ...requirements[1]!, status: 'unmet' },
+  ] }, skill).equipment, 'illegal');
 });

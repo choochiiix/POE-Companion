@@ -1,3 +1,4 @@
+import type { Poe2UpfrontManaCostInput } from './upfront-mana-cost.ts';
 export const poe2DamageTypes = ['physical', 'fire', 'cold', 'lightning', 'chaos'] as const;
 export type Poe2DamageType = typeof poe2DamageTypes[number];
 export type Poe2ResistanceType = Exclude<Poe2DamageType, 'physical'>;
@@ -28,6 +29,7 @@ export const poe2CampaignRewardIds = [
 export type Poe2CampaignRewardId = typeof poe2CampaignRewardIds[number];
 export type Poe2CampaignRewardState = Partial<Record<Poe2CampaignRewardId, 'present' | 'absent'>>;
 export type Poe2Stat = Poe2Pool | Poe2Attribute |
+  'spiritReservationEfficiency' | 'scopedReservationEfficiencyMore' |
   'fireResistanceGrantsColdLightningHalf' | 'chaosResistanceDoubled' | 'maximumFireGrantsColdLightning' |
   'projectileSpeed' | 'bowProjectileSpeedConversion' | 'blockChance' | 'blockChanceMax' | 'blockChanceMaxOverride' |
   'accuracyPenalty' |
@@ -42,7 +44,8 @@ export type Poe2Stat = Poe2Pool | Poe2Attribute |
   'gemRequirementsUseHighestAttribute' |
   'excessAttackHitCriticalChance' |
   'damage' | 'attackDamage' | 'spellDamage' | 'elementalDamage' |
-  'attackSpeed' | 'castSpeed' | 'actionSpeed' | 'critChance' | 'critMultiplier' | 'accuracy' |
+  'damageGainAs' | 'elementalPenetration' | `${Poe2ResistanceType}Penetration` |
+  'attackSpeed' | 'castSpeed' | 'actionSpeed' | 'critChance' | 'critMultiplier' | 'cannotCrit' | 'accuracy' |
   'quiverEffect' | 'jewelleryEffect' | 'reservationEfficiency' | 'heraldReservationEfficiency' | 'physicalDamageReduction' | 'attributeRequirements' | 'itemAttributeRequirements' | 'weaponAttributeRequirements' |
   `${Poe2DamageType}Damage` | `${Poe2ResistanceType}Resistance` |
   `${Poe2ResistanceType}MaximumResistance`;
@@ -53,6 +56,9 @@ export interface Poe2Modifier {
   readonly stat: Poe2Stat;
   readonly kind: 'BASE' | 'INC' | 'MORE';
   readonly value: number;
+  /** Source SkillType restriction for reservation efficiency. */
+  readonly reservationSkillType?: 'Minion' | 'CreatesUndeadMinion' | 'CreatesCompanion' | 'Herald' | 'Meta';
+  readonly reservationSkillTypeNegated?: boolean;
   /** Generic resistance families remain distinct from specific FireResist in PoB2. */
   readonly resistanceGroup?: 'elemental' | 'all';
   readonly conditions?: readonly string[];
@@ -63,6 +69,8 @@ export interface Poe2Modifier {
   readonly skillKind?: 'attack' | 'spell';
   /** Added damage endpoints for a typed BASE damage modifier. The scalar value must be zero. */
   readonly damageRange?: Poe2DamageRange;
+  /** Base damage gained as extra damage, before destination damage scaling. */
+  readonly gainAs?: { readonly from: 'all' | Poe2DamageType; readonly to: Poe2DamageType };
   /** Added physical damage equal to a percentage of the selected weapon's
    * local BASE Accuracy, as used by Penetrate. */
   readonly weaponAccuracyPercent?: number;
@@ -153,6 +161,9 @@ export interface Poe2ReservationSupportInput {
   readonly addedSpirit?: number;
   /** Source-backed supported-skill multiplier, as a factor (1.2 = 20% more). */
   readonly multiplier?: number;
+  /** Applicable increased reservation efficiency in percentage points. */
+  readonly reservationEfficiency?: number;
+  readonly spiritReservationEfficiency?: number;
   /** Maximum-life percentage points reserved per base Spirit. */
   readonly lifePercentPerSpirit?: number;
   readonly unresolved?: readonly string[];
@@ -171,8 +182,11 @@ export interface Poe2ReservationGroupInput {
   readonly enabled: boolean;
   readonly persistent: boolean;
   readonly baseSpirit?: number;
+  /** Chargeable count after source-defined free minions, for MultipleReservation. */
+  readonly chargeableMinionCount?: number;
   /** Applicable increased reservation efficiency, in percentage points. */
   readonly reservationEfficiency?: number;
+  readonly spiritReservationEfficiency?: number;
   readonly supports?: readonly Poe2ReservationSupportInput[];
   readonly unresolved?: readonly string[];
 }
@@ -195,13 +209,34 @@ export interface Poe2SkillMechanicProfile {
   readonly dpsReasons: readonly string[];
 }
 
+export interface Poe2DualWieldHandInput {
+  readonly weaponDamage: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
+  readonly weaponClass?: string;
+  readonly baseTime?: number;
+  readonly baseSpeedModifier?: number;
+  readonly baseCritChance?: number;
+  readonly critMultiplier?: number;
+  readonly accuracy?: number;
+  readonly weaponBaseAccuracy?: number;
+}
+
 export interface Poe2SkillInput {
   readonly id: string;
+  readonly groupSourceId?: string;
   readonly name?: string;
   readonly kind: 'attack' | 'spell';
+  /** Verified attack delivery with two independently resolved eligible weapons. */
+  readonly dualWield?: {
+    readonly mode: 'alternating' | 'separate-hits';
+    readonly mainHand: Poe2DualWieldHandInput;
+    readonly offHand: Poe2DualWieldHandInput;
+  };
   /** Source-resolved class of the weapon used by this attack. */
   readonly weaponClass?: string;
   readonly damage: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
+  /** Verified hits on the modeled target per activation. Omission means one
+   * hit. Callers must establish delivery and timing before supplying this. */
+  readonly hitsPerUse?: number;
   /** Optional weapon-local damage range and normalized effectiveness (1 = 100%). */
   readonly weaponDamage?: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
   readonly damageEffectiveness?: number;
@@ -209,12 +244,27 @@ export interface Poe2SkillInput {
   readonly intrinsicPhysicalConversion?: { readonly destination: Exclude<Poe2DamageType, 'physical'>; readonly percent: number };
   /** Seconds per activation before speed modifiers. */
   readonly baseTime?: number;
+  /** Verified time between replenished cooldown uses, in seconds. */
+  readonly cooldownSeconds?: number;
+  /** Ordered source-resolved steps of a complete repeated attack sequence. */
+  readonly attackSequenceSharesActivation?: boolean;
+  readonly attackSequence?: readonly {
+    readonly statSetId: string; readonly uses: number; readonly hitsPerUse: number; readonly baseTime: number;
+    readonly baseSpeedModifier?: number; readonly damageEffectiveness: number;
+    readonly damageMore?: number;
+    readonly intrinsicPhysicalConversion?: NonNullable<Poe2SkillInput['intrinsicPhysicalConversion']>;
+  }[];
+  /** Present only for verified flat upfront Mana costs without conversion. */
+  readonly upfrontManaCost?: Poe2UpfrontManaCostInput;
   /** Exact pinned per-skill attack speed multiplier adjustment, in percentage points. */
   readonly baseSpeedModifier?: number;
   readonly skillPart?: number;
   readonly skillDefinitionId?: string;
   readonly statSetId?: string;
   readonly supportMechanicsVerified?: boolean;
+  /** Source-verified enabled support identities, including supports whose
+   * conditional effects currently contribute no modifiers. */
+  readonly verifiedSupportIds?: readonly string[];
   readonly mechanicProfile?: Poe2SkillMechanicProfile;
   /** Critical chance in percentage points. */
   readonly baseCritChance?: number;
@@ -350,6 +400,7 @@ export interface Poe2CalculationResult {
   readonly resistances: Readonly<Record<Poe2ResistanceType, Poe2ResistanceResult>>;
   readonly requirements: readonly Poe2RequirementResult[];
   readonly reservation: Poe2ReservationResult;
+  readonly skillManaCost: Poe2Metric;
   readonly defences: {
     readonly playerAccuracy: Poe2Metric;
     readonly playerEvasion: Poe2Metric;
@@ -367,3 +418,4 @@ export interface Poe2CalculationResult {
   /** Canonical trust gate for comparison, feasibility, and future optimizer inputs. */
   readonly validity: Readonly<Record<string, Poe2MetricValidity>>;
 }
+

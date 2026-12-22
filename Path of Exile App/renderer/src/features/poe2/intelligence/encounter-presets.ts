@@ -6,6 +6,9 @@ export type EncounterPreset = {
   penalty: number;
   enemy: number;
   referenceInputs?: EncounterPresetInput[];
+  supportCombat?: SupportCombatContext;
+  targetInCullingRange?: boolean;
+  noOtherTargets?: boolean;
 };
 const maxPresets = 20;
 
@@ -22,6 +25,18 @@ export function validateEncounterPresets(value: unknown): EncounterPreset[] {
       throw new TypeError('Invalid encounter preset fields.');
     }
     ids.add(preset.id);
+    for (const key of ['targetInCullingRange', 'noOtherTargets'] as const) {
+      if (preset[key] !== undefined && typeof preset[key] !== 'boolean') throw new TypeError('Invalid target context.');
+    }
+    let supportCombat: SupportCombatContext | undefined;
+    if (preset.supportCombat !== undefined) {
+      if (!preset.supportCombat || typeof preset.supportCombat !== 'object' || Array.isArray(preset.supportCombat))
+        throw new TypeError('Invalid support combat context.');
+      supportCombat = normalizeSupportCombatContext(preset.supportCombat);
+      if (Object.entries(preset.supportCombat).some(([key, value]) =>
+        (supportCombat as Record<string, unknown>)[key] !== value))
+        throw new TypeError('Invalid support combat fields.');
+    }
     let referenceInputs: EncounterPresetInput[] | undefined;
     if (preset.referenceInputs !== undefined) {
       if (!Array.isArray(preset.referenceInputs) || preset.referenceInputs.length > 1000) throw new TypeError('Invalid encounter references.');
@@ -38,7 +53,10 @@ export function validateEncounterPresets(value: unknown): EncounterPreset[] {
         return { name: ref.name, attributes };
       });
     }
-    return { id: preset.id, name: preset.name.trim(), penalty: preset.penalty, enemy: preset.enemy, ...(referenceInputs ? { referenceInputs } : {}) };
+    return { id: preset.id, name: preset.name.trim(), penalty: preset.penalty, enemy: preset.enemy,
+      ...(referenceInputs ? { referenceInputs } : {}), ...(supportCombat ? { supportCombat } : {}),
+      ...(typeof preset.targetInCullingRange === 'boolean' ? { targetInCullingRange: preset.targetInCullingRange } : {}),
+      ...(typeof preset.noOtherTargets === 'boolean' ? { noOtherTargets: preset.noOtherTargets } : {}) };
   });
 }
 
@@ -58,3 +76,5 @@ export function writeEncounterPresets(presets: unknown): boolean {
     return true;
   } catch { return false; }
 }
+import { normalizeSupportCombatContext, type SupportCombatContext } from '../support-combat-context.ts';
+

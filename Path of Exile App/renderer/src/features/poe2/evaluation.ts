@@ -1,3 +1,4 @@
+import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 import {adaptPoe2Build,type Poe2CalculationData} from './calculations-adapter.ts'
 import {evaluatePoe2} from '../../../../calculation-engine/poe2/provider.ts'
 import {isPoe2MetricAuthoritative} from '../../../../calculation-engine/poe2/engine.ts'
@@ -7,6 +8,17 @@ import type {Poe2EnemyInput} from '../../../../calculation-engine/poe2/model.ts'
 import type {Build} from './platform.ts'
 import {mappingIssueAffectsCalculation,mappingStatusFor,type MappingIssue} from './interop/report.ts'
 import {derivePoe2BuildLegality} from './build-legality.ts'
+import {normalizeSupportCombatContext,type Phase33EvaluationContext} from './support-combat-context.ts'
+import {validateTargetCullingContext,validateNoOtherTargetsContext} from './target-culling-context.ts'
+
+export function normalizePhase33Scenario(value:unknown):Phase33EvaluationContext {
+ const row=record(value)
+ return {
+  targetInCullingRange:validateTargetCullingContext(row?.targetInCullingRange),
+  noOtherTargets:validateNoOtherTargetsContext(row?.noOtherTargets),
+  supportCombat:normalizeSupportCombatContext(row?.supportCombat),
+ }
+}
 
 export function shift(a:number|null,b:number|null,points=false){
  if(a===null||b===null||!Number.isFinite(a)||!Number.isFinite(b)) return null
@@ -115,8 +127,10 @@ function isReconciledImportIssue(issue:MappingIssue,build:Build,data:Poe2Calcula
  return false
 }
 
-export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:number,enemy?:number,incomingHit?:Parameters<typeof adaptPoe2Build>[2],enemyContext?:Pick<Poe2EnemyInput,'accuracy'|'evasion'|'distanceMeters'>){
- const adapted=adaptPoe2Build(build,data,incomingHit)
+export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:number,enemy?:number,incomingHit?:Parameters<typeof adaptPoe2Build>[2],enemyContext?:Pick<Poe2EnemyInput,'accuracy'|'evasion'|'distanceMeters'> & Phase33EvaluationContext){
+ const phase33Scenario=normalizePhase33Scenario(enemyContext)
+ const adapted=adaptPoe2Build(build,data,incomingHit,{...phase33Scenario,
+  ...(enemyContext?.distanceMeters!==undefined?{enemyDistanceMeters:enemyContext.distanceMeters}:{})})
  const source=build.pobSource as {omissions?:unknown;report?:{issues?:unknown}}|undefined
  const reportIssues=source?.report?.issues
  const unresolved:MappingIssue[]=Array.isArray(reportIssues)
@@ -137,10 +151,8 @@ export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:numb
   ...(input.character?.className?{className:input.character.className}:{}),
   ...(input.character?.level?{level:input.character.level}:{}),
   ...(input.weaponSet?{weaponSet:input.weaponSet}:{})}
- const legality=derivePoe2BuildLegality(legalityBuild,data,evaluated.result)
- const selected=Array.isArray(build.poe2Skills)
-  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet===undefined||group.weaponSet===(build.weaponSet??1)))
-  :undefined
+ const legality=derivePoe2BuildLegality(legalityBuild,data,evaluated.result,input.skill)
+ const selected=resolveSelectedSkillGroup(build.poe2Skills,input.weaponSet??1)
  const enabledSupports=(group:Record<string,unknown>|undefined)=>{
   const metadata=group?.supportMetadata&&typeof group.supportMetadata==='object'&&!Array.isArray(group.supportMetadata)
    ?group.supportMetadata as Record<string,unknown>:{}
@@ -153,7 +165,7 @@ export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:numb
  const reservationSkills=evaluated.result.reservation.groups.map(row=>{
   return {skillId:row.skillId,level:row.level,supportIds:(row.supports??[]).map(support=>support.id)}
  }).sort((a,b)=>`${a.skillId}:${a.level}`.localeCompare(`${b.skillId}:${b.level}`))
- const context={className:input.character?.className,
+ const context={phase33Scenario,className:input.character?.className,
   level:input.character?.level,
   characterIdentityValid:(build.className===undefined||build.className===input.character?.className)&&
    (build.level===undefined||(typeof build.level==='number'&&Number.isInteger(build.level)&&build.level>=1&&build.level<=100&&build.level===input.character?.level)),
@@ -179,7 +191,7 @@ export function evaluateBuildMetricEligibility(
 /** Calculate and validate the same canonical build before deciding metric eligibility. */
 export function evaluateBuildForMetric(build:Build,data:Poe2CalculationData,metricId:string,
  penalty?:number,enemy?:number,incomingHit?:Parameters<typeof adaptPoe2Build>[2],
- enemyContext?:Pick<Poe2EnemyInput,'accuracy'|'evasion'|'distanceMeters'>){
+ enemyContext?:Pick<Poe2EnemyInput,'accuracy'|'evasion'|'distanceMeters'> & Phase33EvaluationContext){
  const evaluation=evaluateBuild(build,data,penalty,enemy,incomingHit,enemyContext)
  return {evaluation,eligibility:evaluateBuildMetricEligibility(evaluation,metricId)}
 }
@@ -191,15 +203,27 @@ export function comparisonGate(
  after:ReturnType<typeof evaluateBuild>,
  sameEncounter=true,
 ){
- const selected=(build:Build)=>Array.isArray(build.poe2Skills)
-  ?(build.poe2Skills as Record<string,unknown>[]).find(group=>group.selected===true&&(group.weaponSet===undefined||group.weaponSet===(build.weaponSet??1)))
-  :undefined
- const beforeSkill=selected(beforeBuild),afterSkill=selected(afterBuild)
+ const beforeSkill=resolveSelectedSkillGroup(beforeBuild.poe2Skills,before.input.weaponSet??1)
+ const afterSkill=resolveSelectedSkillGroup(afterBuild.poe2Skills,after.input.weaponSet??1)
  const sameSet=(before.input.weaponSet??1)===(after.input.weaponSet??1)
  const sameSkill=Boolean(beforeSkill&&afterSkill&&beforeSkill.skillId===afterSkill.skillId)
  const samePart=(before.context.skillPart??beforeSkill?.skillPart??1)===(after.context.skillPart??afterSkill?.skillPart??1)&&
   (before.context.skillDefinitionId??beforeSkill?.skillDefinitionId??null)===(after.context.skillDefinitionId??afterSkill?.skillDefinitionId??null)&&
-  (before.context.statSetId??beforeSkill?.statSetId??null)===(after.context.statSetId??afterSkill?.statSetId??null)
+  (before.context.statSetId??beforeSkill?.statSetId??null)===(after.context.statSetId??afterSkill?.statSetId??null)&&
+  (beforeSkill?.skillInfusion??null)===(afterSkill?.skillInfusion??null)&&
+  (beforeSkill?.nearFrostbolt??null)===(afterSkill?.nearFrostbolt??null)&&
+  (beforeSkill?.firstEnemyHit??null)===(afterSkill?.firstEnemyHit??null)&&
+  (beforeSkill?.terrainExplosionHitsTarget??null)===(afterSkill?.terrainExplosionHitsTarget??null)&&
+  (beforeSkill?.boneCageSingleSpike??null)===(afterSkill?.boneCageSingleSpike??null)&&
+  (beforeSkill?.hexblastIsolatedTarget??null)===(afterSkill?.hexblastIsolatedTarget??null)&&
+  (beforeSkill?.hexblastCurseReapplied??null)===(afterSkill?.hexblastCurseReapplied??null)&&
+  (beforeSkill?.hexblastCurseExpiredFraction??null)===(afterSkill?.hexblastCurseExpiredFraction??null)&&
+  (beforeSkill?.frenzyCharges??null)===(afterSkill?.frenzyCharges??null)&&
+  (beforeSkill?.powerCharges??null)===(afterSkill?.powerCharges??null)
+  &&(beforeSkill?.seals??null)===(afterSkill?.seals??null)
+  &&(beforeSkill?.projectileHits??null)===(afterSkill?.projectileHits??null)&&
+  (beforeSkill?.fromStealth??null)===(afterSkill?.fromStealth??null)&&
+  (beforeSkill?.darknessSpent??null)===(afterSkill?.darknessSpent??null)
  const sameCharacter=before.input.character?.className===after.input.character?.className&&
   before.input.character?.level===after.input.character?.level
  const sameCampaign=sameValue(before.input.campaignRewards??{},after.input.campaignRewards??{})
@@ -216,7 +240,8 @@ export function comparisonGate(
  const movementConditions=(conditions:readonly string[]|undefined)=>
   ['moving','stationary'].filter(condition=>conditions?.includes(condition))
  const sameMovement=sameValue(movementConditions(before.input.conditions),movementConditions(after.input.conditions))
- const sameEncounterContext=sameEncounter&&samePenalty&&sameCampaign&&sameEnemy&&sameIncomingHit&&sameCharacter&&sameMovement
+ const sameScenario=sameValue(before.context.phase33Scenario,after.context.phase33Scenario)
+ const sameEncounterContext=sameEncounter&&samePenalty&&sameCampaign&&sameEnemy&&sameIncomingHit&&sameCharacter&&sameMovement&&sameScenario
  const canCompare=sameEncounterContext&&sameSet&&sameSkill&&samePart
  const canCompareMetric=(metricId:string)=>{
   const needsSkillContext=metricId.startsWith('offence.')||metricId==='defences.outgoingChanceToHit'
@@ -232,7 +257,7 @@ export function comparisonGate(
   const knownMetric=needsCampaignContext||metricId.startsWith('resources.')||metricId==='defences.playerAccuracy'||
    metricId==='defences.playerEvasion'||metricId==='defences.outgoingChanceToHit'||metricId==='defences.incomingChanceToHit'||
    metricId==='defences.chanceToEvadeIncomingHit'||metricId==='incomingHit.afterDefences'
- const contextMatches=sameEncounter&&sameCharacter&&sameSet&&sameMovement&&knownMetric&&
+  const contextMatches=sameEncounter&&sameCharacter&&sameSet&&sameMovement&&sameScenario&&knownMetric&&
    (!needsCampaignContext||sameCampaign)&&(!needsPenalty||samePenalty)&&
    (!needsOffenceTarget||sameOffenceTarget)&&(!needsAttackTarget||sameAttackTarget)&&
    (!needsEnemyAccuracy||sameEnemyAccuracy&&typeof before.input.enemy?.accuracy==='number'&&Number.isFinite(before.input.enemy.accuracy))&&

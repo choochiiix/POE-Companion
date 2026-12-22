@@ -13,6 +13,8 @@ const workflows = [
   'test-poe2-import-diagnostics.mjs',
   'test-build-intelligence.mjs',
   'test-poe2-consumer-qa.mjs',
+  'test-poe2-phase33-scenarios-qa.mjs',
+  'test-poe2-phase33-socketed-spirit-qa.mjs',
 ];
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const results = [];

@@ -390,6 +390,10 @@
       "id": "phase33-mixed-v4-01",
       "version": "v4",
       "disposition": "positive",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "617d87c99ef559c1edadb8efbc8e1d143b61cd2c3e093362c405950aef0aaebc",
       "buildSha256": "450129518c0d29bc938b240f9cef1b3e23d1c8c69861a28da281cf9fbbe1faf6",
       "legality": {
@@ -651,6 +655,10 @@
       "id": "phase33-mixed-v4-02",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "2b59d84c1b9f602c1648d59aff1564b7c2ccfbe2f8dc3d9bfab759ad7d6899fa",
       "buildSha256": "5537a1cbffa4769fd66bb557e93b11ae14828b96cba0d220df56b9dfca37f7b3",
       "legality": {
@@ -1034,8 +1042,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -1179,6 +1187,10 @@
       "id": "phase33-mixed-v4-04",
       "version": "v4",
       "disposition": "positive",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "21603085ef360e9dd31243f5f31f43ea8ce55f2ee5322c4328c908d04493aa0b",
       "buildSha256": "25868e7dd08100dd13ebc4e0556c210938b3316694fef52ad954d2b03918b9c4",
       "legality": {
@@ -1545,8 +1557,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -1804,8 +1816,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": true,
           "status": "match"
@@ -2000,7 +2012,7 @@
           "source": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword1 / 14% increased Critical Hit Chance",
           "caseId": "phase33-mixed-v4-06",
           "expected": 5.7,
-          "actual": 5.700000000000001,
+          "actual": 5.7,
           "tolerance": 0.000001,
           "eligibility": "eligible"
         },
@@ -2136,8 +2148,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": true,
           "status": "match"
@@ -2294,6 +2306,10 @@
       "id": "phase33-mixed-v4-08",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "08a8fa1c4c80c904c17c5a13e1e47604eddb0cd03df81710be9fa8f1503bfd16",
       "buildSha256": "553debd727192a6647c435453da684104c2cbe12323c7ffeb61beac10a02842c",
       "legality": {
@@ -2548,6 +2564,10 @@
       "id": "phase33-mixed-v4-09",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "264507f014010a27f26f3a5607402a90f0e02eaf47c821c207071f9ef94a5190",
       "buildSha256": "a3d422be5bdc789231d2e4c60e92c86b404d0c592d7477a451fdbb086c413ae6",
       "legality": {
@@ -2918,8 +2938,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -3326,6 +3346,10 @@
       "id": "phase33-mixed-v4-12",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "dc8ff167c6510f3ecc7d37fba662fe015b861017a7b50944bddeeb84b5b9d480",
       "buildSha256": "bc6915ccf7d48fee315b38b413e978a8c218ca86bdb4c5f3c303702d388172bf",
       "legality": {
@@ -3580,6 +3604,10 @@
       "id": "phase33-mixed-v4-13",
       "version": "v4",
       "disposition": "positive",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "a32be4d6f78e619fa6c341541d294216df8a06710b21acac74ee61d8e94dafca",
       "buildSha256": "8570fae6bf1dd8be8481100f400f53bbd8e0d6f45239cfe0fa7a25c54e39b6b1",
       "legality": {
@@ -3959,8 +3987,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -4104,6 +4132,10 @@
       "id": "phase33-mixed-v4-15",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "7d96221f0858b571cdd0eb9ebcd854b9063ccdd6e2f08722f9bf1df0639d9b9d",
       "buildSha256": "5e0fe0b20fa9641eb09bcf09870e2d8a565f3baf6d6c44232b2f59c404e68893",
       "legality": {
@@ -4619,6 +4651,10 @@
       "id": "phase33-mixed-v4-17",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "5183212b6ed9229e0985620df03395fbf8d9b5755dde536719036c823f8e6b2d",
       "buildSha256": "587d05489f8384a940acb86d7f7d863a5f60726eeccbfedd728b92e6f99dd3f4",
       "legality": {
@@ -4991,8 +5027,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -5136,6 +5172,10 @@
       "id": "phase33-mixed-v4-19",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "9987ea937506afa0ef8c79f9ea05c2ffc52ad612c351e2857c985c8b2ce48108",
       "buildSha256": "8bc10f8ea1473d8b2ee3f064b4d7914ad20728f4c11c11ee71c6bae95ed40214",
       "legality": {
@@ -5502,8 +5542,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": true,
           "status": "match"
@@ -5647,6 +5687,10 @@
       "id": "phase33-mixed-v4-21",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "2ab3267181d6273edd90b5eac48f97c82ee6dd21c70c8ac0402cd27bd546a8ed",
       "buildSha256": "187d8423fd63bccc4721691c2e89c2071849bb33d2312f272fd6094b62abbe93",
       "legality": {
@@ -5899,6 +5943,10 @@
       "id": "phase33-mixed-v4-22",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "243ed68d0cbe73c4605dd625569da9f6d97e794fb14bbd00b7710c4851ec20ee",
       "buildSha256": "784c030a798c47ae7eecfdc318527ebaabc2bc448c9b242f11f04d122ef728e0",
       "legality": {
@@ -6269,8 +6317,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -6677,6 +6725,10 @@
       "id": "phase33-mixed-v4-25",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "ca0020d60d217c4c42c0aa89a812b45e3e9fcf21d9f243d89f38010d3ac5d0f8",
       "buildSha256": "eb188855f4c189a5b84f51d56f0e73f517d4799c72193cc5f03031c1f282c957",
       "legality": {
@@ -6929,6 +6981,10 @@
       "id": "phase33-mixed-v4-26",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "4a19a043493671cfd6ddd1eb61f619ded94ad565d77fa6db2013b0adb5e00193",
       "buildSha256": "c62946d571d01171eee7c3bfa9391919b5d5d0bd575c355c53590e2f012afa98",
       "legality": {
@@ -7299,8 +7355,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -7562,8 +7618,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -7707,6 +7763,10 @@
       "id": "phase33-mixed-v4-29",
       "version": "v4",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "499880dd7b003cc0332f5fa30690457379a646e9367af55f3d631646f180a41f",
       "buildSha256": "07c87f522f157224633dfbaf985d4e4cfeb7d5f22183827d3f426789ae9d3101",
       "legality": {
@@ -8073,8 +8133,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": true,
           "status": "match"
@@ -8234,6 +8294,7 @@
           "verificationStatus": "verified",
           "reasons": [
             "skill-group:phase33-mixed-v6-01:main: equipment or skill requirements are unmet.",
+            "Base Ice Nova requires no Cold Infusion and a player origin.",
             "skill legality is failed."
           ]
         },
@@ -8244,17 +8305,16 @@
           "verificationStatus": "verified",
           "reasons": [
             "skill-group:phase33-mixed-v6-01:main: equipment or skill requirements are unmet.",
+            "Base Ice Nova requires no Cold Infusion and a player origin.",
             "skill legality is failed."
           ]
         },
         "reservation.remaining": {
-          "status": "rejected",
+          "status": "eligible",
           "metricId": "reservation.remaining",
           "runtimeStatus": "verified",
           "verificationStatus": "verified",
-          "reasons": [
-            "skill legality is failed."
-          ]
+          "reasons": []
         }
       },
       "comparisons": [
@@ -8737,6 +8797,10 @@
       "id": "phase33-mixed-v6-03",
       "version": "v6",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "a3b3598ad2e81f2b178500966b059aa1c26d6cc9c4051676ef4edf2888902934",
       "buildSha256": "d065e94483406cbbfb2f979513fd5b59c734aef1eb40b5bc63ffea6178be4a66",
       "legality": {
@@ -9005,6 +9069,7 @@
           "verificationStatus": "verified",
           "reasons": [
             "skill-group:phase33-mixed-v6-04:main: equipment or skill requirements are unmet.",
+            "Base Ice Nova requires no Cold Infusion and a player origin.",
             "skill legality is failed."
           ]
         },
@@ -9015,17 +9080,16 @@
           "verificationStatus": "verified",
           "reasons": [
             "skill-group:phase33-mixed-v6-04:main: equipment or skill requirements are unmet.",
+            "Base Ice Nova requires no Cold Infusion and a player origin.",
             "skill legality is failed."
           ]
         },
         "reservation.remaining": {
-          "status": "rejected",
+          "status": "eligible",
           "metricId": "reservation.remaining",
           "runtimeStatus": "verified",
           "verificationStatus": "verified",
-          "reasons": [
-            "skill legality is failed."
-          ]
+          "reasons": []
         }
       },
       "comparisons": [
@@ -9245,6 +9309,10 @@
       "id": "phase33-mixed-v6-05",
       "version": "v6",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "52c7393c49e182d5d17d2bc5a198a555ac98805b6b3b8f1ccf14238c7678cc5f",
       "buildSha256": "12c2ca8add13f6faee11c6ab18df9a652bbe90b7ab19994d2cf8678a119b9fbb",
       "legality": {
@@ -9611,8 +9679,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": true,
           "status": "match"
@@ -9756,6 +9824,10 @@
       "id": "phase33-mixed-v6-07",
       "version": "v6",
       "disposition": "positive",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "01072adf1697eac31be815a0bf24324e255a854fdb5614d0cceaedcf01801b2e",
       "buildSha256": "dbf8178554e51313b29b3911d7c74c381935955479aec786cc1fc1f7f0476e1c",
       "legality": {
@@ -10020,7 +10092,8 @@
           "verificationStatus": "verified",
           "reasons": [
             "persistent-effects:phase33-mixed-v6-08:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
-            "persistent-effects:phase33-mixed-v6-08:persistent:1: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-08:persistent:1: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "offence.averageHit": {
@@ -10030,7 +10103,8 @@
           "verificationStatus": "verified",
           "reasons": [
             "persistent-effects:phase33-mixed-v6-08:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
-            "persistent-effects:phase33-mixed-v6-08:persistent:1: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-08:persistent:1: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "reservation.remaining": {
@@ -10273,7 +10347,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-09:persistent:0: Persistent skill Herald of Ice has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-09:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "offence.averageHit": {
@@ -10282,7 +10357,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-09:persistent:0: Persistent skill Herald of Ice has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-09:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "reservation.remaining": {
@@ -10510,6 +10586,10 @@
       "id": "phase33-mixed-v6-10",
       "version": "v6",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "21605068a258cc293367a1927f1fb5a227d74143d2d3fc4d64491c132c6a8815",
       "buildSha256": "a9d8a5bd49a2a9a6fadf3120e8e95df73c4ed41e420c82320e63d2735237af43",
       "legality": {
@@ -10880,8 +10960,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -11549,6 +11629,10 @@
       "id": "phase33-mixed-v6-14",
       "version": "v6",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "915a64e0ab3e7d09ae208ab4d442fc48e8c62857f665fe81b250e4471427904d",
       "buildSha256": "8c8b1071de7221920726b560ddddeee769e05ff9f33da08a947f0dcc7ce77880",
       "legality": {
@@ -11816,7 +11900,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-15:persistent:0: Persistent skill Herald of Ice has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-15:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "offence.averageHit": {
@@ -11825,7 +11910,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-15:persistent:0: Persistent skill Herald of Ice has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-15:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "reservation.remaining": {
@@ -12332,7 +12418,8 @@
           "verificationStatus": "verified",
           "reasons": [
             "persistent-effects:phase33-mixed-v6-17:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
-            "persistent-effects:phase33-mixed-v6-17:persistent:1: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-17:persistent:1: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "offence.averageHit": {
@@ -12342,7 +12429,8 @@
           "verificationStatus": "verified",
           "reasons": [
             "persistent-effects:phase33-mixed-v6-17:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
-            "persistent-effects:phase33-mixed-v6-17:persistent:1: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-17:persistent:1: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "reservation.remaining": {
@@ -12570,6 +12658,10 @@
       "id": "phase33-mixed-v6-18",
       "version": "v6",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "3778e742c4ae574e06135759098be3772cca13c58d807a852ae1bf34a1f70245",
       "buildSha256": "300d3547370d89bd6d658cc81eae4ecaa74309a26959b99f65b542231c623d33",
       "legality": {
@@ -13199,8 +13291,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": true,
           "status": "match"
@@ -13361,6 +13453,7 @@
           "reasons": [
             "skill-group:phase33-mixed-v6-21:main: equipment or skill requirements are unmet.",
             "persistent-effects:phase33-mixed-v6-21:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin.",
             "skill legality is failed."
           ]
         },
@@ -13372,17 +13465,16 @@
           "reasons": [
             "skill-group:phase33-mixed-v6-21:main: equipment or skill requirements are unmet.",
             "persistent-effects:phase33-mixed-v6-21:persistent:0: Persistent skill Herald of Ice has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin.",
             "skill legality is failed."
           ]
         },
         "reservation.remaining": {
-          "status": "rejected",
+          "status": "eligible",
           "metricId": "reservation.remaining",
           "runtimeStatus": "verified",
           "verificationStatus": "verified",
-          "reasons": [
-            "skill legality is failed."
-          ]
+          "reasons": []
         }
       },
       "comparisons": [
@@ -13617,7 +13709,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-22:persistent:0: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-22:persistent:0: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "offence.averageHit": {
@@ -13626,7 +13719,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-22:persistent:0: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-22:persistent:0: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "reservation.remaining": {
@@ -13854,6 +13948,10 @@
       "id": "phase33-mixed-v6-23",
       "version": "v6",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "6d84936383325e77a41d04aeb5a3bacd4f58e8002999031bb841ed0799b5324a",
       "buildSha256": "c24ee4fb003c4935de353fc19181d2aa7df03d25a97f5ec5a7cfb406e157eae7",
       "legality": {
@@ -14384,7 +14482,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-25:persistent:0: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-25:persistent:0: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "offence.averageHit": {
@@ -14393,7 +14492,8 @@
           "runtimeStatus": "unsupported",
           "verificationStatus": "verified",
           "reasons": [
-            "persistent-effects:phase33-mixed-v6-25:persistent:0: Persistent skill Herald of Thunder has unresolved effects."
+            "persistent-effects:phase33-mixed-v6-25:persistent:0: Persistent skill Herald of Thunder has unresolved effects.",
+            "Base Ice Nova requires no Cold Infusion and a player origin."
           ]
         },
         "reservation.remaining": {
@@ -14621,6 +14721,10 @@
       "id": "phase33-mixed-v6-26",
       "version": "v6",
       "disposition": "unsupported-persistent-offence",
+      "companionScenario": {
+        "targetInCullingRange": true
+      },
+      "scenarioBasis": "Assumed target in Culling range to compare the reference hit; target life is not recorded.",
       "xmlSha256": "558cf956a922c9b0faf8c34477942b1eed61e5676d01105a6e1df6b5ea4e3619",
       "buildSha256": "dcc79c18d9e4c54c1361e46a4d5cdc37dd7ec895d838c4c28c24f060c075abad",
       "legality": {
@@ -14991,8 +15095,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"
@@ -15254,8 +15358,8 @@
           "referenceField": "CritChance",
           "family": "critical",
           "expected": 5.7,
-          "actual": 5.700000000000001,
-          "delta": 8.881784197001252e-16,
+          "actual": 5.7,
+          "delta": 0,
           "tolerance": 0.000001,
           "authoritative": false,
           "status": "match"

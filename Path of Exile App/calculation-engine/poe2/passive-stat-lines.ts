@@ -207,7 +207,7 @@ export function mapOrdinaryPassiveStatLine(
     perEquippedDefence: { itemClass: 'Shield', divisor: Number(shieldScaling[3]), pools: ['armour', 'evasion'] },
   }];
   const reservation = /^([+-]?\d+(?:\.\d+)?)% (increased|reduced) (?:(Spirit )?Reservation Efficiency(?: of Skills)?|Reservation Efficiency of (Herald) Skills)$/i.exec(line);
-  if (reservation) return [makeModifier(id, reservation[4] ? 'heraldReservationEfficiency' : 'reservationEfficiency',
+  if (reservation) return [makeModifier(id, reservation[4] ? 'heraldReservationEfficiency' : reservation[3] ? 'spiritReservationEfficiency' : 'reservationEfficiency',
     'INC', Math.abs(Number(reservation[1])) * (reservation[2]!.toLowerCase() === 'reduced' ? -1 : 1))];
   const channel = /^Channelling Skills deal ([+-]?\d+(?:\.\d+)?)% (increased|reduced|more|less) Damage$/i.exec(line);
   const channelSpeed = /^([+-]?\d+(?:\.\d+)?)% (increased|reduced|more|less) Skill Speed with Channelling Skills$/i.exec(line);
@@ -269,6 +269,9 @@ export function mapOrdinaryPassiveStatLine(
       return makeModifier(`${id}:${stat}`, stat, 'BASE', Number(pairedPools[1]));
     });
   }
+  // Flat critical chance is added to the base before increased/more scaling.
+  const flatCriticalChance = line.match(/^([+-]?\d+(?:\.\d+)?)% to Critical (?:Hit|Strike) Chance$/i);
+  if (flatCriticalChance) return [makeModifier(id, 'critChance', 'BASE', Number(flatCriticalChance[1]))];
   const flat = line.match(new RegExp(`^${value}\\s+(?:to\\s+)?(Maximum )?(Life|Mana|Spirit|Energy Shield|Armour|Armor|Evasion(?: Rating)?|Ward|Strength|Dexterity|Intelligence|Accuracy Rating)$`, 'i'));
   if (flat) {
     const key = flat[3]!.toLowerCase().replaceAll(' ', '');

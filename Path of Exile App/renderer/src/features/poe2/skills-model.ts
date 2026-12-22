@@ -1,5 +1,76 @@
 import type { PoE2SkillGroup, SkillGem, SkillSupportRules } from './skills-types';
 
+export function hasHexblastScenario(gem: SkillGem): boolean {
+  return gem.skillDefinitions.some(definition => definition.id === 'hexblast');
+}
+
+/** Infusions consumed by these source definitions. Unknown skills have no
+ * reviewed infusion control. */
+export function skillInfusionOptions(gem: SkillGem): Array<'none' | 'fire' | 'cold' | 'lightning'> {
+  if (gem.skillDefinitions.some(definition => definition.id === 'projectile_arc')) return ['none', 'lightning'];
+  if (gem.skillDefinitions.some(definition => definition.id === 'fireball')) return ['none', 'fire'];
+  if (gem.skillDefinitions.some(definition => definition.id === 'comet')) return ['none', 'fire'];
+  if (gem.skillDefinitions.some(definition => ['ice_nova', 'frost_darts', 'spark'].includes(definition.id))) return ['none', 'cold'];
+  return [];
+}
+
+export function hasFrostboltOriginOption(gem: SkillGem): boolean {
+  return gem.skillDefinitions.some(definition => definition.id === 'ice_nova');
+}
+
+export function hasFrostboltTargetOptions(gem: SkillGem): boolean {
+  return gem.skillDefinitions.some(definition => definition.id === 'frost_bolt');
+}
+
+export function hasFrenzyChargeOption(gem: SkillGem): boolean {
+  const definitions: Record<string, string> = {
+    'Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow': 'player_ranged_spear',
+    'Metadata/Items/Gems/SkillGemLightningSpear': 'lightning_spear',
+    'Metadata/Items/Gems/SkillGemGlacialLance': 'glacial_lance',
+  };
+  return Object.hasOwn(definitions, gem.id) &&
+    gem.skillDefinitions.some(definition => definition.id === definitions[gem.id]);
+}
+
+export function hasFlickerStrikeChargeOption(gem: SkillGem): boolean {
+  return gem.skillDefinitions.some(definition => definition.id === 'flicker_strike' || definition.id === 'falling_thunder');
+}
+
+export function hasSalvoSealOption(gem: SkillGem): boolean {
+  return gem.id === 'Metadata/Items/Gem/SkillGemFreezingSalvo' &&
+    gem.skillDefinitions.some(definition => definition.id === 'freezing_salvo');
+}
+
+export function projectileHitLimit(gem: SkillGem): number | undefined {
+  const rules: Record<string, readonly [string, number]> = {
+    'Metadata/Items/Gem/SkillGemFrostDarts': ['frost_darts', 3],
+    'Metadata/Items/Gems/SkillGemFreezingShards': ['freezing_shards', 5],
+    'Metadata/Items/Gems/SkillGemEtherealKnives': ['ethereal_knives', 10],
+    'Metadata/Items/Gems/SkillGemWhirlingBlades': ['whirling_blades', 20],
+  };
+  if (!Object.hasOwn(rules, gem.id)) return undefined;
+  const [definitionId, limit] = rules[gem.id]!;
+  return gem.skillDefinitions.some(definition => definition.id === definitionId) ? limit : undefined;
+}
+
+export function hasProjectileHitsOption(gem: SkillGem): boolean {
+  return projectileHitLimit(gem) !== undefined;
+}
+
+export function hasStealthProjectileOption(gem: SkillGem): boolean {
+  return gem.id === 'Metadata/Items/Gems/SkillGemEtherealKnives' &&
+    gem.skillDefinitions.some(definition => definition.id === 'ethereal_knives');
+}
+
+export function hasDarknessProjectileOption(gem: SkillGem): boolean {
+  return gem.id === 'Metadata/Items/Gems/SkillGemWhirlingBlades' &&
+    gem.skillDefinitions.some(definition => definition.id === 'whirling_blades');
+}
+
+export function hasMinionCountOption(gem: SkillGem): boolean {
+  return gem.id === 'Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill';
+}
+
 export type CompatibilityState = 'eligible' | 'ineligible' | 'unverified' | 'recommended';
 
 export interface SupportCompatibility {
@@ -28,6 +99,7 @@ export function duplicateSkillGroup(
     supports: Array.isArray(source.supports) ? [...source.supports] : [],
     ...(source.supportMetadata && typeof source.supportMetadata === 'object'
       ? { supportMetadata: structuredClone(source.supportMetadata) } : {}),
+    ...(Array.isArray(source.socketedSkillIds) ? { socketedSkillIds: [...source.socketedSkillIds] } : {}),
     selected: true,
     weaponSet,
   };
@@ -38,6 +110,17 @@ function boundedInteger(value: unknown, fallback: number, min: number, max: numb
   return typeof value === 'number' && Number.isFinite(value)
     ? Math.max(min, Math.min(max, Math.trunc(value)))
     : fallback;
+}
+
+export function socketedSkillKind(gemId: string): 'curse' | 'banner' | undefined {
+  if (gemId === 'Metadata/Items/Gems/SkillGemBlasphemy') return 'curse';
+  if (gemId === 'Metadata/Items/Gems/SkillGemEnduringLegacyReservation') return 'banner';
+  return undefined;
+}
+
+export function isSocketableSpiritSkill(gem: SkillGem, kind: 'curse' | 'banner'): boolean {
+  return gem.selectable && gem.kind === 'active' && gem.skillDefinitions.some(definition =>
+    definition.primary && definition.types.includes(kind === 'curse' ? 'AppliesCurse' : 'Banner'));
 }
 
 /** Keep only the stable, source-backed fields consumed by the shared PoE2 build. */
@@ -69,7 +152,16 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
       ? [...new Set(row.supports.filter((id): id is string =>
           typeof id === 'string' && byId.get(id)?.kind === 'support'))].slice(0, 12)
       : [];
+    const socketKind = socketedSkillKind(skillId);
+    const socketedSkillIds = socketKind && Array.isArray(row.socketedSkillIds) &&
+      row.socketedSkillIds.length <= 100 &&
+      row.socketedSkillIds.every((id): id is string => typeof id === 'string' &&
+        !!byId.get(id) && isSocketableSpiritSkill(byId.get(id)!, socketKind)) &&
+      new Set(row.socketedSkillIds).size === row.socketedSkillIds.length
+      ? [...row.socketedSkillIds] as string[] : undefined;
     const weaponSet = row.weaponSet === 2 || row.weaponSet === 3 ? row.weaponSet : 1;
+    const skillInfusion = skillInfusionOptions(skill).find(option => option === row.skillInfusion);
+    const hitLimit = projectileHitLimit(skill);
     const metadata = row.supportMetadata && typeof row.supportMetadata === 'object' && !Array.isArray(row.supportMetadata)
       ? row.supportMetadata as Record<string, unknown> : {};
     const supportMetadata: NonNullable<PoE2SkillGroup['supportMetadata']> = {};
@@ -90,6 +182,15 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
     if (isSelected) selected.add(weaponSet);
 
     rows.push({
+      ...(skill.skillDefinitions.some(definition => definition.id === 'bone_cage') && typeof row.boneCageSingleSpike === 'boolean'
+        ? { boneCageSingleSpike: row.boneCageSingleSpike } : {}),
+      ...(hasHexblastScenario(skill) && typeof row.hexblastIsolatedTarget === 'boolean'
+        ? { hexblastIsolatedTarget: row.hexblastIsolatedTarget } : {}),
+      ...(hasHexblastScenario(skill) && typeof row.hexblastCurseReapplied === 'boolean'
+        ? { hexblastCurseReapplied: row.hexblastCurseReapplied } : {}),
+      ...(hasHexblastScenario(skill) && typeof row.hexblastCurseExpiredFraction === 'number' &&
+        Number.isFinite(row.hexblastCurseExpiredFraction) && row.hexblastCurseExpiredFraction >= 0 &&
+        row.hexblastCurseExpiredFraction < 1 ? { hexblastCurseExpiredFraction: row.hexblastCurseExpiredFraction } : {}),
       groupId,
       name: typeof row.name === 'string' && row.name.trim()
         ? row.name.trim().slice(0, 80)
@@ -98,6 +199,29 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
       level,
       quality,
       supports,
+      ...(socketedSkillIds ? { socketedSkillIds } : {}),
+      ...(hasMinionCountOption(skill) && Number.isSafeInteger(row.activeMinionCount) && Number(row.activeMinionCount) >= 0
+        ? { activeMinionCount: Number(row.activeMinionCount) } : {}),
+      ...(skillInfusion ? { skillInfusion } : {}),
+      ...(hasFrostboltTargetOptions(skill) && typeof row.firstEnemyHit === 'boolean'
+        ? { firstEnemyHit: row.firstEnemyHit } : {}),
+      ...(hasFrostboltTargetOptions(skill) && typeof row.terrainExplosionHitsTarget === 'boolean'
+        ? { terrainExplosionHitsTarget: row.terrainExplosionHitsTarget } : {}),
+      ...(hasFrenzyChargeOption(skill) && Number.isSafeInteger(row.frenzyCharges) && Number(row.frenzyCharges) >= 0
+        ? { frenzyCharges: Number(row.frenzyCharges) } : {}),
+      ...(hasFlickerStrikeChargeOption(skill) && Number.isSafeInteger(row.powerCharges) && Number(row.powerCharges) >= 0
+        ? { powerCharges: Number(row.powerCharges) } : {}),
+      ...(hasSalvoSealOption(skill) && Number.isSafeInteger(row.seals) && Number(row.seals) >= 0 && Number(row.seals) <= 10
+        ? { seals: Number(row.seals) } : {}),
+      ...(hitLimit !== undefined && Number.isSafeInteger(row.projectileHits) &&
+        Number(row.projectileHits) >= 1 && Number(row.projectileHits) <= hitLimit
+        ? { projectileHits: Number(row.projectileHits) } : {}),
+      ...(hasStealthProjectileOption(skill) && typeof row.fromStealth === 'boolean'
+        ? { fromStealth: row.fromStealth } : {}),
+      ...(hasDarknessProjectileOption(skill) && Number.isSafeInteger(row.darknessSpent) && Number(row.darknessSpent) >= 0
+        ? { darknessSpent: Number(row.darknessSpent) } : {}),
+      ...(hasFrostboltOriginOption(skill) && typeof row.nearFrostbolt === 'boolean'
+        ? { nearFrostbolt: row.nearFrostbolt } : {}),
       selected: isSelected,
       weaponSet,
       // The calculation adapter treats non-default parts as unresolved. Dropping

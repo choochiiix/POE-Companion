@@ -1,3 +1,4 @@
+import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 import { useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { fetchJson } from '@/adapters/api';
@@ -11,6 +12,8 @@ import {type Poe2CalculationData} from './calculations-adapter';
 import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
 import './calculations.css';
 import { Combat } from './Combat';
+import { TargetCullingContext } from './TargetCullingContext';
+import { SupportCombatContextFields } from './SupportCombatContextFields';
 
 const damageTypes: Poe2DamageType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
 const corePools: { id: Poe2Pool; label: string }[] = [
@@ -123,9 +126,7 @@ export default function Calculations({ build, active }: Props) {
   const hasBaseResources = Object.values(calculation?.resources ?? {}).some(metric => metric.value !== null);
   const isPartial = calculation?.status === 'partial' || diagnostics.length > 0 || !hasBaseResources || sourceIssues.length > 0;
   const offence = calculation?.offence;
-  const selectedSkill = Array.isArray(build.poe2Skills)
-    ? (build.poe2Skills as Record<string, unknown>[]).find(skill => skill.selected === true && (skill.weaponSet === undefined || skill.weaponSet === (build.weaponSet ?? 1)))
-    : undefined;
+  const selectedSkill = resolveSelectedSkillGroup(build.poe2Skills, evaluated?.input.weaponSet ?? Number(build.weaponSet ?? 1));
   const skillName = typeof selectedSkill?.name === 'string' ? selectedSkill.name : 'Selected skill';
 
   return <div className="poe2-calculations" aria-label="PoE 2 build calculations">
@@ -193,6 +194,17 @@ export default function Calculations({ build, active }: Props) {
               <label>Attack distance (m)<Input type="number" min="0" max="1000" step="any" value={encounter.distanceMeters ?? ''} onChange={event=>setEnemyContext('distanceMeters',event.target.value)} /></label>
             </div>
           </details>
+          <details className="poe2-calc-breakdown"><summary>Target prerequisites</summary>
+            <p>Specify the target state for this calculation. Unknown conditions remain unresolved. These settings apply to the current session.</p>
+            <div className="poe2-calc-scenario">
+              <TargetCullingContext value={encounter.targetInCullingRange}
+                onChange={targetInCullingRange=>setEncounter({...encounter,targetInCullingRange})}
+                noOtherTargets={encounter.noOtherTargets}
+                onNoOtherTargetsChange={noOtherTargets=>setEncounter({...encounter,noOtherTargets})} />
+            </div>
+          </details>
+          <SupportCombatContextFields value={encounter.supportCombat??{}}
+            onChange={supportCombat=>setEncounter({...encounter,supportCombat})} />
           <h3>Attributes and hit ratings</h3>
           <div className="poe2-calc-resistance-grid">
             {(['strength', 'dexterity', 'intelligence'] as const).map(attribute => <div key={attribute}>
@@ -224,7 +236,8 @@ export default function Calculations({ build, active }: Props) {
           <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {offenceEligible ? 'verified hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
             <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
               <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
-              <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div></dl>
+              <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div>
+              <div><dt>Upfront Mana cost</dt><dd>{calculation?.skillManaCost.value == null ? 'Unavailable' : format(calculation.skillManaCost.value)}</dd></div></dl>
           </div>
           {!offenceEligible && <p className="poe2-calc-assumption">DPS is provisional and cannot be used for deltas or recommendations. {metricNote(evaluated, 'offence.dps')}</p>}
           {offence.chanceToHit === null && <p className="poe2-calc-assumption">Hit chance is unavailable. This hit DPS is not adjusted for misses and cannot verify a DPS gain.</p>}

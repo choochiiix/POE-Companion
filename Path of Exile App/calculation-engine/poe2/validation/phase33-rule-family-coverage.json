@@ -28,12 +28,12 @@
     "components": {
       "schemaVersion": 1,
       "counts": {
-        "supported-global-context": 481,
+        "supported-global-context": 488,
         "other-actor": 116,
         "supported-local-context": 557,
         "deferred-stun-threshold": 49,
         "supported-item-requirement-context": 6,
-        "deferred-separate-mechanic": 282,
+        "deferred-separate-mechanic": 275,
         "supported-added-pair-context": 72,
         "supported-gem-context": 85,
         "deferred-other-actor": 77,
@@ -48,9 +48,9 @@
         "supported-equipped-defence-context": 4,
         "outside-character-domain": 3288,
         "deferred-duration": 360,
-        "deferred-tree-mechanic": 311,
+        "deferred-tree-mechanic": 310,
         "deferred-extra-mechanic": 265,
-        "supported-text-context": 1461,
+        "supported-text-context": 1470,
         "deferred-actor-mechanic": 400,
         "deferred-minion": 303,
         "missing-mastery-effect-data": 435,
@@ -80,12 +80,12 @@
         "deferred-resource-skill-mechanic": 5,
         "deferred-resource-rage": 7,
         "missing-source-armour-flags": 1,
-        "deferred-reservation": 11,
         "deferred-resource-duration": 3,
         "missing-source-skill-scope": 2,
-        "deferred-mixed-tree": 5,
-        "deferred-resource-reservation": 3,
+        "deferred-mixed-tree": 6,
+        "deferred-resource-reservation": 2,
         "supported-passive-gem-context": 3,
+        "deferred-reservation": 3,
         "deferred-resource-recovery": 5,
         "supported-small-passive-context": 1,
         "supported-socket-count-context": 4,
@@ -94,7 +94,7 @@
       },
       "treeNodeCoverage": {
         "statBearing": 4881,
-        "fullySupported": 1467,
+        "fullySupported": 1472,
         "reviewed": 4881,
         "unresolved": 0
       },
@@ -234,20 +234,20 @@
           "support": {
             "no-lines": 511,
             "all-reviewed": 19,
-            "partly-reviewed": 45,
-            "none-reviewed": 4294,
+            "partly-reviewed": 86,
+            "none-reviewed": 4253,
             "linesWithoutIdentity": 0
           }
         },
         "active": {
           "rows": 40102,
-          "missingSourceFields": 17684,
+          "missingSourceFields": 17642,
           "active": {
             "profiles": 31345,
-            "hitClean": 2224,
-            "dpsClean": 360,
-            "hitCleanWithSourceFields": 2035,
-            "dpsCleanWithSourceFields": 359
+            "hitClean": 2744,
+            "dpsClean": 480,
+            "hitCleanWithSourceFields": 2590,
+            "dpsCleanWithSourceFields": 478
           }
         },
         "spirit": {
@@ -257,7 +257,7 @@
             "explicit": 568,
             "explicitZero": 0,
             "missing": 3048,
-            "unresolved": 2369
+            "unresolved": 2368
           }
         }
       },
@@ -278,14 +278,14 @@
           "statSets": 104
         },
         "active.hitCleanWithSourceFields": {
-          "gems": 43,
-          "definitions": 43,
-          "statSets": 53
+          "gems": 59,
+          "definitions": 59,
+          "statSets": 67
         },
         "active.dpsCleanWithSourceFields": {
-          "gems": 8,
-          "definitions": 8,
-          "statSets": 9
+          "gems": 12,
+          "definitions": 12,
+          "statSets": 12
         },
         "spirit.explicit": {
           "gems": 21,
@@ -298,7 +298,7 @@
           "statSets": 17
         }
       },
-      "distinctUnreviewedSupportSourceIds": 924,
+      "distinctUnreviewedSupportSourceIds": 923,
       "unreviewedSupportSourceIds": [
         [
           "active_skill_base_area_of_effect_radius",
@@ -371,21 +371,31 @@
     "skillComponents": {
       "schemaVersion": 1,
       "counts": {
-        "unreviewed-support": 8529,
+        "unreviewed-support": 1691,
         "no-explicit-spirit-cost": 45187,
-        "unreviewed": 102824,
-        "outside-hit-magnitude": 40862,
+        "unreviewed": 101584,
+        "outside-hit-magnitude": 40918,
         "supported-spell-level-context": 6050,
         "supported-hit-quality-context": 1360,
-        "delivery-context": 15489,
-        "deferred-conversion-candidate": 10734,
-        "supported-support-context": 88,
-        "alternate-quality-unresolved": 15640,
+        "deferred-support-child-actor": 8435,
+        "delivery-context": 13925,
+        "supported-attack-conversion-context": 7840,
+        "supported-support-context": 158,
+        "alternate-quality-unresolved": 14120,
         "explicit-spirit-cost": 3400,
         "supported-attack-accuracy-context": 1280,
+        "deferred-conversion-candidate": 2004,
         "supported-reservation-quality-context": 440,
-        "quality-outside-hit-and-reservation": 40,
-        "supported-gem-bonus-context": 2
+        "supported-alternate-hit-quality-context": 1160,
+        "source-noop": 600,
+        "supported-hit-context-dps-unresolved": 270,
+        "supported-delivery-context": 520,
+        "supported-gain-quality-context": 280,
+        "quality-outside-hit-and-reservation": 160,
+        "supported-dual-wield-hit-context": 120,
+        "supported-gain-or-penetration-context": 54,
+        "supported-alternate-reservation-quality-context": 360,
+        "supported-gem-bonus-context": 9
       },
       "limitations": [
         "Mappings require selected skill, delivery and source context; unresolved lines remain open.",
@@ -397,7 +407,7 @@
   "familyCoverage": {
     "itemsAndPassives": {
       "members": 12283,
-      "families": 2578,
+      "families": 2577,
       "unresolvedFamilies": 0,
       "dispositions": {
         "deferred-ailment": {
@@ -425,8 +435,8 @@
           "members": 82
         },
         "deferred-separate-mechanic": {
-          "families": 101,
-          "members": 282
+          "families": 100,
+          "members": 275
         },
         "deferred-stun-threshold": {
           "families": 2,
@@ -457,8 +467,8 @@
           "members": 85
         },
         "supported-global-context": {
-          "families": 47,
-          "members": 481
+          "families": 48,
+          "members": 488
         },
         "supported-item-requirement-context": {
           "families": 2,
@@ -525,8 +535,8 @@
           "members": 85
         },
         "deferred-mixed-tree": {
-          "families": 5,
-          "members": 5
+          "families": 6,
+          "members": 6
         },
         "deferred-movement": {
           "families": 13,
@@ -545,8 +555,8 @@
           "members": 35
         },
         "deferred-reservation": {
-          "families": 5,
-          "members": 11
+          "families": 1,
+          "members": 3
         },
         "deferred-resource-area": {
           "families": 5,
@@ -577,8 +587,8 @@
           "members": 5
         },
         "deferred-resource-reservation": {
-          "families": 3,
-          "members": 3
+          "families": 2,
+          "members": 2
         },
         "deferred-resource-skill-mechanic": {
           "families": 5,
@@ -601,8 +611,8 @@
           "members": 13
         },
         "deferred-tree-mechanic": {
-          "families": 193,
-          "members": 311
+          "families": 192,
+          "members": 310
         },
         "deferred-trigger-mechanic": {
           "families": 71,
@@ -645,8 +655,8 @@
           "members": 4
         },
         "supported-text-context": {
-          "families": 129,
-          "members": 1461
+          "families": 133,
+          "members": 1470
         },
         "supported-variant-selection-context": {
           "families": 2,
@@ -657,32 +667,60 @@
     },
     "skillsAndSupports": {
       "members": 251925,
-      "families": 3292,
-      "unresolvedFamilies": 2650,
+      "families": 3311,
+      "unresolvedFamilies": 2443,
       "dispositions": {
         "alternate-quality-unresolved": {
-          "families": 194,
-          "members": 15640
+          "families": 186,
+          "members": 14120
         },
         "outside-hit-magnitude": {
-          "families": 310,
-          "members": 40862
+          "families": 345,
+          "members": 40918
+        },
+        "supported-alternate-hit-quality-context": {
+          "families": 6,
+          "members": 1160
+        },
+        "supported-alternate-reservation-quality-context": {
+          "families": 3,
+          "members": 360
         },
         "deferred-conversion-candidate": {
-          "families": 63,
-          "members": 10734
+          "families": 44,
+          "members": 2004
         },
         "delivery-context": {
-          "families": 182,
-          "members": 15489
+          "families": 158,
+          "members": 13925
+        },
+        "supported-delivery-context": {
+          "families": 10,
+          "members": 520
+        },
+        "supported-hit-context-dps-unresolved": {
+          "families": 23,
+          "members": 270
         },
         "supported-spell-level-context": {
           "families": 11,
           "members": 6050
         },
         "unreviewed": {
-          "families": 1616,
-          "members": 102824
+          "families": 1611,
+          "members": 101584
+        },
+        "quality-outside-hit-and-reservation": {
+          "families": 2,
+          "members": 160
+        },
+        "source-noop": {
+          "families": 2,
+          "members": 600
+        },
+        "supported-gain-quality-context": {
+          "families": 2,
+          "members": 280
         },
         "supported-hit-quality-context": {
           "families": 8,
@@ -696,21 +734,33 @@
           "families": 2,
           "members": 1280
         },
-        "quality-outside-hit-and-reservation": {
+        "supported-attack-conversion-context": {
+          "families": 7,
+          "members": 7840
+        },
+        "supported-dual-wield-hit-context": {
           "families": 1,
-          "members": 40
+          "members": 120
+        },
+        "deferred-support-child-actor": {
+          "families": 137,
+          "members": 8435
         },
         "unreviewed-support": {
-          "families": 840,
-          "members": 8529
+          "families": 623,
+          "members": 1691
+        },
+        "supported-gain-or-penetration-context": {
+          "families": 10,
+          "members": 54
         },
         "supported-gem-bonus-context": {
-          "families": 2,
-          "members": 2
+          "families": 8,
+          "members": 9
         },
         "supported-support-context": {
-          "families": 59,
-          "members": 88
+          "families": 108,
+          "members": 158
         },
         "explicit-spirit-cost": {
           "families": 1,
@@ -787,30 +837,6 @@
             "Metadata/Items/Gems/SkillGemFireTrap",
             "fire_trap",
             "FireTrapPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_base_all_damage_%_to_gain_as_chaos"
-            ],
-            "Gains {active_skill_base_all_damage_%_to_gain_as_chaos}% of damage as Chaos damage"
-          ],
-          "members": 120,
-          "example": [
-            "Metadata/Items/Gems/SkillGemShadowExtraction",
-            "shadow_extraction",
-            "ShadowExtractionPlayer",
             1,
             "alternate-quality",
             0
@@ -1044,54 +1070,6 @@
             "alternate-quality",
             "alternate-quality-unresolved",
             [
-              "active_skill_cast_speed_+%_final"
-            ],
-            "{active_skill_cast_speed_+%_final}% more Cast Speed"
-          ],
-          "members": 40,
-          "example": [
-            "Metadata/Items/Gems/SkillGemLightningWarp",
-            "lightning_warp",
-            "LightningWarpPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_critical_strike_chance_+%_final"
-            ],
-            "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance"
-          ],
-          "members": 440,
-          "example": [
-            "Metadata/Items/Gem/SkillGemElementalSundering",
-            "elemental_sundering",
-            "ElementalSunderingPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
               "active_skill_damage_+%_final_against_enemies_on_full_life"
             ],
             "{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life"
@@ -1214,30 +1192,6 @@
             "alternate-quality",
             "alternate-quality-unresolved",
             [
-              "active_skill_damage_+%_final"
-            ],
-            "Deals {active_skill_damage_+%_final}% more damage"
-          ],
-          "members": 40,
-          "example": [
-            "Metadata/Items/Gems/SkillGemRainOfArrows",
-            "rain_of_arrows_new",
-            "RainOfArrowsPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
               "active_skill_fire_damage_+%_final",
               "living_bomb_damage_threshold_%_of_ailment_threshold"
             ],
@@ -1335,30 +1289,6 @@
             "alternate-quality",
             "alternate-quality-unresolved",
             [
-              "active_skill_lightning_damage_+%_final"
-            ],
-            "{active_skill_lightning_damage_+%_final}% more Lightning Damage"
-          ],
-          "members": 160,
-          "example": [
-            "Metadata/Items/Gem/SkillGemMagneticSalvo",
-            "magnetic_salvo",
-            "MagneticSalvoPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
               "active_skill_minion_attack_speed_+%_final"
             ],
             ""
@@ -1440,30 +1370,6 @@
             "Metadata/Items/Gems/SkillGemSkeletalBrute",
             "summon_skeleton_brute",
             "SummonSkeletalBrutesPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_physical_damage_+%_final"
-            ],
-            "Deals {active_skill_physical_damage_+%_final}% more Physical damage"
-          ],
-          "members": 360,
-          "example": [
-            "Metadata/Items/Gems/SkillGemArmourBreaker",
-            "armour_breaker",
-            "ArmourBreakerPlayer",
             1,
             "alternate-quality",
             0
@@ -1929,6 +1835,151 @@
           "problems": [
             "Applicability or rule evidence incomplete"
           ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_mana_cost_-%"
+            ],
+            "{base_mana_cost_-%}% reduced Mana Cost"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemTameBeast",
+            "tame_beast",
+            "TameBeastPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_maximum_active_block_distance_for_non_projectiles",
+              "base_maximum_active_block_distance_for_projectiles"
+            ],
+            "+{base_maximum_active_block_distance_for_non_projectiles/divide_by_ten_#dp_if_required} metres to maximum non-Projectile Block distance\n+{base_maximum_active_block_distance_for_projectiles/divide_by_ten_#dp_if_required} metres to maximum Projectile Block distance"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemDuplicity",
+            "duplicity",
+            "DuplicityPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_maximum_number_of_frost_bombs"
+            ],
+            "Limit {base_maximum_number_of_frost_bombs} Frost Bomb"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gems/SkillGemFrostBomb",
+            "frost_bomb",
+            "FrostBombPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_maximum_seals_for_skill"
+            ],
+            "Maximum {base_maximum_seals_for_skill} Seals"
+          ],
+          "members": 40,
+          "example": [
+            "Metadata/Items/Gem/SkillGemFreezingSalvo",
+            "freezing_salvo",
+            "FreezingSalvoPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_crossbow_bolts"
+            ],
+            "+{base_number_of_crossbow_bolts} Bolts loaded per clip"
+          ],
+          "members": 160,
+          "example": [
+            "Metadata/Items/Gem/SkillGemExplosiveShot",
+            "explosive_shot_ammo",
+            "ExplosiveShotAmmoPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_entangle_roots_allowed"
+            ],
+            "+{base_number_of_entangle_roots_allowed} to Fissure Limit"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemEntangle",
+            "entangle",
+            "EntanglePlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
         }
       ]
     }
@@ -1945,29 +1996,29 @@
       "active.qualityHitSets": 34,
       "spirit.explicitLevels": 3400,
       "spirit.explicitSets": 124,
+      "support.mappedSets": 66,
       "selectable.spirit": 49,
       "statSets.spirit": 104,
       "levels.spirit": 3616,
-      "active.attack.hitSets": 24,
-      "active.attack.rateSets": 23,
-      "active.attack.dpsSets": 15,
+      "active.attack.hitSets": 42,
+      "active.attack.rateSets": 40,
+      "active.attack.dpsSets": 20,
       "spirit.conversionSupports": 1,
-      "active.spell.hitSets": 32,
-      "active.spell.rateSets": 32,
-      "support.mappedSets": 35,
-      "active.spell.dpsSets": 6
+      "active.spell.hitSets": 27,
+      "active.spell.rateSets": 27,
+      "active.spell.dpsSets": 4
     },
     "distinctGems": {
       "active.qualityHitSets": 19,
       "spirit.explicitSets": 120,
-      "active.attack.hitSets": 24,
-      "active.attack.rateSets": 23,
-      "active.attack.dpsSets": 15,
+      "support.mappedSets": 66,
+      "active.attack.hitSets": 42,
+      "active.attack.rateSets": 40,
+      "active.attack.dpsSets": 20,
       "spirit.conversionSupports": 1,
-      "active.spell.hitSets": 21,
-      "active.spell.rateSets": 21,
-      "support.mappedSets": 35,
-      "active.spell.dpsSets": 5
+      "active.spell.hitSets": 19,
+      "active.spell.rateSets": 19,
+      "active.spell.dpsSets": 4
     },
     "examples": {
       "active.qualityHitSets": [
@@ -2054,6 +2105,48 @@
           "BarkskinPlayer"
         ]
       ],
+      "support.mappedSets": [
+        [
+          "Metadata/Items/Gems/SupportGemAmplification",
+          "SupportOverchargeTwoPlayer",
+          "SupportOverchargeTwoPlayer"
+        ],
+        [
+          "Metadata/Items/Gems/SupportGemLacerate",
+          "SupportBleedPlayer",
+          "SupportBleedPlayer"
+        ],
+        [
+          "Metadata/Items/Gems/SupportGemLacerateTwo",
+          "SupportBleedPlayerTwo",
+          "SupportBleedPlayerTwo"
+        ],
+        [
+          "Metadata/Items/Gems/SupportGemLacerateThree",
+          "SupportBleedPlayerThree",
+          "SupportBleedPlayerThree"
+        ],
+        [
+          "Metadata/Items/Gems/SupportGemBlindTwo",
+          "SupportBlindPlayerTwo",
+          "SupportBlindPlayerTwo"
+        ],
+        [
+          "Metadata/Items/Gems/SupportGemFastForward",
+          "CompressedDurationSupportPlayer",
+          "CompressedDurationSupportPlayer"
+        ],
+        [
+          "Metadata/Items/Gems/SupportGemFastForwardTwo",
+          "CompressedDurationSupportPlayerTwo",
+          "CompressedDurationSupportPlayerTwo"
+        ],
+        [
+          "Metadata/Items/Gems/SupportGemConcentratedEffect",
+          "SupportConcentratedAreaPlayer",
+          "SupportConcentratedAreaPlayer"
+        ]
+      ],
       "active.attack.hitSets": [
         [
           "Metadata/Items/Gems/SkillGemArmourBreaker",
@@ -2081,19 +2174,19 @@
           "BladeOfNightPlayer"
         ],
         [
+          "Metadata/Items/Gems/SkillGemBloodHunt",
+          "blood_hunt",
+          "BloodHuntPlayer"
+        ],
+        [
+          "Metadata/Items/Gems/SkillGemBoneshatter",
+          "boneshatter",
+          "BoneshatterPlayer"
+        ],
+        [
           "Metadata/Items/Gem/SkillGemPlayerDefaultBow",
           "player_melee_bow",
           "MeleeBowPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemChargedStaff",
-          "charged_staff_shockwave",
-          "ChargedStaffShockwavePlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemPlayerDefaultClaw",
-          "player_melee_claw",
-          "MeleeClawPlayer"
         ]
       ],
       "active.attack.rateSets": [
@@ -2123,19 +2216,19 @@
           "BladeOfNightPlayer"
         ],
         [
+          "Metadata/Items/Gems/SkillGemBloodHunt",
+          "blood_hunt",
+          "BloodHuntPlayer"
+        ],
+        [
+          "Metadata/Items/Gems/SkillGemBoneshatter",
+          "boneshatter",
+          "BoneshatterPlayer"
+        ],
+        [
           "Metadata/Items/Gem/SkillGemPlayerDefaultBow",
           "player_melee_bow",
           "MeleeBowPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemChargedStaff",
-          "charged_staff_shockwave",
-          "ChargedStaffShockwavePlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemPlayerDefaultClaw",
-          "player_melee_claw",
-          "MeleeClawPlayer"
         ]
       ],
       "active.attack.dpsSets": [
@@ -2160,6 +2253,11 @@
           "MeleeBowPlayer"
         ],
         [
+          "Metadata/Items/Gems/SkillGemChargedSlash",
+          "charged_slash",
+          "ChargedSlashPlayer"
+        ],
+        [
           "Metadata/Items/Gem/SkillGemPlayerDefaultClaw",
           "player_melee_claw",
           "MeleeClawPlayer"
@@ -2173,11 +2271,6 @@
           "Metadata/Items/Gem/SkillGemPlayerDefaultDagger",
           "player_melee_dagger",
           "MeleeDaggerPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SkillGemPlayerDefaultFlail",
-          "player_melee_flail",
-          "MeleeFlailPlayer"
         ]
       ],
       "spirit.conversionSupports": [
@@ -2209,16 +2302,6 @@
           "WeaponGrantedChaosboltPlayer"
         ],
         [
-          "Metadata/Items/Gems/SkillGemComet",
-          "comet",
-          "CometPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemComet",
-          "comet",
-          "CometFireInfusionPlayer"
-        ],
-        [
           "Metadata/Items/Gems/SkillGemDetonateLiving",
           "detonate_living",
           "DetonateLivingPlayer"
@@ -2227,6 +2310,16 @@
           "Metadata/Items/Gems/SkillGemEssenceDrain",
           "essence_drain",
           "EssenceDrainPlayer"
+        ],
+        [
+          "Metadata/Items/Gems/SkillGemExsanguinate",
+          "exsanguinate",
+          "ExsanguinatePlayer"
+        ],
+        [
+          "Metadata/Items/Gem/SkillGemFireball",
+          "fireball",
+          "FireballPlayer"
         ]
       ],
       "active.spell.rateSets": [
@@ -2251,16 +2344,6 @@
           "WeaponGrantedChaosboltPlayer"
         ],
         [
-          "Metadata/Items/Gems/SkillGemComet",
-          "comet",
-          "CometPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemComet",
-          "comet",
-          "CometFireInfusionPlayer"
-        ],
-        [
           "Metadata/Items/Gems/SkillGemDetonateLiving",
           "detonate_living",
           "DetonateLivingPlayer"
@@ -2269,48 +2352,16 @@
           "Metadata/Items/Gems/SkillGemEssenceDrain",
           "essence_drain",
           "EssenceDrainPlayer"
-        ]
-      ],
-      "support.mappedSets": [
-        [
-          "Metadata/Items/Gems/SupportGemLacerate",
-          "SupportBleedPlayer",
-          "SupportBleedPlayer"
         ],
         [
-          "Metadata/Items/Gems/SupportGemLacerateTwo",
-          "SupportBleedPlayerTwo",
-          "SupportBleedPlayerTwo"
+          "Metadata/Items/Gems/SkillGemExsanguinate",
+          "exsanguinate",
+          "ExsanguinatePlayer"
         ],
         [
-          "Metadata/Items/Gems/SupportGemLacerateThree",
-          "SupportBleedPlayerThree",
-          "SupportBleedPlayerThree"
-        ],
-        [
-          "Metadata/Items/Gems/SupportGemConcentratedEffect",
-          "SupportConcentratedAreaPlayer",
-          "SupportConcentratedAreaPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SupportGemConcussiveSpells",
-          "SupportConcussiveSpellsPlayer",
-          "SupportConcussiveSpellsPlayer"
-        ],
-        [
-          "Metadata/Items/Gem/SupportGemConsideredCasting",
-          "SupportConsideredCastingPlayer",
-          "SupportConsideredCastingPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SupportGemControlledDestruction",
-          "SupportControlledDestructionPlayer",
-          "SupportControlledDestructionPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SupportGemDeadlyHeralds",
-          "SupportDeadlyHeraldsPlayer",
-          "SupportDeadlyHeraldsPlayer"
+          "Metadata/Items/Gem/SkillGemFireball",
+          "fireball",
+          "FireballPlayer"
         ]
       ],
       "active.spell.dpsSets": [
@@ -2320,42 +2371,3434 @@
           "WeaponGrantedChaosboltPlayer"
         ],
         [
-          "Metadata/Items/Gems/SkillGemComet",
-          "comet",
-          "CometPlayer"
-        ],
-        [
-          "Metadata/Items/Gems/SkillGemComet",
-          "comet",
-          "CometFireInfusionPlayer"
-        ],
-        [
           "Metadata/Items/Gems/SkillGemFirebolt",
           "firebolt",
           "FireboltExplosionPlayer"
         ],
         [
-          "Metadata/Items/Gems/SkillGemIceNova",
-          "ice_nova",
-          "IceNovaPlayer"
+          "Metadata/Items/Gems/SkillGemLightningBolt",
+          "lightning_bolt",
+          "LightningBoltPlayer"
         ],
         [
-          "Metadata/Items/Gems/SkillGemPowerSiphon",
-          "power_siphon",
-          "PowerSiphonPlayer"
+          "Metadata/Items/Gems/SkillGemReap",
+          "reap",
+          "ReapPlayer"
         ]
       ]
     },
     "scope": "Source profile capabilities at quality zero with a single weapon. Support completeness is for the sampled Attack/Melee/Hit context, including independently classified non-hit effects and bonuses. Build legality, selected supports and encounter validity require evaluateBuild."
   },
+  "skillCompletion": {
+    "passed": false,
+    "activeIds": [
+      "Metadata/Items/Gem/SkillGemBoneBlast",
+      "Metadata/Items/Gem/SkillGemBoneCage",
+      "Metadata/Items/Gem/SkillGemClusterGrenade",
+      "Metadata/Items/Gem/SkillGemExplosiveGrenade",
+      "Metadata/Items/Gem/SkillGemFangsOfFrost",
+      "Metadata/Items/Gem/SkillGemFireball",
+      "Metadata/Items/Gem/SkillGemFlashGrenade",
+      "Metadata/Items/Gem/SkillGemFreezingSalvo",
+      "Metadata/Items/Gem/SkillGemFrostDarts",
+      "Metadata/Items/Gem/SkillGemIceShot",
+      "Metadata/Items/Gem/SkillGemPhantasmalArrow",
+      "Metadata/Items/Gem/SkillGemSiphoningStrike",
+      "Metadata/Items/Gem/SkillGemStormWave",
+      "Metadata/Items/Gem/SkillGemStormcallerArrow",
+      "Metadata/Items/Gem/SkillGemSulphiteGrenade",
+      "Metadata/Items/Gems/SkillGemArc",
+      "Metadata/Items/Gems/SkillGemArmourBreaker",
+      "Metadata/Items/Gems/SkillGemBladeConduit",
+      "Metadata/Items/Gems/SkillGemBloodHunt",
+      "Metadata/Items/Gems/SkillGemChaosbolt",
+      "Metadata/Items/Gems/SkillGemChargedSlash",
+      "Metadata/Items/Gems/SkillGemCobraLash",
+      "Metadata/Items/Gems/SkillGemComet",
+      "Metadata/Items/Gems/SkillGemDisengage",
+      "Metadata/Items/Gems/SkillGemEngage",
+      "Metadata/Items/Gems/SkillGemEtherealKnives",
+      "Metadata/Items/Gems/SkillGemExsanguinate",
+      "Metadata/Items/Gems/SkillGemFallingThunder",
+      "Metadata/Items/Gems/SkillGemFirebolt",
+      "Metadata/Items/Gems/SkillGemFlickerStrike",
+      "Metadata/Items/Gems/SkillGemFreezingShards",
+      "Metadata/Items/Gems/SkillGemFrostbolt",
+      "Metadata/Items/Gems/SkillGemGlacialLance",
+      "Metadata/Items/Gems/SkillGemHisFoulEmergence",
+      "Metadata/Items/Gems/SkillGemIceNova",
+      "Metadata/Items/Gems/SkillGemIceStrike",
+      "Metadata/Items/Gems/SkillGemLightningArrow",
+      "Metadata/Items/Gems/SkillGemLightningBolt",
+      "Metadata/Items/Gems/SkillGemLightningConduit",
+      "Metadata/Items/Gems/SkillGemLightningSpear",
+      "Metadata/Items/Gems/SkillGemPowerSiphon",
+      "Metadata/Items/Gems/SkillGemReap",
+      "Metadata/Items/Gems/SkillGemRollingSlam",
+      "Metadata/Items/Gems/SkillGemSkewer",
+      "Metadata/Items/Gems/SkillGemSpark",
+      "Metadata/Items/Gems/SkillGemTempestFlurry",
+      "Metadata/Items/Gems/SkillGemVoltaicGrenade",
+      "Metadata/Items/Gems/SkillGemWaveOfFrost",
+      "Metadata/Items/Gems/SkillGemWhirlingBlades",
+      "Metadata/Items/Gems/SkillGemWindBlast"
+    ],
+    "supportIds": [
+      "Metadata/Items/Gem/SupportGemAhuanasAid",
+      "Metadata/Items/Gem/SupportGemArakaalisLust",
+      "Metadata/Items/Gem/SupportGemBlindside",
+      "Metadata/Items/Gem/SupportGemConsideredCasting",
+      "Metadata/Items/Gem/SupportGemCulmination",
+      "Metadata/Items/Gem/SupportGemCulminationTwo",
+      "Metadata/Items/Gem/SupportGemDauntless",
+      "Metadata/Items/Gem/SupportGemDeliberation",
+      "Metadata/Items/Gem/SupportGemDiallasDesire",
+      "Metadata/Items/Gem/SupportGemEshsRadiance",
+      "Metadata/Items/Gem/SupportGemExcise",
+      "Metadata/Items/Gem/SupportGemExcoriate",
+      "Metadata/Items/Gem/SupportGemExpediteTwo",
+      "Metadata/Items/Gem/SupportGemExtraction",
+      "Metadata/Items/Gem/SupportGemHeft",
+      "Metadata/Items/Gem/SupportGemInhibitor",
+      "Metadata/Items/Gem/SupportGemLeverage",
+      "Metadata/Items/Gem/SupportGemOverextend",
+      "Metadata/Items/Gem/SupportGemProfanity",
+      "Metadata/Items/Gem/SupportGemProfanityTwo",
+      "Metadata/Items/Gem/SupportGemPrototypeSeventeen",
+      "Metadata/Items/Gem/SupportGemPursuit",
+      "Metadata/Items/Gem/SupportGemPursuitThree",
+      "Metadata/Items/Gem/SupportGemPursuitTwo",
+      "Metadata/Items/Gem/SupportGemRageforged",
+      "Metadata/Items/Gem/SupportGemRageforgedTwo",
+      "Metadata/Items/Gem/SupportGemReach",
+      "Metadata/Items/Gem/SupportGemRetaliate",
+      "Metadata/Items/Gem/SupportGemRetaliateTwo",
+      "Metadata/Items/Gem/SupportGemRetreat",
+      "Metadata/Items/Gem/SupportGemRetreatThree",
+      "Metadata/Items/Gem/SupportGemRetreatTwo",
+      "Metadata/Items/Gem/SupportGemRigwaldsFerocity",
+      "Metadata/Items/Gem/SupportGemStoicism",
+      "Metadata/Items/Gem/SupportGemStoicismTwo",
+      "Metadata/Items/Gem/SupportGemTulsStillness",
+      "Metadata/Items/Gem/SupportGemUnerringPower",
+      "Metadata/Items/Gem/SupportGemVoranasSiege",
+      "Metadata/Items/Gem/SupportGemXophsPyre",
+      "Metadata/Items/Gem/SupportGemZenith",
+      "Metadata/Items/Gem/SupportGemZenithTwo",
+      "Metadata/Items/Gems/SupportGemArcaneTempo",
+      "Metadata/Items/Gems/SupportGemArcaneTempoThree",
+      "Metadata/Items/Gems/SupportGemArcaneTempoTwo",
+      "Metadata/Items/Gems/SupportGemBitingFrost",
+      "Metadata/Items/Gems/SupportGemBitingFrostTwo",
+      "Metadata/Items/Gems/SupportGemBloodlust",
+      "Metadata/Items/Gems/SupportGemBrutality",
+      "Metadata/Items/Gems/SupportGemBrutalityThree",
+      "Metadata/Items/Gems/SupportGemBrutalityTwo",
+      "Metadata/Items/Gems/SupportGemBullseye",
+      "Metadata/Items/Gems/SupportGemBullseyeTwo",
+      "Metadata/Items/Gems/SupportGemChain",
+      "Metadata/Items/Gems/SupportGemChainThree",
+      "Metadata/Items/Gems/SupportGemChainTwo",
+      "Metadata/Items/Gems/SupportGemChaosInfusion",
+      "Metadata/Items/Gems/SupportGemCloseCombat",
+      "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+      "Metadata/Items/Gems/SupportGemColdInfusion",
+      "Metadata/Items/Gems/SupportGemColdPenetration",
+      "Metadata/Items/Gems/SupportGemComboFinisher",
+      "Metadata/Items/Gems/SupportGemComboFinisherTwo",
+      "Metadata/Items/Gems/SupportGemConcentratedEffect",
+      "Metadata/Items/Gems/SupportGemControlledDestruction",
+      "Metadata/Items/Gems/SupportGemDeadlyPoison",
+      "Metadata/Items/Gems/SupportGemDeadlyPoisonTwo",
+      "Metadata/Items/Gems/SupportGemDeceleration",
+      "Metadata/Items/Gems/SupportGemDecelerationTwo",
+      "Metadata/Items/Gems/SupportGemDeepCuts",
+      "Metadata/Items/Gems/SupportGemDeepCutsTwo",
+      "Metadata/Items/Gems/SupportGemElementalFocus",
+      "Metadata/Items/Gems/SupportGemElementalPenetration",
+      "Metadata/Items/Gems/SupportGemExecute",
+      "Metadata/Items/Gems/SupportGemExecuteThree",
+      "Metadata/Items/Gems/SupportGemExecuteTwo",
+      "Metadata/Items/Gems/SupportGemExploitWeakness",
+      "Metadata/Items/Gems/SupportGemFireInfusion",
+      "Metadata/Items/Gems/SupportGemFirePenetration",
+      "Metadata/Items/Gems/SupportGemFork",
+      "Metadata/Items/Gems/SupportGemHeavySwing",
+      "Metadata/Items/Gems/SupportGemImmolate",
+      "Metadata/Items/Gems/SupportGemInevitableCritical",
+      "Metadata/Items/Gems/SupportGemInevitableCriticalTwo",
+      "Metadata/Items/Gems/SupportGemLightningInfusion",
+      "Metadata/Items/Gems/SupportGemLightningPenetration",
+      "Metadata/Items/Gems/SupportGemMartialTempo",
+      "Metadata/Items/Gems/SupportGemMartialTempoThree",
+      "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+      "Metadata/Items/Gems/SupportGemOverpowerThree",
+      "Metadata/Items/Gems/SupportGemPierce",
+      "Metadata/Items/Gems/SupportGemPierceThree",
+      "Metadata/Items/Gems/SupportGemPinpointCritical",
+      "Metadata/Items/Gems/SupportGemPrimalArmament",
+      "Metadata/Items/Gems/SupportGemPrimalArmamentThree",
+      "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+      "Metadata/Items/Gems/SupportGemScattershot",
+      "Metadata/Items/Gems/SupportGemScattershotTwo",
+      "Metadata/Items/Gems/SupportGemSearingFlame",
+      "Metadata/Items/Gems/SupportGemSearingFlameThree",
+      "Metadata/Items/Gems/SupportGemSearingFlameTwo",
+      "Metadata/Items/Gems/SupportGemSupercritical"
+    ],
+    "activeProfiles": [
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemArc",
+        "definitionId": "projectile_arc",
+        "statSetId": "ArcPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "noOtherTargets": true
+        },
+        "dps": 7.803409090909091,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemArc",
+        "definitionId": "projectile_arc",
+        "statSetId": "ArcPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "noOtherTargets": true
+        },
+        "dps": 228.9,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "definitionId": "armour_breaker",
+        "statSetId": "ArmourBreakerPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 1.795236960985626,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "definitionId": "armour_breaker",
+        "statSetId": "ArmourBreakerPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 18.132443531827512,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemBladeConduit",
+        "definitionId": "blade_conduit",
+        "statSetId": "BladeConduitPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "targetShocked": false
+          }
+        },
+        "dps": 0.8941127622377624,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemBladeConduit",
+        "definitionId": "blade_conduit",
+        "statSetId": "BladeConduitPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "targetShocked": false
+          }
+        },
+        "dps": 7.604895104895104,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemBloodHunt",
+        "definitionId": "blood_hunt",
+        "statSetId": "BloodHuntPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetHasBloodLoss": false
+          }
+        },
+        "dps": 1.945006451612903,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemBloodHunt",
+        "definitionId": "blood_hunt",
+        "statSetId": "BloodHuntPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetHasBloodLoss": false
+          }
+        },
+        "dps": 23.032258064516125,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemBoneBlast",
+        "definitionId": "bone_blast",
+        "statSetId": "BoneBlastPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "boneBlastOneRuneHit": true
+          }
+        },
+        "dps": 9.879999999999999,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemBoneBlast",
+        "definitionId": "bone_blast",
+        "statSetId": "BoneBlastPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "boneBlastOneRuneHit": true
+          }
+        },
+        "dps": 429.4,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "definitionId": "bone_cage",
+        "statSetId": "BoneCagePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "boneCageSingleSpike": true
+        },
+        "dps": 14.375,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "definitionId": "bone_cage",
+        "statSetId": "BoneCagePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "boneCageSingleSpike": true
+        },
+        "dps": 499.09999999999997,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemChaosbolt",
+        "definitionId": "chaosbolt",
+        "statSetId": "WeaponGrantedChaosboltPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 8.488666666666667,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemChaosbolt",
+        "definitionId": "chaosbolt",
+        "statSetId": "WeaponGrantedChaosboltPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 346.2163333333333,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "definitionId": "charged_slash",
+        "statSetId": "ChargedSlashPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 3.8732600156249997,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "definitionId": "charged_slash",
+        "statSetId": "ChargedSlashPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 34.5345,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemClusterGrenade",
+        "definitionId": "cluster_grenade",
+        "statSetId": "ClusterGrenadePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 0.37939937200956936,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemClusterGrenade",
+        "definitionId": "cluster_grenade",
+        "statSetId": "ClusterGrenadePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 4.218002392344498,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemCobraLash",
+        "definitionId": "cobra_lash",
+        "statSetId": "CobraLashPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 2.8366050000000005,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemCobraLash",
+        "definitionId": "cobra_lash",
+        "statSetId": "CobraLashPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 23.849999999999998,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemComet",
+        "definitionId": "comet",
+        "statSetId": "CometPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none"
+        },
+        "dps": 12.288750000000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemComet",
+        "definitionId": "comet",
+        "statSetId": "CometPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none"
+        },
+        "dps": 416.96999999999997,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemComet",
+        "definitionId": "comet",
+        "statSetId": "CometFireInfusionPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "fire"
+        },
+        "dps": 23.212083333333336,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemComet",
+        "definitionId": "comet",
+        "statSetId": "CometFireInfusionPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "fire"
+        },
+        "dps": 787.6100000000001,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemDisengage",
+        "definitionId": "disengage",
+        "statSetId": "DisengagePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetParried": false
+          }
+        },
+        "dps": 1.489505928853755,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemDisengage",
+        "definitionId": "disengage",
+        "statSetId": "DisengagePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetParried": false
+          }
+        },
+        "dps": 14.871541501976285,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemEngage",
+        "definitionId": "engage",
+        "statSetId": "EngagePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetParried": false
+          }
+        },
+        "dps": 3.9380302500000006,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemEngage",
+        "definitionId": "engage",
+        "statSetId": "EngagePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetParried": false
+          }
+        },
+        "dps": 33.495,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemEtherealKnives",
+        "definitionId": "ethereal_knives",
+        "statSetId": "EtherealKnivesPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "fromStealth": false,
+          "projectileHits": 1
+        },
+        "dps": 1.0637268750000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemEtherealKnives",
+        "definitionId": "ethereal_knives",
+        "statSetId": "EtherealKnivesPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "fromStealth": false,
+          "projectileHits": 1
+        },
+        "dps": 7.154999999999999,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemExplosiveGrenade",
+        "definitionId": "explosive_grenade",
+        "statSetId": "ExplosiveGrenadePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 1.1757564000000003,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemExplosiveGrenade",
+        "definitionId": "explosive_grenade",
+        "statSetId": "ExplosiveGrenadePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 13.146,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemExsanguinate",
+        "definitionId": "exsanguinate",
+        "statSetId": "ExsanguinatePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true
+        },
+        "dps": 9.774999999999999,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemExsanguinate",
+        "definitionId": "exsanguinate",
+        "statSetId": "ExsanguinatePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true
+        },
+        "dps": 320.85,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFallingThunder",
+        "definitionId": "falling_thunder",
+        "statSetId": "FallingThunderPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "powerCharges": 0
+        },
+        "dps": 3.7064454000000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFallingThunder",
+        "definitionId": "falling_thunder",
+        "statSetId": "FallingThunderPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "powerCharges": 0
+        },
+        "dps": 32.2245,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFangsOfFrost",
+        "definitionId": "fangs_of_frost",
+        "statSetId": "FangsOfFrostPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetParried": false
+          }
+        },
+        "dps": 3.30568434,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFangsOfFrost",
+        "definitionId": "fangs_of_frost",
+        "statSetId": "FangsOfFrostPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetParried": false
+          }
+        },
+        "dps": 26.917800000000003,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFireball",
+        "definitionId": "fireball",
+        "statSetId": "FireballExplosionPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none"
+        },
+        "dps": 7.846666666666668,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFireball",
+        "definitionId": "fireball",
+        "statSetId": "FireballExplosionPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none"
+        },
+        "dps": 237.18333333333334,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFirebolt",
+        "definitionId": "firebolt",
+        "statSetId": "FireboltExplosionPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 8.160000000000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFirebolt",
+        "definitionId": "firebolt",
+        "statSetId": "FireboltExplosionPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 348,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFlashGrenade",
+        "definitionId": "flash_grenade",
+        "statSetId": "FlashGrenadePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 0.6385930023923446,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFlashGrenade",
+        "definitionId": "flash_grenade",
+        "statSetId": "FlashGrenadePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 7.22188995215311,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+        "definitionId": "flicker_strike",
+        "statSetId": "FlickerStrikePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "powerCharges": 0
+        },
+        "dps": 2.1486639999999997,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFlickerStrike",
+        "definitionId": "flicker_strike",
+        "statSetId": "FlickerStrikePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "powerCharges": 0
+        },
+        "dps": 23.87,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFreezingSalvo",
+        "definitionId": "freezing_salvo",
+        "statSetId": "FreezingSalvoPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "seals": 0
+        },
+        "dps": 1.4696955,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFreezingSalvo",
+        "definitionId": "freezing_salvo",
+        "statSetId": "FreezingSalvoPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "seals": 0
+        },
+        "dps": 13.355999999999998,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "definitionId": "freezing_shards",
+        "statSetId": "FreezingShardsPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "projectileHits": 1
+        },
+        "dps": 2.0812500000000003,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "definitionId": "freezing_shards",
+        "statSetId": "FreezingShardsPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "projectileHits": 1
+        },
+        "dps": 66.60000000000001,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFrostDarts",
+        "definitionId": "frost_darts",
+        "statSetId": "FrostDartsPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "projectileHits": 1,
+          "supportCombat": {
+            "targetFrozen": false,
+            "targetChilled": false
+          }
+        },
+        "dps": 3.178125,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemFrostDarts",
+        "definitionId": "frost_darts",
+        "statSetId": "FrostDartsPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "projectileHits": 1,
+          "supportCombat": {
+            "targetFrozen": false,
+            "targetChilled": false
+          }
+        },
+        "dps": 71.825625,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFrostbolt",
+        "definitionId": "frost_bolt",
+        "statSetId": "FrostboltPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "firstEnemyHit": true,
+          "terrainExplosionHitsTarget": false
+        },
+        "dps": 8.190000000000001,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemFrostbolt",
+        "definitionId": "frost_bolt",
+        "statSetId": "FrostboltPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "firstEnemyHit": true,
+          "terrainExplosionHitsTarget": false
+        },
+        "dps": 226.8,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemGlacialLance",
+        "definitionId": "glacial_lance",
+        "statSetId": "GlacialLancePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "frenzyCharges": 0
+        },
+        "dps": 2.82181536,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemGlacialLance",
+        "definitionId": "glacial_lance",
+        "statSetId": "GlacialLancePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "frenzyCharges": 0
+        },
+        "dps": 25.955999999999996,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemHisFoulEmergence",
+        "definitionId": "his_foul_emergence",
+        "statSetId": "HisFoulEmergencePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "targetWithered": false
+          }
+        },
+        "dps": 6.0016835016835,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemHisFoulEmergence",
+        "definitionId": "his_foul_emergence",
+        "statSetId": "HisFoulEmergencePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "targetWithered": false
+          }
+        },
+        "dps": 205.7387143035291,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemIceNova",
+        "definitionId": "ice_nova",
+        "statSetId": "IceNovaPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "nearFrostbolt": false
+        },
+        "dps": 7.055999999999999,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemIceNova",
+        "definitionId": "ice_nova",
+        "statSetId": "IceNovaPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "nearFrostbolt": false
+        },
+        "dps": 164.80800000000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemIceShot",
+        "definitionId": "ice_shot",
+        "statSetId": "IceShotPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 2.8082489400000004,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemIceShot",
+        "definitionId": "ice_shot",
+        "statSetId": "IceShotPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 27.102600000000006,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemIceStrike",
+        "definitionId": "ice_strike",
+        "statSetId": "IceStrikePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 3.9763713149999993,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemIceStrike",
+        "definitionId": "ice_strike",
+        "statSetId": "IceStrikePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 36.7059,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemIceStrike",
+        "definitionId": "ice_strike",
+        "statSetId": "IceStrikeThirdAttackPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 3.9763713149999993,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemIceStrike",
+        "definitionId": "ice_strike",
+        "statSetId": "IceStrikeThirdAttackPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 36.7059,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningArrow",
+        "definitionId": "lightning_arrow",
+        "statSetId": "LightningArrowPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true
+        },
+        "dps": 2.1480165,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningArrow",
+        "definitionId": "lightning_arrow",
+        "statSetId": "LightningArrowPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true
+        },
+        "dps": 19.215,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningBolt",
+        "definitionId": "lightning_bolt",
+        "statSetId": "LightningBoltPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 7.764705882352942,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningBolt",
+        "definitionId": "lightning_bolt",
+        "statSetId": "LightningBoltPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 288.75,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningConduit",
+        "definitionId": "lightning_conduit",
+        "statSetId": "LightningConduitPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "targetShocked": false
+          }
+        },
+        "dps": 2.7500000000000004,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningConduit",
+        "definitionId": "lightning_conduit",
+        "statSetId": "LightningConduitPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "targetShocked": false
+          }
+        },
+        "dps": 91.26562500000001,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningSpear",
+        "definitionId": "lightning_spear",
+        "statSetId": "LightningSpearPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "frenzyCharges": 0
+        },
+        "dps": 2.1706272,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemLightningSpear",
+        "definitionId": "lightning_spear",
+        "statSetId": "LightningSpearPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "frenzyCharges": 0
+        },
+        "dps": 19.278,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemPhantasmalArrow",
+        "definitionId": "phantasmal_arrow",
+        "statSetId": "PhantasmalArrowPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 2.59570836,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemPhantasmalArrow",
+        "definitionId": "phantasmal_arrow",
+        "statSetId": "PhantasmalArrowPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 23.549400000000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemPhantasmalArrow",
+        "definitionId": "phantasmal_arrow",
+        "statSetId": "PhantasmalArrowExplosionPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 2.59570836,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemPhantasmalArrow",
+        "definitionId": "phantasmal_arrow",
+        "statSetId": "PhantasmalArrowExplosionPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 23.549400000000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemPowerSiphon",
+        "definitionId": "power_siphon",
+        "statSetId": "PowerSiphonPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "targetInCullingRange": true
+        },
+        "dps": 6.571428571428571,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemPowerSiphon",
+        "definitionId": "power_siphon",
+        "statSetId": "PowerSiphonPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "targetInCullingRange": true
+        },
+        "dps": 255.4642857142857,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemReap",
+        "definitionId": "reap",
+        "statSetId": "ReapPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 12.825000000000001,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemReap",
+        "definitionId": "reap",
+        "statSetId": "ReapPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 474.5250000000001,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemRollingSlam",
+        "definitionId": "rolling_slam",
+        "statSetId": "RollingSlamFirstSlamPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "bothRollingSlamImpacts": true,
+            "rollingSlamSecondHeavyStunned": false
+          }
+        },
+        "dps": 4.126068214285715,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemRollingSlam",
+        "definitionId": "rolling_slam",
+        "statSetId": "RollingSlamFirstSlamPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "bothRollingSlamImpacts": true,
+            "rollingSlamSecondHeavyStunned": false
+          }
+        },
+        "dps": 40.39285714285714,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemRollingSlam",
+        "definitionId": "rolling_slam",
+        "statSetId": "RollingSlamSecondSlamPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "bothRollingSlamImpacts": true,
+            "rollingSlamSecondHeavyStunned": false
+          }
+        },
+        "dps": 4.126068214285715,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemRollingSlam",
+        "definitionId": "rolling_slam",
+        "statSetId": "RollingSlamSecondSlamPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "bothRollingSlamImpacts": true,
+            "rollingSlamSecondHeavyStunned": false
+          }
+        },
+        "dps": 40.39285714285714,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemSiphoningStrike",
+        "definitionId": "siphoning_strike",
+        "statSetId": "SiphoningStrikePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetShocked": false
+          }
+        },
+        "dps": 3.7601619999999993,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemSiphoningStrike",
+        "definitionId": "siphoning_strike",
+        "statSetId": "SiphoningStrikePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "targetShocked": false
+          }
+        },
+        "dps": 33.88,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemSkewer",
+        "definitionId": "Skewer",
+        "statSetId": "SkewerPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 4.0623891,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemSkewer",
+        "definitionId": "Skewer",
+        "statSetId": "SkewerPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 35.16975,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemSpark",
+        "definitionId": "spark",
+        "statSetId": "SparkPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "noOtherTargets": true,
+          "supportCombat": {
+            "sparkSingleHit": true
+          }
+        },
+        "dps": 6.423214285714286,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemSpark",
+        "definitionId": "spark",
+        "statSetId": "SparkPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "skillInfusion": "none",
+          "noOtherTargets": true,
+          "supportCombat": {
+            "sparkSingleHit": true
+          }
+        },
+        "dps": 132.55178571428573,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemStormWave",
+        "definitionId": "storm_wave",
+        "statSetId": "StormWavePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 3.5755111875,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemStormWave",
+        "definitionId": "storm_wave",
+        "statSetId": "StormWavePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 30.029999999999998,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemStormcallerArrow",
+        "definitionId": "stormcaller_arrow",
+        "statSetId": "StormcallerArrowPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 2.289333375,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemStormcallerArrow",
+        "definitionId": "stormcaller_arrow",
+        "statSetId": "StormcallerArrowPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 27.4995,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemStormcallerArrow",
+        "definitionId": "stormcaller_arrow",
+        "statSetId": "StormcallerArrowBoltPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 2.289333375,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemStormcallerArrow",
+        "definitionId": "stormcaller_arrow",
+        "statSetId": "StormcallerArrowBoltPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "noOtherTargets": true,
+          "supportCombat": {
+            "bothDelayedArrowHits": true,
+            "targetShocked": false
+          }
+        },
+        "dps": 27.4995,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemSulphiteGrenade",
+        "definitionId": "sulphite_grenade",
+        "statSetId": "SulphiteGrenadePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 0.6359259375,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SkillGemSulphiteGrenade",
+        "definitionId": "sulphite_grenade",
+        "statSetId": "SulphiteGrenadePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 7.35,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemTempestFlurry",
+        "definitionId": "tempest_flurry",
+        "statSetId": "TempestFlurryPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 3.790596731592688,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemTempestFlurry",
+        "definitionId": "tempest_flurry",
+        "statSetId": "TempestFlurryPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 36.1235548302872,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemTempestFlurry",
+        "definitionId": "tempest_flurry",
+        "statSetId": "TempestFlurryPlayerThirdStrike",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 3.790596731592688,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemTempestFlurry",
+        "definitionId": "tempest_flurry",
+        "statSetId": "TempestFlurryPlayerThirdStrike",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 36.1235548302872,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemTempestFlurry",
+        "definitionId": "tempest_flurry",
+        "statSetId": "TempestFlurryPlayerFinalStrike",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 3.790596731592688,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemTempestFlurry",
+        "definitionId": "tempest_flurry",
+        "statSetId": "TempestFlurryPlayerFinalStrike",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "completeStrikeCombo": true
+          }
+        },
+        "dps": 36.1235548302872,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemVoltaicGrenade",
+        "definitionId": "shock_grenade",
+        "statSetId": "ShockGrenadePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 0.52993828125,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemVoltaicGrenade",
+        "definitionId": "shock_grenade",
+        "statSetId": "ShockGrenadePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          }
+        },
+        "dps": 5.8734375,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemWaveOfFrost",
+        "definitionId": "wave_of_frost",
+        "statSetId": "WaveOfFrostPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 1.9055963850000002,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemWaveOfFrost",
+        "definitionId": "wave_of_frost",
+        "statSetId": "WaveOfFrostPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 20.28565,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemWhirlingBlades",
+        "definitionId": "whirling_blades",
+        "statSetId": "WhirlingBladesPlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {
+          "darknessSpent": 0,
+          "projectileHits": 1
+        },
+        "dps": 0.7464750000000001,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemWhirlingBlades",
+        "definitionId": "whirling_blades",
+        "statSetId": "WhirlingBladesPlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {
+          "darknessSpent": 0,
+          "projectileHits": 1
+        },
+        "dps": 5.439473684210526,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemWindBlast",
+        "definitionId": "wind_blast",
+        "statSetId": "GaleStrikePlayer",
+        "level": 1,
+        "quality": 0,
+        "scenario": {},
+        "dps": 3.625870499999999,
+        "manuallyCasted": true
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SkillGemWindBlast",
+        "definitionId": "wind_blast",
+        "statSetId": "GaleStrikePlayer",
+        "level": 20,
+        "quality": 0,
+        "scenario": {},
+        "dps": 32.9175,
+        "manuallyCasted": true
+      }
+    ],
+    "supportProfiles": [
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemAhuanasAid",
+        "definitionId": "SupportAncestralCallPlayerThree",
+        "statSetId": "SupportAncestralCallPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.3699820328542094,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemArakaalisLust",
+        "definitionId": "SupportArakaalisLustPlayer",
+        "statSetId": "SupportArakaalisLustPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyPoisonStacks": 3
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemInevitableCriticalTwo",
+        "definitionId": "SupportInevitableCriticalsPlayerTwo",
+        "statSetId": "SupportInevitableCriticalsPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 1.86075,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "secondsSinceLastSupportedCritical": 5
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBitingFrost",
+        "definitionId": "SupportBitingFrostPlayer",
+        "statSetId": "SupportBitingFrostPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "targetFrozen": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBitingFrostTwo",
+        "definitionId": "SupportBitingFrostPlayerTwo",
+        "statSetId": "SupportBitingFrostPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "targetFrozen": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemBlindside",
+        "definitionId": "SupportBlindsidePlayer",
+        "statSetId": "SupportBlindsidePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.2075267453798766,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyBlinded": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBloodlust",
+        "definitionId": "SupportBloodlustPlayer",
+        "statSetId": "SupportBloodlustPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyBleeding": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBrutality",
+        "definitionId": "SupportBrutalityPlayer",
+        "statSetId": "SupportBrutalityPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBrutalityTwo",
+        "definitionId": "SupportBrutalityPlayerTwo",
+        "statSetId": "SupportBrutalityPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemChain",
+        "definitionId": "SupportChainPlayer",
+        "statSetId": "SupportChainPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.averageHit",
+        "before": 2.7750000000000004,
+        "value": 1.665,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "priorChains": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemChainTwo",
+        "definitionId": "SupportChainPlayerTwo",
+        "statSetId": "SupportChainPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.averageHit",
+        "before": 2.7750000000000004,
+        "value": 1.665,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "priorChains": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemChainThree",
+        "definitionId": "SupportChainPlayerThree",
+        "statSetId": "SupportChainPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.averageHit",
+        "before": 2.7750000000000004,
+        "value": 1.665,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "priorChains": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemChaosInfusion",
+        "definitionId": "SupportAddedChaosDamagePlayer",
+        "statSetId": "SupportAddedChaosDamagePlayer",
+        "level": 20,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.657765143737166,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemInhibitor",
+        "definitionId": "SupportChargeInhibitionPlayer",
+        "statSetId": "SupportChargeInhibitionPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.4659676591375765,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "hasAnyCharge": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemCloseCombat",
+        "definitionId": "SupportCloseCombatPlayer",
+        "statSetId": "SupportCloseCombatPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.4659676591375765,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+        "definitionId": "SupportCloseCombatPlayerTwo",
+        "statSetId": "SupportCloseCombatPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemColdInfusion",
+        "definitionId": "SupportAddedColdDamagePlayer",
+        "statSetId": "SupportAddedColdDamagePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.6851647843942508,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemComboFinisher",
+        "definitionId": "SupportComboFinisherPlayer",
+        "statSetId": "SupportComboFinisherPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "comboBeforeUse": 10
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemComboFinisherTwo",
+        "definitionId": "SupportComboFinisherPlayerTwo",
+        "statSetId": "SupportComboFinisherPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.9908125,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "comboBeforeUse": 10
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+        "definitionId": "SupportConcentratedAreaPlayer",
+        "statSetId": "SupportConcentratedAreaPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemConsideredCasting",
+        "definitionId": "SupportConsideredCastingPlayer",
+        "statSetId": "SupportConsideredCastingPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "activeDefinitionId": "bone_cage",
+        "metric": "offence.averageHit",
+        "before": 14.375,
+        "value": 19.549999999999997,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemControlledDestruction",
+        "definitionId": "SupportControlledDestructionPlayer",
+        "statSetId": "SupportControlledDestructionPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "activeDefinitionId": "bone_cage",
+        "metric": "offence.averageHit",
+        "before": 14.375,
+        "value": 16.5,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemCulmination",
+        "definitionId": "SupportCulminationPlayer",
+        "statSetId": "SupportCulminationPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "comboBeforeUse": 10
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemCulminationTwo",
+        "definitionId": "SupportCulminationPlayerTwo",
+        "statSetId": "SupportCulminationPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "comboBeforeUse": 10
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemDauntless",
+        "definitionId": "SupportDauntlessPlayer",
+        "statSetId": "SupportDauntlessPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "stationaryMs": 2500
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemDeadlyPoison",
+        "definitionId": "SupportDeadlyPoisonPlayer",
+        "statSetId": "SupportDeadlyPoisonPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.6439784394250512,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemDeadlyPoisonTwo",
+        "definitionId": "SupportDeadlyPoisonPlayerTwo",
+        "statSetId": "SupportDeadlyPoisonPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.6439784394250512,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemDeepCuts",
+        "definitionId": "SupportDeepCutsPlayer",
+        "statSetId": "SupportDeepCutsPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.6439784394250512,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemDeepCutsTwo",
+        "definitionId": "SupportDeepCutsPlayerTwo",
+        "statSetId": "SupportDeepCutsPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.6439784394250512,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemDeliberation",
+        "definitionId": "SupportDeliberationPlayer",
+        "statSetId": "SupportDeliberationPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "activeDefinitionId": "bone_cage",
+        "metric": "offence.averageHit",
+        "before": 14.375,
+        "value": 17.25,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemDiallasDesire",
+        "definitionId": "SupportDiallasDesirePlayer",
+        "statSetId": "SupportDiallasDesirePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemSkewer",
+        "activeDefinitionId": "Skewer",
+        "metric": "offence.dps",
+        "before": 7.405125,
+        "value": 8.544375,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemPrimalArmament",
+        "definitionId": "SupportElementalArmamentPlayer",
+        "statSetId": "SupportElementalArmamentPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "activeDefinitionId": "charged_slash",
+        "metric": "offence.dps",
+        "before": 2.9731264453125,
+        "value": 3.5882560546875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+        "definitionId": "SupportElementalArmamentPlayerTwo",
+        "statSetId": "SupportElementalArmamentPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "activeDefinitionId": "charged_slash",
+        "metric": "offence.dps",
+        "before": 2.9731264453125,
+        "value": 3.5882560546875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemPrimalArmamentThree",
+        "definitionId": "SupportElementalArmamentPlayerThree",
+        "statSetId": "SupportElementalArmamentPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.4659676591375765,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "elementalAilmentCount": 2
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemElementalFocus",
+        "definitionId": "SupportElementalFocusPlayer",
+        "statSetId": "SupportElementalFocusPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemFireball",
+        "activeDefinitionId": "fireball",
+        "metric": "offence.averageHit",
+        "before": 11.77,
+        "value": 14.445,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemColdPenetration",
+        "definitionId": "SupportElementalPenetrationPlayer",
+        "statSetId": "SupportElementalPenetrationPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "activeDefinitionId": "charged_slash",
+        "metric": "offence.dps",
+        "before": 2.9731264453125,
+        "value": 3.69077765625,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemElementalPenetration",
+        "definitionId": "SupportElementalPenetrationPlayer",
+        "statSetId": "SupportElementalPenetrationPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "activeDefinitionId": "charged_slash",
+        "metric": "offence.dps",
+        "before": 2.9731264453125,
+        "value": 3.69077765625,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemFirePenetration",
+        "definitionId": "SupportElementalPenetrationPlayer",
+        "statSetId": "SupportElementalPenetrationPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "activeDefinitionId": "charged_slash",
+        "metric": "offence.dps",
+        "before": 2.9731264453125,
+        "value": 3.69077765625,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemLightningPenetration",
+        "definitionId": "SupportElementalPenetrationPlayer",
+        "statSetId": "SupportElementalPenetrationPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "activeDefinitionId": "charged_slash",
+        "metric": "offence.dps",
+        "before": 2.9731264453125,
+        "value": 3.69077765625,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemEshsRadiance",
+        "definitionId": "SupportEshsRadiancePlayer",
+        "statSetId": "SupportEshsRadiancePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "activeDefinitionId": "charged_slash",
+        "metric": "offence.dps",
+        "before": 2.9731264453125,
+        "value": 4.018846781250001,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemExcise",
+        "definitionId": "SupportExcisePlayer",
+        "statSetId": "SupportExcisePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 1.8567000000000002,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemExcoriate",
+        "definitionId": "SupportExcoriatePlayer",
+        "statSetId": "SupportExcoriatePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "elementalAilmentCount": 2
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemExecute",
+        "definitionId": "SupportExecutePlayer",
+        "statSetId": "SupportExecutePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyOnLowLife": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemExecuteTwo",
+        "definitionId": "SupportExecutePlayerTwo",
+        "statSetId": "SupportExecutePlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.561953285420944,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyOnLowLife": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemExecuteThree",
+        "definitionId": "SupportExecutePlayerThree",
+        "statSetId": "SupportExecutePlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.561953285420944,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyOnLowLife": true,
+            "playerOnLowLife": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemExploitWeakness",
+        "definitionId": "SupportExploitWeaknessPlayer",
+        "statSetId": "SupportExploitWeaknessPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "targetArmourFullyBroken": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemExtraction",
+        "definitionId": "SupportExtractionPlayer",
+        "statSetId": "SupportExtractionPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "activeDefinitionId": "bone_cage",
+        "metric": "offence.averageHit",
+        "before": 14.375,
+        "value": 19.549999999999997,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemFireInfusion",
+        "definitionId": "SupportAddedFireDamagePlayer",
+        "statSetId": "SupportAddedFireDamagePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.630365503080082,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemFork",
+        "definitionId": "SupportForkPlayer",
+        "statSetId": "SupportForkPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.averageHit",
+        "before": 2.7750000000000004,
+        "value": 1.665,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "projectileForked": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemMartialTempoThree",
+        "definitionId": "SupportRapidAttacksPlayerThree",
+        "statSetId": "SupportRapidAttacksPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.8494757443531828,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemDeceleration",
+        "definitionId": "SupportProjectileDecelerationPlayer",
+        "statSetId": "SupportProjectileDecelerationPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemFireball",
+        "activeDefinitionId": "fireball",
+        "metric": "offence.averageHit",
+        "before": 11.77,
+        "value": 12.84,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemDecelerationTwo",
+        "definitionId": "SupportProjectileDecelerationPlayerTwo",
+        "statSetId": "SupportProjectileDecelerationPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemFireball",
+        "activeDefinitionId": "fireball",
+        "metric": "offence.averageHit",
+        "before": 11.77,
+        "value": 13.375,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemHeavySwing",
+        "definitionId": "SupportMeleePhysicalDamagePlayer",
+        "statSetId": "SupportMeleePhysicalDamagePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7125644250513345,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemHeft",
+        "definitionId": "SupportHeftPlayer",
+        "statSetId": "SupportHeftPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBullseye",
+        "definitionId": "SupportHeightenedAccuracyPlayer",
+        "statSetId": "SupportHeightenedAccuracyPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7927893223819296,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBullseyeTwo",
+        "definitionId": "SupportHeightenedAccuracyPlayerTwo",
+        "statSetId": "SupportHeightenedAccuracyPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 5.002053388090348,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "targetOnFullLife": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemImmolate",
+        "definitionId": "SupportImmolatePlayer",
+        "statSetId": "SupportImmolatePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.8495626283367557,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyIgnited": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemInevitableCritical",
+        "definitionId": "SupportInevitableCriticalsPlayer",
+        "statSetId": "SupportInevitableCriticalsPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 1.86075,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "secondsSinceLastSupportedCritical": 5
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemLeverage",
+        "definitionId": "SupportLeveragePlayer",
+        "statSetId": "SupportLeveragePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.216088295687885,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyImmobilised": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemLightningInfusion",
+        "definitionId": "SupportAddedLightningDamagePlayer",
+        "statSetId": "SupportAddedLightningDamagePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.602965862422998,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemScattershot",
+        "definitionId": "SupportMultishotPlayer",
+        "statSetId": "SupportMultishotPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemFireball",
+        "activeDefinitionId": "fireball",
+        "metric": "offence.averageHit",
+        "before": 11.77,
+        "value": 7.49,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemScattershotTwo",
+        "definitionId": "SupportMultishotPlayerTwo",
+        "statSetId": "SupportMultishotPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemFireball",
+        "activeDefinitionId": "fireball",
+        "metric": "offence.averageHit",
+        "before": 11.77,
+        "value": 9.094999999999999,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemOverextend",
+        "definitionId": "SupportOverextendPlayer",
+        "statSetId": "SupportOverextendPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.206441478439425,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemReach",
+        "definitionId": "SupportOverreachPlayer",
+        "statSetId": "SupportOverreachPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 0.5750932238193017,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyWithinTwoMetres": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemProfanityTwo",
+        "definitionId": "SupportProfanityPlayerTwo",
+        "statSetId": "SupportProfanityPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChaosbolt",
+        "activeDefinitionId": "chaosbolt",
+        "metric": "offence.dps",
+        "before": 346.2163333333333,
+        "value": 363.79999999999995,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "corpsesConsumedOnUse": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemPierce",
+        "definitionId": "SupportPiercePlayer",
+        "statSetId": "SupportPiercePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.averageHit",
+        "before": 2.7750000000000004,
+        "value": 2.22,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "priorPierces": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemPierceThree",
+        "definitionId": "SupportPiercePlayerThree",
+        "statSetId": "SupportPiercePlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.averageHit",
+        "before": 2.7750000000000004,
+        "value": 2.22,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "priorPierces": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemPinpointCritical",
+        "definitionId": "SupportPinpointCriticalPlayer",
+        "statSetId": "SupportPinpointCriticalPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.197759342915811,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemProfanity",
+        "definitionId": "SupportProfanityPlayer",
+        "statSetId": "SupportProfanityPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemChaosbolt",
+        "activeDefinitionId": "chaosbolt",
+        "metric": "offence.dps",
+        "before": 346.2163333333333,
+        "value": 449.8993333333333,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "corpsesConsumedOnUse": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemPrototypeSeventeen",
+        "definitionId": "SupportPrototypeSeventeenPlayer",
+        "statSetId": "SupportPrototypeSeventeenPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 1.9214999999999998,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "rage": 50
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemBrutalityThree",
+        "definitionId": "SupportBrutalityPlayerThree",
+        "statSetId": "SupportBrutalityPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemPursuit",
+        "definitionId": "SupportPursuitPlayer",
+        "statSetId": "SupportPursuitPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "projectileAttackHitPast8s": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemPursuitTwo",
+        "definitionId": "SupportPursuitPlayerTwo",
+        "statSetId": "SupportPursuitPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "projectileAttackHitPast8s": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemPursuitThree",
+        "definitionId": "SupportPursuitPlayerThree",
+        "statSetId": "SupportPursuitPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "projectileAttackHitRecently": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRageforged",
+        "definitionId": "SupportRageforgedPlayer",
+        "statSetId": "SupportRageforgedPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "rage": 50
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRageforgedTwo",
+        "definitionId": "SupportRageforgedPlayerTwo",
+        "statSetId": "SupportRageforgedPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.averageHit",
+        "before": 1.8405,
+        "value": 2.5306875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "rage": 50
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemMartialTempo",
+        "definitionId": "SupportRapidAttacksPlayer",
+        "statSetId": "SupportRapidAttacksPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.520766940451745,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+        "definitionId": "SupportRapidAttacksPlayerTwo",
+        "statSetId": "SupportRapidAttacksPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.630365503080082,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemArcaneTempo",
+        "definitionId": "SupportRapidCastingPlayer",
+        "statSetId": "SupportRapidCastingPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemReap",
+        "activeDefinitionId": "reap",
+        "metric": "offence.dps",
+        "before": 12.825000000000001,
+        "value": 14.74875,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemArcaneTempoTwo",
+        "definitionId": "SupportRapidCastingPlayerTwo",
+        "statSetId": "SupportRapidCastingPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemReap",
+        "activeDefinitionId": "reap",
+        "metric": "offence.dps",
+        "before": 12.825000000000001,
+        "value": 15.39,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemOverpowerThree",
+        "definitionId": "SupportStunPlayerThree",
+        "statSetId": "SupportStunPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.3699820328542094,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRetaliate",
+        "definitionId": "SupportRetaliatePlayer",
+        "statSetId": "SupportRetaliatePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "stunBuildup": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRetaliateTwo",
+        "definitionId": "SupportRetaliatePlayerTwo",
+        "statSetId": "SupportRetaliatePlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 3.0139604722792606,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "stunBuildup": 1
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRetreat",
+        "definitionId": "SupportRetreatPlayer",
+        "statSetId": "SupportRetreatPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.dps",
+        "before": 2.3125000000000004,
+        "value": 2.7750000000000004,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "meleeHitPast8s": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRetreatTwo",
+        "definitionId": "SupportRetreatPlayerTwo",
+        "statSetId": "SupportRetreatPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.dps",
+        "before": 2.3125000000000004,
+        "value": 3.2375000000000003,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "meleeHitPast8s": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRetreatThree",
+        "definitionId": "SupportRetreatPlayerThree",
+        "statSetId": "SupportRetreatPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFreezingShards",
+        "activeDefinitionId": "freezing_shards",
+        "metric": "offence.dps",
+        "before": 2.3125000000000004,
+        "value": 3.2375000000000003,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "meleeHitRecently": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemRigwaldsFerocity",
+        "definitionId": "SupportRigwaldsFerocityPlayer",
+        "statSetId": "SupportRigwaldsFerocityPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.493367299794661,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemSearingFlame",
+        "definitionId": "SupportDeadlyIgnitesPlayer",
+        "statSetId": "SupportDeadlyIgnitesPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemSkewer",
+        "activeDefinitionId": "Skewer",
+        "metric": "offence.dps",
+        "before": 7.405125,
+        "value": 6.835499999999999,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemSearingFlameTwo",
+        "definitionId": "SupportDeadlyIgnitesPlayerTwo",
+        "statSetId": "SupportDeadlyIgnitesPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.6439784394250512,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemSearingFlameThree",
+        "definitionId": "SupportDeadlyIgnitesPlayerThree",
+        "statSetId": "SupportDeadlyIgnitesPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 1.3699820328542094,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemArcaneTempoThree",
+        "definitionId": "SupportRapidCastingPlayerThree",
+        "statSetId": "SupportRapidCastingPlayerThree",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemReap",
+        "activeDefinitionId": "reap",
+        "metric": "offence.dps",
+        "before": 12.825000000000001,
+        "value": 16.672500000000003,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "distinctSpellsCastInPast8Seconds": 3
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemExpediteTwo",
+        "definitionId": "SupportShortFusePlayerTwo",
+        "statSetId": "SupportShortFusePlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemClusterGrenade",
+        "activeDefinitionId": "cluster_grenade",
+        "metric": "offence.dps",
+        "before": 4.218002392344498,
+        "value": 2.909688995215311,
+        "scenario": {
+          "supportCombat": {
+            "oneGrenadeHit": true,
+            "heat": 0,
+            "playerOutsideGrenadeBlast": true
+          },
+          "distanceMeters": 2
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemStoicism",
+        "definitionId": "SupportStoicismPlayer",
+        "statSetId": "SupportStoicismPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "secondsSinceDodgeOrTravel": 5
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemStoicismTwo",
+        "definitionId": "SupportStoicismPlayerTwo",
+        "statSetId": "SupportStoicismPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "secondsSinceDodgeOrTravel": 5
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gems/SupportGemSupercritical",
+        "definitionId": "SupportIncreasedCriticalDamagePlayer",
+        "statSetId": "SupportIncreasedCriticalDamagePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.2112648870636553,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemTulsStillness",
+        "definitionId": "SupportTulsStillnessPlayer",
+        "statSetId": "SupportTulsStillnessPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemFrostbolt",
+        "activeDefinitionId": "frost_bolt",
+        "metric": "offence.averageHit",
+        "before": 7.279999999999999,
+        "value": 10.08,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemUnerringPower",
+        "definitionId": "SupportUnerringPowerPlayer",
+        "statSetId": "SupportUnerringPowerPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.591754414784394,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "empowered": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemVoranasSiege",
+        "definitionId": "SupportVoranasSiege",
+        "statSetId": "SupportVoranasSiege",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+        "activeDefinitionId": "armour_breaker",
+        "metric": "offence.dps",
+        "before": 2.1919712525667348,
+        "value": 2.7399640657084188,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "enemyIsolated": true
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemXophsPyre",
+        "definitionId": "SupportXophsPyrePlayer",
+        "statSetId": "SupportXophsPyrePlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemFireball",
+        "activeDefinitionId": "fireball",
+        "metric": "offence.averageHit",
+        "before": 11.77,
+        "value": 16.585,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {}
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemZenith",
+        "definitionId": "SupportZenithPlayer",
+        "statSetId": "SupportZenithPlayer",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "activeDefinitionId": "bone_cage",
+        "metric": "offence.averageHit",
+        "before": 14.375,
+        "value": 18.975,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "manaPercent": 95
+          }
+        }
+      },
+      {
+        "gemId": "Metadata/Items/Gem/SupportGemZenithTwo",
+        "definitionId": "SupportZenithPlayerTwo",
+        "statSetId": "SupportZenithPlayerTwo",
+        "level": 1,
+        "quality": 0,
+        "activeGemId": "Metadata/Items/Gem/SkillGemBoneCage",
+        "activeDefinitionId": "bone_cage",
+        "metric": "offence.averageHit",
+        "before": 14.375,
+        "value": 18.975,
+        "scenario": {
+          "distanceMeters": 2,
+          "supportCombat": {
+            "manaPercent": 95
+          }
+        }
+      }
+    ],
+    "spirit": {
+      "sourceRows": 3616,
+      "gems": 49,
+      "costRows": 568,
+      "missingCostRows": 680,
+      "nonReservingRows": 2288,
+      "socketConfiguredRows": 80,
+      "sourceDispositionRows": 2288,
+      "mismatches": 0,
+      "minionCases": 2400,
+      "minionMismatches": 0,
+      "sourceSets": {
+        "no-reservation-evidence": 62,
+        "explicit-spirit": 21,
+        "socket-count-required": 2,
+        "persistent-cost-missing": 19
+      },
+      "costGems": 21,
+      "costRowsBySource": 568
+    },
+    "unresolvedFamilies": 2487,
+    "problems": [
+      "Spirit source rows without a verified cost disposition",
+      "Unresolved source families remain"
+    ]
+  },
   "sourceDispositionCounts": {
     "itemsAndPassives": {
-      "supported-global-context": 481,
+      "supported-global-context": 488,
       "other-actor": 116,
       "supported-local-context": 557,
       "deferred-stun-threshold": 49,
       "supported-item-requirement-context": 6,
-      "deferred-separate-mechanic": 282,
+      "deferred-separate-mechanic": 275,
       "supported-added-pair-context": 72,
       "supported-gem-context": 85,
       "deferred-other-actor": 77,
@@ -2370,9 +5813,9 @@
       "supported-equipped-defence-context": 4,
       "outside-character-domain": 3288,
       "deferred-duration": 360,
-      "deferred-tree-mechanic": 311,
+      "deferred-tree-mechanic": 310,
       "deferred-extra-mechanic": 265,
-      "supported-text-context": 1461,
+      "supported-text-context": 1470,
       "deferred-actor-mechanic": 400,
       "deferred-minion": 303,
       "missing-mastery-effect-data": 435,
@@ -2402,12 +5845,12 @@
       "deferred-resource-skill-mechanic": 5,
       "deferred-resource-rage": 7,
       "missing-source-armour-flags": 1,
-      "deferred-reservation": 11,
       "deferred-resource-duration": 3,
       "missing-source-skill-scope": 2,
-      "deferred-mixed-tree": 5,
-      "deferred-resource-reservation": 3,
+      "deferred-mixed-tree": 6,
+      "deferred-resource-reservation": 2,
       "supported-passive-gem-context": 3,
+      "deferred-reservation": 3,
       "deferred-resource-recovery": 5,
       "supported-small-passive-context": 1,
       "supported-socket-count-context": 4,
@@ -2415,21 +5858,31 @@
       "supported-augment-count-context": 1
     },
     "skillsAndSupports": {
-      "unreviewed-support": 8529,
+      "unreviewed-support": 1691,
       "no-explicit-spirit-cost": 45187,
-      "unreviewed": 102824,
-      "outside-hit-magnitude": 40862,
+      "unreviewed": 101584,
+      "outside-hit-magnitude": 40918,
       "supported-spell-level-context": 6050,
       "supported-hit-quality-context": 1360,
-      "delivery-context": 15489,
-      "deferred-conversion-candidate": 10734,
-      "supported-support-context": 88,
-      "alternate-quality-unresolved": 15640,
+      "deferred-support-child-actor": 8435,
+      "delivery-context": 13925,
+      "supported-attack-conversion-context": 7840,
+      "supported-support-context": 158,
+      "alternate-quality-unresolved": 14120,
       "explicit-spirit-cost": 3400,
       "supported-attack-accuracy-context": 1280,
+      "deferred-conversion-candidate": 2004,
       "supported-reservation-quality-context": 440,
-      "quality-outside-hit-and-reservation": 40,
-      "supported-gem-bonus-context": 2
+      "supported-alternate-hit-quality-context": 1160,
+      "source-noop": 600,
+      "supported-hit-context-dps-unresolved": 270,
+      "supported-delivery-context": 520,
+      "supported-gain-quality-context": 280,
+      "quality-outside-hit-and-reservation": 160,
+      "supported-dual-wield-hit-context": 120,
+      "supported-gain-or-penetration-context": 54,
+      "supported-alternate-reservation-quality-context": 360,
+      "supported-gem-bonus-context": 9
     }
   },
   "analyticalEvidence": {
@@ -2486,20 +5939,20 @@
             "support": {
               "no-lines": 511,
               "all-reviewed": 19,
-              "partly-reviewed": 45,
-              "none-reviewed": 4294,
+              "partly-reviewed": 86,
+              "none-reviewed": 4253,
               "linesWithoutIdentity": 0
             }
           },
           "active": {
             "rows": 40102,
-            "missingSourceFields": 17684,
+            "missingSourceFields": 17642,
             "active": {
               "profiles": 31345,
-              "hitClean": 2224,
-              "dpsClean": 360,
-              "hitCleanWithSourceFields": 2035,
-              "dpsCleanWithSourceFields": 359
+              "hitClean": 2744,
+              "dpsClean": 480,
+              "hitCleanWithSourceFields": 2590,
+              "dpsCleanWithSourceFields": 478
             }
           },
           "spirit": {
@@ -2509,7 +5962,7 @@
               "explicit": 568,
               "explicitZero": 0,
               "missing": 3048,
-              "unresolved": 2369
+              "unresolved": 2368
             }
           }
         },
@@ -2530,14 +5983,14 @@
             "statSets": 104
           },
           "active.hitCleanWithSourceFields": {
-            "gems": 43,
-            "definitions": 43,
-            "statSets": 53
+            "gems": 59,
+            "definitions": 59,
+            "statSets": 67
           },
           "active.dpsCleanWithSourceFields": {
-            "gems": 8,
-            "definitions": 8,
-            "statSets": 9
+            "gems": 12,
+            "definitions": 12,
+            "statSets": 12
           },
           "spirit.explicit": {
             "gems": 21,
@@ -2551,24 +6004,34 @@
           }
         },
         "componentCounts": {
-          "unreviewed-support": 8529,
+          "unreviewed-support": 1691,
           "no-explicit-spirit-cost": 45187,
-          "unreviewed": 102824,
-          "outside-hit-magnitude": 40862,
+          "unreviewed": 101584,
+          "outside-hit-magnitude": 40918,
           "supported-spell-level-context": 6050,
           "supported-hit-quality-context": 1360,
-          "delivery-context": 15489,
-          "deferred-conversion-candidate": 10734,
-          "supported-support-context": 88,
-          "alternate-quality-unresolved": 15640,
+          "deferred-support-child-actor": 8435,
+          "delivery-context": 13925,
+          "supported-attack-conversion-context": 7840,
+          "supported-support-context": 158,
+          "alternate-quality-unresolved": 14120,
           "explicit-spirit-cost": 3400,
           "supported-attack-accuracy-context": 1280,
+          "deferred-conversion-candidate": 2004,
           "supported-reservation-quality-context": 440,
-          "quality-outside-hit-and-reservation": 40,
-          "supported-gem-bonus-context": 2
+          "supported-alternate-hit-quality-context": 1160,
+          "source-noop": 600,
+          "supported-hit-context-dps-unresolved": 270,
+          "supported-delivery-context": 520,
+          "supported-gain-quality-context": 280,
+          "quality-outside-hit-and-reservation": 160,
+          "supported-dual-wield-hit-context": 120,
+          "supported-gain-or-penetration-context": 54,
+          "supported-alternate-reservation-quality-context": 360,
+          "supported-gem-bonus-context": 9
         },
-        "unreviewedSupportSourceIds": 924,
-        "unresolvedFamilies": 2650,
+        "unreviewedSupportSourceIds": 923,
+        "unresolvedFamilies": 2443,
         "problems": [
           {
             "key": [
@@ -2635,30 +6098,6 @@
               "Metadata/Items/Gems/SkillGemFireTrap",
               "fire_trap",
               "FireTrapPlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_base_all_damage_%_to_gain_as_chaos"
-              ],
-              "Gains {active_skill_base_all_damage_%_to_gain_as_chaos}% of damage as Chaos damage"
-            ],
-            "members": 120,
-            "example": [
-              "Metadata/Items/Gems/SkillGemShadowExtraction",
-              "shadow_extraction",
-              "ShadowExtractionPlayer",
               1,
               "alternate-quality",
               0
@@ -2892,54 +6331,6 @@
               "alternate-quality",
               "alternate-quality-unresolved",
               [
-                "active_skill_cast_speed_+%_final"
-              ],
-              "{active_skill_cast_speed_+%_final}% more Cast Speed"
-            ],
-            "members": 40,
-            "example": [
-              "Metadata/Items/Gems/SkillGemLightningWarp",
-              "lightning_warp",
-              "LightningWarpPlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_critical_strike_chance_+%_final"
-              ],
-              "{active_skill_critical_strike_chance_+%_final}% more Critical Hit Chance"
-            ],
-            "members": 440,
-            "example": [
-              "Metadata/Items/Gem/SkillGemElementalSundering",
-              "elemental_sundering",
-              "ElementalSunderingPlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
                 "active_skill_damage_+%_final_against_enemies_on_full_life"
               ],
               "{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life"
@@ -3054,7 +6445,84 @@
             "problems": [
               "Applicability or rule evidence incomplete"
             ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_fire_damage_+%_final",
+                "living_bomb_damage_threshold_%_of_ailment_threshold"
+              ],
+              "Deals {active_skill_fire_damage_+%_final}% more Fire Damage\nExplodes after enemy is dealt damage equal to {living_bomb_damage_threshold_%_of_ailment_threshold}% of its Ailment Threshold"
+            ],
+            "members": 40,
+            "example": [
+              "Metadata/Items/Gem/SkillGemLivingBombPlayer",
+              "living_bomb_player",
+              "LivingBombPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_fire_damage_+%_final"
+              ],
+              "Deals {active_skill_fire_damage_+%_final}% more Fire Damage"
+            ],
+            "members": 520,
+            "example": [
+              "Metadata/Items/Gems/SkillGemFlameWall",
+              "flame_wall",
+              "FlameWallPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_freeze_duration_+%_final"
+              ],
+              "{active_skill_freeze_duration_+%_final}% more Freeze Duration on Enemies"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gem/SkillGemHailstormRounds",
+              "hailstorm_rounds",
+              "HailstormRoundsPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
           }
+        ],
+        "completionProblems": [
+          "Spirit source rows without a verified cost disposition",
+          "Unresolved source families remain"
         ]
       }
     }

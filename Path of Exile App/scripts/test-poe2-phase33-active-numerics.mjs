@@ -19,7 +19,8 @@ test('direct spell profiles compose pinned level ranges, critical chance and cas
       const max = values['spell_maximum_base_' + type + '_damage'];
       assert.ok(Number.isFinite(min) && Number.isFinite(max));
       const input = adaptPoe2Build({ className: 'Ranger', level: 50, poe2Skills: [
-        { skillId: gem.id, statSetId: set.id, level, quality: 0, selected: true },
+        { skillId: gem.id, statSetId: set.id, level, quality: 0, selected: true,
+          ...(name === 'Comet' ? { skillInfusion: 'none' } : {}) },
       ] }, { skills });
       assert.deepEqual(input.skill.mechanicProfile.hitReasons, []);
       assert.deepEqual(input.skill.mechanicProfile.dpsReasons, []);

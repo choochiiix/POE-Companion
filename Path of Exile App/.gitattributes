@@ -1,3 +1,9 @@
 # Preserve the byte digests recorded by the offline importers.
 data-sources/poe2/** -text
 renderer/public/poe2/** -text
+
+# Reference captures record byte-level hashes of these LF text inputs and runners.
+calculation-engine/poe2/validation/** text eol=lf
+calculation-engine/reference/** text eol=lf
+scripts/pob2-reference.lua text eol=lf
+scripts/probe-poe2.py text eol=crlf

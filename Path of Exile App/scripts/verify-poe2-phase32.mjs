@@ -142,7 +142,11 @@ const inputFixtures = new Map(referenceInputs.fixtures.map(row => [row.id, row])
 const capturedFixtures = new Map(referenceCandidate.fixtures.map(row => [row.id, row]));
 const evaluations = new Map();
 for (const fixture of referenceInputs.fixtures) {
-  try { evaluations.set(fixture.id, evaluateBuild(fixture.companionBuild, poe2Data)); }
+  // Power Siphon can only target a cullable enemy. The captured numeric
+  // spell-hit comparison therefore uses a target in Culling range.
+  const isPowerSiphon = fixture.id.startsWith('real-spell-power-siphon-');
+  try { evaluations.set(fixture.id, evaluateBuild(fixture.companionBuild, poe2Data,
+    undefined, undefined, undefined, isPowerSiphon ? { targetInCullingRange: true } : undefined)); }
   catch (error) { failures.push(`${fixture.id}: evaluateBuild failed: ${error instanceof Error ? error.message : String(error)}`); }
 }
 

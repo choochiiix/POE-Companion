@@ -32,7 +32,12 @@ for (const version of ['v4','v6','v7']) {
       JSON.stringify(row.context)!==JSON.stringify(captured.context)) throw Error(row.id+' integrity');
   assert.equal(captured.reference.context.class,row.context.className,row.id);
   assert.equal(captured.reference.context.level,row.context.level,row.id);
-  const evaluation = evaluateBuild(row.companionBuild,data), r=evaluation.result, o=r.offence, m=captured.reference.metrics;
+  // PoB computes Power Siphon's selected hit without checking target life.
+  // Compare that hit under its explicit targeting prerequisite.
+  const companionScenario = row.context.selectedSkillGroup?.endsWith('/SkillGemPowerSiphon')
+   ? { targetInCullingRange: true } : undefined;
+  const evaluation = evaluateBuild(row.companionBuild,data,undefined,undefined,undefined,companionScenario),
+   r=evaluation.result, o=r.offence, m=captured.reference.metrics;
   const eligibility = Object.fromEntries(['offence.dps','offence.averageHit','reservation.remaining']
     .map(metric=>[metric,evaluateBuildMetricEligibility(evaluation,metric)]));
   // These authored combinations deliberately retain their original level and gear.
@@ -154,7 +159,9 @@ for (const version of ['v4','v6','v7']) {
      evidence('equipment.local-weapon.accuracy', 'equipment.local-properties', 'chance to hit', 'defences.outgoingChanceToHit', item.baseId + ' / ' + roll);
    }
   }
-  reports.push({id:row.id,version,disposition,context:row.context,xmlSha256:captured.referenceXmlSha256,
+  reports.push({id:row.id,version,disposition,context:row.context,
+   ...(companionScenario ? { companionScenario, scenarioBasis: 'Assumed target in Culling range to compare the reference hit; target life is not recorded.' } : {}),
+   xmlSha256:captured.referenceXmlSha256,
    buildSha256:captured.companionBuildSha256,inputSha256:capture.inputSha256,
    captureScriptSha256:capture.captureScriptSha256,runnerSha256:capture.runnerSha256,
    archiveSha256:capture.reference.archiveSha256,referenceCommit:capture.reference.commit,
@@ -195,6 +202,7 @@ const cases = reports.map(row => {
   return true;
  });
  return { id: row.id, version: row.version, disposition: row.disposition,
+  ...(row.companionScenario ? { companionScenario: row.companionScenario, scenarioBasis: row.scenarioBasis } : {}),
   xmlSha256: row.xmlSha256, buildSha256: row.buildSha256, legality: row.legality,
   eligibility: row.eligibility, comparisons: row.comparisons, familyEvidence };
 });

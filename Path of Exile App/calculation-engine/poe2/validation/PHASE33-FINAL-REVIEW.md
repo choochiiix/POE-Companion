@@ -1,5 +1,164 @@
 # Phase 3.3 final review
 
+## December 22 PR 7 continuation
+
+Phase 3.3 remains **open** while unresolved ordinary source families and
+missing Spirit cost dispositions remain. The sampled legal profile sweep now
+demonstrates 50 distinct selectable manually cast active DPS gem identities,
+compared with 19 at the reviewed PR head. The support sweep demonstrates
+101 distinct legal support identities (69 DPS and 32 average-hit witnesses),
+compared with 79 at the reviewed head. The current rule-family audit identifies
+2,487 unresolved families. The generated [completion
+matrix](phase33-rule-family-coverage.json) records the exact qualifying
+active and support IDs, their profiles, and the five mandatory gates.
+
+The review repairs include one selected-group resolver for weapon-set
+defaults, exact group identity in requirement collection and Spirit costs,
+metric-specific reservation-efficiency dependencies, source-preserving Mana
+reference recapture, and ordinary local Ward property resolution. Ward's
+100 base plus 50% local increase is a synthetic arithmetic regression; no
+spawnable affix is inferred. The editor allows disabling and re-enabling the
+same selected group. A legal persistent configuration can be evaluated
+independently of the chosen offensive skill.
+
+The added active evidence covers an isolated unshocked Lightning Conduit,
+one Bone Blast rune hit per use, the non-Parried Fangs of Frost primary
+strike, both timed Phantasmal and Stormcaller Arrow impacts, cooldown-capped
+Blade Conduit and His Foul Emergence without their ground debuffs, and the
+uninfused single-landed-projectile Spark encounter. Attack sequence steps
+resolve their own source damage effectiveness, conversion and action timing.
+Other supported scenarios retain their explicit delivery and resource
+conditions. Hexblast's hit stays available only with the evidenced curse
+state; sustained curse reapplication timing remains unresolved.
+
+Additional gem quality applies to the selected socketed offensive skill and
+independently to enabled persistent groups. The Cast on Elemental Ailment
+alternate coefficient demonstrates 40% increased reservation efficiency at
+20 quality. Supports granting triggered or proxy children keep the child's
+source damage separate from the linked active hit. Their unresolved delivery
+continues to gate whole DPS.
+
+The exact pinned Spirit investigation finds 680 missing cost rows belonging
+to 17 grant identities. The [source census and grant investigation](../../../docs/PHASE33-SPIRIT-PINNED-TABLES.md)
+records the checked tables, the exact IDs, and the distinction between a
+missing cost and a known zero cost. No generic substitute cost is used.
+
+The mixed numerical evidence recomputes 1,806 matching values across 92
+builds, with two preserved non-authoritative Archmage mismatches. The separate
+[whole-build comparison](whole-build-typescript-report-phase3.3-solo-review.json)
+reports 42 matches, 48 differences, 10 unavailable and 160 non-comparable
+fields in the historical corpus. The earlier captured artifacts are preserved.
+
+App and renderer typechecks, the 453-test app suite and 495-test recursive
+PoE2 renderer suite passed. The production bundle is rebuilt. The isolated
+consumer, scenario, socketed Spirit and independence checks use ephemeral
+loopback servers and fresh Edge profiles. The full strict verifier exited 1.
+Item/passive, mixed-build numerical evidence, and legality/dependency closure
+passed. Skill/support/Spirit coverage remains open; the consumer gate was
+also open because `test-poe2-consumer-qa.mjs` failed during the 12-workflow
+run. Its isolated retry passed with eight approved Doctor candidates and an
+isolated Rare Editor preview. A fresh execution of the complete measured
+gate matrix then passed all required consumer workflows and retained the
+three earlier passing gates. Its sole open completion gate is
+`skill-support-spirit-coverage`, which remains blocked by the missing cost
+rows and unresolved source families. The all-level and quality-boundary
+sweep completed successfully, evaluating 121,400 rows across 1,147 source
+stat sets. It reconfirmed 50 qualifying distinct manually cast active DPS
+identities across 4,515 positive legal profiles, with zero evaluation
+exceptions. Reproduce it with
+`node --experimental-strip-types scripts/report-poe2-phase33-legal-coverage.mjs --details --all-levels --quality-boundaries`.
+The known external source gaps prevent claiming general Phase 4 readiness.
+
+## December 21 wrap-up
+
+Phase 3.3 remains **open**. Phase 4 general optimization is unready. The legal
+production sweep currently demonstrates 19 distinct selectable, manually cast
+active DPS gems and 79 supports, against targets of 50 and 100. The earlier
+review below recorded 12 and 41. Run
+`node --experimental-strip-types scripts/check-poe2-phase33-skill-completion.mjs`
+for current identities, profiles and failures. The generated matrix may reflect
+the last completed full verifier run.
+
+The current worklist has 2,621 unresolved families under the completion check.
+The Spirit runtime audit matches 568 explicit cost rows, identifies 80
+socket-configured rows and 2,288 other source dispositions, and leaves 680 rows
+without authoritative numeric costs. Runtime mismatches are zero. See
+[the pinned-source audit](../../../docs/PHASE33-SPIRIT-PINNED-TABLES.md).
+
+Implemented source-scoped hit, rate, gain, critical, reservation and conditional
+support rules use explicit encounter state. Unknown states and unsupported
+delivery remain ineligible. Additional gem quality is bounded to verified
+single-skill cases. New pinned numerical verifiers and focused production tests
+cover these rules. See the generated matrix and strict verifier output for the
+latest completed gate results. The strict completion requirement remains unmet.
+
+The app and renderer tests, renderer build and typechecks, and independence
+check passed during this wrap-up. The full strict rerun reported failures and
+was stopped at the requested time limit. Focused reruns passed for the stale
+domain-gating, progression and skill-support checks. A new full strict run and
+the latest browser workflows remain unverified. Earlier isolated browser
+workflows passed. Readiness remains unverified until a full strict run passes.
+
+## Historical review
+
+## Skill, support and Spirit review
+
+Phase 3.3 remains **open**. The current measured gate results and exact legal
+identities are in [the generated matrix](phase33-rule-family-coverage.json).
+The current legal sweep demonstrates 12 distinct manually castable active DPS
+gems and 41 support gems against the required 50 and 100. The full worklist
+contains 2,661 unresolved source families. These include conditional delivery,
+alternate quality and other effects requiring individual review. The baseline
+matrix recorded 4 source-screened DPS gems and 14 reviewed supports. Those
+screening counts use different criteria from the legal runtime counts.
+The baseline all-level runtime sweep found 14 DPS records, including 6 innate
+and 8 other active records. That sweep did not enforce the new manually castable
+identity and legal-context contract. The current additional midpoint and quality
+boundary sweep found 18 DPS records before those identity filters.
+
+The strict verifier exits 1 with only `skill-support-spirit-coverage` open.
+`item-and-passive-coverage`, `mixed-build-coverage`,
+`legality-and-dependency-closure` and `consumer-source-correctness` pass.
+The independence check, app and renderer typechecks, production build, and
+regression suites pass. The final isolated browser run passed all ten workflows
+and found eight approved Doctor candidates. The app, calculation and renderer
+suites passed 419, 284 and 301 tests respectively.
+
+The Spirit audit covers 49 gems and 104 source sets. It finds 21 explicit-cost
+sets, 62 sets without reservation evidence, 19 persistent sets without numeric
+costs and 2 socket-dependent sets. Two of the 19 persistent sets are secondary
+non-reserving effects. The runtime audit matches all 568 explicit
+cost rows. It establishes 360 non-reserving rows and leaves 2,688 rows without
+a verified cost disposition. See the source evidence linked below for the
+identities and limitations.
+
+Four new pinned Firebolt explosion comparisons cover Fire Attunement and
+Elemental Penetration separately and together at 30% enemy fire resistance.
+All eight hit and DPS values match within 0.000001. The reproducible verifier
+is `calculation-engine/poe2/validation/reference-driven/verify-phase33-gain-penetration.mjs`.
+The separate historical whole-build comparison reports 42 matches, 48
+mismatches, 10 unavailable and 160 not comparable. The mixed evidence retains
+1,806 matches and two non-authoritative Archmage mismatches.
+The [skill worklist](phase33-skill-worklist.json) groups unresolved source
+occurrences by identity and context. Its objective labels identify areas for
+review and do not establish implementation or eligibility.
+
+The independent engine now handles source-identified gain-as-extra and
+penetration for linked supports, with source-scoped reservation efficiency.
+The adapter resolves selected primary hits separately from unresolved
+conditional secondary delivery. Focused tests cover gain ordering, penetration
+flooring, legal linking, disabled supports and trigger energy loss. The
+[Spirit evidence](../../../docs/PHASE33-SPIRIT-SOURCE-EVIDENCE.md) records
+missing numeric costs and socket relationships. Those cases remain blocked.
+
+The skill completion check requires 50 distinct manually castable active DPS
+identities and 100 legally demonstrated supports. Run
+`node --experimental-strip-types scripts/check-poe2-phase33-skill-completion.mjs`
+to reproduce the identities and failures. Use `--midpoints --quality-boundaries`
+with `scripts/report-poe2-phase33-legal-coverage.mjs` for the additional
+level and quality sweep. The default sweep samples levels 1 and 20 at quality
+zero. Earlier reviews below describe historical results.
+
 ## December 20 high-impact review
 
 Phase 4 general optimization remains **not ready**. Strict verification exits

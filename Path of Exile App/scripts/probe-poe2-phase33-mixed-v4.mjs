@@ -1,3 +1,4 @@
+import { evaluateHistoricalSpellBuild } from './phase33-historical-spell-context.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -38,7 +39,7 @@ for (const input of inputs.fixtures) {
   skills.add(input.context.selectedSkillGroup);
   supports.add(input.context.selectedSupportIds.join(',') || 'none');
   spirits.add(input.companionBuild.poe2Skills.slice(1).map(g => g.skillId).join(',') || 'none');
-  const evaluation = evaluateBuild(input.companionBuild, data);
+  const evaluation = evaluateHistoricalSpellBuild(input, data);
   assert.equal(evaluation.legality.reservation, 'verified', input.id);
   const persistentOffence = input.companionBuild.poe2Skills.slice(1).some(g =>
     g.enabled && /\/(SkillGemArchmage|SkillGemHeraldOfThunder|SkillGemHeraldOfIce|SkillGemWitheringPresence)$/.test(g.skillId));
