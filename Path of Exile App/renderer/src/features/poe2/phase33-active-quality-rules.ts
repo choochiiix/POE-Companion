@@ -28,12 +28,16 @@ export function isActiveQualityHitNeutral(line: QualityLine): boolean {
 
 /** Resolve an unconditional active-skill gain-as quality stat in source units. */
 export function resolveActiveQualityGainAs(line: QualityLine, quality: number): {
-  from: 'all' | 'physical'; to: 'chaos' | 'cold'; value: number;
+  from: 'all' | 'physical'; to: 'chaos' | 'cold' | 'fire'; value: number;
 } | undefined {
   const rules = {
     'active_skill_base_all_damage_%_to_gain_as_chaos': {
       from: 'all', to: 'chaos',
       text: 'Gains {active_skill_base_all_damage_%_to_gain_as_chaos}% of damage as Chaos damage',
+    },
+    'active_skill_base_all_damage_%_to_gain_as_fire': {
+      from: 'all', to: 'fire',
+      text: 'Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage',
     },
     'active_skill_base_physical_damage_%_to_gain_as_cold': {
       from: 'physical', to: 'cold',

@@ -87,10 +87,11 @@ export function resolveQualityHitEffect(line: {
     'active_skill_damage_+%_final': ['damage', 'MORE', 'Deals {id}% more damage'],
     'active_skill_physical_damage_+%_final': ['physicalDamage', 'MORE', 'Deals {id}% more Physical damage'],
     'active_skill_cold_damage_+%_final': ['coldDamage', 'MORE', '{id}% more Cold Damage'],
-    'active_skill_fire_damage_+%_final': ['fireDamage', 'MORE', '{id}% more Fire Damage'],
+    'active_skill_fire_damage_+%_final': ['fireDamage', 'MORE', ['{id}% more Fire Damage', 'Deals {id}% more Fire Damage']],
     'active_skill_lightning_damage_+%_final': ['lightningDamage', 'MORE', '{id}% more Lightning Damage'],
     'active_skill_chaos_damage_+%_final': ['chaosDamage', 'MORE', '{id}% more Chaos Damage'],
     'active_skill_cast_speed_+%_final': ['castSpeed', 'MORE', '{id}% more Cast Speed'],
+    'active_skill_attack_speed_+%_final': ['attackSpeed', 'MORE', '{id}% more Attack Speed'],
     'base_cast_speed_+%': ['castSpeed', 'INC', '{id}% increased Cast Speed'],
     'attack_speed_+%': ['attackSpeed', 'INC', '{id}% increased Attack Speed'],
     'active_skill_critical_strike_chance_+%_final': ['critChance', 'MORE', '{id}% more Critical Hit Chance'],
@@ -102,7 +103,9 @@ export function resolveQualityHitEffect(line: {
   const id = line.sourceIds[0] as keyof typeof rules;
   const [stat, kind, template] = rules[id];
   const raw = (line.valuesById as Record<string, unknown>)[id];
-  if (line.text.toLowerCase() !== template.replace('{id}', `{${id}}`).toLowerCase() ||
+  const templates: readonly string[] = typeof template === 'string' ? [template] : template;
+  const text = line.text.toLowerCase();
+  if (!templates.some(candidate => text === candidate.replace('{id}', `{${id}}`).toLowerCase()) ||
       typeof raw !== 'number' || raw < 0 || !Number.isSafeInteger(raw * quality)) return undefined;
   return { stat, kind, value: Math.trunc(raw * quality / 1000) };
 }

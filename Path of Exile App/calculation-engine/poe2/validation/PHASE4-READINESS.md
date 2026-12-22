@@ -1,5 +1,13 @@
 # Phase 4 calculation input contract
 
+## Additional quality continuation
+
+Phase 4 remains unready. Three additional-quality source forms have been mapped,
+but the current family sweep still has 2,483 unresolved groups and the 17
+Spirit grants still lack required cost dispositions. See the
+[final review](PHASE33-FINAL-REVIEW.md) for scope and evidence; no broader
+optimization readiness follows from the new mappings.
+
 ## December 22 PR 7 readiness decision
 
 General Phase 4 optimization remains **unready**. The sampled active target
