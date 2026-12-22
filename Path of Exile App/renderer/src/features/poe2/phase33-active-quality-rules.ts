@@ -26,33 +26,44 @@ export function isActiveQualityHitNeutral(line: QualityLine): boolean {
     templates[id]!.some(template => template.replace('{id}', `{${id}}`).toLowerCase() === text);
 }
 
-/** Resolve an unconditional active-skill gain-as quality stat in source units. */
-export function resolveActiveQualityGainAs(line: QualityLine, quality: number): {
-  from: 'all' | 'physical'; to: 'chaos' | 'cold' | 'fire'; value: number;
-} | undefined {
+/** Resolve every clause of an unconditional active-skill gain-as quality line. */
+export function resolveActiveQualityGainAsClauses(line: QualityLine, quality: number): {
+  sourceId: string; from: 'all' | 'physical'; to: 'chaos' | 'cold' | 'fire' | 'lightning'; value: number;
+}[] | undefined {
   const rules = {
-    'active_skill_base_all_damage_%_to_gain_as_chaos': {
-      from: 'all', to: 'chaos',
-      text: 'Gains {active_skill_base_all_damage_%_to_gain_as_chaos}% of damage as Chaos damage',
-    },
-    'active_skill_base_all_damage_%_to_gain_as_fire': {
-      from: 'all', to: 'fire',
-      text: 'Gains {active_skill_base_all_damage_%_to_gain_as_fire}% of damage as Fire damage',
-    },
-    'active_skill_base_physical_damage_%_to_gain_as_cold': {
-      from: 'physical', to: 'cold',
-      text: 'Gains {active_skill_base_physical_damage_%_to_gain_as_cold}% of Physical damage as Cold damage',
-    },
+    'active_skill_base_all_damage_%_to_gain_as_chaos': { from: 'all', to: 'chaos', damage: '' },
+    'active_skill_base_all_damage_%_to_gain_as_fire': { from: 'all', to: 'fire', damage: '' },
+    'active_skill_base_all_damage_%_to_gain_as_cold': { from: 'all', to: 'cold', damage: '' },
+    'active_skill_base_all_damage_%_to_gain_as_lightning': { from: 'all', to: 'lightning', damage: '' },
+    'active_skill_base_physical_damage_%_to_gain_as_cold': { from: 'physical', to: 'cold', damage: 'Physical ' },
   } as const;
-  if (!Number.isSafeInteger(quality) || quality < 0 ||
-      !Array.isArray(line.sourceIds) || line.sourceIds.length !== 1 ||
-      typeof line.sourceIds[0] !== 'string' || !Object.hasOwn(rules, line.sourceIds[0]) ||
+  if (!Number.isSafeInteger(quality) || quality < 0 || !Array.isArray(line.sourceIds) ||
+      line.sourceIds.length === 0 || new Set(line.sourceIds).size !== line.sourceIds.length ||
       !line.valuesById || typeof line.valuesById !== 'object' || typeof line.text !== 'string') return undefined;
-  const id = line.sourceIds[0] as keyof typeof rules;
-  const rule = rules[id];
-  const raw = (line.valuesById as Record<string, unknown>)[id];
-  if (line.text.toLowerCase() !== rule.text.toLowerCase() || typeof raw !== 'number' ||
-      raw < 0 || !Number.isSafeInteger(raw * quality)) return undefined;
-  return { from: rule.from, to: rule.to, value: Math.trunc(raw * quality / 1000) };
+  const ids = line.sourceIds;
+  if (ids.some(id => typeof id !== 'string' || !Object.hasOwn(rules, id))) return undefined;
+  if (ids.length > 1 && (ids.length !== 2 || !ids.includes('active_skill_base_all_damage_%_to_gain_as_cold') ||
+      !ids.includes('active_skill_base_all_damage_%_to_gain_as_lightning'))) return undefined;
+  const clauses = line.text.toLowerCase().split('\n');
+  if (clauses.length !== ids.length || new Set(clauses).size !== clauses.length) return undefined;
+  const effects: { sourceId: string; from: 'all' | 'physical'; to: 'chaos' | 'cold' | 'fire' | 'lightning'; value: number }[] = [];
+  for (const id of ids as (keyof typeof rules)[]) {
+    const rule = rules[id];
+    const expected = ('Gains {' + id + '}% of ' + rule.damage + 'damage as ' + rule.to + ' damage').toLowerCase();
+    const raw = (line.valuesById as Record<string, unknown>)[id];
+    if (!clauses.includes(expected) || typeof raw !== 'number' || raw < 0 ||
+        !Number.isSafeInteger(raw * quality)) return undefined;
+    effects.push({ sourceId: id, from: rule.from, to: rule.to, value: Math.trunc(raw * quality / 1000) });
+  }
+  return effects;
 }
 
+/** Compatibility for callers resolving one source stat. */
+export function resolveActiveQualityGainAs(line: QualityLine, quality: number): {
+  from: 'all' | 'physical'; to: 'chaos' | 'cold' | 'fire' | 'lightning'; value: number;
+} | undefined {
+  const effects = resolveActiveQualityGainAsClauses(line, quality);
+  if (effects?.length !== 1) return undefined;
+  const { sourceId: _sourceId, ...effect } = effects[0]!;
+  return effect;
+}

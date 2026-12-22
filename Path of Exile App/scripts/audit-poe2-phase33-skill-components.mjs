@@ -19,7 +19,7 @@ import { activeSpellDamage } from '../renderer/src/features/poe2/active-spell-da
 import { independentActiveHitEffects, skillMechanicProfile } from '../renderer/src/features/poe2/active-mechanic-profile.ts';
 import { selectedIntrinsicPhysicalConversion } from '../renderer/src/features/poe2/attack-profile.ts';
 import { createFamilyInventory } from './poe2-phase33-evidence.mjs';
-import { isActiveQualityHitNeutral, resolveActiveQualityGainAs } from '../renderer/src/features/poe2/phase33-active-quality-rules.ts';
+import { isActiveQualityHitNeutral, resolveActiveQualityGainAsClauses } from '../renderer/src/features/poe2/phase33-active-quality-rules.ts';
 import { resolvePhase33SupportDamage } from '../renderer/src/features/poe2/phase33-support-damage-rules.ts';
 import { resolveSupportCriticalProhibition } from '../renderer/src/features/poe2/phase33-support-speed-rules.ts';
 import { resolveTypedSupportedGemLevel, resolveSupportedCostEffect, resolveConditionalSupportedCostEffect } from '../renderer/src/features/poe2/phase33-support-utility-rules.ts';
@@ -160,7 +160,7 @@ for (const gem of catalog.gems.filter(gem => gem.selectable)) {
               disposition = 'supported-reservation-quality-context';
             else if (section === 'quality' && gem.gemType === 'active' && resolveQualityHitEffect(line, 10))
               disposition = 'supported-hit-quality-context';
-            else if (section === 'quality' && gem.gemType === 'active' && resolveActiveQualityGainAs(line, 10))
+            else if (section === 'quality' && gem.gemType === 'active' && resolveActiveQualityGainAsClauses(line, 10))
               disposition = 'supported-gain-quality-context';
             else if (section === 'quality' && gem.gemType === 'active' && isActiveQualityHitNeutral(line))
               disposition = 'quality-outside-hit-and-reservation';
