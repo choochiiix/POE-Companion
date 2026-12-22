@@ -1,3 +1,5 @@
+import { validatedHits } from '../../../../calculation-engine/poe2/delivery.ts';
+
 type Row = Record<string, unknown>;
 const record = (value: unknown): Row | undefined =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Row : undefined;
@@ -29,8 +31,5 @@ export function reviewedFreezingShardsHits(
   const countLine = lines.map(record).find(line =>
     (line?.sourceIds as unknown[]).includes('base_number_of_projectiles'));
   const base = record(countLine?.valuesById)?.base_number_of_projectiles;
-  const hits = context?.projectileHits;
-  if (typeof base !== 'number' || !Number.isInteger(base) || typeof hits !== 'number' ||
-      !Number.isInteger(hits) || hits < 1 || hits > base) return undefined;
-  return hits;
+  return validatedHits(context?.projectileHits, base);
 }

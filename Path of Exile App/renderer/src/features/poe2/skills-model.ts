@@ -1,3 +1,4 @@
+import { socketRestriction } from '../../../../calculation-engine/poe2/components/restrictions.ts';
 import type { PoE2SkillGroup, SkillGem, SkillSupportRules } from './skills-types';
 
 export function hasHexblastScenario(gem: SkillGem): boolean {
@@ -347,7 +348,15 @@ export function supportCompatibility(
   if (!definitions.length || definitions.some(skill => !Array.isArray(skill.types) || !skill.types.length)) {
     return { state: 'unverified', message: 'Granted skill types are missing from the snapshot.', evidence: activeGem.grantIds };
   }
-  const results = definitions.map(skill => ruleResult(supportSkill.supportRules!, skill.types, typeSet));
+  const results = definitions.map(skill => {
+    const blocked = socketRestriction(skill);
+    if (blocked) return {
+      state: blocked,
+      message: blocked === 'ineligible' ? 'This skill has no sockets.' : 'Cannot verify available sockets.',
+      evidence: [skill.id, 'display_no_sockets'],
+    };
+    return ruleResult(supportSkill.supportRules!, skill.types, typeSet);
+  });
   const ineligible = results.find(result => result.state === 'ineligible');
   if (ineligible && results.every(result => result.state === 'ineligible')) return ineligible;
   if (results.some(result => result.state !== 'eligible')) {

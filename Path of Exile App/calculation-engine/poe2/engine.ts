@@ -1,4 +1,5 @@
 import { calculatePoe2UpfrontManaCost } from './upfront-mana-cost.ts';
+import { hitDelivery } from './delivery.ts';
 import { roundCriticalChancePercent } from './critical-chance-rounding.ts';
 import { combineDualWieldHands } from './dual-wield-aggregation.ts';
 import {
@@ -446,9 +447,14 @@ function validate(input: Poe2CalculationInput): void {
     if (input.skill.weaponBaseAccuracy !== undefined && input.skill.weaponBaseAccuracy < 0) {
       throw new RangeError('PoE2 weapon base Accuracy must be non-negative');
     }
-    const conversion = input.skill.intrinsicPhysicalConversion;
-    if (conversion && (input.skill.kind !== 'attack' || !['fire', 'cold', 'lightning', 'chaos'].includes(conversion.destination) ||
-        !Number.isFinite(conversion.percent) || conversion.percent < 0 || conversion.percent > 100)) {
+    const single = input.skill.intrinsicPhysicalConversion;
+    const splits = input.skill.intrinsicPhysicalSplits;
+    const pool = splits ?? (single ? [single] : []);
+    if ((splits && (single || splits.length < 2 || input.skill.attackSequence)) ||
+        pool.some(part => input.skill?.kind !== 'attack' || !['fire','cold','lightning','chaos'].includes(part.destination) ||
+          !Number.isFinite(part.percent) || part.percent < 0) ||
+        new Set(pool.map(part => part.destination)).size !== pool.length ||
+        pool.reduce((sum, part) => sum + part.percent, 0) > 100) {
       throw new RangeError('Invalid intrinsic physical conversion');
     }
   }
@@ -987,14 +993,18 @@ function offence(
         flat.reduce((sum, modifier) => sum + (modifier.damageRange?.max ?? modifier.value), 0) * effectiveness,
     }];
   })) as Record<Poe2DamageType, { min: number; max: number }>;
-  const conversion = skill.intrinsicPhysicalConversion;
-  if (conversion) {
-    const fraction = conversion.percent / 100;
+  const conversions = skill.intrinsicPhysicalSplits ??
+    (skill.intrinsicPhysicalConversion ? [skill.intrinsicPhysicalConversion] : []);
+  if (conversions.length) {
     const physical = unscaled.physical;
-    unscaled[conversion.destination].min += physical.min * fraction;
-    unscaled[conversion.destination].max += physical.max * fraction;
-    physical.min *= (100 - conversion.percent) / 100;
-    physical.max *= (100 - conversion.percent) / 100;
+    let spent = 0;
+    for (const { destination, percent } of conversions) {
+      unscaled[destination].min += physical.min * (percent / 100);
+      unscaled[destination].max += physical.max * (percent / 100);
+      spent += percent;
+    }
+    physical.min *= (100 - spent) / 100;
+    physical.max *= (100 - spent) / 100;
   }
   // Gain from the post-conversion base. Snapshot prevents gained damage from
   // recursively granting additional damage to itself or another type.
@@ -1037,6 +1047,8 @@ function offence(
     criticalHitAfterResistance * criticalWeight;
   const averageHit = expectedLandedHit * hitChanceScale;
   const hitsPerUse = skill.hitsPerUse ?? 1;
+  const delivery = hitDelivery(averageHit, rate, hitsPerUse);
+  if (!delivery) throw new RangeError('Invalid or overflowing hit delivery');
   const dpsBeforeHitChance = rate === null ? null : expectedLandedHit * rate * hitsPerUse;
   return {
     skillId: skill.id,
@@ -1044,7 +1056,8 @@ function offence(
     averageHit,
     rawAverageHit,
     rate,
-    dps: rate === null ? null : averageHit * rate * hitsPerUse,
+    dps: delivery.scenarioDps,
+    ...(skill.hitsPerUse !== undefined && !skill.mechanicProfile?.dpsReasons.length ? { delivery } : {}),
     dpsBeforeHitChance,
     chanceToHit,
     criticalChance,
@@ -1411,7 +1424,7 @@ function metricValidity(
   define('defences.chanceToEvadeIncomingHit', defences.chanceToEvadeIncomingHit.value,
     defences.chanceToEvadeIncomingHit.value === null
       ? ['Enemy Accuracy and player Evasion are required for an authoritative incoming chance to evade.'] : []);
-  const endpointReasons = input.skill?.intrinsicPhysicalConversion?.percent &&
+  const endpointReasons = (input.skill?.intrinsicPhysicalConversion?.percent || input.skill?.intrinsicPhysicalSplits?.some(part => part.percent)) &&
     modifiers.some(modifier => modifier.damageEndpoint === 'maximum')
     ? ['Maximum physical hit scaling with physical conversion is unverified.'] : [];
   if (modifiers.some(modifier => modifier.perBlockChance)) {

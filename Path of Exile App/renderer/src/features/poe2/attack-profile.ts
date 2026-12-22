@@ -218,10 +218,11 @@ export function intrinsicPhysicalConversion(
   return { destination: match[1] as IntrinsicElement, percent };
 }
 
-/** Resolve at most one explicit conversion from the selected stat set. */
-export function selectedIntrinsicPhysicalConversion(
+/** Match the entire group before using any member. Ambiguous or overflowing
+ * pools remain unresolved, including when just one destination is malformed. */
+export function selectedPhysicalConversions(
   lines: readonly unknown[],
-): ReturnType<typeof intrinsicPhysicalConversion> {
+): { destination: IntrinsicElement; percent: number }[] | undefined {
   const candidates = lines.flatMap(value => {
     if (!value || typeof value !== 'object') return [];
     const line = value as { sourceIds?: unknown; valuesById?: unknown };
@@ -229,10 +230,19 @@ export function selectedIntrinsicPhysicalConversion(
       /^active_skill_base_physical_damage_%_to_convert_to_(fire|cold|lightning|chaos)$/.test(id))) return [];
     return [line];
   });
-  if (candidates.length !== 1) return undefined;
-  const line = candidates[0]!;
-  if (!line.valuesById || typeof line.valuesById !== 'object') return undefined;
-  return intrinsicPhysicalConversion(line.sourceIds as string[], line.valuesById as Record<string, unknown>);
+  const pool: { destination: IntrinsicElement; percent: number }[] = [];
+  for (const line of candidates) {
+    if (!line.valuesById || typeof line.valuesById !== 'object') return undefined;
+    const part = intrinsicPhysicalConversion(line.sourceIds as string[], line.valuesById as Record<string, unknown>);
+    if (!part || pool.some(item => item.destination === part.destination)) return undefined;
+    pool.push(part);
+  }
+  return pool.length && pool.reduce((sum, part) => sum + part.percent, 0) <= 100 ? pool : undefined;
+}
+
+export function selectedIntrinsicPhysicalConversion(lines: readonly unknown[]) {
+  const pool = selectedPhysicalConversions(lines);
+  return pool?.length === 1 ? pool[0] : undefined;
 }
 
 /** Split a single physical source before damage modifiers. Apply modifiers

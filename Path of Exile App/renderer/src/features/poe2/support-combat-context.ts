@@ -35,6 +35,9 @@ export interface SupportCombatContext {
   meleeHitRecently?: boolean;
   enemyIsolated?: boolean;
   enemyImmobilised?: boolean;
+  enemyBurning?: boolean;
+  enemyHeavyStunned?: boolean;
+  enemyUnique?: boolean;
   enemyWithinTwoMetres?: boolean;
   empowered?: boolean;
   atMaximumRage?: boolean;
@@ -89,6 +92,9 @@ export const supportContextConditions = [
   ['meleeHitRecently', 'Melee Hit Recently'],
   ['enemyIsolated', 'Enemy isolated'],
   ['enemyImmobilised', 'Enemy immobilised'],
+  ['enemyBurning', 'Enemy burning'],
+  ['enemyHeavyStunned', 'Enemy heavy stunned'],
+  ['enemyUnique', 'Unique enemy'],
   ['enemyWithinTwoMetres', 'Enemy within two metres'],
   ['projectileForked', 'Projectile has forked'],
   ['empowered', 'Skill empowered'],

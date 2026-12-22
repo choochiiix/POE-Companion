@@ -52,6 +52,7 @@ export type Poe2Stat = Poe2Pool | Poe2Attribute |
 
 /** Normalized, source-tagged modifier. Percentages are percentage points. */
 export interface Poe2Modifier {
+  readonly hitTrace?: import('./conditional-hit.ts').HitTrace;
   readonly id: string;
   readonly stat: Poe2Stat;
   readonly kind: 'BASE' | 'INC' | 'MORE';
@@ -170,6 +171,7 @@ export interface Poe2ReservationSupportInput {
 }
 
 export interface Poe2ReservationGroupInput {
+  readonly component?: import('./persistent-components.ts').PersistentComponent;
   readonly skillTypes?: readonly string[];
   readonly sourceId: string;
   readonly skillId: string;
@@ -242,6 +244,8 @@ export interface Poe2SkillInput {
   readonly damageEffectiveness?: number;
   /** One unconditional skill-local physical conversion, in percentage points. */
   readonly intrinsicPhysicalConversion?: { readonly destination: Exclude<Poe2DamageType, 'physical'>; readonly percent: number };
+  /** Simultaneous destinations draw from the same original range. */
+  readonly intrinsicPhysicalSplits?: readonly NonNullable<Poe2SkillInput['intrinsicPhysicalConversion']>[];
   /** Seconds per activation before speed modifiers. */
   readonly baseTime?: number;
   /** Verified time between replenished cooldown uses, in seconds. */
@@ -288,6 +292,25 @@ export interface Poe2IncomingHit {
 }
 
 export interface Poe2CalculationInput {
+  /** Source coordinates only. UI scenario assumptions never enter ranking or saved build data. */
+  readonly componentSelections?: readonly import('./components/source.ts').ComponentSelection[];
+  readonly armourBreak?: import('./armour-break.ts').ArmourBreak;
+  readonly actionLimits?: {
+    readonly id: string;
+    readonly level: number;
+    readonly terms: readonly import('./action-limits.ts').ActionLimit[];
+  };
+  readonly effectWindow?: {
+    readonly id: string;
+    readonly level: number;
+    readonly quality: number;
+    readonly source: import('./effect-window.ts').WindowSource;
+  };
+  readonly componentTiming?: {
+    readonly id: string;
+    readonly level: number;
+    readonly terms: readonly import('./delivery.ts').TimingTerm[];
+  };
   readonly version: 1;
   readonly ruleset: string;
   readonly sources: readonly Poe2ModifierSource[];
@@ -372,6 +395,7 @@ export interface Poe2ReservationResult {
 }
 
 export interface Poe2OffenceResult {
+  readonly delivery?: import('./delivery.ts').HitDelivery;
   readonly skillId: string;
   readonly skillName?: string;
   /** Expected hit after supported enemy resistance, criticals and attack accuracy. */

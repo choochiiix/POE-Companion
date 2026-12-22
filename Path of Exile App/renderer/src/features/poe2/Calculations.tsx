@@ -1,4 +1,6 @@
 import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
+import { ActionWindow } from './ActionWindow.tsx';
+import { SelectedComponents } from './ComponentDetails';
 import { useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { fetchJson } from '@/adapters/api';
@@ -12,8 +14,10 @@ import {type Poe2CalculationData} from './calculations-adapter';
 import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
 import './calculations.css';
 import { Combat } from './Combat';
+import { EffectWindow } from './EffectWindow';
 import { TargetCullingContext } from './TargetCullingContext';
 import { SupportCombatContextFields } from './SupportCombatContextFields';
+import { projectilePopulation, triggerThreshold, type PersistentComponent } from '../../../../calculation-engine/poe2/persistent-components.ts';
 
 const damageTypes: Poe2DamageType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
 const corePools: { id: Poe2Pool; label: string }[] = [
@@ -57,6 +61,50 @@ function Breakdown({ breakdown }: { breakdown?: Poe2Breakdown }) {
     {breakdown.contributions.length > 0 && <ul>{breakdown.contributions.map((entry, index) =>
       <li key={`${entry.sourceId}:${entry.id}:${index}`}>{entry.sourceId}: {entry.value > 0 ? '+' : ''}{format(entry.value)} {entry.kind} {entry.stat}</li>,
     )}</ul>}
+  </details>;
+}
+
+function PersistentScenario({ component, id }: { component: PersistentComponent; id: string }) {
+  const [events, setEvents] = useState('');
+  const [amount, setAmount] = useState('');
+  const [charges, setCharges] = useState('');
+  const energy = component.kind === 'energy';
+  const trigger = energy ? component.trigger : undefined;
+  const charm = trigger?.unit === 'charm charge';
+  const cycle = trigger && events && amount && (!charm || charges) ?
+    triggerThreshold(component, Number(amount), Number(events), charm ? Number(charges) : 1) : undefined;
+  const count = !energy && events && amount ?
+    projectilePopulation(component, Number(events), Number(amount)) : undefined;
+  return <details className="poe2-calc-breakdown" style={{ overflowWrap: 'anywhere' }}>
+    <summary>{id} · {energy ? 'Energy gain' : 'Summon limit'}</summary>
+    <p>Base scenario with gem quality. Assumes the skill is active and excludes external modifiers.</p>
+    {energy ? <>
+      <p>Level +{component.levelPercent}% and quality +{component.qualityPercent}% give {component.increased}% increased Energy gained.</p>
+      {trigger && <>
+        <p>({trigger.baseCenti} + {trigger.qualityCenti}) centienergy × (1 + {component.increased}%)
+          {' '}gives {trigger.centiPerEvent / 100} Energy per {trigger.unit}.</p>
+        <p>{trigger.child} · {trigger.msPerEnergy} ms per maximum Energy. {trigger.free ? 'Supported skills cost nothing.' : 'Child costs unverified.'}
+          {' '}Count full Energy resets from empty. Child availability, cooldowns and DPS remain separate.</p>
+      </>}
+    </> : <>
+      <p>{component.actor} · limit {component.base} + {component.qualityBonus} = {component.limit}.
+        {' '}Up to {component.perCast} per self-cast Fire spell. Duration {component.lifetimeMs / 1000} s.</p>
+      {component.radiusDm && <p>Fire area spells summon one per {component.radiusDm / 10} metres of radius.</p>}
+      <p>Count only Fire projectile spells with simultaneous hits per cast, no deaths and no earlier summons in the window. Summoned damage is unavailable.</p>
+    </>}
+    {(!energy || trigger) && <>
+      <div className="poe2-calc-scenario">
+        <label>{energy ? charm ? 'Charm uses' : 'Blocks' : 'Casts in the last ' + component.lifetimeMs / 1000 + ' s'}
+          <Input type="number" min={0} step={1} value={events} onChange={e => setEvents(e.target.value)} /></label>
+        <label>{energy ? 'Total socketed spell cast time (ms)' : 'Hits per cast'}
+          <Input type="number" min={energy ? 1 : 0} step={1} value={amount} onChange={e => setAmount(e.target.value)} /></label>
+        {charm && <label>Charges per use<Input type="number" min={1} step={1} value={charges} onChange={e => setCharges(e.target.value)} /></label>}
+      </div>
+      <p role="status">{cycle ? 'Maximum ' + cycle.maximum + ' Energy · ' + cycle.eventsPerTrigger + ' events per reset · ' +
+        cycle.crossings + ' resets · ' + cycle.remaining + ' Energy left' : count !== undefined ? count + ' active summons' :
+        energy ? 'Supply whole counts. Energy thresholds must be whole and each gain must resolve to whole centienergy.'
+          : 'Enter nonnegative whole counts for casts and hits.'}</p>
+    </>}
   </details>;
 }
 
@@ -125,7 +173,12 @@ export default function Calculations({ build, active }: Props) {
   const diagnostics = calculation?.diagnostics ?? [];
   const hasBaseResources = Object.values(calculation?.resources ?? {}).some(metric => metric.value !== null);
   const isPartial = calculation?.status === 'partial' || diagnostics.length > 0 || !hasBaseResources || sourceIssues.length > 0;
-  const offence = calculation?.offence;
+  const traces = evaluated?.input.sources.flatMap(source => source.modifiers.flatMap(modifier =>
+    modifier.hitTrace ? [modifier.hitTrace] : [])) ?? [];
+  const missingState = traces.some(trace => trace.state === 'unknown' && trace.percent !== 0);
+  const offence = missingState ? undefined : calculation?.offence;
+  const timing = evaluated?.input.componentTiming;
+  const armourBreak = evaluated?.input.armourBreak;
   const selectedSkill = resolveSelectedSkillGroup(build.poe2Skills, evaluated?.input.weaponSet ?? Number(build.weaponSet ?? 1));
   const skillName = typeof selectedSkill?.name === 'string' ? selectedSkill.name : 'Selected skill';
 
@@ -218,6 +271,9 @@ export default function Calculations({ build, active }: Props) {
             <div><span>Incoming chance to evade</span><strong>{format(calculation?.defences.chanceToEvadeIncomingHit.value)}%</strong><small>{calculation?.defences.chanceToEvadeIncomingHit.reason}</small>{metricNote(evaluated, 'defences.chanceToEvadeIncomingHit') && <small>{metricNote(evaluated, 'defences.chanceToEvadeIncomingHit')}</small>}</div>
           </div>
           <h3>Spirit reservation</h3>
+          {evaluated?.input.reservationGroups?.map(group => group.enabled && group.component &&
+            <PersistentScenario key={JSON.stringify([group.sourceId, group.statSetId, group.level, group.component])}
+              component={group.component} id={group.statSetId ?? group.skillId} />)}
           <p>Reserved {format(calculation?.reservation.used.value)} / {format(calculation?.reservation.capacity.value)} Spirit · remaining {format(calculation?.reservation.remaining.value)}</p>
           {metricNote(evaluated, 'reservation.remaining') && <small>{metricNote(evaluated, 'reservation.remaining')}</small>}
           {calculation?.reservation.used.reason && <small>{calculation.reservation.used.reason}</small>}
@@ -231,7 +287,50 @@ export default function Calculations({ build, active }: Props) {
         </div>
       </Panel>
 
-      <Panel title="Offence" description="Companion TypeScript subset. One selected skill, single-hit model, no trigger or damage-over-time model.">
+      <Panel title="Offence" description="Selected skill and individual scenarios. Unresolved components remain outside whole-skill DPS.">
+        {armourBreak && <details className="poe2-calc-breakdown" style={{overflowWrap:'anywhere'}}>
+          <summary>Armour break per landed hit · {format(armourBreak.unrounded)} before rounding</summary>
+          <p>{armourBreak.id} · level {armourBreak.level} · base {armourBreak.base} from apply_X_armour_break_on_hit</p>
+          <p>{armourBreak.qualityId} · truncate({armourBreak.coefficient} × {armourBreak.quality} / 1,000)
+            {' '}· {armourBreak.increased}% increased · {armourBreak.more}% more</p>
+          {armourBreak.support && <p>{armourBreak.support.id} · {armourBreak.support.more}% more Armour broken</p>}
+          <p>Applied after the hit. This component excludes other modifiers, remaining enemy Armour,
+            rounding and effects on subsequent hits.</p>
+        </details>}
+        {evaluated?.input.componentSelections && <SelectedComponents catalog={data?.skills}
+          selections={evaluated.input.componentSelections} weaponSet={evaluated.input.weaponSet} />}
+        {evaluated?.input.effectWindow && <EffectWindow key={JSON.stringify(evaluated.input.effectWindow)}
+          value={evaluated.input.effectWindow} />}
+        {evaluated?.input.actionLimits?.terms.map(term => <ActionWindow
+          key={JSON.stringify([evaluated.input.actionLimits?.id, evaluated.input.actionLimits?.level, term])}
+          component={evaluated.input.actionLimits!.id} level={evaluated.input.actionLimits!.level} term={term} />)}
+        {timing && <details className="poe2-calc-breakdown">
+          <summary>Base timing · level {timing.level}</summary>
+          <p>{timing.id} · before equipment and support effects</p>
+          {timing.terms.map(term => <div key={term.id}>
+            <strong>{term.label} · {Number(term.seconds.toFixed(5))} s</strong>
+            <p><code style={{ overflowWrap: 'anywhere' }}>{term.id}</code> · {term.rawMs} ms</p>
+            {term.quality !== undefined && <p>Recovery +{term.increasedRecovery}% from {term.quality} quality × {term.coefficient} / 1,000, truncated.
+              {' '}{term.storedUses === 1 ? 'One use, rounded up to a 33 ms tick.' : `${term.storedUses} stored uses, unrounded recharge.`}</p>}
+          </div>)}
+        </details>}
+        {offenceEligible && offence?.delivery && <details className="poe2-calc-breakdown">
+          <summary>Hit scenario · {offence.delivery.hitsPerUse} hits per use on one target</summary>
+          <p>{format(offence.averageHit)} expected damage per hit × {offence.delivery.hitsPerUse} = {format(offence.delivery.damagePerUse)} per use</p>
+          <p>{format(offence.delivery.damagePerUse)} × {format(offence.rate)} uses/s = {format(offence.delivery.scenarioDps)} scenario DPS</p>
+        </details>}
+        {traces.map(trace => <details className="poe2-calc-breakdown" key={trace.rule}>
+          <summary>{trace.condition} · {trace.state === 'unknown' ? 'Unspecified' : trace.state ? 'Yes' : 'No'}</summary>
+          <p>Selected hit · {trace.component}</p>
+          <code style={{ overflowWrap: 'anywhere' }}>{trace.rule}</code>
+          <ul>{trace.terms.map(term => <li key={term.section}>{term.section === 'static'
+            ? `Base bonus +${term.raw}%`
+            : `${term.section} · truncate(${term.raw} × ${trace.quality} / 1,000) = +${term.percent}%`}</li>)}</ul>
+          <p>{trace.percent}% more damage · {trace.state === 'unknown' && trace.percent
+            ? 'Choose Yes or No in encounter conditions to calculate the hit.'
+            : `Applied multiplier ${format(trace.state === true ? 1 + trace.percent / 100 : 1)}×`}</p>
+        </details>)}
+        {missingState && <p className="poe2-calc-assumption">{metricNote(evaluated, 'offence.averageHit')}</p>}
         {offence ? <>
           <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {offenceEligible ? 'verified hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
             <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
@@ -244,7 +343,7 @@ export default function Calculations({ build, active }: Props) {
           <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
             <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,
           )}</div>
-        </> : <p className="poe2-calc-empty">{selectedSkill ? `Base damage or action time for ${skillName} is not available in the pinned snapshot.` : 'Select a skill group in Skills to calculate offence.'}</p>}
+        </> : !missingState && <p className="poe2-calc-empty">{selectedSkill ? `Base damage or action time for ${skillName} is not available in the pinned snapshot.` : 'Select a skill group in Skills to calculate offence.'}</p>}
       </Panel>
 
       <Panel title="Incoming hit" description="Temporary scenario. This control does not change the saved build.">
