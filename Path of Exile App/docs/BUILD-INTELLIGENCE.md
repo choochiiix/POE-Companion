@@ -1,5 +1,9 @@
 # Build Intelligence · December 16, 2026
 
+## Current development status
+
+The existing bounded previews and Doctor can use the verified metric-specific calculation contract, with positive legal and negative rejection cases recorded in Phase 3.3 validation. General constrained optimization is planned for Phase 4 and remains gated by the final skill/support/Spirit coverage requirement. See the [roadmap](../../POE2-PROJECT-ROADMAP.md) and [Phase 4 readiness contract](../calculation-engine/poe2/validation/PHASE4-READINESS.md). The workflows below describe the original bounded Build Intelligence release.
+
 Local development build for PoE2 1.0.0 Hotfix 9. No installer or version change.
 
 ## Independent calculation workflow

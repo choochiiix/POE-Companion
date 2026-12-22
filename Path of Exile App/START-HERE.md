@@ -4,7 +4,7 @@
 
 Choose **PoE1** or **PoE2** under the app name. PoE1 is the default. PoE2 has separate saves and Settings import and export. [PoE2 guide](docs/POE2.md) · [QA record](docs/POE2-QA.md)
 
-The production app is the React renderer. For the next task, read the project [README](README.md), then the current [handoff](docs/HANDOFF.md) and [next-task notes](docs/NEXT-TASK.md). The user has not specified the next feature request; do not invent work.
+The production app is the React renderer. Read the project [README](README.md), [roadmap](../POE2-PROJECT-ROADMAP.md), [handoff](docs/HANDOFF.md) and [next-task notes](docs/NEXT-TASK.md). The remaining Phase 3.3 work is source-family and Spirit reservation coverage. The roadmap records the planned Phase 4–8 sequence; follow the owner's current task request before starting implementation.
 
 Run the app with **Start Crafting.cmd** or `npm start`, then use **http://127.0.0.1:4317/**. Keep this origin for existing browser saves. The React preview on port 4321 has separate browser storage. Crafting history is session-only and is cleared by refresh.
 

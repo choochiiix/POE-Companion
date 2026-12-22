@@ -1,5 +1,9 @@
 # Phase 3.3 skill, support and Spirit handoff
 
+## PR #8 continuation
+
+PR #7 is merged into main. PR #8 at `f434417` retains the legal 50/101 identity coverage, adds three shared additional-quality mappings and documents five granting ascendancy relationships. The current matrix has four passing gates, 2,483 unresolved source-family groups and 680 unresolved Spirit cost rows across 17 grants. The strict verifier remains nonzero. Continue with bulk source-family resolution and same-patch Spirit cost investigation, preserving the legal coverage and previous review repairs. See the [roadmap](../../POE2-PROJECT-ROADMAP.md) and [current review](../calculation-engine/poe2/validation/PHASE33-FINAL-REVIEW.md). Earlier handoffs below are historical.
+
 ## December 22 continuation
 
 The PR review corrections are integrated and the sampled sweeps reach

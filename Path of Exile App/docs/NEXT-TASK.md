@@ -1,5 +1,13 @@
 # Next-task guide
 
+## Current priority — Phase 3.3 closure
+
+The [project roadmap](../../POE2-PROJECT-ROADMAP.md) tracks completed and planned phases. PR #7 is merged (`e0eda95`), and PR #8 (`f434417`) retains 50 qualifying active DPS gems, 101 support identities and four passing mandatory gates. Its strict verifier exits 1 due to 2,483 unresolved skill/support source-family groups and 680 Spirit cost rows across 17 grants.
+
+The next implementation task is to resolve those two blockers through bulk interpretation of mechanically equivalent ordinary modifiers, source-backed deferred classifications and authoritative reservation data. Preserve current legal coverage, canonical evaluation, offline independence and existing source provenance. Finish with `npm run poe2:verify-phase33 -- --require-complete` exiting 0 and all five gates passing. The [final blocker prompt](../../POE2-PHASE3.3-LAST-TWO-GATES-PROMPT.md) describes the work. General Phase 4 optimization follows only after readiness is verified.
+
+## Historical next-task notes
+
 See the [Build Intelligence coverage record](BUILD-INTELLIGENCE.md). Production PoE2 calculations must remain in the Companion TypeScript engine. The captured-reference TypeScript report now identifies the open work: 48 resource/resistance mismatches across ten fixtures, alongside 40 unavailable entries and 160 non-comparable offence/reference fields. The next bounded calculation task should trace those mismatches to class/level baseline resources and ordinary item contributions, then change only mechanics backed by sources and focused tests. PoB mapping is a file-interchange task, never a calculation dependency. Retain working-save isolation and rerun the isolated lab workflow after changes.
 
 December 18, 2026. Phase 1.5 restored the TypeScript-only production calculation boundary and rebuilt the dual-game renderer. Review the local diff with the owner before pushing. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)

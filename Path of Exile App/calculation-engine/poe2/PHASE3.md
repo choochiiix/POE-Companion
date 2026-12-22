@@ -1,5 +1,9 @@
 # PoE2 Phase 3 calculation guide
 
+## Current Phase 3.3 status — PR #8
+
+The independent TypeScript engine remains the sole production calculator. The measured matrix demonstrates 50 legal active DPS gems and 101 legal supports (69 DPS and 32 average-hit witnesses), meeting both targets. PR #8 reduces the unresolved family groups to 2,483; 680 Spirit cost rows across 17 grants remain outstanding. The strict verifier exits 1 with only the skill/support/Spirit gate open. General Phase 4 optimization remains unready. See the [current review](validation/PHASE33-FINAL-REVIEW.md) and [roadmap](../../../POE2-PROJECT-ROADMAP.md). Earlier reviews below are historical.
+
 ## December 20 high-impact review
 
 The independent TypeScript engine remains the sole production calculator.
