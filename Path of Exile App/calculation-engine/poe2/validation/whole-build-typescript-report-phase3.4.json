@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generatedBy": "scripts/compare-poe2-captured.mjs",
   "verified": true,
-  "generatedAt": "2026-12-22T17:08:26.173Z",
+  "generatedAt": "2026-12-22T18:16:02.385Z",
   "verifiedMeaning": "Pinned capture archive, fixture identity, XML/build hashes, and capture tooling hashes passed integrity checks.",
   "corpus": {
     "id": "pob2-v0.26.0-whole-build-10-fixture",

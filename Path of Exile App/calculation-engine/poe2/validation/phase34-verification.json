@@ -10,10 +10,7 @@
     {
       "name": "strict Phase 3.3",
       "args": [
-        "npm",
-        "run",
-        "poe2:verify-phase33",
-        "--",
+        "scripts/verify-poe2-phase33.mjs",
         "--require-complete"
       ],
       "exit": 1,
@@ -57,6 +54,22 @@
       "validated": true
     },
     {
+      "name": "quality dispatch sweep",
+      "args": [
+        "scripts/test-poe2-component-quality.mjs"
+      ],
+      "exit": 0,
+      "validated": true,
+      "dispatch": {
+        "kind": "dispatch-only",
+        "occurrences": 28721,
+        "qualityMin": 1,
+        "qualityMax": 20,
+        "checked": 574420,
+        "operations": 179
+      }
+    },
+    {
       "name": "component regressions",
       "args": [
         "--test",
@@ -84,7 +97,7 @@
       ],
       "exit": 0,
       "validated": true,
-      "passed": 231
+      "passed": 242
     },
     {
       "name": "extended active and support profiles",
@@ -130,7 +143,7 @@
       "name": "offline source diff",
       "args": [
         "scripts/diff-poe2-sources.mjs",
-        "renderer/public/poe2",
+        "--pinned-baseline",
         "renderer/public/poe2"
       ],
       "exit": 0,
@@ -143,14 +156,18 @@
         "--test",
         "--test-reporter=tap",
         "scripts/test-poe2-phase34-verifier.mjs",
+        "scripts/test-poe2-source-diff.mjs",
+        "scripts/test-poe2-phase34-hit-profiles.mjs",
         "calculation-engine/test/poe2-phase34-delivery.test.ts",
+        "calculation-engine/test/poe2-attack-sequence.test.ts",
+        "calculation-engine/test/poe2-component-quality-composition.test.ts",
         "calculation-engine/test/poe2-gain-penetration.test.ts",
         "renderer/src/features/poe2/phase34-components.test.ts",
         "renderer/src/features/poe2/phase34-conditional-hit.test.ts"
       ],
       "exit": 0,
       "validated": true,
-      "passed": 36
+      "passed": 59
     },
     {
       "name": "seeded production builds",

@@ -140,3 +140,7 @@ The pinned tree, RePoE tables and PoB2 exports do not supply a verified `Granted
 - The owner set a target of at most 100 unresolved groups. [The continuation](PHASE34-CONTINUATION.md) reached 44 with no denominator change. The 167 delivery contexts and original Spirit cost gaps remain visible. The 2,279 scenarios run in the live UI and cover 904 domain and operation pairs. Controls also verify every previously open conditional-level rule and display exclusion.
 - The all-level replay caught a Power Siphon cap error. The pinned tests now check the partial chance at level 2, the transition at 20% quality and the level 40 cap. The same review corrected signed modifiers, Demon Magus cost units, the per-Power scope of Siphon Elements and the Surrounded use restriction. The complete affected suites were run again.
 - The tracked renderer was rebuilt. The bundle references resolve locally. A plain Git whitespace check reports five two-space lines inside generated third-party CSS strings in the renamed main bundle. Their bytes and positions match the baseline. The rename-aware check with `--find-renames=20%` and the authored-source checks pass. The generated bundle was left as produced by Vite.
+
+## PR #23 review follow-up
+
+See [all twelve review fixes and their verification](PHASE34-PR23-REVIEW-FIXES.md). The later local review checkpoint preserves the original phase gates and includes the stronger quality-composition, exact average-hit profile and pinned source-diff controls. The historical figures above describe the original PR checkpoint.
