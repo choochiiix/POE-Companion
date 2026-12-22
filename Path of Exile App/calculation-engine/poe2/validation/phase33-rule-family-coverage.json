@@ -373,20 +373,20 @@
       "counts": {
         "unreviewed-support": 1691,
         "no-explicit-spirit-cost": 45187,
-        "unreviewed": 101544,
+        "unreviewed": 101384,
         "outside-hit-magnitude": 40918,
         "supported-spell-level-context": 6050,
-        "supported-hit-quality-context": 1400,
+        "supported-hit-quality-context": 1560,
         "deferred-support-child-actor": 8435,
         "delivery-context": 13925,
         "supported-attack-conversion-context": 7840,
         "supported-support-context": 158,
-        "alternate-quality-unresolved": 12960,
+        "alternate-quality-unresolved": 12920,
         "explicit-spirit-cost": 3400,
         "supported-attack-accuracy-context": 1280,
         "deferred-conversion-candidate": 2004,
         "supported-reservation-quality-context": 440,
-        "supported-alternate-hit-quality-context": 2320,
+        "supported-alternate-hit-quality-context": 2360,
         "source-noop": 600,
         "supported-hit-context-dps-unresolved": 270,
         "supported-delivery-context": 520,
@@ -668,19 +668,19 @@
     "skillsAndSupports": {
       "members": 251925,
       "families": 3311,
-      "unresolvedFamilies": 2435,
+      "unresolvedFamilies": 2432,
       "dispositions": {
         "alternate-quality-unresolved": {
-          "families": 179,
-          "members": 12960
+          "families": 178,
+          "members": 12920
         },
         "outside-hit-magnitude": {
           "families": 345,
           "members": 40918
         },
         "supported-alternate-hit-quality-context": {
-          "families": 13,
-          "members": 2320
+          "families": 14,
+          "members": 2360
         },
         "supported-alternate-reservation-quality-context": {
           "families": 3,
@@ -707,8 +707,8 @@
           "members": 6050
         },
         "unreviewed": {
-          "families": 1610,
-          "members": 101544
+          "families": 1608,
+          "members": 101384
         },
         "quality-outside-hit-and-reservation": {
           "families": 2,
@@ -723,8 +723,8 @@
           "members": 280
         },
         "supported-hit-quality-context": {
-          "families": 9,
-          "members": 1400
+          "families": 11,
+          "members": 1560
         },
         "supported-reservation-quality-context": {
           "families": 2,
@@ -909,30 +909,6 @@
             "Metadata/Items/Gems/SkillGemRapidAssault",
             "rapid_assault",
             "RapidAssaultPlayer",
-            1,
-            "alternate-quality",
-            0
-          ],
-          "problems": [
-            "Applicability or rule evidence incomplete"
-          ]
-        },
-        {
-          "key": [
-            "skill",
-            "active",
-            "alternate-quality",
-            "alternate-quality-unresolved",
-            [
-              "active_skill_damage_+%_final_against_enemies_on_full_life"
-            ],
-            "{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life"
-          ],
-          "members": 40,
-          "example": [
-            "Metadata/Items/Gems/SkillGemFlickerStrike",
-            "flicker_strike",
-            "FlickerStrikePlayer",
             1,
             "alternate-quality",
             0
@@ -1972,6 +1948,30 @@
             "Metadata/Items/Gems/SkillGemSpiritsOfSolerai",
             "spirits_of_solerai",
             "SpiritsOfSoleraiPlayer",
+            1,
+            "alternate-quality",
+            0
+          ],
+          "problems": [
+            "Applicability or rule evidence incomplete"
+          ]
+        },
+        {
+          "key": [
+            "skill",
+            "active",
+            "alternate-quality",
+            "alternate-quality-unresolved",
+            [
+              "base_number_of_tornado_shots_allowed"
+            ],
+            "+{base_number_of_tornado_shots_allowed} to Limit of Tornadoes"
+          ],
+          "members": 80,
+          "example": [
+            "Metadata/Items/Gem/SkillGemTornadoShot",
+            "tornado_shot",
+            "TornadoShotPlayer",
             1,
             "alternate-quality",
             0
@@ -5784,7 +5784,7 @@
       "costGems": 21,
       "costRowsBySource": 568
     },
-    "unresolvedFamilies": 2479,
+    "unresolvedFamilies": 2476,
     "problems": [
       "Spirit source rows without a verified cost disposition",
       "Unresolved source families remain"
@@ -5859,20 +5859,20 @@
     "skillsAndSupports": {
       "unreviewed-support": 1691,
       "no-explicit-spirit-cost": 45187,
-      "unreviewed": 101544,
+      "unreviewed": 101384,
       "outside-hit-magnitude": 40918,
       "supported-spell-level-context": 6050,
-      "supported-hit-quality-context": 1400,
+      "supported-hit-quality-context": 1560,
       "deferred-support-child-actor": 8435,
       "delivery-context": 13925,
       "supported-attack-conversion-context": 7840,
       "supported-support-context": 158,
-      "alternate-quality-unresolved": 12960,
+      "alternate-quality-unresolved": 12920,
       "explicit-spirit-cost": 3400,
       "supported-attack-accuracy-context": 1280,
       "deferred-conversion-candidate": 2004,
       "supported-reservation-quality-context": 440,
-      "supported-alternate-hit-quality-context": 2320,
+      "supported-alternate-hit-quality-context": 2360,
       "source-noop": 600,
       "supported-hit-context-dps-unresolved": 270,
       "supported-delivery-context": 520,
@@ -6005,20 +6005,20 @@
         "componentCounts": {
           "unreviewed-support": 1691,
           "no-explicit-spirit-cost": 45187,
-          "unreviewed": 101544,
+          "unreviewed": 101384,
           "outside-hit-magnitude": 40918,
           "supported-spell-level-context": 6050,
-          "supported-hit-quality-context": 1400,
+          "supported-hit-quality-context": 1560,
           "deferred-support-child-actor": 8435,
           "delivery-context": 13925,
           "supported-attack-conversion-context": 7840,
           "supported-support-context": 158,
-          "alternate-quality-unresolved": 12960,
+          "alternate-quality-unresolved": 12920,
           "explicit-spirit-cost": 3400,
           "supported-attack-accuracy-context": 1280,
           "deferred-conversion-candidate": 2004,
           "supported-reservation-quality-context": 440,
-          "supported-alternate-hit-quality-context": 2320,
+          "supported-alternate-hit-quality-context": 2360,
           "source-noop": 600,
           "supported-hit-context-dps-unresolved": 270,
           "supported-delivery-context": 520,
@@ -6030,7 +6030,7 @@
           "supported-gem-bonus-context": 9
         },
         "unreviewedSupportSourceIds": 923,
-        "unresolvedFamilies": 2435,
+        "unresolvedFamilies": 2432,
         "problems": [
           {
             "key": [
@@ -6169,30 +6169,6 @@
               "Metadata/Items/Gems/SkillGemRapidAssault",
               "rapid_assault",
               "RapidAssaultPlayer",
-              1,
-              "alternate-quality",
-              0
-            ],
-            "problems": [
-              "Applicability or rule evidence incomplete"
-            ]
-          },
-          {
-            "key": [
-              "skill",
-              "active",
-              "alternate-quality",
-              "alternate-quality-unresolved",
-              [
-                "active_skill_damage_+%_final_against_enemies_on_full_life"
-              ],
-              "{active_skill_damage_+%_final_against_enemies_on_full_life}% more Damage with Hits against Enemies that are on Full Life"
-            ],
-            "members": 40,
-            "example": [
-              "Metadata/Items/Gems/SkillGemFlickerStrike",
-              "flicker_strike",
-              "FlickerStrikePlayer",
               1,
               "alternate-quality",
               0
@@ -6508,6 +6484,30 @@
               "Metadata/Items/Gem/SkillGemBarkskin",
               "barkskin",
               "BarkskinPlayer",
+              1,
+              "alternate-quality",
+              0
+            ],
+            "problems": [
+              "Applicability or rule evidence incomplete"
+            ]
+          },
+          {
+            "key": [
+              "skill",
+              "active",
+              "alternate-quality",
+              "alternate-quality-unresolved",
+              [
+                "active_skill_reload_speed_+%_final"
+              ],
+              "{active_skill_reload_speed_+%_final}% more Reload speed"
+            ],
+            "members": 80,
+            "example": [
+              "Metadata/Items/Gem/SkillGemFragmentationRounds",
+              "fragmentation_rounds_ammo",
+              "FragmentationRoundsAmmoPlayer",
               1,
               "alternate-quality",
               0
