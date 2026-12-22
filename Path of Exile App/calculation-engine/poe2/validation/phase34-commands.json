@@ -1,0 +1,667 @@
+{
+  "date": "2026-12-22",
+  "node": "v24.24.0",
+  "baseRevision": "3fc236c20e8d6b84159d1c2dfa70fc797f7cf8d6",
+  "sourceHashes": {
+    "renderer/public/poe2/skills/data.json": "7b750d7f1a5efdda83603ff0be8def4341e44af897d54d08ebc1f4ad11d11799",
+    "renderer/public/poe2/tree/tree.json": "4e49df367f07ce14b3f93033bdf29a10a08b4363c5bcfd9b6c68a3eb8dbc9552",
+    "renderer/public/poe2/items/items.json": "0c52966005861b450aa9e3d5675f0548a8f31b694610daef7e952e7d48f353f9",
+    "renderer/public/poe2/character/classes.json": "d618c30330697c5f019ec4212bac9084a912e773612429dec2e7a24359b48908",
+    "renderer/public/poe2/augments/index.json": "9dda54b0e3c1a2be4289cffcb52620f82b48b52015efd847d6e4ef21df739d52",
+    "data-sources/poe2/skills/raw/skills.json": "b846a01002c2401236e1c0d4fb610e43a15b3b49bab13c46a83a6184df72e9eb",
+    "data-sources/poe2/skills/raw/skill_gems.json": "34b7419b3d46008d2f8b06f08adc1013f6afe946faf75482fba044f1a8720545",
+    "data-sources/poe2/skills/provenance.json": "cbad5a7b44e9dddde3c062262c3c750f461aa6a16fa5d0e1d6afb437cfa4d573",
+    "data-sources/poe2/items/raw/mods.json": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3",
+    "data-sources/poe2/items/raw/base_items.json": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
+  },
+  "additionalPinnedTables": [
+    {
+      "path": "Data/Minions.lua",
+      "sha256": "e7179200509d57cc16bcea700ac8ded80514daff740293ef079d901045ab74d3"
+    },
+    {
+      "path": "Data/Costs.lua",
+      "sha256": "bccd61c9124166faffa172658179c15710450ceea8567d139f132f483f417b71"
+    },
+    {
+      "path": "Data/Skills/minion.lua",
+      "sha256": "cb506cc85bb26364f7d44bec522ace7dfe2e82d1bdb02340fd8468dffbf61ccd"
+    },
+    {
+      "path": "Data/Skills/spectre.lua",
+      "sha256": "1fe29d11a5339c4a1ee13289794fe04fcf0ac078697efd7672b356f48498dbb3"
+    },
+    {
+      "path": "Data/Skills/other.lua",
+      "sha256": "7df28949cdf4112ee7bcb9089d80b242e2d122007c1eb571ba799806a82ad6a6"
+    },
+    {
+      "path": "stat_translations/meta_gem_stat_descriptions.json",
+      "sha256": "7aae4754f9c4f2cdc23c81e70dbd45aec330bfa21a9414a70eb01f2e0118468c"
+    },
+    {
+      "path": "stat_translations/active_skill_gem_stat_descriptions.json",
+      "sha256": "3c1f7a79d510ada7dd2c2dbf6fc566abd3f9902d2cc230e40406e41c2877b44f"
+    },
+    {
+      "path": "stat_translations/skill_stat_descriptions.json",
+      "sha256": "7acaf1eb3ff0cae6c8aa86183b7474133a1258a3aa0dd3149e834cb5b3355e1f"
+    }
+  ],
+  "baselineCommands": [
+    {
+      "tag": "components",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skill-components.mjs --summary",
+      "exit": 0
+    },
+    {
+      "tag": "worklist",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skill-components.mjs --check-worklist",
+      "exit": 0
+    },
+    {
+      "tag": "skills",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skills.mjs --summary",
+      "exit": 0
+    },
+    {
+      "tag": "capabilities",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-capabilities.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "sets",
+      "command": "node --experimental-strip-types scripts/audit-poe2-spirit-source-sets.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "pinned",
+      "command": "node --experimental-strip-types scripts/audit-poe2-spirit-pinned-tables.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "runtime",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-spirit-runtime.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "minions",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-minion-reservation.mjs --summary",
+      "exit": 0
+    },
+    {
+      "tag": "completion",
+      "command": "node --experimental-strip-types scripts/check-poe2-phase33-skill-completion.mjs",
+      "exit": 1
+    },
+    {
+      "tag": "legal",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-legal-coverage.mjs --details --all-levels --quality-boundaries",
+      "exit": 0
+    },
+    {
+      "tag": "supports",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-legal-supports.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "item",
+      "command": "npm run poe2:verify-phase33-item-passive",
+      "exit": 0
+    },
+    {
+      "tag": "calc",
+      "command": "npm run test:calculations",
+      "exit": 0
+    },
+    {
+      "tag": "compare",
+      "command": "npm run poe2:compare-reference -- --output whole-build-typescript-report-phase3.4-baseline.json",
+      "exit": 0
+    },
+    {
+      "tag": "strict33",
+      "command": "npm run poe2:verify-phase33 -- --require-complete",
+      "exit": 1
+    }
+  ],
+  "baselineNotes": [
+    "PowerShell first consumed an unquoted separator. The non-strict result was excluded. The strict rerun explicitly passed --require-complete.",
+    "An isolated archive changed line endings. The hash guard rejected it. The clean baseline was rerun with original bytes."
+  ],
+  "commands": [
+    {
+      "tag": "write",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skill-components.mjs --write-worklist",
+      "exit": 0
+    },
+    {
+      "tag": "worklist",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skill-components.mjs --check-worklist",
+      "exit": 0
+    },
+    {
+      "tag": "invwrite",
+      "command": "npm run poe2:audit-phase34 -- --write",
+      "exit": 0
+    },
+    {
+      "tag": "audit",
+      "command": "npm run poe2:audit-phase34 -- --check",
+      "exit": 0
+    },
+    {
+      "tag": "components",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skill-components.mjs --summary",
+      "exit": 0
+    },
+    {
+      "tag": "skills",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skills.mjs --summary",
+      "exit": 0
+    },
+    {
+      "tag": "capabilities",
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-capabilities.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "item",
+      "command": "npm run poe2:verify-phase33-item-passive",
+      "exit": 0
+    },
+    {
+      "tag": "completion",
+      "command": "node --experimental-strip-types scripts/check-poe2-phase33-skill-completion.mjs",
+      "exit": 1
+    },
+    {
+      "tag": "supports",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-legal-supports.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "sets",
+      "command": "node --experimental-strip-types scripts/audit-poe2-spirit-source-sets.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "pinned",
+      "command": "node --experimental-strip-types scripts/audit-poe2-spirit-pinned-tables.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "runtime",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-spirit-runtime.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "minions",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-minion-reservation.mjs --summary",
+      "exit": 0
+    },
+    {
+      "tag": "consumers",
+      "command": "node --experimental-strip-types scripts/verify-poe2-phase33-consumer-workflows.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "upstream",
+      "command": "node scripts/audit-poe2-spirit-upstream-history.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "legal",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase33-legal-coverage.mjs --details --all-levels --quality-boundaries",
+      "exit": 0
+    },
+    {
+      "tag": "build",
+      "command": "pnpm --config.verify-deps-before-run=false --dir renderer build",
+      "exit": 0
+    },
+    {
+      "tag": "rtype",
+      "command": "pnpm --config.verify-deps-before-run=false --dir renderer typecheck",
+      "exit": 0
+    },
+    {
+      "tag": "type",
+      "command": "npm run typecheck",
+      "exit": 0
+    },
+    {
+      "tag": "rendererTests",
+      "command": "node --experimental-strip-types --test 'renderer/src/**/*.test.ts' 'renderer/src/**/*.test.mjs'",
+      "exit": 0
+    },
+    {
+      "tag": "app",
+      "command": "npm test",
+      "exit": 0
+    },
+    {
+      "tag": "calc",
+      "command": "npm run test:calculations",
+      "exit": 0
+    },
+    {
+      "tag": "focus",
+      "command": "node --experimental-strip-types --test --test-reporter=tap scripts/test-poe2-phase34-verifier.mjs calculation-engine/test/poe2-phase34-delivery.test.ts calculation-engine/test/poe2-gain-penetration.test.ts renderer/src/features/poe2/phase34-components.test.ts renderer/src/features/poe2/phase34-conditional-hit.test.ts",
+      "exit": 0
+    },
+    {
+      "tag": "reference",
+      "command": "npm run poe2:compare-reference -- --output=whole-build-typescript-report-phase3.4.json",
+      "exit": 0
+    },
+    {
+      "tag": "diff",
+      "command": "npm run poe2:diff-sources -- renderer/public/poe2 renderer/public/poe2",
+      "exit": 0
+    },
+    {
+      "tag": "gen",
+      "command": "node --experimental-strip-types scripts/test-poe2-phase34-generated.mjs --write",
+      "exit": 0
+    },
+    {
+      "tag": "bench",
+      "command": "npm run poe2:benchmark-phase34",
+      "exit": 0
+    },
+    {
+      "tag": "witnesswrite",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase34-witnesses.mjs --write",
+      "exit": 0
+    },
+    {
+      "tag": "witness",
+      "command": "node --experimental-strip-types scripts/report-poe2-phase34-witnesses.mjs --check",
+      "exit": 0
+    },
+    {
+      "tag": "independence",
+      "command": "npm run poe2:check-independence",
+      "exit": 0
+    },
+    {
+      "tag": "replay",
+      "command": "node --experimental-strip-types scripts/test-poe2-phase34-generated.mjs --seed=340001 --case=7976",
+      "exit": 0
+    },
+    {
+      "tag": "qa",
+      "command": "node scripts/test-poe2-phase34-encounter.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "referencecheck",
+      "command": "node scripts/report-poe2-phase34-reference.mjs --check",
+      "exit": 0
+    },
+    {
+      "tag": "gencheck",
+      "command": "node --experimental-strip-types scripts/test-poe2-phase34-generated.mjs --check",
+      "exit": 0
+    },
+    {
+      "tag": "strict33",
+      "command": "npm run poe2:verify-phase33 -- --require-complete",
+      "exit": 1
+    },
+    {
+      "tag": "strict34",
+      "command": "npm run poe2:verify-phase34 -- --require-complete",
+      "exit": 1
+    },
+    {
+      "tag": "scenariowrite",
+      "command": "npm run poe2:component-scenarios -- --write",
+      "exit": 0
+    },
+    {
+      "tag": "scenario",
+      "command": "npm run poe2:component-scenarios -- --check",
+      "exit": 0
+    },
+    {
+      "tag": "columns",
+      "command": "node --experimental-strip-types scripts/generate-poe2-component-columns.mjs --check",
+      "exit": 0
+    },
+    {
+      "tag": "scoped",
+      "command": "node --experimental-strip-types --test \"calculation-engine/test/poe2-component-*.test.ts\" \"renderer/src/features/poe2/*quality*.test.ts\" \"renderer/src/features/poe2/phase34-socket-restrictions.test.ts\" \"renderer/src/features/poe2/skills-model.test.ts\"",
+      "exit": 0
+    },
+    {
+      "tag": "scenarioQA",
+      "command": "node --experimental-strip-types scripts/test-poe2-component-scenarios.mjs",
+      "exit": 0
+    },
+    {
+      "tag": "persistentColumns",
+      "command": "node --experimental-strip-types scripts/generate-poe2-persistent-stats.mjs --check",
+      "exit": 0
+    },
+    {
+      "tag": "qualityRange",
+      "command": "node --experimental-strip-types scripts/test-poe2-component-quality.mjs",
+      "exit": 0
+    }
+  ],
+  "tests": {
+    "app": {
+      "tests": 670,
+      "pass": 670,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "calc": {
+      "tests": 526,
+      "pass": 526,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "rendererTests": {
+      "tests": 581,
+      "pass": 581,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "scoped": {
+      "tests": 247,
+      "pass": 247,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focus": {
+      "tests": 36,
+      "pass": 36,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "consumerWorkflows": {
+    "doctorApproved": 8,
+    "workflows": [
+      {
+        "workflow": "test-poe2-workspace-qa.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-build-flow.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-item-vault.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-item-cards.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-pob-workflow.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-transfer.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-phase2-roundtrip.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-import-diagnostics.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-build-intelligence.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-consumer-qa.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-phase33-scenarios-qa.mjs",
+        "passed": true
+      },
+      {
+        "workflow": "test-poe2-phase33-socketed-spirit-qa.mjs",
+        "passed": true
+      }
+    ]
+  },
+  "skill": {
+    "unresolved": 44,
+    "active": 50,
+    "profiles": 114,
+    "supports": 101,
+    "spirit": {
+      "sourceRows": 3616,
+      "gems": 49,
+      "costRows": 568,
+      "missingCostRows": 680,
+      "nonReservingRows": 2288,
+      "socketConfiguredRows": 80,
+      "sourceDispositionRows": 2288,
+      "mismatches": 0,
+      "minionCases": 2400,
+      "minionMismatches": 0,
+      "sourceSets": {
+        "no-reservation-evidence": 62,
+        "explicit-spirit": 21,
+        "socket-count-required": 2,
+        "persistent-cost-missing": 19
+      },
+      "costGems": 21,
+      "costRowsBySource": 568
+    }
+  },
+  "historical": {
+    "counts": {
+      "match": 42,
+      "mismatch": 48,
+      "unavailable": 10,
+      "not-comparable": 160
+    },
+    "unchangedComparedWithBaseline": true,
+    "mismatchesByTrust": {
+      "conditional": 35,
+      "unsupported": 13
+    }
+  },
+  "controlledDrift": {
+    "changedFuseExit": 1,
+    "unchangedCatalogExit": 0
+  },
+  "initialIntegratedAttempt": {
+    "tag": "strict33",
+    "command": "npm run poe2:verify-phase33 -- --require-complete",
+    "exit": 1,
+    "note": "Before final channel, poison and debuff work. The later strict rerun invokes this command directly again under the Phase 3.4 verifier."
+  },
+  "priorWitnessScan": {
+    "tag": "witnesswrite",
+    "command": "node --experimental-strip-types scripts/report-poe2-phase34-witnesses.mjs --write",
+    "exit": 1,
+    "reason": "First positive Dialla pairing changed from Skewer to Armour Breaker. Prior pair remeasured and extra pairing kept separately."
+  },
+  "supportAlternatives": [
+    {
+      "gemId": "Metadata/Items/Gem/SupportGemDiallasDesire",
+      "definitionId": "SupportDiallasDesirePlayer",
+      "statSetId": "SupportDiallasDesirePlayer",
+      "level": 1,
+      "quality": 0,
+      "activeGemId": "Metadata/Items/Gems/SkillGemArmourBreaker",
+      "activeDefinitionId": "armour_breaker",
+      "metric": "offence.dps",
+      "before": 2.1919712525667348,
+      "value": 2.4659676591375765,
+      "scenario": {
+        "distanceMeters": 2,
+        "supportCombat": {}
+      }
+    }
+  ],
+  "rechecks": [
+    "A previous integrated pass observed an item card before its vault transition finished. The isolated capture now waits for the target region.",
+    "The subsequent run became obsolete during the Armour Breaker changes and was stopped. The new strict run includes all affected suites.",
+    "The new browser fixture initially lacked an implicit modifier array. It now uses the saved item shape and passes validateBuild."
+  ],
+  "focused": 36,
+  "benchmarkDigest": "b4a739b92330fa31877c073365a34d60e7fc670a241f7e06aab4e7b80992be06",
+  "generated": 11600,
+  "numericComparisons": 250,
+  "integratedEvidence": "phase34-verification.json",
+  "extendedWitnessResults": {
+    "before": [
+      57,
+      64,
+      4795
+    ],
+    "after": [
+      57,
+      64,
+      4875
+    ],
+    "gained": [],
+    "lost": []
+  },
+  "extendedHitResults": {
+    "before": [
+      73,
+      89,
+      6820
+    ],
+    "after": [
+      74,
+      91,
+      7137
+    ],
+    "gained": [
+      "Metadata/Items/Gem/SkillGemSiegeCascade"
+    ],
+    "lost": []
+  },
+  "qualityRange": {
+    "occurrences": 28721,
+    "qualityMin": 1,
+    "qualityMax": 20,
+    "checked": 574420,
+    "operations": 179
+  },
+  "coverage": {
+    "baseline": 2476,
+    "ownerTarget": 100,
+    "startingGroups": 2329,
+    "startingOccurrences": 102762,
+    "levels": 48587,
+    "sourceLines": 203338,
+    "scenarioGroups": 2279,
+    "scenarioOccurrences": 100484,
+    "conditionalLevelGroups": 3,
+    "displayOnlyGroups": 3,
+    "openGroups": 44,
+    "openOccurrences": 1315,
+    "deliveryGroups": 167,
+    "additionalOffChecks": 19440,
+    "zeroQualityDisabled": 52441,
+    "quality1Runs": 28721,
+    "quality10Runs": 28721,
+    "zeroResultSamples": 17,
+    "quality10Unavailable": 0,
+    "operationPairs": 904,
+    "domains": 14,
+    "compactWorklist": 211,
+    "requiredReservationModifiers": 6,
+    "deliveryOnly": 167,
+    "report": "phase34-component-scenarios.json",
+    "remainingCases": "PHASE34-REMAINING.md"
+  },
+  "qualityAndSourceEvidence": {
+    "columns": {
+      "links": 1973,
+      "columns": 5510,
+      "terms": 171620,
+      "qualityTerms": 1354,
+      "staticInLevel": 1920,
+      "named": 410,
+      "tables": 1913,
+      "levels": 48587
+    },
+    "persistent": {
+      "sets": 18,
+      "levels": 720,
+      "ongoingLevels": 80,
+      "armourBreakLevels": 120
+    },
+    "keywords": {
+      "file": "data-sources/poe2/theory/raw/keywords.json",
+      "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+      "sha256": "e1a31deb06ea8af13e2fcfcff0cb31c98271f889c05541edd37796220f1fcd05"
+    }
+  },
+  "notes": [
+    "Commands use the application directory. Quote the npm argument separator as a separate argument in PowerShell. Browser checks use isolated Edge profiles with a local Playwright module.",
+    "The upstream history check is retained from the initial pass. Further investigation of the 17 original Spirit grants was parked by the owner.",
+    "The witness check is the extended active and support profiles subprocess recorded by the strict Phase 3.4 verifier. The verifier also repeats the strict Phase 3.3 command.",
+    "The test suite counts overlap. See the strict report for the independent pass condition of every child. An exit of 1 on strict completion is a real remaining failure.",
+    "The source and scenario counts do not establish automatic whole-skill or upgrade scoring. The benchmark observations live in phase34-benchmarks.json."
+  ],
+  "continuationRechecks": [
+    {
+      "tags": [
+        "rendererTests",
+        "scenarioQA"
+      ],
+      "reason": "The sandboxed browser could not launch Edge. The full workflows were repeated with isolated browser profiles. The preview fixture now selects exact gem kinds and a child without its own tab."
+    },
+    {
+      "tags": [
+        "scenariowrite",
+        "scenario"
+      ],
+      "reason": "The all-level check rejected a mixed Power Siphon disposition. The expected charge chance now caps at one extra Charge and the low-level partial chance has explicit tests."
+    },
+    {
+      "tags": [
+        "calc",
+        "app",
+        "scoped",
+        "focus"
+      ],
+      "reason": "The Demon Magus synthetic test had used the quality coefficient as its static value. The revised fixture checks -50 and rejects the unscaled -500. The source-diff fixture now reads the changes array. All affected suites passed on rerun."
+    },
+    {
+      "tags": [
+        "focus",
+        "scenario"
+      ],
+      "reason": "Added an explicit negative control for unverified zero results and repeated both checks."
+    }
+  ],
+  "strictFailures": {
+    "unresolvedFamilies": 44,
+    "originalMissingSpirit": 680,
+    "unlinkedLegacyOperations": 205,
+    "additionalSourcesAwaitingEvidence": 6644,
+    "supportChildren": 137,
+    "additionalSpiritEvidence": 3881
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-22",
+  "baseline": "3fc236c20e8d6b84159d1c2dfa70fc797f7cf8d6",
+  "workload": "Same script and 16 Warrior candidates, level 1-16, passive class root, Heavy Swing and Armour Breaker. Warm-up is excluded. Heap change in bytes includes garbage collection. Benchmarks ran during other independent validation tasks.",
+  "before": {
+    "node": "v24.24.0",
+    "platform": "win32",
+    "samples": [
+      {
+        "name": "cold catalog load",
+        "count": 3,
+        "warmup": 0,
+        "size": 1,
+        "medianMs": 330.9623,
+        "p95Ms": 350.8414,
+        "perSecond": 2.99,
+        "heapDelta": 234887056
+      },
+      {
+        "name": "first legality registry",
+        "count": 1,
+        "warmup": 0,
+        "size": 1,
+        "medianMs": 11.0278,
+        "p95Ms": 11.0278,
+        "perSecond": 90.68,
+        "heapDelta": 10831576
+      },
+      {
+        "name": "warm legality registry",
+        "count": 40,
+        "warmup": 5,
+        "size": 1,
+        "medianMs": 9.9575,
+        "p95Ms": 13.332,
+        "perSecond": 99.89,
+        "heapDelta": 24777376
+      },
+      {
+        "name": "first build",
+        "count": 1,
+        "warmup": 0,
+        "size": 1,
+        "medianMs": 58.3437,
+        "p95Ms": 58.3437,
+        "perSecond": 17.14,
+        "heapDelta": -35997248
+      },
+      {
+        "name": "repeated build",
+        "count": 100,
+        "warmup": 10,
+        "size": 1,
+        "medianMs": 20.215,
+        "p95Ms": 26.0686,
+        "perSecond": 48.25,
+        "heapDelta": 36476848
+      },
+      {
+        "name": "changed level",
+        "count": 100,
+        "warmup": 10,
+        "size": 1,
+        "medianMs": 22.7862,
+        "p95Ms": 42.1924,
+        "perSecond": 39,
+        "heapDelta": 40146600
+      },
+      {
+        "name": "legal candidates",
+        "count": 12,
+        "warmup": 2,
+        "size": 16,
+        "medianMs": 312.0547,
+        "p95Ms": 325.0904,
+        "perSecond": 51.79,
+        "heapDelta": 25583256
+      }
+    ],
+    "compared": [
+      "quality",
+      "supports",
+      "passives",
+      "weapon set",
+      "equipment",
+      "encounter",
+      "changed source version and missing gem",
+      "restored catalog"
+    ],
+    "maxRSSKiB": 942588,
+    "digest": "4d59699fcd43747c20c183527866ff4b535a652a20d0b71d083d2a6844d01560"
+  },
+  "after": {
+    "node": "v24.24.0",
+    "platform": "win32",
+    "samples": [
+      {
+        "name": "cold catalog load",
+        "count": 3,
+        "warmup": 0,
+        "size": 1,
+        "medianMs": 256.6873,
+        "p95Ms": 278.6955,
+        "perSecond": 3.8,
+        "heapDelta": 234445288
+      },
+      {
+        "name": "first legality registry",
+        "count": 1,
+        "warmup": 0,
+        "size": 1,
+        "medianMs": 0.1021,
+        "p95Ms": 0.1021,
+        "perSecond": 9794.32,
+        "heapDelta": 5152
+      },
+      {
+        "name": "warm legality registry",
+        "count": 40,
+        "warmup": 5,
+        "size": 1,
+        "medianMs": 0.0018,
+        "p95Ms": 0.0042,
+        "perSecond": 501253.13,
+        "heapDelta": 95600
+      },
+      {
+        "name": "first build",
+        "count": 1,
+        "warmup": 0,
+        "size": 1,
+        "medianMs": 30.9588,
+        "p95Ms": 30.9588,
+        "perSecond": 32.3,
+        "heapDelta": 5511192
+      },
+      {
+        "name": "repeated build",
+        "count": 100,
+        "warmup": 10,
+        "size": 1,
+        "medianMs": 2.0093,
+        "p95Ms": 2.5875,
+        "perSecond": 470.94,
+        "heapDelta": 7090960
+      },
+      {
+        "name": "changed level",
+        "count": 100,
+        "warmup": 10,
+        "size": 1,
+        "medianMs": 2.1633,
+        "p95Ms": 2.9974,
+        "perSecond": 437.78,
+        "heapDelta": -41649160
+      },
+      {
+        "name": "legal candidates",
+        "count": 12,
+        "warmup": 2,
+        "size": 16,
+        "medianMs": 31.478,
+        "p95Ms": 36.2634,
+        "perSecond": 504.57,
+        "heapDelta": -55756536
+      }
+    ],
+    "compared": [
+      "quality",
+      "supports",
+      "passives",
+      "weapon set",
+      "equipment",
+      "encounter",
+      "changed source version and missing gem",
+      "restored catalog"
+    ],
+    "maxRSSKiB": 781116,
+    "digest": "4d59699fcd43747c20c183527866ff4b535a652a20d0b71d083d2a6844d01560",
+    "fullDigest": "b4a739b92330fa31877c073365a34d60e7fc670a241f7e06aab4e7b80992be06"
+  },
+  "compatibility": "The digest includes every pre-existing field and diagnostic. The additional armourBreak and componentSelections inputs have no baseline counterparts. The full digest and all fresh-catalog equality assertions include them."
+}

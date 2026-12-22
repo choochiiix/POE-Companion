@@ -133,7 +133,10 @@ function passiveLegality(build: Build, data: Poe2CalculationData, result: Poe2Ca
     weaponSetPointBudgets: setBudgets as TreeSnapshot['weaponSetPointBudgets'],
     ...(provenance === 'verified' ? { pointBudgetProvenance: 'verified' as const } : {}),
   };
-  const errors = validateTreeSnapshot(snapshot, indexTree(tree, className), startIds,
+  // Connectivity walks only roots and selected nodes. Rebuild that induced
+  // graph each time so class overrides and edits never reuse an old snapshot.
+  const ids = new Set([...startIds, ...allocatedNodeIds, ...Object.keys(snapshot.nodeWeaponSets)]);
+  const errors = validateTreeSnapshot(snapshot, indexTree(tree, className, ids), startIds,
     classRow.treeIndex, ascendancyId(tree, className, ascendancy));
   if (errors.length) return 'illegal';
   // Allocation legality is established by the tree and budgets above. Effect

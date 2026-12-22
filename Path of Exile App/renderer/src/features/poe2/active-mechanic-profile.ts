@@ -7,12 +7,13 @@ import { reviewedFrostDartsHits } from './phase33-frost-darts-scenario.ts';
 import { reviewedHexblastHit } from './phase33-hexblast-scenario.ts';
 import { reviewedSingleSpikeBoneCage } from './phase33-bone-cage-scenario.ts';
 import type { Poe2CalculationInput } from '../../../../calculation-engine/poe2/index.ts';
-import { defaultProjectileAttack, independentAttackHitEffects, isDefaultMeleeStrike, isDirectAttackWave, isDirectProjectileAttack, isPrimaryArrowWithSecondaryTargets, isPrimaryConditionalStrike, selectedIntrinsicPhysicalConversion } from './attack-profile.ts';
+import { defaultProjectileAttack, independentAttackHitEffects, isDefaultMeleeStrike, isDirectAttackWave, isDirectProjectileAttack, isPrimaryArrowWithSecondaryTargets, isPrimaryConditionalStrike, selectedPhysicalConversions } from './attack-profile.ts';
 import { additiveSpellCastTimeSeconds, directChainingSpell, reviewedSpellDelivery, spellSecondaryEffect, spellSeparateEffectFlag } from './spell-delivery-profile.ts';
 import { isHitNeutralDescription, isHitOnlyActiveEffect, isNonHitActiveEffect, withoutPairedActiveDisplayIds } from './non-hit-active-effects.ts';
 import { selectedSupplementaryAttackSpeed } from './selected-attack-speed.ts';
 import { arcInfusionMoreDamage, reviewedBaseFireballExplosion, reviewedReapSweep, reviewedUninfusedArc, reviewedBoneBlastRune } from './phase33-spell-rules.ts';
 import { activeHitPrerequisite } from './phase33-active-prerequisites.ts';
+import { readHitTerm } from '../../../../calculation-engine/poe2/conditional-hit.ts';
 import type { Phase33EvaluationContext } from './support-combat-context.ts';
 import { reviewedMeleeImpact, reviewedSeparateMeleeImpact, reviewedLeapSlam, reviewedCullingStrike,
   reviewedComboOpening, reviewedChayulaStrike, reviewedTriggeredStrike, reviewedRepeatedStrike } from './phase33-melee-rules.ts';
@@ -100,7 +101,7 @@ export function skillMechanicProfile(
     ...(Array.isArray(levelRow.statLines) ? levelRow.statLines : [])];
   const supplementaryAttackSpeed = kind === 'attack' && statSet
     ? selectedSupplementaryAttackSpeed(statSet, levelRow) : undefined;
-  const intrinsicConversion = kind === 'attack' && selectedIntrinsicPhysicalConversion(lines);
+  const conversions = kind === 'attack' ? selectedPhysicalConversions(lines) : undefined;
   const additiveCastTime = kind === 'spell' && statSet ? additiveSpellCastTimeSeconds(statSet, levelRow) : undefined;
   const sourceIds = lines.flatMap(value => {
     const ids = record(value)?.sourceIds;
@@ -293,7 +294,12 @@ export function skillMechanicProfile(
   const separateSpellFlags = kind === 'spell' ? types.filter(type => spellSeparateEffectFlag(type) &&
     !(singleBoneBlast && type === 'CreatesGroundRune') && !(groundImpact && type === 'CreatesGroundEffect')) : [];
   if (separateSpellFlags.length) dpsReasons.push('Separate spell effects or delivery are unresolved for ' + separateSpellFlags.join(', ') + '.');
+  const crossbowRainHit = kind === 'attack' && singleWeapon === true &&
+    ['CrossbowSkill','RangedAttack','Rain','Area','Sustained'].every(t => types.includes(t)) &&
+    Array.isArray(statSet?.staticLines) && statSet.staticLines.some(line => readHitTerm(line, 'static'));
+  if (crossbowRainHit) dpsReasons.push('Crossbow reload, bolt overlaps and impact timing are unresolved.');
   const unknownTypes = types.filter(t => !knownTypes.has(t) && !separateSpellFlags.includes(t) &&
+    !(crossbowRainHit && ['CrossbowSkill','Rain','Sustained','MirageArcherCanUse'].includes(t)) &&
     !(disengage && ['Movement','Jumping','SkillConsumesParried'].includes(t)) &&
     !(grenade && ['Grenade','DetonatesAfterTime','MirageArcherCanUse','Detonator'].includes(t)) &&
     !(unsealedSalvo && ['HasSeals','GroundTargetedProjectile','ProjectileNoCollision','CannotChain',
@@ -363,6 +369,8 @@ export function skillMechanicProfile(
     // Translation-only quality display IDs accompany some radius/duration
     // lines. They carry no damage operation of their own.
     const effectIds = withoutPairedActiveDisplayIds(ids);
+    if (Array.isArray(statSet?.staticLines) && statSet.staticLines.includes(value) &&
+        readHitTerm(line, 'static')) continue;
     if (ids.length === 1 && reviewedConditionalStrike(ids[0])) continue;
     if (spark && ids.length === 1 && ['base_skill_effect_duration','base_number_of_projectiles',
       'spark_min_time_between_target_clearing_ms'].includes(ids[0]!)) continue;
@@ -407,8 +415,8 @@ export function skillMechanicProfile(
       const minimum = effectIds.find(id => /^off_hand_(?:minimum_added_physical_damage_per_\d+_shield_(?:armour|evasion|armour_and_evasion_rating)|weapon_minimum_physical_damage)$/.test(id));
       if (minimum && effectIds.includes(minimum.replace('minimum', 'maximum'))) continue;
     }
-    if (intrinsicConversion && ids.length === 1 &&
-        ids[0] === `active_skill_base_physical_damage_%_to_convert_to_${intrinsicConversion.destination}`) continue;
+    if (ids.length === 1 && conversions?.some(part =>
+        ids[0] === `active_skill_base_physical_damage_%_to_convert_to_${part.destination}`)) continue;
     if (kind === 'spell' && ids.length === 1 && ids[0] === 'base_spell_cast_time_ms' && additiveCastTime !== undefined) continue;
     if (defaultStrike && ids.length === 1 && ids[0] === 'melee_range_+') continue;
     if (directAttack && ids.length === 1 && ['active_skill_attack_speed_+%_final_while_dual_wielding',

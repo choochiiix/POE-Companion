@@ -1,5 +1,9 @@
 # Phase 3.3 final review
 
+## December 22, 2026 · Strict recheck
+
+At `3fc236c2`, the measured starting count was 2,476. The [Phase 3.4 changes](PHASE34-FINAL-REVIEW.md) reduced it first to 2,329 and then to [44](PHASE34-REMAINING.md) while preserving the original 114 active profiles and 101 support witnesses. The 680 original missing Spirit costs remain open. The [continuation](PHASE34-CONTINUATION.md) distinguishes 2,279 standalone scenarios from build eligibility and accounts for each additional exclusion and binding. The direct strict command exited 1. The following checkpoints retain their original denominators.
+
 ## Additional quality continuation
 
 Phase 3.3 remains open. The shared quality resolver now recognizes the pinned

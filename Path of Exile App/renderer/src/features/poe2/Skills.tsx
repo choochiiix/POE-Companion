@@ -1,6 +1,7 @@
 import { resolveSelectedSkillGroup, selectedSkillGroups } from './selected-skill-group.ts';
 import { hasHexblastScenario } from './skills-model';
 import { gemCard, gemParts } from './gem-card';
+import { ComponentDetails } from './ComponentDetails';
 import { Artwork } from './Artwork';
 import { useId, useEffect, useMemo, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
@@ -30,6 +31,8 @@ function GemCardView({ selectedGem, level, quality, editing, gems, selectedSuppo
   const parts = useMemo(() => gemParts(selectedGem), [selectedGem]);
   const part = parts[current];
   const card = gemCard(selectedGem, level, quality, part);
+  const definition = part?.skill ?? selectedGem.skillDefinitions.find(d => d.primary) ?? selectedGem.skillDefinitions[0];
+  const selectedSet = part?.set ?? definition?.statSets[0];
   return (
     <article className="gem-card">
       <div className="poe2-skill-detail-title"><GemIcon gem={selectedGem}/>
@@ -68,6 +71,10 @@ function GemCardView({ selectedGem, level, quality, editing, gems, selectedSuppo
         {card.qualityEffects.length ? card.qualityEffects.map(text => <p key={text}>{text}</p>) : <p>Quality text unavailable</p>}
       </div>}
       </div>
+      {selectedSet && definition && <ComponentDetails gem={selectedGem} preview selection={{
+        gemId: selectedGem.id, definitionId: definition.id, setId: selectedSet.id,
+        level, quality, additional: false,
+      }} />}
     </article>
   );
 }

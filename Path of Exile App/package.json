@@ -24,6 +24,11 @@
     "poe2:verify-phase31": "node --experimental-strip-types scripts/verify-poe2-phase31-corpus.mjs",
     "poe2:verify-phase33-item-passive": "node --experimental-strip-types scripts/verify-poe2-phase33-item-passive.mjs",
     "poe2:verify-phase33": "node --experimental-strip-types scripts/verify-poe2-phase33.mjs",
+    "poe2:audit-phase34": "node --experimental-strip-types scripts/audit-poe2-phase34.mjs",
+    "poe2:component-scenarios": "node --experimental-strip-types scripts/report-poe2-phase34-component-scenarios.mjs",
+    "poe2:benchmark-phase34": "node --experimental-strip-types scripts/benchmark-poe2-phase34.mjs",
+    "poe2:diff-sources": "node --experimental-strip-types scripts/diff-poe2-sources.mjs",
+    "poe2:verify-phase34": "node --experimental-strip-types scripts/verify-poe2-phase34.mjs",
     "poe2:verify-phase32": "node --experimental-strip-types scripts/verify-poe2-phase32.mjs",
     "poe2:check-independence": "node --experimental-strip-types scripts/test-poe2-independence.mjs",
     "typecheck": "tsc --project crafting-engine/tsconfig.json && tsc --project crafting-data/tsconfig.json && tsc --project calculation-engine/tsconfig.json"

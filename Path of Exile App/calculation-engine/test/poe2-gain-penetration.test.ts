@@ -41,3 +41,21 @@ test('gain reads the remaining source after intrinsic physical conversion', () =
   assert.equal(result.offence!.damage.fire.min, 100);
   assert.equal(result.offence!.damage.cold.min, 40);
 });
+
+test('simultaneous intrinsic splits draw on one physical range before nonrecursive gain', () => {
+  const fire = { destination: 'fire' as const, percent: 25 };
+  const cold = { destination: 'cold' as const, percent: 50 };
+  for (const parts of [[fire, cold], [cold, fire]]) {
+    const result = calculatePoe2({ ...input, skill: { ...input.skill, kind: 'attack',
+      damage: { physical: { min: 80, max: 120 } }, intrinsicPhysicalSplits: parts },
+      sources: [{ id: 'gain', kind: 'skill', modifiers: [
+        { id: 'gain1', stat: 'damageGainAs', kind: 'BASE', value: 50, gainAs: { from: 'physical', to: 'fire' } },
+        { id: 'gain2', stat: 'damageGainAs', kind: 'BASE', value: 50, gainAs: { from: 'fire', to: 'cold' } },
+      ] }] });
+    const { physical, fire: f, cold: c } = result.offence!.damage;
+    assert.deepEqual([physical.min, physical.max, f.min, f.max, c.min, c.max], [20,30,30,45,50,75]);
+  }
+  for (const parts of [[fire,fire], [fire], ...[-1,76,NaN,Infinity].map(percent => [fire,{ ...cold, percent }])])
+    assert.throws(() => calculatePoe2({ ...input, skill: { ...input.skill, kind: 'attack',
+      intrinsicPhysicalSplits: parts } }), /intrinsic physical conversion/);
+});

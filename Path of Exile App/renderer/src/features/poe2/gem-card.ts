@@ -1,6 +1,19 @@
 import type { SkillGem, SkillStatLine } from './skills-types.ts';
 
-function qualityText(line: SkillStatLine, quality: number, maximum: number) {
+const displayScales = new Map<string, readonly [number, number]>([
+  ['divide_by_ten_1dp_if_required', [10, 1]],
+  ['divide_by_one_hundred_2dp_if_required', [100, 2]],
+  ['milliseconds_to_seconds_2dp_if_required', [1000, 2]],
+  ['milliseconds_to_seconds_1dp', [1000, 1]],
+  ['milliseconds_to_seconds', [1000, 3]],
+  ['per_minute_to_per_second_2dp_if_required', [60, 2]],
+  ['per_minute_to_per_second', [60, 3]],
+  ['negate', [-1, 0]],
+]);
+
+/** Only transform the displayed value. Formulae use the original stat units. */
+export function qualityText(line: SkillStatLine, quality: number, maximum?: number,
+  fixed?: Readonly<Record<string, number | undefined>>) {
   const trinity = 'trinity_skill_speed_+%_while_all_resonance_is_at_least_250_to_grant';
   const text = line.text || (line.valuesById?.[trinity] != null
     ? '{' + trinity + '}% increased Skill Speed at 250 or more total Affinity' : '');
@@ -8,12 +21,17 @@ function qualityText(line: SkillStatLine, quality: number, maximum: number) {
   const rendered = text.replace(/\{([^}]+)\}/g, (_, expression: string) => {
     const [key, transform] = expression.split('/');
     const rate = line.valuesById?.[key];
-    if (rate == null || (transform && transform !== 'divide_by_ten_1dp_if_required')) {
+    const scale = transform ? displayScales.get(transform) : [1, 0];
+    const companion = fixed?.[key];
+    if (rate == null && scale && companion !== undefined && Number.isSafeInteger(companion)) {
+      return String(Number((companion / scale[0]).toFixed(scale[1])));
+    }
+    if (rate == null || !Number.isSafeInteger(rate) || !scale || !Number.isSafeInteger(quality) || quality < 0) {
       valid = false;
       return '';
     }
-    const value = (q: number) => Math.trunc(rate * q / 1000) / (transform ? 10 : 1);
-    return String(value(quality)) + ' (0–' + value(maximum) + ')';
+    const value = (q: number) => Number((Math.trunc(rate * q / 1000) / scale[0]).toFixed(scale[1]));
+    return String(value(quality)) + (maximum === undefined ? '' : ' (0–' + value(maximum) + ')');
   });
   return valid ? rendered : '';
 }

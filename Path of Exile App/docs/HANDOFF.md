@@ -1,6 +1,16 @@
 # Current handoff
 
-## Current Phase 3.3 status — PR #8
+## December 22, 2026 · Phase 3.4 in progress
+
+Start with the [review](../calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) and [reproduction commands](../calculation-engine/poe2/validation/README.md). The [documented target](../calculation-engine/poe2/validation/PHASE34-CONTINUATION.md) was at most 100 unresolved source groups. The strict count fell from 2,329 to **44**. The [remaining list](../calculation-engine/poe2/validation/PHASE34-REMAINING.md) includes 23 hit cases without sustained DPS, 15 unusual or conflicting mechanics and six parked reservation modifiers. The 680 missing original Spirit costs use a separate count. The expanded audit separates additional active, support and parent relationships. The previous 50 active and 101 support identities remain present. Siege Cascade adds hit coverage only. Keep Phase 4 closed.
+
+Skills and Character → Calculations load the scenario tables on demand. The 2,279 numerical groups accept explicit inputs and confirmed conditions. A working scenario alone gives no automatic build benefit. Retain source identities, level joins, quality rounding, zero-socket checks and unknown costs when extending the scope. Recheck the generated columns, worklist, scenario report and inventory before running the strict commands.
+
+The calculation adapter uses selected-component terms, per-group reservation inputs and a fresh allocated passive graph. Check the selected variant and effective gem quality together when changing the Gemling path. Summon damage and trigger cooldowns are still unresolved. Never turn a count or an Energy threshold into a whole-skill damage estimate. The owner has deferred further Spirit research so independent mechanics can proceed.
+
+Armour Breaker quality now changes the post-hit break separately from initial hit damage. The [extended eligibility sweep](../calculation-engine/poe2/validation/phase34-witnesses.json) gained 317 hit and 80 DPS profiles. The support scan remeasures Skewer with Dialla’s Desire even though Armour Breaker now qualifies earlier in the search. Check the additional pairing separately from the 101 retained representatives.
+
+## Earlier Phase 3.3 status — PR #8
 
 PR #7 is merged into main at `e0eda95`. PR #8 at `f434417` records 50 legal active DPS gems and 101 legal support identities. Both coverage targets are met. The remaining gate is `skill-support-spirit-coverage`, with 2,483 unresolved source-family groups and 680 missing Spirit cost rows across 17 grant identities. Four other gates pass in the measured matrix. The strict verifier exits 1; Phase 4 remains planned.
 

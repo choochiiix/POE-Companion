@@ -1,5 +1,13 @@
 # Phase 3.3 Spirit source evidence
 
+## December 22, 2026 · Minimum observations
+
+Use the [grant table](../calculation-engine/poe2/validation/PHASE34-INVENTORY.md) for all original IDs and owners, including the five choices of Bannerlord. For each grant, identify the exact game build, owner, active weapon set, grant level, stat set, unmodified capacity and free Spirit. Activate only that grant with no supports. Record free Spirit before activation, after activation and after deactivation. Repeat at another maximum capacity. This first observation can distinguish a nonzero fixed cost from a proportional cost at that level.
+
+For triggered and socketed skills, compare zero sockets with one legal child, then change the child while keeping the owner fixed. For a granted companion or spectre, record its selected identity, count, first-free limit and independent cost before varying count. For a banner, record both the passive choice and placed state. Compare two weapon sets. Repeat with one known efficiency or resource substitution support and record Life and Mana too. Record each applicable level or provide a version-matched source proving constancy. A single observation cannot establish all 40 rows. No game observation was available during this run.
+
+Raging Spirits and Spirits of Solerai both have explicit 30 Spirit bases. Their duration and population stats describe summons. They no longer cause a reservation diagnostic based solely on their names. The extra audit still reports 400 rows needing selected entity or population context. Its 33 support-base probes establish field values only. They do not establish independent activation.
+
 ## Scope
 
 The source inventory contains 49 Spirit gems and 104 definition/stat-set rows, including secondary and support definitions. There are 21 explicit-cost sets covering 568 level rows, two socket-dependent sets and 19 persistent sets without numeric costs. The remaining 62 sets have no reservation evidence under this screening rule. Absence of evidence does not establish a zero reservation.

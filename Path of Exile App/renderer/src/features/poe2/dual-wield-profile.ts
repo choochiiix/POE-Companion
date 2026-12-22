@@ -33,8 +33,14 @@ export function selectedDualWieldDamageMore(selected: Row, level: Row): number |
   const ids = line.sourceIds;
   if (!Array.isArray(ids) || ids.length !== 2 || !ids.includes(display) || !ids.includes(damage)) return undefined;
   const values = row(line.valuesById);
-  const value = finite(values?.[damage] ?? values?.[ids.join('\n')]);
-  return value !== undefined && value >= -100 ? value : undefined;
+  const value = finite(values?.[damage]);
+  const displayValue = finite(values?.[display]);
+  const compoundKey = ids.join('\n');
+  const hasCompoundValue = !!values && Object.prototype.hasOwnProperty.call(values, compoundKey);
+  const compoundValue = finite(values?.[compoundKey]);
+  if (value === undefined || value < -100 || displayValue !== 1 ||
+      (hasCompoundValue && (compoundValue === undefined || compoundValue !== value))) return undefined;
+  return value;
 }
 
 /** Resolve a conservative subset of two-weapon melee attacks. The caller
@@ -48,6 +54,9 @@ export function selectedDualWieldProfile(
 ): NonNullable<Poe2SkillInput['dualWield']> | undefined {
   const types = Array.isArray(definition.types) ? definition.types : [];
   const separateCases: Record<string, { set: string; other: string; itemClass: string; flags: string[]; ids: string[] }> = {
+    Skewer: { set: 'SkewerPlayer', other: 'SkewerPlayer', itemClass: 'One Hand Sword',
+      flags: ['Attack','Hit','Travel','Melee','CannotSpiritStrike','Strike','Physical'],
+      ids: ['apply_weakness_for_%_of_max_health_on_hit','skill_specific_stat_description_mode'] },
     boneshatter: { set: 'BoneshatterPlayer', other: 'BoneshatterShockwavePlayer', itemClass: 'One Hand Mace',
       flags: ['Attack','Hit','Strike','Melee','Area','Totemable','GeneratesCharges'],
       ids: ['cannot_heavy_stun', ...['normal_and_magic_monsters','rare_monsters','unique_monsters']
@@ -67,7 +76,8 @@ export function selectedDualWieldProfile(
   };
   const separate = typeof definition.id === 'string' ? separateCases[definition.id] : undefined;
   const isSeparate = !!separate && selected.id === separate.set &&
-    Array.isArray(definition.statSets) && definition.statSets.length === 2 &&
+    Array.isArray(definition.statSets) &&
+    definition.statSets.length === (separate.set === separate.other ? 1 : 2) &&
     definition.statSets.filter(set => row(set)?.id === separate.set).length === 1 &&
     definition.statSets.filter(set => row(set)?.id === separate.other).length === 1 &&
     main.itemClass === separate.itemClass && off.itemClass === separate.itemClass &&

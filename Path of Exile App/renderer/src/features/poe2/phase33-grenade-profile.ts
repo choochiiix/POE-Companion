@@ -1,6 +1,8 @@
 type Row = Record<string, unknown>;
 
 import { effectivePoe2CooldownSeconds } from '../../../../calculation-engine/poe2/cooldown.ts';
+import { cooldownQuality as grenadeCooldownQuality } from '../../../../calculation-engine/poe2/delivery.ts';
+export { grenadeCooldownQuality };
 
 const grenadeDefinitions = {
   flash_grenade: 'FlashGrenadePlayer',
@@ -61,13 +63,4 @@ export function singleGrenadeCooldown(
     ? grenadeCooldownQuality(statSet.qualityLines[0], context.quality) : undefined;
   if (recovery === undefined) return undefined;
   return effectivePoe2CooldownSeconds(level.cooldownMs / 1000, Number(level.storedUses), recovery);
-}
-
-export function grenadeCooldownQuality(line: Row | undefined, quality: number): number | undefined {
-  const source = 'base_cooldown_speed_+%';
-  const value = (line?.valuesById as Row | undefined)?.[source];
-  if (!Array.isArray(line?.sourceIds) || line.sourceIds.length !== 1 || line.sourceIds[0] !== source ||
-      line.text !== '{base_cooldown_speed_+%}% increased Cooldown Recovery Rate' ||
-      typeof value !== 'number' || !Number.isSafeInteger(value * quality) || value < 0) return undefined;
-  return Math.trunc(value * quality / 1000);
 }

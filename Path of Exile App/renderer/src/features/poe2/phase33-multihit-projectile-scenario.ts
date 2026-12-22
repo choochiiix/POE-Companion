@@ -1,3 +1,5 @@
+import { validatedHits } from '../../../../calculation-engine/poe2/delivery.ts';
+
 type Row = Record<string, unknown>;
 const record = (value: unknown): Row | undefined =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Row : undefined;
@@ -40,7 +42,5 @@ export function reviewedMultiHitProjectiles(
   const numeric = record(count.valuesById)?.base_number_of_projectiles;
   const textCount = typeof count.text === 'string' ? /^Fires (\d+) Projectiles$/.exec(count.text) : null;
   const base = typeof numeric === 'number' ? numeric : textCount ? Number(textCount[1]) : NaN;
-  const hits = context.projectileHits;
-  return Number.isSafeInteger(base) && base > 0 && typeof hits === 'number' &&
-    Number.isSafeInteger(hits) && hits >= 1 && hits <= base ? hits : undefined;
+  return validatedHits(context.projectileHits, base);
 }

@@ -2,10 +2,12 @@ import type {AttributeChoice, Poe2TreeData, Poe2TreeNode, TreeSnapshot, WeaponSe
 
 export type IndexedTreeNode = Poe2TreeNode & {links: Set<string>; search: string};
 
-export function indexTree(data: Poe2TreeData, className: string): Map<string, IndexedTreeNode> {
+export function indexTree(data: Poe2TreeData, className: string, ids?: ReadonlySet<string>): Map<string, IndexedTreeNode> {
   const overrides = data.classNodeOverrides[className] ?? {};
   const result = new Map<string, IndexedTreeNode>();
-  for (const source of Object.values(data.nodes)) {
+  const sources = ids ? Array.from(ids, id => data.nodes[id]) : Object.values(data.nodes);
+  for (const source of sources) {
+    if (!source || !Array.isArray(source.links)) continue;
     const node = {...source, ...(overrides[source.id] ?? {})} as Poe2TreeNode;
     result.set(node.id, {
       ...node,

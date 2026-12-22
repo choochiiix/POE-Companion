@@ -1,5 +1,9 @@
 # POE Companion
 
+The [Phase 3.4 review](calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) records the current PoE2 calculation scope. Use the [validation guide](calculation-engine/poe2/validation/README.md) to reproduce the source audit, generated builds, benchmark and strict checks. Phase 4 remains closed.
+
+In PoE2 Skills, select a gem and choose **Explore component formulas**. The same calculations appear for selected gems under Character → Calculations. Enter the requested values to inspect one effect without changing the build. The [coverage notes](calculation-engine/poe2/validation/PHASE34-CONTINUATION.md) explain what the scenarios establish and list the [44 open groups](calculation-engine/poe2/validation/PHASE34-REMAINING.md).
+
 [PoE2 Rare Editor and Item Vault](docs/POE2-ITEM-VAULT.md) covers manual designs, reusable equipment and build previews.
 
 [PoE2 crafting workshop](docs/POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
