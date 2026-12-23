@@ -147,6 +147,6 @@ export interface PoE2SkillGroup {
   fromStealth?: boolean;
   darknessSpent?: number;
   enabled?: boolean;
-  supportMetadata?: Record<string, { level?: number; quality?: number; enabled?: boolean; verified?: boolean; statSetId?: string }>;
+  supportMetadata?: Record<string, { socket?: number; level?: number; quality?: number; enabled?: boolean; verified?: boolean; statSetId?: string }>;
   [key: string]: unknown;
 }

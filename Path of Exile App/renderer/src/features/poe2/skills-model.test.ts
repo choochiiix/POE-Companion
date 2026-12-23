@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { duplicateSkillGroup, readSkillGroups, supportCompatibility, skillInfusionOptions, hasFrostboltTargetOptions, hasFrenzyChargeOption, hasFlickerStrikeChargeOption, hasProjectileHitsOption, projectileHitLimit } from './skills-model.ts';
+import { supportSockets, duplicateSkillGroup, readSkillGroups, supportCompatibility, skillInfusionOptions, hasFrostboltTargetOptions, hasFrenzyChargeOption, hasFlickerStrikeChargeOption, hasProjectileHitsOption, projectileHitLimit } from './skills-model.ts';
 import type { SkillGem } from './skills-types.ts';
 
 const active = (id: string): SkillGem => ({
@@ -303,4 +303,16 @@ test('socketed skill relationships preserve explicit emptiness and reject invali
   const copy = duplicateSkillGroup(valid, valid[0]);
   assert.deepEqual(copy[1].socketedSkillIds, ['curse']);
   assert.notEqual(copy[1].socketedSkillIds, valid[0].socketedSkillIds);
+});
+
+test('support sockets preserve sparse positions and fill legacy or conflicting links in order', () => {
+  const ids = ['a', 'b', 'c'];
+  const supports = ids.map(id => ({ ...active(id), kind: 'support' as const, gemType: 'support' as const }));
+  const [group] = readSkillGroups([{ skillId: 'fireball', supports: ids, supportMetadata: {
+    a: { socket: 4, quality: 15 }, b: { socket: 4 }, c: { socket: 6 },
+  } }], [active('fireball'), ...supports]);
+  assert.equal(group.supportMetadata?.c?.socket, undefined);
+  assert.equal(group.supportMetadata?.a.quality, 15);
+  assert.deepEqual(supportSockets(group.supports, group.supportMetadata), ['b', 'c', '', 'a', '']);
+  assert.deepEqual(supportSockets(ids, undefined), ['a', 'b', 'c', '', '']);
 });

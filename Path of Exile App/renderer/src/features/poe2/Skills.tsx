@@ -1,3 +1,4 @@
+import { SupportSockets } from './SupportSockets';
 import { resolveSelectedSkillGroup, selectedSkillGroups } from './selected-skill-group.ts';
 import { hasHexblastScenario } from './skills-model';
 import { gemCard, gemParts } from './gem-card';
@@ -11,7 +12,7 @@ import { Panel } from '@/components/ui/panel';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
 import { duplicateSkillGroup, readSkillGroups, supportAssessment, socketedSkillKind, isSocketableSpiritSkill, skillInfusionOptions, hasFrostboltOriginOption, hasFrostboltTargetOptions, hasMinionCountOption, hasFrenzyChargeOption, hasFlickerStrikeChargeOption, hasSalvoSealOption, projectileHitLimit, hasStealthProjectileOption, hasDarknessProjectileOption } from './skills-model';
-import type { SkillGem, SkillsSnapshot } from './skills-types';
+import type { SkillGem, SkillsSnapshot, PoE2SkillGroup } from './skills-types';
 import { weaponSetsFor } from './weaponSets';
 import './skills.css';
 import { ProposalPreview } from './ProposalPreview';
@@ -22,9 +23,8 @@ function GemIcon({ gem }: { gem: SkillGem }) {
   return <Artwork name={gem.name} src={gem.icon} kind={gem.kind === 'support' ? 'support' : 'skill'} />;
 }
 
-function GemCardView({ selectedGem, level, quality, editing, gems, selectedSupports }: {
-  selectedGem: SkillGem; level: number; quality: number; editing: boolean;
-  gems: SkillGem[]; selectedSupports: string[];
+function GemCardView({ selectedGem, level, quality }: {
+  selectedGem: SkillGem; level: number; quality: number;
 }) {
   const uid = useId();
   const [current, setCurrent] = useState(0);
@@ -37,12 +37,7 @@ function GemCardView({ selectedGem, level, quality, editing, gems, selectedSuppo
     <article className="gem-card">
       <div className="poe2-skill-detail-title"><GemIcon gem={selectedGem}/>
         <div><h3>{selectedGem.name}</h3><span>{card.type}</span></div>
-        {editing && <div className="gem-sockets" aria-label={selectedSupports.length + ' of 5 supports'}>
-          {Array.from({length: 5}, (_, index) => {
-            const gem = gems.find(row => row.id === selectedSupports[index]);
-            return <span key={index} title={gem?.name}>{gem && <GemIcon gem={gem} />}</span>;
-          })}
-        </div>}
+
       </div>
       {card.tags && <p className="gem-tags">{card.tags}</p>}
       {card.facts.length > 0 && <dl>{card.facts.map(([label, value]) =>
@@ -104,7 +99,6 @@ export default function Skills({ build, patch, active }: Props) {
     window.addEventListener('poe2:reveal', reveal);
     return () => window.removeEventListener('poe2:reveal', reveal);
   }, []);
-  const [supportId, setSupportId] = useState('');
   const [replacementIds, setReplacementIds] = useState<Record<string, string>>({});
   const [groups, setGroups] = useState<Array<Record<string, unknown>>>([]);
   const [preview, setPreview] = useState({ id: '', level: 1, quality: 0 });
@@ -116,6 +110,7 @@ export default function Skills({ build, patch, active }: Props) {
     fetchJson<SkillsSnapshot>('/poe2/skills/data.json').then(data => {
       if (current && data.game === 'poe2' && Array.isArray(data.gems)) {
         setCatalog(data);
+        setSelectedId(current => current || data.gems.find(gem => gem.name === 'Fireball' && gem.kind === 'active')?.id || '');
         setLoadError('');
       }
     }).catch(() => { if (current) setLoadError('The offline PoE2 skill catalog could not load. Retry the local data read.'); });
@@ -147,10 +142,11 @@ export default function Skills({ build, patch, active }: Props) {
       return `${gem.name} ${gem.id} ${gem.tags.join(' ')} ${gem.tagLabels.join(' ')} ${gem.skillDefinitions.map(def => `${def.displayName} ${def.description}`).join(' ')}`.toLocaleLowerCase().includes(term);
     });
   }, [gems, kind, query]);
-  const supportOptions = useMemo(() => gems.filter(gem => gem.gemType === 'support').map(gem => ({
+  const supportOptions = useMemo(() => selectedGem?.kind !== 'active' ? [] : gems.filter(gem => gem.gemType === 'support').map(gem => ({
     gem,
     assessment: supportAssessment(selectedGem, gem, catalog?.skillTypes ?? []),
-  })).filter(row => row.assessment.state === 'eligible' || row.assessment.state === 'recommended'), [catalog?.skillTypes, gems, selectedGem]);
+  })).filter(row => row.assessment.state === 'eligible' || row.assessment.state === 'recommended')
+    .sort((a, b) => Number(b.assessment.state === 'recommended') - Number(a.assessment.state === 'recommended')), [catalog?.skillTypes, gems, selectedGem]);
   const socketKind = selectedGroup && typeof selectedGroup.skillId === 'string'
     ? socketedSkillKind(selectedGroup.skillId) : undefined;
   const socketedIds = Array.isArray(selectedGroup?.socketedSkillIds)
@@ -174,7 +170,7 @@ export default function Skills({ build, patch, active }: Props) {
     if (typeof group.skillId === 'string') setSelectedId(group.skillId);
   }
 
-  function addGemAsGroup(gem: SkillGem, separate = false) {
+  function addGemAsGroup(gem: SkillGem, separate = false, links?: Pick<PoE2SkillGroup, 'supports' | 'supportMetadata'>) {
     if (!active || !gem.selectable || gem.kind !== 'active' || groups.length >= 100) return;
     const weaponSet = Number(build.weaponSet ?? 1);
     const matchingIndex = separate ? -1 : groups.findIndex(group => group.skillId === gem.id && group.weaponSet === weaponSet);
@@ -193,6 +189,7 @@ export default function Skills({ build, patch, active }: Props) {
       level,
       quality,
       supports: [],
+      ...links,
       selected: true,
       weaponSet,
     };
@@ -241,15 +238,10 @@ export default function Skills({ build, patch, active }: Props) {
     updateSelected({ supportMetadata: { ...all, [id]: next } });
   }
 
-  function addSupport() {
-    if (!supportId || !selectedGem || selectedSupports.includes(supportId)) return;
-    const row = supportOptions.find(option => option.gem.id === supportId);
-    if (!row || (row.assessment.state !== 'eligible' && row.assessment.state !== 'recommended')) return;
-    updateSelected({ supports: [...selectedSupports, supportId].slice(0, 5) });
-    setSupportId('');
-  }
-
   const editing = selectedGroup && selectedGroup.skillId === selectedGem?.id;
+  const weaponSet = Number(build.weaponSet ?? 1);
+  const socketGroup = editing ? selectedGroup : groups.find(group =>
+    group.weaponSet === weaponSet && group.skillId === selectedGem?.id);
   const level = editing ? Number(selectedGroup.level ?? 1) : preview.id === selectedId ? preview.level : 1;
   const quality = editing ? Number(selectedGroup.quality ?? 0) : preview.id === selectedId ? preview.quality : 0;
   function adjust(key: 'level' | 'quality', value: number) {
@@ -262,14 +254,14 @@ export default function Skills({ build, patch, active }: Props) {
 
   return <div className="poe2-skills">
     <header className="poe2-skills-header">
-      <div><h1>Skills</h1>
-        </div>
+      <h1>Skills</h1>
       {catalog && <span className="poe2-skills-count">{catalog.gemCounts.active} active · {catalog.gemCounts.spirit} spirit · {catalog.gemCounts.support} support</span>}
     </header>
     {loadError && <Panel title="Skill data unavailable"><p role="alert">{loadError}</p><Button variant="outline" onClick={() => { setCatalog(undefined); setRetry(value => value + 1); }}>Retry</Button></Panel>}
     {!catalog && !loadError && <p role="status">Loading the offline PoE2 gem catalog…</p>}
-    {catalog && <div className="poe2-skills-layout">
+    {catalog && <div className={`poe2-skills-layout${selectedGem?.kind === 'active' ? ' has-sockets' : ''}`}>
       <section className="poe2-skill-browser" aria-label="PoE2 gem catalog">
+        <header className="skill-panel-heading"><h2>Gem library</h2><span>{matching.length} gems</span></header>
         <div className="poe2-skill-filters">
           <label>Search gems<Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name, ID, tag, or skill text" /></label>
           <label>Gem type<Select aria-label="Gem type" value={kind} onChange={event => setKind(event.target.value as KindFilter)}>
@@ -285,8 +277,11 @@ export default function Skills({ build, patch, active }: Props) {
         </div>
       </section>
       {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" aria-label={`${selectedGem.name} details`}>
-        <GemCardView selectedGem={selectedGem} level={level} quality={quality} editing={!!editing}
-          gems={gems} selectedSupports={selectedSupports} />
+        <header className="skill-panel-heading">
+          <h2>{selectedGem.kind === 'active' ? 'Main skill' : 'Support gem'}</h2>
+          <span>{editing ? 'Editing' : 'Preview'} · Set {weaponSet}</span>
+        </header>
+        <GemCardView selectedGem={selectedGem} level={level} quality={quality}/>
         {selectedGem.kind === 'active' && <div className="poe2-skill-controls">
           <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))} /></label>
           {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))} /></label>}
@@ -412,6 +407,10 @@ export default function Skills({ build, patch, active }: Props) {
           </Select></label>}
           {editing && <label>Calculated part (PoB index)<Input type="number" min="1" max="100" value={Number(selectedGroup.skillPart ?? 1)} onChange={event => updateSelected({ skillPart: Math.max(1, Math.min(100, Math.trunc(Number(event.target.value)) || 1)) })} /></label>}
         </div>}
+        {selectedGem.kind === 'active' && selectedGem.selectable && <div className="poe2-skill-group-tools">
+            {!editing && <Button disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem)}>{groups.some(group => group.skillId === selectedGem.id && group.weaponSet === Number(build.weaponSet ?? 1)) ? 'Select existing group' : 'Add to this set'}</Button>}
+            <Button variant="outline" disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem, true)}>Add as new group</Button>
+          </div>}
         <details className="poe2-skill-source-details"><summary>Gem details</summary>
           <code>{selectedGem.id}</code>
           <p>Base gem values. Quality effects are shown for reference and excluded from calculated totals.</p>
@@ -423,10 +422,6 @@ export default function Skills({ build, patch, active }: Props) {
         </details>
         {!selectedGem.selectable && selectedGem.kind !== 'support' && <p className="poe2-skill-note">{selectedGem.selectabilityReason}</p>}
         {selectedGem.kind === 'active' && selectedGem.selectable && <>
-          <div className="poe2-skill-group-tools">
-            <Button variant="outline" disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem)}>{groups.some(group => group.skillId === selectedGem.id && group.weaponSet === Number(build.weaponSet ?? 1)) ? 'Select existing group' : 'Add to this set'}</Button>
-            <Button variant="ghost" disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem, true)}>Add as new group</Button>
-          </div>
           <section className="poe2-skill-groups" aria-label="Saved skill groups"><h4>Skill groups · Set {String(build.weaponSet ?? 1)}</h4>
             {groups.filter(group => group.weaponSet === Number(build.weaponSet ?? 1)).length ? groups.filter(group => group.weaponSet === Number(build.weaponSet ?? 1)).map(group => <div className={`poe2-skill-group-row${group.selected ? ' is-selected' : ''}`} key={String(group.groupId)}>
               <Button variant={group.selected ? 'secondary' : 'ghost'} onClick={() => activateGroup(group)}>{String(group.name ?? group.skillId)}</Button>
@@ -451,10 +446,8 @@ export default function Skills({ build, patch, active }: Props) {
               </label>)}
             </>}
           </div>}
-          {selectedGroup?.skillId === selectedGem.id && <div className="poe2-skill-supports"><h4>Supports · {selectedSupports.length}/5</h4>
-            <div className="poe2-skill-support-add"><Select aria-label="Eligible support gem" value={supportId} disabled={!selectedGroup} onChange={event => setSupportId(event.target.value)}>
-              <option value="">Choose an eligible support</option>{supportOptions.map(row => <option key={row.gem.id} value={row.gem.id}>{row.gem.name}{row.assessment.state === 'recommended' ? ' · recommended' : ''}</option>)}
-            </Select><Button variant="outline" disabled={!selectedGroup || !supportId || selectedSupports.length >= 5} onClick={addSupport}>Add support</Button></div>
+          {selectedGroup?.skillId === selectedGem.id && selectedSupports.length > 0 && <details className="poe2-skill-supports">
+            <summary>Support settings · {selectedSupports.length} linked</summary>
             {selectedSupports.length ? <ul>{selectedSupports.map(id => {
               const gem = gems.find(row => row.id === id);
               const assessment = gem ? supportAssessment(selectedGem, gem, catalog.skillTypes) : undefined;
@@ -469,11 +462,22 @@ export default function Skills({ build, patch, active }: Props) {
                 {selectedGroup && <><Select aria-label={`Replace ${gem?.name ?? id}`} value={replacement} onChange={event => setReplacementIds(rows => ({ ...rows, [id]: event.target.value }))}><option value="">Choose replacement</option>{supportOptions.filter(row => !selectedSupports.includes(row.gem.id)).map(row => <option key={row.gem.id} value={row.gem.id}>{row.gem.name}</option>)}</Select>{replacementGem && <ProposalPreview build={build} changes={{ poe2Skills: nextGroups }} label={`Test ${replacementGem.name} for ${gem?.name ?? id}`}/>}</>}
               </li>;
             })}</ul> : null}
-            {!supportOptions.length && <p>No confirmed matches.</p>}
-          </div>}
+          </details>}
         </>}
         {status && selectedGroup?.skillId === selectedGem.id && <p role="status" className="poe2-skills-status">{status}</p>}
       </section> : <Panel title="Select a gem" />}
+      {selectedGem?.kind === 'active' && <SupportSockets
+        key={selectedGem.id + ':' + weaponSet + ':' + String(socketGroup?.groupId ?? '')}
+        skill={selectedGem} gems={gems} options={supportOptions}
+        group={socketGroup} set={weaponSet} full={groups.length >= 100}
+        onChange={links => {
+          if (!active) return;
+          if (!socketGroup) return addGemAsGroup(selectedGem, true, links);
+          saveGroups(groups.map(group => group === socketGroup
+            ? { ...group, ...links, selected: true }
+            : group.weaponSet === weaponSet ? { ...group, selected: false } : group));
+        }}
+      />}
     </div>}
   </div>;
 }
