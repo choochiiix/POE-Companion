@@ -39,7 +39,7 @@ function weaponCategory(value: string) {
 }
 
 /** The manually used primary source grant establishes the starter gem requirement. */
-function starterGrant(source: Poe2CharacterClass, gem: SkillGem, weapon: ItemRecord) {
+export function starterGrant(source: Poe2CharacterClass, gem: SkillGem, weapon: ItemRecord) {
   if (gem.kind !== 'active' || !gem.selectable || gem.gemType !== 'active' || gem.maxLevel === 0) return undefined;
   const grants = gem.skillDefinitions.filter(definition => definition.primary && definition.manuallyCasted === true && !definition.supportRules);
   if (grants.length !== 1) return undefined;

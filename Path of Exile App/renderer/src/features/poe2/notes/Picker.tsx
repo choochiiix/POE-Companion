@@ -135,10 +135,13 @@ export function Picker({ data, notes, query, onChoose, onClose, tagsOnly }: Prop
       {rows.map((row, index) => <button type="button" key={row.key} id={listId + '-' + index}
         role="option" tabIndex={-1} data-index={index} data-kind={row.kind} aria-selected={index === current}
         className="poe2-note-picker-row" onMouseDown={event => event.preventDefault()}
-        onMouseEnter={() => setActive(index)} onClick={() => choose(row)}>
+        onMouseMove={event => {
+          // A changing result list can move under a stationary pointer as the player types.
+          if (event.movementX || event.movementY) setActive(index);
+        }} onClick={() => choose(row)}>
         <PickerArtwork row={row} sprites={sprites}/>
         <span className="poe2-note-picker-copy">
-          <span><strong>{row.title}</strong><small>{kindLabel[row.kind]}</small></span>
+          <span><strong>{row.title}</strong><small>{row.origin || kindLabel[row.kind]}</small></span>
           <span className="poe2-note-picker-description">{row.summary || row.tags.join(' · ') || 'Local reference'}</span>
         </span>
         <span className="poe2-note-picker-enter" aria-hidden="true">{index === current ? '↵' : ''}</span>

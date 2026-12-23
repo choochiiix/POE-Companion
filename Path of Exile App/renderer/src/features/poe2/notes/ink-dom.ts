@@ -50,6 +50,8 @@ export function rangeFromInk(editor: HTMLElement, range: StaticRange): InkSelect
 
 function locate(editor: HTMLElement, offset: number): { node: Node; offset: number } {
   const parts = [...editor.querySelectorAll<HTMLElement>('[data-ink-part]')];
+  const anchor = parts.find(part => part.dataset.inkAnchor !== undefined && Number(part.dataset.inkStart) === offset);
+  if (anchor?.firstChild?.nodeType === Node.TEXT_NODE) return { node: anchor.firstChild, offset: 1 };
   for (const part of parts) {
     if (part.dataset.inkRef !== undefined) continue;
     const start = Number(part.dataset.inkStart), end = Number(part.dataset.inkEnd);
@@ -78,4 +80,14 @@ export function placeInkSelection(editor: HTMLElement, selection: InkSelection) 
     dom.removeAllRanges();
     dom.addRange(range);
   }
+}
+
+export function keepInkCaretVisible(editor: HTMLElement) {
+  const selection = window.getSelection();
+  if (!selection?.rangeCount) return;
+  const rect = selection.getRangeAt(0).getBoundingClientRect();
+  if (!rect.height && !rect.width) return;
+  const bounds = editor.getBoundingClientRect();
+  if (rect.bottom > bounds.bottom - 8) editor.scrollTop += rect.bottom - bounds.bottom + 12;
+  else if (rect.top < bounds.top + 8) editor.scrollTop -= bounds.top - rect.top + 12;
 }

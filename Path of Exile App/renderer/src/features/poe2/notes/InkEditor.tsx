@@ -8,7 +8,7 @@ import { addReference } from './indexing';
 import type { LinkChoice, Note, NoteLink } from './types';
 import { atomicRange, clampSelection, deleteRange, inkParts, insertText, lineMarker, pickerAt, sameContent, validBody,
   type InkContent, type InkPicker, type InkRevision, type InkSelection } from './ink-model';
-import { placeInkSelection, rangeFromInk, readInk, selectionFromInk } from './ink-dom';
+import { keepInkCaretVisible, placeInkSelection, rangeFromInk, readInk, selectionFromInk } from './ink-dom';
 import './ink-editor.css';
 
 type Props = {
@@ -32,6 +32,7 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
   noteRef.current = note;
   const activeId = useRef(note.id);
   const editor = useRef<HTMLDivElement>(null);
+  const inkRoot = useRef<HTMLElement>(null);
   const lastSelection = useRef<InkSelection>(atEnd(note.body));
   const pendingSelection = useRef<{ content: InkContent; selection: InkSelection; focus: boolean }>(undefined);
   const composition = useRef(false);
@@ -41,6 +42,7 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
   const lastGroup = useRef<{ kind: string; time: number; caret: number }>(undefined);
   const [revision, setRevision] = useState(0);
   const [picker, setPicker] = useState<InkPicker>();
+  const [pickerAnchor, setPickerAnchor] = useState({ left: 10, top: 48, above: false });
   const manualPicker = useRef<{ start: number; tagsOnly: boolean }>(undefined);
   const [message, setMessage] = useState('');
   const [composing, setComposing] = useState(false);
@@ -156,9 +158,36 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
     if (pending.focus) {
       editor.current.focus({ preventScroll: true });
       placeInkSelection(editor.current, pending.selection);
+      keepInkCaretVisible(editor.current);
     }
   }, [content, revision]);
 
+
+  useLayoutEffect(() => {
+    if (!picker || !inkRoot.current || !editor.current) return;
+    function position() {
+      const root = inkRoot.current, area = editor.current, selection = window.getSelection();
+      if (!root || !area || !selection?.rangeCount || !area.contains(selection.focusNode)) return;
+      const caret = selection.getRangeAt(0).cloneRange();
+      caret.collapse(selectionFromInk(area)?.backward === true);
+      const rect = caret.getBoundingClientRect();
+      const rootRect = root.getBoundingClientRect();
+      if (!rect.height && !rect.width) return;
+      const width = Math.min(430, rootRect.width - 20);
+      setPickerAnchor({
+        left: Math.max(10, Math.min(rootRect.width - width - 10, rect.left - rootRect.left)),
+        top: (window.innerHeight - rect.bottom < 285 ? rect.top - 6 : rect.bottom + 6) - rootRect.top,
+        above: window.innerHeight - rect.bottom < 285,
+      });
+    }
+    position();
+    editor.current.addEventListener('scroll', position, { passive: true });
+    window.addEventListener('resize', position);
+    return () => {
+      editor.current?.removeEventListener('scroll', position);
+      window.removeEventListener('resize', position);
+    };
+  }, [picker, content, revision]);
   function edit(text: string, group?: string, selection = liveSelection()) {
     const range = atomicRange(currentNote(), selection);
     const changed = insertText(contentRef.current.body, range, text);
@@ -299,7 +328,7 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
   const keepFocus = (event: MouseEvent<HTMLButtonElement>) => event.preventDefault();
   const parts = inkParts({ ...note, ...content });
 
-  return <section className="notes-ink" aria-label="Ink rich source editor">
+  return <section className="notes-ink" ref={inkRoot} aria-label="Ink rich source editor">
     <div className="notes-ink-toolbar" role="group" aria-label="Ink editing tools">
       <Button size="sm" variant="outline" onMouseDown={keepFocus} onClick={() => openPicker(false)}><Gem aria-hidden="true" size={14}/>Reference</Button>
       <Button size="sm" variant="outline" onMouseDown={keepFocus} onClick={() => openPicker(true)}># Tag</Button>
@@ -328,7 +357,7 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
           data-ink-anchor={part.text ? undefined : ''}>{part.text || '\u200b'}</span>)}
       </span>
     </div>
-    {picker && !composing && <div className="notes-ink-picker"><Picker data={data} notes={notes} query={picker.query} tagsOnly={picker.tagsOnly}
+    {picker && !composing && <div className="notes-ink-picker" data-above={pickerAnchor.above} style={{left:pickerAnchor.left,top:pickerAnchor.top}}><Picker data={data} notes={notes} query={picker.query} tagsOnly={picker.tagsOnly}
       onChoose={choose} onClose={closePicker}/></div>}
     <footer className="notes-ink-footer"><small id={hintId}>Markdown stays in the note source. Write @ or [[ to link a reference, # for a tag.</small>
       <small>{content.body.length.toLocaleString()} characters</small></footer>

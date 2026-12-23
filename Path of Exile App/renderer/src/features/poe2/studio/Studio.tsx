@@ -18,7 +18,7 @@ import { resolveSelectedSkillGroup } from '../selected-skill-group';
 import type { SkillsSnapshot } from '../skills-types';
 import type { ItemCatalogData } from '../items-types';
 import { Artwork } from '../Artwork';
-import { describeBuild, differentDomains, newCharacter, remixBuild, starts, startOptions, type Domain } from './model';
+import { describeBuild, differentDomains, newCharacter, remixBuild, starts, starterGrant, startOptions, type Domain } from './model';
 import { useHistory } from './BuildHistory';
 import { Projection } from './Projection';
 import { ComparisonBoard } from './ComparisonBoard';
@@ -52,6 +52,7 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
   const [error, fail] = useState('');
   const options = useMemo(() => startOptions(source, data.skills.gems, data.items), [source, data]);
   const gem = gemId === undefined ? options.skills[0] : options.skills.find(row => row.id === gemId);
+  const grant = gem && options.weapon ? starterGrant(source,gem,options.weapon) : undefined;
   const suggested = [ascendancy || source.name, gem?.name].filter(Boolean).join(' · ');
   return <div className="studio-start">
     <div className="studio-start-art">
@@ -92,7 +93,9 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
           <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
         <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
       </div>
-      <p className="studio-dim">{gem ? 'Includes a level 1 gem and a normal weapon. Review requirements in Character.' : 'Start with empty equipment and skill groups.'}</p>
+      <p className="studio-dim">{grant ? <>Level 1 {gem?.name} · {options.weapon?.name}
+        {grant.definition.statSets.length > 1 && <> · Selected part: {grant.statSet.label || grant.statSet.id}</>}
+        {grant.statSet.id === 'BoneshatterShockwavePlayer' && ' · Requires a Heavy Stun.'}</> : 'Start with empty equipment and skill groups.'}</p>
       <div className="studio-create">
         <label>Build name<Input maxLength={200} placeholder={suggested} value={name} onChange={event => setName(event.target.value)}/></label>
         <Button type="submit">Create build <ArrowRight size={16}/></Button>

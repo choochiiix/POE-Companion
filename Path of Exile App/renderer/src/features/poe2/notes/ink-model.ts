@@ -13,13 +13,20 @@ export function inkParts(note: Note): InkPart[] {
   let index = 0;
   for (const span of referenceSpans(note)) {
     if (span.start < cursor || span.end <= span.start || span.end > note.body.length) continue;
-    parts.push({ key: 'text-' + index, start: cursor, end: span.start, text: note.body.slice(cursor, span.start) });
+    const text = note.body.slice(cursor, span.start);
+    parts.push({ key: 'text-' + index, start: cursor, end: span.start, text });
+    if (/[\r\n]$/.test(text)) parts.push({ key: 'line-anchor-' + index, start: span.start, end: span.start, text: '' });
     parts.push({ key: 'ref-' + index + '-' + span.link.kind + ':' + span.link.sourceId, start: span.start, end: span.end,
       text: note.body.slice(span.start, span.end), link: span.link });
     cursor = span.end;
     index++;
   }
-  parts.push({ key: 'text-' + index, start: cursor, end: note.body.length, text: note.body.slice(cursor) });
+  const tail = note.body.slice(cursor);
+  parts.push({ key: 'text-' + index, start: cursor, end: note.body.length, text: tail });
+  // Chromium can normalize a caret at a trailing newline back to the previous
+  // line's final text offset. A zero-length rendered anchor gives the new line
+  // a real editable caret location without adding a character to the note.
+  if (/[\r\n]$/.test(tail)) parts.push({ key: 'line-anchor-' + index, start: note.body.length, end: note.body.length, text: '' });
   return parts;
 }
 

@@ -51,3 +51,14 @@ test('heading and task actions modify only the selected source line', () => {
   const task = lineMarker('\nNext', { start: 0, end: 0 }, '- [ ] ');
   assert.equal(task.body, '- [ ] \nNext');
 });
+
+test('a trailing source newline receives an empty rendered caret anchor without altering raw text', () => {
+  const note = makeNote('Picked [[Alias]] #Goal \n');
+  const parts = inkParts(note);
+  assert.equal(parts.at(-1)?.text, '');
+  assert.equal(parts.at(-1)?.start, note.body.length);
+  assert.equal(parts.at(-1)?.end, note.body.length);
+  assert.equal(parts.map(part => part.text).join(''), note.body);
+  const inserted = insertText(note.body, { start: note.body.length, end: note.body.length }, '- [ ] Pick support');
+  assert.equal(inserted.body, 'Picked [[Alias]] #Goal \n- [ ] Pick support');
+});

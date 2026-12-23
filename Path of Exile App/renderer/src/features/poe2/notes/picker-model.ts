@@ -6,7 +6,7 @@ import { normalize } from '../discovery/search.ts';
 import type { Note, NoteKind, LinkChoice } from './types.ts';
 import { tagsOf } from './indexing.ts';
 
-export type PickerRow = Omit<LibraryRow, 'kind'> & { kind: NoteKind; titleKey: string; idKey: string; priority?: number };
+export type PickerRow = Omit<LibraryRow, 'kind'> & { kind: NoteKind; titleKey: string; idKey: string; priority?: number; origin?: string; gemOrder?: number };
 export type CurrencyRecord = { id: string; name: string; description?: string; icon?: string; category?: string; targetFamilies?: string[] };
 export type PickerFilter = 'all' | 'notes' | 'tags' | 'gems' | 'items' | 'passives' | 'mechanics' | 'currency' | 'builds';
 export const filters: { id: PickerFilter; title: string; kinds: NoteKind[] }[] = [
@@ -44,6 +44,23 @@ export function indexedSources(data: Sources): PickerRow[] {
   const hit = cache.get(data);
   if (hit) return hit;
   const rows = libraryRows(data, []).map(fromLibrary);
+  const gems = new Map(data.skills?.gems?.map(gem => [gem.id, gem]));
+  for (const row of rows) {
+    if (row.kind !== 'skill' && row.kind !== 'support') continue;
+    const gem = gems.get(row.sourceId);
+    if (!gem) continue;
+    const primary = gem.skillDefinitions?.find(definition => definition.primary);
+    const ordinary = gem.selectable && row.sourceId.startsWith('Metadata/Items/Gems/');
+    row.gemOrder = ordinary ? 0 : gem.selectable ? 1 : 2;
+    if (row.kind === 'skill') {
+      row.origin = !gem.selectable ? 'Granted skill' : primary?.manuallyCasted ? 'Active gem'
+        : primary?.types?.includes('Triggered') ? 'Triggered skill' : 'Skill effect';
+      if (!ordinary || !primary?.manuallyCasted) {
+        const source = primary?.id?.replaceAll('_', ' ') || row.sourceId.split('/').pop();
+        if (source) row.summary = source + ' · ' + row.summary;
+      }
+    }
+  }
   for (const term of data.theory?.terms ?? []) {
     if (!term.id || !term.name) continue;
     rows.push(makeRow({ kind: 'term', sourceId: term.id, title: term.name }, term.definition ?? '',
@@ -96,7 +113,8 @@ export function findPickerRows(rows: PickerRow[], raw: string, filter: PickerFil
     }))
     .sort((a, b) => a.score - b.score || (!query ? (a.row.priority ?? 3) - (b.row.priority ?? 3) : 0) ||
       (!query ? categoryPriority.indexOf(a.row.kind) - categoryPriority.indexOf(b.row.kind) : 0) ||
-      a.row.title.localeCompare(b.row.title) || a.row.key.localeCompare(b.row.key));
+      a.row.title.localeCompare(b.row.title) || (a.row.gemOrder ?? 0) - (b.row.gemOrder ?? 0) ||
+      a.row.key.localeCompare(b.row.key));
   const result: PickerRow[] = [];
   const counts = new Map<NoteKind, number>();
   const rawTag = raw.trim();

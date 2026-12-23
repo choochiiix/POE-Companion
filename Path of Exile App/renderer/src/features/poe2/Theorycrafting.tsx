@@ -5,7 +5,12 @@ import { SkillChooser } from './theory-lab/SkillChooser';
 import { analyzeSupports } from './theory-lab/support-analysis';
 import type { PoE2SkillGroup } from './skills-types';
 import { supportAssessment } from './skills-model';
-import { theorycraftingSkillHandoff, type SkillGroupSave } from './theorycrafting-skill-handoff';
+import type { SkillGroupSave } from './theorycrafting-skill-handoff';
+import { prepareSkill } from './advisor/setup';
+import { activeProfile } from './advisor/profile';
+import { checkLink } from './advisor/links';
+import { sendToNotes } from './notes/send';
+import { NotebookPen } from '@/components/ui/icons';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { Button } from '@/components/ui/button';
@@ -176,22 +181,22 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const version = envelopeVersion(data?.skills, data?.catalog, data?.tree, data?.theory);
 
   function useSkillInBuild(skill: SkillRecord, supportId?: string, experiment=false) {
+    const next = prepareSkill(buildGroups, skill, weaponSet);
+    if (!next) {
+      setHandoffNotice('Skill group limit reached (100).');
+      return;
+    }
     if (supportId) {
-      const row = setGroups.find(entry => entry.skillId === skill.id && entry.selected) ??
-        setGroups.find(entry => entry.skillId === skill.id);
-      const checks = skill.id === selectedSkill?.id && linkedChecks ? linkedChecks :
-        analyzeSupports(skill, supports, data?.skills?.skillTypes ?? [], row?.supports ?? [], row as PoE2SkillGroup | undefined);
-      const check = checks.find(result => result.support.id === supportId);
-      if (!check || check.state !== 'eligible' || !check.socketAvailable) {
-        setHandoffNotice(check?.reasons.join(' ') || 'The source record for this support is unavailable.');
+      const index = next.findIndex(entry => (entry.weaponSet ?? 1) === weaponSet && entry.skillId === skill.id && entry.selected);
+      const support = supports.find(row => row.id === supportId);
+      if (!support || index < 0) { setHandoffNotice('This skill or support source is unavailable.'); return; }
+      const profile = activeProfile(skill, next[index], { ...build, poe2Skills: next });
+      const check = checkLink(profile, support, supports, data?.skills?.skillTypes ?? []);
+      if (!check.next || check.state !== 'eligible') {
+        setHandoffNotice(check.reasons.join(' ') || 'This support cannot be verified in the selected group.');
         return;
       }
-    }
-    const next = theorycraftingSkillHandoff(buildGroups, skill, weaponSet, supportId);
-    if (!next) {
-      const matching = buildGroups.some(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id);
-      setHandoffNotice(matching ? 'Support link limit reached.' : 'Skill group limit reached (100).');
-      return;
+      next[index] = check.next;
     }
     setHandoffNotice('');
     if(experiment){
@@ -277,6 +282,8 @@ export default function Theorycrafting({ build, patch, active }: Props) {
               equipped={setGroups.flatMap(row => row.skillId ? [row.skillId] : [])}
               onSelect={id => { setResearchFocus(undefined); setSkillId(id); }}/>
             <Button variant="outline" onClick={() => useSkillInBuild(selectedSkill)}>Use in Skills</Button>
+            <Button variant="ghost" size="icon-sm" title="Add to Notes" aria-label="Add skill to Notes"
+              onClick={() => sendToNotes({kind:'skill',sourceId:selectedSkill.id,title:selectedSkill.name})}><NotebookPen size={16}/></Button>
           </div>
           <nav aria-label="Skill research">
             {(['Trial','Map','Supports','Sources'] as const).map(section => <Button key={section} variant="ghost"

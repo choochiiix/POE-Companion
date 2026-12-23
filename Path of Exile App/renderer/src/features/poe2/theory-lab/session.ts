@@ -1,7 +1,8 @@
 import { useLayoutEffect, useState } from 'react';
 import type { Build } from '../platform';
 import type { SkillRecord } from '../theory-data';
-import { theorycraftingSkillHandoff, type SkillGroupSave } from '../theorycrafting-skill-handoff';
+import type { SkillGroupSave } from '../theorycrafting-skill-handoff';
+import { prepareSkill } from '../advisor/setup';
 
 export type Step = { label: string; build: Build };
 type Pin = Step & { id: string };
@@ -15,7 +16,7 @@ const sessions = new Map<string, Session>();
 const limit = 12;
 function start(base: Build, skill: SkillRecord): Step {
   const set = base.weaponSet === 2 || base.weaponSet === 3 ? base.weaponSet : 1;
-  const next = theorycraftingSkillHandoff((base.poe2Skills ?? []) as SkillGroupSave[], skill, set);
+  const next = prepareSkill((base.poe2Skills ?? []) as SkillGroupSave[], skill, set);
   return { label: 'Starting setup', build: next ? { ...base, poe2Skills: next } : base };
 }
 

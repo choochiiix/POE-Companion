@@ -87,3 +87,10 @@
   .notes-ink-editor:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
   .notes-ink-editor ::selection { background: Highlight; color: HighlightText; }
 }
+
+.notes-ink {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.notes-ink-editor { min-height: 0; max-height: none; }
+.notes-ink-picker[data-above=true] { transform: translateY(-100%); }
