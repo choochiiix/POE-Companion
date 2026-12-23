@@ -154,7 +154,11 @@ function diagnose(engine: Engine, item: Item, id: string, name: string, omens: r
     return ['pending-decision', 'Complete the Vaal Siphoner kill step before using more currency.'];
   if (runeforgingIds.has(id))
     return fail(canRuneforge(engine, item, id, selection), selection ? 'unavailable' : 'invalid-selection');
-  if (id === destabiliser) return fail(coreProblem(item, selection), 'invalid-selection');
+  if (id === destabiliser) {
+    if (item.special?.hinekoraLock)
+      return ['unavailable', "Use the locked item's forecasted currency operation before destabilising a separate Soul Core."];
+    return fail(coreProblem(item, selection), 'invalid-selection');
+  }
   if (selection !== undefined && id !== choose && id !== instill && !forgemarkNames.includes(name))
     return ['invalid-selection', 'This action takes no extra selection.'];
   if (id === reveal || id === reroll)
@@ -301,10 +305,16 @@ export function previewWorkshop(engine: Engine, item: Item, key: string, armed?:
     ...(id === instill && Array.isArray(selection) ? selection : operations.has(id) ? [] : [id]),
     ...omens.map(o => currencyIdentity(o)!),
   ];
-  const risk = item?.base && Array.isArray(item.modifiers) ? riskFor(item, name, omens) : undefined;
+  const bone = bones.get(name);
+  const waystoneDesecration = !!bone && bone.endsWith('Waystone') && getWorkshopTargetKind(item) === 'waystone';
+  const risk = waystoneDesecration
+    ? 'Waystone eligibility for Desecration is unresolved in the pinned evidence. Treat this action as experimental; do not rely on it as an available game operation.'
+    : item?.base && Array.isArray(item.modifiers) ? riskFor(item, name, omens) : undefined;
   const assumption = actionAssumption(id, omens, selection);
   return { ...base, omens, costs, reason: error?.[1] ?? null, ...(error && { code: error[0] }),
-    ...(risk && { risk }), assumption };
+    ...(risk && { risk }), assumption: waystoneDesecration
+      ? 'Eligibility is disputed; the simulated choices and odds do not establish that Waystones can be Desecrated.'
+      : assumption };
 }
 
 export function workshopReason(engine: Engine, item: Item, key: string, armed?: Armed,

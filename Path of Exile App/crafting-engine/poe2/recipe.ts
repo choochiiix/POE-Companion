@@ -340,8 +340,9 @@ export function prepareRecipe(catalog: Catalog, recipe: SimulationRecipe) {
     for (const [index, step] of recipe.steps.entries()) {
       const stop = perform(session, session.engine, step, index);
       run.engine = session.engine;
-      if (stop?.kind === 'failed' && session.item.special?.chanceOutcome === 'protected-failure' &&
-          index < recipe.steps.length - 1) continue;
+      if (stop?.kind === 'failed' && index < recipe.steps.length - 1 &&
+          (session.item.special?.chanceOutcome === 'protected-failure' ||
+            (step.currency === destabiliser && stop.reason === 'The Soul Core was destroyed.'))) continue;
       if (stop) return { ...run, stop };
     }
     const reason = alignOmens(session, recipe.activeOmens ?? []);

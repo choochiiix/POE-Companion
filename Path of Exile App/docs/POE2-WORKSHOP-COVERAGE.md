@@ -7,7 +7,7 @@ The [JSON registry](POE2-WORKSHOP-COVERAGE.json) records raw identities, rules, 
 
 | Group | IDs | Paid | Verified | Simulated | Partial | Blocked | Historical |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Abyssal materials | 12 | 12 | 0 | 12 | 0 | 0 | 0 |
+| Abyssal materials | 12 | 12 | 0 | 11 | 1 | 0 | 0 |
 | Forgemarks | 17 | 17 | 0 | 0 | 17 | 0 | 0 |
 | Orbs | 27 | 27 | 2 | 20 | 5 | 0 | 0 |
 | Fluxes | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
@@ -20,7 +20,7 @@ The [JSON registry](POE2-WORKSHOP-COVERAGE.json) records raw identities, rules, 
 | Runeforging | 11 | 11 | 0 | 0 | 11 | 0 | 0 |
 | Distilled emotions | 26 | 26 | 0 | 0 | 26 | 0 | 0 |
 | Omens | 36 | 35 | 0 | 27 | 8 | 0 | 1 |
-| Total | 295 | 290 | 23 | 144 | 123 | 4 | 1 |
+| Total | 295 | 290 | 23 | 143 | 124 | 4 | 1 |
 
 Paid includes verified, simulated and partial identities. A paid step must change state or produce an output. The audit checks actual effects, costs, validation and undo/redo, including resolution of intermediate steps. Its 4,305 examples are deterministic regression cases. They supply no live drop or crafting odds.
 
@@ -28,7 +28,7 @@ Paid includes verified, simulated and partial identities. A paid step must chang
 
 | Group | IDs | Paid | Verified | Simulated | Partial | Blocked | Historical |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| reference | 81 | 79 | 2 | 63 | 14 | 1 | 1 |
+| reference | 81 | 79 | 2 | 62 | 15 | 1 | 1 |
 | added | 107 | 104 | 20 | 4 | 80 | 3 | 0 |
 | action | 107 | 107 | 1 | 77 | 29 | 0 | 0 |
 
@@ -81,7 +81,7 @@ Each row counts distinct identities with a paid example on this target. A curren
 | Helmet | 99 | 99 | 3 | 71 | 25 | 0 | 0 |
 | LifeFlask | 9 | 9 | 0 | 8 | 1 | 0 | 0 |
 | ManaFlask | 9 | 9 | 0 | 8 | 1 | 0 | 0 |
-| Map | 46 | 46 | 0 | 42 | 4 | 0 | 0 |
+| Map | 46 | 46 | 0 | 41 | 5 | 0 | 0 |
 | Meta Skill Gem | 5 | 5 | 1 | 1 | 3 | 0 | 0 |
 | Meta Skill Gem (Kalguuran) | 24 | 24 | 20 | 1 | 3 | 0 | 0 |
 | One Hand Axe | 98 | 98 | 3 | 77 | 18 | 0 | 0 |

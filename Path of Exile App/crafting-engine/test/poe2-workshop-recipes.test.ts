@@ -8,6 +8,8 @@ import { parseRecipe, prepareRecipe, recipeFromSession, validateRecipe, type Sav
 import { simulateRecipe } from '../poe2/recipe-simulation.ts';
 import { CraftSession, startWorkshop } from '../poe2/session.ts';
 import { actionIdentity, choose, reroll, reveal } from '../poe2/workshop.ts';
+import { destabiliser, soulCores } from '../poe2/cores.ts';
+import { effectiveModifierValues } from '../poe2/objective.ts';
 
 const catalog = parseCatalog(JSON.parse(readFileSync('renderer/public/poe2/items/items.json', 'utf8')));
 const engineFor = (name: string) => createEngine(catalog, catalog.bases.find(b => b.name === name)!);
@@ -162,4 +164,70 @@ test('a missing initial roll pool rejects every seed without spending or suppres
   assert.ok(result.trials.every(t => t.stop?.step === -1 && !Object.keys(t.spent).length && !t.success));
   assert.ok(result.spend.every(row => !row.total && !row.median && !row.mean));
   assert.throws(() => simulateRecipe(catalog, { ...recipe, patch: 'unsupported' }, 3), /snapshot/);
+});
+
+test('replay continues after Ticaba destroys its separate Soul Core input', () => {
+  const source = soulCores.find(core => core.name === 'Soul Core of Ticaba')!;
+  const live = startWorkshop(belt, 85, 5, 'normal');
+  const destroyed = live.apply(destabiliser, source.id);
+  assert.ok(destroyed.ok && destroyed.outcome === 'failure');
+  const alchemy = live.apply('Orb of Alchemy');
+  assert.ok(alchemy.ok, alchemy.ok ? '' : alchemy.reason);
+  const recipe = recipeFromSession({ session: live, engine: belt, initialRarity: 'normal', seed: 5 }, settings);
+  const replay = prepareRecipe(catalog, recipe)();
+  assert.equal(replay.stop, undefined);
+  assert.equal(replay.session.history.length, 2);
+  assert.deepEqual(replay.session.item, live.item);
+  assert.deepEqual(replay.session.history, live.history);
+  assert.deepEqual(replay.session.spentById, live.spentById);
+
+  const oneStep = prepareRecipe(catalog, { ...recipe, steps: recipe.steps.slice(0, 1) })();
+  assert.equal(oneStep.stop?.kind, 'failed');
+  assert.equal(oneStep.session.step, 1);
+});
+
+test('recipe scoring uses Sanctification values below and above original rolls', () => {
+  const rawhide = engineFor('Rawhide Belt');
+  const sanctified = startWorkshop(rawhide, 85, 3, 'rare');
+  sanctified.toggleOmen('Omen of Sanctification');
+  assert.ok(sanctified.apply('Divine Orb').ok);
+  const life = sanctified.item.modifiers.find(mod => mod.id === 'IncreasedLife6')!;
+  const sanctTarget = { modId: life.id, statId: 'base_maximum_life', priority: 'Required' as const, minimum: 89 };
+  const sanctRecipe = recipeFromSession({ session: sanctified, engine: rawhide, initialRarity: 'rare', seed: 3 },
+    { ...settings, targets: [sanctTarget] });
+  const sanctRun = prepareRecipe(catalog, sanctRecipe)();
+  assert.equal(sanctRun.session.item.sanctification?.rolls.find(row => row.scope === 'explicit' && row.modifierId === life.id)?.multiplierPercent, 81);
+  assert.equal(simulateRecipe(catalog, sanctRecipe, 1).successes, 0);
+
+  const amplified = Array.from({ length: 64 }, (_, seed) => {
+    const session = startWorkshop(rawhide, 85, seed, 'rare');
+    session.toggleOmen('Omen of Sanctification');
+    if (!session.apply('Divine Orb').ok) return undefined;
+    const roll = session.item.sanctification?.rolls.find(row => row.scope === 'explicit' && row.multiplierPercent > 100);
+    if (!roll) return undefined;
+    const statId = Object.keys(roll.values)[0]!;
+    const value = effectiveModifierValues(rawhide, session.item, roll.index)[statId];
+    const raw = session.item.modifiers[roll.index]!.values[statId];
+    if (value === undefined || raw === undefined || value <= raw) return undefined;
+    const target = { modId: roll.modifierId, statId, priority: 'Required' as const, minimum: value };
+    const recipe = recipeFromSession({ session, engine: rawhide, initialRarity: 'rare', seed },
+      { ...settings, targets: [target] });
+    return { recipe, session, value };
+  }).find(Boolean);
+  assert.ok(amplified, 'find a seeded Sanctification result above 100%');
+  const amplifiedRow = amplified!.session.item.sanctification!.rolls.find(row => row.scope === 'explicit' &&
+    row.multiplierPercent > 100 && row.modifierId === amplified!.recipe.targets[0]!.modId)!;
+  const amplifiedStat = amplified!.recipe.targets[0]!.statId;
+  assert.ok(amplified!.value > amplified!.session.item.modifiers[amplifiedRow.index]!.values[amplifiedStat]!);
+  assert.equal(simulateRecipe(catalog, amplified!.recipe, 1).successes, 1);
+
+  const ring = engineFor('Iron Ring');
+  const catalysed = startWorkshop(ring, 85, 6, 'rare');
+  for (let i = 0; i < 20; i++) assert.ok(catalysed.apply('Flesh Catalyst').ok);
+  const ringLife = catalysed.item.modifiers.find(mod => mod.id === 'IncreasedLife1')!;
+  const catalystTarget = { modId: ringLife.id, statId: 'base_maximum_life', priority: 'Required' as const, minimum: 22 };
+  const catalystRecipe = recipeFromSession({ session: catalysed, engine: ring, initialRarity: 'rare', seed: 6 },
+    { ...settings, targets: [catalystTarget] });
+  assert.equal(ringLife.values.base_maximum_life, 19);
+  assert.equal(simulateRecipe(catalog, catalystRecipe, 1).successes, 1);
 });

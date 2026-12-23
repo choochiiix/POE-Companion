@@ -6,12 +6,17 @@ import {
   beginAbyss, revealAbyss, rerollAbyss, eligibleAbyssMods,
 } from '../poe2/abyss.ts';
 import { abyssRecords } from '../poe2/abyss-mods.ts';
+import { previewWorkshop } from '../poe2/workshop.ts';
+import { currencyEvidence } from '../poe2/support.ts';
 import {
   SeededRng, affixCount, applyCurrency, createEngine, createItem, definition, parseCatalog,
-  validateItem, type ApplyResult, type Item,
+  validateItem, withWorkshopTargets, type ApplyResult, type Item,
 } from '../poe2/engine.ts';
 
-const catalog = parseCatalog(JSON.parse(readFileSync('renderer/public/poe2/items/items.json', 'utf8')));
+const catalog = withWorkshopTargets(
+  parseCatalog(JSON.parse(readFileSync('renderer/public/poe2/items/items.json', 'utf8'))),
+  JSON.parse(readFileSync('renderer/public/poe2/crafting/targets.json', 'utf8')),
+);
 const belt = catalog.bases.find(b => b.name === 'Rawhide Belt')!;
 const engine = createEngine(catalog, belt);
 const bone = 'AbyssalBenchTicketJewellery';
@@ -44,6 +49,23 @@ test('bone identities and ordered spawn weights keep 21 belt records separate fr
   assert.ok(ordinary.every(m => !engine.mods.includes(m)));
   assert.ok(rows('AbyssalBenchTicketBreach', 85).some(m => m.id.startsWith('GenesisTreeBelt')));
   assert.ok(!rows('AbyssalBenchTicketBreach', 85).some(m => /GenesisTree(Amulet|Ring)/.test(m.id)));
+});
+
+test('Waystone Desecration surfaces disputed eligibility while equipment bones remain unaffected', () => {
+  const waystone = catalog.bases.find(b => b.name === 'Waystone (Tier 1)')!;
+  const mapEngine = createEngine(catalog, waystone);
+  const waystoneResult = applyCurrency(mapEngine, createItem(waystone, 85), 'alchemy', new SeededRng(42));
+  assert.ok(waystoneResult.ok);
+  const rareWaystone = waystoneResult.item;
+  const preview = previewWorkshop(mapEngine, rareWaystone, 'Preserved Vertebrae');
+  assert.equal(preview.reason, null);
+  assert.match(preview.risk ?? '', /eligibility.*unresolved/i);
+  assert.match(preview.assumption ?? '', /disputed/i);
+  assert.equal(currencyEvidence('Metadata/Items/Currency/AbyssalBenchTicketWaystone')?.status, 'partial');
+  assert.equal(currencyEvidence('Metadata/Items/Currency/AbyssalBenchTicketJewellery')?.status, 'simulated');
+  const beltPreview = previewWorkshop(engine, rare(42), 'Preserved Vertebrae');
+  assert.equal(beltPreview.risk, undefined);
+  assert.equal(beltPreview.assumption, 'Uniform legal side or removal, then uniform eligible IDs without conflicting families. Actual Well odds are unknown.');
 });
 
 test('a real rare belt keeps its open affix, offers three legal sides, consumes one Echo and rejects forged choices', () => {

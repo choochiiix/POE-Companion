@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Check, RotateCcw } from '@/components/ui/icons';
@@ -14,6 +14,8 @@ export function WellOfSouls({ open, setOpen, current, library, act }: {
 }) {
   const { pending, base } = current.session.item;
   const [choice, select] = useState('');
+  const [announcement, announce] = useState('');
+  const firstOffer = useRef<HTMLInputElement>(null);
   useEffect(() => select(''), [pending?.offerId, pending?.rerollsUsed, open]);
   if (!pending?.options.length) return null;
   const valid = pending.options.some(o => o.id === choice);
@@ -36,7 +38,7 @@ export function WellOfSouls({ open, setOpen, current, library, act }: {
           const mod = definition(current.engine, offer.modId);
           return <label key={offer.id} data-selected={choice === offer.id}>
             <span className="ws-offer-check">
-              <input type="radio" name="well-option" value={offer.id} checked={choice === offer.id}
+              <input ref={i === 0 ? firstOffer : undefined} type="radio" name="well-option" value={offer.id} checked={choice === offer.id}
                 onChange={() => select(offer.id)} />
               {offer.side} {i + 1} · level {modifierLevel(current.engine, mod)}
             </span>
@@ -49,7 +51,10 @@ export function WellOfSouls({ open, setOpen, current, library, act }: {
       </fieldset>
       <div className="ws-actions">
         {pending.echoes && (pending.rerollsUsed ? <span>Echoes used · no rerolls left</span> :
-          <Button variant="outline" aria-label="Reroll once" onClick={() => act(reroll)}>
+          <Button variant="outline" aria-label="Reroll once" onClick={() => {
+            if (act(reroll)) { select(''); announce('Offers refreshed. Abyssal Echoes reroll spent. Choose a new offer.');
+              requestAnimationFrame(() => firstOffer.current?.focus()); }
+          }}>
             <CraftArt entry={library.get('Omen of Abyssal Echoes')} size={26}/>
             <RotateCcw/>Reroll once
           </Button>)}
@@ -58,6 +63,7 @@ export function WellOfSouls({ open, setOpen, current, library, act }: {
           <Check/>Confirm choice
         </Button>
       </div>
+      <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
     </DialogContent>
   </Dialog>;
 }

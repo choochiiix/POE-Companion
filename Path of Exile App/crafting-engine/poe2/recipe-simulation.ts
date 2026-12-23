@@ -92,8 +92,8 @@ export function prepareTrials(catalog: Catalog, recipe: SimulationRecipe) {
       Object.entries(session.spent).filter((entry): entry is [string, number] => entry[1] !== undefined));
     return {
       seed, spent,
-      success: !stop && (!required.length || meets(session.item, groups, reference)),
-      preferred: !stop && !!preferred.length && meets(session.item, preferred, reference),
+      success: !stop && (!required.length || meets(session.engine, session.item, groups, reference)),
+      preferred: !stop && !!preferred.length && meets(session.engine, session.item, preferred, reference),
       ...(stop && { stop }),
       ...(stop?.kind === 'rejected' && { rejection: { step: stop.step, reason: stop.reason } }),
     };

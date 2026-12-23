@@ -35,14 +35,14 @@ test('Siphoner reserves a paid kill step, then rolls exactly one tier and improv
   assert.ok(previewWorkshop(ring, attached.item, vaalSiphoner).reason);
   assert.deepEqual(previewWorkshop(ring, attached.item, finishSiphon).costs, []);
   const target = [[{ statId: 'base_maximum_life', minimum: 152 }]];
-  assert.ok(!meets(attached.item, target));
+  assert.ok(!meets(ring, attached.item, target));
   const lowest = useSiphoner(ring, attached.item, {
     next: () => 1 - Number.EPSILON, clone: () => new SeededRng(0) }, true);
   assert.ok(lowest.ok);
   assert.deepEqual(lowest.item.modifiers[1], corrupted.modifiers[1]);
   assert.equal(lowest.item.siphon!.result!.effective[0]!.values.base_maximum_life, 152);
   assert.equal(lowest.item.modifiers[0]!.values.base_maximum_life, 139);
-  assert.ok(meets(lowest.item, target));
+  assert.ok(meets(ring, lowest.item, target));
   const downgrade = useSiphoner(ring, attached.item, {
     next: () => 0, clone: () => new SeededRng(0) }, true);
   assert.ok(downgrade.ok);

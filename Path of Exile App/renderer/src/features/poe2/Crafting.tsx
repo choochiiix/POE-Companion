@@ -16,6 +16,7 @@ import { getWorkshopTargetKind } from '../../../../crafting-engine/poe2/targets.
 import { previewSocket } from '../../../../crafting-engine/poe2/engine.ts';
 import { createUniqueInput } from '../../../../crafting-engine/poe2/runeforge.ts';
 import { recover } from '../../../../crafting-engine/poe2/recover.ts';
+import { effectiveModifierValues } from '../../../../crafting-engine/poe2/objective.ts';
 import {
   MAX_RECIPE_BYTES, parseRecipe, prepareRecipe, recipeFromSession, validateRecipe,
   type SavedRecipe, type SimulationTarget,
@@ -86,12 +87,20 @@ export default function Crafting({ build, patch, active }: Props) {
   const [setupOpen, showSetup] = useState(false);
   const [pane, setPane] = useState<'Item' | 'Library' | 'Action'>('Item');
   const navigation = useRef<HTMLElement>(null);
+  const actionTab = useRef<HTMLButtonElement>(null);
+  const focusActionAfterSelect = useRef(false);
   function changePane(next: 'Item' | 'Library' | 'Action') {
     setPane(next);
     if (navigation.current?.offsetWidth) requestAnimationFrame(() => {
       navigation.current?.scrollIntoView({ block: 'nearest' });
     });
   }
+  useEffect(() => {
+    if (pane === 'Action' && focusActionAfterSelect.current) {
+      focusActionAfterSelect.current = false;
+      requestAnimationFrame(() => actionTab.current?.focus({ preventScroll: true }));
+    }
+  }, [pane]);
   const [socketIndex, setSocketIndex] = useState(0);
   const [selectedId, setSelected] = useState('');
   const [storedSessions, setSessions] = useState<SessionState[]>([]);
@@ -109,6 +118,8 @@ export default function Crafting({ build, patch, active }: Props) {
   const [targetMinimum, setTargetMinimum] = useState('');
   const [targetPriority, setTargetPriority] = useState<'Required' | 'Preferred' | 'Optional'>('Required');
   const [targets, setTargets] = useState<Array<SimulationTarget & { id: string }>>([]);
+  const [targetDrafts, setTargetDrafts] = useState<Record<string, Array<SimulationTarget & { id: string }>>>({});
+  const [optionDrafts, setOptionDrafts] = useState<Record<string, { modId: string; statId: string; minimum: string; priority: 'Required' | 'Preferred' | 'Optional'; recipeName: string; anyTier: boolean; anyTarget: boolean }>>({});
   const [savedRecipe, setSavedRecipe] = useState<SavedRecipe>();
   const [batchStatus, setBatchStatus] = useState('');
   const [batchResult, setBatchResult] = useState<RecipeSimulation>();
@@ -212,9 +223,14 @@ export default function Crafting({ build, patch, active }: Props) {
     setStatus(text); setRevision(v => v + 1);
   }
   function activate(row: SessionState) {
+    setTargets(targetDrafts[row.id] ?? []);
+    const options = optionDrafts[row.id];
+    setTargetModId(options?.modId ?? ''); setTargetStatId(options?.statId ?? '');
+    setTargetMinimum(options?.minimum ?? ''); setTargetPriority(options?.priority ?? 'Required');
+    nameRecipe(options?.recipeName ?? 'Workshop experiment'); setAnyTier(options?.anyTier ?? true); setAnyTarget(options?.anyTarget ?? false);
     setActiveSessionId(row.id); setEquipSlot(defaultSlot(row.engine.base)); setDiscoveryCurrency('');
     setSelected(initialChoice(row)); setForkStep(''); setSocketIndex(0); setWell(false);
-    setTargetModId(''); setTargetStatId(''); showSetup(false); setPane('Item');
+    showSetup(false); setPane('Item');
   }
   function append(row: SessionState) {
     setSessions(entries => [...entries, { ...row, engine: row.session.engine }]);
@@ -235,7 +251,8 @@ export default function Crafting({ build, patch, active }: Props) {
       focusCreatedSession.current = setupOpen && !!navigation.current?.offsetWidth;
       append({ id: 's' + sessionCounter, label: startUnique?.name ?? selectedBase.name, engine, session, seed: randomSeed,
         initialRarity, ...(reference && { reference }) });
-      setTargets([]);
+      setTargets([]); setTargetDrafts(rows => ({ ...rows, ['s' + sessionCounter]: [] }));
+      setOptionDrafts(rows => ({ ...rows, ['s' + sessionCounter]: { modId: '', statId: '', minimum: '', priority: 'Required', recipeName: 'Workshop experiment', anyTier: true, anyTarget: false } }));
       notify('Created ' + (startUnique?.name ?? selectedBase.name) + ' · item level ' + level + ' · seed ' + randomSeed + '.');
     } catch (e) { setStatus(messageOf(e)); }
   }
@@ -266,15 +283,21 @@ export default function Crafting({ build, patch, active }: Props) {
       const n = step ?? (forkStep === '' ? currentSession.session.step : Number(forkStep));
       append({ ...currentSession, id: 's' + sessionCounter, label: currentSession.engine.base.name + ' · branch ' + n,
         session: currentSession.session.fork(n) });
+      setTargets([...targets]);
+      setTargetDrafts(rows => ({ ...rows, ['s' + sessionCounter]: [...targets] }));
+      setOptionDrafts(rows => ({ ...rows, ['s' + sessionCounter]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } }));
+      setTargetModId(targetModId); setTargetStatId(targetStatId); setTargetMinimum(targetMinimum); setTargetPriority(targetPriority);
+      nameRecipe(recipeName); setAnyTier(anyTier); setAnyTarget(anyTarget);
       notify('Created an independent branch from step ' + n + '.');
     } catch (e) { setStatus(messageOf(e)); }
   }
   function copyItem(reference: Item) {
     if (!catalog) return;
     const engine = createEngine(catalog, reference.base);
-    const session = new CraftSession(engine, reference, new SeededRng(Number(seed)));
+    const sourceSeed = currentSession?.seed ?? 42;
+    const session = new CraftSession(engine, reference, new SeededRng(sourceSeed));
     append({ engine, session, label: 'Copy · ' + reference.base.name, id: 's' + sessionCounter, reference,
-      initialRarity: reference.rarity, seed: Number(seed) });
+      initialRarity: reference.rarity, seed: sourceSeed });
     notify('Independent copy. The original item and its locks are preserved.');
   }
   function startForge(baseId: string, uniqueId: string) {
@@ -367,7 +390,9 @@ export default function Crafting({ build, patch, active }: Props) {
       nameRecipe(savedRecipe.name ?? 'Legacy recipe');
       setAnyTier(!!savedRecipe.anyTier);
       setAnyTarget(!!savedRecipe.anyTarget);
-      setTargets(savedRecipe.targets.map((target, i) => ({ id: 'recipe-' + i, ...target })));
+      const replayTargets = savedRecipe.targets.map((target, i) => ({ id: 'recipe-' + i, ...target }));
+      setTargets(replayTargets); setTargetDrafts(rows => ({ ...rows, ['s' + sessionCounter]: replayTargets }));
+      setOptionDrafts(rows => ({ ...rows, ['s' + sessionCounter]: { modId: '', statId: '', minimum: '', priority: 'Required', recipeName: savedRecipe.name ?? 'Legacy recipe', anyTier: !!savedRecipe.anyTier, anyTarget: !!savedRecipe.anyTarget } }));
       notify(message || 'Replayed saved recipe in a new independent session.');
     } catch (e) { setStatus(messageOf(e)); }
   }
@@ -376,7 +401,10 @@ export default function Crafting({ build, patch, active }: Props) {
     const mod = engine?.byId.get(targetModId);
     const minimum = Number(targetMinimum);
     if (!mod || !targetMinimum.trim() || !mod.stats.some(s=>s.id===targetStatId) || !Number.isFinite(minimum)) { setStatus('Choose a modifier and stat, then enter a minimum value.'); return; }
-    setTargets((rows) => [...rows, { id: `${Date.now()}-${rows.length}`, modId: mod.id, statId: targetStatId, minimum, priority: targetPriority }]);
+    const next = [...targets, { id: `${Date.now()}-${targets.length}`, modId: mod.id, statId: targetStatId, minimum, priority: targetPriority }];
+    setTargets(next);
+    if (currentSession) setTargetDrafts(drafts => ({ ...drafts, [currentSession.id]: next }));
+    if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } }));
     setStatus(`Added ${targetPriority.toLowerCase()} target: ${mod.name || mod.id}.`);
   }
 
@@ -434,6 +462,10 @@ export default function Crafting({ build, patch, active }: Props) {
   function pickTarget(mod: ModRecord) {
     setTargetModId(mod.id); setTargetStatId(mod.stats[0]?.id ?? '');
     setTargetMinimum(String(mod.stats[0]?.min ?? 0));
+    if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: {
+      modId: mod.id, statId: mod.stats[0]?.id ?? '', minimum: String(mod.stats[0]?.min ?? 0),
+      priority: targetPriority, recipeName, anyTier, anyTarget,
+    } }));
     setDrawer('Recipes');
   }
   function insert(id: string) {
@@ -515,10 +547,11 @@ export default function Crafting({ build, patch, active }: Props) {
     </div>
     <div className="ws-tabs">
       <nav ref={sessionBar} className="poe2-craft-tabs" aria-label="Crafting sessions">
-        {sessions.map(entry => <Button key={entry.id} size="sm"
+        {sessions.map((entry, index) => <Button key={entry.id} size="sm"
           data-item-rarity={rarityLabel[entry.session.item.rarity]} variant="ghost"
+          aria-label={`Session ${index + 1}: ${entry.label}, ${rarityLabel[entry.session.item.rarity]}, item level ${entry.session.item.itemLevel}, seed ${entry.seed}, step ${entry.session.step}`}
           aria-pressed={entry.id === activeSessionId} onClick={() => { activate(entry); setStatus(''); }}>
-          <span title={entry.label}>{entry.label} · {rarityLabel[entry.session.item.rarity]} {entry.session.item.pending ? '· Pending' : ''}</span>
+          <span title={`Session ${index + 1} · ${entry.label} · iLvl ${entry.session.item.itemLevel} · seed ${entry.seed} · step ${entry.session.step}`}>#{index + 1} {entry.label} · {rarityLabel[entry.session.item.rarity]} {entry.session.item.pending ? '· Pending' : ''}</span>
         </Button>)}
       </nav>
       <div className="ws-actions">
@@ -550,7 +583,8 @@ export default function Crafting({ build, patch, active }: Props) {
             return mod?[{id:statId,modId:mod.id,statId,minimum,priority:'Required' as const}]:[]
           })
           if(rows.length!==3){setStatus('This base and item level cannot verify all three tiers.');return}
-          setTargets(rows);setAnyTier(true);setAnyTarget(false);setEquipSlot('ring-one')
+          setTargets(rows); setTargetDrafts(drafts => ({ ...drafts, [currentSession.id]: rows })); setAnyTier(true);setAnyTarget(false);setEquipSlot('ring-one')
+          setOptionDrafts(drafts => ({ ...drafts, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier: true, anyTarget: false } }));
         }}>Use all three targets</Button>
         <Button variant="outline" onClick={openReference}>Resume exact reference ring</Button>
         <Button variant="outline" onClick={lab.clearRing}>Clear ring objective</Button>
@@ -558,14 +592,14 @@ export default function Crafting({ build, patch, active }: Props) {
       {goal&&<p role="status">Doctor target · {goal.stat} ≥ {goal.minimum}. Choose a base and matching tier. <Button variant="outline" onClick={()=>setGoal(undefined)}>Clear draft</Button></p>}
 
     <nav ref={navigation} className="ws-compact-nav" aria-label="Workshop views">
-      {(['Item', 'Library', 'Action'] as const).map(name => <Button key={name} size="sm"
+      {(['Item', 'Library', 'Action'] as const).map(name => <Button key={name} ref={name === 'Action' ? actionTab : undefined} size="sm"
         variant={pane === name ? 'secondary' : 'ghost'} aria-pressed={pane === name}
         onClick={() => changePane(name)}>{name}</Button>)}
       {pane !== 'Item' && <small>{item.base.name} · iLvl {item.itemLevel} · {selected.name}</small>}
     </nav>
     <div className="ws-board" data-view={pane}>
       <CurrencyPicker key={currentSession.id} library={library} current={currentSession} sessions={sessions}
-        selected={selected} onSelect={(row, inspect) => { setSelected(row.id); if (inspect) changePane('Action'); }} socket={socket} discovery={discoveryCurrency}/>
+        selected={selected} onSelect={(row, inspect) => { setSelected(row.id); if (inspect) { const compact = !!navigation.current?.offsetWidth; focusActionAfterSelect.current = compact; changePane('Action'); if (compact && pane === 'Action') requestAnimationFrame(() => actionTab.current?.focus({ preventScroll: true })); } }} socket={socket} discovery={discoveryCurrency}/>
       <WorkshopItem current={currentSession} library={library} socket={socket} selectSocket={setSocketIndex}
         act={runCurrency} openWell={() => setWell(true)} toggleEchoes={() => toggleOmen('Omen of Abyssal Echoes')}
         pin={() => { setPin({ engine, item }); notify('Pinned a snapshot of ' + item.base.name + '.'); }}>
@@ -666,14 +700,14 @@ export default function Crafting({ build, patch, active }: Props) {
         </section>}
         <Panel title="Targets and branches" description="Targets compare recorded modifier IDs and normalized stat values.">
           <div className="poe2-craft-setup">
-            <label>Target modifier <SpringSelect aria-label="Target modifier" value={targetModId} onChange={(event) => { setTargetModId(event.target.value); setTargetStatId(''); }}>
+            <label>Target modifier <SpringSelect aria-label="Target modifier" value={targetModId} onChange={(event) => { const modId = event.target.value; setTargetModId(modId); setTargetStatId(''); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId, statId: '', minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }}>
               <option value="">Choose modifier</option>{[...engine.byId.values()].filter(m=>!goal||m.stats.some(s=>s.id===goal.stat)).map((mod) => <option key={mod.id} value={mod.id}>{(mod.name || mod.id) + ' · ' + mod.id}</option>)}
             </SpringSelect></label>
-            <label>Stat <SpringSelect aria-label="Target stat" value={targetStatId} onChange={(event) => setTargetStatId(event.target.value)}>
+            <label>Stat <SpringSelect aria-label="Target stat" value={targetStatId} onChange={(event) => { const statId = event.target.value; setTargetStatId(statId); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }}>
               <option value="">Choose stat</option>{(engine.byId.get(targetModId)?.stats ?? []).map((stat) => <option key={stat.id} value={stat.id}>{stat.id + ' (' + (stat.min ?? '?') + '–' + (stat.max ?? '?') + ')'}</option>)}
             </SpringSelect></label>
-            <label>Minimum <Input aria-label="Target minimum" type="number" value={targetMinimum} onChange={(event) => setTargetMinimum(event.target.value)} /></label>
-            <label>Priority <SpringSelect aria-label="Target priority" value={targetPriority} onChange={(event) => setTargetPriority(event.target.value as typeof targetPriority)}>
+            <label>Minimum <Input aria-label="Target minimum" type="number" value={targetMinimum} onChange={(event) => { const minimum = event.target.value; setTargetMinimum(minimum); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }} /></label>
+            <label>Priority <SpringSelect aria-label="Target priority" value={targetPriority} onChange={(event) => { const priority = event.target.value as typeof targetPriority; setTargetPriority(priority); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority, recipeName, anyTier, anyTarget } })); }}>
               <option>Required</option><option>Preferred</option><option>Optional</option>
             </SpringSelect></label>
             <Button onClick={addTarget}>Add target</Button>
@@ -681,9 +715,9 @@ export default function Crafting({ build, patch, active }: Props) {
             <Button variant="outline" onClick={() => forkSession()}>Fork session</Button>
             <Button variant="outline" onClick={saveRecipe}>Save recipe</Button>
             <Button variant="outline" disabled={!savedRecipe} onClick={replayRecipe}>Replay as new session</Button>
-            <label>Recipe name<Input maxLength={80} value={recipeName} onChange={e=>nameRecipe(e.target.value)}/></label>
-            <label><input type="checkbox" checked={anyTier} onChange={e=>setAnyTier(e.target.checked)}/>Accept matching stats across tiers</label>
-            <label><input type="checkbox" checked={anyTarget} onChange={e=>setAnyTarget(e.target.checked)}/>Any required target (OR). Unchecked requires all.</label>
+            <label>Recipe name<Input maxLength={80} value={recipeName} onChange={e=>{const recipeName=e.target.value;nameRecipe(recipeName);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/></label>
+            <label><input type="checkbox" checked={anyTier} onChange={e=>{const anyTier=e.target.checked;setAnyTier(anyTier);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/>Accept matching stats across tiers</label>
+            <label><input type="checkbox" checked={anyTarget} onChange={e=>{const anyTarget=e.target.checked;setAnyTarget(anyTarget);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/>Any required target (OR). Unchecked requires all.</label>
             <Button disabled={batchRunning || !savedRecipe} onClick={() => void runBatch()}>Run 500 trials</Button>
             {batchRunning && <Button variant="outline" onClick={() => { stopBatch();setBatchStatus('Cancelled · worker stopped') }}>Cancel batch</Button>}
           </div>
@@ -692,8 +726,11 @@ export default function Crafting({ build, patch, active }: Props) {
           {batchResult && savedRecipe && <WorkshopResults
             result={batchResult} recipe={savedRecipe} library={library}/>}
           {targets.length > 0 && <ul>{targets.map((target) => {
-            const values = item.siphon?.result?.effective ?? item.modifiers;
-            const current = values.find(row=>anyTier?(row.values[target.statId]??-Infinity)>=target.minimum:row.id===target.modId)?.values[target.statId];
+            const values = item.modifiers.map((row, index) => ({ row, effective: effectiveModifierValues(engine, item, index) }));
+            const eligibleValues = values.filter(({ row }) => anyTier || row.id === target.modId);
+            const found = eligibleValues.find(({ effective }) => (effective[target.statId] ?? -Infinity) >= target.minimum)
+              ?? eligibleValues.sort((a, b) => (b.effective[target.statId] ?? -Infinity) - (a.effective[target.statId] ?? -Infinity))[0];
+            const current = found?.effective[target.statId];
             const mod = engine.byId.get(target.modId);
             const stat=mod?.stats.find(s=>s.id===target.statId)
             const excluded=!engine.byId.has(target.modId)
@@ -703,8 +740,8 @@ export default function Crafting({ build, patch, active }: Props) {
             const blocked = ceiling !== undefined && (item.siphon
               ? Math.floor(ceiling * 110 / 100) : ceiling) < target.minimum;
             const reachable = eligibleMods(engine, item).some((row) => row.mod.id === target.modId);
-            const state = item.pending || item.forgemark || item.siphon?.stage === 'incubating' || item.special?.destroyed ? 'unresolved item' : !mod||!stat||excluded?'unavailable on this base':tooLow?'blocked · insufficient item level':blocked?'blocked · above roll range':current !== undefined ? (current >= target.minimum ? `met (${current})` : `below minimum (${current}/${target.minimum})`) : reachable ? 'potentially reachable; current rolls do not meet it' : 'blocked or unknown in the current item state';
-            return <li key={target.id}><strong>{target.priority}</strong> · {mod?.name || target.modId} · {target.statId} ≥ {target.minimum}: {state} <Button size="sm" variant="ghost" onClick={() => setTargets((rows) => rows.filter((row) => row.id !== target.id))}>Remove</Button></li>;
+            const state = item.pending || item.forgemark || item.siphon?.stage === 'incubating' || item.special?.destroyed ? 'unresolved item' : !mod||!stat||excluded?'unavailable on this base':tooLow?'blocked · insufficient item level':current !== undefined && current >= target.minimum ? `met (${current})`:blocked?'blocked · above roll range':current !== undefined ? `below minimum (${current}/${target.minimum})` : reachable ? 'potentially reachable; current rolls do not meet it' : 'blocked or unknown in the current item state';
+            return <li key={target.id}><strong>{target.priority}</strong> · {mod?.name || target.modId} · {target.statId} ≥ {target.minimum}: {state} <Button size="sm" variant="ghost" onClick={() => { const next = targets.filter((row) => row.id !== target.id); setTargets(next); setTargetDrafts(drafts => ({ ...drafts, [currentSession.id]: next })); }}>Remove</Button></li>;
           })}</ul>}
         </Panel>
 

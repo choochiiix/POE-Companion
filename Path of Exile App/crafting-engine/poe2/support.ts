@@ -18,6 +18,7 @@ const unavailable = new Map([
 const complete = new Set(["Artificer's Orb", 'Mirror of Kalandra', 'Orb of Extraction',
   "Gemcutter's Prism"]);
 const partial = new Map([
+  ['Preserved Vertebrae', 'Whether Desecration is available on Waystones is disputed by the pinned evidence. The simulated pool and odds do not establish eligibility.'],
   ['Omen of the Ancients', 'Only ordinary, unmodified Foci at item level 75+ have a reviewed same-class pool. The eight outcomes use estimated odds.'],
   ['Vaal Cultivation Orb', 'Only The Adorned has a verified replaceable modifier and complete matching pool. Other Unique transformations are unverified.'],
   ['Vaal Siphoner', 'Only ordinary positive numeric tiers on corrupted Rare Rings and Amulets. Completion skips the unknown kill count and monster-level threshold.'],

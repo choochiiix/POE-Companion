@@ -147,3 +147,51 @@ test('Core Destabiliser uses only tiered unsocketed inputs, tracks all four paid
   const s = new CraftSession(e, createItem(e.base, 85), new SeededRng(1));
   assert.ok(!s.apply(destabiliser, 'Metadata/Items/SoulCores/RuneCold').ok);
 });
+
+test("Hinekora's Lock blocks separate Soul Core rolls so its next-currency forecast stays stable", () => {
+  const e = engine('Rawhide Belt');
+  const s = startWorkshop(e, 85, 5);
+  assert.ok(s.apply('alchemy').ok);
+  assert.ok(s.apply("Hinekora's Lock").ok);
+  const locked = s.item;
+  const forecast = s.forecast('Exalted Orb');
+  assert.ok(forecast.ok);
+  const core = soulCores.find(r => r.coreTier === 2)!;
+  const result = s.apply(destabiliser, core.id);
+  assert.equal(result.ok, false);
+  assert.match(result.reason ?? '', /forecasted currency operation/i);
+  assert.deepEqual(s.item, locked);
+  assert.deepEqual(s.spentById, {
+    ["Metadata/Items/Currency/CurrencyUpgradeToRare"]: 1,
+    ["Metadata/Items/Currency/CurrencyHinekorasLock"]: 1,
+  });
+  assert.equal(s.step, 2);
+  assert.equal(s.history.length, 2);
+  const forecastAgain = s.forecast('Exalted Orb');
+  assert.deepEqual(forecastAgain, forecast);
+
+  const applied = s.apply('Exalted Orb');
+  assert.deepEqual(applied, forecast);
+  const completed = s.item;
+  const history = s.history;
+  const spend = s.spentById;
+  assert.ok(s.undo());
+  assert.deepEqual(s.item, locked);
+  assert.equal(s.canRedo, true);
+  assert.ok(s.redo());
+  assert.deepEqual(s.item, completed);
+  assert.deepEqual(s.history, history);
+  assert.deepEqual(s.spentById, spend);
+
+  const recipe = recipeFromSession({ session: s, engine: e, seed: 5, initialRarity: 'normal' }, settings);
+  assert.equal(recipe.version, 2);
+  assert.deepEqual(recipe.steps.map(step => step.currency), [
+    "Metadata/Items/Currency/CurrencyUpgradeToRare", "Metadata/Items/Currency/CurrencyHinekorasLock",
+    "Metadata/Items/Currency/CurrencyAddModToRare",
+  ]);
+  const replay = prepareRecipe(catalog, recipe)();
+  assert.equal(replay.stop, undefined);
+  assert.deepEqual(replay.session.item, completed);
+  assert.deepEqual(replay.session.history, history);
+  assert.deepEqual(replay.session.spentById, spend);
+});

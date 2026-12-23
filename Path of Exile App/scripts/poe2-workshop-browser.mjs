@@ -24,8 +24,8 @@ export function workshopControls(page) {
       options.find(o => o.label === base || o.label.startsWith(base + ' ·'))?.value, base);
     if (exact) await select('Base item', exact);
     await select('Starting rarity', rarity);
-    await panel.getByLabel('Item level').fill(String(level));
-    await panel.getByLabel('Craft seed').fill(String(seed));
+    await panel.getByLabel('Item level', { exact: true }).fill(String(level));
+    await panel.getByLabel('Craft seed', { exact: true }).fill(String(seed));
     const count = await panel.locator('.poe2-craft-tabs button').count();
     await btn('Create session').click();
     await panel.locator('.poe2-craft-tabs button').nth(count).waitFor();
