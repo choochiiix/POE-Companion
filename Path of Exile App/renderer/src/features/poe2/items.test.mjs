@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import test from 'node:test';
-import { filterItems, makeItemInstance } from './items-model.ts';
+import { filterItems, initialItemFilters, makeItemInstance } from './items-model.ts';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const catalogPath = path.join(appRoot, 'renderer/public/poe2/items/items.json');
@@ -69,4 +69,13 @@ test('item provenance matches the generated catalog digest', async () => {
   assert.equal(output.sha256, createHash('sha256').update(catalogBytes).digest('hex'));
   assert.ok(provenance.inputs.some(input => input.path === 'raw/base_items.json'));
   assert.ok(provenance.inputs.some(input => input.path === 'pob2-provenance.json'));
+});
+
+test('weapon glyph filters handle linked weapons and unlinked unique bases', () => {
+  for (const [category, expected, excluded] of [['One-handed', 'Wand', 'Bow'], ['Two-handed', 'Bow', 'Wand']]) {
+    const result = filterItems(catalog.uniques, { ...initialItemFilters, category });
+    assert.equal(result.filter(row => row.category === expected).length,
+      catalog.uniques.filter(row => row.category === expected).length);
+    assert.ok(result.every(row => row.category !== excluded));
+  }
 });

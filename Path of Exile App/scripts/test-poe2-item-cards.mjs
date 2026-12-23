@@ -23,6 +23,24 @@ try {
   await page.goto(origin);
   await btn('PoE2').click();
   await nav('Item library');
+  const types = page.getByRole('group', { name: 'Base type', exact: true });
+  await types.getByRole('button', { name: 'Bow', exact: true }).click();
+  assert.ok(await page.locator('.poe2-item-card-select').count());
+  assert.ok((await page.locator('.poe2-item-card-select').allInnerTexts()).every(text => /· Bow\b/.test(text)));
+  const query = page.getByPlaceholder('Search the item catalog…');
+  await query.fill('Quill Rain');
+  assert.equal(await page.locator('.poe2-item-card-select').count(), 1);
+  await query.clear();
+  for (const width of [1215, 390]) {
+    await page.setViewportSize({width, height: 861});
+    await page.locator('.catalog-picker').screenshot({ path: `.validation/catalog-types-${width}.png` });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await types.getByRole('button', { name: 'Belt', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  assert.ok((await page.locator('.poe2-item-card-select').allInnerTexts()).every(text => /· Belt\b/.test(text)));
+  await btn('All types').click();
+  await page.setViewportSize({width:1440, height:960});
   const colors = new Set();
   async function capture(rarity) {
     // Crafting can still show the same item during the transition to the

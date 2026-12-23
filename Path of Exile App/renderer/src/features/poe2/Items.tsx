@@ -11,12 +11,13 @@ import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Panel } from '@/components/ui/panel';
+import { ItemLibraryIcon, ListFilter, SearchIcon } from '@/components/ui/icons';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
 import { weaponSetsFor } from './weaponSets';
 import {
   filterItems,
+  matchesItemType,
   initialItemFilters,
   isWeaponSlot,
   labelForSlot,
@@ -46,6 +47,7 @@ export default function Items({ build, patch, active }: Props) {
   const vault = useItemVault();
   const [editing, setEditing] = useState(false);
   if (mode === 'Rare Editor' && !editing) setEditing(true);
+  const [advanced, setAdvanced] = useState(false);
   const [filters, setFilters] = useState<ItemFilters>(initialItemFilters);
   const [selectedId, setSelectedId] = useState('');
   const [variantIds, setVariantIds] = useState<Record<string, string>>({});
@@ -82,9 +84,18 @@ export default function Items({ build, patch, active }: Props) {
   const itemVariantId = item ? variantIds[item.id] ?? item.variantId ?? item.variants[0]?.id ?? '' : '';
   const variant = item && itemVariantId ? selectedVariant(item, itemVariantId) : undefined;
 
-  const categoryScope = source.filter(record => !filters.category || record.category === filters.category);
-  const categories = [...new Set(source.map(record => record.category).filter(Boolean))].sort();
-  const itemClasses = [...new Set(categoryScope.map(record => record.itemClass).filter(Boolean))].sort();
+  const types = useMemo(() => {
+    const categories = [...new Set(source.map(record => record.category).filter(Boolean))];
+    const order = ['One-handed', 'Two-handed', 'Bow', 'Crossbow', 'Wand', 'Staff', 'Quarterstaff',
+      'Sceptre', 'Sword', 'Dagger', 'Mace', 'Spear', 'Talisman', 'Quiver', 'Shield', 'Focus',
+      'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring', 'Jewel'];
+    return ['', ...order.filter(key => key.endsWith('-handed') || categories.includes(key)),
+      ...categories.filter(key => !order.includes(key))].map(key => {
+      const rows = key ? source.filter(row => matchesItemType(row, key)) : source;
+      const art = rows.find(row => row.icon && (key !== 'One-handed' || row.category === 'Wand'));
+      return { key, icon: art?.icon, count: rows.length };
+    });
+  }, [source]);
   const rarities = [...new Set(source.map(record => record.rarity).filter(Boolean))].sort();
   const tags = [...new Set(source.flatMap(record => record.tags).filter(Boolean))].sort();
   const pageItems = filtered.slice(0, limit);
@@ -97,11 +108,6 @@ export default function Items({ build, patch, active }: Props) {
   const selectedSlot = availableSlots.includes(targetSlot) ? targetSlot : availableSlots[0] ?? '';
 
   function updateFilters(next: ItemFilters) {
-    const nextSource = next.mode === 'unique' ? catalog?.uniques ?? [] : catalog?.bases ?? [];
-    const categoryScope = nextSource.filter(record => !next.category || record.category === next.category);
-    if (next.itemClass && !categoryScope.some(record => record.itemClass === next.itemClass)) {
-      next = { ...next, itemClass: '' };
-    }
     setFilters(next);
     setLimit(PAGE_SIZE);
     setSelectedId('');
@@ -242,67 +248,71 @@ export default function Items({ build, patch, active }: Props) {
     <div hidden={mode !== 'Library'}>
     <div className="page-heading">
       <div>
-        <h1>PoE2 item library</h1><PasteItem build={build}/>
+        <h1>PoE2 item library</h1>
       </div>
+      <PasteItem build={build}/>
     </div>
     {!catalog ? <div className="poe2-items-load" role={loadError ? 'alert' : 'status'}>
       <p>{loadError || 'Loading the local PoE2 item catalog…'}</p>
       {loadError && <Button variant="outline" size="sm" onClick={retryItems}>Retry</Button>}
     </div> : <>
-      <Panel title="Item filters">
+      <section className="catalog-picker" aria-label="Item filters">
         <div className="poe2-items-toolbar" role="group" aria-label="Item catalog type">
-          <Button variant={filters.mode === 'unique' ? 'default' : 'outline'} aria-pressed={filters.mode === 'unique'} onClick={() => updateFilters({ ...filters, mode: 'unique', category: '', itemClass: '', rarity: 'Unique' })}>Uniques <span>{catalog.uniques.length.toLocaleString()}</span></Button>
-          <Button variant={filters.mode === 'base' ? 'default' : 'outline'} aria-pressed={filters.mode === 'base'} onClick={() => updateFilters({ ...filters, mode: 'base', category: '', itemClass: '', rarity: '' })}>Bases <span>{catalog.bases.length.toLocaleString()}</span></Button>
+          <Button variant={filters.mode === 'unique' ? 'default' : 'outline'} aria-pressed={filters.mode === 'unique'} onClick={() => updateFilters({ ...initialItemFilters, search: filters.search, mode: 'unique' })}>Uniques <span>{catalog.uniques.length.toLocaleString()}</span></Button>
+          <Button variant={filters.mode === 'base' ? 'default' : 'outline'} aria-pressed={filters.mode === 'base'} onClick={() => updateFilters({ ...initialItemFilters, search: filters.search, mode: 'base' })}>Bases <span>{catalog.bases.length.toLocaleString()}</span></Button>
+          <label className="catalog-query">
+            <SearchIcon size={15} aria-hidden="true"/>
+            <Input type="search" aria-label="Search names, bases, tags and modifiers" value={filters.search}
+              placeholder="Search the item catalog…" onChange={event => updateFilters({ ...filters, search: event.target.value })} />
+          </label>
+          <Button variant="outline" aria-expanded={advanced} aria-controls="catalog-refinements"
+            onClick={() => setAdvanced(value => !value)}><ListFilter/>Item filters
+            {(filters.tag || filters.maxLevel || filters.attribute || filters.rarity) && ' •'}
+          </Button>
         </div>
-        <div className="poe2-items-filter-grid">
-          <label className="poe2-items-search">
-            Search names, bases, tags and modifiers
-            <Input type="search" value={filters.search} placeholder="Search the item catalog…" onChange={event => updateFilters({ ...filters, search: event.target.value })} />
-          </label>
-          <label>
-            Category
-            <Select value={filters.category} onChange={event => updateFilters({ ...filters, category: event.target.value, itemClass: '' })}>
-              <option value="">All categories</option>
-              {categories.map(category => <option key={category} value={category}>{category}</option>)}
-            </Select>
-          </label>
-          <label>
-            Item class
-            <Select value={filters.itemClass} onChange={event => updateFilters({ ...filters, itemClass: event.target.value })}>
-              <option value="">All classes</option>
-              {itemClasses.map(itemClass => <option key={itemClass} value={itemClass}>{itemClass}</option>)}
-            </Select>
-          </label>
-          <label>
-            Required attribute
-            <Select value={filters.attribute} onChange={event => updateFilters({ ...filters, attribute: event.target.value as ItemFilters['attribute'] })}>
-              <option value="">Any</option>
-              <option value="strength">Strength</option>
-              <option value="dexterity">Dexterity</option>
-              <option value="intelligence">Intelligence</option>
-            </Select>
-          </label>
-          <label>
-            Item tag
-            <Select value={filters.tag} onChange={event => updateFilters({ ...filters, tag: event.target.value })}>
-              <option value="">Any tag</option>
-              {tags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
-            </Select>
-          </label>
-          <label>
-            Maximum required level
-            <Input type="number" min={0} step={1} value={filters.maxLevel} onChange={event => updateFilters({ ...filters, maxLevel: event.target.value })} />
-          </label>
-          <label>
-            Rarity
-            <Select value={filters.rarity} onChange={event => updateFilters({ ...filters, rarity: event.target.value })}>
-              <option value="">Any rarity</option>
-              {rarities.map(rarity => <option key={rarity} value={rarity}>{rarity}</option>)}
-            </Select>
-          </label>
-          <Button variant="outline" onClick={() => updateFilters({ ...initialItemFilters, mode: filters.mode, rarity: filters.mode === 'unique' ? 'Unique' : '' })}>Clear filters</Button>
+        <div className="catalog-types" role="group" aria-label="Base type">
+          {types.map(({ key, icon, count }) => (
+            <button type="button" key={key} aria-pressed={filters.category === key}
+              title={`${key || 'All'} · ${count}`} aria-label={key || 'All types'}
+              onClick={() => updateFilters({ ...filters, category: key, itemClass: '' })}>
+              {key && icon ? <img src={icon} alt="" width="28" height="28"/> : <ItemLibraryIcon size={22}/>}
+              <span>{key.replace('One Hand ', '1H ').replace('Two Hand ', '2H ') || 'All'}</span>
+            </button>
+          ))}
         </div>
-      </Panel>
+        <div id="catalog-refinements" hidden={!advanced}>
+          <div className="poe2-items-filter-grid">
+            <label>
+              Required attribute
+              <Select value={filters.attribute} onChange={event => updateFilters({ ...filters, attribute: event.target.value as ItemFilters['attribute'] })}>
+                <option value="">Any</option>
+                <option value="strength">Strength</option>
+                <option value="dexterity">Dexterity</option>
+                <option value="intelligence">Intelligence</option>
+              </Select>
+            </label>
+            <label>
+              Item tag
+              <Select value={filters.tag} onChange={event => updateFilters({ ...filters, tag: event.target.value })}>
+                <option value="">Any tag</option>
+                {tags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
+              </Select>
+            </label>
+            <label>
+              Maximum required level
+              <Input type="number" min={0} step={1} value={filters.maxLevel} onChange={event => updateFilters({ ...filters, maxLevel: event.target.value })} />
+            </label>
+            <label>
+              Rarity
+              <Select value={filters.rarity} onChange={event => updateFilters({ ...filters, rarity: event.target.value })}>
+                <option value="">Any rarity</option>
+                {rarities.map(rarity => <option key={rarity} value={rarity}>{rarity}</option>)}
+              </Select>
+            </label>
+            <Button variant="outline" onClick={() => updateFilters({ ...initialItemFilters, mode: filters.mode })}>Clear filters</Button>
+          </div>
+        </div>
+      </section>
       <div className="poe2-items-workspace">
         <section className="poe2-items-results" aria-label="Item results">
           <p className="poe2-items-result-count" role="status">
