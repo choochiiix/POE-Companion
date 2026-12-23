@@ -1,0 +1,306 @@
+import { useMemo, useState, type CSSProperties } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { SpringSelect } from '@/components/ui/spring-select';
+import {
+  ArrowRight, ArrowUpRight, Check, GitFork, Plus, Layers, GitCompareArrows, Milestone,
+  Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon,
+  TheorycraftingIcon, History, Archive, CharacterIcon,
+} from '@/components/ui/icons';
+import type { Build, Props } from '../platform';
+import { characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
+import { useLab } from '../intelligence/lab';
+import { ProgressionRoadmap } from '../intelligence/ProgressionRoadmap';
+import { useCalculationData, Comparison, fmt } from '../Comparison';
+import type { Poe2CalculationData } from '../calculations-adapter';
+import { evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation';
+import { resolveSelectedSkillGroup } from '../selected-skill-group';
+import type { SkillsSnapshot } from '../skills-types';
+import type { ItemCatalogData } from '../items-types';
+import { Artwork } from '../Artwork';
+import { describeBuild, differentDomains, newCharacter, remixBuild, starts, startOptions, type Domain } from './model';
+import { useHistory } from './BuildHistory';
+import { BuildCard } from './BuildCard';
+import { openTool, useTool } from '../tools';
+import './studio.css';
+
+type Catalogs = Poe2CalculationData & { characters: Poe2CharacterData; skills: SkillsSnapshot; items: ItemCatalogData };
+type StudioTab = 'Overview' | 'New build' | 'Remix' | 'Progression';
+const tabs = [
+  ['Overview', Layers], ['New build', Plus], ['Remix', GitCompareArrows], ['Progression', Milestone],
+] as const;
+function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; ascendancy?: string }) {
+  const art = characterPortrait(source, ascendancy);
+  return art ? <span className="studio-portrait" aria-hidden="true"
+    style={{ backgroundImage: 'url("' + art.url + '")', backgroundSize: art.size, backgroundPosition: art.position }} /> : null;
+}
+
+function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void }) {
+  const lab = useLab();
+  const classes = data.characters.classes;
+  const [selected, select] = useState(String(lab.build.className || 'Warrior'));
+  const source = classes.find(row => row.name === selected) ?? classes[0];
+  const [ascendancy, ascend] = useState('');
+  const [level, setLevel] = useState(1);
+  const [gemId, choose] = useState<string>();
+  const [name, setName] = useState('');
+  const [error, fail] = useState('');
+  const options = useMemo(() => startOptions(source, data.skills.gems, data.items), [source, data]);
+  const gem = gemId === undefined ? options.skills[0] : options.skills.find(row => row.id === gemId);
+  const suggested = [ascendancy || source.name, gem?.name].filter(Boolean).join(' · ');
+  return <div className="studio-start">
+    <div className="studio-start-art">
+      <Portrait source={source} ascendancy={ascendancy}/>
+      <div className="studio-start-story">
+        <span className="studio-kicker">Level {level} {ascendancy && ' · ' + source.name}</span>
+        <h2>{ascendancy || source.name}</h2>
+        <div className="studio-attributes">{['strength','dexterity','intelligence'].map(key =>
+          <span key={key}>{key.slice(0, 3)} <b>{String(source.baseStats?.[key] ?? '—')}</b></span>)}</div>
+        <p>{source.description}</p>
+      </div>
+    </div>
+    <form className="studio-start-setup" onSubmit={event => {
+      event.preventDefault();
+      try {
+        const build = newCharacter(source, ascendancy, level, options, gem?.id ?? '');
+        if (lab.create(name.trim() || suggested, build)) onCreated();
+      } catch (reason) { fail(String(reason)); }
+    }}>
+      <div className="studio-section-title"><h2>Choose your class</h2><span>{classes.length} classes</span></div>
+      <div className="studio-classes" role="group" aria-label="Starting class">
+        {Object.keys(starts).flatMap(key => classes.filter(row => row.name === key)).map(row =>
+          <button type="button" key={row.name} aria-pressed={source === row} onClick={() => {
+            select(row.name); ascend(''); choose(undefined); fail('');
+          }}><Portrait source={row}/><span>{row.name}</span></button>)}
+      </div>
+      <div className="studio-start-fields">
+        <label>Ascendancy<SpringSelect value={ascendancy} onChange={event => ascend(event.target.value)}>
+          <option value="">Base class</option>
+          {source.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}
+        </SpringSelect></label>
+        <label>Character level<Input type="number" required min="1" max="100" value={level || ''}
+          onChange={event => setLevel(Number(event.target.value))}/></label>
+      </div>
+      <div className="studio-section-title"><h2>Starting skill</h2><span>{gem ? options.weapon?.name : 'No gear'}</span></div>
+      <div className="studio-kits" role="group" aria-label="Starting skill">
+        {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
+          <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
+        <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
+      </div>
+      <p className="studio-dim">{gem ? 'Includes a level 1 gem and a normal weapon. Review requirements in Character.' : 'Start with empty equipment and skill groups.'}</p>
+      <div className="studio-create">
+        <label>Build name<Input maxLength={200} placeholder={suggested} value={name} onChange={event => setName(event.target.value)}/></label>
+        <Button type="submit">Create build <ArrowRight size={16}/></Button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  </div>;
+}
+
+function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
+  const { encounter } = useLab();
+  const evaluation = useMemo(() => {
+    try { return evaluateBuild(build, data, encounter.penalty, encounter.enemy, undefined, encounter); }
+    catch { return null; }
+  }, [build, data, encounter]);
+  if (!evaluation) return <p role="status">Open Character to review missing calculation inputs.</p>;
+  const { resources, resistances } = evaluation.result;
+  const stats = [['life','Life'],['mana','Mana'],['energyShield','Energy shield'],['armour','Armour'],['evasion','Evasion']] as const;
+  function status(key: string, value: number | null) {
+    if (value == null) return 'Unavailable';
+    const eligibility = evaluateBuildMetricEligibility(evaluation!, key);
+    const validity = evaluation!.result.validity[key]?.status;
+    return eligibility.status === 'eligible' ? 'Verified' : validity && validity !== 'verified' ? validity : 'Preview';
+  }
+  return <>
+    <dl className="studio-vitals">{stats.map(([key,label]) => {
+      const amount = resources[key].value;
+      return <div key={key}><dt>{label}</dt><dd>{fmt(amount)}</dd>
+        <dd className="studio-status">{status('resources.' + key, amount)}</dd></div>;
+    })}</dl>
+    <div className="studio-resistances">{Object.entries(resistances).map(([key,row]) => {
+      const percent = row.effective == null || !row.maximum ? 0 : Math.min(100,Math.max(0,100 * row.effective / row.maximum));
+      return <div key={key} style={{ '--element': 'var(--' + key + ')' } as CSSProperties}>
+        <div><span>{key}</span><b>{row.effective == null ? '—' : fmt(row.effective) + '%'}</b></div>
+        <div className="studio-bar"><i style={{ width: percent + '%' }}/></div>
+        <small>{status('resistances.' + key, row.effective)} · cap {fmt(row.maximum)}%</small>
+      </div>;
+    })}</div>
+  </>;
+}
+
+function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) => void }) {
+  const lab = useLab();
+  const { build } = lab;
+  const info = describeBuild(build);
+  const source = data.characters.classes.find(row => row.name === info.className);
+  const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
+  const skill = data.skills.gems.find(row => row.id === group?.skillId);
+  const history = useHistory();
+  const [checkpoint, setCheckpoint] = useState('');
+  const [error, fail] = useState('');
+  return <div className="studio-overview">
+    <div className="studio-left">
+      <div className="studio-hero">
+        <Portrait source={source} ascendancy={String(build.ascendancy || '')}/>
+        <div>
+          <span className="studio-kicker">Level {info.level} · Weapon set {info.set}</span>
+          <h2>{info.title}</h2>
+          {skill ? <a href="#skills" className="studio-skill">
+            <Artwork kind="skill" name={skill.name} src={skill.icon}/>
+            {skill.name} · Lv. {String(group?.level ?? '—')} <ArrowUpRight size={14}/>
+          </a> : <a href="#skills" className="studio-skill"><Plus size={15}/> Select a main skill</a>}
+          <div className="studio-hero-actions">
+            <Button onClick={() => { location.hash = 'character'; }}>Edit character <ArrowRight size={15}/></Button>
+            <Button variant="outline" onClick={() => change('Remix')}><GitCompareArrows size={15}/> Remix</Button>
+            <BuildCard build={build} name={lab.entries.find(entry => entry.id === lab.id)?.name ?? info.title} data={data}/>
+          </div>
+        </div>
+      </div>
+      <section className="studio-surface">
+        <div className="studio-section-title"><h2>Build snapshot</h2><a href="#character" onClick={event => { event.preventDefault(); openTool('stats'); }}>Calculations <ArrowUpRight size={14}/></a></div>
+        <VitalStats data={data} build={build}/>
+        <div className="studio-links">
+          <a href="#items"><ItemLibraryIcon size={16}/> Gear <b>{info.gear.length}/10</b></a>
+          <a href="#tree"><SkillTreeIcon size={16}/> Passives <b>{info.nodes}</b></a>
+          <a href="#skills"><SkillsIcon size={16}/> Groups <b>{info.groups.length}</b></a>
+        </div>
+      </section>
+    </div>
+    <div className="studio-right">
+      <section className="studio-surface studio-library">
+        <div className="studio-section-title"><h2>My builds</h2><Button size="sm" variant="ghost" onClick={() => change('New build')}><Plus size={14}/> New</Button></div>
+        <div className="studio-list">{lab.entries.map(entry => {
+          const row = describeBuild(entry.build);
+          const cls = data.characters.classes.find(source => source.name === row.className);
+          return <button key={entry.id} aria-pressed={entry.id === lab.id} onClick={() => lab.select(entry.id)}>
+            <span className="studio-face"><Portrait source={cls} ascendancy={String(entry.build.ascendancy || '')}/></span>
+            <span><strong>{entry.name}</strong><small>Lv. {row.level} · {row.title} · {row.nodes} passives</small></span>
+            {entry.id === lab.id && <Check size={16}/>}
+          </button>;
+        })}</div>
+      </section>
+      <section className="studio-surface studio-progress">
+        <div className="studio-section-title"><h2>Checkpoints</h2><span>{lab.checkpoints.length} / 20</span></div>
+        {lab.id === 'working' ? <><p>Keep a snapshot of this character as a separate build.</p>
+          <Button variant="outline" size="sm" onClick={() => {
+            try { lab.create(info.title + ' · Level ' + info.level, build); } catch (reason) { fail(String(reason)); }
+          }}><GitFork size={15}/> Save as variant</Button></> :
+          <form onSubmit={event => {
+            event.preventDefault();
+            try { lab.checkpoint(checkpoint.trim() || 'Level ' + info.level + ' · ' + (lab.checkpoints.length + 1)); setCheckpoint(''); fail(''); }
+            catch (reason) { fail(String(reason)); }
+          }}>
+            <Input aria-label="New checkpoint" placeholder="Before a gear swap…" maxLength={200} value={checkpoint} onChange={event => setCheckpoint(event.target.value)}/>
+            <Button type="submit" size="sm" variant="outline"><Archive size={14}/> Capture</Button>
+          </form>}
+        {error && <p role="alert">{error}</p>}
+        {lab.checkpoints.length > 0 && <ul>{lab.checkpoints.slice().reverse().map(cp =>
+          <li key={cp.id}><span>{cp.name}</span><Button size="xs" variant="ghost" onClick={() => {
+            try { lab.restoreCheckpoint(lab.id, cp.id); } catch (reason) { fail(String(reason)); }
+          }}>Fork <GitFork size={13}/></Button></li>)}</ul>}
+        <button className="studio-next" onClick={() => change('Progression')}><Milestone size={16}/>
+          {lab.milestones.length ? lab.milestones.length + ' milestones' : 'Plan progression'} <ArrowRight size={15}/></button>
+      </section>
+      <div className="studio-recent"><History size={15}/>{history.revisions[history.cursor]?.label}
+        <span>{history.cursor} edits</span></div>
+    </div>
+  </div>;
+}
+
+function Remix({ onCreated }: { onCreated: () => void }) {
+  const lab = useLab();
+  const history = useHistory();
+  const sources = [...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries,
+    ...history.revisions.flatMap((row, index) => index === history.cursor ? [] :
+      [{ id: 'edit:' + index, name: 'Edit ' + index + ' · ' + row.label, build: row.build }])];
+  const [source, setSource] = useState('');
+  const [selected, setSelected] = useState<Domain[]>([]);
+  const [name, setName] = useState('');
+  const [error, fail] = useState('');
+  const donor = sources.find(entry => entry.id === source) ?? sources[0];
+  const domains = donor ? differentDomains(lab.build, donor.build) : [];
+  const proposal = useMemo(() => {
+    if (!donor || !selected.length) return null;
+    try { return { build: remixBuild(lab.build, donor.build, selected) }; }
+    catch (reason) { return { error: String(reason) }; }
+  }, [donor?.build, selected, lab.build]);
+  const active = lab.entries.find(entry => entry.id === lab.id)!;
+  return <section className="studio-surface studio-remix">
+    <div className="studio-section-title"><h2>Remix {active.name}</h2><GitCompareArrows size={19}/></div>
+    {!donor ? <p>Make an edit, create another build or capture a checkpoint to unlock remixing.</p> : <>
+      <p>Borrow parts of a second build and preview them together. Both originals stay intact.</p>
+      <label>Take changes from<SpringSelect value={donor.id} onChange={event => {
+        setSource(event.target.value); setSelected([]); fail('');
+      }}>{sources.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</SpringSelect></label>
+      <div className="studio-mix-choices">{domains.map(([id,label,keys]) => <label key={id}>
+        <input type="checkbox" checked={selected.includes(id)} onChange={event => setSelected(
+          event.target.checked ? [...selected, id] : selected.filter(key => key !== id))}/>
+        <span>{label}{keys.every(key => donor.build[key] === undefined) && <small>Clear in copy</small>}</span>
+      </label>)}</div>
+      {!domains.length && <p>These builds already match across the editable sections.</p>}
+      {proposal?.error && <p role="alert">{proposal.error}</p>}
+      {proposal?.build && <>
+        <div className="studio-create">
+          <label>New build name<Input value={name} maxLength={200} placeholder="My remix" onChange={event => setName(event.target.value)}/></label>
+          <Button onClick={() => {
+            try { if (lab.create(name.trim() || (active.name.slice(0, 188) + ' · Remix'), proposal.build)) onCreated(); }
+            catch (reason) { fail(String(reason)); }
+          }}><GitFork size={15}/> Create remix</Button>
+        </div>
+        <p>Check weapon sets, skill requirements and passive budgets below. Imported source files stay with their original build.</p>
+        <Comparison before={lab.build} after={proposal.build}/>
+      </>}
+      {error && <p role="alert">{error}</p>}
+    </>}
+  </section>;
+}
+
+const tools = [
+  ['tree', SkillTreeIcon, 'Plan a route', 'Queue passive goals'],
+  ['simulate', CraftingIcon, 'Simulate a craft', 'Test up to 5,000 rolls'],
+  ['interactions', TheorycraftingIcon, 'Trace a skill', 'Map its interactions'],
+  ['links', SkillsIcon, 'Try new links', 'Compare support sets'],
+  ['scout', ItemLibraryIcon, 'Scout gear', 'Compare a shortlist'],
+  ['stress', Shield, 'Stress test', 'Explore incoming hits'],
+  ['compendium', CompendiumIcon, 'Research a mechanic', 'Follow source links'],
+  ['portfolio', MarketIcon, 'Track holdings', 'View your portfolio'],
+  ['bench', GitFork, 'Branch a craft', 'Compare alternate rolls'],
+  ['loadout', Archive, 'Stage a loadout', 'Test a full outfit'],
+  ['campaign', Milestone, 'Plan rewards', 'Review campaign choices'],
+  ['mapping', History, 'Log a run', 'Track costs and profit'],
+] as const;
+
+export default function Studio({ active, build }: Props) {
+  const lab = useLab();
+  const { data, error } = useCalculationData(active);
+  const [tab, change] = useState<StudioTab>(() =>
+    !Object.keys(build).length && lab.entries.length === 1 ? 'New build' : 'Overview');
+  useTool('overview', () => change('Overview'), active);
+  useTool('new', () => change('New build'), active);
+  useTool('remix', () => change('Remix'), active);
+  useTool('roadmap', () => change('Progression'), active);
+  if (!active) return null;
+  const catalogs = data as Catalogs | undefined;
+  return <section className="build-studio">
+    <header className="studio-title"><h1>Build Studio</h1>
+      <div className="studio-tabs" role="group" aria-label="Build Studio tools">
+        {tabs.map(([id, Icon]) => <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
+          <Icon size={15}/>{id}</button>)}
+      </div>
+    </header>
+    {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
+      tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
+      tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
+      tab === 'Remix' ? <Remix key={lab.id} onCreated={() => change('Overview')}/> :
+      <section className="studio-surface">
+        {lab.id === 'working' ? <><h2>Plan a leveling route</h2><p>Progression belongs to a saved variant. Fork the working character to get started.</p>
+          <Button onClick={() => change('Overview')}><CharacterIcon size={15}/> View builds</Button></> :
+          <ProgressionRoadmap expanded/>}
+      </section>}
+    <section className="studio-workflows"><div className="studio-section-title"><h2>Experiments</h2><span>Active build · {lab.entries.find(entry => entry.id === lab.id)?.name}</span></div>
+      <div>{tools.map(([route, Icon, title, hint]) =>
+        <button type="button" key={route} onClick={() => openTool(route)}><Icon size={19}/><span><strong>{title}</strong><small>{hint}</small></span><ArrowUpRight size={14}/></button>)}</div>
+    </section>
+  </section>;
+}

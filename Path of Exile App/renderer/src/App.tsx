@@ -1,5 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { LabProvider } from './features/poe2/intelligence/lab';
+import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
+import { LayoutDashboard, Columns2, CloseIcon, ArrowLeftRight, ListFilter } from '@/components/ui/icons';
+import { SpringSelect } from '@/components/ui/spring-select';
+import { QuickFork } from './features/poe2/studio/QuickFork';
+import './styles/workbench.css';
 import { ItemWorkspace } from './features/poe2/ItemWorkspace';
 import { Discovery } from './features/poe2/Discovery';
 import { BuildTransfer } from './features/poe2/BuildTransfer';
@@ -12,12 +17,14 @@ import { getAppearanceStatus, subscribeAppearance } from '@/adapters/appearance'
 import SettingsPage from '@/features/settings/SettingsPage';
 
 export const routes = [
+  ['studio', 'Build Studio', LayoutDashboard],
   ['character', 'Character', CharacterIcon],
   ['crafting', 'Crafting', CraftingIcon],
   ['tree', 'Skill tree', SkillTreeIcon],
   ['skills', 'Skills', SkillsIcon],
   ['theorycrafting', 'Theorycrafting', TheorycraftingIcon],
   ['items', 'Item library', ItemLibraryIcon],
+  ['filters', 'Loot filters', ListFilter],
   ['compendium', 'Compendium', CompendiumIcon],
   ['market', 'Market', MarketIcon],
   ['settings', 'Settings', SettingsIcon],
@@ -43,9 +50,9 @@ class FeatureBoundary extends Component<{ children: ReactNode }, { error: string
 function lastRoute(): Route {
   try {
     const id = sessionStorage.getItem('poe-companion.route.v1.poe2');
-    return routes.find(([key]) => key === id && key !== 'settings')?.[0] ?? 'character';
+    return routes.find(([key]) => key === id && key !== 'settings')?.[0] ?? 'studio';
   } catch {
-    return 'character';
+    return 'studio';
   }
 }
 
@@ -55,6 +62,15 @@ export function App() {
     readRoute() === 'settings' || (!location.hash && !location.search) ? lastRoute() : readRoute(),
   );
   const [settingsOpen, setSettingsOpen] = useState(() => readRoute() === 'settings');
+  const [pinned, pin] = useState<Exclude<Route, 'settings'> | null>(null);
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 1060px)').matches);
+  const split = wide && pinned && pinned !== route ? pinned : null;
+  useEffect(() => {
+    const query = matchMedia('(min-width: 1060px)');
+    const resize = () => setWide(query.matches);
+    query.addEventListener('change', resize);
+    return () => query.removeEventListener('change', resize);
+  }, []);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try { return localStorage.getItem('poe-companion-sidebar-collapsed') === 'true'; }
     catch { return false; }
@@ -86,7 +102,7 @@ export function App() {
   }, [route]);
 
   return (
-    <LabProvider><ItemWorkspace enabled><div className="app-shell" data-game="poe2" data-route={route}
+    <LabProvider><BuildHistory><ItemWorkspace enabled><div className="app-shell" data-game="poe2" data-route={route} data-split={Boolean(split)}
       data-sidebar-collapsed={sidebarCollapsed}>
       <a className="skip-link" href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById('workspace-content')?.focus(); }}>Skip to content</a>
       <aside className="app-sidebar">
@@ -108,10 +124,14 @@ export function App() {
         <nav aria-label="App sections">
           {routes.map(([id, label, Icon]) => (
             <Button key={id} variant="ghost" className="nav-item" title={label} data-section={id}
-              aria-label={label} aria-current={route === id ? 'page' : undefined}
-              onClick={() => {
+              aria-label={label} aria-current={route === id ? 'page' : undefined} data-pinned={split === id}
+              onClick={event => {
                 if (id === 'settings') setSettingsOpen(true);
-                else location.hash = id;
+                else if (event.shiftKey && wide && id !== route) pin(id);
+                else {
+                  if (split === id && route !== 'settings') pin(route);
+                  location.hash = id;
+                }
               }}>
               <span aria-hidden="true"><Icon size={16} strokeWidth={1.8}/></span>
               <span className="nav-label">{label}</span>
@@ -123,12 +143,28 @@ export function App() {
       <div className="workspace">
         <header className="utility-bar">
           <Discovery />
+          <HistoryControls />
+          {wide && <Button variant="ghost" size="sm" className="split-toggle" aria-label="Split view"
+            aria-pressed={Boolean(split)} title="Split view · Shift-click a section to pin it"
+            onClick={() => pin(split ? null : route === 'tree' ? 'character' : 'tree')}>
+            <Columns2 size={16}/> Split</Button>}
+          <QuickFork />
           <ActiveBuild />
         </header>
+        {split && <div className="split-tools">
+          <span>{routes.find(([id]) => id === route)?.[1]}</span>
+          <Button variant="ghost" size="icon-sm" title="Swap panes" aria-label="Swap panes"
+            onClick={() => { if (route !== 'settings') pin(route); location.hash = split; }}>
+            <ArrowLeftRight size={15}/></Button>
+          <SpringSelect value={split} aria-label="Right pane" onChange={event => pin(event.target.value as typeof split)}>
+            {routes.filter(([id]) => id !== route && id !== 'settings').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </SpringSelect>
+          <Button variant="ghost" size="icon-sm" aria-label="Close split view" title="Close split view" onClick={() => pin(null)}><CloseIcon size={15}/></Button>
+        </div>}
         <main id="workspace-content" className="workspace-content" tabIndex={-1}>
           {appearanceWarning && <p className="save-warning" role="status">{appearanceWarning}</p>}
           {saveWarning && <p className="save-warning" role="status">{saveWarning}</p>}
-          <Poe2Workspace route={route} Boundary={FeatureBoundary}/>
+          <Poe2Workspace route={route} split={split} Boundary={FeatureBoundary}/>
         </main>
       </div>
       <Dialog open={settingsOpen} onOpenChange={open => {
@@ -143,6 +179,6 @@ export function App() {
           <SettingsPage><BuildTransfer/></SettingsPage>
         </DialogContent>
       </Dialog>
-    </div></ItemWorkspace></LabProvider>
+    </div></ItemWorkspace></BuildHistory></LabProvider>
   );
 }

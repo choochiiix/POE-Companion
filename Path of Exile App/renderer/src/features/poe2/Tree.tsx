@@ -20,6 +20,10 @@ import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
 import { planRoute } from './tree-planner/route-plan';
 import { RoutePlanner } from './tree-planner/RoutePlanner';
+import { TreeDiffPanel } from './tree-planner/TreeDiffPanel';
+import { StatHeatmapPanel } from './tree-planner/StatHeatmapPanel';
+import { matchTreeStats } from './tree-planner/stat-heatmap';
+import { comparePassiveTrees } from './tree-planner/tree-diff';
 import { recommendTreePaths, compareTreeSnapshots } from './mechanics-model';
 import { useCalculationData } from './Comparison';
 import { comparisonGate, evaluateBuild } from './evaluation';
@@ -113,6 +117,10 @@ export default function Tree({ build, patch, active }: Props) {
   const [status, setStatus] = useState('');
   const [history, setHistory] = useState<TreeSnapshot[]>([]);
   const [routeGoals, setRouteGoals] = useState<string[]>([]);
+  const [heatFamily, setHeatFamily] = useState('');
+  const [heatQuery, setHeatQuery] = useState('');
+  const [referenceId, setReferenceId] = useState('');
+  const [diffOverlay, setDiffOverlay] = useState(true);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [allocationMode, setAllocationMode] = useState<0 | WeaponSetId>(0);
   const [optimizerBudget,setOptimizerBudget]=useState(3);
@@ -121,6 +129,8 @@ export default function Tree({ build, patch, active }: Props) {
   const [optimizerTarget,setOptimizerTarget]=useState('');
   const [compareId,setCompareId]=useState('working');
   const lab=useLab();
+  const comparisonEntries = useMemo(() => [...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries], [lab.entries, lab.checkpointEntries, lab.id]);
+  const referenceBuild = comparisonEntries.find(entry => entry.id === referenceId)?.build;
   const calculation=useCalculationData(showTreeIntelligence && active && (objective !== 'cost' || !!optimizerTarget));
 
   useEffect(() => {
@@ -169,6 +179,25 @@ export default function Tree({ build, patch, active }: Props) {
     const blocking = raw.pointBudgetProvenance === 'unverified' ? errors.filter(error => !/exceeds its point budget/.test(error)) : errors;
     return blocking.length ? blankSnapshot(cls.name, asc, level) : raw;
   }, [state, cls, asc, level, data, nodes, roots]);
+  const visualDiff = useMemo(() => {
+    if (!referenceBuild || !data || !cls) return undefined;
+    const referenceClass = String(referenceBuild.className ?? 'Warrior');
+    const referenceAsc = String(referenceBuild.ascendancy ?? '');
+    const saved = referenceBuild.tree as Partial<TreeSnapshot> | undefined;
+    const referenceLevel = typeof referenceBuild.level === 'number' && Number.isFinite(referenceBuild.level)
+      ? Math.max(1, Math.floor(referenceBuild.level)) : 1;
+    const raw = validSnapshot(saved, referenceClass, referenceAsc, referenceLevel);
+    const result = comparePassiveTrees(nodes, roots, snapshot, raw);
+    if (result.limitation) return result;
+    if (saved && ((saved.className !== undefined && saved.className !== referenceClass) ||
+      (saved.ascendancy !== undefined && saved.ascendancy !== referenceAsc))) {
+      return { ...result, limitation: 'The reference tree does not match its saved build identity.' };
+    }
+    const structuralErrors = validateTreeSnapshot(raw, nodes, roots, cls.treeIndex, ascId)
+      .filter(error => !error.includes('exceeds its point budget'));
+    if (structuralErrors.length) return { ...result, limitation: 'Reference tree: ' + structuralErrors[0] };
+    return result;
+  }, [referenceBuild, data, cls, ascId, nodes, roots, snapshot]);
   const allocated = useMemo(() => new Set([...snapshot.allocatedNodeIds, ...roots]), [snapshot, roots]);
   // The two Lich views share IDs. Preview the other version without replacing
   // the active build's graph or changing which nodes can be allocated.
@@ -191,6 +220,7 @@ export default function Tree({ build, patch, active }: Props) {
       return !warband || n.group !== '1085';
     });
   }, [viewNodes, warband]);
+  const heatmap = useMemo(() => matchTreeStats(displayNodes, heatFamily, heatQuery), [displayNodes, heatFamily, heatQuery]);
   const hoveredId = useTreePointer(canvas, camera, displayNodes, searchReveal, setCurrentId, redraw, active);
   const inspectedId = currentId || hoveredId;
   const selected = viewGraph.get(inspectedId);
@@ -346,6 +376,16 @@ export default function Tree({ build, patch, active }: Props) {
       redraw();
     }
   };
+  const revealHeatMatch = (id: string) => {
+    const node = viewGraph.get(id);
+    if (!node || !canvas.current) return;
+    searchReveal.current = '';
+    setCurrentId(id);
+    const c = canvas.current, scale = Math.min(.2, c.clientWidth / 2600);
+    camera.current = { scale, x: c.clientWidth / 2 - node.x * scale, y: c.clientHeight / 2 - node.y * scale };
+    redraw();
+  };
+  const selectReference = (id: string) => { setReferenceId(id); setDiffOverlay(true); };
   const applyRoute = () => {
     if (!routePlan.canApply || allocationMode !== 0) return;
     checkpoint();
@@ -358,8 +398,8 @@ export default function Tree({ build, patch, active }: Props) {
     const element = canvas.current;
     if (!element || !data) return;
     const highlight = new Set(matches.map(row => row.id));
-    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? routePlan.routes : [], viewGraph === nodes ? routeGoals : []);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, inspectedId, previewRoute, recommendationPath, hoveredId, routePlan, routeGoals, nodes]);
+    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? routePlan.routes : [], viewGraph === nodes ? routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, inspectedId, previewRoute, recommendationPath, hoveredId, routePlan, routeGoals, nodes, diffOverlay, visualDiff, heatmap]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
@@ -376,6 +416,7 @@ export default function Tree({ build, patch, active }: Props) {
       window.removeEventListener('storage', redraw);
     };
   }, []);
+  useEffect(() => { if (referenceId && !referenceBuild) setReferenceId(''); }, [referenceId, referenceBuild]);
   useEffect(() => { searchReveal.current = ''; setOptimizerTarget('');setHistory([]); setRouteGoals([]); setTreeView('passive'); setCurrentId(''); setAllocationMode(0); }, [cls?.name, asc, lab.id]);
   useEffect(() => {
     const element = canvas.current;
@@ -579,9 +620,18 @@ export default function Tree({ build, patch, active }: Props) {
         redraw();
       }}>Focus ascendancy</Button>}
       <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>{matches.length > 1 && <Button variant="outline" onClick={goToMatch}>Next match</Button>}<Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
-    <RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}
+    <StatHeatmapPanel family={heatFamily} query={heatQuery} onFamily={setHeatFamily} onQuery={setHeatQuery}
+      heatmap={heatmap} nodes={viewGraph} allocated={allocated} weaponSets={snapshot.nodeWeaponSets}
+      goals={routeGoals} onGoal={id => setRouteGoals(goals => goals.includes(id) ? goals.filter(goal => goal !== id) : [...goals, id])}
+      canQueue={id => { const node = nodes.get(id); return !!node && allocationMode === 0 && viewGraph === nodes && !allocated.has(id) && allowedForBuild(node, cls.treeIndex, ascId); }}
+      onReveal={revealHeatMatch} selectedId={currentId}/>
+    <div className="poe2-tree-planning-tools"><RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}
       onChange={setRouteGoals} onApply={applyRoute} sharedMode={allocationMode === 0}
       budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>
+      <TreeDiffPanel entries={comparisonEntries} referenceId={referenceId} onSelect={selectReference}
+        diff={visualDiff} overlay={diffOverlay} onOverlay={setDiffOverlay} nodes={nodes}
+        onReveal={revealRouteGoal} selectedId={currentId}/>
+    </div>
     <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." />
       <aside className="poe2-tree-inspector" data-empty={!selected} aria-live="polite" key={inspectedId || 'empty'}>
         {selected ? <>

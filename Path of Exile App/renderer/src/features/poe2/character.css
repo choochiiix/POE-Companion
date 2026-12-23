@@ -275,18 +275,18 @@
 .poe2-item-result-limit { margin: 4px 2px; color: var(--text-muted); font-size: 12px; line-height: 1.45; }
 .poe2-character-picker .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--text-muted); font-size: 11px; }
 
-@media (max-width: 1050px) {
+@container workspace (max-width: 1050px) {
   .poe2-equipment-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 }
 
-@media (max-width: 760px) {
+@container workspace (max-width: 760px) {
   .poe2-character-top { grid-template-columns: minmax(0, 1fr); }
   .poe2-character-identity { grid-template-columns: 80px minmax(0, 1fr); }
   .poe2-character-portrait { width: 80px; min-height: 100px; }
   .poe2-character-portrait img { min-height: 100px; }
 }
 
-@media (max-width: 480px) {
+@container workspace (max-width: 480px) {
   .poe2-character { gap: 12px; }
   .poe2-character-heading { padding: 0 2px; }
   .poe2-character-fields { grid-template-columns: minmax(0, 1fr); }
@@ -355,8 +355,8 @@
 .poe2-character .experiment :is(p,small,figcaption) { color: var(--text-secondary); }
 .poe2-character .experiment :is(table, th, td) { border-color: var(--divider); }
 .poe2-character .experiment svg { max-width: 100%; }
-@media (max-width: 1050px) { .poe2-character-top { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .poe2-character-identity { grid-template-columns: 64px minmax(0, 1fr); } .poe2-character-portrait { width: 64px; min-height: 80px; } .poe2-character-portrait img { min-height: 80px; } }
+@container workspace (max-width: 1050px) { .poe2-character-top { grid-template-columns: minmax(0, 1fr); } }
+@container workspace (max-width: 760px) { .poe2-character-identity { grid-template-columns: 64px minmax(0, 1fr); } .poe2-character-portrait { width: 64px; min-height: 80px; } .poe2-character-portrait img { min-height: 80px; } }
 
 /* Character overview */
 .poe2-character-tools, .poe2-profile-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -388,12 +388,12 @@
 .poe2-rewards { padding: 4px 0; color: var(--text-muted); font-size: 12px; }
 .poe2-rewards summary { color: var(--text-secondary); font-weight: 600; font-size: 13px; }
 .poe2-rewards summary::marker, .poe2-profile-name summary::marker { color: var(--accent); }
-@media (max-width: 1120px) {
+@container workspace (max-width: 1120px) {
   .poe2-character-top { grid-template-columns: minmax(0, 1fr); }
   .poe2-weapon-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .poe2-equipment-grid[data-filled=false] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 720px) {
+@container workspace (max-width: 720px) {
   .poe2-character-heading { flex-wrap: wrap; gap: 8px; }
   .poe2-character-heading h1 { font-size: 1.4rem; }
   .poe2-character-identity { grid-template-columns: 76px minmax(0, 1fr); gap: 10px 14px; }
@@ -406,7 +406,7 @@
   .poe2-empty-slot { padding: 8px 3px; gap: 5px; font-size: 12px; }
   .poe2-empty-slot small { display: none; }
 }
-@media (min-width: 901px) {
+@container workspace (min-width: 901px) {
   /* Let the scenario controls use the space below an unconfigured offence panel. */
   .poe2-character .poe2-calculation-grid:has(.poe2-calc-empty) {
     grid-template-rows: auto auto 1fr;

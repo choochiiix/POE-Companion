@@ -7,6 +7,8 @@ import { CharacterIcon } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 
 const pages = {
+  studio: lazy(() => import('./studio/Studio')),
+  filters: lazy(() => import('./filter-studio/LootFilterStudio')),
   character: lazy(() => import('./Character')),
   crafting: lazy(() => import('./Crafting')),
   tree: lazy(() => import('./Tree')),
@@ -47,8 +49,9 @@ export function ActiveBuild() {
   );
 }
 
-export function Poe2Workspace({ route, Boundary }: {
+export function Poe2Workspace({ route, split, Boundary }: {
   route: Route;
+  split: PageId | null;
   Boundary: ComponentType<{ children: ReactNode }>;
 }) {
   const { build, replace, warning } = useLab();
@@ -57,9 +60,9 @@ export function Poe2Workspace({ route, Boundary }: {
     <div className="poe2-workspace">
       {warning && <p className="save-warning" role="status">{warning}</p>}
       {(Object.keys(pages) as PageId[]).map(id => (
-        <div key={id} hidden={route !== id}>
+        <div key={id} data-pane={split === id ? 'right' : 'left'} hidden={route !== id && split !== id}>
           <Boundary>
-            <Page id={id} active={route === id} build={build} patch={patch}/>
+            <Page id={id} active={route === id || split === id} build={build} patch={patch}/>
           </Boundary>
         </div>
       ))}

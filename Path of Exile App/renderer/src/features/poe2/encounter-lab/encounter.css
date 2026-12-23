@@ -1,0 +1,39 @@
+.encounter-lab { min-width: 0; }
+.encounter-lab > details > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 4px 0; }
+.encounter-note, .encounter-hint { color: var(--text-secondary); font-size: var(--text-xs); margin: 8px 0; }
+.encounter-settings, .encounter-profiles, .encounter-summary, .encounter-matrix {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0;
+}
+.encounter-lab fieldset { min-width: 0; border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 10px; }
+.encounter-lab legend { padding-inline: 5px; font-weight: 600; color: var(--text); }
+.encounter-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 10px; }
+.encounter-lab label { min-width: 0; display: grid; gap: 4px; color: var(--text-secondary); }
+.encounter-types { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 10px; }
+.encounter-types label { display: flex; align-items: center; text-transform: capitalize; }
+.encounter-types input { accent-color: var(--accent); }
+.encounter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.encounter-summary > div { background: var(--raised); border: 1px solid var(--divider); border-inline-start: 3px solid var(--chart-1); border-radius: var(--panel-radius); padding: 12px; display: grid; gap: 5px; align-content: start; }
+.encounter-summary > div + div { border-inline-start-color: var(--chart-2); }
+.encounter-summary strong { font-size: var(--text-xl); color: var(--text); text-transform: capitalize; }
+.encounter-summary small { color: var(--text-secondary); }
+.encounter-summary button { justify-self: start; }
+.encounter-type-card { min-width: 0; border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 10px; }
+.encounter-type-card h3 { margin: 0 0 10px; text-transform: capitalize; font-size: var(--text-lg); }
+.encounter-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.encounter-columns h4 { font-size: var(--text-xs); color: var(--chart-1); margin: 0 0 6px; }
+.encounter-columns > div + div h4 { color: var(--chart-2); }
+.encounter-point { padding: 7px 0; border-bottom: 1px solid var(--divider); min-width: 0; }
+.encounter-point > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px; font-size: var(--text-xs); color: var(--text-secondary); }
+.encounter-point strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.encounter-point strong.encounter-exceeded, .encounter-unavailable { color: var(--danger); }
+.encounter-track { height: 5px; background: var(--raised); border-radius: 5px; margin-top: 5px; overflow: hidden; }
+.encounter-track span { height: 100%; display: block; background: var(--chart-1); }
+.encounter-columns > div + div .encounter-track span { background: var(--chart-2); }
+.encounter-track span.is-exceeded, .encounter-columns > div + div .encounter-track span.is-exceeded { background: var(--danger); }
+.encounter-threshold, .encounter-reason { font-size: var(--text-xs); color: var(--text-muted); overflow-wrap: anywhere; }
+.encounter-threshold { margin-top: 8px; }
+.encounter-reason summary { cursor: pointer; color: var(--warning); }
+@container workspace (max-width: 920px) { .encounter-matrix { grid-template-columns: minmax(0, 1fr); } }
+@container workspace (max-width: 600px) {
+  .encounter-settings, .encounter-profiles, .encounter-summary { grid-template-columns: minmax(0, 1fr); }
+}
