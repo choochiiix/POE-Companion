@@ -4,7 +4,7 @@ export const interfaceStorageKey = 'poe-companion.interface.v1';
 export const paletteOverridesStorageKey = 'poe-companion.palette-overrides.v1';
 export const defaultInterface = 'carbon';
 export const defaultPaletteOverridesEnabled = false;
-export const interfaceChoices = Object.freeze(['carbon', 'ink']);
+export const interfaceChoices = Object.freeze(['carbon', 'ink', 'emberforge', 'orchid-nocturne']);
 export function validateInterface(value) {
   return interfaceChoices.includes(value) ? value : defaultInterface;
 }

@@ -60,6 +60,8 @@ test('Carbon and Ink persist independently from explicit palette and font overri
   const controller=createThemeController({root,getStorage:()=>storage});
   assert.equal(defaultInterface,'carbon');
   assert.equal(validateInterface('ink'),'ink');
+  assert.equal(validateInterface('emberforge'),'emberforge');
+  assert.equal(validateInterface('orchid-nocturne'),'orchid-nocturne');
   assert.equal(validateInterface('invalid'),'carbon');
   assert.equal(controller.getInterface(),'carbon');
   assert.equal(root.dataset.interface,'carbon');
@@ -85,6 +87,19 @@ test('Carbon and Ink persist independently from explicit palette and font overri
   assert.equal(values.has('--accent'),false);
   assert.equal(values.get('--font-ui'),"Georgia,'Times New Roman',serif");
   assert.equal(data.has(interfaceStorageKey),true);
+});
+test('featured interfaces persist and synchronize as first-class interface choices',()=>{
+  const {root,data,storage}=fixture();
+  root.dataset={};
+  const controller=createThemeController({root,getStorage:()=>storage});
+  for(const choice of ['emberforge','orchid-nocturne']) {
+    const result=controller.setInterface(choice);
+    assert.equal(result.interface,choice);
+    assert.equal(root.dataset.interface,choice);
+    assert.equal(data.get(interfaceStorageKey),choice);
+    const restored=createThemeController({root:{...root,dataset:{}},getStorage:()=>storage});
+    assert.equal(restored.getInterface(),choice);
+  }
 });
 test('refresh picks up valid cross-tab choices and malformed interface values default to Carbon',()=>{
   const {root,data,storage}=fixture();

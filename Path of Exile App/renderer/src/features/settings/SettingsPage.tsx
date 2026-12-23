@@ -25,7 +25,7 @@ import {
   settingsStorageKey,
   validateSettings,
 } from '@legacy/features/settings/settings-model.js';
-import { paletteOverridesStorageKey } from '@legacy/features/settings/theme-model.js';
+import { interfaceChoices, paletteOverridesStorageKey } from '@legacy/features/settings/theme-model.js';
 import type { SettingsSave } from './types';
 import './settings.css';
 
@@ -83,12 +83,21 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
     window.dispatchEvent(new Event('appearance:change'));
   }
 
-  function chooseInterface(next: 'carbon' | 'ink') {
+  function chooseInterface(next: string) {
     const result = controller.setInterface(next);
     setInterfaceChoice(result.interface);
-    setStatus(result.persisted
-      ? `${next === 'carbon' ? 'Carbon' : 'Ink'} interface saved on this device.`
-      : result.error);
+    setStatus(result.persisted ? `${interfaceLabel(next)} interface saved on this device.` : result.error);
+  }
+
+  function interfaceLabel(choice: string) {
+    return (
+      {
+        carbon: 'Carbon',
+        ink: 'Ink',
+        emberforge: 'Emberforge',
+        'orchid-nocturne': 'Orchid Nocturne',
+      } as Record<string, string>
+    )[choice] || 'Carbon';
   }
 
   function togglePaletteOverrides(enabled: boolean) {
@@ -108,25 +117,24 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
           <Select
             id="interfaceTheme"
             value={interfaceChoice}
-            onChange={event => chooseInterface(event.target.value as 'carbon' | 'ink')}
+            onChange={event => chooseInterface(event.target.value)}
             aria-describedby="interface-theme-hint"
           >
-            <option value="carbon">Carbon</option>
-            <option value="ink">Ink</option>
+            {interfaceChoices.map(choice => <option key={choice} value={choice}>{interfaceLabel(choice)}</option>)}
           </Select>
-          <small id="interface-theme-hint">Choose the matte Carbon palette or the blue-black Ink palette. Changes apply across both games immediately.</small>
+          <small id="interface-theme-hint">Choose a palette for the whole app. Changes apply across both games immediately.</small>
           <div className="interface-theme-previews" aria-label="Theme previews">
-            {(['carbon', 'ink'] as const).map(choice => (
+            {interfaceChoices.map(choice => (
               <button
                 key={choice}
                 type="button"
                 className={`interface-preview interface-preview-${choice}${interfaceChoice === choice ? ' is-selected' : ''}`}
-                aria-label={`Choose ${choice === 'carbon' ? 'Carbon' : 'Ink'} interface`}
+                aria-label={`Choose ${interfaceLabel(choice)} interface`}
                 aria-pressed={interfaceChoice === choice}
                 onClick={() => chooseInterface(choice)}
               >
                 <span className="preview-nav" /><span className="preview-pane"><i /><b /></span>
-                <strong>{choice === 'carbon' ? 'Carbon' : 'Ink'}</strong>
+                <strong>{interfaceLabel(choice)}</strong>
               </button>
             ))}
           </div>
@@ -144,7 +152,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
                 <option key={preset.id} value={preset.id}>{preset.label}</option>
               ))}
             </Select>
-            <small>Optional saved color overrides remain active when you switch between Carbon and Ink.</small>
+            <small>Optional saved color overrides remain active when you switch themes.</small>
           </label>
           <label>
             Font style
@@ -175,7 +183,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             aria-describedby="palette-overrides-hint"
           />
           Use saved palette overrides
-          <small id="palette-overrides-hint">Turn this off to preview the exact selected Carbon or Ink palette. Your saved colors remain available to turn back on.</small>
+          <small id="palette-overrides-hint">Turn this off to preview the selected theme's original colors. Your saved colors remain available to turn back on.</small>
         </label>
         <p className="settings-note">Fonts use local installations with system fallbacks. Nothing is downloaded. Palette colors can be switched off or cleared without changing your font choice.</p>
         <div className="settings-actions">

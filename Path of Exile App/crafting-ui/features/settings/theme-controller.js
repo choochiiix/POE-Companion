@@ -4,6 +4,7 @@ import {
   exportTheme,
   importTheme,
   interfaceStorageKey,
+  interfaceChoices,
   paletteOverridesStorageKey,
   themeColors,
   themeFontFields,
@@ -105,7 +106,7 @@ export function createThemeController({ root, getStorage = () => globalThis.loca
     getError: () => error,
     getOverrides: () => validateTheme(saved),
     setInterface(value) {
-      if (!['carbon', 'ink'].includes(value)) throw Error('Unknown interface theme.');
+      if (!interfaceChoices.includes(value)) throw Error('Unknown interface theme.');
       interfaceChoice = value;
       apply();
       let persisted = true;
