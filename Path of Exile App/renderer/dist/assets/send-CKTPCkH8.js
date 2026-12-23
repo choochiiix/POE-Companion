@@ -1,0 +1,1 @@
+import{o as a}from"./index-Bb5_pjRA.js";let n;function e(o){n=o,a("canvas")}function t(){const o=n;return n=void 0,o}typeof window<"u"&&window.addEventListener("hashchange",()=>{location.hash!=="#canvas"&&(n=void 0)});export{e as s,t};
