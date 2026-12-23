@@ -8,14 +8,17 @@ import { downloadText } from '../ForeignTransfer';
 import type { ItemCatalogData } from '../items-types';
 import {
   collapseBases, colors, compileRules, exportFilename, maxBases, maxRules, maxSets,
-  moveRule, parseSets, simulate, type Border, type LootBase, type LootRule, type LootSet,
+  moveRule, parseSets, simulate, validateRules, type Border, type LootBase, type LootRule, type LootSet,
 } from './model';
 import { DropPlayground } from './DropPlayground';
+import { FilterImportDialog } from './FilterImportDialog';
 import { diagnoseRules } from './playground-model';
 import './loot-filter.css';
 
 const storageKey = 'poe-companion.poe2.loot-filter-sets.v1';
 let sessionSets: LootSet[] | undefined;
+type ParkedDraft = { id: string; name: string; rules: LootRule[]; loadedId: string; savedChoice: string; selectedId: string };
+const maxParkedDrafts = 8;
 
 function readSaved() {
   let raw: string | null;
@@ -62,6 +65,8 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   const [name, setName] = useState('My loot filter');
   const [loadedId, setLoadedId] = useState('');
   const [savedChoice, setSavedChoice] = useState('');
+  const [parked, setParked] = useState<ParkedDraft[]>([]);
+  const [parkedChoice, setParkedChoice] = useState('');
   const [message, setMessage] = useState('');
   const [query, setQuery] = useState('');
   const [itemClass, setItemClass] = useState('all');
@@ -117,6 +122,49 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   const loaded = stored.sets.find(set => set.id === loadedId);
   const dirty = loaded ? loaded.name !== name || JSON.stringify(loaded.rules) !== JSON.stringify(rules) : true;
 
+  function currentDraft(): ParkedDraft {
+    return { id: crypto.randomUUID(), name, rules: rules.map(rule => ({ ...rule, bases: [...rule.bases] })), loadedId, savedChoice, selectedId };
+  }
+
+  function openImportedDraft(nextName: string, nextRules: LootRule[]) {
+    if (dirty && parked.length >= maxParkedDrafts) {
+      setMessage('The parked draft shelf is full. Save the current draft and switch to a parked draft before importing again.');
+      return false;
+    }
+    try {
+      const checked = validateRules(nextRules);
+      if (dirty) {
+        const previous = currentDraft();
+        setParked(drafts => [...drafts, previous]);
+        setParkedChoice(previous.id);
+      }
+      setRules(checked);
+      setName(nextName);
+      setLoadedId('');
+      setSavedChoice('');
+      setSelectedId('');
+      setMessage('Opened ' + nextName + ' as a new imported draft.' + (dirty ? ' The prior draft is parked for this session.' : ''));
+      return true;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Unable to open imported draft.');
+      return false;
+    }
+  }
+
+  function switchParked() {
+    const target = parked.find(draft => draft.id === parkedChoice);
+    if (!target) return;
+    const remaining = parked.filter(draft => draft.id !== target.id);
+    if (dirty) remaining.push(currentDraft());
+    setParked(remaining);
+    setParkedChoice(remaining.at(-1)?.id ?? '');
+    setRules(target.rules.map(rule => ({ ...rule, bases: [...rule.bases] })));
+    setName(target.name);
+    setLoadedId(target.loadedId);
+    setSavedChoice(target.savedChoice);
+    setSelectedId(target.selectedId);
+    setMessage('Returned to ' + target.name + '.');
+  }
   function editRule(id: string, change: Partial<LootRule>) {
     setRules(current => current.map(rule => rule.id === id ? { ...rule, ...change } : rule));
   }
@@ -224,7 +272,10 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   return <div id="poe2LootFilterStudio" className="loot-filter-studio">
     <header className="page-heading loot-heading">
       <div><h1>Loot Filter Studio</h1><p>Exact base-name highlights, ordered by the first matching rule.</p></div>
-      <Button disabled={!compiled.text || !!compiled.error} onClick={() => downloadText(exportFilename(name), compiled.text + '\n')}>Download .filter snippet</Button>
+      <div className="loot-filter-header-actions">
+        <FilterImportDialog bases={bases} available={available} ready={!!catalog} current={rules} level={sampleLevel} onOpenDraft={openImportedDraft}/>
+        <Button disabled={!compiled.text || !!compiled.error} onClick={() => downloadText(exportFilename(name), compiled.text + '\n')}>Download .filter snippet</Button>
+      </div>
     </header>
 
     <section className="loot-set-bar" aria-label="Filter set">
@@ -240,6 +291,14 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
       </div>
       <span className="loot-draft-status" role="status">{dirty ? 'Unsaved draft' : 'Saved'}</span>
     </section>
+    {!!parked.length && <section className="loot-parked-drafts" aria-label="Session draft shelf">
+      <label>Parked drafts · {parked.length}<SpringSelect value={parkedChoice} aria-label="Choose parked draft" onChange={event => setParkedChoice(event.target.value)}>
+        <option value="">Choose previous draft</option>
+        {parked.map(draft => <option key={draft.id} value={draft.id}>{draft.name}</option>)}
+      </SpringSelect></label>
+      <Button variant="outline" size="sm" disabled={!parkedChoice} onClick={switchParked}>Return to draft</Button>
+      <small>Unsaved drafts retained for this session when importing or switching.</small>
+    </section>}
     {(stored.warning || message) && <p className="loot-notice" role="status">{[stored.warning, message].filter(Boolean).join(' · ')}</p>}
     {loadError ? <p className="loot-notice" role="alert">{loadError} <Button variant="outline" onClick={() => setAttempt(n => n + 1)}>Retry local catalog</Button></p> : !catalog && <p role="status" className="loot-notice">Loading the local item catalog…</p>}
 
