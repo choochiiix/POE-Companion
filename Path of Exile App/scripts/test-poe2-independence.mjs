@@ -86,7 +86,6 @@ try {
   });
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto(normalOrigin);
-  await page.getByRole('button', { name: 'PoE2', exact: true }).click();
   const calculations = page.locator('[aria-label="PoE 2 build calculations"]');
   await calculations.waitFor();
   await calculations.getByText(/Companion independent TypeScript engine/).waitFor();
@@ -106,12 +105,10 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await calculations.isVisible());
-  await page.getByRole('button', { name: 'PoE1', exact: true }).click();
-  await calculations.waitFor({ state: 'hidden' });
   assert.deepEqual(nativeRequests, []);
   assert.deepEqual(externalRequests, []);
   assert.deepEqual(errors, []);
-  console.log('PASS offline Character calculation with missing reference paths, level update, no calculation request, and PoE1 return');
+  console.log('PASS offline Character calculation with missing reference paths, level update, and no calculation request');
 
   const presentPage = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const presentExternalRequests = [];
@@ -127,7 +124,6 @@ try {
   });
   presentPage.on('pageerror', error => errors.push(String(error)));
   await presentPage.goto(previewOrigin);
-  await presentPage.getByRole('button', { name: 'PoE2', exact: true }).click();
   const previewCalculations = presentPage.locator('[aria-label="PoE 2 build calculations"]');
   await previewCalculations.getByText(/Companion independent TypeScript engine/).waitFor();
   await presentPage.close();

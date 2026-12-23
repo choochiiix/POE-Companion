@@ -1,6 +1,6 @@
 # PoE2 Market 1.0 and 1.1
 
-From the app folder, run `node crafting-ui/server.mjs`, open [the local app](http://127.0.0.1:4317/), choose PoE2 and open **Market**. With PoE2 active, [#market](http://127.0.0.1:4317/#market) opens the workspace directly. PoE1 ignores that route. Market never changes a build, Workshop session or calculation provider.
+From the app folder, run `node crafting-ui/server.mjs`, open [the local app](http://127.0.0.1:4317/), and open **Market**. The [#market](http://127.0.0.1:4317/#market) route opens the workspace directly. Market never changes a build, Workshop session or calculation provider.
 
 ## First use and network access
 

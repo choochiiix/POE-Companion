@@ -1,5 +1,9 @@
 # PoE2 QA record
 
+Entries below are dated evidence from earlier PoE2 releases. Some checks ran while the app still
+contained PoE1 routes; those checks are historical and do not describe current product scope.
+Use the current code and scripts for fresh verification after the PoE2-only cleanup.
+
 ## December 22, 2026 · Skills and Character component calculations
 
 The production renderer build and both typechecks passed. The application, calculation and recursive renderer suites passed 670, 526 and 581 tests respectively. These suites overlap. The [command record](../calculation-engine/poe2/validation/phase34-commands.json) distinguishes the focused checks from the full suites.
@@ -10,7 +14,7 @@ All 12 consumer workflows and the independence check passed. They included eight
 
 ## December 15, 2026 crafting workshop
 
-The production renderer build, both type checks, 191 app tests and 46 renderer tests passed. The PoE1 keyboard pan test now waits for the canvas redraw before checking for a changed image. Its original assertion remains in place.
+The production renderer build, both type checks, 191 app tests and 46 renderer tests passed.
 
 Both isolated Edge suites passed. Workspace QA decoded artwork for all 188 entries and checked offline use, save isolation and denied storage. Build flow covered search at three widths, seeded replay, equip, a directional Omen with Perfect Regal, undo, essence crafting, fracturing and quality. Engine checks covered all 42 implemented essences and eight jewel bases. The strict source manifest and crafting audit passed.
 
@@ -34,7 +38,7 @@ Both TypeScript checks and the production renderer build passed. The full app ru
 
 The expanded test-poe2-build-flow.mjs passed. It checks group duplication, exact Fireball lookup, conditional links to Doedre's Tenure, the unique filter and equip handoff. The existing retry, seeded crafting, tree editing and reload cases also passed. The click path exercises allocation and undo. Hover rendering and item filter combinations still need broader interactive coverage.
 
-The final isolated Edge workspace check passed all seven routes at 1440, 768 and 390 px, including PoE1 save sentinels, game switching, denied storage and offline requests. Tree visits took 739, 316 and 290 ms respectively. Skill visits took 661, 277 and 292 ms. Item visits took 692, 318 and 300 ms. The separate visual sweep covered all 21 route and width combinations without page-wide overflow or logged request failures. These are single observations with warm caches at later widths.
+The final isolated Edge workspace check passed all seven routes at 1440, 768 and 390 px, including denied storage and offline requests. Tree visits took 739, 316 and 290 ms respectively. Skill visits took 661, 277 and 292 ms. Item visits took 692, 318 and 300 ms. The separate visual sweep covered all 21 route and width combinations without page-wide overflow or logged request failures. These are single observations with warm caches at later widths.
 
 ## December 14, 2026 initial integration
 
@@ -45,7 +49,7 @@ The strict source manifest passed for 3,037 files with no unmapped files, missin
 ## Isolated Edge checks
 
 - test-poe2-transfer.mjs --production-port passed on 127.0.0.1 port 4317. The test edited and exported a build, rejected a cross-game file, imported the valid file and checked persistence across switches and reload.
-- test-poe2-workspace-qa.mjs passed across seven routes at 1440, 768 and 390 px. It checked the accessible toggle, route memory, reload, new tabs, denied storage, offline requests, page errors and PoE1 save sentinels.
+- test-poe2-workspace-qa.mjs passed across seven routes at 1440, 768 and 390 px. It checked the accessible toggle, route memory, reload, new tabs, denied storage, offline requests and page errors.
 - test-poe2-build-flow.mjs passed again after the final tree rebuild. It covers failed-data retry, identity edits, seeded replay and equip, Fireball support and unique handoffs, allocation, refund, undo and session clearing.
 
 | Observed route time in ms | 1440 px | 768 px | 390 px |

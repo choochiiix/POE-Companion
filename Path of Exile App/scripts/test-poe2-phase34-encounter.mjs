@@ -32,7 +32,6 @@ try {
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.evaluate(build => {
       localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(build));
-      localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
     }, build);
     const open = async () => {
       await page.reload();

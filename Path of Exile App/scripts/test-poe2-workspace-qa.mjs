@@ -18,6 +18,7 @@ const routes = [
   ['compendium', 'Compendium'],
 ];
 
+const poe2BuildSentinel = JSON.stringify({ qaSentinel: 'poe2-build', level: 43 });
 const poe1Sentinels = {
   'poe-companion.character.v1': JSON.stringify({ characterClass: 'Marauder', ascendancy: '' }),
   'poe-companion.equipment.v1': JSON.stringify({ qaSentinel: 'poe1-equipment' }),
@@ -39,8 +40,7 @@ const poe1Sentinels = {
   'poe-companion.poe1.build.v1': JSON.stringify({ qaSentinel: 'poe1-build' }),
   'poe.tree.3_29.Marauder.': JSON.stringify({ selected: [], masteries: {}, qaSentinel: 'poe1-tree' }),
 };
-
-const poe2BuildSentinel = JSON.stringify({ qaSentinel: 'poe2-build', level: 43 });
+const legacyGamePreference = JSON.stringify('poe1');
 const server = spawn(process.execPath, ['renderer/server.mjs'], {
   cwd: appRoot,
   env: { ...process.env, RENDERER_PORT: '0' },
@@ -74,14 +74,6 @@ function waitForServer() {
       reject(new Error(`Renderer exited before becoming ready (${code}). ${stderr}`));
     });
   });
-}
-
-async function waitForGame(page, game) {
-  await page.waitForFunction(
-    expected => document.querySelector('.app-shell')?.getAttribute('data-game') === expected,
-    game,
-    { timeout: 10_000 },
-  );
 }
 
 async function assertNoOverflow(page, route, width) {
@@ -137,13 +129,6 @@ async function assertSubstantiveContent(page, view, id) {
   }
 }
 
-async function assertPoe1SavesUnchanged(page) {
-  const values = await page.evaluate(keys => Object.fromEntries(
-    keys.map(key => [key, localStorage.getItem(key)]),
-  ), Object.keys(poe1Sentinels));
-  assert.deepEqual(values, poe1Sentinels, 'PoE1 saves changed while PoE2 was active');
-}
-
 async function openPoe2Route(page, id, label, width) {
   await page.getByRole('navigation', { name: 'App sections' })
     .getByRole('button', { name: label, exact: true }).click();
@@ -178,50 +163,27 @@ try {
 
   const page = await context.newPage();
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.addInitScript(({ poe1, poe2Build }) => {
+  await page.addInitScript(({ oldGame, poe2Build, previous }) => {
     if (localStorage.getItem('__poe2QaSeeded') === 'true') return;
-    for (const [key, value] of Object.entries(poe1)) localStorage.setItem(key, value);
-    localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe1'));
+    for (const [key, value] of Object.entries(previous)) localStorage.setItem(key, value);
+    localStorage.setItem('poe-companion.game.v1', oldGame);
     localStorage.setItem('poe-companion.poe2.build.v1', poe2Build);
     localStorage.setItem('__poe2QaSeeded', 'true');
-  }, { poe1: poe1Sentinels, poe2Build: poe2BuildSentinel });
+  }, { previous: poe1Sentinels, oldGame: legacyGamePreference, poe2Build: poe2BuildSentinel });
   await page.goto(serverUrl);
-  await page.locator('.app-shell[data-game="poe1"]').waitFor();
-  assert.equal(await page.getByRole('group', { name: 'Game workspace' }).count(), 1);
-  const switchGroup = page.getByRole('group', { name: 'Game workspace' });
-  const poe1Button = switchGroup.getByRole('button', { name: 'PoE1', exact: true });
-  const poe2Button = switchGroup.getByRole('button', { name: 'PoE2', exact: true });
-  assert.equal(await poe1Button.getAttribute('aria-pressed'), 'true');
-  assert.equal(await poe2Button.getAttribute('aria-pressed'), 'false');
-  assert.match(await poe2Button.getAttribute('title'), /^PoE2\s+·\s+\S+/);
-  await assertPoe1SavesUnchanged(page);
+  await page.locator('.app-shell[data-game="poe2"]').waitFor();
+  assert.equal(await page.getByRole('group', { name: 'Game workspace' }).count(), 0,
+    'The retired game selector is absent');
+  assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.game.v1')), legacyGamePreference,
+    'The legacy game preference remains untouched');
 
-  // Keyboard activation and the same accessible controls while navigation is collapsed.
+  // Keyboard navigation and page controls remain available while the sidebar is collapsed.
   await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
-  assert.equal(await poe2Button.isVisible(), true, 'PoE2 toggle is hidden with the collapsed sidebar');
-  await poe2Button.focus();
-  assert.equal(await poe2Button.evaluate(element => element === document.activeElement), true,
-    'Keyboard focus does not reach PoE2');
-  await page.keyboard.press('Enter');
-  await waitForGame(page, 'poe2');
-  assert.equal(await poe1Button.getAttribute('aria-pressed'), 'false');
-  assert.equal(await poe2Button.getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.game.v1')), JSON.stringify('poe2'));
   assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1')), poe2BuildSentinel);
 
   const routeDurations = {};
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-    if (width === 390) {
-      assert.equal(await poe1Button.isVisible(), true, 'PoE1 toggle is hidden at the narrow viewport');
-      assert.equal(await poe2Button.isVisible(), true, 'PoE2 toggle is hidden at the narrow viewport');
-      await poe1Button.click();
-      await waitForGame(page, 'poe1');
-      assert.equal(await poe1Button.getAttribute('aria-pressed'), 'true');
-      await poe2Button.click();
-      await waitForGame(page, 'poe2');
-      assert.equal(await poe2Button.getAttribute('aria-pressed'), 'true');
-    }
     for (const [id, label] of routes) {
       const start = performance.now();
       const view = await openPoe2Route(page, id, label, width);
@@ -340,21 +302,13 @@ try {
         await page.screenshot({ path: join(outputDir, `${id}-${width}.png`) });
       }
       assert.ok(await view.isVisible(), `${label} did not become visible in PoE2`);
-      await assertPoe1SavesUnchanged(page);
     }
   }
 
-  // The route active in each workspace must be restored when switching games.
-  await page.getByRole('button', { name: 'PoE1', exact: true }).click();
-  await waitForGame(page, 'poe1');
-  assert.equal(await page.locator('.app-shell').getAttribute('data-route'), 'character');
-  await page.getByRole('button', { name: 'PoE2', exact: true }).click();
-  await waitForGame(page, 'poe2');
-  assert.equal(await page.locator('.app-shell').getAttribute('data-route'), 'compendium');
-  await assertPoe1SavesUnchanged(page);
   await page.reload();
   await page.locator('.app-shell[data-game="poe2"][data-route="compendium"]').waitFor();
-  await assertPoe1SavesUnchanged(page);
+  assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.game.v1')), legacyGamePreference,
+    'Reload leaves the legacy game preference untouched');
 
   const settingsButton = page.getByRole('button', { name: 'Settings', exact: true });
   await settingsButton.click();
@@ -365,32 +319,31 @@ try {
   assert.equal(await settingsButton.evaluate(element => element === document.activeElement), true,
     'Settings does not return keyboard focus to its opener');
 
-  // New tabs read the stored preference; already-open tabs keep their own selection.
+  // Fresh tabs enter PoE2 directly, independent of the legacy preference value.
   const secondTab = await context.newPage();
   secondTab.on('pageerror', error => pageErrors.push(error.message));
   await secondTab.goto(serverUrl);
   await secondTab.locator('.app-shell[data-game="poe2"]').waitFor();
-  await secondTab.getByRole('button', { name: 'PoE1', exact: true }).click();
-  await secondTab.locator('.app-shell[data-game="poe1"]').waitFor();
-  await waitForGame(page, 'poe2');
   const thirdTab = await context.newPage();
   thirdTab.on('pageerror', error => pageErrors.push(error.message));
   await thirdTab.goto(serverUrl);
-  await thirdTab.locator('.app-shell[data-game="poe1"]').waitFor();
+  await thirdTab.locator('.app-shell[data-game="poe2"]').waitFor();
   await page.reload();
-  await page.locator('.app-shell[data-game="poe1"]').waitFor();
-  await assertPoe1SavesUnchanged(page);
+  await page.locator('.app-shell[data-game="poe2"]').waitFor();
   assert.equal(await page.evaluate(() => JSON.parse(
     localStorage.getItem('poe-companion.poe2.build.v1') || 'null',
   )?.level), 44, 'PoE2 build edit did not survive reload');
-  await page.getByRole('button', { name: 'PoE2', exact: true }).click();
-  await waitForGame(page, 'poe2');
   await page.getByRole('navigation').getByRole('button', {name: 'Character', exact: true}).click();
   const restoredLevel = page.getByRole('spinbutton', { name: 'Character level' });
   await restoredLevel.waitFor({ state: 'visible' });
-  assert.equal(await restoredLevel.inputValue(), '44', 'PoE2 level did not restore after reload and game switching');
+  assert.equal(await restoredLevel.inputValue(), '44', 'PoE2 level did not restore after reload');
 
-  // An inaccessible Storage object must still permit an in-session game switch.
+  const previous = await page.evaluate(keys => Object.fromEntries(
+    keys.map(key => [key, localStorage.getItem(key)]),
+  ), Object.keys(poe1Sentinels));
+  assert.deepEqual(previous, poe1Sentinels, 'Retired workspace saves must remain intact');
+
+  // An inaccessible Storage object must still permit an in-session PoE2 workspace.
   const deniedPage = await context.newPage();
   deniedPage.on('pageerror', error => pageErrors.push(error.message));
   await deniedPage.addInitScript(() => Object.defineProperty(window, 'localStorage', {
@@ -398,14 +351,12 @@ try {
     get() { throw new DOMException('Storage denied by QA', 'SecurityError'); },
   }));
   await deniedPage.goto(serverUrl);
-  await deniedPage.locator('.app-shell[data-game="poe1"]').waitFor();
-  await deniedPage.getByRole('button', { name: 'PoE2', exact: true }).click();
   await deniedPage.locator('.app-shell[data-game="poe2"]').waitFor();
 
   assert.deepEqual(pageErrors, [], 'PoE2 browser pages raised uncaught errors');
   assert.deepEqual(externalRequests, [], 'PoE2 runtime attempted a request outside the isolated origin');
-  console.log(`PASS PoE1 save sentinels, accessible toggle, seven PoE2 routes at 1440/768/390px, ` +
-    `route context, reload and new-tab preference, denied-storage switch, offline requests, and no page errors.\n` +
+  console.log(`PASS direct PoE2 boot, legacy preference preservation, seven routes at 1440/768/390px, ` +
+    `reload and new-tab behavior, denied-storage fallback, offline requests, and no page errors.\n` +
     `Origin: ${serverUrl}\nCaptures: ${outputDir}\nRoute timings (ms): ${JSON.stringify(routeDurations)}`);
 } finally {
   await context?.close();

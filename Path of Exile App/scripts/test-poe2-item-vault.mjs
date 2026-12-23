@@ -35,8 +35,7 @@ try {
   await page.goto(origin);
   await page.evaluate(()=>{
     localStorage.setItem('poe-companion.poe2.build.v1',JSON.stringify({level:82,className:'Warrior'}));
-    localStorage.setItem('poe-companion.game.v1','"poe2"');
-    localStorage.setItem('poe1-sentinel','untouched');
+    localStorage.setItem('legacy-sentinel','untouched');
   });
   await page.goto(origin+'/#items');
   await page.reload();
@@ -75,7 +74,6 @@ try {
   await btn('Delete').click();
   await page.keyboard.press('Escape');
   assert.equal((await vault()).length,2);
-  await btn('PoE1').click();await btn('PoE2').click();
   await page.reload();await btn('Item Vault').click();
   assert.deepEqual((await vault())[0].tags,['cold','test']);
   await sizes('vault');
@@ -132,7 +130,7 @@ try {
   await page.getByRole('dialog').getByRole('button',{name:'Save to vault'}).click();
   assert.equal((await vault()).at(-1).snapshot.item.clipboardText,text);
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('poe1-sentinel')),'untouched');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('legacy-sentinel')),'untouched');
   await btn('Rare Editor').click();
   await btn('New draft').click();
   await page.getByLabel('Search bases').fill('Chain Mail');
@@ -179,13 +177,10 @@ try {
     };
   });
   await quota.goto(origin);
-  await quota.getByRole('button',{name:'PoE2',exact:true}).click();
   await quota.getByRole('navigation',{name:'App sections'}).getByRole('button',{name:'Item library'}).click();
   await quota.getByRole('button',{name:'Save to vault'}).click();
   await quota.getByRole('button',{name:'Item Vault',exact:true}).click();
   await quota.locator('#poe2ItemsPanel > .poe2-items-toolbar').getByText(/Export session-only/).waitFor();
-  await quota.getByRole('button',{name:'PoE1',exact:true}).click();
-  await quota.getByRole('button',{name:'PoE2',exact:true}).click();
   await quota.getByRole('heading',{name:/Item Vault · 1\/100/}).waitFor();
   await quota.close();
   assert.deepEqual(errors,[]);

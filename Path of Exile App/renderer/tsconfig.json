@@ -25,12 +25,6 @@
       ],
       "@legacy/*": [
         "../crafting-ui/*"
-      ],
-      "@legacy/features/calculations/source-adapter.js": [
-        "src/adapters/legacy-types/source-adapter.d.ts"
-      ],
-      "@legacy/features/character/gear-model.js": [
-        "src/adapters/legacy-types/gear-model.d.ts"
       ]
     }
   },

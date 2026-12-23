@@ -18,7 +18,6 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin);
-    await page.getByRole('button', { name: 'PoE2', exact: true }).click();
     await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Skill tree', exact: true }).click();
     const search = page.getByRole('searchbox', { name: 'Search nodes' });
     await search.waitFor();

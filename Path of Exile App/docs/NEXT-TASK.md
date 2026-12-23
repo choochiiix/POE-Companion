@@ -18,7 +18,7 @@ The next implementation task is to resolve those two blockers through bulk inter
 
 See the [Build Intelligence coverage record](BUILD-INTELLIGENCE.md). Production PoE2 calculations must remain in the Companion TypeScript engine. The captured-reference TypeScript report now identifies the open work: 48 resource/resistance mismatches across ten fixtures, alongside 40 unavailable entries and 160 non-comparable offence/reference fields. The next bounded calculation task should trace those mismatches to class/level baseline resources and ordinary item contributions, then change only mechanics backed by sources and focused tests. PoB mapping is a file-interchange task, never a calculation dependency. Retain working-save isolation and rerun the isolated lab workflow after changes.
 
-December 18, 2026. Phase 1.5 restored the TypeScript-only production calculation boundary and rebuilt the dual-game renderer. Review the local diff with the owner before pushing. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
+December 18, 2026. Phase 1.5 restored the TypeScript-only production calculation boundary. Review the local diff with the owner before pushing. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
 
 Other open PoE2 work includes broader requirement checks, milestone intervals and inventory hints for guidance export, verified modifier weights, level-dependent quality gains, and wider recipe/mechanic coverage. For the 81 reference-only currencies and missing essence pairings, check the [workshop coverage](POE2-CRAFTING.md) before adding rules. Include eligible and rejected targets, undo and seeded replay in regression coverage.
 
@@ -33,12 +33,15 @@ Other open PoE2 work includes broader requirement checks, milestone intervals an
 
 Ask for clarification only when the user's requested behavior cannot be inferred safely from the app or prior directions. Do not invent a major task from this handoff.
 
-## Current checks and known limits
+## Recorded checks and known limits
+
+The results in this section are a December 18 baseline, not fresh validation of the PoE2-only
+cleanup.
 
 - Renderer typecheck/build: run from `renderer/` (`pnpm typecheck`, `pnpm build`).
 - Current React browser checks: `scripts/test-react-*.mjs`.
-- Latest full app Node regression: 203 passing tests on December 18, including the new production-boundary guards. All renderer source tests passed, including the isolated skills browser workflow. The seven-fixture PoE1 release comparison passed 190/190 checks; PoE2 analytical defence comparison passed 11/11. See [PoB comparison evidence](../calculation-engine/reference/v2.68.1/README.md) and [PoE2 validation](../calculation-engine/poe2/validation/README.md).
-- Isolated Edge checks passed for PoE2 build flow, transfer/import, Build Intelligence, seven-route workspace layout at 1440/768/390px, item vault, item cards, PoE1 storage and PoE1 crafting. These are focused browser checks, not broad release acceptance.
+- Latest recorded full app Node regression: 203 passing tests on December 18, including production-boundary guards. Renderer source tests and PoE2 browser checks also passed. See the [PoE2 validation guide](../calculation-engine/poe2/validation/README.md).
+- Isolated Edge checks covered PoE2 build flow, transfer/import, Build Intelligence, workspace layout at 1440/768/390px, item vault, item cards and offline requests. These are focused browser checks, not broad release acceptance.
 - [React QA](REACT-QA.md) separates historical browser checks from later evidence. The original preservation baseline remains absent; do not claim broad release acceptance from targeted checks.
 - Keep browser QA in isolated profiles/servers. Do not use tests that modify the user's live browser storage.
 # Phase 2 continuation — completed December 18, 2026
@@ -47,6 +50,6 @@ Implemented and verified the Phase 2 PoB2 interchange continuation. Passive tree
 
 The source-associated merge preserves active edits plus inactive specs, skill/item/configuration sets and notes, remapping referenced item IDs including jewel references. It rejects ambiguous duplicate/missing item IDs and does not resurrect deleted active items. Safe unknown attributes and extension elements remain on their associated source records; unsupported fields stay inert and reported. Equipment parsing retains raw properties, quality and socket references; exact Rare Editor recovery requires unique local affix matches, supported quality/socket/lock semantics and normal design validation. Unequipped references can be explicitly batch-saved atomically. Encounter presets use a separate bounded v1 key; recognized penalty/resistance inputs can be applied, while other imported inputs remain inert references. GGG guidance export carries canonical tree/skill edits when saved and preserves unrelated source-plan metadata.
 
-Fresh verification: 203 app regression tests, 102 renderer unit tests, isolated PoE1 Skills workflow, app and renderer TypeScript checks, and production Vite build passed. The Phase 2 semantic roundtrip passed item edit/vault isolation, both weapon sets, skill part/support edits, tree budget and choice, deletion/no resurrection, safe active/inactive unknown fields, encounter preset save/apply/reference retention and XML/code reimport. All seven required PoE2 Edge workflows and related PoE1 storage/crafting/Skills workflows passed. The independence guard, 190/190 PoE1 release comparison, strict manifest and crafting audit passed. Captured PoE2 comparison reproduced 12/48/40/160 and its report remains unchanged. No PoB/Python/Lua runtime was run. Partial export and external-client acceptance remain explicitly unverified. See [PoE2 interchange limits](POE2-INTERCHANGE.md).
+Historical Phase 2 verification recorded 203 app regression tests, 102 renderer unit tests, app and renderer TypeScript checks and a production Vite build. The semantic roundtrip covered item edit/Vault isolation, weapon sets, skill/support edits, tree budget and choice, deletion/no resurrection, safe unknown fields, encounter preset save/apply/reference retention and XML/code reimport. Seven PoE2 Edge workflows passed. Captured PoE2 comparison reproduced 12/48/40/160 and its report remained unchanged. No PoB/Python/Lua runtime was run. Partial export and external-client acceptance remained unverified. See [PoE2 interchange limits](POE2-INTERCHANGE.md).
 
 Deferred evidence-bound work: GGG `.build` inventory hints and level intervals are kept from original guidance only; canonical data has no verified mapping for generating new hints/intervals. PoB2 local/socket/affix annotations and missing mastery effect records remain inert references. Do not infer them. Broader formula parity is Phase 3, not an interchange acceptance target.

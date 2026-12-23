@@ -15,15 +15,15 @@ const args = Object.fromEntries(process.argv.slice(2).filter(value => value.star
 const split = (value, fallback) => (value || fallback).split(',').map(part => part.trim()).filter(Boolean);
 const routeAliases = new Map([['workshop', 'Crafting'], ['tree', 'Skill tree'], ['items', 'Item library']]);
 const navRoutes = [
-  { label: 'Character', id: 'character', games: ['poe1', 'poe2'] },
-  { label: 'Crafting', id: 'crafting', games: ['poe1', 'poe2'] },
-  { label: 'Skill tree', id: 'tree', games: ['poe1', 'poe2'] },
-  { label: 'Skills', id: 'skills', games: ['poe1', 'poe2'] },
-  { label: 'Theorycrafting', id: 'theorycrafting', games: ['poe1', 'poe2'] },
-  { label: 'Item library', id: 'items', games: ['poe1', 'poe2'] },
-  { label: 'Compendium', id: 'compendium', games: ['poe1', 'poe2'] },
-  { label: 'Market', id: 'market', games: ['poe2'] },
-  { label: 'Settings', id: 'settings', games: ['poe1', 'poe2'] },
+  { label: 'Character', id: 'character' },
+  { label: 'Crafting', id: 'crafting' },
+  { label: 'Skill tree', id: 'tree' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'Theorycrafting', id: 'theorycrafting' },
+  { label: 'Item library', id: 'items' },
+  { label: 'Compendium', id: 'compendium' },
+  { label: 'Market', id: 'market' },
+  { label: 'Settings', id: 'settings' },
 ];
 const wantedRoutes = split(args.routes, navRoutes.map(route => route.label).join(',')).map(route => routeAliases.get(route.toLowerCase()) || route);
 const themes = split(args.themes, 'carbon,ink');
@@ -109,13 +109,6 @@ async function saveScreenshot(page, file) {
   await page.screenshot({ path: file, fullPage: false });
 }
 
-async function pickGame(page, game) {
-  const control = page.getByRole('group', { name: 'Game workspace' }).getByRole('button', { name: game === 'poe1' ? 'PoE1' : 'PoE2', exact: true });
-  if (await control.getAttribute('aria-pressed') !== 'true') await control.click();
-  await waitForWorkspace(page);
-  assert.equal(await page.locator('.app-shell').getAttribute('data-game'), game, `${game} workspace selection`);
-}
-
 async function settings(page) {
   await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Settings', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Settings' });
@@ -127,12 +120,12 @@ async function chooseTheme(page, theme, leaveOpen = false) {
   const dialog = await settings(page);
   const picker = dialog.getByLabel('Interface theme', { exact: true });
   const savedTheme = await page.evaluate(() => localStorage.getItem('poe-companion.theme.v1'));
-  const savedUserData = await page.evaluate(() => Object.fromEntries(['poe-companion.poe1.build.v1', 'poe-companion.poe2.build.v1', 'poe-companion.poe2.item-vault.v1'].map(key => [key, localStorage.getItem(key)])));
+  const savedUserData = await page.evaluate(() => Object.fromEntries(['poe-companion.poe2.build.v1', 'poe-companion.poe2.item-vault.v1'].map(key => [key, localStorage.getItem(key)])));
   await picker.selectOption(theme);
   await page.waitForFunction(themeName => document.documentElement.dataset.interface === themeName, theme);
   assert.equal(await picker.inputValue(), theme, `Settings selector applies ${theme}`);
   assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.theme.v1')), savedTheme, 'Interface change preserves saved palette and font overrides');
-  assert.deepEqual(await page.evaluate(() => Object.fromEntries(['poe-companion.poe1.build.v1', 'poe-companion.poe2.build.v1', 'poe-companion.poe2.item-vault.v1'].map(key => [key, localStorage.getItem(key)]))), savedUserData, 'Interface change preserves build and item vault saves');
+  assert.deepEqual(await page.evaluate(() => Object.fromEntries(['poe-companion.poe2.build.v1', 'poe-companion.poe2.item-vault.v1'].map(key => [key, localStorage.getItem(key)]))), savedUserData, 'Interface change preserves build and item vault saves');
   if (!leaveOpen) {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
@@ -339,7 +332,6 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-interface'), 'carbon', 'fresh isolated profile starts in Carbon');
 
   // Keep prior user palette and font preferences intact through both interface changes.
-  await pickGame(page, 'poe2');
   const preferences = await settings(page);
   await preferences.locator('#colorTheme').selectOption('dracula');
   await preferences.locator('#themeFont').selectOption('mono');
@@ -376,15 +368,13 @@ try {
   await chooseTheme(page, 'carbon');
   await openThemeAwareMenu(page, 'poe2', 'carbon');
 
-  for (const game of ['poe1', 'poe2']) {
-    await pickGame(page, game);
-    for (const theme of themes) {
+  const game = 'poe2';
+  for (const theme of themes) {
       await chooseTheme(page, theme);
-      if (game === 'poe2') await openThemeAwareMenu(page, game, theme);
+      await openThemeAwareMenu(page, game, theme);
       for (const routeName of wantedRoutes) {
         const route = navRoutes.find(item => item.label.toLowerCase() === routeName.toLowerCase());
-        if (!route.games.includes(game)) continue;
-        if (route.id === 'crafting' && game === 'poe2') {
+        if (route.id === 'crafting') {
           await page.setViewportSize({ width: 1440, height: 900 });
           await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: route.label, exact: true }).click();
           const workshop = workshopControls(page);
@@ -398,7 +388,7 @@ try {
           assert.match(await page.locator('.ws-inspector').innerText(), /Preserved Collarbone/i, 'PoE2 Workshop seeded Abyss currency choice');
         }
         for (const width of widths) await snapshot(page, game, theme, route.label, width);
-        if (route.id === 'crafting' && game === 'poe2' && widths.includes(390)) {
+        if (route.id === 'crafting' && widths.includes(390)) {
           await page.setViewportSize({width: 390, height: 844});
           const views = page.getByRole('navigation', { name: 'Workshop views' });
           await views.getByRole('button', { name: 'Action', exact: true }).click();
@@ -409,7 +399,7 @@ try {
           await captureCurrent(page, game, theme, 'Workshop-Library', 390);
           await views.getByRole('button', { name: 'Item', exact: true }).click();
         }
-        if (route.id === 'market' && game === 'poe2') {
+        if (route.id === 'market') {
           for (const tabName of ['Overview', 'Explorer', 'Converter']) {
             const tab = page.getByRole('button', { name: tabName, exact: true });
             await tab.waitFor();
@@ -423,12 +413,11 @@ try {
           await page.getByLabel('League', { exact: true }).selectOption({ value: 'Design QA' });
           for (const width of criticalWidths) if (!widths.includes(width)) await snapshot(page, game, theme, route.label, width, 'market-critical');
         }
-        if (route.id === 'crafting' && game === 'poe2') for (const width of criticalWidths) if (!widths.includes(width)) await snapshot(page, game, theme, route.label, width, `${route.id}-critical`);
+        if (route.id === 'crafting') for (const width of criticalWidths) if (!widths.includes(width)) await snapshot(page, game, theme, route.label, width, `${route.id}-critical`);
         if (['Character', 'Skill tree'].includes(route.label)) {
           for (const width of criticalWidths) if (!widths.includes(width)) await snapshot(page, game, theme, route.label, width, `${route.id}-critical`);
         }
       }
-    }
   }
   assert.deepEqual(errors, [], `Browser errors: ${errors.join('; ')}`);
   assert.deepEqual(externalRequests, [], `Unexpected external requests: ${externalRequests.join(', ')}`);

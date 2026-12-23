@@ -36,7 +36,6 @@ try {
   await page.goto(origin);
   await page.evaluate(() => {
     localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify({ level: 82, className: 'Warrior' }));
-    localStorage.setItem('poe-companion.game.v1', '"poe2"');
   });
   await page.reload();
   await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Crafting', exact: true }).click();

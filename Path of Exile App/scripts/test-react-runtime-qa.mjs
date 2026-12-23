@@ -73,7 +73,6 @@ try {
   assert.ok(await page.locator('.skip-link:focus-visible').count());
   await page.keyboard.press('Enter');
   await page.locator('#workspace-content:focus').waitFor();
-  await button(page,'PoE2').click();
   await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
   const draft = page.getByLabel('New variant name');
   const long = 'Energy shield and elemental resistances '.repeat(4).trim();
@@ -138,7 +137,6 @@ try {
     await window.waitForURL('http://127.0.0.1:' + testPort + '/**');
     assert.equal(path.resolve(await app.evaluate(({ app }) => app.getPath('userData'))), path.resolve(userData));
     await window.locator('html[data-interface=carbon]').waitFor();
-    await button(window,'PoE2').click();
     await button(window,'Crafting').click();
     await window.locator('.ws-board').waitFor();
     await appearance(window,'ink');

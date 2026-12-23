@@ -1,4 +1,4 @@
 {
   "extends": "../crafting-engine/tsconfig.json",
-  "include": ["src/**/*.ts", "test/**/*.ts", "trial/**/*.ts", "reference/**/*.ts", "corpus/**/*.ts", "poe2/**/*.ts"]
+  "include": ["poe2/**/*.ts", "test/**/*.ts"]
 }

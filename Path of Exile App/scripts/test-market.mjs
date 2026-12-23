@@ -240,13 +240,6 @@ try {
     return route.continue();
   });
   await page.goto(`${baseUrl}/#market`, { waitUntil: 'domcontentloaded' });
-  if (!(await page.getByRole('heading', { name: /^Market$/i }).count())) {
-    await page.getByRole('button', { name: 'PoE2', exact: true }).click();
-    await page
-      .getByRole('navigation', { name: 'App sections' })
-      .getByRole('button', { name: 'Market', exact: true })
-      .click();
-  }
   try {
     await page
       .getByRole('heading', { name: /market/i })
@@ -378,10 +371,6 @@ try {
       `Converter overflows at ${width}px`,
     );
   }
-  await page.getByRole('button', { name: 'PoE1', exact: true }).click();
-  assert.equal(await page.getByRole('button', { name: 'Market', exact: true }).count(), 0);
-  await page.getByRole('button', { name: 'PoE2', exact: true }).click();
-  await page.getByRole('heading', { name: 'Market', exact: true }).waitFor();
   const chooseLeague = async (league) => {
     const result = await context.request.post(
       baseUrl + '/api/market/sync?action=select&league=' + league,
@@ -408,11 +397,6 @@ try {
       });
   });
   await page.reload();
-  await page.getByRole('button', { name: 'PoE2', exact: true }).click();
-  await page
-    .getByRole('navigation', { name: 'App sections' })
-    .getByRole('button', { name: 'Market', exact: true })
-    .click();
   await page.locator('.market-benchmark').first().waitFor({ timeout: 8000 });
   console.log(
     'Loopback market requests',

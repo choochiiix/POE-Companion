@@ -1,11 +1,17 @@
-# Local application data and adapters
+# Local application server
 
-The production interface is the React app in `../renderer/`. This folder keeps the local HTTP server, offline datasets and artwork, plus selected domain models and styles that React still reuses.
+The production interface is the React app in `../renderer/`. This folder keeps
+the local HTTP server, PoE2 Market service, shared Settings models, and design
+tokens still imported by React.
 
-- `server.mjs` serves the built React entry and assets at `127.0.0.1:4317`, then handles local dataset, artwork, and engine-source requests.
-- `features/` contains shared data validators, crafting/catalog adapters, calculation assembly, theme models, and a few styles imported by React. Retain files that `renderer/src/` imports.
-- `styles/tokens.css`, `shared/layout/cards.css`, and `features/{character,items,skills}/*.css` are still used by the React build.
-- JSON datasets and `assets/` are bundled offline data and artwork; preserve them and their provenance.
-- `test/` covers the retained data/model/backend code and local HTTP boundary.
+- `server.mjs` serves the built React entry at `127.0.0.1:4317`, the curated
+  PoE2 package under `/poe2/`, and the local Market API.
+- `market/` owns the local exchange and stash estimate service.
+- `features/settings/` owns persisted Settings validation and appearance
+  preference models.
+- `styles/tokens.css` owns shared design tokens.
+- `test/` covers retained settings, Market, PoE2 package, and server behavior.
 
-The retired vanilla HTML shell and screen controllers were removed. The separate React development preview remains in `../renderer/server.mjs` on port 4321.
+PoE1 datasets, game artwork, domain adapters, and server endpoints have been
+retired. The React development preview remains in `../renderer/server.mjs` on
+port 4321.

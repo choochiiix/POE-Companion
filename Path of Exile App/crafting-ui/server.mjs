@@ -1,9 +1,8 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { stripTypeScriptTypes } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-// Local server for the React app, offline data/assets, and existing engine modules.
+// Local server for the React app, curated PoE2 data, and Market API.
 const root = new URL('./', import.meta.url);
 const rendererRoot = new URL('../renderer/dist/', import.meta.url);
 export function makeServer() {
@@ -42,32 +41,19 @@ export function makeServer() {
         return;
       }
       let file;
-      // Only normalized game data and local artwork are public. Never expose raw imports.
+      // The PoE2 renderer may read only its curated public package.
+      // PoE1 data, artwork, and engine endpoints have been retired.
       if (/^\/poe2\/(?:tree|items|skills|character|crafting|currency|theory|augments)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:json|png|jpg|webp)$/.test(path)) {
         file = new URL('../renderer/public/' + path.slice(1), root);
       }
-      else if (path === '/glossary-data.json') file = new URL('../glossary/master.json', root);
-      else if (['/unique-art.json', '/catalog-data.json', '/skills-data.json', '/tag-data.json', '/tooltip-data.json', '/buff-data.json'].includes(path)) file = new URL(path.slice(1), root);
-      else if (/^\/assets\/(?:uniques|gems|buffs)\/[a-f0-9]{24}\.png$/.test(path) || /^\/assets\/currency\/[a-z]+\.webp$/.test(path)) file = new URL(path.slice(1), root);
-      else if (/^\/assets\/(?:ascendancies|classes)\/[a-z]+\.png$/.test(path)) file = new URL(path.slice(1), root);
-      else if (path === '/devault-ascii-gradient.jpg') file = new URL('../renderer/dist/devault-ascii-gradient.jpg', import.meta.url);
-      else if (/^\/tree-data\/[a-z0-9-]+\.(json|png|jpg|webp)$/.test(path)) file = new URL('../data-sources/pob-tree-3_29/' + path.split('/').pop(), root);
-      else if (path === '/data/repoe-poe1.json') file = new URL('../crafting-data/repoe-poe1.json', root);
-      else if (path === '/calculation-data.json') file = new URL('calculation-data.json', root);
-      else if (/^\/calculation-engine\/src\/(?:index|core|model|validate|modifiers|rules|defence|offence|conversion|advanced-defence|actors|build|skill|snapshot|adapters\/stat-lines)\.ts$/.test(path)) file = new URL('..' + path, root);
-      else if (path === '/test/fixtures.ts') file = new URL('../crafting-engine/test/fixtures.ts', root);
-      else if (/^\/src\/[a-z]+\.ts$/.test(path)) file = new URL('../crafting-engine' + path, root);
-      else if (/^\/crafting-engine\/src\/[a-z]+\.ts$/.test(path)) file = new URL('..' + path, root);
       else { res.writeHead(404); res.end('Not found'); return; }
       // Read before sending headers so missing files return a clean 404.
       const extension = file.pathname.split('.').pop();
-      const ts = extension === 'ts';
-      let body = await readFile(file);
-      if (ts) body = stripTypeScriptTypes(body.toString('utf8'), { mode: 'strip' });
-      const types = { js:'text/javascript', mjs:'text/javascript', ts:'text/javascript', css:'text/css', html:'text/html', json:'application/json', png:'image/png', webp:'image/webp', jpg:'image/jpeg' };
+      const body = await readFile(file);
+      const types = { json: 'application/json', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg' };
       res.writeHead(200, {
         'Content-Type': types[extension] || 'application/octet-stream',
-        'Cache-Control': path.startsWith('/assets/') && extension === 'png' ? 'public, max-age=86400' : 'no-store',
+        'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
       });
       res.end(body);

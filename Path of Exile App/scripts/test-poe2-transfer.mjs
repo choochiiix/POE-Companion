@@ -29,7 +29,6 @@ try {
   const button = name => page.getByRole('button', {name, exact: true});
   const build = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
   await page.goto(origin);
-  await button('PoE2').click();
   const character = page.locator('.poe2-page[data-page=character]');
   const level = character.getByLabel('Character level', {exact: true});
   await character.locator('select[aria-label="PoE 2 character class"] option').first().waitFor({state: 'attached'});
@@ -46,21 +45,17 @@ try {
     name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
   });
   await upload({...original, game: 'poe1'});
-  await page.getByText(/This build is for POE1/i).waitFor();
+  await page.getByText(/Only PoE2 build files are supported/i).waitFor();
   assert.equal((await build()).level, 48);
   await upload({...original, build: {...original.build, level: 56}});
   await button('Replace PoE2 build').click();
   await page.keyboard.press('Escape');
   assert.equal((await build()).level, 56);
-  for (let i = 0; i < 3; i++) {
-    await button('PoE1').click();
-    await button('PoE2').click();
-  }
   await page.reload();
   await level.waitFor();
   assert.equal(await level.inputValue(), '56');
   assert.deepEqual(errors, []);
-  console.log('Passed production server build edit, export, cross-game rejection, import, switches and reload at ' + origin);
+  console.log('Passed production server build edit, export, import and reload at ' + origin);
 } finally {
   await browser?.close();
   server.close();

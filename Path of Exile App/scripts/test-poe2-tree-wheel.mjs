@@ -22,7 +22,6 @@ try {
     };
   });
   await page.goto(`http://127.0.0.1:${server.address().port}`);
-  await page.getByRole('button', { name: 'PoE2', exact: true }).click();
   await page.getByRole('navigation', { name: 'App sections' })
     .getByRole('button', { name: 'Skill tree', exact: true }).click();
   const canvas = page.locator('.poe2-tree-canvas');

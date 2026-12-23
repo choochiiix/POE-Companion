@@ -46,11 +46,11 @@ The original working key is `poe-companion.poe2.build.v1`. New keys use `poe-com
 
 The pinned tree, skill and RePoE data supply IDs. The [GGG experimental v1 schema](https://www.pathofexile.com/developer/docs/game) and [filter conditions](https://www.pathofexile.com/item-filter/about) were consulted December 16. Local PoB2 transfer follows v0.26.0 [code decoding](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Classes/ImportTab.lua), [build identity](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Modules/Build.lua) and [skill IDs](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/v0.26.0/src/Classes/SkillsTab.lua). No new numerical game rule or pinned data change.
 
-Fresh checks used Node 24.24.0 with local TypeScript and Vite entry points. npm was unavailable and pnpm attempted dependency relinking. The three engine/data projects and renderer typechecked. App tests passed 192/192 including 64 calculation tests. Renderer unit suites passed 57/57. PoE1 release comparisons matched 190/190. PoB2 defence matched 11/11. Strict manifest and crafting audit passed. Vite built in 18.40 seconds with ignored Radix client directives and a large-chunk warning. Main JS was 721.23 kB and lazy Palette JS 7.59 kB before gzip.
+Historical checks used Node 24.24.0 with local TypeScript and Vite entry points. PoE2 defence comparisons matched 11/11, and the then-current app and renderer suites passed. These dated results are retained as evidence and are not a fresh verification of the PoE2-only cleanup.
 
 Run `node scripts/test-build-intelligence.mjs` with PLAYWRIGHT_MODULE pointing to Playwright. It uses a random local port, isolated Edge profiles and ignored captures. The final run passed variant edits, checkpoints, archive append, item preview, sandbox, search reveal, bookmark, mechanic draft, path preview, fork, recipe replay, cancellation and 500 trials, PoB2 code import, wrong-game rejection, guidance export preview, concurrent-tab staleness and quota fallback. Existing transfer, build-flow and seven-route workspace QA also passed. At 1440 px the workspace script recorded 1,135 ms for Character and 560–1,086 ms for other first visits. It also checked 768 and 390 px. These are local QA timings, not a performance guarantee. Historical migration evidence remains separate.
 
-The PoE1 storage, crafting, theorycrafting, tree and Skills workflow browser checks passed. The storage locator now uses the existing Equipment Base capitalization. Crafting waits for the retained item panel to become visible before checking its text. No comparison or preservation assertion was removed.
+The then-current isolated browser checks covered the Build Intelligence flows listed above. Historical migration evidence is summarized in [React QA](REACT-QA.md).
 
 ### Reproduce from the app directory
 
@@ -58,11 +58,9 @@ Use a resolvable PLAYWRIGHT_MODULE and Edge. These direct commands match the loc
 
 ```sh
 node node_modules/typescript/bin/tsc --project crafting-engine/tsconfig.json
-node node_modules/typescript/bin/tsc --project crafting-data/tsconfig.json
 node node_modules/typescript/bin/tsc --project calculation-engine/tsconfig.json
-node --experimental-strip-types --test crafting-engine/test/*.test.ts crafting-data/test/*.test.ts crafting-ui/test/*.test.mjs calculation-engine/test/*.test.ts
+node --experimental-strip-types --test crafting-engine/test/*.test.ts crafting-ui/test/*.test.mjs calculation-engine/test/*.test.ts
 node --experimental-strip-types --test calculation-engine/test/*.test.ts
-node --experimental-strip-types calculation-engine/reference/v2.68.1/compare.mjs
 node --experimental-strip-types scripts/compare-poe2-defence.mjs
 node --experimental-strip-types --test "renderer/src/features/poe2/*.test.*" "renderer/src/features/compendium/*.test.*" "renderer/src/features/items/*.test.*"
 node scripts/poe2-manifest.mjs --strict
@@ -75,11 +73,6 @@ node scripts/test-build-intelligence.mjs
 node scripts/test-poe2-transfer.mjs
 node scripts/test-poe2-build-flow.mjs
 node scripts/test-poe2-workspace-qa.mjs
-node scripts/test-react-storage-qa.mjs
-node scripts/test-react-crafting-qa.mjs
-node scripts/test-react-theorycrafting-qa.mjs
-node scripts/test-react-tree-qa.mjs
-node renderer/src/features/skills/workflows.test.mjs
 ```
 # Imported skill state
 

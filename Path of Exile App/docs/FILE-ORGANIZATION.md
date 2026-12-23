@@ -36,10 +36,10 @@ PoE2 screens and models live in renderer/src/features/poe2. Keep renderer/public
 
 ## Local server, data, and shared domain logic
 
-- `crafting-ui/server.mjs`: normal server entrypoint. It serves the React build at `127.0.0.1:4317`, plus explicit local data, artwork, and engine-source endpoints.
-- `crafting-ui/features/`: shared domain logic still imported by React, including character/gear validation, tree/catalog/skills models, settings, and calculation source adapters. Retired vanilla screen controllers were removed.
-- `crafting-ui/styles/tokens.css` and selected feature/card styles are imported by the React build.
-- `crafting-ui/*.json`, `crafting-ui/assets/`, `glossary/`, `crafting-data/`, and `data-sources/`: generated offline data and artwork. Preserve source records, hashes, and licenses.
+- `crafting-ui/server.mjs`: normal server entrypoint. It serves the React build at `127.0.0.1:4317`, plus curated PoE2 data, artwork and the Market API.
+- `crafting-ui/features/`: shared settings and theme models.
+- `crafting-ui/styles/tokens.css` is imported by the React build.
+- `renderer/public/poe2/` and `data-sources/poe2/`: generated offline data and artwork. Preserve source records, hashes and licenses.
 - `crafting-ui/test/`: tests for retained domain models and local-server boundaries.
 
 ## Engines, sources, and tooling
