@@ -84,6 +84,7 @@ export interface SkillGem {
   grantIds: string[];
   color?: string | null;
   dropLevel?: number | null;
+  craftingTypes?: string[];
   craftingLevel?: number | null;
   requirementWeights: Record<'strength' | 'dexterity' | 'intelligence', number>;
   weaponTypes: string[];

@@ -3,6 +3,7 @@
 export {
   Search as SearchIcon,
   ArrowRight,
+  Axe, BowArrow, Crosshair, Flame, Hammer, Leaf, Skull, Sword, Wand,
   Dices,
   ListFilter,
   Archive,
