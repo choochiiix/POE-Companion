@@ -9,6 +9,10 @@ import { availableRecipes } from '../../../../crafting-engine/poe2/runeforge.ts'
 import { omenReason, previewWorkshop, instill, recombine } from '../../../../crafting-engine/poe2/workshop.ts';
 import { forgemarkNames } from '../../../../crafting-engine/poe2/benches.ts';
 import { groupIcons, groups, searchLibrary, type Group, type Library, type LibraryEntry, type SessionState } from './workshop-model';
+import './currency-picker-orbs.css';
+
+const orbFamily = (name: string) => name.replace(/^(?:Lesser|Greater|Perfect) /, '');
+const orbRank = (name: string) => name.startsWith('Perfect ') ? 3 : name.startsWith('Greater ') ? 2 : 1;
 
 export function CraftArt({ entry, size = 32 }: { entry?: Pick<LibraryEntry, 'icon' | 'name' | 'category'>; size?: number }) {
   const [failed, fail] = useState<string>();
@@ -80,6 +84,16 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
   if (!term && !recent) shown.sort((a, b) =>
     Number(!!availability.get(a.id)) - Number(!!availability.get(b.id)) ||
     Number(b.id === selected.id) - Number(a.id === selected.id));
+  const tieredOrbs = useMemo(() => new Set(byGroup.get('Orbs')!
+    .filter(row => orbRank(row.name) > 1).map(row => orbFamily(row.name))), [byGroup]);
+  const choices = new Map<string, LibraryEntry[]>();
+  for (const row of shown) {
+    const family = orbFamily(row.name);
+    const key = !recent && row.group === 'Orbs' && tieredOrbs.has(family) ? 'family:' + family : row.id;
+    const variants = choices.get(key);
+    if (variants) variants.push(row);
+    else choices.set(key, [row]);
+  }
   function reset() { setTier('All'); setKind('All'); showRecent(false); setQuery(''); }
   function openGroup(g: Group) {
     reset(); setGroup(g);
@@ -132,7 +146,26 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
       </SpringSelect>}
     </div>}
     <div ref={list} className="ws-craft-list" tabIndex={0} role="region" aria-label="Craft options">
-      {shown.map(row => {
+      {[...choices].map(([key, family]) => {
+        const row = family[0];
+        if (key.startsWith('family:')) return <div key={key} className="poe2-currency-choice poe2-orb-family">
+          <div className="poe2-orb-variants" role="group" aria-label={orbFamily(row.name)}>
+            {family.sort((a, b) => orbRank(a.name) - orbRank(b.name)).map(variant => {
+              const reason = availability.get(variant.id);
+              return <button type="button" className="ws-choice poe2-orb-choice" data-id={variant.id}
+                data-usable={!reason} aria-pressed={variant.id === selected.id}
+                onClick={() => onSelect(variant, true)}
+                aria-label={variant.name + (reason ? ' · unavailable' : ' · usable')}
+                title={variant.name + ' · ' + (reason ?? variant.description)} key={variant.id}>
+                <span className="sr-only">{variant.name}</span><span className="poe2-orb-art"><CraftArt entry={variant} size={35}/>
+                  <small aria-hidden="true">{'I'.repeat(orbRank(variant.name))}</small></span>
+                {reason ? <LockKeyhole className="poe2-orb-status" size={11} aria-hidden="true"/>
+                  : <Check className="poe2-orb-status" size={11} aria-hidden="true"/>}
+              </button>;
+            })}
+          </div>
+          <span className="poe2-orb-family-name">{orbFamily(row.name)}</span>
+        </div>;
         const reason = availability.get(row.id);
         const armed = activeOmens.includes(row.name);
         return <div key={row.id} className="poe2-currency-choice">

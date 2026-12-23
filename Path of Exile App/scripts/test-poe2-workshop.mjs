@@ -111,6 +111,19 @@ try {
   for (const group of await groups.all()) {
     await group.click();
     assert.ok(await picker.locator('.ws-choice').count(), await group.getAttribute('aria-label'));
+    if (await group.getAttribute('aria-label') === 'Orbs') {
+      const exalt = picker.getByRole('group', { name: 'Exalted Orb', exact: true });
+      assert.deepEqual(await exalt.locator('.poe2-orb-art small').allTextContents(), ['I', 'II', 'III']);
+      for (const [index, name] of ['Exalted Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb'].entries()) {
+        const variant = exalt.getByRole('button').nth(index);
+        await variant.focus();
+        await page.keyboard.press('Enter');
+        await inspector.getByRole('heading', { name, exact: true }).waitFor();
+        assert.equal(await variant.getAttribute('aria-pressed'), 'true');
+      }
+      await screenshot('orb-families');
+      passed('One Exalted Orb row with three keyboard-selectable tiers');
+    }
   }
   const inventory = await page.evaluate(async () => {
     const [{ currencies }, { entries }] = await Promise.all(['/poe2/currency/catalog.json','/poe2/augments/index.json']
