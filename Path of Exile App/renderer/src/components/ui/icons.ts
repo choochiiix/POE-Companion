@@ -12,6 +12,8 @@ export {
   Columns2,
   Compass,
   LayoutDashboard,
+  Workflow, Network, ZoomIn, ZoomOut, Maximize, Link2, Unlink, MousePointer2, StickyNote,
+  LayoutGrid, Minimize2, PanelRightOpen, Move, Layers3, BookOpen, Expand, Share2, Shuffle,
   ArrowLeftRight,
   ArrowDownToLine,
   ArrowUpFromLine,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { Poe2CalculationResult } from '../../../../../calculation-engine/poe2/model.ts';
 import { useCalculationData, fmt } from '../Comparison';
 import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, shift } from '../evaluation';
@@ -53,8 +53,9 @@ function titleCase(value: string) {
 export function ImpactPreview({ before, after }: { before: Build; after: Build }) {
   const { encounter } = useLab();
   const { data, error } = useCalculationData();
-  const [section, setSection] = useState('Offence');
+  const [section, setSection] = useState('All');
   const [onlyChanged, setOnlyChanged] = useState(false);
+  const [openMetric, setOpenMetric] = useState<string>();
   const valid = Number.isFinite(encounter.penalty) && encounter.penalty >= -200 && encounter.penalty <= 0 &&
     Number.isFinite(encounter.enemy) && encounter.enemy >= -100 && encounter.enemy <= 100;
   const pair = useMemo(() => {
@@ -88,57 +89,76 @@ export function ImpactPreview({ before, after }: { before: Build; after: Build }
   });
   const visible = rows.filter(row => (section === 'All' || row.metric.group === section) &&
     (!onlyChanged || row.difference !== null && row.difference.delta !== 0));
+  const displayed = visible.filter(row => row.first.value !== null || row.second.value !== null || row.difference)
+    .sort((left, right) => Number(!!right.difference?.delta) - Number(!!left.difference?.delta) ||
+      Number(!!right.difference) - Number(!!left.difference));
+  const unavailable = visible.filter(row => row.first.value === null && row.second.value === null);
   const legalities = Object.entries(b.legality);
   const illegal = legalities.filter(([, status]) => status === 'illegal').length;
   const unknown = legalities.filter(([, status]) => status === 'unknown').length;
   const verifiedChanges = rows.filter(row => row.difference !== null && row.difference.delta !== 0).length;
   const comparableRows = rows.filter(row => row.difference !== null).length;
+  const previewValues = displayed.some(row => [row.first, row.second].some(entry => entry.value !== null && !entry.verified));
+
+  function rowsTable(items: typeof rows) {
+    return <table className="impact-table">
+      <thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">Trial</th><th scope="col">Change</th></tr></thead>
+      <tbody>{items.map(({ metric, first, second, difference, reasons }) => {
+        const changed = difference !== null && difference.delta !== 0;
+        const delta = difference ? (difference.delta > 0 ? '+' : '') + fmt(difference.delta) +
+          (metric.unit === 'percent' ? ' pp' : metric.unit === 'rate' ? '/s' : '') : '';
+        const maximum = difference && first.value !== null && second.value !== null &&
+          first.value >= 0 && second.value >= 0 ? Math.max(first.value, second.value, 1) : null;
+        const expanded = openMetric === metric.id;
+        return <Fragment key={metric.id}>
+          <tr className={changed ? 'impact-row-changed' : ''}>
+            <th scope="row">{metric.name}</th>
+            {[first, second].map((entry, index) => <td key={index}>
+              <span className="impact-amount">{formatMetric(metric, entry.value)}{entry.value !== null && !entry.verified &&
+                <small className="impact-preview-mark" title="Provisional engine value"> *</small>}</span>
+              {maximum !== null && entry.value !== null && <span className="impact-bar" aria-hidden="true">
+                <i style={{ width: (entry.value / maximum * 100) + '%' }}/></span>}
+            </td>)}
+            <td>{difference ? <span className={changed ? 'impact-delta' : 'impact-no-delta'}>{changed ? delta : '—'}</span> :
+              <button type="button" className="impact-why" aria-expanded={expanded} aria-label={'Why ' + metric.name + ' comparison is unavailable'}
+                onClick={() => setOpenMetric(expanded ? undefined : metric.id)}>Why?</button>}</td>
+          </tr>
+          {expanded && !difference && <tr className="impact-reason-row"><td colSpan={4}>
+            {reasons.length ? <ul>{reasons.map(reason => <li key={reason}>{reason}</li>)}</ul> :
+              <p>One or both modeled values are unavailable.</p>}
+          </td></tr>}
+        </Fragment>;
+      })}</tbody>
+    </table>;
+  }
 
   return <section className="impact-preview" aria-label="Modeled experiment impact">
     <header className="impact-heading">
-      <div><h3>Modeled impact</h3><p>Penalty {encounter.penalty}% · Enemy resistance {encounter.enemy}%</p></div>
-      {comparableRows > 0 && <div className="impact-counter"><strong>{verifiedChanges}</strong><small>changes across {comparableRows} comparable metrics</small></div>}
+      <div><h3>Trial impact</h3>
+        <p>{comparableRows ? verifiedChanges + ' verified changes · ' + comparableRows + ' comparable metrics' : 'No comparable metrics in this setup'}</p></div>
+      <details className="impact-legality">
+        <summary className={illegal ? 'impact-failed' : ''}>{illegal ? illegal + ' failed checks' : unknown ? unknown + ' pending checks' : 'Checks verified'}</summary>
+        <div>{legalities.map(([domain, status]) => <span key={domain} className={'impact-legal-' + status}>{titleCase(domain)} · {status}</span>)}</div>
+        <p>{b.result.diagnostics.length} unresolved effects · {b.result.reservation.overReserved === true ? 'Spirit reservation exceeds capacity.' :
+          b.result.reservation.overReserved === false ? 'Known Spirit reservation is within capacity.' : 'Spirit reservation capacity is unresolved.'}</p>
+        <p>Shared encounter: penalty {encounter.penalty}% · enemy resistance {encounter.enemy}%.</p>
+        {gate.reason && <p>{gate.reason}</p>}
+      </details>
     </header>
-    <details className="impact-legality">
-      <summary>Experiment legality · <span className={illegal ? 'impact-failed' : unknown ? 'impact-unknown' : 'impact-verified'}>{illegal ? illegal + ' failed' : unknown ? unknown + ' unverified domains' : 'Verified in supported domains'}</span>
-        {b.result.diagnostics.length > 0 && <small> · {b.result.diagnostics.length} unresolved effects</small>}</summary>
-      <div>{legalities.map(([domain, status]) => <span key={domain} className={'impact-legal-' + status}>{titleCase(domain)} · {status}</span>)}</div>
-      <p>{b.result.reservation.overReserved === true ? 'Spirit reservation exceeds capacity.' : b.result.reservation.overReserved === false ? 'Known Spirit reservation is within capacity.' : 'Spirit reservation capacity is unresolved.'}</p>
-    </details>
-    {gate.reason && <p className="impact-context">{gate.reason}</p>}
     <div className="impact-tools">
-      <div className="impact-tabs" aria-label="Metric category">{['All', 'Offence', 'Resources', 'Defences', 'Resistances'].map(name =>
-        <button key={name} type="button" aria-pressed={name === section} onClick={() => setSection(name)}>{name}</button>)}</div>
-      <label><input type="checkbox" checked={onlyChanged} onChange={event => setOnlyChanged(event.target.checked)}/> Verified changes only</label>
+      <div className="impact-tabs" role="group" aria-label="Metric category">{['All', 'Offence', 'Resources', 'Defences', 'Resistances'].map(name =>
+        <button key={name} type="button" aria-pressed={name === section} onClick={() => { setSection(name); setOpenMetric(undefined); }}>{name}</button>)}</div>
+      <button type="button" className="impact-change-filter" aria-pressed={onlyChanged} onClick={() => setOnlyChanged(value => !value)}>Changes only</button>
     </div>
-    <p className="impact-context">Verified comparisons use matching calculation contexts. Provisional engine values are informative subtotals. They have no change indicator.</p>
-    {!visible.length && <p role="status">No verified changes match this filter.</p>}
-    <div className="impact-grid">
-      {visible.map(({ metric, first, second, difference, reasons }) => {
-        const max = difference && first.value !== null && second.value !== null && first.value >= 0 && second.value >= 0
-          ? Math.max(first.value, second.value, 1) : null;
-        const changed = difference && difference.delta !== 0;
-        const delta = difference ? (difference.delta > 0 ? '+' : '') + fmt(difference.delta) +
-          (metric.unit === 'percent' ? ' pp' : metric.unit === 'rate' ? '/s' : '') : '';
-        return <article className={'impact-card' + (changed ? ' impact-card-changed' : '')} key={metric.id}>
-          <header><h4>{metric.name}</h4><span className={difference ? 'impact-verified' : 'impact-unknown'}>
-            {difference ? changed ? delta : 'No change' : 'Blocked'}
-          </span></header>
-          <div className="impact-card-values">
-            {[first, second].map((entry, index) => <div key={index}>
-              <small>{index ? 'Experiment' : 'Before'}</small>
-              <strong>{formatMetric(metric, entry.value)}</strong>
-              {!entry.verified && <small className="impact-unknown">{entry.value === null ? 'Unavailable' : 'Provisional'}</small>}
-              {max !== null && entry.value !== null && <div className="impact-bar" aria-hidden="true"><span style={{ width: (100 * entry.value / max) + '%' }}/></div>}
-            </div>)}
-          </div>
-          {!difference && <details className="impact-reasons">
-            <summary>Why comparison is blocked</summary>
-            {reasons.length ? <ul>{reasons.map(reason => <li key={reason}>{reason}</li>)}</ul> :
-              <p>One or both modeled values are unavailable.</p>}
-          </details>}
-        </article>;
-      })}
-    </div>
+    {displayed.length > 0 ? rowsTable(displayed) :
+      <p className="impact-empty" role="status">{onlyChanged ? 'No verified changes match this filter.' : 'No available values in this category.'}</p>}
+    {previewValues && <p className="impact-legend">* Provisional value. Change unavailable.</p>}
+    {unavailable.length > 0 && <details className="impact-unavailable">
+      <summary>{unavailable.length} unavailable {unavailable.length === 1 ? 'metric' : 'metrics'}</summary>
+      {rowsTable(unavailable)}
+    </details>}
+    <details className="impact-method"><summary>How comparisons work</summary>
+      <p>Independent Companion calculations. A change appears only when both values and their matching contexts pass the metric-specific comparison gate. Provisional values are incomplete modeled subtotals. The table shows unavailable effects without inventing a change.</p>
+    </details>
   </section>;
 }

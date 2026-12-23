@@ -7,7 +7,7 @@ export type Step = { label: string; build: Build };
 type Pin = Step & { id: string };
 type Session = {
   base: Build; steps: Step[]; cursor: number; pins: Pin[]; reference: string; name: string;
-  tab: 'Links' | 'Passives' | 'Uniques';
+  tab: 'Links' | 'Passives' | 'Uniques' | 'Isolate';
 };
 
 // Drafts live in this window, outside the saved build. Keep recent edited sessions only.

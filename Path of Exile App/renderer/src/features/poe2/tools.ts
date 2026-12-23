@@ -2,6 +2,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { Route } from '@/App';
 
 export const destinations = {
+  canvas: ['canvas', 'Canvas', 'Connect gems, gear and paths on a freeform board'],
+  draft: ['canvas', 'Wild Draft', 'Deal a new set of skill and equipment ideas'],
   target: ['studio', 'Target build', 'Track the gear, gems and passives for another build'],
   targetTree: ['tree', 'Target passives', 'Plan routes to the missing notables in your target build'],
   items: ['items', 'Item library', 'Browse equipment, bases and uniques'],

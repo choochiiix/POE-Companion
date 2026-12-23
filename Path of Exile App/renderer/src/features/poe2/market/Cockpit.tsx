@@ -6,7 +6,8 @@ import { usePortfolioQuotes } from './Portfolio';
 import type { ComparePin } from './compare-model';
 import { parseMappingSave } from './mapping-model';
 import { validateShopping } from './shopping-model';
-import { format, unitName } from './shared';
+import { Art, format, unitName } from './shared';
+import { Spark } from './Chart';
 import './cockpit.css';
 
 type Props = {
@@ -118,12 +119,12 @@ export function Cockpit({ status, quote, pins, open, navigate }: Props) {
         {pins.length ? (
           <div className="cockpit-favorite-scroll">
             <table className="cockpit-favorite-table">
-              <thead><tr><th>Item</th><th>Cached price</th><th>24h</th><th>7d</th><th>30d</th><th>Observation</th></tr></thead>
+              <thead><tr><th>Item</th><th>Cached price</th><th>Trend</th><th>24h</th><th>7d</th><th>30d</th><th>Observation</th></tr></thead>
               <tbody>{pins.map((pin) => {
                 const item = favorites.items.get(positionKey(pin));
                 return <tr key={positionKey(pin)}>
-                  <td><button type="button" className="market-link-button" disabled={!item} onClick={() => item && open(item)}>{pin.name}</button></td>
-                  <td>{format(item?.price)}</td>
+                  <td><button type="button" className="market-link-button cockpit-favorite-item" disabled={!item} onClick={() => item && open(item)}>{item && <Art item={item} size={27} />}<span>{pin.name}</span></button></td>
+                  <td className="cockpit-price">{format(item?.price)}</td><td className="cockpit-favorite-spark">{item ? <Spark item={item} /> : '—'}</td>
                   <td>{movement(item?.changes?.['1'])}</td><td>{movement(item?.changes?.['7'])}</td><td>{movement(item?.changes?.['30'])}</td>
                   <td title={item?.time ? new Date(item.time).toLocaleString() : ''}>{age(item?.time || 0, now)}</td>
                 </tr>;

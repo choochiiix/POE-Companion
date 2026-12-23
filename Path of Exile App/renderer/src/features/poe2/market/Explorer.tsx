@@ -302,7 +302,9 @@ export function Explorer({
                   <td>
                     {item.changes?.['7'] == null
                       ? '—'
-                      : `${item.changes['7'] > 0 ? '+' : ''}${item.changes['7'].toFixed(1)}%`}
+                      : <span className={item.changes['7'] > 0 ? 'market-positive' : item.changes['7'] < 0 ? 'market-negative' : 'market-muted'}>
+                          {`${item.changes['7'] > 0 ? '+' : ''}${item.changes['7'].toFixed(1)}%`}
+                        </span>}
                   </td>
                   <td>
                     <Spark item={item} />

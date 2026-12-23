@@ -172,3 +172,27 @@
   .item-design .item-columns { grid-template-columns: minmax(0, 1fr) minmax(340px, .92fr); gap: 12px; }
   .item-design .item-columns > aside { top: 56px; max-height: calc(100vh - 72px); }
 }
+
+/* Scoped editor / Vault desktop workspace refinements. */
+.poe2-items-page .item-design { padding-top: 10px; }
+.poe2-items-page .item-design > .item-actions:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-top: 0;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+}
+.poe2-items-page .item-design > .item-actions:first-child h2 { font-family: var(--font-display, inherit); font-size: var(--text-lg); }
+.poe2-items-page .item-design .item-box > h3 { font-weight: 650; letter-spacing: .01em; }
+.poe2-items-page .item-design .item-preview-box { border-top: 2px solid var(--accent); }
+.poe2-items-page .item-design .item-results button .poe2-artwork { width: 46px; height: 46px; flex-basis: 46px; }
+.poe2-items-page .item-design .item-results button { min-height: 52px; }
+.poe2-items-page .item-design .vault-list button[aria-pressed=true],
+.poe2-items-page .item-design .item-results button[aria-pressed=true] { box-shadow: inset 3px 0 var(--accent); }
+@container workspace (min-width: 1050px) {
+  .poe2-items-page .item-design .item-columns { grid-template-columns: minmax(0, 1fr) minmax(340px, .82fr); gap: 12px; }
+  .poe2-items-page .item-design .item-columns > aside { top: 65px; max-height: calc(100dvh - 125px); }
+}

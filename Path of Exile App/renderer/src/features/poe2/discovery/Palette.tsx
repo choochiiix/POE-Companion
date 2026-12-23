@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import {
   Archive, ArrowRight, BookMarked, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
   ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
-  LayoutDashboard, ListFilter, Star, CircleDot,
+  LayoutDashboard, ListFilter, Star, CircleDot, Workflow,
 } from '@/components/ui/icons';
 import { EquipmentCard } from '../EquipmentCard';
 import { Artwork } from '../Artwork';
@@ -14,6 +14,13 @@ import { useLab } from '../intelligence/lab';
 import { downloadText } from '../ForeignTransfer';
 import { openItem, destinations, openTool, type Tool } from '../tools';
 import './palette.css';
+import { sendToCanvas } from '../canvas/send';
+import type { Kind } from '../canvas/types';
+
+const cardKind = (hit: Hit): Kind | undefined => {
+  if (hit.kind === 'Gem') return hit.gemKind;
+  return ({ Build: 'build', Unique: 'unique', Base: 'base', Passive: 'passive', Mechanic: 'mechanic' } as Record<string, Kind>)[hit.kind];
+};
 
 const key = 'poe-companion.poe2.bookmarks.v1';
 let memory: Mark[] | undefined;
@@ -37,6 +44,7 @@ function toolGroup(route: string) {
 function toolIcon(route?: string) {
   switch (route) {
     case 'studio': return LayoutDashboard;
+    case 'canvas': return Workflow;
     case 'character': return CharacterIcon;
     case 'tree': return SkillTreeIcon;
     case 'skills': return SkillsIcon;
@@ -324,6 +332,9 @@ export default function Palette({ close }: { close: () => void }) {
             </details>}
           </div>
           <div className="discovery-preview-actions">
+            {cardKind(current) && <Button variant="outline" onClick={() => {
+              close(); sendToCanvas({ kind: cardKind(current)!, sourceId: current.id, title: current.name });
+            }}><Workflow size={14}/> Add to Canvas</Button>}
             {actionLabel(current) && <Button onClick={() => open(current)}>{actionLabel(current)}<ArrowRight size={14} aria-hidden /></Button>}
             <Button variant="outline" onClick={() => toggleBookmark(current)}>{mark ? 'Remove bookmark' : 'Bookmark'}<Star size={14} aria-hidden /></Button>
           </div>

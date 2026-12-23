@@ -16,7 +16,7 @@ type Props = {
 };
 type Mode = 'percent' | 'price';
 const DAYS = [1, 7, 14, 30, 90];
-const COLORS = ['var(--accent)', '#83d8ca', '#f4ac7e', '#aabaff', '#eb95d6'];
+const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--fire)'];
 const DASHES = ['none', '8 4', '3 3', '10 4 2 4', '2 5'];
 const LEFT = 79, RIGHT = 920, TOP = 22, BOTTOM = 262;
 

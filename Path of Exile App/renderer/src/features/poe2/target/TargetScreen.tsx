@@ -32,7 +32,7 @@ function Hero({ entry, characters, goal }: {
       backgroundPosition: art.position, backgroundSize: art.size }}/>}
     <div><small>{goal ? 'Target' : 'Current'} · Level {row.level} {row.title}</small>
       <h2>{entry.name}</h2>
-      <p>{row.gear.length} equipped · {row.groups.length} skill groups · {row.nodes} passives</p>
+      <p>{row.gear.length} equipped · {row.groups.length} skill {row.groups.length === 1 ? 'group' : 'groups'} · {row.nodes} passives</p>
     </div>
   </div>;
 }

@@ -208,16 +208,25 @@ export function ChangeLedger({ before, after, data }: { before: Build; after: Bu
   const removedNodes = passives.filter(row => row.removed).length;
   const empty = !skillChanges.length && !passives.length && !gear.length;
 
+  const counts = [
+    socketsChanged ? socketsChanged + (socketsChanged === 1 ? ' socket' : ' sockets') : '',
+    gemChanged ? gemChanged + (gemChanged === 1 ? ' gem setup' : ' gem setups') : '',
+    addedNodes.length ? '+' + addedNodes.length + ' passives' : '',
+    removedNodes ? '−' + removedNodes + ' passives' : '',
+    gear.length ? gear.length + (gear.length === 1 ? ' gear slot' : ' gear slots') : '',
+  ].filter(Boolean);
+  const preview = skillChanges.flatMap(change => change.sockets.map(row =>
+    row.before === row.after ? skillName(gems.get(row.after), row.after) + ' settings' :
+      (row.before ? skillName(gems.get(row.before), row.before) : 'Empty') + ' → ' +
+      (row.after ? skillName(gems.get(row.after), row.after) : 'Empty')))
+    .concat(gear.map(row => row.label + ' · ' + row.after), addedNodes.map(row => '+ ' + row.name), passives.filter(row => row.removed).map(row => '− ' + row.name));
   return <section className="tl-change-ledger" aria-label="Trial input change ledger">
-    <header><h3>Trial changes</h3><small>Input differences from the starting setup</small></header>
-    {empty ? <p className="tl-ledger-empty">No socket, gem, allocation or equipment changes yet.</p> : <>
-      <div className="tl-ledger-counts">
-        {!!socketsChanged && <span>{socketsChanged} socket {socketsChanged === 1 ? 'change' : 'changes'}</span>}
-        {!!gemChanged && <span>{gemChanged} gem {gemChanged === 1 ? 'setup' : 'setups'}</span>}
-        {!!addedNodes.length && <span>{connectedNodes} connected of {addedNodes.length} added</span>}
-        {!!removedNodes && <span>{removedNodes} passives removed</span>}
-        {!!gear.length && <span>{gear.length} {gear.length === 1 ? 'slot' : 'slots'} changed</span>}
-      </div>
+    {empty ? <p className="tl-ledger-empty">No recorded input changes.</p> : <details className="tl-ledger-overview">
+      <summary><span className="tl-ledger-overview-title">Input changes</span><small>{counts.join(' · ')}</small>
+        {preview.length > 0 && <span className="tl-ledger-overview-preview">{preview.slice(0, 2).join(' · ')}{preview.length > 2 && ' · +' + (preview.length - 2) + ' more'}</span>}
+      </summary>
+      <div className="tl-ledger-content">
+      {!!addedNodes.length && <small>{connectedNodes} of {addedNodes.length} added nodes connected to active roots.</small>}
       {skillChanges.map((change, index) => <div className="tl-ledger-group" key={index}>
         <h4>{change.name} <small>Set {change.after?.weaponSet ?? change.before?.weaponSet ?? 1}</small></h4>
         {groupSettingRows(change).map(row => <div className="tl-ledger-shift" key={row.label}>
@@ -232,7 +241,7 @@ export function ChangeLedger({ before, after, data }: { before: Build; after: Bu
             <LinkSource id={row.after} metadata={row.next} gems={gems} side="After"/>
           </div>
         </details>)}
-        {change.sockets.length > 0 && <small className="tl-ledger-note">Open a socket to compare original source multipliers and effect text.</small>}
+
       </div>)}
       {!!passives.length && <details className="tl-ledger-detail">
         <summary><small>Passive allocation</small><span>{addedNodes.length} added · {removedNodes} removed</span></summary>
@@ -253,7 +262,6 @@ export function ChangeLedger({ before, after, data }: { before: Build; after: Bu
             {row.added.length ? <ul>{row.added.map((mod, index) => <li key={index}>{mod.text}{mod.details && <small>{mod.details}</small>}</li>)}</ul> : <small>None recorded.</small>}</div>
         </div>
       </details>)}
-      <p className="tl-ledger-note">Source effects and configured inputs are shown here. Evaluated results appear in the impact preview.</p>
-    </>}
+      </div></details>}
   </section>;
 }

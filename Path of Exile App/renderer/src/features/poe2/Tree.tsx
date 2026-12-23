@@ -38,6 +38,7 @@ import { useLab } from './intelligence/lab';
 import { ProposalPreview } from './ProposalPreview';
 
 // Keep the retired panel available only to its dedicated historical QA builds.
+type TreeTool = 'search' | 'route' | 'heatmap' | 'compare';
 const showTreeIntelligence = import.meta.env.MODE === 'tree-intelligence-qa';
 
 const blankSnapshot = (className: string, ascendancy: string, level: number): TreeSnapshot => ({
@@ -115,6 +116,7 @@ export default function Tree({ build, patch, active }: Props) {
   }, []);
   const [query, setQuery] = useState('');
   const [launcherOpen, setLauncherOpen] = useState(false);
+  const [treeTool, setTreeTool] = useState<TreeTool | ''>('');
   const [launcherMode, setLauncherMode] = useState<LauncherMode>('search');
   const searchInput = useRef<HTMLInputElement>(null);
   const bookmarks = useTreeBookmarks();
@@ -420,6 +422,7 @@ export default function Tree({ build, patch, active }: Props) {
   const selectReference = (id: string) => { setReferenceId(id); setDiffOverlay(true); setTargetGoalsOpen(false); };
   useTool('targetTree', () => {
     const targetId = getTargetId(lab.id);
+    setTreeTool('compare'); setLauncherOpen(false);
     if (targetId && comparisonEntries.some(entry => entry.id === targetId)) {
       setReferenceId(targetId); setDiffOverlay(true); setTargetGoalsOpen(true);
       focusSection('.poe2-tree-comparison');
@@ -433,8 +436,9 @@ export default function Tree({ build, patch, active }: Props) {
   };
   const goToMatch = () => { if (matches.length) selectMatch((matches.findIndex(node => node.id === currentId) + 1) % matches.length); };
   const changeLauncherMode = (mode: LauncherMode) => { setLauncherMode(mode); setResultPage(0); setMatchIndex(-1); };
-  const openLauncher = () => { if (!query.trim() && launcherMode === 'search') changeLauncherMode('keystone'); setLauncherOpen(true); };
-  const closeLauncher = () => { setLauncherOpen(false); searchInput.current?.focus(); };
+  const openLauncher = () => { if (!query.trim() && launcherMode === 'search') changeLauncherMode('keystone'); setLauncherOpen(true); setTreeTool('search'); };
+  const closeLauncher = () => { setLauncherOpen(false); setTreeTool(''); searchInput.current?.focus(); };
+  const toggleTreeTool = (tool: TreeTool) => { setLauncherOpen(false); setTreeTool(current => current === tool ? '' : tool); };
 
   const draw = useCallback(() => {
     const element = canvas.current;
@@ -463,12 +467,19 @@ export default function Tree({ build, patch, active }: Props) {
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
+    let previousSize: { width: number; height: number } | undefined;
     const resize = new ResizeObserver(() => {
+      if (!element.clientWidth || !element.clientHeight) { previousSize = undefined; return; }
       const node = nodes.get(searchReveal.current);
       if (node && viewFor(node.ascendancyId) === treeView) {
         const scale = Math.min(.2, element.clientWidth / 2600);
         camera.current = { scale, x: element.clientWidth / 2 - node.x * scale, y: element.clientHeight / 2 - node.y * scale };
+      } else if (previousSize) {
+        camera.current = { ...camera.current,
+          x: camera.current.x + (element.clientWidth - previousSize.width) / 2,
+          y: camera.current.y + (element.clientHeight - previousSize.height) / 2 };
       } else camera.current = fitTree(element, viewNodes);
+      previousSize = { width: element.clientWidth, height: element.clientHeight };
       redraw();
     });
     resize.observe(element);
@@ -612,9 +623,9 @@ export default function Tree({ build, patch, active }: Props) {
       <label>Ascendancy<Select value={asc} onChange={e => setIdentity(cls.name, e.target.value)}><option value="">Not selected</option>{cls.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}</Select></label>
       <div className="poe2-tree-search">
         <label>Search nodes<Input ref={searchInput} type="search" placeholder="Name or stat" value={query}
-          aria-controls="tree-node-launcher" onChange={e => { setQuery(e.target.value); setLauncherOpen(true); setMatchIndex(-1); setResultPage(0); }}
+          aria-controls="tree-node-launcher" onChange={e => { setQuery(e.target.value); setLauncherOpen(true); setTreeTool('search'); setMatchIndex(-1); setResultPage(0); }}
           onKeyDown={e => {
-            if (e.key === 'Enter') { e.preventDefault(); setLauncherOpen(true); goToMatch(); }
+            if (e.key === 'Enter') { e.preventDefault(); setLauncherOpen(true); setTreeTool('search'); goToMatch(); }
             if (e.key === 'ArrowDown') { e.preventDefault(); openLauncher(); requestAnimationFrame(() => resultsList.current?.querySelector<HTMLButtonElement>('.poe2-launcher-select')?.focus()); }
             if (e.key === 'Escape' && launcherOpen) { e.preventDefault(); closeLauncher(); }
           }}/></label>
@@ -635,11 +646,6 @@ export default function Tree({ build, patch, active }: Props) {
       {snapshot.pointBudgetProvenance === 'unverified' && <p role="note">Imported tree point budget is unknown. The displayed budget is a planning value and does not verify legality.</p>}
       {snapshot.pointBudgetProvenance === 'manual' && <p role="note">Point budgets are user supplied. Legality checks use these values and do not verify quest rewards.</p>}
     </section>
-    {launcherOpen && <NodeLauncher mode={launcherMode} onMode={changeLauncherMode} query={query}
-      matches={matches} page={resultPage} activeId={currentId} listRef={resultsList} onSelect={selectMatch}
-      onPage={(page, focus) => { focusPagedResult.current = focus; setResultPage(page); }} onClose={closeLauncher}
-      sprites={sprites} favorites={bookmarks.favorites} onFavorite={bookmarks.toggleFavorite} temporary={bookmarks.temporary}
-      distance={launcherDistance} selectedName={currentId ? selected?.name : undefined}/>}
     {showTreeIntelligence && treeDiff && <section className="poe2-tree-intelligence" aria-label="Tree intelligence">
       <div className="poe2-tree-intelligence-heading"><div><h2>Legal path suggestions</h2><p>Bounded connected paths from this allocation. Partial model. Sort by cost or modeled gain per point. Missing metrics and keystones stay unranked.</p></div>
         <label>Objective<Select aria-label="Path objective" value={objective} onChange={e=>{score({});chooseObjective(e.target.value);}}><option value="cost">Fewest points</option><option value="life">Life</option><option value="cold">Cold resistance (pp)</option><option value="hit">Average hit</option></Select></label>
@@ -653,11 +659,12 @@ export default function Tree({ build, patch, active }: Props) {
       </>}
       <details className="poe2-tree-diff"><summary>Compare this tree with a build snapshot</summary><label>Compare with <Select aria-label="Build snapshot to compare" value={compareId} onChange={e=>setCompareId(e.target.value)}>{lab.entries.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>{treeDiff.compatible?<p>Added: {treeDiff.added.join(', ')||'none'} · Removed: {treeDiff.removed.join(', ')||'none'} · Retained: {treeDiff.retained.length}</p>:<p>{treeDiff.limitation}</p>}</details>
     </section>}
-    <section className="poe2-tree-actions" aria-label="Tree actions"><Button variant="outline" onClick={() => { searchReveal.current = ''; if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); redraw(); } }}>Fit tree</Button>
-      {treeView !== 'passive' && <Button variant="outline" onClick={() => {
+    <div className="poe2-tree-toolbar">
+    <section className="poe2-tree-actions" aria-label="Tree actions"><Button size="sm" variant="outline" onClick={() => { searchReveal.current = ''; if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); redraw(); } }}>Fit tree</Button>
+      {treeView !== 'passive' && <Button size="sm" variant="outline" onClick={() => {
         searchReveal.current = ''; setTreeView('passive'); setCurrentId('');
       }}>Exit {data.ascendancies[treeView]?.name} preview</Button>}
-      {ascId && treeView === 'passive' && <Button variant="outline" onClick={() => {
+      {ascId && treeView === 'passive' && <Button size="sm" variant="outline" onClick={() => {
         const c = canvas.current;
         if (!c) return;
         searchReveal.current = '';
@@ -665,27 +672,17 @@ export default function Tree({ build, patch, active }: Props) {
           x: c.clientWidth / 2, y: c.clientHeight / 2 };
         redraw();
       }}>Focus ascendancy</Button>}
-      <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>{matches.length > 1 && <Button variant="outline" onClick={goToMatch}>Next match</Button>}<Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
-    <StatHeatmapPanel family={heatFamily} query={heatQuery} onFamily={setHeatFamily} onQuery={setHeatQuery}
-      heatmap={heatmap} nodes={viewGraph} allocated={allocated} weaponSets={snapshot.nodeWeaponSets}
-      goals={routeGoals} onGoal={id => setRouteGoals(goals => goals.includes(id) ? goals.filter(goal => goal !== id) : [...goals, id])}
-      canQueue={id => { const node = nodes.get(id); return !!node && allocationMode === 0 && viewGraph === nodes && !allocated.has(id) && allowedForBuild(node, cls.treeIndex, ascId); }}
-      onReveal={revealHeatMatch} selectedId={currentId}/>
-    <div className="poe2-tree-planning-tools"><RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}
-      onChange={setRouteGoals} onApply={applyRoute} sharedMode={allocationMode === 0}
-      onFindShorterOrder={() => shorterRouteOrder(nodes, roots, snapshot, cls.treeIndex, ascId, routeGoals, routePlan)}
-      budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>
-      <TreeDiffPanel entries={comparisonEntries} referenceId={referenceId} onSelect={selectReference}
-        diff={visualDiff} overlay={diffOverlay} onOverlay={setDiffOverlay} nodes={nodes}
-        onReveal={revealRouteGoal} selectedId={currentId}
-        targetGoals={visualDiff && !visualDiff.limitation && <TargetGoalsPanel key={referenceId}
-          open={targetGoalsOpen} onOpen={setTargetGoalsOpen} diff={visualDiff} nodes={nodes} referenceSets={referenceSets}
-          routeGoals={routeGoals} existingPlan={routePlan} estimate={estimateTargetRoute}
-          onQueue={ids => { setRouteGoals(previous => [...new Set([...previous, ...ids])]); setStatus(ids.length + ' target goals queued for route review.'); }}
-          onReveal={revealRouteGoal} sharedMode={allocationMode === 0} budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>}/>
+      <Button size="sm" variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>{matches.length > 1 && <Button size="sm" variant="outline" onClick={goToMatch}>Next match</Button>}<Button size="sm" variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button size="sm" variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
+      <nav className="poe2-tree-tool-switcher" aria-label="Tree workbench tools">
+        <Button variant="outline" size="sm" aria-pressed={treeTool === 'route'} aria-controls="tree-route-tool" onClick={() => toggleTreeTool('route')}>Route planner {routeGoals.length > 0 && <b>{routeGoals.length}</b>}</Button>
+        <Button variant="outline" size="sm" aria-pressed={treeTool === 'heatmap'} aria-controls="tree-heatmap-tool" onClick={() => toggleTreeTool('heatmap')}>Stat heatmap {heatmap.hits.size > 0 && <b>{heatmap.hits.size}</b>}</Button>
+        <Button variant="outline" size="sm" aria-pressed={treeTool === 'compare'} aria-controls="tree-compare-tool" onClick={() => toggleTreeTool('compare')}>Tree comparison {referenceId && <span className="poe2-tree-tool-active-dot" aria-label="Reference selected"/>}</Button>
+      </nav>
     </div>
+    {status&&<p role="status" className="poe2-tree-status">{status}</p>}
+    <div className="poe2-tree-stage" data-tool-open={!!treeTool}>
     <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." />
-      <aside className="poe2-tree-inspector" data-empty={!selected} aria-live="polite" key={inspectedId || 'empty'}>
+      <aside className="poe2-tree-inspector" data-empty={!selected} data-pinned={!!currentId} aria-live="polite" key={inspectedId || 'empty'}>
         {selected ? <>
           <TreeNodeDetails node={selected} sprites={sprites} variant={snapshot.variantSelections[selected.id]}
             allocated={allocated.has(selected.id)} connected={reach.has(selected.id)}/>
@@ -708,7 +705,7 @@ export default function Tree({ build, patch, active }: Props) {
                   ? `Requires ${selected.ascendancyName}` : 'No connected path'}
             </span>}
           </div>
-          {!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
+          <div className="poe2-tree-inspector-actions">{!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
             <Button onClick={toggleNode} disabled={viewGraph !== nodes || (!allocated.has(selected.id) && !previewPath.length)}>
               {allocated.has(selected.id) ? 'Refund node' : 'Allocate shortest path'}
             </Button>}
@@ -716,15 +713,50 @@ export default function Tree({ build, patch, active }: Props) {
             allowedForBuild(selected, cls.treeIndex, ascId) && <Button variant="outline"
               disabled={allocationMode !== 0} aria-pressed={routeGoals.includes(selected.id)}
               onClick={() => { setRouteGoals(goals => goals.includes(selected.id)
-                ? goals.filter(id => id !== selected.id) : [...goals, selected.id]); setCurrentId(selected.id); }}>
+                ? goals.filter(id => id !== selected.id) : [...goals, selected.id]); setCurrentId(selected.id);
+                if (!treeTool && !routeGoals.includes(selected.id)) setTreeTool('route'); }}>
               {routeGoals.includes(selected.id) ? 'Remove route goal' : 'Add route goal'}
             </Button>}
+          </div>
         </> : <>
           <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a node to inspect</p>
         </>}
       </aside>
     </div>
-    {status&&<p role="status" className="poe2-tree-status">{status}</p>}
+      <aside className="poe2-tree-tool-rail" aria-label="Tree tools" hidden={!treeTool}>
+        {treeTool !== 'search' && <div className="poe2-tree-tool-rail-close"><Button size="sm" variant="ghost" onClick={() => setTreeTool('')}>Close tools</Button></div>}
+        <div className="poe2-tree-tool-panel" id="tree-search-tool" hidden={treeTool !== 'search'}>
+          {launcherOpen && <NodeLauncher mode={launcherMode} onMode={changeLauncherMode} query={query}
+      matches={matches} page={resultPage} activeId={currentId} listRef={resultsList} onSelect={selectMatch}
+      onPage={(page, focus) => { focusPagedResult.current = focus; setResultPage(page); }} onClose={closeLauncher}
+      sprites={sprites} favorites={bookmarks.favorites} onFavorite={bookmarks.toggleFavorite} temporary={bookmarks.temporary}
+      distance={launcherDistance} selectedName={currentId ? selected?.name : undefined}/>}
+        </div>
+        <div className="poe2-tree-tool-panel" id="tree-route-tool" hidden={treeTool !== 'route'}>
+          <RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}
+      onChange={setRouteGoals} onApply={applyRoute} sharedMode={allocationMode === 0}
+      onFindShorterOrder={() => shorterRouteOrder(nodes, roots, snapshot, cls.treeIndex, ascId, routeGoals, routePlan)}
+      budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>
+        </div>
+        <div className="poe2-tree-tool-panel" id="tree-heatmap-tool" hidden={treeTool !== 'heatmap'}>
+          <StatHeatmapPanel family={heatFamily} query={heatQuery} onFamily={setHeatFamily} onQuery={setHeatQuery}
+      heatmap={heatmap} nodes={viewGraph} allocated={allocated} weaponSets={snapshot.nodeWeaponSets}
+      goals={routeGoals} onGoal={id => setRouteGoals(goals => goals.includes(id) ? goals.filter(goal => goal !== id) : [...goals, id])}
+      canQueue={id => { const node = nodes.get(id); return !!node && allocationMode === 0 && viewGraph === nodes && !allocated.has(id) && allowedForBuild(node, cls.treeIndex, ascId); }}
+      onReveal={revealHeatMatch} selectedId={currentId}/>
+        </div>
+        <div className="poe2-tree-tool-panel" id="tree-compare-tool" hidden={treeTool !== 'compare'}>
+          <TreeDiffPanel entries={comparisonEntries} referenceId={referenceId} onSelect={selectReference}
+        diff={visualDiff} overlay={diffOverlay} onOverlay={setDiffOverlay} nodes={nodes}
+        onReveal={revealRouteGoal} selectedId={currentId}
+        targetGoals={visualDiff && !visualDiff.limitation && <TargetGoalsPanel key={referenceId}
+          open={targetGoalsOpen && treeTool === 'compare'} onOpen={setTargetGoalsOpen} diff={visualDiff} nodes={nodes} referenceSets={referenceSets}
+          routeGoals={routeGoals} existingPlan={routePlan} estimate={estimateTargetRoute}
+          onQueue={ids => { setRouteGoals(previous => [...new Set([...previous, ...ids])]); setStatus(ids.length + ' target goals queued for route review.'); }}
+          onReveal={revealRouteGoal} sharedMode={allocationMode === 0} budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>}/>
+        </div>
+      </aside>
+    </div>
     {data.sourceCommit&&<details className="poe2-tree-footnote"><summary>Tree data · {Object.keys(data.nodes).length.toLocaleString()} nodes</summary>{data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</details>}
   </main>;
 }

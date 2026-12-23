@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { SkillContext } from './SkillContext';
 import { EncounterDial } from './EncounterDial';
+import { Readiness } from './Readiness';
+import { Isolate } from './Isolate';
+import { ScanSearch } from '@/components/ui/icons';
 import { useTrialSession } from './session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +27,7 @@ import './experiment.css';
 
 type Inputs = { skill: SkillRecord; supports: SkillRecord[]; types: string[];
   items: ItemRecord[]; nodes: TreeNode[]; relations: TheoryRelation[] };
-const sections = [['Links', SkillsIcon], ['Passives', SkillTreeIcon], ['Uniques', ItemLibraryIcon]] as const;
+const sections = [['Links', SkillsIcon], ['Passives', SkillTreeIcon], ['Uniques', ItemLibraryIcon], ['Isolate', ScanSearch]] as const;
 const groups = (build: Build) => (build.poe2Skills ?? []) as SkillGroupSave[];
 
 export function Experiment({ skill, supports, types, items, nodes, relations }: Inputs) {
@@ -111,6 +114,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
           <Button key={label} size="sm" variant="ghost" aria-pressed={tab === label} onClick={() => update({ tab: label })}><Icon size={15}/>{label}</Button>)}
         </nav>
         {tab === 'Links' ? <SupportTrial rows={rows} onToggle={toggle}/> : !data ? <p>{error || 'Opening local sources…'}</p> :
+          tab === 'Isolate' ? <Isolate draft={draft} onStage={stage}/> :
           tab === 'Passives' ? <PassiveTrial build={draft} tree={data.tree} relations={relations} nodes={nodes}
             onStage={changes => stage(changes, 'Added passive path')}/> :
           <UniqueTrialBrowser build={draft} data={data} items={items} relations={relations}
@@ -143,6 +147,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
         </div>
         {data && (cursor > 0 || reference) && baseline.build !== draft && <ChangeLedger before={baseline.build} after={draft} data={data}/>}
         <ImpactPreview before={baseline.build} after={draft}/>
+        <Readiness draft={draft} onStage={stage}/>
       </div>
     </div>
   </div>;

@@ -72,16 +72,7 @@
   .cl-preview > div:last-child { padding-block: 0; }
 }
 
-@container (max-width: 560px) {
-  .poe2-crafting .ws-tools .ws-actions.cl-toolbar {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-@container (max-width: 370px) {
-  .poe2-crafting .ws-tools .ws-actions.cl-toolbar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
+
 
 .cl-browser-heading {
   display: flex;

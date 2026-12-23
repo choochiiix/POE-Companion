@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { CharacterIcon, ChevronDown, Plus } from '@/components/ui/icons';
+import { CharacterIcon, ChevronDown, Plus, Shield, Sword } from '@/components/ui/icons';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
 import type { Props } from './platform';
@@ -234,9 +234,15 @@ export default function Character({ build, patch, active }: Props) {
   useTool('campaign', () => focusSection('.campaign-planner', true), active);
 
   return (
-    <section className="poe2-character" hidden={!active} aria-label="PoE 2 Character">
+    <section className="poe2-character" data-gear-view={gearView} hidden={!active} aria-label="PoE 2 Character">
       <header className="poe2-character-heading">
         <h1>Character</h1>
+        <nav className="poe2-character-nav" aria-label="Character sections">
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('#character-profile')}>Profile</Button>
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('.character-gear')}>Equipment</Button>
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('.campaign-planner',true)}>Campaign</Button>
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('.poe2-calculations')}>Calculations</Button>
+        </nav>
         <div className="poe2-character-tools">
           <PasteItem build={build} />
           <Button variant="outline" aria-expanded={labOpen} aria-controls="character-lab"
@@ -277,7 +283,7 @@ export default function Character({ build, patch, active }: Props) {
       )}
 
       <div className="poe2-character-top">
-        <Panel className="poe2-profile">
+        <Panel id="character-profile" className="poe2-profile">
           <div className="poe2-character-identity">
             <div
               className={`poe2-character-portrait${portrait ? ' has-portrait' : ''}`}
@@ -292,7 +298,7 @@ export default function Character({ build, patch, active }: Props) {
               {!portrait && <><CharacterIcon size={28} aria-hidden="true" /><span>Portrait unavailable</span></>}
             </div>
             <div className="poe2-profile-name">
-              <h2>{identity.className}</h2>
+              <div className="poe2-profile-title"><small>Character profile</small><h2>{identity.ascendancy || identity.className}{identity.ascendancy && <span>{identity.className}</span>}</h2></div>
               {currentClass?.description && <details className="poe2-character-description"><summary>Class story</summary>{currentClass.description}</details>}
             </div>
             <div className="poe2-character-fields">
@@ -334,7 +340,7 @@ export default function Character({ build, patch, active }: Props) {
               </label>
             </div>
             {startingStats.length > 0 && (
-              <dl className="poe2-character-base-stats" aria-label="Starting attributes">
+              <dl className="poe2-character-base-stats" aria-label="Class base attributes">
                 {startingStats.map(([stat, value]) => (
                   <div key={stat}><dt>{stat}</dt><dd>{value}</dd></div>
                 ))}
@@ -351,7 +357,8 @@ export default function Character({ build, patch, active }: Props) {
           )}
         </Panel>
 
-        <Panel title="Weapon sets">
+        <Panel className="poe2-weapon-panel">
+          <header className="panel-heading poe2-weapon-heading"><h2>Weapon sets</h2>
           <div className="poe2-weapon-set-list" role="group" aria-label="Active weapon set">
             {([1, 2, 3] as const).map(set => (
               <Button
@@ -365,15 +372,22 @@ export default function Character({ build, patch, active }: Props) {
                 Set {set}
               </Button>
             ))}
-          </div>
+          </div></header>
           <div className="poe2-weapon-summary">
             {(['main-hand', 'off-hand'] as const).map(slot => {
               const item = getEquippedItem(build, slot, identity.weaponSet);
+              const source = item ? catalog.find(row=>itemStableId(row)===itemStableId(item)) ??
+                catalog.find(row=>itemStableId(row)===item.baseId) : undefined;
+              const slotLabel = slot === 'main-hand' ? 'Main hand' : 'Off hand';
+              const EmptyIcon = slot === 'main-hand' ? Sword : Shield;
               return (
-                <div key={slot} className="poe2-weapon-summary-slot">
-                  <span>{slot === 'main-hand' ? 'Main hand' : 'Off hand'}</span>
-                  {item ? <EquipmentSummary item={item} /> : <span>Unequipped</span>}
-                </div>
+                <button type="button" key={slot} className="poe2-weapon-summary-slot" data-filled={Boolean(item)}
+                  aria-label={'Edit ' + slotLabel.toLowerCase() + ' in active set'} disabled={!catalog.length}
+                  onClick={()=>{setSelectedSlot(slot);setItemQuery('')}}>
+                  <span className="poe2-weapon-slot-label">{slotLabel}</span>
+                  {item ? <EquipmentSummary item={{...item,icon:item.icon??source?.icon}} /> :
+                    <span className="poe2-weapon-empty"><EmptyIcon size={32} aria-hidden="true"/><span>Empty slot</span></span>}
+                </button>
               );
             })}
           </div>

@@ -30,13 +30,11 @@ function lines(value: ItemModLine[]): ReactNode {
 }
 
 export function ItemScout({ catalog, craftingData, reveal, selected, library, filters, onLibrary, onFilters, saved, onSave, onInspect, onCraft }: Props) {
-  const [open, setOpen] = useState(false);
-  const [comparison, setComparison] = useState(false);
-  const [atlas, setAtlas] = useState(false);
+  const [panel, setPanel] = useState<'filters' | 'atlas' | 'shortlist'>();
+  const open = panel === 'filters', atlas = panel === 'atlas', comparison = panel === 'shortlist';
   useEffect(() => {
     if (!reveal) return;
-    setOpen(true);
-    setAtlas(true);
+    setPanel('filters');
     focusSection('.item-scout-filters');
   }, [reveal]);
   const [differenceOnly, setDifferenceOnly] = useState(false);
@@ -58,11 +56,11 @@ export function ItemScout({ catalog, craftingData, reveal, selected, library, fi
 
   return <section className="item-scout" aria-label="Item scouting workbench">
     <div className="item-scout-heading">
-      <div><h2>Item scout</h2><p>Find targets by requirements and effects, then compare source records.</p></div>
+      <h2>Item scout</h2>
       <div className="item-scout-actions">
-        <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>Scout filters{filterActive ? ' •' : ''}</Button>
-        <Button variant={atlas ? 'default' : 'outline'} aria-expanded={atlas} onClick={() => setAtlas(!atlas)}>Affix atlas</Button>
-        <Button variant={comparison ? 'default' : 'outline'} aria-expanded={comparison} onClick={() => setComparison(!comparison)}>Shortlist · {saved.candidates.length}/8</Button>
+        <Button variant="outline" aria-expanded={open} onClick={() => setPanel(open ? undefined : 'filters')}>Scout filters{filterActive ? ' •' : ''}</Button>
+        <Button variant={atlas ? 'default' : 'outline'} aria-expanded={atlas} onClick={() => setPanel(atlas ? undefined : 'atlas')}>Affix atlas</Button>
+        <Button variant={comparison ? 'default' : 'outline'} aria-expanded={comparison} onClick={() => setPanel(comparison ? undefined : 'shortlist')}>Shortlist · {saved.candidates.length}/8</Button>
       </div>
     </div>
     {open && <div className="item-scout-filters">

@@ -50,3 +50,17 @@
 .tl-ledger-gear h5 { font-size: 12px; }
 .tl-ledger-note, .tl-ledger-empty { color: var(--text-muted, #9ba4aa); font-size: 11.5px; }
 .tl-change-ledger :focus-visible { outline: 2px solid var(--accent, #79d4be); outline-offset: 2px; }
+.tl-change-ledger { padding: 9px 12px; gap: 5px; }
+.tl-ledger-overview > summary { cursor: pointer; color: var(--accent); overflow-wrap: anywhere; }
+.tl-ledger-overview > summary::marker { color: var(--accent); }
+.tl-ledger-overview-title { font-weight: 650; font-size: var(--text-sm); color: var(--text); margin-right: 7px; }
+.tl-ledger-overview > summary > small { color: var(--text-muted); }
+.tl-ledger-overview-preview { display: block; color: var(--text-secondary); margin: 4px 0 0 13px; font-size: var(--text-xs); overflow-wrap: anywhere; }
+.tl-ledger-content { display: grid; gap: 6px; border-top: 1px solid var(--divider); padding-top: 8px; margin-top: 8px; }
+.tl-ledger-group { gap: 3px; }
+.tl-ledger-detail { border: 0; border-bottom: 1px solid var(--divider); border-radius: 0; background: transparent; }
+.tl-ledger-detail summary { padding: 5px 0; }
+.tl-ledger-detail summary > :is(small, span) { margin-left: 12px; }
+.tl-ledger-source, .tl-ledger-nodes > div, .tl-ledger-gear > div { border: 0; padding: 5px 7px; background: var(--raised); }
+.tl-ledger-swap, .tl-ledger-nodes, .tl-ledger-gear { padding: 6px 0; }
+.tl-ledger-shift { padding: 3px 0; background: transparent; border-bottom: 1px solid var(--divider); border-radius: 0; }

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {
-  Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
+  Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
   Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon,
   TheorycraftingIcon, History, Archive, CharacterIcon,
 } from '@/components/ui/icons';
@@ -263,6 +263,8 @@ function Remix({ onCreated }: { onCreated: () => void }) {
 }
 
 const tools = [
+  ['draft', Dices, 'Wild Draft', 'Deal an unexpected build'],
+  ['canvas', Workflow, 'Open Canvas', 'Connect skills and gear'],
   ['trial', FlaskConical, 'Run a trial', 'Mix links, uniques and paths'],
   ['target', Target, 'Track a target', 'Build toward another setup'],
   ['tree', SkillTreeIcon, 'Plan a route', 'Queue passive goals'],

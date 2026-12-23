@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
-import { LayoutDashboard, Columns2, CloseIcon, ArrowLeftRight, ListFilter } from '@/components/ui/icons';
+import { LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import './styles/workbench.css';
@@ -23,6 +23,7 @@ export const routes = [
   ['tree', 'Skill tree', SkillTreeIcon],
   ['skills', 'Skills', SkillsIcon],
   ['theorycrafting', 'Theorycrafting', TheorycraftingIcon],
+  ['canvas', 'Canvas', Workflow],
   ['items', 'Item library', ItemLibraryIcon],
   ['filters', 'Loot filters', ListFilter],
   ['compendium', 'Compendium', CompendiumIcon],
@@ -91,11 +92,14 @@ export function App() {
     const hash = () => {
       const next = readRoute();
       setSettingsOpen(next === 'settings');
-      if (next !== 'settings') setRoute(next);
+      if (next !== 'settings') {
+        if (next === pinned && route !== 'settings') pin(route);
+        setRoute(next);
+      }
     };
     window.addEventListener('hashchange', hash);
     return () => window.removeEventListener('hashchange', hash);
-  }, []);
+  }, [pinned, route]);
 
   useEffect(() => {
     try { sessionStorage.setItem('poe-companion.route.v1.poe2', route); } catch {}

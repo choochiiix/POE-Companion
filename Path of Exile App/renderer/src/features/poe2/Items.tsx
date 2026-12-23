@@ -12,7 +12,7 @@ import { EquipmentCard } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ChevronRight, ItemLibraryIcon, ListFilter, SearchIcon } from '@/components/ui/icons';
+import { Archive, Columns2, Hammer, ItemLibraryIcon, ListChecks, ListFilter, SearchIcon, Star } from '@/components/ui/icons';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
 import { weaponSetsFor } from './weaponSets';
@@ -67,6 +67,7 @@ export default function Items({ build, patch, active }: Props) {
   const [editing, setEditing] = useState(false);
   if (mode === 'Rare Editor' && !editing) setEditing(true);
   const [advanced, setAdvanced] = useState(false);
+  const [display, setDisplay] = useState<'art' | 'list'>('art');
   const [filters, setFilters] = useState<ItemFilters>(initialItemFilters);
   const [scout, setScout] = useState<ScoutFilters>(initialScoutFilters);
   const [scoutSave, setScoutSave] = useState(() => readSave(SCOUT_KEY, validateScoutSave));
@@ -195,6 +196,20 @@ export default function Items({ build, patch, active }: Props) {
   }
 
   const details = item ? <article className="poe2-item-details" aria-label={`${item.name} details`}>
+    <div className="poe2-item-inspector-header">
+      <div><small>Selected item</small><strong>{item.name}</strong></div>
+    <Button variant="outline" size="sm" aria-pressed={shortlisted} aria-label={shortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
+      disabled={scoutSave.candidates.length >= 8 && !shortlisted}
+      onClick={() => {
+        const candidate = { id: item.id, variantId: itemVariantId };
+        const existing = scoutSave.candidates.some(other => candidateKey(other) === candidateKey(candidate));
+        persistScout({ ...scoutSave, candidates: existing
+          ? scoutSave.candidates.filter(other => candidateKey(other) !== candidateKey(candidate))
+          : [...scoutSave.candidates, candidate] });
+      }}>
+      <Star size={14} aria-hidden="true"/>{shortlisted ? 'Shortlisted' : 'Shortlist'}
+    </Button>
+    </div>
     <EquipmentCard item={{ ...makeItemInstance(item, variant), icon: item.icon, flavorText: item.flavorText }} source="Item library"/>
     <div className="poe2-item-meta">
       <span>{item.category || item.itemClass}</span>
@@ -220,20 +235,9 @@ export default function Items({ build, patch, active }: Props) {
     {!!item.tags.length && <div className="poe2-item-tags" aria-label="Item tags">
       {item.tags.slice(0, 18).map(tag => <span key={tag}>{tag}</span>)}
     </div>}
-    <Button variant="outline" size="sm" aria-pressed={shortlisted}
-      disabled={scoutSave.candidates.length >= 8 && !shortlisted}
-      onClick={() => {
-        const candidate = { id: item.id, variantId: itemVariantId };
-        const existing = scoutSave.candidates.some(other => candidateKey(other) === candidateKey(candidate));
-        persistScout({ ...scoutSave, candidates: existing
-          ? scoutSave.candidates.filter(other => candidateKey(other) !== candidateKey(candidate))
-          : [...scoutSave.candidates, candidate] });
-      }}>
-      {shortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
-    </Button>
-    <CaptureItem key={item.id + itemVariantId} source="catalog" item={{ ...makeItemInstance(item, variant), allowedSlots: item.allowedSlots, icon: item.icon }}/>
+    <div className="poe2-item-inspector-actions"><h3>Item actions</h3><CaptureItem key={item.id + itemVariantId} source="catalog" item={{ ...makeItemInstance(item, variant), allowedSlots: item.allowedSlots, icon: item.icon }}/></div>
     {!!data && !!item.allowedSlots.length && item.baseId && <section className="poe2-item-equip" aria-label="Add item to the PoE2 build">
-      <label>
+      <h3>Build destination</h3><div className="item-equip-fields"><label>
         Equipment slot
         <Select value={selectedSlot} onChange={event => setTargetSlot(event.target.value)}>
           {availableSlots.map(slot => <option value={slot} key={slot}>{labelForSlot(slot)}</option>)}
@@ -247,10 +251,10 @@ export default function Items({ build, patch, active }: Props) {
           {hasThirdWeaponSet(build) && <option value="3">Set 3 · unlocked</option>}
         </Select>
       </label>}
-      <ProposalPreview build={build} label={item.name+' · '+selectedSlot} changes={equipmentPatch(build,selectedSlot as Poe2EquipmentSlot,Number(weaponSetTarget) as 1|2|3,makeItemInstance(item,variant))}/>
+      </div><div className="item-equip-actions"><ProposalPreview build={build} label={item.name+' · '+selectedSlot} changes={equipmentPatch(build,selectedSlot as Poe2EquipmentSlot,Number(weaponSetTarget) as 1|2|3,makeItemInstance(item,variant))}/>
       <Button disabled={!active} onClick={() => equipItem(item, selectedSlot, variant)}>
         Add to build
-      </Button>
+      </Button></div>
     </section>}
     {item.modPool.length > 0 && <details className="poe2-item-section-details poe2-item-mod-pool">
       <summary>Crafting modifiers · {item.modPool.length.toLocaleString()} linked records</summary>
@@ -280,15 +284,18 @@ export default function Items({ build, patch, active }: Props) {
   </div>;
 
   return <section id="poe2ItemsPanel" className="poe2-items-page">
-    <div className="poe2-items-toolbar" role="group" aria-label="Item views">
+    <header className="poe2-items-page-header">
+      <div className="poe2-items-title"><h1>Items</h1></div>
+      <div className="poe2-items-toolbar" role="group" aria-label="Item views">
       {(['Library', 'Rare Editor', 'Item Vault'] as const).map(view =>
         <Button key={view} aria-pressed={mode === view} variant={mode === view ? 'default' : 'outline'}
-          onClick={() => show(view)}>{view}</Button>)}
+          onClick={() => show(view)}>{view === 'Library' ? <ItemLibraryIcon aria-hidden="true"/> : view === 'Rare Editor' ? <Hammer aria-hidden="true"/> : <Archive aria-hidden="true"/>}{view}</Button>)}
       {mode === 'Library' && <PasteItem build={build}/>}
       {(vault.status !== 'durable' || vault.warning) && (
         <small role="status">{vault.warning || vault.status}</small>
       )}
-    </div>
+      </div>
+    </header>
     {mode !== 'Library' && !data && <ItemLoading/>}
     {data && editing && <div hidden={mode !== 'Rare Editor'}>
       <RareEditor key={revision} data={data} initial={draft?.snapshot?.raw} baseId={draft?.baseId}
@@ -309,11 +316,12 @@ export default function Items({ build, patch, active }: Props) {
         renderPreview={entry => vault.status === 'conflict' ? <p>Reload to review changed entries before equipping.</p> : <ItemDestination key={entry.id} snapshot={entry.snapshot}/>}/>
     </div>}
     <div hidden={mode !== 'Library'}>
-    <h1 className="sr-only">Item library</h1>
+    <h2 className="sr-only">Item library</h2>
     {!catalog ? <div className="poe2-items-load" role={loadError ? 'alert' : 'status'}>
       <p>{loadError || 'Loading the local PoE2 item catalog…'}</p>
       {loadError && <Button variant="outline" size="sm" onClick={retryItems}>Retry</Button>}
     </div> : <>
+      <div className="poe2-item-library-layout">
       <section className="catalog-picker" aria-label="Item filters">
         <div className="poe2-items-toolbar" role="group" aria-label="Item catalog type">
           <Button variant={filters.mode === 'unique' ? 'default' : 'outline'} aria-pressed={filters.mode === 'unique'} onClick={() => updateFilters({ ...initialItemFilters, search: filters.search, mode: 'unique' })}>Uniques <span>{catalog.uniques.length.toLocaleString()}</span></Button>
@@ -328,16 +336,9 @@ export default function Items({ build, patch, active }: Props) {
             {(filters.tag || filters.maxLevel || filters.attribute || filters.rarity) && ' •'}
           </Button>
         </div>
-        <div className="catalog-types" role="group" aria-label="Base type">
-          {types.map(({ key, icon, count }) => (
-            <button type="button" key={key} aria-pressed={filters.category === key}
-              title={`${key || 'All'} · ${count}`} aria-label={key || 'All types'}
-              onClick={() => updateFilters({ ...filters, category: key, itemClass: '' })}>
-              {key && icon ? <img src={icon} alt="" width="28" height="28"/> : <ItemLibraryIcon size={22}/>}
-              <span>{key.replace('One Hand ', '1H ').replace('Two Hand ', '2H ') || 'All'}</span>
-            </button>
-          ))}
-        </div>
+      </section>
+      <aside className="catalog-sidebar" aria-label="Catalog categories and refinements">
+        <div className="catalog-sidebar-heading"><h3>Browse by type</h3><small>{types.length} types</small></div>
         <div id="catalog-refinements" hidden={!advanced}>
           <div className="poe2-items-filter-grid">
             <label>
@@ -370,7 +371,18 @@ export default function Items({ build, patch, active }: Props) {
             <Button variant="outline" onClick={() => updateFilters({ ...initialItemFilters, mode: filters.mode })}>Clear filters</Button>
           </div>
         </div>
-      </section>
+        <div className="catalog-types" role="group" aria-label="Base type">
+          {types.map(({ key, icon, count }) => (
+            <button type="button" key={key} aria-pressed={filters.category === key}
+              title={`${key || 'All'} · ${count}`} aria-label={key || 'All types'}
+              onClick={() => updateFilters({ ...filters, category: key, itemClass: '' })}>
+              {key && icon ? <img src={icon} alt="" width="28" height="28"/> : <ItemLibraryIcon size={22}/>}
+              <span>{key.replace('One Hand ', '1H ').replace('Two Hand ', '2H ') || 'All'}</span><small>{count}</small>
+            </button>
+          ))}
+        </div>
+      </aside>
+      <div className="catalog-main">
       <ItemScout catalog={catalog} craftingData={data} reveal={scoutReveal} selected={item} library={filters} filters={scout} onFilters={updateScout} onLibrary={updateFilters}
         saved={scoutSave} onSave={persistScout}
         onInspect={(record, candidate) => {
@@ -383,19 +395,25 @@ export default function Items({ build, patch, active }: Props) {
       {scoutWarning && <p className="poe2-items-status" role="status">{scoutWarning}</p>}
       <div className="poe2-items-workspace">
         <section className="poe2-items-results" aria-label="Item results">
-          <p className="poe2-items-result-count" role="status">
+          <div className="poe2-items-results-header"><div><h3>{filters.category || (filters.mode === 'unique' ? 'Unique equipment' : 'Equipment bases')}</h3><p className="poe2-items-result-count" role="status">
             {Math.min(limit, filtered.length).toLocaleString()} of {filtered.length.toLocaleString()} items
-          </p>
-          {filtered.length ? <div className="poe2-item-grid" key={JSON.stringify(filters)}>
-            {pageItems.map(record => <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} key={record.id}>
+          </p></div><div className="poe2-items-display" role="group" aria-label="Catalog display">
+            <Button size="xs" variant={display === 'art' ? 'default' : 'outline'} aria-pressed={display === 'art'} onClick={() => setDisplay('art')}><Columns2 size={14} aria-hidden="true"/>Gallery</Button>
+            <Button size="xs" variant={display === 'list' ? 'default' : 'outline'} aria-pressed={display === 'list'} onClick={() => setDisplay('list')}><ListChecks size={14} aria-hidden="true"/>List</Button>
+          </div></div>
+          {filtered.length ? <div className="poe2-item-grid" data-display={display} key={JSON.stringify(filters)}>
+            {pageItems.map(record => <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} data-rarity={record.rarity} key={record.id}>
               <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id} onClick={() => chooseItem(record)}>
-                <Artwork kind="item" name={record.name} src={record.icon}/>
+                <span className="poe2-item-card-art">
+                  <Artwork kind="item" name={record.name} src={record.icon}/>
+                  {scoutSave.candidates.some(candidate => candidate.id === record.id) && <span className="poe2-item-card-mark"><Star size={13} aria-hidden="true"/><span className="sr-only">Shortlisted</span></span>}
+                </span>
                 <span className="poe2-item-card-copy">
                   <strong>{record.name}</strong>
                   <small>{record.baseId && record.baseType !== record.name && record.baseType !== record.itemClass
                     ? record.baseType + ' · ' : ''}{record.itemClass}</small>
                 </span>
-                {record.id === item?.id && <ChevronRight size={16} aria-hidden="true"/>}
+                <span className="poe2-item-card-foot"><span>{record.rarity}</span>{record.requirements.level > 0 && <span>Lv {record.requirements.level}</span>}</span>
               </button>
             </article>)}
           </div> : <div className="poe2-items-empty-results"><h2>No matching items</h2><p>Change a filter or clear the current search.</p></div>}
@@ -421,6 +439,7 @@ export default function Items({ build, patch, active }: Props) {
         </details>}
       </details>
       {status && <p className="poe2-items-status" role="status">{status}</p>}
+      </div></div>
     </>}
     </div>
   </section>;

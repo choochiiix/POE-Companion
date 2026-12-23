@@ -47,7 +47,7 @@
 }
 @media (max-width:760px) {
   .app-shell { --utility-height: 42px; }
-  .app-sidebar nav { grid-template-columns: repeat(11,minmax(0,1fr)); gap: 1px; margin: 0; }
+  .app-sidebar nav { grid-template-columns: repeat(12,minmax(0,1fr)); gap: 1px; margin: 0; }
   .app-sidebar .nav-item[aria-current=page]::after { left: 25%; right: 25%; top: auto; width: auto; bottom: 0; height: 2px; }
   .utility-bar .utility-search { padding-inline: 6px; }
   .quick-fork span { display: none; }

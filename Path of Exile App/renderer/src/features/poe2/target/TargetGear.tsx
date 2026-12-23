@@ -125,7 +125,7 @@ export function TargetGear({ current, target }: Props) {
     {groups.map(group => {
       const rows = showAll ? group.rows : group.rows.filter(row => !row.matched);
       return <section key={group.label} className="target-gear-group">
-        <header><h4>{group.label}</h4><small>{group.rows.filter(row => !row.matched).length} changes</small></header>
+        <header><h4>{group.label}</h4><small>{group.rows.filter(row => !row.matched).length} {group.rows.filter(row => !row.matched).length === 1 ? 'change' : 'changes'}</small></header>
         {rows.length ? rows.map(renderRow) : <p>No equipment changes planned.</p>}
       </section>;
     })}

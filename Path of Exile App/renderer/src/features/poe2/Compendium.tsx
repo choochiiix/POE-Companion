@@ -1,11 +1,12 @@
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { Artwork } from './Artwork';
 import { exploreSkill, interactions } from './interactions';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { Props } from './platform';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
+import { ArrowRight, BookMarked, CompendiumIcon, Flame, Layers, Pin, SearchIcon, SkillTreeIcon } from '@/components/ui/icons';
 import {
   envelopeVersion,
   loadPoe2ReferenceData,
@@ -21,7 +22,7 @@ import { createGlossaryLookup, findTextCitations, followExplicitLinks, rememberR
 import { ResearchText } from './research/ResearchText';
 import { ComparisonLens } from './research/ComparisonLens';
 import { ResearchNotebook } from './research/ResearchNotebook';
-import { savedCitation } from './research/notebook-model';
+import { savedCitation, referenceKey } from './research/notebook-model';
 import { useResearchNotebook } from './research/use-notebook';
 import { useLab } from './intelligence/lab';
 import './compendium.css';
@@ -187,6 +188,18 @@ function buildEntries(data: Poe2ReferenceData): ReferenceEntry[] {
   return entries;
 }
 
+function ReferenceArtwork({ entry }: { entry: ReferenceEntry }) {
+  if (entry.kind === 'skill' || entry.kind === 'support' || entry.kind === 'unique' || entry.kind === 'base') {
+    return <Artwork name={entry.name} src={entry.icon} kind={entry.kind === 'support' || entry.kind === 'skill' ? entry.kind : 'item'} />;
+  }
+  const Icon = entry.kind === 'passive' ? SkillTreeIcon : entry.kind === 'status' ? Flame : entry.kind === 'tag' ? Layers : CompendiumIcon;
+  return <span className="poe2-guide-symbol" data-kind={entry.kind}><Icon aria-hidden /></span>;
+}
+
+function excerpt(text: string) {
+  return text.replace(/\[(?:[^\]|]+\|)?([^\]]+)\]/g, '$1').replace(/\s+/g, ' ').trim();
+}
+
 function navigateToTree(nodeId: string) {
   if (location.hash.slice(1) === 'tree') {
     window.dispatchEvent(new CustomEvent('poe2:tree:select-node', { detail: { nodeId } }));
@@ -213,6 +226,8 @@ export default function Compendium({ build, patch, active }: Props) {
   const [selectedId, setSelectedId] = useState('');
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
   const [comparePins, setComparePins] = useState(false);
+  const [view, setView] = useState<'browse' | 'pins' | 'notebook'>('browse');
+  const readerRef = useRef<HTMLElement>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [citationKind, setCitationKind] = useState<'all' | Kind>('all');
   const [citationLimit, setCitationLimit] = useState(12);
@@ -234,18 +249,23 @@ export default function Compendium({ build, patch, active }: Props) {
     name: entry.name.toLowerCase(),
     text: [entry.name, entry.id, entry.category, entry.definition, entry.referenceText, ...entry.aliases, ...entry.tags].join(' ').toLowerCase(),
   })), [allEntries]);
-  const matches = useMemo(() => {
+  const searchResults = useMemo(() => {
     const terms = normalizedSearch.split(/\s+/);
     const ranked: ReferenceEntry[][] = [[], [], [], []];
     for (const { entry, name, text } of index) {
-      if (filter !== 'all' && entry.kind !== filter) continue;
       if (!terms.every(term => text.includes(term))) continue;
       const rank = name === normalizedSearch ? 0 : name.startsWith(normalizedSearch) ? 1
         : name.includes(normalizedSearch) ? 2 : 3;
       ranked[rank].push(entry);
     }
     return ranked.flat();
-  }, [index, filter, normalizedSearch]);
+  }, [index, normalizedSearch]);
+  const matches = useMemo(() => filter === 'all' ? searchResults : searchResults.filter(entry => entry.kind === filter), [searchResults, filter]);
+  const resultCounts = useMemo(() => {
+    const counts = new Map<Kind, number>();
+    for (const entry of searchResults) counts.set(entry.kind, (counts.get(entry.kind) ?? 0) + 1);
+    return counts;
+  }, [searchResults]);
   const selected = allEntries.find(entry => entry.id === selectedId) || matches[0];
   const version = envelopeVersion(data?.skills, data?.catalog, data?.tree, data?.theory);
   const relations = useMemo(() => {
@@ -262,10 +282,27 @@ export default function Compendium({ build, patch, active }: Props) {
     if (selected) setHistory(ids => rememberReference(ids, selected.id));
     setCitationKind('all');
     setCitationLimit(12);
+    readerRef.current?.scrollTo({ top: 0 });
   }, [selected?.id]);
 
   function openInReader(id: string) {
     setSelectedId(id);
+    setView('browse');
+  }
+
+  function chooseView(next: 'browse' | 'pins' | 'notebook') {
+    setView(next);
+    if (next === 'notebook') notebook.setOpened(true);
+  }
+
+  function navigateResults(event: KeyboardEvent<HTMLInputElement>) {
+    if (!matches.length || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    event.preventDefault();
+    const shown = matches.slice(0, limit);
+    const current = shown.findIndex(entry => entry.id === selected?.id);
+    const next = (current < 0 ? event.key === 'ArrowDown' ? 0 : shown.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length);
+    openInReader(shown[next].id);
+    document.getElementById('compendium-result-' + next)?.scrollIntoView({ block: 'nearest' });
   }
 
   function updateSearch(value: string) {
@@ -343,37 +380,48 @@ export default function Compendium({ build, patch, active }: Props) {
   const pinned = pinnedIds.map(id => entryById.get(id)).filter((entry): entry is ReferenceEntry => Boolean(entry));
   const recent = history.map(id => entryById.get(id)).filter((entry): entry is ReferenceEntry => Boolean(entry));
   const selectedSources = selected?.sourceRefs || [];
+  const savedHere = !!selected && notebook.active?.references.some(reference => referenceKey(reference) === referenceKey(selected));
 
   return (
     <div id="poe2CompendiumPanel" className="poe2-compendium">
       <header className="page-heading poe2-compendium-heading">
         <h1>Compendium</h1>
-        <span className="poe2-research-version">{version}</span>
+        <span className="poe2-research-version">{data ? allEntries.length.toLocaleString() + ' records · ' + version : version}</span>
       </header>
 
-      <div className="poe2-compendium-tools">
+      <nav className="poe2-guide-nav" aria-label="Compendium workspace">
+        <Button variant={view === 'browse' ? 'secondary' : 'ghost'} aria-pressed={view === 'browse'} onClick={() => chooseView('browse')}><CompendiumIcon size={16} aria-hidden /> Reference library</Button>
+        <Button variant={view === 'pins' ? 'secondary' : 'ghost'} aria-pressed={view === 'pins'} onClick={() => chooseView('pins')}><Pin size={16} aria-hidden /> Pinned references <small>{pinned.length}/3</small></Button>
+        <Button variant={view === 'notebook' ? 'secondary' : 'ghost'} aria-pressed={view === 'notebook'} onClick={() => chooseView('notebook')}><BookMarked size={16} aria-hidden /> Build notebook <small>{notebook.collections.length}</small></Button>
+      </nav>
+      <div hidden={view !== 'browse'} className="poe2-compendium-tools">
         <div className="poe2-compendium-search">
-          <label><Input aria-label="Search the PoE2 reference" type="search" value={search} onChange={event => updateSearch(event.target.value)} placeholder="Search names, stats, tags or IDs" /></label>
-          <span className="poe2-compendium-count" role="status">{data ? `${Math.min(limit, matches.length).toLocaleString()} of ${matches.length.toLocaleString()} results` : 'Loading local references…'}</span>
+          <label className="poe2-guide-search-field"><SearchIcon size={20} aria-hidden /><Input aria-label="Search the PoE2 reference" type="search" value={search} onChange={event => updateSearch(event.target.value)} onKeyDown={navigateResults} placeholder="Search names, effects, tags or IDs" /></label>
+          <span className="poe2-compendium-count" role="status">{data ? matches.length.toLocaleString() + ' results' : 'Loading local references…'}</span>
+          {search && <Button variant="ghost" size="sm" onClick={() => updateSearch('')}>Clear</Button>}
         </div>
         <div className="poe2-compendium-filters" role="group" aria-label="Filter Compendium records">
-          {filters.map(option => <Button key={option.id} size="sm" variant={filter === option.id ? 'secondary' : 'ghost'} aria-pressed={filter === option.id} onClick={() => updateFilter(option.id)}>{option.label}</Button>)}
+          {filters.map(option => <Button key={option.id} size="sm" variant={filter === option.id ? 'secondary' : 'ghost'} aria-pressed={filter === option.id} onClick={() => updateFilter(option.id)}>
+            {option.label}<small>{(option.id === 'all' ? searchResults.length : resultCounts.get(option.id) ?? 0).toLocaleString()}</small>
+          </Button>)}
         </div>
       </div>
 
       {error && <Panel title="Compendium unavailable"><p role="alert">{error}</p><Button variant="outline" onClick={() => setRetry(value => value + 1)}>Retry local references</Button></Panel>}
       {data && data.issues.length > 0 && <p className="source-note" role="status">Some categories could not load: {data.issues.join(' · ')} <Button variant="outline" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
 
-      {recent.length > 0 && <section className="poe2-research-history" aria-label="Reading history">
+      {recent.length > 0 && <section hidden={view !== 'browse'} className="poe2-research-history" aria-label="Reading history">
         <span>Recent</span>
         <div>{recent.map(entry => <Button key={entry.id} variant="ghost" size="sm"
           aria-current={selected?.id === entry.id ? 'page' : undefined}
           onClick={() => openInReader(entry.id)}>{entry.name}</Button>)}</div>
       </section>}
 
-      <ResearchNotebook notebook={notebook} buildName={buildName} current={selected} pinned={pinned} version={version}
+      <div hidden={view !== 'notebook'} className="poe2-guide-workbench"><ResearchNotebook notebook={notebook} buildName={buildName} current={selected} pinned={pinned} version={version}
         available={(id, kind) => entryById.get(id)?.kind === kind}
-        onRead={openInReader} destination={destination} onDestination={openDestination} />
+        onRead={openInReader} destination={destination} onDestination={openDestination} /></div>
+      <div hidden={view !== 'pins'} className="poe2-guide-workbench">
+      {!pinned.length && <section className="poe2-guide-empty"><Pin size={30} aria-hidden /><h2>No pinned references</h2><p>Pin up to three records from the library to compare source text, requirements and glossary links.</p><Button variant="outline" onClick={() => chooseView('browse')}>Browse references <ArrowRight size={15} aria-hidden /></Button></section>}
       {pinned.length > 0 && <section className="poe2-research-board" aria-label="Pinned references">
         <header><h2>Pinned references <small>{pinned.length}/3</small></h2>
           <div className="poe2-compare-board-actions">
@@ -400,33 +448,44 @@ export default function Compendium({ build, patch, active }: Props) {
           </article>)}
         </div>}
       </section>}
+      </div>
 
-      <div className="poe2-compendium-layout">
+      <div hidden={view !== 'browse'} className="poe2-compendium-layout">
         <section className="poe2-compendium-list" aria-label="Search results">
-          {matches.slice(0, limit).map(entry => <button type="button" key={entry.id} className="poe2-compendium-row" title={entry.id} aria-current={entry.id === selected?.id ? 'true' : undefined} onClick={() => openInReader(entry.id)}>
+          <header className="poe2-guide-list-heading"><span>{filters.find(option => option.id === filter)?.label}</span><small>{Math.min(limit, matches.length).toLocaleString()} / {matches.length.toLocaleString()}</small></header>
+          <div className="poe2-guide-results">
+          {matches.slice(0, limit).map((entry, resultIndex) => <button id={'compendium-result-' + resultIndex} type="button" key={entry.id} className="poe2-compendium-row" title={entry.id} aria-current={entry.id === selected?.id ? 'true' : undefined} onClick={() => openInReader(entry.id)}>
             {entry.equipment ? <EquipmentSummary item={entry.equipment}/> : <>
-            {['support','skill'].includes(entry.kind) ? <Artwork name={entry.name} src={entry.icon} kind={entry.kind === 'support' ? 'support' : entry.kind === 'skill' ? 'skill' : 'item'} /> : entry.icon && <img src={entry.icon} alt="" width={36} height={36} loading="lazy" />}
-            <span className="poe2-compendium-row-copy"><strong>{entry.name}</strong><small>{entry.category}</small></span></>}
+            <ReferenceArtwork entry={entry}/>
+            <span className="poe2-compendium-row-copy"><span><strong>{entry.name}</strong><small>{entry.category}</small></span>
+              {!!entry.definition && <span className="poe2-guide-excerpt">{excerpt(entry.definition)}</span>}
+            </span></>}
+            {entry.id === selected?.id && <ArrowRight className="poe2-guide-row-arrow" size={15} aria-hidden />}
           </button>)}
-          {data && matches.length === 0 && <p className="poe2-compendium-empty">No source records match these filters.</p>}
+          {data && matches.length === 0 && <div className="poe2-guide-empty"><SearchIcon size={25} aria-hidden /><h3>No matching records</h3><p>Try another name, effect or category.</p><Button size="sm" variant="outline" onClick={() => { updateFilter('all'); updateSearch(''); }}>Reset search</Button></div>}
           {matches.length > limit && <Button variant="outline" className="poe2-compendium-more" onClick={() => setLimit(value => value + 60)}>Show more</Button>}
+          </div>
         </section>
 
-        <aside className="poe2-compendium-inspector" aria-label="Reference details" aria-live="polite">
+        <aside ref={readerRef} className="poe2-compendium-inspector" aria-label="Reference details" aria-live="polite">
           {selected ? <>
-            <div className="poe2-research-reader-tools">
-              <small>{selected.kind} · Reference</small>
-              <div className="research-notebook-reader-actions"><Button variant="outline" size="sm" onClick={() => notebook.add([selected], version)}>Save to notebook</Button>
-              <Button variant="outline" size="sm" aria-pressed={pinnedIds.includes(selected.id)}
-                disabled={pinnedIds.length >= 3 && !pinnedIds.includes(selected.id)}
-                onClick={() => togglePin(selected.id)}>{pinnedIds.includes(selected.id) ? 'Unpin' : pinnedIds.length >= 3 ? 'Pins full' : 'Pin for comparison'}</Button></div>
+            <div className="poe2-guide-reader-hero" data-kind={selected.kind}>
+              <div className="poe2-compendium-inspector-heading">
+                <ReferenceArtwork entry={selected}/>
+                <div><p className="poe2-compendium-category">{selected.category}</p><h2>{selected.name}</h2></div>
+              </div>
+              <div className="poe2-research-reader-tools">
+                {destination(selected.id) && <Button variant="secondary" size="sm" onClick={() => openReference(selected)}>{destination(selected.id)}<ArrowRight size={14} aria-hidden /></Button>}
+                <div className="research-notebook-reader-actions">
+                  <Button variant="outline" size="sm" aria-pressed={!!savedHere} onClick={() => notebook.add([selected], version)}><BookMarked size={14} aria-hidden />{savedHere ? 'Saved to notebook' : 'Save to notebook'}</Button>
+                  <Button variant="outline" size="sm" aria-pressed={pinnedIds.includes(selected.id)}
+                    disabled={pinnedIds.length >= 3 && !pinnedIds.includes(selected.id)}
+                    onClick={() => togglePin(selected.id)}><Pin size={14} aria-hidden />{pinnedIds.includes(selected.id) ? 'Unpin' : pinnedIds.length >= 3 ? 'Pins full' : 'Pin for comparison'}</Button>
+                </div>
+              </div>
             </div>
-            {selected.equipment ? <EquipmentCard item={selected.equipment} source="Compendium"/> : <>
-            <div className="poe2-compendium-inspector-heading">
-              {['support','skill','base','unique'].includes(selected.kind) ? <Artwork name={selected.name} src={selected.icon} kind={selected.kind === 'support' ? 'support' : selected.kind === 'skill' ? 'skill' : 'item'} /> : selected.icon && <img src={selected.icon} alt="" width={36} height={36} loading="lazy" />}
-              <div><p className="poe2-compendium-category">{selected.category}</p><h2>{selected.name}</h2></div>
-            </div>
-            <p className="poe2-compendium-definition"><ResearchText text={selected.definition || (selected.kind === 'tag' ? 'Crafting tag' : 'No description available.')} resolve={resolveGlossary} onOpen={openInReader} /></p></>}
+            {selected.equipment ? <div className="poe2-guide-equipment"><EquipmentCard item={selected.equipment} source="Compendium"/></div> :
+              <p className="poe2-compendium-definition poe2-guide-intro"><ResearchText text={selected.definition || (selected.kind === 'tag' ? 'Crafting tag' : 'No description available.')} resolve={resolveGlossary} onOpen={openInReader} /></p>}
             {!!selected.tags.length && <div className="poe2-compendium-tags" aria-label="Tags">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
             {['skill', 'support'].includes(selected.kind) && selected.referenceText && selected.referenceText !== selected.definition && <details className="poe2-compendium-source-details">
               <summary>Source skill text</summary>
@@ -443,7 +502,7 @@ export default function Compendium({ build, patch, active }: Props) {
             </details>}
             {citations.length > 0 && <section className="poe2-research-citations" aria-label="Source text citations">
               <h3>Research citations <span>{citations.length}</span></h3>
-              <p>These excerpts show literal references in local source data. Applicability depends on the mechanic.</p>
+              <p>Source-text references · applicability depends on the mechanic.</p>
               <div className="poe2-research-citation-filters" role="group" aria-label="Filter citations">
                 {citationKinds.map(option => <Button key={option.id} size="sm" variant={option.id === citationKind ? 'secondary' : 'ghost'}
                   aria-pressed={option.id === citationKind} onClick={() => { setCitationKind(option.id); setCitationLimit(12); }}>
@@ -460,7 +519,7 @@ export default function Compendium({ build, patch, active }: Props) {
                       <q>{citation.evidence}</q>
                     </button>
                     <Button variant="outline" size="sm" aria-label={'Save citation for ' + entry.name}
-                      onClick={() => notebook.add([entry], version, savedCitation(selected, citation.evidence, citation.direction ?? 'mentioned-by', entry))}>Save citation</Button>
+                      title="Save citation to notebook" onClick={() => notebook.add([entry], version, savedCitation(selected, citation.evidence, citation.direction ?? 'mentioned-by', entry))}><BookMarked size={14} aria-hidden /></Button>
                   </div>;
                 })}
               </div>
@@ -478,7 +537,6 @@ export default function Compendium({ build, patch, active }: Props) {
                 </div>;
               })}</div>
             </details>}
-            {destination(selected.id) && <Button variant="outline" onClick={() => openReference(selected)}>{destination(selected.id)}</Button>}
             <details className="poe2-compendium-source-details" key={'source-' + selected.id}>
               <summary>Source and record details</summary>
               <p>{selected.id}</p>
@@ -486,7 +544,7 @@ export default function Compendium({ build, patch, active }: Props) {
             {!!selected.aliases.length && <details className="poe2-compendium-source-details"><summary>Aliases and IDs</summary><p>{selected.aliases.join(' · ')}</p></details>}
             <div className="poe2-compendium-source-block"><p>Data · {version}</p>{selectedSources.length ? selectedSources.map((source, index) => <div key={`${source.recordId}-${index}`}><p>{recordSourceLabel(source)}</p>{source.revision && <p>Revision {source.revision}</p>}{source.url && <a href={source.url} target="_blank" rel="noreferrer">Pinned source record</a>}{source.license && <small>{source.license}</small>}</div>) : <p>Source reference is not included in this record.</p>}</div>
             </details>
-          </> : <p>Select a record to inspect its source text and links.</p>}
+          </> : <div className="poe2-guide-empty"><CompendiumIcon size={32} aria-hidden /><h2>Open a reference</h2><p>Select a record from the library to read its source text and connections.</p></div>}
         </aside>
       </div>
     </div>

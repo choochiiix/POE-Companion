@@ -1,0 +1,24 @@
+.canvas-inspector { display: grid; gap: 12px; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.canvas-inspector .canvas-inspector-header, .canvas-inspector .canvas-inspector-section-title, .canvas-inspector .canvas-inspector-save { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+.canvas-inspector .canvas-inspector-header { border-bottom: 1px solid var(--divider); padding-bottom: 4px; }
+.canvas-inspector .canvas-inspector-header h2 { font-size: var(--text-lg); margin: 0; }
+.canvas-inspector .canvas-inspector-edit { border: 1px solid var(--divider); border-radius: var(--panel-radius); background: var(--raised); padding: 9px; display: grid; gap: 7px; }
+.canvas-inspector .canvas-inspector-edit h3 { font-size: var(--text-lg); margin: 0; }
+.canvas-inspector .canvas-inspector-edit label { display: grid; gap: 5px; min-width: 0; color: var(--text-secondary); }
+.canvas-inspector .canvas-inspector-edit textarea { width: 100%; min-width: 0; resize: vertical; min-height: 76px; max-height: 240px; border: 1px solid var(--control-border); border-radius: var(--panel-radius); background: var(--panel); color: var(--text); padding: 7px; }
+.canvas-inspector .canvas-inspector-edit textarea:focus-visible { outline: var(--focus-ring); }
+.canvas-inspector .canvas-inspector-source-kind { text-transform: capitalize; color: var(--accent); font-size: var(--text-xs); }
+.canvas-inspector .canvas-inspector-save small { color: var(--text-muted); font-size: var(--text-xs); }
+.canvas-inspector .canvas-inspector-error { color: var(--danger); margin: 0; font-size: var(--text-xs); }
+.canvas-inspector .canvas-inspector-connections { display: grid; gap: 6px; }
+.canvas-inspector .canvas-inspector-section-title h3 { font-size: var(--text-sm); margin: 0; }
+.canvas-inspector .canvas-inspector-section-title h3 small { margin-left: 3px; color: var(--text-muted); }
+.canvas-inspector .canvas-inspector-connections p { color: var(--text-muted); font-size: var(--text-xs); margin: 0; }
+.canvas-inspector .canvas-inspector-link-list, .canvas-inspector .canvas-inspector-endpoints { display: grid; gap: 5px; }
+.canvas-inspector .canvas-inspector-link-list button, .canvas-inspector .canvas-inspector-endpoints button { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; min-width: 0; text-align: start; color: var(--text); background: var(--raised); border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 7px; cursor: pointer; }
+.canvas-inspector .canvas-inspector-link-list button:hover, .canvas-inspector .canvas-inspector-endpoints button:hover { border-color: var(--accent); }
+.canvas-inspector .canvas-inspector-link-list button:focus-visible, .canvas-inspector .canvas-inspector-endpoints button:focus-visible { outline: var(--focus-ring); }
+.canvas-inspector .canvas-inspector-link-list button > span, .canvas-inspector .canvas-inspector-endpoints button > span { display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
+.canvas-inspector .canvas-inspector-link-list button small, .canvas-inspector .canvas-inspector-endpoints button small { color: var(--text-muted); font-size: var(--text-xs); }
+.canvas-inspector .canvas-inspector-link-list button svg, .canvas-inspector .canvas-inspector-endpoints button svg { color: var(--accent); flex: 0 0 auto; }
+.canvas-inspector .canvas-inspector-remove { display: flex; justify-content: flex-start; border-top: 1px solid var(--divider); padding-top: 8px; }

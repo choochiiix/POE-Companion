@@ -61,7 +61,7 @@ function Slot({ row, set, inspected, onPick, onInspect, requirements }: {
   const rarity = typeof item?.rarity === 'string' ? item.rarity : undefined;
   const Placeholder = placeholderIcons[row.key];
   return <article className="gear-board-slot" style={{ gridArea: row.key }} data-side={row.side}
-    data-filled={Boolean(item)} data-inspected={inspected} data-item-rarity={rarity}>
+    data-filled={Boolean(item)} data-weapon={row.weapon} data-inspected={inspected} data-item-rarity={rarity}>
     <button type="button" className="gear-board-pick" onClick={onPick}
       aria-label={item ? 'Change ' + row.label + ': ' + name : 'Choose item for ' + row.label}
       title={item ? 'Change ' + name : 'Choose ' + row.label}>

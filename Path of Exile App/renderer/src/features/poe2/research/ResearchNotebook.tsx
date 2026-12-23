@@ -41,7 +41,7 @@ export function ResearchNotebook({ notebook, buildName, current, pinned, version
   const destinationLabel = open && reference ? destination(reference.id) : undefined;
 
   return <details className="research-notebook" open={notebook.opened} onToggle={event => notebook.setOpened(event.currentTarget.open)}>
-    <summary><span>Build notebook</span><small>{buildName} · {collections.length} collections{active ? ' · ' + active.references.length + ' references' : ''}</small></summary>
+    <summary><span>Collections</span><small>{buildName} · {collections.length} collections{active ? ' · ' + active.references.length + ' references' : ''}</small></summary>
     <div className="research-notebook-inner">
       <div className="research-notebook-controls">
         <label>Collection<SpringSelect aria-label="Research collection" value={active?.id ?? ''} onChange={event => notebook.select(event.target.value)}>

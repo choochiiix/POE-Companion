@@ -52,6 +52,3 @@
   .bb-columns > label:nth-child(2) { grid-row: 3; }
   .bb-column header { flex-wrap: wrap; }
 }
-@container (max-width: 560px) {
-  .poe2-crafting .ws-tools .ws-actions.cl-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}

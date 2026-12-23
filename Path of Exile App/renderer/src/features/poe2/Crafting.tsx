@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { Archive, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
+import { Archive, ArrowLeftRight, ArrowRight, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
 import {
   CraftSession, SeededRng, createEngine, eligibleMods, startWorkshop, withWorkshopTargets,
   type BaseRecord, type Catalog, type Engine, type Item, type ModRecord, type Rarity,
@@ -619,11 +619,20 @@ export default function Crafting({ build, patch, active }: Props) {
     slot, raw: getEquippedItem(build, slot.key, Number(build.weaponSet ?? 1) as 1 | 2 | 3),
   })).filter(row => !!row.raw);
   const drawerButtons = [
-    ['Modifier pool', ListFilter], ['History', History], ['Recipes', BookMarked], ['Simulation lab', TheorycraftingIcon], ['Branch bench', GitFork], ['Compare', GitFork],
+    ['Modifier pool', ListFilter], ['History', History], ['Compare', ArrowLeftRight],
   ] as const;
+  const experimentButtons = [
+    ['Simulation lab', TheorycraftingIcon, 'Measure the selected craft'],
+    ['Recipes', BookMarked, 'Design and replay a sequence'],
+    ['Branch bench', GitFork, 'Try and compare alternate routes'],
+  ] as const;
+  function openDrawer(label: Drawer, trigger: HTMLElement) {
+    drawerTrigger.current = trigger;
+    setDrawer(label);
+  }
   return <div id="poe2CraftingPanel" className="poe2-crafting">
     <header className="ws-head">
-      <div><span className="eyebrow">PoE2 · Offline {catalog.patch}</span>
+      <div className="ws-heading"><span className="eyebrow">PoE2 · Offline {catalog.patch}</span>
         <h1>Crafting Workshop</h1></div>
     <Button className="ws-setup-toggle" variant="outline" aria-expanded={setupOpen}
       aria-controls="ws-new-session" onClick={() => showSetup(!setupOpen)}><Plus/>
@@ -697,10 +706,18 @@ export default function Crafting({ build, patch, active }: Props) {
     <div className="ws-tools">
       <span className="poe2-crafting-status" role="status">{(!drawer && status) ||
         'In memory · starting rolls are free.'}</span>
-      <div className="ws-actions cl-toolbar">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
-        key={label} onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer(label); }}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
+      <div className="ws-actions ws-utility-tools">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
+        key={label} onClick={e => openDrawer(label, e.currentTarget)}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
     </div>
     </div>
+    <nav className="ws-experiment-nav" aria-label="Crafting experiments">
+      {experimentButtons.map(([label, Icon, detail]) => <Button key={label} variant="outline"
+        className="ws-tool-card" aria-label={label} onClick={e => openDrawer(label, e.currentTarget)}>
+        <span className="ws-tool-icon" aria-hidden="true"><Icon size={22}/></span>
+        <span className="ws-tool-copy"><strong>{label}</strong><small>{detail}</small></span>
+        <ArrowRight size={16} aria-hidden="true" className="ws-tool-arrow"/>
+      </Button>)}
+    </nav>
     {discoveryCurrency && <p role="status">Currency reference · {discoveryCurrency}</p>}
       {lab.ring&&<section className="experiment">
         <h3>Ring 1 / {lab.entries.find(e=>e.id===lab.ring?.baselineId)?.name??'Captured baseline'}</h3>

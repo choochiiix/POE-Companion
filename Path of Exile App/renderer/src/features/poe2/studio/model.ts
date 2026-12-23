@@ -1,5 +1,6 @@
 import { equipmentPatch, EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2CharacterClass } from '../character-model.ts';
-import type { ItemCatalogData } from '../items-types.ts';
+import type { ItemCatalogData, ItemRecord } from '../items-types.ts';
+import { resolvePoe2GemRequirements } from '../../../../../calculation-engine/poe2/gem-requirements.ts';
 import { mergePoe2Build, validateBuild, type Build } from '../platform.ts';
 import type { SkillGem } from '../skills-types.ts';
 
@@ -12,33 +13,75 @@ export const starts: Record<string, { weapon: string; gems: string[] }> = {
   Monk: { weapon: 'Wrapped Quarterstaff', gems: ['FallingThunder', 'GlacialCascade', 'IceNova'] },
   Huntress: { weapon: 'Hardwood Spear', gems: ['Twister', 'WhirlingSlash', 'Disengage'] },
   Mercenary: { weapon: 'Makeshift Crossbow', gems: ['PermafrostBolts', 'ExplosiveGrenade', 'ArmourPiercingRounds'] },
-  Druid: { weapon: 'Changeling Talisman', gems: ['WolfShred', 'BearMaul', 'Entangle'] },
+  Druid: { weapon: 'Changeling Talisman', gems: ['LunarAssault', 'FuriousSlam', 'Entangle'] },
   Duelist: { weapon: 'Felled Greatclub', gems: ['Earthquake', 'Boneshatter', 'RollingSlam'] },
   Shadow: { weapon: 'Crude Bow', gems: ['PoisonBurstArrow', 'EscapeShot', 'LightningArrow'] },
 };
 
-export function startOptions(source: Poe2CharacterClass, gems: SkillGem[], items: ItemCatalogData) {
-  const start = starts[source.name];
-  const skills = (start?.gems ?? []).flatMap(id => {
-    const gem = gems.find(row => row.id.endsWith('/SkillGem' + id) && row.kind === 'active' && row.selectable);
-    return gem ? [gem] : [];
+const attributes = ['strength', 'dexterity', 'intelligence'] as const;
+
+function classMeets(source: Poe2CharacterClass, requirements: Partial<Record<typeof attributes[number], number>>) {
+  return attributes.every(attribute => {
+    const required = requirements[attribute];
+    if (typeof required !== 'number' || !Number.isFinite(required) || required < 0) return false;
+    const available = source.baseStats?.[attribute];
+    return required === 0 || typeof available === 'number' && Number.isFinite(available) && available >= required;
   });
-  const weapon = items.bases.find(item => item.name === start?.weapon && item.allowedSlots.includes('main-hand'));
-  return { skills, weapon };
 }
 
+function starterWeapon(source: Poe2CharacterClass, item: ItemRecord | undefined) {
+  return !!item?.requirements && item.allowedSlots.includes('main-hand') && Number.isInteger(item.requirements.level) &&
+    item.requirements.level >= 0 && item.requirements.level <= 1 && classMeets(source, item.requirements);
+}
+
+function weaponCategory(value: string) {
+  return value.trim() === 'Quarterstaff' ? 'Warstaff' : value.trim();
+}
+
+/** The manually used primary source grant establishes the starter gem requirement. */
+function starterGrant(source: Poe2CharacterClass, gem: SkillGem, weapon: ItemRecord) {
+  if (gem.kind !== 'active' || !gem.selectable || gem.gemType !== 'active' || gem.maxLevel === 0) return undefined;
+  const grants = gem.skillDefinitions.filter(definition => definition.primary && definition.manuallyCasted === true && !definition.supportRules);
+  if (grants.length !== 1) return undefined;
+  const definition = grants[0];
+  const restrictions = [gem.card?.weapons?.split(',') ?? [], gem.weaponTypes, definition.weaponRestrictions];
+  if (restrictions.some(types => types.length && !types.some(type => weaponCategory(type) === weaponCategory(weapon.itemClass)))) return undefined;
+  const statSet = definition.statSets[0];
+  if (!statSet) return undefined;
+  const level = statSet.levels.find(row => row.level === 1);
+  const requirements = resolvePoe2GemRequirements({ selectedSkillId: definition.id,
+    source: { id: gem.id, skillId: definition.id, kind: 'socketed-gem' }, requiredLevel: level?.requiredLevel, weights: gem.requirementWeights });
+  if (!level || !requirements.requirementsKnown || requirements.requiredLevel === undefined || requirements.requiredLevel > 1 ||
+      !requirements.requiredAttributes || !classMeets(source, requirements.requiredAttributes)) return undefined;
+  return { definition, statSet };
+}
+
+export function startOptions(source: Poe2CharacterClass, gems: SkillGem[], items: ItemCatalogData) {
+  const start = starts[source.name];
+  const candidate = items.bases.find(item => item.name === start?.weapon && item.allowedSlots.includes('main-hand'));
+  const weapon = starterWeapon(source, candidate) ? candidate : undefined;
+  const skills = weapon ? (start?.gems ?? []).flatMap(id => {
+    const matches = gems.filter(row => row.id.endsWith('/SkillGem' + id) && row.kind === 'active' && row.selectable);
+    const gem = matches.length === 1 ? matches[0] : undefined;
+    return gem && starterGrant(source, gem, weapon) ? [gem] : [];
+  }) : [];
+  return { skills, weapon };
+}
 export function newCharacter(source: Poe2CharacterClass, ascendancy: string, level: number,
   options: ReturnType<typeof startOptions>, skillId: string) {
   if (ascendancy && !source.ascendancies.some(row => row.name === ascendancy)) throw Error('Choose a valid ascendancy.');
   const build: Build = { className: source.name, ascendancy, level, weaponSet: 1 };
   if (!skillId) return validateBuild(build);
   const skill = options.skills.find(gem => gem.id === skillId);
-  if (!skill || !options.weapon) throw Error('This starting kit is unavailable in the local catalog.');
+  if (!skill || !options.weapon || !starterWeapon(source, options.weapon)) throw Error('This starting kit is unavailable in the local catalog.');
+  const grant = starterGrant(source, skill, options.weapon);
+  if (!grant) throw Error('The starting gem or weapon does not meet the pinned level-one source requirements.');
   return validateBuild({
     ...build, ...equipmentPatch(build, 'main-hand', 1, {
       ...options.weapon, requirements: { ...options.weapon.requirements },
     }),
     poe2Skills: [{ name: skill.name, groupId: 'studio-1', skillId, level: 1, quality: 0,
+      skillDefinitionId: grant.definition.id, statSetId: grant.statSet.id, skillPart: 1,
       supports: [], selected: true, weaponSet: 1 }],
   });
 }

@@ -18,7 +18,7 @@ export function Spark({ item }: { item: Item }) {
     (item.pair ? 'pair with ' + item.pair : 'poe.ninja') +
     ' · undated samples';
   return path && points.filter((p) => p.value != null).length > 1 ? (
-    <svg className="market-spark" viewBox="0 0 112 28" role="img" aria-label={description}>
+    <svg className="market-spark" viewBox="0 0 112 28" preserveAspectRatio="none" role="img" aria-label={description}>
       <title>{description}</title>
       <path d={path} />
     </svg>
@@ -40,7 +40,7 @@ function rangeFor(days: WindowDays | 'league' | 'custom', customFrom: string, cu
   return { from: String(to - days * DAY), to: String(to) };
 }
 
-export function Chart({ item, league }: { item: Item; league: string }) {
+export function Chart({ item, league, onDetails }: { item: Item; league: string; onDetails?: () => void }) {
   const [days, setDays] = useState<WindowDays | 'league' | 'custom'>(7);
   const [source, setSource] = useState<'local' | 'ggg'>('local');
   const [customFrom, setCustomFrom] = useState(() =>
@@ -89,7 +89,7 @@ export function Chart({ item, league }: { item: Item; league: string }) {
   const plot = (
     <div className="market-chart-plot">
       <svg
-        viewBox="-74 0 884 240"
+        viewBox="-74 0 884 240" preserveAspectRatio="none"
         role="img"
         aria-label={label + ' · ' + unit}
         tabIndex={0}
@@ -143,7 +143,7 @@ export function Chart({ item, league }: { item: Item; league: string }) {
               textAnchor={i ? 'end' : 'start'}
               className="market-axis-label"
             >
-              {new Date(c.point.time).toLocaleString()}
+              {new Date(c.point.time).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
             </text>
           ))}
         <path d={path} className="market-chart-line" />
@@ -181,6 +181,8 @@ export function Chart({ item, league }: { item: Item; league: string }) {
             {unit || `Price per ${unitName(item.primary)}`} · {data?.source || 'Local observations'}
           </p>
         </div>
+        <div className="market-chart-actions">
+        {onDetails && <button type="button" className="market-expand" onClick={onDetails}>Item details ↗</button>}
         <button
           type="button"
           className="market-expand"
@@ -188,6 +190,9 @@ export function Chart({ item, league }: { item: Item; league: string }) {
         >
           Expand chart
         </button>
+        </div>
+      </header>
+      <div className="market-chart-controls">
         {item.type === 'Currency' && item.id !== item.primary && (
           <div className="market-range" role="group" aria-label="History source">
             <button
@@ -225,8 +230,8 @@ export function Chart({ item, league }: { item: Item; league: string }) {
             Custom
           </button>
         </div>
-      </header>
-      <div className="market-range">
+      </div>
+      <div className="market-range market-chart-mode">
         <button aria-pressed={!activity} onClick={() => setActivity(false)}>
           Price
         </button>

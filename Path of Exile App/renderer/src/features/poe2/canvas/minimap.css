@@ -1,0 +1,50 @@
+.poe2-canvas-minimap {
+  width: clamp(150px, 18vw, 204px);
+  max-width: 100%;
+  padding: 6px;
+  display: grid;
+  gap: 5px;
+  box-sizing: border-box;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 6px);
+  box-shadow: 0 4px 14px #0004;
+  user-select: none;
+}
+.poe2-canvas-minimap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 3px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.poe2-canvas-minimap-header span:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+.poe2-canvas-minimap-map {
+  width: 100%;
+  height: 105px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: block;
+  border-radius: var(--control-radius, 4px);
+  cursor: crosshair;
+  touch-action: none;
+}
+.poe2-canvas-minimap-map:active { cursor: grabbing; }
+.poe2-canvas-minimap-map:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.poe2-canvas-minimap-edges { stroke: var(--text-secondary); stroke-width: .65; opacity: .65; }
+.poe2-canvas-minimap-nodes rect { fill: var(--raised); stroke: var(--text-secondary); stroke-width: .75; }
+.poe2-canvas-minimap-nodes rect[data-kind=skill],
+.poe2-canvas-minimap-nodes rect[data-kind=build] { fill: var(--accent); stroke: var(--accent); }
+.poe2-canvas-minimap-nodes rect[data-kind=unique],
+.poe2-canvas-minimap-nodes rect[data-kind=passive] { fill: var(--rare); stroke: var(--rare); }
+.poe2-canvas-minimap-viewport { fill: var(--accent); fill-opacity: .13; stroke: var(--accent); stroke-width: 1.55; }
+@media (max-width: 620px) {
+  .poe2-canvas-minimap { width: 138px; padding: 4px; }
+  .poe2-canvas-minimap-map { height: 78px; }
+}

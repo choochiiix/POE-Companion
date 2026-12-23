@@ -19,6 +19,7 @@ import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-
 import type { ComparePin } from './compare-model';
 import { readSave, writeSave } from '@/adapters/storage';
 import './market.css';
+import './terminal.css';
 
 const stamp = (time?: number) => (time ? new Date(time).toLocaleString() : 'No observations');
 type Control = (action: string, league?: string, type?: string) => void;
@@ -184,6 +185,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     <>
       <header className="market-tools">
         <h1>Market</h1>
+        <div className="market-context-field"><span>League</span>
         <SpringSelect
           aria-label="League"
           value={league}
@@ -197,8 +199,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             </option>
           ))}
         </SpringSelect>
-        <SpringSelect
-          aria-label="Denomination"
+        </div><div className="market-context-field"><span>Quote currency</span><SpringSelect aria-label="Denomination"
           value={quote}
           disabled={!quote}
           onChange={(e) => choose(e.target.value)}
@@ -212,7 +213,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             </option>
           ))}
         </SpringSelect>
-        <span className="market-fresh">
+        </div><span className="market-fresh" data-state={s.online && !s.paused ? (stale ? 'stale' : 'online') : 'offline'}><i aria-hidden="true" />
           {s.busy ? 'Syncing · ' : ''}
           {stale ? 'Stale · ' : ''}
           {last ? 'Updated ' + stamp(last) : 'No cached prices'}
