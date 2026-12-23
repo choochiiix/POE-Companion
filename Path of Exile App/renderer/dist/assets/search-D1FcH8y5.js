@@ -1,0 +1,6 @@
+const i=o=>o.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();function c(o,e,r=8,a=40){const s=i(e),p=s.split(/\s+/),l=new Map;return o.filter(t=>p.every(n=>t.index.includes(n))).map(t=>{const n=i(t.name);return{r:t,score:s===n||s===i(t.id)?0:n.startsWith(s)?1:n.includes(s)?2:3}}).sort((t,n)=>t.score-n.score||t.r.name.localeCompare(n.r.name)||t.r.key.localeCompare(n.r.key)).flatMap(({r:t})=>{const n=l.get(t.kind)??0;return l.set(t.kind,n+1),n<r?[t]:[]}).slice(0,a)}function u(o){return[...o].sort((e,r)=>r.priority-e.priority).map(e=>{if(!/^[\p{L}0-9 '+-]+$/u.test(e.name)||!Number.isInteger(e.level)||e.level<1||e.level>100||![1,2,3].includes(e.priority))throw Error("Unsupported base or level.");return`Show
+    BaseType == "`+e.name+`"
+    ItemLevel >= `+e.level+`
+    SetBorderColor `+["","110 180 255","95 235 175","255 190 85"][e.priority]}).join(`
+
+`)}function y(o){const e=JSON.parse(o??"[]");if(!Array.isArray(e)||e.length>200||e.some(r=>!r||typeof r.key!="string"||r.key.length>512||typeof r.note!="string"||r.note.length>500||![1,2,3].includes(r.priority)||!Number.isInteger(r.level)||r.level<1||r.level>100))throw Error("Invalid bookmarks or 200 bookmark limit reached.");return e}export{u as f,y as m,i as n,c as s};
