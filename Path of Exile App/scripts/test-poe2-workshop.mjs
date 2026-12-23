@@ -98,6 +98,15 @@ try {
   await totals.click();
   await expectText(item, /Fire 42% · Cold 0% · Lightning 0% · Chaos 24%/);
   await totals.click();
+  const fire = item.locator('.ws-suffix .ws-modifier-row').last();
+  await expectText(fire, /T1/);
+  const disclosure = fire.locator('summary');
+  await disclosure.press('Enter');
+  await expectText(fire, /of Tzteosh/);
+  await expectText(fire, /Range 41–45/);
+  await expectText(fire, /Required iLvl 82/);
+  await disclosure.press('Enter');
+  assert.equal(await fire.locator('.ws-roll-detail').isVisible(), false);
   assert.equal(await stepCount(), 0);
   assert.ok(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
   for (const width of viewport) {
@@ -296,7 +305,7 @@ try {
   assert.ok(await pool.locator('summary').filter({hasText:/prefix/i}).count() > 0);
   await close();
   await btn('Apply Regal Orb').click();
-  await expectText(item, /Prefixes 2\/3/);
+  await expectText(item.locator('.ws-prefix h4'), /Prefixes 2\/3/i);
   await expectText(inspector.locator('.ws-spending').last(), /Spent · 3/);
   await btn('Undo last action').click();
   await expectText(inspector.locator('.ws-armed'), /Coronation/);
