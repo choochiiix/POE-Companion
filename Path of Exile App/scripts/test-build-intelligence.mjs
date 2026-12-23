@@ -31,6 +31,7 @@ try{
  await page.goto(origin)
  await page.evaluate(v=>{localStorage.setItem('poe-companion.poe2.build.v1',v);localStorage.setItem('poe-companion.game.v1',JSON.stringify('poe2'));localStorage.setItem('poe1-sentinel','safe')},native)
  await page.reload()
+ await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
  await page.getByLabel('New variant name').fill('Crit experiment')
  await btn('Create from current').click()
  await page.getByLabel('Checkpoint name').fill('Before level')
@@ -224,6 +225,7 @@ try{
  await denied.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Test quota','QuotaExceededError')}})
  await denied.goto(origin)
  await denied.getByRole('button',{name:'PoE2',exact:true}).click()
+ await denied.getByRole('button', { name: 'Build Lab', exact: true }).click();
  await denied.getByLabel('New variant name').fill('Temporary')
  await denied.getByRole('button',{name:'Create from current'}).click()
  await denied.getByText(/Lab storage is unavailable/).waitFor()

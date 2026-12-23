@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { CharacterIcon } from '@/components/ui/icons';
+import { CharacterIcon, ChevronDown, Plus } from '@/components/ui/icons';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
 import type { Props } from './platform';
@@ -119,6 +119,7 @@ function MilestoneComparison({ before, after }: { before: MilestoneSnapshot; aft
 
 export default function Character({ build, patch, active }: Props) {
   const lab = useLab();
+  const [labOpen, setLabOpen] = useState(false);
   const [variantName, setVariantName] = useState('');
   const [checkpointName, setCheckpointName] = useState('');
   const [milestoneName, setMilestoneName] = useState('');
@@ -280,9 +281,14 @@ export default function Character({ build, patch, active }: Props) {
           <p className="poe2-character-kicker">PATH OF EXILE 2 · {characterData?.patch ?? '1.0.0 Hotfix 9'}</p>
           <h1>Character</h1>
         </div>
+        <div className="poe2-character-tools">
+          <PasteItem build={build} />
+          <Button variant="outline" aria-expanded={labOpen} aria-controls="character-lab"
+            onClick={() => setLabOpen(open => !open)}>Build Lab <ChevronDown aria-hidden="true" /></Button>
+        </div>
       </header>
 
-      <Panel title="Build Lab">
+      <Panel id="character-lab" hidden={!labOpen} title="Build Lab">
         <div className="poe2-build-lab-actions experiment-actions">
           <label>New variant name<Input value={variantName} maxLength={200} onChange={event => setVariantName(event.target.value)} placeholder="e.g. Resistance upgrade" /></label>
           <Button type="button" size="sm" onClick={() => { try { lab.create(variantName, build); setVariantName(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not create variant.'); } }}>Create from current</Button>
@@ -307,7 +313,6 @@ export default function Character({ build, patch, active }: Props) {
           <p role="status" aria-live="polite">{milestoneMoveStatus}</p><ol>{lab.milestones.map((milestone, index) => <li key={milestone.id} tabIndex={-1}><strong>{milestone.name}</strong> · Target level {milestone.level} · Captured level {typeof milestone.build.level === 'number' && Number.isInteger(milestone.build.level) && milestone.build.level >= 1 && milestone.build.level <= 100 ? milestone.build.level : 'unknown'}<p>{milestone.notes || 'No notes'}</p><label><input type="checkbox" checked={milestone.done.length > 0} onChange={event => lab.updateMilestone(milestone.id, { done: event.target.checked ? ['Reviewed'] : [] })}/> Reviewed</label>{index > 0 && <MilestoneComparison before={lab.milestones[index - 1]!} after={milestone}/>}{([-1, 1] as const).map(direction => <Button key={direction} type="button" size="sm" variant="outline" aria-label={`Move ${milestone.name} ${direction === -1 ? 'earlier' : 'later'}`} disabled={direction === -1 ? index === 0 : index === lab.milestones.length - 1} onClick={event => { const row = event.currentTarget.closest('li'); setMilestoneMoveStatus(''); const result = lab.moveMilestone(milestone.id, direction); if (result) { if (result === 'saved') setMilestoneMoveStatus(`${milestone.name} moved to position ${index + direction + 1} of ${lab.milestones.length}.`); requestAnimationFrame(() => row?.focus()); } }}>{direction === -1 ? 'Move earlier' : 'Move later'}</Button>)}<Button type="button" size="sm" variant="outline" onClick={() => { const label = `${lab.entries.find(entry => entry.id === lab.id)?.name} · ${milestone.name}`.slice(0, 200); lab.create(label, milestone.build); }}>Test milestone in new variant</Button></li>)}</ol>
           <p>Milestones retain the build snapshot and notes. They never grant levels, points, or auto-allocate.</p>
         </details>}
-        <PasteItem build={build} />
         <details><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>
       </Panel>
 
@@ -321,7 +326,7 @@ export default function Character({ build, patch, active }: Props) {
       )}
 
       <div className="poe2-character-top">
-        <Panel title="Character identity">
+        <Panel className="poe2-profile">
           <div className="poe2-character-identity">
             <div
               className={`poe2-character-portrait${portraitUrl ? ' has-portrait' : ''}`}
@@ -329,11 +334,15 @@ export default function Character({ build, patch, active }: Props) {
               aria-label={`${identity.className} portrait`}
               style={portraitUrl ? {
                 backgroundImage: `url("${portraitUrl}")`,
-                backgroundSize: '200% 200%',
+                backgroundSize: '200% auto',
                 backgroundPosition: '0% 0%',
               } : undefined}
             >
               {!portraitUrl && <><CharacterIcon size={28} aria-hidden="true" /><span>Portrait unavailable</span></>}
+            </div>
+            <div className="poe2-profile-name">
+              <h2>{identity.className}</h2>
+              {currentClass?.description && <details className="poe2-character-description"><summary>Class story</summary>{currentClass.description}</details>}
             </div>
             <div className="poe2-character-fields">
             <label>
@@ -373,7 +382,6 @@ export default function Character({ build, patch, active }: Props) {
                 />
               </label>
             </div>
-            {currentClass?.description && <details className="poe2-character-description"><summary>Class story</summary>{currentClass.description}</details>}
             {startingStats.length > 0 && (
               <dl className="poe2-character-base-stats" aria-label="Starting attributes">
                 {startingStats.map(([stat, value]) => (
@@ -413,52 +421,13 @@ export default function Character({ build, patch, active }: Props) {
               return (
                 <div key={slot} className="poe2-weapon-summary-slot">
                   <span>{slot === 'main-hand' ? 'Main hand' : 'Off hand'}</span>
-                  {item ? <EquipmentSummary item={item} /> : <strong>Empty</strong>}
+                  {item ? <EquipmentSummary item={item} /> : <span>Unequipped</span>}
                 </div>
               );
             })}
           </div>
         </Panel>
       </div>
-
-      <Panel title="Campaign rewards" description="Only explicitly selected rewards affect calculations. Unknown stays unresolved and never implies full campaign completion.">
-        <details className="poe2-character-description">
-          <summary>Set permanent reward state</summary>
-          <p>Leave a reward unknown when you have not confirmed it. Missing states do not count as absent or completed.</p>
-          <div className="poe2-character-campaign-rewards">
-            {campaignRewardControls.map(({ id, label }) => {
-              const calculation = isRecord(build.calculation) ? build.calculation : {};
-              const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
-              const state = rewards[id];
-              return <label key={id}>{label}
-                <SpringSelect aria-label={label} value={state === 'present' || state === 'absent' ? state : 'unknown'}
-                  onChange={event => saveCampaignReward(id, event.target.value)}>
-                  <option value="unknown">Unknown</option><option value="present">Present</option><option value="absent">Absent</option>
-                </SpringSelect>
-              </label>;
-            })}
-            {campaignChoices.map(choice => {
-              const calculation = isRecord(build.calculation) ? build.calculation : {};
-              const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
-              const selected = rewards[choice.attribute] === 'present' ? 'attribute'
-                : rewards[choice.resistance] === 'present' ? 'resistance' : 'unknown';
-              const label = `${choice.label} reward choice`;
-              return <label key={choice.key}>{label}
-                <SpringSelect aria-label={label} value={selected} onChange={event => {
-                  const value = event.target.value;
-                  if (value === 'attribute') saveCampaignReward(choice.attribute, 'present', choice.resistance);
-                  else if (value === 'resistance') saveCampaignReward(choice.resistance, 'present', choice.attribute);
-                  else saveCampaignReward(choice.attribute, 'unknown', choice.resistance);
-                }}>
-                  <option value="unknown">Unknown</option>
-                  <option value="attribute">{choice.attributeLabel}</option>
-                  <option value="resistance">{choice.resistanceLabel}</option>
-                </SpringSelect>
-              </label>;
-            })}
-          </div>
-        </details>
-      </Panel>
 
       <Panel title="Equipment">
         {loadState.items && loadState.items !== 'loading' && (
@@ -469,52 +438,93 @@ export default function Character({ build, patch, active }: Props) {
             </Button>
           </div>
         )}
-        <div className="poe2-equipment-grid">
+        <div className="poe2-equipment-grid" data-filled={EQUIPMENT_SLOTS.some(slot => getEquippedItem(build, slot.key, identity.weaponSet))}>
           {EQUIPMENT_SLOTS.map(slot => {
             const item = getEquippedItem(build, slot.key, identity.weaponSet);
+            const choose = () => { setSelectedSlot(slot.key); setItemQuery(''); };
+            if (!item) return (
+              <button type="button" key={slot.key} className="poe2-empty-slot" disabled={!catalog.length}
+                aria-label={`Choose item for ${slot.label}`} onClick={choose}>
+                <Plus size={15} aria-hidden="true" />{slot.label}
+                {slot.weapon && <small>Set {identity.weaponSet}</small>}
+              </button>
+            );
             return (
-              <article className="poe2-equipment-slot" data-empty={!item} key={slot.key}>
+              <article className="poe2-equipment-slot" key={slot.key}>
                 <div className="poe2-equipment-slot-heading">
                   <span>{slot.label}</span>
                   {slot.weapon && <small>Set {identity.weaponSet}</small>}
                 </div>
-                {item ? <>
-                  <EquipmentCard item={item} source="Equipped"/>
-                  {!itemEligibleForSlot(item, slot.key) && (
-                    <small className="poe2-item-warning">This item does not match this slot's source eligibility.</small>
-                  )}
-                  {requirementWarnings(item, slot.key).map(reason => (
-                    <small className="poe2-item-warning" key={reason}>{reason}</small>
-                  ))}
-                </> : <span className="poe2-equipped-item">Empty</span>}
+                <EquipmentCard item={item} source="Equipped"/>
+                {!itemEligibleForSlot(item, slot.key) && (
+                  <small className="poe2-item-warning">This item does not match this slot's source eligibility.</small>
+                )}
+                {requirementWarnings(item, slot.key).map(reason => (
+                  <small className="poe2-item-warning" key={reason}>{reason}</small>
+                ))}
                 <div className="poe2-equipment-actions">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={!catalog.length}
-                    onClick={() => { setSelectedSlot(slot.key); setItemQuery(''); }}
+                    onClick={choose}
                   >
-                    {item ? 'Change item' : 'Choose item'}
+                    Change item
                   </Button>
-                  {item && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Remove ${slot.label}`}
-                      onClick={() => { if (active) patch(equipmentPatch(build, slot.key, identity.weaponSet, null)); }}
-                    >
-                      Remove
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Remove ${slot.label}`}
+                    onClick={() => { if (active) patch(equipmentPatch(build, slot.key, identity.weaponSet, null)); }}
+                  >
+                    Remove
+                  </Button>
                 </div>
-                {item && <CaptureItem source="equipped" item={item}/>}
+                <CaptureItem source="equipped" item={item}/>
               </article>
             );
           })}
         </div>
       </Panel>
+
+      <details className="poe2-rewards">
+        <summary>Campaign rewards</summary>
+        <p>Leave a reward unknown when you have not confirmed it. Missing states do not count as absent or completed.</p>
+        <div className="poe2-character-campaign-rewards">
+          {campaignRewardControls.map(({ id, label }) => {
+            const calculation = isRecord(build.calculation) ? build.calculation : {};
+            const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
+            const state = rewards[id];
+            return <label key={id}>{label}
+              <SpringSelect aria-label={label} value={state === 'present' || state === 'absent' ? state : 'unknown'}
+                onChange={event => saveCampaignReward(id, event.target.value)}>
+                <option value="unknown">Unknown</option><option value="present">Present</option><option value="absent">Absent</option>
+              </SpringSelect>
+            </label>;
+          })}
+          {campaignChoices.map(choice => {
+            const calculation = isRecord(build.calculation) ? build.calculation : {};
+            const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
+            const selected = rewards[choice.attribute] === 'present' ? 'attribute'
+              : rewards[choice.resistance] === 'present' ? 'resistance' : 'unknown';
+            const label = `${choice.label} reward choice`;
+            return <label key={choice.key}>{label}
+              <SpringSelect aria-label={label} value={selected} onChange={event => {
+                const value = event.target.value;
+                if (value === 'attribute') saveCampaignReward(choice.attribute, 'present', choice.resistance);
+                else if (value === 'resistance') saveCampaignReward(choice.resistance, 'present', choice.attribute);
+                else saveCampaignReward(choice.attribute, 'unknown', choice.resistance);
+              }}>
+                <option value="unknown">Unknown</option>
+                <option value="attribute">{choice.attributeLabel}</option>
+                <option value="resistance">{choice.resistanceLabel}</option>
+              </SpringSelect>
+            </label>;
+          })}
+        </div>
+      </details>
 
       {characterData?.excludedClasses && characterData.excludedClasses.length > 0 && (
         <p className="poe2-character-source-note">

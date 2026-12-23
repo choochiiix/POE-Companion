@@ -17,6 +17,28 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const overview = await browser.newPage({ reducedMotion: 'reduce' });
+  await overview.goto(origin);
+  await overview.getByRole('button', { name: 'PoE2', exact: true }).click();
+  const lab = overview.getByRole('button', { name: 'Build Lab', exact: true });
+  await lab.waitFor();
+  assert.equal(await lab.getAttribute('aria-expanded'), 'false');
+  const helmet = overview.getByRole('button', { name: 'Choose item for Helmet' });
+  await overview.locator('.poe2-empty-slot:enabled').first().waitFor();
+  for (const width of [1440, 390]) {
+    await overview.setViewportSize({ width, height: 900 });
+    await overview.evaluate(() => document.fonts.ready);
+    const portrait = await overview.locator('.poe2-character-portrait.has-portrait').boundingBox();
+    assert.ok(portrait && Math.abs(portrait.width - portrait.height) < 1);
+    assert.ok(await overview.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await overview.screenshot({ path: `.validation/character-overview-${width}.png` });
+    await helmet.focus();
+    await overview.keyboard.press('Enter');
+    await overview.getByRole('dialog', { name: 'Choose Helmet' }).waitFor();
+    await overview.keyboard.press('Escape');
+    await overview.getByRole('dialog').waitFor({ state: 'hidden' });
+  }
+  await overview.close();
   for (let run = 0; run < 4; run++) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });
     const page = await context.newPage(); page.setDefaultTimeout(30000);
@@ -41,6 +63,7 @@ try {
       release();
       await page.getByText(/Loading item data/).first().waitFor({ state: 'hidden' });
     }
+    await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
     await page.getByLabel('New variant name').waitFor();
     await page.getByRole('button', { name: 'Save to vault', exact: true }).first().waitFor();
     assert.equal(await page.getByText(/Something went wrong/i).count(), 0);
