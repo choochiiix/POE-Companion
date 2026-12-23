@@ -1,0 +1,827 @@
+{
+  "format": "poe-companion-poe2-item-vault",
+  "schemaVersion": 1,
+  "game": "poe2",
+  "snapshot": "poe2-1.0.0-hotfix9",
+  "revision": 1,
+  "entries": [
+    {
+      "id": "entry-37",
+      "label": "Vampiric Longsword",
+      "tags": [],
+      "notes": "",
+      "createdAt": 5,
+      "updatedAt": 5,
+      "source": "crafted",
+      "favorite": false,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword3-0",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword3",
+          "name": "Rare Vampiric Longsword",
+          "baseType": "Vampiric Longsword",
+          "itemClass": "Two Hand Sword",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 9,
+            "strength": 14,
+            "dexterity": 11,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "SwordImplicitLocalLifeLeech1",
+              "text": "Unresolved · SwordImplicitLocalLifeLeech1 · local_life_leech_from_physical_damage_permyriad = 800",
+              "stats": [
+                {
+                  "id": "local_life_leech_from_physical_damage_permyriad",
+                  "min": 800,
+                  "max": 800
+                }
+              ]
+            }
+          ],
+          "explicit": [
+            {
+              "id": "LocalAddedPhysicalDamageTwoHand1",
+              "name": "Glinting",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "Adds 2 to 5 Physical Damage",
+              "stats": [
+                {
+                  "id": "local_minimum_added_physical_damage",
+                  "min": 2,
+                  "max": 2
+                },
+                {
+                  "id": "local_maximum_added_physical_damage",
+                  "min": 5,
+                  "max": 5
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "modifiers": [
+            {
+              "id": "SwordImplicitLocalLifeLeech1",
+              "text": "Unresolved · SwordImplicitLocalLifeLeech1 · local_life_leech_from_physical_damage_permyriad = 800",
+              "stats": [
+                {
+                  "id": "local_life_leech_from_physical_damage_permyriad",
+                  "min": 800,
+                  "max": 800
+                }
+              ]
+            },
+            {
+              "id": "LocalAddedPhysicalDamageTwoHand1",
+              "name": "Glinting",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "Adds 2 to 5 Physical Damage",
+              "stats": [
+                {
+                  "id": "local_minimum_added_physical_damage",
+                  "min": 2,
+                  "max": 2
+                },
+                {
+                  "id": "local_maximum_added_physical_damage",
+                  "min": 5,
+                  "max": 5
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "tags": [
+            "ezomyte_basetype",
+            "sword",
+            "two_hand_weapon",
+            "twohand",
+            "weapon"
+          ],
+          "level": 100,
+          "itemLevel": 100,
+          "allowedSlots": [
+            "main-hand"
+          ],
+          "baseStats": {
+            "attack_time": 800,
+            "critical_strike_chance": 500,
+            "physical_damage_min": 15,
+            "physical_damage_max": 25
+          },
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/48117de212d052027772039e.webp",
+          "sockets": [],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword3",
+          "itemLevel": 100,
+          "rarity": "rare",
+          "modifiers": [
+            {
+              "id": "LocalAddedPhysicalDamageTwoHand1",
+              "values": {
+                "local_minimum_added_physical_damage": 2,
+                "local_maximum_added_physical_damage": 5
+              }
+            }
+          ],
+          "sockets": [],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "SwordImplicitLocalLifeLeech1",
+              "values": {
+                "local_life_leech_from_physical_damage_permyriad": 800
+              }
+            }
+          ]
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review.",
+          "Some stat translations are unresolved. Review the individual rolls.",
+          "Joint roll feasibility is unverified."
+        ]
+      }
+    },
+    {
+      "id": "entry-641",
+      "label": "Iron Ring",
+      "tags": [],
+      "notes": "",
+      "createdAt": 5,
+      "updatedAt": 5,
+      "source": "crafted",
+      "favorite": false,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Rings/FourRing1-0",
+          "baseId": "Metadata/Items/Rings/FourRing1",
+          "name": "Rare Iron Ring",
+          "baseType": "Iron Ring",
+          "itemClass": "Ring",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 0,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "RingImplicitPhysicalDamage1",
+              "text": "Adds 1 to 4 Physical Damage to Attacks",
+              "stats": [
+                {
+                  "id": "attack_minimum_added_physical_damage",
+                  "min": 1,
+                  "max": 1
+                },
+                {
+                  "id": "attack_maximum_added_physical_damage",
+                  "min": 4,
+                  "max": 4
+                }
+              ]
+            }
+          ],
+          "explicit": [
+            {
+              "id": "IncreasedLife8",
+              "name": "Virile",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+166 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 166,
+                  "max": 166
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "modifiers": [
+            {
+              "id": "RingImplicitPhysicalDamage1",
+              "text": "Adds 1 to 4 Physical Damage to Attacks",
+              "stats": [
+                {
+                  "id": "attack_minimum_added_physical_damage",
+                  "min": 1,
+                  "max": 1
+                },
+                {
+                  "id": "attack_maximum_added_physical_damage",
+                  "min": 4,
+                  "max": 4
+                }
+              ]
+            },
+            {
+              "id": "IncreasedLife8",
+              "name": "Virile",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+166 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 166,
+                  "max": 166
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "tags": [
+            "ring"
+          ],
+          "level": 100,
+          "itemLevel": 100,
+          "allowedSlots": [
+            "ring-one",
+            "ring-two"
+          ],
+          "baseStats": {},
+          "quality": 20,
+          "qualityType": "Flesh Catalyst",
+          "icon": "/poe2/items/art/c999b554932e963179c03751.webp",
+          "sockets": [],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Rings/FourRing1",
+          "itemLevel": 100,
+          "rarity": "rare",
+          "modifiers": [
+            {
+              "id": "IncreasedLife8",
+              "values": {
+                "base_maximum_life": 139
+              }
+            }
+          ],
+          "sockets": [],
+          "quality": 20,
+          "qualityType": "Flesh Catalyst",
+          "implicitRolls": [
+            {
+              "id": "RingImplicitPhysicalDamage1",
+              "values": {
+                "attack_minimum_added_physical_damage": 1,
+                "attack_maximum_added_physical_damage": 4
+              }
+            }
+          ]
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    },
+    {
+      "id": "entry-661",
+      "label": "Grasping Ring",
+      "tags": [],
+      "notes": "",
+      "createdAt": 5,
+      "updatedAt": 5,
+      "source": "crafted",
+      "favorite": false,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Rings/FourRingB6-0",
+          "baseId": "Metadata/Items/Rings/FourRingB6",
+          "name": "Rare Grasping Ring",
+          "baseType": "Grasping Ring",
+          "itemClass": "Ring",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 0,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "RingImplicitGloveSocket",
+              "text": "This item gains bonuses from Socketed Items as though it was Gloves",
+              "stats": [
+                {
+                  "id": "local_item_benefit_socketable_as_if_gloves",
+                  "min": 1,
+                  "max": 1
+                }
+              ]
+            }
+          ],
+          "explicit": [
+            {
+              "id": "IncreasedLife1",
+              "name": "Hale",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+10 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 10,
+                  "max": 10
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "modifiers": [
+            {
+              "id": "RingImplicitGloveSocket",
+              "text": "This item gains bonuses from Socketed Items as though it was Gloves",
+              "stats": [
+                {
+                  "id": "local_item_benefit_socketable_as_if_gloves",
+                  "min": 1,
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "id": "IncreasedLife1",
+              "name": "Hale",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+10 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 10,
+                  "max": 10
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "tags": [
+            "ring"
+          ],
+          "level": 100,
+          "itemLevel": 100,
+          "allowedSlots": [
+            "ring-one",
+            "ring-two"
+          ],
+          "baseStats": {},
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/b748697d0e6182c0f9102b89.webp",
+          "sockets": [],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Rings/FourRingB6",
+          "itemLevel": 100,
+          "rarity": "rare",
+          "modifiers": [
+            {
+              "id": "IncreasedLife1",
+              "values": {
+                "base_maximum_life": 10
+              }
+            }
+          ],
+          "sockets": [],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "RingImplicitGloveSocket",
+              "values": {
+                "local_item_benefit_socketable_as_if_gloves": 1
+              }
+            }
+          ]
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    },
+    {
+      "id": "entry-125",
+      "label": "Kalguuran Forgehammer",
+      "tags": [],
+      "notes": "",
+      "createdAt": 5,
+      "updatedAt": 5,
+      "source": "crafted",
+      "favorite": false,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace14-0",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace14",
+          "name": "Rare Kalguuran Forgehammer",
+          "baseType": "Kalguuran Forgehammer",
+          "itemClass": "One Hand Mace",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 0,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "MaceImplicitHasXSockets",
+              "text": "Has 3 Sockets",
+              "stats": [
+                {
+                  "id": "local_has_X_sockets",
+                  "min": 3,
+                  "max": 3
+                }
+              ]
+            }
+          ],
+          "explicit": [
+            {
+              "id": "LocalAddedPhysicalDamage1",
+              "name": "Glinting",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "Adds 1 to 4 Physical Damage",
+              "stats": [
+                {
+                  "id": "local_minimum_added_physical_damage",
+                  "min": 1,
+                  "max": 1
+                },
+                {
+                  "id": "local_maximum_added_physical_damage",
+                  "min": 4,
+                  "max": 4
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "modifiers": [
+            {
+              "id": "MaceImplicitHasXSockets",
+              "text": "Has 3 Sockets",
+              "stats": [
+                {
+                  "id": "local_has_X_sockets",
+                  "min": 3,
+                  "max": 3
+                }
+              ]
+            },
+            {
+              "id": "LocalAddedPhysicalDamage1",
+              "name": "Glinting",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "Adds 1 to 4 Physical Damage",
+              "stats": [
+                {
+                  "id": "local_minimum_added_physical_damage",
+                  "min": 1,
+                  "max": 1
+                },
+                {
+                  "id": "local_maximum_added_physical_damage",
+                  "min": 4,
+                  "max": 4
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "tags": [
+            "mace",
+            "one_hand_weapon",
+            "onehand",
+            "weapon"
+          ],
+          "level": 100,
+          "itemLevel": 100,
+          "allowedSlots": [
+            "main-hand",
+            "off-hand"
+          ],
+          "baseStats": {
+            "attack_time": 690,
+            "critical_strike_chance": 500,
+            "physical_damage_min": 33,
+            "physical_damage_max": 55
+          },
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/15cf0309213939ca352e0ae5.webp",
+          "sockets": [],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace14",
+          "itemLevel": 100,
+          "rarity": "rare",
+          "modifiers": [
+            {
+              "id": "LocalAddedPhysicalDamage1",
+              "values": {
+                "local_minimum_added_physical_damage": 1,
+                "local_maximum_added_physical_damage": 4
+              }
+            }
+          ],
+          "sockets": [],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "MaceImplicitHasXSockets",
+              "values": {
+                "local_has_X_sockets": 3
+              }
+            }
+          ]
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review.",
+          "Joint roll feasibility is unverified."
+        ]
+      }
+    },
+    {
+      "id": "entry-662",
+      "label": "Rawhide Belt",
+      "tags": [],
+      "notes": "",
+      "createdAt": 5,
+      "updatedAt": 5,
+      "source": "crafted",
+      "favorite": false,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Belts/FourBelt1-0",
+          "baseId": "Metadata/Items/Belts/FourBelt1",
+          "name": "Rare Rawhide Belt",
+          "baseType": "Rawhide Belt",
+          "itemClass": "Belt",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 0,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "BeltImplicitFlaskLifeRecovery1",
+              "text": "30% increased Life Recovery from Flasks",
+              "stats": [
+                {
+                  "id": "flask_life_to_recover_+%",
+                  "min": 30,
+                  "max": 30
+                }
+              ]
+            }
+          ],
+          "explicit": [
+            {
+              "id": "IncreasedLife1",
+              "name": "Hale",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+10 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 10,
+                  "max": 10
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "modifiers": [
+            {
+              "id": "BeltImplicitFlaskLifeRecovery1",
+              "text": "30% increased Life Recovery from Flasks",
+              "stats": [
+                {
+                  "id": "flask_life_to_recover_+%",
+                  "min": 30,
+                  "max": 30
+                }
+              ]
+            },
+            {
+              "id": "IncreasedLife1",
+              "name": "Hale",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+10 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 10,
+                  "max": 10
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "tags": [
+            "belt"
+          ],
+          "level": 100,
+          "itemLevel": 100,
+          "allowedSlots": [
+            "belt"
+          ],
+          "baseStats": {},
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/d9ff05dc4e1d2811ed0bff57.webp",
+          "sockets": [],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Belts/FourBelt1",
+          "itemLevel": 100,
+          "rarity": "rare",
+          "modifiers": [
+            {
+              "id": "IncreasedLife1",
+              "values": {
+                "base_maximum_life": 10
+              }
+            }
+          ],
+          "sockets": [],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "BeltImplicitFlaskLifeRecovery1",
+              "values": {
+                "flask_life_to_recover_+%": 30
+              }
+            }
+          ]
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    },
+    {
+      "id": "entry-549",
+      "label": "Splintered Tower Shield",
+      "tags": [],
+      "notes": "",
+      "createdAt": 5,
+      "updatedAt": 5,
+      "source": "crafted",
+      "favorite": false,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Armours/Shields/FourShieldStr1-0",
+          "baseId": "Metadata/Items/Armours/Shields/FourShieldStr1",
+          "name": "Rare Splintered Tower Shield",
+          "baseType": "Splintered Tower Shield",
+          "itemClass": "TowerShield",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 1,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "ShieldImplicitDisplayRaiseShield1",
+              "text": "ShieldImplicitDisplayRaiseShield1",
+              "stats": []
+            }
+          ],
+          "explicit": [
+            {
+              "id": "IncreasedLife1",
+              "name": "Hale",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+10 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 10,
+                  "max": 10
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "modifiers": [
+            {
+              "id": "ShieldImplicitDisplayRaiseShield1",
+              "text": "ShieldImplicitDisplayRaiseShield1",
+              "stats": []
+            },
+            {
+              "id": "IncreasedLife1",
+              "name": "Hale",
+              "affixType": "prefix",
+              "tier": null,
+              "text": "+10 to maximum Life",
+              "stats": [
+                {
+                  "id": "base_maximum_life",
+                  "min": 10,
+                  "max": 10
+                }
+              ],
+              "fractured": false,
+              "crafted": false
+            }
+          ],
+          "tags": [
+            "str_armour",
+            "str_shield",
+            "ezomyte_basetype",
+            "shield",
+            "armour"
+          ],
+          "level": 100,
+          "itemLevel": 100,
+          "allowedSlots": [
+            "off-hand"
+          ],
+          "baseStats": {
+            "armour": 18,
+            "block": 26,
+            "movement_speed": -300
+          },
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/f8f14f5331767782cb63f5a3.webp",
+          "sockets": [],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Armours/Shields/FourShieldStr1",
+          "itemLevel": 100,
+          "rarity": "rare",
+          "modifiers": [
+            {
+              "id": "IncreasedLife1",
+              "values": {
+                "base_maximum_life": 10
+              }
+            }
+          ],
+          "sockets": [],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "ShieldImplicitDisplayRaiseShield1",
+              "values": {}
+            }
+          ]
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    }
+  ]
+}

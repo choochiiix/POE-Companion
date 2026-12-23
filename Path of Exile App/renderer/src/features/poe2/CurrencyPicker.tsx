@@ -1,104 +1,157 @@
-import { useEffect, useMemo, useState } from 'react';
-import { fetchJson } from '@/adapters/api';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { CURRENCIES, type Engine, type Item } from '../../../../crafting-engine/poe2/engine.ts';
-import { fracture, matchesOmen, omenTargets, orbName, workshopReason } from '../../../../crafting-engine/poe2/workshop.ts';
-import { qualityNames } from '../../../../crafting-engine/poe2/quality.ts';
-import { essenceEffects, essenceNames } from '../../../../crafting-engine/poe2/essences.ts';
+import { SpringSelect } from '@/components/ui/spring-select';
+import { CraftingIcon, SearchIcon, History, Check, CloseIcon } from '@/components/ui/icons';
+import { mutationBlock, previewSocket } from '../../../../crafting-engine/poe2/engine.ts';
+import { coreProblem, destabiliser, soulCores } from '../../../../crafting-engine/poe2/cores.ts';
+import { availableRecipes } from '../../../../crafting-engine/poe2/runeforge.ts';
+import { omenReason, previewWorkshop, instill, recombine } from '../../../../crafting-engine/poe2/workshop.ts';
+import { forgemarkNames } from '../../../../crafting-engine/poe2/benches.ts';
+import { groupIcons, groups, searchLibrary, type Group, type Library, type LibraryEntry, type SessionState } from './workshop-model';
 
-interface Entry { id: string; name: string; description: string; category: string; icon: string | null }
-interface Props {
-  engine: Engine;
-  item: Item;
-  omen: string | undefined;
-  onApply: (id: string) => void;
-  onOmen: (name: string) => void;
+export function CraftArt({ entry, size = 32 }: { entry?: Pick<LibraryEntry, 'icon' | 'name' | 'category'>; size?: number }) {
+  const [failed, fail] = useState<string>();
+  if (!entry) return null;
+  if (entry.category === 'Bench') return <CraftingIcon aria-label={entry.name} size={size}/>;
+  const src = entry.icon;
+  return src && failed !== src
+    ? <img className="ws-art" src={src} decoding="async" width={size} height={size}
+        alt={entry.name} onError={() => fail(src)} />
+    : <span className="ws-no-art" role="img" aria-label={entry.name + ' · art unavailable'}>No art</span>;
 }
 
-const actions = new Map(CURRENCIES.map(row => [row.name, row]));
-const extras = new Set([...qualityNames, ...essenceNames, fracture]);
-const tabs = ['Basic', 'Greater', 'Perfect', 'Essences', 'Omens', 'Quality', 'Catalysts', 'Reference'];
-
-function group(row: Entry) {
-  const orb = actions.get(row.name);
-  if (!row.icon || (!orb && !extras.has(row.name) && !omenTargets.has(row.name))) return 'Reference';
-  if (orb || row.name === fracture) {
-    if (row.name.startsWith('Greater ')) return 'Greater';
-    if (row.name.startsWith('Perfect ')) return 'Perfect';
-    return 'Basic';
+function blocked(row: LibraryEntry, current: SessionState, socket: number, others: readonly SessionState[]) {
+  const { engine, session } = current;
+  const { item, activeOmens } = session;
+  if (row.augment) {
+    const check = previewSocket(engine, item, row.id, socket);
+    return check.ok ? null : check.reason;
   }
-  return row.category;
+  if (row.id === destabiliser && soulCores.some(r => !coreProblem(item, r.id))) return null;
+  if (row.category === 'Runeforging' && availableRecipes(item, row.id).some(r =>
+    !previewWorkshop(engine, item, row.id, activeOmens, r.id).reason)) return null;
+  if (row.category === 'Omens')
+    return activeOmens.includes(row.name) ? null : omenReason(row.name, activeOmens, item);
+  if (row.id === recombine) {
+    const second = others.some(s => s !== current && s.engine.base.id === item.base.id &&
+      s.session.item.itemLevel === item.itemLevel && s.session.item.modifiers.length);
+    return mutationBlock(item) ?? (second && item.modifiers.length ? null : 'Requires a second eligible copy.');
+  }
+  if (row.id === instill)
+    return mutationBlock(item) ?? (item.base.itemClass === 'Amulet' ? null : 'Choose an amulet.');
+  if (forgemarkNames.includes(row.name) && item.modifiers.some(m =>
+    !previewWorkshop(engine, item, row.id, activeOmens, m.id).reason)) return null;
+  return previewWorkshop(engine, item, row.id, activeOmens).reason;
 }
 
-export default function CurrencyPicker({ engine, item, omen, onApply, onOmen }: Props) {
-  const [rows, setRows] = useState<Entry[]>([]);
-  const [error, setError] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const [tab, setTab] = useState('Basic');
+export default function CurrencyPicker({ current, sessions, library, selected, onSelect, socket, discovery }: {
+  current: SessionState; sessions: readonly SessionState[]; library: Library; selected: LibraryEntry;
+  onSelect: (row: LibraryEntry, inspect?: boolean) => void; socket: number; discovery?: string;
+}) {
+  const { item, activeOmens, history } = current.session;
+  const [group, setGroup] = useState<Group>(selected.group);
   const [query, setQuery] = useState('');
-  const [usable, setUsable] = useState(false);
+  const [kind, setKind] = useState('All');
+  const [tier, setTier] = useState('All');
+  const [onlyUsable, filter] = useState(false);
+  const [recent, showRecent] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  const term = useDeferredValue(query.trim().toLowerCase());
+  const availability = useMemo(() => {
+    const rows = new Map<string, string | null>();
+    for (const row of library.rows) rows.set(row.id, blocked(row, current, socket, sessions));
+    return rows;
+  }, [library, current, item, activeOmens, socket, sessions]);
+  const count = (rows: readonly LibraryEntry[]) => rows.filter(r => !availability.get(r.id)).length;
+  const byGroup = useMemo(() => new Map(groups.map(g =>
+    [g, library.rows.filter(row => row.group === g)])), [library]);
+  const recentIds = new Set([...history].reverse().flatMap(entry => [
+    entry.kind === 'currency' ? entry.id : entry.augment.id, ...entry.costs,
+  ]));
+  const pool = recent ? [...recentIds].flatMap(id => library.byId.get(id) ?? []) :
+    term ? searchLibrary(library, term) :
+      byGroup.get(group)!;
+  const kinds = [...new Set(pool.map(r => r.category))];
+  const tiers = [...new Set(pool.map(r => r.tier))];
+  const filtered = pool.filter(row => (tier === 'All' || tier === row.tier) &&
+    (kind === 'All' || kind === row.category));
+  const shown = filtered.filter(row => !onlyUsable || !availability.get(row.id));
+  if (!term && !recent) shown.sort((a, b) =>
+    Number(!!availability.get(a.id)) - Number(!!availability.get(b.id)) ||
+    Number(b.id === selected.id) - Number(a.id === selected.id));
+  function reset() { setTier('All'); setKind('All'); showRecent(false); setQuery(''); }
+  function openGroup(g: Group) {
+    reset(); setGroup(g);
+    const rows = byGroup.get(g)!;
+    const best = rows.find(r => !availability.get(r.id) && r.id === selected.id) ??
+      rows.find(r => !availability.get(r.id));
+    if (best || rows[0]) onSelect(best ?? rows[0]);
+  }
+  useEffect(() => { if (list.current) list.current.scrollTop = 0; }, [group, tier, kind, term, recent, onlyUsable]);
   useEffect(() => {
-    let alive = true;
-    setError(false);
-    fetchJson<{ currencies: Entry[] }>('/poe2/currency/catalog.json').then(data => {
-      if (!Array.isArray(data.currencies) || !data.currencies.length) throw new Error();
-      if (alive) setRows(data.currencies);
-    }).catch(() => { if (alive) setError(true); });
-    return () => { alive = false; };
-  }, [retry]);
-  const results = useMemo(() => {
-    const search = query.trim().toLowerCase();
-    return rows.filter(row => search
-      ? row.name.toLowerCase().includes(search) || row.description.toLowerCase().includes(search)
-      : group(row) === tab).map(row => {
-        const orb = actions.get(row.name);
-        const id = orb?.id ?? row.name;
-        const reference = group(row) === 'Reference';
-        const target = omenTargets.get(id);
-        const reason = reference ? 'Reference only' : target ? null : workshopReason(engine, item, id, omen);
-        const guaranteed = essenceNames.includes(id) ? essenceEffects(engine, item, id).join(' / ') : '';
-        return { row, id, target, reason, reference, label: guaranteed || orb?.action };
-      }).filter(result => !usable || !result.reason)
-        .sort((a, b) => Number(!!a.reason) - Number(!!b.reason) || a.row.name.localeCompare(b.row.name));
-  }, [rows, item, engine, omen, query, usable, tab]);
+    if (!discovery) return;
+    const row = library.get(discovery);
+    if (row) { reset(); setGroup(row.group); onSelect(row); }
+  }, [discovery, library]);
 
-  if (error) return <Button onClick={() => setRetry(value => value + 1)}>Retry currency catalog</Button>;
-  if (!rows.length) return <p role="status">Loading currencies…</p>;
-  return <section className="poe2-picker" aria-label="Crafting currencies">
-    <div className="poe2-picker-heading"><h3>Currency</h3><span>{results.length} of {rows.length}</span></div>
-    <div className="poe2-picker-search">
-      <Input type="search" aria-label="Search currencies" placeholder="Search all currencies and effects" value={query} onChange={e => setQuery(e.target.value)} />
-      <label><input type="checkbox" checked={usable} onChange={e => setUsable(e.target.checked)} /> Usable only</label>
+  return <section className="ws-library ws-panel" aria-label="Crafting currencies">
+    <div className="ws-panel-title"><h2>Craft library</h2>
+      <Button variant="ghost" size="sm" aria-pressed={recent} onClick={() => {
+        reset(); showRecent(!recent);
+      }}><History/>Recent</Button>
     </div>
-    <div className="poe2-picker-tabs" role="group" aria-label="Currency families">
-      {tabs.map(name => <Button key={name} size="sm" variant="ghost" aria-pressed={!query.trim() && tab === name}
-        onClick={() => { setTab(name); setQuery(''); if (name === 'Reference') setUsable(false); }}>{name}</Button>)}
+    <div className="ws-search"><SearchIcon aria-hidden="true" size={16}/>
+      <Input type="search" aria-label="Search crafting items and effects" placeholder="Name or effect"
+        value={query} onChange={e => { setQuery(e.target.value); showRecent(false); setKind('All'); setTier('All'); }}/>
+      {query && <Button variant="ghost" size="icon-xs" aria-label="Clear craft search" onClick={reset}><CloseIcon/></Button>}
     </div>
-    {omen && <div className="poe2-omen"><span>{omen} · next {orbName(omenTargets.get(omen)!)}</span>
-      <Button variant="ghost" size="sm" onClick={() => onOmen(omen)}>Disarm</Button></div>}
-    {tab === 'Omens' && !query && <small>Arm one Omen. It triggers on the next matching orb, including higher tiers.</small>}
-    {results.some(r => qualityNames.includes(r.id)) && <small>Estimated +1% per use. Changing catalyst type resets quality.</small>}
-    <div className="poe2-craft-currencies">
-      {results.map(({ row, id, target, reason, reference, label }) => {
-        const active = omen === id;
-        const triggered = omen && matchesOmen(id, omen);
-        return <div key={row.id} className="poe2-currency-choice" data-unavailable={!!reason}>
-          <button type="button" aria-disabled={!!reason} aria-pressed={target ? active : undefined}
-            title={reason || row.description} data-triggered={!!triggered}
-            onClick={() => { if (!reason) target ? onOmen(id) : onApply(id); }}>
-            {row.icon ? <span className="poe2-currency-icon"><img src={row.icon} alt="" width="40" height="40" loading="lazy" />
-              {actions.has(row.name) && /^(Perfect|Greater) /.test(row.name) && <b aria-hidden="true">{row.name.startsWith('Perfect') ? 'III' : 'II'}</b>}</span> : <span>—</span>}
+    <nav className="ws-groups" aria-label="Craft categories">
+      {groups.map(g => {
+        const entries = byGroup.get(g)!;
+        const image = library.get(groupIcons[g]) ?? entries.find(r => r.icon);
+        const counts = count(entries) + ' usable of ' + entries.length;
+        return <button type="button" key={g} onClick={() => openGroup(g)} aria-label={g}
+          aria-pressed={!recent && !term && g === group} title={g + ' · ' + counts}>
+          <CraftArt entry={image} size={25}/><span>{g}</span><span className="sr-only">{counts}</span>
+        </button>;
+      })}
+    </nav>
+    <div className="ws-library-filters">
+      <strong>{recent ? 'Recent' : term ? 'Matches' : group} · {count(filtered)}/{filtered.length}</strong>
+      <label><input type="checkbox" checked={onlyUsable} onChange={e => filter(e.target.checked)}/> Usable only</label>
+    </div>
+    {(kinds.length > 1 || tiers.length > 1) && <div className="ws-filters">
+      {kinds.length > 1 && <SpringSelect aria-label="Craft family" value={kind} onChange={e => setKind(e.target.value)}>
+        <option value="All">All families</option>
+        {kinds.map(k => <option key={k}>{k}</option>)}
+      </SpringSelect>}
+      {tiers.length > 1 && <SpringSelect aria-label="Craft tier" value={tier} onChange={e => setTier(e.target.value)}>
+        <option value="All">All tiers</option>
+        {tiers.map(t => <option key={t}>{t}</option>)}
+      </SpringSelect>}
+    </div>}
+    <div ref={list} className="ws-craft-list" tabIndex={0} role="region" aria-label="Craft options">
+      {shown.map(row => {
+        const reason = availability.get(row.id);
+        const armed = activeOmens.includes(row.name);
+        return <div key={row.id} className="poe2-currency-choice">
+          <button type="button" className="ws-choice" data-id={row.id} data-usable={!reason}
+            aria-pressed={row.id === selected.id} onClick={() => onSelect(row, true)}
+            aria-label={row.name + (armed ? ' · armed' : reason ? ' · unavailable' : ' · usable')}
+            title={reason ?? row.description}>
+            <CraftArt entry={row} size={35}/>
             <span><strong>{row.name}</strong>
-              <small>{reference ? 'Reference only' : target ? active ? 'Armed' : 'Arm for ' + orbName(target) : triggered ? 'Uses Omen' : label || row.category}</small>
+              <small>{armed ? 'Armed' : reason ? 'Unavailable' : 'Ready'}{row.tier !== 'Basic' ? ' · ' + row.tier : ''}</small>
             </span>
+            {row.id === selected.id && <Check size={16} aria-hidden="true"/>}
           </button>
-          <details><summary>{reason && !reference ? 'Why unavailable?' : 'Effect'}</summary>
-            {reason && !reference && <p>{reason}</p>}<p>{row.description}</p>
-          </details>
         </div>;
       })}
+      {!shown.length && <div className="ws-empty">
+        <p>{recent ? 'Applied crafts appear here.' : 'No matches with these filters.'}</p>
+        <Button variant="outline" size="sm" onClick={() => { reset(); filter(false); }}>Show all {group}</Button>
+      </div>}
     </div>
-    {!results.length && <p>No currencies match these filters.</p>}
   </section>;
 }

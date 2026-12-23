@@ -1,7 +1,7 @@
 {
   "generator": {
     "path": "scripts/poe2-items.mjs",
-    "version": 1
+    "version": 6
   },
   "game": "poe2",
   "gamePatch": "1.0.0 Hotfix 9",
@@ -23,6 +23,20 @@
       "version": "v0.26.0",
       "retrievedOn": "2026-12-14",
       "license": "See the archived PoB2 LICENSE.md and third-party notices. PoB2 unique descriptions supplement item text only and do not license game artwork."
+    },
+    {
+      "id": "Reviewed RePoE unique modifier links",
+      "revision": "1.0.0.2.8",
+      "retrievedOn": "2026-12-22",
+      "url": "https://poe2db.tw/us/Unique",
+      "notes": "Exact raw modifier IDs and per-item corroboration in workshop-unique-mod-sets.json and workshop-unique-corrections.json."
+    },
+    {
+      "id": "PoE2DB unique and Runeforging tables",
+      "revision": "1.0.0.2.8",
+      "retrievedOn": "2026-12-22",
+      "url": "https://poe2db.tw/us/Runeforging",
+      "notes": "Reviewed current base links and seven missing text templates. Individual links in runeforging-unique-evidence.json."
     }
   ],
   "inputs": [
@@ -65,6 +79,18 @@
     {
       "path": "pob2-provenance.json",
       "sha256": "7a1972c7aea8b9b7c16036daec1d144ee514e41c2dc53f644de71d8f1f7dcb93"
+    },
+    {
+      "path": "runeforging-unique-evidence.json",
+      "sha256": "1701c4be2c6504ca10ed1583e543b44234819375ee3f3a0915ddeaf00b934bce"
+    },
+    {
+      "path": "workshop-unique-mod-sets.json",
+      "sha256": "abfd71e7199e0f15b9b3548977c80f06f21adfbc0defc92ed49d3ceb01fd6926"
+    },
+    {
+      "path": "workshop-unique-corrections.json",
+      "sha256": "de0972c4861093efa4f0157b479ba8d529791f30bd5553bec1d547c2c311cb03"
     },
     {
       "path": "raw/pob2/src/Data/Bases/sceptre.lua",
@@ -212,6 +238,7 @@
     }
   ],
   "normalization": [
+    "Unique variants preserve source order, filter version-tagged lines to Current, and combine all explicitly selected variant axes for the source default. Single-axis IDs remain stable. Three display-only implicit IDs resolve the corresponding Raise Shield, Parry and Spear Throw grants in the archived unique descriptions.",
     "Only released, equippable base and unique records are emitted; all excluded source records are retained by stable ID in import-report.json.",
     "Modifier-pool tier minimums come from mods_by_base and are stored per base under modPoolLinks.requiredItemLevel; mods.json.required_level is preserved separately as a character level.",
     "Implicit and unique modifier wording is cleaned from RePoE markup; PoB2 unique variants preserve variant labels and text without fabricated stat ranges.",
@@ -220,18 +247,18 @@
   "outputs": [
     {
       "path": "renderer/public/poe2/items/items.json",
-      "bytes": 51207031,
-      "sha256": "0c52966005861b450aa9e3d5675f0548a8f31b694610daef7e952e7d48f353f9"
+      "bytes": 52092428,
+      "sha256": "8b46a5ec5cede6ca6f0d71e0e78416cdd002eb969d83ada1708db092f55ccc3b"
     },
     {
       "path": "renderer/public/poe2/items/art/",
-      "fileCount": 968,
-      "digest": "eab54fb161fefdb2fecf02c0e18dff1b18fb47efb3677ee356fd8472d3eb25dd"
+      "fileCount": 976,
+      "digest": "f2fe372d577b100dbc9c05f47ed7d10d80ab0918f13ac4fb019492b8e8c800ae"
     },
     {
       "path": "data-sources/poe2/items/import-report.json",
-      "bytes": 720670,
-      "sha256": "6138ac6688e37019e7093c7d7e642003bbc0112a65542213da214a57d1864ff6"
+      "bytes": 714749,
+      "sha256": "648548df2628ae54d790839f7eb900d738c7e647af092c01a3319ec2a2a26707"
     }
   ]
 }

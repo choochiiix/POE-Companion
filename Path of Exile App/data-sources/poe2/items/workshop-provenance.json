@@ -1,0 +1,57 @@
+{
+  "sourceId": "repoe-poe2-data",
+  "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "sourceVersion": "1.0.0.2.8",
+  "generator": {
+    "path": "scripts/poe2-workshop-provenance.mjs",
+    "version": 1
+  },
+  "inputs": [
+    {
+      "path": "data-sources/poe2/items/raw/base_items.json",
+      "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/mods_by_base.json",
+      "sha256": "fdcab0eed044f0ff343cf81a01c85debe1aec417af578ee88c5c79b85945725d"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/mods.json",
+      "sha256": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/item_classes.json",
+      "sha256": "6c7e99d0ea3888d9bb33a13d9ace5f98d5c06873aa71989544a7d1fda260e872"
+    },
+    {
+      "path": "renderer/public/poe2/skills/data.json",
+      "sha256": "7b750d7f1a5efdda83603ff0be8def4341e44af897d54d08ebc1f4ad11d11799"
+    },
+    {
+      "path": "data-sources/poe2/items/alloy-targets.json",
+      "sha256": "9a3f3e7eff63d6f8d3f988422f09d074d3a98195fc3aa35da4b27e97871621e5"
+    },
+    {
+      "path": "data-sources/poe2/items/runeforging-table.json",
+      "sha256": "16d2781f646edebc5074befa76ae52c6d9226aef246de5c8e636b6aab382105d"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "renderer/public/poe2/crafting/targets.json",
+      "sha256": "687cd6005c55141b16fdf283286f0d67a836b178dc1370420f964bc411e5f3fe"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/targets.provenance.json"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/",
+      "kind": "directory"
+    }
+  ],
+  "normalization": [
+    "scripts/poe2-workshop-targets.mjs joins standalone gems, consumables and map bases by pinned metadata ID. The public provenance lists each image digest and exclusion.",
+    "scripts/poe2-workshop-artifice.mjs joins the reviewed PoE2DB class and modifier keys to pinned RePoE rows. See the individual URLs and retrieval date in alloy-targets.json.",
+    "scripts/poe2-workshop-runeforging.mjs resolves recipe targets, ingredient quantities and base properties from the dated table at https://poe2db.tw/us/Runeforging. Unresolved joins remain blocked."
+  ]
+}

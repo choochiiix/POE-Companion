@@ -4,19 +4,24 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createEngine, createItem, CURRENCIES, parseCatalog, SeededRng, affixCount } from '../poe2/engine.ts';
 import { CraftSession } from '../poe2/session.ts';
 import { fracture, workshopReason, omenTargets } from '../poe2/workshop.ts';
-import { essenceNames } from '../poe2/essences.ts';
+import { essenceNames, isRareEssence } from '../poe2/essences.ts';
 import { qualityNames } from '../poe2/quality.ts';
 
 const catalog = parseCatalog(JSON.parse(readFileSync('renderer/public/poe2/items/items.json','utf8')));
-const currencies = JSON.parse(readFileSync('renderer/public/poe2/currency/catalog.json','utf8')).currencies as { name: string; icon: string }[];
+const currencies = JSON.parse(readFileSync('renderer/public/poe2/currency/catalog.json','utf8')).currencies as { id: string; name: string; icon: string | null; artReason?: string }[];
 const bow = catalog.bases.find(row => row.itemClass === 'Bow')!;
 const engine = createEngine(catalog, bow);
 const fresh = () => new CraftSession(engine, createItem(bow, 85), new SeededRng(42));
 
-test('currency catalog covers every operation with local art', () => {
+test('catalog preserves every original artwork, flags evidence gaps and includes all operations', () => {
   const names = new Set(currencies.map(row => row.name));
-  assert.equal(names.size, currencies.length);
-  for (const row of currencies) assert.ok(row.icon && existsSync('renderer/public' + row.icon), row.name);
+  const baseline = JSON.parse(readFileSync('crafting-engine/test/fixtures-poe2-workshop-003d160d.json', 'utf8'));
+  assert.equal(new Set(currencies.map(c => c.id)).size, currencies.length);
+  for (const id of baseline.currencies) assert.ok(currencies.find(c => c.id === id)?.icon, id);
+  for (const row of currencies) {
+    if (!row.icon) assert.match(row.artReason ?? '', /distribution|license|permission/i);
+    else assert.ok(existsSync('renderer/public' + row.icon), row.name);
+  }
   for (const name of [...CURRENCIES.map(row => row.name), ...essenceNames, ...qualityNames, fracture, ...omenTargets.keys()])
     assert.ok(names.has(name), name);
 });
@@ -88,13 +93,17 @@ test('every listed essence has a legal high-level base in the real catalog', () 
     if (!base.modPool.length || seen.has(key)) continue;
     seen.add(key);
     const local = createEngine(catalog, base);
-    const item = createItem(base, 85, 'magic');
+    const prepared = new CraftSession(local, createItem(base, 85), new SeededRng(326));
+    if (!prepared.apply('transmutation').ok) continue;
+    const magic = prepared.item;
+    const rare = prepared.apply('regal').ok ? prepared.item : undefined;
     for (const name of remaining) {
-      const target = name.startsWith('Perfect ') ? { ...item, rarity: 'rare' as const,
-        modifiers: [{ id: base.modPool[0]!, values: {} }] } : item;
+      const target = isRareEssence(name) ? rare : magic;
+      if (!target) continue;
       if (!workshopReason(local, target, name)) {
         const craft = new CraftSession(local, target, new SeededRng(21));
-        assert.ok(craft.apply(name).ok, name);
+        const outcome = craft.apply(name);
+        assert.ok(outcome.ok, name + (outcome.ok ? '' : ' ' + outcome.reason));
         assert.equal(craft.item.rarity, 'rare');
         assert.ok(craft.item.craftedId);
         remaining.delete(name);

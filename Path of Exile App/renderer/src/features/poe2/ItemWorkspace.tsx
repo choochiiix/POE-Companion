@@ -160,7 +160,19 @@ export function CaptureItem(props: Capture) {
   const base = data.catalog.bases.find(b => b.id === baseId);
   const matched = props.source === 'equipped' && vault.entries.find(e => e.snapshot.raw &&
     e.snapshot.item.itemId === item?.itemId && JSON.stringify(e.snapshot.item) === JSON.stringify(item));
-  const editable = base?.modPool.length && base.allowedSlots.length && item?.rarity !== 'Unique'
+  const editItem = props.source === 'crafted' ? props.craft : item;
+  const editSpecial = editItem?.special as { corrupted?: boolean; mirrored?: boolean; sanctified?: boolean; hinekoraLock?: boolean; destroyed?: boolean; putrefied?: boolean; uniqueRecipe?: string } | undefined;
+  const editMetadata = editItem as (typeof editItem & { instilledNotable?: unknown; skillGemLevel?: unknown; corruption?: unknown; infusion?: unknown; sanctification?: unknown; socketTopology?: unknown; perfectFlux?: unknown }) | undefined;
+  const editModifiers = (editItem as (typeof editItem & { modifiers?: Array<{ origin?: string; sourceId?: string }> }) | undefined)?.modifiers ?? [];
+  const protectedState = !!editItem && (editItem.pending || editItem.forgemark ||
+    editMetadata?.instilledNotable !== undefined || editMetadata?.skillGemLevel !== undefined ||
+    editMetadata?.corruption !== undefined || editMetadata?.infusion !== undefined ||
+    editMetadata?.sanctification !== undefined || editMetadata?.socketTopology !== undefined ||
+    editMetadata?.perfectFlux !== undefined ||
+    editSpecial?.corrupted || editSpecial?.mirrored || editSpecial?.sanctified ||
+    editSpecial?.hinekoraLock || editSpecial?.destroyed || editSpecial?.putrefied || editSpecial?.uniqueRecipe ||
+    editModifiers.some(row => row.origin === 'emotion' || /emotion/i.test(row.sourceId ?? '')));
+  const editable = !protectedState && base?.modPool.length && base.allowedSlots.length && item?.rarity !== 'Unique'
     && !/heistequipment|flask|charm|waystone|currency|gem|soulcore|socketable/i.test(base.itemClass);
   function capture(edit: boolean) {
     if (!data) return;

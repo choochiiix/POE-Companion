@@ -1,0 +1,646 @@
+{
+  "source": "data-sources/poe2/items/raw/mods.json",
+  "sha256": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3",
+  "version": "1.0.0.2.8",
+  "primary": 119,
+  "upgrades": 109,
+  "excluded": [
+    {
+      "id": "CorruptionLifeRegenerationPercent1",
+      "reason": "No exact upgrade ID."
+    },
+    {
+      "id": "CorruptionGlobalTrapSkillGemsLevel1",
+      "reason": "No exact upgrade ID."
+    },
+    {
+      "id": "CorruptionIncreasedSlowEffect1",
+      "reason": "No exact upgrade ID."
+    },
+    {
+      "id": "CorruptionWeaponSwapSpeed1",
+      "reason": "No exact upgrade ID."
+    },
+    {
+      "id": "CorruptionIgniteChanceIncrease1",
+      "reason": "Upgrade changes stat identity."
+    },
+    {
+      "id": "CorruptionShockChanceIncrease1",
+      "reason": "Upgrade changes stat identity."
+    },
+    {
+      "id": "CorruptionJewelMaimImmunity1",
+      "reason": "No exact upgrade ID."
+    },
+    {
+      "id": "CorruptionJewelHinderImmunity1",
+      "reason": "No exact upgrade ID."
+    },
+    {
+      "id": "CorruptionJewelCorruptedBloodImmunity1",
+      "reason": "No exact upgrade ID."
+    },
+    {
+      "id": "CorruptionJewelBlindImmunity1",
+      "reason": "No exact upgrade ID."
+    }
+  ],
+  "links": [
+    {
+      "id": "CorruptionLocalIncreasedPhysicalDamageReductionRatingPercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedPhysicalDamageReductionRatingPercent1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedEvasionRatingPercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedEvasionRatingPercent1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedEnergyShieldPercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedEnergyShieldPercent1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedArmourAndEvasion1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedArmourAndEvasion1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedArmourAndEnergyShield1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedArmourAndEnergyShield1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedEvasionAndEnergyShield1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedEvasionAndEnergyShield1"
+    },
+    {
+      "id": "CorruptionReducedLocalAttributeRequirements1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeReducedLocalAttributeRequirements1"
+    },
+    {
+      "id": "CorruptionAdditionalPhysicalDamageReduction1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAdditionalPhysicalDamageReduction1"
+    },
+    {
+      "id": "CorruptionDamageTakenGainedAsLife1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeDamageTakenGainedAsLife1"
+    },
+    {
+      "id": "CorruptionDamageTakenGainedAsMana1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeDamageTakenGainedAsMana1"
+    },
+    {
+      "id": "CorruptionLifeLeech1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLifeLeech1"
+    },
+    {
+      "id": "CorruptionManaLeech1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeManaLeech1"
+    },
+    {
+      "id": "CorruptionMaximumElementalResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumElementalResistance1"
+    },
+    {
+      "id": "CorruptionIncreasedLife1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedLife1"
+    },
+    {
+      "id": "CorruptionIncreasedMana1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedMana1"
+    },
+    {
+      "id": "CorruptionIncreasedPhysicalDamageReductionRatingPercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedPhysicalDamageReductionRatingPercent1"
+    },
+    {
+      "id": "CorruptionIncreasedEvasionRatingPercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedEvasionRatingPercent1"
+    },
+    {
+      "id": "CorruptionIncreasedEnergyShieldPercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedEnergyShieldPercent1"
+    },
+    {
+      "id": "CorruptionThornsDamageIncrease1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeThornsDamageIncrease1"
+    },
+    {
+      "id": "CorruptionChaosResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeChaosResistance1"
+    },
+    {
+      "id": "CorruptionFireResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeFireResistance1"
+    },
+    {
+      "id": "CorruptionColdResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeColdResistance1"
+    },
+    {
+      "id": "CorruptionLightningResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLightningResistance1"
+    },
+    {
+      "id": "CorruptionMaximumFireResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumFireResistance1"
+    },
+    {
+      "id": "CorruptionMaximumColdResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumColdResistance1"
+    },
+    {
+      "id": "CorruptionMaximumLightningResistance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumLightningResistance1"
+    },
+    {
+      "id": "CorruptionIncreasedSpirit1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedSpirit1"
+    },
+    {
+      "id": "CorruptionFirePenetration1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeFirePenetration1"
+    },
+    {
+      "id": "CorruptionColdPenetration1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeColdPenetration1"
+    },
+    {
+      "id": "CorruptionLightningPenetration1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLightningPenetration1"
+    },
+    {
+      "id": "CorruptionArmourBreak1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeArmourBreak1"
+    },
+    {
+      "id": "CorruptionGoldFoundIncrease1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGoldFoundIncrease1"
+    },
+    {
+      "id": "CorruptionMaximumEnduranceCharges1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumEnduranceCharges1"
+    },
+    {
+      "id": "CorruptionMaximumFrenzyCharges1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumFrenzyCharges1"
+    },
+    {
+      "id": "CorruptionMaximumPowerCharges1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumPowerCharges1"
+    },
+    {
+      "id": "CorruptionIncreasedAccuracy1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedAccuracy1"
+    },
+    {
+      "id": "CorruptionMovementVelocity1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMovementVelocity1"
+    },
+    {
+      "id": "CorruptionIncreasedStunThreshold1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedStunThreshold1"
+    },
+    {
+      "id": "CorruptionIncreasedFreezeThreshold1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedFreezeThreshold1"
+    },
+    {
+      "id": "CorruptionSlowPotency1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeSlowPotency1"
+    },
+    {
+      "id": "CorruptionLifeRegenerationPercent1",
+      "domain": "item",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionLifeRegenerationRate1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLifeRegenerationRate1"
+    },
+    {
+      "id": "CorruptionManaRegeneration1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeManaRegeneration1"
+    },
+    {
+      "id": "CorruptionLocalBlockChance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalBlockChance1"
+    },
+    {
+      "id": "CorruptionMaximumBlockChance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeMaximumBlockChance1"
+    },
+    {
+      "id": "CorruptionGainLifeOnBlock1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGainLifeOnBlock1"
+    },
+    {
+      "id": "CorruptionGainManaOnBlock1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGainManaOnBlock1"
+    },
+    {
+      "id": "CorruptionAllResistances1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAllResistances1"
+    },
+    {
+      "id": "CorruptionGlobalFireSpellGemsLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalFireSpellGemsLevel1"
+    },
+    {
+      "id": "CorruptionGlobalColdSpellGemsLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalColdSpellGemsLevel1"
+    },
+    {
+      "id": "CorruptionGlobalLightningSpellGemsLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalLightningSpellGemsLevel1"
+    },
+    {
+      "id": "CorruptionGlobalChaosSpellGemsLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalChaosSpellGemsLevel1"
+    },
+    {
+      "id": "CorruptionGlobalPhysicalSpellGemsLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalPhysicalSpellGemsLevel1"
+    },
+    {
+      "id": "CorruptionGlobalMinionSkillGemsLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalMinionSkillGemsLevel1"
+    },
+    {
+      "id": "CorruptionGlobalMeleeSkillGemsLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalMeleeSkillGemsLevel1"
+    },
+    {
+      "id": "CorruptionGlobalTrapSkillGemsLevel1",
+      "domain": "item",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionItemFoundRarityIncrease1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeItemFoundRarityIncrease1"
+    },
+    {
+      "id": "CorruptionAllDamage1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAllDamage1"
+    },
+    {
+      "id": "CorruptionIncreasedSkillSpeed1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedSkillSpeed1"
+    },
+    {
+      "id": "CorruptionCriticalStrikeMultiplier1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeCriticalStrikeMultiplier1"
+    },
+    {
+      "id": "CorruptionGlobalSkillGemLevel1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeGlobalSkillGemLevel1"
+    },
+    {
+      "id": "CorruptionStrength1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeStrength1"
+    },
+    {
+      "id": "CorruptionDexterity1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeDexterity1"
+    },
+    {
+      "id": "CorruptionIntelligence1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIntelligence1"
+    },
+    {
+      "id": "CorruptionIncreasedSlowEffect1",
+      "domain": "item",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionWeaponSwapSpeed1",
+      "domain": "item",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionLifeFlaskChargeGeneration1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLifeFlaskChargeGeneration1"
+    },
+    {
+      "id": "CorruptionManaFlaskChargeGeneration1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeManaFlaskChargeGeneration1"
+    },
+    {
+      "id": "CorruptionCharmChargeGeneration1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeCharmChargeGeneration1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedPhysicalDamagePercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedPhysicalDamagePercent1"
+    },
+    {
+      "id": "CorruptionSpellDamageOnWeapon1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeSpellDamageOnWeapon1"
+    },
+    {
+      "id": "CorruptionSpellDamageOnTwoHandWeapon1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeSpellDamageOnTwoHandWeapon1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedSpiritPercent1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedSpiritPercent1"
+    },
+    {
+      "id": "CorruptionLocalAddedFireDamage1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedFireDamage1"
+    },
+    {
+      "id": "CorruptionLocalAddedFireDamageTwoHand1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedFireDamageTwoHand1"
+    },
+    {
+      "id": "CorruptionLocalAddedColdDamage1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedColdDamage1"
+    },
+    {
+      "id": "CorruptionLocalAddedColdDamageTwoHand1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedColdDamageTwoHand1"
+    },
+    {
+      "id": "CorruptionLocalAddedLightningDamage1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedLightningDamage1"
+    },
+    {
+      "id": "CorruptionLocalAddedLightningDamageTwoHand1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedLightningDamageTwoHand1"
+    },
+    {
+      "id": "CorruptionLocalAddedChaosDamage1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedChaosDamage1"
+    },
+    {
+      "id": "CorruptionLocalAddedChaosDamageTwoHand1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalAddedChaosDamageTwoHand1"
+    },
+    {
+      "id": "CorruptionLocalIncreasedAttackSpeed1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalIncreasedAttackSpeed1"
+    },
+    {
+      "id": "CorruptionLocalCriticalStrikeMultiplier1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalCriticalStrikeMultiplier1"
+    },
+    {
+      "id": "CorruptionLocalStunDamageIncrease1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalStunDamageIncrease1"
+    },
+    {
+      "id": "CorruptionLocalWeaponRangeIncrease1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalWeaponRangeIncrease1"
+    },
+    {
+      "id": "CorruptionLocalChanceToBleed1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalChanceToBleed1"
+    },
+    {
+      "id": "CorruptionLocalChanceToPoison1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalChanceToPoison1"
+    },
+    {
+      "id": "CorruptionLocalRageOnHit1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalRageOnHit1"
+    },
+    {
+      "id": "CorruptionLocalChanceToMaim1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalChanceToMaim1"
+    },
+    {
+      "id": "CorruptionLocalChanceToBlind1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLocalChanceToBlind1"
+    },
+    {
+      "id": "CorruptionWeaponElementalDamage1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeWeaponElementalDamage1"
+    },
+    {
+      "id": "CorruptionWeaponElementalDamageTwoHand1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeWeaponElementalDamageTwoHand1"
+    },
+    {
+      "id": "CorruptionAdditionalArrows1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAdditionalArrows1"
+    },
+    {
+      "id": "CorruptionAdditionalAmmo1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAdditionalAmmo1"
+    },
+    {
+      "id": "CorruptionIgniteChanceIncrease1",
+      "domain": "item",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionFreezeDamageIncrease1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeFreezeDamageIncrease1"
+    },
+    {
+      "id": "CorruptionShockChanceIncrease1",
+      "domain": "item",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionSpellCriticalStrikeChance1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeSpellCriticalStrikeChance1"
+    },
+    {
+      "id": "CorruptionLifeGainedFromEnemyDeath1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeLifeGainedFromEnemyDeath1"
+    },
+    {
+      "id": "CorruptionManaGainedFromEnemyDeath1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeManaGainedFromEnemyDeath1"
+    },
+    {
+      "id": "CorruptionIncreasedCastSpeed1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeIncreasedCastSpeed1"
+    },
+    {
+      "id": "CorruptionEnergyShieldDelay1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeEnergyShieldDelay1"
+    },
+    {
+      "id": "CorruptionAlliesInPresenceAllDamage1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAlliesInPresenceAllDamage1"
+    },
+    {
+      "id": "CorruptionAlliesInPresenceIncreasedAttackSpeed1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAlliesInPresenceIncreasedAttackSpeed1"
+    },
+    {
+      "id": "CorruptionAlliesInPresenceIncreasedCastSpeed1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAlliesInPresenceIncreasedCastSpeed1"
+    },
+    {
+      "id": "CorruptionAlliesInPresenceCriticalStrikeMultiplier1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeAlliesInPresenceCriticalStrikeMultiplier1"
+    },
+    {
+      "id": "CorruptionChanceToPierce1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeChanceToPierce1"
+    },
+    {
+      "id": "CorruptionChainFromTerrain1",
+      "domain": "item",
+      "upgrade": "CorruptionUpgradeChainFromTerrain1"
+    },
+    {
+      "id": "CorruptionJewelStrength1",
+      "domain": "misc",
+      "upgrade": "CorruptionUpgradeJewelStrength1"
+    },
+    {
+      "id": "CorruptionJewelDexterity1",
+      "domain": "misc",
+      "upgrade": "CorruptionUpgradeJewelDexterity1"
+    },
+    {
+      "id": "CorruptionJewelIntelligence1",
+      "domain": "misc",
+      "upgrade": "CorruptionUpgradeJewelIntelligence1"
+    },
+    {
+      "id": "CorruptionJewelFireResist1",
+      "domain": "misc",
+      "upgrade": "CorruptionUpgradeJewelFireResist1"
+    },
+    {
+      "id": "CorruptionJewelColdResist1",
+      "domain": "misc",
+      "upgrade": "CorruptionUpgradeJewelColdResist1"
+    },
+    {
+      "id": "CorruptionJewelLightningResist1",
+      "domain": "misc",
+      "upgrade": "CorruptionUpgradeJewelLightningResist1"
+    },
+    {
+      "id": "CorruptionJewelChaosResist1",
+      "domain": "misc",
+      "upgrade": "CorruptionUpgradeJewelChaosResist1"
+    },
+    {
+      "id": "CorruptionJewelMaimImmunity1",
+      "domain": "misc",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionJewelHinderImmunity1",
+      "domain": "misc",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionJewelCorruptedBloodImmunity1",
+      "domain": "misc",
+      "upgrade": null
+    },
+    {
+      "id": "CorruptionJewelBlindImmunity1",
+      "domain": "misc",
+      "upgrade": null
+    }
+  ]
+}

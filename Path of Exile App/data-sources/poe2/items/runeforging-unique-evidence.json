@@ -1,0 +1,229 @@
+{
+  "checkedOn": "2026-12-22",
+  "patch": "1.0.0.2.8",
+  "recipeSource": "https://poe2db.tw/us/Runeforging",
+  "notes": "Identity and exact source-base corrections for blocked unique Runeforging rows. Current unique pages supply explicit lines only when the pinned local detail record is absent or keyed under a renamed identity. URLs were checked on checkedOn; live pages are not byte-pinned here.",
+  "records": [
+    {
+      "recordId": "516",
+      "name": "Shiversting",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword2",
+      "baseType": "Bastard Sword",
+      "recipeRows": [496],
+      "sourceUrl": "https://poe2db.tw/us/Shiversting",
+      "explicitLines": [
+        "Grants Skill: Arctic Cyclone",
+        "(60—90)% increased Physical Damage",
+        "Adds (15—20) to (30—40) Cold Damage",
+        "Leeches (8—10)% of Physical Damage as Mana",
+        "50% increased Freeze Buildup",
+        "Cannot be Frozen"
+      ]
+    },
+    {
+      "recordId": "463",
+      "name": "Agnar",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword3",
+      "baseType": "Vampiric Longsword",
+      "recipeRows": [497, 498, 499, 500],
+      "sourceUrl": "https://poe2db.tw/us/Agnar",
+      "explicitLines": [
+        "Grants Skill: Level 3 Fangs of Agnar",
+        "Leeches (8—12)% of Physical Damage as Life",
+        "Hits with this Weapon have (2—4) to (5—7) Added Cold Damage per Player Level",
+        "+(5—8)% to Critical Hit Chance",
+        "+(10—20)% to Critical Damage Bonus",
+        "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
+        "(50—100)% increased Immobilisation Buildup",
+        "Life Leech recovers based on your Cold damage as well as Physical damage"
+      ]
+    },
+    {
+      "recordId": "456",
+      "name": "Hiltless",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword6",
+      "baseType": "Arced Blade",
+      "recipeRows": [501],
+      "sourceUrl": "https://poe2db.tw/Hiltless",
+      "explicitLines": [
+        "(90—130)% increased Physical Damage",
+        "(8—12)% increased Attack Speed",
+        "You are Blood-Soaked",
+        "Attacks that consume Blood-Soaked deal 3 to 6 Added Physical Damage per 10 Blood Loss on you",
+        "Take Physical Damage equal to 8% of your maximum Life when you use an Attack",
+        "Physical damage taken this way causes Blood Loss"
+      ]
+    },
+    {
+      "recordId": "6",
+      "name": "The Biting Gale",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStr7",
+      "baseType": "Full Plate",
+      "recipeRows": [566],
+      "sourceUrl": "https://poe2db.tw/us/The_Biting_Gale",
+      "detailName": "Kingsguard",
+      "explicitLines": [
+        "(70—100)% increased Armour",
+        "+(60—80) to maximum Life",
+        "+(10—15)% to all Elemental Resistances",
+        "Deflect all Hits you take while you have Endurance Charges",
+        "-10% to amount of Damage Prevented by Deflection",
+        "Lose 1 Endurance Charge when you take Damage from a Deflected Hit"
+      ]
+    },
+    {
+      "recordId": "294",
+      "name": "Silks of Veneration",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyInt14",
+      "baseType": "Arcane Raiment",
+      "recipeRows": [592],
+      "sourceUrl": "https://poe2db.tw/us/Silks_of_Veneration"
+    },
+    {
+      "recordId": "28",
+      "name": "Irongrasp",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex7",
+      "baseType": "Knight Armour",
+      "recipeRows": [595],
+      "sourceUrl": "https://poe2db.tw/us/Irongrasp"
+    },
+    {
+      "recordId": "251",
+      "name": "Pragmatism",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrDexUnique1",
+      "baseType": "Maji Platemail",
+      "recipeRows": [598],
+      "sourceUrl": "https://poe2db.tw/us/Pragmatism"
+    },
+    {
+      "recordId": "35",
+      "name": "Voll's Protector",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt5Cruel",
+      "baseType": "Plated Vestments",
+      "recipeRows": [608],
+      "sourceUrl": "https://poe2db.tw/us/Volls_Protector"
+    },
+    {
+      "recordId": "40",
+      "name": "Vow of Naoma",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt4",
+      "baseType": "Wayfarer Jacket",
+      "recipeRows": [620],
+      "sourceUrl": "https://poe2db.tw/Vow_of_Naoma",
+      "detailName": "The Dancing Mirage",
+      "explicitLines": [
+        "Grants Skill: Level 8 Dancing Mirages",
+        "(150—200)% increased Evasion and Energy Shield",
+        "+(20—30)% to Lightning Resistance",
+        "20% less Damage taken if you have not been Hit Recently",
+        "100% increased Evasion Rating if you have been Hit Recently"
+      ]
+    },
+    {
+      "recordId": "42",
+      "name": "Horns of Brynden",
+      "baseId": "Metadata/Items/Armours/Helmets/FourHelmetStr1",
+      "baseType": "Rusted Greathelm",
+      "recipeRows": [629],
+      "sourceUrl": "https://poe2db.tw/Horns_of_Brynden",
+      "detailName": "Horns of Bynden",
+      "explicitLines": [
+        "+20 to Armour",
+        "(5—15)% increased Rarity of Items found",
+        "+(20—30) to Strength",
+        "Gain 1 Rage on Melee Hit",
+        "Every Rage also grants 1% increased Armour"
+      ]
+    },
+    {
+      "recordId": "93",
+      "name": "Pledge of Absolution",
+      "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStrDex5",
+      "baseType": "Burnished Gauntlets",
+      "recipeRows": [703],
+      "sourceUrl": "https://poe2db.tw/us/Pledge_of_Absolution",
+      "detailName": "Aerisvane's Wings",
+      "explicitLines": [
+        "(80—120)% increased Armour and Evasion",
+        "(8—14)% increased Attack Speed",
+        "Gain Deflection Rating equal to 100% of Missing Armour",
+        "(80—100)% increased Armour Break Duration",
+        "Break your Armour equal to 1% of Physical Damage you deal with Hits",
+        "You have Divine Strikes while your Armour is Fully Broken",
+        "Hits against you Break Armour equal to (40—60)% of Physical Damage"
+      ]
+    },
+    {
+      "recordId": "282",
+      "name": "Zerphi's Serape",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt11",
+      "baseType": "Reckoner Jacket",
+      "recipeRows": [622],
+      "sourceUrl": "https://poe2db.tw/Reckoner_Jacket"
+    },
+    {
+      "recordId": "253",
+      "name": "Hand of Wisdom and Action",
+      "baseId": "Metadata/Items/Armours/Gloves/FourGlovesDexInt3",
+      "baseType": "Spiral Wraps",
+      "recipeRows": [709],
+      "sourceUrl": "https://poe2db.tw/us/Hand_of_Wisdom_and_Action"
+    },
+    {
+      "recordId": "98",
+      "name": "Killjoy",
+      "baseId": "Metadata/Items/Armours/Gloves/FourGlovesDexInt4",
+      "baseType": "Buckled Wraps",
+      "recipeRows": [710],
+      "sourceUrl": "https://poe2db.tw/Killjoy"
+    },
+    {
+      "recordId": "106",
+      "name": "Thunderstep",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsDex4",
+      "baseType": "Studded Boots",
+      "recipeRows": [721],
+      "sourceUrl": "https://poe2db.tw/us/Thunderstep"
+    },
+    {
+      "recordId": "249",
+      "name": "Beetlebite",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsDexInt2",
+      "baseType": "Threaded Shoes",
+      "recipeRows": [737],
+      "sourceUrl": "https://poe2db.tw/Beetlebite"
+    },
+    {
+      "recordId": "419",
+      "name": "Nightfall",
+      "baseId": "Metadata/Items/Armours/Shields/FourShieldStrUnique1",
+      "baseType": "Glacial Fortress",
+      "recipeRows": [746],
+      "sourceUrl": "https://poe2db.tw/us/Nightfall"
+    },
+    {
+      "recordId": "124",
+      "name": "The Surrender",
+      "baseId": "Metadata/Items/Armours/Shields/FourShieldStr8Endgame",
+      "baseType": "Vaal Tower Shield",
+      "recipeRows": [747],
+      "sourceUrl": "https://poe2db.tw/us/The_Surrender"
+    },
+    {
+      "recordId": "315",
+      "name": "Prism Guardian",
+      "baseId": "Metadata/Items/Armours/Shields/FourShieldStrInt2Endgame",
+      "baseType": "Intricate Crest Shield",
+      "recipeRows": [755],
+      "sourceUrl": "https://poe2db.tw/us/Prism_Guardian"
+    },
+    {
+      "recordId": "195",
+      "name": "Seeing Stars",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace6Cruel",
+      "baseType": "Marching Mace",
+      "recipeRows": [789],
+      "sourceUrl": "https://poe2db.tw/us/Seeing_Stars"
+    }
+  ]
+}

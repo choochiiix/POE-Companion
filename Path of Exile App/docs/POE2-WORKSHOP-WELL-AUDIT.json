@@ -1,0 +1,1869 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "patch": "1.0.0.2.8",
+    "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "rawSha256": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3",
+    "rawDesecrated": 470,
+    "targetBoneIds": 12
+  },
+  "summary": {
+    "baseBoneLevelSideCases": 45556,
+    "errors": 0,
+    "revealCandidates": 2030111,
+    "rawDesecratedCandidates": 161778,
+    "targetSupplementBases": 449,
+    "targetSupplementMapBases": 16,
+    "negativeControls": {
+      "invalidSide": 0,
+      "sourceVeto": 0,
+      "lichTagAsTarget": 0,
+      "wrongClass": 0,
+      "level": 0,
+      "groupConflict": 0
+    }
+  },
+  "byBone": {
+    "AbyssalBenchTicketWeapon": {
+      "cases": 4808,
+      "candidates": 293229,
+      "desecratedCandidates": 19901,
+      "ordinaryCandidates": 273328,
+      "levels": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        16,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        33,
+        34,
+        36,
+        37,
+        38,
+        39,
+        40,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        90,
+        100
+      ],
+      "classes": [
+        "Bow",
+        "Claw",
+        "Crossbow",
+        "Dagger",
+        "Flail",
+        "One Hand Axe",
+        "One Hand Mace",
+        "One Hand Sword",
+        "Quiver",
+        "Sceptre",
+        "Spear",
+        "Staff",
+        "Talisman",
+        "TrapTool",
+        "Two Hand Axe",
+        "Two Hand Mace",
+        "Two Hand Sword",
+        "Wand",
+        "Warstaff"
+      ]
+    },
+    "AbyssalBenchTicketWeaponHigh": {
+      "cases": 4808,
+      "candidates": 137471,
+      "desecratedCandidates": 19901,
+      "ordinaryCandidates": 117570,
+      "levels": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        16,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        33,
+        34,
+        36,
+        37,
+        38,
+        39,
+        40,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        90,
+        100
+      ],
+      "classes": [
+        "Bow",
+        "Claw",
+        "Crossbow",
+        "Dagger",
+        "Flail",
+        "One Hand Axe",
+        "One Hand Mace",
+        "One Hand Sword",
+        "Quiver",
+        "Sceptre",
+        "Spear",
+        "Staff",
+        "Talisman",
+        "TrapTool",
+        "Two Hand Axe",
+        "Two Hand Mace",
+        "Two Hand Sword",
+        "Wand",
+        "Warstaff"
+      ]
+    },
+    "AbyssalBenchTicketWeaponLow": {
+      "cases": 2090,
+      "candidates": 89922,
+      "desecratedCandidates": 0,
+      "ordinaryCandidates": 89922,
+      "levels": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        16,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        33,
+        34,
+        36,
+        37,
+        38,
+        39,
+        40,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        61,
+        62,
+        63,
+        64
+      ],
+      "classes": [
+        "Bow",
+        "Claw",
+        "Crossbow",
+        "Dagger",
+        "Flail",
+        "One Hand Axe",
+        "One Hand Mace",
+        "One Hand Sword",
+        "Quiver",
+        "Sceptre",
+        "Spear",
+        "Staff",
+        "Talisman",
+        "TrapTool",
+        "Two Hand Axe",
+        "Two Hand Mace",
+        "Two Hand Sword",
+        "Wand",
+        "Warstaff"
+      ]
+    },
+    "AbyssalBenchTicketJewel": {
+      "cases": 96,
+      "candidates": 5220,
+      "desecratedCandidates": 1008,
+      "ordinaryCandidates": 4212,
+      "levels": [
+        20,
+        39,
+        40,
+        64,
+        65,
+        100
+      ],
+      "classes": [
+        "Jewel"
+      ]
+    },
+    "AbyssalBenchTicketArmour": {
+      "cases": 12564,
+      "candidates": 745346,
+      "desecratedCandidates": 48912,
+      "ordinaryCandidates": 696434,
+      "levels": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        16,
+        20,
+        21,
+        22,
+        26,
+        27,
+        28,
+        33,
+        36,
+        37,
+        38,
+        39,
+        40,
+        43,
+        45,
+        46,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        64,
+        65,
+        66,
+        67,
+        70,
+        73,
+        75,
+        80,
+        100
+      ],
+      "classes": [
+        "Body Armour",
+        "Boots",
+        "Buckler",
+        "CrestShield",
+        "Focus",
+        "Gloves",
+        "Helmet",
+        "Targe",
+        "TowerShield"
+      ]
+    },
+    "AbyssalBenchTicketArmourHigh": {
+      "cases": 12564,
+      "candidates": 335134,
+      "desecratedCandidates": 48912,
+      "ordinaryCandidates": 286222,
+      "levels": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        16,
+        20,
+        21,
+        22,
+        26,
+        27,
+        28,
+        33,
+        36,
+        37,
+        38,
+        39,
+        40,
+        43,
+        45,
+        46,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        64,
+        65,
+        66,
+        67,
+        70,
+        73,
+        75,
+        80,
+        100
+      ],
+      "classes": [
+        "Body Armour",
+        "Boots",
+        "Buckler",
+        "CrestShield",
+        "Focus",
+        "Gloves",
+        "Helmet",
+        "Targe",
+        "TowerShield"
+      ]
+    },
+    "AbyssalBenchTicketArmourLow": {
+      "cases": 5354,
+      "candidates": 230304,
+      "desecratedCandidates": 0,
+      "ordinaryCandidates": 230304,
+      "levels": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        16,
+        20,
+        21,
+        22,
+        26,
+        27,
+        28,
+        33,
+        36,
+        37,
+        38,
+        39,
+        40,
+        43,
+        45,
+        46,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        64
+      ],
+      "classes": [
+        "Body Armour",
+        "Boots",
+        "Buckler",
+        "CrestShield",
+        "Focus",
+        "Gloves",
+        "Helmet",
+        "Targe",
+        "TowerShield"
+      ]
+    },
+    "AbyssalBenchTicketBreach": {
+      "cases": 918,
+      "candidates": 71656,
+      "desecratedCandidates": 10878,
+      "ordinaryCandidates": 60778,
+      "levels": [
+        1,
+        2,
+        8,
+        12,
+        14,
+        16,
+        18,
+        20,
+        25,
+        26,
+        30,
+        31,
+        32,
+        35,
+        39,
+        40,
+        42,
+        44,
+        47,
+        50,
+        52,
+        54,
+        60,
+        61,
+        64,
+        65,
+        66,
+        100
+      ],
+      "classes": [
+        "Amulet",
+        "Belt",
+        "Ring"
+      ]
+    },
+    "AbyssalBenchTicketJewellery": {
+      "cases": 884,
+      "candidates": 65992,
+      "desecratedCandidates": 5526,
+      "ordinaryCandidates": 60466,
+      "levels": [
+        1,
+        8,
+        12,
+        14,
+        16,
+        18,
+        20,
+        25,
+        26,
+        30,
+        31,
+        32,
+        35,
+        39,
+        40,
+        42,
+        44,
+        47,
+        50,
+        52,
+        54,
+        60,
+        61,
+        64,
+        65,
+        66,
+        100
+      ],
+      "classes": [
+        "Amulet",
+        "Belt",
+        "Ring"
+      ]
+    },
+    "AbyssalBenchTicketJewelleryHigh": {
+      "cases": 884,
+      "candidates": 29003,
+      "desecratedCandidates": 5526,
+      "ordinaryCandidates": 23477,
+      "levels": [
+        1,
+        8,
+        12,
+        14,
+        16,
+        18,
+        20,
+        25,
+        26,
+        30,
+        31,
+        32,
+        35,
+        39,
+        40,
+        42,
+        44,
+        47,
+        50,
+        52,
+        54,
+        60,
+        61,
+        64,
+        65,
+        66,
+        100
+      ],
+      "classes": [
+        "Amulet",
+        "Belt",
+        "Ring"
+      ]
+    },
+    "AbyssalBenchTicketJewelleryLow": {
+      "cases": 440,
+      "candidates": 23336,
+      "desecratedCandidates": 0,
+      "ordinaryCandidates": 23336,
+      "levels": [
+        1,
+        8,
+        12,
+        14,
+        16,
+        18,
+        20,
+        25,
+        26,
+        30,
+        31,
+        32,
+        35,
+        39,
+        40,
+        42,
+        44,
+        47,
+        50,
+        52,
+        54,
+        60,
+        61,
+        64
+      ],
+      "classes": [
+        "Amulet",
+        "Belt",
+        "Ring"
+      ]
+    },
+    "AbyssalBenchTicketWaystone": {
+      "cases": 146,
+      "candidates": 3498,
+      "desecratedCandidates": 1214,
+      "ordinaryCandidates": 2284,
+      "levels": [
+        58,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        100
+      ],
+      "classes": [
+        "Map"
+      ]
+    }
+  },
+  "byClass": {
+    "One Hand Sword": {
+      "cases": 636,
+      "desecratedCandidates": 2592
+    },
+    "Jewel": {
+      "cases": 96,
+      "desecratedCandidates": 1008
+    },
+    "Dagger": {
+      "cases": 534,
+      "desecratedCandidates": 2268
+    },
+    "Two Hand Sword": {
+      "cases": 724,
+      "desecratedCandidates": 3492
+    },
+    "One Hand Axe": {
+      "cases": 408,
+      "desecratedCandidates": 468
+    },
+    "Two Hand Axe": {
+      "cases": 396,
+      "desecratedCandidates": 468
+    },
+    "One Hand Mace": {
+      "cases": 932,
+      "desecratedCandidates": 4250
+    },
+    "Two Hand Mace": {
+      "cases": 960,
+      "desecratedCandidates": 3978
+    },
+    "Spear": {
+      "cases": 836,
+      "desecratedCandidates": 3434
+    },
+    "Claw": {
+      "cases": 396,
+      "desecratedCandidates": 468
+    },
+    "Warstaff": {
+      "cases": 876,
+      "desecratedCandidates": 2592
+    },
+    "Flail": {
+      "cases": 408,
+      "desecratedCandidates": 468
+    },
+    "Wand": {
+      "cases": 492,
+      "desecratedCandidates": 1710
+    },
+    "Staff": {
+      "cases": 460,
+      "desecratedCandidates": 1456
+    },
+    "Bow": {
+      "cases": 830,
+      "desecratedCandidates": 3434
+    },
+    "Crossbow": {
+      "cases": 848,
+      "desecratedCandidates": 3120
+    },
+    "Sceptre": {
+      "cases": 452,
+      "desecratedCandidates": 0
+    },
+    "TrapTool": {
+      "cases": 480,
+      "desecratedCandidates": 2052
+    },
+    "Talisman": {
+      "cases": 708,
+      "desecratedCandidates": 3024
+    },
+    "Body Armour": {
+      "cases": 8404,
+      "desecratedCandidates": 23810
+    },
+    "Helmet": {
+      "cases": 6300,
+      "desecratedCandidates": 20772
+    },
+    "Gloves": {
+      "cases": 4874,
+      "desecratedCandidates": 12016
+    },
+    "Boots": {
+      "cases": 4560,
+      "desecratedCandidates": 16200
+    },
+    "TowerShield": {
+      "cases": 1452,
+      "desecratedCandidates": 5736
+    },
+    "Targe": {
+      "cases": 1104,
+      "desecratedCandidates": 5016
+    },
+    "CrestShield": {
+      "cases": 1116,
+      "desecratedCandidates": 4902
+    },
+    "Buckler": {
+      "cases": 1332,
+      "desecratedCandidates": 4116
+    },
+    "Focus": {
+      "cases": 1340,
+      "desecratedCandidates": 5256
+    },
+    "Quiver": {
+      "cases": 330,
+      "desecratedCandidates": 528
+    },
+    "Amulet": {
+      "cases": 1124,
+      "desecratedCandidates": 7918
+    },
+    "Ring": {
+      "cases": 1238,
+      "desecratedCandidates": 8440
+    },
+    "Belt": {
+      "cases": 764,
+      "desecratedCandidates": 5572
+    },
+    "Map": {
+      "cases": 146,
+      "desecratedCandidates": 1214
+    }
+  },
+  "unsupported": [
+    {
+      "rule": "Gnawed bones (all Low bone IDs)",
+      "itemLevel": ">64",
+      "reason": "Abyss boneTarget rejects Low bones above item level 64."
+    }
+  ],
+  "excludedSourceRecords": [
+    {
+      "id": "MapAbyssPackUnionofSouls",
+      "side": "suffix",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "MapAbyssRaresBossUnionofSouls",
+      "side": "suffix",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraTribute",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraStrength",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraDexterity",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraIntelligence",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraAllAttributes",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantEvasionRatingIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantArmourIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantEnergyShieldIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantManaRegenerationRateIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantLifeRegenerationRateIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantSpellDamageIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantAttackDamageIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantElementalDamageIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantPhysicalDamageIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantChaosDamageIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantMinionDamageIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantStunThresholdIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantElementalAilmentThresholdIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "HistoricAbyssJewelNotableOverride1",
+      "side": "unique",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "HistoricAbyssJewelNotableOverride2",
+      "side": "unique",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsFire",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsCold",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsLightning",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsChaos",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixMinionReviveSpeed",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixIncreasedSkillSpeed",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixManaCostEfficiency",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixGlobalCooldownRecovery",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixChanceToPierce",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixSkillEffectDuration",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixMinionLifeGainAsEnergyShield",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixMinionLifeRegeneration",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageWhileInPresenceOfCompanion",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixAggravateBleedOnAttackHitChance",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixLuckyLightningDamageChancePercent",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixRecoverLifeOnKillingPoisonedEnemy",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixPercentOfLeechIsInstant",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixEvasionRatingFromBodyArmour",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixBodyArmourFromBodyArmour",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixMaximumEnergyShieldFromBodyArmour",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixTriggersRefundEnergySpent",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixManaRegenerationRateWhileMoving",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixCullingStrikeThreshold",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixPhysicalDamagePreventedRecoup",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixMaximumElementalResistance",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixIceCrystalMaximumLife",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixRecoupSpeed",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixFlaskLifeRegenForXSeconds",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixCharmRecoverManaOnUse",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixCharmChanceToUseOtherCharm",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixCharmEffect",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixThornsCriticalStrikeChance",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixThornsFromPercentBodyArmour",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixAttackSpeedPercentIfRareOrUniqueEnemyNearby",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartPrefixElementalExposureEffect",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumFireResist",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumColdResist",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumLightningResist",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixSkillEffectDuration",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixLifeRegenerationRate",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixStunDamageIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedStunThreshold",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixRageOnHit",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixGainRageWhenHit",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixLifeCost",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixAilmentChance",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedAilmentThreshold",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedAttackSpeed",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixGlobalCooldownRecovery",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixDebuffTimePassed",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixFasterAilmentDamageForJewel",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMovementVelocity",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixSlowPotency",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedFlaskChargesGained",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixFlaskDuration",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixBaseChanceToPoison",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixBaseChanceToBleed",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedCastSpeedForJewel",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixCritChanceForJewel",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixCritMultiplierForJewel",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixSpellCritMultiplierForJewel",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixSpellCriticalStrikeChance",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixDamageRemovedFromManaBeforeLife",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumLifeOnKillPercent",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixManaGainedOnKillPercentage",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixLifeRecoupForJewel",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixManaRegeneration",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionPhysicalDamageReduction",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionAttackSpeedAndCastSpeed",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionCriticalStrikeChanceIncrease",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionElementalResistance",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixStunThresholdfromEnergyShield",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueHeartSuffixAilmentThresholdfromEnergyShield",
+      "side": "unique",
+      "reason": "Not an affix side."
+    },
+    {
+      "id": "UniqueKulemakHisWinnowingFlame_1",
+      "side": "prefix",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "UniqueKulemakHisFoulEmergence_1",
+      "side": "prefix",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "UniqueKulemakHisDarkHorizon_1",
+      "side": "prefix",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "UniqueKulemakHisVileIntrusion_1",
+      "side": "prefix",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "UniqueKulemakHisScatteringCalamity_1",
+      "side": "prefix",
+      "reason": "No display text in pinned source."
+    },
+    {
+      "id": "UniqueKulemakHisGraveCommand_1",
+      "side": "prefix",
+      "reason": "No display text in pinned source."
+    }
+  ],
+  "unsupportedSourceRecords": [
+    {
+      "id": "MapAbyssPackUnionofSouls",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "MapAbyssRaresBossUnionofSouls",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraTribute",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraStrength",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraDexterity",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraIntelligence",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelAttributesGrantExtraAllAttributes",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantEvasionRatingIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantArmourIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantEnergyShieldIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantManaRegenerationRateIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantLifeRegenerationRateIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantSpellDamageIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantAttackDamageIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantElementalDamageIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantPhysicalDamageIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantChaosDamageIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantMinionDamageIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantStunThresholdIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelSmallGrantElementalAilmentThresholdIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "HistoricAbyssJewelNotableOverride1",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "HistoricAbyssJewelNotableOverride2",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsFire",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsCold",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsLightning",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageGainedAsChaos",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixMinionReviveSpeed",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixIncreasedSkillSpeed",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixManaCostEfficiency",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixGlobalCooldownRecovery",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixChanceToPierce",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixSkillEffectDuration",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixMinionLifeGainAsEnergyShield",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixMinionLifeRegeneration",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixDamageWhileInPresenceOfCompanion",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixAggravateBleedOnAttackHitChance",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixLuckyLightningDamageChancePercent",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixRecoverLifeOnKillingPoisonedEnemy",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixPercentOfLeechIsInstant",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixEvasionRatingFromBodyArmour",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixBodyArmourFromBodyArmour",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixMaximumEnergyShieldFromBodyArmour",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixTriggersRefundEnergySpent",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixManaRegenerationRateWhileMoving",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixCullingStrikeThreshold",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixPhysicalDamagePreventedRecoup",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixMaximumElementalResistance",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixIceCrystalMaximumLife",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixRecoupSpeed",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixFlaskLifeRegenForXSeconds",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixCharmRecoverManaOnUse",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixCharmChanceToUseOtherCharm",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixCharmEffect",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixThornsCriticalStrikeChance",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixThornsFromPercentBodyArmour",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixAttackSpeedPercentIfRareOrUniqueEnemyNearby",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartPrefixElementalExposureEffect",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumFireResist",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumColdResist",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumLightningResist",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixSkillEffectDuration",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixLifeRegenerationRate",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixStunDamageIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedStunThreshold",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixRageOnHit",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixGainRageWhenHit",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixLifeCost",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixAilmentChance",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedAilmentThreshold",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedAttackSpeed",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixGlobalCooldownRecovery",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixDebuffTimePassed",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixFasterAilmentDamageForJewel",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMovementVelocity",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixSlowPotency",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedFlaskChargesGained",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixFlaskDuration",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixBaseChanceToPoison",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixBaseChanceToBleed",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixIncreasedCastSpeedForJewel",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixCritChanceForJewel",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixCritMultiplierForJewel",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixSpellCritMultiplierForJewel",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixSpellCriticalStrikeChance",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixDamageRemovedFromManaBeforeLife",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMaximumLifeOnKillPercent",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixManaGainedOnKillPercentage",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixLifeRecoupForJewel",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixManaRegeneration",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionPhysicalDamageReduction",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionAttackSpeedAndCastSpeed",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionCriticalStrikeChanceIncrease",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixMinionElementalResistance",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixStunThresholdfromEnergyShield",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "UniqueHeartSuffixAilmentThresholdfromEnergyShield",
+      "reason": "Pinned source side unique is not revealable."
+    },
+    {
+      "id": "AbyssModJewelPrefixBleedChanceAndMagnitude",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModJewelPrefixPoisonChanceAndMagnitude",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModGlovesUlamanSuffixPoisonChance",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModGlovesUlamanSuffixBleedChance",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModGlovesUlamanSuffixIncisionChance",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModGlovesAmanamuSuffixDazeChance",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModGlovesAmanamuSuffixPercentOfLifeLeechInstant",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModBootsUlamanSuffixReducedMovementPenaltyWhileSkilling",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModFocusUlamanPrefixSpellDamageWhileWieldingMeleeWeapon",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModFocusAmanamuSuffixGlobalMinionSkillLevels",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModFocusKurgalPrefixInvocationSpellDamage",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModStaffAmanamuPrefixSpellDamageWithSpellsThatCostLife",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModWandAmanamuPrefixHybridSpellAndMinionDamage",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModWandAmanamuPrefixSpellDamageWithSpellsThatCostLife",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "AbyssModWandKurgalPrefixInvocatedSpellDamage",
+      "reason": "All pinned spawn weights are zero."
+    },
+    {
+      "id": "UniqueWatcherVeiledSpiritReservationEfficiency",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledManaCostEfficiency",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledCurseAreaOfEffect",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledEffectOfCurses",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledMinionLife",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledPresenceAreaOfEffect",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledManaRegeneration",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledAlliesInPresenceCastSpeed",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledAlliesInPresenceAllElementalResistance",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledAlliesInPresenceFlatLifeRegen",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueWatcherVeiledAlliesInPresenceCriticalHitChance",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueKulemakHisWinnowingFlame_1",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "UniqueKulemakHisFoulEmergence_1",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "UniqueKulemakHisDarkHorizon_1",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "UniqueKulemakHisVileIntrusion_1",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "UniqueKulemakHisScatteringCalamity_1",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "UniqueKulemakHisGraveCommand_1",
+      "reason": "Pinned source has no display text."
+    },
+    {
+      "id": "UniqueKulemakUnholyMightAndMagnitude_1",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueKulemakChaosDamageAndExplosion_1",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueKulemakSpellPhysicalDamageBleedChance_1",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueKulemakChaosDamageCurseLowersChaosRes_1",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueKulemakSpiritAndSpiritReservationEfficiency_1",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "UniqueKulemakElementalDamageEleAilmentDuration_1",
+      "reason": "No supported base, bone, side and item-level combination admits this source record."
+    },
+    {
+      "id": "ConvertedAbyssModQuarterstaffChaosAndAilment1",
+      "reason": "All pinned spawn weights are zero."
+    }
+  ],
+  "errors": [],
+  "timingMs": 5139.46
+}

@@ -1,18 +1,18 @@
 {
-  "bases": 1870,
-  "uniques": 490,
+  "bases": 1892,
+  "uniques": 498,
   "sourceBases": 5921,
   "releasedSourceBases": 5907,
-  "excludedBases": 4037,
+  "excludedBases": 4015,
   "sourceUniques": 517,
-  "excludedUniques": 27,
+  "excludedUniques": 19,
   "sourceMods": 18697,
   "mods": 3108,
   "linkedMods": 3108,
-  "baseModPoolLinks": 274962,
+  "baseModPoolLinks": 278240,
   "artwork": {
-    "matched": 2153,
-    "missing": 207,
+    "matched": 2161,
+    "missing": 229,
     "missingIds": [
       "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword14",
       "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword15",
@@ -45,6 +45,28 @@
       "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre11",
       "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre12",
       "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre13",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap1",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap2",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap3",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap4",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap6",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap7",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap9",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap10",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap11",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap13",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap3Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap4Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap6Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap9Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap10Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12Endgame",
+      "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap13Endgame",
       "Metadata/Items/Armours/BodyArmours/FourBodyStr11",
       "Metadata/Items/Armours/BodyArmours/FourBodyStr12",
       "Metadata/Items/Armours/BodyArmours/FourBodyStr13",
@@ -224,52 +246,12 @@
     ]
   },
   "uniqueDetails": {
-    "matched": 406,
-    "missing": 84,
-    "unmatchedPobRecords": 31
+    "matched": 423,
+    "missing": 75,
+    "unmatchedPobRecords": 19
   },
-  "diagnostics": 170,
+  "diagnostics": 152,
   "diagnosticRecords": [
-    {
-      "kind": "missing-unique-details",
-      "recordId": "6",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "6",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
-      "recordId": "40",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "40",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
-      "recordId": "42",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "42",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
-      "recordId": "93",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "93",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
     {
       "kind": "missing-unique-details",
       "recordId": "186",
@@ -472,16 +454,6 @@
     },
     {
       "kind": "missing-unique-details",
-      "recordId": "456",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "456",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
       "recordId": "457",
       "message": "No matching PoB2 description was found."
     },
@@ -538,16 +510,6 @@
     {
       "kind": "unmatched-unique-base",
       "recordId": "462",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
-      "recordId": "463",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "463",
       "message": "Could not match unique base type “” to an equipable base."
     },
     {
@@ -972,16 +934,6 @@
     },
     {
       "kind": "missing-unique-details",
-      "recordId": "506",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "506",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
       "recordId": "507",
       "message": "No matching PoB2 description was found."
     },
@@ -1032,16 +984,6 @@
     },
     {
       "kind": "missing-unique-details",
-      "recordId": "512",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "512",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
       "recordId": "513",
       "message": "No matching PoB2 description was found."
     },
@@ -1068,16 +1010,6 @@
     {
       "kind": "unmatched-unique-base",
       "recordId": "515",
-      "message": "Could not match unique base type “” to an equipable base."
-    },
-    {
-      "kind": "missing-unique-details",
-      "recordId": "516",
-      "message": "No matching PoB2 description was found."
-    },
-    {
-      "kind": "unmatched-unique-base",
-      "recordId": "516",
       "message": "Could not match unique base type “” to an equipable base."
     }
   ],
@@ -10721,116 +10653,6 @@
       {
         "id": "Metadata/Items/Sanctum/SanctumGoldKeyDrop",
         "itemClass": "StackableCurrency",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap1",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap2",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap3",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap4",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap6",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap7",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap9",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap10",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap11",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap13",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap3Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap4Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap5Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap6Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap9Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap10Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12Endgame",
-        "itemClass": "TrapTool",
-        "reason": "not an equippable gear base"
-      },
-      {
-        "id": "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap13Endgame",
-        "itemClass": "TrapTool",
         "reason": "not an equippable gear base"
       },
       {
@@ -21271,31 +21093,6 @@
     ],
     "uniques": [
       {
-        "id": "133",
-        "itemClass": "Focii",
-        "reason": "not an equippable unique item"
-      },
-      {
-        "id": "134",
-        "itemClass": "Focii",
-        "reason": "not an equippable unique item"
-      },
-      {
-        "id": "135",
-        "itemClass": "Focii",
-        "reason": "not an equippable unique item"
-      },
-      {
-        "id": "136",
-        "itemClass": "Focii",
-        "reason": "not an equippable unique item"
-      },
-      {
-        "id": "137",
-        "itemClass": "Focii",
-        "reason": "not an equippable unique item"
-      },
-      {
         "id": "242",
         "itemClass": "Flask",
         "reason": "not an equippable unique item"
@@ -21303,21 +21100,6 @@
       {
         "id": "246",
         "itemClass": "Flask",
-        "reason": "not an equippable unique item"
-      },
-      {
-        "id": "312",
-        "itemClass": "Focii",
-        "reason": "not an equippable unique item"
-      },
-      {
-        "id": "313",
-        "itemClass": "Focii",
-        "reason": "not an equippable unique item"
-      },
-      {
-        "id": "314",
-        "itemClass": "Focii",
         "reason": "not an equippable unique item"
       },
       {

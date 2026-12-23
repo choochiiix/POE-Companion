@@ -1,0 +1,37 @@
+{
+  "game": "poe2",
+  "patch": "1.0.0-hotfix9",
+  "sourceSnapshot": {
+    "dataset": "RePoE base_items.json",
+    "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
+  },
+  "sourceUrl": "https://poe2db.tw/us/Runeforging",
+  "scope": "Evidence-backed examples linking active Runeforging currency inputs to named outputs. This is not a complete recipe database; the live source page contains many base and unique recipes and may change.",
+  "currencyInputs": [
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal1", "name": "Verisium", "family": "Runeforging", "evidence": "Used as the numeric cost for ordinary base-item recipes and many unique upgrades." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal2", "name": "Exceptional Verisium", "family": "Runeforging", "evidence": "Used as a numeric cost for higher recipes and upgrades." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique1", "name": "Medved's Crest of the Circle", "family": "Runeforging", "evidence": "Used as a one-unit additional cost on unique Runeforging recipes." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique2", "name": "Vorana's Crest of the Scythe", "family": "Runeforging", "evidence": "Used as a one-unit additional cost on unique Runeforging recipes." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3", "name": "Uhtred's Crest of the Chalice", "family": "Runeforging", "evidence": "Used as a one-unit additional cost on unique Runeforging recipes." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique4", "name": "Olroth's Crest of the Sun", "family": "Runeforging", "evidence": "Used as a one-unit additional cost on unique Runeforging recipes." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit", "name": "Starlit Ore", "family": "Runeforging", "evidence": "Single named output recipe: Serle's Grit." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim", "name": "Warding Starlit Ore", "family": "Runeforging", "evidence": "Single named output recipe: Duality." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals", "name": "Veridical Starlit Ore", "family": "Runeforging", "evidence": "Single named output recipe: Eventide Petals." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed", "name": "Revered Starlit Ore", "family": "Runeforging", "evidence": "Single named output recipe: The Unleashed." },
+    { "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather", "name": "Venerable Starlit Ore", "family": "Runeforging", "evidence": "Single named output recipe: Eyes of the Runefather." }
+  ],
+  "recipes": [
+    { "id": "runeforged-iron-cuirass", "inputs": [{ "name": "Iron Cuirass", "count": 1 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal1", "name": "Verisium", "count": 30 }], "output": { "name": "Runeforged Iron Cuirass", "kind": "equipment", "class": "body armour", "sourceUrl": "https://poe2db.tw/us/Runeforged_Iron_Cuirass" } },
+    { "id": "runeforged-sacrificial-regalia", "inputs": [{ "name": "Sacrificial Regalia", "count": 1 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal2", "name": "Exceptional Verisium", "count": 20 }], "output": { "name": "Runeforged Sacrificial Regalia", "kind": "equipment", "class": "body armour", "sourceUrl": "https://poe2db.tw/us/Runeforged_Sacrificial_Regalia" } },
+    { "id": "runeforged-bastard-sword", "inputs": [{ "name": "Shiversting", "count": 1 }, { "name": "Bastard Sword", "count": 1 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal1", "name": "Verisium", "count": 330 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique1", "name": "Medved's Crest of the Circle", "count": 1 }], "output": { "name": "Runeforged Bastard Sword", "kind": "runeforged-base-from-unique-input", "class": "weapon", "sourceUrl": "https://poe2db.tw/us/Runeforged_Bastard_Sword" } },
+    { "id": "runeforged-warden-bow", "inputs": [{ "name": "Ironbound", "count": 1 }, { "name": "Warden Bow", "count": 1 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal1", "name": "Verisium", "count": 245 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique2", "name": "Vorana's Crest of the Scythe", "count": 1 }], "output": { "name": "Runeforged Warden Bow", "kind": "runeforged-base-from-unique-input", "class": "weapon", "sourceUrl": "https://poe2db.tw/us/Runeforged_Warden_Bow" } },
+    { "id": "runeforged-zealot-bow", "inputs": [{ "name": "Slivertongue", "count": 1 }, { "name": "Zealot Bow", "count": 1 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal1", "name": "Verisium", "count": 775 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3", "name": "Uhtred's Crest of the Chalice", "count": 1 }], "output": { "name": "Runeforged Zealot Bow", "kind": "runeforged-base-from-unique-input", "class": "weapon", "sourceUrl": "https://poe2db.tw/us/Runeforged_Zealot_Bow" } },
+    { "id": "runemastered-vampiric-longsword", "inputs": [{ "name": "Agnar", "count": 1 }, { "name": "Vampiric Longsword", "count": 1 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal1", "name": "Verisium", "count": 4000 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetal2", "name": "Exceptional Verisium", "count": 30 }, { "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique4", "name": "Olroth's Crest of the Sun", "count": 1 }], "output": { "name": "Runemastered Vampiric Longsword", "kind": "runeforged-base-from-unique-input", "class": "weapon", "sourceUrl": "https://poe2db.tw/us/Runemastered_Vampiric_Longsword" } },
+    { "id": "serles-grit", "inputs": [{ "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit", "name": "Starlit Ore", "count": 1 }], "output": { "name": "Serle's Grit", "kind": "unique", "class": "weapon", "sourceUrl": "https://poe2db.tw/us/Serles_Grit" } },
+    { "id": "duality", "inputs": [{ "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim", "name": "Warding Starlit Ore", "count": 1 }], "output": { "name": "Duality", "kind": "unique", "class": "weapon", "sourceUrl": "https://poe2db.tw/us/Duality" } },
+    { "id": "eventide-petals", "inputs": [{ "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals", "name": "Veridical Starlit Ore", "count": 1 }], "output": { "name": "Eventide Petals", "kind": "unique", "class": "jewellery", "sourceUrl": "https://poe2db.tw/us/Eventide_Petals" } },
+    { "id": "the-unleashed", "inputs": [{ "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed", "name": "Revered Starlit Ore", "count": 1 }], "output": { "name": "The Unleashed", "kind": "unique", "class": "body armour", "sourceUrl": "https://poe2db.tw/us/The_Unleashed" } },
+    { "id": "eyes-of-the-runefather", "inputs": [{ "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather", "name": "Venerable Starlit Ore", "count": 1 }], "output": { "name": "Eyes of the Runefather", "kind": "unique", "class": "shield", "sourceUrl": "https://poe2db.tw/us/Eyes_of_the_Runefather" } }
+  ]
+}

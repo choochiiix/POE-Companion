@@ -1,53 +1,78 @@
-# PoE2 crafting workshop
+# PoE2 Crafting Workshop
 
-For ring objectives, cross-tier matching, reference restrictions and cancellable batches, see [PoB2 experiment workflow](BUILD-INTELLIGENCE.md#pob2-experiment-workflow).
+The Workshop is a local simulator for the project's PoE2 1.0.0 Hotfix 9 snapshot.
+Open **PoE2 → Crafting**. The desktop view keeps the library, current item and action
+inspector together. The narrow layout separates those views into tabs. Start a fresh
+copy or open **Vault & equipment** or **Paste item**. A session never overwrites its source.
 
-See [Build Intelligence](BUILD-INTELLIGENCE.md) for targets, forks, saved currency recipes, 500-trial batches and candidate comparisons. A fork preserves history in memory. A saved recipe records supported steps and targets for replay. Neither changes the operation roster below.
+## Try the Well of Souls
 
-Updated December 15, 2026. The game data target remains 1.0.0 Hotfix 9.
+1. Choose **Equipment → Belt → Rawhide Belt**, item level **85**, **Rare**, seed **42**.
+   Choose **Create session**. The four starting rolls are free. Expand **Modifier pool**
+   to inspect tier bounds, sides, family conflicts and reasons for exclusion.
+2. In **Abyss**, choose **Preserved Collarbone** and apply it. The pending prefix reserves
+   its side. No unrevealed numerical values are shown.
+3. Arm **Omen of Abyssal Echoes** before choosing **Reveal at Well of Souls**. Pick one
+   of three offers or **Reroll once**. Closing or switching screens preserves the offers.
+   Rerolling clears the selection. Use the arrow keys to select and **Confirm choice**.
+4. Inspect the Desecrated roll, then **History**. The bone and Omen cost one each.
+   **Undo** returns to those same offers. **Redo** restores the exact result. **Fork**
+   keeps an independent copy. Try saving a separate Vault item or previewing a comparison.
 
-## Try a craft
+A full rare may lose a modifier. The preview explains possible losses. A fractured roll
+is protected. Forced-side removal with no established rule stays blocked. See the
+[Abyss rules](POE2-WORKSHOP-ABYSS.md) and [recovery boundaries](POE2-WORKSHOP-RECOVERY.md).
 
-Select a base, item level and seed in Crafting and choose **Create session**. Search across names and effects, or choose a currency family. **Usable only** hides disabled and reference entries. Expand **Effect** or **Why unavailable?** for details.
+## What works
 
-For a first run, choose a bow at item level 85. Use an Orb of Transmutation, arm Omen of Sinistral Coronation, then use a Perfect Regal Orb. The Omen targets the added prefix. Undo restores the item, the Omen, the spending tally and the seeded random stream. A matching orb consumes the Omen only if the action succeeds. Another Omen replaces the armed one.
+| Area | Current behavior |
+| --- | --- |
+| Currency library | Search names and effects, narrow by category and tier, or show usable actions. The inspector explains costs, target failures, risks and sampling. |
+| Ordinary and exclusive rolls | Natural modifiers follow pinned base links, item-level gates, side limits and group conflicts. Essence, Desecrated, influence, bench and corruption results have separate eligibility. |
+| Additional targets | [449 supplemental bases](POE2-WORKSHOP-TARGETS.md) cover gems, Waystones, Tablets, Relics, flasks, charms and Logbooks. [Item skills](POE2-WORKSHOP-GRANTS.md) keep support sockets separate from Augment slots. |
+| Socketing | Select a slot to inspect the target-specific effect, replacement loss, binding and limits for [all five families](POE2-WORKSHOP-AUGMENTS.md). |
+| Bench decisions | Select a marked roll, ordered emotions, a second copy, a tiered Soul Core, or an exact [Runeforging recipe](POE2-WORKSHOP-RUNEFORGING.md). Review all inputs and additional outputs. |
+| Special cases | [Chance](POE2-WORKSHOP-CHANCE-AUDIT.md), [corruption](POE2-WORKSHOP-CORRUPTION.md), [Incursion](POE2-WORKSHOP-INCURSION.md), Mirror, extraction, forecasting and transformations have source-specific limits. |
+| Experiments | Use [Build Intelligence](BUILD-INTELLIGENCE.md) for targets, comparisons, saved recipes, replay and cancellable batches up to 500 trials. Unavailable choices, invalid recipes, destruction, completion and actual simulated spend are distinct. |
 
-Sessions survive game switches in the same tab. Refresh clears history. Equip the result to save equipment in the current build. Jewel crafting is a preview and has no passive-tree socket handoff.
+History and pending decisions stay in memory and clear on refresh. Use **Recipes** to save
+supported sequences. Replaying an unavailable priority pauses at that decision. A consumer
+that cannot preserve the item receives a specific reason. Equipping requires an explicit
+action. The independent character calculator and existing save keys are unchanged.
 
-## Coverage
+## Evidence and limits
 
-The catalog has 188 entries and 183 local icon files. Some variants share source art. Greater and Perfect orbs have tier badges. 107 entries have actions with at least one supported use. The remaining 81 are reference-only.
+The [category ledger](POE2-WORKSHOP-COVERAGE.md) counts 290 paid identities among 295.
+It separates 23 deterministic, 144 simulated and 123 partial identities. Each
+[registry row](POE2-WORKSHOP-COVERAGE.json) includes target examples and limitations.
+A usable identity can still have unsupported targets. The [implementation review](POE2-WORKSHOP-REVIEW.md)
+lists all four unavailable identities, one historical identity and the remaining evidence gaps.
 
-| Family | Actions | Behavior |
-| --- | ---: | --- |
-| Basic, Greater and Perfect orbs | 19 | Rarity changes, addition, removal, replacement, Divine rerolls and socket creation. Greater and Perfect Transmutation and Augmentation use modifier floors of 44 and 70. Regal, Chaos and Exalted use 35 and 50. The highest available tier of each eligible family remains possible. |
-| Fracturing Orb | 1 | Locks one random affix on an unfractured rare with at least four fracturable modifiers. Removal and Divine rerolls preserve it. |
-| Essences | 42 | Guaranteed affixes on verified class and modifier combinations. The supported Perfect Essence replaces an affix. A second crafted modifier is blocked. |
-| Omens | 16 | Directional Alchemy, Coronation, Exaltation, Erasure and Annulment, double addition or removal, shared-tag Coronation and Exaltation, Whittling and implicit-only Divine rerolls. |
-| Quality and catalysts | 29 | Three equipment currencies, 13 jewellery catalysts and 13 refined jewel catalysts. Changing catalyst type resets quality. |
+Pinned spawn flags are often binary. Sampling eligible IDs uniformly, drawing branches
+with equal weights, and rolling inclusive numerical intervals give repeatable examples.
+Real crafting rates and costs may differ. Most quality increments use a provisional
+one-point gain. Catalyst multipliers, particular Forge and Flux mappings, and some
+corruption branches remain estimates. The simulator does not price items or automate a client.
 
-The existing Augment picker is separate. The 318 Augment records are excluded from the currency counts.
+## Verification
 
-## Simulation limits
+Use Node 22.18+ and pnpm from the app directory. Follow the
+[source guide](POE2-SOURCES.md) before rebuilding owned data.
 
-- Real spawn odds are unavailable in the pinned export. The simulator samples eligible modifier IDs uniformly. Numeric ranges roll independently. No expected cost or probability is claimed.
-- The planner estimates one quality point per use because the exact level-dependent formula is unavailable. Tagged modifier values and supported base stats are scaled. Caster gem quality, complex local stat ordering and fixed numbers embedded in descriptions can differ from the game.
-- Only one Omen can be armed. Whittling uses the minimum linked modifier level with random tie-breaking. Homogenising uses shared tags. Unsupported essence and base pairings remain disabled.
-- Corruption, chance outcomes, mirroring, desecration, unsupported Omens and special crafting benches remain outside the simulation. The catalog covers selected equipment crafting families. It is not an exhaustive list of every currency in the game.
+```powershell
+pnpm run typecheck
+pnpm test
+pnpm -C renderer run typecheck
+pnpm -C renderer run build
+pnpm run poe2:workshop:check-coverage
+pnpm run poe2:workshop:check
+pnpm run poe2:workshop:verify
+```
 
-## Reproduction and verification
-
-From the app directory, stage the pinned RePoE archive with scripts/poe2-stage.ps1. Run the following with both package dependency sets installed.
-
-~~~powershell
-node scripts/poe2-items.mjs
-node scripts/poe2-crafting-art.mjs
-node scripts/poe2-crafting-audit.mjs
-node scripts/poe2-manifest.mjs --strict --out docs/POE2-SOURCES-MANIFEST.json
-node --test crafting-engine/test/poe2*.test.ts
-~~~
-
-Rebuild the renderer before running scripts/test-poe2-build-flow.mjs and scripts/test-poe2-workspace-qa.mjs with Edge and Playwright. See [QA](POE2-QA.md).
+The check command compares evidence, reproduces the production bundle in memory, and runs
+fresh isolated browser and integrity checks. The strict verifier also fails on unresolved
+coverage. See the [QA record](REACT-QA.md) for the measured results and
+[implementation review](POE2-WORKSHOP-REVIEW.md) for regeneration commands.
 
 ## Sources
 

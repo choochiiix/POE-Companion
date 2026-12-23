@@ -1,0 +1,94 @@
+{
+  "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "rawModifierSha256": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3",
+  "evidence": [
+    "https://poe2db.tw/us/The_Adorned",
+    "https://poe2k.com/db/uniques/the-adorned",
+    "https://exiledata.com/items/jewel/the-adorned",
+    "https://www.poe2wiki.net/wiki/The_Adorned"
+  ],
+  "scope": "One already corrupted copy of The Adorned with its single original 1.0 modifier. One replacement. Selection and integer rolls use a uniform simulation.",
+  "unmapped": "The remaining base-to-replacement relations, already cultivated repeats and class-wide Unique transformations are unverified.",
+  "uniqueId": "unique:266",
+  "baseId": "Metadata/Items/Jewels/JewelDiamond",
+  "name": "The Adorned",
+  "original": {
+    "id": "CorruptedMagicJewelModEffectUnique__1",
+    "text": "(13-127)% increased Effect of Jewel Socket Passive Skills containing Corrupted Magic Jewels",
+    "stat": "local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_magic_jewel_socketed",
+    "min": 13,
+    "max": 127
+  },
+  "pool": [
+    {
+      "id": "UniqueMutatedVaalPhysicalDamagePercent",
+      "text": "(-30-30)% increased Global Physical Damage",
+      "stat": "physical_damage_+%",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalCorruptedRareJewelModEffect",
+      "text": "(3-29)% increased Effect of Jewel Socket Passive Skills containing Corrupted Rare Jewels",
+      "stat": "local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_rare_jewel_socketed",
+      "min": 3,
+      "max": 29
+    },
+    {
+      "id": "UniqueMutatedVaalFireDamagePercentage1",
+      "text": "(-30-30)% increased Fire Damage",
+      "stat": "fire_damage_+%",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalColdDamagePercentage1",
+      "text": "(-30-30)% increased Cold Damage",
+      "stat": "cold_damage_+%",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalLightningDamagePercentage1",
+      "text": "(-30-30)% increased Lightning Damage",
+      "stat": "lightning_damage_+%",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalIncreasedChaosDamage1",
+      "text": "(-30-30)% increased Chaos Damage",
+      "stat": "chaos_damage_+%",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalIncreasedArmourForJewel",
+      "text": "(-30-30)% increased Armour",
+      "stat": "physical_damage_reduction_rating_+%",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalIncreasedEvasionForJewel",
+      "text": "(-30-30)% increased Evasion Rating",
+      "stat": "evasion_rating_+%",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalIncreasedEnergyShieldForJewel",
+      "text": "+(-30-30) to maximum Energy Shield",
+      "stat": "base_maximum_energy_shield",
+      "min": -30,
+      "max": 30
+    },
+    {
+      "id": "UniqueMutatedVaalMinionDamage",
+      "text": "Minions deal (-30-30)% increased Damage",
+      "stat": "minion_damage_+%",
+      "min": -30,
+      "max": 30
+    }
+  ]
+}

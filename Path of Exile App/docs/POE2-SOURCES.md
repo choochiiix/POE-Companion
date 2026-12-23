@@ -1,5 +1,26 @@
 # PoE2 sources, versions, and coverage
 
+## December 22, 2026 · Workshop sources
+
+The [Workshop review](POE2-WORKSHOP-REVIEW.md) preserves the starting measurements and
+[raw currency dispositions](POE2-WORKSHOP-INVENTORY.json). Pin, archive and source
+hashes are checked by `scripts/poe2-workshop-verify.mjs` against the source manifest,
+[Workshop provenance](../renderer/public/poe2/crafting/targets.provenance.json) and
+individual report inputs. Preserve every vendor snapshot. The equipment generator now
+includes 22 Trap Tools. The resulting 1,892 records include 39 Heist, unused or DNT
+entries filtered out of Workshop sessions. The [grant report](POE2-WORKSHOP-GRANTS.json)
+identifies those 39 and records source links for 141 skills.
+
+From the app directory regenerate items, augments and currency artwork, run the crafting
+audit, then generate `poe2-workshop-targets.mjs` and `poe2-workshop-provenance.mjs`
+from `scripts/`. Refresh `docs/POE2-SOURCES-MANIFEST.json` with the strict manifest
+command. Generate grants before the special pools. Use the ordered
+[verification procedure](POE2-WORKSHOP-REVIEW.md#reproduction) for dependent reports.
+The [Unique evidence](POE2-WORKSHOP-UNIQUE-EVIDENCE.md) and
+[Runeforging](POE2-WORKSHOP-RUNEFORGING.md) guides explain the reviewed overrides
+and unresolved rows. Normal generation and verification require no external data
+download. In particular, do not re-import a current live forge table over the pinned file.
+
 ## December 22, 2026 · Phase 3.4 source boundaries
 
 The [continuation report](../calculation-engine/poe2/validation/PHASE34-CONTINUATION.md) records how 2,329 unresolved source groups became 44. The [scenario evidence](../calculation-engine/poe2/validation/phase34-component-scenarios.json) preserves every prior key, owner set, section, raw sample, selected level, effective quality, operation and numerical example where applicable. It also records the SHA-256 for the [keyword file](../data-sources/poe2/theory/raw/keywords.json) against [theory provenance](../data-sources/poe2/theory/provenance.json). The [44 remaining groups](../calculation-engine/poe2/validation/PHASE34-REMAINING.md) include the six outstanding reservation modifiers.

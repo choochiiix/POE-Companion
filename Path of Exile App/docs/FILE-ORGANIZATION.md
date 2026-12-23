@@ -1,5 +1,21 @@
 # File organization
 
+## PoE2 Workshop ownership
+
+- `crafting-engine/poe2/workshop.ts` dispatches legal previews and commits.
+  `engine.ts` validates items and owns ordinary pools. Mechanic modules own
+  their rule tables, sources and restrictions. `session.ts` owns reversible
+  state and spending. `recipe.ts` shares replay logic with the Worker.
+- `renderer/src/features/poe2/Crafting.tsx` assembles the Workshop, `Workshop*.tsx`,
+  `CurrencyPicker.tsx`, `CraftingSockets.tsx` and `workshop-model.ts`.
+  Copy handoffs use `item-editor/item-bridge.ts`, `manual-item.ts` and `recover.ts`.
+- `scripts/poe2-workshop-*.mjs` generate pinned rules and evidence, including
+  the [category registry](POE2-WORKSHOP-COVERAGE.json). The
+  [review](POE2-WORKSHOP-REVIEW.md) describes the dependency order, negative
+  controls, Edge checks and the strict milestone command.
+
+## Other project areas
+
 The independent PoE2 engine owns `conditional-hit.ts`, `delivery.ts`, `action-limits.ts`, `armour-break.ts`, `persistent-components.ts`, `effect-window.ts` and `passive-gem-levels.ts`. Only `scripts/generate-poe2-persistent-stats.mjs` writes `persistent-stats.generated.ts`. Calculations, ActionWindow and EffectWindow render selected components and session assumptions. The [validation guide](../calculation-engine/poe2/validation/README.md) lists the inventory, replay, comparison, drift and benchmark scripts. Keep measured timings separate from deterministic evidence.
 
 The `calculation-engine/poe2/components/` directory owns the source normalizer, dispatcher, validated inputs and rule modules. `scripts/generate-poe2-component-columns.mjs` owns `columns.generated.ts`. The paired component tests use live snapshot fixtures. Under `renderer/src/features/poe2/`, `ComponentDetails.tsx` loads `ComponentScenarios.tsx` only when the panel opens. The latter owns all transient field values.

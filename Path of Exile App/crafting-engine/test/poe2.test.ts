@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { socketAugment } from '../poe2/engine.ts';
 import {
   CURRENCIES,
   CraftSession,
@@ -143,8 +144,15 @@ test('augment socket caps follow equipment class and socket-bound augments canno
   assert.equal(maxSocketCount(item), 2);
   const session = new CraftSession(engine, item, new SeededRng(1));
   session.apply('artificer');
-  session.socket({ id: 'bound', name: 'Bound Augment', effects: [], icon: null, socketBound: true }, 0);
-  assert.throws(() => session.socket({ id: 'rune', name: 'Rune', effects: [], icon: null }, 0), /socket-bound/);
+  const forged = { id: 'bound', name: 'Bound Augment', effects: [], icon: null, socketBound: true };
+  assert.throws(() => session.socket(forged, 0), /unknown|canonical|pinned|available/i);
+  const rune = { ...forged, id: 'Metadata/Items/SoulCores/RuneFire' };
+  session.socket(rune, 0);
+  const actual = session.item.sockets[0]!;
+  assert.notEqual(actual.name, forged.name);
+  assert.ok(actual.effects.length);
+  const locked = { ...session.item, sockets: [{ ...actual, socketBound: true }] };
+  assert.throws(() => socketAugment(locked, rune, 0), /socket-bound/);
   session.apply('artificer');
   assert.equal(session.item.sockets.length, 2);
   assert.equal(canApply(engine, session.item, 'artificer').ok, false);
@@ -161,6 +169,7 @@ test('augment socket caps exclude jewellery and unsupported weapons and distingu
   assert.equal(maxSocketCount(withBase({ itemClass: 'Helmet', category: 'Armour', allowedSlots: ['helmet'], tags: ['armour'] })), 1);
   assert.equal(maxSocketCount(withBase({ itemClass: 'Ring', allowedSlots: ['ring-one'], tags: ['ring'] })), 0);
   assert.equal(maxSocketCount(withBase({ itemClass: 'FishingRod', allowedSlots: ['main-hand'], tags: ['weapon'] })), 0);
-  assert.equal(maxSocketCount(withBase({ itemClass: 'Focus', allowedSlots: ['off-hand'], tags: ['focus'] })), 0);
-  assert.equal(maxSocketCount(withBase({ itemClass: 'Sceptre', allowedSlots: ['main-hand'], tags: ['weapon'] })), 0);
+  assert.equal(maxSocketCount(withBase({ itemClass: 'Focus', allowedSlots: ['off-hand'], tags: ['focus'] })), 1);
+  assert.equal(maxSocketCount(withBase({ itemClass: 'Sceptre', allowedSlots: ['main-hand'], tags: ['weapon'] })), 1);
+  assert.equal(maxSocketCount(withBase({ itemClass: 'TrapTool', allowedSlots: ['main-hand'], tags: ['twohand'] })), 2);
 });

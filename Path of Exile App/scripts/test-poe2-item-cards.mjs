@@ -1,3 +1,4 @@
+import { workshopControls } from './poe2-workshop-browser.mjs';
 import { makeServer } from '../crafting-ui/server.mjs';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
@@ -70,8 +71,9 @@ try {
   await btn('Item Vault').click();
   assert.match(await capture('Normal'),/7–14/);
   await nav('Crafting');
-  await btn('Create session').click();
-  await btn(/Orb of Transmutation/).click();
+  const ws = workshopControls(page);
+  await ws.start();
+  await ws.apply('Orb of Transmutation');
   const live=page.locator('.poe2-craft-item .design-card[data-rarity="Magic"] .item-tooltip');
   await live.waitFor();
   const liveText=await live.innerText();

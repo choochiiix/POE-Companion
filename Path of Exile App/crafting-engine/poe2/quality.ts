@@ -17,7 +17,12 @@ const catalystTags: Readonly<Record<string, readonly string[]>> = {
   'Adaptive Catalyst': ['attribute'],
   'Necrotic Catalyst': ['minion'],
 };
-const standardNames = ["Blacksmith's Whetstone", "Arcanist's Etcher", "Armourer's Scrap"];
+const martialQualityName = "Blacksmith's Whetstone";
+const casterQualityName = "Arcanist's Etcher";
+const armourQualityName = "Armourer's Scrap";
+const flaskQualityName = "Glassblower's Bauble";
+const gemQualityName = "Gemcutter's Prism";
+const standardNames = [martialQualityName, casterQualityName, armourQualityName, flaskQualityName, gemQualityName];
 const catalystNames = Object.keys(catalystTags);
 const refinedNames = catalystNames.map((name) => `Refined ${name}`);
 
@@ -27,7 +32,7 @@ export const qualityNames: string[] = [...standardNames, ...catalystNames, ...re
 const martial = new Set([
   'one hand axe', 'two hand axe', 'bow', 'claw', 'crossbow', 'dagger', 'flail',
   'one hand mace', 'two hand mace', 'warstaff', 'spear', 'one hand sword',
-  'two hand sword', 'talisman',
+  'two hand sword', 'talisman', 'traptool',
 ]);
 const caster = new Set(['wand', 'staff', 'sceptre']);
 const armour = new Set([
@@ -48,20 +53,31 @@ function catalystTagList(name: string): readonly string[] {
 }
 
 export function qualityCap(item: Item): number {
-  if (itemClass(item) !== 'ring') return 20;
-  if (item.base.name === 'Refined Breach Ring') return 45;
-  if (item.base.name === 'Breach Ring') return 40;
-  return 20;
+  if (item.base.itemClass === 'One Hand Mace' && item.sockets?.some(
+      s => s?.id === 'Metadata/Items/SoulCores/RuneOlrothsLegacySerlesGrit')) return 40;
+  const additional = item.fracturedId === 'EssenceBreach' && item.modifiers?.some(m =>
+    m.id === 'EssenceBreach' && m.origin === 'essence' &&
+    m.sourceId === 'Metadata/Items/Currency/CurrencyCorruptedEssenceBreach') ? 20 : 0;
+  const ordinary = item.base.implicit.find(line => line.stats.some(s => s.id === 'local_maximum_quality_+'));
+  const stat = ordinary?.stats.find(s => s.id === 'local_maximum_quality_+');
+  // Legacy base records without a source link carried only the Breach base name.
+  const legacy = !item.base.source.recordId && itemClass(item) === 'ring'
+    ? item.base.name === 'Refined Breach Ring' ? 25 : item.base.name === 'Breach Ring' ? 20 : 0 : 0;
+  const amount = stat && stat.min === stat.max ? stat.min : legacy;
+  return 20 + (amount ?? 0) + additional;
 }
 
 /** Returns null when the currency can be applied. */
 export function canApplyQuality(_engine: Engine, item: Item, name: string): string | null {
-  if (!qualityNames.includes(name)) return 'Unknown equipment quality currency.';
+  if (!qualityNames.includes(name)) return 'Unknown quality currency.';
   const cls = itemClass(item);
   const eligible =
-    (name === "Blacksmith's Whetstone" && martial.has(cls)) ||
-    (name === "Arcanist's Etcher" && caster.has(cls)) ||
-    (name === "Armourer's Scrap" && armour.has(cls)) ||
+    (name === martialQualityName && martial.has(cls)) ||
+    (name === casterQualityName && caster.has(cls)) ||
+    (name === armourQualityName && armour.has(cls)) ||
+    (name === flaskQualityName && (cls === 'lifeflask' || cls === 'manaflask')) ||
+    (name === gemQualityName && (cls === 'active skill gem' || cls === 'meta skill gem') &&
+      item.base.id.startsWith('Metadata/Items/Gems/') && !item.base.id.includes('Ascendancy')) ||
     (catalystNames.includes(name) && (cls === 'ring' || cls === 'amulet')) ||
     (refinedNames.includes(name) && cls === 'jewel');
   if (!eligible) return 'This currency cannot be used on this item class.';
@@ -74,11 +90,12 @@ export function canApplyQuality(_engine: Engine, item: Item, name: string): stri
 export function applyQuality(engine: Engine, item: Item, name: string, _rng: Rng): ApplyResult {
   const reason = canApplyQuality(engine, item, name);
   if (reason) return { ok: false, reason };
-  // Exact per-use gains depend on item level. The public data does not provide
-  // a complete formula, so use the conservative minimum gain of 1% per use.
+  // Gemcutter's Prism adds five points per use in PoE2 0.1.0c onward. Other
+  // equipment quality gains vary by item level, so retain the conservative 1-point model.
   const previous = item.qualityType === name || (!item.qualityType && standardNames.includes(name))
     ? (item.quality ?? 0) : 0;
-  const quality = Math.min(qualityCap(item), previous + 1);
+  const gain = name === gemQualityName ? 5 : 1;
+  const quality = Math.min(qualityCap(item), previous + gain);
   return { ok: true, item: Object.freeze({ ...item, quality, qualityType: name }) };
 }
 

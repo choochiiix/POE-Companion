@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -227,10 +227,14 @@ try {
       const view = await openPoe2Route(page, id, label, width);
       await assertSubstantiveContent(page, view, id);
       if (id === 'crafting' && width === 1440) {
-        const icons = await page.evaluate(async () => {
+        const baseline = JSON.parse(await readFile(join(appRoot,
+          'crafting-engine/test/fixtures-poe2-workshop-003d160d.json'), 'utf8'));
+        const provenance = JSON.parse(await readFile(join(appRoot,
+          'data-sources/poe2/crafting/provenance.json'), 'utf8'));
+        const { loaded, missing } = await page.evaluate(async () => {
           const response = await fetch('/poe2/currency/catalog.json');
           const { currencies } = await response.json();
-          const paths = [...new Set(currencies.map(row => row.icon))];
+          const paths = [...new Set(currencies.map(row => row.icon).filter(Boolean))];
           for (let index = 0; index < paths.length; index += 12) {
             await Promise.all(paths.slice(index, index + 12).map(async path => {
               const image = new Image();
@@ -239,9 +243,20 @@ try {
               if (!image.naturalWidth) throw new Error('Invalid currency art ' + path);
             }));
           }
-          return currencies.length;
+          return {
+            loaded: currencies.filter(row => row.icon).map(row => [row.id, row.icon]),
+            missing: currencies.filter(row => !row.icon).map(row => row.id),
+          };
         });
-        assert.equal(icons, 188);
+        const icons = new Map(loaded);
+        assert.equal(icons.size, loaded.length);
+        assert.equal(baseline.currencies.length, 188);
+        for (const id of baseline.currencies) assert.ok(icons.has(id), 'Lost original art for ' + id);
+        assert.equal(loaded.length, provenance.assets.length);
+        for (const asset of provenance.assets)
+          assert.equal(icons.get(asset.id), '/poe2/crafting/currency/' + asset.output);
+        assert.deepEqual(missing.sort(), provenance.unresolved.map(row => row.id).sort());
+        console.log('Currency artwork', { decoded: loaded.length, missing: missing.length });
       }
       if (id === 'character' && width === 1440) {
         const level = view.getByRole('spinbutton', { name: 'Character level' });

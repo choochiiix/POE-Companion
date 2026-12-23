@@ -1,3 +1,4 @@
+import { workshopControls } from './poe2-workshop-browser.mjs';
 import { makeServer } from '../crafting-ui/server.mjs';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
@@ -112,8 +113,9 @@ try {
   await btn('Save to vault').first().click();
   assert.equal((await vault()).at(-1).source,'equipped');
   await nav('Crafting');
-  await btn('Create session').click();
-  await btn(/Orb of Transmutation/).click();
+  const ws = workshopControls(page);
+  await ws.start();
+  await ws.apply('Orb of Transmutation');
   await btn('Save to vault').click();
   const craft=(await vault()).at(-1);
   assert.equal(craft.source,'crafted');

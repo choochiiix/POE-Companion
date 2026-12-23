@@ -1,5 +1,5 @@
 import { maxArchiveBytes, maxEntries, vaultKey, type ItemData, type StoredItemSnapshot, type VaultEntry } from './model.ts';
-import { structuredSnapshot } from '../item-editor/item-bridge.ts';
+import { archiveEntries, readStructuredSnapshot } from './legacy.ts';
 import { poe2SnapshotVersion, validateEquipmentItem } from '../platform.ts';
 
 export type Status = 'durable' | 'session-only' | 'conflict' | 'loading';
@@ -36,6 +36,28 @@ function checkEntry(entry: VaultEntry, data: ItemData) {
     throw Error('Invalid entry ID, source or metadata. Check label, notes and tag limits.');
   const { item, raw, status, warnings } = entry.snapshot;
   validateEquipmentItem(item);
+  if (item.pending) throw Error('Resolve the pending Abyss choice before saving an item to the vault.');
+  if (item.forgemark) throw Error('Resolve the marked modifier before saving an item to the vault.');
+  if (item.instilledNotable !== undefined) throw Error('Instilled Notable state cannot be saved in the current vault format.');
+  if (item.skillGemLevel !== undefined) throw Error('Skill gems cannot be saved as equipment in the current vault format.');
+  if (item.siphon !== undefined) throw Error('Siphoner records cannot be saved as ordinary equipment.');
+  if (item.sanctification !== undefined) throw Error('Sanctification scaling is not represented by the current item vault format.');
+  if (item.socketTopology !== undefined) throw Error('Converted Jewel socket topology is not supported by the current item vault format.');
+  if (item.perfectFlux !== undefined) throw Error('Perfect Flux skill-level overrides are not represented by the current item vault format.');
+  if (status === 'reference' && (item.corruption !== undefined || item.infusion !== undefined))
+    throw Error('Corruption and Infuser states must have a validated structured snapshot.');
+  if ((item.corruption as { enchantments?: unknown[] } | undefined)?.enchantments?.length)
+    throw Error('Corruption enchantment effects are not represented by the current item card and handoff.');
+  if (item.special !== undefined && (!item.special || typeof item.special !== 'object' || Array.isArray(item.special) ||
+      Object.entries(item.special as Record<string, unknown>).some(([key,value]) =>
+        !['corrupted','mirrored','sanctified','destroyed','hinekoraLock','putrefied','uniqueId'].includes(key) ||
+        (key === 'uniqueId' ? typeof value !== 'string' || !value || value.length > 256 : typeof value !== 'boolean'))))
+    throw Error('Invalid special item state.');
+  if ((item.special as Record<string, unknown> | undefined)?.putrefied) throw Error('Putrefied items cannot be saved in the current vault format.');
+  if ((item.modifiers as Array<Record<string, unknown>>).some(row => row.origin === 'emotion' || /emotion/i.test(String(row.sourceId ?? ''))))
+    throw Error('Emotion modifier source cannot be saved in the current vault format.');
+  if (item.supportSockets !== undefined && (!Number.isSafeInteger(item.supportSockets) ||
+      Number(item.supportSockets) < 0 || Number(item.supportSockets) > 5)) throw Error('Invalid support socket count.');
   const base = data.catalog.bases.find(b => b.id === item.baseId);
   const unique = data.uniques?.find(u => u.id === item.itemId);
   if ((item.rarity === 'Unique' ? (!unique || (unique.baseId ?? unique.id) !== item.baseId ||
@@ -65,10 +87,7 @@ function checkEntry(entry: VaultEntry, data: ItemData) {
       (item.quality !== undefined && (!Number.isInteger(item.quality) || Number(item.quality)<0 || Number(item.quality)>100)) ||
       (item.qualityType !== undefined && !text(item.qualityType,256))) throw Error('Invalid item details.');
   if (status === 'structured') {
-    if (!raw) throw Error('Structured item needs raw values.');
-    const canonical = structuredSnapshot(data, raw);
-    if (ordered(item) !== ordered(canonical.item)) throw Error('Raw rolls and equipment snapshot disagree.');
-    entry.snapshot = canonical;
+    entry.snapshot = readStructuredSnapshot(data, entry.snapshot, ordered);
   } else if (raw !== undefined) throw Error('Reference items cannot assert exact rolls.');
 }
 
@@ -140,7 +159,7 @@ export class VaultStore {
     try {
       if (entries.length > maxEntries) throw Error('Vault limit is 100 entries.');
       safe(entries);
-      const next = JSON.stringify({...header,revision:this.revision+1,entries});
+      const next = JSON.stringify({...header,revision:this.revision+1,entries:archiveEntries(entries)});
       const checked = parse(next,this.data);
       if (this.storage) {
         try { this.storage.setItem(vaultKey,next); this.known = next; }
@@ -181,7 +200,7 @@ export class VaultStore {
       createdAt:now,updatedAt:now}]):failure('Entry unavailable.');
   }
   remove(id:string) { return this.commit(this.entries.filter(x=>x.id!==id)); }
-  export() { return JSON.stringify({...header,revision:this.revision,entries:this.entries}); }
+  export() { return JSON.stringify({...header,revision:this.revision,entries:archiveEntries(this.entries)}); }
   previewImport(raw:string) {
     if(!this.data)throw Error('Item data unavailable.');
     const {entries}=parse(raw,this.data);

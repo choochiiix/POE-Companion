@@ -1,9 +1,14 @@
-import { createEngine, definition, socketAugment, type Catalog, type Engine, type Item,
+import { implicitDefinitions, itemImplicits } from '../../../../../crafting-engine/poe2/belt.ts';
+import { createEngine, definition, type Catalog, type Engine, type Item,
   type ModRecord, type Rarity } from '../../../../../crafting-engine/poe2/engine.ts';
+import { isCrafted } from '../../../../../crafting-engine/poe2/limits.ts';
+import { nativeSockets } from '../../../../../crafting-engine/poe2/augments.ts';
+import { getAugmentSpecialRule } from '../../../../../crafting-engine/poe2/augment-special.ts';
 import { qualityBaseMultiplier, scaleQualityValues } from '../../../../../crafting-engine/poe2/quality.ts';
-import { minimumRoll, validateDesign, type ExactDraft } from '../../../../../crafting-engine/poe2/manual-item.ts';
+import { formatEffectiveModifierText, formatRolledModifierText } from '../../../../../crafting-engine/poe2/roll-text.ts';
+import { handoffReason, minimumRoll, validateDesign, type ExactDraft } from '../../../../../crafting-engine/poe2/manual-item.ts';
 import type { ItemRecord } from '../items-types.ts';
-import { augmentTarget, conflictsWithLimit, type AugmentRecord } from '../augments.ts';
+import type { AugmentRecord } from '../augments.ts';
 
 export { minimumRoll, type ExactDraft };
 export type ItemData = { catalog: Catalog; uniques?: readonly ItemRecord[]; augments: readonly AugmentRecord[] };
@@ -21,8 +26,9 @@ function baseFor(data: ItemData, id: string) {
 }
 
 export function createDraft(data: ItemData, baseId: string, itemLevel: number): ExactDraft {
-  const raw: ExactDraft = { baseId, itemLevel, rarity: 'rare', modifiers: [], sockets: [],
-    quality: 0, qualityType: '', implicitRolls: baseFor(data, baseId).implicit.map(minimumRoll) };
+  const base = baseFor(data, baseId);
+  const raw: ExactDraft = { baseId, itemLevel, rarity: 'rare', modifiers: [], sockets: Array(nativeSockets(base)).fill(null),
+    quality: 0, qualityType: '', implicitRolls: base.implicit.map(minimumRoll) };
   resolveDraft(data, raw);
   return raw;
 }
@@ -73,13 +79,14 @@ export function recoverPobRareDraft(data: ItemData, item: Record<string, unknown
       return values ? [{ id: definition.id, values }] : [];
     });
     if (matches.length !== 1) return undefined;
-    modifiers.push(matches[0]);
+    modifiers.push(matches[0]!);
   }
   const implicitRolls: ExactDraft['implicitRolls'] = [];
   const sourceImplicit = reference.implicit as string[];
-  if (sourceImplicit.length !== base.implicit.length) return undefined;
+  const definitions = implicitDefinitions(base, itemLevel, sourceImplicit.length);
+  if (sourceImplicit.length !== definitions.length) return undefined;
   for (const [index, line] of sourceImplicit.entries()) {
-    const definition = base.implicit[index];
+    const definition = definitions[index]!;
     const values = inferRoll({ id: definition.id, text: definition.text, name: null, stats: definition.stats }, line);
     if (!values) return undefined;
     implicitRolls.push({ id: definition.id, values });
@@ -103,15 +110,12 @@ export function resolveDraft(data: ItemData, raw: ExactDraft) {
   let item = validateDesign(engine, raw);
   for (const [index, socket] of raw.sockets.entries()) {
     if (socket === null) continue;
-    const row = data.augments.find(a => a.id === socket.id);
-    const target = row && augmentTarget(row, base.itemClass, base.tags);
-    if (!row || !target?.effects.length || (socket.socketBound !== undefined && socket.socketBound !== false))
+    const socketBound = !!getAugmentSpecialRule(socket.id)?.socketBound;
+    const validatedSocket = item.sockets[index];
+    if ((socket.socketBound !== undefined && socket.socketBound !== socketBound) ||
+        !validatedSocket || validatedSocket.id !== socket.id || !!validatedSocket.socketBound !== socketBound)
       throw Error('Unknown, incompatible or unverified socket-bound augment.');
-    if (item.sockets.some(other => other && conflictsWithLimit(row, other)))
-      throw Error('Augment limit exceeded for this item.');
-    const { id, name, icon, limit, level } = row;
-    item = socketAugment(item, { id, name, icon, effects: target.effects,
-      ...(limit ? { limit } : {}), ...(level ? { level } : {}) }, index);
+    // validateDesign already rebuilt the socket from the canonical augment registry.
   }
   return { engine, item };
 }
@@ -121,6 +125,8 @@ export function structuredSnapshot(data: ItemData, raw: ExactDraft): StoredItemS
   const instance = buildItemInstance(item, engine, 'design-' + raw.baseId, 0);
   if (raw.displayName) instance.name = raw.displayName;
   const warnings = ['Partial design. Requirements, local effects and character-wide limits need review.'];
+  if (item.corruption) warnings.push(`Corruption outcome recorded: ${item.corruption.outcome}. Game odds are unknown.`);
+  if (item.infusion) warnings.push(`Infuser state retained from ${item.infusion.sourceId}; its modeled +${item.infusion.qualityRoll}% roll is not an in-game odds claim.`);
   if (instance.modifiers.some(line => line.text.startsWith('Unresolved')))
     warnings.push('Some stat translations are unresolved. Review the individual rolls.');
   if ([...item.modifiers,...(item.implicitRolls??[])].some(m => Object.keys(m.values).length > 1 &&
@@ -132,12 +138,21 @@ export function structuredSnapshot(data: ItemData, raw: ExactDraft): StoredItemS
 export function craftedSnapshot(data: ItemData, item: Item): StoredItemSnapshot {
   const { base, itemLevel, rarity, modifiers, implicitRolls, sockets, fracturedId, craftedId } = item;
   try {
+    const reason = handoffReason(item);
+    if (reason) throw Error(reason);
     if (!implicitRolls && base.implicit.some(line => line.stats.some(s => s.min !== s.max)))
       throw Error('The original implicit roll is unknown.');
     return structuredSnapshot(data, { baseId: base.id, itemLevel, rarity,
       modifiers: [...modifiers], implicitRolls: implicitRolls ? [...implicitRolls] : base.implicit.map(minimumRoll),
       sockets: sockets.map(s => s && { id: s.id, ...(s.socketBound ? { socketBound: true } : {}) }),
       quality: item.quality ?? 0, qualityType: item.qualityType ?? '',
+      ...((item as Item & { special?: Record<string, unknown> }).special
+        ? { special: (item as Item & { special?: Record<string, unknown> }).special } : {}),
+      ...(item.supportSockets !== undefined ? { supportSockets: item.supportSockets } : {}),
+      ...(item.corruption ? { corruption: structuredClone(item.corruption) } : {}),
+      ...(item.infusion ? { infusion: structuredClone(item.infusion) } : {}),
+      ...(item.grantedSkills ? { grantedSkills: structuredClone(item.grantedSkills) } : {}),
+      ...(item.retainedCrafts ? { retainedCrafts: structuredClone(item.retainedCrafts) } : {}),
       ...(fracturedId ? { fracturedId } : {}), ...(craftedId ? { craftedId } : {}) });
   } catch (e) {
     return { item: buildItemInstance(item, createEngine(data.catalog, base), 'reference', 0),
@@ -145,27 +160,10 @@ export function craftedSnapshot(data: ItemData, item: Item): StoredItemSnapshot 
   }
 }
 
-const rarityLabel: Record<Rarity, string> = { normal: 'Normal', magic: 'Magic', rare: 'Rare' };
+const rarityLabel: Record<Rarity, string> = { normal: 'Normal', magic: 'Magic', rare: 'Rare', unique: 'Unique' };
 export function displayModText(mod: Pick<ModRecord, 'id' | 'stats' | 'text' | 'name'>,
   values?: Readonly<Record<string, number>>): string {
-  const text = mod.text || mod.name || mod.id;
-  if (!values || !Object.keys(values).length) return text;
-  const variable = mod.stats.filter(s => s.min !== s.max);
-  const ranges = [...text.matchAll(/\((-?\d+)[–-](-?\d+)\)/g)];
-  const unresolved = () => 'Unresolved · ' + mod.id + ' · ' +
-    Object.entries(values).map(([key, n]) => key + ' = ' + n).join(' / ');
-  if (mod.stats.some(s => s.min === s.max && s.min !== values[s.id])) return unresolved();
-  if (!variable.length) return text;
-  if (ranges.length !== variable.length) return unresolved();
-  const used = new Set<string>();
-  let result = text;
-  for (const match of ranges) {
-    const matching = variable.filter(s => s.min === Number(match[1]) && s.max === Number(match[2]));
-    if (matching.length !== 1 || used.has(matching[0].id) || values[matching[0].id] === undefined) return unresolved();
-    used.add(matching[0].id);
-    result = result.replace(match[0], String(values[matching[0].id]));
-  }
-  return result;
+  return formatRolledModifierText(mod, values);
 }
 
 const rangeStats = (line: { readonly id: string; readonly min: number | null; readonly max: number | null }) => ({
@@ -174,7 +172,8 @@ const rangeStats = (line: { readonly id: string; readonly min: number | null; re
   max: line.max,
 });
 
-function normalizedModifier(mod: ModRecord, values?: Readonly<Record<string, number>>) {
+function normalizedModifier(mod: ModRecord, values: Readonly<Record<string, number>>,
+  raw: Readonly<Record<string, number>>) {
   const stats = mod.stats.map((stat) => {
     const value = values?.[stat.id];
     return value === undefined ? rangeStats(stat) : { id: stat.id, min: value, max: value };
@@ -184,7 +183,7 @@ function normalizedModifier(mod: ModRecord, values?: Readonly<Record<string, num
     name: mod.name || mod.id,
     affixType: mod.affixType,
     tier: mod.tier,
-    text: displayModText(mod, values),
+    text: formatEffectiveModifierText(mod, values, raw),
     stats,
   };
 }
@@ -197,11 +196,13 @@ export function qualityStats(item: Item) {
 }
 
 export function implicitLines(item: Item) {
-  return item.base.implicit.map((line, index) => {
-    const values = scaleQualityValues(item, { tags: line.tags ?? [] }, item.implicitRolls?.[index]?.values ?? {});
+  return itemImplicits(item).map((line, index) => {
+    const raw = item.implicitRolls?.[index]?.values;
+    const values = scaleQualityValues(item, { tags: line.tags ?? [] }, raw ?? {});
     return {
       id: line.id,
-      text: displayModText({ ...line, name: null }, values),
+      text: raw && raw.local_charm_slots === 1 ? 'Has 1 Charm Slot' : raw ? formatEffectiveModifierText({ ...line, name: null }, values, raw)
+        : displayModText({ ...line, name: null }, values),
       stats: line.stats.map(stat => {
         const value = values[stat.id];
         return value == null ? rangeStats(stat) : { id: stat.id, min: value, max: value };
@@ -211,11 +212,21 @@ export function implicitLines(item: Item) {
 }
 
 export function buildItemInstance(item: Item, engine: Engine, sessionId: string, revision: number) {
+  const transfer = item as Item & { pending?: unknown; forgemark?: unknown; supportSockets?: number; instilledNotable?: unknown; skillGemLevel?: unknown };
   const implicit = implicitLines(item);
-  const explicit = item.modifiers.map(rolled => {
+  const explicit = item.modifiers.map((rolled, index) => {
+    const provenance = rolled as typeof rolled & { instanceId?: string; origin?: string; sourceId?: string };
     const mod = definition(engine, rolled.id);
-    return { ...normalizedModifier(mod, scaleQualityValues(item, mod, rolled.values)),
-      fractured: rolled.id === item.fracturedId, crafted: rolled.id === item.craftedId };
+    const effective = item.siphon?.result?.effective[index]?.values ?? scaleQualityValues(item, mod, rolled.values);
+    const result = normalizedModifier(mod, effective, rolled.values);
+    return { ...result,
+      ...(rolled.literalValue !== undefined && rolled.origin === 'emotion' && mod.text
+        ? { text: mod.text.replace(/\(\d+-\d+\)/, String(rolled.literalValue)) } : {}),
+      ...(provenance.instanceId ? { instanceId: provenance.instanceId } : {}),
+      ...(provenance.origin ? { origin: provenance.origin } : {}),
+      ...(provenance.sourceId ? { sourceId: provenance.sourceId } : {}),
+      ...(rolled.convertedFrom ? { convertedFrom: structuredClone(rolled.convertedFrom) } : {}),
+      fractured: rolled.id === item.fracturedId, crafted: isCrafted(rolled) };
   });
   return {
     itemId: `poe2-crafted-${sessionId}-${revision}`,
@@ -231,7 +242,15 @@ export function buildItemInstance(item: Item, engine: Engine, sessionId: string,
       intelligence: item.base.requirements.intelligence ?? 0,
     },
     implicit,
+    ...(item.implicitRolls ? { rawImplicitRolls: item.implicitRolls.map(row => ({ id: row.id, values: { ...row.values } })) } : {}),
     explicit,
+    // Keep the engine rolls next to the effective display so equipped copies
+    // remain reversible even when a catalyst has scaled those values.
+    ...(item.modifiers.length ? { rawExplicitRolls: item.modifiers.map(row => ({
+      id: row.id, values: { ...row.values },
+    })) } : {}),
+    ...(item.grantedSkills ? { grantedSkills: structuredClone(item.grantedSkills) } : {}),
+    ...(item.retainedCrafts ? { retainedCrafts: structuredClone(item.retainedCrafts) } : {}),
     modifiers: [...implicit, ...explicit],
     tags: [...item.base.tags],
     level: item.itemLevel,
@@ -242,6 +261,20 @@ export function buildItemInstance(item: Item, engine: Engine, sessionId: string,
     qualityType: item.qualityType ?? '',
     icon: item.base.icon,
     sockets: item.sockets.map((socket) => socket ? { ...socket, effects: [...socket.effects] } : null),
+    ...((item as Item & { special?: Record<string, unknown> }).special
+      ? { special: { ...(item as Item & { special?: Record<string, unknown> }).special } } : {}),
+    ...(transfer.pending ? { pending: structuredClone(transfer.pending) } : {}),
+    ...(transfer.forgemark ? { forgemark: structuredClone(transfer.forgemark) } : {}),
+    ...(transfer.supportSockets !== undefined ? { supportSockets: transfer.supportSockets } : {}),
+    ...(item.corruption ? { corruption: structuredClone(item.corruption) } : {}),
+    ...(item.infusion ? { infusion: structuredClone(item.infusion) } : {}),
+    ...(item.siphon ? { siphon: structuredClone(item.siphon) } : {}),
+    ...(item.sanctification ? { sanctification: structuredClone(item.sanctification) } : {}),
+    ...(item.socketTopology ? { socketTopology: structuredClone(item.socketTopology) } : {}),
+    ...((item as Item & { perfectFlux?: unknown }).perfectFlux !== undefined
+      ? { perfectFlux: structuredClone((item as Item & { perfectFlux?: unknown }).perfectFlux) } : {}),
+    ...(transfer.instilledNotable !== undefined ? { instilledNotable: structuredClone(transfer.instilledNotable) } : {}),
+    ...(transfer.skillGemLevel !== undefined ? { skillGemLevel: transfer.skillGemLevel } : {}),
     crafted: true,
   };
 }

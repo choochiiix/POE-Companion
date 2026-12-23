@@ -1,0 +1,5939 @@
+{
+  "source": "data-sources/poe2/items/raw/mods.json",
+  "sourceRevision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+  "sourceSha256": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3",
+  "rawDomainCount": 70,
+  "supportedCount": 65,
+  "excluded": [
+    {
+      "id": "ConquerorsAmuletNewDazeOnBlind1",
+      "reason": "raw outcome text is null"
+    },
+    {
+      "id": "ConquerorsBeltMagebloodLegacy1",
+      "reason": "raw text is an unfinished Utility Flask placeholder"
+    },
+    {
+      "id": "ConquerorsGrantsSpendFrenzyChargeToTriggerBuriedBladeOnHit1",
+      "reason": "all pinned spawn weights are zero"
+    },
+    {
+      "id": "ConquerorsGrantsTriggerBoneShrapnelOnPin1",
+      "reason": "all pinned spawn weights are zero"
+    },
+    {
+      "id": "ConquerorsSceptreAlliesGainRage1",
+      "reason": "raw outcome text is null"
+    }
+  ],
+  "rows": [
+    {
+      "id": "ConquerorsAmuletBlindOnWarcry1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletBlindOnWarcry1",
+        "name": "of Blood",
+        "text": "[Warcry|Warcries] inflict [Blind]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "Blind"
+        ],
+        "tags": [
+          "conquerors_maraketh_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "warcries_inflict_blind",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "Blind"
+          ],
+          "implicit_tags": [
+            "conquerors_maraketh_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "warcries_inflict_blind",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Warcry|Warcries] inflict [Blind]",
+          "type": "BlindOnWarcry",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsAmuletBlindOnWarcry1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletBloodGroundBoost1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletBloodGroundBoost1",
+        "name": "of Blood",
+        "text": "Skills which can be boosted by [ElementalGround|Elemental Ground Surfaces] can\nalso be [BloodGroundBoost|Boosted by Blood Ground]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "BloodGround"
+        ],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "skills_boosted_by_elemental_ground_effects_can_also_be_boosted_by_blood_ground",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "BloodGround"
+          ],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "skills_boosted_by_elemental_ground_effects_can_also_be_boosted_by_blood_ground",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Skills which can be boosted by [ElementalGround|Elemental Ground Surfaces] can\nalso be [BloodGroundBoost|Boosted by Blood Ground]",
+          "type": "VorticesCanBeBoostedByBloodGround",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsAmuletBloodGroundBoost1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletGainDarknessChaosSkills1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletGainDarknessChaosSkills1",
+        "name": "of Blood",
+        "text": "Gain 1 [Darkness] on [Hit] with [Chaos] Skills",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GainDarkness"
+        ],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "gain_X_darkness_on_hit_with_chaos_skills",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GainDarkness"
+          ],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "gain_X_darkness_on_hit_with_chaos_skills",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Gain 1 [Darkness] on [Hit] with [Chaos] Skills",
+          "type": "GainDarknessOnHitWithChaosSkills",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsAmuletGainDarknessChaosSkills1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletImpurty1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh",
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletImpurty1",
+        "name": "of Blood",
+        "text": "Grants Skill: Impurity",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_maraketh_mod",
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_impurity",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_maraketh_mod",
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_impurity",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Impurity",
+          "type": "ConquerorsImpurity",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemImpurity"
+          ],
+          "id": "ConquerorsAmuletImpurty1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletOpeningStrikeLeech1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletOpeningStrikeLeech1",
+        "name": "of Blood",
+        "text": "[OpeningBlow|Opening Blows] [LifeLeech|Leech] 1% of [Physical] [Attack] Damage as Life",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "LifeLeech"
+        ],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "base_life_leech_from_physical_attack_damage_permyriad_on_opening_strike",
+            "max": 100,
+            "min": 100
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "LifeLeech"
+          ],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "base_life_leech_from_physical_attack_damage_permyriad_on_opening_strike",
+              "max": 100,
+              "min": 100
+            }
+          ],
+          "text": "[OpeningBlow|Opening Blows] [LifeLeech|Leech] 1% of [Physical] [Attack] Damage as Life",
+          "type": "OpeningStrikeLifeLeech",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsAmuletOpeningStrikeLeech1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletSigilOfPower1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletSigilOfPower1",
+        "name": "of Blood",
+        "text": "Grants Skill: Sigil of Power",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_maraketh_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_sigil_of_power",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_maraketh_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_sigil_of_power",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Sigil of Power",
+          "type": "ConquerorsSigilOfPower",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemSigilOfPower"
+          ],
+          "id": "ConquerorsAmuletSigilOfPower1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletSpellslinger1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletSpellslinger1",
+        "name": "of Blood",
+        "text": "Grants Skill: Spellslinger",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_maraketh_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_spellslinger",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_maraketh_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_spellslinger",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Spellslinger",
+          "type": "ConquerorsSpellslinger",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gem/SkillGemSpellslinger"
+          ],
+          "id": "ConquerorsAmuletSpellslinger1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletUnleash1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh",
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletUnleash1",
+        "name": "of Blood",
+        "text": "Grants Skill: Unleash",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_maraketh_mod",
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_unleash",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_maraketh_mod",
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_unleash",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Unleash",
+          "type": "ConquerorsUnleash",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/items/Gems/SkillGemStaffUnleash"
+          ],
+          "id": "ConquerorsAmuletUnleash1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsAmuletWarcrySkillLevels1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "amulet"
+      ],
+      "mod": {
+        "id": "ConquerorsAmuletWarcrySkillLevels1",
+        "name": "of Blood",
+        "text": "+(2-3) to Level of all [Warcry] Skill Gems",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "IncreaseSocketedGemLevel"
+        ],
+        "tags": [
+          "conquerors_maraketh_mod",
+          "gem"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "amulet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "warcry_skill_gem_level_+",
+            "max": 3,
+            "min": 2
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "IncreaseSocketedGemLevel"
+          ],
+          "implicit_tags": [
+            "conquerors_maraketh_mod",
+            "gem"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "amulet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "warcry_skill_gem_level_+",
+              "max": 3,
+              "min": 2
+            }
+          ],
+          "text": "+(2-3) to Level of all [Warcry] Skill Gems",
+          "type": "GlobalIncreaseWarcrySkillGemLevel",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsAmuletWarcrySkillLevels1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBeltAdditionalCharmSlot1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "belt"
+      ],
+      "mod": {
+        "id": "ConquerorsBeltAdditionalCharmSlot1",
+        "name": "of Blood",
+        "text": "+1 [Charm] Slot",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "AdditionalCharm"
+        ],
+        "tags": [
+          "charm",
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "belt",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "num_charm_slots",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "AdditionalCharm"
+          ],
+          "implicit_tags": [
+            "charm",
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "belt",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "num_charm_slots",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "+1 [Charm] Slot",
+          "type": "GlobalAdditionalCharm",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBeltAdditionalCharmSlot1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBeltGrantsTriggerBloodNovaOnUsingLifeFlask1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "belt"
+      ],
+      "mod": {
+        "id": "ConquerorsBeltGrantsTriggerBloodNovaOnUsingLifeFlask1",
+        "name": "of Blood",
+        "text": "[Trigger] Blood Nova when you use a Life Flask",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "belt",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "display_trigger_blood_nova_on_using_life_flask",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "belt",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "display_trigger_blood_nova_on_using_life_flask",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Blood Nova when you use a Life Flask",
+          "type": "GrantsTriggerBloodNovaOnUsingLifeFlask",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredBloodNovaFromLifeFlask"
+          ],
+          "id": "ConquerorsBeltGrantsTriggerBloodNovaOnUsingLifeFlask1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBeltLeftRingEffect1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "belt"
+      ],
+      "mod": {
+        "id": "ConquerorsBeltLeftRingEffect1",
+        "name": "of Blood",
+        "text": "(15-20)% increased bonuses gained from left Equipped Ring",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "RingBonuses"
+        ],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "belt",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "equipped_ring1_effect_of_bonuses_+%",
+            "max": 20,
+            "min": 15
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "RingBonuses"
+          ],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "belt",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "equipped_ring1_effect_of_bonuses_+%",
+              "max": 20,
+              "min": 15
+            }
+          ],
+          "text": "(15-20)% increased bonuses gained from left Equipped Ring",
+          "type": "IncreasedLeftRingBonuses",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBeltLeftRingEffect1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBeltPurityOfFire1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "belt"
+      ],
+      "mod": {
+        "id": "ConquerorsBeltPurityOfFire1",
+        "name": "of Blood",
+        "text": "Grants Skill: Purity of Fire",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "belt",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_purity_of_fire",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "belt",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_purity_of_fire",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Purity of Fire",
+          "type": "ConquerorsPurityOfFire",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemPurityOfFire"
+          ],
+          "id": "ConquerorsBeltPurityOfFire1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBeltPurityOfIce1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "belt"
+      ],
+      "mod": {
+        "id": "ConquerorsBeltPurityOfIce1",
+        "name": "of Blood",
+        "text": "Grants Skill: Purity of Ice",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "belt",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_purity_of_ice",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "belt",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_purity_of_ice",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Purity of Ice",
+          "type": "ConquerorsPurityOfice",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemPurityOfIce"
+          ],
+          "id": "ConquerorsBeltPurityOfIce1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBeltPurityOfLightning1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "belt"
+      ],
+      "mod": {
+        "id": "ConquerorsBeltPurityOfLightning1",
+        "name": "of Blood",
+        "text": "Grants Skill: Purity of Lightning",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "belt",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_purity_of_lightning",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "belt",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_purity_of_lightning",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Purity of Lightning",
+          "type": "ConquerorsPurityOfLightning",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemPurityOfLightning"
+          ],
+          "id": "ConquerorsBeltPurityOfLightning1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBeltRightRingEffect1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+      ],
+      "targetTags": [
+        "belt"
+      ],
+      "mod": {
+        "id": "ConquerorsBeltRightRingEffect1",
+        "name": "of Blood",
+        "text": "(15-20)% increased bonuses gained from right Equipped Ring",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "RingBonuses"
+        ],
+        "tags": [
+          "conquerors_vampire_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "belt",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "equipped_ring2_effect_of_bonuses_+%",
+            "max": 20,
+            "min": 15
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "RingBonuses"
+          ],
+          "implicit_tags": [
+            "conquerors_vampire_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "belt",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "equipped_ring2_effect_of_bonuses_+%",
+              "max": 20,
+              "min": 15
+            }
+          ],
+          "text": "(15-20)% increased bonuses gained from right Equipped Ring",
+          "type": "IncreasedRightRingBonuses",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBeltRightRingEffect1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBodyArmourAvoidArmourBreak1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "str_dex_int_armour",
+        "str_int_armour",
+        "str_dex_armour",
+        "str_armour"
+      ],
+      "mod": {
+        "id": "ConquerorsBodyArmourAvoidArmourBreak1",
+        "name": "of Blood",
+        "text": "100% reduced [ArmourBreak|Armour Break] taken",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ArmourBreakTaken"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "helmet",
+            "weight": 0
+          },
+          {
+            "tag": "gloves",
+            "weight": 0
+          },
+          {
+            "tag": "boots",
+            "weight": 0
+          },
+          {
+            "tag": "str_dex_int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "str_int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "str_dex_armour",
+            "weight": 1
+          },
+          {
+            "tag": "str_armour",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "armour_break_taken_+%",
+            "max": -100,
+            "min": -100
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ArmourBreakTaken"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "helmet",
+              "weight": 0
+            },
+            {
+              "tag": "gloves",
+              "weight": 0
+            },
+            {
+              "tag": "boots",
+              "weight": 0
+            },
+            {
+              "tag": "str_dex_int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "str_int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "str_dex_armour",
+              "weight": 1
+            },
+            {
+              "tag": "str_armour",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "armour_break_taken_+%",
+              "max": -100,
+              "min": -100
+            }
+          ],
+          "text": "100% reduced [ArmourBreak|Armour Break] taken",
+          "type": "ArmourBreakTaken",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBodyArmourAvoidArmourBreak1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBodyArmourDexAppliesToEle1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "str_dex_int_armour",
+        "dex_int_armour",
+        "str_dex_armour",
+        "dex_armour"
+      ],
+      "mod": {
+        "id": "ConquerorsBodyArmourDexAppliesToEle1",
+        "name": "of Blood",
+        "text": "(10-15)% of [Evasion|Evasion Rating] also grants [ElementalDamage|Elemental Damage] reduction",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "helmet",
+            "weight": 0
+          },
+          {
+            "tag": "gloves",
+            "weight": 0
+          },
+          {
+            "tag": "boots",
+            "weight": 0
+          },
+          {
+            "tag": "str_dex_int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "dex_int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "str_dex_armour",
+            "weight": 1
+          },
+          {
+            "tag": "dex_armour",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "elemental_damage_reduction_%_from_evasion_rating",
+            "max": 15,
+            "min": 10
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "helmet",
+              "weight": 0
+            },
+            {
+              "tag": "gloves",
+              "weight": 0
+            },
+            {
+              "tag": "boots",
+              "weight": 0
+            },
+            {
+              "tag": "str_dex_int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "dex_int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "str_dex_armour",
+              "weight": 1
+            },
+            {
+              "tag": "dex_armour",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "elemental_damage_reduction_%_from_evasion_rating",
+              "max": 15,
+              "min": 10
+            }
+          ],
+          "text": "(10-15)% of [Evasion|Evasion Rating] also grants [ElementalDamage|Elemental Damage] reduction",
+          "type": "AssassinCoinSustainablePractices",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBodyArmourDexAppliesToEle1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBodyArmourGainLifeAsEnergyShield1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "body_armour"
+      ],
+      "mod": {
+        "id": "ConquerorsBodyArmourGainLifeAsEnergyShield1",
+        "name": "of Blood",
+        "text": "[StatGain|Gain] (5-10)% of maximum Life as Extra maximum [EnergyShield|Energy Shield]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "MaximumEnergyShieldAsPercentageOfLife"
+        ],
+        "tags": [
+          "defences",
+          "conquerors_ezomyte_mod",
+          "energy_shield"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "body_armour",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "maximum_life_%_to_gain_as_maximum_energy_shield",
+            "max": 10,
+            "min": 5
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "MaximumEnergyShieldAsPercentageOfLife"
+          ],
+          "implicit_tags": [
+            "defences",
+            "conquerors_ezomyte_mod",
+            "energy_shield"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "body_armour",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "maximum_life_%_to_gain_as_maximum_energy_shield",
+              "max": 10,
+              "min": 5
+            }
+          ],
+          "text": "[StatGain|Gain] (5-10)% of maximum Life as Extra maximum [EnergyShield|Energy Shield]",
+          "type": "MaximumEnergyShieldAsPercentageOfLife",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBodyArmourGainLifeAsEnergyShield1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBodyArmourHeartOfIce1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "body_armour"
+      ],
+      "mod": {
+        "id": "ConquerorsBodyArmourHeartOfIce1",
+        "name": "of Blood",
+        "text": "Grants Skill: Heart of Ice",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "body_armour",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_heart_of_ice",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "body_armour",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_heart_of_ice",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Heart of Ice",
+          "type": "ConquerorsHeartOfIce",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gem/SkillGemHeartOfIce"
+          ],
+          "id": "ConquerorsBodyArmourHeartOfIce1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBodyArmourImmuneToCorruptedBlood1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "body_armour"
+      ],
+      "mod": {
+        "id": "ConquerorsBodyArmourImmuneToCorruptedBlood1",
+        "name": "of Blood",
+        "text": "[CorruptedBlood|Corrupted Blood] cannot be inflicted on you",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "CorruptedBlood"
+        ],
+        "tags": [
+          "bleed",
+          "conquerors_ezomyte_mod",
+          "physical",
+          "ailment"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "body_armour",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "cannot_be_inflicted_by_corrupted_blood",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "CorruptedBlood"
+          ],
+          "implicit_tags": [
+            "bleed",
+            "conquerors_ezomyte_mod",
+            "physical",
+            "ailment"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "body_armour",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "cannot_be_inflicted_by_corrupted_blood",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[CorruptedBlood|Corrupted Blood] cannot be inflicted on you",
+          "type": "CorruptedBloodImmunity",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBodyArmourImmuneToCorruptedBlood1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBodyArmourManaRecoupFromEle1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "str_dex_int_armour",
+        "dex_int_armour",
+        "str_int_armour",
+        "int_armour"
+      ],
+      "mod": {
+        "id": "ConquerorsBodyArmourManaRecoupFromEle1",
+        "name": "of Blood",
+        "text": "(15-20)% of [ElementalDamage|Elemental Damage] taken [Recoup|Recouped] as Life",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "helmet",
+            "weight": 0
+          },
+          {
+            "tag": "gloves",
+            "weight": 0
+          },
+          {
+            "tag": "boots",
+            "weight": 0
+          },
+          {
+            "tag": "str_dex_int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "dex_int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "str_int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "int_armour",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "elemental_damage_taken_%_recouped_as_life",
+            "max": 20,
+            "min": 15
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "helmet",
+              "weight": 0
+            },
+            {
+              "tag": "gloves",
+              "weight": 0
+            },
+            {
+              "tag": "boots",
+              "weight": 0
+            },
+            {
+              "tag": "str_dex_int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "dex_int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "str_int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "int_armour",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "elemental_damage_taken_%_recouped_as_life",
+              "max": 20,
+              "min": 15
+            }
+          ],
+          "text": "(15-20)% of [ElementalDamage|Elemental Damage] taken [Recoup|Recouped] as Life",
+          "type": "ElementalDamageRecoupedAsMana",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBodyArmourManaRecoupFromEle1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBodyArmourWitheringPresence1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "body_armour"
+      ],
+      "mod": {
+        "id": "ConquerorsBodyArmourWitheringPresence1",
+        "name": "of Blood",
+        "text": "Grants Skill: Withering Presence",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "body_armour",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_withering_presence",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "body_armour",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_withering_presence",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Withering Presence",
+          "type": "ConquerorsWitheringPresence",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gem/SkillGemWitheringPresence"
+          ],
+          "id": "ConquerorsBodyArmourWitheringPresence1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBootsDecompose1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "boots"
+      ],
+      "mod": {
+        "id": "ConquerorsBootsDecompose1",
+        "name": "of Blood",
+        "text": "Grants Skill: Decompose",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "boots",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "dummy_display_conquerors_decompose",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "boots",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "dummy_display_conquerors_decompose",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Grants Skill: Decompose",
+          "type": "ConquerorsDecompose",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemCorpsewadeCorpseCloud"
+          ],
+          "id": "ConquerorsBootsDecompose1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBootsImmuneToChill1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "boots"
+      ],
+      "mod": {
+        "id": "ConquerorsBootsImmuneToChill1",
+        "name": "of Blood",
+        "text": "Immune to Chill",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ImmuneToChill"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod",
+          "elemental",
+          "cold",
+          "ailment"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "boots",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "base_immune_to_chill",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ImmuneToChill"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod",
+            "elemental",
+            "cold",
+            "ailment"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "boots",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "base_immune_to_chill",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Immune to Chill",
+          "type": "ImmuneToChill",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBootsImmuneToChill1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBootsImmuneToFreeze1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "boots"
+      ],
+      "mod": {
+        "id": "ConquerorsBootsImmuneToFreeze1",
+        "name": "of Blood",
+        "text": "Cannot be [Frozen]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "CannotBeFrozen"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod",
+          "elemental",
+          "cold",
+          "ailment"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "boots",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "base_cannot_be_frozen",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "CannotBeFrozen"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod",
+            "elemental",
+            "cold",
+            "ailment"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "boots",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "base_cannot_be_frozen",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Cannot be [Frozen]",
+          "type": "CannotBeFrozen",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBootsImmuneToFreeze1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBowAttacksRepeat1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "bow"
+      ],
+      "mod": {
+        "id": "ConquerorsBowAttacksRepeat1",
+        "name": "of Blood",
+        "text": "[Repeat|Repeatable] [Attack|Attacks] have (15-25)% chance to [Repeat] an additional time",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "RepeatAttack"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "bow",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "repeatable_attacks_repeat_chance_%",
+            "max": 25,
+            "min": 15
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "RepeatAttack"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "bow",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "repeatable_attacks_repeat_chance_%",
+              "max": 25,
+              "min": 15
+            }
+          ],
+          "text": "[Repeat|Repeatable] [Attack|Attacks] have (15-25)% chance to [Repeat] an additional time",
+          "type": "AttackRepeatChance",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBowAttacksRepeat1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBowNaturesArchonOnOvergrow1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "bow"
+      ],
+      "mod": {
+        "id": "ConquerorsBowNaturesArchonOnOvergrow1",
+        "name": "of Blood",
+        "text": "(20-30)% chance to gain [NatureArchon|Nature's Archon] when your [Plant|Plants] Overgrow",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ChanceToGainNaturesArchon"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "bow",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "chance_%_to_gain_archon_of_nature_on_overgrowing_plant",
+            "max": 30,
+            "min": 20
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ChanceToGainNaturesArchon"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "bow",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "chance_%_to_gain_archon_of_nature_on_overgrowing_plant",
+              "max": 30,
+              "min": 20
+            }
+          ],
+          "text": "(20-30)% chance to gain [NatureArchon|Nature's Archon] when your [Plant|Plants] Overgrow",
+          "type": "ChanceToGainNaturesArchon",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBowNaturesArchonOnOvergrow1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsBowPoisonOnHit1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "bow"
+      ],
+      "mod": {
+        "id": "ConquerorsBowPoisonOnHit1",
+        "name": "of Blood",
+        "text": "Always Poison on Hit with [Attack|Attacks]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ChanceToPoisonWithAttacks"
+        ],
+        "tags": [
+          "poison",
+          "conquerors_karui_mod",
+          "chaos",
+          "attack",
+          "ailment"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "bow",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "chance_to_poison_on_hit_with_attacks_%",
+            "max": 100,
+            "min": 100
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ChanceToPoisonWithAttacks"
+          ],
+          "implicit_tags": [
+            "poison",
+            "conquerors_karui_mod",
+            "chaos",
+            "attack",
+            "ailment"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "bow",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "chance_to_poison_on_hit_with_attacks_%",
+              "max": 100,
+              "min": 100
+            }
+          ],
+          "text": "Always Poison on Hit with [Attack|Attacks]",
+          "type": "ChanceToPoisonWithAttacks",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsBowPoisonOnHit1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsCasterPhysicalSpellsInflictBleed1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "wand",
+        "staff"
+      ],
+      "mod": {
+        "id": "ConquerorsCasterPhysicalSpellsInflictBleed1",
+        "name": "of Blood",
+        "text": "[Physical] [Spell] [Hit|Hits] inflict [Bleeding]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "PhysicalSpellsInflictBleed"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "wand",
+            "weight": 1
+          },
+          {
+            "tag": "staff",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "physical_spells_inflict_bleed",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "PhysicalSpellsInflictBleed"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "wand",
+              "weight": 1
+            },
+            {
+              "tag": "staff",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "physical_spells_inflict_bleed",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Physical] [Spell] [Hit|Hits] inflict [Bleeding]",
+          "type": "PhysicalSpellsInflictBleed",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsCasterPhysicalSpellsInflictBleed1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsCrossbowLastBoltBleeds1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "crossbow"
+      ],
+      "mod": {
+        "id": "ConquerorsCrossbowLastBoltBleeds1",
+        "name": "of Blood",
+        "text": "The final bolt of [Crossbow] [Attack|Attacks] inflicts [Bleeding] on [Hit]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "CrossbowLastBoltBleeds"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "crossbow",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "crossbow_final_bolt_inflicts_bleed",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "CrossbowLastBoltBleeds"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "crossbow",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "crossbow_final_bolt_inflicts_bleed",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "The final bolt of [Crossbow] [Attack|Attacks] inflicts [Bleeding] on [Hit]",
+          "type": "CrossbowLastBoltBleeds",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsCrossbowLastBoltBleeds1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsCrossbowMergingProjectiles1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "crossbow"
+      ],
+      "mod": {
+        "id": "ConquerorsCrossbowMergingProjectiles1",
+        "name": "of Blood",
+        "text": "(15-25)% chance to double [Projectile|Projectiles] of [Merging] Skills",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "AdditionalProjectiles"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "crossbow",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "merging_skills_%_chance_to_fire_doubled_amount_of_projectiles",
+            "max": 25,
+            "min": 15
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "AdditionalProjectiles"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "crossbow",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "merging_skills_%_chance_to_fire_doubled_amount_of_projectiles",
+              "max": 25,
+              "min": 15
+            }
+          ],
+          "text": "(15-25)% chance to double [Projectile|Projectiles] of [Merging] Skills",
+          "type": "MergingDoubleProjectiles",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsCrossbowMergingProjectiles1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsDaggerAmbushingCorruptedBlood1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "dagger"
+      ],
+      "mod": {
+        "id": "ConquerorsDaggerAmbushingCorruptedBlood1",
+        "name": "of Blood",
+        "text": "[Ambushing] [Hit|Hits] inflict [CorruptedBlood|Corrupted Blood] equal to (30-50)% of Damage",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "CorruptedBloodFromAmbush"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "dagger",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt",
+            "max": 50,
+            "min": 30
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "CorruptedBloodFromAmbush"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "dagger",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt",
+              "max": 50,
+              "min": 30
+            }
+          ],
+          "text": "[Ambushing] [Hit|Hits] inflict [CorruptedBlood|Corrupted Blood] equal to (30-50)% of Damage",
+          "type": "CorruptedBloodFromAmbushGlobal",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsDaggerAmbushingCorruptedBlood1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsDaggerEngulfInDarknessChaosSkills1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "dagger"
+      ],
+      "mod": {
+        "id": "ConquerorsDaggerEngulfInDarknessChaosSkills1",
+        "name": "of Blood",
+        "text": "[Trigger] Engulf In Darkness on [Hit] with [Chaos] Skills",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GainDarkness"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "dagger",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "trigger_engulfed_in_darkness_on_hit_with_chaos_skills",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GainDarkness"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "dagger",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "trigger_engulfed_in_darkness_on_hit_with_chaos_skills",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Engulf In Darkness on [Hit] with [Chaos] Skills",
+          "type": "EngulfInDarknessOnHitWithChaosSkills",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gem/SkillGemEngulfInDarknessFromHitWithChaosSkills"
+          ],
+          "id": "ConquerorsDaggerEngulfInDarknessChaosSkills1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGlovesApplyHauntedOnBlind1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "gloves"
+      ],
+      "mod": {
+        "id": "ConquerorsGlovesApplyHauntedOnBlind1",
+        "name": "of Blood",
+        "text": "Inflict [Haunted] for 6 seconds on [Blind|Blinding] an enemy",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ApplyHauntedOnBlind"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "gloves",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "apply_haunted_for_x_ms_on_blind",
+            "max": 6000,
+            "min": 6000
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ApplyHauntedOnBlind"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "gloves",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "apply_haunted_for_x_ms_on_blind",
+              "max": 6000,
+              "min": 6000
+            }
+          ],
+          "text": "Inflict [Haunted] for 6 seconds on [Blind|Blinding] an enemy",
+          "type": "ApplyHauntedOnBlind",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsGlovesApplyHauntedOnBlind1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGlovesBlindEffect1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "gloves"
+      ],
+      "mod": {
+        "id": "ConquerorsGlovesBlindEffect1",
+        "name": "of Blood",
+        "text": "(40-50)% increased [Blind] Effect",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "BlindEffect"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "gloves",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "blind_effect_+%",
+            "max": 50,
+            "min": 40
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "BlindEffect"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "gloves",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "blind_effect_+%",
+              "max": 50,
+              "min": 40
+            }
+          ],
+          "text": "(40-50)% increased [Blind] Effect",
+          "type": "BlindEffect",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsGlovesBlindEffect1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGlovesCriticalCullingStrike1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "gloves"
+      ],
+      "mod": {
+        "id": "ConquerorsGlovesCriticalCullingStrike1",
+        "name": "of Blood",
+        "text": "[Critical|Critical] Strikes have [CullingStrike|Culling Strike]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "CullingStrikeOnCriticalHit"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "gloves",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "crits_have_culling_strike",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "CullingStrikeOnCriticalHit"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "gloves",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "crits_have_culling_strike",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Critical|Critical] Strikes have [CullingStrike|Culling Strike]",
+          "type": "CullingStrikeOnCriticalHit",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsGlovesCriticalCullingStrike1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGlovesPinConsumption1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "gloves"
+      ],
+      "mod": {
+        "id": "ConquerorsGlovesPinConsumption1",
+        "name": "of Blood",
+        "text": "[Pinned] you inflict on [Rarity|Rare] or [Rarity|Unique] targets can be [Consume|Consumed] +1 time before being removed",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "PinBuildup"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "gloves",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "pinned_consumptions_+_vs_rare_or_unique_enemies",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "PinBuildup"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "gloves",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "pinned_consumptions_+_vs_rare_or_unique_enemies",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Pinned] you inflict on [Rarity|Rare] or [Rarity|Unique] targets can be [Consume|Consumed] +1 time before being removed",
+          "type": "PinConsumptionVsRareAndUnique",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsGlovesPinConsumption1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsSpendEnduranceChargeToTriggerCraterOnSlamLanding1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "mace",
+        "talisman"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsSpendEnduranceChargeToTriggerCraterOnSlamLanding1",
+        "name": "of Blood",
+        "text": "Spend an [Charges|Endurance Charge] if able when you [Slam] to [Trigger] Crater",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "mace",
+            "weight": 1
+          },
+          {
+            "tag": "talisman",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "spend_endurance_charge_to_trigger_crater_on_slam_landing",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "mace",
+              "weight": 1
+            },
+            {
+              "tag": "talisman",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "spend_endurance_charge_to_trigger_crater_on_slam_landing",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Spend an [Charges|Endurance Charge] if able when you [Slam] to [Trigger] Crater",
+          "type": "GrantsSpendEnduranceChargeToTriggerCraterOnSlamLanding",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredCraterFromEnduranceCharge"
+          ],
+          "id": "ConquerorsGrantsSpendEnduranceChargeToTriggerCraterOnSlamLanding1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsSpendPowerChargeToTriggerMoonbeamOnHit1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "warstaff",
+        "spear",
+        "talisman"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsSpendPowerChargeToTriggerMoonbeamOnHit1",
+        "name": "of Blood",
+        "text": "Spend a [Charges|Power Charge] if able when you [Hit] an enemy to [Trigger] Moonbeams",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "warstaff",
+            "weight": 1
+          },
+          {
+            "tag": "spear",
+            "weight": 1
+          },
+          {
+            "tag": "talisman",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "spend_power_charge_to_trigger_moonbeam_on_hit",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "warstaff",
+              "weight": 1
+            },
+            {
+              "tag": "spear",
+              "weight": 1
+            },
+            {
+              "tag": "talisman",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "spend_power_charge_to_trigger_moonbeam_on_hit",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Spend a [Charges|Power Charge] if able when you [Hit] an enemy to [Trigger] Moonbeams",
+          "type": "GrantsSpendPowerChargeToTriggerMoonbeamOnHit",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredMoonbeamFromPowerCharge"
+          ],
+          "id": "ConquerorsGrantsSpendPowerChargeToTriggerMoonbeamOnHit1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsTriggerAcceleratedGrowthOnDrench1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "staff",
+        "wand"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsTriggerAcceleratedGrowthOnDrench1",
+        "name": "of Blood",
+        "text": "[Trigger] Accelerated Growth when you [Drenched|Drench] an enemy",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "staff",
+            "weight": 1
+          },
+          {
+            "tag": "wand",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "display_trigger_accelerated_growth_on_drench",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "staff",
+              "weight": 1
+            },
+            {
+              "tag": "wand",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "display_trigger_accelerated_growth_on_drench",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Accelerated Growth when you [Drenched|Drench] an enemy",
+          "type": "GrantsTriggerAcceleratedGrowthOnDrench",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredAcceleratedGrowthOnDrench"
+          ],
+          "id": "ConquerorsGrantsTriggerAcceleratedGrowthOnDrench1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsTriggerElementalDischargeOnConsumeIgnite1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "wand",
+        "staff"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsTriggerElementalDischargeOnConsumeIgnite1",
+        "name": "of Blood",
+        "text": "[Trigger] Elemental Discharge when you [Consume] [Ignite]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "wand",
+            "weight": 1
+          },
+          {
+            "tag": "staff",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "trigger_elemental_discharge_on_consume_ignite",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "wand",
+              "weight": 1
+            },
+            {
+              "tag": "staff",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "trigger_elemental_discharge_on_consume_ignite",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Elemental Discharge when you [Consume] [Ignite]",
+          "type": "GrantsTriggerElementalDischargeOnConsumeIgnite",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredElementalDischargeOnConsumeIgnite"
+          ],
+          "id": "ConquerorsGrantsTriggerElementalDischargeOnConsumeIgnite1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsTriggerFleshChunksOnKill1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "sword",
+        "talisman"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsTriggerFleshChunksOnKill1",
+        "name": "of Blood",
+        "text": "[Trigger] Flesh Chunks on kill",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "sword",
+            "weight": 1
+          },
+          {
+            "tag": "talisman",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "display_trigger_flesh_chunks_on_kill",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "sword",
+              "weight": 1
+            },
+            {
+              "tag": "talisman",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "display_trigger_flesh_chunks_on_kill",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Flesh Chunks on kill",
+          "type": "GrantsTriggerFleshChunksOnKill",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredFleshChunksOnKill"
+          ],
+          "id": "ConquerorsGrantsTriggerFleshChunksOnKill1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsTriggerIceFragmentsOnHitVsFrozenEnemy1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "spear",
+        "crossbow",
+        "warstaff"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsTriggerIceFragmentsOnHitVsFrozenEnemy1",
+        "name": "of Blood",
+        "text": "[Trigger] Ice Fragments when you [Hit] a [Frozen] enemy",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "spear",
+            "weight": 1
+          },
+          {
+            "tag": "crossbow",
+            "weight": 1
+          },
+          {
+            "tag": "warstaff",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "display_trigger_ice_fragments_on_hit_vs_frozen_enemy",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "spear",
+              "weight": 1
+            },
+            {
+              "tag": "crossbow",
+              "weight": 1
+            },
+            {
+              "tag": "warstaff",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "display_trigger_ice_fragments_on_hit_vs_frozen_enemy",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Ice Fragments when you [Hit] a [Frozen] enemy",
+          "type": "GrantsTriggerIceFragmentsOnHitVsFrozenEnemy",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredIceFragmentsOnHit"
+          ],
+          "id": "ConquerorsGrantsTriggerIceFragmentsOnHitVsFrozenEnemy1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsTriggerImpalingBladeOnHeavyStun1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "dagger",
+        "sword"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsTriggerImpalingBladeOnHeavyStun1",
+        "name": "of Blood",
+        "text": "[Trigger] Impaling Blade when you [HeavyStun|Heavy Stun] an enemy",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "dagger",
+            "weight": 1
+          },
+          {
+            "tag": "sword",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "display_trigger_impaling_blade_on_heavy_stun",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "dagger",
+              "weight": 1
+            },
+            {
+              "tag": "sword",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "display_trigger_impaling_blade_on_heavy_stun",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Impaling Blade when you [HeavyStun|Heavy Stun] an enemy",
+          "type": "GrantsTriggerImpalingBladeOnHeavyStun",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredImpalingBladeOnStun"
+          ],
+          "id": "ConquerorsGrantsTriggerImpalingBladeOnHeavyStun1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsTriggerSkitteringStoneOnSlam1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "mace",
+        "talisman",
+        "warstaff"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsTriggerSkitteringStoneOnSlam1",
+        "name": "of Blood",
+        "text": "[Trigger] Skittering Stone on [Slam]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "mace",
+            "weight": 1
+          },
+          {
+            "tag": "talisman",
+            "weight": 1
+          },
+          {
+            "tag": "warstaff",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "display_trigger_skittering_stone_on_slam",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "mace",
+              "weight": 1
+            },
+            {
+              "tag": "talisman",
+              "weight": 1
+            },
+            {
+              "tag": "warstaff",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "display_trigger_skittering_stone_on_slam",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Skittering Stone on [Slam]",
+          "type": "GrantsTriggerSkitteringStoneOnSlam",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredSkitteringStoneOnSlam"
+          ],
+          "id": "ConquerorsGrantsTriggerSkitteringStoneOnSlam1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsGrantsTriggerToxicPustuleOnPoison1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "dagger",
+        "bow"
+      ],
+      "mod": {
+        "id": "ConquerorsGrantsTriggerToxicPustuleOnPoison1",
+        "name": "of Blood",
+        "text": "[Trigger] Toxic Pustule when you [Poison] an enemy",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GrantedSkill"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "dagger",
+            "weight": 1
+          },
+          {
+            "tag": "bow",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "display_trigger_toxic_pustule_on_poison",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GrantedSkill"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "dagger",
+              "weight": 1
+            },
+            {
+              "tag": "bow",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "display_trigger_toxic_pustule_on_poison",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Trigger] Toxic Pustule when you [Poison] an enemy",
+          "type": "GrantsTriggerToxicPustuleOnPoison",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredToxicPustuleOnPoison"
+          ],
+          "id": "ConquerorsGrantsTriggerToxicPustuleOnPoison1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsHelmetGainGloryOnWarcry1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "helmet"
+      ],
+      "mod": {
+        "id": "ConquerorsHelmetGainGloryOnWarcry1",
+        "name": "of Blood",
+        "text": "Skills generate (3-5) [Glory] when you [Warcry]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "GloryOnWarcry"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "helmet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "glory_skills_generate_X_glory_when_you_warcry",
+            "max": 5,
+            "min": 3
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "GloryOnWarcry"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "helmet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "glory_skills_generate_X_glory_when_you_warcry",
+              "max": 5,
+              "min": 3
+            }
+          ],
+          "text": "Skills generate (3-5) [Glory] when you [Warcry]",
+          "type": "GloryOnWarcry",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsHelmetGainGloryOnWarcry1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsHelmetReducedCurseDuration1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "helmet"
+      ],
+      "mod": {
+        "id": "ConquerorsHelmetReducedCurseDuration1",
+        "name": "of Blood",
+        "text": "[Curse] Skills have (-30-50)% increased Skill Effect Duration",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "CurseDuration"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod",
+          "caster",
+          "curse"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "helmet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "curse_skill_effect_duration_+%",
+            "max": 50,
+            "min": -30
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "CurseDuration"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod",
+            "caster",
+            "curse"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "helmet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "curse_skill_effect_duration_+%",
+              "max": 50,
+              "min": -30
+            }
+          ],
+          "text": "[Curse] Skills have (-30-50)% increased Skill Effect Duration",
+          "type": "CurseDuration",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsHelmetReducedCurseDuration1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsHelmetVampireShrines1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+      ],
+      "targetTags": [
+        "helmet"
+      ],
+      "mod": {
+        "id": "ConquerorsHelmetVampireShrines1",
+        "name": "of Blood",
+        "text": "[Shrine] [Buff|Buffs] you gain become [Shrine|Vampiric Shrine] [Buff|Buffs]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ShrinesBecomeVampireShrines"
+        ],
+        "tags": [
+          "conquerors_ezomyte_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "helmet",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "shrine_buffs_on_self_are_replaced_with_vampiric_shrine_buffs",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ShrinesBecomeVampireShrines"
+          ],
+          "implicit_tags": [
+            "conquerors_ezomyte_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "helmet",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "shrine_buffs_on_self_are_replaced_with_vampiric_shrine_buffs",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Shrine] [Buff|Buffs] you gain become [Shrine|Vampiric Shrine] [Buff|Buffs]",
+          "type": "ShrinesBecomeVampireShrines",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsHelmetVampireShrines1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsMaceSlamsInflictImpales1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "mace"
+      ],
+      "mod": {
+        "id": "ConquerorsMaceSlamsInflictImpales1",
+        "name": "of Blood",
+        "text": "[Impales] (1-2) times on [Hit] with [Slam|Slam] Skills",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "SlamsInflictImpales"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "mace",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "local_slams_inflict_X_impales",
+            "max": 2,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "SlamsInflictImpales"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "mace",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "local_slams_inflict_X_impales",
+              "max": 2,
+              "min": 1
+            }
+          ],
+          "text": "[Impales] (1-2) times on [Hit] with [Slam|Slam] Skills",
+          "type": "LocalSlamsInflictImpales",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsMaceSlamsInflictImpales1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsMarakethRingBreakArmourOnStun1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "ring"
+      ],
+      "mod": {
+        "id": "ConquerorsMarakethRingBreakArmourOnStun1",
+        "name": "of Blood",
+        "text": "[ArmourBreak|Break] (10-25)% of [Armour] on [HeavyStun|Heavy Stunning] an Enemy",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ArmourBreak"
+        ],
+        "tags": [
+          "conquerors_maraketh_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "ring",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "armour_break_%_of_armour_on_heavy_stunning",
+            "max": 25,
+            "min": 10
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ArmourBreak"
+          ],
+          "implicit_tags": [
+            "conquerors_maraketh_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "ring",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "armour_break_%_of_armour_on_heavy_stunning",
+              "max": 25,
+              "min": 10
+            }
+          ],
+          "text": "[ArmourBreak|Break] (10-25)% of [Armour] on [HeavyStun|Heavy Stunning] an Enemy",
+          "type": "ArmourBreakOnStun",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsMarakethRingBreakArmourOnStun1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsMarakethRingEnemyStormElementalResistance1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "ring"
+      ],
+      "mod": {
+        "id": "ConquerorsMarakethRingEnemyStormElementalResistance1",
+        "name": "of Blood",
+        "text": "Enemies in your [Storm|Storms] have -(25-15)% to all [ElementalDamage|Elemental] [Resistances]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "EnemyElementalResistanceInStorms"
+        ],
+        "tags": [
+          "conquerors_maraketh_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "ring",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "enemies_in_your_storms_have_resist_all_elements_%",
+            "max": -15,
+            "min": -25
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "EnemyElementalResistanceInStorms"
+          ],
+          "implicit_tags": [
+            "conquerors_maraketh_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "ring",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "enemies_in_your_storms_have_resist_all_elements_%",
+              "max": -15,
+              "min": -25
+            }
+          ],
+          "text": "Enemies in your [Storm|Storms] have -(25-15)% to all [ElementalDamage|Elemental] [Resistances]",
+          "type": "EnemyElementalResistanceInStorms",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsMarakethRingEnemyStormElementalResistance1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsMarakethRingReservationEfficiency1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "ring"
+      ],
+      "mod": {
+        "id": "ConquerorsMarakethRingReservationEfficiency1",
+        "name": "of Blood",
+        "text": "(5-10)% increased [Reservation] [Efficiency] of Skills",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ReducedManaReservationsCost"
+        ],
+        "tags": [
+          "conquerors_maraketh_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "ring",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "base_reservation_efficiency_+%",
+            "max": 10,
+            "min": 5
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ReducedManaReservationsCost"
+          ],
+          "implicit_tags": [
+            "conquerors_maraketh_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "ring",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "base_reservation_efficiency_+%",
+              "max": 10,
+              "min": 5
+            }
+          ],
+          "text": "(5-10)% increased [Reservation] [Efficiency] of Skills",
+          "type": "ReservationEfficiency",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsMarakethRingReservationEfficiency1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsMarakethRingSkillSpeedInStorm1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "ring"
+      ],
+      "mod": {
+        "id": "ConquerorsMarakethRingSkillSpeedInStorm1",
+        "name": "of Blood",
+        "text": "(10-12)% increased [SkillSpeed|Skill Speed] while in [Storm|Storm Skills] you use yourself",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "IncreasedSkillSpeed"
+        ],
+        "tags": [
+          "conquerors_maraketh_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "ring",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "skill_speed_+%_while_in_storm_skills_you_use_yourself",
+            "max": 12,
+            "min": 10
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "IncreasedSkillSpeed"
+          ],
+          "implicit_tags": [
+            "conquerors_maraketh_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "ring",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "skill_speed_+%_while_in_storm_skills_you_use_yourself",
+              "max": 12,
+              "min": 10
+            }
+          ],
+          "text": "(10-12)% increased [SkillSpeed|Skill Speed] while in [Storm|Storm Skills] you use yourself",
+          "type": "SkillSpeedWhileInYourStorms",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsMarakethRingSkillSpeedInStorm1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsMarakethRingWindSkillLevel1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+      ],
+      "targetTags": [
+        "ring"
+      ],
+      "mod": {
+        "id": "ConquerorsMarakethRingWindSkillLevel1",
+        "name": "of Blood",
+        "text": "+1 to Level of all [Wind] Skill Gems",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "IncreaseSocketedGemLevel"
+        ],
+        "tags": [
+          "conquerors_maraketh_mod",
+          "gem"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "ring",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "wind_skill_gem_level_+",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "IncreaseSocketedGemLevel"
+          ],
+          "implicit_tags": [
+            "conquerors_maraketh_mod",
+            "gem"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "ring",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "wind_skill_gem_level_+",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "+1 to Level of all [Wind] Skill Gems",
+          "type": "GlobalIncreaseWindSkillGemLevel",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsMarakethRingWindSkillLevel1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsMeleeStrikesSplash1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "mace",
+        "talisman",
+        "sword",
+        "spear",
+        "warstaff"
+      ],
+      "mod": {
+        "id": "ConquerorsMeleeStrikesSplash1",
+        "name": "of Blood",
+        "text": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "MeleeSplash"
+        ],
+        "tags": [
+          "conquerors_karui_mod",
+          "attack"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "mace",
+            "weight": 1
+          },
+          {
+            "tag": "talisman",
+            "weight": 1
+          },
+          {
+            "tag": "sword",
+            "weight": 1
+          },
+          {
+            "tag": "spear",
+            "weight": 1
+          },
+          {
+            "tag": "warstaff",
+            "weight": 1
+          },
+          {
+            "tag": "dagger",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "melee_splash",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "MeleeSplash"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod",
+            "attack"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "mace",
+              "weight": 1
+            },
+            {
+              "tag": "talisman",
+              "weight": 1
+            },
+            {
+              "tag": "sword",
+              "weight": 1
+            },
+            {
+              "tag": "spear",
+              "weight": 1
+            },
+            {
+              "tag": "warstaff",
+              "weight": 1
+            },
+            {
+              "tag": "dagger",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "melee_splash",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Strike|Strikes] deal [MeleeSplash|Splash Damage]",
+          "type": "MeleeSplash",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsMeleeStrikesSplash1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsQuarterstaffDazeOnHitChance1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "warstaff"
+      ],
+      "mod": {
+        "id": "ConquerorsQuarterstaffDazeOnHitChance1",
+        "name": "of Blood",
+        "text": "(10-20)% chance to [Daze] on [Hit]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "DazeBuildup"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "warstaff",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "base_chance_to_daze_%",
+            "max": 20,
+            "min": 10
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "DazeBuildup"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "warstaff",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "base_chance_to_daze_%",
+              "max": 20,
+              "min": 10
+            }
+          ],
+          "text": "(10-20)% chance to [Daze] on [Hit]",
+          "type": "DazeBuildup",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsQuarterstaffDazeOnHitChance1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsQuarterstaffFreezeConsumption1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "warstaff",
+        "trap"
+      ],
+      "mod": {
+        "id": "ConquerorsQuarterstaffFreezeConsumption1",
+        "name": "of Blood",
+        "text": "[Freeze] you inflict can be [Consume|Consumed] +1 times before being removed",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "AdditionalFreezeConsumption"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "warstaff",
+            "weight": 1
+          },
+          {
+            "tag": "trap",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "freeze_consumptions_+",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "AdditionalFreezeConsumption"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "warstaff",
+              "weight": 1
+            },
+            {
+              "tag": "trap",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "freeze_consumptions_+",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "[Freeze] you inflict can be [Consume|Consumed] +1 times before being removed",
+          "type": "AdditionalFreezeConsumption",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsQuarterstaffFreezeConsumption1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsSceptrePuppetMasterEffect1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "scepter"
+      ],
+      "mod": {
+        "id": "ConquerorsSceptrePuppetMasterEffect1",
+        "name": "of Blood",
+        "text": "(20-30)% increased Effect of [PuppetMaster|Puppet Master]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "PuppeteerEffect"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "scepter",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "puppet_master_effect_+%",
+            "max": 30,
+            "min": 20
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "PuppeteerEffect"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "scepter",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "puppet_master_effect_+%",
+              "max": 30,
+              "min": 20
+            }
+          ],
+          "text": "(20-30)% increased Effect of [PuppetMaster|Puppet Master]",
+          "type": "PuppeteerEffect",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsSceptrePuppetMasterEffect1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsSpearCorruptedBlood1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "spear"
+      ],
+      "mod": {
+        "id": "ConquerorsSpearCorruptedBlood1",
+        "name": "of Blood",
+        "text": "Inflicts [CorruptedBlood|Corrupted Blood] equal to (25-35)% of [Physical] [Hit] Damage",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "PhysicalDamageInflictsCorruptedBlood"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "spear",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "local_inflict_%_of_physical_damage_as_corrupted_blood_on_hit",
+            "max": 35,
+            "min": 25
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "PhysicalDamageInflictsCorruptedBlood"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "spear",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "local_inflict_%_of_physical_damage_as_corrupted_blood_on_hit",
+              "max": 35,
+              "min": 25
+            }
+          ],
+          "text": "Inflicts [CorruptedBlood|Corrupted Blood] equal to (25-35)% of [Physical] [Hit] Damage",
+          "type": "LocalPhysicalDamageInflictsCorruptedBlood",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsSpearCorruptedBlood1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsSwordVampiricSandDisks1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "sword"
+      ],
+      "mod": {
+        "id": "ConquerorsSwordVampiricSandDisks1",
+        "name": "of Blood",
+        "text": "Your Sand Disks are [VampiricSandDisks|Vampiric]\n[Trigger] Blood Pool when your Sand Disks expire",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "VampiricSandDisks"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "one_hand_weapon",
+            "weight": 0
+          },
+          {
+            "tag": "sword",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "sand_disks_are_vampiric",
+            "max": 1,
+            "min": 1
+          },
+          {
+            "id": "sand_disk_trigger_blood_ground_on_end",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "VampiricSandDisks"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "one_hand_weapon",
+              "weight": 0
+            },
+            {
+              "tag": "sword",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "sand_disks_are_vampiric",
+              "max": 1,
+              "min": 1
+            },
+            {
+              "id": "sand_disk_trigger_blood_ground_on_end",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Your Sand Disks are [VampiricSandDisks|Vampiric]\n[Trigger] Blood Pool when your Sand Disks expire",
+          "type": "VampiricSandDisks",
+          "gold_value": null,
+          "grants_skill_gems": [
+            "Metadata/Items/Gems/SkillGemTriggeredSandDiskBloodGround"
+          ],
+          "id": "ConquerorsSwordVampiricSandDisks1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsTalismanAllFormsLunarBlessing1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "talisman"
+      ],
+      "mod": {
+        "id": "ConquerorsTalismanAllFormsLunarBlessing1",
+        "name": "of Blood",
+        "text": "Lunar Blessing remains active in [Bear] and [Wyvern] Forms",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "TalismanAllFormsLunarBlessing"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "talisman",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "lunar_blessing_is_allowed_in_wyvern_and_bear_form",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "TalismanAllFormsLunarBlessing"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "talisman",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "lunar_blessing_is_allowed_in_wyvern_and_bear_form",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Lunar Blessing remains active in [Bear] and [Wyvern] Forms",
+          "type": "TalismanAllFormsLunarBlessing",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsTalismanAllFormsLunarBlessing1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsTalismanAllFormsWalkingCalamity1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "talisman"
+      ],
+      "mod": {
+        "id": "ConquerorsTalismanAllFormsWalkingCalamity1",
+        "name": "of Blood",
+        "text": "Walking Calamity remains active in [Werewolf] and [Wyvern] Forms",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "TalismanAllFormsWalkingCalamity"
+        ],
+        "tags": [
+          "conquerors_karui_mod"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "talisman",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "walking_calamity_is_allowed_in_wolf_and_wyvern_form",
+            "max": 1,
+            "min": 1
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "TalismanAllFormsWalkingCalamity"
+          ],
+          "implicit_tags": [
+            "conquerors_karui_mod"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "talisman",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "walking_calamity_is_allowed_in_wolf_and_wyvern_form",
+              "max": 1,
+              "min": 1
+            }
+          ],
+          "text": "Walking Calamity remains active in [Werewolf] and [Wyvern] Forms",
+          "type": "TalismanAllFormsWalkingCalamity",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsTalismanAllFormsWalkingCalamity1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    },
+    {
+      "id": "ConquerorsTrapExtractAdditionalImpale1",
+      "currencyIds": [
+        "Metadata/Items/Currency/ConquerorsReforgeKarui"
+      ],
+      "targetTags": [
+        "trap"
+      ],
+      "mod": {
+        "id": "ConquerorsTrapExtractAdditionalImpale1",
+        "name": "of Blood",
+        "text": "(25-40)% [Surpassing] chance to extract an additional [Impale]",
+        "domain": "conquerors",
+        "affixType": "suffix",
+        "groups": [
+          "ImpaleSurpassingChanceExtraction"
+        ],
+        "tags": [
+          "physical_damage",
+          "conquerors_karui_mod",
+          "damage",
+          "physical"
+        ],
+        "requiredLevel": 65,
+        "spawnWeights": [
+          {
+            "tag": "trap",
+            "weight": 1
+          },
+          {
+            "tag": "default",
+            "weight": 0
+          }
+        ],
+        "levelRange": {
+          "min": 65,
+          "max": null
+        },
+        "tier": null,
+        "stats": [
+          {
+            "id": "surpassing_chance_%_to_extract_up_to_an_additional_impale_stack",
+            "max": 40,
+            "min": 25
+          }
+        ],
+        "sourceRecord": {
+          "adds_tags": [],
+          "domain": "conquerors",
+          "generation_type": "suffix",
+          "generation_weights": [],
+          "grants_effects": [],
+          "groups": [
+            "ImpaleSurpassingChanceExtraction"
+          ],
+          "implicit_tags": [
+            "physical_damage",
+            "conquerors_karui_mod",
+            "damage",
+            "physical"
+          ],
+          "is_essence_only": null,
+          "name": "of Blood",
+          "required_level": 65,
+          "spawn_weights": [
+            {
+              "tag": "trap",
+              "weight": 1
+            },
+            {
+              "tag": "default",
+              "weight": 0
+            }
+          ],
+          "stats": [
+            {
+              "id": "surpassing_chance_%_to_extract_up_to_an_additional_impale_stack",
+              "max": 40,
+              "min": 25
+            }
+          ],
+          "text": "(25-40)% [Surpassing] chance to extract an additional [Impale]",
+          "type": "ImpaleSurpassingChanceExtraction",
+          "gold_value": null,
+          "grants_skill_gems": [],
+          "id": "ConquerorsTrapExtractAdditionalImpale1",
+          "identityKind": "pinned-mod-id",
+          "mechanic": "bloodforged"
+        }
+      }
+    }
+  ]
+}

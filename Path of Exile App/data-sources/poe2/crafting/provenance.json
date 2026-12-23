@@ -18,6 +18,10 @@
       "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
     },
     {
+      "path": "../items/runeforging-recipes.json",
+      "sha256": "873fd033efa830cbddc38445f9f311df81fe7c166921048e1d2bf6b6209beaf7"
+    },
+    {
       "path": "raw/currency/37a593b56800e825a06ec757.webp",
       "sha256": "37a593b56800e825a06ec7579186f9222f4de5a3e93cc4291c4c7e34bdcca0b1"
     },
@@ -96,6 +100,22 @@
     {
       "path": "raw/currency/f50e2147e863b66bf1488dc9.webp",
       "sha256": "f50e2147e863b66bf1488dc9b39a3090006374dfbb412640c12ff5dce878ef92"
+    },
+    {
+      "path": "raw/currency/a6add420e4460462199fd12b.webp",
+      "sha256": "a6add420e4460462199fd12bd6ae83b465616506239efac56c52acf783cf2b7b"
+    },
+    {
+      "path": "raw/currency/aee56367d87785edc08680f9.webp",
+      "sha256": "aee56367d87785edc08680f977c8d4f3e9bab53a9f3df9b8a7fb3e40a6d8d857"
+    },
+    {
+      "path": "raw/currency/ab5e5c27335d1f8333c7ab04.webp",
+      "sha256": "ab5e5c27335d1f8333c7ab044de7f71172c7e913dee42f02ce93aa1f205be297"
+    },
+    {
+      "path": "raw/currency/e69584aaa3ed96235f93825b.webp",
+      "sha256": "e69584aaa3ed96235f93825bfb3ade45a4bd46f4ba462052f0d7657a29ca472f"
     },
     {
       "path": "raw/currency/98c39fcd83c93323e2835fe7.webp",
@@ -300,6 +320,66 @@
     {
       "path": "raw/currency/e93cc8c9fb9e4c59d153186b.webp",
       "sha256": "e93cc8c9fb9e4c59d153186bc8a13e2b532d3825dd7823740def0eecb73a7fbe"
+    },
+    {
+      "path": "raw/currency/c7b2e5c3c84605e0f2bf836f.webp",
+      "sha256": "c7b2e5c3c84605e0f2bf836f34f9d083df5a1b66bbc64bf850e95c7ad529173a"
+    },
+    {
+      "path": "raw/currency/0b7e9502aec6aee38b649746.webp",
+      "sha256": "0b7e9502aec6aee38b649746d04cb3f077b470a6d212c6d11df90591f1f6d1d1"
+    },
+    {
+      "path": "raw/currency/48f5f0ca27aa468c7712ae9b.webp",
+      "sha256": "48f5f0ca27aa468c7712ae9b41604a40068ddf3cb54211a8af99c9b193d8b5c4"
+    },
+    {
+      "path": "raw/currency/0cb2077b2d93088f0ffd1b4b.webp",
+      "sha256": "0cb2077b2d93088f0ffd1b4bd543d53e996ddcf5adb4ecffd22987a7c597e59d"
+    },
+    {
+      "path": "raw/currency/319c843d0e435ace4636f057.webp",
+      "sha256": "319c843d0e435ace4636f057b00185a7954601a770c5ba0f64d90de3478b441f"
+    },
+    {
+      "path": "raw/currency/720885f92f5ad8b37c75e097.webp",
+      "sha256": "720885f92f5ad8b37c75e09746e5945b2acdc4e809ad327a28214dea9969f874"
+    },
+    {
+      "path": "raw/currency/0d2f93014a0c8d1050973a12.webp",
+      "sha256": "0d2f93014a0c8d1050973a12cefa2da61c6f2e9f816cb933bae1f2252b1b5c66"
+    },
+    {
+      "path": "raw/currency/5def5e6e4f92f5baf431f77d.webp",
+      "sha256": "5def5e6e4f92f5baf431f77d481cd1f84eff2e4fa80fe5532fcc00693f771a21"
+    },
+    {
+      "path": "raw/currency/878195c49bb41a5a40db0bab.webp",
+      "sha256": "878195c49bb41a5a40db0bab7e1fb01dee7ecee06b77f2a35d2a26fe67b71323"
+    },
+    {
+      "path": "raw/currency/d556dc8b745eea761cb9f7b3.webp",
+      "sha256": "d556dc8b745eea761cb9f7b3be79327b0cecf098c792ba259c2210f256e85c74"
+    },
+    {
+      "path": "raw/currency/6689083c2745529f396e20f3.webp",
+      "sha256": "6689083c2745529f396e20f3597754ee44470484ebf5b6fa49012d0d80c2d777"
+    },
+    {
+      "path": "raw/currency/9449154fcdcbf3395adde10b.webp",
+      "sha256": "9449154fcdcbf3395adde10b9de4623b616274843c7ecd3c6584dbae33b43568"
+    },
+    {
+      "path": "raw/currency/9f4e1ffb57e6458c37ab5830.webp",
+      "sha256": "9f4e1ffb57e6458c37ab583067f023d474bf16b9e61f58d869215cb07fbf3ba7"
+    },
+    {
+      "path": "raw/currency/83ceba73d64f7d777b8696c1.webp",
+      "sha256": "83ceba73d64f7d777b8696c102b50f699de4ec840815e3456b0dec1e5676c2d9"
+    },
+    {
+      "path": "raw/currency/45815c54f9951266c80c12ae.webp",
+      "sha256": "45815c54f9951266c80c12ae6334ac1e230efa22e132756719b639f95c357c9a"
     },
     {
       "path": "raw/currency/850506cd53323a97a689e668.webp",
@@ -578,6 +658,14 @@
       "sha256": "3ef5025b0a6bf05b82394a1eff1f7d2d2c1a37940dbb704660e391e347624873"
     },
     {
+      "path": "raw/currency/bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "path": "raw/currency/13ebb358d1d6ee8beb6c0908.webp",
+      "sha256": "13ebb358d1d6ee8beb6c0908101becbc862b7141f7244f12e4c06416dec9237e"
+    },
+    {
       "path": "raw/currency/regal.webp",
       "sha256": "945fa914f489fc4160343f3daf913fb82123b46fcba95d847100b3a9418c75fe"
     },
@@ -602,8 +690,208 @@
       "sha256": "5e5e0baa6ed0b97b98c8415b7cc76bc352555f1223803b11fb552fb8d6080e4b"
     },
     {
+      "path": "raw/currency/501a1a13081ffd34764cee41.webp",
+      "sha256": "501a1a13081ffd34764cee4119c0997d9aca8c558b2ae1ad500d2e666631e7ad"
+    },
+    {
+      "path": "raw/currency/9e4fc56e2a29cfb5ef43a2d2.webp",
+      "sha256": "9e4fc56e2a29cfb5ef43a2d24ea4f81f2b80591f8cc16bc6704fb48f725e4669"
+    },
+    {
+      "path": "raw/currency/7decaea019d04ca00bba8294.webp",
+      "sha256": "7decaea019d04ca00bba8294694f94657f403d46c14d4880af10967dbffcc18d"
+    },
+    {
+      "path": "raw/currency/931642ab9fe78047ed24f889.webp",
+      "sha256": "931642ab9fe78047ed24f889e6dcb369c66febcfa98fc1587925c1e8d7af945a"
+    },
+    {
+      "path": "raw/currency/eca0b955b0ab71cba2d285d6.webp",
+      "sha256": "eca0b955b0ab71cba2d285d6ceb38c0da53a4ee85ec957741d2741677751d1e4"
+    },
+    {
+      "path": "raw/currency/1c8ad038f64b621cb9290784.webp",
+      "sha256": "1c8ad038f64b621cb9290784084d5bef5d01d0ea1de9690ab3912182ae40ffb1"
+    },
+    {
+      "path": "raw/currency/60c97c477e192bece9df7777.webp",
+      "sha256": "60c97c477e192bece9df777752eaeb61b3ed74389cf189295fb425862233f1fa"
+    },
+    {
+      "path": "raw/currency/36cd05a4a166a3046ff58631.webp",
+      "sha256": "36cd05a4a166a3046ff5863176b4e3d4beff1098f333ff0891fe288b2ead8335"
+    },
+    {
+      "path": "raw/currency/32fd6be56f9395b144b21042.webp",
+      "sha256": "32fd6be56f9395b144b21042fe23ba3f51906763a6ac25fd6439fd76fdef6720"
+    },
+    {
+      "path": "raw/currency/d93b150600a7efa0e5ad9535.webp",
+      "sha256": "d93b150600a7efa0e5ad95353602f21ee2e9e59234035c3e323887836505712d"
+    },
+    {
+      "path": "raw/currency/3cc3df5240bf6cca88838666.webp",
+      "sha256": "3cc3df5240bf6cca88838666cbd25a2a69053ddaa8f5abfbfcc17c8163dc3e1d"
+    },
+    {
+      "path": "raw/currency/e12771cf19f2fb7efcbcf50d.webp",
+      "sha256": "e12771cf19f2fb7efcbcf50d95df9f5820c9a609fa758d77c0bbd1dc60972bc7"
+    },
+    {
+      "path": "raw/currency/35f308836aa8fe07794e93eb.webp",
+      "sha256": "35f308836aa8fe07794e93eb9618678af8e013fa6ae58b0c4fffb8052e834136"
+    },
+    {
+      "path": "raw/currency/fa4033818947fb410bf32033.webp",
+      "sha256": "fa4033818947fb410bf3203383eb34ea777a637a71c0b79cf35eb71ffabf38e9"
+    },
+    {
+      "path": "raw/currency/ad054a4610478a1cc0c244a3.webp",
+      "sha256": "ad054a4610478a1cc0c244a3b52a5ce2b2a31bd55e6b2cc6007500c6ac673757"
+    },
+    {
+      "path": "raw/currency/71707d662bdbf89cb59327b5.webp",
+      "sha256": "71707d662bdbf89cb59327b5d3eb6d1ba1bf68ed96e7654d40544960dbc3b087"
+    },
+    {
+      "path": "raw/currency/66c0d581471f7cedd125c4c7.webp",
+      "sha256": "66c0d581471f7cedd125c4c742850b8f0b3d477e7c0b1aea434512d4a92f360c"
+    },
+    {
+      "path": "raw/currency/2b7110a7c7bf501e66b7d6cb.webp",
+      "sha256": "2b7110a7c7bf501e66b7d6cbf0bed63ce347fa06466e654d1f32913ac9441e7b"
+    },
+    {
+      "path": "raw/currency/63889222a498ce8bc2b7dd22.webp",
+      "sha256": "63889222a498ce8bc2b7dd22071df96b03d8daeafc526d4c47ddda13b6712181"
+    },
+    {
+      "path": "raw/currency/3351f09459d6dcf42586f804.webp",
+      "sha256": "3351f09459d6dcf42586f804299aaae9f37b6acadbdde4efddd41c844ecb96c6"
+    },
+    {
+      "path": "raw/currency/97366c1ce57d4c4d7e115242.webp",
+      "sha256": "97366c1ce57d4c4d7e1152426efb25d8c464daa4cf482203aa40912046cf1211"
+    },
+    {
+      "path": "raw/currency/5c57de2577021226532635e1.webp",
+      "sha256": "5c57de2577021226532635e1e26ae19e77d0fef99aba685f2b9db3158b0854e4"
+    },
+    {
+      "path": "raw/currency/eef83a01968d0d64c63e386b.webp",
+      "sha256": "eef83a01968d0d64c63e386b5a92ce12baa852d78a67bb1c0c3ad6938c3e2ae4"
+    },
+    {
+      "path": "raw/currency/ddfc144f2e22d9a1191c6d57.webp",
+      "sha256": "ddfc144f2e22d9a1191c6d57fd5814e3563935c980892ca51776990edc234ba0"
+    },
+    {
       "path": "raw/currency/77825026978e17a6eff3b74e.webp",
       "sha256": "77825026978e17a6eff3b74e4969ec799f42741a1dbf2817ca7e3309dbfcdb11"
+    },
+    {
+      "path": "raw/currency/410e5b1964a0851eb1e843a0.webp",
+      "sha256": "410e5b1964a0851eb1e843a086393ecdc2acd63b7b81fd5e3fb27024009a0535"
+    },
+    {
+      "path": "raw/currency/bd35d3d1e1c54dda54e4f16c.webp",
+      "sha256": "bd35d3d1e1c54dda54e4f16ccbfc04afea90d24e3294ad9aa745a4de00b1e567"
+    },
+    {
+      "path": "raw/currency/5897e13e803a034fdf8d2466.webp",
+      "sha256": "5897e13e803a034fdf8d24668205b23db73fafdabdea9a5e4d37b277e72834af"
+    },
+    {
+      "path": "raw/currency/00849c1f601a84539ebac103.webp",
+      "sha256": "00849c1f601a84539ebac10318f677c0c786183fe62d882d4547e1ecc0204075"
+    },
+    {
+      "path": "raw/currency/08fe321262d1a69afe153bef.webp",
+      "sha256": "08fe321262d1a69afe153bef0227abb48f128a2ac2476382192b18af54d71190"
+    },
+    {
+      "path": "raw/currency/783957d4632647b39d7b3d92.webp",
+      "sha256": "783957d4632647b39d7b3d92dfeade4d531fc9ab819d726776d3d984fc46c906"
+    },
+    {
+      "path": "raw/currency/2064184e479081a1a5512067.webp",
+      "sha256": "2064184e479081a1a5512067f2378cadeebcd46a15aea6f0d5e2cc57aa7de787"
+    },
+    {
+      "path": "raw/currency/704f2de486f55c7b3eea72f9.webp",
+      "sha256": "704f2de486f55c7b3eea72f9e67368b0e0587facdb3d14830ecb8a99db5dbe9e"
+    },
+    {
+      "path": "raw/currency/15b11d57fb470f5e4ee7f9eb.webp",
+      "sha256": "15b11d57fb470f5e4ee7f9eb24e4ab7a2d0199f36184d36135dace7a10084be0"
+    },
+    {
+      "path": "raw/currency/da40eaa9b85093b2b7412c9a.webp",
+      "sha256": "da40eaa9b85093b2b7412c9ac6bf2ed86156b629b81ab9a4a99be58d490ebf7e"
+    },
+    {
+      "path": "raw/currency/b00b73837b79ef0b6ff7d1bb.webp",
+      "sha256": "b00b73837b79ef0b6ff7d1bbfa9d24a9ba8a66f56f865300552f5b1f9b7a5462"
+    },
+    {
+      "path": "raw/currency/f7ee9af892c32ba5719d92f4.webp",
+      "sha256": "f7ee9af892c32ba5719d92f4b8ae9168252be8db82f2e0bff6a005b939e5fbce"
+    },
+    {
+      "path": "raw/currency/50046280333f3c690bb086c4.webp",
+      "sha256": "50046280333f3c690bb086c4fe8af99af08536b99a3bd36224dde813d4460a61"
+    },
+    {
+      "path": "raw/currency/663bd8bb04ce3cf7ede79b0e.webp",
+      "sha256": "663bd8bb04ce3cf7ede79b0e477806a6752ab8e3f830391ac3b4f84dc2fa2943"
+    },
+    {
+      "path": "raw/currency/c783e06c971f6d66d7364f76.webp",
+      "sha256": "c783e06c971f6d66d7364f76b7a25465fbff4283b8abcfaad172014e48ffa57e"
+    },
+    {
+      "path": "raw/currency/faa1a8f82f192c9b8381298f.webp",
+      "sha256": "faa1a8f82f192c9b8381298f13c65251a0bcd725302ab551df94a5ea00c98a65"
+    },
+    {
+      "path": "raw/currency/5ac272ab32bb51f233cd13d1.webp",
+      "sha256": "5ac272ab32bb51f233cd13d18d815ab8607b0570fcc58a937483324863d712ab"
+    },
+    {
+      "path": "raw/currency/187f0d36bb76907d5b801f58.webp",
+      "sha256": "187f0d36bb76907d5b801f582adb51d81f71b8106cf73342a5614faa379a53c1"
+    },
+    {
+      "path": "raw/currency/be9575980248d1509aba2624.webp",
+      "sha256": "be9575980248d1509aba26247c7a79c2aecde3694131e3b2ad3edfeccabc606c"
+    },
+    {
+      "path": "raw/currency/d16c2fcb88060ff6743b5130.webp",
+      "sha256": "d16c2fcb88060ff6743b513051485cc7cc67b0e78f9f2c9d07ee5b93b4f5bbf5"
+    },
+    {
+      "path": "raw/currency/3a7371a6b8bb7386bf1c0b83.webp",
+      "sha256": "3a7371a6b8bb7386bf1c0b833a763737afcb1dc69cf39cd4c71e4271b84b72c0"
+    },
+    {
+      "path": "raw/currency/2c4b158cc1a446efc55bd9e3.webp",
+      "sha256": "2c4b158cc1a446efc55bd9e3f5ff0c342ec6a1d4d9eea12915f03bee0d38ce70"
+    },
+    {
+      "path": "raw/currency/003e0891bb13eceba2402979.webp",
+      "sha256": "003e0891bb13eceba240297929e9ee94f3db82b84f85db514a85bb5dd63f8680"
+    },
+    {
+      "path": "raw/currency/bf59e708441a4f18a1f8e0aa.webp",
+      "sha256": "bf59e708441a4f18a1f8e0aae3e52baaaa151e1f031212762539155b591ddbb2"
+    },
+    {
+      "path": "raw/currency/ae7242c11611b190f4194b80.webp",
+      "sha256": "ae7242c11611b190f4194b80674cd19fc5b91d504a79b0984683a32740f9a231"
+    },
+    {
+      "path": "raw/currency/fbde80ec881e57d266cb5e0c.webp",
+      "sha256": "fbde80ec881e57d266cb5e0c8ff38e2ba4e0746008d3707af66fe62e737de113"
     },
     {
       "path": "raw/currency/3b4174f0f50de860f051857a.webp",
@@ -772,6 +1060,10 @@
     "renderer/public/poe2/crafting/currency/7f9284b9dba9eb0a35d2273b.webp",
     "renderer/public/poe2/crafting/currency/b79444752cb37c3c878fdcc9.webp",
     "renderer/public/poe2/crafting/currency/f50e2147e863b66bf1488dc9.webp",
+    "renderer/public/poe2/crafting/currency/a6add420e4460462199fd12b.webp",
+    "renderer/public/poe2/crafting/currency/aee56367d87785edc08680f9.webp",
+    "renderer/public/poe2/crafting/currency/ab5e5c27335d1f8333c7ab04.webp",
+    "renderer/public/poe2/crafting/currency/e69584aaa3ed96235f93825b.webp",
     "renderer/public/poe2/crafting/currency/98c39fcd83c93323e2835fe7.webp",
     "renderer/public/poe2/crafting/currency/348edd923a971c3979dc4e43.webp",
     "renderer/public/poe2/crafting/currency/7912c40184cb56ecbd899065.webp",
@@ -823,6 +1115,21 @@
     "renderer/public/poe2/crafting/currency/52d91b65b45b14de25d1b45c.webp",
     "renderer/public/poe2/crafting/currency/85fe3bf355b7efc608fa126a.webp",
     "renderer/public/poe2/crafting/currency/e93cc8c9fb9e4c59d153186b.webp",
+    "renderer/public/poe2/crafting/currency/c7b2e5c3c84605e0f2bf836f.webp",
+    "renderer/public/poe2/crafting/currency/0b7e9502aec6aee38b649746.webp",
+    "renderer/public/poe2/crafting/currency/48f5f0ca27aa468c7712ae9b.webp",
+    "renderer/public/poe2/crafting/currency/0cb2077b2d93088f0ffd1b4b.webp",
+    "renderer/public/poe2/crafting/currency/319c843d0e435ace4636f057.webp",
+    "renderer/public/poe2/crafting/currency/720885f92f5ad8b37c75e097.webp",
+    "renderer/public/poe2/crafting/currency/0d2f93014a0c8d1050973a12.webp",
+    "renderer/public/poe2/crafting/currency/5def5e6e4f92f5baf431f77d.webp",
+    "renderer/public/poe2/crafting/currency/878195c49bb41a5a40db0bab.webp",
+    "renderer/public/poe2/crafting/currency/d556dc8b745eea761cb9f7b3.webp",
+    "renderer/public/poe2/crafting/currency/6689083c2745529f396e20f3.webp",
+    "renderer/public/poe2/crafting/currency/9449154fcdcbf3395adde10b.webp",
+    "renderer/public/poe2/crafting/currency/9f4e1ffb57e6458c37ab5830.webp",
+    "renderer/public/poe2/crafting/currency/83ceba73d64f7d777b8696c1.webp",
+    "renderer/public/poe2/crafting/currency/45815c54f9951266c80c12ae.webp",
     "renderer/public/poe2/crafting/currency/850506cd53323a97a689e668.webp",
     "renderer/public/poe2/crafting/currency/a0d5d705d51be377556ed480.webp",
     "renderer/public/poe2/crafting/currency/02c59d5a97182ff82ea3bdfb.webp",
@@ -892,13 +1199,65 @@
     "renderer/public/poe2/crafting/currency/annulment.webp",
     "renderer/public/poe2/crafting/currency/chaos.webp",
     "renderer/public/poe2/crafting/currency/3ef5025b0a6bf05b82394a1e.webp",
+    "renderer/public/poe2/crafting/currency/bdfecdabdeb2c24efaa969a1.webp",
+    "renderer/public/poe2/crafting/currency/13ebb358d1d6ee8beb6c0908.webp",
     "renderer/public/poe2/crafting/currency/regal.webp",
     "renderer/public/poe2/crafting/currency/945fa914f489fc4160343f3d.webp",
     "renderer/public/poe2/crafting/currency/54f71e029bfd27a8a9917453.webp",
     "renderer/public/poe2/crafting/currency/transmutation.webp",
     "renderer/public/poe2/crafting/currency/e9b716ee6179935f5a0e76a1.webp",
     "renderer/public/poe2/crafting/currency/alchemy.webp",
+    "renderer/public/poe2/crafting/currency/501a1a13081ffd34764cee41.webp",
+    "renderer/public/poe2/crafting/currency/9e4fc56e2a29cfb5ef43a2d2.webp",
+    "renderer/public/poe2/crafting/currency/7decaea019d04ca00bba8294.webp",
+    "renderer/public/poe2/crafting/currency/931642ab9fe78047ed24f889.webp",
+    "renderer/public/poe2/crafting/currency/eca0b955b0ab71cba2d285d6.webp",
+    "renderer/public/poe2/crafting/currency/1c8ad038f64b621cb9290784.webp",
+    "renderer/public/poe2/crafting/currency/60c97c477e192bece9df7777.webp",
+    "renderer/public/poe2/crafting/currency/36cd05a4a166a3046ff58631.webp",
+    "renderer/public/poe2/crafting/currency/32fd6be56f9395b144b21042.webp",
+    "renderer/public/poe2/crafting/currency/d93b150600a7efa0e5ad9535.webp",
+    "renderer/public/poe2/crafting/currency/3cc3df5240bf6cca88838666.webp",
+    "renderer/public/poe2/crafting/currency/e12771cf19f2fb7efcbcf50d.webp",
+    "renderer/public/poe2/crafting/currency/35f308836aa8fe07794e93eb.webp",
+    "renderer/public/poe2/crafting/currency/fa4033818947fb410bf32033.webp",
+    "renderer/public/poe2/crafting/currency/ad054a4610478a1cc0c244a3.webp",
+    "renderer/public/poe2/crafting/currency/71707d662bdbf89cb59327b5.webp",
+    "renderer/public/poe2/crafting/currency/66c0d581471f7cedd125c4c7.webp",
+    "renderer/public/poe2/crafting/currency/2b7110a7c7bf501e66b7d6cb.webp",
+    "renderer/public/poe2/crafting/currency/63889222a498ce8bc2b7dd22.webp",
+    "renderer/public/poe2/crafting/currency/3351f09459d6dcf42586f804.webp",
+    "renderer/public/poe2/crafting/currency/97366c1ce57d4c4d7e115242.webp",
+    "renderer/public/poe2/crafting/currency/5c57de2577021226532635e1.webp",
+    "renderer/public/poe2/crafting/currency/eef83a01968d0d64c63e386b.webp",
+    "renderer/public/poe2/crafting/currency/ddfc144f2e22d9a1191c6d57.webp",
     "renderer/public/poe2/crafting/currency/77825026978e17a6eff3b74e.webp",
+    "renderer/public/poe2/crafting/currency/410e5b1964a0851eb1e843a0.webp",
+    "renderer/public/poe2/crafting/currency/bd35d3d1e1c54dda54e4f16c.webp",
+    "renderer/public/poe2/crafting/currency/5897e13e803a034fdf8d2466.webp",
+    "renderer/public/poe2/crafting/currency/00849c1f601a84539ebac103.webp",
+    "renderer/public/poe2/crafting/currency/08fe321262d1a69afe153bef.webp",
+    "renderer/public/poe2/crafting/currency/783957d4632647b39d7b3d92.webp",
+    "renderer/public/poe2/crafting/currency/2064184e479081a1a5512067.webp",
+    "renderer/public/poe2/crafting/currency/704f2de486f55c7b3eea72f9.webp",
+    "renderer/public/poe2/crafting/currency/15b11d57fb470f5e4ee7f9eb.webp",
+    "renderer/public/poe2/crafting/currency/da40eaa9b85093b2b7412c9a.webp",
+    "renderer/public/poe2/crafting/currency/b00b73837b79ef0b6ff7d1bb.webp",
+    "renderer/public/poe2/crafting/currency/f7ee9af892c32ba5719d92f4.webp",
+    "renderer/public/poe2/crafting/currency/50046280333f3c690bb086c4.webp",
+    "renderer/public/poe2/crafting/currency/663bd8bb04ce3cf7ede79b0e.webp",
+    "renderer/public/poe2/crafting/currency/c783e06c971f6d66d7364f76.webp",
+    "renderer/public/poe2/crafting/currency/faa1a8f82f192c9b8381298f.webp",
+    "renderer/public/poe2/crafting/currency/5ac272ab32bb51f233cd13d1.webp",
+    "renderer/public/poe2/crafting/currency/187f0d36bb76907d5b801f58.webp",
+    "renderer/public/poe2/crafting/currency/be9575980248d1509aba2624.webp",
+    "renderer/public/poe2/crafting/currency/d16c2fcb88060ff6743b5130.webp",
+    "renderer/public/poe2/crafting/currency/3a7371a6b8bb7386bf1c0b83.webp",
+    "renderer/public/poe2/crafting/currency/2c4b158cc1a446efc55bd9e3.webp",
+    "renderer/public/poe2/crafting/currency/003e0891bb13eceba2402979.webp",
+    "renderer/public/poe2/crafting/currency/bf59e708441a4f18a1f8e0aa.webp",
+    "renderer/public/poe2/crafting/currency/ae7242c11611b190f4194b80.webp",
+    "renderer/public/poe2/crafting/currency/fbde80ec881e57d266cb5e0c.webp",
     "renderer/public/poe2/crafting/currency/3b4174f0f50de860f051857a.webp",
     "renderer/public/poe2/crafting/currency/ad08648fe2759e2dfe147e98.webp",
     "renderer/public/poe2/crafting/currency/e89cf364a32b4391cf3a7fc6.webp",
@@ -937,12 +1296,150 @@
     "renderer/public/poe2/crafting/currency/955a3663e74b2e63bb03f654.webp"
   ],
   "normalization": [
-    "Select released records in explicit PoE2 crafting families from the pinned base_items.json; the raw release flag also includes legacy and internal records.",
+    "Select released records from explicit verified PoE2 crafting families in the pinned base_items.json; do not treat the raw release flag as proof of active gameplay.",
     "Resolve visual_identity.dds_file to the matching archive WebP, copy its bytes unchanged, and deduplicate identical art.",
-    "For the two Necrotic Catalyst variants absent from the archive, use hash-pinned PoE2DB images matched by metadata ID and art path.",
-    "Preserve semantic filenames for existing currency icons. Strip source markup from descriptions."
+    "For the two Necrotic Catalyst variants absent from the archive, use hash-pinned PoE2DB images matched by metadata ID and art path; retain but do not redistribute other supplemental leads without a clear rights grant.",
+    "Preserve distinct currency metadata IDs, source names, descriptions, target-family hints, and per-asset source provenance.",
+    "Preserve semantic filenames for existing currency icons. Record unavailable original-art leads with their page, image URL, digest, and explicit missing-art status. Strip source markup from descriptions."
   ],
-  "unresolved": [],
+  "unresolved": [
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeArmour",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RefinedScarletHide.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RefinedScarletHide.webp",
+      "sourceSha256": "34482c787ab3ff4c3d5d058465cf5b97a8d12ad06e95c6dadf04d7091470c01c"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeArmourHigh",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/PerfectScarletHide.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectScarletHide.webp",
+      "sourceSha256": "8fce03c31f11c6d556e97e6ef05602a67ec268c0590385b6a4e4ec19b294e84e"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeArmourLow",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/ScarletHide.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/ScarletHide.webp",
+      "sourceSha256": "65a0734ed12e636d5ed094838523d4a0ff87bee68c03a13000df0d382c2439c2"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeArmourModTier",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonLeather.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonLeather.webp",
+      "sourceSha256": "9b6be8fbe51b8bc00baa114bc4bebb9fe8ebbe5957d3d03009ec704f9f3d0089"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeEzomyte",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/EzomyteBossBloodVial.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/EzomyteBossBloodVial.webp",
+      "sourceSha256": "b6fbcfa418101d961f8130d56caedc80b67d8c084708dc0008d10e11df89e4c7"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeJewel",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RawBloodstone.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RawBloodstone.webp",
+      "sourceSha256": "7276d9abf00af4db29160a2bbc04cd232cd445c23702805a13d55b137d1c0920"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeJewellery",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RefinedVermilionGold.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RefinedVermilionGold.webp",
+      "sourceSha256": "919ed747a2ec1c5b9470f51c844cb0079845b2434b33cdfee085591f86c83af4"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/PerfectVermilionGold.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectVermilionGold.webp",
+      "sourceSha256": "97bbd3b2004d3a352a98bed62289a3684a24da9a12348622720a7a31b134e82f"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeJewelleryLow",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/VermilionGold.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/VermilionGold.webp",
+      "sourceSha256": "86de9fbed34e6c6afa94955c3d1c853ffdb9d408fa149852c13709000a346bd5"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonSilver.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonSilver.webp",
+      "sourceSha256": "c11393e0f7236adc36f03af65df80bd7c743fd8cc511f5e97005669f0cf94a9d"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeKarui",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/KaruiBossBloodVial.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/KaruiBossBloodVial.webp",
+      "sourceSha256": "00d491c1471b4525e2b15a63dec8ab07164779b68e121fb4744a26f2c6eb8bb1"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeMaraketh",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/MarakethBossBloodVial.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/MarakethBossBloodVial.webp",
+      "sourceSha256": "8c5e9992f750f7651917c3bf1808f5339b5ac2b78c91d6a3453a374f18e445e3"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/VampireBossBloodVial1.dds",
+      "sourcePage": "https://poe2db.tw/Forgemarks",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/VampireBossBloodVial1.webp",
+      "sourceSha256": "707be9861f6ec77f66d4669ad5eeafc7a2d206c1591a6dd3759f965058649670"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeWeapon",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RefinedCrimsonIron.dds",
+      "sourcePage": "https://poe2db.tw/Sanguine_Iron",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RefinedCrimsonIron.webp",
+      "sourceSha256": "0bf4ecad2798baccc864afb3cc3a3ce1ff323c965781fe6d97e74305eaee90ef"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeWeaponHigh",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/PerfectCrimsonIron.dds",
+      "sourcePage": "https://poe2db.tw/Sovereign_Iron",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectCrimsonIron.webp",
+      "sourceSha256": "713e94d9958f88de0fd23a419258f18ff5fb6b0f496409abd6b35dd068f2735c"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeWeaponLow",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonIron.dds",
+      "sourcePage": "https://poe2db.tw/Crimson_Iron",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonIron.webp",
+      "sourceSha256": "51a8359bbcfd7129b9927b5e882914a70c964be1a2e1a1230ae0f1884cf4a815"
+    },
+    {
+      "id": "Metadata/Items/Currency/ConquerorsReforgeWeaponModTier",
+      "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+      "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonCopper.dds",
+      "sourcePage": "https://poe2db.tw/Crimson_Copper",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonCopper.webp",
+      "sourceSha256": "6f3d48288df89167ae3e11e5b6d572b5f72e914f988efeaa4377abfb884b5223"
+    }
+  ],
   "assets": [
     {
       "id": "Metadata/Items/Currency/AbyssalBenchTicketArmour",
@@ -1097,6 +1594,34 @@
       "ddsPath": "Art/2DItems/Currency/CurrencyRerollSocketNumbers03.dds",
       "output": "f50e2147e863b66bf1488dc9.webp",
       "sha256": "f50e2147e863b66bf1488dc9b39a3090006374dfbb412640c12ff5dce878ef92"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyArcaneFluxChaos",
+      "name": "Void Flux",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ArcaneFlux.dds",
+      "output": "a6add420e4460462199fd12b.webp",
+      "sha256": "a6add420e4460462199fd12bd6ae83b465616506239efac56c52acf783cf2b7b"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyArcaneFluxCold",
+      "name": "Chilling Flux",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ArcaneFluxCold.dds",
+      "output": "aee56367d87785edc08680f9.webp",
+      "sha256": "aee56367d87785edc08680f977c8d4f3e9bab53a9f3df9b8a7fb3e40a6d8d857"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyArcaneFluxFire",
+      "name": "Blazing Flux",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ArcaneFluxFire.dds",
+      "output": "ab5e5c27335d1f8333c7ab04.webp",
+      "sha256": "ab5e5c27335d1f8333c7ab044de7f71172c7e913dee42f02ce93aa1f205be297"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyArcaneFluxLightning",
+      "name": "Crackling Flux",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ArcaneFluxLightning.dds",
+      "output": "e69584aaa3ed96235f93825b.webp",
+      "sha256": "e69584aaa3ed96235f93825bfb3ade45a4bd46f4ba462052f0d7657a29ca472f"
     },
     {
       "id": "Metadata/Items/Currency/CurrencyArmourQuality",
@@ -1454,6 +1979,111 @@
       "ddsPath": "Art/2DItems/Currency/HinekorasLock.dds",
       "output": "e93cc8c9fb9e4c59d153186b.webp",
       "sha256": "e93cc8c9fb9e4c59d153186bc8a13e2b532d3825dd7823740def0eecb73a7fbe"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionCasterWeaponQuality",
+      "name": "Vaal Arcanist's Infuser",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/VaalArcanistsEtcher.dds",
+      "output": "c7b2e5c3c84605e0f2bf836f.webp",
+      "sha256": "c7b2e5c3c84605e0f2bf836f34f9d083df5a1b66bbc64bf850e95c7ad529173a"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionCorruptTablet",
+      "name": "Ancient Infuser",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionAncientInfusion.dds",
+      "output": "0b7e9502aec6aee38b649746.webp",
+      "sha256": "0b7e9502aec6aee38b649746d04cb3f077b470a6d212c6d11df90591f1f6d1d1"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionDoubleCorrupt",
+      "name": "Architect's Orb",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionGreaterVaalOrb.dds",
+      "output": "48f5f0ca27aa468c7712ae9b.webp",
+      "sha256": "48f5f0ca27aa468c7712ae9b41604a40068ddf3cb54211a8af99c9b193d8b5c4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionDoubleCorruptGem",
+      "name": "Crystallised Corruption",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionCrystallisedCorruption.dds",
+      "output": "0cb2077b2d93088f0ffd1b4b.webp",
+      "sha256": "0cb2077b2d93088f0ffd1b4bd543d53e996ddcf5adb4ecffd22987a7c597e59d"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesCurrency",
+      "name": "Orb of Extraction",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionSocketableExtractorCurrency.dds",
+      "output": "319c843d0e435ace4636f057.webp",
+      "sha256": "319c843d0e435ace4636f057b00185a7954601a770c5ba0f64d90de3478b441f"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionJewelleryQuality",
+      "name": "Vaal Catalysing Infuser",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/VaalCatalyst.dds",
+      "output": "720885f92f5ad8b37c75e097.webp",
+      "sha256": "720885f92f5ad8b37c75e09746e5945b2acdc4e809ad327a28214dea9969f874"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionMartialWeaponQuality",
+      "name": "Vaal Blacksmith's Infuser",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/VaalBlacksmithsWhetstone.dds",
+      "output": "0d2f93014a0c8d1050973a12.webp",
+      "sha256": "0d2f93014a0c8d1050973a12cefa2da61c6f2e9f816cb933bae1f2252b1b5c66"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionModifySoulCore",
+      "name": "Core Destabiliser",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionCoreDestabliser.dds",
+      "output": "5def5e6e4f92f5baf431f77d.webp",
+      "sha256": "5def5e6e4f92f5baf431f77d481cd1f84eff2e4fa80fe5532fcc00693f771a21"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantArmour",
+      "name": "Kopec's Orb of Sacrifice",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionCorruptionOrb2.dds",
+      "output": "878195c49bb41a5a40db0bab.webp",
+      "sha256": "878195c49bb41a5a40db0bab7e1fb01dee7ecee06b77f2a35d2a26fe67b71323"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewel",
+      "name": "Yugul's Orb of Sacrifice",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionCorruptionOrb4.dds",
+      "output": "d556dc8b745eea761cb9f7b3.webp",
+      "sha256": "d556dc8b745eea761cb9f7b3be79327b0cecf098c792ba259c2210f256e85c74"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewellery",
+      "name": "Kamasa's Orb of Sacrifice",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionCorruptionOrb3.dds",
+      "output": "6689083c2745529f396e20f3.webp",
+      "sha256": "6689083c2745529f396e20f3597754ee44470484ebf5b6fa49012d0d80c2d777"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantWeapon",
+      "name": "Yaomac's Orb of Sacrifice",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionCorruptionOrb1.dds",
+      "output": "9449154fcdcbf3395adde10b.webp",
+      "sha256": "9449154fcdcbf3395adde10b9de4623b616274843c7ecd3c6584dbae33b43568"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionMutateUnique",
+      "name": "Vaal Cultivation Orb",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionHistoricVaalOrb.dds",
+      "output": "9f4e1ffb57e6458c37ab5830.webp",
+      "sha256": "9f4e1ffb57e6458c37ab583067f023d474bf16b9e61f58d869215cb07fbf3ba7"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionVaalIncubator",
+      "name": "Vaal Siphoner",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/IncursionVaalSiphoner.dds",
+      "output": "83ceba73d64f7d777b8696c1.webp",
+      "sha256": "83ceba73d64f7d777b8696c102b50f699de4ec840815e3456b0dec1e5676c2d9"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyIncursionWeaponOrArmourQualityHigh",
+      "name": "Vaal Armourer's Infuser",
+      "ddsPath": "Art/2DItems/Currency/IncursionCraftingOrbs/VaakArmourersScrap.dds",
+      "output": "45815c54f9951266c80c12ae.webp",
+      "sha256": "45815c54f9951266c80c12ae6334ac1e230efa22e132756719b639f95c357c9a"
     },
     {
       "id": "Metadata/Items/Currency/CurrencyJewelleryQualityAttack",
@@ -1950,6 +2580,153 @@
       "sha256": "3ef5025b0a6bf05b82394a1eff1f7d2d2c1a37940dbb704660e391e347624873"
     },
     {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel1",
+      "name": "Thaumaturgic Flux (Level 1)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel10",
+      "name": "Thaumaturgic Flux (Level 10)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel11",
+      "name": "Thaumaturgic Flux (Level 11)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel12",
+      "name": "Thaumaturgic Flux (Level 12)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel13",
+      "name": "Thaumaturgic Flux (Level 13)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel14",
+      "name": "Thaumaturgic Flux (Level 14)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel15",
+      "name": "Thaumaturgic Flux (Level 15)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel16",
+      "name": "Thaumaturgic Flux (Level 16)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel17",
+      "name": "Thaumaturgic Flux (Level 17)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel18",
+      "name": "Thaumaturgic Flux (Level 18)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel19",
+      "name": "Thaumaturgic Flux (Level 19)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel2",
+      "name": "Thaumaturgic Flux (Level 2)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel20",
+      "name": "Thaumaturgic Flux (Level 20)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel3",
+      "name": "Thaumaturgic Flux (Level 3)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel4",
+      "name": "Thaumaturgic Flux (Level 4)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel5",
+      "name": "Thaumaturgic Flux (Level 5)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel6",
+      "name": "Thaumaturgic Flux (Level 6)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel7",
+      "name": "Thaumaturgic Flux (Level 7)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel8",
+      "name": "Thaumaturgic Flux (Level 8)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel9",
+      "name": "Thaumaturgic Flux (Level 9)",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrency.dds",
+      "output": "bdfecdabdeb2c24efaa969a1.webp",
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyUpgradeInherentTo20",
+      "name": "Perfect Flux",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ExpeditionGemCurrencyPowerful.dds",
+      "output": "13ebb358d1d6ee8beb6c0908.webp",
+      "sha256": "13ebb358d1d6ee8beb6c0908101becbc862b7141f7244f12e4c06416dec9237e"
+    },
+    {
       "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
       "name": "Regal Orb",
       "ddsPath": "Art/2DItems/Currency/CurrencyUpgradeMagicToRare.dds",
@@ -2006,11 +2783,361 @@
       "sha256": "5e5e0baa6ed0b97b98c8415b7cc76bc352555f1223803b11fb552fb8d6080e4b"
     },
     {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy1",
+      "name": "Runic Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ScrapVerisium.dds",
+      "output": "501a1a13081ffd34764cee41.webp",
+      "sha256": "501a1a13081ffd34764cee4119c0997d9aca8c558b2ae1ad500d2e666631e7ad"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/Alloy4.dds",
+      "output": "9e4fc56e2a29cfb5ef43a2d2.webp",
+      "sha256": "9e4fc56e2a29cfb5ef43a2d24ea4f81f2b80591f8cc16bc6704fb48f725e4669"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/Alloy5.dds",
+      "output": "7decaea019d04ca00bba8294.webp",
+      "sha256": "7decaea019d04ca00bba8294694f94657f403d46c14d4880af10967dbffcc18d"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy12",
+      "name": "The Runebinder's Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/Alloy2.dds",
+      "output": "931642ab9fe78047ed24f889.webp",
+      "sha256": "931642ab9fe78047ed24f889e6dcb369c66febcfa98fc1587925c1e8d7af945a"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy13",
+      "name": "The Runefather's Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/Alloy3.dds",
+      "output": "eca0b955b0ab71cba2d285d6.webp",
+      "sha256": "eca0b955b0ab71cba2d285d6ceb38c0da53a4ee85ec957741d2741677751d1e4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy2",
+      "name": "Adaptive Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ChippedVerisium.dds",
+      "output": "1c8ad038f64b621cb9290784.webp",
+      "sha256": "1c8ad038f64b621cb9290784084d5bef5d01d0ea1de9690ab3912182ae40ffb1"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ImpureVerisium.dds",
+      "output": "60c97c477e192bece9df7777.webp",
+      "sha256": "60c97c477e192bece9df777752eaeb61b3ed74389cf189295fb425862233f1fa"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy4",
+      "name": "Expansive Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/StandardVerisium.dds",
+      "output": "36cd05a4a166a3046ff58631.webp",
+      "sha256": "36cd05a4a166a3046ff5863176b4e3d4beff1098f333ff0891fe288b2ead8335"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/PureVerisium.dds",
+      "output": "32fd6be56f9395b144b21042.webp",
+      "sha256": "32fd6be56f9395b144b21042fe23ba3f51906763a6ac25fd6439fd76fdef6720"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy6",
+      "name": "Cyclonic Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/ImbuedVerisium.dds",
+      "output": "d93b150600a7efa0e5ad9535.webp",
+      "sha256": "d93b150600a7efa0e5ad95353602f21ee2e9e59234035c3e323887836505712d"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/SovereignVerisium.dds",
+      "output": "3cc3df5240bf6cca88838666.webp",
+      "sha256": "3cc3df5240bf6cca88838666cbd25a2a69053ddaa8f5abfbfcc17c8163dc3e1d"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/CelestialVerisium.dds",
+      "output": "e12771cf19f2fb7efcbcf50d.webp",
+      "sha256": "e12771cf19f2fb7efcbcf50d95df9f5820c9a609fa758d77c0bbd1dc60972bc7"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/Alloy1.dds",
+      "output": "35f308836aa8fe07794e93eb.webp",
+      "sha256": "35f308836aa8fe07794e93eb9618678af8e013fa6ae58b0c4fffb8052e834136"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumMetal1",
+      "name": "Verisium",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/RefinedVerisium.dds",
+      "output": "fa4033818947fb410bf32033.webp",
+      "sha256": "fa4033818947fb410bf3203383eb34ea777a637a71c0b79cf35eb71ffabf38e9"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumMetal2",
+      "name": "Exceptional Verisium",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/PerfectVerisium.dds",
+      "output": "ad054a4610478a1cc0c244a3.webp",
+      "sha256": "ad054a4610478a1cc0c244a3b52a5ce2b2a31bd55e6b2cc6007500c6ac673757"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique1",
+      "name": "Medved's Crest of the Circle",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/UhtredCrest.dds",
+      "output": "71707d662bdbf89cb59327b5.webp",
+      "sha256": "71707d662bdbf89cb59327b5d3eb6d1ba1bf68ed96e7654d40544960dbc3b087"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique2",
+      "name": "Vorana's Crest of the Scythe",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/VoranaCrest.dds",
+      "output": "66c0d581471f7cedd125c4c7.webp",
+      "sha256": "66c0d581471f7cedd125c4c742850b8f0b3d477e7c0b1aea434512d4a92f360c"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique3",
+      "name": "Uhtred's Crest of the Chalice",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/MedvedCrest.dds",
+      "output": "2b7110a7c7bf501e66b7d6cb.webp",
+      "sha256": "2b7110a7c7bf501e66b7d6cbf0bed63ce347fa06466e654d1f32913ac9441e7b"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumMetalUnique4",
+      "name": "Olroth's Crest of the Sun",
+      "ddsPath": "Art/2DItems/Currency/Expedition2/OlrothCrest.dds",
+      "output": "63889222a498ce8bc2b7dd22.webp",
+      "sha256": "63889222a498ce8bc2b7dd22071df96b03d8daeafc526d4c47ddda13b6712181"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals",
+      "name": "Veridical Starlit Ore",
+      "ddsPath": "Art/2DItems/Crafting/Verisium/VerisiumOre_Starlit_1x1.dds",
+      "output": "3351f09459d6dcf42586f804.webp",
+      "sha256": "3351f09459d6dcf42586f804299aaae9f37b6acadbdde4efddd41c844ecb96c6"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather",
+      "name": "Venerable Starlit Ore",
+      "ddsPath": "Art/2DItems/Crafting/Verisium/VerisiumOre_Starlit_2x3.dds",
+      "output": "97366c1ce57d4c4d7e115242.webp",
+      "sha256": "97366c1ce57d4c4d7e1152426efb25d8c464daa4cf482203aa40912046cf1211"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit",
+      "name": "Starlit Ore",
+      "ddsPath": "Art/2DItems/Crafting/Verisium/VerisiumOre_Starlit_2x2.dds",
+      "output": "5c57de2577021226532635e1.webp",
+      "sha256": "5c57de2577021226532635e1e26ae19e77d0fef99aba685f2b9db3158b0854e4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim",
+      "name": "Warding Starlit Ore",
+      "ddsPath": "Art/2DItems/Crafting/Verisium/VerisiumOre_Starlit_2x4_Weapon.dds",
+      "output": "eef83a01968d0d64c63e386b.webp",
+      "sha256": "eef83a01968d0d64c63e386b5a92ce12baa852d78a67bb1c0c3ad6938c3e2ae4"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed",
+      "name": "Revered Starlit Ore",
+      "ddsPath": "Art/2DItems/Crafting/Verisium/VerisiumOre_Starlit_2x4_Armour.dds",
+      "output": "ddfc144f2e22d9a1191c6d57.webp",
+      "sha256": "ddfc144f2e22d9a1191c6d57fd5814e3563935c980892ca51776990edc234ba0"
+    },
+    {
       "id": "Metadata/Items/Currency/CurrencyWeaponQuality",
       "name": "Blacksmith's Whetstone",
       "ddsPath": "Art/2DItems/Currency/CurrencyWeaponQuality.dds",
       "output": "77825026978e17a6eff3b74e.webp",
       "sha256": "77825026978e17a6eff3b74e4969ec799f42741a1dbf2817ca7e3309dbfcdb11"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion1",
+      "name": "Diluted Liquid Ire",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/DilutedDistilledIre.dds",
+      "output": "410e5b1964a0851eb1e843a0.webp",
+      "sha256": "410e5b1964a0851eb1e843a086393ecdc2acd63b7b81fd5e3fb27024009a0535"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion10",
+      "name": "Concentrated Liquid Isolation",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/ConcentratedDistilledIsolation.dds",
+      "output": "bd35d3d1e1c54dda54e4f16c.webp",
+      "sha256": "bd35d3d1e1c54dda54e4f16ccbfc04afea90d24e3294ad9aa745a4de00b1e567"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion2",
+      "name": "Diluted Liquid Guilt",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/DilutedDistilledGuilt.dds",
+      "output": "5897e13e803a034fdf8d2466.webp",
+      "sha256": "5897e13e803a034fdf8d24668205b23db73fafdabdea9a5e4d37b277e72834af"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion3",
+      "name": "Diluted Liquid Greed",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/DilutedDistilledGreed.dds",
+      "output": "00849c1f601a84539ebac103.webp",
+      "sha256": "00849c1f601a84539ebac10318f677c0c786183fe62d882d4547e1ecc0204075"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion4",
+      "name": "Liquid Paranoia",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/DistilledParanoia.dds",
+      "output": "08fe321262d1a69afe153bef.webp",
+      "sha256": "08fe321262d1a69afe153bef0227abb48f128a2ac2476382192b18af54d71190"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion5",
+      "name": "Liquid Envy",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/DistilledEnvy.dds",
+      "output": "783957d4632647b39d7b3d92.webp",
+      "sha256": "783957d4632647b39d7b3d92dfeade4d531fc9ab819d726776d3d984fc46c906"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion6",
+      "name": "Liquid Disgust",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/DistilledDisgust.dds",
+      "output": "2064184e479081a1a5512067.webp",
+      "sha256": "2064184e479081a1a5512067f2378cadeebcd46a15aea6f0d5e2cc57aa7de787"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion7",
+      "name": "Liquid Despair",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/DistilledDespair.dds",
+      "output": "704f2de486f55c7b3eea72f9.webp",
+      "sha256": "704f2de486f55c7b3eea72f9e67368b0e0587facdb3d14830ecb8a99db5dbe9e"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion8",
+      "name": "Concentrated Liquid Fear",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/ConcentratedDistilledFear.dds",
+      "output": "15b11d57fb470f5e4ee7f9eb.webp",
+      "sha256": "15b11d57fb470f5e4ee7f9eb24e4ab7a2d0199f36184d36135dace7a10084be0"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotion9",
+      "name": "Concentrated Liquid Suffering",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/ConcentratedDistilledSuffering.dds",
+      "output": "da40eaa9b85093b2b7412c9a.webp",
+      "sha256": "da40eaa9b85093b2b7412c9ac6bf2ed86156b629b81ab9a4a99be58d490ebf7e"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost1",
+      "name": "Ancient Diluted Liquid Ire",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostDilutedDistilledIre.dds",
+      "output": "b00b73837b79ef0b6ff7d1bb.webp",
+      "sha256": "b00b73837b79ef0b6ff7d1bbfa9d24a9ba8a66f56f865300552f5b1f9b7a5462"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost10",
+      "name": "Ancient Concentrated Liquid Isolation",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostConcentratedDistilledIsolation.dds",
+      "output": "f7ee9af892c32ba5719d92f4.webp",
+      "sha256": "f7ee9af892c32ba5719d92f4b8ae9168252be8db82f2e0bff6a005b939e5fbce"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost2",
+      "name": "Ancient Diluted Liquid Guilt",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostDilutedDistilledGuilt.dds",
+      "output": "50046280333f3c690bb086c4.webp",
+      "sha256": "50046280333f3c690bb086c4fe8af99af08536b99a3bd36224dde813d4460a61"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost3",
+      "name": "Ancient Diluted Liquid Greed",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostDilutedDistilledGreed.dds",
+      "output": "663bd8bb04ce3cf7ede79b0e.webp",
+      "sha256": "663bd8bb04ce3cf7ede79b0e477806a6752ab8e3f830391ac3b4f84dc2fa2943"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost4",
+      "name": "Ancient Liquid Paranoia",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostDistilledParanoia.dds",
+      "output": "c783e06c971f6d66d7364f76.webp",
+      "sha256": "c783e06c971f6d66d7364f76b7a25465fbff4283b8abcfaad172014e48ffa57e"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost5",
+      "name": "Ancient Liquid Envy",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostDistilledEnvy.dds",
+      "output": "faa1a8f82f192c9b8381298f.webp",
+      "sha256": "faa1a8f82f192c9b8381298f13c65251a0bcd725302ab551df94a5ea00c98a65"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost6",
+      "name": "Ancient Liquid Disgust",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostDistilledDisgust.dds",
+      "output": "5ac272ab32bb51f233cd13d1.webp",
+      "sha256": "5ac272ab32bb51f233cd13d18d815ab8607b0570fcc58a937483324863d712ab"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost7",
+      "name": "Ancient Liquid Despair",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostDistilledDespair.dds",
+      "output": "187f0d36bb76907d5b801f58.webp",
+      "sha256": "187f0d36bb76907d5b801f582adb51d81f71b8106cf73342a5614faa379a53c1"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost8",
+      "name": "Ancient Concentrated Liquid Fear",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostConcentratedDistilledFear.dds",
+      "output": "be9575980248d1509aba2624.webp",
+      "sha256": "be9575980248d1509aba26247c7a79c2aecde3694131e3b2ad3edfeccabc606c"
+    },
+    {
+      "id": "Metadata/Items/Currency/DistilledEmotionTimeLost9",
+      "name": "Ancient Concentrated Liquid Suffering",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelostConcentratedDistilledSuffering.dds",
+      "output": "d16c2fcb88060ff6743b5130.webp",
+      "sha256": "d16c2fcb88060ff6743b513051485cc7cc67b0e78f9f2c9d07ee5b93b4f5bbf5"
+    },
+    {
+      "id": "Metadata/Items/Currency/EndgameDistilledEmotion1",
+      "name": "Potent Liquid Melancholy",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/UniqueHumansEmotion.dds",
+      "output": "3a7371a6b8bb7386bf1c0b83.webp",
+      "sha256": "3a7371a6b8bb7386bf1c0b833a763737afcb1dc69cf39cd4c71e4271b84b72c0"
+    },
+    {
+      "id": "Metadata/Items/Currency/EndgameDistilledEmotion2",
+      "name": "Potent Liquid Ferocity",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/UniqueConstructsEmotion.dds",
+      "output": "2c4b158cc1a446efc55bd9e3.webp",
+      "sha256": "2c4b158cc1a446efc55bd9e3f5ff0c342ec6a1d4d9eea12915f03bee0d38ce70"
+    },
+    {
+      "id": "Metadata/Items/Currency/EndgameDistilledEmotion3",
+      "name": "Potent Liquid Contempt",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/UniqueBeastEmotion.dds",
+      "output": "003e0891bb13eceba2402979.webp",
+      "sha256": "003e0891bb13eceba240297929e9ee94f3db82b84f85db514a85bb5dd63f8680"
+    },
+    {
+      "id": "Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1",
+      "name": "Ancient Potent Liquid Melancholy",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelessUniqueHumansEmotion.dds",
+      "output": "bf59e708441a4f18a1f8e0aa.webp",
+      "sha256": "bf59e708441a4f18a1f8e0aae3e52baaaa151e1f031212762539155b591ddbb2"
+    },
+    {
+      "id": "Metadata/Items/Currency/EndgameDistilledEmotionTimeLost2",
+      "name": "Ancient Potent Liquid Ferocity",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimlessUniqueConstructsEmotion.dds",
+      "output": "ae7242c11611b190f4194b80.webp",
+      "sha256": "ae7242c11611b190f4194b80674cd19fc5b91d504a79b0984683a32740f9a231"
+    },
+    {
+      "id": "Metadata/Items/Currency/EndgameDistilledEmotionTimeLost3",
+      "name": "Ancient Potent Liquid Contempt",
+      "ddsPath": "Art/2DItems/Currency/DistilledEmotions/TimelessUniqueBeastEmotion.dds",
+      "output": "fbde80ec881e57d266cb5e0c.webp",
+      "sha256": "fbde80ec881e57d266cb5e0c8ff38e2ba4e0746008d3707af66fe62e737de113"
     },
     {
       "id": "Metadata/Items/Currency/OmenOnAbyssAddPrefixes",
