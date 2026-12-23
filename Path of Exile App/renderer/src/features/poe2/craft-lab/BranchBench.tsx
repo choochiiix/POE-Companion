@@ -11,6 +11,7 @@ import {
   branchCosts, liveBranchCount, MAX_BENCH_BRANCHES, MAX_BRANCH_NAME,
   MAX_CHECKPOINTS, type BranchCheckpoint,
 } from './branch-model';
+import { HistoryDiff, RouteDiff } from './branch-comparison';
 import './branch-bench.css';
 
 interface Props {
@@ -75,6 +76,7 @@ export function BranchBench({ current, sessions, library, checkpoints, checkpoin
   const [branchName, setBranchName] = useState('');
   const [leftId, setLeft] = useState('');
   const [rightId, setRight] = useState('');
+  const [compareMode, setCompareMode] = useState<'routes' | 'history'>('history');
   const checkpoint = checkpoints.find(row => row.id === checkpointId) ?? checkpoints.at(-1);
   const branches = checkpoint?.branchIds.flatMap(id => sessions.filter(s => s.id === id)) ?? [];
   const compareRows = checkpoint ? [checkpoint.baseline, ...branches] : [];
@@ -98,11 +100,16 @@ export function BranchBench({ current, sessions, library, checkpoints, checkpoin
           onChange={e => setName(e.target.value)}/></label>
         <label>Freeze at step<Input type="number" min={0} max={current.session.step} value={step} onChange={e => setStep(e.target.value)}/></label>
         <Button disabled={!canFreeze} onClick={() => {
-          onFreeze(name.trim() || 'Checkpoint ' + (checkpoints.length + 1), stepValue); setName(''); setLeft(''); setRight('');
+          onFreeze(name.trim() || 'Checkpoint ' + (checkpoints.length + 1), stepValue); setName(''); setLeft(''); setRight(''); setCompareMode('routes');
         }}><LockKeyhole/>Freeze checkpoint</Button>
       </div>
       <small>{checkpoints.length} / {MAX_CHECKPOINTS} frozen checkpoints · {activeCount} / {MAX_BENCH_BRANCHES} live bench branches. Kept for this Workshop session.</small>
     </section>
+    <div className="bb-routes" role="group" aria-label="Comparison mode">
+      <Button size="sm" variant={compareMode === 'history' ? 'secondary' : 'outline'} onClick={() => setCompareMode('history')}>Current branch history</Button>
+      <Button size="sm" disabled={!checkpoint} variant={compareMode === 'routes' ? 'secondary' : 'outline'} onClick={() => setCompareMode('routes')}>Frozen routes</Button>
+    </div>
+    {compareMode === 'history' && <HistoryDiff key={current.id} current={current} library={library} onFreezeStep={value => setStep(String(value))}/>}
     {checkpoint ? <>
       <section className="bb-freeze bb-selected">
         <label>Frozen checkpoint<SpringSelect aria-label="Frozen checkpoint" value={checkpoint.id} onChange={e => {
@@ -125,7 +132,7 @@ export function BranchBench({ current, sessions, library, checkpoints, checkpoin
           {!branches.length && <small>No routes yet. Open one to try a different crafting path.</small>}
         </div>
       </section>
-      <section className="bb-comparison">
+      {compareMode === 'routes' && <section className="bb-comparison">
         <div className="bb-compare-head"><h3>Compare outcomes</h3><small>Recorded amounts include inherited history and any route changes.</small></div>
         <div className="bb-columns">
           <label>First comparison<SpringSelect aria-label="First comparison" value={left?.id ?? ''} onChange={e => setLeft(e.target.value)}>
@@ -137,7 +144,8 @@ export function BranchBench({ current, sessions, library, checkpoints, checkpoin
           {left && <ItemColumn row={left} baseline={checkpoint} library={library} active={left.id === current.id} onResume={onResume}/>}
           {right && <ItemColumn row={right} baseline={checkpoint} library={library} active={right.id === current.id} onResume={onResume}/>}
         </div>
-      </section>
+        {left && right && <RouteDiff left={left} right={right} library={library}/>}
+      </section>}
     </> : <p className="bb-empty">Freeze a checkpoint to begin a side-by-side crafting experiment.</p>}
   </section>;
 }

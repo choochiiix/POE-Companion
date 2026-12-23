@@ -1,0 +1,25 @@
+.roll-ghost,.roll-range-lab,.roll-range-totals,.roll-range-lines{display:grid;gap:8px;min-width:0}
+.roll-ghost-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.roll-ghost-controls small{margin-right:auto;color:var(--text-secondary)}
+.roll-ghost-preview{padding:8px;display:grid;gap:6px;background:var(--raised);border:1px dashed var(--accent);border-radius:var(--control-radius)}
+.roll-ghost-preview>small{color:var(--accent);font-size:11px}
+.roll-ghost-preview>strong{font-size:12px}
+.roll-ghost-stat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;font-size:11px;overflow-wrap:anywhere}
+.roll-ghost-track{height:5px;background:var(--line);position:relative;grid-column:1/-1;margin:6px 4px;border-radius:4px}
+.roll-ghost-track i,.roll-ghost-track em{position:absolute;width:8px;height:12px;top:50%;transform:translate(-50%,-50%);border-radius:2px}
+.roll-ghost-track i{background:var(--text-secondary)}
+.roll-ghost-track em{border:2px solid var(--accent);background:var(--raised)}
+.roll-range-head{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.roll-range-head>div{display:grid;gap:3px;min-width:0}
+.roll-range-count{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-secondary)}
+.roll-range-count strong{font-size:14px;color:var(--accent)}
+.roll-range-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.roll-range-card{padding:8px;border:1px solid var(--line);border-radius:var(--control-radius);min-width:0;display:grid;gap:8px;align-content:start}
+.roll-range-card h4,.roll-range-lines h4,.roll-range-totals h4{margin:0;font-size:12px}
+.roll-range-grid{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(30px,44px));gap:4px;font-size:11px;align-items:center}
+.roll-range-grid b{text-align:right;font-variant-numeric:tabular-nums}
+.roll-range-grid b:last-child{color:var(--accent)}
+.roll-range-lines article{padding:7px;border:1px solid var(--line);border-radius:4px;display:grid;gap:5px;min-width:0}
+.roll-range-lines article>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;color:var(--text-primary);font-size:12px}
+.roll-range-lines small,.roll-range-note{color:var(--text-secondary);font-size:11px;overflow-wrap:anywhere}
+@media(max-width:520px){.roll-range-cards{grid-template-columns:minmax(0,1fr)}}

@@ -13,9 +13,13 @@ import { duplicateGroups, filterInventory, InventoryViewsStore, inventoryField }
 import { eligibleSlots, type StagedPiece } from './loadouts';
 import { maxArchiveBytes, type ItemData, type VaultEntry } from './model';
 import type { Outcome } from './store';
+import { EQUIPMENT_SLOTS } from '../character-model';
+import { useLab } from '../intelligence/lab';
+import { equippedMatches, VaultFolders } from './organization';
 import './inventory.css';
 
 let sessionViews: InventoryViewsStore | undefined;
+let sessionFolders: VaultFolders | undefined;
 
 type Props = { onCreate:()=>void; onEdit:(entry:VaultEntry)=>void;
   renderPreview:(entry:VaultEntry)=>ReactNode; data:ItemData };
@@ -46,6 +50,11 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
   const [compare,setCompare]=useState(false);
   const [request,setRequest]=useState<{token:number;entries:StagedPiece[]}>();
   const [views]=useState(()=>sessionViews??=new InventoryViewsStore());
+  const [folders]=useState(()=>sessionFolders??=new VaultFolders());
+  const [folderId,chooseFolder]=useState('');
+  const [folderName,nameFolder]=useState('');
+  const [,refreshFolders]=useState(0);
+  const lab=useLab();
   const [,refreshViews]=useState(0);
   const [viewName,renameView]=useState('');
   const [savedView,selectView]=useState('');
@@ -53,7 +62,11 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
   const [deleting,remove]=useState<VaultEntry>();
   const [preview,review]=useState<{raw:string;entries:VaultEntry[];collisions:number}>();
   const duplicates=useMemo(()=>duplicateGroups(vault.entries),[vault.entries]);
-  const entries=useMemo(()=>filterInventory(vault.entries,filters,query,sort,duplicates),[vault.entries,filters,query,sort,duplicates]);
+  const matches=useMemo(()=>equippedMatches(lab.build,vault.entries),[lab.build,vault.entries]);
+  const slots=useMemo(()=>new Map(vault.entries.map(entry=>[entry.id,eligibleSlots(entry,data).map(slot=>slot.key)])),[vault.entries,data]);
+  const folder=folders.folders.find(row=>row.id===folderId);
+  const relevant=folder?vault.entries.filter(entry=>folder.items.includes(entry.id)):vault.entries;
+  const entries=filterInventory(relevant,filters,query,sort,duplicates,matches,slots);
   const selected=selection.flatMap(id=>{const found=vault.entries.find(entry=>entry.id===id);return found?[found]:[]});
   const visibleSelected=selected.filter(entry=>entries.some(row=>row.id===entry.id)).length;
   const stageable=(items:VaultEntry[])=>vault.status!=='conflict'&&items.some(entry=>eligibleSlots(entry,data).length>0);
@@ -66,6 +79,15 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
     setRequest(old=>({token:(old?.token??0)+1,entries:items.map(entry=>({id:entry.id,updatedAt:entry.updatedAt}))}));
   }
   function setFilter(key:string,value:string) {filter(old=>({...old,[key]:value}));selectView('');}
+  function organize(include:boolean) {
+    if(!folder)return;
+    try {folders.organize(folder.id,selected.map(entry=>entry.id),vault.entries.map(entry=>entry.id),include);report(include?'Selected items pinned to folder.':'Selected items unpinned from folder.');}
+    catch(error){report(String(error));}refreshFolders(n=>n+1);
+  }
+  function createFolder() {
+    try {chooseFolder(folders.create(folderName,selected.map(entry=>entry.id)));nameFolder('');report('Pinned folder created.');}
+    catch(error){report(String(error));}refreshFolders(n=>n+1);
+  }
   function loadView(id:string) {
     const view=views.rows.find(row=>row.id===id);selectView(id);
     if(view){search(view.query);filter(view.filters);order(view.sort);}
@@ -94,8 +116,17 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
     <LoadoutStudio data={data} request={request}/>
     {notice&&<p role="status">{notice}</p>}
     <div className="item-columns"><div className="item-box">
-      <Input type="search" aria-label="Search vault" placeholder="Name, modifier, tag or notes" maxLength={512} value={query} onChange={e=>{search(e.target.value);selectView('')}}/>
+      <Input type="search" aria-label="Search vault" placeholder="Name, item ID, base ID, modifier, tag or notes" maxLength={512} value={query} onChange={e=>{search(e.target.value);selectView('')}}/>
+      <div className="vault-folder-bar">
+        <div className="vault-folder-tabs" aria-label="Pinned folders"><Button size="sm" variant={folderId?"ghost":"default"} onClick={()=>chooseFolder("")}>All gear · {vault.entries.length}</Button>
+          {folders.folders.map(row=><Button aria-pressed={folderId===row.id} key={row.id} size="sm" variant={folderId===row.id?"default":"outline"} onClick={()=>chooseFolder(row.id)}>{row.name} · {vault.entries.filter(entry=>row.items.includes(entry.id)).length}</Button>)}</div>
+        <div className="vault-view-save"><Input aria-label="Pinned folder name" maxLength={80} placeholder="New pinned folder" value={folderName} onChange={event=>nameFolder(event.target.value)}/>
+          <Button size="sm" variant="outline" disabled={!folderName.trim()||folders.folders.length>=30} onClick={createFolder}>Create{selected.length?" with "+selected.length+" selected":""}</Button></div>
+        {folders.warning&&<small role="alert">{folders.warning}</small>}
+      </div>
       <div className="item-fields">
+        <SpringSelect aria-label="Eligible equipment slot" value={filters.slot??""} onChange={e=>setFilter("slot",e.target.value)}><option value="">Any eligible slot</option>{EQUIPMENT_SLOTS.map(slot=><option key={slot.key} value={slot.key}>{slot.label}</option>)}</SpringSelect>
+        <SpringSelect aria-label="Current character equipment" value={filters.equipped??""} onChange={e=>setFilter("equipped",e.target.value)}><option value="">Any character usage</option><option value="yes">Matches this character</option><option value="no">No matching equipped evidence</option></SpringSelect>
         {['rarity','source','itemClass','status'].map(k=><SpringSelect key={k} aria-label={'Filter '+k} value={filters[k]??''} onChange={e=>setFilter(k,e.target.value)}>
           <option value="">{k==='itemClass'?'All classes':'Any '+k}</option>
           {[...new Set(vault.entries.map(e=>inventoryField(e,k)))].sort().map(v=><option key={v} value={v}>{v}</option>)}
@@ -124,18 +155,19 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
       <div className="vault-inventory-tools"><strong>{entries.length} shown / {vault.entries.length}</strong>
         <Button size="sm" variant="ghost" disabled={!entries.length} onClick={()=>selectMany(old=>[...new Set([...old,...entries.map(entry=>entry.id)])])}>Select visible</Button>
         <Button size="sm" variant="ghost" disabled={!selection.length} onClick={()=>selectMany([])}>Deselect all</Button>
-        <Button size="sm" variant="ghost" onClick={()=>{search('');filter({});selectView('')}}>Reset filters</Button>
+        <Button size="sm" variant="ghost" onClick={()=>{search('');filter({});selectView('');chooseFolder('')}}>Reset filters</Button>
       </div>
       {selected.length>0&&<div className="vault-bulk"><strong>{selected.length} selected{visibleSelected!==selected.length?' · '+(selected.length-visibleSelected)+' outside filters':''}</strong>
         <div className="vault-inventory-tools"><Button size="sm" variant="outline" disabled={selected.length<2||selected.length>4} onClick={()=>setCompare(true)}>Compare selected</Button>
-          <Button size="sm" variant="outline" disabled={!stageable(selected)} onClick={()=>stage(selected)}>Stage eligible selection</Button></div>
+          <Button size="sm" variant="outline" disabled={!stageable(selected)} onClick={()=>stage(selected)}>Stage eligible selection</Button>
+          {folder&&<><Button size="sm" variant="outline" onClick={()=>organize(true)}>Pin selected here</Button><Button size="sm" variant="ghost" disabled={!selected.some(entry=>folder.items.includes(entry.id))} onClick={()=>organize(false)}>Unpin selected</Button></>}</div>
         {(selected.length<2||selected.length>4)&&<small>Choose two to four copies to compare.</small>}
       </div>}
       {(duplicates.exact.length>0||duplicates.related.length>0)&&<details className="vault-inventory-views"><summary>Duplicate candidates · {duplicates.exact.length} identical groups · {duplicates.related.length} related groups</summary>
         <small>Matching stored evidence groups independent copies. Reference profiles retain their source limitations.</small>
         {(['exact','related'] as const).map(kind=>duplicates[kind].map((group,index)=><div className="vault-duplicate-group" key={kind+index}>
           <span><strong>{kind==='exact'?(group[0].snapshot.raw?'Identical raw rolls':'Identical reference evidence'):'Shared item identity'}</strong><small>{group.map(entry=>entry.label).join(' · ')}</small></span>
-          <Button size="sm" variant="outline" onClick={()=>{selectMany(group.map(entry=>entry.id));select(group[0].id)}}>Select {group.length}</Button>
+          <Button size="sm" variant="outline" onClick={()=>{selectMany(group.map(entry=>entry.id));select(group[0].id);if(group.length<=4)setCompare(true)}}>{group.length<=4?"Compare":"Select"} {group.length}</Button>
         </div>))}
       </details>}
       {!entries.length&&<p>{vault.entries.length?'No matches. Clear filters to see all items.':'Save a design, craft or reference to get started.'}</p>}
@@ -145,6 +177,7 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
           <input type="checkbox" aria-label={'Select '+e.label} checked={selection.includes(e.id)} onChange={event=>selectMany(old=>event.target.checked?[...old,e.id]:old.filter(id=>id!==e.id))}/>
         <Button variant="ghost" aria-pressed={entry===e} onClick={()=>select(e.id)}>
           <EquipmentSummary item={item} label={(e.favorite?'★ ':'')+e.label}>
+            {!!matches.get(e.id)?.length&&<small className="vault-equipped-mark">Equipped evidence · {matches.get(e.id)!.join(" / ")}</small>}
             {item.itemLevel!=null&&<small>Item level {String(item.itemLevel)}</small>}
             <small>{Array.isArray(item.modifiers)?item.modifiers.length:0} mods · {String(item.quality??'?')}% quality · {Array.isArray(item.sockets)?item.sockets.length:'?'} sockets</small>
             <small>{e.source} · {e.snapshot.status} · {new Date(e.updatedAt).toLocaleString()}</small>

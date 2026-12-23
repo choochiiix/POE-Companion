@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePenalty, parsePositive, runStressTest, sampledThreshold, refineBreakpoint, runBreakpointSweep, type HitPoint } from './model.ts';
+import { parsePenalty, parsePositive, runStressTest, sampledThreshold, refineBreakpoint, runBreakpointSweep, parseScenarioDamage, runDefensiveComparison, type HitPoint } from './model.ts';
 
 const point = (raw: number, taken: number | null, preview: number | null = null): HitPoint =>
   ({ raw, taken, preview, reason: '' });
@@ -59,4 +59,30 @@ test('sweep records exact user exposures and withholds provisional crossings', (
   assert.equal(hit.taken, null);
   assert.equal(hit.preview, 533);
   assert.equal(result[0].breakpoint, null);
+});
+
+test('mixed scenario inputs reject all-zero or nonfinite and over-budget raw totals', () => {
+  const empty = { physical: '', fire: '', cold: '', lightning: '', chaos: '' };
+  assert.equal(parseScenarioDamage(empty), null);
+  assert.equal(parseScenarioDamage({ ...empty, physical: '-3' }), null);
+  assert.equal(parseScenarioDamage({ ...empty, physical: 'Infinity' }), null);
+  assert.equal(parseScenarioDamage({ ...empty, physical: '1000000000', fire: '1' }), null);
+  assert.deepEqual(parseScenarioDamage({ ...empty, fire: '100', cold: '25.5' }), { fire: 100, cold: 25.5 });
+});
+
+test('defensive comparison independently measures identical mixed hits and withholds unsupported reductions', () => {
+  const data = { characters: { classes: [{
+    name: 'Warrior', ascendancies: [], baseStats: { life: 16, mana: 30, strength: 12, dexterity: 7, intelligence: 7 },
+  }] } };
+  const first = { className: 'Warrior', level: 10, calculation: { movementState: 'moving' } };
+  const second = { ...first, level: 20 };
+  const rows = runDefensiveComparison([{ id: 'a', name: 'A', build: first }, { id: 'b', name: 'B', build: second }],
+    data, { penalty: -60, movement: 'stationary' }, [{ id: 'mixed', name: 'Mixed hit', damage: { fire: 100, chaos: 50 } }], 0, undefined);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].hits?.[0].raw, 150);
+  assert.equal(rows[1].hits?.[0].raw, 150);
+  assert.equal(rows[0].hits?.[0].taken, null);
+  assert.equal(rows[0].hits?.[0].preview, 210);
+  assert.equal(rows[0].hits?.[0].byType, undefined);
+  assert.equal(first.calculation.movementState, 'moving');
 });

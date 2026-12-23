@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -18,7 +18,11 @@ import { ActiveBuildPreview, ToolPreview } from './ToolPreview';
 import { sendToCanvas } from '../canvas/send';
 import type { Kind } from '../canvas/types';
 import { sendToNotes } from '../notes/send';
-import type { NoteKind } from '../notes/types';
+import type { NoteKind, NoteLink } from '../notes/types';
+import { readLiveNotebook, subscribeNotebook } from '../notes/bridge';
+import { openNote } from '../notes/open';
+import { indexNotebook, parseNotebookQuery, recentNotebookHits, searchNotebook, type NotebookHit, type NotebookIndex } from './notebook-model';
+import { NotebookPreview } from './notebook-preview';
 
 const cardKind = (hit: Hit): Kind | undefined => {
   if (hit.kind === 'Gem') return hit.gemKind;
@@ -30,9 +34,9 @@ const referenceKind = (hit: Hit): NoteKind | undefined => cardKind(hit) ??
 const key = 'poe-companion.poe2.bookmarks.v1';
 let memory: Mark[] | undefined;
 let recentTools: Tool[] = [];
-type CommandHit = Hit & { tool?: Tool };
-type Filter = 'All' | 'Tools' | 'Builds' | 'Bookmarks' | CatalogCategory;
-const filters: Filter[] = ['All', 'Tools', 'Builds', ...categories, 'Bookmarks'];
+type CommandHit = Hit & { tool?: Tool; notebook?: NotebookHit };
+type Filter = 'All' | 'Tools' | 'Builds' | 'Notes' | 'Tasks' | 'Bookmarks' | CatalogCategory;
+const filters: Filter[] = ['All', 'Tools', 'Builds', 'Notes', 'Tasks', ...categories, 'Bookmarks'];
 
 function load() {
   try { return localStorage.getItem(key); }
@@ -40,6 +44,7 @@ function load() {
 }
 
 function toolGroup(route: string) {
+  if (route === 'notes') return 'Research and notes';
   if (route === 'canvas') return 'Ideas and canvas';
   if (route === 'studio' || route === 'character') return 'Character and builds';
   if (route === 'tree' || route === 'skills' || route === 'theorycrafting') return 'Skills and progression';
@@ -51,6 +56,7 @@ function toolGroup(route: string) {
 function toolIcon(route?: string) {
   switch (route) {
     case 'studio': return LayoutDashboard;
+    case 'notes': return NotebookPen;
     case 'canvas': return Workflow;
     case 'character': return CharacterIcon;
     case 'tree': return SkillTreeIcon;
@@ -78,6 +84,8 @@ function resultIcon(hit: CommandHit) {
   }
   if (hit.kind === 'Workspace') return toolIcon(hit.route);
   if (hit.kind === 'Build') return Archive;
+  if (hit.kind === 'Note') return NotebookPen;
+  if (hit.kind === 'Task') return ListChecks;
   if (hit.kind === 'Passive') return SkillTreeIcon;
   if (hit.kind === 'Modifier') return CircleDot;
   if (hit.kind === 'Mechanic' || hit.kind === 'Glossary') return CompendiumIcon;
@@ -122,6 +130,8 @@ function groupHits(rows: CommandHit[], group: (hit: CommandHit) => string) {
 
 export default function Palette({ close }: { close: () => void }) {
   const lab = useLab();
+  const notebook = useSyncExternalStore(subscribeNotebook, readLiveNotebook);
+  const noteCache = useRef(new Map<string, NotebookIndex>());
   const [initialRaw] = useState(load);
   const source = useRef(initialRaw);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -129,6 +139,14 @@ export default function Palette({ close }: { close: () => void }) {
   const [startRoute] = useState(() => location.hash.slice(1));
   const deferredQuery = useDeferredValue(query);
   const [filter, setFilter] = useState<Filter>('All');
+  const querySpec = useMemo(() => parseNotebookQuery(query), [query]);
+  const deferredSpec = useMemo(() => parseNotebookQuery(deferredQuery), [deferredQuery]);
+  const effectiveFilter: Filter = querySpec.scope ?? (filter === 'All' && querySpec.tags.length ? 'Notes' : filter);
+  const [catalogQuery, setCatalogQuery] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setCatalogQuery(query), 120);
+    return () => clearTimeout(timer);
+  }, [query]);
   const [selectedKey, setSelectedKey] = useState('');
   const [retry, setRetry] = useState(0);
   const [loaded, setLoaded] = useState<Partial<Record<CatalogCategory, Hit[]>>>({});
@@ -145,13 +163,13 @@ export default function Palette({ close }: { close: () => void }) {
   }, []);
 
   const demand = useMemo(() => {
-    if (filter === 'Bookmarks') return [...new Set(saved.flatMap(mark => {
+    if (effectiveFilter === 'Bookmarks') return [...new Set(saved.flatMap(mark => {
       const category = categoryForKind(mark.key.split(':')[0]);
       return category ? [category] : [];
     }))];
-    if (categories.includes(filter as CatalogCategory)) return [filter as CatalogCategory];
-    return filter === 'All' && query.trim() ? [...categories] : [];
-  }, [filter, query, saved]);
+    if (categories.includes(effectiveFilter as CatalogCategory)) return [effectiveFilter as CatalogCategory];
+    return effectiveFilter === 'All' && query.trim() && catalogQuery.trim() ? [...categories] : [];
+  }, [effectiveFilter, query, catalogQuery, saved]);
   const demandKey = demand.join('|');
 
   useEffect(() => {
@@ -178,15 +196,40 @@ export default function Palette({ close }: { close: () => void }) {
   const legacyMarket = useMemo(() => entry('Workspace', { id: 'market', name: 'Market' }, 'market', 'PoE2 market overview and item history'), []);
   const rows = useMemo(() => categories.flatMap(category => loaded[category] ?? []), [loaded]);
   const savedKeys = useMemo(() => new Set(saved.map(mark => mark.key)), [saved]);
+  const notebookScoped = effectiveFilter === 'Notes' || effectiveFilter === 'Tasks';
+  const shouldIndexNotebook = notebookScoped || effectiveFilter === 'All' && !!query.trim();
+  const buildNames = useMemo(() => new Map([...lab.entries, ...lab.checkpointEntries].map(build => [build.id, build.name])), [lab.entries, lab.checkpointEntries]);
+  const indexedNotes = useMemo(() => {
+    const ids = new Set(notebook.notes.map(note => note.id));
+    for (const id of noteCache.current.keys()) if (!ids.has(id)) noteCache.current.delete(id);
+    const notes = shouldIndexNotebook ? notebook.notes : [...notebook.notes].sort((a,b) => b.updated - a.updated).slice(0,3);
+    return indexNotebook(notes, buildNames, noteCache.current);
+  }, [notebook.notes, buildNames, shouldIndexNotebook]);
+  const notebookResults = useMemo(() => shouldIndexNotebook
+    ? searchNotebook(indexedNotes, deferredSpec, effectiveFilter === 'Tasks', notebookScoped)
+    : { notes: [], tasks: [] }, [indexedNotes, deferredSpec, shouldIndexNotebook, effectiveFilter, notebookScoped]);
+  const recentNotes = useMemo(() => recentNotebookHits(indexedNotes), [indexedNotes]);
+  const noteHits = (hits: NotebookHit[]): CommandHit[] => hits.map(hit => ({ ...hit, notebook: hit }));
 
   const groups = useMemo(() => {
-    if (filter === 'Bookmarks') {
+    if (effectiveFilter === 'Bookmarks') {
       const pool = [...tools, ...builds, legacyMarket, ...rows].filter(hit => savedKeys.has(hit.key));
       const result = deferredQuery.trim() ? search(pool, deferredQuery, 50, 200) : pool;
       return groupHits(result, hit => hit.kind);
     }
     const result: Array<{ name: string; hits: CommandHit[] }> = [];
-    if (filter === 'All' || filter === 'Tools') {
+    const addNotebook = () => {
+      if (notebookResults.notes.length) result.push({ name: 'Notebook results', hits: noteHits(notebookResults.notes) });
+      if (notebookResults.tasks.length) result.push({ name: 'Note tasks', hits: noteHits(notebookResults.tasks) });
+    };
+    if (effectiveFilter === 'Notes' || effectiveFilter === 'Tasks') {
+      addNotebook();
+      return result;
+    }
+    const exactNotebook = effectiveFilter === 'All' && query.trim() &&
+      (notebookResults.notes[0]?.rank === 0 || notebookResults.tasks[0]?.rank === 0);
+    if (exactNotebook) addNotebook();
+    if (effectiveFilter === 'All' || effectiveFilter === 'Tools') {
       const matchingTools = query.trim() ? search(tools, query, 100, 100) : tools;
       if (!query.trim()) {
         const recent = recentTools.flatMap(id => {
@@ -197,21 +240,23 @@ export default function Palette({ close }: { close: () => void }) {
         const recentKeys = new Set(recent.map(hit => hit.key));
         const contextual = matchingTools.filter(hit => hit.route === startRoute && !recentKeys.has(hit.key));
         if (contextual.length) result.push({ name: 'Current workspace', hits: contextual });
+        if (effectiveFilter === 'All' && recentNotes.length) result.push({ name: 'Recent notes', hits: noteHits(recentNotes) });
         const shown = new Set([...recent, ...contextual].map(hit => hit.key));
         result.push(...groupHits(matchingTools.filter(hit => !shown.has(hit.key)), hit => toolGroup(hit.route ?? '')));
       } else result.push(...groupHits(matchingTools, hit => toolGroup(hit.route ?? '')));
     }
-    if (filter === 'All' || filter === 'Builds') {
+    if (effectiveFilter === 'All' && query.trim() && !exactNotebook) addNotebook();
+    if (effectiveFilter === 'All' || effectiveFilter === 'Builds') {
       const matchingBuilds = query.trim() ? search(builds, query, 30, 30) : builds;
       if (matchingBuilds.length) result.push({ name: 'Your builds', hits: matchingBuilds });
     }
-    if (filter !== 'Tools' && filter !== 'Builds' && (filter !== 'All' || deferredQuery.trim())) {
-      const pool = filter === 'All' ? rows : loaded[filter as CatalogCategory] ?? [];
-      const matches = filter === 'All' ? search(pool, deferredQuery) : search(pool, deferredQuery, 32, 100);
+    if (effectiveFilter !== 'Tools' && effectiveFilter !== 'Builds' && (effectiveFilter !== 'All' || deferredQuery.trim())) {
+      const pool = effectiveFilter === 'All' ? rows : loaded[effectiveFilter as CatalogCategory] ?? [];
+      const matches = effectiveFilter === 'All' ? search(pool, deferredQuery) : search(pool, deferredQuery, 32, 100);
       result.push(...groupHits(matches, hit => hit.kind === 'Base' ? 'Item bases' : hit.kind === 'Unique' ? 'Unique items' : hit.kind + ' records'));
     }
     return result;
-  }, [filter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, legacyMarket, startRoute]);
+  }, [effectiveFilter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, legacyMarket, startRoute, notebookResults, recentNotes]);
   const hits = useMemo(() => groups.flatMap(group => group.hits), [groups]);
   const current = hits.find(hit => hit.key === selectedKey) ?? hits[0];
   const mark = saved.find(value => value.key === current?.key);
@@ -262,6 +307,7 @@ export default function Palette({ close }: { close: () => void }) {
   }
 
   function actionLabel(hit: CommandHit) {
+    if (hit.notebook) return hit.notebook.task ? 'Open task note' : 'Open note';
     if (hit.tool) return 'Open ' + hit.name;
     if (hit.kind === 'Build') return 'Select build';
     if (hit.route) return 'Open ' + hit.kind;
@@ -277,11 +323,49 @@ export default function Palette({ close }: { close: () => void }) {
   }
 
   function open(hit: CommandHit) {
-    if (hit.tool) openCommand(hit.tool);
+    if (hit.notebook) { close(); openNote(hit.notebook.note.id); }
+    else if (hit.tool) openCommand(hit.tool);
     else if (hit.kind === 'Build') { lab.select(hit.id); location.hash = 'character'; close(); }
     else if (hit.route) { close(); reveal(hit); }
     else if (hit.kind === 'Glossary' || hit.kind === 'Mechanic') openCommand('compendium');
     else if (hit.kind === 'Augment') openCommand('craft');
+  }
+
+  function chooseFilter(value: Filter) {
+    if (querySpec.scope && value !== 'Notes' && value !== 'Tasks') edit(query.replace(/^\s*(note|task)\s*:\s*/i, ''));
+    else if (querySpec.scope && value === 'Tasks') edit(query.replace(/^\s*(note|task)\s*:\s*/i, 'task: '));
+    else if (querySpec.scope && value === 'Notes') edit(query.replace(/^\s*(note|task)\s*:\s*/i, 'note: '));
+    setFilter(value);
+    setSelectedKey('');
+    searchInput.current?.focus();
+  }
+
+  function tagSearch(tag: string) {
+    edit('note: #' + tag);
+    setFilter('Notes');
+    setSelectedKey('');
+    searchInput.current?.focus();
+  }
+
+  function sourceAvailable(link: NoteLink) {
+    if (link.kind === 'note') return notebook.notes.some(note => note.id === link.sourceId);
+    if (link.kind === 'build') return lab.entries.some(build => build.id === link.sourceId);
+    return true;
+  }
+
+  function openSource(link: NoteLink) {
+    if (link.kind === 'tag') { tagSearch(link.sourceId); return; }
+    if (link.kind === 'note') { close(); openNote(link.sourceId); return; }
+    if (link.kind === 'build') {
+      if (lab.entries.some(build => build.id === link.sourceId)) open(entry('Build', { id: link.sourceId, name: link.title }));
+      return;
+    }
+    if (link.kind === 'term' || link.kind === 'mechanic') { openCommand('compendium'); return; }
+    const route = link.kind === 'skill' || link.kind === 'support' ? 'skills' : link.kind === 'unique' || link.kind === 'base' ? 'items' :
+      link.kind === 'passive' ? 'tree' : link.kind === 'currency' ? 'crafting' : undefined;
+    const kind = link.kind === 'skill' || link.kind === 'support' ? 'Gem' : link.kind === 'unique' ? 'Unique' :
+      link.kind === 'base' ? 'Base' : link.kind === 'passive' ? 'Passive' : 'Currency';
+    if (route) open(entry(kind, { id: link.sourceId, name: link.title }, route));
   }
 
   function navigateKeys(event: KeyboardEvent<HTMLInputElement>) {
@@ -312,30 +396,31 @@ export default function Palette({ close }: { close: () => void }) {
       <SearchIcon size={21} aria-hidden />
       <Input ref={searchInput} autoFocus role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="discovery-command-results"
         aria-activedescendant={currentOption} type="search" maxLength={140} aria-label="Search offline catalog"
-        placeholder="Jump to a tool, build, item or mechanic…" value={query}
+        placeholder="Jump to a tool, item, note or task…" value={query}
         onChange={event => { edit(event.target.value); setSelectedKey(''); }} onKeyDown={navigateKeys} />
       <kbd>Esc</kbd>
     </div>
 
     <div className="discovery-filters" role="group" aria-label="Search categories">
-      {filters.map(value => <Button key={value} size="sm" variant={value === filter ? 'secondary' : 'ghost'}
-        aria-pressed={value === filter} onClick={() => { setFilter(value); setSelectedKey(''); searchInput.current?.focus(); }}>
+      {filters.map(value => <Button key={value} size="sm" variant={value === effectiveFilter ? 'secondary' : 'ghost'}
+        aria-pressed={value === effectiveFilter} onClick={() => chooseFilter(value)}>
         {value === 'Bookmarks' ? <><BookMarked size={14} aria-hidden /> Bookmarks · {saved.length}</> : value}
       </Button>)}
     </div>
+    {notebookScoped && notebook.warning && <p role="status" className="discovery-notice">{notebook.warning}</p>}
     {warning && <p role="alert" className="discovery-notice">{warning}</p>}
     {visibleFailures.length > 0 && <p role="status" className="discovery-notice">Unavailable: {visibleFailures.join(', ')} <Button variant="outline" size="sm" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
 
     <div className="discovery-main">
       <section className="discovery-results-pane">
-        <header><span>{filter === 'All' && !query.trim() ? 'Jump to workspace' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + ' results'}</small></header>
+        <header><span>{effectiveFilter === 'All' && !query.trim() ? 'Jump to workspace' : notebookScoped ? 'Notebook search' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + ' results'}</small></header>
         <div role="listbox" id="discovery-command-results" aria-label="Command results" className="discovery-results">
           {groups.map(group => <div role="group" aria-label={group.name} key={group.name} className="discovery-result-group" data-context={group.name === 'Current workspace' || group.name === 'Recently opened'}>
             <h3>{group.name}</h3>
             {group.hits.map(hit => {
               const index = hits.indexOf(hit);
               return <button type="button" role="option" key={hit.key} id={'discovery-hit-' + index} className="discovery-hit"
-                data-tool={Boolean(hit.tool)} data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
+                data-tool={Boolean(hit.tool)} data-notebook={hit.notebook?.kind} data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
                 tabIndex={-1} onMouseDown={event => event.preventDefault()} onClick={() => { setSelectedKey(hit.key); searchInput.current?.focus(); }}
                 onDoubleClick={() => open(hit)}>
                 <HitArtwork hit={hit} />
@@ -345,7 +430,7 @@ export default function Palette({ close }: { close: () => void }) {
               </button>;
             })}
           </div>)}
-          {!hits.length && <p className="discovery-empty">{loading ? 'Loading the requested local references…' : filter === 'Bookmarks' ? 'No matching bookmarked records.' : 'No matching tools or records.'}</p>}
+          {!hits.length && <p className="discovery-empty">{loading ? 'Loading the requested local references…' : notebookScoped ? 'No matching notes or tasks. Try another title, text or tag.' : effectiveFilter === 'Bookmarks' ? 'No matching bookmarked records.' : 'No matching tools or records.'}</p>}
         </div>
       </section>
 
@@ -356,14 +441,14 @@ export default function Palette({ close }: { close: () => void }) {
             <div><small>{current.tool ? toolGroup(current.route ?? '') : current.kind}</small><h2>{current.name}</h2></div>
           </header>
           <div className="discovery-preview-body" aria-live="polite">
-            {current.tool ? <>
+            {current.notebook ? <NotebookPreview hit={current.notebook} onTag={tagSearch} onSource={openSource} sourceAvailable={sourceAvailable} /> : current.tool ? <>
               <p className="discovery-info discovery-tool-description">{destinations[current.tool][2]}</p>
               <ToolPreview tool={current.tool} build={lab.build} buildName={activeBuildName} onTool={openCommand} onReference={open} />
             </> : previewBuild ? <ActiveBuildPreview build={previewBuild.build} name={previewBuild.name} active={previewBuild.id === lab.id} />
               : current.equipment
                 ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
                 : <p className="discovery-info">{current.info || 'Source record does not contain a description.'}</p>}
-            {!current.tool && <details className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
+            {!current.tool && !current.notebook && <details className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
             {current.kind === 'Modifier' && <details className="discovery-details">
               <summary>{linkedBases.length} linked bases · exact pool ID</summary>
               <p>Check level and conditions against the item source.</p>
@@ -379,7 +464,7 @@ export default function Palette({ close }: { close: () => void }) {
               close(); sendToNotes({ kind: referenceKind(current)!, sourceId: current.id, title: current.name });
             }}><NotebookPen size={14}/> Add to Notes</Button>}
             {actionLabel(current) && <Button onClick={() => open(current)}>{actionLabel(current)}<ArrowRight size={14} aria-hidden /></Button>}
-            <Button variant="outline" onClick={() => toggleBookmark(current)}>{mark ? 'Remove bookmark' : 'Bookmark'}<Star size={14} aria-hidden /></Button>
+            {!current.notebook && <Button variant="outline" onClick={() => toggleBookmark(current)}>{mark ? 'Remove bookmark' : 'Bookmark'}<Star size={14} aria-hidden /></Button>}
           </div>
           {mark && <div className="discovery-bookmark-editor">
             <label>Notes and target rolls<Input maxLength={500} value={mark.note} onChange={event => adjust({ note: event.target.value })}/></label>
@@ -393,7 +478,7 @@ export default function Palette({ close }: { close: () => void }) {
     </div>
 
     <footer className="discovery-footer">
-      <div className="discovery-shortcuts"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Tab</kbd> Actions</div>
+      <div className="discovery-shortcuts"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Tab</kbd> Actions <kbd>note:</kbd> Notebook <kbd>#tag</kbd> Tag</div>
       {saved.length > 0 && <Button variant="ghost" size="sm" onClick={() => downloadText('Bookmarks.json', JSON.stringify(saved, null, 2))}>Export bookmarks</Button>}
     </footer>
     {watchedFilter === null ? <p role="status" className="discovery-notice">Unsupported base name. Filter unavailable.</p> : watchedFilter && <details className="discovery-watched">

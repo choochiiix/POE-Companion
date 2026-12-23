@@ -14,8 +14,9 @@ import { ItemCard } from '../ItemCard';
 import { ForgeVariants } from './ForgeVariants';
 import { DraftComparison } from './DraftComparison';
 import { TierSwitch } from './TierSwitch';
+import { AffixGhost, RollRangeLab } from './RollRangeLab';
 import { forgeAffixes, rollPosition } from './forge-model';
-import { emptyHistory, presetRoll, recordDraft, stepDraft, type RollPreset } from './draft-lab-model';
+import { emptyHistory, recordDraft, stepDraft } from './draft-lab-model';
 import './draft-lab.css';
 import { createDraft, displayModText, minimumRoll, resolveDraft, structuredSnapshot, type ExactDraft,
   type ItemData, type StoredItemSnapshot } from './item-bridge';
@@ -118,19 +119,9 @@ export default function RareEditor(p: Props) {
     const affix = sourceAffixes.find(candidate => candidate.field === field && candidate.index === index);
     if (!affix) return null;
     const locked = Boolean(affix.locked);
-    function applyPreset(mode: RollPreset) {
-      if (locked || !raw) return;
-      try {
-        const values = presetRoll(line, mode).values;
-        update({...raw, [field]:raw[field]!.map(m=>m===roll?{...m,values}:m)});
-      } catch (error) { fail(String(error)); }
-    }
     return <div className="draft-roll-inspector">
       {affix.locked && <small className="draft-lab-muted">{affix.locked}</small>}
-      {!locked && affix.stats.some(stat => stat.min !== stat.max) && <div className="item-actions draft-roll-presets">
-        {(['minimum','midpoint','maximum'] as const).map(mode => <Button key={mode} size="xs" variant="ghost" disabled={bad}
-          aria-label={'Set ' + line.id + ' rolls to ' + mode} onClick={() => applyPreset(mode)}>{mode === 'minimum' ? 'Min' : mode === 'midpoint' ? 'Mid' : 'Max'}</Button>)}
-      </div>}
+      <AffixGhost key={affix.key} row={affix} raw={raw} data={p.data} disabled={bad} onApply={update}/>
       {affix.stats.map(stat => {
         const value = stat.current;
         const position = rollPosition(stat, value);
@@ -202,6 +193,7 @@ export default function RareEditor(p: Props) {
       {raw&&item&&engine&&<>
         <DraftComparison data={p.data} raw={raw} baseline={baseline} onBaseline={()=>setBaseline(raw)}
           onRestore={()=>{if(baseline&&update(baseline))setInvalid({})}}/>
+        <RollRangeLab raw={raw} data={p.data} disabled={bad} onApply={update}/>
         {itemImplicits(item).length>0&&<section className="item-box"><h3>Implicits</h3>
           {itemImplicits(item).map((line,i)=><div key={line.id}>{line.text}{rolls(line,raw.implicitRolls![i],true)}</div>)}</section>}
         {['prefix','suffix'].map(type=>{

@@ -5,7 +5,7 @@ import type { ItemData, VaultEntry } from './model.ts';
 export type InventoryFilters = Record<string, string>;
 export type InventoryView = { id: string; name: string; query: string; filters: InventoryFilters; sort: string };
 const viewKey = 'poe-companion.poe2.vault-views.v1';
-const filterKeys = ['rarity','source','itemClass','status','tag','favorite','duplicates'];
+const filterKeys = ['rarity','source','itemClass','status','tag','favorite','duplicates','slot','equipped'];
 const sorts = ['recent','name','level','created'];
 const ordered = (value: unknown) => JSON.stringify(value, (_key, row) => row && typeof row === 'object' && !Array.isArray(row)
   ? Object.fromEntries(Object.keys(row).sort().map(key => [key, row[key]])) : row);
@@ -55,16 +55,18 @@ export function inventoryField(entry: VaultEntry, key: string) {
 }
 
 export function filterInventory(entries: VaultEntry[], filters: InventoryFilters, query: string, sort: string,
-  duplicates: ReturnType<typeof duplicateGroups>) {
+  duplicates: ReturnType<typeof duplicateGroups>, matches?: Map<string,string[]>, slots?: Map<string,string[]>) {
   const term = query.trim().toLocaleLowerCase();
   return entries.filter(entry => Object.entries(filters).every(([key, value]) => {
     if (!value) return true;
     if (key === 'tag') return entry.tags.some(tag => tag.toLocaleLowerCase() === value.toLocaleLowerCase());
     if (key === 'favorite') return entry.favorite;
+    if (key === 'equipped') return matches?.get(entry.id)?.length ? value === 'yes' : value === 'no';
+    if (key === 'slot') return slots?.get(entry.id)?.includes(value) ?? false;
     if (key === 'duplicates') return value === 'exact' ? duplicates.exactIds.has(entry.id) : duplicates.relatedIds.has(entry.id);
     return inventoryField(entry, key) === value;
   }) && [entry.label, entry.tags.join(' '), entry.notes, entry.snapshot.item.name, entry.snapshot.item.baseType,
-    entry.snapshot.item.itemClass, JSON.stringify(entry.snapshot.item.modifiers), String(entry.snapshot.item.tags)]
+    entry.snapshot.item.itemClass, entry.snapshot.item.itemId, entry.snapshot.item.baseId, entry.id, JSON.stringify(entry.snapshot.item.modifiers), String(entry.snapshot.item.tags)]
     .join(' ').toLocaleLowerCase().includes(term))
     .sort((a, b) => sort === 'name' ? a.label.localeCompare(b.label) : sort === 'level' ?
       (Number(b.snapshot.item.itemLevel ?? -1) - Number(a.snapshot.item.itemLevel ?? -1)) || b.updatedAt - a.updatedAt :

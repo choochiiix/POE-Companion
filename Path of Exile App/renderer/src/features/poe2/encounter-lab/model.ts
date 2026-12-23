@@ -141,3 +141,68 @@ export function runBreakpointSweep(
     };
   });
 }
+
+export type DefensiveScenario = { id: string; name: string; damage: Partial<Record<Poe2DamageType, number>> };
+export type DefensiveBuild = { id: string; name: string; build: Build };
+
+export function parseScenarioDamage(raw: Record<Poe2DamageType, string>) {
+  const damage: Partial<Record<Poe2DamageType, number>> = {};
+  let total = 0;
+  for (const type of encounterDamageTypes) {
+    if (!raw[type].trim()) continue;
+    const value = Number(raw[type]);
+    if (!Number.isFinite(value) || value < 0 || value > 1e9) return null;
+    if (value > 0) { damage[type] = value; total += value; }
+  }
+  return total > 0 && total <= 1e9 ? damage : null;
+}
+
+/** Evaluate each named mixed or pure hit independently. No per-build context
+ * is silently overridden except the chosen shared campaign penalty/movement. */
+export function runDefensiveComparison(
+  builds: readonly DefensiveBuild[], data: Poe2CalculationData, profile: Profile,
+  scenarios: readonly DefensiveScenario[], enemy: number, encounter: EncounterContext,
+) {
+  if (builds.length < 2 || builds.length > 3 || !scenarios.length || scenarios.length > 6) throw Error('Choose two or three builds and one to six scenarios.');
+  return builds.map(entry => {
+    try {
+      const evaluation = evaluateProfile(entry.build, data, profile, enemy, encounter);
+      const result = evaluation.result;
+      const metric = (id: string, label: string, value: number | null, unit = '') => {
+        const eligibility = evaluateBuildMetricEligibility(evaluation, id);
+        return { id, label, value, unit, verified: eligibility.status === 'eligible', reason: eligibility.reasons.join(' ') };
+      };
+      const metrics = [
+        metric('resources.life', 'Life', result.resources.life.value),
+        metric('resources.energyShield', 'Energy Shield', result.resources.energyShield.value),
+        metric('resources.armour', 'Armour', result.resources.armour.value),
+        metric('resources.evasion', 'Evasion', result.resources.evasion.value),
+        metric('defences.chanceToEvadeIncomingHit', 'Evade chance', result.defences.chanceToEvadeIncomingHit.value, '%'),
+        ...Object.entries(result.resistances).map(([type, value]) =>
+          metric('resistances.' + type, type + ' resistance', value.effective, '%')),
+      ];
+      const hits = scenarios.map(scenario => {
+        const raw = Object.values(scenario.damage).reduce((sum, value) => sum + value, 0);
+        if (!Number.isFinite(raw) || raw <= 0 || raw > 1e9 || Object.values(scenario.damage).some(value => value < 0 || !Number.isFinite(value)))
+          return { raw, taken: null, preview: null, reason: 'Invalid source damage amounts.', byType: undefined };
+        try {
+          const result = evaluatePoe2({ ...evaluation.input, incomingHit: { damage: scenario.damage } }).result;
+          const eligibility = evaluateBuildMetricEligibility({ ...evaluation, result }, 'incomingHit.afterDefences');
+          const after = result.incomingHit?.afterDefences;
+          const finite = typeof after === 'number' && Number.isFinite(after);
+          const trusted = eligibility.status === 'eligible' && finite;
+          return {
+            raw, taken: trusted ? after! : null, preview: !trusted && finite && eligibility.status !== 'rejected' ? after! : null,
+            reason: eligibility.reasons.join(' ') || result.validity['incomingHit.afterDefences']?.reasons.join(' ') || 'Damage unavailable.',
+            byType: trusted ? result.incomingHit?.byType : undefined,
+          };
+        } catch (error) {
+          return { raw, taken: null, preview: null, reason: String(error), byType: undefined };
+        }
+      });
+      return { entry, metrics, hits, diagnostics: result.diagnostics.length, weaponSet: evaluation.input.weaponSet, enemyAccuracy: evaluation.input.enemy?.accuracy, conditions: evaluation.input.conditions };
+    } catch (error) {
+      return { entry, error: String(error) };
+    }
+  });
+}

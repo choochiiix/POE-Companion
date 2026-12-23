@@ -112,3 +112,8 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+.vault-folder-bar { display:grid;gap:6px;padding:8px;border:1px solid var(--divider);border-radius:var(--control-radius);background:var(--raised); }
+.vault-folder-tabs { display:flex;align-items:center;gap:5px;flex-wrap:wrap; }
+.vault-folder-tabs button { max-width:100%;overflow:hidden;text-overflow:ellipsis; }
+.vault-equipped-mark { color:var(--accent);font-weight:600; }

@@ -9,6 +9,7 @@ import { useLab } from '../intelligence/lab';
 import { encounterDamageTypes, parsePenalty, parsePositive, runStressTest, sampledThreshold, type Movement } from './model';
 import './encounter.css';
 import { BreakpointChart } from './BreakpointChart';
+import { DefensiveCompare } from './DefensiveCompare';
 
 const display = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
 const names = ['A', 'B'] as const;
@@ -49,7 +50,7 @@ export function EncounterLab({ data }: { data?: Poe2CalculationData }) {
       setError(error instanceof Error ? error.message : String(error));
     }
   }
-  return <Panel title="Encounter stress lab" description="Test landed hits across three sizes and two defensive conditions." className="encounter-lab">
+  return <Panel title="Encounter stress lab" description="Test landed hits and compare saved defensive setups." className="encounter-lab">
     <details>
       <summary>Open hit matrix and damage thresholds</summary>
       <p className="encounter-note">All samples use the active build and independent calculation engine. Change campaign penalty or movement locally to see their effects. Nothing is saved to your build.</p>
@@ -145,5 +146,6 @@ export function EncounterLab({ data }: { data?: Poe2CalculationData }) {
         </div>
       </>}
     </details>
+    <DefensiveCompare data={data}/>
   </Panel>;
 }
