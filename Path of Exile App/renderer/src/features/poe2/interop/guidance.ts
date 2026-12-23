@@ -229,7 +229,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(unsupportedSpecChildren.length)omissions.push('Additional tree choices or jewel data remain source-only.')
   const treeData=data.tree as Poe2TreeData
   const check:TreeSnapshot={className:className!,ascendancy,allocatedNodeIds:allocated,nodeWeaponSets:nodeWeaponSets as Record<string,WeaponSetId[]>,attributeSelections:{},variantSelections:{},masterySelections:{},passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0}}
-  const problems=validateTreeSnapshot(check,indexTree(treeData,className!),rootsFor(treeData,className!,ascendancy),cls.treeIndex,ascendancyId(treeData,className!,ascendancy)).filter(problem=>!problem.includes('point budget'))
+  const problems=validateTreeSnapshot(check,indexTree(treeData,className!,undefined,ascendancy),rootsFor(treeData,className!,ascendancy),cls.treeIndex,ascendancyId(treeData,className!,ascendancy)).filter(problem=>!problem.includes('point budget'))
   if(problems.length){unresolvedTree=true;omissions.push(...problems.map(problem=>'Tree: '+problem))}
  }
  const sourceSkills=Array.from((selected[0]??skills)?.querySelectorAll(':scope > Skill')??[])

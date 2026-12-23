@@ -3,9 +3,9 @@ import { beltSlotsKnown, itemImplicits } from '../../../../crafting-engine/poe2/
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { LockKeyhole, Pin } from '@/components/ui/icons';
+import { ChevronDown, LockKeyhole, Pin } from '@/components/ui/icons';
 import {
-  affixCapacity, affixLimit, affixCount, definition, type Engine, type Item, type RolledModifier,
+  affixCapacity, affixLimit, affixCount, definition, type Engine, type Item, type ModRecord, type RolledModifier,
 } from '../../../../crafting-engine/poe2/engine.ts';
 import { corruptionDefinition } from '../../../../crafting-engine/poe2/corruption.ts';
 import { canonicalBondedEffects } from '../../../../crafting-engine/poe2/augments.ts';
@@ -19,6 +19,7 @@ import { formatSanctifiedModifierText } from '../../../../crafting-engine/poe2/r
 import { useItems } from './ItemWorkspace';
 import { buildItemInstance, displayModText, implicitLines, qualityStats } from './item-editor/item-bridge';
 import { itemProperties, itemRequirements } from './item-card-model';
+import { workshopItemTotals } from './workshop-totals';
 import { CraftArt } from './CurrencyPicker';
 import { rarityLabel, type Library, type SessionState } from './workshop-model';
 
@@ -148,6 +149,12 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
   const implicits = implicitLines(item);
   const implicitDefinitions = itemImplicits(item);
   const model = useMemo(() => buildItemInstance(item, engine, 'preview', 0), [item, engine]);
+  const totals = workshopItemTotals(model);
+  const bonuses = [
+    ['Elemental res', totals.elemental, '%'], ['Total res', totals.total, '%'],
+    ['Life', totals.life, ''], ['Mana', totals.mana, ''], ['Energy shield', totals.energyShield, ''],
+    ['Strength', totals.strength, ''], ['Dexterity', totals.dexterity, ''], ['Intelligence', totals.intelligence, ''],
+  ] as const;
   const modifiers = item.modifiers.map((row, index) => ({ row, mod: definition(engine, row.id),
     text: model.explicit[index]!.text, values: row.values }));
   const unique = engine.uniques?.find(entry => entry.id === special?.uniqueId);
@@ -167,6 +174,27 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
     if (value == null || stat.min == null || stat.max == null || stat.max <= stat.min) return undefined;
     return Math.max(0, Math.min(100, (value - stat.min) / (stat.max - stat.min) * 100));
   };
+  const others = modifiers.filter(({ mod }) => !['prefix', 'suffix'].includes(mod.affixType));
+  function renderRoll(key: string, text: string, stats: Parameters<typeof rollPosition>[1],
+    values: Readonly<Record<string, number>>, mod?: ModRecord) {
+    const position = rollPosition(values, stats);
+    const tier = mod && tierLabel(engine, mod);
+    const level = mod && engine.requiredItemLevelById.get(mod.id);
+    return <details className="ws-modifier-row" key={key}>
+      <summary>
+        <span className="ws-modifier-effect">{text}</span>
+        {tier && tier !== '—' && <b title="T1 is highest. Unpublished tiers are estimated by modifier level.">{tier}</b>}
+        <ChevronDown size={14} aria-hidden="true"/>
+      </summary>
+      <div className="ws-roll-detail">
+        {mod?.name && <strong>{mod.name}</strong>}
+        <span className="ws-modifier-range">Range {rangeText(stats)}
+          {position != null && <i style={{ '--roll': `${position}%` } as CSSProperties}/>}
+        </span>
+        <span>Required iLvl {level ?? '—'}</span>
+      </div>
+    </details>;
+  }
   return <section className="ws-panel poe2-craft-item" data-rarity={item.rarity} aria-label="Current item" tabIndex={-1}>
     <div className="ws-panel-title">
       <h2>Current item</h2>
@@ -193,53 +221,43 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
       </div>
       <span className="ws-item-seed">Seed {current.seed}</span>
     </div>
+    {!special?.destroyed && bonuses.some(([, value]) => value !== 0) && (
+      <details className="ws-totals">
+        <summary>
+          <strong>Item totals</strong>
+          {bonuses.filter(([, value]) => value !== 0).map(([label, value, unit]) => (
+            <span key={label}>{label} <b>{value > 0 ? '+' : ''}{value}{unit}</b></span>
+          ))}
+          <ChevronDown size={14} aria-hidden="true"/>
+        </summary>
+        <p>Fire {totals.fire}% · Cold {totals.cold}% · Lightning {totals.lightning}% · Chaos {totals.chaos}%</p>
+        <p>Elemental sums fire, cold and lightning. Total includes chaos. Counts direct modifier and socket bonuses only.
+          Flat bonuses exclude base defences, percentage increases and conditional effects.</p>
+      </details>
+    )}
     <div className="ws-modifiers">
       {item.rarity === 'unique' ? <div className="ws-card"><CraftCard engine={engine} item={item}/></div> : !special?.destroyed && <>
-      <div className="ws-modifier-tabs" aria-label="Item details">
-        <strong>Modifiers</strong>
-      </div>
-      <div className="ws-modifier-head" aria-hidden="true"><span>Modifier</span><span>Range</span><span>Band</span><span>ilvl</span></div>
-      {implicits.length > 0 && <div className="ws-modifier-group ws-implicit"><strong>Implicit</strong></div>}
-      {implicits.map((line, index) => {
-        const stats = implicitDefinitions[index]?.stats ?? line.stats;
-        const values = item.implicitRolls?.[index]?.values ?? {};
-        const mod = engine.byId.get(line.id);
-        return <div className="ws-modifier-row" key={line.id}>
-          <div className="ws-modifier-effect">{line.text}</div>
-          <div className="ws-modifier-range">{rangeText(stats)}
-            {rollPosition(values, stats) != null && <i style={{ '--roll': `${rollPosition(values, stats)}%` } as CSSProperties}/>}</div>
-          <span>{mod ? tierLabel(engine, mod).replace(/^Band\s+/, '') : '—'}</span>
-          <span>{mod ? engine.requiredItemLevelById.get(mod.id) ?? '—' : '—'}</span>
-        </div>;
-      })}
+      {implicits.length > 0 && <section className="ws-modifier-section ws-implicit">
+        <h4 className="ws-modifier-group">Implicit</h4>
+        {implicits.map((line, index) => renderRoll(line.id, line.text, implicitDefinitions[index]?.stats ?? line.stats,
+          item.implicitRolls?.[index]?.values ?? {}, engine.byId.get(line.id)))}
+      </section>}
       {(['prefix', 'suffix'] as const).map(side => {
         const rows = modifiers.filter(entry => entry.mod.affixType === side);
         const used = affixCount(engine, item, side);
         const total = Math.max(used, affixLimit(item, side));
-        return <div className={`ws-modifier-section ws-${side}`} key={side}>
-          <div className="ws-modifier-group"><strong>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} {used}/{total}</strong>
-            <span className="ws-slot-meter" aria-label={`${used} of ${total} ${side} slots used`}>
-              {Array.from({ length: total }, (_, index) => <i key={index} data-filled={index < used}/>)}</span>
-          </div>
-          {rows.map(({ row, mod, values, text }) => <div className="ws-modifier-row" key={row.instanceId ?? row.id}>
-            <div className="ws-modifier-effect"><strong>{text}</strong>
-              {mod.name && <small>{mod.name}</small>}
-            </div>
-            <div className="ws-modifier-range">{rangeText(mod.stats)}
-              {rollPosition(values, mod.stats) != null && <i style={{ '--roll': `${rollPosition(values, mod.stats)}%` } as CSSProperties}/>}</div>
-            <span>{tierLabel(engine, mod).replace(/^Band\s+/, '')}</span>
-            <span>{engine.requiredItemLevelById.get(mod.id) ?? '—'}</span>
-          </div>)}
-          {used < total && <div className="ws-free-slots">{total - used} open {side}{total - used === 1 ? '' : 'es'}</div>}
-        </div>;
+        return <section className={`ws-modifier-section ws-${side}`} key={side}>
+          <h4 className="ws-modifier-group">
+            {side === 'prefix' ? 'Prefixes' : 'Suffixes'} {used}/{total}
+            {used < total && <span>{total - used} open</span>}
+          </h4>
+          {rows.map(({ row, mod, values, text }) => renderRoll(row.instanceId ?? row.id, text, mod.stats, values, mod))}
+        </section>;
       })}
-      {item.modifiers.some(row => !['prefix', 'suffix'].includes(engine.byId.get(row.id)?.affixType ?? '')) &&
-        <div className="ws-modifier-section ws-other-mods"><div className="ws-modifier-group"><strong>Other modifiers</strong></div>
-          {modifiers.filter(entry => !['prefix', 'suffix'].includes(entry.mod.affixType)).map(({ row, mod, values, text }) =>
-            <div className="ws-modifier-row" key={row.instanceId ?? row.id}><div className="ws-modifier-effect"><strong>{text}</strong>
-              {mod.name && <small>{mod.name}</small>}</div><div className="ws-modifier-range">{rangeText(mod.stats)}</div>
-              <span>{tierLabel(engine, mod).replace(/^Band\s+/, '')}</span>
-              <span>{engine.requiredItemLevelById.get(mod.id) ?? '—'}</span></div>)}</div>}
+      {others.length > 0 && <section className="ws-modifier-section ws-other-mods">
+        <h4 className="ws-modifier-group">Other modifiers</h4>
+        {others.map(({ row, mod, values, text }) => renderRoll(row.instanceId ?? row.id, text, mod.stats, values, mod))}
+      </section>}
       <CraftEffects engine={engine} item={item}/>
       </>}
       {old ? <RollChanges engine={engine} item={item} before={old}/> : item.modifiers.length > 0 && (

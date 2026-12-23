@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { Archive, BookMarked, GitFork, History, ListFilter, Plus, Redo2, Undo2 } from '@/components/ui/icons';
+import { Archive, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, Undo2 } from '@/components/ui/icons';
 import {
   CraftSession, SeededRng, createEngine, eligibleMods, startWorkshop, withWorkshopTargets,
   type BaseRecord, type Catalog, type Engine, type Item, type ModRecord, type Rarity,
@@ -106,6 +106,7 @@ export default function Crafting({ build, patch, active }: Props) {
   const [selectedId, setSelected] = useState('');
   const [storedSessions, setSessions] = useState<SessionState[]>([]);
   const [activeSessionId, setActiveSessionId] = useState('');
+  const [clearOpen, setClearOpen] = useState(false);
   const sessionBar = useRef<HTMLElement>(null);
   const focusCreatedSession = useRef(false);
   const [revision, setRevision] = useState(0);
@@ -237,6 +238,28 @@ export default function Crafting({ build, patch, active }: Props) {
     setSessions(entries => [...entries, { ...row, engine: row.session.engine }]);
     setSessionCounter(value => value + 1);
     activate(row); setDrawer(undefined);
+  }
+  function clearItem() {
+    if (!currentSession || !item || !catalog) return;
+    const { id, seed } = currentSession;
+    const remaining = sessions.filter(row => row.id !== id);
+    const next = remaining.at(-1);
+    if (next) {
+      setSessions(remaining);
+      activate(next);
+    } else {
+      const engine = createEngine(catalog, item.base);
+      const session = startWorkshop(engine, item.itemLevel, seed);
+      const fresh: SessionState = { id: 's' + sessionCounter, label: item.base.name,
+        engine, session, seed, initialRarity: 'normal' };
+      setSessions([fresh]);
+      setSessionCounter(value => value + 1);
+      activate(fresh);
+    }
+    setTargetDrafts(({ [id]: removed, ...rest }) => rest);
+    setOptionDrafts(({ [id]: removed, ...rest }) => rest);
+    setClearOpen(false);
+    notify(next ? 'Cleared ' + currentSession.label + '.' : 'Started fresh with a normal ' + item.base.name + '.');
   }
   function createSession() {
     try {
@@ -500,9 +523,10 @@ export default function Crafting({ build, patch, active }: Props) {
         <h1>Crafting Workshop</h1></div>
     <Button className="ws-setup-toggle" variant="outline" aria-expanded={setupOpen}
       aria-controls="ws-new-session" onClick={() => showSetup(!setupOpen)}><Plus/>
-      {setupOpen ? 'Hide session settings' : 'New session'}</Button>
+      {setupOpen ? 'Hide settings' : 'New item'}</Button>
       <div className="ws-actions">
         <span className="ws-live">Session preview</span>
+        <Button variant="outline" onClick={() => setClearOpen(true)}><RotateCcw/>Clear item</Button>
         <PasteItem build={build}/>
         <Button variant="outline" onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer('Vault & equipment'); }}><Archive/>Vault &amp; equipment</Button>
       </div>
@@ -544,7 +568,7 @@ export default function Crafting({ build, patch, active }: Props) {
       </label>
       <label>Seed<Input aria-label="Craft seed" type="number" min={0} max={4294967295} value={seed}
         onChange={e => setSeed(e.target.value)}/></label>
-      <Button disabled={!selectedBase} onClick={createSession}><Plus/>Create session</Button>
+      <Button disabled={!selectedBase} onClick={createSession} title="Keep the current item and start a new tab"><Plus/>Create item</Button>
     </div>
     <div className="ws-session">
     <div className="ws-tabs">
@@ -634,6 +658,21 @@ export default function Crafting({ build, patch, active }: Props) {
       </WorkshopInspector>
     </div>
     <WellOfSouls current={currentSession} library={library} open={well && !!active} setOpen={setWell} act={runCurrency}/>
+    <Dialog open={clearOpen && !!active} onOpenChange={setClearOpen}>
+      <DialogContent className="ws-dialog ws-clear">
+        <DialogTitle>Clear current item?</DialogTitle>
+        <DialogDescription>
+          {sessions.length > 1
+            ? `This will close the ${currentSession.label} tab and discard its crafting history.`
+            : `This will replace your item with a normal ${item.base.name} at level ${item.itemLevel} and discard its crafting history.`}
+          {' '}Saved and equipped items will stay unchanged.
+        </DialogDescription>
+        <div className="ws-actions">
+          <Button variant="outline" onClick={() => setClearOpen(false)}>Cancel</Button>
+          <Button variant="destructive" onClick={clearItem}>Clear item</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
     <Dialog open={!!drawer && !!active} onOpenChange={open => { if (!open) setDrawer(undefined); }}>
       <DialogContent className="ws-dialog ws-drawer" onCloseAutoFocus={event => {
         event.preventDefault();

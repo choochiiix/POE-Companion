@@ -92,6 +92,21 @@ try {
   await panel.locator('.ws-board').waitFor();
   await expectText(item, /Rawhide Belt/);
   assert.equal(await item.getAttribute('data-rarity'), 'rare');
+  const totals = item.locator('.ws-totals summary');
+  assert.deepEqual(await totals.locator('span').allTextContents(),
+    ['Elemental res +42%', 'Total res +66%', 'Strength +24']);
+  await totals.click();
+  await expectText(item, /Fire 42% · Cold 0% · Lightning 0% · Chaos 24%/);
+  await totals.click();
+  const fire = item.locator('.ws-suffix .ws-modifier-row').last();
+  await expectText(fire, /T1/);
+  const disclosure = fire.locator('summary');
+  await disclosure.press('Enter');
+  await expectText(fire, /of Tzteosh/);
+  await expectText(fire, /Range 41–45/);
+  await expectText(fire, /Required iLvl 82/);
+  await disclosure.press('Enter');
+  assert.equal(await fire.locator('.ws-roll-detail').isVisible(), false);
   assert.equal(await stepCount(), 0);
   assert.ok(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
   for (const width of viewport) {
@@ -108,9 +123,44 @@ try {
   const groups = picker.getByRole('navigation', { name: 'Craft categories' }).getByRole('button');
   const categoryCount = await groups.count();
   assert.ok(categoryCount >= 12);
+  async function checkFourTiers(name) {
+    const family = picker.getByRole('group', { name, exact: true });
+    assert.deepEqual(await family.locator('.poe2-orb-art small').allTextContents(), ['I', 'II', 'III', 'IV']);
+    for (const [index, prefix] of ['Lesser ', '', 'Greater ', 'Perfect '].entries()) {
+      const variant = family.getByRole('button').nth(index);
+      await variant.focus();
+      await page.keyboard.press('Enter');
+      await inspector.getByRole('heading', { name: prefix + name, exact: true }).waitFor();
+      assert.equal(await variant.getAttribute('aria-pressed'), 'true');
+    }
+    await select('Craft tier', 'Perfect');
+    assert.deepEqual(await family.locator('.poe2-orb-art small').allTextContents(), ['IV']);
+    await select('Craft tier', 'All');
+    await family.scrollIntoViewIfNeeded();
+    await screenshot(name.replaceAll(' ', '-'));
+    passed(name + ' tier selection and stable badges under filtering');
+  }
   for (const group of await groups.all()) {
     await group.click();
     assert.ok(await picker.locator('.ws-choice').count(), await group.getAttribute('aria-label'));
+    if (await group.getAttribute('aria-label') === 'Augments') await checkFourTiers('Vision Rune');
+    if (await group.getAttribute('aria-label') === 'Essences') {
+      await checkFourTiers('Essence of Insulation');
+      assert.equal(await picker.getByRole('button', { name: /^Essence of the Abyss ·/ }).count(), 1);
+    }
+    if (await group.getAttribute('aria-label') === 'Orbs') {
+      const exalt = picker.getByRole('group', { name: 'Exalted Orb', exact: true });
+      assert.deepEqual(await exalt.locator('.poe2-orb-art small').allTextContents(), ['I', 'II', 'III']);
+      for (const [index, name] of ['Exalted Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb'].entries()) {
+        const variant = exalt.getByRole('button').nth(index);
+        await variant.focus();
+        await page.keyboard.press('Enter');
+        await inspector.getByRole('heading', { name, exact: true }).waitFor();
+        assert.equal(await variant.getAttribute('aria-pressed'), 'true');
+      }
+      await screenshot('orb-families');
+      passed('One Exalted Orb row with three keyboard-selectable tiers');
+    }
   }
   const inventory = await page.evaluate(async () => {
     const [{ currencies }, { entries }] = await Promise.all(['/poe2/currency/catalog.json','/poe2/augments/index.json']
@@ -255,7 +305,7 @@ try {
   assert.ok(await pool.locator('summary').filter({hasText:/prefix/i}).count() > 0);
   await close();
   await btn('Apply Regal Orb').click();
-  await expectText(item, /Prefixes 2\/3/);
+  await expectText(item.locator('.ws-prefix h4'), /Prefixes 2\/3/i);
   await expectText(inspector.locator('.ws-spending').last(), /Spent · 3/);
   await btn('Undo last action').click();
   await expectText(inspector.locator('.ws-armed'), /Coronation/);
@@ -503,9 +553,9 @@ try {
   const sourceLabel = await sourceTab.getAttribute('aria-label');
   const sourceItem = await item.innerText();
   const errorsBeforeCopy = diagnostics.filter(message => /Seed must be an integer/.test(message)).length;
-  if (await btn('New session').isVisible()) await btn('New session').click();
+  if (await btn('New item').isVisible()) await btn('New item').click();
   await panel.getByLabel('Craft seed').fill('-1');
-  if (await btn('Hide session settings').isVisible()) await btn('Hide session settings').click();
+  if (await btn('Hide settings').isVisible()) await btn('Hide settings').click();
   await open(/^History · \d+/);
   await expectText(page.getByRole('dialog'), /Mirrored output/);
   await btn('Open output copy').click();
@@ -530,10 +580,10 @@ try {
   passed('PoE1 crafting navigation and PoE2 session retention');
 
   await resize(390);
-  await btn('New session').click();
-  await btn('Create session').focus();
+  await btn('New item').click();
+  await btn('Create item').focus();
   await page.keyboard.press('Enter');
-  await btn('New session').waitFor();
+  await btn('New item').waitFor();
   assert.ok(await focused(panel.locator('.poe2-craft-tabs button[aria-pressed=true]')));
   passed('Keyboard focus follows the new session when mobile settings close');
   await resize(1440);

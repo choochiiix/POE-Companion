@@ -1,0 +1,66 @@
+.poe2-orb-family {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--ws-line);
+  padding: 4px 2px;
+}
+.poe2-orb-variants { display: flex; align-items: center; gap: 5px; }
+.poe2-crafting .ws-choice.poe2-orb-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  min-height: 43px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius, 4px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.poe2-crafting .ws-choice.poe2-orb-choice:hover,
+.poe2-crafting .ws-choice.poe2-orb-choice[aria-pressed=true] {
+  border-color: var(--ws-highlight);
+  background: var(--ws-selected);
+}
+.poe2-crafting .ws-choice.poe2-orb-choice[data-usable=false] .ws-art { opacity: .55; }
+.poe2-orb-art { position: relative; display: inline-flex; }
+.poe2-orb-status { position: absolute; right: 2px; bottom: 2px; color: var(--ws-highlight); }
+.poe2-orb-choice[data-usable=false] .poe2-orb-status { color: var(--ws-muted); }
+.poe2-crafting .poe2-orb-choice .poe2-orb-art > small {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 14px;
+  padding: 0 2px;
+  border-radius: 5px;
+  background: var(--ws-panel);
+  color: var(--ws-text);
+  font-size: 10px; font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  box-shadow: 0 0 0 1px var(--ws-line);
+}
+.poe2-orb-family-name { flex: 1; color: var(--ws-text); font-size: 12px; }
+@container (max-width: 430px) {
+  .poe2-orb-family { gap: 4px; }
+  .poe2-orb-variants { gap: 2px; }
+  .poe2-crafting .ws-choice.poe2-orb-choice { width: 40px; }
+  .poe2-orb-family-name { font-size: 11px; }
+}
+
+/* Keep four tiers together, even in the narrow desktop craft library. */
+.poe2-crafting .ws-craft-list { container: craft-list / inline-size; }
+@container craft-list (max-width: 315px) {
+  .poe2-orb-family { gap: 6px; }
+  .poe2-orb-variants { gap: 2px; }
+  .poe2-crafting .ws-choice.poe2-orb-choice { width: 40px; padding: 2px; }
+  .poe2-crafting .poe2-orb-choice .poe2-orb-art > small { right: -3px; }
+  .poe2-crafting .ws-choice.poe2-orb-choice .ws-art { width: 27px; height: 27px; }
+  .poe2-orb-family-name { min-width: 0; overflow-wrap: anywhere; }
+}
+@container craft-list (max-width: 230px) {
+  .poe2-orb-family { flex-direction: column-reverse; align-items: flex-start; gap: 2px; padding-inline: 6px; }
+}

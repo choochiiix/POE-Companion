@@ -48,7 +48,7 @@ export function WorkshopPool({ current, selected, target }: {
         onChange={e => setBranch(Number(e.target.value))}>
         {branches.map((b,i) => <option key={i} value={i}>{b.label}</option>)}
       </SpringSelect></label> : <p>{label}</p>}
-    <small>Level bands run from lowest to highest within a family. T labels use published tiers.
+    <small>T1 is highest. Where published tiers are missing, tiers are estimated by modifier level within each family.
       A forced mod level alone does not set an item-level requirement.</small>
     <div className="ws-pool-rows">
       {[...families].map(([key, entries]) => <details key={key}>

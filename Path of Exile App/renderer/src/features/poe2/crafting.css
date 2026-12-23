@@ -191,7 +191,7 @@
   display: flex; align-items: center; gap: 7px; width: 100%; font-size: 12px; text-align: left;
   padding: 4px 7px; min-height: 33px; border: 1px solid transparent; border-radius: 6px;
 }
-.ws-omens button { background: #bcdfff08; }
+.ws-omens button, .ws-modifier-row { background: #bcdfff08; }
 .ws-omens button small, .ws-spending b { margin-left: auto; }
 .ws-omens button[aria-disabled=true] { color: var(--ws-muted); }
 .ws-omens > div > small { padding-inline: 7px; font-size: 11px; }

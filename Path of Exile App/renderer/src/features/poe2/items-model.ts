@@ -24,6 +24,18 @@ export const equipmentSlotLabels: Record<string, string> = {
   'off-hand': 'Off hand',
 };
 
+export function matchesItemType(item: ItemRecord, type: string): boolean {
+  if (type === 'One-handed' || type === 'Two-handed') {
+    const one = type === 'One-handed';
+    return item.tags.includes(one ? 'onehand' : 'twohand') ||
+      item.tags.includes(one ? 'one_hand_weapon' : 'two_hand_weapon') ||
+      item.itemClass.startsWith(one ? 'One Hand ' : 'Two Hand ') ||
+      (one ? ['Wand', 'Sceptre', 'Dagger', 'Spear', 'Claw', 'Flail'] :
+        ['Bow', 'Crossbow', 'Staff', 'Quarterstaff']).includes(item.category);
+  }
+  return !type || item.category === type;
+}
+
 export function filterItems(items: ItemRecord[], filters: ItemFilters): ItemRecord[] {
   const words = filters.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const maximumLevel = filters.maxLevel === '' ? null : Number(filters.maxLevel);
@@ -43,7 +55,7 @@ export function filterItems(items: ItemRecord[], filters: ItemFilters): ItemReco
           ...variant.explicit.map(modifier => modifier.text),
         ]),
       ].filter(Boolean).join(' ').toLowerCase();
-      return (!filters.category || item.category === filters.category)
+      return matchesItemType(item, filters.category)
         && (!filters.itemClass || item.itemClass === filters.itemClass)
         && (!filters.rarity || item.rarity === filters.rarity)
         && (!filters.tag || item.tags.includes(filters.tag))

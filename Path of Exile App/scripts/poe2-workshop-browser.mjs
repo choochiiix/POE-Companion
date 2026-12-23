@@ -16,7 +16,7 @@ export function workshopControls(page) {
   };
   const start = async ({ base = 'Broadsword', rarity = 'normal', level = 85, seed = 42, kind = 'equipment' } = {}) => {
     await panel.locator('.ws-board').waitFor();
-    if (await btn('New session').isVisible()) await btn('New session').click();
+    if (await btn('New item').isVisible()) await btn('New item').click();
     await select('Target type', kind);
     await panel.getByLabel('Search workshop bases').fill(base);
     await page.locator('select[aria-label="Base item"] option').filter({ hasText: base }).first().waitFor({ state: 'attached' });
@@ -27,7 +27,7 @@ export function workshopControls(page) {
     await panel.getByLabel('Item level', { exact: true }).fill(String(level));
     await panel.getByLabel('Craft seed', { exact: true }).fill(String(seed));
     const count = await panel.locator('.poe2-craft-tabs button').count();
-    await btn('Create session').click();
+    await btn('Create item').click();
     await panel.locator('.poe2-craft-tabs button').nth(count).waitFor();
     assert.match(await panel.locator('.poe2-crafting-status').innerText(), /Created /);
     assert.equal(await item.getAttribute('data-rarity'), rarity.startsWith('unique:') ? 'unique' : rarity);

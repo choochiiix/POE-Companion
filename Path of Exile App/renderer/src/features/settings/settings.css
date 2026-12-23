@@ -105,7 +105,7 @@
 
 .interface-theme-previews {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
   gap: 8px;
 }
 
@@ -141,6 +141,26 @@
   --preview-text: #eef2ff;
   --preview-accent: #86b4ff;
   border-radius: 2px;
+}
+
+.interface-preview-emberforge {
+  --preview-bg: #211a18;
+  --preview-nav: #261d19;
+  --preview-panel: #2d211c;
+  --preview-raised: #3a2921;
+  --preview-line: #604431;
+  --preview-text: #f2e1d5;
+  --preview-accent: #f49b63;
+}
+
+.interface-preview-orchid-nocturne {
+  --preview-bg: #191720;
+  --preview-nav: #201c27;
+  --preview-panel: #24202c;
+  --preview-raised: #30283a;
+  --preview-line: #514157;
+  --preview-text: #ece3f1;
+  --preview-accent: #dc9fd5;
 }
 
 .interface-preview.is-selected {

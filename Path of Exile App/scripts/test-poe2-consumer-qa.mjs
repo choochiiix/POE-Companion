@@ -47,6 +47,7 @@ try {
   }, { value: build, candidate });
   await page.reload();
   await button('Character').click();
+  await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
   await page.getByLabel('New variant name').fill('Reference variant');
   await button('Create from current').click();
   await page.getByText('Compare builds', { exact: true }).click();

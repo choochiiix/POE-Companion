@@ -205,6 +205,40 @@ for (const characterClass of raw.classes) {
   if (Object.keys(overrides).length) classNodeOverrides[characterClass.name] = overrides;
 }
 
+// The export stores each ascendancy off-map. Its offset points from its start to
+// the portrait centre. Abyssal Lich reuses the Lich graph with skill substitutions.
+const arcs = {};
+for (const [from, node] of rawNodeEntries) {
+  if (!node.ascendancyId) continue;
+  for (const {to, orbitX, orbitY} of node.connections ?? []) {
+    if (Number.isFinite(orbitX) && Number.isFinite(orbitY)) {
+      arcs[[from, String(to)].sort().join(':')] = [orbitX, orbitY];
+    }
+  }
+}
+const offsets = {};
+const replacements = {};
+for (const cls of raw.classes) {
+  for (const asc of cls.ascendancies ?? []) {
+    offsets[asc.id] = [asc.offsetX, asc.offsetY];
+    if (asc.id !== 'Witch3b') continue;
+    for (const [from, to] of pairsFrom(asc.overridePairs)) {
+      const replacement = raw.skillOverrides[to];
+      if (!replacement || nodes[from]?.ascendancyId !== 'Witch3') throw Error('Invalid Lich override ' + from);
+      replacements[from] = { name: replacement.name, stats: replacement.stats, icon: replacement.icon };
+    }
+  }
+}
+await writeFile(path.join(appRoot, 'renderer/src/features/poe2/tree-positions.generated.ts'), [
+  '// Generated from the pinned PoE2 tree export by scripts/poe2-tree-import.mjs.',
+  'export const arcs: Record<string, [number, number]> = ' + JSON.stringify(arcs) + ';',
+  'export const offsets: Record<string, [number, number]> = ' + JSON.stringify(offsets) + ';',
+  'export const abyssalSkills: Record<string, {name: string; stats: string[]; icon: string}> = ' +
+    JSON.stringify(replacements, null, 2) + ';',
+  '',
+].join('\n'));
+if (process.argv.includes('--positions-only')) process.exit(0);
+
 const groups = Object.fromEntries(Object.entries(raw.groups).map(([groupId, group]) => [groupId, {
   id: groupId,
   x: group.x,

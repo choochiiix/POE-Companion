@@ -1,3 +1,4 @@
+import { abyssalSkills } from './tree-positions.generated.ts';
 import { rollingSlamSequence } from './phase33-rolling-slam-profile.ts';
 import { reviewedDelayedArrowSequence, reviewedStrikeSequence } from './phase33-strike-sequence.ts';
 import { disengageCooldown } from './phase33-disengage-profile.ts';
@@ -1552,7 +1553,9 @@ function adaptTree(
     const dataTree = record(data?.tree);
     const classOverrides = record(dataTree?.classNodeOverrides) ?? record(dataTree?.classOverrides);
     const classRows = record(classOverrides?.[className]);
-    const effectiveNode = { ...node, ...record(classRows?.[id]) };
+    const alternate = tree.ascendancy === 'Abyssal Lich' && node.ascendancyId === 'Witch3'
+      ? abyssalSkills[id] : undefined;
+    const effectiveNode: Record<string, unknown> = { ...node, ...record(classRows?.[id]), ...alternate };
     const modifiers = normalizedModifiers(effectiveNode.modifiers, nodeId, unsupported, issues);
     if (effectiveNode.isGenericAttribute === true) {
       const choice = record(tree.attributeSelections)?.[id];

@@ -11,7 +11,7 @@ export function pathEdits(build: Build, data: Poe2TreeData): Array<{ build: Buil
   if (typeof snapshot.className !== 'string' || typeof snapshot.ascendancy !== 'string' || !Array.isArray(snapshot.allocatedNodeIds)) return [];
   const recommendations = recommendTreePaths(data, snapshot, 5, 20);
   if (recommendations.errors.length) return [];
-  const nodes = indexTree(data, snapshot.className);
+  const nodes = indexTree(data, snapshot.className, undefined, snapshot.ascendancy);
   const cls = data.classes.find(row => row.name === snapshot.className);
   if (!cls) return [];
   const roots = rootsFor(data, snapshot.className, snapshot.ascendancy);

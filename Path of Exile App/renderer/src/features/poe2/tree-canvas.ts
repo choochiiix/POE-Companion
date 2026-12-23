@@ -1,5 +1,5 @@
 import type { IndexedTreeNode } from './tree-model';
-import type { Poe2SpriteLookup } from './tree-assets';
+import type { Poe2Sprite, Poe2SpriteLookup } from './tree-assets';
 
 export type Camera = { scale: number; x: number; y: number };
 const dpr = () => window.devicePixelRatio || 1;
@@ -29,6 +29,48 @@ export function hitTreeNode(nodes: IndexedTreeNode[], x: number, y: number, came
   return nearest;
 }
 
+// The six starting nodes sit roughly 1,470 tree units from the origin.
+function drawPortrait(ctx: CanvasRenderingContext2D, camera: Camera, sprite: Poe2Sprite, dim: boolean) {
+  const { image, rect } = sprite;
+  ctx.save();
+  ctx.translate(camera.x, camera.y);
+  ctx.scale(camera.scale, camera.scale);
+  ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h, -1260, -1260, 2520, 2520);
+  if (dim) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 1250, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(7, 9, 14, .46)';
+    ctx.fill();
+  }
+  const gold = ctx.createLinearGradient(0, -1340, 0, 1340);
+  gold.addColorStop(0, '#efcf91');
+  gold.addColorStop(.46, '#916438');
+  gold.addColorStop(.72, '#d8ac6d');
+  gold.addColorStop(1, '#79502a');
+  ctx.strokeStyle = gold;
+  ctx.fillStyle = gold;
+  for (const radius of [1250, 1320]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.lineWidth = radius === 1250 ? 20 : 10;
+    ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.beginPath();
+    ctx.arc(0, 0, 1285, .055, Math.PI / 6 - .055);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(1230, 0);
+    ctx.lineTo(1290, -42);
+    ctx.lineTo(1350, 0);
+    ctx.lineTo(1290, 42);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function drawPoe2Tree(
   canvas: HTMLCanvasElement,
   nodes: IndexedTreeNode[],
@@ -40,6 +82,7 @@ export function drawPoe2Tree(
   highlighted = new Set<string>(),
   selected?: string,
   preview = new Set<string>(),
+  portrait?: Poe2Sprite,
 ) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -67,6 +110,11 @@ export function drawPoe2Tree(
     }
   }
   const unit = camera.scale;
+  const radius = 1350 * unit;
+  if (portrait && camera.x > -radius && camera.y > -radius &&
+      camera.x < width + radius && camera.y < height + radius) {
+    drawPortrait(ctx, camera, portrait, nodes.some(n => n.ascendancyId));
+  }
   const visible = (n: IndexedTreeNode) => {
     const x = n.x * unit + camera.x, y = n.y * unit + camera.y;
     return x > -40 && x < width + 40 && y > -40 && y < height + 40;
@@ -81,8 +129,21 @@ export function drawPoe2Tree(
       if (!visibleIds.has(id) || !other || other.id < node.id || !visible(other) || other.type === 'masteryMarker') continue;
       const onPath = allocated.has(node.id) && allocated.has(id);
       const onPreview = preview.has(node.id) && preview.has(id);
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
-      ctx.strokeStyle = onPreview ? accent : onPath ? rare : color('--line', '#33373b'); ctx.globalAlpha = onPreview ? 1 : onPath ? .95 : .55; ctx.stroke();
+      ctx.beginPath();
+      const arc = node.arcCenters?.get(id);
+      if (arc) {
+        const [cx, cy] = arc;
+        const start = Math.atan2(node.y - cy, node.x - cx);
+        const end = Math.atan2(other.y - cy, other.x - cx);
+        ctx.arc(cx * unit + camera.x, cy * unit + camera.y,
+          Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
+      } else {
+        ctx.moveTo(x, y);
+        ctx.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
+      }
+      const branch = node.ascendancyId || other.ascendancyId;
+      ctx.lineWidth = Math.max(branch ? .85 : .45, unit * 14);
+      ctx.strokeStyle = onPreview ? accent : onPath || branch ? rare : color('--line', '#33373b'); ctx.globalAlpha = onPreview ? 1 : onPath ? .95 : branch ? .79 : .55; ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
@@ -91,13 +152,15 @@ export function drawPoe2Tree(
     const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
     const minSize = node.isKeystone ? 5 : node.isNotable ? 3.5 : node.type === 'classStart' ? 6 : 2.1;
     const worldSize = node.isKeystone ? 145 : node.isNotable ? 125 : node.isJewelSocket ? 110 : node.type === 'classStart' ? 210 : 82;
-    const size = Math.max(minSize, worldSize * unit);
+    const size = Math.max(minSize, worldSize * unit * (node.ascendancyId ? 1.35 : 1));
     const keyType = node.isKeystone ? 'keystone' : node.isNotable ? 'notable' : 'normal';
     const state = allocated.has(node.id) ? 'Active' : 'Inactive';
     const sheet = allocated.has(node.id) ? 'skills' : 'skills-disabled';
     const icon = unit > .065 && node.type !== 'classStart' && node.type !== 'ascendancyStart' && node.icon
       ? sprites?.(sheet, `${keyType}${state}:${node.icon}`) ?? sprites?.(sheet, `normal${state}:${node.icon}`) : undefined;
-    const frameKey = node.isJewelSocket ? `JewelFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
+    const frameKey = node.type === 'ascendancyStart' ? 'AscendancyStartNode' :
+      node.ascendancyId && !node.isKeystone ? `AscendancyFrame${node.isNotable ? 'Notable' : 'Normal'}${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
+      node.isJewelSocket ? `JewelFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
       node.isKeystone ? `KeystoneFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
       node.isNotable ? `NotableFrame${allocated.has(node.id) ? 'Allocated' : reachable.has(node.id) ? 'CanAllocate' : 'Unallocated'}` :
       `PSSkillFrame${allocated.has(node.id) ? 'Active' : reachable.has(node.id) ? 'Highlighted' : ''}`;
@@ -106,7 +169,7 @@ export function drawPoe2Tree(
       ctx.drawImage(sprite.image, sprite.rect.x, sprite.rect.y, sprite.rect.w, sprite.rect.h, x - s / 2, y - s / 2, s, s);
     if (unit <= .065) {
       ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-      ctx.fillStyle = allocated.has(node.id) ? accent : node.isKeystone ? rare : node.isNotable ? color('--text-secondary', '#c3c8cb') : color('--line', '#33373b');
+      ctx.fillStyle = allocated.has(node.id) ? accent : node.isKeystone ? rare : node.ascendancyId ? rare : node.isNotable ? color('--text-secondary', '#c3c8cb') : color('--line', '#33373b');
       ctx.fill();
     if (selected === node.id || highlighted.has(node.id) || preview.has(node.id)) {
         ctx.beginPath(); ctx.arc(x, y, size / 2 + (selected === node.id ? 3 : 1.5), 0, Math.PI * 2);
@@ -114,8 +177,16 @@ export function drawPoe2Tree(
       }
       continue;
     }
-    if (icon && !node.isJewelSocket) draw(icon, size * .68);
-    else if (frame && !node.isJewelSocket) {
+    if (icon && !node.isJewelSocket) {
+      // Skill sprites have opaque square corners. Clip only the icon so ornate
+      // frame details and the selection ring can extend beyond the circle.
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, size * .34, 0, Math.PI * 2);
+      ctx.clip();
+      draw(icon, size * .68);
+      ctx.restore();
+    } else if (frame && !node.isJewelSocket) {
       ctx.beginPath(); ctx.arc(x, y, size * .34, 0, Math.PI * 2);
       ctx.fillStyle = allocated.has(node.id) ? accent : rare; ctx.fill();
     }

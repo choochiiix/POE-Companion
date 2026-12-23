@@ -77,7 +77,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
         ? { pointBudgetProvenance: tree.pointBudgetProvenance } : {}),
     };
     const snapshotData = treeData as unknown as Poe2TreeData;
-    const treeErrors = validateTreeSnapshot(treeSnapshot, indexTree(snapshotData, identity.className),
+    const treeErrors = validateTreeSnapshot(treeSnapshot, indexTree(snapshotData, identity.className, undefined, identity.ascendancy),
       rootsFor(snapshotData, identity.className, identity.ascendancy), character.treeIndex,
       ascendancyId(snapshotData, identity.className, identity.ascendancy));
     const blockingTreeErrors = treeSnapshot.pointBudgetProvenance === 'unverified'

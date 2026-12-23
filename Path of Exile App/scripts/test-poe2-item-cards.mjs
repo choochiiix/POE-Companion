@@ -23,6 +23,24 @@ try {
   await page.goto(origin);
   await btn('PoE2').click();
   await nav('Item library');
+  const types = page.getByRole('group', { name: 'Base type', exact: true });
+  await types.getByRole('button', { name: 'Bow', exact: true }).click();
+  assert.ok(await page.locator('.poe2-item-card-select').count());
+  assert.ok((await page.locator('.poe2-item-card-select').allInnerTexts()).every(text => /· Bow\b/.test(text)));
+  const query = page.getByPlaceholder('Search the item catalog…');
+  await query.fill('Quill Rain');
+  assert.equal(await page.locator('.poe2-item-card-select').count(), 1);
+  await query.clear();
+  for (const width of [1215, 390]) {
+    await page.setViewportSize({width, height: 861});
+    await page.locator('.catalog-picker').screenshot({ path: `.validation/catalog-types-${width}.png` });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await types.getByRole('button', { name: 'Belt', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  assert.ok((await page.locator('.poe2-item-card-select').allInnerTexts()).every(text => /· Belt\b/.test(text)));
+  await btn('All types').click();
+  await page.setViewportSize({width:1440, height:960});
   const colors = new Set();
   async function capture(rarity) {
     // Crafting can still show the same item during the transition to the
@@ -57,8 +75,23 @@ try {
   await page.keyboard.press('Enter');
   await btn('Library').click();
   const search=page.getByPlaceholder('Search the item catalog…');
-  await search.fill('Quill Rain');
   const library = page.locator('.poe2-item-details .item-tooltip');
+  await search.fill('Astramentis');
+  await library.getByRole('heading', {name: 'Astramentis'}).waitFor();
+  assert.equal(await library.getByRole('group', {name: 'Implicit', exact: true}).locator('.item-effect').count(), 1);
+  const effects = library.getByRole('group', {name: 'Explicit', exact: true}).locator('.item-effect');
+  assert.equal(await effects.count(), 2);
+  for (const width of [1215, 390]) {
+    await page.setViewportSize({width, height: 748});
+    await library.screenshot({path:'.validation/carbon-ink/astramentis-' + width + '.png'});
+    assert.ok(await effects.nth(1).evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.fontVariantCaps === 'normal' && parseFloat(style.marginTop) >= 4 &&
+        el.scrollWidth <= el.clientWidth + 1;
+    }));
+  }
+  await page.setViewportSize({width:1440, height:947});
+  await search.fill('Quill Rain');
   await library.getByRole('heading',{name:'Quill Rain'}).waitFor();
   assert.match(await library.innerText(),/Rigwald/);
   await btn('Save to vault').click();

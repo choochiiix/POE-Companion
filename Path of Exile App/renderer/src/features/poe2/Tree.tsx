@@ -1,3 +1,4 @@
+import { TreeNodeDetails, nodeText } from './TreeNodeDetails';
 import { hasTravellersWisdom } from '../../../../calculation-engine/poe2/attribute-alternatives.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -6,11 +7,12 @@ import { Select } from '@/components/ui/select';
 import { fetchJson } from '@/adapters/api';
 import type { Props } from './platform';
 import { poe2Patch } from './platform';
-import { allocationPath, allowedForBuild, countPoints, indexTree, pruneDisconnected, reachable, rootsFor, validateTreeSnapshot } from './tree-model';
+import { allocationPath, allowedForBuild, countPoints, centerAscendancy, indexTree, pruneDisconnected, reachable, rootsFor, validateTreeSnapshot } from './tree-model';
 import type { IndexedTreeNode } from './tree-model';
 import type { AttributeChoice, Poe2TreeBuildState, Poe2TreeData, TreeSnapshot, WeaponSetId } from './tree-types';
 import { drawPoe2Tree, fitTree, hitTreeNode, zoomTree } from './tree-canvas';
 import type { Camera } from './tree-canvas';
+import { portraitCell } from './character-model';
 import { loadPoe2TreeAssets } from './tree-assets';
 import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
@@ -19,6 +21,9 @@ import { useCalculationData } from './Comparison';
 import { comparisonGate, evaluateBuild } from './evaluation';
 import { useLab } from './intelligence/lab';
 import { ProposalPreview } from './ProposalPreview';
+
+// Keep the retired panel available only to its dedicated historical QA builds.
+const showTreeIntelligence = import.meta.env.MODE === 'tree-intelligence-qa';
 
 const blankSnapshot = (className: string, ascendancy: string, level: number): TreeSnapshot => ({
   className, ascendancy, allocatedNodeIds: [], nodeWeaponSets: {}, attributeSelections: {},
@@ -103,7 +108,7 @@ export default function Tree({ build, patch, active }: Props) {
   const [optimizerTarget,setOptimizerTarget]=useState('');
   const [compareId,setCompareId]=useState('working');
   const lab=useLab();
-  const calculation=useCalculationData(active && (objective !== 'cost' || !!optimizerTarget));
+  const calculation=useCalculationData(showTreeIntelligence && active && (objective !== 'cost' || !!optimizerTarget));
 
   useEffect(() => {
     let live = true;
@@ -119,12 +124,45 @@ export default function Tree({ build, patch, active }: Props) {
     return () => { live = false; };
   }, [active, sprites]);
 
+  // A native, non-passive listener keeps wheel zoom cancelable even when the
+  // browser treats React's delegated wheel listener as passive.
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      searchReveal.current = '';
+      const rect = element.getBoundingClientRect();
+      camera.current = zoomTree(camera.current, Math.exp(-event.deltaY * .001),
+        event.clientX - rect.left, event.clientY - rect.top);
+      setRevision(value => value + 1);
+    };
+    element.addEventListener('wheel', wheel, { passive: false });
+    return () => element.removeEventListener('wheel', wheel);
+  }, [data]);
+
   const cls = data?.classes.find(row => row.name === build.className) ?? data?.classes.find(row => row.name === 'Warrior') ?? data?.classes[0];
   const ascendancy = typeof build.ascendancy === 'string' ? build.ascendancy : '';
-  const asc = cls?.ascendancies.find(row => row.name === ascendancy)?.name ?? '';
+  const selectedAscendancy = cls?.ascendancies.find(row => row.name === ascendancy);
+  const asc = selectedAscendancy?.name ?? '';
+  const [portraits, setPortraits] = useState<Poe2SpriteLookup>();
+  const sheet = data?.assetAtlases.find(name => name === 'background-' + cls?.name.toLowerCase());
+  useEffect(() => {
+    if (!active || !sheet) return;
+    let live = true;
+    loadPoe2TreeAssets([sheet]).then(lookup => { if (live) setPortraits(() => lookup); });
+    return () => { live = false; };
+  }, [active, sheet]);
+  const portrait = treeView === 'passive' && sheet && portraits
+    ? portraits(sheet, `class${cls?.name}:Class${portraitCell(selectedAscendancy?.id)}`)
+    : undefined;
   const level = typeof build.level === 'number' && Number.isFinite(build.level) ? Math.max(1, Math.floor(build.level)) : 1;
   const state = useMemo(()=>normalizedState(build.tree),[build.tree]);
-  const nodes = useMemo(() => data && cls ? indexTree(data, cls.name) : new Map<string, IndexedTreeNode>(), [data, cls?.name]);
+  const ascId = selectedAscendancy?.id ?? '';
+  const nodes = useMemo(() => {
+    if (!data || !cls) return new Map<string, IndexedTreeNode>();
+    return centerAscendancy(indexTree(data, cls.name, undefined, asc), ascId);
+  }, [data, cls, asc, ascId]);
   const roots = useMemo(() => data && cls ? rootsFor(data, cls.name, asc) : [], [data, cls?.name, asc]);
   const snapshot = useMemo(() => {
     const raw = validSnapshot(state?.className === cls?.name && state?.ascendancy === asc ? state : undefined,
@@ -136,10 +174,30 @@ export default function Tree({ build, patch, active }: Props) {
     return blocking.length ? blankSnapshot(cls.name, asc, level) : raw;
   }, [state, cls, asc, level, data, nodes, roots]);
   const allocated = useMemo(() => new Set([...snapshot.allocatedNodeIds, ...roots]), [snapshot, roots]);
-  const viewNodes = useMemo(() => [...nodes.values()].filter(n => treeView === 'passive' ? !n.ascendancyId : n.ascendancyId === treeView), [nodes, treeView]);
+  // The two Lich views share IDs. Preview the other version without replacing
+  // the active build's graph or changing which nodes can be allocated.
+  const viewGraph = useMemo(() => {
+    if (!data || !cls || treeView === 'passive' || treeView === ascId) return nodes;
+    if (treeView !== 'Witch3' && treeView !== 'Witch3b') return nodes;
+    return indexTree(data, cls.name, undefined, data.ascendancies[treeView]?.name);
+  }, [data, cls, treeView, ascId, nodes]);
+  const viewNodes = useMemo(() => [...viewGraph.values()].filter(n => treeView === 'passive'
+    ? !n.ascendancyId || n.ascendancyId === ascId
+    : n.ascendancyId === treeView), [viewGraph, treeView, ascId]);
+  // Lessons in War has four shared positions. Each effect replaces the same
+  // four Warband markers, so drawing every choice would stack unrelated skills.
+  const warband = snapshot.variantSelections['635'];
+  const displayNodes = useMemo(() => {
+    if (!viewNodes.some(n => n.ascendancyId === 'Duelist1')) return viewNodes;
+    return viewNodes.filter(n => {
+      if (n.ascendancyId !== 'Duelist1' || !n.links.has('635')) return true;
+      if (n.unlockConstraint?.nodes) return warband != null && n.unlockConstraint.nodes.some(id => Number(id) === warband);
+      return !warband || n.group !== '1085';
+    });
+  }, [viewNodes, warband]);
   const [hoveredId, setHoveredId] = useState('');
   const inspectedId = hoveredId || currentId;
-  const selected = nodes.get(inspectedId);
+  const selected = viewGraph.get(inspectedId);
   useEffect(() => setHoveredId(''), [treeView, currentId]);
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -177,7 +235,12 @@ export default function Tree({ build, patch, active }: Props) {
     const node = nodes.get(id);
     return node && !node.isFree && !!node.ascendancyId;
   }).length;
-  const recommendations=useMemo(()=>data&&cls?recommendTreePaths(data,snapshot,optimizerBudget):undefined,[data,cls,snapshot,optimizerBudget]);
+  const pointCost = previewPassiveCost + previewAscendancyCost;
+  const costLabel = [
+    previewPassiveCost && `${previewPassiveCost} passive`,
+    previewAscendancyCost && `${previewAscendancyCost} ascendancy`,
+  ].filter(Boolean).join(' + ');
+  const recommendations=useMemo(()=>showTreeIntelligence && data&&cls?recommendTreePaths(data,snapshot,optimizerBudget):undefined,[data,cls,snapshot,optimizerBudget]);
   const recommended=recommendations?.errors.length?undefined:recommendations?.paths.find(row=>row.targetId===optimizerTarget);
   const recommendationPath=useMemo(()=>recommended?.path??[],[recommended]);
   const proposedTree=useCallback((recommendationPath:string[])=>{
@@ -189,6 +252,7 @@ export default function Tree({ build, patch, active }: Props) {
   },[snapshot,cls,asc,level,nodes,build,allocationMode,state]);
   const recommendationBuild=useMemo(()=>recommended?proposedTree(recommendationPath):undefined,[proposedTree,recommended,recommendationPath])
   useEffect(()=>{
+    if (!showTreeIntelligence) return;
     score({})
     const local=calculation.data
     if(!active||!local||objective==='cost'||!recommendations?.paths.length||recommendations.errors.length)return
@@ -243,10 +307,14 @@ export default function Tree({ build, patch, active }: Props) {
       }
     } catch {return undefined;}
   },[recommendationBuild,calculation.data,build,lab.encounter]);
-  const compareBuild=lab.entries.find(row=>row.id===compareId)?.build??lab.build;
-  const variantSnapshot=validSnapshot(compareBuild.tree,String(compareBuild.className??'Warrior'),String(compareBuild.ascendancy??''),Number(compareBuild.level??1));
-  const treeDiff=compareTreeSnapshots(snapshot,variantSnapshot);
-  const revealRecommendation=(id:string)=>{searchReveal.current='';setOptimizerTarget(id);setCurrentId(id);setTreeView(nodes.get(id)?.ascendancyId??'passive');};
+  const treeDiff = useMemo(() => {
+    if (!showTreeIntelligence) return undefined;
+    const other = lab.entries.find(row => row.id === compareId)?.build ?? lab.build;
+    return compareTreeSnapshots(snapshot, validSnapshot(other.tree, String(other.className ?? 'Warrior'),
+      String(other.ascendancy ?? ''), Number(other.level ?? 1)));
+  }, [snapshot, lab.entries, lab.build, compareId]);
+  const viewFor = (id?: string) => id && id !== ascId ? id : 'passive';
+  const revealRecommendation=(id:string)=>{searchReveal.current='';setOptimizerTarget(id);setCurrentId(id);setTreeView(viewFor(nodes.get(id)?.ascendancyId));};
 
   const save = useCallback((next: TreeSnapshot, mode = allocationMode) => {
     const allRoots = data && cls ? rootsFor(data, cls.name, asc) : [];
@@ -266,7 +334,7 @@ export default function Tree({ build, patch, active }: Props) {
       camera.current = { scale, x: c.clientWidth / 2 - node.x * scale, y: c.clientHeight / 2 - node.y * scale };
       setRevision(n => n + 1);
     }
-    setHoveredId(''); setTreeView(node.ascendancyId ?? 'passive'); setCurrentId(node.id);
+    setHoveredId(''); setTreeView(viewFor(node.ascendancyId)); setCurrentId(node.id);
   };
   const goToMatch = () => { if (matches.length) selectMatch((matchIndex + 1) % matches.length); };
 
@@ -274,8 +342,8 @@ export default function Tree({ build, patch, active }: Props) {
     const element = canvas.current;
     if (!element || !data) return;
     const highlight = new Set(matches.map(row => row.id));
-    drawPoe2Tree(element, viewNodes, nodes, allocated, reach, camera.current, sprites, highlight, inspectedId, new Set(recommendationPath.length?recommendationPath:previewPath));
-  }, [data, viewNodes, nodes, allocated, reach, sprites, matches, inspectedId, previewPath, recommendationPath, revision]);
+    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, new Set(recommendationPath.length?recommendationPath:previewPath), portrait);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, inspectedId, previewPath, recommendationPath, revision]);
   useEffect(() => { draw(); }, [draw]);
   useEffect(() => {
     const redraw = () => setRevision(value => value + 1);
@@ -292,7 +360,7 @@ export default function Tree({ build, patch, active }: Props) {
     if (!element) return;
     const resize = new ResizeObserver(() => {
       const node = nodes.get(searchReveal.current);
-      if (node && (node.ascendancyId ?? 'passive') === treeView) {
+      if (node && viewFor(node.ascendancyId) === treeView) {
         const scale = Math.min(.2, element.clientWidth / 2600);
         camera.current = { scale, x: element.clientWidth / 2 - node.x * scale, y: element.clientHeight / 2 - node.y * scale };
       } else camera.current = fitTree(element, viewNodes);
@@ -303,7 +371,7 @@ export default function Tree({ build, patch, active }: Props) {
   }, [viewNodes, nodes, treeView]);
   useEffect(() => {
     const node = nodes.get(searchReveal.current), element = canvas.current;
-    if (!element || !node || node.id !== currentId || (node.ascendancyId ?? 'passive') !== treeView) return;
+    if (!element || !node || node.id !== currentId || viewFor(node.ascendancyId) !== treeView) return;
     const scale = Math.min(.2, element.clientWidth / 2600);
     camera.current = { scale, x: element.clientWidth / 2 - node.x * scale, y: element.clientHeight / 2 - node.y * scale };
     setRevision(n => n + 1);
@@ -316,7 +384,7 @@ export default function Tree({ build, patch, active }: Props) {
     if (!node) return;
     searchReveal.current = '';
     const ascView = node.ascendancyId;
-    setTreeView(ascView ?? 'passive'); setCurrentId(node.id);
+    setTreeView(viewFor(ascView)); setCurrentId(node.id);
     requestAnimationFrame(() => {
       if (!canvas.current) return;
       const c = canvas.current, scale = Math.min(.2, c.clientWidth / 2600);
@@ -330,7 +398,7 @@ export default function Tree({ build, patch, active }: Props) {
       if (detail?.kind !== 'Passive' || !detail.id) return;
       const node = nodes.get(detail.id);
       if (!node) return;
-      searchReveal.current = ''; setTreeView(node.ascendancyId ?? 'passive'); setCurrentId(node.id);
+      searchReveal.current = ''; setTreeView(viewFor(node.ascendancyId)); setCurrentId(node.id);
       requestAnimationFrame(() => {
         if (!canvas.current) return;
         const c=canvas.current,scale=Math.min(.2,c.clientWidth/2600);
@@ -355,7 +423,7 @@ export default function Tree({ build, patch, active }: Props) {
     searchReveal.current = ''; setHistory([]); setTreeView('passive'); setCurrentId('');
   };
   const toggleNode = () => {
-    if (!selected || !data || !cls || roots.includes(selected.id)) return;
+    if (!selected || !data || !cls || viewGraph !== nodes || roots.includes(selected.id)) return;
     const permitted = (node: IndexedTreeNode) => allowedForBuild(node, cls.treeIndex, data.classes.find(c => c.name === cls.name)?.ascendancies.find(a => a.name === asc)?.id ?? '');
     const next = validSnapshot(snapshot, cls.name, asc, level);
     const chosen = new Set([...next.allocatedNodeIds, ...roots]);
@@ -450,7 +518,7 @@ export default function Tree({ build, patch, active }: Props) {
         {matches.length > 20 && <div className="poe2-tree-results-pages"><Button variant="outline" disabled={resultPage === 0} onClick={event => { focusPagedResult.current = event.detail === 0; setResultPage(page => page - 1); }}>Previous results</Button><span>Page {resultPage + 1} of {Math.ceil(matches.length / 20)}</span><Button variant="outline" disabled={(resultPage + 1) * 20 >= matches.length} onClick={event => { focusPagedResult.current = event.detail === 0; setResultPage(page => page + 1); }}>Next results</Button></div>}
       </>}
     </section>}
-    <section className="poe2-tree-intelligence" aria-label="Tree intelligence">
+    {showTreeIntelligence && treeDiff && <section className="poe2-tree-intelligence" aria-label="Tree intelligence">
       <div className="poe2-tree-intelligence-heading"><div><h2>Legal path suggestions</h2><p>Bounded connected paths from this allocation. Partial model. Sort by cost or modeled gain per point. Missing metrics and keystones stay unranked.</p></div>
         <label>Objective<Select aria-label="Path objective" value={objective} onChange={e=>{score({});chooseObjective(e.target.value);}}><option value="cost">Fewest points</option><option value="life">Life</option><option value="cold">Cold resistance (pp)</option><option value="hit">Average hit</option></Select></label>
         <label>New points <Select aria-label="Optimizer point budget" value={String(optimizerBudget)} onChange={e=>{setOptimizerBudget(Number(e.target.value));setOptimizerTarget('');}}>{Array.from({length:10},(_,i)=><option key={i+1} value={i+1}>{i+1}</option>)}</Select></label>
@@ -462,10 +530,42 @@ export default function Tree({ build, patch, active }: Props) {
         {recommended&&<div className="poe2-tree-evaluation" aria-live="polite"><strong>Candidate: {nodes.get(recommended.targetId)?.name??recommended.targetId}</strong><p>{recommendationMetric?`Modeled average hit ${recommendationMetric.before.offence?.averageHit??'—'} → ${recommendationMetric.after.offence?.averageHit??'—'}; life ${recommendationMetric.before.resources.life.value??'—'} → ${recommendationMetric.after.resources.life.value??'—'}. Partial evaluator; unchanged scenario.`:calculation.error?`Calculation data unavailable: ${calculation.error}`:!calculation.data?'Loading path comparison data.':'No comparable modeled metrics available for this build and selected skill.'}</p>{recommendationMetric&&<p>{recommendationMetric.after.diagnostics.length} evaluator diagnostics remain. Check requirements and conditions.</p>}{recommendationBuild&&<ProposalPreview build={lab.build} changes={{tree:recommendationBuild.tree}} label={`Tree path · ${nodes.get(recommended.targetId)?.name??recommended.targetId}`}/>}</div>}
       </>}
       <details className="poe2-tree-diff"><summary>Compare this tree with a build snapshot</summary><label>Compare with <Select aria-label="Build snapshot to compare" value={compareId} onChange={e=>setCompareId(e.target.value)}>{lab.entries.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>{treeDiff.compatible?<p>Added: {treeDiff.added.join(', ')||'none'} · Removed: {treeDiff.removed.join(', ')||'none'} · Retained: {treeDiff.retained.length}</p>:<p>{treeDiff.limitation}</p>}</details>
-    </section>
-    <section className="poe2-tree-actions" aria-label="Tree actions"><Button variant="outline" onClick={() => { searchReveal.current = ''; if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); setRevision(n => n + 1); } }}>Fit tree</Button><Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button><Button variant="outline" disabled={!matches.length} onClick={goToMatch}>Next match</Button><Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
-    <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." onWheel={e=>{searchReveal.current='';e.preventDefault();const rect=e.currentTarget.getBoundingClientRect();camera.current=zoomTree(camera.current,Math.exp(-e.deltaY*.001),e.clientX-rect.left,e.clientY-rect.top);setRevision(n=>n+1);}} onKeyDown={e=>{searchReveal.current='';if(e.key==='+'||e.key==='='){camera.current=zoomTree(camera.current,1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='-'){camera.current=zoomTree(camera.current,1/1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='Escape')setCurrentId('');}} onPointerDown={e=>{searchReveal.current='';e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,camera:{...camera.current}};}} onPointerMove={e=>{if(drag.current){camera.current={...camera.current,x:drag.current.camera.x+e.clientX-drag.current.x,y:drag.current.camera.y+e.clientY-drag.current.y};setRevision(n=>n+1);} else {const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(viewNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);e.currentTarget.style.cursor=node?'pointer':'grab';setHoveredId(node?.id ?? '');}}} onPointerLeave={() => setHoveredId('')} onPointerCancel={() => { drag.current = undefined; setHoveredId(''); }} onPointerUp={e=>{if(drag.current&&Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)<5){const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(viewNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);setCurrentId(node?.id??'');}drag.current=undefined;}} />
-      <aside className="poe2-tree-inspector" aria-live="polite">{selected ? <><span className="eyebrow">NODE {selected.id}</span><h2>{selected.name || 'Starting point'}</h2><p>{selected.ascendancyName || 'Passive tree'} · {allocated.has(selected.id) ? 'Allocated' : reach.has(selected.id) ? 'Connected' : 'Not connected'}</p>{!allocated.has(selected.id) && <p className="poe2-tree-path-cost">{previewPath.length ? `Highlighted path · ${previewPath.length} node${previewPath.length === 1 ? '' : 's'} · ${previewPassiveCost} passive${previewPassiveCost === 1 ? '' : 's'}${previewAscendancyCost ? ` · ${previewAscendancyCost} ascendancy` : ''}` : 'No legal connected path from this allocation.'}</p>}{selected.stats.map((stat,i)=><p className="poe2-tree-stat" key={i}>{stat.replaceAll(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, '$2')}</p>)}{selected.type==='attribute'&&<label>Attribute<Select value={snapshot.attributeSelections[selected.id]??'strength'} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.attributeSelections[selected.id]=e.target.value as AttributeChoice;save(next);}}><option value="strength">Strength</option><option value="dexterity">Dexterity</option><option value="intelligence">Intelligence</option>{hasTravellersWisdom(snapshot, allocationMode || 1) && <><option value="damage">Damage</option><option value="defences">Defences</option><option value="costEfficiency">Cost efficiency</option></>}</Select></label>}{selected.type==='variant'&&<label>Choose effect<Select value={String(snapshot.variantSelections[selected.id]??selected.variantEffects?.[0]?.effectId??'')} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.variantSelections[selected.id]=Number(e.target.value);save(next);}}>{selected.variantEffects?.map(effect=><option key={effect.effectId} value={effect.effectId}>{effect.skillName??effect.stats.join(' / ')}</option>)}</Select></label>}{selected.isGenericAttribute&&<p className="poe2-tree-muted">Selected: {snapshot.attributeSelections[selected.id]??'strength'}</p>}<Button onClick={toggleNode} disabled={roots.includes(selected.id)||selected.type==='masteryMarker'||(!allocated.has(selected.id)&&!previewPath.length)}>{allocated.has(selected.id)?'Refund node':'Allocate shortest path'}</Button></> : <><span className="eyebrow">NODE DETAILS</span><h2>Select a node</h2><p>Hover a node to preview its route and point cost. Click to pin its details.</p><p>{matches.length ? `${matches.length} matching nodes` : 'Drag to pan · scroll to zoom'}</p></>}</aside>
+    </section>}
+    <section className="poe2-tree-actions" aria-label="Tree actions"><Button variant="outline" onClick={() => { searchReveal.current = ''; if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); setRevision(n => n + 1); } }}>Fit tree</Button>
+      {ascId && treeView === 'passive' && <Button variant="outline" onClick={() => {
+        const c = canvas.current;
+        if (!c) return;
+        searchReveal.current = '';
+        camera.current = { scale: Math.min(c.clientWidth, c.clientHeight) / 3450,
+          x: c.clientWidth / 2, y: c.clientHeight / 2 };
+        setRevision(n => n + 1);
+      }}>Focus ascendancy</Button>}
+      <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button><Button variant="outline" disabled={!matches.length} onClick={goToMatch}>Next match</Button><Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
+    <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." onKeyDown={e=>{searchReveal.current='';if(e.key==='+'||e.key==='='){camera.current=zoomTree(camera.current,1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='-'){camera.current=zoomTree(camera.current,1/1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='Escape')setCurrentId('');}} onPointerDown={e=>{searchReveal.current='';e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,camera:{...camera.current}};}} onPointerMove={e=>{if(drag.current){camera.current={...camera.current,x:drag.current.camera.x+e.clientX-drag.current.x,y:drag.current.camera.y+e.clientY-drag.current.y};setRevision(n=>n+1);} else {const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(displayNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);e.currentTarget.style.cursor=node?'pointer':'grab';setHoveredId(node?.id ?? '');}}} onPointerLeave={() => setHoveredId('')} onPointerCancel={() => { drag.current = undefined; setHoveredId(''); }} onPointerUp={e=>{if(drag.current&&Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)<5){const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(displayNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);setCurrentId(node?.id??'');}drag.current=undefined;}} />
+      <aside className="poe2-tree-inspector" aria-live="polite" key={inspectedId || 'empty'}>
+        {selected ? <>
+          <TreeNodeDetails node={selected} sprites={sprites} variant={snapshot.variantSelections[selected.id]}
+            allocated={allocated.has(selected.id)} connected={reach.has(selected.id)}/>
+          {selected.type==='attribute'&&<label>Attribute<Select value={snapshot.attributeSelections[selected.id]??'strength'} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.attributeSelections[selected.id]=e.target.value as AttributeChoice;save(next);}}><option value="strength">Strength</option><option value="dexterity">Dexterity</option><option value="intelligence">Intelligence</option>{hasTravellersWisdom(snapshot, allocationMode || 1) && <><option value="damage">Damage</option><option value="defences">Defences</option><option value="costEfficiency">Cost efficiency</option></>}</Select></label>}{selected.type==='variant'&&<label>Choose effect<Select value={String(snapshot.variantSelections[selected.id]??selected.variantEffects?.[0]?.effectId??'')} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.variantSelections[selected.id]=Number(e.target.value);save(next);}}>{selected.variantEffects?.map(effect=><option key={effect.effectId} value={effect.effectId}>{effect.skillName??nodeText(effect.stats.join(' / '))}</option>)}</Select></label>}{selected.isGenericAttribute&&<p className="poe2-tree-muted">Selected: {snapshot.attributeSelections[selected.id]??'strength'}</p>}
+          <div className="tree-node-footer">
+            <small>NODE {selected.id}</small>
+            {!allocated.has(selected.id) && <span className="poe2-tree-path-cost" title={previewPath.length ? `Highlighted path · ${previewPath.length} node${previewPath.length === 1 ? '' : 's'}` : undefined}>
+              {previewPath.length
+                ? pointCost ? costLabel + (pointCost === 1 ? ' point' : ' points') : 'Free allocation'
+                : selected.ascendancyName && selected.ascendancyName !== asc
+                  ? `Requires ${selected.ascendancyName}` : 'No connected path'}
+            </span>}
+          </div>
+          {!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
+            <Button onClick={toggleNode} disabled={viewGraph !== nodes || (!allocated.has(selected.id) && !previewPath.length)}>
+              {allocated.has(selected.id) ? 'Refund node' : 'Allocate shortest path'}
+            </Button>}
+        </> : <>
+          <h2>Inspect a passive</h2>
+          <p>Hover to preview its effects and cost. Click to pin the details.</p>
+          <p>{matches.length ? `${matches.length} matching nodes` : 'Drag to pan · Scroll to zoom'}</p>
+        </>}
+      </aside>
     </div>
     {status&&<p role="status" className="poe2-tree-status">{status}</p>}
     {data.sourceCommit&&<p className="poe2-tree-footnote">Official passive-tree export · {data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</p>}

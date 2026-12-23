@@ -142,3 +142,11 @@ The focused browser check is `node scripts/test-react-character-defence-qa.mjs`,
 Final rebuilt-bundle Edge checks passed: `test-react-character-defence-qa.mjs` and `test-react-gear-editor-qa.mjs` (all ten slots). All six Defence captures were refreshed; desktop/narrow views were inspected, including inline checkbox layout and distinct palette focus colors. No horizontal overflow or page errors occurred. Scenario interactions left saves unchanged, and reload reset the scenario while retaining the saved build level.
 
 Defence copy refinement: longer explanations now live in a hover/focus tooltip using Lucide `InfoIcon` through the shared icon entry point. The panel retains the short higher-is-better heading; assumptions stay collapsed. Renderer typecheck/build and isolated Character Defence QA passed again, including tooltip hover and Escape dismissal, three palettes and narrow layouts.
+
+### Paused tree suggestions
+
+Normal builds omit the entire Tree intelligence panel, including snapshot comparison.
+Run `node scripts/test-poe2-tree-wheel.mjs` against the normal build to check the map and allocation.
+For historical checks that require the path optimizer (tree deferred data and item demand),
+build in `renderer/` with `pnpm exec vite build --mode tree-intelligence-qa`.
+Restore the normal bundle with `pnpm build` before committing.

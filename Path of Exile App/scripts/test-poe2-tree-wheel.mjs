@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createRequire } from 'node:module';
+import { makeServer } from '../crafting-ui/server.mjs';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const server = makeServer();
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+let browser;
+try {
+  browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+      if (this.canvas.matches('.poe2-tree-canvas') && image.src?.includes('/background-')) {
+        const { a, e, f } = this.getTransform();
+        window.treePortrait = { src: image.src, x: args[0], y: args[1], scale: a, cx: e, cy: f };
+      }
+      return draw.call(this, image, ...args);
+    };
+  });
+  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await page.getByRole('button', { name: 'PoE2', exact: true }).click();
+  await page.getByRole('navigation', { name: 'App sections' })
+    .getByRole('button', { name: 'Skill tree', exact: true }).click();
+  const canvas = page.locator('.poe2-tree-canvas');
+  await canvas.waitFor({ state: 'visible' });
+
+  const choose = (field, label) => page.locator('.poe2-tree-page label')
+    .filter({ hasText: field }).locator('select').first().selectOption({ label }, { force: true });
+  const expectFrame = (name, x, y) => page.waitForFunction(([name, x, y]) => {
+    const p = window.treePortrait;
+    return p?.src.endsWith('/background-' + name + '.webp') && p.x === x && p.y === y;
+  }, [name, x, y]);
+  await choose(/^Class/, 'Mercenary');
+  await expectFrame('mercenary', 0, 0);
+  await choose(/^Ascendancy/, 'Witchhunter');
+  await expectFrame('mercenary', 0, 1500);
+  assert.equal(await page.locator('.poe2-tree-intelligence').count(), 0);
+  await page.locator('.poe2-tree-page').screenshot({ path: '.validation/tree-without-suggestions.png' });
+  await page.getByRole('button', { name: 'Focus ascendancy' }).click();
+  await canvas.screenshot({ path: '.validation/witchhunter-branch.png' });
+  const bounds = await canvas.boundingBox();
+  const { cx, cy, scale } = await page.evaluate(() => window.treePortrait);
+  // Witchbane sits directly above the Mercenary start on the official Witchhunter branch.
+  await page.mouse.click(bounds.x + cx + 4.35 * scale * .82, bounds.y + cy + 694.4 * scale * .82);
+  await page.locator('.poe2-tree-inspector').getByText('Witchbane', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Allocate shortest path' }).click();
+  await page.getByRole('button', { name: 'Refund node' }).waitFor();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
+  await canvas.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const { cx, cy } = window.treePortrait;
+    el.dispatchEvent(new WheelEvent('wheel', { deltaY: -1400, cancelable: true,
+      clientX: rect.left + cx / devicePixelRatio, clientY: rect.top + cy / devicePixelRatio }));
+  });
+  await page.waitForFunction(() => window.treePortrait.scale > .04);
+  await canvas.screenshot({ path: '.validation/tree-witchhunter.png' });
+  const center = await page.evaluate(() => window.treePortrait);
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + center.cx, box.y + center.cy);
+  await page.mouse.down();
+  await page.mouse.move(box.x + center.cx + 50, box.y + center.cy, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForFunction(x => Math.abs(window.treePortrait.cx - x) < 2, center.cx + 50);
+  await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
+  await choose(/^Ascendancy/, 'Not selected');
+  await expectFrame('mercenary', 0, 0);
+  await choose(/^Class/, 'Witch');
+  await choose(/^Ascendancy/, 'Abyssal Lich');
+  await expectFrame('witch', 1500, 1500);
+  const initialScale = await page.evaluate(() => window.treePortrait.scale);
+
+  const mapPrevented = await canvas.evaluate(element => {
+    const event = new WheelEvent('wheel', { deltaY: 240, bubbles: true, cancelable: true });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.equal(mapPrevented, true, 'Wheel over the map is canceled for zoom');
+
+  const inspector = page.locator('.poe2-tree-inspector');
+  const inspectorPrevented = await inspector.evaluate(element => {
+    const event = new WheelEvent('wheel', { deltaY: 240, bubbles: true, cancelable: true });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.equal(inspectorPrevented, false, 'Wheel in tree details keeps its native scroll behavior');
+
+  await canvas.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const before = await canvas.boundingBox();
+  await page.mouse.move(before.x + 100, before.y + 100);
+  const original = await canvas.evaluate(el => el.toDataURL());
+  await page.mouse.wheel(0, -400);
+  await page.waitForFunction(image => document.querySelector('.poe2-tree-canvas').toDataURL() !== image, original);
+  await page.mouse.wheel(0, -120);
+  await page.waitForTimeout(150);
+  await page.waitForFunction(scale => window.treePortrait.scale > scale, initialScale);
+  assert.equal((await canvas.boundingBox()).y, before.y, 'Zoom should keep the page still');
+  await page.mouse.move(before.x + 100, before.y - 20);
+  await page.mouse.wheel(0, -300);
+  await page.waitForFunction(y => document.querySelector('.poe2-tree-canvas').getBoundingClientRect().y > y, before.y);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
+  await canvas.screenshot({ path: '.validation/tree-lich-mobile.png' });
+  console.log('PASS PoE2 class and ascendancy art follows selection, pan and zoom');
+  console.log('PASS PoE2 map wheel zoom cancels page scroll; inspector and outside wheel remain native');
+} finally {
+  await browser?.close();
+  server.close();
+}

@@ -162,6 +162,50 @@
   --header-bg: var(--raised);
   --numeric-font: Consolas, monospace;
 }
+
+:root[data-interface="emberforge"] {
+  --bg: #211a18;
+  --nav: #261d19;
+  --panel: #2d211c;
+  --raised: #3a2921;
+  --line: #604431;
+  --divider: #432f26;
+  --text: #f2e1d5;
+  --text-secondary: #d8bcaa;
+  --text-muted: #c6a693;
+  --accent: #f49b63;
+  --selected: #4b3024;
+  --on-accent: #26160f;
+  --rare: #e8ba71;
+  --prefix: #91b9cc;
+  --suffix: #cda5ca;
+  --danger: #f18f80;
+  --success: #91b87d;
+  --chart-4: #d7a97a;
+  --header-bg: #36251d;
+}
+
+:root[data-interface="orchid-nocturne"] {
+  --bg: #191720;
+  --nav: #201c27;
+  --panel: #24202c;
+  --raised: #30283a;
+  --line: #514157;
+  --divider: #382f40;
+  --text: #ece3f1;
+  --text-secondary: #cbbbd2;
+  --text-muted: #b7a5c0;
+  --accent: #dc9fd5;
+  --selected: #422e49;
+  --on-accent: #281a2d;
+  --rare: #dfb875;
+  --prefix: #91bcd4;
+  --suffix: #e8a3ba;
+  --danger: #ef91a7;
+  --success: #8fc4b0;
+  --chart-4: #8fc4b0;
+  --header-bg: #2b2433;
+}
 :root[data-density="compact"] {
   --control-height: 28px;
   --panel-padding: 10px;
