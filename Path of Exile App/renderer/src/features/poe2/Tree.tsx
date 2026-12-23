@@ -1,3 +1,4 @@
+import { ChevronDown, SettingsIcon } from '@/components/ui/icons';
 import { TreeNodeDetails, nodeText } from './TreeNodeDetails';
 import { hasTravellersWisdom } from '../../../../calculation-engine/poe2/attribute-alternatives.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -101,6 +102,7 @@ export default function Tree({ build, patch, active }: Props) {
   const searchReveal = useRef('');
   const [status, setStatus] = useState('');
   const [history, setHistory] = useState<TreeSnapshot[]>([]);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [allocationMode, setAllocationMode] = useState<0 | WeaponSetId>(0);
   const [optimizerBudget,setOptimizerBudget]=useState(3);
   const [objective,chooseObjective]=useState('cost')
@@ -492,20 +494,33 @@ export default function Tree({ build, patch, active }: Props) {
   if (error) return <div className="poe2-tree-error" role="alert">PoE2 tree could not load: {error}</div>;
   if (!data || !cls) return <p role="status">Loading the offline PoE2 passive tree…</p>;
   return <main className="poe2-tree-page">
-    <header className="poe2-tree-heading"><div><span className="eyebrow">PASSIVE PLANNER · {poe2Patch.toUpperCase()}</span><h1>Passive tree</h1><p>Complete official tree · {Object.keys(data.nodes).length.toLocaleString()} nodes</p></div>
-      <div className="poe2-tree-totals"><span>Passives <b>{counts.passive} / {counts.passiveBudget}</b></span><span>Ascendancy <b>{counts.ascendancy} / {counts.ascendancyBudget}</b></span><span>Weapon set {allocationMode || 1} <b>{counts[allocationMode === 2 ? 'weapon2' : allocationMode === 3 ? 'weapon3' : 'weapon1']} / {counts.weaponSetBudget}</b></span></div>
+    <header className="poe2-tree-heading">
+      <h1>Passive tree</h1>
+      <div className="poe2-tree-totals">
+        <span>Passives <b>{counts.passive} / {counts.passiveBudget}</b></span>
+        <span>Ascendancy <b>{counts.ascendancy} / {counts.ascendancyBudget}</b></span>
+        {allocationMode !== 0 && <span>Weapon set {allocationMode} <b>
+          {counts[allocationMode === 2 ? 'weapon2' : allocationMode === 3 ? 'weapon3' : 'weapon1']} / {counts.weaponSetBudget}
+        </b></span>}
+      </div>
     </header>
     <section className="poe2-tree-controls" aria-label="Passive tree controls">
       <label>Class<Select value={cls.name} onChange={e => setIdentity(e.target.value, '')}>{data.classes.map(row => <option key={row.name}>{row.name}</option>)}</Select></label>
       <label>Ascendancy<Select value={asc} onChange={e => setIdentity(cls.name, e.target.value)}><option value="">Not selected</option>{cls.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}</Select></label>
-      <label>Tree view<Select value={treeView} onChange={e => { searchReveal.current = ''; setTreeView(e.target.value); setCurrentId(''); }}>{<option value="passive">Passive tree</option>}{cls.ascendancies.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>
       <label className="poe2-tree-search">Search nodes<Input type="search" placeholder="Name or stat" value={query} onChange={e => {setQuery(e.target.value);setMatchIndex(-1);setResultPage(0);}} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); goToMatch(); } }} /></label>
-      <label>Allocation set<Select value={String(allocationMode)} onChange={e => setAllocationMode(Number(e.target.value) as 0 | WeaponSetId)}><option value="0">All sets</option>{availableWeaponSets.map(n => <option value={n} key={n}>Weapon set {n}</option>)}</Select></label>
+      <Button variant="outline" aria-expanded={optionsOpen} aria-controls="tree-options"
+        onClick={() => setOptionsOpen(open => !open)}>
+        <SettingsIcon size={15}/> Tree options <ChevronDown size={14}/>
+      </Button>
+      <div id="tree-options" hidden={!optionsOpen}>
+        <label>Tree view<Select value={treeView} onChange={e => { searchReveal.current = ''; setTreeView(e.target.value); setCurrentId(''); }}>{<option value="passive">Passive tree</option>}{cls.ascendancies.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>
+        <label>Allocation set<Select value={String(allocationMode)} onChange={e => setAllocationMode(Number(e.target.value) as 0 | WeaponSetId)}><option value="0">All sets</option>{availableWeaponSets.map(n => <option value={n} key={n}>Weapon set {n}</option>)}</Select></label>
+        <label>Passive point budget<Input type="number" min="0" max="500" value={snapshot.passivePointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.passivePointBudget=Math.max(0,Math.min(500,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>
+        <label>Ascendancy point budget<Input type="number" min="0" max="8" value={snapshot.ascendancyPointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.ascendancyPointBudget=Math.max(0,Math.min(8,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>
+        {availableWeaponSets.map(set => { const key=String(set) as '1'|'2'|'3'; return <label key={set}>Weapon set {set} point budget<Input type="number" min="0" max="500" value={snapshot.weaponSetPointBudgets[key]} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.weaponSetPointBudgets[key]=Math.max(0,Math.min(500,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>; })}
+      </div>
       {snapshot.pointBudgetProvenance === 'unverified' && <p role="note">Imported tree point budget is unknown. The displayed budget is a planning value and does not verify legality.</p>}
       {snapshot.pointBudgetProvenance === 'manual' && <p role="note">Point budgets are user supplied. Legality checks use these values and do not verify quest rewards.</p>}
-      <label>Passive point budget<Input type="number" min="0" max="500" value={snapshot.passivePointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.passivePointBudget=Math.max(0,Math.min(500,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>
-      <label>Ascendancy point budget<Input type="number" min="0" max="8" value={snapshot.ascendancyPointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.ascendancyPointBudget=Math.max(0,Math.min(8,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>
-      {availableWeaponSets.map(set => { const key=String(set) as '1'|'2'|'3'; return <label key={set}>Weapon set {set} point budget<Input type="number" min="0" max="500" value={snapshot.weaponSetPointBudgets[key]} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.weaponSetPointBudgets[key]=Math.max(0,Math.min(500,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>; })}
     </section>
     {query.trim() && <section className="poe2-tree-results" aria-label="Search results">
       <p role="status">{matches.length ? `${matches.length} matching nodes. Showing ${resultPage * 20 + 1}–${Math.min((resultPage + 1) * 20, matches.length)}.` : 'No matching nodes.'}</p>
@@ -532,6 +547,9 @@ export default function Tree({ build, patch, active }: Props) {
       <details className="poe2-tree-diff"><summary>Compare this tree with a build snapshot</summary><label>Compare with <Select aria-label="Build snapshot to compare" value={compareId} onChange={e=>setCompareId(e.target.value)}>{lab.entries.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>{treeDiff.compatible?<p>Added: {treeDiff.added.join(', ')||'none'} · Removed: {treeDiff.removed.join(', ')||'none'} · Retained: {treeDiff.retained.length}</p>:<p>{treeDiff.limitation}</p>}</details>
     </section>}
     <section className="poe2-tree-actions" aria-label="Tree actions"><Button variant="outline" onClick={() => { searchReveal.current = ''; if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); setRevision(n => n + 1); } }}>Fit tree</Button>
+      {treeView !== 'passive' && <Button variant="outline" onClick={() => {
+        searchReveal.current = ''; setTreeView('passive'); setCurrentId('');
+      }}>Exit {data.ascendancies[treeView]?.name} preview</Button>}
       {ascId && treeView === 'passive' && <Button variant="outline" onClick={() => {
         const c = canvas.current;
         if (!c) return;
@@ -540,7 +558,7 @@ export default function Tree({ build, patch, active }: Props) {
           x: c.clientWidth / 2, y: c.clientHeight / 2 };
         setRevision(n => n + 1);
       }}>Focus ascendancy</Button>}
-      <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button><Button variant="outline" disabled={!matches.length} onClick={goToMatch}>Next match</Button><Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
+      <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>{matches.length > 1 && <Button variant="outline" onClick={goToMatch}>Next match</Button>}<Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
     <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." onKeyDown={e=>{searchReveal.current='';if(e.key==='+'||e.key==='='){camera.current=zoomTree(camera.current,1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='-'){camera.current=zoomTree(camera.current,1/1.2,e.currentTarget.clientWidth/2,e.currentTarget.clientHeight/2);setRevision(n=>n+1);} if(e.key==='Escape')setCurrentId('');}} onPointerDown={e=>{searchReveal.current='';e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,camera:{...camera.current}};}} onPointerMove={e=>{if(drag.current){camera.current={...camera.current,x:drag.current.camera.x+e.clientX-drag.current.x,y:drag.current.camera.y+e.clientY-drag.current.y};setRevision(n=>n+1);} else {const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(displayNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);e.currentTarget.style.cursor=node?'pointer':'grab';setHoveredId(node?.id ?? '');}}} onPointerLeave={() => setHoveredId('')} onPointerCancel={() => { drag.current = undefined; setHoveredId(''); }} onPointerUp={e=>{if(drag.current&&Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)<5){const rect=e.currentTarget.getBoundingClientRect();const node=hitTreeNode(displayNodes,e.clientX-rect.left,e.clientY-rect.top,camera.current);setCurrentId(node?.id??'');}drag.current=undefined;}} />
       <aside className="poe2-tree-inspector" aria-live="polite" key={inspectedId || 'empty'}>
         {selected ? <>
@@ -568,6 +586,6 @@ export default function Tree({ build, patch, active }: Props) {
       </aside>
     </div>
     {status&&<p role="status" className="poe2-tree-status">{status}</p>}
-    {data.sourceCommit&&<p className="poe2-tree-footnote">Official passive-tree export · {data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</p>}
+    {data.sourceCommit&&<p className="poe2-tree-footnote">Official passive-tree export · {Object.keys(data.nodes).length.toLocaleString()} nodes · {data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</p>}
   </main>;
 }

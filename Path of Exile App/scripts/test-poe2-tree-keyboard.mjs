@@ -25,6 +25,14 @@ try {
       await page.getByLabel('Class', { exact: true }).click();
       await page.getByRole('listbox', { name: 'Class options' }).getByRole('option', { name, exact: true }).click();
     };
+    const optionsButton = page.getByRole('button', { name: 'Tree options' });
+    const budget = page.getByLabel('Passive point budget');
+    assert.equal(await budget.isVisible(), false);
+    await optionsButton.press('Enter');
+    await budget.waitFor();
+    await optionsButton.press('Space');
+    assert.equal(await budget.isVisible(), false);
+    assert.ok(await page.locator('.poe2-tree-controls').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await chooseClass('Warrior');
     await page.evaluate(() => localStorage.setItem('p8-sentinel', 'unchanged'));
     const save = () => page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
@@ -99,7 +107,10 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('p8-sentinel')), 'unchanged');
     await chooseClass('Warrior');
     // Exercise pointer inspection and the existing explicit allocation, refund, and undo controls.
-    await page.getByLabel('Passive point budget').fill('100');
+    await optionsButton.click();
+    await budget.fill('100');
+    await optionsButton.click();
+    assert.equal(await budget.inputValue(), '100');
     await search.fill('3936');
     await search.press('Enter');
     await page.locator('.poe2-tree-inspector').getByText('NODE 3936', { exact: true }).waitFor();
