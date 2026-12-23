@@ -84,7 +84,9 @@ function SkillLink({ name }: { name: string }) {
         side={narrow ? 'top' : 'left'} sideOffset={8} collisionPadding={12} sticky="always"
         onPointerEnter={cancel} onPointerLeave={event => { if (event.pointerType === 'mouse') leave(); }}
         onOpenAutoFocus={event => event.preventDefault()}
-        onEscapeKeyDown={() => {
+        onEscapeKeyDown={event => {
+          // The canvas may still hold focus when the preview opened on hover.
+          event.stopPropagation();
           if (document.activeElement?.id === id) document.querySelector<HTMLButtonElement>('[aria-controls="' + id + '"]')?.focus();
         }}
         onCloseAutoFocus={event => event.preventDefault()}>

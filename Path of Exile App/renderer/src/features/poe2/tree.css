@@ -33,7 +33,9 @@
 .poe2-tree-import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .poe2-tree-match-count { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
 .poe2-tree-map-wrap { position: relative; min-height: 460px; height: min(68vh, 780px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); background: var(--bg); }
-.poe2-tree-canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.tree-unpin { background: transparent; border: 0; color: var(--accent); cursor: pointer; font-size: 12px; padding: 3px; }
+.tree-unpin:hover { text-decoration: underline; }
+.poe2-tree-canvas { cursor: grab; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 .poe2-tree-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .poe2-tree-inspector {
   position: absolute;
