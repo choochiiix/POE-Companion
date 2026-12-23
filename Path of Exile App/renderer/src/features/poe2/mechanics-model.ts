@@ -32,7 +32,7 @@ export function mechanicSources(mechanic: Mechanic, sources: Array<{id:string;ty
 
 export type PathCandidate = { targetId:string; path:string[]; cost:number; category:'passive'|'ascendancy'; qualitative:boolean };
 export function recommendTreePaths(data:Poe2TreeData, snapshot:TreeSnapshot, budget:number, limit=100): {paths:PathCandidate[]; evaluated:number; truncated:boolean; errors:string[]} {
-  const nodes=indexTree(data,snapshot.className), roots=rootsFor(data,snapshot.className,snapshot.ascendancy), selected=new Set(snapshot.allocatedNodeIds);
+  const nodes=indexTree(data,snapshot.className,undefined,snapshot.ascendancy), roots=rootsFor(data,snapshot.className,snapshot.ascendancy), selected=new Set(snapshot.allocatedNodeIds);
   const cls=data.classes.find(row=>row.name===snapshot.className);
   if(!cls) return {paths:[],evaluated:0,truncated:false,errors:['Selected class is unavailable in this tree snapshot.']};
   const ascId=cls.ascendancies.find(row=>row.name===snapshot.ascendancy)?.id??'';

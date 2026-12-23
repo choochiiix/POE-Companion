@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { allocationPath, countPoints, indexTree, pruneDisconnected, reachable, validateTreeSnapshot } from './tree-model.ts';
+import { allocationPath, centerAscendancy, countPoints, rootsFor, indexTree, pruneDisconnected, reachable, validateTreeSnapshot } from './tree-model.ts';
 
 const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.json', import.meta.url), 'utf8'));
 
@@ -79,4 +79,35 @@ test('import validation checks each weapon set has its own connected route', () 
   const errors = validateTreeSnapshot(broken, map, [ids[0]], 0, '');
   assert.ok(errors.some(error => error.includes(`not connected in weapon set 1`)));
   assert.deepEqual([...pruneDisconnected(map, [ids[0]], new Set(ids), broken.nodeWeaponSets)].sort(), ['0','1','2']);
+});
+
+test('all 27 ascendancies retain their official geometry inside the passive tree portrait', () => {
+  const raw = JSON.parse(readFileSync(new URL('../../../../data-sources/poe2/tree/source-1.0.0/data.json', import.meta.url)));
+  let checked = 0;
+  for (const cls of tree.classes) for (const asc of cls.ascendancies) {
+    const source = raw.classes.find(c => c.name === cls.name).ascendancies.find(a => a.id === asc.id);
+    const nodes = indexTree(tree, cls.name, undefined, asc.name);
+    const [base, root] = rootsFor(tree, cls.name, asc.name);
+    const centered = centerAscendancy(nodes, asc.id);
+    assert.equal(centered.get(base), nodes.get(base));
+    assert.equal(centered.get(root).ascendancyId, asc.id);
+    const branch = [...centered.values()].filter(n => n.ascendancyId === asc.id);
+    assert.ok(branch.length >= 16);
+    for (const node of branch) {
+      const original = tree.nodes[node.id];
+      assert.ok(Math.hypot(node.x, node.y) < 1180, asc.name);
+      assert.ok(Math.abs(node.x - (original.x - tree.nodes[root].x - source.offsetX) * .82) < .001);
+      assert.ok(Math.abs(node.y - (original.y - tree.nodes[root].y - source.offsetY) * .82) < .001);
+      assert.deepEqual([...node.links], original.links);
+      for (const edge of raw.nodes[node.id].connections ?? []) {
+        if (Number.isFinite(edge.orbitX)) assert.ok(node.arcCenters.has(String(edge.to)));
+      }
+    }
+    if (asc.id === 'Witch3b') {
+      assert.equal(centered.get('2516').name, 'Steward of Kulemak');
+      assert.equal(tree.nodes['2516'].name, 'Price of Power');
+    }
+    checked++;
+  }
+  assert.equal(checked, 27);
 });

@@ -38,6 +38,17 @@ try {
   await expectFrame('mercenary', 0, 0);
   await choose(/^Ascendancy/, 'Witchhunter');
   await expectFrame('mercenary', 0, 1500);
+  await page.getByRole('button', { name: 'Focus ascendancy' }).click();
+  await canvas.screenshot({ path: '.validation/witchhunter-branch.png' });
+  const bounds = await canvas.boundingBox();
+  const { cx, cy, scale } = await page.evaluate(() => window.treePortrait);
+  // Witchbane sits directly above the Mercenary start on the official Witchhunter branch.
+  await page.mouse.click(bounds.x + cx + 4.35 * scale * .82, bounds.y + cy + 694.4 * scale * .82);
+  await page.locator('.poe2-tree-inspector').getByText('Witchbane', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Allocate shortest path' }).click();
+  await page.getByRole('button', { name: 'Refund node' }).waitFor();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
   await canvas.evaluate(el => {
     const rect = el.getBoundingClientRect();
     const { cx, cy } = window.treePortrait;
