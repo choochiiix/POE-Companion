@@ -54,14 +54,15 @@ try {
     await open();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
     const linked = page.getByRole('region', { name: 'Socketed support effects' });
-    assert.match(await linked.innerText(), /4 · Controlled Destruction/);
+    const controlled = linked.getByRole('group', { name: 'Socket 4 · Controlled Destruction' });
+    await controlled.waitFor();
     assert.match(await linked.innerText(), /30% more Hit Damage/);
     assert.match(await linked.innerText(), /cannot deal Critical Hits/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.screenshot({ path: '.validation/skills-' + width + '.png' });
     await slots.nth(3).click();
     await results.first().click();
-    assert.doesNotMatch(await linked.innerText(), /Controlled Destruction/);
+    assert.equal(await controlled.count(), 0);
     assert.doesNotMatch(await slots.nth(3).innerText(), /Controlled Destruction/);
     await slots.nth(3).click();
     await page.locator('.socket-current button').click();
@@ -84,7 +85,19 @@ try {
       await search.fill(name);
       await page.getByRole('button', { name: 'Socket ' + name, exact: true }).first().click();
     }
-    assert.equal(await linked.locator('h5').count(), 5);
+    assert.equal(await linked.getByRole('group').count(), 5);
+    assert.equal(await linked.locator('img, h5').count(), 0);
+    const nativeColor = await effects.first().locator('li').first().evaluate(el => getComputedStyle(el).color);
+    const supportColors = await linked.locator('li, li strong').evaluateAll(nodes =>
+      [...new Set(nodes.map(el => getComputedStyle(el).color))]);
+    assert.equal(supportColors.length, 1);
+    assert.notEqual(supportColors[0], nativeColor);
+    assert.match(await linked.innerText(), /Explosion radius is 2 metres/);
+    if (width === 1679) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const bounds = await linked.boundingBox();
+      assert.ok(bounds.y + bounds.height <= 947, 'All Flame Breath modifiers should fit above the fold');
+    }
     assert.match(await linked.innerText(), /40% less Cost/);
     assert.match(await linked.innerText(), /50% less Cold and Lightning Damage/);
     assert.match(await linked.innerText(), /25% of Damage as Extra Fire Damage/);

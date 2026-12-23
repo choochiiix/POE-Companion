@@ -52,7 +52,7 @@ function LinkedEffects({ group, gems, options }: {
   const metadata = group.supportMetadata as PoE2SkillGroup['supportMetadata'];
   const slots = [...supportSockets(ids, metadata), ...ids.slice(5)];
   return <section className="gem-effects linked-effects" aria-label="Socketed support effects">
-    <h4>Socketed support effects</h4>
+    <h4>Support effects</h4>
     {slots.map((id, index) => {
       if (!id) return null;
       const gem = gems.find(row => row.id === id);
@@ -65,20 +65,21 @@ function LinkedEffects({ group, gems, options }: {
         name: part.name, lines: gemCard(gem, settings?.level ?? 1, settings?.quality ?? 0, part).effects,
       })).filter(part => part.lines.length) : [];
       const cost = card?.facts.find(([label]) => label === 'Cost multiplier')?.[1];
-      return <div className="linked-effect" key={id}>
-        <h5>{gem && <GemIcon gem={gem}/>}
-          <span>{index < 5 ? index + 1 : 'Imported'} · {gem?.name ?? id}</span>
-          {cost && !status && <small>Cost multiplier {cost}</small>}
-        </h5>
-        {status ? <p>{status}</p> : <>
+      const source = (index < 5 ? 'Socket ' + (index + 1) : 'Imported') + ' · ' + (gem?.name ?? id);
+      return <div className="linked-effect" key={id} role="group" aria-label={source} title={source}>
+        <span className="effect-slot" aria-hidden="true">{index < 5 ? index + 1 : '+'}</span>
+        <div>
+        {status ? <p>{gem?.name ?? id} · {status}</p> : <>
+          {cost && <small className="effect-cost">Cost multiplier {cost}</small>}
           {card?.effects.length
             ? <EffectRows lines={[...card.effects, ...(settings?.quality ? card.qualityEffects : [])]}/>
             : <p>Direct modifier text unavailable in the source data.</p>}
-          {extra.map(part => <details key={part.name} open={!card?.effects.length}>
-            <summary>{part.name}</summary>
+          {extra.map(part => <div key={part.name} className="effect-part">
+            <span>{part.name} · </span>
             <EffectRows lines={part.lines}/>
-          </details>)}
+          </div>)}
         </>}
+        </div>
       </div>;
     })}
   </section>;
@@ -98,10 +99,11 @@ function GemCardView({ selectedGem, level, quality, children }: {
   return (
     <article className="gem-card">
       <div className="poe2-skill-detail-title"><GemIcon gem={selectedGem}/>
-        <div><h3>{selectedGem.name}</h3><span>{card.type}</span></div>
+        <div><h3>{selectedGem.name}</h3><span>{card.type}</span>
+          {card.tags && <span className="gem-tags"> · {card.tags}</span>}
+        </div>
 
       </div>
-      {card.tags && <p className="gem-tags">{card.tags}</p>}
       {card.facts.length > 0 && <dl>{card.facts.map(([label, value]) =>
         <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       <p className="gem-flavour">{part?.skill.description || selectedGem.description || selectedGem.skillDefinitions[0]?.description}</p>
@@ -123,8 +125,8 @@ function GemCardView({ selectedGem, level, quality, children }: {
         aria-labelledby={parts.length > 1 ? uid + '-tab-' + current : undefined}>
       {!card.effects.length && <p className="gem-effects">No modifier text supplied for this part at this level.</p>}
       {card.effects.length > 0 && <div className="gem-effects"><h4>{selectedGem.kind === 'support' ? 'Support effects' : 'Skill effects'}</h4><EffectRows lines={card.effects}/></div>}
-      {(card.qualityEffects.length > 0 || (current === 0 && selectedGem.qualityApplicable)) && <div className="gem-effects">
-        <h4>Additional effects from quality</h4>
+      {(card.qualityEffects.length > 0 || (current === 0 && selectedGem.qualityApplicable)) && <div className="gem-quality">
+        <strong>Quality · </strong>
         {card.qualityEffects.length ? <EffectRows lines={card.qualityEffects}/> : <p>Quality text unavailable</p>}
       </div>}
       </div>

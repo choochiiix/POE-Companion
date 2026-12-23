@@ -58,25 +58,22 @@
 .gem-card .poe2-skill-detail-title > div:first-of-type { flex: 1 1 130px; }
 .gem-card h3 { font-family: var(--font-ui, 'Segoe UI', sans-serif); font-variant: normal; letter-spacing: 0; }
 .gem-card p, .gem-card dd { margin: 0; }
-.gem-card .gem-tags { margin-top: 10px; color: var(--text-secondary); }
-.gem-card dl { margin: 10px 0; }
-.gem-card dl > div { display: flex; gap: .5em; flex-wrap: wrap; }
+.gem-card .gem-tags { color: var(--text-secondary); }
+.gem-card dl { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0; }
+.gem-card dl > div { display: flex; gap: .35em; flex-wrap: wrap; }
 .gem-card dt::after { content: ':'; }
-.gem-card .gem-flavour, .gem-card .gem-effects { border-top: 1px solid var(--divider); padding-top: 12px; margin-top: 12px; }
-.gem-card .gem-flavour { color: var(--rare); font-style: italic; }
-.gem-card .gem-effects { color: var(--text-secondary); white-space: pre-line; }
-.gem-effects h4 { margin: 0 0 6px; color: var(--text); font-weight: 600; }
-.gem-effect-rows { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
-.gem-effect-rows li {
-  padding: 6px 10px;
-  border-radius: var(--control-radius, 4px);
-  background: var(--raised);
-  color: var(--text);
-  line-height: 1.5;
-  white-space: normal;
-  text-wrap: pretty;
-}
-.gem-effect-rows strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.gem-card .gem-flavour { color: var(--rare); font-style: italic; line-height: 1.35; }
+.gem-card .gem-effects { border-top: 1px solid var(--divider); padding-top: 5px; margin-top: 7px; }
+.gem-effects h4 { margin: 0 0 2px; font-size: 12px; color: var(--text-secondary); }
+.gem-effect-rows { list-style: none; margin: 0; padding: 0; line-height: 1.45; }
+.gem-effect-rows strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.gem-quality { margin-top: 2px; }
+.gem-quality > strong, .effect-part > span { font-weight: 600; }
+.gem-quality ul, .effect-part ul, .gem-quality li:first-child, .effect-part li:first-child { display: inline; }
+.linked-effects, .linked-effects h4, .linked-effects strong { color: var(--accent); }
+.linked-effect { display: grid; grid-template-columns: 1.25em minmax(0,1fr); line-height: 1.45; }
+.effect-slot { font-variant-numeric: tabular-nums; font-weight: 600; }
+.effect-cost { float: right; margin-left: 8px; font-size: 12px; line-height: 1.55; }
 .gem-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 14px; }
 .gem-tabs button { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); background: var(--raised); color: var(--text-secondary); font: inherit; cursor: pointer; }
 .gem-tabs button:hover { border-color: var(--accent); }
@@ -176,9 +173,3 @@
 @container (min-width: 620px) {
   .skill-classes { grid-template-columns: repeat(6,minmax(0,1fr)); }
 }
-
-.linked-effect + .linked-effect { margin-top: 10px; }
-.linked-effect h5 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; font-size: 13px; color: var(--rare); }
-.linked-effect h5 small { margin-left: auto; color: var(--text-secondary); font-weight: 400; font-size: 12px; }
-.linked-effect .poe2-artwork { --art-size: 24px; }
-.linked-effect li { border-left: 2px solid var(--accent); }
