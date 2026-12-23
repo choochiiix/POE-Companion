@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowDownToLine, ArrowRight, Copy, Gauge, Milestone, RotateCcw, RouteIcon, Star, Undo2 } from '@/components/ui/icons';
 import { campaignSplits, changeRoute, clockRows, endgameSplits, formatClock, formatDelta, pauseClock, personalBest, resetClock, routeKey, runCsv, runSummary, splitClock, startClock, undoSplit, type ClockStore } from './run-clock-model';
 import { clockElapsed, readClockSnapshot, subscribeClock, updateClock } from './run-clock-store';
+import { RunJournal } from './RunJournal';
 import './run-clock.css';
 
 const statusLabel = { idle:'Ready',running:'Running',paused:'Paused',finished:'Finished' } as const;
@@ -79,6 +80,7 @@ export function RunClock() {
     <div className="run-clock-export"><Button size="sm" variant="outline" type="button" onClick={() => void copySummary()}><Copy aria-hidden="true"/> Copy summary</Button><Button size="sm" variant="outline" type="button" onClick={exportCsv}><ArrowDownToLine aria-hidden="true"/> Export splits CSV</Button></div>
     {feedback && <p role="status" aria-live="polite" className="run-clock-feedback">{feedback}</p>}{warning && <p role="status" className="run-clock-warning">{warning}</p>}
     {copyFallback && <label className="run-clock-copy">Run summary<textarea readOnly rows={5} value={copyFallback} onFocus={event => event.currentTarget.select()}/></label>}
+    <RunJournal/>
     <p className="run-clock-note">The timer keeps running as you navigate. Splits and personal bests are stored independently of character builds.</p>
   </section>;
 }

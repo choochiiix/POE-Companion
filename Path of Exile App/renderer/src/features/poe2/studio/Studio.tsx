@@ -5,7 +5,7 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
   Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon,
-  TheorycraftingIcon, History, Archive, CharacterIcon,
+  TheorycraftingIcon, History, Archive, CharacterIcon, BookOpenText,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
 import { characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
@@ -23,16 +23,20 @@ import { useHistory } from './BuildHistory';
 import { Projection } from './Projection';
 import { ComparisonBoard } from './ComparisonBoard';
 import { BuildCard } from './BuildCard';
+import { RecentNotes } from './RecentNotes';
+import { Spotlight } from './Spotlight';
 import { openTool, useTool } from '../tools';
 import { useTarget } from '../target/useTarget';
 import './studio.css';
 
 const TargetScreen = lazy(() => import('../target/TargetScreen'));
+const Guide = lazy(() => import('../guide/Guide'));
 
 type Catalogs = Poe2CalculationData & { characters: Poe2CharacterData; skills: SkillsSnapshot; items: ItemCatalogData };
-type StudioTab = 'Target' | 'Overview' | 'New build' | 'Remix' | 'Compare' | 'Projection' | 'Progression';
+type StudioTab = 'Target' | 'Overview' | 'New build' | 'Remix' | 'Compare' | 'Projection' | 'Progression' | 'Guide';
 const tabs = [
   ['Overview', Layers], ['New build', Plus], ['Target', Target], ['Remix', GitCompareArrows], ['Compare', Columns2], ['Projection', Gauge], ['Progression', Milestone],
+  ['Guide', BookOpenText],
 ] as const;
 function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; ascendancy?: string }) {
   const art = characterPortrait(source, ascendancy);
@@ -137,7 +141,6 @@ function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
   </>;
 }
 
-import { RecentNotes } from './RecentNotes';
 function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) => void }) {
   const lab = useLab();
   const { build } = lab;
@@ -297,6 +300,7 @@ export default function Studio({ active, build }: Props) {
   useTool('compare', () => change('Compare'), active);
   useTool('projection', () => change('Projection'), active);
   useTool('roadmap', () => change('Progression'), active);
+  useTool('guide', () => change('Guide'), active);
   if (!active) return null;
   const catalogs = data as Catalogs | undefined;
   return <section className="build-studio">
@@ -308,9 +312,10 @@ export default function Studio({ active, build }: Props) {
     </header>
     {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
       tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
-      tab === 'Overview' ? <><Overview data={catalogs} change={change}/><RecentNotes/></> :
+      tab === 'Overview' ? <><Spotlight data={catalogs}/><Overview data={catalogs} change={change}/><RecentNotes/></> :
       tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
       tab === 'Compare' ? <ComparisonBoard/> :
+      tab === 'Guide' ? <Suspense fallback={<p role="status">Preparing your guide…</p>}><Guide key={lab.id} data={catalogs}/></Suspense> :
       tab === 'Projection' ? <Projection/> :
       tab === 'Remix' ? <Remix key={lab.id} onCreated={() => change('Overview')}/> :
       <section className="studio-surface">
@@ -318,9 +323,9 @@ export default function Studio({ active, build }: Props) {
           <Button onClick={() => change('Overview')}><CharacterIcon size={15}/> View builds</Button></> :
           <ProgressionRoadmap expanded/>}
       </section>}
-    <section className="studio-workflows"><div className="studio-section-title"><h2>Experiments</h2><span>Active build · {lab.entries.find(entry => entry.id === lab.id)?.name}</span></div>
+    {tab !== 'Guide' && <section className="studio-workflows"><div className="studio-section-title"><h2>Experiments</h2><span>Active build · {lab.entries.find(entry => entry.id === lab.id)?.name}</span></div>
       <div>{tools.map(([route, Icon, title, hint]) =>
         <button type="button" key={route} onClick={() => openTool(route)}><Icon size={19}/><span><strong>{title}</strong><small>{hint}</small></span><ArrowUpRight size={14}/></button>)}</div>
-    </section>
+    </section>}
   </section>;
 }

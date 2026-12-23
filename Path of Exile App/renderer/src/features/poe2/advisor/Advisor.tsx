@@ -7,7 +7,8 @@ import { Artwork } from '../Artwork';
 import type { Poe2CalculationData } from '../calculations-adapter';
 import { sendToCanvas } from '../canvas/send';
 import { sendToNotes } from '../notes/send';
-import { NotebookPen } from '@/components/ui/icons';
+import { NotebookPen, Pin, CloseIcon } from '@/components/ui/icons';
+import { CompareLinks } from './CompareLinks';
 import { useLab } from '../intelligence/lab';
 import type { Build } from '../platform';
 import type { SkillRecord } from '../theory-data';
@@ -77,6 +78,7 @@ export function Advisor({ profile, supports, data, types, rows, onStage, onBrows
   const [mode, choose] = useState<Suggestion['state']>();
   const [inspected, inspect] = useState('');
   const [sequence, plan] = useState(false);
+  const [pins, pin] = useState<string[]>([]);
   const { skill, group } = profile;
   const linked = group.supports ?? [];
   const replaceId = linked.includes(replace) ? replace : '';
@@ -85,6 +87,16 @@ export function Advisor({ profile, supports, data, types, rows, onStage, onBrows
   const result = useMemo(() => recommend(profile, supports, types, encounter, replaceId || undefined, rows),
     [profile, supports, types, encounter, replaceId, rows]);
   const ideas = useMemo(() => shortlist(result.ideas, preference), [result.ideas, preference]);
+  const comparing = useMemo(() => {
+    if (!pins.length) return [];
+    const all = shortlist(result.ideas, {goal:'balanced',tier:5,includeSpecial:true});
+    return pins.flatMap(id => {
+      const idea = ideas.find(row => row.support.id === id) ?? all.find(row => row.support.id === id);
+      return idea ? [idea] : [];
+    });
+  }, [pins,ideas,result.ideas]);
+  const togglePin = (id: string) => pin(comparing.some(item => item.support.id === id)
+    ? pins.filter(value => value !== id) : [...comparing.map(item => item.support.id), id].slice(-3));
   const current = mode ?? ideas[0]?.state ?? 'fit';
   const matches = ideas.filter(row => row.state === current);
   const reset = () => { show(6); choose(undefined); inspect(''); };
@@ -128,10 +140,18 @@ export function Advisor({ profile, supports, data, types, rows, onStage, onBrows
           onClick={() => { choose(key); show(6); inspect(''); }}>{label} <span>{ideas.filter(row => row.state === key).length}</span></button>)}
         <Input type="search" aria-label="Search recommendations" value={preference.query ?? ''} placeholder="Search effects…" onChange={e => adjust({query:e.target.value})}/>
       </div>
+      {comparing.length > 0 && <div className="advice-pinbar">
+        {comparing.map(row => <button key={row.support.id} onClick={() => togglePin(row.support.id)}>{row.support.name}<CloseIcon size={12}/></button>)}
+        {comparing.length === 1 ? <small>Pin another to compare</small> :
+          <CompareLinks ideas={comparing} profile={profile} data={data} encounter={encounter}
+            onStage={(patch,label) => { onStage(patch,label); pin([]); swap(''); reset(); }}/>}
+      </div>}
       {matches.slice(0,limit).map(idea => {
         const gem = idea.support;
         const open = inspected === gem.id;
         return <article className="advice-card" key={gem.id} data-state={idea.state} data-open={open}>
+          <button className="advice-pin" aria-pressed={pins.includes(gem.id)} title={pins.includes(gem.id) ? 'Unpin' : 'Pin to compare up to three links'}
+            aria-label={'Pin ' + gem.name + ' for comparison'} onClick={() => togglePin(gem.id)}><Pin size={14}/></button>
           <button className="advice-pick" aria-expanded={open} onClick={() => inspect(open ? '' : gem.id)}>
             <Artwork kind="support" name={gem.name} src={gem.icon}/>
             <span className="advice-summary">

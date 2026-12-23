@@ -1,0 +1,16 @@
+.guide-export-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.guide-export-controls button { white-space: nowrap; }
+.guide-export-status,
+.guide-export-error {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.guide-export-error { color: var(--danger); }

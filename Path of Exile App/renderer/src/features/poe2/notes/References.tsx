@@ -6,6 +6,10 @@ import { backlinks, usedLinks, tagsOf } from './indexing';
 import { InlineRef, ReferenceDetail } from './InlineRef';
 import { BuildLinks } from './BuildLinks';
 import { PriceCheck } from './PriceCheck';
+import { ToCanvas } from './ToCanvas';
+import { ToTrial } from './ToTrial';
+import { ToVault } from './ToVault';
+import { ToTree } from './ToTree';
 import { noteTitle } from './Shelf';
 import type { Note, NoteLink } from './types';
 
@@ -39,6 +43,12 @@ export function References({ note, notes, data, selected, onOpen, onTag, onSelec
         {!links.length && <p>Type <kbd>@</kbd> in the editor to link gems, uniques, currency, passives or other notes.</p>}
         {tags.length > 0 && <div>{tags.map(tag => <button key={tag} onClick={() => onTag(tag)}>#{tag}</button>)}</div>}
       </section>
+      {(links.length > 0 || tags.length > 0) && <div className="journal-bridges">
+        <ToCanvas note={note} data={data}/>
+        {links.some(row => row.kind === 'unique' || row.kind === 'base') && <ToVault note={note} data={data}/>}
+        {links.some(row => row.kind === 'skill' || row.kind === 'support') && <ToTrial note={note} data={data}/>}
+        {links.some(row => row.kind === 'passive') && <ToTree note={note} data={data}/>}
+      </div>}
       <BuildLinks note={note} data={data} onSelect={onSelect}/>
       <PriceCheck note={note} data={data}/>
     </>}

@@ -65,3 +65,46 @@ test('secondary skill bare prohibitions do not disable the selected skill', () =
   input.lines.push('Cannot cause Stun buildup');
   assert.equal(synergyDetails(input).blocked.length, 0);
 });
+
+test('Spark off-element Attunements expose the primary Lightning loss and cannot be a clean damage fit', () => {
+ for(const name of ['Cold Attunement','Fire Attunement']) {
+  const input = candidate(name, [], { penalty: 0, enemy: 0 }, 'Spark');
+  input.profile.components = new Set(['Lightning']);
+  input.profile.hit = true;
+  const result = synergyDetails(input);
+  assert.ok(result.conditions.some(reason => reason.includes('only evidenced source component is Lightning') && reason.includes('50% less') && reason.includes('25%') && reason.includes('Net damage gain is unestablished')));
+  assert.ok(result.tradeoffs.some(reason => reason.includes('Lightning')));
+  assert.equal(result.blocked.length,0);
+ }
+ const matching = candidate('Lightning Attunement', [], { penalty: 0, enemy: 0 }, 'Spark');
+ matching.profile.components = new Set(['Lightning']); matching.profile.hit = true;
+ assert.ok(!synergyDetails(matching).conditions.some(reason => reason.includes('Net damage gain')));
+});
+
+test('mixed weapon components and Pure Brutality preserve explicit typed loss caution without claiming net damage', () => {
+ const input = candidate('Brutality I', [], { penalty: 0, enemy: 0 }, 'Rolling Slam');
+ input.profile.components = new Set(['Physical','Lightning']); input.profile.hit = true;
+ const result = synergyDetails(input);
+ assert.ok(result.conditions.some(reason => reason.includes('evidenced Physical, Lightning') && reason.includes('targets Lightning') && reason.includes('Net damage gain is unestablished')));
+ const pure = candidate('Pure Brutality', [], { penalty: 0, enemy: 0 }, 'Rolling Slam');
+ pure.profile.components = new Set(['Physical','Chaos','Cold']); pure.profile.hit = true;
+ assert.ok(synergyDetails(pure).conditions.some(reason => reason.includes('deal no Chaos Damage')));
+ assert.ok(synergyDetails(pure).conditions.some(reason => reason.includes('deal no Elemental Damage')));
+});
+
+test('cross-linked elemental penalties caution against independent extra gain claims', () => {
+ const input = candidate('Cold Attunement', ['Fire Attunement'], { penalty: 0, enemy: 0 }, 'Spark');
+ input.profile.components = new Set(['Lightning']); input.profile.hit = true;
+ const result = synergyDetails(input);
+ assert.ok(result.conditions.some(reason => reason.includes('gained Fire component')));
+ assert.ok(result.conditions.some(reason => reason.includes('targets the Cold damage proposed')));
+});
+
+test('generic projectile damage penalty remains a coverage tradeoff without imposing an unconditional conflict', () => {
+ const input = candidate('Multishot I', [], { penalty: 0, enemy: 0 }, 'Spark');
+ input.profile.types = new Set(['Projectile','Hit','Spell']); input.profile.hit = true;
+ const result = synergyDetails(input);
+ assert.ok(result.tradeoffs.some(reason => reason.includes('35% less Damage') && reason.includes('coverage')));
+ assert.equal(result.blocked.length,0);
+ assert.ok(!result.conditions.some(reason => reason.includes('Net damage gain')));
+});

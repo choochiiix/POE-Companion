@@ -1,0 +1,61 @@
+.guide-gem-setup { display: grid; min-width: 0; gap: 16px; color: var(--text); }
+.guide-gem-weapon-set { display: grid; gap: 8px; min-width: 0; }
+.guide-gem-weapon-set > header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding: 0 0 5px; border-bottom: 1px solid var(--line); }
+.guide-gem-weapon-set > header h3 { margin: 0; font-size: 15px; color: var(--accent); font-weight: 650; }
+.guide-gem-weapon-set > header span { color: var(--text-secondary); font-size: 12px; }
+.guide-gem-group { display: grid; min-width: 0; gap: 8px; padding: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: var(--panel-radius,6px); }
+.guide-gem-group[data-selected='true'] { border-top: 2px solid var(--accent); }
+.guide-gem-group[data-enabled='false'] { border-top-color: var(--text-muted); }
+.guide-gem-group-hero { display: grid; grid-template-columns: 62px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 6px 7px; border-radius: var(--control-radius,4px); background: linear-gradient(100deg,color-mix(in srgb,var(--accent) 8%,var(--raised)),var(--bg)); }
+.guide-gem-group-hero > .poe2-artwork { --art-size: 60px; box-shadow: none; background: transparent; }
+.guide-gem-group-name { min-width: 0; overflow-wrap: anywhere; display: grid; gap: 3px; }
+.guide-gem-group-name h4 { color: var(--text); font-size: 18px; margin: 0; line-height: 1.25; }
+.guide-gem-group-name > span { color: var(--text-secondary); font-size: 12px; }
+.guide-gem-role { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--accent); font-size: 11px; font-weight: 600; }
+.guide-gem-role span + span { color: var(--text-secondary); font-weight: 400; }
+.guide-gem-levels { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: baseline; color: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.guide-gem-levels b { color: var(--text); font-size: 12px; }
+.guide-gem-group-flags { display: grid; justify-items: end; gap: 3px; color: var(--text-secondary); font-size: 11px; text-align: right; }
+.guide-gem-selected { color: var(--accent); font-weight: 650; }
+.guide-gem-status { color: var(--warning); font-size: 10.5px; font-weight: 600; }
+.guide-gem-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.guide-gem-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; padding: 4px 7px; color: var(--text); font-size: 12px; border: 1px solid var(--divider); background: var(--bg); border-radius: var(--control-radius,4px); }
+.guide-gem-facts dt { color: var(--text-secondary); font-size: 11px; }
+.guide-gem-facts dd { margin: 0; font-weight: 600; }
+.guide-socket-strip { display: grid; position: relative; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; padding: 3px; border-radius: var(--control-radius,4px); background: linear-gradient(var(--line),var(--line)) center 31px / 82% 2px no-repeat var(--bg); }
+.guide-support-slot { min-width: 0; display: grid; grid-template-rows: auto 41px minmax(24px,auto) auto; align-content: start; justify-items: center; text-align: center; gap: 3px; padding: 5px 4px; background: color-mix(in srgb,var(--suffix) 5%,var(--panel)); border: 1px solid color-mix(in srgb,var(--suffix) 22%,var(--line)); border-radius: var(--control-radius,4px); overflow-wrap: anywhere; }
+.guide-support-slot > .poe2-artwork { --art-size: 38px; background: var(--bg); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--suffix) 40%,var(--line)); }
+.guide-socket-index { color: var(--text-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.guide-support-slot > strong { color: var(--text); font-size: 11.5px; line-height: 1.2; }
+.guide-support-slot .guide-gem-levels { justify-content: center; gap: 4px; font-size: 10px; }
+.guide-support-slot .guide-gem-levels b { font-size: 11px; }
+.guide-gem-cost, .guide-support-slot small { color: var(--text-secondary); font-size: 10px; }
+.guide-support-slot[data-state='unknown'] { border-color: var(--warning); }
+.guide-support-slot[data-state='disabled'] { border-style: dashed; border-color: var(--text-muted); background: var(--bg); }
+.guide-support-slot[data-state='disabled'] .poe2-artwork { opacity: .65; }
+.guide-support-slot[data-state='empty'] { border-style: dashed; background: var(--panel); border-color: var(--line); }
+.guide-support-slot[data-state='empty'] > strong { color: var(--text-muted); }
+.guide-support-slot .guide-gem-status { color: var(--warning); }
+.guide-empty-socket { width: 36px; height: 36px; border-radius: 50%; border: 2px dashed var(--line); background: var(--bg); align-self: center; box-shadow: inset 0 0 0 3px var(--panel); }
+.guide-imported-sockets > span { color: var(--warning); font-size: 11px; }
+.guide-imported-sockets .guide-socket-strip { margin-top: 4px; }
+.guide-support-facts { padding: 6px 0 0; border-top: 1px solid var(--divider); }
+.guide-support-facts h5 { margin: 0 0 4px; font-weight: 600; font-size: 12px; color: var(--text-secondary); }
+.guide-support-facts ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 4px 8px; padding: 0; margin: 0; }
+.guide-support-facts li { display: grid; gap: 1px; padding: 4px 6px; border-left: 2px solid var(--suffix); color: var(--text-secondary); font-size: 11.5px; line-height: 1.4; }
+.guide-support-facts li strong { color: var(--text); font-size: 11.5px; }
+.guide-gem-warnings { margin: 0; padding-left: 16px; color: var(--warning); font-size: 11px; line-height: 1.45; }
+.guide-gem-empty,.guide-gem-note { color: var(--text-secondary); font-size: 12px; margin: 0; line-height: 1.45; }
+:root[data-interface='ink'] :is(.guide-gem-group,.guide-gem-group-hero,.guide-support-slot) { border-radius: 0; }
+@media print {
+  .guide-gem-setup { color: #202020; print-color-adjust: exact; -webkit-print-color-adjust: exact; gap: 11px; }
+  .guide-gem-group { break-inside: avoid; background: #fff; border-color: #9b9b9b; }
+  .guide-gem-group-hero { background: #eef2f0; }
+  .guide-gem-group-name h4, .guide-gem-levels b, .guide-support-slot > strong, .guide-support-facts li strong, .guide-gem-facts dd { color: #202020; }
+  .guide-gem-role, .guide-gem-weapon-set > header h3, .guide-gem-selected { color: #17685b; }
+  .guide-gem-role span + span, .guide-gem-group-flags, .guide-gem-group-name > span, .guide-gem-levels, .guide-gem-facts dt, .guide-support-slot small, .guide-support-facts li, .guide-gem-note,.guide-gem-weapon-set > header span { color: #4b4b4b; }
+  .guide-socket-strip { background: #f7f7f7; }
+  .guide-support-slot, .guide-gem-facts > div { background: #f9f9f9; border-color: #bbb; }
+  .guide-empty-socket { border-color: #bbb; background: #fff; box-shadow: inset 0 0 0 3px #f5f5f5; }
+  .guide-gem-status, .guide-imported-sockets > span, .guide-gem-warnings { color: #7a4c00; }
+}

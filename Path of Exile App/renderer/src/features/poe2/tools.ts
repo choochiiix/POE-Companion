@@ -22,6 +22,7 @@ export const destinations = {
   mechanics: ['theorycrafting', 'Mechanic browser', 'Explore ailments, conditions, defence and skill delivery'],
   marketCompare: ['market', 'Price comparison', 'Compare up to five cached price histories'],
   overview: ['studio', 'Build overview', 'Open your build dashboard and checkpoints'],
+  guide: ['studio', 'Build guide', 'Illustrate your gear, skill links, leveling path and notes. Print or export for offline reading.'],
   new: ['studio', 'New build', 'Choose a class, starting skill and weapon'],
   remix: ['studio', 'Remix builds', 'Combine equipment, skill links and passives'],
   roadmap: ['studio', 'Progression roadmap', 'Plan leveling milestones and gear transitions'],

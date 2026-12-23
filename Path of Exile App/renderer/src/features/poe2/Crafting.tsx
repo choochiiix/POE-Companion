@@ -38,6 +38,7 @@ import CurrencyPicker, { CraftArt } from './CurrencyPicker';
 import { WorkshopItem, CraftCard } from './WorkshopItem';
 import { WorkshopHistory, Spending } from './WorkshopHistory';
 import { WorkshopResults } from './WorkshopResults';
+import { CharacterFit } from './craft-lab/CharacterFit';
 import type { RecipeSimulation } from '../../../../crafting-engine/poe2/recipe-simulation.ts';
 import { WorkshopPool } from './WorkshopPool';
 import WorkshopInspector from './WorkshopInspector';
@@ -905,6 +906,7 @@ export default function Crafting({ build, patch, active }: Props) {
             'Recipes persist only after you choose Save recipe.')}</p>
           {batchResult && savedRecipe && <WorkshopResults
             result={batchResult} recipe={savedRecipe} library={library}/>}
+          {batchResult && savedRecipe && <CharacterFit result={batchResult} catalog={catalog} recipe={savedRecipe} build={build}/>}
           {targets.length > 0 && <ul>{targets.map((target) => {
             const values = item.modifiers.map((row, index) => ({ row, effective: effectiveModifierValues(engine, item, index) }));
             const eligibleValues = values.filter(({ row }) => anyTier || row.id === target.modId);

@@ -1,4 +1,4 @@
-import type { Candidate } from './types';
+import type { Candidate, DamageType } from './types';
 import { normalizeSupportCombatContext } from '../support-combat-context.ts';
 
 type Effect = 'critical hit' | 'freeze' | 'chill' | 'shock' | 'ignite' | 'bleed' | 'poison' | 'electrocute' | 'stun' | 'heavy stun' | 'pin' | 'blind' | 'daze' | 'maim';
@@ -109,6 +109,96 @@ function critRole(row: SourceLine): 'chance' | 'bonus' | undefined {
   if (/^supported (?:skills|spells|attacks) have [1-9]\d*(?:\.\d+)?% (?:more|increased) critical damage bonus$/i.test(row.line)) return 'bonus';
 }
 
+type DamageScope = 'skill' | 'attack' | 'spell' | 'minion';
+type TypedLoss = { source: SourceLine; scope: DamageScope; types: DamageType[]; amount: number | 'none' };
+type TypedGain = { source: SourceLine; scope: DamageScope; destination: DamageType; from?: DamageType; percent: number };
+
+const damageTypes: DamageType[] = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos'];
+function damageType(value: string): DamageType | undefined {
+  return damageTypes.find(type => type.toLowerCase() === value.toLowerCase());
+}
+function damageScope(value: string): DamageScope {
+  return ({ skills: 'skill', attacks: 'attack', spells: 'spell', minions: 'minion' } as const)[value.toLowerCase() as 'skills' | 'attacks' | 'spells' | 'minions'];
+}
+function scopedDamage(scope: DamageScope, input: Candidate): boolean {
+  if (input.profile.minion) return scope === 'minion';
+  if (scope === 'minion') return false;
+  if (scope === 'attack') return input.profile.attack;
+  if (scope === 'spell') return input.profile.spell;
+  return input.profile.hit || input.profile.dot;
+}
+
+function typedLoss(source: SourceLine): TypedLoss | undefined {
+  const row = /^supported (skills|attacks|spells|minions) deal (?:(\d+(?:\.\d+)?)% less|no) ((?:physical|fire|cold|lightning|chaos|elemental)(?:,? (?:and |or )?(?:physical|fire|cold|lightning|chaos|elemental))*) damage$/i.exec(source.line);
+  if (!row || row[2] !== undefined && Number(row[2]) <= 0) return;
+  const types = [...new Set(row[3]!.split(/,?\s+(?:and |or )|,\s*/).flatMap(value =>
+    value.toLowerCase() === 'elemental' ? ['Fire', 'Cold', 'Lightning'] as DamageType[] : damageType(value) ? [damageType(value)!] : []))];
+  if (!types.length) return;
+  return { source, scope: damageScope(row[1]!), types, amount: row[2] === undefined ? 'none' : Number(row[2]) };
+}
+
+function typedGain(source: SourceLine): TypedGain | undefined {
+  const row = /^supported (skills|attacks|spells|minions) gain (\d+(?:\.\d+)?)% of (?:(physical|fire|cold|lightning|chaos) )?damage as extra (physical|fire|cold|lightning|chaos) damage$/i.exec(source.line);
+  if (!row || Number(row[2]) <= 0) return;
+  return { source, scope: damageScope(row[1]!), percent: Number(row[2]), from: row[3] ? damageType(row[3]) : undefined, destination: damageType(row[4]!)! };
+}
+
+function typedBenefit(row: SourceLine, input: Candidate): boolean {
+  const match = /^supported (skills|attacks|spells|minions) deal [1-9]\d*(?:\.\d+)?% (?:more|increased) (physical|fire|cold|lightning|chaos|elemental) damage$/i.exec(row.line);
+  if (!match || !scopedDamage(damageScope(match[1]!), input)) return false;
+  return match[2]!.toLowerCase() === 'elemental'
+    ? ['Fire', 'Cold', 'Lightning'].some(type => input.profile.components.has(type as DamageType))
+    : input.profile.components.has(damageType(match[2]!)!);
+}
+
+function damageTradeoffDetails(input: Candidate, candidate: SourceLine[], inherited: SourceLine[], conditions: Set<string>, tradeoffs: Set<string>) {
+  const actual = [...input.profile.components];
+  const candidateGains = candidate.flatMap(source => {
+    const gain = typedGain(source);
+    return gain && scopedDamage(gain.scope, input) && (!gain.from || input.profile.components.has(gain.from)) ? [gain] : [];
+  });
+  const candidateLosses = candidate.flatMap(source => {
+    const loss = typedLoss(source);
+    return loss && scopedDamage(loss.scope, input) ? [loss] : [];
+  });
+  const inheritedGains = inherited.filter(row => row.origin === 'linked').flatMap(source => {
+    const gain = typedGain(source);
+    return gain && scopedDamage(gain.scope, input) && (!gain.from || input.profile.components.has(gain.from)) ? [gain] : [];
+  });
+  const inheritedLosses = inherited.filter(row => row.origin === 'linked').flatMap(source => {
+    const loss = typedLoss(source);
+    return loss && scopedDamage(loss.scope, input) ? [loss] : [];
+  });
+
+  for (const loss of candidateLosses) {
+    const affected = actual.filter(type => loss.types.includes(type));
+    if (affected.length) {
+      const qualifier = actual.length === 1 ? 'The only evidenced source component is ' + affected[0] + '.'
+        : 'The selected part or weapon has evidenced ' + actual.join(', ') + ' components; this penalty targets ' + affected.join(', ') + '.';
+      const effect = loss.amount === 'none' ? 'The named damage component is prohibited' : 'The source explicitly applies ' + loss.amount + '% less damage of the affected type';
+      const gain = candidateGains.map(row => row.source.line).join('; ');
+      tradeoffs.add(loss.source.line + ' · ' + qualifier + ' ' + effect + '.');
+      if (gain || candidate.some(row => typedBenefit(row, input)) || loss.amount === 'none') {
+        conditions.add(qualifier + ' ' + loss.source.line + (gain ? '; ' + gain : '') +
+          '. The gained or boosted damage must be compared with the existing typed loss under the canonical damage calculation and encounter resistances. Net damage gain is unestablished.');
+      }
+    }
+    for (const gain of inheritedGains.filter(row => loss.types.includes(row.destination))) {
+      conditions.add(gain.source.name + ' has "' + gain.source.line + '"; ' + loss.source.name + ' also targets that gained '
+        + gain.destination + ' component with "' + loss.source.line + '". Their combined net effect remains unestablished.');
+    }
+  }
+  for (const gain of candidateGains) for (const loss of inheritedLosses.filter(row => row.types.includes(gain.destination))) {
+    conditions.add(loss.source.name + ' has "' + loss.source.line + '", which targets the '
+      + gain.destination + ' damage proposed by "' + gain.source.line + '". Verify the net effect before treating it as an independent damage gain.');
+  }
+
+  if (candidate.some(row => clearKind(row) === 'projectile' && clearApplies('projectile', input, [...candidate, ...inherited]))) {
+    for (const row of candidate.filter(row => /^supported skills deal [1-9]\d*(?:\.\d+)?% less damage$/i.test(row.line))) {
+      tradeoffs.add(row.line + ' · Additional projectile coverage and supported-skill damage are separate effects. Extra hits on the same target and net hit damage are unestablished.');
+    }
+  }
+}
 /** Cross-link consequences only. This layer neither creates benefit facts nor estimates gains. */
 export function synergyDetails(input: Candidate): { reasons: string[]; conditions: string[]; blocked: string[]; tradeoffs: string[] } {
   const reasons = new Set<string>(), conditions = new Set<string>(), blocked = new Set<string>(), tradeoffs = new Set<string>();
@@ -116,6 +206,7 @@ export function synergyDetails(input: Candidate): { reasons: string[]; condition
   const candidate = lines.filter(row => row.origin === 'candidate');
   const inherited = lines.filter(row => row.origin !== 'candidate');
   const combat = normalizeSupportCombatContext(input.encounter.supportCombat);
+  damageTradeoffDetails(input, candidate, inherited, conditions, tradeoffs);
   const pinRedirect = lines.find(row => /modifiers to stun buildup for supported skills instead apply to pin buildup/i.test(row.line)
     && /^(?:SupportPinPlayer|SupportPinPlayerTwo|SupportPinPlayerThree)$/.test(row.grant ?? ''));
 

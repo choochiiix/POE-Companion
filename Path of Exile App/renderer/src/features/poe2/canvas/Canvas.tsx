@@ -13,7 +13,7 @@ import { useTool } from '../tools';
 import { arrange } from './layout';
 import { openSpace } from './geometry';
 import { parseBoard, serializeBoard } from './storage';
-import { takeCard } from './send';
+import { takeCard, takeDiagram } from './send';
 import { diagramFromBuild } from './from-build';
 import { useBoards } from './useBoards';
 import { Inspector } from './Inspector';
@@ -137,6 +137,11 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
   useTool('draft', () => { setDraft(true); clear(); }, active);
   useTool('canvas', () => {
     setDraft(false);
+    const next = takeDiagram();
+    if (next) {
+      if (!create(next.diagram, next.title)) tell('Cannot create the new map. Check the board limit.');
+      return;
+    }
     const card = takeCard();
     if (card) add([card]);
   }, active);

@@ -1,9 +1,13 @@
 /** Render-only, bounded Markdown subset. Offsets remain in the original note
  * so task edits change just the checked marker, including CRLF documents. */
 export type Inline =
-  | { kind: 'text' | 'code'; text: string }
-  | { kind: 'ref' | 'tag'; text: string }
-  | { kind: 'strong' | 'em' | 'strike'; children: Inline[] }
+  | { kind: 'text'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'ref'; text: string }
+  | { kind: 'tag'; text: string }
+  | { kind: 'strong'; children: Inline[] }
+  | { kind: 'em'; children: Inline[] }
+  | { kind: 'strike'; children: Inline[] }
   | { kind: 'link'; text: string; url: string };
 
 export type ListItem = { text: string; checked?: boolean; marker?: number; children: Block[] };

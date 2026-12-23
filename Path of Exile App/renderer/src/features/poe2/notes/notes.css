@@ -88,6 +88,9 @@
 .journal-notice strong { color: var(--accent); }
 .journal-dock { grid-column: 3; grid-row: 1; border-left: 1px solid var(--line); overflow-y: auto; gap: 14px; padding: 16px; }
 .journal-dock > * { flex: none; }
+.journal-bridges { display: flex; flex-wrap: wrap; gap: 5px; }
+.journal-bridges > button { flex: 1 1 45%; justify-content: flex-start; font-size: var(--text-xs); padding-inline: 7px; gap: 6px; }
+.journal-bridges > button svg { flex: none; color:var(--accent); }
 .journal-dock-head { justify-content: space-between; }
 .journal-citations,.journal-backlinks,.journal-linked-note { min-width: 0; overflow-wrap: anywhere; }
 .journal-citations > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin: 4px 0; }

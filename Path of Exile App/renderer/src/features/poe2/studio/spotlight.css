@@ -1,0 +1,26 @@
+.studio-spotlight { grid-column: 1 / -1; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--panel); }
+.studio-spotlight > header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin: 0 1px 9px; }
+.studio-spotlight > header h2 { display: flex; gap: 7px; align-items: center; color: var(--text); font-size: 1.14rem; letter-spacing: -.02em; font-weight: 650; margin: 0; }
+.studio-spotlight > header h2 svg { color: var(--accent); }
+.studio-spotlight > header small { color: var(--text-muted); font-size: 11px; }
+.studio-spotlight-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; align-items: stretch; }
+.studio-spotlight-cards[data-count='1'] { grid-template-columns: minmax(0, 1fr); }
+.studio-spotlight-cards[data-count='2'] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.studio-spotlight-card { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: start; min-width: 0; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--raised,var(--surface)); color: var(--text); text-align: left; cursor: pointer; }
+.studio-spotlight-card:hover { border-color: var(--accent); background: var(--selected,var(--selection-bg)); }
+.studio-spotlight-card:focus-visible { outline: var(--focus-ring, 2px solid var(--accent)); outline-offset: 2px; }
+.studio-spotlight-card .poe2-artwork { --art-size: 56px; }
+.studio-spotlight-portrait, .studio-spotlight-symbol { width: 56px; height: 56px; border: 1px solid var(--line); border-radius: var(--control-radius); background-color: var(--bg); background-repeat: no-repeat; flex: 0 0 auto; }
+.studio-spotlight-symbol { display: grid; place-items: center; color: var(--accent); }
+.studio-spotlight-copy { min-width: 0; display: grid; gap: 4px; height: 100%; align-content: start; }
+.studio-spotlight-copy > small { color: var(--accent); font-size: 10px; line-height: 1.3; font-weight: 600; }
+.studio-spotlight-copy strong { color: var(--text); font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.studio-spotlight-copy > span:not(.studio-spotlight-destination) { color: var(--text-muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.studio-spotlight-destination { display: flex; align-items: center; gap: 5px; color: var(--accent); font-size: 11px; line-height: 1.3; margin-top: 4px; align-self: end; }
+@container studio (max-width: 850px) {
+  .studio-spotlight-cards { grid-template-columns: repeat(auto-fit,minmax(min(100%,205px),1fr)); }
+  .studio-spotlight-card { grid-template-columns: 42px minmax(0,1fr); padding: 8px; gap: 7px; }
+  .studio-spotlight-card .poe2-artwork { --art-size: 40px; }
+  .studio-spotlight-portrait, .studio-spotlight-symbol { width: 40px; height: 40px; }
+  .studio-spotlight-symbol svg { width: 20px; height: 20px; }
+}

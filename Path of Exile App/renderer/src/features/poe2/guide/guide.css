@@ -1,0 +1,43 @@
+.guide-studio { --guide-cover: color-mix(in srgb, var(--accent) 5%, var(--panel)); display: grid; grid-template-columns: 270px minmax(0,1fr); gap: 16px 22px; align-items: start; min-width: 0; }
+.guide-header { grid-column: 1/-1; display: flex; align-items: center; gap: 11px; flex-wrap: wrap; background: var(--panel); padding: 11px 16px; border: 1px solid var(--line); border-radius: var(--panel-radius); }
+.guide-header > svg { color: var(--accent); }
+.guide-header > div:first-of-type { display: grid; gap: 2px; margin-right: auto; }
+.guide-header strong { font-size: 15px; font-weight: 580; }
+.guide-header small,.guide-options small { color: var(--text-muted); font-size: var(--text-xs); }
+.guide-studio[data-preview=true] { grid-template-columns: minmax(0,1fr); }
+.guide-controls { display: grid; gap: 8px; min-width: 0; max-height: calc(100dvh - 26px); overflow-y: auto; position: sticky; top: 12px; padding-bottom: 10px; }
+.guide-controls nav,.guide-index { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.guide-controls nav button,.guide-index button,.guide-includes button { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--text-xs); border-radius: var(--control-radius); padding: 8px; color: var(--text-secondary); }
+.guide-controls nav button { flex: 1; background: var(--panel); }
+.guide-controls nav button:hover,.guide-index button:hover,.guide-includes button:hover { background: var(--raised); color: var(--text); }
+.guide-controls nav button[aria-pressed=true] { background: var(--selected); color: var(--accent); }
+.guide-controls label.guide-outline-visibility,.guide-options > label { flex-direction: row; align-items: center; }
+.guide-includes { display: grid; }
+.guide-includes button { justify-content: flex-start; }
+.guide-includes span { margin-left: auto; color: var(--accent); }
+.guide-options { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: var(--panel-radius); padding: 13px; background: var(--panel); }
+.guide-options h3 { font-size: var(--text-sm); font-weight: 630; }
+.guide-options p { font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.6; }
+.guide-options > label { display: flex; padding-block: 6px; gap: 8px; border-block-start: 1px solid var(--divider); cursor: pointer; color: var(--text); }
+.guide-options label span { flex:1; min-width: 0; overflow-wrap: anywhere; }
+.guide-options label b { color: var(--accent); }
+.guide-options small { display: block; padding-top: 3px; }
+.guide-options input { min-width: 0; accent-color: var(--accent); }
+.guide-options input[type=search] { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: var(--control-radius); color: var(--text); padding: 7px; }
+.guide-preview { min-width: 0; display: grid; gap: 10px; justify-items: center; grid-template-columns: minmax(0,1fr); }
+.guide-index { max-width: 920px; width: 100%; justify-content: center; }
+.guide-document { width: min(100%,920px); min-width: 0; background: var(--panel); border-radius: var(--panel-radius); border: 1px solid var(--line); border-top: 2px solid var(--accent); color: var(--text); overflow-wrap: anywhere; }
+.guide-title { padding: 30px clamp(18px,2.4cqw,38px) 24px; background: linear-gradient(130deg,var(--guide-cover),var(--panel)); }
+.guide-title span,.guide-colophon { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--text-muted); font-weight: 620; }
+.guide-document .guide-title h1 { font-size: clamp(27px,3.2cqw,48px); line-height: 1.16; font-weight: 620; letter-spacing: -.04em; margin: 9px 0 0; color: var(--text); }
+.guide-title p,.guide-comment { color: var(--text-secondary); font-size: 15px; max-width: 72ch; line-height: 1.65; margin-top: 14px; white-space: pre-line; }
+.guide-part { padding: 26px clamp(18px,2.4cqw,38px); border-top: 1px solid var(--divider); scroll-margin-top: 12px; }
+.guide-part[data-guide-part=portrait] { padding-top: 0; border-top: none; }
+.guide-part > h2 { display: flex; gap: 11px; align-items: center; font-size: 22px; color: var(--text); letter-spacing: -.025em; font-weight: 610; margin: 0 0 18px; }
+.guide-part > h2 > span { font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 540; letter-spacing: .06em; }
+.guide-comment { padding-left: 14px; border-left: 2px solid var(--accent); margin-bottom: 18px; }
+.guide-colophon { padding: 18px; text-align: center; border-top: 1px solid var(--line); }
+@container workspace (max-width:960px) {
+  .guide-studio { grid-template-columns: minmax(0,1fr); }
+  .guide-controls { position: static; max-height: 320px; }
+}

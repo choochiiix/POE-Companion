@@ -20,7 +20,13 @@
 .advice-card:is(:hover,[data-open=true]) { border-color:var(--control-border); background:var(--raised); }
 .advice-card[data-open=true] { border-color:color-mix(in srgb,var(--accent) 52%,var(--line)); }
 .advice-card[data-open=true] .advice-pick > svg { transform:rotate(180deg); }
-.advice-pick { width:100%; padding:12px; gap:12px; text-align:left; min-height:78px; }
+.advice-card { position: relative; }
+.advice-pick { width:100%; padding:12px 38px 12px 12px; gap:12px; text-align:left; min-height:78px; }
+.advice-pin { position:absolute; right:6px; top:23px; display:grid; place-items:center; width:28px; height:30px; color:var(--text-muted); border-radius:var(--control-radius); }
+.advice-pin[aria-pressed=true],.advice-pin:hover { color:var(--accent); background:var(--selected); }
+.advice-pinbar { display:flex; align-items:center; flex-wrap:wrap; gap:5px; position:sticky; top:5px; background:var(--panel); padding:6px; border:1px solid var(--line); border-radius:var(--panel-radius); z-index:2; }
+.advice-pinbar > button:not(.ui-button) { display:flex; align-items:center; gap:5px; background:var(--selected); color:var(--accent); padding:5px 8px; font-size:var(--text-xs); border-radius:var(--control-radius); }
+.advice-pinbar > :last-child { margin-left:auto; }
 .advice-pick > svg { color:var(--text-muted); flex:none; }
 .advice-pick .poe2-artwork { --art-size:44px; align-self:center; flex:none; border-radius:50%; box-shadow:0 2px 9px #0002; }
 .advice-summary { flex:1; display:grid; gap:4px; }
