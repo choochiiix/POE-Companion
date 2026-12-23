@@ -11,6 +11,7 @@ import type { IndexedTreeNode } from './tree-model';
 import type { AttributeChoice, Poe2TreeBuildState, Poe2TreeData, TreeSnapshot, WeaponSetId } from './tree-types';
 import { drawPoe2Tree, fitTree, hitTreeNode, zoomTree } from './tree-canvas';
 import type { Camera } from './tree-canvas';
+import { portraitCell } from './character-model';
 import { loadPoe2TreeAssets } from './tree-assets';
 import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
@@ -138,7 +139,19 @@ export default function Tree({ build, patch, active }: Props) {
 
   const cls = data?.classes.find(row => row.name === build.className) ?? data?.classes.find(row => row.name === 'Warrior') ?? data?.classes[0];
   const ascendancy = typeof build.ascendancy === 'string' ? build.ascendancy : '';
-  const asc = cls?.ascendancies.find(row => row.name === ascendancy)?.name ?? '';
+  const selectedAscendancy = cls?.ascendancies.find(row => row.name === ascendancy);
+  const asc = selectedAscendancy?.name ?? '';
+  const [portraits, setPortraits] = useState<Poe2SpriteLookup>();
+  const sheet = data?.assetAtlases.find(name => name === 'background-' + cls?.name.toLowerCase());
+  useEffect(() => {
+    if (!active || !sheet) return;
+    let live = true;
+    loadPoe2TreeAssets([sheet]).then(lookup => { if (live) setPortraits(() => lookup); });
+    return () => { live = false; };
+  }, [active, sheet]);
+  const portrait = treeView === 'passive' && sheet && portraits
+    ? portraits(sheet, `class${cls?.name}:Class${portraitCell(selectedAscendancy?.id)}`)
+    : undefined;
   const level = typeof build.level === 'number' && Number.isFinite(build.level) ? Math.max(1, Math.floor(build.level)) : 1;
   const state = useMemo(()=>normalizedState(build.tree),[build.tree]);
   const nodes = useMemo(() => data && cls ? indexTree(data, cls.name) : new Map<string, IndexedTreeNode>(), [data, cls?.name]);
@@ -291,8 +304,8 @@ export default function Tree({ build, patch, active }: Props) {
     const element = canvas.current;
     if (!element || !data) return;
     const highlight = new Set(matches.map(row => row.id));
-    drawPoe2Tree(element, viewNodes, nodes, allocated, reach, camera.current, sprites, highlight, inspectedId, new Set(recommendationPath.length?recommendationPath:previewPath));
-  }, [data, viewNodes, nodes, allocated, reach, sprites, matches, inspectedId, previewPath, recommendationPath, revision]);
+    drawPoe2Tree(element, viewNodes, nodes, allocated, reach, camera.current, sprites, highlight, inspectedId, new Set(recommendationPath.length?recommendationPath:previewPath), portrait);
+  }, [data, viewNodes, nodes, allocated, reach, sprites, portrait, matches, inspectedId, previewPath, recommendationPath, revision]);
   useEffect(() => { draw(); }, [draw]);
   useEffect(() => {
     const redraw = () => setRevision(value => value + 1);

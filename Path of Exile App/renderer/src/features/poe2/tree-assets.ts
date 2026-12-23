@@ -7,9 +7,9 @@ export type Poe2Sprite = { image: HTMLImageElement; rect: Rect };
 // Only sheets used by the canvas; inactive icons are a separate official atlas.
 const atlasNames = ['background', 'frame', 'skills', 'skills-disabled'] as const;
 
-export async function loadPoe2TreeAssets() {
+export async function loadPoe2TreeAssets(sheets: readonly string[] = atlasNames) {
   const atlases = new Map<string, Map<string, Poe2Sprite>>();
-  await Promise.all(atlasNames.map(async name => {
+  await Promise.all(sheets.map(async name => {
     try {
       const atlas = await fetchJson<AtlasFile>(`/poe2/tree/assets/${name}.json`);
       if (!atlas || !atlas.meta || atlas.meta.image !== `${name}.webp` || !atlas.frames || typeof atlas.frames !== 'object') return;

@@ -181,6 +181,11 @@ export function localArtworkPath(path: unknown): string | null {
     : null;
 }
 
+export function portraitCell(id?: string) {
+  // Ranger skips cell 2 and the alternate Lich occupies the fourth ascendancy cell.
+  return id === 'Witch3b' ? 4 : Number(id?.match(/[1-3]$/)?.[0] ?? 0);
+}
+
 export function characterPortrait(source: Poe2CharacterClass | undefined, ascendancy: string) {
   const selected = source?.ascendancies.find(row => row.name === ascendancy);
   const url = localArtworkPath(selected?.portraitUrl) ?? localArtworkPath(source?.portraitUrl);
@@ -190,11 +195,8 @@ export function characterPortrait(source: Poe2CharacterClass | undefined, ascend
     return { name, url, size: 'cover', position: 'center' };
   }
 
-  // Tree sheets reserve cell 0 for the base class. Use IDs, since Ranger skips cell 2.
-  // Witch has a third column and stores the alternate Lich in cell 4.
   const columns = source?.name === 'Witch' ? 3 : 2;
-  const id = selected?.id;
-  const cell = id === 'Witch3b' ? 4 : Number(id?.match(/[1-3]$/)?.[0] ?? 0);
+  const cell = portraitCell(selected?.id);
   const x = (cell % columns) * 100 / (columns - 1);
   const y = Math.floor(cell / columns) * 100;
   return { name, url, size: `${columns * 100}% 200%`, position: `${x}% ${y}%` };

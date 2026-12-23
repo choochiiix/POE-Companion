@@ -1,5 +1,5 @@
 import type { IndexedTreeNode } from './tree-model';
-import type { Poe2SpriteLookup } from './tree-assets';
+import type { Poe2Sprite, Poe2SpriteLookup } from './tree-assets';
 
 export type Camera = { scale: number; x: number; y: number };
 const dpr = () => window.devicePixelRatio || 1;
@@ -29,6 +29,42 @@ export function hitTreeNode(nodes: IndexedTreeNode[], x: number, y: number, came
   return nearest;
 }
 
+// The six starting nodes sit roughly 1,470 tree units from the origin.
+function drawPortrait(ctx: CanvasRenderingContext2D, camera: Camera, sprite: Poe2Sprite) {
+  const { image, rect } = sprite;
+  ctx.save();
+  ctx.translate(camera.x, camera.y);
+  ctx.scale(camera.scale, camera.scale);
+  ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h, -1260, -1260, 2520, 2520);
+  const gold = ctx.createLinearGradient(0, -1340, 0, 1340);
+  gold.addColorStop(0, '#efcf91');
+  gold.addColorStop(.46, '#916438');
+  gold.addColorStop(.72, '#d8ac6d');
+  gold.addColorStop(1, '#79502a');
+  ctx.strokeStyle = gold;
+  ctx.fillStyle = gold;
+  for (const radius of [1250, 1320]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.lineWidth = radius === 1250 ? 20 : 10;
+    ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.beginPath();
+    ctx.arc(0, 0, 1285, .055, Math.PI / 6 - .055);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(1230, 0);
+    ctx.lineTo(1290, -42);
+    ctx.lineTo(1350, 0);
+    ctx.lineTo(1290, 42);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function drawPoe2Tree(
   canvas: HTMLCanvasElement,
   nodes: IndexedTreeNode[],
@@ -40,6 +76,7 @@ export function drawPoe2Tree(
   highlighted = new Set<string>(),
   selected?: string,
   preview = new Set<string>(),
+  portrait?: Poe2Sprite,
 ) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -67,6 +104,11 @@ export function drawPoe2Tree(
     }
   }
   const unit = camera.scale;
+  const radius = 1350 * unit;
+  if (portrait && camera.x > -radius && camera.y > -radius &&
+      camera.x < width + radius && camera.y < height + radius) {
+    drawPortrait(ctx, camera, portrait);
+  }
   const visible = (n: IndexedTreeNode) => {
     const x = n.x * unit + camera.x, y = n.y * unit + camera.y;
     return x > -40 && x < width + 40 && y > -40 && y < height + 40;
