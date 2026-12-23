@@ -7,11 +7,12 @@ import {PasteItem} from './PasteItem'
 import {ProposalPreview} from './ProposalPreview'
 import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
 
-import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
+import { Artwork } from './Artwork';
+import { EquipmentCard } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ItemLibraryIcon, ListFilter, SearchIcon } from '@/components/ui/icons';
+import { ChevronRight, ItemLibraryIcon, ListFilter, SearchIcon } from '@/components/ui/icons';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
 import { weaponSetsFor } from './weaponSets';
@@ -318,18 +319,22 @@ export default function Items({ build, patch, active }: Props) {
           <p className="poe2-items-result-count" role="status">
             {filtered.length.toLocaleString()} matching {filters.mode === 'unique' ? 'unique records' : 'base records'} · showing {Math.min(limit, filtered.length).toLocaleString()}
           </p>
-          {filtered.length ? <div className="poe2-item-grid">
+          {filtered.length ? <div className="poe2-item-grid" key={JSON.stringify(filters)}>
             {pageItems.map(record => <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} key={record.id}>
               <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id} onClick={() => chooseItem(record)}>
+                <Artwork kind="item" name={record.name} src={record.icon}/>
                 <span className="poe2-item-card-copy">
-                  <EquipmentSummary item={record}><small>{requirementSummary(record)}</small></EquipmentSummary>
+                  <strong>{record.name}</strong>
+                  <small>{record.baseId && record.baseType !== record.name && record.baseType !== record.itemClass
+                    ? record.baseType + ' · ' : ''}{record.itemClass}</small>
                 </span>
+                {record.id === item?.id && <ChevronRight size={16} aria-hidden="true"/>}
               </button>
             </article>)}
           </div> : <div className="poe2-items-empty-results"><h2>No matching items</h2><p>Change a filter or clear the current search.</p></div>}
           {filtered.length > pageItems.length && <Button variant="outline" onClick={() => setLimit(value => value + PAGE_SIZE)}>Show more items</Button>}
         </section>
-        <aside className="poe2-items-inspector" aria-label="Item inspector">{details}</aside>
+        <aside key={item?.id} className="poe2-items-inspector" aria-label="Item inspector">{details}</aside>
       </div>
       <details className="poe2-items-coverage">
         <summary>Catalog coverage · {catalog.patch}</summary>
