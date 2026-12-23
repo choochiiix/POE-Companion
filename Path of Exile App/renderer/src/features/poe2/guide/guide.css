@@ -8,7 +8,8 @@
 .guide-controls { display: grid; gap: 8px; min-width: 0; max-height: calc(100dvh - 26px); overflow-y: auto; position: sticky; top: 12px; padding-bottom: 10px; }
 .guide-controls nav,.guide-index { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .guide-controls nav button,.guide-index button,.guide-includes button { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--text-xs); border-radius: var(--control-radius); padding: 8px; color: var(--text-secondary); }
-.guide-controls nav button { flex: 1; background: var(--panel); }
+.guide-controls nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.guide-controls nav button { background: var(--panel); white-space: nowrap; min-height: 32px; }
 .guide-controls nav button:hover,.guide-index button:hover,.guide-includes button:hover { background: var(--raised); color: var(--text); }
 .guide-controls nav button[aria-pressed=true] { background: var(--selected); color: var(--accent); }
 .guide-controls label.guide-outline-visibility,.guide-options > label { flex-direction: row; align-items: center; }

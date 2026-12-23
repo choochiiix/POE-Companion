@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { ArrowRight, GitFork, Milestone, Gauge, SkillTreeIcon, SkillsIcon, ItemLibraryIcon, Target, Plus } from '@/components/ui/icons';
+import { ArrowRight, ArrowLeftRight, GitFork, Milestone, Gauge, SkillTreeIcon, SkillsIcon, ItemLibraryIcon, Target, Plus } from '@/components/ui/icons';
 import { characterPortrait, type Poe2CharacterData } from '../character-model';
 import type { Build } from '../platform';
 import { describeBuild } from '../studio/model';
@@ -9,6 +9,7 @@ import { openTool } from '../tools';
 import { useTarget } from './useTarget';
 import { TargetMetrics } from './TargetMetrics';
 import { TargetGear } from './TargetGear';
+import { TargetSwapOrder } from './TargetSwapOrder';
 import { TargetProgression } from './TargetProgression';
 import { TargetPassives } from './TargetPassives';
 import { TargetSkills } from './TargetSkills';
@@ -17,6 +18,7 @@ import './screen.css';
 const views = [
   ['Progression', Milestone, TargetProgression],
   ['Equipment', ItemLibraryIcon, TargetGear],
+  ['Swap order', ArrowLeftRight, TargetSwapOrder],
   ['Gems', SkillsIcon, TargetSkills],
   ['Passives', SkillTreeIcon, TargetPassives],
   ['Metrics', Gauge, TargetMetrics],
