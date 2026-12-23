@@ -4,7 +4,7 @@ import {Button} from '@/components/ui/button'
 import {useLab} from './intelligence/lab'
 import {mergePoe2Build,validateBuild,type Build} from './platform'
 import {Comparison} from './Comparison'
-export function ProposalPreview({build,changes,label,compareSet}:{build:Build,changes:Build,label:string,compareSet?:number}){
+export function ProposalPreview({build,changes,label,compareSet,triggerLabel}:{build:Build,changes:Build,label:string,compareSet?:number,triggerLabel?:string}){
  const lab=useLab()
  const [preview,set]=useState<{snapshot:string,next:Build}>()
  const [error,warn]=useState('')
@@ -16,10 +16,10 @@ export function ProposalPreview({build,changes,label,compareSet}:{build:Build,ch
  else lab.replace(preview.next)
  set(undefined)}catch(e){warn(String(e))}
  }
- return <><Button variant="outline" onClick={()=>{
+ return <><Button variant="outline" aria-label={triggerLabel ? "Preview · " + label : undefined} onClick={()=>{
  try{warn('');if(JSON.stringify(build)!==JSON.stringify(lab.build))throw Error('Build changed. Refresh this candidate.')
  set({snapshot:revision(),next:validateBuild(mergePoe2Build(build,changes))})}catch(e){warn(String(e))}
- }}>Preview · {label}</Button>
+ }}>{triggerLabel ?? "Preview · " + label}</Button>
  {!preview&&error&&<p role="alert">{error}</p>}
  <Dialog open={!!preview} onOpenChange={open=>{if(!open)set(undefined)}}>
  <DialogContent className="experiment-dialog"><DialogTitle>{label}</DialogTitle>

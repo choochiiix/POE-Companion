@@ -157,10 +157,6 @@ export function Explorer({
                 ? 'Search results'
                 : selectedCategory?.label || 'Market items'}
             </h2>
-            <p>
-              Search and compare items in this market. Prices and activity retain their reported
-              units.
-            </p>
           </div>
         </header>
         <div className="market-filter-bar">
@@ -254,8 +250,8 @@ export function Explorer({
           {loading ? ' · updating…' : ''}
           {error && <span className="market-error-inline"> · {error}</span>}
           <span className="market-filter-basis">
-            Ranked by {sort === 'volume' ? 'reported exchange volume or listings' : sort} · 7 day
-            change eligibility requires comparable observations
+            {sort === 'volume' && 'Activity uses reported volume or listings. '}
+            7-day change requires comparable prices.
           </span>
         </div>
         <div className="market-table-wrap">

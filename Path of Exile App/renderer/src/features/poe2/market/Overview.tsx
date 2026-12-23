@@ -185,7 +185,12 @@ export function Overview({ league, quote, categories, open, explore, onCategory 
               )}
             </div>
           </div>
-          {data?.eligibility && <p className="market-ranking-note">{data.eligibility}</p>}
+          {data?.eligibility && (
+            <details className="market-ranking-note">
+              <summary>Ranking method</summary>
+              <p>{data.eligibility}</p>
+            </details>
+          )}
         </section>
       </div>
       <section className="market-panel market-active-panel">

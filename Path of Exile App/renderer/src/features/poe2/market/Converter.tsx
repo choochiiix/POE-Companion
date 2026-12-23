@@ -192,18 +192,14 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
               ? '—'
               : `1 ${first?.currency?.name} = ${format(unitRate)} ${target?.name}`}
           </strong>
-          <small>Rate source: poe.ninja current market estimate</small>
+          <small>poe.ninja estimate</small>
         </div>
         <div>
           <span>{stale ? 'Quote may be stale' : 'Quote updated'}</span>
           <strong>
             {observedAt ? new Date(observedAt).toLocaleString() : 'Timestamp unavailable'}
           </strong>
-          <small>
-            {stale
-              ? 'One or more quotes are older than two hours or lack a timestamp.'
-              : 'Same selected league and latest available quote observations.'}
-          </small>
+          {stale && <small>One or more quotes are over two hours old or lack a timestamp.</small>}
         </div>
       </section>
       {target && first?.currency && unitRate != null && (
@@ -215,7 +211,6 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
                 <b>
                   {format(amount / unitRate)} {first.currency?.name} = {amount} {target.name}
                 </b>
-                <small>At the current estimated rate</small>
               </span>
             ))}
           </div>

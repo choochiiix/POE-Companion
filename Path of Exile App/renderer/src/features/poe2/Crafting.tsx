@@ -466,7 +466,7 @@ export default function Crafting({ build, patch, active }: Props) {
   }
 
   const activeBuildSlot = item?.base.allowedSlots.includes(equipSlot) ?? false;
-  function previewCraft(candidate:Item,label:string){
+  function previewCraft(candidate:Item,label:string,triggerLabel?:string){
     const set=weaponSetsFor(build).find(s=>s===(build.weaponSet??1))
     if(!set||!engine||!currentSession||!activeBuildSlot)return null
     if(lab.ring&&equipSlot==='ring-one'){
@@ -480,7 +480,7 @@ export default function Crafting({ build, patch, active }: Props) {
     }
     const instance=buildItemInstance(candidate,engine,currentSession.id,revision+1)
     const changes=equipmentPatch(build,equipSlot as Poe2EquipmentSlot,set,instance)
-    return <ProposalPreview build={build} changes={changes} label={label+' · '+equipSlot+' · set '+set}/>
+    return <ProposalPreview build={build} changes={changes} triggerLabel={triggerLabel} label={label+' · '+equipSlot+' · set '+set}/>
   }
 
   function pickTarget(mod: ModRecord) {
@@ -525,7 +525,6 @@ export default function Crafting({ build, patch, active }: Props) {
       aria-controls="ws-new-session" onClick={() => showSetup(!setupOpen)}><Plus/>
       {setupOpen ? 'Hide settings' : 'New item'}</Button>
       <div className="ws-actions">
-        <span className="ws-live">Session preview</span>
         <Button variant="outline" onClick={() => setClearOpen(true)}><RotateCcw/>Clear item</Button>
         <PasteItem build={build}/>
         <Button variant="outline" onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer('Vault & equipment'); }}><Archive/>Vault &amp; equipment</Button>
@@ -593,7 +592,7 @@ export default function Crafting({ build, patch, active }: Props) {
     </div>
     <div className="ws-tools">
       <span className="poe2-crafting-status" role="status">{(!drawer && status) ||
-        'In memory · seeded starting rolls are free.'}</span>
+        'In memory · starting rolls are free.'}</span>
       <div className="ws-actions">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
         key={label} onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer(label); }}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
     </div>
@@ -634,15 +633,15 @@ export default function Crafting({ build, patch, active }: Props) {
           <CaptureItem key={currentSession.id} source="crafted" craft={item}/>
           {item.base.itemClass !== 'Jewel' && <>
             <div className="poe2-craft-equip">
-              <label>Equip destination
+              <label><span className="sr-only">Equip destination</span>
                 <SpringSelect key={item.base.id} aria-label="Equip destination" value={equipSlot} onChange={e => setEquipSlot(e.target.value)}>
                   {item.base.allowedSlots.map(slot =>
                     <option key={slot} value={slot}>{slot.replaceAll('-', ' ')}</option>)}
                 </SpringSelect>
               </label>
-              <Button variant="outline" disabled={!activeBuildSlot || !active} onClick={equip}>Equip in PoE2 build</Button>
+              <Button variant="outline" aria-label="Equip in PoE2 build" disabled={!activeBuildSlot || !active} onClick={equip}>Equip</Button>
             </div>
-            {previewCraft(item, 'Compare crafted item with build')}
+            {previewCraft(item, 'Compare crafted item with build', 'Preview')}
           </>}
         </>}
       </WorkshopItem>

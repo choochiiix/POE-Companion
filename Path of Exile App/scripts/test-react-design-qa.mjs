@@ -417,6 +417,22 @@ try {
         if (['Character', 'Skill tree'].includes(route.label)) {
           for (const width of criticalWidths) if (!widths.includes(width)) await snapshot(page, game, theme, route.label, width, `${route.id}-critical`);
         }
+        if (route.id === 'character') {
+          // Details stay available by keyboard even when the technical notes are collapsed.
+          const life = page.locator('.poe2-calc-metric').filter({ has: page.getByText('Life', { exact: true }) });
+          const summary = life.locator('summary');
+          await summary.waitFor();
+          const value = await life.locator('strong').innerText();
+          const breakdown = life.getByText(/^Base .*increased .*more multiplier/);
+          assert.equal(await breakdown.isVisible(), false);
+          await summary.focus();
+          await page.keyboard.press('Enter');
+          await breakdown.waitFor();
+          assert.equal(await life.locator('strong').innerText(), value);
+          await page.keyboard.press('Space');
+          await breakdown.waitFor({ state: 'hidden' });
+          await page.evaluate(() => window.scrollTo(0, 0));
+        }
       }
   }
   assert.deepEqual(errors, [], `Browser errors: ${errors.join('; ')}`);

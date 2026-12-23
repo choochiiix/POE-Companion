@@ -6,7 +6,8 @@ historical evidence in the linked handoff and QA documents.
 
 **Small integration improvements (December 23, 2026).** A bounded Phase 6 handoff preserves
 existing skill-group and support-socket metadata, Phase 7 milestone comparisons describe captured
-levels versus targets, and Phase 8 has a repeatable local integration preflight. See the
+levels versus targets, and Phase 8 has a repeatable local integration preflight. The Carbon
+and Ink layouts now use compact navigation and expandable calculation details. See the
 [integration record](Path%20of%20Exile%20App/docs/INTEGRATION-2026-12-23.md). No phase
 completion, optimizer exposure, or Spirit-cost interpretation is claimed.
 

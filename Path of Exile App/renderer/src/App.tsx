@@ -7,7 +7,7 @@ import { ActiveBuild, Poe2Workspace } from './features/poe2/Workspace';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { BrandIcon, ChevronRight, CompendiumIcon, SkillTreeIcon, CraftingIcon, ItemLibraryIcon, SettingsIcon, SkillsIcon, TheorycraftingIcon, CharacterIcon, MarketIcon, SidebarCollapseIcon, SidebarExpandIcon } from '@/components/ui/icons';
+import { BrandIcon, CompendiumIcon, SkillTreeIcon, CraftingIcon, ItemLibraryIcon, SettingsIcon, SkillsIcon, TheorycraftingIcon, CharacterIcon, MarketIcon, SidebarCollapseIcon, SidebarExpandIcon } from '@/components/ui/icons';
 import { getAppearanceStatus, subscribeAppearance } from '@/adapters/appearance';
 import SettingsPage from '@/features/settings/SettingsPage';
 
@@ -119,18 +119,11 @@ export function App() {
           ))}
         </nav>
 
-        <p className="sidebar-note"><span className="connection-dot"/>
-          <span className="sidebar-note-label">Local workspace</span>
-        </p>
       </aside>
       <div className="workspace">
         <header className="utility-bar">
-          <div className="workspace-path">
-            <span>PoE2 · 1.0.0</span>
-            <ChevronRight size={14} aria-hidden />
-            <strong>{routes.find(([key]) => key === route)?.[1]}</strong>
-          </div>
-          <><Discovery /><ActiveBuild /></>
+          <Discovery />
+          <ActiveBuild />
         </header>
         <main id="workspace-content" className="workspace-content" tabIndex={-1}>
           {appearanceWarning && <p className="save-warning" role="status">{appearanceWarning}</p>}
@@ -145,7 +138,7 @@ export function App() {
         <DialogContent variant="settings" className="settings-dialog">
           <DialogHeader>
             <DialogTitle>Settings</DialogTitle>
-            <DialogDescription>Appearance and display preferences for the PoE2 workspace.</DialogDescription>
+            <DialogDescription className="sr-only">Appearance, display and build transfer</DialogDescription>
           </DialogHeader>
           <SettingsPage><BuildTransfer/></SettingsPage>
         </DialogContent>

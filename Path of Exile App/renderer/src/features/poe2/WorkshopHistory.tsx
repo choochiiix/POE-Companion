@@ -14,7 +14,6 @@ export function Spending({ current, library }: { current: SessionState; library:
       const entry = library.get(key);
       return <span key={key}><CraftArt entry={entry} size={23}/>{entry?.name ?? key}<b>×{n}</b></span>;
     })}
-    {!costs.length && <small>Nothing spent this session.</small>}
   </div>;
 }
 

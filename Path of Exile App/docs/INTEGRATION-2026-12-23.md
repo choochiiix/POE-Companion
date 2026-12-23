@@ -44,7 +44,36 @@ Base: `fbdf8c74` (PR #27). This is one bounded integration batch, not a new phas
   reload; the comparison workflow asserts real keyboard focus and activation. The existing
   save, numeric-gate and reorder assertions are retained.
 
-## Verification
+## Workspace refinements
+
+Carbon and Ink share a smaller navigation header and more compact equipment, Workshop,
+library and Market controls. Character keeps calculation limits visible and moves the
+explanation and modifier contributions behind each metric's disclosure. The passive tree
+keeps the canvas clear until a node is selected. Settings shows palette reset controls only
+when saved colors exist. See the [UI standard](UI-STANDARDIZATION.md).
+
+The Theorycrafting browser test now finds Fire Attunement by its exact accessible action
+in **Recommended supports**. It still checks the saved group, both socket positions, the
+inactive weapon set, reload and Lab variant. The tree touch test taps the results summary
+to dismiss a preview and checks that the class selector stays closed.
+
+## Verification after the workspace refinements
+
+The combined PR #28 build passed all 13 steps of `node scripts/verify-integration.mjs`.
+All 1,436 regression tests passed with zero skips or cancellations. The offline Market check
+covered 24 categories and recorded 159 loopback requests and zero external requests.
+
+Additional checks against that same production bundle passed.
+
+| Script in `scripts/` | Coverage |
+| --- | --- |
+| `test-react-design-qa.mjs` | 106 Carbon and Ink captures across route and viewport combinations, contrast, overflow, accessible names and keyboard access to the Life breakdown |
+| `test-poe2-workshop.mjs --record` | Workshop interactions and refreshed [bundle evidence](POE2-WORKSHOP-BROWSER.json) |
+| `test-poe2-tree-keyboard.mjs` | Keyboard navigation at 1440 and 390 px, touch dismissal at 390 px |
+| `test-poe2-item-cards.mjs` | Item layout, rarity and keyboard disclosures at 1440, 832 and 390 px |
+| `test-carbon-workflows.mjs` | Blocked actions, Well of Souls, seeded undo and redo, history forks and theme changes |
+
+## Verification before the workspace refinements
 
 Final combined run of `node scripts/verify-integration.mjs` (Node 24.24.0, locally installed
 lockfile-resolved TypeScript and Vite 7.3.8) exited **0**, with all 13 steps passing:

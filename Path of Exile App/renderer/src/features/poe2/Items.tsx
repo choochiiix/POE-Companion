@@ -225,7 +225,10 @@ export default function Items({ build, patch, active }: Props) {
       {(['Library', 'Rare Editor', 'Item Vault'] as const).map(view =>
         <Button key={view} aria-pressed={mode === view} variant={mode === view ? 'default' : 'outline'}
           onClick={() => show(view)}>{view}</Button>)}
-      <small role="status">{vault.status} {vault.warning}</small>
+      {mode === 'Library' && <PasteItem build={build}/>}
+      {(vault.status !== 'durable' || vault.warning) && (
+        <small role="status">{vault.warning || vault.status}</small>
+      )}
     </div>
     {mode !== 'Library' && !data && <ItemLoading/>}
     {data && editing && <div hidden={mode !== 'Rare Editor'}>
@@ -247,12 +250,7 @@ export default function Items({ build, patch, active }: Props) {
         renderPreview={entry => vault.status === 'conflict' ? <p>Reload to review changed entries before equipping.</p> : <ItemDestination key={entry.id} snapshot={entry.snapshot}/>}/>
     </div>}
     <div hidden={mode !== 'Library'}>
-    <div className="page-heading">
-      <div>
-        <h1>PoE2 item library</h1>
-      </div>
-      <PasteItem build={build}/>
-    </div>
+    <h1 className="sr-only">Item library</h1>
     {!catalog ? <div className="poe2-items-load" role={loadError ? 'alert' : 'status'}>
       <p>{loadError || 'Loading the local PoE2 item catalog…'}</p>
       {loadError && <Button variant="outline" size="sm" onClick={retryItems}>Retry</Button>}
@@ -317,7 +315,7 @@ export default function Items({ build, patch, active }: Props) {
       <div className="poe2-items-workspace">
         <section className="poe2-items-results" aria-label="Item results">
           <p className="poe2-items-result-count" role="status">
-            {filtered.length.toLocaleString()} matching {filters.mode === 'unique' ? 'unique records' : 'base records'} · showing {Math.min(limit, filtered.length).toLocaleString()}
+            {Math.min(limit, filtered.length).toLocaleString()} of {filtered.length.toLocaleString()} items
           </p>
           {filtered.length ? <div className="poe2-item-grid" key={JSON.stringify(filters)}>
             {pageItems.map(record => <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} key={record.id}>

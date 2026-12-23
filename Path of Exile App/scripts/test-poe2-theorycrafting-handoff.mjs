@@ -67,8 +67,9 @@ try {
     assert.deepEqual(await readGroups(), [fire, other, howl]);
     await sockets.nth(3).getByText('Controlled Destruction').waitFor();
     await section('Theorycrafting').click();
-    const support = page.locator('.poe2-theory-card').filter({ has: page.getByRole('heading', { name: 'Fire Attunement', exact: true }) });
-    await support.getByRole('button', { name: 'Add and inspect in Skills', exact: true }).click();
+    const supports = page.getByRole('region', { name: 'Recommended supports', exact: true });
+    await supports.getByText('Fire Attunement', { exact: true }).waitFor();
+    await supports.getByRole('button', { name: 'Add and inspect in Skills · Fire Attunement', exact: true }).click();
     await page.waitForURL('**/#skills');
     const expected = {
       ...fire, supports: [controlled, fireAttunement],

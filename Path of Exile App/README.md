@@ -12,6 +12,20 @@ then visit **http://127.0.0.1:4317/**. The tracked `renderer/dist/` is the produ
 this origin for existing browser saves; localhost and other ports have separate storage. Crafting
 history is session-only and clears on refresh.
 
+### Finding details in the workspace
+
+Use **Search** or **Ctrl+K** to jump between tools. The active build selector stays in the
+top bar. On narrow screens, the navigation icons sit in a single row above it.
+
+- **Character → Calculations** shows values and status together. Expand a status or
+  **Breakdown** to inspect limits and modifier contributions. Use **Diagnostics and
+  assumptions** for engine and patch information.
+- **Theorycrafting → Recommended supports** lets you expand a gem name to read its
+  description when available. **Add** opens Skills with the support in the first free socket.
+- **Crafting Workshop** keeps the compact modifier list beside the action inspector on
+  desktop. **Full item card** opens the detailed game view.
+- **Market** keeps ranking criteria under **Ranking method** when supplied by the feed.
+
 ### PoE2 calculations
 
 The [project roadmap](../POE2-PROJECT-ROADMAP.md) tracks all phases and the current completion

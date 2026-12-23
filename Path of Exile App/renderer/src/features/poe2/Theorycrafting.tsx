@@ -194,7 +194,6 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         <div>
           <h1>Theorycrafting</h1>
         </div>
-        <span className="poe2-data-version" title="Version of the bundled offline source snapshots">Data · {version}</span>
       </header>
 
       <Panel>
@@ -230,7 +229,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         {selectedMechanic.id === 'freeze' && <ColdSpellEvidence />}
         {!selectedMechanic.edges.length&&<p>No reviewed edge is currently cataloged for this mechanic.</p>}
         <p className="source-note">Source candidates use keyword matching only and are not verified synergies.</p>
-        <div className="poe2-theory-cards">{(['skill','item','passive'] as const).flatMap(kind=>mechanicMatches.filter(s=>s.type===kind).slice(0,10)).map(source=><article className="poe2-theory-card" key={`${source.type}-${source.id}`}><div className="poe2-theory-card-title"><h3>{source.name}</h3><span className="poe2-evidence-badge">candidate</span></div><p>{source.type} · {source.id}</p><p>{source.detail.slice(0,350)}</p><p>{source.condition}</p>{source.type==='skill'&&<Button variant="outline" onClick={()=>useSkillInBuild(activeSkills.find(g=>g.id===source.id)!,undefined,true)}>Seed variant with {source.name}</Button>}{source.type==='passive'&&<Button variant="outline" onClick={()=>goToTree(source.id)}>Inspect in Tree</Button>}</article>)}</div>
+        <div className="poe2-theory-cards">{(['skill','item','passive'] as const).flatMap(kind=>mechanicMatches.filter(s=>s.type===kind).slice(0,10)).map(source=><article className="poe2-theory-card" key={`${source.type}-${source.id}`}><div className="poe2-theory-card-title"><h3>{source.name}</h3><span className="poe2-evidence-badge">candidate</span></div><p>{source.type} · {source.condition}</p><details className="poe2-theory-match-text"><summary>Matched source text</summary><small>{source.id}</small><p>{source.detail.slice(0,350)}</p></details>{source.type==='skill'&&<Button variant="outline" onClick={()=>useSkillInBuild(activeSkills.find(g=>g.id===source.id)!,undefined,true)}>Seed variant with {source.name}</Button>}{source.type==='passive'&&<Button variant="outline" onClick={()=>goToTree(source.id)}>Inspect in Tree</Button>}</article>)}</div>
         {!mechanicMatches.length&&<p>No text candidates found in the loaded local snapshots.</p>}
       </Panel>}
 
@@ -246,16 +245,30 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         </Panel>
         <section className="poe2-theory-section" aria-labelledby="poe2-theory-supports">
           <div className="poe2-theory-section-heading"><h2 id="poe2-theory-supports">Recommended supports</h2></div>
-          {sourceRecommendedSupports.length ? <div className="poe2-theory-cards">{sourceRecommendedSupports.map(({support, result}) => {
+          {sourceRecommendedSupports.length ? <div className="poe2-theory-supports">{sourceRecommendedSupports.map(({support, result}) => {
             const alreadySelected = selectedSupportIds.has(support.id);
             const evidence = result.message;
             const conditions = support.supportEligibility?.conditions || [];
-            return <article className="poe2-theory-card" key={support.id}>
-              <div className="poe2-theory-card-title"><Artwork name={support.name} src={support.icon} kind="support" /><h3>{support.name}</h3><span className="poe2-evidence-badge">{result.state}</span></div>
-              {support.description && <p>{support.description}</p>}
-              {result.state !== "recommended" && evidence && <p className="poe2-theory-evidence">{evidence}</p>}
-              {conditions.length > 0 && <ul className="poe2-theory-conditions">{conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
-              <Button variant="outline" disabled={alreadySelected || result.state !== 'recommended' || selectedSupportIds.size >= 5} onClick={() => useSkillInBuild(selectedSkill, support.id)}>{alreadySelected ? 'Added' : selectedSupportIds.size >= 5 ? 'Group full' : 'Add and inspect in Skills'}</Button>
+            const action = alreadySelected ? 'Added' : selectedSupportIds.size >= 5 ? 'Group full' : 'Add';
+            return <article className="poe2-theory-support" key={support.id}>
+              <Artwork name={support.name} src={support.icon} kind="support" />
+              <div>
+                {support.description ? <details>
+                  <summary>{support.name}</summary>
+                  <p>{support.description}</p>
+                </details> : <strong>{support.name}</strong>}
+                {result.state !== 'recommended' && <p>
+                  <strong className="poe2-support-limit">{result.state}</strong>{evidence && ' · ' + evidence}
+                </p>}
+                {conditions.length > 0 && <ul className="poe2-theory-conditions">
+                  {conditions.map(condition => <li key={condition}>{condition}</li>)}
+                </ul>}
+              </div>
+              <Button variant="outline" size="sm"
+                aria-label={action === 'Add' ? 'Add and inspect in Skills · ' + support.name : action + ' · ' + support.name}
+                title={action === 'Add' ? 'Add and inspect in Skills' : undefined}
+                disabled={action !== 'Add' || result.state !== 'recommended'}
+                onClick={() => useSkillInBuild(selectedSkill, support.id)}>{action}</Button>
             </article>;
           })}</div> : <Panel><p>No recommendations for this skill. Browse compatible supports in Skills.</p></Panel>}
         </section>

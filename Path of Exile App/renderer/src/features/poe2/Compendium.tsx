@@ -254,21 +254,18 @@ export default function Compendium({ build, patch, active }: Props) {
   return (
     <div id="poe2CompendiumPanel" className="poe2-compendium">
       <header className="page-heading poe2-compendium-heading">
-        <div>
-          <h1>Compendium</h1>
-        </div>
-        <span className="poe2-data-version" title="Version of the bundled offline source snapshots">Data · {version}</span>
+        <h1>Compendium</h1>
       </header>
 
-      <Panel>
+      <div className="poe2-compendium-tools">
         <div className="poe2-compendium-search">
           <label><Input aria-label="Search the PoE2 reference" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search names, stats, tags or IDs" /></label>
-          <span className="poe2-compendium-count" role="status">{data ? `${matches.length.toLocaleString()} matches · ${Math.min(limit, matches.length).toLocaleString()} shown` : 'Loading local references…'}</span>
+          <span className="poe2-compendium-count" role="status">{data ? `${Math.min(limit, matches.length).toLocaleString()} of ${matches.length.toLocaleString()} results` : 'Loading local references…'}</span>
         </div>
         <div className="poe2-compendium-filters" role="group" aria-label="Filter Compendium records">
           {filters.map(option => <Button key={option.id} size="sm" variant={filter === option.id ? 'secondary' : 'ghost'} aria-pressed={filter === option.id} onClick={() => setFilter(option.id)}>{option.label}</Button>)}
         </div>
-      </Panel>
+      </div>
 
       {error && <Panel title="Compendium unavailable"><p role="alert">{error}</p><Button variant="outline" onClick={() => setRetry(value => value + 1)}>Retry local references</Button></Panel>}
       {data && data.issues.length > 0 && <p className="source-note" role="status">Some categories could not load: {data.issues.join(' · ')} <Button variant="outline" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
@@ -318,7 +315,7 @@ export default function Compendium({ build, patch, active }: Props) {
               <p>{selected.id}</p>
             {selected.metadata && Object.keys(selected.metadata).length > 0 && <details className="poe2-compendium-source-details"><summary>Source fields</summary><dl>{Object.entries(selected.metadata).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{Array.isArray(value) ? value.join(', ') : typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)}</dd></div>)}</dl></details>}
             {!!selected.aliases.length && <details className="poe2-compendium-source-details"><summary>Aliases and IDs</summary><p>{selected.aliases.join(' · ')}</p></details>}
-            <div className="poe2-compendium-source-block">{selectedSources.length ? selectedSources.map((source, index) => <div key={`${source.recordId}-${index}`}><p>{recordSourceLabel(source)}</p>{source.revision && <p>Revision {source.revision}</p>}{source.url && <a href={source.url} target="_blank" rel="noreferrer">Pinned source record</a>}{source.license && <small>{source.license}</small>}</div>) : <p>Source reference is not included in this record.</p>}</div>
+            <div className="poe2-compendium-source-block"><p>Data · {version}</p>{selectedSources.length ? selectedSources.map((source, index) => <div key={`${source.recordId}-${index}`}><p>{recordSourceLabel(source)}</p>{source.revision && <p>Revision {source.revision}</p>}{source.url && <a href={source.url} target="_blank" rel="noreferrer">Pinned source record</a>}{source.license && <small>{source.license}</small>}</div>) : <p>Source reference is not included in this record.</p>}</div>
             </details>
           </> : <p>Select a record to inspect its source text and links.</p>}
         </aside>
