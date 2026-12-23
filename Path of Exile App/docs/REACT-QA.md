@@ -42,3 +42,11 @@ The archived migration browser checks covered the then-current Character, Crafti
 tree, Skills, Compendium and Settings screens. Their code and scripts were later retired. Preserve
 those results as history only; follow the current [renderer guide](../renderer/README.md) and
 [PoE2 QA record](POE2-QA.md) for present workflows.
+
+### Paused tree suggestions
+
+Normal builds omit the entire Tree intelligence panel, including snapshot comparison.
+Run `node scripts/test-poe2-tree-wheel.mjs` against the normal build to check the map and allocation.
+For historical checks that require the path optimizer (tree deferred data and item demand),
+build in `renderer/` with `pnpm exec vite build --mode tree-intelligence-qa`.
+Restore the normal bundle with `pnpm build` before committing.
