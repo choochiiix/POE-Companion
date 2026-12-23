@@ -27,7 +27,7 @@ import {
   isRecord,
   itemEligibleForSlot,
   itemStableId,
-  localArtworkPath,
+  characterPortrait,
   normalizeCharacterIdentity,
   type Poe2CharacterClass,
   type Poe2CharacterData,
@@ -181,7 +181,7 @@ export default function Character({ build, patch, active }: Props) {
   }, [build, classes]);
   const currentClass = classes.find(row => row.name === identity.className);
   const ascendancies = currentClass?.ascendancies ?? [];
-  const portraitUrl = localArtworkPath(currentClass?.portraitUrl);
+  const portrait = characterPortrait(currentClass, identity.ascendancy);
   const startingStats = startingAttributes(currentClass);
   const sourceClassName = typeof build.className === 'string' ? build.className : '';
   const sourceAscendancy = typeof build.ascendancy === 'string' ? build.ascendancy : '';
@@ -329,16 +329,16 @@ export default function Character({ build, patch, active }: Props) {
         <Panel className="poe2-profile">
           <div className="poe2-character-identity">
             <div
-              className={`poe2-character-portrait${portraitUrl ? ' has-portrait' : ''}`}
+              className={`poe2-character-portrait${portrait ? ' has-portrait' : ''}`}
               role="img"
-              aria-label={`${identity.className} portrait`}
-              style={portraitUrl ? {
-                backgroundImage: `url("${portraitUrl}")`,
-                backgroundSize: '200% auto',
-                backgroundPosition: '0% 0%',
+              aria-label={`${portrait?.name ?? identity.className} portrait`}
+              style={portrait ? {
+                backgroundImage: `url("${portrait.url}")`,
+                backgroundSize: portrait.size,
+                backgroundPosition: portrait.position,
               } : undefined}
             >
-              {!portraitUrl && <><CharacterIcon size={28} aria-hidden="true" /><span>Portrait unavailable</span></>}
+              {!portrait && <><CharacterIcon size={28} aria-hidden="true" /><span>Portrait unavailable</span></>}
             </div>
             <div className="poe2-profile-name">
               <h2>{identity.className}</h2>

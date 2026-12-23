@@ -38,6 +38,19 @@ try {
     await overview.keyboard.press('Escape');
     await overview.getByRole('dialog').waitFor({ state: 'hidden' });
   }
+  const choose = (field, label) => overview.locator(`select[aria-label="PoE 2 character ${field}"]`)
+    .selectOption({ label }, { force: true });
+  await choose('class', 'Mercenary');
+  const portrait = overview.locator('.poe2-character-portrait');
+  for (const [label, position] of [
+    ['Tactician', '100% 0%'], ['Witchhunter', '0% 100%'],
+    ['Gemling Legionnaire', '100% 100%'], ['Not selected', '0% 0%'],
+  ]) {
+    await choose('ascendancy', label);
+    await overview.getByRole('img', { name: (label === 'Not selected' ? 'Mercenary' : label) + ' portrait' }).waitFor();
+    assert.equal(await portrait.evaluate(el => getComputedStyle(el).backgroundPosition), position);
+    if (label === 'Witchhunter') await portrait.screenshot({ path: '.validation/witchhunter.png' });
+  }
   await overview.close();
   for (let run = 0; run < 4; run++) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' });

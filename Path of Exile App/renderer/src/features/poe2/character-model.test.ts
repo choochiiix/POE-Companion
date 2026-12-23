@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   characterIdentityChanges,
+  characterPortrait,
   equipmentPatch,
   getEquippedItem,
   itemEligibleForSlot,
@@ -14,6 +15,19 @@ const classes: Poe2CharacterClass[] = [
   { name: 'Warrior', treeIndex: 0, ascendancies: [{ id: 'Warrior1', name: 'Titan' }] },
   { name: 'Witch', treeIndex: 1, ascendancies: [{ id: 'Witch1', name: 'Infernalist' }] },
 ];
+
+test('portraits use the correct tree cells for skipped slots and the wider Witch sheet', () => {
+  const ranger = { name: 'Ranger', treeIndex: 2, portraitUrl: '/poe2/tree/assets/background-ranger.webp',
+    ascendancies: [{ id: 'Ranger3', name: 'Pathfinder' }] };
+  assert.equal(characterPortrait(ranger, 'Pathfinder')?.position, '100% 100%');
+  assert.equal(characterPortrait(ranger, 'Witchhunter')?.position, '0% 0%');
+  const witch = { ...classes[1]!, portraitUrl: '/poe2/tree/assets/background-witch.webp',
+    ascendancies: [{ id: 'Witch3', name: 'Lich' }, { id: 'Witch3b', name: 'Abyssal Lich' }] };
+  assert.equal(characterPortrait(witch, '')?.size, '300% 200%');
+  assert.equal(characterPortrait(witch, 'Lich')?.position, '0% 100%');
+  assert.equal(characterPortrait(witch, 'Abyssal Lich')?.position, '50% 100%');
+  assert.equal(characterPortrait(undefined, ''), null);
+});
 
 test('character identity rejects unavailable classes and ascendancies and clamps progression', () => {
   assert.deepEqual(normalizeCharacterIdentity({
