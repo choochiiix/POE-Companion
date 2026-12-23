@@ -12,6 +12,13 @@ try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.addInitScript(() => {
+    const stroke = CanvasRenderingContext2D.prototype.stroke;
+    CanvasRenderingContext2D.prototype.stroke = function (...args) {
+      if (this.canvas.matches('.poe2-tree-canvas') && args[0] instanceof Path2D) {
+        window.routeWidth = this.lineWidth;
+      }
+      return stroke.apply(this, args);
+    };
     const draw = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
       if (this.canvas.matches('.poe2-tree-canvas') && image.src?.includes('/background-')) {
@@ -112,6 +119,17 @@ try {
   const view = await page.evaluate(() => window.treePortrait);
   // Centered Monk3 coordinates in the pinned tree snapshot.
   const at = (x, y) => [area.x + view.cx + x * view.scale, area.y + view.cy + y * view.scale];
+  const [archonX, archonY] = at(-491.303, -965.025);
+  await page.evaluate(() => { window.routeWidth = 0; });
+  await page.mouse.move(archonX, archonY);
+  await inspector.getByText('4 ascendancy points', {exact: true}).waitFor({timeout: 3000});
+  await page.waitForFunction(scale => window.routeWidth > 14 * scale, view.scale, {timeout: 3000});
+  await canvas.screenshot({ path: '.validation/archon-route.png' });
+  // The first segment must be drawn even for a single point.
+  await page.evaluate(() => { window.routeWidth = 0; });
+  await page.mouse.move(...at(575.681, -680.821));
+  await inspector.getByText('1 ascendancy point', {exact: true}).waitFor({timeout: 3000});
+  await page.waitForFunction(() => window.routeWidth > 0, null, {timeout: 3000});
   const [x, y] = at(1008.559, 409.295);
   const other = at(572.073, 389.689);
   const keepers = inspector.getByRole('heading', { name: 'Order of the Keepers' });

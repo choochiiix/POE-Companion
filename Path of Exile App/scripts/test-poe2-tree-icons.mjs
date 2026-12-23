@@ -41,6 +41,26 @@ try {
         calls.length=0; render(nodes.map(n=>n.id)); const allActiveCalls=[...calls];
         calls.length=0; render([]); const allInactiveCalls=[...calls];
         calls.length=0; render([nodes[1].id],sprites,.04); const coarseCalls=[...calls];
+        // A route changes the connecting lines only, at both sprite and overview zoom.
+        nodes[0].links.add(nodes[1].id);
+        nodes[1].links.add(nodes[2].id);
+        const ctx = canvas.getContext('2d');
+        const stroke = ctx.stroke.bind(ctx);
+        for (const scale of [.04, .2]) {
+          let strokes = 0;
+          ctx.stroke = (...args) => {
+            if (!(args[0] instanceof Path2D)) strokes++;
+            stroke(...args);
+          };
+          const drawRoute = route => drawPoe2Tree(canvas, nodes, map, new Set(), new Set(),
+            {...camera, scale}, sprites, new Set(), nodes[2].id, route);
+          drawRoute([]);
+          const baseline = strokes;
+          strokes = 0;
+          drawRoute(nodes.map(n => n.id));
+          if (strokes !== baseline) throw Error('Preview added intermediate node outlines');
+        }
+        ctx.stroke = stroke;
         const jewelSource = sources.find(n => n.type === 'jewelSocket');
         const jewel = {...jewelSource,x:0,y:0,isJewelSocket:true,links:new Set(),search:''};
         calls.length=0; drawPoe2Tree(canvas,[jewel],new Map([[jewel.id,jewel]]),new Set(),new Set(),camera,sprites);

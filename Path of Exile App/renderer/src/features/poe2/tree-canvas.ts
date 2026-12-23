@@ -91,7 +91,7 @@ export function drawPoe2Tree(
   sprites?: Poe2SpriteLookup,
   highlighted = new Set<string>(),
   selected?: string,
-  preview = new Set<string>(),
+  route: readonly string[] = [],
   portrait?: Poe2Sprite,
   hovered?: string,
 ) {
@@ -138,34 +138,55 @@ export function drawPoe2Tree(
     const x = n.x * unit + camera.x, y = n.y * unit + camera.y;
     return x > -40 && x < width + 40 && y > -40 && y < height + 40;
   };
-  ctx.lineWidth = Math.max(.45, unit * 14);
+  function traceLink(path: CanvasRenderingContext2D | Path2D, node: IndexedTreeNode, other: IndexedTreeNode) {
+    path.moveTo(node.x * unit + camera.x, node.y * unit + camera.y);
+    const arc = node.arcCenters?.get(other.id);
+    if (!arc) {
+      path.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
+      return;
+    }
+    const [cx, cy] = arc;
+    const start = Math.atan2(node.y - cy, node.x - cx);
+    const end = Math.atan2(other.y - cy, other.x - cx);
+    path.arc(cx * unit + camera.x, cy * unit + camera.y,
+      Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
+  }
   const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && visible(node));
   const visibleIds = new Set(visibleNodes.map(node => node.id));
   for (const node of visibleNodes) {
-    const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
     for (const id of node.links) {
       const other = nodeMap.get(id);
       if (!visibleIds.has(id) || !other || other.id < node.id) continue;
       const onPath = allocated.has(node.id) && allocated.has(id);
-      const onPreview = preview.has(node.id) && preview.has(id);
       ctx.beginPath();
-      const arc = node.arcCenters?.get(id);
-      if (arc) {
-        const [cx, cy] = arc;
-        const start = Math.atan2(node.y - cy, node.x - cx);
-        const end = Math.atan2(other.y - cy, other.x - cx);
-        ctx.arc(cx * unit + camera.x, cy * unit + camera.y,
-          Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
-      } else {
-        ctx.moveTo(x, y);
-        ctx.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
-      }
+      traceLink(ctx, node, other);
       const branch = node.ascendancyId || other.ascendancyId;
       ctx.lineWidth = Math.max(branch ? .85 : .45, unit * 14);
-      ctx.strokeStyle = onPreview ? accent : onPath || branch ? rare : lineColor; ctx.globalAlpha = onPreview ? 1 : onPath ? .95 : branch ? .79 : .55; ctx.stroke();
+      ctx.strokeStyle = onPath || branch ? rare : lineColor;
+      ctx.globalAlpha = onPath ? .95 : branch ? .79 : .55;
+      ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
+  // Paint only consecutive edges, above crossing links and beneath the node artwork.
+  if (route.length > 1) {
+    const path = new Path2D();
+    for (let i = 1; i < route.length; i++) {
+      const from = nodeMap.get(route[i - 1]);
+      const to = nodeMap.get(route[i]);
+      if (from && to && from.links.has(to.id)) traceLink(path, from, to);
+    }
+    const weight = Math.max(2.5, unit * 14 + 2);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = weight + 3;
+    ctx.strokeStyle = canvasBg;
+    ctx.stroke(path);
+    ctx.lineWidth = weight;
+    ctx.strokeStyle = accent;
+    ctx.stroke(path);
+    ctx.restore();
+  }
   for (const node of visibleNodes) {
     const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
     const size = treeNodeSize(node, unit);
@@ -187,9 +208,9 @@ export function drawPoe2Tree(
       ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
       ctx.fillStyle = allocated.has(node.id) ? accent : node.isKeystone ? rare : node.ascendancyId ? rare : node.isNotable ? muted : lineColor;
       ctx.fill();
-    if (selected === node.id || highlighted.has(node.id) || preview.has(node.id)) {
+      if (selected === node.id || highlighted.has(node.id)) {
         ctx.beginPath(); ctx.arc(x, y, size / 2 + (selected === node.id ? 3 : 1.5), 0, Math.PI * 2);
-        ctx.strokeStyle = selected === node.id ? text : preview.has(node.id) ? accent : rare; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = selected === node.id ? text : rare; ctx.lineWidth = 1.5; ctx.stroke();
       }
       continue;
     }
@@ -212,8 +233,7 @@ export function drawPoe2Tree(
       if (icon && !node.isJewelSocket) { ctx.strokeStyle = allocated.has(node.id) ? accent : rare; ctx.lineWidth = 1; ctx.stroke(); }
       else { ctx.fillStyle = allocated.has(node.id) ? accent : rare; ctx.fill(); }
     }
-    if (preview.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke(); }
-    else if (highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = rare; ctx.lineWidth = 2; ctx.stroke(); }
+    if (selected !== node.id && highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = rare; ctx.lineWidth = 2; ctx.stroke(); }
     if (selected === node.id) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 6, 0, Math.PI * 2); ctx.strokeStyle = text; ctx.lineWidth = 2; ctx.stroke(); }
   }
   const target = hovered && hovered !== selected && visibleIds.has(hovered) && nodeMap.get(hovered);

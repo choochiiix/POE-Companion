@@ -9,7 +9,7 @@ import { Select } from '@/components/ui/select';
 import { fetchJson } from '@/adapters/api';
 import type { Props } from './platform';
 import { poe2Patch } from './platform';
-import { allocationPath, allowedForBuild, countPoints, centerAscendancy, indexTree, pruneDisconnected, reachable, rootsFor, validateTreeSnapshot } from './tree-model';
+import { allocationPath, shortestPath, allowedForBuild, countPoints, centerAscendancy, indexTree, pruneDisconnected, reachable, rootsFor, validateTreeSnapshot } from './tree-model';
 import type { IndexedTreeNode } from './tree-model';
 import type { AttributeChoice, Poe2TreeBuildState, Poe2TreeData, TreeSnapshot, WeaponSetId } from './tree-types';
 import { drawPoe2Tree, fitTree } from './tree-canvas';
@@ -205,7 +205,7 @@ export default function Tree({ build, patch, active }: Props) {
   const reach = useMemo(() => reachable(nodes, roots, allocated), [nodes, roots, allocated]);
   const availableWeaponSets = allocated.has('50042') ? [1, 2, 3] as const : [1, 2] as const;
   const counts = useMemo(() => countPoints(nodes, roots, snapshot, allocationMode === 0 ? 1 : allocationMode), [nodes, roots, snapshot, allocationMode]);
-  const previewPath = useMemo(() => {
+  const previewRoute = useMemo(() => {
     if (!selected || allocated.has(selected.id) || !data || !cls) return [];
     const ascId = cls.ascendancies.find(row => row.name === asc)?.id ?? '';
     const permitted = (node: IndexedTreeNode) => allowedForBuild(node, cls.treeIndex, ascId);
@@ -216,9 +216,11 @@ export default function Tree({ build, patch, active }: Props) {
       return !sets?.length || (allocationMode > 0 && sets.includes(activeSet));
     };
     const starts = new Set([...chosen].filter(inCurrentSet));
-    return allocationPath(nodes, roots, starts, selected.id,
+    // Include the already connected origin in the line, never in the point cost.
+    return shortestPath(nodes, starts.size ? [...starts] : roots, selected.id,
       node => permitted(node) && node.type !== 'masteryMarker' && inCurrentSet(node.id)) ?? [];
   }, [selected, allocated, data, cls, asc, snapshot, roots, allocationMode, nodes]);
+  const previewPath = previewRoute.slice(1);
   const previewPassiveCost = previewPath.filter(id => {
     const node = nodes.get(id);
     return node && !node.isFree && !node.ascendancyId && node.type !== 'ascendancyStart';
@@ -334,8 +336,8 @@ export default function Tree({ build, patch, active }: Props) {
     const element = canvas.current;
     if (!element || !data) return;
     const highlight = new Set(matches.map(row => row.id));
-    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, new Set(recommendationPath.length?recommendationPath:previewPath), portrait, hoveredId);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, inspectedId, previewPath, recommendationPath, hoveredId]);
+    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, inspectedId, previewRoute, recommendationPath, hoveredId]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
