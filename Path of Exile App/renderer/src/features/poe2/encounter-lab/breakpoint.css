@@ -1,0 +1,37 @@
+.encounter-breakpoint { border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 12px; margin: 12px 0; min-width: 0; }
+.encounter-breakpoint > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 7px; }
+.encounter-breakpoint > header h3 { margin: 0; font-size: var(--text-lg); }
+.encounter-breakpoint > header p { color: var(--text-muted); font-size: var(--text-xs); margin: 5px 0; }
+.encounter-breakpoint > header strong { color: var(--accent); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.encounter-breakpoint-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; align-items: end; margin: 9px 0; }
+.encounter-breakpoint-chart { border: 1px solid var(--divider); border-radius: var(--panel-radius); background: var(--raised); padding: 6px; }
+.encounter-breakpoint-chart svg { display: block; width: 100%; max-width: 900px; margin-inline: auto; height: auto; touch-action: pan-y; }
+.encounter-breakpoint-chart svg text { fill: var(--text-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.encounter-chart-background { fill: var(--panel); }
+.encounter-chart-grid { stroke: var(--divider); stroke-width: .7; }
+.encounter-chart-limit-area { fill: var(--danger); opacity: .055; }
+.encounter-chart-budget { stroke: var(--danger); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.encounter-breakpoint-chart svg .encounter-chart-budget-label { fill: var(--danger); }
+.encounter-chart-a { color: var(--chart-1); }
+.encounter-chart-b { color: var(--chart-2); }
+.encounter-chart-line { stroke: currentColor; stroke-width: 2; }
+.encounter-chart-dot { fill: currentColor; stroke: var(--panel); stroke-width: 1; }
+.encounter-chart-provisional { fill: var(--panel); stroke: currentColor; stroke-width: 1.4; }
+.encounter-chart-breakpoint { stroke: currentColor; fill: none; stroke-width: 2; stroke-dasharray: 3 3; }
+.encounter-chart-cursor { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 4; }
+.encounter-chart-pin { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 7 3; }
+.encounter-breakpoint-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px 13px; font-size: var(--text-xs); color: var(--text-secondary); }
+.encounter-breakpoint-legend span:first-child { color: var(--chart-1); }
+.encounter-breakpoint-legend span:nth-child(2) { color: var(--chart-2); }
+.encounter-breakpoint-legend span:last-child:not(:nth-child(3)) { color: var(--danger); }
+.encounter-breakpoint-scrubber { margin: 10px 0; }
+.encounter-breakpoint-scrubber input { accent-color: var(--accent); width: 100%; }
+.encounter-breakpoint-pin-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.encounter-breakpoint-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.encounter-breakpoint-cards article { display: grid; align-content: start; gap: 4px; padding: 10px; background: var(--raised); border: 1px solid var(--divider); border-inline-start: 3px solid var(--chart-1); border-radius: var(--panel-radius); overflow-wrap: anywhere; }
+.encounter-breakpoint-cards article + article { border-inline-start-color: var(--chart-2); }
+.encounter-breakpoint-cards h4 { margin: 0; }
+.encounter-breakpoint-cards strong { font-size: var(--text-xl); font-variant-numeric: tabular-nums; }
+.encounter-breakpoint-cards p, .encounter-breakpoint-cards small, .encounter-breakpoint-cards span { margin: 2px 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.encounter-breakpoint-cards details summary { cursor: pointer; color: var(--accent); font-size: var(--text-xs); }
+@media (max-width: 450px) { .encounter-breakpoint-cards { grid-template-columns: minmax(0, 1fr); } }

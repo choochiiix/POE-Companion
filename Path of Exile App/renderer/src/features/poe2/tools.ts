@@ -2,6 +2,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { Route } from '@/App';
 
 export const destinations = {
+  target: ['studio', 'Target build', 'Track the gear, gems and passives for another build'],
+  targetTree: ['tree', 'Target passives', 'Plan routes to the missing notables in your target build'],
   items: ['items', 'Item library', 'Browse equipment, bases and uniques'],
   compare: ['studio', 'Compare builds', 'Explore four builds side by side'],
   projection: ['studio', 'Level projection', 'Scrub through level and gear requirements'],

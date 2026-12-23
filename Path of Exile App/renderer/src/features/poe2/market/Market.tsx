@@ -13,6 +13,8 @@ import { Portfolio } from './Portfolio';
 import { useTool } from '../tools';
 import { MappingLog } from './MappingLog';
 import { Compare } from './Compare';
+import { Shopping } from './Shopping';
+import { Cockpit } from './Cockpit';
 import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-model';
 import type { ComparePin } from './compare-model';
 import { readSave, writeSave } from '@/adapters/storage';
@@ -91,7 +93,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     primary ||
     '';
   const [tab, show] = useState('Overview');
+  const [visited, setVisited] = useState<string[]>(['Overview']);
   const [portfolioItem, setPortfolioItem] = useState<Item>();
+  const [shoppingItem, setShoppingItem] = useState<Item>();
   const compareStorageKey = 'poe-companion:market-compare:v1:' + encodeURIComponent(league);
   const [comparePins, setComparePins] = useState(() => readSave(compareStorageKey, validatePins));
   const [compareNotice, setCompareNotice] = useState('');
@@ -146,7 +150,19 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     }
     storePins(validatePins([...comparePins, pinFromItem(item)]));
   }
+  function shop(item: Item) {
+    setShoppingItem(item);
+    show('Shopping');
+    select(undefined);
+  }
+  function navigate(next: string) {
+    setVisited((previous) => previous.includes(next) ? previous : [...previous, next]);
+    show(next);
+    select(undefined);
+    filter('');
+  }
   function explore(value: string) {
+    setVisited((previous) => previous.includes('Explorer') ? previous : [...previous, 'Explorer']);
     filter(value);
     show('Explorer');
     select(undefined);
@@ -224,20 +240,17 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
         </Button>
       </header>
       <div className="market-tabs">
-        {['Overview', 'Explorer', 'Converter', 'Portfolio', 'Mapping log', 'Compare'].map((t) => (
-          <Button
-            key={t}
-            variant="ghost"
-            size="sm"
-            aria-pressed={tab === t && !selected}
-            onClick={() => {
-              show(t);
-              select(undefined);
-              filter('');
-            }}
-          >
-            {t}
-          </Button>
+        {[
+          { label: 'Browse', tabs: ['Overview', 'Explorer', 'Compare', 'Converter'] },
+          { label: 'Plan & track', tabs: ['Portfolio', 'Shopping', 'Mapping log'] },
+        ].map((group) => (
+          <nav className="market-nav-group" key={group.label} aria-label={group.label}>
+            <small>{group.label}</small>
+            {group.tabs.map((t) => (
+              <Button key={t} variant="ghost" size="sm" aria-pressed={tab === t && !selected}
+                onClick={() => navigate(t)}>{t}</Button>
+            ))}
+          </nav>
         ))}
         <label>
           <SearchIcon size={16} />
@@ -302,6 +315,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           {error || s.message}
         </p>
       )}
+      {tab === 'Overview' && (
+        <div hidden={!!selected}><Cockpit status={s} quote={quote} pins={comparePins} open={open} navigate={navigate} /></div>
+      )}
       {tab === 'Mapping log' && !selected && <MappingLog league={league} quote={quote} />}
       {!league ? (
         <section className="market-start" hidden={tab === 'Mapping log'}>
@@ -320,9 +336,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           <div hidden={!!selected || tab !== 'Overview'}>
             <Overview {...props} />
           </div>
-          <div hidden={!!selected || tab !== 'Explorer'}>
-            <Explorer {...props} />
-          </div>
+          {visited.includes('Explorer') && (
+            <div hidden={!!selected || tab !== 'Explorer'}><Explorer {...props} active={tab === 'Explorer'} /></div>
+          )}
           <div hidden={!!selected || tab !== 'Converter'}>
             {currencies.length ? (
               <Converter currencies={currencies} quote={quote} />
@@ -330,6 +346,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
               <p>Waiting for Currency rates.</p>
             )}
           </div>
+          {tab === 'Shopping' && !selected && (
+            <Shopping league={league} quote={quote} fromDetail={shoppingItem} onConsumeDetail={() => setShoppingItem(undefined)} />
+          )}
           {tab === 'Compare' && !selected && (
             <Compare league={league} quote={quote} pins={comparePins} add={pinComparison}
               remove={(pin) => storePins(comparePins.filter((entry) => compareKey(entry) !== compareKey(pin)))}
@@ -343,6 +362,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
                 fromDetail={portfolioItem}
                 onConsumeDetail={() => setPortfolioItem(undefined)}
                 open={open}
+                onShop={shop}
               />
             </div>
           )}
@@ -351,6 +371,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
               item={latest.data || selected}
               league={league}
               onBack={back}
+              onShop={shop}
               onCompare={(item) => {
                 pinComparison(item);
                 show('Compare');

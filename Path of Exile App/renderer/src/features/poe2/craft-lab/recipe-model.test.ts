@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createEngine, parseCatalog, SeededRng } from '../../../../../crafting-engine/poe2/engine.ts';
 import { CraftSession, startWorkshop } from '../../../../../crafting-engine/poe2/session.ts';
 import { actionIdentity } from '../../../../../crafting-engine/poe2/workshop.ts';
-import { createDesign, editDesignStep, parseDesign, runDesign, updateDesign } from './recipe-model.ts';
+import { createDesign, editDesignStep, parseDesign, runDesign, setExactDesignTargets, updateDesign } from './recipe-model.ts';
 import type { SessionState } from '../workshop-model.ts';
 
 const catalog = parseCatalog(JSON.parse(readFileSync('renderer/public/poe2/items/items.json', 'utf8')));
@@ -66,4 +66,23 @@ test('invalid action and plan limits are explicit, valid step rejection retains 
   assert.equal(result.run.stop?.kind, 'rejected');
   assert.equal(result.run.session.step, 1);
   assert.equal(result.run.session.item.rarity, 'magic');
+});
+
+test('Scout exact modifier conditions round trip without a numeric threshold and stop the recipe on first match', () => {
+  const original = source();
+  let design = editDesignStep(catalog, createDesign(catalog, original), step('transmutation'));
+  const first = runDesign(catalog, design);
+  const id = first.run.session.item.modifiers[0]!.id;
+  design = editDesignStep(catalog, design, step('regal'));
+  design = setExactDesignTargets(catalog, design, [id]);
+  const loaded = parseDesign(catalog, JSON.stringify(design));
+  const result = runDesign(catalog, loaded);
+  assert.deepEqual(loaded.requiredModIds, [id]);
+  assert.equal(result.hitStep, 1);
+  assert.equal(result.stoppedForTarget, true);
+  assert.equal(result.targetMet, true);
+  assert.equal(result.run.session.step, 1);
+  assert.deepEqual(result.run.session.item, first.run.session.item);
+  assert.throws(() => setExactDesignTargets(catalog, design, ['Missing-ID']), /unavailable/);
+  assert.equal(original.session.step, 0);
 });

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -10,7 +10,8 @@ import { useCalculationData } from '../Comparison';
 import { evaluateBuild } from '../evaluation';
 import { ProposalPreview } from '../ProposalPreview';
 import { useItemVault } from './provider';
-import { activeSet, eligibleSlots, LoadoutStore, outfitCandidate, type Loadout, type Outfit } from './loadouts';
+import { activeSet, eligibleSlots, LoadoutStore, outfitCandidate, type Loadout, type Outfit, type StagedPiece } from './loadouts';
+import { stageInventory } from './inventory-model';
 import type { ItemData } from './model';
 import './loadouts.css';
 
@@ -19,7 +20,7 @@ function getStore() {
   return sessionStore ??= new LoadoutStore();
 }
 
-export function LoadoutStudio({ data }: { data: ItemData }) {
+export function LoadoutStudio({ data, request }: { data: ItemData; request?: { token: number; entries: StagedPiece[] } }) {
   const vault = useItemVault();
   const lab = useLab();
   const [store] = useState(getStore);
@@ -29,6 +30,20 @@ export function LoadoutStudio({ data }: { data: ItemData }) {
   const [name, rename] = useState('');
   const [message, report] = useState('');
   const [deleteRow, askDelete] = useState<Loadout>();
+  const consumed = useRef<number | undefined>(undefined);
+  const studio = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!request || consumed.current === request.token) return;
+    consumed.current = request.token;
+    expand(true);
+    if (vault.status === 'conflict') report('Reload to review changed Vault entries.');
+    else {
+      const result = stageInventory(pieces, request.entries, vault.entries, data);
+      stage(result.pieces);
+      report(result.staged + ' staged · ' + result.skipped + ' skipped (already staged, incompatible, or no free slot).');
+    }
+    requestAnimationFrame(() => studio.current?.scrollIntoView({ block: 'start' }));
+  }, [request, data, pieces, vault.entries, vault.status]);
   const count = Object.keys(pieces).length;
   const set = activeSet(lab.build);
   const { data: calcData, error: dataError } = useCalculationData(count > 0);
@@ -66,7 +81,7 @@ export function LoadoutStudio({ data }: { data: ItemData }) {
     refresh(n => n + 1);
   }
 
-  return <section className="item-box loadout-studio" aria-label="Loadout studio">
+  return <section ref={studio} className="item-box loadout-studio" aria-label="Loadout studio">
     <header className="loadout-heading">
       <div><h3>Loadout studio</h3><small>{lab.entries.find(e => e.id === lab.id)?.name} · Weapon set {set}</small></div>
       <div className="loadout-progress" aria-label={count + ' of 10 slots staged'}>

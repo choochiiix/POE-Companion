@@ -13,6 +13,7 @@ export const DESIGN_KEY = 'poe-companion.poe2.crafting-design.v1';
 export interface RecipeDesign {
   readonly format: 'poe2-crafting-design-v1';
   readonly stopOnTarget: boolean;
+  readonly requiredModIds?: readonly string[];
   readonly recipe: SavedRecipe;
 }
 
@@ -21,6 +22,7 @@ export interface DesignResult {
   readonly hitStep?: number;
   readonly stoppedForTarget: boolean;
   readonly targetMet: boolean;
+  readonly requiredModIds?: readonly string[];
 }
 
 export function parseDesign(catalog: Catalog, raw: string): RecipeDesign {
@@ -30,16 +32,21 @@ export function parseDesign(catalog: Catalog, raw: string): RecipeDesign {
     return data;
   }) as RecipeDesign;
   if (!value || typeof value !== 'object' || value.format !== 'poe2-crafting-design-v1' ||
-      typeof value.stopOnTarget !== 'boolean' || Object.keys(value).some(key => !['format', 'stopOnTarget', 'recipe'].includes(key)))
+      typeof value.stopOnTarget !== 'boolean' || Object.keys(value).some(key => !['format', 'stopOnTarget', 'requiredModIds', 'recipe'].includes(key)))
     throw Error('Invalid crafting design file.');
   const recipe = parseRecipe(JSON.stringify(value.recipe));
   if (recipe.version !== 2 || !recipe.name?.trim() || recipe.steps.length > MAX_DESIGN_STEPS ||
       recipe.reference?.special?.hinekoraLock)
     throw Error('A named current-version design supports up to 24 steps and an unlocked starting item.');
-  if (value.stopOnTarget && !recipe.targets.some(row => row.priority === 'Required'))
+  const required = value.requiredModIds;
+  if (required !== undefined && (!Array.isArray(required) || required.length > 12 ||
+      required.some(id => typeof id !== 'string' || !id.trim()) || new Set(required).size !== required.length))
+    throw Error('Invalid exact modifier target set.');
+  if (value.stopOnTarget && !required?.length && !recipe.targets.some(row => row.priority === 'Required'))
     throw Error('Add a required target before enabling target-stop.');
-  validateRecipe(catalog, recipe);
-  return { format: value.format, stopOnTarget: value.stopOnTarget, recipe };
+  const engine = validateRecipe(catalog, recipe);
+  if (required?.some(id => !engine.byId.has(id))) throw Error('A required exact modifier tier is unavailable on the starting base.');
+  return { format: value.format, stopOnTarget: value.stopOnTarget, recipe, ...(required?.length && { requiredModIds: required }) };
 }
 
 export function updateDesign(catalog: Catalog, design: RecipeDesign, recipe: Partial<SavedRecipe>,
@@ -62,6 +69,13 @@ export function createDesign(catalog: Catalog, current: SessionState): RecipeDes
   return parseDesign(catalog, JSON.stringify({ format: 'poe2-crafting-design-v1', stopOnTarget: false, recipe }));
 }
 
+export function setExactDesignTargets(catalog: Catalog, design: RecipeDesign, requiredModIds: readonly string[]) {
+  return parseDesign(catalog, JSON.stringify({
+    ...design, requiredModIds, stopOnTarget: requiredModIds.length > 0 ||
+      design.stopOnTarget && design.recipe.targets.some(target => target.priority === 'Required'),
+  }));
+}
+
 export function editDesignStep(catalog: Catalog, design: RecipeDesign, step: RecipeStep, count = 1): RecipeDesign {
   if (!Number.isInteger(count) || count < 1 || design.recipe.steps.length + count > MAX_DESIGN_STEPS)
     throw Error('The repeat count exceeds the 24-step design limit.');
@@ -76,13 +90,14 @@ function targetGroups(recipe: SavedRecipe): readonly (readonly Target[])[] {
 }
 
 export function runDesign(catalog: Catalog, design: RecipeDesign): DesignResult {
-  const { recipe } = parseDesign(catalog, JSON.stringify(design));
+  const { recipe, requiredModIds } = parseDesign(catalog, JSON.stringify(design));
   let run = prepareRecipe(catalog, recipe)();
   const groups = targetGroups(recipe);
   const initial = run.session.checkpoint(0).item;
   const targetMet = (item: Item) => {
     const engine = siblingEngine(run.engine, item.base.id);
-    return !!engine && groups.length > 0 && meets(engine, item, groups, run.reference);
+    return !!engine && (groups.length > 0 || !!requiredModIds?.length) && meets(engine, item, groups, run.reference) &&
+      (requiredModIds ?? []).every(id => item.modifiers.some(row => row.id === id));
   };
   // A complete engine replay gives us the earliest matching historical outcome.
   // Replaying a shortened recipe preserves the exact final checkpoint RNG and avoids
@@ -95,5 +110,5 @@ export function runDesign(catalog: Catalog, design: RecipeDesign): DesignResult 
       ...recipe, steps: recipe.steps.slice(0, hitStep), targets: [], activeOmens: [],
     })();
   }
-  return { run, hitStep, stoppedForTarget, targetMet: targetMet(run.session.item) };
+  return { run, hitStep, stoppedForTarget, targetMet: targetMet(run.session.item), requiredModIds };
 }

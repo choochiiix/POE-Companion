@@ -1,0 +1,50 @@
+.draft-lab { display: grid; gap: 9px; min-width: 0; }
+.draft-lab header, .draft-lab-diff header {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px;
+}
+.draft-lab header h3, .draft-lab-diff header h4 { margin: 0; color: var(--text-primary); font-size: var(--text-sm); }
+.draft-lab header small, .draft-lab-muted { color: var(--text-secondary); font-size: var(--text-xs); }
+.draft-lab-budget { display: grid; gap: 5px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr)); }
+.draft-lab-budget > div {
+  display: grid; gap: 3px; min-width: 0; padding: 7px; border: 1px solid var(--line);
+  border-radius: var(--control-radius); background: var(--raised);
+}
+.draft-lab-budget strong { color: var(--text-primary); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.draft-lab-budget small { color: var(--text-secondary); font-size: var(--text-xs); }
+.draft-lab-track { width: 100%; height: 4px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.draft-lab-track > span { display: block; height: 100%; max-width: 100%; background: var(--accent); border-radius: inherit; }
+.draft-lab-diff { display: grid; gap: 5px; border-top: 1px solid var(--line); padding-top: 8px; }
+.draft-lab-diff-row {
+  display: grid; grid-template-columns: minmax(65px, 0.5fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  gap: 6px; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius); min-width: 0;
+  font-size: var(--text-xs);
+}
+.draft-lab-diff-row > strong { color: var(--accent); }
+.draft-lab-diff-row[data-change=Removed] > strong { color: var(--rare); }
+.draft-lab-diff-row > div { display: grid; align-content: start; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.draft-lab-diff-row > div small { color: var(--text-secondary); }
+.draft-lab-diff-row > div span { color: var(--text-primary); }
+.draft-lab-diff-row ul { grid-column: 2/-1; margin: 0; padding-left: 14px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.draft-roll-inspector { display: grid; gap: 5px; min-width: 0; }
+.draft-roll-presets { margin-left: auto; }
+.draft-roll-field { display: grid; gap: 4px; min-width: 0; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius); }
+.draft-roll-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: var(--text-xs); }
+.draft-roll-meta strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.draft-roll-field label { overflow-wrap: anywhere; }
+.draft-roll-field input[type=range] { accent-color: var(--accent); width: 100%; }
+.draft-tier-switch { margin: 6px 0; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius); min-width: 0; font-size: var(--text-xs); }
+.draft-tier-switch summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.draft-tier-switch label { display: grid; gap: 4px; margin-top: 6px; min-width: 0; color: var(--text-secondary); }
+.draft-tier-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.draft-tier-comparison > div { display: grid; align-content: start; gap: 4px; padding: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--control-radius); }
+.draft-tier-comparison small { color: var(--text-secondary); }
+.draft-tier-comparison strong { color: var(--text-primary); font-weight: 500; overflow-wrap: anywhere; }
+.draft-tier-stat-table { display: grid; margin: 6px 0; }
+.draft-tier-stat-table > div { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 5px; border-bottom: 1px solid var(--divider); padding: 5px 0; align-items: start; }
+.draft-tier-stat-table > div > * { overflow-wrap: anywhere; min-width: 0; }
+.draft-tier-stat-table > div:first-child { color: var(--text-secondary); }
+.draft-tier-stat-table > div span:nth-child(n+2) { font-variant-numeric: tabular-nums; color: var(--text-primary); }
+@media (max-width: 440px) {
+  .draft-lab-diff-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .draft-lab-diff-row > strong, .draft-lab-diff-row ul { grid-column: 1/-1; }
+}

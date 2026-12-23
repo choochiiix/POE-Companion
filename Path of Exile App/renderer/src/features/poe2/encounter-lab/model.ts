@@ -91,3 +91,53 @@ export function sampledThreshold(points: readonly HitPoint[], budget: number) {
   if (first === -1) return { below: sorted.at(-1)?.raw, reached: undefined };
   return { below: sorted[first - 1]?.raw, reached: sorted[first].raw };
 }
+
+/** Refine a sampled crossing using only measured points. A missing or
+ * nonmonotonic result invalidates the refinement instead of interpolating it. */
+export function refineBreakpoint(points: readonly HitPoint[], budget: number, sample: (raw: number) => HitPoint) {
+  const sorted = [...points].sort((a, b) => a.raw - b.raw);
+  const threshold = sampledThreshold(sorted, budget);
+  if (!threshold || sorted.some((point, index) => index > 0 && point.taken! < sorted[index - 1].taken!)) return null;
+  if (threshold.below === undefined || threshold.reached === undefined) return threshold;
+  let below = sorted.find(point => point.raw === threshold.below)!;
+  let reached = sorted.find(point => point.raw === threshold.reached)!;
+  for (let i = 0; i < 22 && reached.raw - below.raw > 1; i++) {
+    const middle = sample((below.raw + reached.raw) / 2);
+    if (middle.taken === null || middle.taken < below.taken! || middle.taken > reached.taken!) return null;
+    if (middle.taken >= budget) reached = middle;
+    else below = middle;
+  }
+  return { below: below.raw, reached: reached.raw };
+}
+
+export function runBreakpointSweep(
+  build: Build,
+  data: Poe2CalculationData,
+  profiles: readonly Profile[],
+  type: Poe2DamageType,
+  maxRaw: number,
+  exposures: readonly number[],
+  budget: number,
+  enemy: number,
+  encounter: EncounterContext,
+) {
+  if (!Number.isFinite(maxRaw) || maxRaw < 1 || maxRaw > 1e9 || !Number.isFinite(budget) || budget <= 0) throw Error('Invalid breakpoint range or budget.');
+  // Twenty-one bounded measured samples plus requested exposure(s). No curve
+  // values are generated from interpolation or fitted formulas.
+  const raws = [...new Set([
+    ...Array.from({ length: 21 }, (_, index) => 1 + (maxRaw - 1) * index / 20),
+    ...exposures.filter(raw => Number.isFinite(raw) && raw >= 1 && raw <= maxRaw),
+  ])].sort((a, b) => a - b);
+  return profiles.map(profile => {
+    const evaluation = evaluateProfile(build, data, profile, enemy, encounter);
+    const points = raws.map(raw => measure(evaluation, raw, type));
+    const breakpoint = refineBreakpoint(points, budget, raw => measure(evaluation, raw, type));
+    return {
+      profile, points, breakpoint,
+      armour: evaluation.result.resources.armour.value,
+      armourVerified: evaluateBuildMetricEligibility(evaluation, 'resources.armour').status === 'eligible',
+      resistance: type === 'physical' ? null : evaluation.result.resistances[type].effective,
+      resistanceVerified: type !== 'physical' && evaluateBuildMetricEligibility(evaluation, 'resistances.' + type).status === 'eligible',
+    };
+  });
+}

@@ -96,7 +96,16 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const currentStore=useRef(store)
   const sessionOnly=useRef(false)
   const workingState = useBuild();
-  const [id, setId] = useState('working');
+  const [id, setId] = useState(() => {
+    try {
+      const last = sessionStorage.getItem('poe-companion.active-variant.v1.poe2');
+      if (last && store.variants.some(entry => entry.id === last)) return last;
+    } catch { /* The working character is always available. */ }
+    return 'working';
+  });
+  useEffect(() => {
+    try { sessionStorage.setItem('poe-companion.active-variant.v1.poe2', id); } catch {}
+  }, [id]);
   const [encounter, changeEncounter] = useState<Encounter>({penalty:0,enemy:0})
   const [encounterPresets, changeEncounterPresets] = useState<EncounterPreset[]>(readEncounterPresets)
   const [ring, setRing] = useState<RingObjective>()

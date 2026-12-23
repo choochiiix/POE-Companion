@@ -70,7 +70,7 @@ export function SampleBrowser({ engine, request, result, actionName, onCopy }: P
       format: 'poe2-hypothetical-crafting-sample-v1', patch: engine.patch, hypothetical: true,
       model: 'Independent Workshop engine sample; actual game probabilities are unknown.',
       action: request.action, actionName, armedOmens: request.omens, startingStep: request.step,
-      startingItem: compactItem(request.item), target: request.target,
+      startingItem: compactItem(request.item), target: request.target, requiredModIds: request.requiredModIds, matchedModIds: example.matchedModIds,
       labSeed: request.seed, rollSeed: example.seed, trial: example.trial, trials: result.trials,
       outcome: example.outcome, effectiveValue: example.value,
       categoryCount: result.counts[example.outcome], identicalPrimaryStateCount: example.frequency,
@@ -90,7 +90,7 @@ export function SampleBrowser({ engine, request, result, actionName, onCopy }: P
         const notes = [
           'Hypothetical Workshop simulation; game odds are unknown.',
           actionName + ' · trial ' + example.trial + ' of ' + result.trials + ' · lab seed ' + request.seed + ' · roll seed ' + example.seed,
-          request.target.statId + ' ≥ ' + request.target.minimum + (request.target.modId ? ' · ' + request.target.modId : ''),
+          request.requiredModIds?.length ? 'Required exact tiers: ' + request.requiredModIds.join(', ') : request.target.statId + ' ≥ ' + request.target.minimum + (request.target.modId ? ' · ' + request.target.modId : ''),
           'Outcome: ' + example.outcome + ' · matching primary state ' + example.frequency + '/' + result.trials,
         ].join('\n').slice(0, 1000);
         const updated = vault.update(entry.id, entry.updatedAt, { notes, tags: ['hypothetical', 'simulation'] });
@@ -141,7 +141,9 @@ export function SampleBrowser({ engine, request, result, actionName, onCopy }: P
       </div>
       <div>
         <div className="cl-sample-head"><strong>{example.outcome}</strong>
-          <span>{example.value === undefined ? 'No completed target value' : `${number(example.value)} effective value (target ≥ ${number(request.target.minimum)})`}</span></div>
+          <span>{example.value === undefined ? 'No completed target value' : number(example.value) + ' effective value' + (request.requiredModIds?.length ? ' (display focus)' : ' (target ≥ ' + number(request.target.minimum) + ')')}</span></div>
+        {request.requiredModIds?.length ? <div className="cl-scout-targets"><small>{example.matchedModIds?.length ?? 0}/{request.requiredModIds.length} exact tiers observed</small>
+          {request.requiredModIds.map(id => <small key={id}>{example.matchedModIds?.includes(id) ? 'Present · ' : 'Missing · '}{id}</small>)}</div> : null}
         <dl className="cl-provenance">
           <div><dt>Same outcome category</dt><dd>{occurrence(result.counts[example.outcome], result.trials)}</dd></div>
           <div><dt>Distinct states in category</dt><dd>{number(result.uniqueCounts[example.outcome])}</dd></div>

@@ -1,0 +1,51 @@
+.target-gems-panel { min-width: 0; margin-top: 9px; border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); background: var(--panel, var(--bg-secondary)); padding: 10px; }
+.target-gems-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); }
+.target-gems-panel > summary::before { content: '›'; color: var(--accent); }
+.target-gems-panel[open] > summary::before { content: '⌄'; }
+.target-gems-panel > summary span { flex: 1; }
+.target-gems-panel > summary small { font-size: 11px; color: var(--text-muted); font-weight: 400; text-align: right; }
+.target-gem-note { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 9px 0; }
+.target-gem-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 8px 0; }
+.target-gem-summary button { min-width: 0; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); padding: 8px; background: var(--raised, var(--surface)); color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.target-gem-summary button[aria-pressed='true'] { border-color: var(--accent); background: var(--selected, var(--selection-bg)); }
+.target-gem-summary strong { display: block; font-size: 19px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.target-gem-summary small { display: block; margin-top: 2px; font-size: 10px; color: var(--text-muted); }
+.target-gem-summary button[data-action='acquire'] strong, .target-gem-summary button[data-action='upgrade'] strong { color: var(--unique, #c98b55); }
+.target-gem-controls, .target-gem-sets { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.target-gem-controls { margin-bottom: 8px; }
+.target-gem-sets { margin-right: auto; }
+.target-gem-sets button[aria-pressed='true'] { color: var(--accent); }
+.target-gem-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 7px; }
+.target-gem-pane { min-width: 0; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); padding: 8px; }
+.target-gem-pane > header { display: flex; justify-content: space-between; align-items: baseline; gap: 7px; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.target-gem-pane h3 { margin: 0; color: var(--text); font-size: 13px; }
+.target-gem-pane > header small { color: var(--text-muted); font-size: 11px; }
+.target-gem-list { display: grid; gap: 5px; max-height: min(55vh, 430px); overflow: auto; overscroll-behavior: contain; }
+.target-gem-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 7px; align-items: start; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); background: var(--raised, var(--surface)); }
+.target-gem-row[data-checked='true'] { opacity: .68; }
+.target-gem-row input { accent-color: var(--accent); margin-top: 7px; }
+.target-gem-row .poe2-artwork { --art-size: 34px; }
+.target-gem-copy { display: grid; gap: 4px; min-width: 0; }
+.target-gem-copy > div { display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+.target-gem-copy strong { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
+.target-gem-action { font-size: 10px; color: var(--accent); font-weight: 600; }
+.target-gem-row[data-action='acquire'] .target-gem-action, .target-gem-row[data-action='upgrade'] .target-gem-action { color: var(--unique, #c98b55); }
+.target-gem-copy small { font-size: 11px; line-height: 1.35; color: var(--text-muted); overflow-wrap: anywhere; }
+.target-gem-source-status { color: var(--unique, #c98b55) !important; }
+.target-gem-group { border: 1px solid var(--line); border-radius: var(--control-radius, 4px); padding: 7px; overflow-wrap: anywhere; }
+.target-gem-group summary { cursor: pointer; color: var(--text); font-size: 12px; }
+.target-gem-group summary small { display: block; padding-left: 3px; color: var(--text-muted); font-size: 10px; margin-top: 3px; }
+.target-gem-group p { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; font-size: 11px; color: var(--text-secondary); margin: 6px 0; padding-top: 5px; border-top: 1px solid var(--line); }
+.target-gem-group p small { display: block; color: var(--text-muted); font-size: 10px; }
+.target-gem-group p .poe2-artwork { --art-size: 26px; }
+.target-gem-facts { display: grid; gap: 3px; margin: 7px 0; }
+.target-gem-facts span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; color: var(--text-muted); font-size: 10px; }
+.target-gem-facts b { color: var(--text-secondary); font-weight: 500; }
+.target-gem-extra { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+.target-gem-extra summary { font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.target-gem-extra p { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin: 5px 0; overflow-wrap: anywhere; }
+@media (max-width: 750px) {
+  .target-gem-summary { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); }
+  .target-gem-grid { grid-template-columns: minmax(0, 1fr); }
+  .target-gems-panel > summary small { display: none; }
+}

@@ -44,6 +44,8 @@ import WorkshopInspector from './WorkshopInspector';
 import { WellOfSouls } from './WellOfSouls';
 import { initialChoice, makeLibrary, messageOf, rarityLabel, type Library, type SessionState } from './workshop-model';
 import { CraftLab } from './craft-lab/CraftLab';
+import { useScoutCraftPlan, consumeScoutCraftPlan } from './craft-lab/scout-plan';
+import { resolveScoutExperiment, scoutReady, scoutMatches, type ScoutExperiment } from './craft-lab/scout-experiment';
 import { RecipeDesigner } from './craft-lab/recipe-designer';
 import type { DesignResult } from './craft-lab/recipe-model';
 import { BranchBench } from './craft-lab/BranchBench';
@@ -112,6 +114,8 @@ export default function Crafting({ build, patch, active }: Props) {
   const [selectedId, setSelected] = useState('');
   const [storedSessions, setSessions] = useState<SessionState[]>([]);
   const [activeSessionId, setActiveSessionId] = useState('');
+  const pendingScoutPlan = useScoutCraftPlan();
+  const [scoutExperiments, setScoutExperiments] = useState<Record<string, ScoutExperiment>>({});
   const [checkpoints, setCheckpoints] = useState<BranchCheckpoint[]>([]);
   const [checkpointId, setCheckpointId] = useState('');
   const [clearOpen, setClearOpen] = useState(false);
@@ -206,6 +210,9 @@ export default function Crafting({ build, patch, active }: Props) {
   useTool('simulate', () => setDrawer('Simulation lab'), active && !!currentSession);
   useTool('bench', () => setDrawer('Branch bench'), active && !!currentSession);
   const item = currentSession?.session.item;
+  const pendingScout = useMemo(() => catalog && pendingScoutPlan ? resolveScoutExperiment(catalog, pendingScoutPlan) : undefined,
+    [catalog, pendingScoutPlan]);
+  const acceptedScout = currentSession ? scoutExperiments[currentSession.id] : undefined;
   const engine = currentSession?.engine;
   const selected = library?.get(selectedId) ?? library?.rows[0];
   const socket = Math.min(socketIndex, Math.max(0, (item?.sockets.length ?? 1) - 1));
@@ -268,6 +275,7 @@ export default function Crafting({ build, patch, active }: Props) {
       activate(fresh);
     }
     setCheckpoints(rows => rows.map(row => ({ ...row, branchIds: row.branchIds.filter(branchId => branchId !== id) })));
+    setScoutExperiments(({ [id]: removed, ...rest }) => rest);
     setTargetDrafts(({ [id]: removed, ...rest }) => rest);
     setOptionDrafts(({ [id]: removed, ...rest }) => rest);
     setClearOpen(false);
@@ -363,12 +371,34 @@ export default function Crafting({ build, patch, active }: Props) {
       notify('Opened ' + name + ' from frozen ' + checkpoint.label + '.');
     } catch (e) { setStatus(messageOf(e)); }
   }
-  function copyItem(reference: Item) {
+  function adoptScout(create: boolean) {
+    if (!catalog || !currentSession || !pendingScout || !scoutReady(pendingScout)) return;
+    try {
+      let row = currentSession;
+      if (create) {
+        const base = catalog.bases.find(base => base.id === pendingScout.plan.baseId);
+        if (!base) throw Error('The requested Scout base is unavailable.');
+        const engine = createEngine(catalog, base);
+        const session = startWorkshop(engine, pendingScout.plan.itemLevel, currentSession.seed, 'normal');
+        row = { id: 's' + sessionCounter, label: 'Scout plan · ' + base.name, engine, session,
+          initialRarity: 'normal', seed: currentSession.seed };
+      } else if (!scoutMatches(pendingScout, currentSession.session.item)) {
+        throw Error('The Workshop item must match the exact Scout base and item level.');
+      }
+      if (!consumeScoutCraftPlan(pendingScout.plan)) throw Error('The pending Scout request changed. Review the latest request.');
+      if (create) append(row);
+      setScoutExperiments(rows => ({ ...rows, [row.id]: pendingScout }));
+      setDrawer('Simulation lab');
+      notify(create ? 'Opened a separate clean Scout experiment. Existing sessions are preserved.'
+        : 'Attached exact Scout tiers to this session. Its item, history and random stream are unchanged.');
+    } catch (error) { setStatus(messageOf(error)); }
+  }
+  function copyItem(reference: Item, label?: string) {
     if (!catalog) return;
     const engine = createEngine(catalog, reference.base);
     const sourceSeed = currentSession?.seed ?? 42;
     const session = new CraftSession(engine, reference, new SeededRng(sourceSeed));
-    append({ engine, session, label: 'Copy · ' + reference.base.name, id: 's' + sessionCounter, reference,
+    append({ engine, session, label: label ?? 'Copy · ' + reference.base.name, id: 's' + sessionCounter, reference,
       initialRarity: reference.rarity, seed: sourceSeed });
     notify('Independent copy. The original item and its locks are preserved.');
   }
@@ -477,6 +507,12 @@ export default function Crafting({ build, patch, active }: Props) {
       append({ id, label: recipe.name ?? 'Crafting design', engine: run.session.engine,
         session: run.session.fork(), initialRarity: recipe.initialRarity ?? 'normal', seed: recipe.seed,
         ...(run.reference && { reference: run.reference }) });
+      if (acceptedScout && result.requiredModIds && scoutMatches(acceptedScout, run.session.item) &&
+          result.requiredModIds.length === acceptedScout.targets.length &&
+          acceptedScout.targets.every(target => result.requiredModIds!.includes(target.id))) {
+        const scout = acceptedScout;
+        setScoutExperiments(rows => ({ ...rows, [id]: scout }));
+      }
       const replayTargets = recipe.targets.map((target, index) => ({ id: 'design-' + index, ...target }));
       setTargets(replayTargets); setTargetDrafts(rows => ({ ...rows, [id]: replayTargets }));
       setOptionDrafts(rows => ({ ...rows, [id]: {
@@ -747,8 +783,17 @@ export default function Crafting({ build, patch, active }: Props) {
       }}>
         <DialogTitle>{drawer}</DialogTitle>
         <DialogDescription>{currentSession.label} · item level {item.itemLevel} · seed {currentSession.seed} · step {session.step}</DialogDescription>
-        {drawer === 'Simulation lab' && <CraftLab key={currentSession.id + selected.id + session.step} current={currentSession} selected={selected} library={library} onCopy={reference => {
-          try { copyItem(reference); setDrawer(undefined); } catch (err) { setStatus(messageOf(err)); }
+        {drawer === 'Simulation lab' && <CraftLab key={currentSession.id + selected.id + session.step + (acceptedScout?.targets.map(target => target.id).join('|') ?? '')} current={currentSession} selected={selected} library={library}
+          pendingScout={pendingScout} acceptedScout={acceptedScout} onAcceptScout={() => adoptScout(false)} onCreateScout={() => adoptScout(true)}
+          onDismissScout={() => { if (pendingScout) consumeScoutCraftPlan(pendingScout.plan); }}
+          onClearScout={() => setScoutExperiments(({ [currentSession.id]: removed, ...rest }) => rest)}
+          onScoutRecipe={() => setDrawer('Recipes')} onCopy={(reference, example) => {
+          try {
+            copyItem(reference, 'Hypothetical · ' + reference.base.name + ' · T' + example.trial);
+            if (acceptedScout && scoutMatches(acceptedScout, reference))
+              setScoutExperiments(rows => ({ ...rows, ['s' + sessionCounter]: acceptedScout }));
+            setDrawer(undefined);
+          } catch (err) { setStatus(messageOf(err)); }
         }}/>}
         {drawer === 'Branch bench' && <BranchBench current={currentSession} sessions={sessions} library={library}
           checkpoints={checkpoints} checkpointId={checkpointId} onSelectCheckpoint={setCheckpointId}
@@ -781,7 +826,7 @@ export default function Crafting({ build, patch, active }: Props) {
           {!equipped.length && <p>No equipped items on this weapon set.</p>}
         </div>}
         {drawer === 'Recipes' && <>
-        <RecipeDesigner catalog={catalog} current={currentSession} selectedId={selected.id} library={library} onResume={resumeDesign}/>
+        <RecipeDesigner catalog={catalog} current={currentSession} selectedId={selected.id} library={library} scout={acceptedScout} onResume={resumeDesign}/>
       <details className="experiment"><summary>Portable recipe · {savedRecipe?.name??savedRecipe?.baseId??'none loaded'}</summary>
           <label>Load JSON for review · session only<Input type="file" accept=".json" onChange={async e=>{
             const file=e.target.files?.[0];e.target.value='';if(!file)return

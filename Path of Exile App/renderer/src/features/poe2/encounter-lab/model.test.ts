@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePenalty, parsePositive, runStressTest, sampledThreshold, type HitPoint } from './model.ts';
+import { parsePenalty, parsePositive, runStressTest, sampledThreshold, refineBreakpoint, runBreakpointSweep, type HitPoint } from './model.ts';
 
 const point = (raw: number, taken: number | null, preview: number | null = null): HitPoint =>
   ({ raw, taken, preview, reason: '' });
@@ -37,4 +37,26 @@ test('stress test keeps provisional engine results distinct from verified damage
   assert.equal(sampledThreshold(result[0].types[0].points, 100), null);
   assert.equal(result[0].types[0].points[0].preview, 100);
   assert.equal(result[1].types[0].points[0].preview, 160);
+});
+
+test('breakpoint refinement is bounded by measured values and refuses provisional or nonmonotonic results', () => {
+  const sample = (raw: number) => point(raw, raw / 2);
+  const coarse = [sample(10), sample(100), sample(200)];
+  const bracket = refineBreakpoint(coarse, 70, sample)!;
+  assert.ok(bracket.below! < 140 && bracket.reached! >= 140);
+  assert.ok(bracket.reached! - bracket.below! <= 1);
+  assert.equal(refineBreakpoint(coarse, 70, raw => point(raw, null, raw / 2)), null);
+  assert.equal(refineBreakpoint([sample(10), sample(100), point(200, 20)], 40, sample), null);
+});
+
+test('sweep records exact user exposures and withholds provisional crossings', () => {
+  const data = { characters: { classes: [{
+    name: 'Warrior', ascendancies: [], baseStats: { life: 16, mana: 30, strength: 12, dexterity: 7, intelligence: 7 },
+  }] } };
+  const result = runBreakpointSweep({ className: 'Warrior', level: 10 }, data,
+    [{ penalty: -60, movement: 'build' }], 'fire', 2000, [333], 400, 0, undefined);
+  const hit = result[0].points.find(point => point.raw === 333)!;
+  assert.equal(hit.taken, null);
+  assert.equal(hit.preview, 533);
+  assert.equal(result[0].breakpoint, null);
 });

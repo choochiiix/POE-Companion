@@ -38,8 +38,8 @@ export function evaluateTargets(targets: Target[], base: ItemRecord | undefined,
     const blockers: string[] = [];
     if (!link) blockers.push('Exact modifier is unlinked on this base');
     if (!mod) blockers.push('Source modifier definition unavailable');
-    if (link && link.requiredItemLevel === null) blockers.push('Required item level unknown');
-    if (link && link.requiredItemLevel !== null && link.requiredItemLevel > level) blockers.push('Requires item level ' + link.requiredItemLevel);
+    if (link && (link.requiredItemLevel === null || !Number.isFinite(link.requiredItemLevel))) blockers.push('Required item level unknown');
+    if (link && link.requiredItemLevel !== null && Number.isFinite(link.requiredItemLevel) && link.requiredItemLevel > level) blockers.push('Requires item level ' + link.requiredItemLevel);
     if (capacity && counts[target.side] > capacity[target.side]) blockers.push(target.side + ' limit ' + capacity[target.side] + ' exceeded (' + counts[target.side] + ' selected)');
     return { target, entry: link ? { link, mod } : undefined, mod, blockers };
   });
@@ -47,8 +47,8 @@ export function evaluateTargets(targets: Target[], base: ItemRecord | undefined,
   for (let left = 0; left < rows.length; left++) {
     for (let right = left + 1; right < rows.length; right++) {
       const a = rows[left], b = rows[right];
-      const groupsA = new Set([a.target.family, ...(a.mod?.groups ?? [])].filter(Boolean));
-      const conflict = [b.target.family, ...(b.mod?.groups ?? [])].filter(Boolean).find(group => groupsA.has(group));
+      const groupsA = new Set([a.target.family || a.mod?.family, ...(a.mod?.groups ?? [])].filter(Boolean));
+      const conflict = [b.target.family || b.mod?.family, ...(b.mod?.groups ?? [])].filter(Boolean).find(group => groupsA.has(group));
       if (conflict) {
         a.blockers.push('Conflicts with ' + (b.mod?.name || b.target.id) + ' · ' + conflict);
         b.blockers.push('Conflicts with ' + (a.mod?.name || a.target.id) + ' · ' + conflict);
@@ -59,7 +59,7 @@ export function evaluateTargets(targets: Target[], base: ItemRecord | undefined,
       }
     }
   }
-  const thresholds = rows.flatMap(row => row.entry?.link.requiredItemLevel == null ? [] : [row.entry.link.requiredItemLevel]);
+  const thresholds = rows.flatMap(row => row.entry?.link.requiredItemLevel == null || !Number.isFinite(row.entry.link.requiredItemLevel) ? [] : [row.entry.link.requiredItemLevel]);
   const minimumLevel = thresholds.length ? Math.max(...thresholds) : null;
   return { rows, counts, minimumLevel, canCheckCapacity: !!capacity,
     blockers: rows.filter(row => row.blockers.length).length };

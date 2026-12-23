@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -8,8 +8,14 @@ import { ItemCard } from '../ItemCard';
 import { downloadText } from '../ForeignTransfer';
 import { useItemVault } from './provider';
 import { LoadoutStudio } from './LoadoutStudio';
+import { BulkCompare } from './BulkCompare';
+import { duplicateGroups, filterInventory, InventoryViewsStore, inventoryField } from './inventory-model';
+import { eligibleSlots, type StagedPiece } from './loadouts';
 import { maxArchiveBytes, type ItemData, type VaultEntry } from './model';
 import type { Outcome } from './store';
+import './inventory.css';
+
+let sessionViews: InventoryViewsStore | undefined;
 
 type Props = { onCreate:()=>void; onEdit:(entry:VaultEntry)=>void;
   renderPreview:(entry:VaultEntry)=>ReactNode; data:ItemData };
@@ -36,17 +42,39 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
   const [sort,order]=useState('recent');
   const [filters,filter]=useState<Record<string,string>>({});
   const [id,select]=useState('');
+  const [selection,selectMany]=useState<string[]>([]);
+  const [compare,setCompare]=useState(false);
+  const [request,setRequest]=useState<{token:number;entries:StagedPiece[]}>();
+  const [views]=useState(()=>sessionViews??=new InventoryViewsStore());
+  const [,refreshViews]=useState(0);
+  const [viewName,renameView]=useState('');
+  const [savedView,selectView]=useState('');
   const [notice,report]=useState('');
   const [deleting,remove]=useState<VaultEntry>();
   const [preview,review]=useState<{raw:string;entries:VaultEntry[];collisions:number}>();
-  const field=(e:VaultEntry,k:string)=>String(k==='source'?e.source:e.snapshot.item[k]);
-  const entries=vault.entries.filter(e=>Object.entries(filters).every(([k,v])=>!v||field(e,k)===v)&&
-    [e.label,e.tags.join(' '),e.notes,e.snapshot.item.name,e.snapshot.item.baseType,e.snapshot.item.itemClass,
-      JSON.stringify(e.snapshot.item.modifiers),String(e.snapshot.item.tags)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a,b)=>sort==='name'?a.label.localeCompare(b.label):b.updatedAt-a.updatedAt);
+  const duplicates=useMemo(()=>duplicateGroups(vault.entries),[vault.entries]);
+  const entries=useMemo(()=>filterInventory(vault.entries,filters,query,sort,duplicates),[vault.entries,filters,query,sort,duplicates]);
+  const selected=selection.flatMap(id=>{const found=vault.entries.find(entry=>entry.id===id);return found?[found]:[]});
+  const visibleSelected=selected.filter(entry=>entries.some(row=>row.id===entry.id)).length;
+  const stageable=(items:VaultEntry[])=>vault.status!=='conflict'&&items.some(entry=>eligibleSlots(entry,data).length>0);
+  const tags=[...new Set(vault.entries.flatMap(entry=>entry.tags))].sort((a,b)=>a.localeCompare(b));
   const entry=entries.find(e=>e.id===id)??entries[0];
   const base=data.catalog.bases.find(b=>b.id===entry?.snapshot.item.baseId);
   function act(result:Outcome) {report(result.ok?'Vault updated.':result.error);}
+  function stage(items:VaultEntry[]) {
+    if(!stageable(items))return;
+    setRequest(old=>({token:(old?.token??0)+1,entries:items.map(entry=>({id:entry.id,updatedAt:entry.updatedAt}))}));
+  }
+  function setFilter(key:string,value:string) {filter(old=>({...old,[key]:value}));selectView('');}
+  function loadView(id:string) {
+    const view=views.rows.find(row=>row.id===id);selectView(id);
+    if(view){search(view.query);filter(view.filters);order(view.sort);}
+  }
+  function saveView() {
+    try {views.save(viewName,query,filters,sort);selectView(views.rows.at(-1)!.id);renameView('');report('Saved inventory view.');}
+    catch(error){report(String(error));}
+    refreshViews(n=>n+1);
+  }
   async function load(file?:File) {
     if(!file)return;
     review(undefined);
@@ -63,29 +91,66 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
       <label>Import vault <input type="file" accept=".json,application/json" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/></label>
     </div>
     <p>Planning copies shared across builds. Equipped copies remain independent.</p>
-    <LoadoutStudio data={data}/>
+    <LoadoutStudio data={data} request={request}/>
     {notice&&<p role="status">{notice}</p>}
     <div className="item-columns"><div className="item-box">
-      <Input type="search" aria-label="Search vault" placeholder="Name, modifier, tag or notes" value={query} onChange={e=>search(e.target.value)}/>
+      <Input type="search" aria-label="Search vault" placeholder="Name, modifier, tag or notes" maxLength={512} value={query} onChange={e=>{search(e.target.value);selectView('')}}/>
       <div className="item-fields">
-        {['rarity','source','itemClass'].map(k=><SpringSelect key={k} aria-label={'Filter '+k} value={filters[k]??''} onChange={e=>filter({...filters,[k]:e.target.value})}>
+        {['rarity','source','itemClass','status'].map(k=><SpringSelect key={k} aria-label={'Filter '+k} value={filters[k]??''} onChange={e=>setFilter(k,e.target.value)}>
           <option value="">{k==='itemClass'?'All classes':'Any '+k}</option>
-          {[...new Set(vault.entries.map(e=>field(e,k)))].sort().map(v=><option key={v} value={v}>{v}</option>)}
+          {[...new Set(vault.entries.map(e=>inventoryField(e,k)))].sort().map(v=><option key={v} value={v}>{v}</option>)}
         </SpringSelect>)}
-        <SpringSelect aria-label="Sort vault" value={sort} onChange={e=>order(e.target.value)}>
-          <option value="recent">Recently updated</option><option value="name">Name</option>
+        <SpringSelect aria-label="Tagged collection" value={filters.tag??''} onChange={e=>setFilter('tag',e.target.value)}>
+          <option value="">All tag collections</option>{tags.map(tag=><option key={tag} value={tag}>{tag} · {vault.entries.filter(entry=>entry.tags.includes(tag)).length}</option>)}
+        </SpringSelect>
+        <SpringSelect aria-label="Favorite filter" value={filters.favorite??''} onChange={e=>setFilter('favorite',e.target.value)}>
+          <option value="">All favorites</option><option value="yes">Favorites only</option>
+        </SpringSelect>
+        <SpringSelect aria-label="Duplicate filter" value={filters.duplicates??''} onChange={e=>setFilter('duplicates',e.target.value)}>
+          <option value="">All profiles</option><option value="exact">Identical evidence ({duplicates.exactIds.size})</option><option value="related">Related identity ({duplicates.relatedIds.size})</option>
+        </SpringSelect>
+        <SpringSelect aria-label="Sort vault" value={sort} onChange={e=>{order(e.target.value);selectView('')}}>
+          <option value="recent">Recently updated</option><option value="name">Name</option><option value="level">Highest item level</option><option value="created">Newest acquired</option>
         </SpringSelect>
       </div>
+      <details className="vault-inventory-views"><summary>Saved inventory views · {views.rows.length}/24</summary>
+        <SpringSelect aria-label="Saved inventory view" value={savedView} onChange={e=>loadView(e.target.value)}>
+          <option value="">Custom filters</option>{views.rows.map(view=><option key={view.id} value={view.id}>{view.name}</option>)}
+        </SpringSelect>
+        <div className="vault-view-save"><Input aria-label="Inventory view name" maxLength={80} placeholder="Name this filter view" value={viewName} onChange={e=>renameView(e.target.value)}/>
+          <Button size="sm" variant="outline" disabled={!viewName.trim()||views.rows.length>=24} onClick={saveView}>Save view</Button></div>
+        {views.warning&&<p role="alert">{views.warning}</p>}
+      </details>
+      <div className="vault-inventory-tools"><strong>{entries.length} shown / {vault.entries.length}</strong>
+        <Button size="sm" variant="ghost" disabled={!entries.length} onClick={()=>selectMany(old=>[...new Set([...old,...entries.map(entry=>entry.id)])])}>Select visible</Button>
+        <Button size="sm" variant="ghost" disabled={!selection.length} onClick={()=>selectMany([])}>Deselect all</Button>
+        <Button size="sm" variant="ghost" onClick={()=>{search('');filter({});selectView('')}}>Reset filters</Button>
+      </div>
+      {selected.length>0&&<div className="vault-bulk"><strong>{selected.length} selected{visibleSelected!==selected.length?' · '+(selected.length-visibleSelected)+' outside filters':''}</strong>
+        <div className="vault-inventory-tools"><Button size="sm" variant="outline" disabled={selected.length<2||selected.length>4} onClick={()=>setCompare(true)}>Compare selected</Button>
+          <Button size="sm" variant="outline" disabled={!stageable(selected)} onClick={()=>stage(selected)}>Stage eligible selection</Button></div>
+        {(selected.length<2||selected.length>4)&&<small>Choose two to four copies to compare.</small>}
+      </div>}
+      {(duplicates.exact.length>0||duplicates.related.length>0)&&<details className="vault-inventory-views"><summary>Duplicate candidates · {duplicates.exact.length} identical groups · {duplicates.related.length} related groups</summary>
+        <small>Matching stored evidence groups independent copies. Reference profiles retain their source limitations.</small>
+        {(['exact','related'] as const).map(kind=>duplicates[kind].map((group,index)=><div className="vault-duplicate-group" key={kind+index}>
+          <span><strong>{kind==='exact'?(group[0].snapshot.raw?'Identical raw rolls':'Identical reference evidence'):'Shared item identity'}</strong><small>{group.map(entry=>entry.label).join(' · ')}</small></span>
+          <Button size="sm" variant="outline" onClick={()=>{selectMany(group.map(entry=>entry.id));select(group[0].id)}}>Select {group.length}</Button>
+        </div>))}
+      </details>}
       {!entries.length&&<p>{vault.entries.length?'No matches. Clear filters to see all items.':'Save a design, craft or reference to get started.'}</p>}
       <div className="vault-list">{entries.map(e=>{
         const item=e.snapshot.item;
-        return <Button variant="ghost" key={e.id} aria-pressed={entry===e} onClick={()=>select(e.id)}>
+        return <div className="vault-inventory-row" key={e.id} data-selected={selection.includes(e.id)}>
+          <input type="checkbox" aria-label={'Select '+e.label} checked={selection.includes(e.id)} onChange={event=>selectMany(old=>event.target.checked?[...old,e.id]:old.filter(id=>id!==e.id))}/>
+        <Button variant="ghost" aria-pressed={entry===e} onClick={()=>select(e.id)}>
           <EquipmentSummary item={item} label={(e.favorite?'★ ':'')+e.label}>
             {item.itemLevel!=null&&<small>Item level {String(item.itemLevel)}</small>}
             <small>{Array.isArray(item.modifiers)?item.modifiers.length:0} mods · {String(item.quality??'?')}% quality · {Array.isArray(item.sockets)?item.sockets.length:'?'} sockets</small>
             <small>{e.source} · {e.snapshot.status} · {new Date(e.updatedAt).toLocaleString()}</small>
+            {(e.tags.length>0||duplicates.exactIds.has(e.id)||duplicates.relatedIds.has(e.id))&&<small>{[...e.tags,duplicates.exactIds.has(e.id)?'Identical profile':'',duplicates.relatedIds.has(e.id)?'Related identity':''].filter(Boolean).join(' · ')}</small>}
           </EquipmentSummary>
-        </Button>;
+        </Button></div>;
       })}</div>
     </div>
     {entry&&<div><section className="item-box item-preview-box">
@@ -96,12 +161,14 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
           entry.snapshot.item.rarity!=='Unique'&&!!base?.allowedSlots.length&&!!base.modPool.length&&!/heistequipment/i.test(base.itemClass)&&
           <Button onClick={()=>onEdit(entry)}>Start rare from base only</Button>}
         <Button variant="outline" onClick={()=>act(vault.duplicate(entry.id))}>Duplicate</Button>
+        <Button variant="outline" disabled={!stageable([entry])} onClick={()=>stage([entry])}>Stage in loadout</Button>
         <Button variant="ghost" onClick={()=>remove(entry)}>Delete</Button>
       </div>
       {renderPreview(entry)}
     </section>
     <Metadata key={entry.id+entry.updatedAt} entry={entry} act={act}/></div>}
     </div>
+    <BulkCompare entries={selected} data={data} open={compare} onClose={()=>setCompare(false)}/>
     <Dialog open={!!deleting||!!preview} onOpenChange={open=>{if(!open){remove(undefined);review(undefined)}}}>
       <DialogContent className="experiment-dialog">
         <DialogTitle>{deleting?'Delete '+deleting.label+'?':'Review vault import'}</DialogTitle>

@@ -37,3 +37,16 @@
   .trial-links > .poe2-artwork { --art-size: 40px; }
   .trial-options nav { gap: 3px; }
 }
+.trial-set { display:grid; margin-right:4px; font-weight:600; }
+.trial-set small { color:var(--text-muted); font-weight:400; }
+.trial-pins { display:flex; align-items:end; gap:6px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--divider); }
+.trial-pins > label { flex:1; min-width:130px; max-width:100%; }
+.trial-pins > small { width:100%; }
+.trial-save form input { flex:1 1 116px; min-width:0; }
+@container poe2-theory (max-width: 700px) {
+  .trial-links { width:100%; justify-content:space-between; gap:2px; }
+  .trial-top { gap:8px; padding:10px; }
+  .trial-toolbar { flex:1 1 auto; margin-left:0; }
+  .trial-socket { width:clamp(28px,10cqi,40px);height:auto;aspect-ratio:1; }
+  .trial-socket .poe2-artwork { --art-size:clamp(24px,9cqi,36px); }
+}

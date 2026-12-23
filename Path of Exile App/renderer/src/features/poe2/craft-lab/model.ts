@@ -10,13 +10,14 @@ export interface LabRequest {
   readonly omens: readonly string[];
   readonly step: number;
   readonly target: Target;
+  readonly requiredModIds?: readonly string[];
   readonly trials: number;
   readonly seed: number;
 }
 
-const states = ['Target met', 'Below minimum', 'Stat absent', 'Pending decision', 'Destroyed', 'Action failed', 'Rejected'] as const;
+const states = ['Target met', 'Target set unmet', 'Below minimum', 'Stat absent', 'Pending decision', 'Destroyed', 'Action failed', 'Rejected'] as const;
 export type LabOutcome = typeof states[number];
-export const MAX_RETAINED_SAMPLES = 44;
+export const MAX_RETAINED_SAMPLES = 56;
 
 export interface LabExample {
   readonly outcome: LabOutcome;
@@ -26,6 +27,7 @@ export interface LabExample {
   readonly valueFrequency?: number;
   readonly item: Item;
   readonly value?: number;
+  readonly matchedModIds?: readonly string[];
 }
 
 export interface LabResult {
@@ -42,6 +44,7 @@ export interface LabResult {
 }
 
 export function targetValue(engine: Engine, item: Item, target: Target): number | undefined {
+  if (!target.statId) return undefined;
   const values = item.modifiers.flatMap((row, index) => {
     if (target.modId && target.modId !== row.id) return [];
     const value = effectiveModifierValues(engine, item, index)[target.statId];
@@ -98,9 +101,12 @@ function lowValue(left: Retained, right: Retained) {
 
 export function sampleLab(engine: Engine, request: LabRequest) {
   const { item, action, omens, target, trials, seed, step } = request;
+  const required = request.requiredModIds ?? [];
+  if (required.length > 12 || new Set(required).size !== required.length || required.some(id => !engine.byId.has(id)))
+    throw Error('A required exact modifier tier is unavailable.');
   if (!Number.isInteger(trials) || trials < 1 || trials > 5000 ||
       !Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff ||
-      !target.statId || !Number.isFinite(target.minimum)) throw Error('Invalid simulation parameters.');
+      (!target.statId && !required.length) || !Number.isFinite(target.minimum)) throw Error('Invalid simulation parameters.');
   const block = labBlock(engine, item, action, omens);
   if (block) throw Error(block);
   const preview = previewWorkshop(engine, item, action, omens);
@@ -140,7 +146,10 @@ export function sampleLab(engine: Engine, request: LabRequest) {
         : !resolvedEngine ? 'Rejected' : undefined;
       if (terminal === 'Rejected') rejected.add('Output base is unavailable.');
       const value = !terminal && resolvedEngine ? targetValue(resolvedEngine, output, target) : undefined;
-      const outcome: LabOutcome = terminal ?? (value === undefined ? 'Stat absent' : value >= target.minimum ? 'Target met' : 'Below minimum');
+      const matchedModIds = required.length ? required.filter(id => output.modifiers.some(row => row.id === id)) : undefined;
+      const outcome: LabOutcome = terminal ?? (matchedModIds
+        ? matchedModIds.length === required.length ? 'Target met' : 'Target set unmet'
+        : value === undefined ? 'Stat absent' : value >= target.minimum ? 'Target met' : 'Below minimum');
       if (value !== undefined) values.set(value, (values.get(value) ?? 0) + 1);
       counts[outcome]++;
       if (outcome !== 'Rejected') {
@@ -150,11 +159,14 @@ export function sampleLab(engine: Engine, request: LabRequest) {
         if (!previous) uniqueCounts[outcome]++;
         const bucket = retained.get(outcome) ?? { first: [], highest: [], nearest: [] };
         retained.set(outcome, bucket);
-        const sample: Retained = { key, outcome, seed: rollSeed, trial: completed, item: output, value };
+        const sample: Retained = { key, outcome, seed: rollSeed, trial: completed, item: output, value, ...(matchedModIds && { matchedModIds }) };
         if (outcome === 'Target met') {
           retain(bucket.first, sample, 8);
           retain(bucket.highest, sample, 6, highValue);
           retain(bucket.nearest, sample, 6, lowValue);
+        } else if (outcome === 'Target set unmet') {
+          retain(bucket.first, sample, 4);
+          retain(bucket.highest, sample, 8, (left, right) => (right.matchedModIds?.length ?? 0) - (left.matchedModIds?.length ?? 0) || highValue(left, right));
         } else if (outcome === 'Below minimum') {
           retain(bucket.first, sample, 4);
           retain(bucket.highest, sample, 8, highValue);

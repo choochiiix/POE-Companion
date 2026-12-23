@@ -13,8 +13,9 @@ import { CraftArt } from '../CurrencyPicker';
 import { downloadText } from '../ForeignTransfer';
 import {
   createDesign, DESIGN_KEY, editDesignStep, MAX_DESIGN_STEPS, parseDesign,
-  runDesign, updateDesign, type DesignResult, type RecipeDesign,
+  runDesign, updateDesign, setExactDesignTargets, type DesignResult, type RecipeDesign,
 } from './recipe-model';
+import { scoutMatches, type ScoutExperiment } from './scout-experiment';
 import './recipe-designer.css';
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
   current: SessionState;
   selectedId: string;
   library: Library;
+  scout?: ScoutExperiment;
   onResume: (result: DesignResult, recipe: SavedRecipe) => void;
 }
 
@@ -42,7 +44,7 @@ function stepName(step: RecipeStep, library: Library) {
   return library.get(step.currency)?.name ?? orbName(step.currency);
 }
 
-export function RecipeDesigner({ catalog, current, selectedId, library, onResume }: Props) {
+export function RecipeDesigner({ catalog, current, selectedId, library, scout, onResume }: Props) {
   const [initial] = useState(() => initialDesign(catalog, current));
   const [design, setDesign] = useState<RecipeDesign | undefined>(initial.design);
   const [name, setName] = useState(initial.design?.recipe.name ?? '');
@@ -62,6 +64,8 @@ export function RecipeDesigner({ catalog, current, selectedId, library, onResume
   const [problem, setProblem] = useState(!!initial.error);
 
   const recipe = design?.recipe;
+  const exactTargets = design?.requiredModIds ?? [];
+  const canAttachScout = !!scout && scoutMatches(scout, current.session.item);
   const base = recipe && catalog.bases.find(row => row.id === recipe.baseId);
   const engine = useMemo(() => base && createEngine(catalog, base), [catalog, base]);
   const modifiers = engine ? [...engine.byId.values()] : [];
@@ -91,6 +95,15 @@ export function RecipeDesigner({ catalog, current, selectedId, library, onResume
     if (!name.trim() || seed.trim() === '' || !Number.isSafeInteger(Number(seed)) || Number(seed) < 0 || Number(seed) > 0xffffffff)
       throw Error('Enter a name and a valid seed from 0 to 4294967295.');
     return updateDesign(catalog, design, { name: name.trim(), seed: Number(seed) });
+  }
+  function attachScout() {
+    if (!scout || !canAttachScout) return;
+    try {
+      const matching = !!design && design.recipe.baseId === scout.plan.baseId && design.recipe.itemLevel === scout.plan.itemLevel;
+      const next = setExactDesignTargets(catalog, matching ? configured() : createDesign(catalog, current),
+        scout.targets.map(target => target.id));
+      selectDesign(next); feedback('Attached the exact Scout modifier tier condition to the design.');
+    } catch (error) { feedback(message(error), true); }
   }
   function addStep() {
     if (!design || !action) return;
@@ -169,6 +182,14 @@ export function RecipeDesigner({ catalog, current, selectedId, library, onResume
         } catch (error) { feedback(message(error), true); }
       }}/></label>
     </div>
+    {scout && <section className="rd-box"><h4>Scout exact-tier experiment</h4>
+      <small>{scout.plan.baseName} · item level {scout.plan.itemLevel} · {scout.targets.length} required exact tiers</small>
+      <ul className="rd-target-list">{scout.targets.map(target => <li key={target.id}>{target.label} · {target.id}</li>)}</ul>
+      <Button variant="outline" disabled={!canAttachScout} onClick={attachScout}>
+        {recipe && recipe.baseId === scout.plan.baseId && recipe.itemLevel === scout.plan.itemLevel ? 'Attach Scout set to current design' : 'Start matching design with Scout set'}
+      </Button>
+      {!canAttachScout && <small>The current Workshop item no longer matches the planned base and level.</small>}
+    </section>}
     {design && recipe && <>
       <div className="rd-fields">
         <label>Recipe name<Input maxLength={80} value={name} onChange={e => { setName(e.target.value); clearResult(); }}/></label>
@@ -226,7 +247,15 @@ export function RecipeDesigner({ catalog, current, selectedId, library, onResume
         </section>
       </div>
       <section className="rd-box">
-        <h4>Stop conditions</h4><small>Replay stops if an action is rejected, destruction ends the route, or a required decision is missing. Add a success target to stop early.</small>
+        <h4>Stop conditions</h4>
+        {!!exactTargets.length && <div className="rd-box"><strong>Required exact modifier tiers (any roll)</strong>
+          {exactTargets.map(id => <small key={id}>{engine?.byId.get(id)?.name ?? id} · {id}</small>)}
+          <Button size="sm" variant="ghost" onClick={() => {
+            try { setDesign(setExactDesignTargets(catalog, design, [])); clearResult(); }
+            catch (error) { feedback(message(error), true); }
+          }}>Remove exact tier condition</Button>
+        </div>}
+        <small>Replay stops if an action is rejected, destruction ends the route, or a required decision is missing. Add a success target to stop early.</small>
         <div className="rd-targets">
           <label>Target modifier<SpringSelect aria-label="Design target modifier" value={targetMod} onChange={e => { setTargetMod(e.target.value); setTargetStat(''); }}>
             <option value="">Choose modifier</option>{modifiers.map(mod => <option key={mod.id} value={mod.id}>{(mod.name ?? mod.id) + ' · ' + mod.id}</option>)}
@@ -241,23 +270,23 @@ export function RecipeDesigner({ catalog, current, selectedId, library, onResume
           <span>{target.priority} · {target.statId} ≥ {target.minimum}</span>
           <Button variant="ghost" size="sm" onClick={() => {
             const targets = recipe.targets.filter((_, i) => i !== index);
-            mutate({ targets }, design.stopOnTarget && targets.some(row => row.priority === 'Required'));
+            mutate({ targets }, design.stopOnTarget && (!!exactTargets.length || targets.some(row => row.priority === 'Required')));
           }}>Remove</Button></li>)}</ul>}
         <div className="rd-flags">
           <label><input type="checkbox" checked={!!recipe.anyTier} onChange={e => mutate({ anyTier: e.target.checked })}/>Accept matching stats across tiers</label>
           <label><input type="checkbox" checked={!!recipe.anyTarget} onChange={e => mutate({ anyTarget: e.target.checked })}/>Meet any required target (OR)</label>
-          <label><input type="checkbox" checked={design.stopOnTarget} disabled={!recipe.targets.some(row => row.priority === 'Required')}
+          <label><input type="checkbox" checked={design.stopOnTarget} disabled={!exactTargets.length && !recipe.targets.some(row => row.priority === 'Required')}
             onChange={e => mutate({}, e.target.checked)}/>Stop when the required target condition is reached</label>
         </div>
       </section>
       <div className="rd-run">
         <small>Dry runs create a separate seeded Workshop session. Previous crafting costs on an exact starting copy are excluded.</small>
-        <Button onClick={dryRun} disabled={!recipe.steps.length && !recipe.targets.some(target => target.priority === 'Required')}>Dry run recipe</Button>
+        <Button onClick={dryRun} disabled={!recipe.steps.length && !exactTargets.length && !recipe.targets.some(target => target.priority === 'Required')}>Dry run recipe</Button>
       </div>
       {result && <section className="rd-box rd-result">
         <div className="rd-result-head"><div><small>Dry run outcome</small><h4>{result.stoppedForTarget ? 'Target reached · stopped early' : result.run.stop ? result.run.stop.kind === 'rejected' ? 'Step rejected' : result.run.stop.kind === 'choice' ? 'Decision required' : 'Action failed' : 'Sequence complete'}</h4>
           <span>{result.run.session.step} / {recipe.steps.length} steps performed
-            {recipe.targets.length ? ' · ' + (result.targetMet ? 'Required condition met' : 'Required condition unmet') : ''}</span></div>
+            {recipe.targets.length || exactTargets.length ? ' · ' + (result.targetMet ? 'Required condition met' : 'Required condition unmet') : ''}</span></div>
           {!result.run.session.item.special?.destroyed && <Button onClick={() => onResume(result, recipe)}>Open result as separate session</Button>}</div>
         {result.run.stop && !result.stoppedForTarget && <p className="rd-note">{result.run.stop.reason}</p>}
         {result.hitStep !== undefined && <small>First match at step {result.hitStep}.</small>}

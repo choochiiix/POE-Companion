@@ -8,6 +8,7 @@ import type { Poe2CalculationData } from '../calculations-adapter';
 import { useLab } from '../intelligence/lab';
 import { encounterDamageTypes, parsePenalty, parsePositive, runStressTest, sampledThreshold, type Movement } from './model';
 import './encounter.css';
+import { BreakpointChart } from './BreakpointChart';
 
 const display = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
 const names = ['A', 'B'] as const;
@@ -111,6 +112,8 @@ export function EncounterLab({ data }: { data?: Poe2CalculationData }) {
         </div>
         {parsedBudget === null && <p role="status">Enter a positive damage budget to calculate threshold comparisons.</p>}
         <div className="encounter-hint">Each bar uses the damage budget as its full width. A full bar with a red label reaches or exceeds the budget. Verified values show post-mitigation damage and percentage of raw hit. Provisional engine subtotals omit unresolved effects and are excluded from thresholds and rankings.</div>
+        {data && <BreakpointChart build={lab.build} data={data} profiles={report.map(row => row.profile)} budget={parsedBudget}
+          enemy={lab.encounter.enemy} encounter={lab.encounter} initialMax={Math.max(...(amounts as number[]))} sampleSizes={amounts as number[]}/>}
         <div className="encounter-matrix">
           {report[0].types.map(({ type }, typeIndex) => <section key={type} className="encounter-type-card">
             <h3>{type}</h3>

@@ -14,6 +14,7 @@ type Props = {
   explore: (direction: string) => void;
   direction: string;
   onCategory?: (type: string) => void;
+  active?: boolean;
 };
 
 export function Explorer({
@@ -25,6 +26,7 @@ export function Explorer({
   open,
   direction,
   onCategory,
+  active = true,
 }: Props) {
   const [type, setType] = useState(
     direction && direction !== 'search' && direction !== 'active' && direction !== 'movers'
@@ -92,7 +94,7 @@ export function Explorer({
       offset,
     ],
   );
-  const { data, error, loading } = useMarket<Results>('overview', params);
+  const { data, error, loading } = useMarket<Results>(active ? 'overview' : '', params);
   const items = data?.items ?? [];
   const selectedCategory = categories.find((c) => c.type === effectiveType);
   const clear = () => {

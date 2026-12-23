@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import type { IndexedTreeNode } from '../tree-model';
@@ -15,12 +15,13 @@ interface Props {
   nodes: Map<string, IndexedTreeNode>;
   onReveal: (id: string) => void;
   selectedId: string;
+  targetGoals?: ReactNode;
 }
 
 const categories: TreeDiffStatus[] = ['current', 'reference', 'changed', 'shared'];
 const pageSize = 30;
 
-export function TreeDiffPanel({ entries, referenceId, onSelect, diff, overlay, onOverlay, nodes, onReveal, selectedId }: Props) {
+export function TreeDiffPanel({ entries, referenceId, onSelect, diff, overlay, onOverlay, nodes, onReveal, selectedId, targetGoals }: Props) {
   const [filter, setFilter] = useState<TreeDiffStatus | 'changes'>('changes');
   const [page, setPage] = useState(0);
   const rows = useMemo(() => {
@@ -87,6 +88,7 @@ export function TreeDiffPanel({ entries, referenceId, onSelect, diff, overlay, o
         <Button size="sm" variant="outline" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>Next</Button>
       </div>}
       <p>Here is the active tree. There is the chosen snapshot. Choice values read here → there.</p>
+      {targetGoals}
     </>}
   </section>;
 }

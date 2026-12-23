@@ -36,6 +36,7 @@ export const mechanics: Mechanic[] = [
     edges: [
       edge('fire-hit', 'flammability', 'generates', 'Damage must contribute to Flammability.', 'Flammability determines the chance for a hit to Ignite.', 'Flammability', 'Ignite'),
       edge('flammability', 'ignite', 'scales', 'A hit must apply Ignite using the target’s Flammability.', 'Application chance and the resulting ailment magnitude are separate.', 'Ignite', 'Flammability'),
+      edge('ignite', 'ignite-damage', 'generates', 'Ignite must be applied to the target.', 'Ignite deals Fire damage over time.', 'Ignite'),
       edge('fire-hit', 'ignite-damage', 'scales', 'Only damage that contributes to the ailment is relevant.', 'The inflicting hit contributes to Ignite magnitude. Subsequent generic damage modifiers are not applied a second time.', 'Ignite', 'Contributes', 'Hit'),
       edge('hit-only-penetration', 'direct-ignite-benefit', 'prevents', 'Resistance Penetration applies to hits.', 'Penetration cannot be counted as a direct benefit to Ignite damage.', 'Penetration', 'Ignite'),
     ],
@@ -81,6 +82,7 @@ export const mechanics: Mechanic[] = [
     edges: [
       edge('poison-chance', 'poison', 'requires', 'An explicit source of Poison chance is required.', 'Contributing damage does not inherently confer Poison chance.', 'Poison'),
       edge('physical-or-chaos-hit', 'poison-magnitude', 'scales', 'The hit must inflict Poison and its damage must contribute.', 'Physical and Chaos hit damage contribute to Poison magnitude by default.', 'Poison', 'Contributes'),
+      edge('poison', 'poison-damage', 'generates', 'Poison must be applied to the target.', 'Poison deals Chaos damage over time.', 'Poison'),
       edge('poison', 'life', 'modifies', 'The target must be Poisoned.', 'Poison damage bypasses Energy Shield to remove Life.', 'Poison', 'EnergyShield'),
     ],
   },
@@ -91,6 +93,7 @@ export const mechanics: Mechanic[] = [
     edges: [
       edge('bleeding-chance', 'bleeding', 'requires', 'An explicit source of chance to inflict Bleeding is needed.', 'Physical damage alone does not inherently inflict Bleeding.', 'Bleeding'),
       edge('physical-hit', 'bleeding-magnitude', 'scales', 'Only the contributing hit damage determines the base magnitude.', 'Bleeding damage is based on the inflicting Physical hit.', 'Bleeding', 'Hit'),
+      edge('bleeding', 'bleeding-damage', 'generates', 'Bleeding must be applied to the target.', 'Bleeding deals Physical damage over time.', 'Bleeding'),
       edge('movement-or-aggravate', 'bleeding-damage', 'modifies', 'The target must be moving or Bleeding must be Aggravated.', 'These are stated Bleeding-specific damage conditions.', 'Bleeding'),
     ],
   },

@@ -20,6 +20,10 @@ import {
 import { createGlossaryLookup, findTextCitations, followExplicitLinks, rememberReference } from './research/research-model';
 import { ResearchText } from './research/ResearchText';
 import { ComparisonLens } from './research/ComparisonLens';
+import { ResearchNotebook } from './research/ResearchNotebook';
+import { savedCitation } from './research/notebook-model';
+import { useResearchNotebook } from './research/use-notebook';
+import { useLab } from './intelligence/lab';
 import './compendium.css';
 
 type Kind = 'status' | 'keyword' | 'tag' | 'skill' | 'support' | 'passive' | 'unique' | 'base';
@@ -197,6 +201,9 @@ function navigateToTree(nodeId: string) {
 }
 
 export default function Compendium({ build, patch, active }: Props) {
+  const lab = useLab();
+  const buildName = lab.entries.find(entry => entry.id === lab.id)?.name ?? 'Active build';
+  const notebook = useResearchNotebook(lab.id, buildName);
   const [data, setData] = useState<Poe2ReferenceData>();
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -364,6 +371,9 @@ export default function Compendium({ build, patch, active }: Props) {
           onClick={() => openInReader(entry.id)}>{entry.name}</Button>)}</div>
       </section>}
 
+      <ResearchNotebook notebook={notebook} buildName={buildName} current={selected} pinned={pinned} version={version}
+        available={(id, kind) => entryById.get(id)?.kind === kind}
+        onRead={openInReader} destination={destination} onDestination={openDestination} />
       {pinned.length > 0 && <section className="poe2-research-board" aria-label="Pinned references">
         <header><h2>Pinned references <small>{pinned.length}/3</small></h2>
           <div className="poe2-compare-board-actions">
@@ -371,6 +381,7 @@ export default function Compendium({ build, patch, active }: Props) {
               <Button variant={!comparePins ? 'secondary' : 'ghost'} size="sm" aria-pressed={!comparePins} onClick={() => setComparePins(false)}>Cards</Button>
               <Button variant={comparePins ? 'secondary' : 'ghost'} size="sm" aria-pressed={comparePins} onClick={() => setComparePins(true)}>Comparison lens</Button>
             </>}
+            <Button variant="outline" size="sm" onClick={() => notebook.add(pinned, version)}>Save pins</Button>
             <Button variant="ghost" size="sm" onClick={() => setPinnedIds([])}>Clear all</Button>
           </div>
         </header>
@@ -405,9 +416,10 @@ export default function Compendium({ build, patch, active }: Props) {
           {selected ? <>
             <div className="poe2-research-reader-tools">
               <small>{selected.kind} · Reference</small>
+              <div className="research-notebook-reader-actions"><Button variant="outline" size="sm" onClick={() => notebook.add([selected], version)}>Save to notebook</Button>
               <Button variant="outline" size="sm" aria-pressed={pinnedIds.includes(selected.id)}
                 disabled={pinnedIds.length >= 3 && !pinnedIds.includes(selected.id)}
-                onClick={() => togglePin(selected.id)}>{pinnedIds.includes(selected.id) ? 'Unpin' : pinnedIds.length >= 3 ? 'Pins full' : 'Pin for comparison'}</Button>
+                onClick={() => togglePin(selected.id)}>{pinnedIds.includes(selected.id) ? 'Unpin' : pinnedIds.length >= 3 ? 'Pins full' : 'Pin for comparison'}</Button></div>
             </div>
             {selected.equipment ? <EquipmentCard item={selected.equipment} source="Compendium"/> : <>
             <div className="poe2-compendium-inspector-heading">
@@ -441,11 +453,15 @@ export default function Compendium({ build, patch, active }: Props) {
               <div className="poe2-research-citation-list">
                 {shownCitations.slice(0, citationLimit).map(citation => {
                   const entry = entryById.get(citation.targetId);
-                  return entry && <button type="button" key={entry.id} className="poe2-research-citation" onClick={() => openInReader(entry.id)}>
-                    <span><strong>{entry.name}</strong><small>{entry.category}</small></span>
-                    <small>{citation.direction === 'mentions' ? 'Mentioned in open reference' : 'Mentions open reference'}</small>
-                    <q>{citation.evidence}</q>
-                  </button>;
+                  return entry && <div key={entry.id} className="research-notebook-citation-actions">
+                    <button type="button" className="poe2-research-citation" onClick={() => openInReader(entry.id)}>
+                      <span><strong>{entry.name}</strong><small>{entry.category}</small></span>
+                      <small>{citation.direction === 'mentions' ? 'Mentioned in open reference' : 'Mentions open reference'}</small>
+                      <q>{citation.evidence}</q>
+                    </button>
+                    <Button variant="outline" size="sm" aria-label={'Save citation for ' + entry.name}
+                      onClick={() => notebook.add([entry], version, savedCitation(selected, citation.evidence, citation.direction ?? 'mentioned-by', entry))}>Save citation</Button>
+                  </div>;
                 })}
               </div>
               {shownCitations.length > citationLimit && <Button variant="outline" size="sm" onClick={() => setCitationLimit(n => n + 12)}>Show more citations</Button>}

@@ -1,9 +1,9 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {
-  ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
+  Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
   Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon,
   TheorycraftingIcon, History, Archive, CharacterIcon,
 } from '@/components/ui/icons';
@@ -24,12 +24,15 @@ import { Projection } from './Projection';
 import { ComparisonBoard } from './ComparisonBoard';
 import { BuildCard } from './BuildCard';
 import { openTool, useTool } from '../tools';
+import { useTarget } from '../target/useTarget';
 import './studio.css';
 
+const TargetScreen = lazy(() => import('../target/TargetScreen'));
+
 type Catalogs = Poe2CalculationData & { characters: Poe2CharacterData; skills: SkillsSnapshot; items: ItemCatalogData };
-type StudioTab = 'Overview' | 'New build' | 'Remix' | 'Compare' | 'Projection' | 'Progression';
+type StudioTab = 'Target' | 'Overview' | 'New build' | 'Remix' | 'Compare' | 'Projection' | 'Progression';
 const tabs = [
-  ['Overview', Layers], ['New build', Plus], ['Remix', GitCompareArrows], ['Compare', Columns2], ['Projection', Gauge], ['Progression', Milestone],
+  ['Overview', Layers], ['New build', Plus], ['Target', Target], ['Remix', GitCompareArrows], ['Compare', Columns2], ['Projection', Gauge], ['Progression', Milestone],
 ] as const;
 function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; ascendancy?: string }) {
   const art = characterPortrait(source, ascendancy);
@@ -216,7 +219,8 @@ function Remix({ onCreated }: { onCreated: () => void }) {
   const sources = [...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries,
     ...history.revisions.flatMap((row, index) => index === history.cursor ? [] :
       [{ id: 'edit:' + index, name: 'Edit ' + index + ' · ' + row.label, build: row.build }])];
-  const [source, setSource] = useState('');
+  const { target } = useTarget();
+  const [source, setSource] = useState(target?.id ?? '');
   const [selected, setSelected] = useState<Domain[]>([]);
   const [name, setName] = useState('');
   const [error, fail] = useState('');
@@ -259,6 +263,8 @@ function Remix({ onCreated }: { onCreated: () => void }) {
 }
 
 const tools = [
+  ['trial', FlaskConical, 'Run a trial', 'Mix links, uniques and paths'],
+  ['target', Target, 'Track a target', 'Build toward another setup'],
   ['tree', SkillTreeIcon, 'Plan a route', 'Queue passive goals'],
   ['simulate', CraftingIcon, 'Simulate a craft', 'Test up to 5,000 rolls'],
   ['interactions', TheorycraftingIcon, 'Trace a skill', 'Map its interactions'],
@@ -279,6 +285,7 @@ export default function Studio({ active, build }: Props) {
   const [tab, change] = useState<StudioTab>(() =>
     !Object.keys(build).length && lab.entries.length === 1 ? 'New build' : 'Overview');
   useTool('overview', () => change('Overview'), active);
+  useTool('target', () => change('Target'), active);
   useTool('new', () => change('New build'), active);
   useTool('remix', () => change('Remix'), active);
   useTool('compare', () => change('Compare'), active);
@@ -296,6 +303,7 @@ export default function Studio({ active, build }: Props) {
     {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
       tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
       tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
+      tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
       tab === 'Compare' ? <ComparisonBoard/> :
       tab === 'Projection' ? <Projection/> :
       tab === 'Remix' ? <Remix key={lab.id} onCreated={() => change('Overview')}/> :
