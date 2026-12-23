@@ -55,7 +55,7 @@ export function guideGemGroups(build: Build, gems: SkillGem[]): GuideSkillGroup[
     const sourceRow = part?.set.levels.find(row => row.level === level);
     const card = gem && part && sourceRow ? gemCard(gem, sourceRow.level, quality ?? 0, part) : undefined;
     const facts = (card?.facts ?? []).filter(([key]) => ['Cost','Reservation','Requires','Weapon'].includes(key));
-    if (sourceRow?.requiredLevel === 0 && !facts.some(([key]) => key === 'Requires')) facts.unshift(['Requires', 'No level requirement in source']);
+    if (sourceRow?.requiredLevel === 0 && !facts.some(([key]) => key === 'Requires')) facts.unshift(['Level requirement', 'None listed']);
     const warnings: string[] = [];
     if (!gem || gem.kind !== 'active') warnings.push('The saved active skill source is unavailable.');
     else if (!sourceRow) warnings.push('Exact source part or level is unresolved.');

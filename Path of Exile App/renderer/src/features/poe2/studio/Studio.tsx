@@ -214,6 +214,7 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
         <button className="studio-next" onClick={() => change('Progression')}><Milestone size={16}/>
           {lab.milestones.length ? lab.milestones.length + ' milestones' : 'Plan progression'} <ArrowRight size={15}/></button>
       </section>
+      <Spotlight data={data}/>
       <div className="studio-recent"><History size={15}/>{history.revisions[history.cursor]?.label}
         <span>{history.cursor} edits</span></div>
     </div>
@@ -312,7 +313,7 @@ export default function Studio({ active, build }: Props) {
     </header>
     {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
       tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
-      tab === 'Overview' ? <><Spotlight data={catalogs}/><Overview data={catalogs} change={change}/><RecentNotes/></> :
+      tab === 'Overview' ? <><Overview data={catalogs} change={change}/><RecentNotes/></> :
       tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
       tab === 'Compare' ? <ComparisonBoard/> :
       tab === 'Guide' ? <Suspense fallback={<p role="status">Preparing your guide…</p>}><Guide key={lab.id} data={catalogs}/></Suspense> :

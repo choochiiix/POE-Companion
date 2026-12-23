@@ -20,6 +20,9 @@ import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
 import { planRoute } from './tree-planner/route-plan';
 import { shorterRouteOrder } from './tree-planner/route-order';
+import { alternativeRoute, emptyConstraints } from './tree-planner/route-alternatives';
+import type { RouteConstraints } from './tree-planner/route-alternatives';
+import { RouteAlternatives } from './tree-planner/RouteAlternatives';
 import { RoutePlanner } from './tree-planner/RoutePlanner';
 import { TreeDiffPanel } from './tree-planner/TreeDiffPanel';
 import { TargetGoalsPanel } from './tree-planner/TargetGoalsPanel';
@@ -130,6 +133,8 @@ export default function Tree({ build, patch, active }: Props) {
   const [status, setStatus] = useState('');
   const [history, setHistory] = useState<TreeSnapshot[]>([]);
   const [routeGoals, setRouteGoals] = useState<string[]>([]);
+  const [routeConstraints, setRouteConstraints] = useState<RouteConstraints>(emptyConstraints);
+  const [showAlternate, setShowAlternate] = useState(false);
   const [heatFamily, setHeatFamily] = useState('');
   const [heatQuery, setHeatQuery] = useState('');
   const [referenceId, setReferenceId] = useState('');
@@ -266,6 +271,23 @@ export default function Tree({ build, patch, active }: Props) {
   const availableWeaponSets = allocated.has('50042') ? [1, 2, 3] as const : [1, 2] as const;
   const counts = useMemo(() => countPoints(nodes, roots, snapshot, allocationMode === 0 ? 1 : allocationMode), [nodes, roots, snapshot, allocationMode]);
   const routePlan = useMemo(() => planRoute(nodes, roots, snapshot, cls?.treeIndex ?? -1, ascId, routeGoals), [nodes, roots, snapshot, cls, ascId, routeGoals]);
+  const alternateRoute = useMemo(() => routeGoals.length && (routeConstraints.avoid.length || routeConstraints.required.length)
+    ? alternativeRoute(nodes, roots, snapshot, cls?.treeIndex ?? -1, ascId, routeGoals, routePlan, routeConstraints) : undefined,
+    [nodes, roots, snapshot, cls, ascId, routeGoals, routePlan, routeConstraints]);
+  const alternateSelected = showAlternate && !!alternateRoute;
+  const activeRoutePlan = alternateSelected ? alternateRoute?.plan : routePlan;
+  const inspectedTravel = currentId && selected && viewGraph === nodes && !allocated.has(selected.id) &&
+    !routeGoals.includes(selected.id) && selected.type !== 'masteryMarker' && cls &&
+    allowedForBuild(selected, cls.treeIndex, ascId) ? selected.id : undefined;
+  const markTravel = (id: string, type: keyof RouteConstraints) => {
+    setRouteConstraints(previous => {
+      const marked = previous[type].includes(id) ? previous[type].filter(value => value !== id) : [...previous[type], id];
+      return type === 'avoid'
+        ? { avoid: marked, required: previous.required.filter(value => value !== id) }
+        : { avoid: previous.avoid.filter(value => value !== id), required: marked };
+    });
+  };
+    const clearTravel = () => { setRouteConstraints(emptyConstraints); setShowAlternate(false); };
   const estimateTargetRoute = useCallback((goals: string[]) => planRoute(nodes, roots, snapshot, cls?.treeIndex ?? -1, ascId, goals), [nodes, roots, snapshot, cls, ascId]);
   const previewRoute = useMemo(() => {
     if (!selected || allocated.has(selected.id) || !data || !cls) return [];
@@ -429,12 +451,15 @@ export default function Tree({ build, patch, active }: Props) {
     } else focusSection('.poe2-tree-comparison');
   }, active && !!data);
   const applyRoute = () => {
-    if (!routePlan.canApply || allocationMode !== 0) return;
+    if (!activeRoutePlan?.canApply || allocationMode !== 0 || !cls) return;
+    const errors = validateTreeSnapshot(activeRoutePlan.next, nodes, roots, cls.treeIndex, ascId);
+    if (errors.length) { setStatus(errors[0]); return; }
     checkpoint();
-    save(routePlan.next);
-    setStatus('Applied the connected route. Use Undo to refund this plan.');
+    save(activeRoutePlan.next);
+    setStatus(alternateSelected ? 'Applied the validated alternate route. Use Undo to refund this plan.' : 'Applied the connected route. Use Undo to refund this plan.');
+    clearTravel();
   };
-  const goToMatch = () => { if (matches.length) selectMatch((matches.findIndex(node => node.id === currentId) + 1) % matches.length); };
+    const goToMatch = () => { if (matches.length) selectMatch((matches.findIndex(node => node.id === currentId) + 1) % matches.length); };
   const changeLauncherMode = (mode: LauncherMode) => { setLauncherMode(mode); setResultPage(0); setMatchIndex(-1); };
   const openLauncher = () => { if (!query.trim() && launcherMode === 'search') changeLauncherMode('keystone'); setLauncherOpen(true); setTreeTool('search'); };
   const closeLauncher = () => { setLauncherOpen(false); setTreeTool(''); searchInput.current?.focus(); };
@@ -444,8 +469,9 @@ export default function Tree({ build, patch, active }: Props) {
     const element = canvas.current;
     if (!element || !data) return;
     const highlight = new Set(query.trim() && launcherMode === 'search' ? matches.map(row => row.id) : []);
-    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? routePlan.routes : [], viewGraph === nodes ? routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, routePlan, routeGoals, nodes, diffOverlay, visualDiff, heatmap]);
+    if (alternateSelected) for (const id of alternateRoute?.added ?? []) highlight.add(id);
+    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
@@ -463,7 +489,9 @@ export default function Tree({ build, patch, active }: Props) {
     };
   }, []);
   useEffect(() => { if (referenceId && !referenceBuild) setReferenceId(''); }, [referenceId, referenceBuild]);
-  useEffect(() => { searchReveal.current = ''; setOptimizerTarget('');setHistory([]); setRouteGoals([]); setTreeView('passive'); setCurrentId(''); setAllocationMode(0); }, [cls?.name, asc, lab.id]);
+  useEffect(() => { if (!routeGoals.length) clearTravel(); }, [routeGoals.length]);
+  useEffect(() => { if (!routeConstraints.avoid.length && !routeConstraints.required.length) setShowAlternate(false); }, [routeConstraints]);
+  useEffect(() => { searchReveal.current = ''; setOptimizerTarget('');setHistory([]); setRouteGoals([]); clearTravel(); setTreeView('passive'); setCurrentId(''); setAllocationMode(0); }, [cls?.name, asc, lab.id]);
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -736,6 +764,10 @@ export default function Tree({ build, patch, active }: Props) {
           <RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}
       onChange={setRouteGoals} onApply={applyRoute} sharedMode={allocationMode === 0}
       onFindShorterOrder={() => shorterRouteOrder(nodes, roots, snapshot, cls.treeIndex, ascId, routeGoals, routePlan)}
+      alternateSelected={alternateSelected} alternatePlan={alternateRoute?.plan}
+      alternatives={<RouteAlternatives goals={routeGoals} nodes={nodes} original={routePlan} alternate={alternateRoute}
+        constraints={routeConstraints} onConstraint={markTravel} onClear={clearTravel} displayed={alternateSelected} onDisplay={setShowAlternate}
+        inspectedTravel={inspectedTravel} onReveal={revealRouteGoal}/>}
       budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>
         </div>
         <div className="poe2-tree-tool-panel" id="tree-heatmap-tool" hidden={treeTool !== 'heatmap'}>
@@ -752,7 +784,7 @@ export default function Tree({ build, patch, active }: Props) {
         targetGoals={visualDiff && !visualDiff.limitation && <TargetGoalsPanel key={referenceId}
           open={targetGoalsOpen && treeTool === 'compare'} onOpen={setTargetGoalsOpen} diff={visualDiff} nodes={nodes} referenceSets={referenceSets}
           routeGoals={routeGoals} existingPlan={routePlan} estimate={estimateTargetRoute}
-          onQueue={ids => { setRouteGoals(previous => [...new Set([...previous, ...ids])]); setStatus(ids.length + ' target goals queued for route review.'); }}
+          onQueue={ids => { setRouteGoals(previous => [...new Set([...previous, ...ids])]); setShowAlternate(false); setStatus(ids.length + ' target goals queued for route review.'); }}
           onReveal={revealRouteGoal} sharedMode={allocationMode === 0} budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>}/>
         </div>
       </aside>

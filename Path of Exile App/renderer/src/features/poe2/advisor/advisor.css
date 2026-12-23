@@ -6,7 +6,7 @@
 .link-advisor header p { margin-top:3px; font-size:var(--text-xs); color:var(--text-muted); }
 .advice-goals { flex-wrap:wrap; gap:4px; padding:4px 0; }
 .advice-goals > button, .advice-filter > button { display:flex; gap:6px; align-items:center; padding:6px 9px; border-radius:var(--control-radius); color:var(--text-secondary); }
-.advice-goals > button { background:var(--bg); border:1px solid var(--line); font-size:var(--text-xs); flex:1; justify-content:center; }
+.advice-goals > button { background:var(--bg); border:1px solid var(--line); font-size:var(--text-xs); flex:1 0 auto; white-space:nowrap; justify-content:center; }
 .advice-goals > button[aria-pressed=true], .advice-filter > button[aria-pressed=true] { color:var(--accent); border-color:var(--accent); background:var(--selected); }
 .advice-goals button:hover, .advice-filter button:hover { background:var(--raised); }
 .advice-constraints { display:grid; grid-template-columns:minmax(135px,1.35fr) minmax(85px,1fr) minmax(105px,1fr) auto; gap:8px; align-items:end; }

@@ -12,6 +12,8 @@ import type { SkillGem } from '../skills-types';
 import type { Build } from '../platform';
 import { buildWithLinks, editLink, linkChanges, readLinks, type LinkDraft, type Links } from './model';
 import { LinkComparison } from './LinkComparison';
+import { PresetLibrary } from './PresetLibrary';
+import { precisePresetCheck, sourcePresetCanReplace, type LinkPreset } from './preset-model';
 
 type SupportOption = { gem: SkillGem; assessment: { state: string } };
 type StudioProps = {
@@ -92,6 +94,19 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
   const reference = pinned?.links ?? current;
   const knownTypes = useMemo(() => [...new Set([...skillTypes, ...gems.flatMap(gem => gem.skillDefinitions.flatMap(row => row.supportRules?.addedTypes ?? []))])], [skillTypes, gems]);
   const full = groups.length >= 100;
+  const rawGroups = Array.isArray(build.poe2Skills) && build.poe2Skills.every(row => row && typeof row === 'object' && !Array.isArray(row))
+    ? build.poe2Skills as Record<string,unknown>[] : [];
+  const presetTargets = group && typeof group.groupId === 'string' ? rawGroups.filter(row=>row.groupId===group.groupId&&row.skillId===skill.id&&row.weaponSet===set) : [];
+  const presetTarget = presetTargets.length===1?presetTargets[0]:undefined;
+  const presetCurrent = presetTarget ? readLinks(presetTarget) : current;
+  function applyPreset(preset:LinkPreset,copy:boolean) {
+    if (!active || !presetTarget || copy&&rawGroups.length>=100 || !copy&&!sourcePresetCanReplace(presetCurrent,gems)) return;
+    const check=precisePresetCheck(preset,skill,presetTarget,build,gems,knownTypes);
+    if(check.state!=='eligible'){setStatus(check.reasons.join(' '));return;}
+    const next=buildWithLinks({groups:rawGroups,group:presetTarget,draft:{...preset,id:0},skillId:skill.id,level,quality,weaponSet:set,copy});
+    onSave(next);
+    setStatus(copy?`Saved ${preset.name} as a new skill group.`:`Applied ${preset.name} to ${String(presetTarget.name??skill.name)}.`);
+  }
 
   function addDraft(source: Links, name?: string) {
     const nextId = Math.max(0, ...drafts.map(row => row.id)) + 1;
@@ -127,6 +142,8 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
         {pinned && <Button variant="ghost" onClick={() => setPinned(undefined)}>Return to live A</Button>}
         <span>Pin the live or a planned combination as reference A. Changes to draft B update its source comparison instantly.</span>
       </div>
+      <PresetLibrary current={presetCurrent} drafts={drafts} skill={skill} gems={gems} group={presetTarget??group}
+        build={build} knownTypes={knownTypes} active={active} full={full} targetSaved={!!presetTarget} onApply={applyPreset}/>
       <div className="link-studio-grid">
         <section className="link-studio-column link-studio-current" aria-label="Reference links">
           <div className="link-studio-column-heading"><h3>A · {pinned ? `Pinned ${pinned.name}` : 'Live current'}</h3><span>{reference.supports.length} linked</span></div>

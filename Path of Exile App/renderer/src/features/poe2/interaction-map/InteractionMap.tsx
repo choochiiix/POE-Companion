@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
-import { ArrowRight, Check, Gem, SkillTreeIcon, ItemLibraryIcon, Star } from '@/components/ui/icons';
+import { ArrowRight, Check, Gem, GitFork, SkillTreeIcon, ItemLibraryIcon, Star } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
 import { loadPoe2TreeAssets, type Poe2SpriteLookup } from '../tree-assets';
 import { recordSourceLabel, type ItemRecord, type SkillRecord, type TheoryRelation, type TreeNode } from '../theory-data';
@@ -10,6 +10,8 @@ import { branches, buildConnectionMap, filterConnections, type Branch, type MapC
 import { ResearchBoardView, ResearchCompareView, ResearchPinButton, useResearchBoards, type MapFocus } from './ResearchWorkspace';
 import './interaction-map.css';
 import './research.css';
+import { DependencyTrace } from './DependencyTrace';
+import { traceConnectionKey, traceSkillKey, traceSkillVertex, traceTargetVertex } from './trace-model';
 import { addResearchPin, makeResearchPin, pinIdentity } from './research-model';
 
 const branchIcons = { support: Gem, item: ItemLibraryIcon, passive: SkillTreeIcon, ascendancy: Star };
@@ -148,6 +150,8 @@ export function InteractionMap(props: Props) {
   const research = useResearchBoards();
   const [view, setView] = useState<'map' | 'board' | 'compare'>('map');
   const [density, setDensity] = useState<'compact' | 'comfortable'>('comfortable');
+  const [traceMode, setTraceMode] = useState(false);
+  const [traceKeys, setTraceKeys] = useState<string[]>([]);
   const initial = props.initialFocus?.skillId === skill.id ? props.initialFocus : undefined;
   const initialConnection = connections.find(row => row.branch === initial?.branch && row.target.id === initial?.targetId);
   const [branch, setBranch] = useState<Branch | 'all'>(initial?.branch ?? 'all');
@@ -164,6 +168,24 @@ export function InteractionMap(props: Props) {
   const visibleLimit = branch === 'all' ? (density === 'compact' ? 5 : 3) : limit;
   const displayedConnections = visible.flatMap(row => row.connections.slice(0, visibleLimit));
   const selected = displayedConnections.find(connection => connection.id === requestedId) ?? displayedConnections[0];
+  const hubKey = traceSkillKey(skill);
+  const traceSelection = traceKeys.flatMap(key => {
+    if (key === hubKey) return [traceSkillVertex(skill)];
+    const connection = connections.find(row => traceConnectionKey(row) === key);
+    return connection ? [traceTargetVertex(connection)] : [];
+  });
+  const traceTargets = [...new Map([...displayedConnections, ...traceSelection.flatMap(vertex => vertex.connection ? [vertex.connection] : [])]
+    .map(connection => [traceConnectionKey(connection), connection])).values()];
+
+  function pickTrace(key: string) {
+    setTraceKeys(current => current.includes(key) ? current.filter(value => value !== key)
+      : current.length < 2 ? [...current, key] : [current[1]!, key]);
+  }
+
+  function inspectConnection(connection: MapConnection) {
+    setRequestedId(connection.id);
+    if (traceMode) pickTrace(traceConnectionKey(connection));
+  }
 
   function keyboardNavigate(event: KeyboardEvent<HTMLButtonElement>, connection: MapConnection) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -204,7 +226,8 @@ export function InteractionMap(props: Props) {
     }
     event.preventDefault();
     destination?.focus();
-    destination?.click();
+    if (traceMode && destination?.dataset.connectionId) setRequestedId(destination.dataset.connectionId);
+    else destination?.click();
   }
 
   function focus(next: Branch | 'all') {
@@ -257,6 +280,7 @@ export function InteractionMap(props: Props) {
         <span>Find a connection</span>
         <Input type="search" placeholder="Name, effect or condition" value={query} onChange={event => { setQuery(event.target.value); setLimit(8); }} />
       </label>
+            <Button size="sm" variant={traceMode ? 'secondary' : 'outline'} aria-pressed={traceMode} onClick={() => setTraceMode(value => !value)}><GitFork size={14} aria-hidden="true" /> Trace connections</Button>
       <div className="interaction-map-density" role="group" aria-label="Map card density">
         <Button size="sm" variant={density === 'comfortable' ? 'secondary' : 'ghost'} aria-pressed={density === 'comfortable'} onClick={() => setDensity('comfortable')}>Comfortable</Button>
         <Button size="sm" variant={density === 'compact' ? 'secondary' : 'ghost'} aria-pressed={density === 'compact'} onClick={() => setDensity('compact')}>Compact</Button>
@@ -267,12 +291,13 @@ export function InteractionMap(props: Props) {
     <div className="interaction-map-network">
     <div className="interaction-map-canvas" data-density={density} data-focused={branch !== 'all'}>
       {branch === 'all' && <NetworkLines selected={selected?.branch} />}
-      <div className="interaction-map-root">
+      <div className="interaction-map-root" data-trace={traceMode && traceKeys.includes(hubKey)}>
         <Artwork name={skill.name} src={skill.icon} kind="skill" />
         <div>
           <span className="interaction-map-kicker">Skill hub</span>
           <h3>{skill.name}</h3>
           <span className="interaction-map-hub-count">{filtered.length} connections</span>
+          {traceMode && <Button variant={traceKeys.includes(hubKey) ? 'secondary' : 'outline'} size="sm" aria-pressed={traceKeys.includes(hubKey)} onClick={() => pickTrace(hubKey)}>{traceKeys.includes(hubKey) ? 'Endpoint ' + (traceKeys.indexOf(hubKey) + 1) : 'Select skill'}</Button>}
           <div className="interaction-map-root-tags">{(skill.tagLabels?.length ? skill.tagLabels : skill.tags ?? []).filter(tag => !/^grants[_ ]active[_ ]skill$/i.test(tag)).slice(0, 5).join(' · ')}</div>
         </div>
       </div>
@@ -286,10 +311,10 @@ export function InteractionMap(props: Props) {
             </header>
             <div className="interaction-map-nodes">
               {row.connections.slice(0, visibleLimit).map(connection => <button
-                className="interaction-map-node" data-tone={connectionTone(connection)} type="button" key={connection.id}
-                aria-pressed={selected?.id === connection.id} onKeyDown={event => keyboardNavigate(event, connection)} onClick={() => setRequestedId(connection.id)}>
+                className="interaction-map-node" data-tone={connectionTone(connection)} data-connection-id={connection.id} data-trace={traceMode && traceKeys.includes(traceConnectionKey(connection))} type="button" key={connection.id}
+                aria-pressed={selected?.id === connection.id} onKeyDown={event => keyboardNavigate(event, connection)} onClick={() => inspectConnection(connection)}>
                 <ConnectionArt connection={connection} sprites={sprites} />
-                <span className="interaction-map-node-copy"><strong>{connection.name}</strong><small className="interaction-map-status" data-tone={connectionTone(connection)}><i aria-hidden="true" />{connection.linked ? 'Saved · ' : ''}{connectionStatus(connection)}</small></span>
+                <span className="interaction-map-node-copy"><strong>{traceMode && traceKeys.includes(traceConnectionKey(connection)) && <span className="interaction-map-trace-number">{traceKeys.indexOf(traceConnectionKey(connection)) + 1} </span>}{connection.name}</strong><small className="interaction-map-status" data-tone={connectionTone(connection)}><i aria-hidden="true" />{connection.linked ? 'Saved · ' : ''}{connectionStatus(connection)}</small></span>
                 {research.board.pins.some(pin => pin.id === pinIdentity(skill.id, connection.branch, connection.target.id)) && <span className="interaction-map-pin-mark" aria-label="Pinned"><Check aria-hidden="true" /></span>}
               </button>)}
               {!row.connections.length && <p className="interaction-map-empty">No connections found.</p>}
@@ -319,6 +344,11 @@ export function InteractionMap(props: Props) {
       <p className="interaction-map-empty">Adjust the search or category to see available source relationships.</p>}
     </div>
     </div>
+    {traceMode && <DependencyTrace selection={traceSelection} skill={skill} visible={traceTargets}
+      activeSkills={props.activeSkills} knownTypes={props.skillTypes} version={props.version} research={research}
+      onClear={() => setTraceKeys([])}
+      renderVertex={vertex => vertex.skill ? <Artwork name={vertex.title} src={vertex.skill.icon} kind="skill" />
+        : vertex.connection ? <ConnectionArt connection={vertex.connection} sprites={sprites} /> : null} />}
     <p className="source-note">Connections describe source eligibility or matching modifier scope. Actual effects depend on skill parts, setup and conditions. Numeric impact requires a supported Character calculation.</p>
     </>}
   </Panel>;

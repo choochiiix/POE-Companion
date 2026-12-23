@@ -14,6 +14,7 @@ import { useTool } from '../tools';
 import { MappingLog } from './MappingLog';
 import { Compare } from './Compare';
 import { Shopping } from './Shopping';
+import { dismissNoteBasketHandoff, useNoteBasketHandoff } from './notes-basket';
 import { Cockpit } from './Cockpit';
 import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-model';
 import type { ComparePin } from './compare-model';
@@ -97,6 +98,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   const [visited, setVisited] = useState<string[]>(['Overview']);
   const [portfolioItem, setPortfolioItem] = useState<Item>();
   const [shoppingItem, setShoppingItem] = useState<Item>();
+  const [shoppingRequestId, setShoppingRequestId] = useState<string>();
+  const [shoppingRevision, setShoppingRevision] = useState(0);
+  const noteBasket = useNoteBasketHandoff();
   const compareStorageKey = 'poe-companion:market-compare:v1:' + encodeURIComponent(league);
   const [comparePins, setComparePins] = useState(() => readSave(compareStorageKey, validatePins));
   const [compareNotice, setCompareNotice] = useState('');
@@ -106,6 +110,15 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   useTool('portfolio', () => { select(undefined); show('Portfolio'); });
   useTool('marketCompare', () => { select(undefined); show('Compare'); });
   useTool('mapping', () => { select(undefined); show('Mapping log'); });
+  useEffect(() => {
+    if (!noteBasket || location.hash !== '#market' || noteBasket.league !== league) return;
+    dismissNoteBasketHandoff(noteBasket);
+    setShoppingItem(undefined);
+    setShoppingRequestId(noteBasket.basketId);
+    setShoppingRevision((value) => value + 1);
+    select(undefined);
+    show('Shopping');
+  }, [noteBasket, league]);
   const previous = useRef<{ element: HTMLElement; scroll: number; windowTop: number } | undefined>(
     undefined,
   );
@@ -319,6 +332,12 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
       {tab === 'Overview' && (
         <div hidden={!!selected}><Cockpit status={s} quote={quote} pins={comparePins} open={open} navigate={navigate} /></div>
       )}
+      {noteBasket && noteBasket.league !== league && (
+        <p className="market-info" role="status">
+          Shopping basket “{noteBasket.name}” is saved in {noteBasket.league}. Choose that league to open it.
+          {' '}<Button variant="ghost" size="xs" onClick={() => dismissNoteBasketHandoff(noteBasket)}>Dismiss</Button>
+        </p>
+      )}
       {tab === 'Mapping log' && !selected && <MappingLog league={league} quote={quote} />}
       {!league ? (
         <section className="market-start" hidden={tab === 'Mapping log'}>
@@ -338,7 +357,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             <Overview {...props} />
           </div>
           {visited.includes('Explorer') && (
-            <div hidden={!!selected || tab !== 'Explorer'}><Explorer {...props} active={tab === 'Explorer'} /></div>
+            <div hidden={!!selected || tab !== 'Explorer'}><Explorer {...props} active={tab === 'Explorer'} onShop={shop} /></div>
           )}
           <div hidden={!!selected || tab !== 'Converter'}>
             {currencies.length ? (
@@ -348,7 +367,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             )}
           </div>
           {tab === 'Shopping' && !selected && (
-            <Shopping league={league} quote={quote} fromDetail={shoppingItem} onConsumeDetail={() => setShoppingItem(undefined)} />
+            <Shopping key={shoppingRevision} league={league} quote={quote} fromDetail={shoppingItem}
+              requestedBasketId={shoppingRequestId} onConsumeBasket={() => setShoppingRequestId(undefined)}
+              onConsumeDetail={() => setShoppingItem(undefined)} />
           )}
           {tab === 'Compare' && !selected && (
             <Compare league={league} quote={quote} pins={comparePins} add={pinComparison}

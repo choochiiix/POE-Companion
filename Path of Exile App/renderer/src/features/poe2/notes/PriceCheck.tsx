@@ -6,6 +6,8 @@ import { Coins, RotateCcw, SearchIcon } from '@/components/ui/icons';
 import { fetchJson } from '@/adapters/api';
 import type { Sources } from '../canvas/types';
 import { format, read, unitName } from '../market/shared';
+import { createNoteBasket, openNoteBasket } from '../market/notes-basket';
+import type { NoteBasketEntry } from '../market/notes-basket-model';
 import type { Note } from './types';
 import { priceKey, priceLinks, priceSubtotal, resolvePriceIdentity, resolvePriceMatch, validQuantity } from './price-check-model';
 import type { CurrencyIdentity, PriceMatch } from './price-check-model';
@@ -40,6 +42,9 @@ export function PriceCheck({ note, data }: Props) {
   const [currencies, setCurrencies] = useState<CurrencyIdentity[]>([]);
   const [matches, setMatches] = useState(new Map<string, PriceMatch>());
   const [message, setMessage] = useState('');
+  const [basketName, setBasketName] = useState('');
+  const [basketError, setBasketError] = useState('');
+  const [created, setCreated] = useState<ReturnType<typeof createNoteBasket>>();
   const [loading, setLoading] = useState(false);
   const request = useRef<AbortController | undefined>(undefined);
   const chosen = links.filter((link) => selected.includes(priceKey(link)));
@@ -49,12 +54,35 @@ export function PriceCheck({ note, data }: Props) {
   const summaries = priceSubtotal(chosen.map((link) => ({
     quote, match: matches.get(priceKey(link)), quantity: validQuantity(quantities.get(priceKey(link)) ?? '1'),
   })));
+  const eligible = chosen.flatMap((link): NoteBasketEntry[] => {
+    const identity = resolvePriceIdentity(link, data.catalog?.uniques || [], currencies);
+    const item = matches.get(priceKey(link))?.item;
+    const quantity = validQuantity(quantities.get(priceKey(link)) ?? '1');
+    if (!identity || identity.ambiguous || !item || item.primary !== quote || quantity === null ||
+      (link.kind !== 'unique' && link.kind !== 'currency')) return [];
+    return [{ item, canonicalName: identity.name, quantity, source: { noteId: note.id, kind: link.kind, sourceId: link.sourceId } }];
+  });
+  const duplicates = new Set(eligible.map((entry) => JSON.stringify([entry.item.type, entry.item.id]))).size !== eligible.length;
+  const canCreate = !!league && !!quote && !!basketName.trim() && chosen.length > 0 && eligible.length === chosen.length && !duplicates;
 
   useEffect(() => {
     request.current?.abort();
     setLoading(false); setSelected([]); setQuantities(new Map()); setMatches(new Map()); setMessage('');
+    setBasketName(note.title.slice(0, 100).replace(/[\uD800-\uDBFF]$/, '') + ' · Shopping');
+    setBasketError(''); setCreated(undefined);
     return () => request.current?.abort();
   }, [note.id]);
+
+  function createBasket() {
+    if (!canCreate || loading) return;
+    try {
+      setBasketError('');
+      const next = createNoteBasket(league, quote, basketName, eligible);
+      setCreated(next);
+    } catch (failure) {
+      setBasketError(failure instanceof Error ? failure.message : 'Could not create the shopping basket.');
+    }
+  }
 
   function invalidate() {
     request.current?.abort();
@@ -178,6 +206,20 @@ export function PriceCheck({ note, data }: Props) {
           <strong>{row.quote ? format(row.total) + ' ' + unitName(row.quote) : '—'}</strong>
           <small>{row.priced}/{row.selected} references priced</small>
         </div>)}
+        {!!chosen.length && <section className="notes-price-basket">
+          <h4>New shopping basket</h4>
+          <label>Basket name<input maxLength={120} value={basketName} onChange={(event) => {
+            setBasketName(event.target.value); setBasketError('');
+          }}/></label>
+          <small>{eligible.length}/{chosen.length} selected refs have exact scoped prices.{duplicates && ' Duplicate Market identities must be selected only once.'}</small>
+          <small>{league ? league + ' · ' + unitName(quote) : 'Choose a cached league and currency.'} · Creates a separate basket.</small>
+          <Button size="sm" disabled={!canCreate || loading} onClick={createBasket}>Create fresh basket</Button>
+          {basketError && <p role="alert" className="notes-price-basket-error">{basketError}</p>}
+          {created && <div className="notes-price-created">
+            <strong>{created.name} created</strong><small>{created.league}{created.warning && ' · ' + created.warning}</small>
+            <Button size="sm" variant="outline" onClick={() => openNoteBasket(created)}>Open shopping basket</Button>
+          </div>}
+        </section>}
         {message && <p role="status">{message}</p>}
         <small className="notes-price-footnote">Exact name, source type and unique variant only. Cached prices are indicative and may be stale.</small>
       </div>

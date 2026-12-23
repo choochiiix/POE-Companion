@@ -8,6 +8,7 @@ import {ProposalPreview} from './ProposalPreview'
 import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
 
 import { Artwork } from './Artwork';
+import { CatalogEmblem } from './CatalogEmblem';
 import { EquipmentCard } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -409,7 +410,7 @@ export default function Items({ build, patch, active }: Props) {
             {pageItems.map(record => <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} data-rarity={record.rarity} key={record.id}>
               <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id} onClick={() => chooseItem(record)}>
                 <span className="poe2-item-card-art">
-                  <Artwork kind="item" name={record.name} src={record.icon}/>
+                  {record.icon ? <Artwork kind="item" name={record.name} src={record.icon}/> : <CatalogEmblem record={record}/> }
                   {scoutSave.candidates.some(candidate => candidate.id === record.id) && <span className="poe2-item-card-mark"><Star size={13} aria-hidden="true"/><span className="sr-only">Shortlisted</span></span>}
                 </span>
                 <span className="poe2-item-card-copy">

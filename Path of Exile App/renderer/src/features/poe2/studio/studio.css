@@ -77,6 +77,14 @@
 .studio-workflows small, .studio-list small, .studio-mix-choices small { display: block; font-size: var(--text-xs); color: var(--text-muted); margin-top: 3px; }
 .studio-overview { display: grid; grid-template-columns: minmax(0,2fr) minmax(285px,1fr); gap: 16px; }
 .studio-left, .studio-right { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.studio-overview + .studio-recent-notes { margin-top: 16px; }
+.studio-right .studio-spotlight-cards[data-count] { grid-template-columns: minmax(0,1fr); }
+.studio-right .studio-spotlight-card { grid-template-columns: 40px minmax(0,1fr); padding: 8px; gap: 10px; }
+.studio-right .studio-spotlight-card .poe2-artwork { --art-size: 40px; }
+.studio-right :is(.studio-spotlight-portrait,.studio-spotlight-symbol) { width: 40px; height: 40px; }
+.studio-right .studio-spotlight-copy > small { display: none; }
+.studio-right .studio-spotlight-copy > span:not(.studio-spotlight-destination) { font-size: var(--text-xs); color: var(--text-secondary); }
+.studio-right .studio-spotlight-copy strong { font-size: 1rem; }
 .studio-hero { min-height: 255px; align-items: center; padding: clamp(22px, 3cqw, 42px); }
 .studio-hero > .studio-portrait { width: min(81%, 635px); left: auto; right: -9%; top: 50%; aspect-ratio: 1; transform: translateY(-38%); }
 .studio-hero::after { background: linear-gradient(90deg, #0c1014 4%, #0c1014e6 31%, transparent 81%); }

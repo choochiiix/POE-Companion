@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Category, Item, Results } from '@legacy/market/model.ts';
+import { Button } from '@/components/ui/button';
 import { useMarket, Art, format, unitName } from './shared';
 import { Spark } from './Chart';
 import './lists.css';
@@ -15,6 +16,7 @@ type Props = {
   direction: string;
   onCategory?: (type: string) => void;
   active?: boolean;
+  onShop?: (item: Item) => void;
 };
 
 export function Explorer({
@@ -27,6 +29,7 @@ export function Explorer({
   direction,
   onCategory,
   active = true,
+  onShop,
 }: Props) {
   const [type, setType] = useState(
     direction && direction !== 'search' && direction !== 'active' && direction !== 'movers'
@@ -265,6 +268,7 @@ export function Explorer({
                 <th scope="col">7 day change</th>
                 <th scope="col">Trend</th>
                 <th scope="col">Activity</th>
+                {onShop && <th scope="col">Basket</th>}
               </tr>
             </thead>
             <tbody>
@@ -322,18 +326,24 @@ export function Explorer({
                       '—'
                     )}
                   </td>
+                  {onShop && <td>
+                    <Button type="button" size="xs" variant="outline"
+                      aria-label={'Add ' + item.name + ' to shopping basket'}
+                      onKeyDown={(event) => event.stopPropagation()}
+                      onClick={(event) => { event.stopPropagation(); onShop(item); }}>Add</Button>
+                  </td>}
                 </tr>
               ))}
               {!items.length && !loading && (
                 <tr>
-                  <td colSpan={5} className="market-table-empty">
+                  <td colSpan={onShop ? 6 : 5} className="market-table-empty">
                     No matching items are currently available for this category and filter set.
                   </td>
                 </tr>
               )}
               {loading && !items.length && (
                 <tr>
-                  <td colSpan={5} className="market-table-empty">
+                  <td colSpan={onShop ? 6 : 5} className="market-table-empty">
                     Loading market items…
                   </td>
                 </tr>

@@ -17,6 +17,7 @@ export function planRoute(
   classIndex: number,
   ascendancyId: string,
   goals: string[],
+  avoidNodes: ReadonlySet<string> = new Set(),
 ) {
   const next: TreeSnapshot = {
     ...snapshot,
@@ -38,6 +39,7 @@ export function planRoute(
       row.error = 'This goal requires a different class, ascendancy or manual unlock.';
       continue;
     }
+    if (avoidNodes.has(id)) { row.error = 'A goal is marked as avoided.'; continue; }
     if (shared.has(id)) continue;
     const starts = [...reachable(nodes, roots, shared)];
     const hasChoice = (node: IndexedTreeNode) => node.type === 'choiceOption' && node.multipleChoiceParent &&
@@ -45,7 +47,7 @@ export function planRoute(
         nodes.get(other)?.multipleChoiceParent === node.multipleChoiceParent);
     const route = shortestPath(nodes, starts, id, node =>
       allowedForBuild(node, classIndex, ascendancyId) && node.type !== 'masteryMarker' &&
-      !snapshot.nodeWeaponSets[node.id]?.length && !node.unlockConstraint && !hasChoice(node));
+      !snapshot.nodeWeaponSets[node.id]?.length && !node.unlockConstraint && !hasChoice(node) && !avoidNodes.has(node.id));
     if (!route) {
       row.error = 'No available shared path reaches this goal.';
       continue;

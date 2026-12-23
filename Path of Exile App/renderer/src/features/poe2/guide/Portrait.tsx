@@ -56,7 +56,7 @@ export function Portrait({ build, data }: GuideContext) {
         <p className="guide-portrait-kicker">{className ? ascendancy ? className + ' · Ascendancy' : 'Character class' : 'Character overview'}</p>
         <strong className="guide-portrait-class">{ascendancy || className || 'Class not selected'}</strong>
         <div className="guide-portrait-facts">
-          {level !== undefined && <span><b>{level}</b> Character level</span>}
+          {level !== undefined && <span>Level <b>{level}</b></span>}
           {className && ascendancy && <span>{className}</span>}
           {level === undefined && <span>Character level unavailable</span>}
           <span>Weapon set {weaponSet}</span>

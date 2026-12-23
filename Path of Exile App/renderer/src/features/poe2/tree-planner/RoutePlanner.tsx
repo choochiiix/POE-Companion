@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import type { IndexedTreeNode } from '../tree-model';
 import type { planRoute } from './route-plan';
@@ -14,9 +14,13 @@ interface Props {
   onFindShorterOrder: () => RouteOrderPreview;
   sharedMode: boolean;
   budgetUnknown: boolean;
+  alternatives?: ReactNode;
+  alternateSelected?: boolean;
+  alternatePlan?: ReturnType<typeof planRoute>;
 }
 
-export function RoutePlanner({ goals, nodes, plan, onReveal, onChange, onApply, onFindShorterOrder, sharedMode, budgetUnknown }: Props) {
+export function RoutePlanner({ goals, nodes, plan, onReveal, onChange, onApply, onFindShorterOrder, sharedMode, budgetUnknown, alternatives, alternateSelected, alternatePlan }: Props) {
+  const chosenPlan = alternateSelected ? alternatePlan : plan;
   const [orderPreview, setOrderPreview] = useState<{ plan: Props['plan']; result: RouteOrderPreview }>();
   const [orderHistory, setOrderHistory] = useState<string[][]>([]);
   const goalKey = [...goals].sort().join('|');
@@ -51,6 +55,7 @@ export function RoutePlanner({ goals, nodes, plan, onReveal, onChange, onApply, 
       {goals.length > 0 && <Button variant="ghost" onClick={() => onChange([])}>Clear goals</Button>}
     </header>
     {goals.length > 0 && <>
+      {alternateSelected && <p>Original route costs below. Alternate preview is selected.</p>}
       <div className="poe2-route-totals" aria-live="polite">
         <span>Passive points <strong data-over={plan.after.passive > plan.after.passiveBudget}>
           {plan.before.passive} → {plan.after.passive} / {plan.after.passiveBudget}</strong></span>
@@ -96,15 +101,17 @@ export function RoutePlanner({ goals, nodes, plan, onReveal, onChange, onApply, 
           </div>
         </li>)}
       </ol>
+      {alternatives}
       <footer>
         <div aria-live="polite">
           {!sharedMode ? <p>Switch to All sets to apply a shared route.</p>
             : budgetUnknown ? <p>Enter a manual or verified point budget before applying.</p>
-            : plan.errors.length ? <p>{plan.errors[0]}.</p>
-            : plan.rows.some(row => row.error) ? <p>Resolve or remove unavailable goals before applying.</p>
+            : !chosenPlan ? <p>The selected alternate route is unavailable.</p>
+            : chosenPlan.errors.length ? <p>{chosenPlan.errors[0]}.</p>
+            : chosenPlan.rows.some(row => row.error) ? <p>Resolve or remove unavailable goals before applying.</p>
             : <p>Shared route · New generic attributes default to Strength, and new variants use their first effect.</p>}
         </div>
-        <Button disabled={!sharedMode || !plan.canApply} onClick={onApply}>Apply route</Button>
+        <Button disabled={!sharedMode || !chosenPlan?.canApply} onClick={onApply}>{alternateSelected ? 'Apply alternate route' : 'Apply route'}</Button>
       </footer>
     </>}
   </section>;

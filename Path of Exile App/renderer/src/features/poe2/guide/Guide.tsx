@@ -63,7 +63,8 @@ export default function Guide({data}: {data:GuideData}) {
   return <div className="guide-studio" data-preview={focus}>
     <header className="guide-header">
       <BookOpenText size={21}/>
-      <div><strong>Build guide</strong><small>{visible.length} sections · {visible.includes('notes') ? selectedNotes.length : 0} notes · {poe2Patch}</small></div>
+      <div><strong>Build guide</strong><small>{visible.length} {visible.length === 1 ? 'section' : 'sections'} · {visible.includes('notes') ?
+        selectedNotes.length + (selectedNotes.length === 1 ? ' note' : ' notes') : 'No notes'} · {poe2Patch}</small></div>
       <Button size="sm" variant="ghost" aria-pressed={focus} onClick={() => preview(!focus)}>
         {focus ? <><PanelLeft size={15}/>Edit outline</> : <><Eye size={15}/>Preview</>}</Button>
       {!!sources && visible.length > 0 && <ExportGuide target={target} title={title}/>}
