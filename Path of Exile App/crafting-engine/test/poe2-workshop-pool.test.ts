@@ -24,6 +24,18 @@ function withRows(e: Engine, options: readonly string[]) {
     modifiers: options.map(id => rollModifier(e.byId.get(id)!, rng)) };
 }
 
+test('affix tiers count down from the highest level in each full base family', () => {
+  const e = engine('Rawhide Belt');
+  const { rows } = inspectPool(e, startWorkshop(e, 64, 42).item, 'transmutation', []);
+  const tier = (id: string) => rows.find(row => row.mod.id === id)?.tier;
+  assert.equal(tier('FireResist8'), 'T1');
+  assert.equal(tier('Strength5'), 'T5');
+  assert.equal(tier('BeltFlaskLifeRecoveryRate1'), 'T6');
+  assert.equal(tier('IncreasedLife1'), 'T10');
+  assert.equal(tier('IncreasedLife9'), 'T2');
+  assert.equal(tier('IncreasedLife10'), 'T1');
+});
+
 test('a preview uses the staged rarity, keeps the live action independent and explains held conflicts', () => {
   const e = engine('Rawhide Belt');
   const s = startWorkshop(e, 64, 42);

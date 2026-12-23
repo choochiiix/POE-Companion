@@ -198,7 +198,7 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
       <div className="ws-modifier-tabs" aria-label="Item details">
         <strong>Modifiers</strong>
       </div>
-      <div className="ws-modifier-head" aria-hidden="true"><span>Modifier</span><span>Range</span><span>Band</span><span>ilvl</span></div>
+      <div className="ws-modifier-head" aria-hidden="true"><span>Modifier</span><span>Range</span><span title="T1 is highest. Missing tiers are estimated by modifier level within the family.">Tier</span><span>ilvl</span></div>
       {implicits.length > 0 && <div className="ws-modifier-group ws-implicit"><strong>Implicit</strong></div>}
       {implicits.map((line, index) => {
         const stats = implicitDefinitions[index]?.stats ?? line.stats;
@@ -208,7 +208,7 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
           <div className="ws-modifier-effect">{line.text}</div>
           <div className="ws-modifier-range">{rangeText(stats)}
             {rollPosition(values, stats) != null && <i style={{ '--roll': `${rollPosition(values, stats)}%` } as CSSProperties}/>}</div>
-          <span>{mod ? tierLabel(engine, mod).replace(/^Band\s+/, '') : '—'}</span>
+          <span>{mod ? tierLabel(engine, mod) : '—'}</span>
           <span>{mod ? engine.requiredItemLevelById.get(mod.id) ?? '—' : '—'}</span>
         </div>;
       })}
@@ -227,7 +227,7 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
             </div>
             <div className="ws-modifier-range">{rangeText(mod.stats)}
               {rollPosition(values, mod.stats) != null && <i style={{ '--roll': `${rollPosition(values, mod.stats)}%` } as CSSProperties}/>}</div>
-            <span>{tierLabel(engine, mod).replace(/^Band\s+/, '')}</span>
+            <span>{tierLabel(engine, mod)}</span>
             <span>{engine.requiredItemLevelById.get(mod.id) ?? '—'}</span>
           </div>)}
           {used < total && <div className="ws-free-slots">{total - used} open {side}{total - used === 1 ? '' : 'es'}</div>}
@@ -238,7 +238,7 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
           {modifiers.filter(entry => !['prefix', 'suffix'].includes(entry.mod.affixType)).map(({ row, mod, values, text }) =>
             <div className="ws-modifier-row" key={row.instanceId ?? row.id}><div className="ws-modifier-effect"><strong>{text}</strong>
               {mod.name && <small>{mod.name}</small>}</div><div className="ws-modifier-range">{rangeText(mod.stats)}</div>
-              <span>{tierLabel(engine, mod).replace(/^Band\s+/, '')}</span>
+              <span>{tierLabel(engine, mod)}</span>
               <span>{engine.requiredItemLevelById.get(mod.id) ?? '—'}</span></div>)}</div>}
       <CraftEffects engine={engine} item={item}/>
       </>}

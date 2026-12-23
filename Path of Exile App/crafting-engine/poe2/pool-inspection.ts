@@ -34,7 +34,7 @@ function describe(engine: Engine, mod: ModRecord, source: string): Description {
   const levelLabel = source === 'Essence' && mod.id !== 'CriticalMultiplier4'
     ? 'Mod level ' + level + ' · forced' : source === 'Emotion' ? 'Jewel-specific' : 'iLvl ' + level;
   return { mod, source, level, levelLabel, family: modifierFamily(engine, mod),
-    tier: mod.tier && /^\d+$/.test(mod.tier) ? 'T' + mod.tier : 'Single band' };
+    tier: mod.tier && /^\d+$/.test(mod.tier) ? 'T' + mod.tier : '—' };
 }
 
 /** Cache only fixed base metadata. Availability and blockers are rebuilt from the staged item. */
@@ -53,18 +53,19 @@ function baseDescriptions(engine: Engine): ReadonlyMap<string, Description> {
     rows.set(mod.id, row);
   }
   for (const group of groups.values()) {
-    const levels = [...new Set(group.map(row => row.level))].sort((a, b) => a - b);
-    if (levels.length < 2) continue;
+    const levels = [...new Set(group.map(row => row.level))].sort((a, b) => b - a);
+    // Rank the full base pool before eligibility filters. A lower item level cannot promote a roll.
+    if (levels.length < 2 && group[0]?.source !== 'Natural') continue;
     const index = new Map(levels.map((level, i) => [level, i + 1]));
-    for (const row of group) if (row.tier === 'Single band')
-      rows.set(row.mod.id, { ...row, tier: 'Band ' + index.get(row.level) + '/' + levels.length });
+    for (const row of group) if (row.tier === '—')
+      rows.set(row.mod.id, { ...row, tier: 'T' + index.get(row.level) });
   }
   descriptions.set(engine, rows);
   return rows;
 }
 
 export function tierLabel(engine: Engine, mod: ModRecord): string {
-  return baseDescriptions(engine).get(mod.id)?.tier ?? 'Single band';
+  return baseDescriptions(engine).get(mod.id)?.tier ?? '—';
 }
 
 export function modifierLevelLabel(engine: Engine, mod: ModRecord): string {
