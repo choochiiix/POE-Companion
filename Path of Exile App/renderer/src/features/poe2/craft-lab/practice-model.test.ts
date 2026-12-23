@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createEngine, parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
+import { startWorkshop } from '../../../../../crafting-engine/poe2/session.ts';
+import { beginPractice, practiceTargets } from './practice-model.ts';
+
+const catalog = parseCatalog(JSON.parse(readFileSync('renderer/public/poe2/items/items.json','utf8')));
+const engine = createEngine(catalog,catalog.bases.find(base=>base.name==='Rawhide Belt')!);
+
+test('practice challenge spends actual material, compares goal, and retries and undoes exact RNG independently',()=>{
+ const source=startWorkshop(engine,85,999);
+ const before=source.checkpoint();
+ const run=beginPractice(engine,{goal:{rarity:'rare'},itemLevel:85,seed:42,budget:'materials',limit:2});
+ assert.equal(run.status(),'In progress');
+ assert.ok(run.apply('transmutation').ok);
+ assert.equal(run.used(),1);
+ assert.ok(run.apply('regal').ok);
+ assert.equal(run.status(),'Goal reached');
+ const item=run.session.item, spend=run.session.spentById;
+ assert.equal(run.used(),2);
+ assert.ok(!run.apply('exalted').ok);
+ assert.ok(run.undo());
+ assert.equal(run.used(),1);
+ assert.ok(run.apply('regal').ok);
+ assert.deepEqual(run.session.item,item);
+ assert.deepEqual(run.session.spentById,spend);
+ const retry=run.retry();
+ assert.ok(retry.apply('transmutation').ok && retry.apply('regal').ok);
+ assert.deepEqual(retry.session.item,item);
+ assert.equal(run.evidence().status,'Goal reached');
+ assert.equal(source.step,0);
+ assert.deepEqual(source.item,before.item);
+ assert.equal(source.checkpoint().rng.next(),before.rng.next());
+ assert.ok(practiceTargets(engine,85,'rare').length);
+ assert.throws(()=>beginPractice(engine,{goal:{rarity:'rare',modId:'unreal'},itemLevel:85,seed:42,budget:'steps',limit:2}),/outside the ordinary/);
+ const short=beginPractice(engine,{goal:{rarity:'rare'},itemLevel:85,seed:42,budget:'steps',limit:1});
+ assert.ok(short.apply('transmutation').ok);
+ assert.equal(short.status(),'Budget used');
+ assert.ok(!short.apply('regal').ok);
+});

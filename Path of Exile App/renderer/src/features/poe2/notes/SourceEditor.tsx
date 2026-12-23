@@ -85,7 +85,7 @@ export function SourceEditor({ note, data, notes, onChange, active }: Props) {
       <small>Markdown</small>
     </div>
     <textarea aria-label="Note source" ref={editor} spellCheck={false} maxLength={maxBody}
-      placeholder={'Type @ to link a gem, unique or note.\nUse # for tags and - [ ] for a task.'}
+      placeholder={'Type [[ to link a note or @ for a game reference.\nUse # for tags and - [ ] for a task.'}
       value={note.body} onChange={event => {
         onChange({ ...note, body: event.target.value });
         warn('');
@@ -111,7 +111,7 @@ export function SourceEditor({ note, data, notes, onChange, active }: Props) {
       }}/>
     {issue && <p role="alert">{issue}</p>}
     {active && trigger && createPortal(<div className="note-picker-anchor" style={trigger.pos}>
-      <Picker data={data} notes={notes} query={trigger.query} tagsOnly={trigger.tagsOnly}
+      <Picker data={data} notes={notes} query={trigger.query} tagsOnly={trigger.tagsOnly} notesOnly={note.body.slice(trigger.start,trigger.start+2) === '[['}
         onChoose={choose} onClose={() => popup(undefined)}/>
     </div>, document.body)}
   </div>;

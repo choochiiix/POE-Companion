@@ -1,0 +1,31 @@
+.practice-bench{border:1px solid var(--line,#33373b);background:var(--raised,#212529);border-radius:6px;min-width:0}
+.practice-bench>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px;list-style:none}
+.practice-bench>summary::-webkit-details-marker{display:none}
+.practice-bench>summary>div{display:grid;gap:3px;min-width:0;flex:1}
+.practice-bench>summary>svg:first-child{color:var(--accent,#80d8c1)}
+.practice-bench[open]>summary>svg:last-child{transform:rotate(180deg)}
+.pb-content,.pb-intro,.pb-goal,.pb-history,.pb-actions{display:grid;gap:8px;min-width:0}
+.pb-content{padding:0 12px 12px}
+.pb-intro,.pb-goal,.pb-item,.pb-evidence{background:var(--bg,#111314);border:1px solid var(--line,#33373b);border-radius:4px;padding:10px}
+.pb-intro span{font-size:12px;color:var(--text-secondary,#c3c8cb)}
+.pb-fields,.pb-workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.pb-fields label{display:grid;gap:4px;font-size:12px;min-width:0}
+.pb-fields>button{align-self:end}
+.pb-wide{grid-column:1/-1}
+.pb-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pb-score>div{padding:8px;border:1px solid var(--line,#33373b);border-radius:4px;display:grid;min-width:0;gap:4px;background:var(--bg,#111314)}
+.pb-score strong{font-size:18px;overflow-wrap:anywhere}
+.pb-score[data-status="Goal reached"]>div:first-child strong{color:var(--accent,#80d8c1)}
+.pb-score[data-status="Budget used"]>div:first-child strong{color:var(--rare,#e9ca91)}
+.pb-content progress{width:100%;height:6px;accent-color:var(--accent,#80d8c1)}
+.pb-actions>button{justify-content:flex-start;height:auto;padding:7px;min-height:45px;text-align:left;white-space:normal}
+.pb-actions>button>span{display:grid;gap:3px;min-width:0}
+.pb-actions strong,.pb-actions small{white-space:normal;overflow-wrap:anywhere;font-size:11px}
+.pb-actions>button:disabled{opacity:.58}
+.pb-actions h4{margin:0}
+.pb-controls{display:flex;flex-wrap:wrap;gap:6px}
+.pb-history{margin:9px 0}
+.pb-history>span{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:4px;font-size:11px}
+.pb-evidence summary{cursor:pointer}
+.pb-error{color:var(--danger,#f3a6a4);font-size:12px}
+@media(max-width:600px){.pb-workspace{grid-template-columns:minmax(0,1fr)}}

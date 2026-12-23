@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, CharacterIcon, Compass, Gem, ItemLibraryIcon, NotebookPen, Sparkles, Waypoints } from '@/components/ui/icons';
@@ -13,6 +13,7 @@ import { loadPoe2TreeAssets, type Poe2SpriteLookup } from '../tree-assets';
 import { canvasNode, resolveInline, useCurrencyReference, type InlineSource } from './inline-source';
 import type { NoteLink } from './types';
 import './inline-ref.css';
+import { readLiveNotebook, subscribeNotebook } from './bridge';
 
 type Props = { link: NoteLink; data: Sources; onSelect: (link: NoteLink) => void };
 let passiveSprites: Promise<Poe2SpriteLookup> | undefined;
@@ -56,8 +57,10 @@ function ReferenceArt({ link, source }: { link: NoteLink; source: InlineSource }
 function useReference(link: NoteLink, data: Sources) {
   const lab = useLab();
   const currency = useCurrencyReference(link.kind === 'currency', link.sourceId);
-  const source = resolveInline(link, data, link.kind === 'build' ? [...lab.entries, ...lab.checkpointEntries] : [], currency.row,
+  const target = useSyncExternalStore(subscribeNotebook, () => link.kind === 'note' ? readLiveNotebook().notes.find(note => note.id === link.sourceId) : undefined);
+  const local = resolveInline(link, data, link.kind === 'build' ? [...lab.entries, ...lab.checkpointEntries] : [], currency.row,
     currency.status === 'loading' || currency.status === 'idle');
+  const source: InlineSource = link.kind === 'note' ? target ? { title: target.title || 'Untitled note', category: 'Notebook page', detail: target.body.replace(/\s+/g, ' ').trim().slice(0, 220) || 'Empty note' } : { ...local, detail: 'The target note is unavailable. Select to repair this link.', unavailable: true } : local;
   return { source, currency };
 }
 
@@ -105,7 +108,7 @@ export function InlineRef({ link, data, onSelect }: Props) {
       data-above={position.above} style={{ left: position.left, top: position.top }}>
       <div className="notes-inline-tooltip-heading"><ReferenceArt link={link} source={source}/><div><small>{source.category}</small><strong>{source.title || label}</strong></div></div>
       <p>{source.detail || 'Local source reference'}</p>
-      <small className="notes-inline-tooltip-hint">{source.unavailable ? 'Source missing · reference retained' : 'Select to inspect reference'}</small>
+      <small className="notes-inline-tooltip-hint">{source.unavailable ? 'Source missing · reference retained' : link.kind === 'note' ? 'Select to open note' : 'Select to inspect reference'}</small>
     </div>, document.body)}
   </>;
 }

@@ -49,3 +49,5 @@
 .debrief-notice { color: var(--accent); font-size: var(--text-xs); margin: 0; }
 @media (max-width: 690px) { .debrief-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 430px) { .debrief-scorecards { grid-template-columns: minmax(0, 1fr); } }
+.debrief-death-selection { border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 7px; display: grid; gap: 5px; }
+.debrief-death-selection > label { display: grid; min-width: 0; gap: 4px; }

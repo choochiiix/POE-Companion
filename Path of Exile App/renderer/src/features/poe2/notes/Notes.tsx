@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { Check, CloseIcon, Copy, Eye, FileText, ListTodo, Network, NotebookPen, PanelLeft,
-  PanelRight, Pencil, Plus, Star, SquareSplitHorizontal, Target, Trash2, Undo2 } from '@/components/ui/icons';
+  ArrowLeft, ArrowRight, PanelRight, Pencil, Plus, Star, SquareSplitHorizontal, Target, Trash2, Undo2 } from '@/components/ui/icons';
 import type { Props } from '../platform';
 import { useLab } from '../intelligence/lab';
 import { loadPoe2ReferenceData } from '../theory-data';
@@ -69,6 +69,7 @@ export default function Notes({ active }: Props) {
   const [view, switchView] = useState<View>('read');
   const [selected, inspect] = useState<NoteLink>();
   const [inbox, receive] = useState<ReturnType<typeof takeNoteRef>>();
+  const [trail, setTrail] = useState<{ back: string[]; forward: string[] }>({ back: [], forward: [] });
   const [removed, undo] = useState<Note>();
   const [deleting, confirm] = useState('');
   const [error, warn] = useState('');
@@ -105,13 +106,28 @@ export default function Notes({ active }: Props) {
     warn('');
     return true;
   }
-  function open(id: string, next: View = 'read') {
-    if (!notes.some(value => value.id === id)) { warn('This note is unavailable.'); return; }
-    if (id !== activeId && !persist({ notes,activeId:id })) return;
+  function open(id: string, next: View = 'read', record = true) {
+    const live = readLiveNotebook();
+    if (!live.notes.some(value => value.id === id)) { warn('This note is unavailable.'); return false; }
+    if (id !== live.activeId) {
+      if (!persist({ notes:live.notes,activeId:id })) return false;
+      if (record && live.activeId) setTrail(old => ({ back: [...old.back,live.activeId].slice(-80), forward: [] }));
+    }
     choose(next); inspect(undefined);
+    return true;
+  }
+  const available = (ids: string[]) => ids.filter(id => id !== activeId && notes.some(row => row.id === id));
+  function navigate(direction: 'back'|'forward') {
+    const history = available(trail[direction]);
+    const id = history.pop();
+    if (!id || !open(id,'read',false)) return;
+    const opposite = direction === 'back' ? 'forward' : 'back';
+    setTrail(old => ({ ...old, [direction]: history, [opposite]: [...old[opposite],activeId].slice(-80) }));
   }
   function add(incoming: Notebook, next: View = 'read') {
-    if (!persist({notes:[...incoming.notes,...notes],activeId:incoming.activeId})) return false;
+    const live = readLiveNotebook();
+    if (!persist({notes:[...incoming.notes,...live.notes],activeId:incoming.activeId})) return false;
+    if (live.activeId && live.activeId !== incoming.activeId) setTrail(old => ({ back: [...old.back,live.activeId].slice(-80), forward: [] }));
     choose(next); search(''); inspect(undefined);
     return true;
   }
@@ -125,8 +141,9 @@ export default function Notes({ active }: Props) {
     try {
       const row = validateNote({ ...changed, updated: Math.max(Date.now(),changed.created) });
       if (row.id === example.id && isSample) { add({notes:[row],activeId:row.id},current); return; }
-      if (!notes.some(value => value.id === row.id)) throw Error('The note is no longer available.');
-      editLiveNotebook({ activeId, notes:notes.map(value => value.id === row.id ? row : value) });
+      const live = readLiveNotebook();
+      if (!live.notes.some(value => value.id === row.id)) throw Error('The note is no longer available.');
+      editLiveNotebook({ activeId:live.activeId, notes:live.notes.map(value => value.id === row.id ? row : value) });
       warn('');
     } catch (error) { warn(String(error)); }
   }
@@ -168,6 +185,10 @@ export default function Notes({ active }: Props) {
       <Button variant="ghost" size="icon-sm" title="Show notes list" aria-label="Show notes list" aria-pressed={library}
         onClick={() => compact ? setDrawer(library ? undefined : 'shelf') : showShelf(!shelf)}><PanelLeft size={16}/></Button>
       <h1><NotebookPen size={20}/>Notes</h1>
+      <div className="journal-navigation" role="group" aria-label="Note history">
+        <Button variant="ghost" size="icon-sm" title="Previous note" aria-label="Previous note" disabled={!available(trail.back).length} onClick={() => navigate('back')}><ArrowLeft size={16}/></Button>
+        <Button variant="ghost" size="icon-sm" title="Next note" aria-label="Next note" disabled={!available(trail.forward).length} onClick={() => navigate('forward')}><ArrowRight size={16}/></Button>
+      </div>
       {(!library || compact) && <Button size="icon-sm" variant="outline" aria-label="New note" title="New note" onClick={() => create()}><Plus size={16}/></Button>}
       <nav aria-label="Journal views">
         {views.map(([id,Icon,label]) => <button key={id} aria-label={label} title={label}
@@ -230,12 +251,12 @@ export default function Notes({ active }: Props) {
             </>}
           </div>
           <footer className="journal-foot"><span>{note.body.trim() ? note.body.trim().split(/\s+/).length : 0} words</span>
-            <span>{note.links.length} references</span><span>@ Link &nbsp; # Tag</span>
+            <span>{note.links.length} references</span><span>[[ Note &nbsp; @ Reference &nbsp; # Tag</span>
             <span>Quick capture &nbsp; Ctrl Shift J</span></footer>
         </> : <button className="journal-blank" onClick={() => create()}><FileText size={32}/>Create a new note</button>}
       </div>
       {details && note && <References key={note.id} data={data} note={note} notes={notes} selected={selected}
-        onOpen={id => open(id)} onSelect={select} onTag={tag} onAppend={link => append(link)}/>}
+        onOpen={id => open(id)} onSelect={select} onTag={tag} onAppend={link => append(link)} onChange={edit}/>}
     </div>
   </section>;
 }

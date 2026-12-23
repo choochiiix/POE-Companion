@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Clock3, Coins, ListChecks, ScanSearch, Swords, Timer, Zap, Pin, CloseIcon, Milestone, BookMarked } from '@/components/ui/icons';
 import { Debrief } from './Debrief';
+import { DeathLog } from './DeathLog';
 import { XPTracker } from './XPTracker';
 import { ChartNoAxesCombined } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
@@ -83,6 +84,7 @@ export default function Play({active}: Props) {
       {current !== id && <button title={side === id ? 'Unpin' : 'Pin alongside'} aria-label={(side === id ? 'Unpin ' : 'Pin ') + title}
         onClick={() => pin(side === id ? undefined : id)}>{side === id ? <CloseIcon size={14}/> : <Pin size={12}/>}</button>}
     </div>)}</nav>
+    <DeathLog/>
     <div className="play-decks" data-dual={!!side}>
       {desks.map(([id]) => <Pane key={id} id={id} pinned={id === side} visible={id === current || id === side}/>)}
     </div>

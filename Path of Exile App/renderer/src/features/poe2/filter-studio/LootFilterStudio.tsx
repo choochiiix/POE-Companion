@@ -12,6 +12,7 @@ import {
 } from './model';
 import { DropPlayground } from './DropPlayground';
 import { FilterImportDialog } from './FilterImportDialog';
+import { LootRehearsal, type RehearsalSource } from './LootRehearsal';
 import { diagnoseRules } from './playground-model';
 import './loot-filter.css';
 
@@ -151,8 +152,8 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
     }
   }
 
-  function switchParked() {
-    const target = parked.find(draft => draft.id === parkedChoice);
+  function switchParked(targetId = parkedChoice) {
+    const target = parked.find(draft => draft.id === targetId);
     if (!target) return;
     const remaining = parked.filter(draft => draft.id !== target.id);
     if (dirty) remaining.push(currentDraft());
@@ -267,12 +268,35 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
     }
   }
 
+  const rehearsalSources = useMemo<RehearsalSource[]>(() => [
+    { key: 'draft', label: 'Draft · ' + name, rules },
+    ...stored.sets.map(set => ({ key: 'saved:' + set.id, label: 'Saved · ' + set.name, rules: set.rules })),
+    ...parked.map(draft => ({ key: 'parked:' + draft.id, label: 'Parked · ' + draft.name, rules: draft.rules })),
+  ], [name, rules, stored.sets, parked]);
+
+  function editRehearsal(source: RehearsalSource, rule: LootRule) {
+    if (source.key.startsWith('saved:')) {
+      if (dirty && parked.length >= maxParkedDrafts) return false;
+      if (dirty) {
+        const previous = currentDraft();
+        setParked(drafts => [...drafts, previous]);
+        setParkedChoice(previous.id);
+      }
+      openSaved(source.key.slice(6));
+    } else if (source.key.startsWith('parked:')) {
+      switchParked(source.key.slice(7));
+    }
+    setSelectedId(rule.id);
+    setTimeout(() => document.querySelector('.loot-edit-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0);
+    return true;
+  }
   const blockCount = rules.filter(rule => rule.enabled).reduce((count, rule) => count + rule.bases.length, 0);
 
   return <div id="poe2LootFilterStudio" className="loot-filter-studio">
     <header className="page-heading loot-heading">
       <div><h1>Loot Filter Studio</h1><p>Exact base-name highlights, ordered by the first matching rule.</p></div>
       <div className="loot-filter-header-actions">
+        <LootRehearsal bases={bases} sources={rehearsalSources} initialLevel={sampleLevel} onEdit={editRehearsal}/>
         <FilterImportDialog bases={bases} available={available} ready={!!catalog} current={rules} level={sampleLevel} onOpenDraft={openImportedDraft}/>
         <Button disabled={!compiled.text || !!compiled.error} onClick={() => downloadText(exportFilename(name), compiled.text + '\n')}>Download .filter snippet</Button>
       </div>
@@ -296,7 +320,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
         <option value="">Choose previous draft</option>
         {parked.map(draft => <option key={draft.id} value={draft.id}>{draft.name}</option>)}
       </SpringSelect></label>
-      <Button variant="outline" size="sm" disabled={!parkedChoice} onClick={switchParked}>Return to draft</Button>
+      <Button variant="outline" size="sm" disabled={!parkedChoice} onClick={() => switchParked()}>Return to draft</Button>
       <small>Unsaved drafts retained for this session when importing or switching.</small>
     </section>}
     {(stored.warning || message) && <p className="loot-notice" role="status">{[stored.warning, message].filter(Boolean).join(' · ')}</p>}

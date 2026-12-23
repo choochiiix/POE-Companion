@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
+import { SpringSelect } from '@/components/ui/spring-select';
 import { Copy, ArrowDownToLine, BookMarked, RotateCcw } from '@/components/ui/icons';
 import { readSave } from '@/adapters/storage';
 import { useLab } from '../intelligence/lab';
@@ -11,14 +12,16 @@ import { formatClock, formatDelta } from './run-clock-model';
 import { readLiveSessionDesk } from './SessionBoard';
 import { validateLoot } from './loot-tally-model';
 import { debriefReport, debriefStats, type DebriefSections } from './debrief-model';
+import { readDeathSnapshot, subscribeDeaths } from './death-log-store';
+import { deathPatterns } from './death-log-model';
 import './debrief-style.css';
 
 const lootKey = 'poe-companion:play-loot-tally:v1';
 const sectionLabels: Record<keyof DebriefSections, string> = {
   clock: 'Run clock & split comparison', tasks: 'Build checklist', taskDetails: 'Task details',
-  notes: 'Current desk notes', loot: 'Selected loot tally',
+  notes: 'Current desk notes', loot: 'Selected loot tally', deaths: 'Selected death observations',
 };
-const defaults: DebriefSections = { clock: true, tasks: true, taskDetails: false, notes: false, loot: true };
+const defaults: DebriefSections = { clock: true, tasks: true, taskDetails: false, notes: false, loot: true, deaths: false };
 const cleanTitle = (text: string) => text.replace(/[\x00-\x1f\x7f-\x9f]/g, ' ').trim();
 
 export function Debrief() {
@@ -28,6 +31,9 @@ export function Debrief() {
   const [tick, setTick] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [sections, setSections] = useState(defaults);
+  const { store: deathStore, warning: deathWarning } = useSyncExternalStore(subscribeDeaths, readDeathSnapshot);
+  const [deathSessionId, setDeathSessionId] = useState(deathStore.selectedId);
+  const deathSession = deathStore.sessions.find(session => session.id === deathSessionId);
   const [markdown, setMarkdown] = useState(true);
   const [preview, setPreview] = useState(false);
   const [notice, setNotice] = useState('');
@@ -44,10 +50,10 @@ export function Debrief() {
   const loot = save.sessions.find(session => session.id === save.selectedId);
   const elapsed = clockElapsed(clock.run);
   const stats = debriefStats(clock, desk, loot);
-  const inputs = { buildName, clock, elapsed, desk, loot, generated: Date.now() };
+  const inputs = { buildName, clock, elapsed, desk, loot, deathSession, generated: Date.now() };
   const report = debriefReport(inputs, sections, markdown);
   const noteReport = debriefReport(inputs, sections, true);
-  const any = sections.clock || sections.tasks || sections.notes || sections.loot;
+  const any = sections.clock || sections.tasks || sections.notes || sections.loot || sections.deaths;
   async function copy() {
     try { await navigator.clipboard.writeText(report); setNotice('Report copied.'); }
     catch { setPreview(true); setNotice('Clipboard access unavailable. Select the report text to copy.'); }
@@ -91,7 +97,7 @@ export function Debrief() {
         <span>{loot?.name ?? 'No active loot session'}</span>
         <span>{loot?.league || 'Unscoped'} · raw counts</span></article>
     </div>
-    <p className="debrief-context">Timing, build checklist and selected loot tally are independent records. No task or loot attribution to this timed run is implied.</p>
+    <p className="debrief-context">Timing, build checklist, selected loot tally and observations are independent records. No task or loot attribution to this timed run or causal diagnosis is implied.</p>
     {(clockWarning || deskWarning) && <p className="debrief-warning" role="status">{[clockWarning, deskWarning].filter(Boolean).join(' ')}</p>}
     <div className="debrief-grid">
       <section className="debrief-panel debrief-clock">
@@ -130,6 +136,17 @@ export function Debrief() {
               onChange={event => setSections(previous => ({ ...previous, [key]: event.target.checked }))}/>{sectionLabels[key]}
           </label>)}
         </fieldset>
+        {sections.deaths && <div className="debrief-death-selection">
+          <label>Death observation session<SpringSelect value={deathSessionId} onChange={event => setDeathSessionId(event.target.value)}>
+            <option value="">No session selected</option>{deathStore.sessions.map(session => <option key={session.id} value={session.id}>
+              {session.name} · {session.buildName}{session.archivedAt ? ' (archived)' : ''}
+            </option>)}
+          </SpringSelect></label>
+          {deathSession && <details><summary>{deathSession.entries.length} manual observations · {deathSession.buildName}</summary>
+            <ul>{deathPatterns([deathSession]).map(row => <li key={row.mechanic}>{row.mechanic} · {row.count}</li>)}</ul>
+            <p className="debrief-context">The full selected session observations are included in the report. These are suspected causes recorded by the player.</p></details>}
+          {deathWarning && <p role="status" className="debrief-warning">{deathWarning}</p>}
+        </div>}
         <div className="debrief-format" aria-label="Report format">
           <button type="button" aria-pressed={markdown} onClick={() => setMarkdown(true)}>Markdown</button>
           <button type="button" aria-pressed={!markdown} onClick={() => setMarkdown(false)}>Plain text</button>

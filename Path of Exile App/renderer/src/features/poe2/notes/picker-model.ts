@@ -90,6 +90,7 @@ export function indexedNotebook(notes: Note[]) {
       const snippet = note.body.split('\n').find(line => line.trim())?.slice(0, 170) || 'Open linked note';
       indexed = { tags: noteTags, row: makeRow({ kind: 'note', sourceId: note.id, title: note.title || 'Untitled note' },
         snippet, noteTags.map(tag => '#' + tag), undefined, note.starred ? 0 : 1) };
+      indexed.row.index += ' ' + normalize(note.body);
       notebookCache.set(note, indexed);
     }
     rows.push(indexed.row);

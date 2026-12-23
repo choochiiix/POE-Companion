@@ -1,0 +1,20 @@
+.gear-locker-dialog.dialog-content { width:min(920px,calc(100vw - 24px)); }
+.gear-locker-dialog small { display:block;color:var(--text-secondary);font-size:11px;line-height:1.35; }
+.gear-locker-save,.gear-locker-summary { display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid var(--divider);border-radius:var(--control-radius);background:var(--raised); }
+.gear-locker-save > div,.gear-locker-summary > div { flex:1 1 190px; }
+.gear-locker-save input { flex:1 1 160px; }
+.gear-locker-rows { border:1px solid var(--divider);border-radius:var(--control-radius);overflow:auto;max-height:330px; }
+.gear-locker-grid { display:grid;grid-template-columns:minmax(100px,1fr) minmax(120px,2fr) minmax(120px,2fr);align-items:center;gap:10px;padding:6px 9px;border-bottom:1px solid var(--divider); }
+.gear-locker-grid:last-child { border:none; }
+.gear-locker-grid[data-selected=true] { background:var(--selected); }
+.gear-locker-grid label { display:flex;align-items:center;gap:6px;font-size:12px; }
+.gear-locker-grid input[type=checkbox] { accent-color:var(--accent); }
+.gear-locker-labels { position:sticky;top:0;z-index:1;background:var(--raised);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary); }
+.gear-locker-comparison { border:1px solid var(--divider);border-radius:var(--control-radius);padding:8px; }
+.gear-locker-comparison summary { cursor:pointer;font-weight:600; }
+.gear-locker-validation { display:grid;gap:4px; }
+.gear-locker-validation > div { display:grid;gap:2px;padding:7px;border-left:2px solid var(--divider);background:var(--raised); }
+.gear-locker-validation > div[data-verified=true] { border-color:var(--success); }
+.gear-locker-validation > div[data-verified=false] { border-color:var(--warning); }
+.gear-locker-actions { display:flex;justify-content:flex-end;gap:6px; }
+@media(max-width:600px){.gear-locker-grid{grid-template-columns:minmax(85px,1fr) minmax(90px,1fr) minmax(90px,1fr);gap:4px;padding:5px}.gear-locker-grid .equipment-summary{min-width:0}.gear-locker-grid .poe2-artwork{width:30px;height:30px}}

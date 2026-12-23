@@ -357,9 +357,9 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
           data-ink-anchor={part.text ? undefined : ''}>{part.text || '\u200b'}</span>)}
       </span>
     </div>
-    {picker && !composing && <div className="notes-ink-picker" data-above={pickerAnchor.above} style={{left:pickerAnchor.left,top:pickerAnchor.top}}><Picker data={data} notes={notes} query={picker.query} tagsOnly={picker.tagsOnly}
+    {picker && !composing && <div className="notes-ink-picker" data-above={pickerAnchor.above} style={{left:pickerAnchor.left,top:pickerAnchor.top}}><Picker data={data} notes={notes} query={picker.query} tagsOnly={picker.tagsOnly} notesOnly={contentRef.current.body.slice(picker.start,picker.start+2) === '[['}
       onChoose={choose} onClose={closePicker}/></div>}
-    <footer className="notes-ink-footer"><small id={hintId}>Markdown stays in the note source. Write @ or [[ to link a reference, # for a tag.</small>
+    <footer className="notes-ink-footer"><small id={hintId}>Markdown stays in the note source. Write [[ to link a note, @ for a game reference, # for a tag.</small>
       <small>{content.body.length.toLocaleString()} characters</small></footer>
     {message && <p className="notes-ink-message" role="status">{message}</p>}
   </section>;

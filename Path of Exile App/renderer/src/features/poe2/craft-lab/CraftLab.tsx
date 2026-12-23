@@ -6,6 +6,7 @@ import type { Engine, Item } from '../../../../../crafting-engine/poe2/engine.ts
 import { orbName, previewWorkshop } from '../../../../../crafting-engine/poe2/workshop.ts';
 import { CraftArt } from '../CurrencyPicker';
 import { SampleBrowser } from './SampleBrowser';
+import { PracticeBench } from './PracticeBench';
 import { ScoutPlanPanel } from './ScoutPlanPanel';
 import { scoutMatches, type ScoutExperiment } from './scout-experiment';
 import type { Library, LibraryEntry, SessionState } from '../workshop-model';
@@ -120,6 +121,7 @@ export function CraftLab({ current, selected, library, onCopy, pendingScout, acc
   }
 
   return <section className="craft-lab" aria-label="Crafting simulation lab">
+    <PracticeBench current={current} library={library}/>
     <div className="cl-source">
       <div><small>Starting snapshot</small><strong>{sourceLabel}</strong>
         <span>{item.base.name} · {item.rarity} · item level {item.itemLevel}</span></div>

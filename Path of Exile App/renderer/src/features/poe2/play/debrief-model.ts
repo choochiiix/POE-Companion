@@ -1,12 +1,13 @@
 import { clockRows, formatClock, formatDelta, personalBest, type ClockStore } from './run-clock-model.ts';
 import type { SessionDesk } from './session-board-model.ts';
 import type { LootSession } from './loot-tally-model.ts';
+import { deathPatterns, type DeathSession } from './death-log-model.ts';
 
 export type DebriefSections = {
-  clock: boolean; tasks: boolean; taskDetails: boolean; notes: boolean; loot: boolean;
+  clock: boolean; tasks: boolean; taskDetails: boolean; notes: boolean; loot: boolean; deaths?: boolean;
 };
 type Inputs = {
-  buildName: string; clock: ClockStore; elapsed: number; desk?: SessionDesk; loot?: LootSession; generated: number;
+  buildName: string; clock: ClockStore; elapsed: number; desk?: SessionDesk; loot?: LootSession; deathSession?: DeathSession; generated: number;
 };
 export function debriefStats(clock: ClockStore, desk?: SessionDesk, loot?: LootSession) {
   const rows = clockRows(clock.run);
@@ -27,7 +28,7 @@ export function debriefReport(input: Inputs, sections: DebriefSections, markdown
   const header = (label: string) => (markdown ? '## ' : '') + label;
   const lines = [(markdown ? '# ' : '') + 'Play Mode debrief', '', 'Active build: ' + safe(buildName),
     'Snapshot: ' + new Date(input.generated).toLocaleString(), '',
-    'Clock, active build checklist and selected loot tally are independent records. They are shown together for review; this report does not attribute tasks or loot to the timed run.', ''];
+    'Clock, active build checklist, selected loot tally and death observations are independent records. They are shown together for review; this report does not attribute tasks or loot to the timed run or determine a cause of death.', ''];
   if (sections.clock) {
     lines.push(header('Run clock'), '', 'Status: ' + clock.run.status + ' · Elapsed: ' + formatClock(elapsed),
       'Recorded splits: ' + stats.completed.length + '/' + stats.rows.length,
@@ -73,6 +74,23 @@ export function debriefReport(input: Inputs, sections: DebriefSections, markdown
         lines.push(markdown ? '| ' + safe(row.name) + ' | ' + row.gained + ' | ' + row.spent + ' | ' + net + ' |' :
           safe(row.name) + ': +' + row.gained + ' / −' + row.spent + ' · Net ' + net);
       });
+    }
+  }
+  if (sections.deaths) {
+    const session = input.deathSession;
+    lines.push('', header('Selected death observation session'), '');
+    if (!session) lines.push('No observation session selected.');
+    else {
+      lines.push('Session: ' + safe(session.name) + ' · Recorded build: ' + safe(session.buildName) +
+        (session.archivedAt ? ' · Archived' : '') + ' · ' + session.entries.length + ' observations',
+      'Suspected mechanics are user-entered labels, not verified causes or simulations.', '');
+      deathPatterns([session]).forEach(row => lines.push('- ' + safe(row.mechanic) + ': ' + row.count + ' observations'));
+      if (!session.entries.length) lines.push('No individual observations recorded.');
+      for (const entry of [...session.entries].sort((a,b)=>a.timestamp-b.timestamp)) {
+        lines.push('- ' + new Date(entry.timestamp).toLocaleString() + ' · Level ' + (entry.level ?? 'unspecified') +
+          ' · ' + safe(entry.area || 'Area unspecified') + ' · ' + (entry.mechanics.map(safe).join(', ') || 'No suspected mechanic stated'));
+        if (entry.note) lines.push('  ' + safe(entry.note));
+      }
     }
   }
   return lines.join('\n').trimEnd() + '\n';

@@ -1,0 +1,76 @@
+.loot-rehearsal-dialog {
+  width: min(1200px, calc(100vw - 38px)) !important;
+  max-width: none !important;
+  max-height: calc(100dvh - 44px);
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+}
+.loot-rehearsal-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.loot-rehearsal-controls > label {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.loot-rehearsal-controls > label:not(.loot-rehearsal-boundary) { width: 145px; }
+.loot-rehearsal-controls .loot-rehearsal-boundary { display: flex; align-items: center; gap: 5px; padding: 0 8px 8px; }
+.loot-rehearsal-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.loot-rehearsal-summary > button { display: grid; gap: 3px; text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
+.loot-rehearsal-summary > button[aria-pressed=true] { border-color: var(--accent); background: var(--selected); }
+.loot-rehearsal-summary strong { font-size: 19px; color: var(--text-primary); }
+.loot-rehearsal-summary small { color: var(--text-secondary); font-size: 11px; }
+.loot-rehearsal-scenes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.loot-rehearsal-scenes > section { min-width: 0; display: grid; gap: 6px; }
+.loot-rehearsal-scenes > section > header { display: grid; grid-template-columns: 26px minmax(0,1fr) auto; align-items: center; gap: 8px; }
+.loot-rehearsal-scenes > section > header > span { display: grid; place-content: center; border: 1px solid var(--line); background: var(--panel); color: var(--accent); width: 26px; height: 26px; border-radius: 3px; font-weight: 700; }
+.loot-rehearsal-scenes > section > header > small { font-size: 11px; color: var(--text-secondary); }
+.loot-rehearsal-ground {
+  min-height: 200px;
+  max-height: 390px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr));
+  align-content: start;
+  align-items: start;
+  gap: 13px 6px;
+  padding: 16px 10px;
+  border: 1px solid #565144;
+  border-radius: 5px;
+  color: #e4dfce;
+  background:
+    radial-gradient(ellipse at 30% 25%, #69745925, transparent 50%),
+    radial-gradient(ellipse at 83% 80%, #94683624, transparent 55%),
+    repeating-linear-gradient(149deg, transparent 0 41px, #84877412 42px, transparent 43px 84px),
+    repeating-linear-gradient(29deg, transparent 0 38px, #10141137 39px, transparent 40px 78px),
+    linear-gradient(160deg, #292c25 0%, #181d19 48%, #101411 100%);
+}
+.loot-rehearsal-label { display: flex; gap: 4px; align-items:center; min-height: 52px; padding: 4px; color: #d2d0c1; background: #11130fef; border: 1px dashed #6a6d63; border-radius: 2px; font-size: 11px; cursor: pointer; text-align: left; }
+.loot-rehearsal-label[data-matched=true] { background: #10120ff2; color: #f5edda; border: 2px solid var(--match-color); box-shadow: 0 0 9px color-mix(in srgb,var(--match-color) 26%,transparent); }
+.loot-rehearsal-label[aria-pressed=true] { outline: 2px solid #f4e6cf; outline-offset: 2px; }
+.loot-rehearsal-label > span:nth-child(2) { display: grid; gap: 4px; min-width: 0; }
+.loot-rehearsal-label strong { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; font-weight: 650; }
+.loot-rehearsal-label small { color: #c2c6b7; font-size: 10px; line-height: 1.2; }
+.loot-rehearsal-label .poe2-artwork { --art-size: 30px; flex-shrink: 0; background: transparent; border: 0; }
+.loot-rehearsal-inspector { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.loot-rehearsal-inspector > header { display: flex; gap: 10px; align-items: center; }
+.loot-rehearsal-inspector > header > div { display: grid; gap: 3px; }
+.loot-rehearsal-inspector > header .poe2-artwork { --art-size: 40px; }
+.loot-rehearsal-inspector > header small { color: var(--text-secondary); font-size: 11px; }
+.loot-rehearsal-inspector > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.loot-rehearsal-inspector article { border-top: 1px solid var(--line); padding-top: 8px; min-width: 0; }
+.loot-rehearsal-inspector h4 { margin: 0 0 7px; font-size: 12px; color: var(--text-secondary); }
+.loot-rehearsal-inspector p { margin: 5px 0; font-size: 12px; }
+.loot-rehearsal-trace { margin-top: 5px; overflow: auto; max-height: 140px; }
+.loot-rehearsal-trace > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 5px; align-items: center; border-top: 1px solid var(--line); font-size: 11px; }
+.loot-rehearsal-trace small, .loot-rehearsal-dialog footer { color: var(--text-secondary); }
+.loot-rehearsal-empty { padding: 24px; border: 1px dashed var(--line); color: var(--text-secondary); text-align: center; }
+@media(max-width:720px) {
+  .loot-rehearsal-scenes, .loot-rehearsal-inspector > div { grid-template-columns: 1fr; }
+  .loot-rehearsal-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

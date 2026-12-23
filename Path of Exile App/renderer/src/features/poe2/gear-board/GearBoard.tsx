@@ -11,6 +11,7 @@ import { calculatePoe2 } from '../../../../../calculation-engine/poe2/index.ts';
 import type { Build } from '../platform';
 import { gearBoardRows } from './model';
 import { GearSwap } from './GearSwap';
+import { GearLocker } from './GearLocker';
 import './gear-board.css';
 
 type Props = { build: Build; onPick: (slot: Poe2EquipmentSlot) => void };
@@ -120,6 +121,7 @@ export function GearBoard({ build, onPick }: Props) {
           {board.rows.map(row => <span key={row.key} data-filled={Boolean(row.item)}/>)}
         </div>
       </div>
+      <GearLocker build={build} catalog={catalog} catalogReady={catalogReady}/>
       <span className="gear-board-set"><Sword size={15} aria-hidden="true"/> Active weapon set {board.set}</span>
     </header>
     {error && <p className="gear-board-warning" role="status">Artwork source could not load. <Button variant="outline" size="sm" onClick={retry}>Retry</Button></p>}

@@ -14,6 +14,8 @@ import { GemSetup } from './GemSetup';
 import { Journal } from './Journal';
 import { PassiveAtlas } from './PassiveAtlas';
 import { LevelPath } from './LevelPath';
+import { ItineraryEditor } from './Itinerary';
+import { readItinerary, subscribeItinerary } from './itinerary-store';
 import { Combat } from './Combat';
 import { Loadout } from './Loadout';
 import { ExportGuide } from './ExportGuide';
@@ -28,6 +30,7 @@ const toggle = (list: string[], key: string) => list.includes(key) ? list.filter
 export default function Guide({data}: {data:GuideData}) {
   const lab = useLab();
   const outline = useOutline(lab.id);
+  const itinerary = useSyncExternalStore(subscribeItinerary, () => readItinerary(lab.id));
   const target = useRef<HTMLElement>(null);
   const { notes } = useSyncExternalStore(subscribeNotebook,readLiveNotebook);
   const [focus, preview] = useState(false);
@@ -35,12 +38,12 @@ export default function Guide({data}: {data:GuideData}) {
   const [query, search] = useState('');
   const [stageIds, stages] = useState<string[]>([]);
   const [sources, setSources] = useState<Sources>();
-  const [panel, setPanel] = useState<'outline'|'notes'|'stages'>('outline');
+  const [panel, setPanel] = useState<'outline'|'notes'|'stages'|'itinerary'>('outline');
   const buildName = lab.entries.find(row => row.id === lab.id)?.name || 'My build';
   const title = outline.title.trim() || buildName;
   const selectedNotes = useMemo(() => noteIds.flatMap(id => notes.filter(note => note.id === id)), [notes,noteIds]);
   const visible = outline.order.filter(key => !outline.hidden.includes(key) && (key !== 'notes' || selectedNotes.length));
-  const options = useMemo(() => [...lab.milestones.map(({id,level,name,build}) => ({id,level,name,build})),
+  const options = useMemo(() => [...lab.milestones.map(({id,level,name,build,notes}) => ({id,level,name,build,notes})),
     ...lab.checkpoints.flatMap(row => typeof row.build.level === 'number' ?
       [{id:row.id,level:row.build.level,name:row.name,build:row.build}] : [])].sort((a,b) => a.level - b.level), [lab.checkpoints,lab.milestones]);
   const chosenStages = useMemo(() => options.filter(row => stageIds.includes(row.id)),[stageIds,options]);
@@ -50,7 +53,7 @@ export default function Guide({data}: {data:GuideData}) {
     return () => { live = false; };
   }, []);
   const context: GuideContext = { build:lab.build,name:buildName,data,sources:sources ?? {issues:[]},encounter:lab.encounter,
-    notes:selectedNotes,stages:chosenStages };
+    notes:selectedNotes,stages:chosenStages,itinerary:itinerary.save.steps };
   function unhide(key: Section) {
     if (outline.hidden.includes(key)) outline.change({hidden:outline.hidden.filter(value => value !== key)});
   }
@@ -73,9 +76,11 @@ export default function Guide({data}: {data:GuideData}) {
       <nav aria-label="Guide content">
         <button aria-pressed={panel === 'outline'} onClick={() => setPanel('outline')}><FileText size={14}/>Outline</button>
         <button aria-pressed={panel === 'stages'} onClick={() => setPanel('stages')}><RouteIcon size={14}/>Stages</button>
+        <button aria-pressed={panel === 'itinerary'} onClick={() => setPanel('itinerary')}><RouteIcon size={14}/>Itinerary</button>
         <button aria-pressed={panel === 'notes'} onClick={() => setPanel('notes')}><NotebookPen size={14}/>Notes</button>
       </nav>
-      {panel === 'outline' ? <Outline editor={outline}/> : panel === 'notes' ?
+      {panel === 'outline' ? <Outline editor={outline}/> : panel === 'itinerary' ?
+        <ItineraryEditor key={lab.id} context={context} stages={options} buildId={lab.id} save={itinerary.save} warning={itinerary.warning} onInclude={()=>unhide('progression')}/> : panel === 'notes' ?
         <section className="guide-options">
           <h3>Research notes · {selectedNotes.length}</h3>
           <p>Choose the notes to include, in reading order. Their full text appears in the guide. Selections clear when you leave this editor.</p>
@@ -101,6 +106,7 @@ export default function Guide({data}: {data:GuideData}) {
         </section>}
       {panel === 'outline' && <div className="guide-includes">
         <button onClick={() => setPanel('stages')}><RouteIcon size={14}/>Choose stages <span>{chosenStages.length}</span></button>
+        <button onClick={() => setPanel('itinerary')}><RouteIcon size={14}/>Edit itinerary <span>{itinerary.save.steps.length}</span></button>
         <button onClick={() => setPanel('notes')}><NotebookPen size={14}/>Choose notes <span>{selectedNotes.length}</span></button>
       </div>}
     </aside>}

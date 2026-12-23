@@ -57,7 +57,7 @@ export function importCopies(incoming: Notebook, existing: Note[], makeId: () =>
   if (existing.length + checked.notes.length > maxNotes) throw Error('Import would exceed the ' + maxNotes + '-note notebook limit.');
   const ids = new Set([
     ...existing.map((note) => note.id), ...checked.notes.map((note) => note.id),
-    ...checked.notes.flatMap((note) => note.links.filter((link) => link.kind === 'note').map((link) => link.sourceId)),
+    ...[...existing, ...checked.notes].flatMap((note) => note.links.filter((link) => link.kind === 'note').map((link) => link.sourceId)),
   ]);
   const remap = new Map<string, string>();
   for (const note of checked.notes) {

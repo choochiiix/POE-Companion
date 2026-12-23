@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {addItineraryStep,editItineraryStep,emptyItinerary,itineraryCandidates,itineraryGroups,parseItinerary} from './itinerary-model.ts';
+import type {GuideContext} from './types.ts';
+const context={build:{level:15,className:'Warrior',equipment:{},weaponSets:{},poe2Skills:[]},name:'Guide',data:{skills:{gems:[]},items:{bases:[],uniques:[]},characters:{classes:[]}},sources:{issues:[]},encounter:{penalty:0,enemy:0},notes:[],stages:[]} as unknown as GuideContext;
+test('itinerary includes only explicitly chosen exact sources and orders edited manual steps by level',()=>{
+ const available=itineraryCandidates(context,[{id:'one',name:'Act goal',level:30,notes:'Check gear'},{id:'two',name:'Later',level:50}]);
+ assert.deepEqual(available.candidates.map(row=>row.level),[30,50]);
+ const chosen=available.candidates[0];
+ let store=addItineraryStep(emptyItinerary(),{...chosen,id:'step-1'});
+ assert.equal(store.steps.length,1);
+ assert.throws(()=>addItineraryStep(store,{...chosen,id:'duplicate'}));
+ store=addItineraryStep(store,{id:'step-2',kind:'gear',level:10,title:'<script>literal text</script>',instruction:'Swap gear.'});
+ assert.deepEqual(itineraryGroups(store.steps).map(row=>row.level),[10,30]);
+ store=editItineraryStep(store,'step-1',{kind:'milestone',level:5,title:'New plan',instruction:'Verify.'});
+ assert.equal(store.steps[0].sourceLevel,30);
+ assert.deepEqual(itineraryGroups(store.steps).map(row=>row.level),[5,10]);
+ assert.deepEqual(parseItinerary(JSON.stringify(store)),store);
+ assert.throws(()=>editItineraryStep(store,'step-1',{kind:'gem',level:101,title:'Invalid',instruction:''}));
+});

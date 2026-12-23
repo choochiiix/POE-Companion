@@ -172,6 +172,22 @@ export function referenceSpans(note: Note): { start: number; end: number; link: 
   }
   return result.sort((a, b) => a.start - b.start);
 }
+export function unresolvedAliases(note: Note): string[] {
+  const stored = new Set(note.links.map(link => link.alias));
+  return [...noteTokens(note.body).aliases].filter(alias => !stored.has(alias));
+}
+
+/** A deliberate repair retains all occurrences of the token and unrelated references. */
+export function bindNoteAlias(note: Note, alias: string, target: Note): Note {
+  if (!noteTokens(note.body).aliases.has(alias)) throw Error('The original reference is no longer present.');
+  const existing = note.links.find(link => link.alias === alias);
+  if (existing && existing.kind !== 'note') throw Error('This alias already identifies another source.');
+  if (!existing && note.links.length >= maxLinks) throw Error('This note has reached its reference limit.');
+  if (alias.length > maxAlias || !alias.trim() || /[\[\]\r\n`]/.test(alias)) throw Error('The reference alias is invalid.');
+  const link: NoteLink = { kind: 'note', sourceId: target.id, title: target.title || 'Untitled note', alias };
+  return { ...note, links: existing ? note.links.map(row => row === existing ? link : row) : [...note.links,link] };
+}
+
 export function tagsOf(note: Note): string[] {
   return [...noteTokens(note.body).tags];
 }

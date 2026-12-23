@@ -17,6 +17,7 @@ interface Props {
   onChoose: (link: LinkChoice) => void;
   onClose: () => void;
   tagsOnly: boolean;
+  notesOnly?: boolean;
 }
 
 let passiveArtwork: Promise<Poe2SpriteLookup> | undefined;
@@ -38,7 +39,7 @@ function PickerArtwork({ row, sprites }: { row: PickerRow; sprites?: Poe2SpriteL
   return <span className="poe2-note-picker-symbol" aria-hidden="true">{row.kind === 'tag' ? '#' : <Icon size={18}/>}</span>;
 }
 
-export function Picker({ data, notes, query, onChoose, onClose, tagsOnly }: Props) {
+export function Picker({ data, notes, query, onChoose, onClose, tagsOnly, notesOnly = false }: Props) {
   const lab = useLab();
   const listId = useId();
   const [filter, setFilter] = useState<PickerFilter>('all');
@@ -48,27 +49,27 @@ export function Picker({ data, notes, query, onChoose, onClose, tagsOnly }: Prop
   const [sprites, setSprites] = useState<Poe2SpriteLookup>();
   const list = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLElement | null>(null);
-  const sourceRows = useMemo(() => tagsOnly ? [] : indexedSources(data), [data, tagsOnly]);
+  const sourceRows = useMemo(() => tagsOnly || notesOnly ? [] : indexedSources(data), [data, tagsOnly, notesOnly]);
   const noteRows = useMemo(() => indexedNotebook(notes), [notes]);
-  const buildRows = useMemo(() => tagsOnly ? [] : indexedBuilds([...lab.entries, ...lab.checkpointEntries]),
-    [tagsOnly, lab.entries, lab.checkpointEntries]);
-  const currencyRows = useMemo(() => tagsOnly ? [] : indexedCurrencies(currencies), [tagsOnly, currencies]);
+  const buildRows = useMemo(() => tagsOnly || notesOnly ? [] : indexedBuilds([...lab.entries, ...lab.checkpointEntries]),
+    [tagsOnly, notesOnly, lab.entries, lab.checkpointEntries]);
+  const currencyRows = useMemo(() => tagsOnly || notesOnly ? [] : indexedCurrencies(currencies), [tagsOnly, notesOnly, currencies]);
   const allRows = useMemo(() => [...noteRows, ...buildRows, ...sourceRows, ...currencyRows],
     [noteRows, buildRows, sourceRows, currencyRows]);
-  const found = useMemo(() => findPickerRows(allRows, query, filter, tagsOnly), [allRows, query, filter, tagsOnly]);
+  const found = useMemo(() => findPickerRows(allRows, query, notesOnly ? 'notes' : filter, tagsOnly), [allRows, query, filter, tagsOnly, notesOnly]);
   const rows = found.rows;
   const current = Math.min(active, Math.max(0, rows.length - 1));
   const selection = rows[current];
   const needsPassiveArt = rows.some(row => row.kind === 'passive' && row.passiveIcon);
 
   useEffect(() => {
-    if (tagsOnly) return;
+    if (tagsOnly || notesOnly) return;
     let live = true;
     fetchJson<{ currencies: CurrencyRecord[] }>('/poe2/currency/catalog.json').then(value => {
       if (live) { setCurrencies(Array.isArray(value.currencies) ? value.currencies : []); setCurrencyIssue(false); }
     }).catch(() => { if (live) setCurrencyIssue(true); });
     return () => { live = false; };
-  }, [tagsOnly]);
+  }, [tagsOnly, notesOnly]);
   useEffect(() => {
     if (!needsPassiveArt || sprites) return;
     let live = true;
@@ -116,16 +117,16 @@ export function Picker({ data, notes, query, onChoose, onClose, tagsOnly }: Prop
     return () => document.removeEventListener('keydown', keys, true);
   }, []);
 
-  return <section className="poe2-note-picker" aria-label={tagsOnly ? 'Tag suggestions' : 'Reference suggestions'}>
+  return <section className="poe2-note-picker" aria-label={tagsOnly ? 'Tag suggestions' : notesOnly ? 'Note suggestions' : 'Reference suggestions'}>
     <header className="poe2-note-picker-heading">
       <div>
-        <strong>{tagsOnly ? 'Personal tags' : 'Link a reference'}</strong>
-        <span>{query.trim() ? 'Matching ' + query.trim() : tagsOnly ? 'Type a tag or choose one below' : 'Search local PoE2 sources or notes'}</span>
+        <strong>{tagsOnly ? 'Personal tags' : notesOnly ? 'Link a note' : 'Link a reference'}</strong>
+        <span>{query.trim() ? 'Matching ' + query.trim() : tagsOnly ? 'Type a tag or choose one below' : notesOnly ? 'Search note title, text or ID' : 'Search local PoE2 sources or notes'}</span>
       </div>
       <button type="button" className="poe2-note-picker-close" tabIndex={-1} aria-label="Close suggestions"
         onMouseDown={event => event.preventDefault()} onClick={onClose}><CloseIcon size={16}/></button>
     </header>
-    {!tagsOnly && <div className="poe2-note-picker-filters" role="group" aria-label="Reference categories">
+    {!tagsOnly && !notesOnly && <div className="poe2-note-picker-filters" role="group" aria-label="Reference categories">
       {filters.map(category => <button type="button" key={category.id} tabIndex={-1}
         aria-pressed={filter === category.id} onMouseDown={event => event.preventDefault()}
         onClick={() => setFilter(category.id)}>{category.title}</button>)}
@@ -146,7 +147,7 @@ export function Picker({ data, notes, query, onChoose, onClose, tagsOnly }: Prop
         </span>
         <span className="poe2-note-picker-enter" aria-hidden="true">{index === current ? '↵' : ''}</span>
       </button>)}
-      {!rows.length && <p className="poe2-note-picker-empty">{tagsOnly ? 'No matching tags. Use letters, numbers, dashes or underscores.' : 'No matching local references.'}</p>}
+      {!rows.length && <p className="poe2-note-picker-empty">{tagsOnly ? 'No matching tags. Use letters, numbers, dashes or underscores.' : notesOnly ? 'No matching notebook pages.' : 'No matching local references.'}</p>}
       {!tagsOnly && currencyIssue && filter === 'currency' && <p className="poe2-note-picker-empty">The local currency catalog is unavailable.</p>}
     </div>
     <footer className="poe2-note-picker-footer">

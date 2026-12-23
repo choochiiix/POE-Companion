@@ -6,7 +6,7 @@ import { summarizeMilestoneTransitions } from '../intelligence/milestone-transit
 import { weaponSetsFor } from '../weaponSets.ts';
 import type { GuideContext } from './types.ts';
 
-export type PathRow = { title:string; detail:string; icon?:string|null; kind?:'skill'|'support'|'item'; warning?:boolean };
+export type PathRow = { title:string; detail:string; icon?:string|null; kind?:'skill'|'support'|'item'; warning?:boolean; sourceKey?:string };
 export type PathStage = { number:number; name:string; level:number; captured:number|null; identity:string; gear:PathRow[]; gems:PathRow[]; passives:PathRow[]; notes:string[]; first:boolean };
 export type RequirementGroup = { level:number|null; rows:PathRow[] };
 const text = (value:unknown,fallback='Unknown') => typeof value==='string'&&value.trim()?value:fallback;
@@ -100,7 +100,7 @@ export function guideLevelRequirements(context:GuideContext):{groups:Requirement
         const title=gem?index.gemName(requirement.itemId):`${slot?.label??requirement.slot} · ${index.itemName(item)}`;
         const attributes=Object.entries(requirement.requiredAttributes??{}).flatMap(([name,amount])=>typeof amount==='number'&&amount>0?[`${amount} ${name}`]:[]);
         const details=[requirement.weaponSet?`Set ${requirement.weaponSet}`:'Shared equipment',gem?requirement.kind==='support-gem'?'Support gem':'Active gem':'Equipment',...attributes,...(!requirement.requirementsKnown?['Other requirements unresolved']:[])].join(' · ');
-        const row:PathRow={title,detail:details,icon:gem?gemRecord?.icon:index.itemArt(item),kind:gem?requirement.kind==='support-gem'?'support':'skill':'item',warning:minimum===null||!requirement.requirementsKnown};
+        const row:PathRow={title,detail:details,sourceKey:key,icon:gem?gemRecord?.icon:index.itemArt(item),kind:gem?requirement.kind==='support-gem'?'support':'skill':'item',warning:minimum===null||!requirement.requirementsKnown};
         groups.set(minimum,[...(groups.get(minimum)??[]),row]);
       }
     }catch{notes.push(`Requirement calculation unavailable for weapon set ${set}.`);}
