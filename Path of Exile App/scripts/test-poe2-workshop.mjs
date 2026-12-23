@@ -503,9 +503,9 @@ try {
   const sourceLabel = await sourceTab.getAttribute('aria-label');
   const sourceItem = await item.innerText();
   const errorsBeforeCopy = diagnostics.filter(message => /Seed must be an integer/.test(message)).length;
-  if (await btn('New session').isVisible()) await btn('New session').click();
+  if (await btn('New item').isVisible()) await btn('New item').click();
   await panel.getByLabel('Craft seed').fill('-1');
-  if (await btn('Hide session settings').isVisible()) await btn('Hide session settings').click();
+  if (await btn('Hide settings').isVisible()) await btn('Hide settings').click();
   await open(/^History · \d+/);
   await expectText(page.getByRole('dialog'), /Mirrored output/);
   await btn('Open output copy').click();
@@ -530,10 +530,10 @@ try {
   passed('PoE1 crafting navigation and PoE2 session retention');
 
   await resize(390);
-  await btn('New session').click();
-  await btn('Create session').focus();
+  await btn('New item').click();
+  await btn('Create item').focus();
   await page.keyboard.press('Enter');
-  await btn('New session').waitFor();
+  await btn('New item').waitFor();
   assert.ok(await focused(panel.locator('.poe2-craft-tabs button[aria-pressed=true]')));
   passed('Keyboard focus follows the new session when mobile settings close');
   await resize(1440);

@@ -132,13 +132,36 @@ try {
   await page.locator('.poe2-tree-canvas').waitFor();
   assert.ok((await build()).tree.allocatedNodeIds.includes('3936'));
   await nav('Crafting');
-  await button('Create session').waitFor();
+  await button('Create item').waitFor();
   assert.equal(await page.locator('.poe2-craft-tabs button').count(), 1);
   await page.locator('.poe2-craft-tabs button').filter({ hasText: 'Rawhide Belt' }).waitFor();
   assert.equal(await page.locator('.ws-spending h4').innerText(), 'Spent · 0');
   await button('History · 0').waitFor();
   assert.deepEqual(errors,[]);
   console.log('PASS tree allocation, refund, undo, reload and session clearing');
+  const tabs = page.locator('.poe2-craft-tabs button');
+  const savedBuild = await build();
+  await ws.start();
+  await ws.apply('Orb of Transmutation');
+  await button('Clear item').click();
+  await button('Cancel').click();
+  await button('History · 1').waitFor();
+  assert.equal(await tabs.count(), 2);
+  const clear = async () => {
+    await button('Clear item').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Clear item' }).click();
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  };
+  await clear();
+  assert.equal(await tabs.count(), 1);
+  assert.match(await tabs.innerText(), /Rawhide Belt.*Rare/i);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await clear();
+  assert.equal(await tabs.count(), 1);
+  assert.match(await tabs.innerText(), /Rawhide Belt.*Normal/i);
+  await button('History · 0').waitFor();
+  assert.deepEqual(await build(), savedBuild);
+  console.log('PASS cancel, clear one tab, reset the last item on mobile and preserve the build');
 } finally {
   await browser?.close();
   server.close();
