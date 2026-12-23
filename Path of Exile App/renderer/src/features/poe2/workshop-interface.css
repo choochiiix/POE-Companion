@@ -300,7 +300,9 @@
   color: var(--ws-text);
   font-size: 1rem;
 }
-.ws-modifier-row:is(:hover, [open]) { background: var(--ws-raised); border-radius: 4px; }
+.ws-modifier-row { border-radius: var(--control-radius, 4px); }
+.ws-modifier-row + .ws-modifier-row { margin-top: 3px; }
+.ws-modifier-row:is(:hover, [open]) { background: var(--ws-raised); }
 .ws-modifier-row summary svg { flex: none; color: var(--ws-muted); }
 .ws-modifier-effect { flex: 1; overflow-wrap: anywhere; }
 .ws-modifier-row summary b {
