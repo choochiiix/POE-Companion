@@ -1,0 +1,1 @@
+import{h as o}from"./index-D6qY5rUG.js";const e=[["path",{d:"m15 18-6-6 6-6",key:"1wnfg3"}]],c=o("chevron-left",e);const t=[["path",{d:"m9 18 6-6-6-6",key:"mthhwq"}]],h=o("chevron-right",t);export{c as C,h as a};
