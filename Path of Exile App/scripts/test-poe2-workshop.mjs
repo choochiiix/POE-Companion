@@ -108,9 +108,27 @@ try {
   const groups = picker.getByRole('navigation', { name: 'Craft categories' }).getByRole('button');
   const categoryCount = await groups.count();
   assert.ok(categoryCount >= 12);
+  async function checkFourTiers(name) {
+    const family = picker.getByRole('group', { name, exact: true });
+    assert.deepEqual(await family.locator('.poe2-orb-art small').allTextContents(), ['I', 'II', 'III', 'IV']);
+    for (const [index, prefix] of ['Lesser ', '', 'Greater ', 'Perfect '].entries()) {
+      const variant = family.getByRole('button').nth(index);
+      await variant.focus();
+      await page.keyboard.press('Enter');
+      await inspector.getByRole('heading', { name: prefix + name, exact: true }).waitFor();
+      assert.equal(await variant.getAttribute('aria-pressed'), 'true');
+    }
+    await select('Craft tier', 'Perfect');
+    assert.deepEqual(await family.locator('.poe2-orb-art small').allTextContents(), ['IV']);
+    await select('Craft tier', 'All');
+    await family.scrollIntoViewIfNeeded();
+    await screenshot(name.replaceAll(' ', '-'));
+    passed(name + ' tier selection and stable badges under filtering');
+  }
   for (const group of await groups.all()) {
     await group.click();
     assert.ok(await picker.locator('.ws-choice').count(), await group.getAttribute('aria-label'));
+    if (await group.getAttribute('aria-label') === 'Augments') await checkFourTiers('Vision Rune');
     if (await group.getAttribute('aria-label') === 'Orbs') {
       const exalt = picker.getByRole('group', { name: 'Exalted Orb', exact: true });
       assert.deepEqual(await exalt.locator('.poe2-orb-art small').allTextContents(), ['I', 'II', 'III']);
