@@ -94,7 +94,7 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
     const seen = new Set<string>();
     const families = new Set<string>();
     for (const row of library.rows) {
-      if (!['Orbs', 'Augments'].includes(row.group) || !tierNumber(row)) continue;
+      if (!['Orbs', 'Augments', 'Essences'].includes(row.group) || !tierNumber(row)) continue;
       const key = familyKey(row);
       if (seen.has(key)) families.add(key);
       seen.add(key);

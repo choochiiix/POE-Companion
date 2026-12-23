@@ -129,6 +129,10 @@ try {
     await group.click();
     assert.ok(await picker.locator('.ws-choice').count(), await group.getAttribute('aria-label'));
     if (await group.getAttribute('aria-label') === 'Augments') await checkFourTiers('Vision Rune');
+    if (await group.getAttribute('aria-label') === 'Essences') {
+      await checkFourTiers('Essence of Insulation');
+      assert.equal(await picker.getByRole('button', { name: /^Essence of the Abyss ·/ }).count(), 1);
+    }
     if (await group.getAttribute('aria-label') === 'Orbs') {
       const exalt = picker.getByRole('group', { name: 'Exalted Orb', exact: true });
       assert.deepEqual(await exalt.locator('.poe2-orb-art small').allTextContents(), ['I', 'II', 'III']);
