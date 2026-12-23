@@ -187,6 +187,7 @@ export function drawPoe2Tree(
     ctx.stroke(path);
     ctx.restore();
   }
+  let hoverRadius: number | undefined;
   for (const node of visibleNodes) {
     const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
     const size = treeNodeSize(node, unit);
@@ -233,14 +234,22 @@ export function drawPoe2Tree(
       if (icon && !node.isJewelSocket) { ctx.strokeStyle = allocated.has(node.id) ? accent : rare; ctx.lineWidth = 1; ctx.stroke(); }
       else { ctx.fillStyle = allocated.has(node.id) ? accent : rare; ctx.fill(); }
     }
-    if (selected !== node.id && highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = rare; ctx.lineWidth = 2; ctx.stroke(); }
-    if (selected === node.id) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 6, 0, Math.PI * 2); ctx.strokeStyle = text; ctx.lineWidth = 2; ctx.stroke(); }
+    // Ascendancy frames have transparent padding outside their gold rim.
+    const rimRadius = frame && frameKey.startsWith('AscendancyFrame') ? size * .4 + 2.5 : undefined;
+    if (hovered === node.id) hoverRadius = rimRadius;
+    if (selected === node.id || highlighted.has(node.id)) {
+      const radius = rimRadius ?? size / 2 + (selected === node.id ? 6 : 4);
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = selected === node.id ? text : rare;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
   }
   const target = hovered && hovered !== selected && visibleIds.has(hovered) && nodeMap.get(hovered);
   if (target) {
     ctx.beginPath();
     ctx.arc(target.x * unit + camera.x, target.y * unit + camera.y,
-      treeNodeSize(target, unit) / 2 + 3, 0, Math.PI * 2);
+      hoverRadius ?? treeNodeSize(target, unit) / 2 + 3, 0, Math.PI * 2);
     ctx.strokeStyle = accent;
     ctx.lineWidth = 2;
     ctx.stroke();
