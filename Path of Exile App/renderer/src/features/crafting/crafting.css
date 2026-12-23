@@ -77,11 +77,11 @@
 .craft-current-item .is-springing { overflow: clip; }
 
 .craft-mod {
-  margin-top: 4px;
+  margin-top: 8px;
   border-top: 1px solid var(--divider, var(--line));
   padding-top: 8px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font: 400 14px/1.45 var(--font-sans, system-ui, sans-serif);
 }
 
 .craft-mod strong { color: var(--text); }

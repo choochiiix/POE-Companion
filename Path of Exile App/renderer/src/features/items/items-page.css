@@ -1,3 +1,14 @@
+.unique-card .unique-card-body .item-mod {
+  font: 400 14px/1.45 var(--font-sans, system-ui, sans-serif);
+  margin: 0;
+  text-wrap: pretty;
+}
+.unique-card .mod-detail-row + .mod-detail-row {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--reference-mod) 14%, transparent);
+}
+
 .poe1-items {
   min-width: 0;
   color: var(--text);

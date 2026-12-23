@@ -57,8 +57,23 @@ try {
   await page.keyboard.press('Enter');
   await btn('Library').click();
   const search=page.getByPlaceholder('Search the item catalog…');
-  await search.fill('Quill Rain');
   const library = page.locator('.poe2-item-details .item-tooltip');
+  await search.fill('Astramentis');
+  await library.getByRole('heading', {name: 'Astramentis'}).waitFor();
+  assert.equal(await library.getByRole('group', {name: 'Implicit', exact: true}).locator('.item-effect').count(), 1);
+  const effects = library.getByRole('group', {name: 'Explicit', exact: true}).locator('.item-effect');
+  assert.equal(await effects.count(), 2);
+  for (const width of [1215, 390]) {
+    await page.setViewportSize({width, height: 748});
+    await library.screenshot({path:'.validation/carbon-ink/astramentis-' + width + '.png'});
+    assert.ok(await effects.nth(1).evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.fontVariantCaps === 'normal' && parseFloat(style.marginTop) >= 4 &&
+        el.scrollWidth <= el.clientWidth + 1;
+    }));
+  }
+  await page.setViewportSize({width:1440, height:947});
+  await search.fill('Quill Rain');
   await library.getByRole('heading',{name:'Quill Rain'}).waitFor();
   assert.match(await library.innerText(),/Rigwald/);
   await btn('Save to vault').click();

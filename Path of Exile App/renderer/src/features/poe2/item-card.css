@@ -112,7 +112,20 @@
 .item-tooltip dd { white-space: nowrap; }
 .item-tooltip .item-enchanted { color: var(--magic-ink); }
 .item-effect, .item-flavour, .design-card pre { white-space: pre-wrap; }
-.item-effect { text-wrap: balance; }
+.design-card .item-effect {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-variant-caps: normal;
+  font-size: clamp(14px, 4.2cqi, 16px);
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.design-card .item-effect + .item-effect {
+  margin-top: .4em;
+  padding-top: .4em;
+  border-top: 1px solid color-mix(in srgb, var(--magic-ink) 14%, transparent);
+}
 .item-effect[data-locked=true] { color: #e8c28c; }
 .item-flavour { font-style: italic; color: #dfa477; font-size: .96em; }
 

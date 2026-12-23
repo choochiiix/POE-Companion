@@ -43,7 +43,14 @@ export function ItemCard({ snapshot, data, source }: { snapshot: StoredItemSnaps
   const level = item.itemLevel ?? (item.crafted ? item.level : undefined);
   const slots = EQUIPMENT_SLOTS.filter(s => base?.allowedSlots.includes(s.key));
   const lines = (key: string) => Array.isArray(item[key]) ? item[key].filter(isRecord) : [];
-  const explicit = lines('explicit');
+  // Some archived uniques encode the implicit count as the first line of one modifier list.
+  // Split only a complete, recognized list for display. Keep the source snapshot intact.
+  const listed = lines('explicit');
+  const nativeImplicit = lines('implicit');
+  const count = Number(/^Implicits: (\d+)$/.exec(String(listed[0]?.text))?.[1]);
+  const split = rarity === 'Unique' && !nativeImplicit.length && count > 0 && count < listed.length;
+  const implicit = split ? listed.slice(1, count + 1) : nativeImplicit;
+  const explicit = split ? listed.slice(count + 1) : listed;
   const affixName = (type: string) => {
     const line = explicit.find(m => m.affixType === type);
     return line && line.name !== line.id ? line.name : undefined;
@@ -66,7 +73,7 @@ export function ItemCard({ snapshot, data, source }: { snapshot: StoredItemSnaps
   }
 
   const groups = [
-    { label: 'Implicit', rows: lines('implicit') },
+    { label: 'Implicit', rows: implicit },
     { label: 'Prefix', rows: explicit.filter(m => m.affixType === 'prefix') },
     { label: 'Suffix', rows: explicit.filter(m => m.affixType === 'suffix') },
     { label: 'Explicit', rows: explicit.filter(m => !['prefix','suffix'].includes(String(m.affixType))) },
@@ -117,7 +124,7 @@ export function ItemCard({ snapshot, data, source }: { snapshot: StoredItemSnaps
               {isRecord(socket) ? <>
                 <b>{String(socket.name)}</b>
                 {Array.isArray(socket.effects) && socket.effects.map((line, j) =>
-                  <div className="item-enchanted" key={j}>{String(line)}</div>)}
+                  <div className="item-enchanted item-effect" key={j}>{String(line)}</div>)}
               </> : 'Empty socket'}
             </div>)}
           </div>}
