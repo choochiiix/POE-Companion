@@ -2,6 +2,15 @@
 
 ## Current project status
 
+**December 22, 2026 · Crafting Workshop review.** The
+[offline Workshop](Path%20of%20Exile%20App/docs/POE2-CRAFTING.md) has a working
+belt and Well of Souls workflow, reversible spending, bench decisions and copy handoffs.
+Paid scenarios cover 290 of 295 currency identities, with 123 partial. All 318 Augments
+have runtime examples, with 10 partial target mappings. The
+[implementation review](Path%20of%20Exile%20App/docs/POE2-WORKSHOP-REVIEW.md)
+records outstanding evidence and the strict check. This crafting work leaves
+the calculation roadmap and planned Phase 5 evaluation unchanged.
+
 **December 22, 2026 · Phase 3.4 remains blocked. Phase 4 stays closed.** The original skill audit now has **44 open groups**, down from 2,476 at `3fc236c2` and 2,329 at the first checkpoint. That meets the owner’s target of at most 100. Of the 2,285 groups addressed since the checkpoint, 2,279 have isolated numerical scenarios. The remaining six use three existing conditional level rules and three documented display exclusions. See the [review](Path%20of%20Exile%20App/calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) and [44 follow-up cases](Path%20of%20Exile%20App/calculation-engine/poe2/validation/PHASE34-REMAINING.md).
 
 Siege Cascade gained conditional hit coverage. Legal manually cast DPS and support identities remain at 50 and 101. Scenarios alone cannot qualify a build for ranking. Six reservation modifiers remain in the 44. The separate 680 missing cost rows for 17 original grants remain blocked while Spirit research is parked.

@@ -1,0 +1,107 @@
+{
+  "patch": "1.0.0.2.8",
+  "checkedOn": "2026-12-22",
+  "records": [
+    {
+      "recordId": "35",
+      "name": "Voll's Protector",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt5Cruel",
+      "baseType": "Plated Vestments",
+      "sourceUrl": "https://poe2db.tw/us/Volls_Protector",
+      "corroboration": "https://poe2db.tw/us/Version_0.4.0",
+      "modIds": [
+        [
+          "UniqueLocalIncreasedArmourAndEnergyShield9",
+          "UniqueLocalIncreasedArmourAndEnergyShield22",
+          "UniqueLocalIncreasedArmourAndEnergyShield24",
+          "UniqueLocalIncreasedArmourAndEnergyShield27",
+          "UniqueLocalIncreasedArmourAndEnergyShield28",
+          "UniqueLocalIncreasedArmourAndEnergyShield33"
+        ],
+        ["UniqueMaximumManaIncrease2", "UniqueMaximumManaIncrease4"],
+        [
+          "UniqueChaosResist2",
+          "UniqueChaosResist15",
+          "UniqueChaosResist20",
+          "UniqueChaosResist22",
+          "UniqueChaosResist24",
+          "UniqueChaosResist31"
+        ],
+        "UniquePowerChargeOnCritChance1"
+      ]
+    },
+    {
+      "recordId": "98",
+      "name": "Killjoy",
+      "baseId": "Metadata/Items/Armours/Gloves/FourGlovesDexInt4",
+      "baseType": "Buckled Wraps",
+      "sourceUrl": "https://poe2db.tw/Killjoy",
+      "corroboration": "https://poe2db.tw/us/Version_1.0.0",
+      "modIds": [
+        "UniqueLocalIncreasedEvasionAndEnergyShield2",
+        ["UniqueIncreasedLife6", "UniqueIncreasedLife56"],
+        [
+          "UniqueCriticalMultiplier2",
+          "UniqueCriticalMultiplier3",
+          "HandWrapsUniqueCriticalStrikeChance5"
+        ],
+        "UniqueLifeFlaskNoRecovery1",
+        ["UniqueDoubleOnKillEffects1", "HandWrapsUniqueDoubleOnKillEffects1"],
+        "UniqueLifeGainedFromEnemyDeath12"
+      ]
+    },
+    {
+      "recordId": "106",
+      "name": "Thunderstep",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsDex4",
+      "baseType": "Studded Boots",
+      "sourceUrl": "https://poe2db.tw/us/Thunderstep",
+      "corroboration": "https://poe2db.tw/us/Version_1.0.0",
+      "referenceImplicits": ["Grants Skill: Thunderous Impact"],
+      "modIds": [
+        [
+          "UniqueLocalIncreasedEvasionRatingPercent1",
+          "UniqueLocalIncreasedEvasionRatingPercent3",
+          "UniqueLocalIncreasedEvasionRatingPercent18"
+        ],
+        ["UniqueMovementVelocity2", "UniqueMovementVelocity10"],
+        ["UniqueDexterity20", "UniqueDexterity28", "UniqueDexterity50"],
+        ["UniqueLightningResist6", "UniqueLightningResist23"],
+        "UniqueTriggerThunderousImpactOnLeap1"
+      ]
+    },
+    {
+      "recordId": "249",
+      "name": "Beetlebite",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsDexInt2",
+      "baseType": "Threaded Shoes",
+      "sourceUrl": "https://poe2db.tw/Beetlebite",
+      "corroboration": "https://poe2db.tw/us/Version_1.0.0",
+      "referenceImplicits": ["Grants Skill: Beetle Swarm"],
+      "modIds": [
+        ["UniqueMovementVelocity2", "UniqueMovementVelocity10"],
+        "UniqueLocalIncreasedEvasionAndEnergyShield13",
+        "UniqueAggravateBleedOnPresence1",
+        "UniqueKnockbackBleedingEnemiesChance1",
+        "UniqueAddedPhysicalDamage10"
+      ]
+    },
+    {
+      "recordId": "419",
+      "name": "Nightfall",
+      "baseId": "Metadata/Items/Armours/Shields/FourShieldStrUnique1",
+      "baseType": "Glacial Fortress",
+      "sourceUrl": "https://poe2db.tw/us/Nightfall",
+      "corroboration": "https://poe2db.tw/us/Version_1.0.0",
+      "referenceImplicits": ["Grants Skill: Soaring Midnight"],
+      "modIds": [
+        ["UniqueStrengthRequirements3", "UniqueStrengthRequirements5"],
+        "UniqueLocalBlockChance15",
+        "UniqueLocalIncreasedPhysicalDamageReductionRatingPercent31",
+        ["UniqueColdResist32", "UniqueColdResist35", "UniqueColdResist37"],
+        "UniqueFireDamageTakenAsCold1",
+        "UniqueLightningDamageTakenAsCold1"
+      ]
+    }
+  ]
+}

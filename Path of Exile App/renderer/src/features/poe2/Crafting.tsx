@@ -1,117 +1,114 @@
-import { CaptureItem } from './ItemWorkspace';
-import { buildItemInstance } from './item-editor/item-bridge';
-import { EquipmentCard } from './EquipmentCard';
-import {recover} from '../../../../crafting-engine/poe2/recover.ts'
-import {getEquippedItem} from './character-model'
-import {useLab} from './intelligence/lab'
-import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
-import {socketAugment} from '../../../../crafting-engine/poe2/engine.ts'
-import {takeGoal,type Goal} from './intelligence/audit'
-import {qualityNames} from '../../../../crafting-engine/poe2/quality.ts'
-import {essenceNames} from '../../../../crafting-engine/poe2/essences.ts'
-import {downloadText} from './ForeignTransfer'
-import {matchesOmen,fracture} from '../../../../crafting-engine/poe2/workshop.ts'
-import CurrencyPicker from './CurrencyPicker';
-import { omenTargets, orbName } from '../../../../crafting-engine/poe2/workshop.ts';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SpringSelect } from '@/components/ui/spring-select';
-import type { Props } from './platform';
-import CraftingSockets from './CraftingSockets';
+import { Archive, BookMarked, GitFork, History, ListFilter, Plus, Redo2, Undo2 } from '@/components/ui/icons';
+import {
+  CraftSession, SeededRng, createEngine, eligibleMods, startWorkshop, withWorkshopTargets,
+  type BaseRecord, type Catalog, type Engine, type Item, type ModRecord, type Rarity,
+} from '../../../../crafting-engine/poe2/index.ts';
+import { adorned } from '../../../../crafting-engine/poe2/cultivation.ts';
+import { handoffReason } from '../../../../crafting-engine/poe2/manual-item.ts';
+import { getWorkshopTargetKind } from '../../../../crafting-engine/poe2/targets.ts';
+import { previewSocket } from '../../../../crafting-engine/poe2/engine.ts';
+import { createUniqueInput } from '../../../../crafting-engine/poe2/runeforge.ts';
+import { recover } from '../../../../crafting-engine/poe2/recover.ts';
+import { effectiveModifierValues } from '../../../../crafting-engine/poe2/objective.ts';
+import {
+  MAX_RECIPE_BYTES, parseRecipe, prepareRecipe, recipeFromSession, validateRecipe,
+  type SavedRecipe, type SimulationTarget,
+} from '../../../../crafting-engine/poe2/recipe.ts';
+import { orbName, type WorkshopSelection } from '../../../../crafting-engine/poe2/workshop.ts';
+import { equipmentPatch, getEquippedItem, EQUIPMENT_SLOTS, type Poe2EquipmentSlot } from './character-model';
+import { useLab } from './intelligence/lab';
+import { takeGoal, type Goal } from './intelligence/audit';
+import { buildItemInstance, resolveDraft } from './item-editor/item-bridge';
+import { useItemVault } from './item-vault/provider';
+import { CaptureItem, useItemDataDemand, useItems } from './ItemWorkspace';
+import { downloadText } from './ForeignTransfer';
 import { ProposalPreview } from './ProposalPreview';
 import { PasteItem } from './PasteItem';
 import { weaponSetsFor } from './weaponSets';
-import {
-  CraftSession,
-  CURRENCIES,
-  SeededRng,
-  affixCount,
-  createEngine,
-  createItem,
-  definition,
-  eligibleMods,
-  openAffixCount,
-  parseCatalog,
-  type Augment,
-  type BaseRecord,
-  type Catalog,
-  type Engine,
-  type Item,
-
-  type Rarity,
-} from '../../../../crafting-engine/poe2/index.ts';
+import type { Props } from './platform';
+import CurrencyPicker, { CraftArt } from './CurrencyPicker';
+import { WorkshopItem, CraftCard } from './WorkshopItem';
+import { WorkshopHistory, Spending } from './WorkshopHistory';
+import { WorkshopResults } from './WorkshopResults';
+import type { RecipeSimulation } from '../../../../crafting-engine/poe2/recipe-simulation.ts';
+import { WorkshopPool } from './WorkshopPool';
+import WorkshopInspector from './WorkshopInspector';
+import { WellOfSouls } from './WellOfSouls';
+import { initialChoice, makeLibrary, messageOf, rarityLabel, type Library, type SessionState } from './workshop-model';
 import './crafting.css';
 
-interface SessionState {
-  readonly id: string;
-  readonly label: string;
-  readonly engine: Engine;
-  readonly session: CraftSession;
-  readonly reference?: Item;
-  readonly seed: number;
-}
-export interface RecipeTarget { modId: string; statId: string; minimum: number; priority: 'Required' | 'Preferred' | 'Optional' }
-const recipeCurrencies=new Set<string>([...CURRENCIES.map(c=>c.id),...qualityNames,...essenceNames,fracture])
-export interface SavedRecipe { name?:string; anyTier?:boolean; anyTarget?:boolean; version: 1; game: 'poe2'; patch: string; baseId: string; itemLevel: number; seed: number; steps: Array<{ currency: string; omen?: string }>; targets: RecipeTarget[]; summarySpend: Record<string, number> }
-
-
-const rarityLabel: Record<Rarity, string> = { normal: 'Normal', magic: 'Magic', rare: 'Rare' };
+const recipeKey = 'poe-companion.poe2.recipe.v1';
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
-function isEquipmentBase(base: BaseRecord): boolean {
-  return base.allowedSlots.length > 0 && base.modPool.length > 0 &&
-    !/heistequipment|flask|charm|waystone|currency|gem|soulcore|socketable/i.test(`${base.category} ${base.itemClass}`);
-}
-
 function defaultSlot(base: BaseRecord): string {
   const preferred = ['main-hand', 'helmet', 'body-armour', 'gloves', 'boots', 'belt', 'amulet', 'ring-one', 'off-hand', 'ring-two'];
   return preferred.find((slot) => base.allowedSlots.includes(slot)) || base.allowedSlots[0] || '';
 }
 
-function parseRecipe(raw:string):SavedRecipe {
- if(raw.length>100000)throw Error('Recipe exceeds 100 KB.')
-      const value = JSON.parse(raw) as Partial<SavedRecipe>;
-      if (value.version === 1 && value.game === 'poe2' && typeof value.patch === 'string' &&
-          typeof value.baseId === 'string' && Number.isInteger(value.itemLevel) && Number.isInteger(value.seed) &&
-          (value.seed as number) >= 0 && (value.seed as number) <= 0xffffffff &&
-          Array.isArray(value.targets) && value.targets.length<=30 && value.targets.every((target) => target && typeof target.modId === 'string' && typeof target.statId === 'string' && Number.isFinite(target.minimum) && ['Required','Preferred','Optional'].includes(target.priority)) &&
-          !!value.summarySpend && typeof value.summarySpend === 'object' && Object.values(value.summarySpend).every((count) => Number.isInteger(count) && (count as number) >= 0) &&
-          Array.isArray(value.steps) && value.steps.length <= 100 && value.steps.every((step) =>
-            step && typeof step.currency === 'string' && recipeCurrencies.has(step.currency) &&
-            (step.omen === undefined || (typeof step.omen === 'string' && omenTargets.has(step.omen))))) {
-   if(!value.itemLevel||value.itemLevel<1||value.itemLevel>100) throw Error('Invalid recipe level.')
-   const spend:Record<string,number>={}
-   for(const step of value.steps){
-     if(step.omen&&!matchesOmen(step.currency,step.omen))throw Error('Mismatched Omen.')
-     for(const id of [step.currency,step.omen])if(id)spend[id]=(spend[id]??0)+1
-   }
-   return {name:typeof value.name==='string'?value.name.slice(0,80):undefined,anyTier:value.anyTier===true,anyTarget:value.anyTarget===true,version:1,game:'poe2',baseId:value.baseId,patch:value.patch,itemLevel:value.itemLevel,seed:value.seed!,summarySpend:spend,
-      targets:value.targets.map(({modId,statId,minimum,priority})=>({modId,statId,minimum,priority})),
-      steps:value.steps.map(({currency,omen})=>({currency,omen}))}
- }
- throw Error('Invalid recipe or unavailable rule.')
-}
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : 'The PoE2 crafting action failed.';
+type Drawer = 'History' | 'Modifier pool' | 'Recipes' | 'Compare' | 'Vault & equipment';
+const rawhide = 'Metadata/Items/Belts/FourBelt1';
+const kinds = [
+  ['equipment', 'Equipment'], ['jewel','Jewels'], ['gem','Skill gems'], ['flask','Flasks'],
+  ['charm','Charms'], ['waystone','Waystones'], ['tablet','Tablets'], ['relic','Relics'], ['logbook','Logbooks'],
+] as const;
+function targetKind(base: BaseRecord): string {
+  if (base.itemClass === 'Jewel') return 'jewel';
+  if (base.itemClass.startsWith('Heist') || (!base.modPool.length && base.allowedSlots.length)) return 'other';
+  return getWorkshopTargetKind({ base });
 }
 
 export default function Crafting({ build, patch, active }: Props) {
+  useItemDataDemand(active);
+  const { data, error: sharedError, retry: retryData } = useItems();
+  const vault = useItemVault();
   const [catalog, setCatalog] = useState<Catalog>();
+  const [library, setLibrary] = useState<Library>();
   const [loadError, setLoadError] = useState('');
   const [retry, setRetry] = useState(0);
-  const [itemClass, setItemClass] = useState('');
-  const [baseId, setBaseId] = useState('');
+  const [kind, setKind] = useState('equipment');
+  const [itemClass, setItemClass] = useState('Belt');
+  const [baseId, setBaseId] = useState(rawhide);
+  const [baseQuery, searchBases] = useState('');
   const [itemLevel, setItemLevel] = useState('85');
   const [seed, setSeed] = useState('42');
-  const [sessions, setSessions] = useState<SessionState[]>([]);
+  const [rarity, setRarity] = useState<Rarity>('rare');
+  const [uniqueId, setUnique] = useState('');
+  const [drawer, setDrawer] = useState<Drawer>();
+  const drawerTrigger = useRef<HTMLElement | null>(null);
+  const [pin, setPin] = useState<{ item: Item; engine: Engine }>();
+  const [well, setWell] = useState(false);
+  const [setupOpen, showSetup] = useState(false);
+  const [pane, setPane] = useState<'Item' | 'Library' | 'Action'>('Item');
+  const navigation = useRef<HTMLElement>(null);
+  const actionTab = useRef<HTMLButtonElement>(null);
+  const focusActionAfterSelect = useRef(false);
+  function changePane(next: 'Item' | 'Library' | 'Action') {
+    setPane(next);
+    if (navigation.current?.offsetWidth) requestAnimationFrame(() => {
+      navigation.current?.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  useEffect(() => {
+    if (pane === 'Action' && focusActionAfterSelect.current) {
+      focusActionAfterSelect.current = false;
+      requestAnimationFrame(() => actionTab.current?.focus({ preventScroll: true }));
+    }
+  }, [pane]);
+  const [socketIndex, setSocketIndex] = useState(0);
+  const [selectedId, setSelected] = useState('');
+  const [storedSessions, setSessions] = useState<SessionState[]>([]);
   const [activeSessionId, setActiveSessionId] = useState('');
+  const sessionBar = useRef<HTMLElement>(null);
+  const focusCreatedSession = useRef(false);
   const [revision, setRevision] = useState(0);
   const [status, setStatus] = useState('');
-  const [modifierSearch, setModifierSearch] = useState('');
-  const [modifierType, setModifierType] = useState<'all' | 'prefix' | 'suffix'>('all');
   const [equipSlot, setEquipSlot] = useState('');
   const [sessionCounter, setSessionCounter] = useState(1);
   const [discoveryCurrency, setDiscoveryCurrency] = useState('');
@@ -120,19 +117,22 @@ export default function Crafting({ build, patch, active }: Props) {
   const [targetStatId, setTargetStatId] = useState('');
   const [targetMinimum, setTargetMinimum] = useState('');
   const [targetPriority, setTargetPriority] = useState<'Required' | 'Preferred' | 'Optional'>('Required');
-  const [targets, setTargets] = useState<Array<{ id: string; modId: string; statId: string; minimum: number; priority: string }>>([]);
+  const [targets, setTargets] = useState<Array<SimulationTarget & { id: string }>>([]);
+  const [targetDrafts, setTargetDrafts] = useState<Record<string, Array<SimulationTarget & { id: string }>>>({});
+  const [optionDrafts, setOptionDrafts] = useState<Record<string, { modId: string; statId: string; minimum: string; priority: 'Required' | 'Preferred' | 'Optional'; recipeName: string; anyTier: boolean; anyTarget: boolean }>>({});
   const [savedRecipe, setSavedRecipe] = useState<SavedRecipe>();
   const [batchStatus, setBatchStatus] = useState('');
+  const [batchResult, setBatchResult] = useState<RecipeSimulation>();
   const [batchRunning, setBatchRunning] = useState(false);
   const [goal,setGoal]=useState<Goal>()
   useEffect(()=>{if(active){const g=takeGoal();if(g){setGoal(g);setTargetMinimum(String(g.minimum));setTargetModId('');setTargetStatId('')}}},[active])
   const lab=useLab()
-  const [recipeName,nameRecipe]=useState('Ring experiment')
+  const [recipeName,nameRecipe]=useState('Workshop experiment')
   const [anyTier,setAnyTier]=useState(true)
   const [anyTarget,setAnyTarget]=useState(false)
   const batch=useRef<Worker|undefined>(undefined)
   function stopBatch(){batch.current?.terminate();batch.current=undefined;setBatchRunning(false)}
-  useEffect(() => { stopBatch();setBatchStatus('');return ()=>{batch.current?.terminate()} }, [activeSessionId, active, targets,build,savedRecipe]);
+  useEffect(() => { stopBatch();setBatchStatus('');setBatchResult(undefined);return ()=>{batch.current?.terminate()} }, [activeSessionId, active, targets, build, savedRecipe, revision]);
 
   useEffect(() => {
     const reveal = (event: Event) => {
@@ -145,224 +145,273 @@ export default function Crafting({ build, patch, active }: Props) {
     return () => window.removeEventListener('poe2:reveal', reveal);
   }, []);
 
+
   useEffect(() => {
+    if (!active) { setWell(false); setDrawer(undefined); }
+  }, [active]);
+  useEffect(() => {
+    if (!data || !active || (catalog && library)) return;
     let alive = true;
     setLoadError('');
-    fetchJson<unknown>('/poe2/items/items.json')
-      .then((value) => {
-        const data = parseCatalog(value);
-        if (alive) {
-          setCatalog(data);
-          setItemClass((current) => current || data.bases.find(isEquipmentBase)?.itemClass || '');
-        }
-      })
-      .catch((error: unknown) => { if (alive) setLoadError(messageOf(error)); });
+    Promise.all([fetchJson<unknown>('/poe2/crafting/targets.json'),
+      fetchJson<unknown>('/poe2/currency/catalog.json')]).then(([targets, currencies]) => {
+      if (!alive) return;
+      const combined = withWorkshopTargets(data.catalog, targets);
+      const choices = makeLibrary(currencies, data.augments);
+      const base = combined.bases.find(b => b.id === rawhide);
+      if (!base) throw Error('Missing pinned Rawhide Belt.');
+      const engine = createEngine(combined, base);
+      const first: SessionState = { id: 's0', label: base.name, engine,
+        session: startWorkshop(engine, 85, 42, 'rare'), seed: 42, initialRarity: 'rare' };
+      setLibrary(choices);
+      setCatalog(combined);
+      setSessions([first]); setActiveSessionId(first.id);
+      setEquipSlot(defaultSlot(base));
+      setSelected(initialChoice(first));
+    }).catch(e => { if (alive) setLoadError(messageOf(e)); });
     return () => { alive = false; };
-  }, [retry]);
+  }, [active, data, catalog, library, retry]);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('poe-companion.poe2.recipe.v1');
+      const raw = localStorage.getItem(recipeKey);
       if (!raw) return;
       setSavedRecipe(parseRecipe(raw))
     } catch { setStatus('Saved recipe unavailable. Check storage or import a valid recipe.') }
   }, []);
-  const classes = useMemo(() => [...new Set((catalog?.bases ?? [])
-    .filter(isEquipmentBase).map((base) => base.itemClass))].sort((a, b) => a.localeCompare(b)), [catalog]);
-  const bases = useMemo(() => (catalog?.bases ?? []).filter((base) =>
-    isEquipmentBase(base) && base.itemClass === itemClass,
-  ).sort((a, b) => a.name.localeCompare(b.name)), [catalog, itemClass]);
-  const selectedBase = bases.find((base) => base.id === baseId) ?? bases[0];
-  const currentSession = sessions.find((entry) => entry.id === activeSessionId);
+
+  const matching = useMemo(() => (catalog?.bases ?? []).filter(b => targetKind(b) === kind &&
+    (!baseQuery.trim() || (b.name + ' ' + b.itemClass + ' ' + b.id).toLowerCase().includes(baseQuery.trim().toLowerCase()))),
+    [catalog, kind, baseQuery]);
+  const classes = [...new Set(matching.map(b => b.itemClass))].sort();
+  const effectiveClass = classes.includes(itemClass) ? itemClass : classes[0] ?? '';
+  const bases = matching.filter(b => b.itemClass === effectiveClass).sort((a,b) => a.name.localeCompare(b.name));
+  const selectedBase = bases.find(b => b.id === baseId) ?? bases[0];
+  const uniques = catalog?.uniques?.filter(u => selectedBase && u.baseId === selectedBase.id) ?? [];
+  const startUnique = rarity === 'unique' ? uniques.find(u => u.id === uniqueId) : undefined;
+  const sessions = useMemo(() => storedSessions.map(row =>
+    row.engine === row.session.engine ? row : { ...row, engine: row.session.engine }), [storedSessions, revision]);
+  const currentSession = sessions.find(entry => entry.id === activeSessionId);
   const item = currentSession?.session.item;
   const engine = currentSession?.engine;
-  const open = item && engine ? openAffixCount(engine, item) : 0;
-  const candidates = useMemo(() => {
-    if (!item || !engine) return [];
-    const term = modifierSearch.trim().toLowerCase();
-    return eligibleMods(engine, item)
-      .map(({ mod }) => mod)
-      .filter((mod) => modifierType === 'all' || mod.affixType === modifierType)
-      .filter((mod) => !term || `${mod.name || ''} ${mod.text || ''} ${mod.family || ''} ${mod.id}`.toLowerCase().includes(term))
-      .sort((left, right) => (left.name || left.id).localeCompare(right.name || right.id));
-  }, [engine, item, modifierSearch, modifierType, revision]);
+  const selected = library?.get(selectedId) ?? library?.rows[0];
+  const socket = Math.min(socketIndex, Math.max(0, (item?.sockets.length ?? 1) - 1));
 
+  // Keep the active session visible without scrolling the page away from the user's craft.
+  useLayoutEffect(() => {
+    const bar = sessionBar.current;
+    if (!bar || !active) return;
+    const showActive = () => {
+      const tab = bar.querySelector<HTMLButtonElement>('button[aria-pressed=true]');
+      if (!tab || !bar.clientWidth) return;
+      const bounds = bar.getBoundingClientRect();
+      const current = tab.getBoundingClientRect();
+      if (current.left < bounds.left) bar.scrollLeft += current.left - bounds.left - 2;
+      else if (current.right > bounds.right) bar.scrollLeft += current.right - bounds.right + 2;
+    };
+    showActive();
+    if (focusCreatedSession.current) {
+      focusCreatedSession.current = false;
+      bar.querySelector<HTMLButtonElement>('button[aria-pressed=true]')?.focus();
+    }
+    const observer = new ResizeObserver(showActive);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [active, activeSessionId, item?.rarity, item?.pending, item?.base.id]);
+
+  function notify(text: string) {
+    setStatus(text); setRevision(v => v + 1);
+  }
+  function activate(row: SessionState) {
+    setTargets(targetDrafts[row.id] ?? []);
+    const options = optionDrafts[row.id];
+    setTargetModId(options?.modId ?? ''); setTargetStatId(options?.statId ?? '');
+    setTargetMinimum(options?.minimum ?? ''); setTargetPriority(options?.priority ?? 'Required');
+    nameRecipe(options?.recipeName ?? 'Workshop experiment'); setAnyTier(options?.anyTier ?? true); setAnyTarget(options?.anyTarget ?? false);
+    setActiveSessionId(row.id); setEquipSlot(defaultSlot(row.engine.base)); setDiscoveryCurrency('');
+    setSelected(initialChoice(row)); setForkStep(''); setSocketIndex(0); setWell(false);
+    showSetup(false); setPane('Item');
+  }
+  function append(row: SessionState) {
+    setSessions(entries => [...entries, { ...row, engine: row.session.engine }]);
+    setSessionCounter(value => value + 1);
+    activate(row); setDrawer(undefined);
+  }
   function createSession() {
     try {
-      if (!catalog || !selectedBase) throw new Error('Choose an equipment base from the local catalog.');
-      const level = Number(itemLevel);
-      const randomSeed = Number(seed);
-      if (!Number.isSafeInteger(level) || level < 1 || level > 100)
-        throw new Error('Item level must be an integer from 1 to 100.');
-      if (!Number.isSafeInteger(randomSeed) || randomSeed < 0 || randomSeed > 0xffffffff)
-        throw new Error('Seed must be an integer from 0 to 4294967295.');
-      const baseDropLevel = selectedBase.dropLevel ?? selectedBase.level ?? 1;
-      if (level < baseDropLevel) throw new Error(`Item level must be at least this base's drop level (${baseDropLevel}).`);
-      const nextEngine = createEngine(catalog, selectedBase);
-      const nextItem = createItem(selectedBase, level);
-      const id = `s${sessionCounter}`;
-      const nextSession: SessionState = {
-        id,
-        label: selectedBase.name,
-        engine: nextEngine,
-        session: new CraftSession(nextEngine, nextItem, new SeededRng(randomSeed)),
-        seed: randomSeed,
-      };
-      setSessions((current) => [...current, nextSession]);
-      setActiveSessionId(id);
-      setEquipSlot(defaultSlot(selectedBase));
-      setSessionCounter((current) => current + 1);
-      setModifierSearch('');
-      setStatus(`Created ${selectedBase.name} · item level ${level} · seed ${randomSeed}.`);
-      setRevision((current) => current + 1);
-    } catch (error) {
-      setStatus(messageOf(error));
-    }
+      if (!catalog || !selectedBase) throw Error('Choose a base from the local catalog.');
+      if (!seed.trim() || !itemLevel.trim()) throw Error('Enter an item level and seed.');
+      const level = Number(itemLevel), randomSeed = Number(seed);
+      const engine = createEngine(catalog, selectedBase);
+      const initialRarity = rarity === 'unique' && !startUnique ? 'normal' : rarity;
+      const reference = startUnique ? createUniqueInput(engine, startUnique.id, level, new SeededRng(randomSeed)) : undefined;
+      const session = reference ? new CraftSession(engine, reference, new SeededRng(randomSeed)) :
+        startWorkshop(engine, level, randomSeed, initialRarity);
+      // On compact screens the form (and its focused submit button) disappears.
+      focusCreatedSession.current = setupOpen && !!navigation.current?.offsetWidth;
+      append({ id: 's' + sessionCounter, label: startUnique?.name ?? selectedBase.name, engine, session, seed: randomSeed,
+        initialRarity, ...(reference && { reference }) });
+      setTargets([]); setTargetDrafts(rows => ({ ...rows, ['s' + sessionCounter]: [] }));
+      setOptionDrafts(rows => ({ ...rows, ['s' + sessionCounter]: { modId: '', statId: '', minimum: '', priority: 'Required', recipeName: 'Workshop experiment', anyTier: true, anyTarget: false } }));
+      notify('Created ' + (startUnique?.name ?? selectedBase.name) + ' · item level ' + level + ' · seed ' + randomSeed + '.');
+    } catch (e) { setStatus(messageOf(e)); }
   }
-
-  function runCurrency(currency: string) {
+  function runCurrency(key: string, selection?: WorkshopSelection) {
+    if (!currentSession) return false;
+    try {
+      const result = currentSession.session.apply(key, selection);
+      if (!result.ok) { setStatus(result.reason); return false; }
+      if (result.item.pending || key === 'well:choose' || result.item.forgemark || result.item.siphon) changePane('Item');
+      notify(result.outcome === 'failure' ? 'The separate Soul Core was destroyed. The session item is unchanged.' :
+        result.outcome === 'success' && result.secondaryAugments ? 'Returned ' + result.secondaryAugments.map(r => r.name).join(' + ') + '. Check History.' :
+        result.item.special?.destroyed ? 'Item destroyed. Review outputs in history.' :
+        result.secondary?.length ? 'Created a separate output. Open it in History.' :
+        orbName(key) + ' · applied to this session.');
+      return true;
+    } catch (e) { setStatus(messageOf(e)); return false; }
+  }
+  function toggleOmen(name: string) {
     if (!currentSession) return;
     try {
-      const result = currentSession.session.apply(currency);
-      setStatus(result.ok ? `Applied ${orbName(currency)}.` : result.reason);
-      setRevision((current) => current + 1);
-    } catch (error) {
-      setStatus(messageOf(error));
-    }
+      currentSession.session.toggleOmen(name);
+      notify(name + (currentSession.session.activeOmens.includes(name) ? ' armed.' : ' disarmed.'));
+    } catch (e) { setStatus(messageOf(e)); }
   }
-
-  function undo() {
-    if (!currentSession) return;
-    if (currentSession.session.undo()) {
-      setStatus('Undid the last action and restored the crafting seed.');
-      setRevision((current) => current + 1);
-    }
-  }
-
-  function forkSession() {
+  function forkSession(step?: number) {
     if (!currentSession) return;
     try {
-      const step = forkStep === '' ? currentSession.session.step : Number(forkStep);
-      const fork = currentSession.session.fork(step);
-      const id = `s${sessionCounter}`;
-      setSessions((entries) => [...entries, { id, label: `${currentSession.label} · branch ${step}`, engine: currentSession.engine, reference:currentSession.reference, session: fork, seed: currentSession.seed }]);
-      setSessionCounter((value) => value + 1);
-      setActiveSessionId(id);
-      setStatus(`Created an independent branch from step ${step}.`);
-      setRevision((value) => value + 1);
+      const n = step ?? (forkStep === '' ? currentSession.session.step : Number(forkStep));
+      append({ ...currentSession, id: 's' + sessionCounter, label: currentSession.engine.base.name + ' · branch ' + n,
+        session: currentSession.session.fork(n) });
+      setTargets([...targets]);
+      setTargetDrafts(rows => ({ ...rows, ['s' + sessionCounter]: [...targets] }));
+      setOptionDrafts(rows => ({ ...rows, ['s' + sessionCounter]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } }));
+      setTargetModId(targetModId); setTargetStatId(targetStatId); setTargetMinimum(targetMinimum); setTargetPriority(targetPriority);
+      nameRecipe(recipeName); setAnyTier(anyTier); setAnyTarget(anyTarget);
+      notify('Created an independent branch from step ' + n + '.');
+    } catch (e) { setStatus(messageOf(e)); }
+  }
+  function copyItem(reference: Item) {
+    if (!catalog) return;
+    const engine = createEngine(catalog, reference.base);
+    const sourceSeed = currentSession?.seed ?? 42;
+    const session = new CraftSession(engine, reference, new SeededRng(sourceSeed));
+    append({ engine, session, label: 'Copy · ' + reference.base.name, id: 's' + sessionCounter, reference,
+      initialRarity: reference.rarity, seed: sourceSeed });
+    notify('Independent copy. The original item and its locks are preserved.');
+  }
+  function startForge(baseId: string, uniqueId: string) {
+    try {
+      const base = catalog?.bases.find(b => b.id === baseId);
+      if (!catalog || !base || !item) return;
+      const e = createEngine(catalog, base);
+      const jewel = uniqueId === adorned.uniqueId;
+      const level = jewel ? 85 : item.itemLevel, randomSeed = Number(seed);
+      const reference = uniqueId ? createUniqueInput(e, uniqueId, level,
+        new SeededRng(jewel ? (randomSeed ^ 0xba7d) >>> 0 : randomSeed)) : undefined;
+      const session = reference ? new CraftSession(e, reference, new SeededRng(randomSeed)) :
+        startWorkshop(e, level, randomSeed);
+      append({ engine: e, session, label: e.uniques?.find(u => u.id === uniqueId)?.name ?? base.name,
+        id: 's' + sessionCounter, initialRarity: reference ? 'unique' : 'normal', seed: randomSeed,
+        ...(reference && { reference }) });
+      setSelected(selectedId);
+      changePane('Action');
+      notify(jewel ? 'New sample · The Adorned, level 85, corrupted. Review the possible replacements.'
+        : 'New Runeforge sample. Review the output and materials before applying.');
     } catch (error) { setStatus(messageOf(error)); }
   }
-
-  function openReference(){
-    if(!lab.ring||!catalog)return
-    try{
-      const raw=getEquippedItem(lab.ring.build,'ring-one',1)
-      const base=catalog.bases.find(b=>b.id===raw?.baseId&&b.allowedSlots.includes('ring-one'))
-      if(!base)throw Error('No matching reference ring base.')
-      const engine=createEngine(catalog,base)
-      const reference=recover(engine,raw)
-      const id='s'+sessionCounter
-      const nextSeed=Number(seed)
-      if(!Number.isInteger(nextSeed)||nextSeed<0||nextSeed>0xffffffff)throw Error('Invalid seed.')
-      setSessions(rows=>[...rows,{id,label:'Reference '+base.name,engine,reference,seed:nextSeed,session:new CraftSession(engine,reference,new SeededRng(nextSeed))}])
-      setSessionCounter(n=>n+1);setActiveSessionId(id);setEquipSlot('ring-one')
-      setStatus('Independent reference session. Existing fracture remains locked.')
-    }catch(e){setStatus(messageOf(e)+' Only exact Companion rolls without sockets, variable implicits or quality can be resumed.')}
-  }
-
-  function saveRecipe() {
-    if(currentSession?.reference){setStatus('Reference sessions cannot be replayed from a blank base.');return}
-    if (!currentSession || !engine || !item) return;
-    const steps = currentSession.session.history.flatMap((entry) => entry.kind === 'currency'
-      ? [{ currency: entry.currency, ...(entry.omen ? { omen: entry.omen } : {}) }] : []);
-    if(steps.length>100||targets.length>30||currentSession.session.history.length!==steps.length){setStatus('Recipes support up to 100 currency steps and 30 targets. Socket actions cannot be replayed.');return}
-    const recipe: SavedRecipe = { name:recipeName.trim()||'Experiment',anyTier,anyTarget,version: 1, game: 'poe2', patch: engine.patch,
-      baseId: engine.base.id, itemLevel: item.itemLevel, seed: currentSession.seed, steps,
-      targets: targets.map(({ modId, statId, minimum, priority }) => ({ modId, statId, minimum, priority: priority as RecipeTarget['priority'] })),
-      summarySpend: Object.fromEntries(Object.entries(currentSession.session.spent).map(([id, count]) => [id, count ?? 0])) };
+  function copyEquipped(raw: unknown) {
     try {
-      localStorage.setItem('poe-companion.poe2.recipe.v1', JSON.stringify(parseRecipe(JSON.stringify(recipe))));
+      const base = catalog?.bases.find(b => b.id === asRecord(raw).baseId);
+      if (!base || !catalog) throw Error('No exact base for this equipped item.');
+      copyItem(recover(createEngine(catalog, base), raw));
+    } catch (e) { setStatus(messageOf(e)); }
+  }
+  function openReference() {
+    if (lab.ring) copyEquipped(getEquippedItem(lab.ring.build, 'ring-one', 1));
+  }
+  function saveRecipe() {
+    if (!currentSession || !catalog) return;
+    try {
+      const recipe = recipeFromSession(currentSession, {
+        name: recipeName, anyTier, anyTarget,
+        targets: targets.map(({ modId, statId, minimum, priority }) => ({ modId, statId, minimum, priority })),
+      });
+      validateRecipe(catalog, recipe);
       setSavedRecipe(recipe);
-      setStatus(`Saved recipe with ${steps.length} currency steps. Augment steps are excluded.`);
-    } catch { setStatus('Recipe could not be saved in this browser session.'); }
+      try {
+        localStorage.setItem(recipeKey, JSON.stringify(recipe));
+        setStatus('Saved recipe with ' + recipe.steps.length + ' steps.');
+      } catch {
+        setStatus('Storage unavailable. This recipe is in memory until refresh. Export a copy to keep it.');
+      }
+    } catch (e) { setStatus(messageOf(e)); }
   }
 
-  async function runBatch() {
-    if (!catalog || !currentSession || !engine) return;
+  function runBatch() {
+    if (!catalog || !currentSession || !engine || batchRunning) return;
+    setBatchResult(undefined);
     const recipe = savedRecipe;
-    if (!recipe || recipe.baseId !== engine.base.id || recipe.patch !== engine.patch) {
-      setBatchStatus('Save a recipe for this base and snapshot first.'); return;
+    if (!recipe || recipe.patch !== engine.patch) {
+      setBatchStatus('Save or load a compatible recipe first.'); return;
     }
-    const base = catalog.bases.find((row) => row.id === recipe.baseId);
-    if (!base) { setBatchStatus('Recipe base is unavailable in this catalog.'); return; }
-    const localEngine = createEngine(catalog, base);
-    const required = recipe.targets.filter((target) => target.priority === 'Required');
-    if (required.length === 0) { setBatchStatus('Save a recipe with a Required target first.'); return; }
-    if (recipe.targets.some((target) => !localEngine.mods.some(m=>m.id===target.modId) || !localEngine.byId.get(target.modId)?.stats.some((stat) => stat.id === target.statId))) {
-      setBatchStatus('Recipe contains a target unavailable in the current item catalog.'); return;
-    }
-    batch.current?.terminate()
-    const worker=new Worker(new URL('./Workshop.worker.ts',import.meta.url),{type:'module'})
-    batch.current=worker
-    setBatchRunning(true)
-    worker.onmessage=({data})=>{
-      if(batch.current!==worker)return
-      if(data.message)setBatchStatus(data.message)
-      if(data.done)stopBatch()
-    }
-    worker.onerror=()=>{if(batch.current!==worker)return;stopBatch();setBatchStatus('Worker could not run this recipe.')}
-    worker.postMessage({catalog,recipe})
+    try {
+      validateRecipe(catalog, recipe);
+      if (!recipe.steps.length && !recipe.targets.some(t => t.priority === 'Required'))
+        throw Error('Save at least one operation or a Required target first.');
+      const worker = batch.current ?? new Worker(new URL('./Workshop.worker.ts', import.meta.url), { type: 'module' });
+      batch.current = worker;
+      setBatchRunning(true);
+      setBatchStatus('Preparing 500 trials from the pinned catalog…');
+      worker.onmessage = ({ data }) => {
+        if (batch.current !== worker) return;
+        if (data.message) setBatchStatus(data.message);
+        if (data.result) setBatchResult(data.result);
+        if (data.done) setBatchRunning(false);
+      };
+      worker.onerror = () => {
+        if (batch.current !== worker) return;
+        stopBatch(); setBatchStatus('Worker could not run this recipe.');
+      };
+      worker.postMessage(JSON.stringify(recipe));
+    } catch (e) { stopBatch(); setBatchStatus(messageOf(e)); }
   }
 
   function replayRecipe() {
     if (!catalog || !savedRecipe) return;
     try {
-      if (savedRecipe.patch !== catalog.patch) throw new Error('Recipe snapshot does not match the loaded catalog.');
-      const base = catalog.bases.find((row) => row.id === savedRecipe.baseId);
-      if (!base) throw new Error('Recipe base is unavailable in the current catalog.');
-      const nextEngine = createEngine(catalog, base);
-      const session = new CraftSession(nextEngine, createItem(base, savedRecipe.itemLevel), new SeededRng(savedRecipe.seed));
-      for (const step of savedRecipe.steps) {
-        if (!recipeCurrencies.has(step.currency)) throw new Error(`Unavailable currency rule: ${step.currency}`);
-        if (step.omen) session.toggleOmen(step.omen);
-        const result = session.apply(step.currency);
-        if (!result.ok) throw new Error(`${step.currency}: ${result.reason}`);
-      }
-      const id = `s${sessionCounter}`;
-      setSessions((entries) => [...entries, { id, label: `${base.name} · recipe replay`, engine: nextEngine, session, seed: savedRecipe.seed }]);
-      setActiveSessionId(id);
-      setSessionCounter((value) => value + 1);
-      nameRecipe(savedRecipe.name??'Legacy recipe')
-      setAnyTier(!!savedRecipe.anyTier)
-      setAnyTarget(!!savedRecipe.anyTarget)
-      setTargets(savedRecipe.targets.map((target, index) => ({ id: `recipe-${index}`, ...target })));
-      setEquipSlot(defaultSlot(base));
-      setStatus('Replayed saved recipe in a new independent session.');
-      setRevision((value) => value + 1);
-    } catch (error) { setStatus(messageOf(error)); }
+      const run = prepareRecipe(catalog, savedRecipe)();
+      const { session, engine, stop, reference } = run;
+      const message = stop ? 'Step ' + (stop.step + 1) + ' · ' + stop.reason : '';
+      if (stop?.kind === 'rejected') throw Error(message);
+      append({ id: 's' + sessionCounter, label: engine.base.name + ' · recipe replay', engine,
+        session, initialRarity: savedRecipe.initialRarity ?? 'normal', seed: savedRecipe.seed,
+        ...(reference && { reference }) });
+      nameRecipe(savedRecipe.name ?? 'Legacy recipe');
+      setAnyTier(!!savedRecipe.anyTier);
+      setAnyTarget(!!savedRecipe.anyTarget);
+      const replayTargets = savedRecipe.targets.map((target, i) => ({ id: 'recipe-' + i, ...target }));
+      setTargets(replayTargets); setTargetDrafts(rows => ({ ...rows, ['s' + sessionCounter]: replayTargets }));
+      setOptionDrafts(rows => ({ ...rows, ['s' + sessionCounter]: { modId: '', statId: '', minimum: '', priority: 'Required', recipeName: savedRecipe.name ?? 'Legacy recipe', anyTier: !!savedRecipe.anyTier, anyTarget: !!savedRecipe.anyTarget } }));
+      notify(message || 'Replayed saved recipe in a new independent session.');
+    } catch (e) { setStatus(messageOf(e)); }
   }
 
   function addTarget() {
     const mod = engine?.byId.get(targetModId);
     const minimum = Number(targetMinimum);
     if (!mod || !targetMinimum.trim() || !mod.stats.some(s=>s.id===targetStatId) || !Number.isFinite(minimum)) { setStatus('Choose a modifier and stat, then enter a minimum value.'); return; }
-    setTargets((rows) => [...rows, { id: `${Date.now()}-${rows.length}`, modId: mod.id, statId: targetStatId, minimum, priority: targetPriority }]);
+    const next = [...targets, { id: `${Date.now()}-${targets.length}`, modId: mod.id, statId: targetStatId, minimum, priority: targetPriority }];
+    setTargets(next);
+    if (currentSession) setTargetDrafts(drafts => ({ ...drafts, [currentSession.id]: next }));
+    if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } }));
     setStatus(`Added ${targetPriority.toLowerCase()} target: ${mod.name || mod.id}.`);
-  }
-
-  function insertAugment(augment: Augment, index: number) {
-    if (!currentSession) return;
-    try {
-      currentSession.session.socket(augment, index);
-      setStatus(`${augment.name} placed in socket ${index + 1}.`);
-      setRevision((current) => current + 1);
-    } catch (error) {
-      setStatus(messageOf(error));
-    }
   }
 
   function equip() {
     if (!currentSession || !item || !engine || !equipSlot) return;
+    const problem = handoffReason(item);
+    if (problem) { setStatus(problem); return; }
     if (!active) {
       setStatus('Open the PoE2 Crafting route before equipping an item.');
       return;
@@ -409,26 +458,120 @@ export default function Crafting({ build, patch, active }: Props) {
     const changes=equipmentPatch(build,equipSlot as Poe2EquipmentSlot,set,instance)
     return <ProposalPreview build={build} changes={changes} label={label+' · '+equipSlot+' · set '+set}/>
   }
-  const cap = item?.rarity === 'normal' ? 0 : item?.rarity === 'magic' ? 1 : item?.base.itemClass === 'Jewel' ? 2 : 3;
 
-  return (
-    <div id="poe2CraftingPanel" className="poe2-crafting">
-      <header className="page-heading">
-        <div>
-          <span className="eyebrow">POE2 ITEM WORKSHOP · OFFLINE {catalog?.patch || 'DATA'}</span>
-          <h1>Crafting</h1>
-        </div>
-      </header>
+  function pickTarget(mod: ModRecord) {
+    setTargetModId(mod.id); setTargetStatId(mod.stats[0]?.id ?? '');
+    setTargetMinimum(String(mod.stats[0]?.min ?? 0));
+    if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: {
+      modId: mod.id, statId: mod.stats[0]?.id ?? '', minimum: String(mod.stats[0]?.min ?? 0),
+      priority: targetPriority, recipeName, anyTier, anyTarget,
+    } }));
+    setDrawer('Recipes');
+  }
+  function insert(id: string) {
+    try {
+      const after = currentSession?.session.socket(id, socket);
+      notify(after?.special?.destroyed ? 'Item consumed. Review the returned Rune in History.' :
+        after?.socketTopology ? 'Augment sockets converted to a Jewel socket.' :
+        (library?.get(id)?.name ?? id) + ' used in socket ' + (socket + 1) + '.');
+    } catch (e) { setStatus(messageOf(e)); }
+  }
 
-      <p className="poe2-crafting-status" role={loadError ? 'alert' : 'status'}>
-        {loadError ? <>{loadError} <Button variant="outline" size="sm" onClick={() => setRetry((value) => value + 1)}>Retry data load</Button></>
-          : catalog ? `PoE2 ${catalog.patch} · ${catalog.bases.length.toLocaleString()} bases · ${catalog.mods.length.toLocaleString()} modifier records · ${sessions.length} local craft sessions`
-          : 'Loading the local PoE2 item catalog…'}
-      </p>
-      <PasteItem build={build} />
-      {item&&previewCraft(item,"Compare crafted item with build")}
-      {discoveryCurrency && <p className="poe2-crafting-status" role="status">Currency reference: {discoveryCurrency}</p>}
-
+  if (sharedError || loadError) return <section id="poe2CraftingPanel" className="poe2-crafting">
+    <p role="alert">{sharedError || loadError}</p>
+    <Button onClick={() => { retryData(); setRetry(r => r + 1); }}>Retry data load</Button>
+  </section>;
+  if (!currentSession || !catalog || !engine || !library || !selected || !item)
+    return <section id="poe2CraftingPanel" className="poe2-crafting"><p role="status">Loading local Workshop data…</p></section>;
+  const { session } = currentSession;
+  const transferBlock = handoffReason(item) ?? (item.rarity === 'unique'
+    ? 'Unique outcome text cannot be transferred as an exact crafted item.'
+    : !item.base.allowedSlots.length ? 'No character equipment slot for this target.' : null);
+  const equipped = EQUIPMENT_SLOTS.map(slot => ({
+    slot, raw: getEquippedItem(build, slot.key, Number(build.weaponSet ?? 1) as 1 | 2 | 3),
+  })).filter(row => !!row.raw);
+  const drawerButtons = [
+    ['Modifier pool', ListFilter], ['History', History], ['Recipes', BookMarked], ['Compare', GitFork],
+  ] as const;
+  return <div id="poe2CraftingPanel" className="poe2-crafting">
+    <header className="ws-head">
+      <div><span className="eyebrow">PoE2 · Offline {catalog.patch}</span>
+        <h1>Crafting Workshop</h1></div>
+    <Button className="ws-setup-toggle" variant="outline" aria-expanded={setupOpen}
+      aria-controls="ws-new-session" onClick={() => showSetup(!setupOpen)}><Plus/>
+      {setupOpen ? 'Hide session settings' : 'New session'}</Button>
+      <div className="ws-actions">
+        <span className="ws-live">Session preview</span>
+        <PasteItem build={build}/>
+        <Button variant="outline" onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer('Vault & equipment'); }}><Archive/>Vault &amp; equipment</Button>
+      </div>
+    </header>
+    <div id="ws-new-session" className="ws-setup ws-panel" data-visible={setupOpen}>
+      <label>Target
+        <SpringSelect aria-label="Target type" value={kind} onChange={e => {
+          setKind(e.target.value); searchBases(''); setItemClass(''); setBaseId(''); setRarity('normal');
+        }}>{kinds.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</SpringSelect>
+      </label>
+      <label>Search bases
+        <Input type="search" aria-label="Search workshop bases" placeholder="Name or class" value={baseQuery}
+          onChange={e => searchBases(e.target.value)}/></label>
+      <label>Class
+        <SpringSelect aria-label="Item class" value={effectiveClass} onChange={e => {
+          setItemClass(e.target.value); setBaseId('');
+        }}>{classes.map(c => <option key={c}>{c}</option>)}</SpringSelect>
+      </label>
+      <label>Base
+        <SpringSelect aria-label="Base item" value={selectedBase?.id ?? ''} onChange={e => setBaseId(e.target.value)}>
+          {bases.map(b => <option key={b.id} value={b.id}>{b.name + ' · ' + (b.dropLevel ?? 1)}</option>)}
+          {!bases.length && <option value="">No matches</option>}
+        </SpringSelect>
+      </label>
+      <label>iLvl<Input aria-label="Item level" type="number" min={selectedBase?.dropLevel ?? 1}
+        max={100} value={itemLevel} onChange={e => setItemLevel(e.target.value)}/></label>
+      <label>Rarity
+        <SpringSelect aria-label="Starting rarity" value={startUnique?.id ?? (rarity === 'unique' ? 'normal' : rarity)}
+          onChange={e => {
+            const id = e.target.value;
+            setUnique(id.startsWith('unique:') ? id : '');
+            setRarity(id.startsWith('unique:') ? 'unique' : id as Rarity);
+          }}>
+          <option value="normal">Normal</option>
+          {!['gem', 'logbook'].includes(kind) && <option value="magic">Magic</option>}
+          {['jewel', 'equipment', 'waystone'].includes(kind) && <option value="rare">Rare</option>}
+          {uniques.map(u => <option key={u.id} value={u.id}>{'Unique · ' + u.name}</option>)}
+        </SpringSelect>
+      </label>
+      <label>Seed<Input aria-label="Craft seed" type="number" min={0} max={4294967295} value={seed}
+        onChange={e => setSeed(e.target.value)}/></label>
+      <Button disabled={!selectedBase} onClick={createSession}><Plus/>Create session</Button>
+    </div>
+    <div className="ws-tabs">
+      <nav ref={sessionBar} className="poe2-craft-tabs" aria-label="Crafting sessions">
+        {sessions.map((entry, index) => <Button key={entry.id} size="sm"
+          data-item-rarity={rarityLabel[entry.session.item.rarity]} variant="ghost"
+          aria-label={`Session ${index + 1}: ${entry.label}, ${rarityLabel[entry.session.item.rarity]}, item level ${entry.session.item.itemLevel}, seed ${entry.seed}, step ${entry.session.step}`}
+          aria-pressed={entry.id === activeSessionId} onClick={() => { activate(entry); setStatus(''); }}>
+          <span title={`Session ${index + 1} · ${entry.label} · iLvl ${entry.session.item.itemLevel} · seed ${entry.seed} · step ${entry.session.step}`}>#{index + 1} {entry.label} · {rarityLabel[entry.session.item.rarity]} {entry.session.item.pending ? '· Pending' : ''}</span>
+        </Button>)}
+      </nav>
+      <div className="ws-actions">
+        <Button size="sm" variant="ghost" aria-label="Fork session" onClick={() => forkSession(session.step)}>
+          <GitFork/><span>Fork</span></Button>
+        <Button size="sm" variant="outline" aria-label="Undo last action" disabled={!session.step}
+          onClick={() => { if (session.undo()) {if (session.item.pending || session.item.siphon?.stage === 'incubating') changePane('Item'); notify('Undid the last action and restored the crafting seed.'); } }}>
+          <Undo2/><span>Undo</span></Button>
+        <Button size="sm" variant="outline" aria-label="Redo last action" disabled={!session.canRedo}
+          onClick={() => { if (session.redo()) notify('Restored step ' + session.step + '.'); }}>
+          <Redo2/><span>Redo</span></Button>
+      </div>
+    </div>
+    <div className="ws-tools">
+      <span className="poe2-crafting-status" role="status">{(!drawer && status) ||
+        'In memory · seeded starting rolls are free.'}</span>
+      <div className="ws-actions">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
+        key={label} onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer(label); }}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
+    </div>
+    {discoveryCurrency && <p role="status">Currency reference · {discoveryCurrency}</p>}
       {lab.ring&&<section className="experiment">
         <h3>Ring 1 / {lab.entries.find(e=>e.id===lab.ring?.baselineId)?.name??'Captured baseline'}</h3>
         <p>Life +{lab.ring.life}, Cold Resistance +{lab.ring.cold}%, Chaos Resistance +{lab.ring.chaos}%. Select a ring base and start a session.</p>
@@ -440,177 +583,171 @@ export default function Crafting({ build, patch, active }: Props) {
             return mod?[{id:statId,modId:mod.id,statId,minimum,priority:'Required' as const}]:[]
           })
           if(rows.length!==3){setStatus('This base and item level cannot verify all three tiers.');return}
-          setTargets(rows);setAnyTier(true);setAnyTarget(false);setEquipSlot('ring-one')
+          setTargets(rows); setTargetDrafts(drafts => ({ ...drafts, [currentSession.id]: rows })); setAnyTier(true);setAnyTarget(false);setEquipSlot('ring-one')
+          setOptionDrafts(drafts => ({ ...drafts, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier: true, anyTarget: false } }));
         }}>Use all three targets</Button>
         <Button variant="outline" onClick={openReference}>Resume exact reference ring</Button>
         <Button variant="outline" onClick={lab.clearRing}>Clear ring objective</Button>
       </section>}
       {goal&&<p role="status">Doctor target · {goal.stat} ≥ {goal.minimum}. Choose a base and matching tier. <Button variant="outline" onClick={()=>setGoal(undefined)}>Clear draft</Button></p>}
+
+    <nav ref={navigation} className="ws-compact-nav" aria-label="Workshop views">
+      {(['Item', 'Library', 'Action'] as const).map(name => <Button key={name} ref={name === 'Action' ? actionTab : undefined} size="sm"
+        variant={pane === name ? 'secondary' : 'ghost'} aria-pressed={pane === name}
+        onClick={() => changePane(name)}>{name}</Button>)}
+      {pane !== 'Item' && <small>{item.base.name} · iLvl {item.itemLevel} · {selected.name}</small>}
+    </nav>
+    <div className="ws-board" data-view={pane}>
+      <CurrencyPicker key={currentSession.id} library={library} current={currentSession} sessions={sessions}
+        selected={selected} onSelect={(row, inspect) => { setSelected(row.id); if (inspect) { const compact = !!navigation.current?.offsetWidth; focusActionAfterSelect.current = compact; changePane('Action'); if (compact && pane === 'Action') requestAnimationFrame(() => actionTab.current?.focus({ preventScroll: true })); } }} socket={socket} discovery={discoveryCurrency}/>
+      <WorkshopItem current={currentSession} library={library} socket={socket} selectSocket={setSocketIndex}
+        act={runCurrency} openWell={() => setWell(true)} toggleEchoes={() => toggleOmen('Omen of Abyssal Echoes')}
+        pin={() => { setPin({ engine, item }); notify('Pinned a snapshot of ' + item.base.name + '.'); }}>
+        {transferBlock ? <small>{transferBlock}</small> : <>
+          <CaptureItem key={currentSession.id} source="crafted" craft={item}/>
+          {item.base.itemClass !== 'Jewel' && <>
+            <div className="poe2-craft-equip">
+              <label>Equip destination
+                <SpringSelect key={item.base.id} aria-label="Equip destination" value={equipSlot} onChange={e => setEquipSlot(e.target.value)}>
+                  {item.base.allowedSlots.map(slot =>
+                    <option key={slot} value={slot}>{slot.replaceAll('-', ' ')}</option>)}
+                </SpringSelect>
+              </label>
+              <Button variant="outline" disabled={!activeBuildSlot || !active} onClick={equip}>Equip in PoE2 build</Button>
+            </div>
+            {previewCraft(item, 'Compare crafted item with build')}
+          </>}
+        </>}
+      </WorkshopItem>
+      <WorkshopInspector key={currentSession.id + selected.id + item.base.id} current={currentSession} sessions={sessions}
+        catalog={catalog} startForge={startForge}
+        library={library} selected={selected} socket={socket} selectSocket={setSocketIndex} act={runCurrency}
+        toggle={toggleOmen} insert={insert} compare={id => {
+          const result = previewSocket(engine, item, id, socket);
+          return result.ok && !transferBlock && !handoffReason(result.item) &&
+            previewCraft(result.item, 'Test ' + selected.name);
+        }} notify={notify}>
+        <Spending current={currentSession} library={library}/>
+      </WorkshopInspector>
+    </div>
+    <WellOfSouls current={currentSession} library={library} open={well && !!active} setOpen={setWell} act={runCurrency}/>
+    <Dialog open={!!drawer && !!active} onOpenChange={open => { if (!open) setDrawer(undefined); }}>
+      <DialogContent className="ws-dialog ws-drawer" onCloseAutoFocus={event => {
+        event.preventDefault();
+        if (active) drawerTrigger.current?.focus({ preventScroll: true });
+      }}>
+        <DialogTitle>{drawer}</DialogTitle>
+        <DialogDescription>{currentSession.label} · item level {item.itemLevel} · seed {currentSession.seed} · step {session.step}</DialogDescription>
+        {drawer === 'Modifier pool' && <WorkshopPool current={currentSession} selected={selected.id} target={pickTarget}/>}
+        {drawer === 'History' && <WorkshopHistory current={currentSession} library={library} fork={forkSession} copy={copyItem}/>}
+        {drawer === 'Compare' && <div className="ws-compare">
+          <div><h3>Current item</h3><CraftCard engine={engine} item={item}/></div>
+          <div>{pin ? <><h3>Pinned snapshot</h3><CraftCard item={pin.item} engine={pin.engine}/>
+            <Button variant="outline" size="sm" onClick={() => setPin(undefined)}>Unpin</Button></> :
+            <><p>Pin an item, then compare it with a future result or another session.</p>
+              <Button onClick={() => setPin({ item, engine })}>Pin current item</Button></>}</div>
+        </div>}
+        {drawer === 'Vault & equipment' && <div className="ws-copy">
+          <h3>Item Vault</h3>
+          <p>Open a copy with exact rolls. Reference-only items retain their original text in the Vault.</p>
+          {vault.entries.map(e => <div className="ws-inline" key={e.id}><strong>{e.label}</strong>
+            {e.snapshot.raw ? <Button size="sm" variant="outline" onClick={() => {
+              try { if (data && e.snapshot.raw) copyItem(resolveDraft(data, e.snapshot.raw).item); }
+              catch (err) { setStatus(messageOf(err)); }
+            }}>Craft a copy</Button> : <small>Reference only · no exact rolls</small>}</div>)}
+          {!vault.entries.length && <p>No saved items in this Vault.</p>}
+          <h3>Equipped items</h3>
+          {equipped.map(({ slot, raw }) => <div className="ws-inline" key={slot.key}>
+            <span>{slot.label} · {String(raw?.name)}</span>
+            <Button size="sm" variant="outline" onClick={() => copyEquipped(raw)}>Recover a copy</Button>
+          </div>)}
+          {!equipped.length && <p>No equipped items on this weapon set.</p>}
+        </div>}
+        {drawer === 'Recipes' && <>
       <details className="experiment"><summary>Portable recipe · {savedRecipe?.name??savedRecipe?.baseId??'none loaded'}</summary>
           <label>Load JSON for review · session only<Input type="file" accept=".json" onChange={async e=>{
             const file=e.target.files?.[0];e.target.value='';if(!file)return
             try{
-              if(file.size>100000)throw Error('Recipe exceeds 100 KB.')
+              if(file.size>MAX_RECIPE_BYTES)throw Error('Recipe exceeds 100 KB.')
               const next=parseRecipe(await file.text())
-              if(!catalog||next.patch!==catalog.patch)throw Error('Recipe snapshot unavailable.')
-              const base=catalog.bases.find(b=>b.id===next.baseId)
-              if(!base||next.targets.some(t=>!base.modPool.includes(t.modId)||!catalog.mods.find(m=>m.id===t.modId)?.stats.some(s=>s.id===t.statId)))throw Error('Unavailable base or target.')
+              validateRecipe(catalog, next)
               setSavedRecipe(next);setStatus('Review the loaded recipe before replay. Save explicitly to persist.')
             }catch(err){setStatus(messageOf(err))}
           }}/></label>
-          {savedRecipe&&<><pre>{JSON.stringify(savedRecipe,null,2)}</pre>
-          <Button variant="outline" onClick={()=>downloadText('PoE2-recipe.json',JSON.stringify(savedRecipe,null,2))}>Export recipe</Button>
-          {!currentSession&&<Button onClick={replayRecipe}>Replay as new session</Button>}</>}
+          {savedRecipe && <><pre>{JSON.stringify(savedRecipe,null,2)}</pre>
+          <Button variant="outline" onClick={()=>downloadText('PoE2-recipe.json', JSON.stringify(savedRecipe))}>Export recipe</Button>
+          </>}
         </details>
-      <Panel title="Start another item">
-        <div className="poe2-craft-setup">
-          <label>Item class
-            <SpringSelect aria-label="Item class" value={classes.includes(itemClass) ? itemClass : classes[0] || ''}
-              onChange={(event) => { setItemClass(event.target.value); setBaseId(''); }}>
-              {classes.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
-            </SpringSelect>
-          </label>
-          <label>Base item
-            <SpringSelect aria-label="Base item" value={selectedBase?.id || ''} onChange={(event) => setBaseId(event.target.value)}>
-              {bases.map((base) => <option key={base.id} value={base.id}>{base.name}{base.dropLevel ? ` · base level ${base.dropLevel}` : ''}</option>)}
-            </SpringSelect>
-          </label>
-          <label>Item level
-            <Input aria-label="Item level" type="number" min={selectedBase?.dropLevel ?? 1} max={100}
-              value={itemLevel} onChange={(event) => setItemLevel(event.target.value)} />
-          </label>
-          <label>Seed
-            <Input aria-label="Craft seed" type="number" min={0} max={4294967295} value={seed}
-              onChange={(event) => setSeed(event.target.value)} />
-          </label>
-          <Button disabled={!catalog || !selectedBase} onClick={createSession}>Create session</Button>
-        </div>
-        <small className="poe2-craft-note">New sessions are independent and kept in memory until this app refreshes. Seeded outcomes are repeatable; no crafting history is written to a save.</small>
-      </Panel>
 
-      {sessions.length > 0 && <nav className="poe2-craft-tabs" aria-label="Crafting sessions">
-        {sessions.map((entry) => <Button key={entry.id} data-item-rarity={rarityLabel[entry.session.item.rarity]} variant={entry.id === activeSessionId ? 'secondary' : 'outline'}
-          aria-pressed={entry.id === activeSessionId} onClick={() => {
-            setActiveSessionId(entry.id); setEquipSlot(defaultSlot(entry.engine.base)); setModifierSearch('');
-          }}>
-          {entry.label} · {rarityLabel[entry.session.item.rarity]}
-        </Button>)}
-      </nav>}
-
-      {currentSession && item && engine ? <>
+        {savedRecipe && <section className="ws-recipe" aria-label="Loaded recipe">
+          <h3>{savedRecipe.name ?? 'Saved recipe'} · {savedRecipe.steps.length} steps</h3>
+          <p>{catalog.bases.find(b => b.id === savedRecipe.baseId)?.name ?? savedRecipe.baseId} ·
+            {' '}{rarityLabel[savedRecipe.initialRarity ?? 'normal']} · iLvl {savedRecipe.itemLevel} · seed {savedRecipe.seed}
+            {savedRecipe.reference ? ' · exact copied item' : ''}</p>
+          <div className="ws-spending">{Object.entries(savedRecipe.summarySpend).map(([id, n]) =>
+            <span key={id}><CraftArt entry={library.get(id)} size={24}/>{library.get(id)?.name ?? orbName(id)} <b>×{n}</b></span>)}</div>
+          {savedRecipe.steps.some(step => step.currency === 'well:choose') &&
+            <p>Well priority follows the recorded modifier IDs in order. If none are offered, the trial pauses for a choice.</p>}
+          {savedRecipe.sampling?.map(note => <small key={note}>{note}</small>)}
+          <details><summary>Review the steps and armed Omens</summary>
+            <ol>{savedRecipe.steps.map((step, index) => <li key={index}>
+              <CraftArt entry={library.get(step.currency)} size={24}/>{library.get(step.currency)?.name ?? orbName(step.currency)}
+              {step.choice && ' · ' + step.choice.modIds.join(' → ')}
+              {step.socketIndex !== undefined && ' · socket ' + (step.socketIndex + 1)}
+              {(step.armed ?? (step.omen ? [step.omen] : [])).map(o => <span key={o}>
+                <CraftArt entry={library.get(o)} size={20}/>{orbName(o)}</span>)}
+            </li>)}</ol></details>
+        </section>}
         <Panel title="Targets and branches" description="Targets compare recorded modifier IDs and normalized stat values.">
           <div className="poe2-craft-setup">
-            <label>Target modifier <SpringSelect aria-label="Target modifier" value={targetModId} onChange={(event) => { setTargetModId(event.target.value); setTargetStatId(''); }}>
-              <option value="">Choose modifier</option>{engine.mods.filter(m=>!goal||m.stats.some(s=>s.id===goal.stat)).map((mod) => <option key={mod.id} value={mod.id}>{mod.name || mod.id} · {mod.id}</option>)}
+            <label>Target modifier <SpringSelect aria-label="Target modifier" value={targetModId} onChange={(event) => { const modId = event.target.value; setTargetModId(modId); setTargetStatId(''); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId, statId: '', minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }}>
+              <option value="">Choose modifier</option>{[...engine.byId.values()].filter(m=>!goal||m.stats.some(s=>s.id===goal.stat)).map((mod) => <option key={mod.id} value={mod.id}>{(mod.name || mod.id) + ' · ' + mod.id}</option>)}
             </SpringSelect></label>
-            <label>Stat <SpringSelect aria-label="Target stat" value={targetStatId} onChange={(event) => setTargetStatId(event.target.value)}>
-              <option value="">Choose stat</option>{(engine.byId.get(targetModId)?.stats ?? []).map((stat) => <option key={stat.id} value={stat.id}>{stat.id} ({stat.min ?? '?'}–{stat.max ?? '?'})</option>)}
+            <label>Stat <SpringSelect aria-label="Target stat" value={targetStatId} onChange={(event) => { const statId = event.target.value; setTargetStatId(statId); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }}>
+              <option value="">Choose stat</option>{(engine.byId.get(targetModId)?.stats ?? []).map((stat) => <option key={stat.id} value={stat.id}>{stat.id + ' (' + (stat.min ?? '?') + '–' + (stat.max ?? '?') + ')'}</option>)}
             </SpringSelect></label>
-            <label>Minimum <Input aria-label="Target minimum" type="number" value={targetMinimum} onChange={(event) => setTargetMinimum(event.target.value)} /></label>
-            <label>Priority <SpringSelect aria-label="Target priority" value={targetPriority} onChange={(event) => setTargetPriority(event.target.value as typeof targetPriority)}>
+            <label>Minimum <Input aria-label="Target minimum" type="number" value={targetMinimum} onChange={(event) => { const minimum = event.target.value; setTargetMinimum(minimum); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }} /></label>
+            <label>Priority <SpringSelect aria-label="Target priority" value={targetPriority} onChange={(event) => { const priority = event.target.value as typeof targetPriority; setTargetPriority(priority); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority, recipeName, anyTier, anyTarget } })); }}>
               <option>Required</option><option>Preferred</option><option>Optional</option>
             </SpringSelect></label>
             <Button onClick={addTarget}>Add target</Button>
             <label>Fork from step <Input aria-label="Fork from step" type="number" min="0" max={currentSession.session.step} value={forkStep} placeholder={String(currentSession.session.step)} onChange={(event) => setForkStep(event.target.value)} /></label>
-            <Button variant="outline" onClick={forkSession}>Fork session</Button>
+            <Button variant="outline" onClick={() => forkSession()}>Fork session</Button>
             <Button variant="outline" onClick={saveRecipe}>Save recipe</Button>
             <Button variant="outline" disabled={!savedRecipe} onClick={replayRecipe}>Replay as new session</Button>
-            <label>Recipe name<Input maxLength={80} value={recipeName} onChange={e=>nameRecipe(e.target.value)}/></label>
-            <label><input type="checkbox" checked={anyTier} onChange={e=>setAnyTier(e.target.checked)}/>Accept matching stats across tiers</label>
-            <label><input type="checkbox" checked={anyTarget} onChange={e=>setAnyTarget(e.target.checked)}/>Any required target (OR). Unchecked requires all.</label>
+            <label>Recipe name<Input maxLength={80} value={recipeName} onChange={e=>{const recipeName=e.target.value;nameRecipe(recipeName);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/></label>
+            <label><input type="checkbox" checked={anyTier} onChange={e=>{const anyTier=e.target.checked;setAnyTier(anyTier);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/>Accept matching stats across tiers</label>
+            <label><input type="checkbox" checked={anyTarget} onChange={e=>{const anyTarget=e.target.checked;setAnyTarget(anyTarget);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/>Any required target (OR). Unchecked requires all.</label>
             <Button disabled={batchRunning || !savedRecipe} onClick={() => void runBatch()}>Run 500 trials</Button>
             {batchRunning && <Button variant="outline" onClick={() => { stopBatch();setBatchStatus('Cancelled · worker stopped') }}>Cancel batch</Button>}
           </div>
-          <p className="poe2-craft-note" role="status">{batchStatus || (savedRecipe ? `Saved ${savedRecipe.steps.length} currency steps for ${savedRecipe.patch}; prior spend ${Object.entries(savedRecipe.summarySpend).map(([key, count]) => `${orbName(key)} ×${count}`).join(', ') || 'none'}.` : 'Recipes persist only after you choose Save recipe.')}</p>
+          <p className="poe2-craft-note" role="status">{batchStatus || (savedRecipe ? 'Trials sample the loaded recipe with all its saved targets.' :
+            'Recipes persist only after you choose Save recipe.')}</p>
+          {batchResult && savedRecipe && <WorkshopResults
+            result={batchResult} recipe={savedRecipe} library={library}/>}
           {targets.length > 0 && <ul>{targets.map((target) => {
-            const current = item.modifiers.find(row=>anyTier?(row.values[target.statId]??-Infinity)>=target.minimum:row.id===target.modId)?.values[target.statId];
+            const values = item.modifiers.map((row, index) => ({ row, effective: effectiveModifierValues(engine, item, index) }));
+            const eligibleValues = values.filter(({ row }) => anyTier || row.id === target.modId);
+            const found = eligibleValues.find(({ effective }) => (effective[target.statId] ?? -Infinity) >= target.minimum)
+              ?? eligibleValues.sort((a, b) => (b.effective[target.statId] ?? -Infinity) - (a.effective[target.statId] ?? -Infinity))[0];
+            const current = found?.effective[target.statId];
             const mod = engine.byId.get(target.modId);
             const stat=mod?.stats.find(s=>s.id===target.statId)
-            const excluded=!engine.mods.some(m=>m.id===target.modId)
+            const excluded=!engine.byId.has(target.modId)
             const tooLow=(engine.requiredItemLevelById.get(target.modId)??0)>item.itemLevel
-            const blocked=stat&&stat.min!==null&&stat.max!==null&&Math.max(stat.min,stat.max)<target.minimum
+            const ceiling = stat && stat.min !== null && stat.max !== null
+              ? Math.max(stat.min, stat.max) : undefined;
+            const blocked = ceiling !== undefined && (item.siphon
+              ? Math.floor(ceiling * 110 / 100) : ceiling) < target.minimum;
             const reachable = eligibleMods(engine, item).some((row) => row.mod.id === target.modId);
-            const state = !mod||!stat||excluded?'unavailable on this base':tooLow?'blocked · insufficient item level':blocked?'blocked · above roll range':current !== undefined ? (current >= target.minimum ? `met (${current})` : `below minimum (${current}/${target.minimum})`) : reachable ? 'potentially reachable; current rolls do not meet it' : 'blocked or unknown in the current item state';
-            return <li key={target.id}><strong>{target.priority}</strong> · {mod?.name || target.modId} · {target.statId} ≥ {target.minimum}: {state} <Button size="sm" variant="ghost" onClick={() => setTargets((rows) => rows.filter((row) => row.id !== target.id))}>Remove</Button></li>;
+            const state = item.pending || item.forgemark || item.siphon?.stage === 'incubating' || item.special?.destroyed ? 'unresolved item' : !mod||!stat||excluded?'unavailable on this base':tooLow?'blocked · insufficient item level':current !== undefined && current >= target.minimum ? `met (${current})`:blocked?'blocked · above roll range':current !== undefined ? `below minimum (${current}/${target.minimum})` : reachable ? 'potentially reachable; current rolls do not meet it' : 'blocked or unknown in the current item state';
+            return <li key={target.id}><strong>{target.priority}</strong> · {mod?.name || target.modId} · {target.statId} ≥ {target.minimum}: {state} <Button size="sm" variant="ghost" onClick={() => { const next = targets.filter((row) => row.id !== target.id); setTargets(next); setTargetDrafts(drafts => ({ ...drafts, [currentSession.id]: next })); }}>Remove</Button></li>;
           })}</ul>}
         </Panel>
-        <div className="poe2-craft-layout">
-          <Panel title="Current item" description={`${engine.patch} · Item level ${item.itemLevel} · ${item.base.itemClass}`}>
-            <div className="poe2-craft-item" data-rarity={item.rarity}>
-              <EquipmentCard craft={item} engine={engine}/>
-              <small>{affixCount(engine, item, 'prefix')}/{cap} prefixes · {affixCount(engine, item, 'suffix')}/{cap} suffixes</small>
-              <CaptureItem source="crafted" craft={item}/>
-              {item.base.itemClass !== 'Jewel' && <div className="poe2-craft-equip">
-                <label>Equip destination
-                  <SpringSelect aria-label="Equip destination" value={equipSlot}
-                    onChange={(event) => setEquipSlot(event.target.value)}>
-                    {item.base.allowedSlots.map((slot) => <option key={slot} value={slot}>{slot.replaceAll('-', ' ')}</option>)}
-                  </SpringSelect>
-                </label>
-                <Button variant="outline" disabled={!activeBuildSlot || !active} onClick={equip}>Equip in PoE2 build</Button>
-              </div>}
-            </div>
 
-            <CurrencyPicker key={currentSession.id} engine={engine} item={item}
-              omen={currentSession.session.activeOmen} onApply={runCurrency}
-              onOmen={name => {
-                currentSession.session.toggleOmen(name);
-                setRevision(value => value + 1);
-                setStatus(currentSession.session.activeOmen ? name + ' armed.' : 'Omen disarmed.');
-              }} />
-            <div className="poe2-craft-actions">
-              <Button variant="outline" disabled={!currentSession.session.history.length} onClick={undo}>Undo last action</Button>
-              <span role="status" aria-live="polite">{status}</span>
-            </div>
-            {item.base.itemClass !== 'Jewel' && <CraftingSockets item={item} onSocket={insertAugment} preview={(aug,i)=>previewCraft(socketAugment(item,aug,i),'Test '+aug.name)} />}
-          </Panel>
-
-          <Panel title="Eligible modifiers" description={`${candidates.length} candidates · ${open} open affix slots`}>
-            <label className="poe2-craft-filter">Filter candidates
-              <Input type="search" value={modifierSearch} placeholder="Search mod text, family, or ID"
-                onChange={(event) => setModifierSearch(event.target.value)} />
-            </label>
-            <div className="poe2-craft-affix-filters" role="group" aria-label="Modifier type">
-              {(['all', 'prefix', 'suffix'] as const).map((type) => <Button key={type} size="sm"
-                variant={modifierType === type ? 'secondary' : 'outline'} aria-pressed={modifierType === type}
-                onClick={() => setModifierType(type)}>{type === 'all' ? 'All affixes' : `${type[0].toUpperCase()}${type.slice(1)}s`}</Button>)}
-            </div>
-            <div className="poe2-craft-candidate-list">
-              {candidates.length ? candidates.map((mod) => <article key={mod.id}>
-                <div><strong>{mod.name || mod.id}</strong><small>{mod.affixType} · Tier {mod.tier || 'unknown'} · mod level {mod.levelRange?.min ?? mod.requiredLevel ?? 0}</small></div>
-                <p>{mod.text || 'No modifier text in the source record.'}</p>
-                <details><summary>Inspect modifier</summary><dl><div><dt>Record ID</dt><dd>{mod.id}</dd></div>
-                  <div><dt>Family</dt><dd>{mod.family || '—'}</dd></div>
-                  <div><dt>Required level</dt><dd>{mod.requiredLevel ?? '—'}</dd></div>
-                  <div><dt>Item level range</dt><dd>{mod.levelRange?.min ?? '—'}–{mod.levelRange?.max ?? '—'}</dd></div>
-                  {!!mod.tags.length && <div><dt>Tags</dt><dd>{mod.tags.join(', ')}</dd></div>}</dl></details>
-              </article>) : <p className="muted">No eligible modifiers match this item state and filter.</p>}
-            </div>
-          </Panel>
-        </div>
-
-        <div className="poe2-craft-lower">
-          <Panel title="Session history" description="In-memory only · undo restores the seeded random state">
-            <p>{Object.entries(currentSession.session.spent).map(([currency, count]) =>
-              `${orbName(currency)}: ${count}`,
-            ).join(' · ') || 'No currency used.'}</p>
-            {currentSession.session.history.length > 0 ? <ol>
-              {currentSession.session.history.map((entry, index) => <li key={`${entry.kind}-${index}`}>
-                {entry.kind === 'currency' ? [entry.omen, orbName(entry.currency)].filter(Boolean).join(' + ') : `Socketed ${entry.augment.name} in slot ${entry.index + 1}`}
-              </li>)}
-            </ol> : <p className="muted">Use a currency or an Augment socket to start this session's history.</p>}
-          </Panel>
-          <Panel title="Model notes" description="Seeded craft previews do not present game odds">
-            <ul>
-              <li>Base links, tags, affix groups, and modifier levels come from the pinned local item export.</li>
-              <li>The export records which tags allow a modifier, but not its real spawn odds. For a seeded roll this preview selects uniformly from currently eligible modifier IDs.</li>
-              <li>Numeric values are sampled independently from the exported minimum and maximum ranges; linked values and hidden spawn odds are unavailable.</li>
-              <li>Quality gain is estimated at 1% per use. Catalyst scaling covers tagged rolls. Caster skill quality is excluded.</li>
-              <li>Only one Omen can be armed at a time. Homogenising matches shared modifier tags. Reference entries have no simulated outcome.</li>
-            </ul>
-          </Panel>
-        </div>
-      </> : catalog ? <Panel title="Crafting sessions"><p>Create a session to start a PoE2 item. Each tab retains its own item, seed, history, and undo state while the workspace remains open.</p></Panel> : null}
-    </div>
-  );
+        </>}
+        {status && <p role="status">{status}</p>}
+      </DialogContent>
+    </Dialog>
+  </div>;
 }

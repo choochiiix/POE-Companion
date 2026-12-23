@@ -229,7 +229,12 @@ That integration commit recorded 196 app tests, 59 PoE2 renderer tests, strict s
 
 Start at Character → Build Lab for named experiments. See the [Build Intelligence guide](BUILD-INTELLIGENCE.md) for save boundaries, partial imports, workflow checks and outstanding limitations. The source version and installer are unchanged.
 
-The [PoE2 crafting workshop](POE2-CRAFTING.md) has 188 illustrated entries. Players can use 107 and look up the remaining 81. Modifier selection uses uniform odds among eligible IDs, and quality gains use a fixed one percentage point per use. Review these assumptions before using simulated results to estimate costs.
+The [PoE2 Crafting Workshop](POE2-CRAFTING.md) opens on a Rare Rawhide Belt with
+a legal Well of Souls path. It exercises 290 of 295 currency identities. Of these,
+123 have partial coverage. Study the [review](POE2-WORKSHOP-REVIEW.md) before
+using simulation results or extending a target. History and pending choices are
+session-local. Keep the explicit Vault and equipment copy boundaries. The
+strict verifier remains red on the documented coverage gaps.
 
 The dual-game renderer includes the [planning and comparison updates](POE2.md#planning-and-comparing-setups). Review the app changes, bundled data and rebuilt renderer together before pushing. See the [QA record](POE2-QA.md) for the December 15 checks and [next tasks](NEXT-TASK.md) for remaining work.
 

@@ -1,0 +1,476 @@
+{
+  "format": "poe-companion-poe2-item-vault",
+  "schemaVersion": 1,
+  "game": "poe2",
+  "snapshot": "poe2-1.0.0-hotfix9",
+  "revision": 7,
+  "entries": [
+    {
+      "id": "previous-serle",
+      "label": "Serle Triumph",
+      "tags": [],
+      "notes": "",
+      "favorite": false,
+      "source": "crafted",
+      "createdAt": 1700000000000,
+      "updatedAt": 1700000000000,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordDemigods1-0",
+          "baseId": "Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordDemigods1",
+          "name": "Serle Triumph",
+          "baseType": "Golden Blade",
+          "itemClass": "One Hand Sword",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 1,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "AllAttributesImplicitDemigodOneHandSword1",
+              "text": "+16 to all Attributes",
+              "stats": [
+                {
+                  "id": "additional_all_attributes",
+                  "min": 16,
+                  "max": 16
+                }
+              ]
+            }
+          ],
+          "explicit": [],
+          "modifiers": [
+            {
+              "id": "AllAttributesImplicitDemigodOneHandSword1",
+              "text": "+16 to all Attributes",
+              "stats": [
+                {
+                  "id": "additional_all_attributes",
+                  "min": 16,
+                  "max": 16
+                }
+              ]
+            }
+          ],
+          "tags": [
+            "not_for_sale",
+            "demigods",
+            "sword",
+            "one_hand_weapon",
+            "onehand",
+            "weapon"
+          ],
+          "level": 85,
+          "itemLevel": 85,
+          "allowedSlots": [
+            "main-hand",
+            "off-hand"
+          ],
+          "baseStats": {
+            "attack_time": 909,
+            "critical_strike_chance": 500,
+            "physical_damage_min": 3,
+            "physical_damage_max": 28
+          },
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/9b3dc1aedd19bab1b57e5f18.webp",
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix",
+              "name": "Serle's Triumph",
+              "icon": "/poe2/augments/art/95330e508c9966c2c12273ba.webp",
+              "effects": [
+                "+1 Suffix Modifier allowed"
+              ],
+              "limit": "1"
+            }
+          ],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordDemigods1",
+          "itemLevel": 85,
+          "rarity": "rare",
+          "modifiers": [],
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix"
+            }
+          ],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "AllAttributesImplicitDemigodOneHandSword1",
+              "values": {
+                "additional_all_attributes": 16
+              }
+            }
+          ],
+          "displayName": "Serle Triumph"
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    },
+    {
+      "id": "previous-unrelated",
+      "label": "Unrelated Loop",
+      "tags": [],
+      "notes": "",
+      "favorite": false,
+      "source": "crafted",
+      "createdAt": 1700000000001,
+      "updatedAt": 1700000000001,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Rings/FourRing1-0",
+          "baseId": "Metadata/Items/Rings/FourRing1",
+          "name": "Unrelated Loop",
+          "baseType": "Iron Ring",
+          "itemClass": "Ring",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 0,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "RingImplicitPhysicalDamage1",
+              "text": "Adds 1 to 4 Physical Damage to Attacks",
+              "stats": [
+                {
+                  "id": "attack_minimum_added_physical_damage",
+                  "min": 1,
+                  "max": 1
+                },
+                {
+                  "id": "attack_maximum_added_physical_damage",
+                  "min": 4,
+                  "max": 4
+                }
+              ]
+            }
+          ],
+          "explicit": [],
+          "modifiers": [
+            {
+              "id": "RingImplicitPhysicalDamage1",
+              "text": "Adds 1 to 4 Physical Damage to Attacks",
+              "stats": [
+                {
+                  "id": "attack_minimum_added_physical_damage",
+                  "min": 1,
+                  "max": 1
+                },
+                {
+                  "id": "attack_maximum_added_physical_damage",
+                  "min": 4,
+                  "max": 4
+                }
+              ]
+            }
+          ],
+          "tags": [
+            "ring"
+          ],
+          "level": 85,
+          "itemLevel": 85,
+          "allowedSlots": [
+            "ring-one",
+            "ring-two"
+          ],
+          "baseStats": {},
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/c999b554932e963179c03751.webp",
+          "sockets": [],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Rings/FourRing1",
+          "itemLevel": 85,
+          "rarity": "rare",
+          "modifiers": [],
+          "sockets": [],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "RingImplicitPhysicalDamage1",
+              "values": {
+                "attack_minimum_added_physical_damage": 1,
+                "attack_maximum_added_physical_damage": 4
+              }
+            }
+          ],
+          "displayName": "Unrelated Loop"
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    },
+    {
+      "id": "previous-dunkelhalt",
+      "label": "Dunkelhalt output",
+      "tags": [],
+      "notes": "",
+      "favorite": false,
+      "source": "crafted",
+      "createdAt": 1700000000002,
+      "updatedAt": 1700000000002,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Armours/Shields/FourShieldDex1-0",
+          "baseId": "Metadata/Items/Armours/Shields/FourShieldDex1",
+          "name": "Dunkelhalt output",
+          "baseType": "Leather Buckler",
+          "itemClass": "Buckler",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 1,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [
+            {
+              "id": "BucklerImplicitDisplayParry1",
+              "text": "Grants Skill: Parry",
+              "stats": []
+            }
+          ],
+          "explicit": [],
+          "modifiers": [
+            {
+              "id": "BucklerImplicitDisplayParry1",
+              "text": "Grants Skill: Parry",
+              "stats": []
+            }
+          ],
+          "tags": [
+            "dex_armour",
+            "dex_shield",
+            "ezomyte_basetype",
+            "buckler",
+            "shield",
+            "armour"
+          ],
+          "level": 85,
+          "itemLevel": 85,
+          "allowedSlots": [
+            "off-hand"
+          ],
+          "baseStats": {
+            "evasion": 10,
+            "block": 20
+          },
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/50a0ff7bc18d328ba2f12715.webp",
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDunkelhalt",
+              "name": "Legacy of Dunkelhalt",
+              "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+              "effects": [
+                "50% increased Parried Debuff Magnitude"
+              ],
+              "limit": "1 Aldur's Legacy",
+              "level": 65
+            }
+          ],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Armours/Shields/FourShieldDex1",
+          "itemLevel": 85,
+          "rarity": "rare",
+          "modifiers": [],
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDunkelhalt"
+            }
+          ],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [
+            {
+              "id": "BucklerImplicitDisplayParry1",
+              "values": {}
+            }
+          ],
+          "displayName": "Dunkelhalt output"
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    },
+    {
+      "id": "previous-masterwork",
+      "label": "Masterwork Rune operation",
+      "tags": [],
+      "notes": "",
+      "favorite": false,
+      "source": "crafted",
+      "createdAt": 1700000000003,
+      "updatedAt": 1700000000003,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Armours/BodyArmours/FourBodyStr1-0",
+          "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+          "name": "Masterwork Rune operation",
+          "baseType": "Rusted Cuirass",
+          "itemClass": "Body Armour",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 1,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [],
+          "explicit": [],
+          "modifiers": [],
+          "tags": [
+            "str_armour",
+            "ezomyte_basetype",
+            "body_armour",
+            "armour"
+          ],
+          "level": 85,
+          "itemLevel": 85,
+          "allowedSlots": [
+            "body-armour"
+          ],
+          "baseStats": {
+            "armour": 45,
+            "movement_speed": -500
+          },
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/4ed8e99a2cb6c40b06932813.webp",
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneUpgrade",
+              "name": "Masterwork Rune",
+              "icon": "/poe2/augments/art/695ce5eb5f75f4165e0285f7.webp",
+              "effects": [
+                "Upgrades a socketed Rune"
+              ]
+            }
+          ],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+          "itemLevel": 85,
+          "rarity": "rare",
+          "modifiers": [],
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneUpgrade"
+            }
+          ],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [],
+          "displayName": "Masterwork Rune operation"
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    },
+    {
+      "id": "previous-cadigan",
+      "label": "Cadigan operation",
+      "tags": [],
+      "notes": "",
+      "favorite": false,
+      "source": "crafted",
+      "createdAt": 1700000000004,
+      "updatedAt": 1700000000004,
+      "snapshot": {
+        "item": {
+          "itemId": "poe2-crafted-design-Metadata/Items/Armours/Gloves/FourGlovesStr1-0",
+          "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+          "name": "Cadigan operation",
+          "baseType": "Stocky Mitts",
+          "itemClass": "Gloves",
+          "rarity": "Rare",
+          "requirements": {
+            "level": 1,
+            "strength": 0,
+            "dexterity": 0,
+            "intelligence": 0
+          },
+          "implicit": [],
+          "explicit": [],
+          "modifiers": [],
+          "tags": [
+            "str_armour",
+            "ezomyte_basetype",
+            "gloves",
+            "armour"
+          ],
+          "level": 85,
+          "itemLevel": 85,
+          "allowedSlots": [
+            "gloves"
+          ],
+          "baseStats": {
+            "armour": 15
+          },
+          "quality": 0,
+          "qualityType": "",
+          "icon": "/poe2/items/art/1f41d769f8716b425fa7ba48.webp",
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket",
+              "name": "Cadigan's Epiphany",
+              "icon": "/poe2/augments/art/acd44e83cecd16a2b291da66.webp",
+              "effects": [
+                "Destroys all Augment Sockets on the item to create a Jewel Socket"
+              ],
+              "limit": "1"
+            }
+          ],
+          "crafted": true
+        },
+        "raw": {
+          "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr1",
+          "itemLevel": 85,
+          "rarity": "rare",
+          "modifiers": [],
+          "sockets": [
+            {
+              "id": "Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket"
+            }
+          ],
+          "quality": 0,
+          "qualityType": "",
+          "implicitRolls": [],
+          "displayName": "Cadigan operation"
+        },
+        "status": "structured",
+        "warnings": [
+          "Partial design. Requirements, local effects and character-wide limits need review."
+        ]
+      }
+    }
+  ]
+}

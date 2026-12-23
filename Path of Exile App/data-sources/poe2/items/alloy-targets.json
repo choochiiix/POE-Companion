@@ -1,0 +1,471 @@
+{
+  "patch": "1.0.0",
+  "reviewed": "2026-12-22",
+  "table": "Class / Modifier / Pre-Suf / Required Level",
+  "notes": "Class lists and displayed ranges transcribed as factual keys. Mod IDs joined to pinned RePoE by class, side, stat and range. Displayed character level is separate from required_level in mods.json. Values are generated only from the pinned raw records.",
+  "alloys": [
+    {
+      "name": "Runic Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy1",
+      "source": "https://poe2db.tw/us/Runic_Alloy",
+      "effects": {
+        "AlloyMaximumRunicWard1": {
+          "classes": ["Ring"],
+          "side": "prefix",
+          "displayedLevel": 10,
+          "range": [
+            [37, 49]
+          ]
+        },
+        "AlloyMaximumRunicWardPercent1": {
+          "classes": ["Amulet"],
+          "side": "prefix",
+          "displayedLevel": 10,
+          "range": [
+            [6, 10]
+          ]
+        },
+        "AlloyRunicWardRechargeRate1": {
+          "classes": ["Belt"],
+          "side": "prefix",
+          "displayedLevel": 10,
+          "range": [
+            [15, 20]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Adaptive Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy2",
+      "source": "https://poe2db.tw/us/Adaptive_Alloy",
+      "effects": {
+        "AlloyDamageAsExtraFireTwoHandWhileMissingRunicWard1": {
+          "classes": ["Staff"],
+          "side": "prefix",
+          "displayedLevel": 20,
+          "range": [
+            [42, 52]
+          ]
+        },
+        "AlloyDamageAsExtraFireWhileMissingRunicWard1": {
+          "classes": ["Wand"],
+          "side": "prefix",
+          "displayedLevel": 20,
+          "range": [
+            [21, 26]
+          ]
+        },
+        "AlloyPuppetMasterChance1": {
+          "classes": ["Sceptre"],
+          "side": "prefix",
+          "displayedLevel": 20,
+          "range": [
+            [30, 50]
+          ]
+        },
+        "AlloyAttackSpeedIfMissingWardRecently1": {
+          "classes": ["Gloves"],
+          "side": "suffix",
+          "displayedLevel": 20,
+          "range": [
+            [10, 15]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Protective Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "source": "https://poe2db.tw/us/Protective_Alloy",
+      "effects": {
+        "AlloyRecoverRunicWardOnCharmUse1": {
+          "classes": ["Belt"],
+          "side": "prefix",
+          "displayedLevel": 20,
+          "range": [
+            [32, 45]
+          ]
+        },
+        "AlloyMaximumRunicWardWeapon1": {
+          "classes": ["One Hand Sword", "One Hand Axe", "One Hand Mace", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Spear", "Bow", "Warstaff", "Dagger", "Crossbow", "Flail", "Talisman", "Sceptre", "Staff", "Wand", "TrapTool"],
+          "side": "suffix",
+          "displayedLevel": 20,
+          "range": [
+            [51, 74]
+          ]
+        },
+        "AlloyRunicWardOnBlock1": {
+          "classes": ["TowerShield", "Buckler", "Targe", "CrestShield"],
+          "side": "suffix",
+          "displayedLevel": 10,
+          "range": [
+            [10, 15]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Expansive Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy4",
+      "source": "https://poe2db.tw/us/Expansive_Alloy",
+      "effects": {
+        "AlloyRemnantPickupRange1": {
+          "classes": ["Gloves"],
+          "side": "suffix",
+          "displayedLevel": 20,
+          "range": [
+            [35, 50]
+          ]
+        },
+        "AlloyPresenceAreaOfEffect1": {
+          "classes": ["Body Armour"],
+          "side": "suffix",
+          "displayedLevel": 20,
+          "range": [
+            [35, 50]
+          ]
+        },
+        "AlloyManaCostEfficiency1": {
+          "classes": ["Helmet"],
+          "side": "prefix",
+          "displayedLevel": 20,
+          "range": [
+            [18, 29]
+          ]
+        },
+        "AlloyTemporaryMinionSkillLimit1": {
+          "classes": ["Boots"],
+          "side": "suffix",
+          "displayedLevel": 20,
+          "range": [
+            [1, 2]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Swift Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "source": "https://poe2db.tw/us/Swift_Alloy",
+      "effects": {
+        "AlloyCastSpeedGloves1": {
+          "classes": ["Gloves"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [9, 12]
+          ]
+        },
+        "AlloyAttackSpeedRing1": {
+          "classes": ["Ring"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [7, 9]
+          ]
+        },
+        "AlloyTotemPlacementSpeed1": {
+          "classes": ["TowerShield", "Buckler", "Targe", "CrestShield", "Focus"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [30, 49]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cyclonic Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy6",
+      "source": "https://poe2db.tw/us/Cyclonic_Alloy",
+      "effects": {
+        "AlloyReducedSlowPotency1": {
+          "classes": ["Body Armour"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [30, 15]
+          ]
+        },
+        "AlloySkillEffectDuration1": {
+          "classes": ["Boots"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [15, 19]
+          ]
+        },
+        "AlloyDamagingAilmentDuration1": {
+          "classes": ["Gloves"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [20, 25]
+          ]
+        },
+        "AlloyArchonDuration1": {
+          "classes": ["Helmet"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [35, 42]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Prismatic Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "source": "https://poe2db.tw/us/Prismatic_Alloy",
+      "effects": {
+        "AlloyElementalPenetration1": {
+          "classes": ["Gloves"],
+          "side": "prefix",
+          "displayedLevel": 36,
+          "range": [
+            [9, 15]
+          ]
+        },
+        "AlloyAilmentMagnitude1": {
+          "classes": ["One Hand Sword", "One Hand Axe", "One Hand Mace", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Spear", "Bow", "Warstaff", "Dagger", "Crossbow", "Flail", "Talisman", "TrapTool"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [20, 30]
+          ]
+        },
+        "AlloyExposureEffect1": {
+          "classes": ["Staff", "Wand", "Focus"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [40, 50]
+          ]
+        },
+        "AlloyMinionDamagingAilmentMagnitude1": {
+          "classes": ["Sceptre"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [40, 49]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mystic Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "source": "https://poe2db.tw/us/Mystic_Alloy",
+      "effects": {
+        "AlloySpellAreaOfEffect1": {
+          "classes": ["Helmet"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [10, 15]
+          ]
+        },
+        "AlloyAttackAreaOfEffect1": {
+          "classes": ["Gloves"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [10, 15]
+          ]
+        },
+        "AlloySpiritOnBoots1": {
+          "classes": ["Boots"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [10, 15]
+          ]
+        },
+        "AlloyChanceToChain1": {
+          "classes": ["Quiver"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": [
+            [25, 35]
+          ]
+        },
+        "AlloyMaximumElementalInfusions1": {
+          "classes": ["Staff", "Wand", "Sceptre"],
+          "side": "suffix",
+          "displayedLevel": 36,
+          "range": []
+        }
+      }
+    },
+    {
+      "name": "Sovereign Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "source": "https://poe2db.tw/us/Sovereign_Alloy",
+      "effects": {
+        "AlloyEffectOfSocketedAugments1": {
+          "classes": ["One Hand Sword", "One Hand Axe", "One Hand Mace", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Spear", "Bow", "Warstaff", "Dagger", "Crossbow", "Flail", "Talisman", "Sceptre", "Staff", "Wand", "TrapTool"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [20, 30]
+          ]
+        },
+        "AlloyLocalWardIncreasePercent1": {
+          "classes": ["Helmet", "Body Armour", "Gloves", "Boots", "TowerShield", "Buckler", "Focus", "Targe", "CrestShield"],
+          "side": "prefix",
+          "displayedLevel": 20,
+          "range": [
+            [24, 30]
+          ]
+        },
+        "AlloyEffectOfResistanceMods1": {
+          "classes": ["Ring", "Amulet", "Belt"],
+          "side": "prefix",
+          "displayedLevel": 52,
+          "range": [
+            [20, 30]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Celestial Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "source": "https://poe2db.tw/us/Celestial_Alloy",
+      "effects": {
+        "AlloySpellLevelManaHybrid1": {
+          "classes": ["Staff", "Wand"],
+          "side": "prefix",
+          "displayedLevel": 52,
+          "range": [
+            [142, 188]
+          ]
+        },
+        "AlloyAccuracyCritChanceHybrid1": {
+          "classes": ["One Hand Sword", "One Hand Axe", "One Hand Mace", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Spear", "Bow", "Warstaff", "Dagger", "Crossbow", "Flail", "Talisman", "TrapTool"],
+          "side": "prefix",
+          "displayedLevel": 52,
+          "range": [
+            [327, 427],
+            [5, 8]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Transcendent Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "source": "https://poe2db.tw/us/Transcendent_Alloy",
+      "effects": {
+        "AlloyCastSpeedDamageAsExtraColdHybrid1": {
+          "classes": ["Staff"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [11, 16],
+            [39, 47]
+          ]
+        },
+        "AlloyCastSpeedDamageAsExtraColdHybridOneHand1": {
+          "classes": ["Focus", "Wand"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [7, 11],
+            [26, 31]
+          ]
+        },
+        "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1": {
+          "classes": ["One Hand Sword", "One Hand Axe", "One Hand Mace", "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Spear", "Bow", "Warstaff", "Dagger", "Crossbow", "Flail", "Talisman", "TrapTool"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [15, 20],
+            [7, 10]
+          ]
+        }
+      }
+    },
+    {
+      "name": "The Runebinder's Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy12",
+      "source": "https://poe2db.tw/us/The_Runebinders_Alloy",
+      "effects": {
+        "AlloyNaturesArchon1": {
+          "classes": ["Staff"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [25, 50]
+          ]
+        },
+        "AlloyElementalSkillLimit1": {
+          "classes": ["Wand"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": []
+        },
+        "AlloyPuppeteerStacks1": {
+          "classes": ["Sceptre"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [3, 4]
+          ]
+        },
+        "AlloyBallistaLimit1": {
+          "classes": ["Crossbow"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": []
+        },
+        "AlloyMarkEffect": {
+          "classes": ["Bow"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [40, 50]
+          ]
+        }
+      }
+    },
+    {
+      "name": "The Runefather's Alloy",
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy13",
+      "source": "https://poe2db.tw/us/The_Runefathers_Alloy",
+      "effects": {
+        "AlloyRetainGlory1": {
+          "classes": ["One Hand Mace", "Two Hand Mace"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [60, 75]
+          ]
+        },
+        "AlloyBellLimit1": {
+          "classes": ["Warstaff"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [4, 5]
+          ]
+        },
+        "AlloyMeleeStrikeRange1": {
+          "classes": ["Spear"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": [
+            [8, 10]
+          ]
+        },
+        "AlloyLightningDamageIgnites1": {
+          "classes": ["Talisman"],
+          "side": "suffix",
+          "displayedLevel": 52,
+          "range": []
+        }
+      }
+    }
+  ]
+}

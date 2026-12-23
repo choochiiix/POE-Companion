@@ -1,0 +1,1454 @@
+{
+  "patch": "1.0.0.2.8",
+  "hashes": {
+    "data-sources/poe2/items/raw/base_items.json": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475",
+    "data-sources/poe2/items/raw/mods.json": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3",
+    "renderer/public/poe2/items/items.json": "8b46a5ec5cede6ca6f0d71e0e78416cdd002eb969d83ada1708db092f55ccc3b"
+  },
+  "counts": {
+    "bases": 56,
+    "skillIds": 141,
+    "uniqueItems": 55,
+    "unresolved": 14,
+    "excludedEquipment": 39
+  },
+  "sources": {
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1": [
+      "Metadata/Items/Gems/SkillGemChaosbolt"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand2": [
+      "Metadata/Items/Gem/SkillGemBoneBlast"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand3": [
+      "Metadata/Items/Gem/SkillGemManaDrain"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand4": [
+      "Metadata/Items/Gems/SkillGemPowerSiphon"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand5": [
+      "Metadata/Items/Gems/SkillGemVolatileDead"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand6": [
+      "Metadata/Items/Gems/SkillGemGalvanicField"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand7": [
+      "Metadata/Items/Gems/SkillGemCorpseCloud"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand8": [
+      "Metadata/Items/Gems/SkillGemExsanguinate"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand9": [
+      "Metadata/Items/Gems/SkillGemShardOfWinter"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand9b": [
+      "Metadata/Items/Gem/SkillGemFlameEffigy"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand10": [
+      "Metadata/Items/Gems/SkillGemChaosbolt"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand11": [
+      "Metadata/Items/Gems/SkillGemChaosbolt"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand12": [
+      "Metadata/Items/Gems/SkillGemWither"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand13": [
+      "Metadata/Items/Gem/SkillGemSpellslinger"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWandUnique1": [
+      "Metadata/Items/Gems/SkillGemCoilingBolts"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff1": [
+      "Metadata/Items/Gems/SkillGemFirebolt"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff2": [
+      "Metadata/Items/Gems/SkillGemFreezingShards"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff3": [
+      "Metadata/Items/Gems/SkillGemLightningBolt"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff4": [
+      "Metadata/Items/Gems/SkillGemCrushingEarth"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff5": [
+      "Metadata/Items/Gem/SkillGemSolarOrb"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff6": [
+      "Metadata/Items/Gems/SkillGemSigilOfPower"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff7": [
+      "Metadata/Items/Gems/SkillGemSoulrend"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff8": [
+      "Metadata/Items/Gems/SkillGemReap"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff9": [
+      "Metadata/Items/Gems/SkillGemFirebolt"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff10": [
+      "Metadata/items/Gems/SkillGemStaffUnleash"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff11": [
+      "Metadata/Items/Gems/SkillGemEnervatingNova"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff12": [
+      "Metadata/items/Gems/SkillGemStaffConsecrate"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff13": [
+      "Metadata/Items/Gems/SkillGemDarkPact"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff14": [
+      "Metadata/Items/Gem/SkillGemFeastOfFlesh"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique1": [
+      "Metadata/Items/Gem/SkillGemHeartOfIce"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique3": [
+      "Metadata/Items/Gems/SkillGemMirrorOfRefraction"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique4": [
+      "Metadata/Items/Gems/SkillGemSpiralingConspiracy"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique5": [
+      "Metadata/Items/Gems/SkillGemAbyssalPact"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre1": [
+      "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre2": [
+      "Metadata/Items/Gems/SkillGemDiscipline"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre3": [
+      "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre4": [
+      "Metadata/Items/Gem/SkillGemMalice"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre5": [
+      "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6a": [
+      "Metadata/Items/Gems/SkillGemPurityOfFire"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6b": [
+      "Metadata/Items/Gems/SkillGemPurityOfIce"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c": [
+      "Metadata/Items/Gems/SkillGemPurityOfLightning"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre7": [
+      "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre8": [
+      "Metadata/Items/Gem/SkillGemHeartOfIce"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre9": [
+      "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre10": [
+      "Metadata/Items/Gem/SkillGemFulmination"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre11": [
+      "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre12": [
+      "Metadata/Items/Gems/SkillGemTransience"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre13": [
+      "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill"
+    ],
+    "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptreUnique1": [
+      "Metadata/Items/Gems/SkillGemImpurity"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap4": [
+      "Metadata/Items/Gem/SkillGemReleaseToxins"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8": [
+      "Metadata/Items/Gem/SkillGemTrapConduit"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap4Endgame": [
+      "Metadata/Items/Gem/SkillGemReleaseToxins"
+    ],
+    "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap8Endgame": [
+      "Metadata/Items/Gem/SkillGemTrapConduit"
+    ],
+    "Metadata/Items/Amulets/FourAmuletB1a": [
+      "Metadata/Items/Gems/SkillGemArcticArmour",
+      "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+      "Metadata/Items/Gems/SkillGemHeraldOfIce",
+      "Metadata/Items/Gems/SkillGemHeraldOfThunder",
+      "Metadata/Items/Gems/SkillGemPlagueBearer",
+      "Metadata/Items/Gems/SkillGemBarrierInvocation",
+      "Metadata/Items/Gems/SkillGemLingeringIllusion",
+      "Metadata/Items/Gems/SkillGemGhostDance",
+      "Metadata/Items/Gem/SkillGemManaRemnants",
+      "Metadata/Items/Gem/SkillGemMagmaBarrier",
+      "Metadata/Items/Gem/SkillGemArcaneParry",
+      "Metadata/Items/Gem/SkillGemRagingSpirits",
+      "Metadata/Items/Gem/SkillGemWindDancer",
+      "Metadata/Items/Gems/SkillGemCastOnMinionDeath",
+      "Metadata/Items/Gem/SkillGemScavengedPlating",
+      "Metadata/Items/Gem/SkillGemWarBanner",
+      "Metadata/Items/Gem/SkillGemDefianceBanner",
+      "Metadata/Items/Gem/SkillGemDreadBanner",
+      "Metadata/Items/Gem/SkillGemTimeOfNeed",
+      "Metadata/Items/Gem/SkillGemAttrition",
+      "Metadata/Items/Gem/SkillGemChargeInfusion",
+      "Metadata/Items/Gem/SkillGemShardScavenger",
+      "Metadata/Items/Gem/SkillGemOverwhelmingPresence",
+      "Metadata/Items/Gem/SkillGemAlchemistsBoon",
+      "Metadata/Items/Gem/SkillGemReapersInvocation",
+      "Metadata/Items/Gem/SkillGemBerserk",
+      "Metadata/Items/Gem/SkillGemHeraldOfPlague",
+      "Metadata/Items/Gem/SkillGemHeraldOfBlood",
+      "Metadata/Items/Gem/SkillGemWitheringPresence",
+      "Metadata/Items/Gem/SkillGemRavenousSwarm",
+      "Metadata/Items/Gem/SkillGemCombatFrenzy",
+      "Metadata/Items/Gems/SkillGemTrailOfCaltrops",
+      "Metadata/Items/Gem/SkillGemConvalescence",
+      "Metadata/Items/Gem/SkillGemIronWard",
+      "Metadata/Items/Gem/SkillGemSiphonElements",
+      "Metadata/Items/Gems/SkillGemBriarpatch",
+      "Metadata/Items/Gems/SkillGemSavageFury",
+      "Metadata/Items/Gem/SkillGemBarkskin",
+      "Metadata/Items/Gems/SkillGemSeethingMetal",
+      "Metadata/Items/Gem/SkillGemScrapCollector",
+      "Metadata/Items/Gems/SkillGemJaggedEdge",
+      "Metadata/Items/Gems/SkillGemSpiritsOfSolerai"
+    ],
+    "Metadata/Items/Amulets/FourAmuletB1b": [
+      "Metadata/Items/Gems/SkillGemWolfPack",
+      "Metadata/Items/Gem/SkillGemBlink",
+      "Metadata/Items/Gem/SkillGemElementalInvocation",
+      "Metadata/Items/Gem/SkillGemElementalConflux",
+      "Metadata/Items/Gem/SkillGemSacrifice",
+      "Metadata/Items/Gem/SkillGemMirageArcher",
+      "Metadata/Items/Gem/SkillGemFeralInvocation",
+      "Metadata/Items/Gems/SkillGemGrimBargain",
+      "Metadata/Items/Gems/SkillGemCloakOfDarkness"
+    ],
+    "Metadata/Items/Amulets/FourAmuletB1c": [
+      "Metadata/Items/Gems/SkillGemCastOnElementalAilment",
+      "Metadata/Items/Gems/SkillGemCastOnCritical",
+      "Metadata/Items/Gems/SkillGemCastOnDodge",
+      "Metadata/Items/Gems/SkillGemRhoaMount",
+      "Metadata/Items/Gem/SkillGemArchmage",
+      "Metadata/Items/Gem/SkillGemTrinity",
+      "Metadata/Items/Gems/SkillGemEternalRage"
+    ]
+  },
+  "names": {
+    "Metadata/Items/Gems/SkillGemChaosbolt": "Chaos Bolt",
+    "Metadata/Items/Gem/SkillGemBoneBlast": "Bone Blast",
+    "Metadata/Items/Gem/SkillGemManaDrain": "Mana Drain",
+    "Metadata/Items/Gems/SkillGemPowerSiphon": "Power Siphon",
+    "Metadata/Items/Gems/SkillGemVolatileDead": "Volatile Dead",
+    "Metadata/Items/Gems/SkillGemGalvanicField": "Galvanic Field",
+    "Metadata/Items/Gems/SkillGemCorpseCloud": "Decompose",
+    "Metadata/Items/Gems/SkillGemExsanguinate": "Exsanguinate",
+    "Metadata/Items/Gems/SkillGemShardOfWinter": "Shard of Winter",
+    "Metadata/Items/Gem/SkillGemFlameEffigy": "Burning Effigy",
+    "Metadata/Items/Gems/SkillGemWither": "Wither",
+    "Metadata/Items/Gem/SkillGemSpellslinger": "Spellslinger",
+    "Metadata/Items/Gems/SkillGemCoilingBolts": "Coiling Bolts",
+    "Metadata/Items/Gems/SkillGemFirebolt": "Firebolt",
+    "Metadata/Items/Gems/SkillGemFreezingShards": "Freezing Shards",
+    "Metadata/Items/Gems/SkillGemLightningBolt": "Lightning Bolt",
+    "Metadata/Items/Gems/SkillGemCrushingEarth": "Crushing Earth",
+    "Metadata/Items/Gem/SkillGemSolarOrb": "Solar Orb",
+    "Metadata/Items/Gems/SkillGemSigilOfPower": "Sigil of Power",
+    "Metadata/Items/Gems/SkillGemSoulrend": "Soulrend",
+    "Metadata/Items/Gems/SkillGemReap": "Reap",
+    "Metadata/items/Gems/SkillGemStaffUnleash": "Unleash",
+    "Metadata/Items/Gems/SkillGemEnervatingNova": "Enervating Nova",
+    "Metadata/items/Gems/SkillGemStaffConsecrate": "Consecrate",
+    "Metadata/Items/Gems/SkillGemDarkPact": "Dark Pact",
+    "Metadata/Items/Gem/SkillGemFeastOfFlesh": "Feast of Flesh",
+    "Metadata/Items/Gem/SkillGemHeartOfIce": "Heart of Ice",
+    "Metadata/Items/Gems/SkillGemMirrorOfRefraction": "Mirror of Refraction",
+    "Metadata/Items/Gems/SkillGemSpiralingConspiracy": "Spiralling Conspiracy",
+    "Metadata/Items/Gems/SkillGemAbyssalPact": "Abyssal Pact",
+    "Metadata/Items/Gems/SkillGemSkeletalWarriorWeaponSkill": "Skeletal Warrior",
+    "Metadata/Items/Gems/SkillGemDiscipline": "Discipline",
+    "Metadata/Items/Gem/SkillGemMalice": "Malice",
+    "Metadata/Items/Gems/SkillGemPurityOfFire": "Purity of Fire",
+    "Metadata/Items/Gems/SkillGemPurityOfIce": "Purity of Ice",
+    "Metadata/Items/Gems/SkillGemPurityOfLightning": "Purity of Lightning",
+    "Metadata/Items/Gem/SkillGemFulmination": "Fulmination",
+    "Metadata/Items/Gems/SkillGemTransience": "Transience",
+    "Metadata/Items/Gems/SkillGemImpurity": "Impurity",
+    "Metadata/Items/Gem/SkillGemReleaseToxins": "Release Toxins",
+    "Metadata/Items/Gem/SkillGemTrapConduit": "Conduit",
+    "Metadata/Items/Gems/SkillGemArcticArmour": "Arctic Armour",
+    "Metadata/Items/Gems/SkillGemHeraldOfAsh": "Herald of Ash",
+    "Metadata/Items/Gems/SkillGemHeraldOfIce": "Herald of Ice",
+    "Metadata/Items/Gems/SkillGemHeraldOfThunder": "Herald of Thunder",
+    "Metadata/Items/Gems/SkillGemPlagueBearer": "Plague Bearer",
+    "Metadata/Items/Gems/SkillGemBarrierInvocation": "Barrier Invocation",
+    "Metadata/Items/Gems/SkillGemLingeringIllusion": "Lingering Illusion",
+    "Metadata/Items/Gems/SkillGemGhostDance": "Ghost Dance",
+    "Metadata/Items/Gem/SkillGemManaRemnants": "Mana Remnants",
+    "Metadata/Items/Gem/SkillGemMagmaBarrier": "Magma Barrier",
+    "Metadata/Items/Gem/SkillGemArcaneParry": "Arcane Parry",
+    "Metadata/Items/Gem/SkillGemRagingSpirits": "Raging Spirits",
+    "Metadata/Items/Gem/SkillGemWindDancer": "Wind Dancer",
+    "Metadata/Items/Gems/SkillGemCastOnMinionDeath": "Cast on Minion Death",
+    "Metadata/Items/Gem/SkillGemScavengedPlating": "Scavenged Plating",
+    "Metadata/Items/Gem/SkillGemWarBanner": "War Banner",
+    "Metadata/Items/Gem/SkillGemDefianceBanner": "Defiance Banner",
+    "Metadata/Items/Gem/SkillGemDreadBanner": "Dread Banner",
+    "Metadata/Items/Gem/SkillGemTimeOfNeed": "Time of Need",
+    "Metadata/Items/Gem/SkillGemAttrition": "Attrition",
+    "Metadata/Items/Gem/SkillGemChargeInfusion": "Charge Regulation",
+    "Metadata/Items/Gem/SkillGemShardScavenger": "Shard Scavenger",
+    "Metadata/Items/Gem/SkillGemOverwhelmingPresence": "Overwhelming Presence",
+    "Metadata/Items/Gem/SkillGemAlchemistsBoon": "Alchemist's Boon",
+    "Metadata/Items/Gem/SkillGemReapersInvocation": "Reaper's Invocation",
+    "Metadata/Items/Gem/SkillGemBerserk": "Berserk",
+    "Metadata/Items/Gem/SkillGemHeraldOfPlague": "Herald of Plague",
+    "Metadata/Items/Gem/SkillGemHeraldOfBlood": "Herald of Blood",
+    "Metadata/Items/Gem/SkillGemWitheringPresence": "Withering Presence",
+    "Metadata/Items/Gem/SkillGemRavenousSwarm": "Ravenous Swarm",
+    "Metadata/Items/Gem/SkillGemCombatFrenzy": "Combat Frenzy",
+    "Metadata/Items/Gems/SkillGemTrailOfCaltrops": "Trail of Caltrops",
+    "Metadata/Items/Gem/SkillGemConvalescence": "Convalescence",
+    "Metadata/Items/Gem/SkillGemIronWard": "Iron Ward",
+    "Metadata/Items/Gem/SkillGemSiphonElements": "Siphon Elements",
+    "Metadata/Items/Gems/SkillGemBriarpatch": "Briarpatch",
+    "Metadata/Items/Gems/SkillGemSavageFury": "Savage Fury",
+    "Metadata/Items/Gem/SkillGemBarkskin": "Barkskin",
+    "Metadata/Items/Gems/SkillGemSeethingMetal": "Seething Metal",
+    "Metadata/Items/Gem/SkillGemScrapCollector": "Scrap Collector",
+    "Metadata/Items/Gems/SkillGemJaggedEdge": "Jagged Edge",
+    "Metadata/Items/Gems/SkillGemSpiritsOfSolerai": "Spirits of Solerai",
+    "Metadata/Items/Gems/SkillGemWolfPack": "Wolf Pack",
+    "Metadata/Items/Gem/SkillGemBlink": "Blink",
+    "Metadata/Items/Gem/SkillGemElementalInvocation": "Elemental Invocation",
+    "Metadata/Items/Gem/SkillGemElementalConflux": "Elemental Conflux",
+    "Metadata/Items/Gem/SkillGemSacrifice": "Sacrifice",
+    "Metadata/Items/Gem/SkillGemMirageArcher": "Projected Mirage",
+    "Metadata/Items/Gem/SkillGemFeralInvocation": "Feral Invocation",
+    "Metadata/Items/Gems/SkillGemGrimBargain": "Grim Bargain",
+    "Metadata/Items/Gems/SkillGemCloakOfDarkness": "Cloak of Darkness",
+    "Metadata/Items/Gems/SkillGemCastOnElementalAilment": "Cast on Elemental Ailment",
+    "Metadata/Items/Gems/SkillGemCastOnCritical": "Cast on Critical",
+    "Metadata/Items/Gems/SkillGemCastOnDodge": "Cast on Dodge",
+    "Metadata/Items/Gems/SkillGemRhoaMount": "Rhoa Mount",
+    "Metadata/Items/Gem/SkillGemArchmage": "Archmage",
+    "Metadata/Items/Gem/SkillGemTrinity": "Trinity",
+    "Metadata/Items/Gems/SkillGemEternalRage": "Eternal Rage",
+    "Metadata/Items/Gem/SkillGemAscendancyLifeRemnants": "Life Remnants",
+    "Metadata/Items/Gems/SkillGemSigilOfLife": "Rite of Restoration",
+    "Metadata/Items/Gems/SkillGemAncientGifts": "Wildwood's Gifts",
+    "Metadata/Items/Gems/SkillGemUniqueAtziriHerald": "Herald of the Royal Queen",
+    "Metadata/Items/Gems/SkillGemCorpsewadeCorpseCloud": "Decompose",
+    "Metadata/Items/Gems/SkillGemTriggeredThunderousImpact": "Thunderous Impact",
+    "Metadata/Items/Gem/SkillGemUniqueDuskVigilTriggeredBlazingCluster": "Ember Fusillade",
+    "Metadata/Items/Gem/SkillGemUniqueEarthboundTriggeredSpark": "Spark",
+    "Metadata/Items/Gems/SkillGemCastOnBlock": "Cast on Block",
+    "Metadata/Items/Gem/SkillGemBeetleSwarm": "Beetle Swarm",
+    "Metadata/Items/Gem/SkillGemUniqueBreachLightningBolt": "Lightning Bolt",
+    "Metadata/Items/Gems/SkillGemCastOnCharmUse": "Cast on Charm Use",
+    "Metadata/Items/Gem/SkillGemBlinkSandPlayer": "Sand Blink",
+    "Metadata/Items/Gems/UniqueSkillGemHeraldOfAsh": "Herald of Ash",
+    "Metadata/Items/Gems/UniqueSkillGemHeraldOfIce": "Herald of Ice",
+    "Metadata/Items/Gems/UniqueSkillGemHeraldOfThunder": "Herald of Thunder",
+    "Metadata/Items/Gems/SkillGemLightningSpellOnHit": "Thundergod's Wrath",
+    "Metadata/Items/Gem/SkillGemChaoticInfusion": "Chaotic Surge",
+    "Metadata/Items/Gem/SkillGemExplodingPoisonToad": "Bursting Fen Toad",
+    "Metadata/Items/Gem/SkillGemIcestorm": "Icestorm",
+    "Metadata/Items/Gems/SkillGemValakosCharge": "Valako's Charge",
+    "Metadata/Items/Gems/SkillGemCracklingPalm": "Crackling Palm",
+    "Metadata/Items/Gem/SkillGemBlackPowderBlitz": "Black Powder Blitz",
+    "Metadata/Items/Gem/SkillGemPhantasmalArrow": "Phantasmal Arrow",
+    "Metadata/Items/Gem/SkillGemGeminiSurge": "Gemini Surge",
+    "Metadata/Items/Gems/SkillGemShatteringSpite": "Shattering Spite",
+    "Metadata/Items/Gems/SkillGemHyenaCackle": "Cackling Companions",
+    "Metadata/Items/Gems/SkillGemMoltenCrash": "Molten Crash",
+    "Metadata/Items/Gems/SkillGemMistRaven": "Mist Raven",
+    "Metadata/Items/Gems/SkillGemSpiritVessel": "Spirit Vessel",
+    "Metadata/Items/Gems/SkillGemCrushingFear": "Crushing Fear",
+    "Metadata/Items/Gems/SkillGemGlacialClash": "Soaring Midnight",
+    "Metadata/Items/Gems/SkillGemMidnightStar": "Midnight Zenith",
+    "Metadata/Items/Gems/SkillGemMoltenShower": "Molten Shower",
+    "Metadata/Items/Gems/SkillGemHarbingerOfMadness": "Harbinger of Madness",
+    "Metadata/Items/Gems/SkillGemRunicTempering": "Runic Tempering",
+    "Metadata/Items/Gems/SkillGemStarbornOnslaught": "Starborn Onslaught",
+    "Metadata/Items/Gems/SkillGemRighteousDescent": "Righteous Descent",
+    "Metadata/Items/Gems/SkillGemTheStarsAnswer": "The Stars Answer",
+    "Metadata/Items/Gems/SkillGemAzmerianSwarm": "Azmerian Swarms",
+    "Metadata/Items/Gems/SkillGemAzmerianWolf": "Azmerian Wolf",
+    "Metadata/Items/Gem/SkillGemSanguineRevelry": "Sanguine Revelry"
+  },
+  "evidence": [
+    {
+      "uniqueId": "unique:25",
+      "name": "The Covenant",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyInt8",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemAscendancyLifeRemnants",
+          "modId": "UniqueGrantsLifeRemnants1",
+          "name": "Life Remnants",
+          "line": "Grants Skill: Level (1-20) Life Remnants"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:34",
+      "name": "Reverie",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrInt4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSigilOfLife",
+          "modId": "UniqueSigilOfLifeSkill1",
+          "name": "Rite of Restoration",
+          "line": "Grants Skill: Level (1-20) Rite of Restoration"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:71",
+      "name": "The Hollow Mask",
+      "baseId": "Metadata/Items/Armours/Helmets/FourHelmetDexInt1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemAncientGifts",
+          "modId": "UniqueAncientGiftsSkill1",
+          "name": "Wildwood's Gifts",
+          "line": "Grants Skill: Level (1-20) Wildwood's Gifts"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:79",
+      "name": "Atziri's Acuity",
+      "baseId": "Metadata/Items/Armours/Gloves/FourGlovesStr5",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemUniqueAtziriHerald",
+          "modId": "UniqueAtziriHeraldSkill1",
+          "name": "Herald of the Royal Queen",
+          "line": "Grants Skill: Level (1-20) Herald of the Royal Queen"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:100",
+      "name": "Corpsewade",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsStr2",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemCorpsewadeCorpseCloud",
+          "modId": "UniqueTriggerDecomposeOnStep1",
+          "name": "Decompose",
+          "line": "Grants Skill: Level (1-20) Decompose"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:106",
+      "name": "Thunderstep",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsDex4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemTriggeredThunderousImpact",
+          "modId": "UniqueThunderousImpact1",
+          "name": "Thunderous Impact",
+          "line": "Grants Skill: Thunderous Impact"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:207",
+      "name": "Sanguine Diviner",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand2",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemBoneBlast",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand2",
+          "name": "Bone Blast",
+          "line": "Grants Skill: Level (1-20) Bone Blast"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:208",
+      "name": "Lifesprig",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand3",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemManaDrain",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand3",
+          "name": "Mana Drain",
+          "line": "Grants Skill: Level (1-20) Mana Drain"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:209",
+      "name": "Enezun's Charge",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand5",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemVolatileDead",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand5",
+          "name": "Volatile Dead",
+          "line": "Grants Skill: Level (1-20) Volatile Dead"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:210",
+      "name": "Dusk Vigil",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemFirebolt",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff1",
+          "name": "Firebolt",
+          "line": "Grants Skill: Level (1-20) Firebolt"
+        },
+        {
+          "id": "Metadata/Items/Gem/SkillGemUniqueDuskVigilTriggeredBlazingCluster",
+          "modId": "UniqueTriggerEmberFusilladeOnSpellCast1",
+          "name": "Ember Fusillade",
+          "line": "Grants Skill: Level (1-20) Ember Fusillade"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:211",
+      "name": "Taryn's Shiver",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff2",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemFreezingShards",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff2",
+          "name": "Freezing Shards",
+          "line": "Grants Skill: Level (1-20) Freezing Shards"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:212",
+      "name": "Earthbound",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff3",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemLightningBolt",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff3",
+          "name": "Lightning Bolt",
+          "line": "Grants Skill: Level (1-20) Lightning Bolt"
+        },
+        {
+          "id": "Metadata/Items/Gem/SkillGemUniqueEarthboundTriggeredSpark",
+          "modId": "UniqueTriggerSparkOnKillingShockedEnemy1",
+          "name": "Spark",
+          "line": "Grants Skill: Level (1-20) Spark"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:213",
+      "name": "The Searing Touch",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff5",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemSolarOrb",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff5",
+          "name": "Solar Orb",
+          "line": "Grants Skill: Level (1-20) Solar Orb"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:221",
+      "name": "Font of Power",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemMalice",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre4",
+          "name": "Malice",
+          "line": "Grants Skill: Level (1-20) Malice"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:240",
+      "name": "Svalinn",
+      "baseId": "Metadata/Items/Armours/Shields/FourShieldStr9",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemCastOnBlock",
+          "modId": "UniqueGrantsCastOnBlock1",
+          "name": "Cast on Block",
+          "line": "Grants Skill: Level (1-20) Cast on Block"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:248",
+      "name": "The Burden of Shadows",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff6",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSigilOfPower",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff6",
+          "name": "Sigil of Power",
+          "line": "Grants Skill: Level (1-20) Sigil of Power"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:249",
+      "name": "Beetlebite",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsDexInt2",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemBeetleSwarm",
+          "modId": "UniqueGrantsBeetleSwarmSkill1",
+          "name": "Beetle Swarm",
+          "line": "Grants Skill: Beetle Swarm"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:256",
+      "name": "Choir of the Storm",
+      "baseId": "Metadata/Items/Amulets/FourAmulet4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemUniqueBreachLightningBolt",
+          "modId": "UniqueTriggerLightningBoltOnCriticalStrike1",
+          "name": "Lightning Bolt",
+          "line": "Grants Skill: Level (1-20) Lightning Bolt"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:278",
+      "name": "Bijouborne",
+      "baseId": "Metadata/Items/Belts/FourBelt8",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemCastOnCharmUse",
+          "modId": "UniqueGrantsCastOnCharmUseSkill1",
+          "name": "Cast on Charm Use",
+          "line": "Grants Skill: Level (1-20) Cast on Charm Use"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:280",
+      "name": "Sands of Silk",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyDex4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemBlinkSandPlayer",
+          "modId": "UniqueGrantsBlinkSand1",
+          "name": "Sand Blink",
+          "line": "Grants Skill: Level (1-20) Sand Blink"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:285",
+      "name": "The Coming Calamity",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex11",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/UniqueSkillGemHeraldOfAsh",
+          "modId": "UniqueGrantsHeraldOfAsh1",
+          "name": "Herald of Ash",
+          "line": "Grants Skill: Level (1-20) Herald of Ash"
+        },
+        {
+          "id": "Metadata/Items/Gems/UniqueSkillGemHeraldOfIce",
+          "modId": "UniqueGrantsHeraldOfIce1",
+          "name": "Herald of Ice",
+          "line": "Grants Skill: Level (1-20) Herald of Ice"
+        },
+        {
+          "id": "Metadata/Items/Gems/UniqueSkillGemHeraldOfThunder",
+          "modId": "UniqueGrantsHeraldOfThunder1",
+          "name": "Herald of Thunder",
+          "line": "Grants Skill: Level (1-20) Herald of Thunder"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:326",
+      "name": "Sire of Shards",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff6",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSigilOfPower",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff6",
+          "name": "Sigil of Power",
+          "line": "Grants Skill: Level (1-20) Sigil of Power"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:327",
+      "name": "The Wicked Quill",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemChaosbolt",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1",
+          "name": "Chaos Bolt",
+          "line": "Grants Skill: Level (1-20) Chaos Bolt"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:328",
+      "name": "Cursecarver",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand7",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemCorpseCloud",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand7",
+          "name": "Decompose",
+          "line": "Grants Skill: Level (1-20) Decompose"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:331",
+      "name": "Mjölner",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace13",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemLightningSpellOnHit",
+          "modId": "UniqueGrantsCastLightningSpellOnHit1",
+          "name": "Thundergod's Wrath",
+          "line": "Grants Skill: Level (1-20) Thundergod's Wrath"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:343",
+      "name": "Spire of Ire",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear13",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemChaoticInfusion",
+          "modId": "UniqueGrantsChaosInfusion1",
+          "name": "Chaotic Surge",
+          "line": "Grants Skill: Level (1-20) Chaotic Surge"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:369",
+      "name": "Murkshaft",
+      "baseId": "Metadata/Items/Quivers/FourQuiver6",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemExplodingPoisonToad",
+          "modId": "UniqueTriggerPoisonToadOnKill",
+          "name": "Bursting Fen Toad",
+          "line": "Grants Skill: Level (1-20) Bursting Fen Toad"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:372",
+      "name": "The Whispering Ice",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemHeartOfIce",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique1",
+          "name": "Heart of Ice",
+          "line": "Grants Skill: Level (1-20) Heart of Ice"
+        },
+        {
+          "id": "Metadata/Items/Gem/SkillGemIcestorm",
+          "modId": "UniqueGrantsIcestormSkill",
+          "name": "Icestorm",
+          "line": "Grants Skill: Level (1-20) Icestorm"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:374",
+      "name": "Palm of the Dreamer",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptreUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemImpurity",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptreUnique1",
+          "name": "Impurity",
+          "line": "Grants Skill: Level (1-20) Impurity"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:376",
+      "name": "Lightning Coil",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex8",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemValakosCharge",
+          "modId": "ValakosLuckUnique__1",
+          "name": "Valako's Charge",
+          "line": "Grants Skill: Level (1-20) Valako's Charge"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:378",
+      "name": "Thunderfist",
+      "baseId": "Metadata/Items/Armours/Gloves/FourGlovesDexInt6",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemCracklingPalm",
+          "modId": "ThunderfistUnique__1",
+          "name": "Crackling Palm",
+          "line": "Grants Skill: Level (1-20) Crackling Palm"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:379",
+      "name": "Shankgonne",
+      "baseId": "Metadata/Items/Armours/Boots/FourBootsStrDex4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemBlackPowderBlitz",
+          "modId": "BlackPowderBlitzUnique__1",
+          "name": "Black Powder Blitz",
+          "line": "Grants Skill: Level (1-20) Black Powder Blitz"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:386",
+      "name": "The Unborn Lich",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff14",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemFeastOfFlesh",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff14",
+          "name": "Feast of Flesh",
+          "line": "Grants Skill: Level (1-20) Feast of Flesh"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:387",
+      "name": "Fairgraves' Curse",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow9",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemPhantasmalArrow",
+          "modId": "GhostfuseArrowUnique_1",
+          "name": "Phantasmal Arrow",
+          "line": "Grants Skill: Level (1-20) Phantasmal Arrow"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:388",
+      "name": "Double Vision",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow5",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemGeminiSurge",
+          "modId": "UniqueTriggerInfusionOnReload",
+          "name": "Gemini Surge",
+          "line": "Grants Skill: Level (1-20) Gemini Surge"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:393",
+      "name": "Atziri's Rule",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique3",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemMirrorOfRefraction",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique3",
+          "name": "Mirror of Refraction",
+          "line": "Grants Skill: Level (1-20) Mirror of Refraction"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:399",
+      "name": "Atziri's Contempt",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear6Endgame",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemShatteringSpite",
+          "modId": "UniqueShatteringSpiteSkill1",
+          "name": "Shattering Spite",
+          "line": "Grants Skill: Level (1-20) Shattering Spite"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:400",
+      "name": "Hysseg's Claw",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemHyenaCackle",
+          "modId": "UniqueCacklingCompanionSkill1",
+          "name": "Cackling Companions",
+          "line": "Grants Skill: Level (1-20) Cackling Companions"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:401",
+      "name": "Fury of the King",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman3Endgame",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemMoltenCrash",
+          "modId": "UniqueVesselOfWrathSkill1",
+          "name": "Molten Crash",
+          "line": "Grants Skill: Level (1-20) Molten Crash"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:407",
+      "name": "The Auspex",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyDex13",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemMistRaven",
+          "modId": "UniqueMistRavenCompanionSkill1",
+          "name": "Mist Raven",
+          "line": "Grants Skill: Level (1-20) Mist Raven"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:413",
+      "name": "Forgotten Warden",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyDexIntUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSpiritVessel",
+          "modId": "UniqueSpiritVesselSkill1",
+          "name": "Spirit Vessel",
+          "line": "Grants Skill: Level (1-20) Spirit Vessel"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:417",
+      "name": "Horror's Flight",
+      "baseId": "Metadata/Items/Armours/Gloves/FourGlovesDex8",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemCrushingFear",
+          "modId": "UniqueCrushingFearSkill1",
+          "name": "Crushing Fear",
+          "line": "Grants Skill: Level (1-20) Crushing Fear"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:419",
+      "name": "Nightfall",
+      "baseId": "Metadata/Items/Armours/Shields/FourShieldStrUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemGlacialClash",
+          "modId": "UniqueSoaringMidnightSkill1",
+          "name": "Soaring Midnight",
+          "line": "Grants Skill: Soaring Midnight"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:421",
+      "name": "Eventide Petals",
+      "baseId": "Metadata/Items/Amulets/FourAmuletUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemMidnightStar",
+          "modId": "UniqueMidnightStarSkill1",
+          "name": "Midnight Zenith",
+          "line": "Grants Skill: Level (1-20) Midnight Zenith"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:431",
+      "name": "Brutus' Lead Sprinkler",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemMoltenShower",
+          "modId": "UniqueMoltenShowerSkill1",
+          "name": "Molten Shower",
+          "line": "Grants Skill: Level (1-20) Molten Shower"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:432",
+      "name": "Sadist's Mercy",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace3Endgame",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemHarbingerOfMadness",
+          "modId": "UniqueHarbingerOfMadnessSkill1",
+          "name": "Harbinger of Madness",
+          "line": "Grants Skill: Level (1-20) Harbinger of Madness"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:433",
+      "name": "Serle's Grit",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace14",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemRunicTempering",
+          "modId": "RunicTemperingUnique__1",
+          "name": "Runic Tempering",
+          "line": "Grants Skill: Level (1-20) Runic Tempering"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:434",
+      "name": "Twisted Empyrean",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandMaces/FourTwoHandMaceUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemStarbornOnslaught",
+          "modId": "UniqueStarbornOnslaughtSkill1",
+          "name": "Starborn Onslaught",
+          "line": "Grants Skill: Level (1-20) Starborn Onslaught"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:435",
+      "name": "The Ordained",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear8Endgame",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemRighteousDescent",
+          "modId": "UniqueRighteousDescentSkill1",
+          "name": "Righteous Descent",
+          "line": "Grants Skill: Level (1-20) Righteous Descent"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:437",
+      "name": "Liminal Coil",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWandUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemCoilingBolts",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWandUnique1",
+          "name": "Coiling Bolts",
+          "line": "Grants Skill: Level (1-20) Coiling Bolts"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:438",
+      "name": "Runeseeker's Call",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWandUnique2",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemTheStarsAnswer",
+          "modId": "UniqueTheStarsAnswerSkill1",
+          "name": "The Stars Answer",
+          "line": "Grants Skill: Level (1-20) The Stars Answer"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:439",
+      "name": "The Raven's Flock",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique4",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemSpiralingConspiracy",
+          "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique4",
+          "name": "Spiralling Conspiracy",
+          "line": "Grants Skill: Level (1-20) Spiralling Conspiracy"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:441",
+      "name": "Periphery",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowUnique1",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemAzmerianSwarm",
+          "modId": "UniqueAzmerianSwarmSkill1",
+          "name": "Azmerian Swarms",
+          "line": "Grants Skill: Level (1-20) Azmerian Swarms"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:443",
+      "name": "Sylvan's Effigy",
+      "baseId": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre2",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gems/SkillGemDiscipline",
+          "baseId": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre2",
+          "name": "Discipline",
+          "line": "Grants Skill: Level (1-20) Discipline"
+        },
+        {
+          "id": "Metadata/Items/Gems/SkillGemAzmerianWolf",
+          "modId": "UniquePackleaderCompanion_1",
+          "name": "Azmerian Wolf",
+          "line": "Grants Skill: Level (1-20) Azmerian Wolf"
+        }
+      ]
+    },
+    {
+      "uniqueId": "unique:444",
+      "name": "Spiteful Floret",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Talismans/Talisman2",
+      "rows": [
+        {
+          "id": "Metadata/Items/Gem/SkillGemSanguineRevelry",
+          "modId": "UniqueSanguineRevelrySkill1",
+          "name": "Sanguine Revelry",
+          "line": "Grants Skill: Level (1-20) Sanguine Revelry"
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "uniqueId": "unique:40",
+      "name": "Vow of Naoma",
+      "grants": [
+        "Grants Skill: Level 8 Dancing Mirages"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:220",
+      "name": "The Dark Defiler",
+      "grants": [
+        "Grants Skill: Level (1-20) Skeletal Warrior Minion"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:222",
+      "name": "Guiding Palm of the Heart",
+      "grants": [
+        "Grants Skill: Level (1-20) Purity of Fire"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:223",
+      "name": "Guiding Palm of the Eye",
+      "grants": [
+        "Grants Skill: Level (1-20) Purity of Ice"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:224",
+      "name": "Guiding Palm of the Mind",
+      "grants": [
+        "Grants Skill: Level (1-20) Purity of Lightning"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:229",
+      "name": "Sacred Flame",
+      "grants": [
+        "Grants Skill: Level (1-20) Purity of Fire"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:364",
+      "name": "Guiding Palm",
+      "grants": [
+        "Grants Skill: Level (1-20) Purity of Lightning"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:365",
+      "name": "Guiding Palm",
+      "grants": [
+        "Grants Skill: Level (1-20) Purity of Lightning"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:366",
+      "name": "Guiding Palm",
+      "grants": [
+        "Grants Skill: Level (1-20) Purity of Lightning"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:367",
+      "name": "The Last Lament",
+      "grants": [
+        "Grants Skill: Level (1-20) Compose Requiem"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:371",
+      "name": "Adonia's Ego",
+      "grants": [
+        "Grants Skill: Level (1-20) Power Siphon",
+        "Grants Skill: Pinnacle of Power"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:377",
+      "name": "Cospri's Will",
+      "grants": [
+        "Grants Skill: Level (1-20) Withering Presence"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:463",
+      "name": "Agnar",
+      "grants": [
+        "Grants Skill: Level 3 Fangs of Agnar"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    },
+    {
+      "uniqueId": "unique:516",
+      "name": "Shiversting",
+      "grants": [
+        "Grants Skill: Arctic Cyclone"
+      ],
+      "reason": "Incomplete level-scaled grant or ambiguous source."
+    }
+  ],
+  "excludedBases": [
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentWeaponTest",
+      "name": "UNUSED Heist Test Weapon",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentMelee1",
+      "name": "Rough Sharpening Stone",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentMelee2",
+      "name": "Standard Sharpening Stone",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentMelee3",
+      "name": "Fine Sharpening Stone",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentMelee4",
+      "name": "Obsidian Sharpening Stone",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentRanged1",
+      "name": "Flanged Arrowhead",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentRanged2",
+      "name": "Fragmenting Arrowhead",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentRanged3",
+      "name": "Hollowpoint Arrowhead",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentRanged4",
+      "name": "Precise Arrowhead",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentCaster1",
+      "name": "Focal Stone",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentCaster2",
+      "name": "Conduit Line",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentCaster3",
+      "name": "Aggregator Charm",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Heist/HeistEquipmentCaster4",
+      "name": "Burst Band",
+      "reason": "Heist companion equipment belongs to the original game."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe1Endgame",
+      "name": "DNT Callous Hatchet",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe2Endgame",
+      "name": "DNT Catcher Axe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe3Endgame",
+      "name": "DNT Aged Axe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe4Endgame",
+      "name": "DNT Towering Axe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe5Endgame",
+      "name": "DNT Vagabond Axe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe6Endgame",
+      "name": "DNT Moonlight Axe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe7Endgame",
+      "name": "DNT Hacking Hatchet",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe8Endgame",
+      "name": "DNT Ritualistic Axe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe1Endgame",
+      "name": "DNT Dividing Greataxe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe2Endgame",
+      "name": "DNT Feathersteel Halberd",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe3Endgame",
+      "name": "DNT Grimhold Axe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe4Endgame",
+      "name": "DNT Notched Greataxe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe5Endgame",
+      "name": "DNT Intricate Greataxe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe6Endgame",
+      "name": "DNT Violent Greataxe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe7Endgame",
+      "name": "DNT Severing Halberd",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/FourTwoHandAxe8Endgame",
+      "name": "DNT Clawed Greataxe",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail1Endgame",
+      "name": "DNT Slivered Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail2Endgame",
+      "name": "DNT Shackled Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail3Endgame",
+      "name": "DNT Righteous Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail4Endgame",
+      "name": "DNT Ferric Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail5Endgame",
+      "name": "DNT Twofold Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail6Endgame",
+      "name": "DNT Winding Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail7Endgame",
+      "name": "DNT Boulder Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Flails/FourFlail8Endgame",
+      "name": "DNT Banded Flail",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique2",
+      "name": "DNT-UNUSED Unused Staff",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    },
+    {
+      "id": "Metadata/Items/Armours/Shields/FourShieldStrDexUnique1Verisium",
+      "name": "DNT-UNUSED Venerable Defender",
+      "reason": "Name marked DNT or unused in the pinned base record."
+    }
+  ],
+  "rules": {
+    "levelAndSockets": "https://www.poe2wiki.net/wiki/Gem_socket",
+    "upgrade": "https://www.pathofexile.com/forum/view-thread/3932540",
+    "amulets": "https://www.poe2wiki.net/wiki/Amulet",
+    "sampling": "Uniform eligible level and one eligible skill for random buff amulets. Multiple fixed skills share a level and support count."
+  }
+}

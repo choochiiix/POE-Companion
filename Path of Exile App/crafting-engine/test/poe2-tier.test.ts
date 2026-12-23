@@ -88,10 +88,10 @@ test('fractured modifiers cannot be removed or divined and jewels have four slot
   assert.deepEqual(session.item.modifiers, item.modifiers);
   assert.equal(canApply(engine, {
     ...item, modifiers: [{ id: 'p3', values: {} }, { id: 'p4', values: {} }],
-  }, 'exalted').ok, true);
-  assert.equal(eligibleModsForCurrency(engine, {
-    ...item, modifiers: [{ id: 'p3', values: {} }, { id: 'p4', values: {} }],
-  }, 'exalted').some(({ mod }) => mod.affixType === 'prefix'), false);
+  }, 'exalted').ok, false, 'a forged roll cannot bypass validation');
+  const filled = { ...item, modifiers: [...item.modifiers, { id: 'p4', values: { speed: 2 } }] };
+  assert.equal(canApply(engine, filled, 'exalted').ok, true);
+  assert.equal(eligibleModsForCurrency(engine, filled, 'exalted').some(({ mod }) => mod.affixType === 'prefix'), false);
 });
 
 test('enhanced chaos replaces one unlocked modifier using its own floor', () => {

@@ -1,3 +1,4 @@
+import { workshopControls } from './poe2-workshop-browser.mjs';
 import {makeServer} from '../crafting-ui/server.mjs'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
@@ -87,9 +88,11 @@ try{
  await page.getByRole('dialog').waitFor({state:'detached'})
  console.log('PASS catalog reveal, bookmark, mechanic draft and passive preview')
  await btn('Crafting').click()
- await btn('Create session').click()
- await btn(/Orb of Transmutation/).click()
+ const ws=workshopControls(page)
+ await ws.start()
+ await ws.apply('Orb of Transmutation')
  await btn('Fork session').click()
+ await btn('Recipes').click()
  await select('Target modifier',{index:1})
  await select('Target stat',{index:1})
  await page.getByLabel('Target minimum').fill('1')
@@ -103,6 +106,7 @@ try{
  await page.getByLabel(/Load JSON for review/).setInputFiles({name:'recipe.json',mimeType:'application/json',buffer:exported})
  await page.getByText('Review the loaded recipe before replay. Save explicitly to persist.').waitFor()
  await btn('Replay as new session').click()
+ await btn('Recipes').click()
  await btn('Run 500 trials').click()
  // The worker can finish during Playwright's multi-frame actionability check.
  // Click in the same browser task that observes the cancel control.
@@ -115,11 +119,16 @@ try{
  await page.getByText(/Cancelled ·/).waitFor()
  await btn('Run 500 trials').click()
  await page.getByText(/Complete · 500 trials/).waitFor()
- assert.match(await page.getByText(/Complete · 500 trials/).innerText(), /uniform eligible-ID model, not live-game odds.*mean/i)
+ const results = page.getByRole('region', { name: 'Simulation results' })
+ assert.match(await results.innerText(), /Uniform eligible IDs and integer rolls.*Game odds are unknown\./i)
+ assert.deepEqual(await results.getByRole('columnheader').allTextContents(), ['Input', 'Median', 'Range', 'Mean', 'Total'])
+ assert.match(await results.locator('tbody tr').filter({ hasText:'Orb of Transmutation' }).innerText(), /1\s+1–1\s+1\s+500$/)
  await btn('Run 500 trials').click()
  await page.getByText(/Uniform eligible-ID model.*\/500/).waitFor()
+ await ws.close()
  await btn('Character').click()
  await btn('Crafting').click()
+ await btn('Recipes').click()
  assert.equal(await page.getByText(/Complete · 500 trials/).count(), 0)
  // Controlled worker callbacks deliberately fire after terminate, which native
  // workers normally suppress. This exercises both stale message and error guards.
@@ -141,8 +150,10 @@ try{
  }, {index, message})
  await btn('Run 500 trials').click()
  await page.waitForFunction(() => window.__qaWorkers.length === 1)
+ await ws.close()
  await btn('Character').click()
  await btn('Crafting').click()
+ await btn('Recipes').click()
  assert.equal(await page.evaluate(() => window.__qaWorkers[0].terminated), true)
  await btn('Run 500 trials').click()
  await page.waitForFunction(() => window.__qaWorkers.length === 2)
@@ -153,7 +164,9 @@ try{
  await page.getByText('CURRENT ROUTE PROGRESS').waitFor()
  assert.equal(await page.getByText(/STALE ROUTE PROGRESS|Worker could not run this recipe/).count(), 0)
  assert.equal(await page.evaluate(() => window.__qaWorkers[1].terminated), false)
+ await ws.close()
  await btn('Fork session').click()
+ await btn('Recipes').click()
  assert.equal(await page.evaluate(() => window.__qaWorkers[1].terminated), true)
  await btn('Run 500 trials').click()
  await page.waitForFunction(() => window.__qaWorkers.length === 3)
@@ -165,6 +178,7 @@ try{
  assert.equal(await page.getByText(/STALE SESSION PROGRESS|Worker could not run this recipe/).count(), 0)
  assert.equal(await page.evaluate(() => window.__qaWorkers[2].terminated), false)
  await btn('Cancel batch').click()
+ await ws.close()
  await page.evaluate(() => { window.Worker = window.__qaNativeWorker })
  console.log('PASS controlled stale progress and errors after route and session changes')
  console.log('PASS fork, saved recipe, replay and 500 trials')

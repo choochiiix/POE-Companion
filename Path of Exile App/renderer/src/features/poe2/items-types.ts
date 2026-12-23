@@ -12,6 +12,11 @@ export interface ItemModLine {
   stats: ItemStatRange[];
   tags?: string[];
   source?: string;
+  /** Stable local instance identity, when this line came from a crafted item. */
+  instanceId?: string;
+  /** Verified source family for lines that did not come from a natural roll. */
+  origin?: 'natural' | 'essence' | 'desecrated' | 'artifice' | 'emotion' | 'corrupted' | 'enchanted' | 'unique' | 'implicit';
+  sourceId?: string;
 }
 
 export interface ItemVariant {

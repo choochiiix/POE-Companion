@@ -1,32 +1,2074 @@
 {
-  "game": "poe2",
-  "sourceId": "repoe-fork/poe2",
+  "source": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
   "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
-  "sourceVersion": "1.0.0.2.8",
-  "sourceUrl": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
-  "retrievedOn": "2026-12-12",
-  "license": "Game data and art © Grinding Gear Games. The RePoE tool license does not transfer rights to game assets.",
-  "inputs": [
-    {
-      "path": "../items/raw/augments.json",
-      "sha256": "01399692697ca5beafe94e70cdbdb026e387010bf8c17a39a65b53cf9d533285"
-    },
-    {
-      "path": "../items/raw/base_items.json",
-      "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
-    }
-  ],
-  "outputs": [
-    "renderer/public/poe2/augments"
-  ],
+  "exportVersion": "1.0.0.2.8",
   "generator": {
     "path": "scripts/poe2-augments.mjs",
-    "version": 1
+    "version": 2
   },
-  "normalization": [
-    "Join released bases by metadata ID. Preserve target, ordinary and Bonded text separately. Resolve visual_identity DDS paths against the pinned WebP archive staged by scripts/poe2-stage.ps1."
+  "outputs": [
+    {
+      "path": "data-sources/poe2/augments/target-matrix.json"
+    },
+    {
+      "path": "renderer/public/poe2/augments/index.json"
+    },
+    {
+      "path": "renderer/public/poe2/augments/art/",
+      "kind": "directory"
+    }
   ],
-  "unresolved": [
-    "Missing art IDs in index.json report.missing. No global cross-item limit check."
+  "inputs": [
+    {
+      "path": "renderer/public/poe2/items/items.json",
+      "sha256": "8b46a5ec5cede6ca6f0d71e0e78416cdd002eb969d83ada1708db092f55ccc3b"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/base_items.json",
+      "sha256": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475"
+    },
+    {
+      "path": "data-sources/poe2/items/raw/augments.json",
+      "sha256": "01399692697ca5beafe94e70cdbdb026e387010bf8c17a39a65b53cf9d533285"
+    }
+  ],
+  "artwork": "Only exact visual_identity DDS-to-WebP matches from the pinned archive are included. No external art is redistributed without verified permission.",
+  "assets": [
+    {
+      "id": "Metadata/Items/SoulCores/AmanamusGaze",
+      "dds": "Art/2DItems/Currency/AbyssalEyeSocketables/AmanamusGaze.dds",
+      "icon": "/poe2/augments/art/abfaaf78c3a8a829275b5e82.webp",
+      "sha256": "abfaaf78c3a8a829275b5e824ae9c7d14666fc44c6091fd5b6fe7f9a239f62c7"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/AugmentAnoint",
+      "dds": "Art/2DItems/Currency/Delirium/DeliriumEndgameSocketable.dds",
+      "icon": "/poe2/augments/art/d8c5f8707c860f63f62f694d.webp",
+      "sha256": "d8c5f8707c860f63f62f694dca754acfd6e860c622ced440ff29bbed9ba61196"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/CarvedCunning",
+      "dds": "Art/2DItems/Currency/Ritual/RitualAmbushPredators.dds",
+      "icon": "/poe2/augments/art/77ca6c5d4f0aaf4ccb8fb7f6.webp",
+      "sha256": "77ca6c5d4f0aaf4ccb8fb7f645a5b6803db158a728bdb456c1e6197b842d2020"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/CarvedMajesty",
+      "dds": "Art/2DItems/Currency/Ritual/RitualMajesticBeasts.dds",
+      "icon": "/poe2/augments/art/df64476599265a5ab97bd641.webp",
+      "sha256": "df64476599265a5ab97bd641d75b740f4185b123477009c5f012596552864af6"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/CarvedMischief",
+      "dds": "Art/2DItems/Currency/Ritual/RitualMischievousCreatures.dds",
+      "icon": "/poe2/augments/art/436f684610e09c74d131342c.webp",
+      "sha256": "436f684610e09c74d131342c7f0b2569052c3264c4adca3d1a84614ddee08329"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/CarvedTenacity",
+      "dds": "Art/2DItems/Currency/Ritual/RitualTenaciousBeasts.dds",
+      "icon": "/poe2/augments/art/e5c0d23310b06be1a81cc2e0.webp",
+      "sha256": "e5c0d23310b06be1a81cc2e039249d456438099bfba3aa98c6a9733b80f5d019"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/EmergentInstinct",
+      "dds": "Art/2DItems/Currency/Expedition2/ExpeditionWarAncientAugment.dds",
+      "icon": "/poe2/augments/art/5edb3b3374192d87f760dac6.webp",
+      "sha256": "5edb3b3374192d87f760dac6c2f25a3d2d54847584e370c95d4d6e9b5a684dc6"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/EmergentPossibility",
+      "dds": "Art/2DItems/Currency/Expedition2/ExpeditionScienceAncientAugment.dds",
+      "icon": "/poe2/augments/art/d696e0fe584babc0614dd45b.webp",
+      "sha256": "d696e0fe584babc0614dd45b713c8210663635404e3710284069fb59427ad9f5"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/EmergentProtection",
+      "dds": "Art/2DItems/Currency/Expedition2/ExpeditionValorAncientAugment.dds",
+      "icon": "/poe2/augments/art/becd80dac511a67db55db62e.webp",
+      "sha256": "becd80dac511a67db55db62e66dc2daf4b53680227f520cbbd94b409f0189d32"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/EmergentVigour",
+      "dds": "Art/2DItems/Currency/Expedition2/ExpeditionReligionAncientAugment.dds",
+      "icon": "/poe2/augments/art/0f8dccecb712cbb874ad1cc1.webp",
+      "sha256": "0f8dccecb712cbb874ad1cc1de7270b33fb22259f1ded1f5b95a3824e92e8074"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolCorrupted1",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/RitualCorruptedIdol1.dds",
+      "icon": "/poe2/augments/art/501b8aaeed60891cb860b83a.webp",
+      "sha256": "501b8aaeed60891cb860b83a5f2784a23245a66815c8fca55b4e8eb4a2719495"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolCorrupted2",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/RitualCorruptedIdol2.dds",
+      "icon": "/poe2/augments/art/6905652fbfecba23ef1e7043.webp",
+      "sha256": "6905652fbfecba23ef1e70439c4870aa4de5302f82dad6fb494a6c38eac29a70"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolCorrupted3",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/RitualCorruptedIdol3.dds",
+      "icon": "/poe2/augments/art/d67e4cc98cae4e04659d2e0e.webp",
+      "sha256": "d67e4cc98cae4e04659d2e0e9279ba318b46f1b35988cc8b7acb362c54989565"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolHawk",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableHawk.dds",
+      "icon": "/poe2/augments/art/07e5d7e6962bb430b3545640.webp",
+      "sha256": "07e5d7e6962bb430b3545640cddcbaddaaa96296fa4a6bad58d6752b981c8c8c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolPanther",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketablePanther.dds",
+      "icon": "/poe2/augments/art/8ffb9445e07199a4b849a816.webp",
+      "sha256": "8ffb9445e07199a4b849a81684d253272e4ffad0651dde167d85574e37c44547"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolSpecial1",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdolofGreust.dds",
+      "icon": "/poe2/augments/art/0c924586aea8eace6d110831.webp",
+      "sha256": "0c924586aea8eace6d11083127e595342eb8c7c8e81e5c1744cd1e909590577a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolSpecial2",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdolofYeena.dds",
+      "icon": "/poe2/augments/art/5e98f0a3f3205f26c0da83c3.webp",
+      "sha256": "5e98f0a3f3205f26c0da83c3143b8888b34ea931afd71a0ce15c3603eded1405"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolSpecial3",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdolofEramir.dds",
+      "icon": "/poe2/augments/art/d7c34a04c4e2ce0dc647a12c.webp",
+      "sha256": "d7c34a04c4e2ce0dc647a12c97f3d60ef1ed318c1b3f44aa850d9b4b2fcacb34"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolSpecial4",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdolofOak.dds",
+      "icon": "/poe2/augments/art/6256b675bf07ea433eeced97.webp",
+      "sha256": "6256b675bf07ea433eeced972d4485c1216645910e14e42f466a1f9156ad1b9a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolSpecial5",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdoloAlira.dds",
+      "icon": "/poe2/augments/art/39a5d2d73393f7bfb4b35257.webp",
+      "sha256": "39a5d2d73393f7bfb4b35257fab0868ebef98533986ec497d2f95f84298c63e3"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolSpecial6",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdoloKraityn.dds",
+      "icon": "/poe2/augments/art/460832db4eb7ab2ae747cffa.webp",
+      "sha256": "460832db4eb7ab2ae747cffac20eac82ee257206ac9c51dea841882959e5b203"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolSpecial7",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdolofSilk.dds",
+      "icon": "/poe2/augments/art/f88e2ba12aa4984a6359c90b.webp",
+      "sha256": "f88e2ba12aa4984a6359c90b550e465d2da3c3d4d89980dae01b61a9a8ad3492"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/IdolStoat",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableStoat.dds",
+      "icon": "/poe2/augments/art/8119307468da15115e48eb7f.webp",
+      "sha256": "8119307468da15115e48eb7f397d86e083bf69b208e70bb2f06e308d015b4e1f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/KurgalsGaze",
+      "dds": "Art/2DItems/Currency/AbyssalEyeSocketables/KurgalsGaze.dds",
+      "icon": "/poe2/augments/art/cacf12b2a2e3dd7550a37e8a.webp",
+      "sha256": "cacf12b2a2e3dd7550a37e8a3fbbc3ee7b146b43fcd36229628de29528f420fe"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneAccuracy",
+      "dds": "Art/2DItems/Currency/Runes/AccuracyRune.dds",
+      "icon": "/poe2/augments/art/5a870648fb56d2b5dae99bfd.webp",
+      "sha256": "5a870648fb56d2b5dae99bfded65ab9f0585995e7902518e087401e349d34d79"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneAccuracyGreater",
+      "dds": "Art/2DItems/Currency/Runes/AccuracyRuneTier2.dds",
+      "icon": "/poe2/augments/art/8cab841f2e127595cc1608db.webp",
+      "sha256": "8cab841f2e127595cc1608dbec44cc1d942599f9cff183c631e48e53d64af40c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneAccuracyLesser",
+      "dds": "Art/2DItems/Currency/Runes/AccuracyRuneTier1.dds",
+      "icon": "/poe2/augments/art/9d1bd55024dd7b0c03490851.webp",
+      "sha256": "9d1bd55024dd7b0c03490851226aa327b46ab71cb8f5b9ec82d82ea5a73d7e63"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneAccuracyPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneAccuracy.dds",
+      "icon": "/poe2/augments/art/776973bbee80d48c7ac5c22e.webp",
+      "sha256": "776973bbee80d48c7ac5c22e0094804825179b7f35278b23b2d925b1b3d3b8db"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneCold",
+      "dds": "Art/2DItems/Currency/Runes/ColdRune.dds",
+      "icon": "/poe2/augments/art/4a8763e716c58638ebb06b12.webp",
+      "sha256": "4a8763e716c58638ebb06b1271cbe1c3a00f4a4f02776120f69c47318666eaa9"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneColdGreater",
+      "dds": "Art/2DItems/Currency/Runes/ColdRuneTier2.dds",
+      "icon": "/poe2/augments/art/fcdafadef73e2224519904fd.webp",
+      "sha256": "fcdafadef73e2224519904fd304ac982f0c998fcfe9a3d617d522b24758dbde5"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneColdLesser",
+      "dds": "Art/2DItems/Currency/Runes/ColdRuneTier1.dds",
+      "icon": "/poe2/augments/art/cda2c0c1fd740497e29a8f32.webp",
+      "sha256": "cda2c0c1fd740497e29a8f3259b88b94601ff7eef7aa824ac6c2ef1731591ac4"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneColdPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneCold.dds",
+      "icon": "/poe2/augments/art/22a3b6b1f691ebfe68829be5.webp",
+      "sha256": "22a3b6b1f691ebfe68829be5bc55d6817d67a911b918b6a1421c1752ce047455"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneConvertChaos",
+      "dds": "Art/2DItems/Currency/Expedition2/ElementalConversionRuneChaos.dds",
+      "icon": "/poe2/augments/art/61f3bcee70e1d90693a552d6.webp",
+      "sha256": "61f3bcee70e1d90693a552d6413c6716a68f5d50a84fe4c96d5631c487af9633"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneConvertCold",
+      "dds": "Art/2DItems/Currency/Expedition2/ElementalConversionRuneCold.dds",
+      "icon": "/poe2/augments/art/23edf8b38d1bc41b53faf7a1.webp",
+      "sha256": "23edf8b38d1bc41b53faf7a1d987e599cf7aa3e9b593b36905af5a756d326a15"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneConvertFire",
+      "dds": "Art/2DItems/Currency/Expedition2/ElementalConversionRuneFire.dds",
+      "icon": "/poe2/augments/art/dd1a0c71caabecd56764545d.webp",
+      "sha256": "dd1a0c71caabecd56764545d7d75c9233d6640226de7deaee28d9c4397f59310"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneConvertLightning",
+      "dds": "Art/2DItems/Currency/Expedition2/ElementalConversionRuneLightning.dds",
+      "icon": "/poe2/augments/art/56cd8652995869e3fce51e52.webp",
+      "sha256": "56cd8652995869e3fce51e527f8c03ab165fd558b85a8ad02db4c745ac0c07e6"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneDexterity",
+      "dds": "Art/2DItems/Currency/Runes/DexRune.dds",
+      "icon": "/poe2/augments/art/728b829ebaa7f20f970816c3.webp",
+      "sha256": "728b829ebaa7f20f970816c337aee10aba7605503daa4c939dd54df0340ee6ad"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneDexterityGreater",
+      "dds": "Art/2DItems/Currency/Runes/DexRuneTier3.dds",
+      "icon": "/poe2/augments/art/0ab754e6732b06fc4552de62.webp",
+      "sha256": "0ab754e6732b06fc4552de62b44803e0c78fd830984fb7d1a3324d759a749c10"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneDexterityLesser",
+      "dds": "Art/2DItems/Currency/Runes/DexRuneTier1.dds",
+      "icon": "/poe2/augments/art/490dafd946fe33791725ed2b.webp",
+      "sha256": "490dafd946fe33791725ed2b543170c0a6fc487eee829c1204c7f568de6213c2"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneDexterityPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneDexterity.dds",
+      "icon": "/poe2/augments/art/b9d12d1ac434e3dabf91faf1.webp",
+      "sha256": "b9d12d1ac434e3dabf91faf1e0e0ef9dccc13ff863997090df157fc14bbb8954"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneEnhance",
+      "dds": "Art/2DItems/Currency/Runes/EnhanceRune.dds",
+      "icon": "/poe2/augments/art/eb3625ef6584cd07d3f53055.webp",
+      "sha256": "eb3625ef6584cd07d3f53055facd5c5baac87365422b8cbf559314e7e35967ba"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneEnhanceGreater",
+      "dds": "Art/2DItems/Currency/Runes/EnhanceRuneTier2.dds",
+      "icon": "/poe2/augments/art/840959d0c166fd8970f41d99.webp",
+      "sha256": "840959d0c166fd8970f41d99dab7e9e5df6fd70275af497ff4f0e626ffd885de"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneEnhanceLesser",
+      "dds": "Art/2DItems/Currency/Runes/EnhanceRuneTier1.dds",
+      "icon": "/poe2/augments/art/e76936c8ddfd7aebd7ae27a0.webp",
+      "sha256": "e76936c8ddfd7aebd7ae27a072a15604d9a2ce11a8b68e6bc5f12d96c73dfeec"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneEnhancePerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneEnhance.dds",
+      "icon": "/poe2/augments/art/b0de9e60a75dcb3cbddf5241.webp",
+      "sha256": "b0de9e60a75dcb3cbddf5241749e60b3ca8b524b60b77d9b33db886787387cd6"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneFire",
+      "dds": "Art/2DItems/Currency/Runes/FireRune.dds",
+      "icon": "/poe2/augments/art/ea073258473cb77856ef8e0c.webp",
+      "sha256": "ea073258473cb77856ef8e0c8365cc434337dd145874e9fc340a499131db1e58"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneFireGreater",
+      "dds": "Art/2DItems/Currency/Runes/FireRuneTier2.dds",
+      "icon": "/poe2/augments/art/dc62c811a3dcb47664c45285.webp",
+      "sha256": "dc62c811a3dcb47664c4528533cbe8ee476ac659cda5d48a24426056b99f50ea"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneFireLesser",
+      "dds": "Art/2DItems/Currency/Runes/FireRuneTier1.dds",
+      "icon": "/poe2/augments/art/62c2f3a544f9527b22c5f133.webp",
+      "sha256": "62c2f3a544f9527b22c5f1339fecddb342388a7e6410b0a949b4cf11594ae2d4"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneFirePerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneFire.dds",
+      "icon": "/poe2/augments/art/4683238dfab6a71c1430e185.webp",
+      "sha256": "4683238dfab6a71c1430e1851afaa515083f07583bf645613a449600cf736b12"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneIntelligence",
+      "dds": "Art/2DItems/Currency/Runes/IntRune.dds",
+      "icon": "/poe2/augments/art/7696c4e58410ae702d971500.webp",
+      "sha256": "7696c4e58410ae702d971500db0fc34675559f7310ace0a13d5bff177dcb562d"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneIntelligenceGreater",
+      "dds": "Art/2DItems/Currency/Runes/IntRuneTier3.dds",
+      "icon": "/poe2/augments/art/75647ebefee8aca11f0eda69.webp",
+      "sha256": "75647ebefee8aca11f0eda6932c2595d332ada3c924441d64c8ea8e14e48cb4f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneIntelligenceLesser",
+      "dds": "Art/2DItems/Currency/Runes/IntRuneTier1.dds",
+      "icon": "/poe2/augments/art/1d3dc114334a96cb29e1f2f3.webp",
+      "sha256": "1d3dc114334a96cb29e1f2f33e554df710275c02d01d70ef1294ce501087fdab"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneIntelligencePerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneIntelligence.dds",
+      "icon": "/poe2/augments/art/38bc3f82fbbb67064c8d190e.webp",
+      "sha256": "38bc3f82fbbb67064c8d190e561d725ca52d925fed3739e33c73f02b5aa93dce"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLife",
+      "dds": "Art/2DItems/Currency/Runes/LifeRune.dds",
+      "icon": "/poe2/augments/art/f30deb1535b072f406d218c0.webp",
+      "sha256": "f30deb1535b072f406d218c04038294e415694670c003483c422b8517db18f1c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLifeGreater",
+      "dds": "Art/2DItems/Currency/Runes/LifeRuneTier2.dds",
+      "icon": "/poe2/augments/art/f69f2ebdf0c9dead9a97b70f.webp",
+      "sha256": "f69f2ebdf0c9dead9a97b70f3924478910b9cceec3dadcf2223decc39d69f318"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLifeLesser",
+      "dds": "Art/2DItems/Currency/Runes/LifeRuneTier1.dds",
+      "icon": "/poe2/augments/art/03939658c3f81f6588a6f090.webp",
+      "sha256": "03939658c3f81f6588a6f090fb9ea490c93669cadccca346c8153881c956d5c3"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLifePerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneLife.dds",
+      "icon": "/poe2/augments/art/e5c0f268b62ef5de801c6ee0.webp",
+      "sha256": "e5c0f268b62ef5de801c6ee0db26dcc1cc0a9af39876318602c624aff57d087c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLifeRecovery",
+      "dds": "Art/2DItems/Currency/Runes/LifeRecoveryRune.dds",
+      "icon": "/poe2/augments/art/93ec44a95f0408f2f1c6de7d.webp",
+      "sha256": "93ec44a95f0408f2f1c6de7dfdf45a6892fc000290c92dd20081f72858c462e9"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLifeRecoveryGreater",
+      "dds": "Art/2DItems/Currency/Runes/LifeRecoveryRuneTier2.dds",
+      "icon": "/poe2/augments/art/6ca25d744a96ad462f63c979.webp",
+      "sha256": "6ca25d744a96ad462f63c979af73e3a7cde035c0b14eecd78f5e8efae09054b3"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLifeRecoveryLesser",
+      "dds": "Art/2DItems/Currency/Runes/LifeRecoveryRuneTier1.dds",
+      "icon": "/poe2/augments/art/542b9ad71e4d82176918e74c.webp",
+      "sha256": "542b9ad71e4d82176918e74c395454881bbe72bd3309526546a52d5dae042aee"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLifeRecoveryPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneLifeRecovery.dds",
+      "icon": "/poe2/augments/art/9706c35bd688a19dfbe948ac.webp",
+      "sha256": "9706c35bd688a19dfbe948ac0e2c16958f3a29e107fd65a69dc25e511eec837c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLightning",
+      "dds": "Art/2DItems/Currency/Runes/LightningRune.dds",
+      "icon": "/poe2/augments/art/f41b972924f2f943d0ce78df.webp",
+      "sha256": "f41b972924f2f943d0ce78dff971e5841906babf4240b85e793728ae34223237"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLightningGreater",
+      "dds": "Art/2DItems/Currency/Runes/LightningRuneTier2.dds",
+      "icon": "/poe2/augments/art/cabd0458c3f29054bd9c0f25.webp",
+      "sha256": "cabd0458c3f29054bd9c0f251fcd2e2cf01f2b1e0010a749a84225d629a60030"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLightningLesser",
+      "dds": "Art/2DItems/Currency/Runes/LightningRuneTier1.dds",
+      "icon": "/poe2/augments/art/70e87d8bdece3214a35a9a14.webp",
+      "sha256": "70e87d8bdece3214a35a9a1440f8dd455ecc516c666b4e1a47ea02d3cbdc2fd8"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneLightningPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneLightning.dds",
+      "icon": "/poe2/augments/art/5396d136e375c9048da7a9ff.webp",
+      "sha256": "5396d136e375c9048da7a9ffce32cae49ba720e3c64d9447c60960aa6a109536"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneMana",
+      "dds": "Art/2DItems/Currency/Runes/ManaRune.dds",
+      "icon": "/poe2/augments/art/21761a4d0a104464b45169cc.webp",
+      "sha256": "21761a4d0a104464b45169cc21fe0194a1be553f8ee126a87390fccbe01888a7"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneManaGreater",
+      "dds": "Art/2DItems/Currency/Runes/ManaRuneTier2.dds",
+      "icon": "/poe2/augments/art/8e282dddd908c1bcd70be6d5.webp",
+      "sha256": "8e282dddd908c1bcd70be6d54c5e67adc1c6e387a5b139e84c1a44e57156b3c2"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneManaLesser",
+      "dds": "Art/2DItems/Currency/Runes/ManaRuneTier1.dds",
+      "icon": "/poe2/augments/art/208a4c9b95f40c7266e5a5e5.webp",
+      "sha256": "208a4c9b95f40c7266e5a5e5e84662f60715dd86dc743ee0962ca77755efed7e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneManaPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneMana.dds",
+      "icon": "/poe2/augments/art/aa073259bc8a6dab26650351.webp",
+      "sha256": "aa073259bc8a6dab266503517735161b8d6541204696cd8b2b705cb28d5db35b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneManaRecovery",
+      "dds": "Art/2DItems/Currency/Runes/ManaRecoveryRune.dds",
+      "icon": "/poe2/augments/art/290876f777469d8310148795.webp",
+      "sha256": "290876f777469d83101487952b860386e0670a8352d2dac4a7aa6480614bfb61"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneManaRecoveryGreater",
+      "dds": "Art/2DItems/Currency/Runes/ManaRecoveryRuneTier2.dds",
+      "icon": "/poe2/augments/art/3c8f03c0775a68a4708ce7b0.webp",
+      "sha256": "3c8f03c0775a68a4708ce7b026da1a15b84cd61d64bda762dde98e333d92ac45"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneManaRecoveryLesser",
+      "dds": "Art/2DItems/Currency/Runes/ManaRecoveryRuneTier1.dds",
+      "icon": "/poe2/augments/art/a2cad9663ba1a1f60c812181.webp",
+      "sha256": "a2cad9663ba1a1f60c812181c062bd2db550ee314b9404d967b8e74ec1bf6acc"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneManaRecoveryPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneManaRecovery.dds",
+      "icon": "/poe2/augments/art/cc271675d20570a06f659f9a.webp",
+      "sha256": "cc271675d20570a06f659f9ab081143949c4a672a9ac3d0ca4f5e6b646ce6caf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients1",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune1.dds",
+      "icon": "/poe2/augments/art/d93c8a99578032ff3edb4c30.webp",
+      "sha256": "d93c8a99578032ff3edb4c30574da1f4f5704f979c97ef2211f6d42a1154f2a1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients10",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune10.dds",
+      "icon": "/poe2/augments/art/5213080fdb7b6f3dad44b823.webp",
+      "sha256": "5213080fdb7b6f3dad44b82323905d6df1a5603269c14f6853c65830355df691"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients11",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune11.dds",
+      "icon": "/poe2/augments/art/4232fc4829a22c2a772bedab.webp",
+      "sha256": "4232fc4829a22c2a772bedab804b77f1ddecf79c6c2c965a0e93fcbc32714789"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients12",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune12.dds",
+      "icon": "/poe2/augments/art/4572797878f9d2c4017fea60.webp",
+      "sha256": "4572797878f9d2c4017fea60452f80d4daaa070523c582dc93c4f56203047b9c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients13",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune13.dds",
+      "icon": "/poe2/augments/art/419928a50fc3434db5467390.webp",
+      "sha256": "419928a50fc3434db5467390ef847b3e6b5aaedd68d605094834525d67bf0453"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients14",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune1.dds",
+      "icon": "/poe2/augments/art/1e1dc94da462ae18f682d4f1.webp",
+      "sha256": "1e1dc94da462ae18f682d4f117bebeeb9ea789f0498fe2f902005def24b4ec21"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients15",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune2.dds",
+      "icon": "/poe2/augments/art/f3dfe354a49f43500bc1a268.webp",
+      "sha256": "f3dfe354a49f43500bc1a2683c35e37dfe4ffa063460f95914f4e7f7d1add591"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients16",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune3.dds",
+      "icon": "/poe2/augments/art/c7a817a368cae6b6ddfcd73a.webp",
+      "sha256": "c7a817a368cae6b6ddfcd73a0a4cf2dc0b2864a9bc680a3cd2d2f3ac0aee3a19"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients17",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune4.dds",
+      "icon": "/poe2/augments/art/ff22502fbd05518e44b3ed47.webp",
+      "sha256": "ff22502fbd05518e44b3ed47390bf79a2b2a4aae8f3543c7d22f5c01b7e963e9"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients18",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune5.dds",
+      "icon": "/poe2/augments/art/7208df42baba49f560e98228.webp",
+      "sha256": "7208df42baba49f560e9822844ca39e4ab8fb4578416076d12d07c3c966da3bf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients19",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune6.dds",
+      "icon": "/poe2/augments/art/a7e14f2dfbdc65c62d5d03dd.webp",
+      "sha256": "a7e14f2dfbdc65c62d5d03dd9ca8ed10c8fcb2b7de12be4f1d46be4f35d6945f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients2",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune2.dds",
+      "icon": "/poe2/augments/art/666e23b7b82a49a12edc2ab5.webp",
+      "sha256": "666e23b7b82a49a12edc2ab594eb6846bb90ae8e8e9f6b0901274ee5cf007eef"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients20",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune7.dds",
+      "icon": "/poe2/augments/art/34ac6b886595ba1702ee1321.webp",
+      "sha256": "34ac6b886595ba1702ee1321671eb4750166fb5e263d891f640fadbdf646d610"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients21",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune8.dds",
+      "icon": "/poe2/augments/art/79d0f9dd4932cdaecfcf39e7.webp",
+      "sha256": "79d0f9dd4932cdaecfcf39e75102ccd24c5b83458e006cc35895532f7c974b8a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients22",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune9.dds",
+      "icon": "/poe2/augments/art/bf4917bdc7e85a273aeaf0c0.webp",
+      "sha256": "bf4917bdc7e85a273aeaf0c0ce2e13f4b04962146e9ebe06cd20dd517640d545"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients23",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune10.dds",
+      "icon": "/poe2/augments/art/92c4a7601baa6a0a4fe3ba95.webp",
+      "sha256": "92c4a7601baa6a0a4fe3ba95a7eba853a7f6747ed7343410da44574dbd1e0d25"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients24",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune11.dds",
+      "icon": "/poe2/augments/art/056220d87a38991aaa6cac4a.webp",
+      "sha256": "056220d87a38991aaa6cac4a17f1afc16fce280dd0ae99014b624af2e13e7fc7"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients25",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune12.dds",
+      "icon": "/poe2/augments/art/bc1f256305a7e49eea9cff4b.webp",
+      "sha256": "bc1f256305a7e49eea9cff4b1db785ff06e4017769f84db696986ad8f4adff35"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients26",
+      "dds": "Art/2DItems/Currency/Expedition2/EarlyMythicRune13.dds",
+      "icon": "/poe2/augments/art/d8ff695ed0aef58aa6880c3f.webp",
+      "sha256": "d8ff695ed0aef58aa6880c3f559889e1f4d99e298b7acaec42fea90a119f4416"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients27",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune1.dds",
+      "icon": "/poe2/augments/art/d93c8a99578032ff3edb4c30.webp",
+      "sha256": "d93c8a99578032ff3edb4c30574da1f4f5704f979c97ef2211f6d42a1154f2a1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients28",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune2.dds",
+      "icon": "/poe2/augments/art/666e23b7b82a49a12edc2ab5.webp",
+      "sha256": "666e23b7b82a49a12edc2ab594eb6846bb90ae8e8e9f6b0901274ee5cf007eef"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients29",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune3.dds",
+      "icon": "/poe2/augments/art/93cf4c7e60eb2f9dce156147.webp",
+      "sha256": "93cf4c7e60eb2f9dce1561470c2325f1e484f17c9ed6664ded80492631457d31"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients3",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune3.dds",
+      "icon": "/poe2/augments/art/93cf4c7e60eb2f9dce156147.webp",
+      "sha256": "93cf4c7e60eb2f9dce1561470c2325f1e484f17c9ed6664ded80492631457d31"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients4",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune4.dds",
+      "icon": "/poe2/augments/art/4fa6fa27b7b8ecde04c9f10b.webp",
+      "sha256": "4fa6fa27b7b8ecde04c9f10b3bc808a780e5c54418ed06fd532b2abe50cdee70"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients5",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune5.dds",
+      "icon": "/poe2/augments/art/eba03c27119b052d288b61ed.webp",
+      "sha256": "eba03c27119b052d288b61ed4fd09f1a4ce8d4f5f0afd2cc997a9b06bfdd80e8"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients6",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune6.dds",
+      "icon": "/poe2/augments/art/6b3a07107d9307de2315bcaf.webp",
+      "sha256": "6b3a07107d9307de2315bcaf59967665cfd9499b68b332f22197afd4dbce82ee"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients7",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune7.dds",
+      "icon": "/poe2/augments/art/9ab208d3213df71405ebcc2b.webp",
+      "sha256": "9ab208d3213df71405ebcc2bbac8784b4983c73f952a3e1727e0d2678d404288"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients8",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune8.dds",
+      "icon": "/poe2/augments/art/301845cff682876c4a32c2fd.webp",
+      "sha256": "301845cff682876c4a32c2fd0c41a9716c488735cfe6a8dd462370863525efb0"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOfTheAncients9",
+      "dds": "Art/2DItems/Currency/Expedition2/EndgameRune9.dds",
+      "icon": "/poe2/augments/art/eef7c729f6c04e84bf348db3.webp",
+      "sha256": "eef7c729f6c04e84bf348db3bf0116458f400860ab0784ec91e855d3ffea0d25"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAdoniasEgo",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAegisAurora",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAlkemEira",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAmorMandragora",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAshrend",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBluetongue",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBrainRattler",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBramblejack",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBriarpatch",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBriskwrap",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBristleboar",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBrynhandsMark",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBushwhack",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCandlemaker",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyChernobogsPillar",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCursecarver",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDeathblow",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDeidbell",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDionadair",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDuality",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDunkelhalt",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyDuskVigil",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEdyrnsTusks",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyElevore",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEriansCobble",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyErvigsCane",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEyesOfTheRunefather",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEzomytePeak",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyFacebreaker",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyFoxshade",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyGatecrasher",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyGreentusk",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyGreymake",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyHoghunt",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyHornsofBynden",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyHrimnorsHymn",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyIronbound",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyKeeperoftheArc",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyKingsguard",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyLegionstride",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyLifesprig",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyMjölner",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyNorthpaw",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyOaksworn",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyObernsBastion",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyOlrovasara",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyQuillRain",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyRedbeak",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyRondeldeEzo",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyRuneseekersCall",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacySerlesGrit",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacySeskesSpoon",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyShiversting",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacySpitefulFloret",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyStarkonjasHead",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacySvalinn",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheBloodThorn",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheFallenFormation",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheKnight-errant",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheSentry",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheSmilingKnight",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheUnleashed",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheVileKnight",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTrampletoe",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTrenchtimbre",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTwistedEmpyrean",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTyrannysGrip",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyWanderlust",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyWingsofCaelyn",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyWintersBite",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyWulfsbane",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+      "icon": "/poe2/augments/art/9f3d01284beadb8f9b2d11a9.webp",
+      "sha256": "9f3d01284beadb8f9b2d11a977f9d13d08cc996e6a380c913997b1a69fda4faf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RunePhysical",
+      "dds": "Art/2DItems/Currency/Runes/PhyDmgRune.dds",
+      "icon": "/poe2/augments/art/5bdb54b8b7e4ab67a0eb99f7.webp",
+      "sha256": "5bdb54b8b7e4ab67a0eb99f7ea827ab7d0584c322e5e190faa63ecc4a3f7292b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RunePhysicalGreater",
+      "dds": "Art/2DItems/Currency/Runes/PhyDmgRuneTier3.dds",
+      "icon": "/poe2/augments/art/e8a560ffe3a56afcbb0c3857.webp",
+      "sha256": "e8a560ffe3a56afcbb0c3857155c904de8323a71c7bafb1ebcad2cca756ac742"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RunePhysicalLesser",
+      "dds": "Art/2DItems/Currency/Runes/PhyDmgRuneTier1.dds",
+      "icon": "/poe2/augments/art/3917f60fcd7ec24382f841ca.webp",
+      "sha256": "3917f60fcd7ec24382f841ca5383e26b18cfa2e960a95ce11c6869d89e8c86c5"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial1",
+      "dds": "Art/2DItems/Currency/Runes/LightningRuneSpecial1.dds",
+      "icon": "/poe2/augments/art/1cfc748f70fbea3627f2aacc.webp",
+      "sha256": "1cfc748f70fbea3627f2aaccc72a701607baf4bf4d8c0ab28c7ed06ab3a5851e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial10",
+      "dds": "Art/2DItems/Currency/Runes/NewRune6.dds",
+      "icon": "/poe2/augments/art/8596eba83429e2661c75b818.webp",
+      "sha256": "8596eba83429e2661c75b8189f96b9c4100e3e036dc2aed2950d43d2b74bbd7b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial11",
+      "dds": "Art/2DItems/Currency/Runes/NewRune7.dds",
+      "icon": "/poe2/augments/art/d1d2e2a765e1cd3d0da5d32a.webp",
+      "sha256": "d1d2e2a765e1cd3d0da5d32a6185200767f482f5d98c54080051db8a924e755e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial12",
+      "dds": "Art/2DItems/Currency/Runes/NewRune8.dds",
+      "icon": "/poe2/augments/art/cef30beba5ec7d6e5aed64bb.webp",
+      "sha256": "cef30beba5ec7d6e5aed64bb48dc6c139158265b14d07489823d1ffe9823221b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial13",
+      "dds": "Art/2DItems/Currency/Runes/NewRune9.dds",
+      "icon": "/poe2/augments/art/6bcdbc60edc47aae53bba1c0.webp",
+      "sha256": "6bcdbc60edc47aae53bba1c0b5a82a54858459e9fbc8ccc66d5d9ce9b248ac95"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial14",
+      "dds": "Art/2DItems/Currency/Runes/NewRune10.dds",
+      "icon": "/poe2/augments/art/5d50e6591dc7a94c5806c19f.webp",
+      "sha256": "5d50e6591dc7a94c5806c19fadc0a120000a91aee732fe9453d8fc87ab0f275f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial15",
+      "dds": "Art/2DItems/Currency/Runes/NewRune11.dds",
+      "icon": "/poe2/augments/art/4d7bc35f8af9232e80020cb2.webp",
+      "sha256": "4d7bc35f8af9232e80020cb24617ebfd245f9990d22d2361cee60d9a4ffe67cf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial16",
+      "dds": "Art/2DItems/Currency/Runes/NewRune12.dds",
+      "icon": "/poe2/augments/art/7130a0c132657644a04c578a.webp",
+      "sha256": "7130a0c132657644a04c578a94b064801556a11c3e188901a14d8d0506e35e29"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial17",
+      "dds": "Art/2DItems/Currency/Runes/NewRune13.dds",
+      "icon": "/poe2/augments/art/b0d74529fee84e59449f20ec.webp",
+      "sha256": "b0d74529fee84e59449f20ecf4724c5db78c8f040f16cf445f6cfff0ae68d544"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial18",
+      "dds": "Art/2DItems/Currency/Runes/NewRune14.dds",
+      "icon": "/poe2/augments/art/fad96641c6f00ebea5c3f28d.webp",
+      "sha256": "fad96641c6f00ebea5c3f28d5b93702773029e5b8576dc6d338d31496638dce4"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial19",
+      "dds": "Art/2DItems/Currency/Runes/NewRune15.dds",
+      "icon": "/poe2/augments/art/cb6b0afb5a6c27a1711ad70d.webp",
+      "sha256": "cb6b0afb5a6c27a1711ad70d0cebcc96c2c50364ddd4387237bd8231ff432c4b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial2",
+      "dds": "Art/2DItems/Currency/Runes/LightningRuneSpecial2.dds",
+      "icon": "/poe2/augments/art/c6579e1b430fc149a517f6d3.webp",
+      "sha256": "c6579e1b430fc149a517f6d3b5eae8c68c1718cbffb8090b9335994c7333daaa"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial20",
+      "dds": "Art/2DItems/Currency/Runes/NewRune16.dds",
+      "icon": "/poe2/augments/art/e56be5d189e9c45843542d03.webp",
+      "sha256": "e56be5d189e9c45843542d03404884e64ea78e7d0268a035f2d49de1cc989597"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial21",
+      "dds": "Art/2DItems/Currency/Runes/NewRune17.dds",
+      "icon": "/poe2/augments/art/76a90d6ba282fbeac594ff01.webp",
+      "sha256": "76a90d6ba282fbeac594ff01739c016b33cc90c602f10f97d4fbb2d7c0c0719e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial22",
+      "dds": "Art/2DItems/Currency/Runes/NewRune18.dds",
+      "icon": "/poe2/augments/art/5cdf89544bb86139be90bbb9.webp",
+      "sha256": "5cdf89544bb86139be90bbb9f34d5a4f76ba7ecab49c25df402d0a85a230bb88"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial23",
+      "dds": "Art/2DItems/Currency/Runes/NewRune19.dds",
+      "icon": "/poe2/augments/art/0a54251713aa156b412d04fc.webp",
+      "sha256": "0a54251713aa156b412d04fcbc65a1deb2078c76c41644a4eee70c3da2b88c5b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial24",
+      "dds": "Art/2DItems/Currency/Runes/NewRune20.dds",
+      "icon": "/poe2/augments/art/bb1e1107963299b0915539f8.webp",
+      "sha256": "bb1e1107963299b0915539f8a972e0938dbb904245b318fd83194a0166fcc152"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial25",
+      "dds": "Art/2DItems/Currency/Runes/NewRune21.dds",
+      "icon": "/poe2/augments/art/2fc19fb6f4799d407b74a4d7.webp",
+      "sha256": "2fc19fb6f4799d407b74a4d7d7813bdd6dadbb3d3a6b133ae8f4a2d77f621b29"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial3",
+      "dds": "Art/2DItems/Currency/Runes/LightningRuneSpecial3.dds",
+      "icon": "/poe2/augments/art/bd4f91dcb1473eb8d272df2f.webp",
+      "sha256": "bd4f91dcb1473eb8d272df2f092ab22f2d5a2f69fb4d1d00576c3696e41ff5b4"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial4",
+      "dds": "Art/2DItems/Currency/Runes/LightningRuneSpecial4.dds",
+      "icon": "/poe2/augments/art/49dc590f81723ac337bcd562.webp",
+      "sha256": "49dc590f81723ac337bcd562fc9bde4cb2c31f898a59511647165d7857945a3e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial5",
+      "dds": "Art/2DItems/Currency/Runes/NewRune1.dds",
+      "icon": "/poe2/augments/art/f5134308e742c57a35854ec1.webp",
+      "sha256": "f5134308e742c57a35854ec1bd9db9fa40922da8746cbf1a5a5fc56746af3a90"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial6",
+      "dds": "Art/2DItems/Currency/Runes/NewRune2.dds",
+      "icon": "/poe2/augments/art/43c11a347c4cea8be3858122.webp",
+      "sha256": "43c11a347c4cea8be3858122dc1587287e473fe5b003bb94c070c9a41446045a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial7",
+      "dds": "Art/2DItems/Currency/Runes/NewRune3.dds",
+      "icon": "/poe2/augments/art/600f571d744efe5b1fbe693c.webp",
+      "sha256": "600f571d744efe5b1fbe693c414ceed354c789ddd9b690f9480adec86c50a52a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial8",
+      "dds": "Art/2DItems/Currency/Runes/NewRune4.dds",
+      "icon": "/poe2/augments/art/60c634aabf2b03ce963aed61.webp",
+      "sha256": "60c634aabf2b03ce963aed61514b476ecf2883336c649ddad1bec774fa7ebd09"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneSpecial9",
+      "dds": "Art/2DItems/Currency/Runes/NewRune5.dds",
+      "icon": "/poe2/augments/art/43dd8f4ad8a1d099719d7051.webp",
+      "sha256": "43dd8f4ad8a1d099719d7051c9a1fe0662918bb1e0516f63263188cf2928f30c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStrength",
+      "dds": "Art/2DItems/Currency/Runes/StrengthRune.dds",
+      "icon": "/poe2/augments/art/77831b7bc4f0be6c8b4fca46.webp",
+      "sha256": "77831b7bc4f0be6c8b4fca46913f2bd83e54f685665472a4cd6493e0c873a951"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStrengthGreater",
+      "dds": "Art/2DItems/Currency/Runes/StrengthRuneTier3.dds",
+      "icon": "/poe2/augments/art/1e0d1b220dc344946907a7d8.webp",
+      "sha256": "1e0d1b220dc344946907a7d84b948f59e16f69b9a5a5e8cf03f29963a7a55449"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStrengthLesser",
+      "dds": "Art/2DItems/Currency/Runes/StrengthRuneTier1.dds",
+      "icon": "/poe2/augments/art/676d0d6eda1b72938004607d.webp",
+      "sha256": "676d0d6eda1b72938004607d767a1d5cf8160b82e1adbbe515c3f8000514ec50"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStrengthPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneStrength.dds",
+      "icon": "/poe2/augments/art/c60f2d166f8c36f52f079052.webp",
+      "sha256": "c60f2d166f8c36f52f07905206864d3bc1bba3bccbd8a7a22fac5aeeed483c09"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStun",
+      "dds": "Art/2DItems/Currency/Runes/StunRune.dds",
+      "icon": "/poe2/augments/art/3089b45045af4e991c53752a.webp",
+      "sha256": "3089b45045af4e991c53752a34e147a7e0b596a2e2ea84187d467cf158452363"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStunGreater",
+      "dds": "Art/2DItems/Currency/Runes/StunRuneTier2.dds",
+      "icon": "/poe2/augments/art/9896b334bc4f3812b6e724f6.webp",
+      "sha256": "9896b334bc4f3812b6e724f645d7e94b2805c43c5d8a95522f8f142d0b3391ef"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStunLesser",
+      "dds": "Art/2DItems/Currency/Runes/StunRuneTier1.dds",
+      "icon": "/poe2/augments/art/d494e92b61a7094e602ee648.webp",
+      "sha256": "d494e92b61a7094e602ee648dd0e1c0cbecde4fa0bd8db32c8bb6e8e3be7e3e2"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneStunPerfect",
+      "dds": "Art/2DItems/Currency/Runes/PerfectRuneStun.dds",
+      "icon": "/poe2/augments/art/7bbdb96e482dfc3037230e41.webp",
+      "sha256": "7bbdb96e482dfc3037230e4190518fe9edf9b98c4510c156d4964503b522cea0"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneUpgrade",
+      "dds": "Art/2DItems/Currency/Expedition2/UpgradeRune.dds",
+      "icon": "/poe2/augments/art/695ce5eb5f75f4165e0285f7.webp",
+      "sha256": "695ce5eb5f75f4165e0285f7247c128993ee82aed96fbf07ad995edd2623825f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard1Greater",
+      "dds": "Art/2DItems/Currency/Expedition2/AddedWardGreater.dds",
+      "icon": "/poe2/augments/art/15841869cf2b2b8601741e3a.webp",
+      "sha256": "15841869cf2b2b8601741e3a82559870795c8566c7e8a410095a2a0bfced09ce"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard1Lesser",
+      "dds": "Art/2DItems/Currency/Expedition2/AddedWardLesser.dds",
+      "icon": "/poe2/augments/art/02fcdc855aad2a3ca365b511.webp",
+      "sha256": "02fcdc855aad2a3ca365b51180f90657cbe703f6f5091e93d56f9bb701ffa7ca"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard1Normal",
+      "dds": "Art/2DItems/Currency/Expedition2/AddedWardNormal.dds",
+      "icon": "/poe2/augments/art/9f4f852abd48b78334ddcd86.webp",
+      "sha256": "9f4f852abd48b78334ddcd866ede98749cbe2bf712aca1b8dfa9886711a3fcd6"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard1Perfect",
+      "dds": "Art/2DItems/Currency/Expedition2/AddedWardPerfect.dds",
+      "icon": "/poe2/augments/art/411c2c7a2ee9f6fb429486ac.webp",
+      "sha256": "411c2c7a2ee9f6fb429486acd99b60e4d0b00bb2bae79e63544eca76581e6a3f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard2Greater",
+      "dds": "Art/2DItems/Currency/Expedition2/WardRegenerationGreater.dds",
+      "icon": "/poe2/augments/art/fc2a263c4e59460183d2925c.webp",
+      "sha256": "fc2a263c4e59460183d2925c033da430ea8e09872ed07e70b7179e11633cc703"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard2Lesser",
+      "dds": "Art/2DItems/Currency/Expedition2/WardRegenerationLesser.dds",
+      "icon": "/poe2/augments/art/0e90fdf07fe60fae791e1d43.webp",
+      "sha256": "0e90fdf07fe60fae791e1d43d69665ed1ff036b92994a2f5578c55cbfbff86b0"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard2Normal",
+      "dds": "Art/2DItems/Currency/Expedition2/WardRegenerationNormal.dds",
+      "icon": "/poe2/augments/art/9533fe7fb0b71b8141e3c38d.webp",
+      "sha256": "9533fe7fb0b71b8141e3c38d0a7c6cb2380ad5489682e13fcf356087ea6e0750"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWard2Perfect",
+      "dds": "Art/2DItems/Currency/Expedition2/WardRegenerationPerfect.dds",
+      "icon": "/poe2/augments/art/36fcae347c3870523878dc79.webp",
+      "sha256": "36fcae347c3870523878dc79478a2fecbe1a1a329c7f3638b02d1293aa1e40cd"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial1",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard1.dds",
+      "icon": "/poe2/augments/art/7494e8c4bcde40c6c8a02a29.webp",
+      "sha256": "7494e8c4bcde40c6c8a02a29521a7ca9468f0611eaaa0d38fe54d71d85072d51"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial10",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard10.dds",
+      "icon": "/poe2/augments/art/1710256b4f8be1f920afc29a.webp",
+      "sha256": "1710256b4f8be1f920afc29a668ab9dd80e1fecf039047be4e4f5eade679736a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial13",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard13.dds",
+      "icon": "/poe2/augments/art/41b3258542fe0ff13c88bd9f.webp",
+      "sha256": "41b3258542fe0ff13c88bd9f6ac869906d07e0b2eca4726cbcaa0d139f11c8a1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial14",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard14.dds",
+      "icon": "/poe2/augments/art/8b7d4375a9aabaa8940b1f69.webp",
+      "sha256": "8b7d4375a9aabaa8940b1f69dbb15c97a516f5bbb9b0d716576cd7e55493edd8"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial15",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard15.dds",
+      "icon": "/poe2/augments/art/8a01f85bbb18502654d93aca.webp",
+      "sha256": "8a01f85bbb18502654d93aca40014ef6fc9a356a4becd22aedb1e148e402c449"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial16",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard16.dds",
+      "icon": "/poe2/augments/art/8975569af16f893c600cb882.webp",
+      "sha256": "8975569af16f893c600cb88210d43c7215d5780ac2b4fa67767935e63c27a171"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial18",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard18.dds",
+      "icon": "/poe2/augments/art/2b9e1f0ce3649dc297e0b774.webp",
+      "sha256": "2b9e1f0ce3649dc297e0b774a68356959772a493bd7a518296338bcf5f919aa6"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial19",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard19.dds",
+      "icon": "/poe2/augments/art/b79c2886a464fa5d3aac3f24.webp",
+      "sha256": "b79c2886a464fa5d3aac3f24fdb794c9165de5bc030438c9a4a27d3b2e939f4f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial2",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard2.dds",
+      "icon": "/poe2/augments/art/6a0472fca5b16995b15815ce.webp",
+      "sha256": "6a0472fca5b16995b15815ce3ed693b82a5da841e4d9fabf877e53bd6179fb44"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial20",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard20.dds",
+      "icon": "/poe2/augments/art/dd75fffa37c6ac92d5104011.webp",
+      "sha256": "dd75fffa37c6ac92d51040116c4d541e9a28434e288c34aba5d5728428ec8d82"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial21",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard21.dds",
+      "icon": "/poe2/augments/art/89d6ba6612bc5c403199b28c.webp",
+      "sha256": "89d6ba6612bc5c403199b28c28f15760d41847b9654ee9a41289acebb4d2be1e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial23",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard23.dds",
+      "icon": "/poe2/augments/art/990a3cbf9b88f78b300b5025.webp",
+      "sha256": "990a3cbf9b88f78b300b5025bf85c912f1e6071e19368950a22bb713057930de"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial24",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard24.dds",
+      "icon": "/poe2/augments/art/480b2e499885a72f41afec28.webp",
+      "sha256": "480b2e499885a72f41afec28f834533413e052d2421aa7235d84008336d90227"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial3",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard3.dds",
+      "icon": "/poe2/augments/art/19320c306341ba674a6ab2ce.webp",
+      "sha256": "19320c306341ba674a6ab2ce0e636c71ab649ce16235631bcec7d002aec9cfc8"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial4",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard4.dds",
+      "icon": "/poe2/augments/art/6141c6916783178862a9aee3.webp",
+      "sha256": "6141c6916783178862a9aee308ad1a280b21f434af8471a14c8f187df5f0c4b2"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial8",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard8.dds",
+      "icon": "/poe2/augments/art/04988aece2b07dcd8cf290bf.webp",
+      "sha256": "04988aece2b07dcd8cf290bf44345efbb046cfc6edda5184e50ba144799db991"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWardSpecial9",
+      "dds": "Art/2DItems/Currency/Expedition2/RunicWard9.dds",
+      "icon": "/poe2/augments/art/3b765bfd17149864e40052e5.webp",
+      "sha256": "3b765bfd17149864e40052e581a9370430591a953eb3e32672f3e54ac565b5af"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingAdditionalCraftedMod",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRune1.dds",
+      "icon": "/poe2/augments/art/48c7f6b31121bb2ccc3de4ea.webp",
+      "sha256": "48c7f6b31121bb2ccc3de4eaf11bcd161cb37c19a0c966d6bb473d65ad2de4fe"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRune2.dds",
+      "icon": "/poe2/augments/art/95330e508c9966c2c12273ba.webp",
+      "sha256": "95330e508c9966c2c12273ba7459334b77a7513cbff0c2984b01393a438db5c8"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingBerserkerInfluence",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRunePhysical.dds",
+      "icon": "/poe2/augments/art/e18ddc74823b1c235e7cff3b.webp",
+      "sha256": "e18ddc74823b1c235e7cff3ba1884acbd0cf34becaaee732e4ee5395bf78b459"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRune3.dds",
+      "icon": "/poe2/augments/art/acd44e83cecd16a2b291da66.webp",
+      "sha256": "acd44e83cecd16a2b291da6693cae7b717149ae2f5bba1ed3726d2345c7e5d3b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingDecayInfluence",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneChaos.dds",
+      "icon": "/poe2/augments/art/8655e8930fb255dd6a2bb633.webp",
+      "sha256": "8655e8930fb255dd6a2bb633424db28a3761a96d0860c219b27ad422522d0365"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingDestructionInfluence",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneFire.dds",
+      "icon": "/poe2/augments/art/fe5fdde3cfe495f5aa2918c6.webp",
+      "sha256": "fe5fdde3cfe495f5aa2918c6ab38c285728407598a6acdc20a72d79ca4ffd370"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingMarksmanInfluence",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneDex.dds",
+      "icon": "/poe2/augments/art/429489178c23b88e9ca74120.webp",
+      "sha256": "429489178c23b88e9ca7412085efb02cb5b6c579cbde10d3297885e083b73276"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingOlrothsLegacy",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUnique.dds",
+      "icon": "/poe2/augments/art/26998fc3d7ecbe60f1354b95.webp",
+      "sha256": "26998fc3d7ecbe60f1354b9530537feb79d377da6b0aed80e77cab6e0f6c451d"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingSoulInfluence",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneCold.dds",
+      "icon": "/poe2/augments/art/742520370be9a4e216edf201.webp",
+      "sha256": "742520370be9a4e216edf201797b9ebf89c283a7df52b10181a93eb872893502"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/RuneWarpingTimeInfluence",
+      "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneTime.dds",
+      "icon": "/poe2/augments/art/f6d992a54b570a905dc94fa5.webp",
+      "sha256": "f6d992a54b570a905dc94fa50969a82923dc62f021c1e37cce0a1589ca591203"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreBleed",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCorePhysical.dds",
+      "icon": "/poe2/augments/art/ccc976e1a7aac35fe4cff848.webp",
+      "sha256": "ccc976e1a7aac35fe4cff8486008731b9939cd2713da42363fdffd5ceb27e830"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreChaos",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreChaos.dds",
+      "icon": "/poe2/augments/art/3f32c1c0a03d16f0f9b048a4.webp",
+      "sha256": "3f32c1c0a03d16f0f9b048a43af29be27e0eb7dd87938fcc34fd5aac8b612124"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreCrit",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreCrit.dds",
+      "icon": "/poe2/augments/art/cc81505a4b58df32d88ca19c.webp",
+      "sha256": "cc81505a4b58df32d88ca19c021635575d089770480a87e2917f0024f12d9c35"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreDexterity",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreDex.dds",
+      "icon": "/poe2/augments/art/66d2c17a0925bc4d4ce11c09.webp",
+      "sha256": "66d2c17a0925bc4d4ce11c097a3f9cb9deca10bb6185fa09a73e91b523b3c475"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreElemental",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreTriElement.dds",
+      "icon": "/poe2/augments/art/89159ac61e84f71149fe6393.webp",
+      "sha256": "89159ac61e84f71149fe639359e847d60ba8f8c6828da1578780c6d0fad26306"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreEnlighten",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreElementalResist.dds",
+      "icon": "/poe2/augments/art/c4acdf9c2133863435a09c90.webp",
+      "sha256": "c4acdf9c2133863435a09c904ecf547a449c8daab9475a35496bf07961b171c0"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreFreeze",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreCold.dds",
+      "icon": "/poe2/augments/art/46f2a50c784a174e113be6a3.webp",
+      "sha256": "46f2a50c784a174e113be6a3709fd1c67d65336b79c144d7f6833d43c627eea0"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreIgnite",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreFire.dds",
+      "icon": "/poe2/augments/art/d934a46d087d1fa0312ccd21.webp",
+      "sha256": "d934a46d087d1fa0312ccd212c4c0ab2205287a88c0502621f69edfa8b865f53"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreIntelligence",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreint.dds",
+      "icon": "/poe2/augments/art/9bfc9281449aabca37f3085d.webp",
+      "sha256": "9bfc9281449aabca37f3085dec7305e50f4b5f92f145e37cc1f908943a60ce47"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreLight",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreWealthRarity.dds",
+      "icon": "/poe2/augments/art/426c21232618a4a4e6a8e7f7.webp",
+      "sha256": "426c21232618a4a4e6a8e7f7e242798af8baed7178f83429b8861ee020871d12"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreMaxLife",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreLife.dds",
+      "icon": "/poe2/augments/art/a0e30cd676bc4f1bf3297e3f.webp",
+      "sha256": "a0e30cd676bc4f1bf3297e3f0f760573946dfd001ca27ee633a39b2d3ce3bb8c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreMaxMana",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreMana.dds",
+      "icon": "/poe2/augments/art/eab753fd837682e8bf221728.webp",
+      "sha256": "eab753fd837682e8bf22172805cd636a3a7d175100c21e9b223f7125222abf49"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreShock",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreLightning.dds",
+      "icon": "/poe2/augments/art/1c0b6fe3732754f985c9fe85.webp",
+      "sha256": "1c0b6fe3732754f985c9fe850cb87a1298315360f309b3a021ae83503bb0325a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial1",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreIce.dds",
+      "icon": "/poe2/augments/art/e869ec471c96f0bd46bbad13.webp",
+      "sha256": "e869ec471c96f0bd46bbad13092e954af1acc4c908c5996a1b3e53d5714e2ce2"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial10",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCorePowerCharge.dds",
+      "icon": "/poe2/augments/art/ed4ef17bcca8bc92f232d068.webp",
+      "sha256": "ed4ef17bcca8bc92f232d0685ebd1d000fb1aea9d73f7bd698fb404d9cfc16cf"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial11",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreTimeSlow.dds",
+      "icon": "/poe2/augments/art/cdfbd2567f623b00b46158ae.webp",
+      "sha256": "cdfbd2567f623b00b46158aee4cec80e9ad7c40e5673bc89342bf2c28aede692"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial12",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreChaos1.dds",
+      "icon": "/poe2/augments/art/3d8841285268011f4ed1d9e5.webp",
+      "sha256": "3d8841285268011f4ed1d9e58bf118d09e43d3759cd652562d2efb32811b245f"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial13",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreProjectile.dds",
+      "icon": "/poe2/augments/art/59639ad53651e7c175d5b03f.webp",
+      "sha256": "59639ad53651e7c175d5b03f1dccfd1802ce8b3d0a84abd9a7a75eb0b7d2714d"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial14",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreChaos2.dds",
+      "icon": "/poe2/augments/art/4bbdf8fa08bca10010fe0e7f.webp",
+      "sha256": "4bbdf8fa08bca10010fe0e7fb180329a56017158a0a6a7686342c7dd410847bd"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial15",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreMinion.dds",
+      "icon": "/poe2/augments/art/44f9967b6f2d2897f2cf90c0.webp",
+      "sha256": "44f9967b6f2d2897f2cf90c05d87912cf2728e3011acb8869e0843afcc0e4d0e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial2",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreLightning.dds",
+      "icon": "/poe2/augments/art/1cac9763a61629cc803824ad.webp",
+      "sha256": "1cac9763a61629cc803824ad4e119ad4e0fcd07c2d6df58c091ad6044efe7a60"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial3",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreFire.dds",
+      "icon": "/poe2/augments/art/1edf02ca51b41c883186f305.webp",
+      "sha256": "1edf02ca51b41c883186f305141e6eb83761b8d680ad78552d52240645d9843c"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial4",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreEnergyShield.dds",
+      "icon": "/poe2/augments/art/1a4bf3b536f9d6a095a93370.webp",
+      "sha256": "1a4bf3b536f9d6a095a93370e957611769eaf543300fea762d2147f3b814041a"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial5",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreTimeCooldown.dds",
+      "icon": "/poe2/augments/art/927587b62b0e3dd66881dc5b.webp",
+      "sha256": "927587b62b0e3dd66881dc5bfc727eca4e77306265565544cd89902acb0e8114"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial6",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreRage.dds",
+      "icon": "/poe2/augments/art/fe18b07e192e82d3643ef282.webp",
+      "sha256": "fe18b07e192e82d3643ef28227cd0f798907dff4474676a6dd18a756fc82cf99"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial7",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreCurses2.dds",
+      "icon": "/poe2/augments/art/8ec6ee6cd68fd80caf1913cc.webp",
+      "sha256": "8ec6ee6cd68fd80caf1913cccd77f979299fb1afe33751178bbde9a2f0e18171"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial8",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreFrenzyCharge.dds",
+      "icon": "/poe2/augments/art/e62caa72ca0c69afbd545d3f.webp",
+      "sha256": "e62caa72ca0c69afbd545d3f9a11474128b075ba9bdee0435c61ad70982f4674"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial9",
+      "dds": "Art/2DItems/Currency/SoulCores/NewSoulCoreEnduranceCharge.dds",
+      "icon": "/poe2/augments/art/08967d48598b18fba84c61ab.webp",
+      "sha256": "08967d48598b18fba84c61abb6d1d5eb1d2e3b21ae6d6bccd4290fc3cd432743"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpeed",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreSpeed.dds",
+      "icon": "/poe2/augments/art/cff9cb7ffdf1046e9e371e06.webp",
+      "sha256": "cff9cb7ffdf1046e9e371e0685310262b8d4c7eb712199d419d35413834bcd0b"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreStrength",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreStrength.dds",
+      "icon": "/poe2/augments/art/10ccbf4398932fbc850430cb.webp",
+      "sha256": "10ccbf4398932fbc850430cbace085f992e1432f648cb5f52620dedf66aad406"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanBear",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableBear.dds",
+      "icon": "/poe2/augments/art/af40ba51b44767b839404e14.webp",
+      "sha256": "af40ba51b44767b839404e1416e3aa187b7fa0bcbc49cbe5822ccc85109d0497"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanBoar",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableBoar.dds",
+      "icon": "/poe2/augments/art/a143c7b7e7df2c72b1b88667.webp",
+      "sha256": "a143c7b7e7df2c72b1b886670ddb52aaf47df7455553b23b8a6da6655f843277"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanCat",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableCat.dds",
+      "icon": "/poe2/augments/art/6720685a58238d0c19dfa604.webp",
+      "sha256": "6720685a58238d0c19dfa604bfc7aabaf3c978d6b9e87953f70f06444138a2db"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanFox",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableFox.dds",
+      "icon": "/poe2/augments/art/d8a7bda32e946739155eecdd.webp",
+      "sha256": "d8a7bda32e946739155eecdd6fab72d1976b914ccf23f2c25651fb7dc4431547"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanMonkey",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableMonkey.dds",
+      "icon": "/poe2/augments/art/59172e02891eae92c7b96ebb.webp",
+      "sha256": "59172e02891eae92c7b96ebb07327c0aab22d0f3aaca04d1ac372d32f2457662"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanOwl",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableOwl.dds",
+      "icon": "/poe2/augments/art/99379222096dc1d7da2f3501.webp",
+      "sha256": "99379222096dc1d7da2f350116d3c9fa157257016f4bec01c978089179cddc42"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanOx",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableOx.dds",
+      "icon": "/poe2/augments/art/bf21226c0b586ade143ebf28.webp",
+      "sha256": "bf21226c0b586ade143ebf28ec4ad122a7dc51b6ac0f0048f182f0103d550607"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanRabbit",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableRabbit.dds",
+      "icon": "/poe2/augments/art/ee5a2948c57f7da413d04c14.webp",
+      "sha256": "ee5a2948c57f7da413d04c1421f4ce01d0d6e08543b5011446c22f475db433ea"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSnake",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableSnake.dds",
+      "icon": "/poe2/augments/art/2828598624cac279331e37e0.webp",
+      "sha256": "2828598624cac279331e37e0b7b1d6f0e5baa1dbf0921b488c35eea0dae98dc3"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSpecial1",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableWolfSpecial.dds",
+      "icon": "/poe2/augments/art/8bc2d898b6ac8278d2ce1b07.webp",
+      "sha256": "8bc2d898b6ac8278d2ce1b077ae0f2acca8725da7cc82f8fbfc4c34057323ef4"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSpecial2",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableSnakeSpecial.dds",
+      "icon": "/poe2/augments/art/9aedfe50db2a2b146df7c46f.webp",
+      "sha256": "9aedfe50db2a2b146df7c46f82128a8df8a155ff3b1998bb3e24f0f2f08ac871"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSpecial3",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableBearSpecial.dds",
+      "icon": "/poe2/augments/art/ab716c67383d1e4bed952ad2.webp",
+      "sha256": "ab716c67383d1e4bed952ad2e0542d7ae49c3497d75bf95b2c8367d03790a7cd"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSpecial4",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableOwlSpecial.dds",
+      "icon": "/poe2/augments/art/b92d11f3ed0b9d14f7ef2dc5.webp",
+      "sha256": "b92d11f3ed0b9d14f7ef2dc50a69e71be45295e65578b592ebe2f10cc79c6581"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSpecial5",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableCatSpecial.dds",
+      "icon": "/poe2/augments/art/3b4c04d3643b02a1fc393485.webp",
+      "sha256": "3b4c04d3643b02a1fc3934854af1653f74f21e5eb2f0cb92ef1697d9ddc323e2"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSpecial6",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableStagSpecial.dds",
+      "icon": "/poe2/augments/art/7824f2c3bed7dc1d60041220.webp",
+      "sha256": "7824f2c3bed7dc1d60041220eceddc1e3f2b84052c0231a6053bee35fa3c5096"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanSpecial7",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableMonkeySpecial.dds",
+      "icon": "/poe2/augments/art/26bdbe7a45a9cd10ae6adab3.webp",
+      "sha256": "26bdbe7a45a9cd10ae6adab3c1eb44547cf67f02ba59d2ffc76fec5ec467350e"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanStag",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableStag.dds",
+      "icon": "/poe2/augments/art/fb5d111210b49e2e63c6eb04.webp",
+      "sha256": "fb5d111210b49e2e63c6eb047c849282645589e5a8ee752adab95c0c7fe7cd10"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TalismanWolf",
+      "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/AzmeriSocketableWolf.dds",
+      "icon": "/poe2/augments/art/9fad0b144d027a1edb586380.webp",
+      "sha256": "9fad0b144d027a1edb586380b4f19dd10fcb8da3d9497c202fd5214dac696325"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/TecrodsGaze",
+      "dds": "Art/2DItems/Currency/AbyssalEyeSocketables/TecrodsGaze.dds",
+      "icon": "/poe2/augments/art/644f980aa6d00793185e58a2.webp",
+      "sha256": "644f980aa6d00793185e58a25a9307e7cd2eef83e82761b32e1708a25a1b15dc"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/ThesisOfBlood",
+      "dds": "Art/2DItems/Currency/PerfectSoulCores/SoulCoreBlood.dds",
+      "icon": "/poe2/augments/art/a2c14a9370b77fc6e70c1d3b.webp",
+      "sha256": "a2c14a9370b77fc6e70c1d3b9e19480b6d2327c8ed1171ae551e46f1d659c7bb"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/ThesisOfExperiments",
+      "dds": "Art/2DItems/Currency/PerfectSoulCores/SoulCoreScience.dds",
+      "icon": "/poe2/augments/art/9ad4e9e305a8f220c3918c38.webp",
+      "sha256": "9ad4e9e305a8f220c3918c382f67f4ca3d7193a04f533bfdf944dbb9210fe9f6"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/ThesisOfSacrifice",
+      "dds": "Art/2DItems/Currency/PerfectSoulCores/SoulCoreSacrifice.dds",
+      "icon": "/poe2/augments/art/73fe58581e55c3f128f95841.webp",
+      "sha256": "73fe58581e55c3f128f95841c0e1979910813c45bcb1422966cc08444d08ec39"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/ThesisOfSouls",
+      "dds": "Art/2DItems/Currency/PerfectSoulCores/SoulCoreSoul.dds",
+      "icon": "/poe2/augments/art/30b1eded7cdf80b0b9a9e05e.webp",
+      "sha256": "30b1eded7cdf80b0b9a9e05e26c76d346254b42edddb34a3c76994f24e6b4c29"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/UlamansGaze",
+      "dds": "Art/2DItems/Currency/AbyssalEyeSocketables/UlamansGaze.dds",
+      "icon": "/poe2/augments/art/a10ddbc49bef731a2971988d.webp",
+      "sha256": "a10ddbc49bef731a2971988d600692b6206b39e5ab9e8517c799e5cf17adec27"
+    }
+  ],
+  "unresolvedArt": [
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial16",
+      "name": "Jiquani's Soul Core of Automation",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreTotems.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Automation",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreTotems.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "93015fd65fccedad6985007ee98b234159670e9cba7ac0a02489065046063ddd",
+      "verifiedBytes": 4988,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial17",
+      "name": "Jiquani's Soul Core of Malediction",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreCurses.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Malediction",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreCurses.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "145982b7da3cf3927012f07fa477214161487fbb43b94efa1649d6a9a2f04080",
+      "verifiedBytes": 5660,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial18",
+      "name": "Jiquani's Soul Core of Targeting",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreMarks.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Targeting",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreMarks.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "2cd9748fcc65d3d60d00ce7361a262aaf23cb7650bd1cb93bf5732efc03ce91e",
+      "verifiedBytes": 5002,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial19",
+      "name": "Jiquani's Soul Core of Rallying",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreWarcries.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rallying",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreWarcries.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "714007362f0b22ff0ef1a8bf506d6dfaf7118b4b403a7d2c4f56e73703ecd899",
+      "verifiedBytes": 5240,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial20",
+      "name": "Jiquani's Soul Core of Radiance",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreHeralds.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Radiance",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreHeralds.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "f33217afe22df19adc572bec04c4ab09ab2bd97254730bd1d2b49c2f73ea01da",
+      "verifiedBytes": 5716,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial21",
+      "name": "Jiquani's Soul Core of Severing",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreStrikes.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Severing",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreStrikes.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "ec90d81d107d8793fddae8841a11afcddc3ae9d67aaece4d86b4f125deec819f",
+      "verifiedBytes": 5466,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial22",
+      "name": "Jiquani's Soul Core of Rippling",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreNovas.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Rippling",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreNovas.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "c97cbc820c442efb9f4735090208e47f62636d4315aed4c4df1fc623f0a71a8b",
+      "verifiedBytes": 4250,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial23",
+      "name": "Jiquani's Soul Core of Quaking",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreSlams.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Quaking",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreSlams.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "750cc1881cf6c0970e2d7e0f9d3f25b06669b4bb0f76a80fffe72e8ad9cea09d",
+      "verifiedBytes": 6276,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial24",
+      "name": "Jiquani's Soul Core of Munitions",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreGrenades.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Munitions",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreGrenades.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "4f3846891c95f0499cab64aaf7f4156fbaf5bba2918e6b8bddaf79a7a53d7c62",
+      "verifiedBytes": 5980,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial25",
+      "name": "Jiquani's Soul Core of Snares",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreHazards.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Snares",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreHazards.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "17ca93169f20ef3d246d4b43630495af061ba1d4c7be0f5516b9e168f46d0620",
+      "verifiedBytes": 5090,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial26",
+      "name": "Jiquani's Soul Core of Abundance",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCorePlants.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Abundance",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCorePlants.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "e0e5a2ebd30b4d47dfdc98b6a1fcb29e3f5afbb8e840f63d8c8fb8efa7491b87",
+      "verifiedBytes": 4962,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial27",
+      "name": "Jiquani's Soul Core of Squalls",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreWind.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Squalls",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreWind.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "464828e19b1733fa111c12a5ddfc2a91adce2e9f4acb23850694634960bde735",
+      "verifiedBytes": 5936,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial28",
+      "name": "Jiquani's Soul Core of Thundering",
+      "dds": "Art/2DItems/Currency/SoulCores/RareSoulCoreStorms.dds",
+      "identityPage": "https://poe2db.tw/us/Jiquanis_Soul_Core_of_Thundering",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/RareSoulCoreStorms.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "37cbff5fe900f14fdbd20adeed40d1fe15c963d8f5281df0dbc9a083fcce2c39",
+      "verifiedBytes": 5364,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial29",
+      "name": "Atziri's Soul Core of Devotion",
+      "dds": "Art/2DItems/Currency/SoulCores/SoulCoreSpecialHelmet.dds",
+      "identityPage": "https://poe2db.tw/us/Atziris_Soul_Core_of_Devotion",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/SoulCoreSpecialHelmet.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "befd8fb72c7938afe6e732612cf15bc72d89828eab974157758f89470b5b6ef9",
+      "verifiedBytes": 6702,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial30",
+      "name": "Atziri's Soul Core of Vitality",
+      "dds": "Art/2DItems/Currency/SoulCores/SoulCoreSpecialBodyArmour.dds",
+      "identityPage": "https://poe2db.tw/us/Atziris_Soul_Core_of_Vitality",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/SoulCoreSpecialBodyArmour.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "5272a23d8565d5c833246ceb9f34c06c429f888453c5cbcd41d80f46d8a55c20",
+      "verifiedBytes": 6578,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial31",
+      "name": "Atziri's Soul Core of Alacrity",
+      "dds": "Art/2DItems/Currency/SoulCores/SoulCoreSpecialGloves.dds",
+      "identityPage": "https://poe2db.tw/us/Atziris_Soul_Core_of_Alacrity",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/SoulCoreSpecialGloves.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "0a15b73a835e4c4b32f8e904583ba92e4247e4abaf072b294e5d48c283882e22",
+      "verifiedBytes": 6592,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreSpecial32",
+      "name": "Atziri's Soul Core of Inoculation",
+      "dds": "Art/2DItems/Currency/SoulCores/SoulCoreSpecialBoots.dds",
+      "identityPage": "https://poe2db.tw/us/Atziris_Soul_Core_of_Inoculation",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/SoulCoreSpecialBoots.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "b907bb70749f4739ae72102153d783d8ae4074df49a1268cbb5311ed0af85f8d",
+      "verifiedBytes": 6616,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    },
+    {
+      "id": "Metadata/Items/SoulCores/SoulCoreVision",
+      "name": "Soul Core of Vizoma",
+      "dds": "Art/2DItems/Currency/SoulCores/GreaterSoulCoreVision.dds",
+      "identityPage": "https://poe2db.tw/us/Soul_Core_of_Vizoma",
+      "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/SoulCores/GreaterSoulCoreVision.webp",
+      "sourceStatus": 200,
+      "sourceSha256": "e2a36591a853be203102fd9bc4e47739f983503b6b9194f4ac2aaa95ba6b717e",
+      "verifiedBytes": 4070,
+      "retrieval": "2026-12-22",
+      "rights": "GGG redistribution permission not found; excluded from distribution",
+      "rightsReference": "https://store.steampowered.com/eula/238960_eula_1"
+    }
   ]
 }

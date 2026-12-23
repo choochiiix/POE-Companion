@@ -8,7 +8,8 @@ import {
 
 function fixture(itemClass: string, name = itemClass) {
   const base: BaseRecord = {
-    id: name, name, baseType: name, itemClass, category: 'Equipment', rarity: 'normal',
+    id: itemClass.includes('Gem') ? `Metadata/Items/Gems/${name.replaceAll(' ', '')}` : name,
+    name, baseType: name, itemClass, category: 'Equipment', rarity: 'normal',
     tags: [], level: 1, dropLevel: 1, requirements: {}, allowedSlots: [], baseStats: {},
     implicit: [], explicit: [], modPool: [], icon: null, source: {},
   };
@@ -17,7 +18,7 @@ function fixture(itemClass: string, name = itemClass) {
 }
 
 test('equipment quality currency is class-specific', () => {
-  assert.equal(qualityNames.length, 29);
+  assert.equal(qualityNames.length, 31);
   assert.equal(new Set(qualityNames).size, qualityNames.length);
   for (const [cls, currency] of [
     ['One Hand Mace', "Blacksmith's Whetstone"], ['Warstaff', "Blacksmith's Whetstone"],
@@ -36,6 +37,17 @@ test('equipment quality currency is class-specific', () => {
     const { engine, item } = fixture(cls!);
     assert.ok(canApplyQuality(engine, item, currency!), cls);
   }
+  const flask = fixture('LifeFlask');
+  assert.equal(canApplyQuality(flask.engine, flask.item, "Glassblower's Bauble"), null);
+  const charm = fixture('UtilityFlask');
+  assert.ok(canApplyQuality(charm.engine, charm.item, "Glassblower's Bauble"));
+  const gem = fixture('Active Skill Gem');
+  assert.equal(canApplyQuality(gem.engine, gem.item, "Gemcutter's Prism"), null);
+  const support = fixture('Support Gem');
+  assert.ok(canApplyQuality(support.engine, support.item, "Gemcutter's Prism"));
+  const prism = applyQuality(gem.engine, gem.item, "Gemcutter's Prism", new SeededRng(3));
+  assert.ok(prism.ok);
+  if (prism.ok) assert.equal(prism.item.quality, 5);
 });
 
 test('quality caps, catalyst replacement, and exceptional ring caps preserve original rolls', () => {

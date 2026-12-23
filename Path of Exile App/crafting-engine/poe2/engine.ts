@@ -1,4 +1,28 @@
-export type Rarity = 'normal' | 'magic' | 'rare';
+import { validateGrantedSkills, workshopEquipment, type GrantedSkills } from './granted-skills.ts';
+import { implicitDefinitions, itemImplicits } from './belt.ts';
+import { craftLimit, extraCraftRune, isCrafted, reconcileCrafts, suffixBonus, validCrafts } from './limits.ts';
+import { previewRuneConversion, conversionDefinitions, validateConversionRoll } from './augment-conversion.ts';
+import { validateCultivation, type CultivationState } from './cultivation.ts';
+import { validateSiphon, type SiphonState } from './siphoner.ts';
+import { validateSanctificationState, type SanctificationState } from './incursion.ts';
+import { getAugmentSpecialRule, specialSocketTransformation, type AugmentSocketTopology } from './augment-special.ts';
+import { canonicalAugment, matchesSocketTarget, minimumSockets, nativeSockets, socketEffectProblem } from './augments.ts';
+import { uniqueTemplates, validateUnique, type UniqueTemplate } from './runeforge.ts';
+import { desecratedModsForBase, validateAbyssRoll, validatePending, type AbyssPending } from './abyss.ts';
+import { emotionAllowance, emotionForcedMods, emotionRange, sampleEmotionValue, validateEmotionRoll, validateInstill } from './distillation.ts';
+import { artificeForcedMods, validateArtificeRoll, validatePerfectFlux, type PerfectFluxState } from './artifice.ts';
+import { hasInfluence, warpingDefinitions, warpingTags } from './warping.ts';
+import { essenceForcedMods, isValidEssenceRoll } from './essences.ts';
+import { vaal, validateCorruption, type CorruptionState } from './corruption.ts';
+import { canonicalSocketCap, socketCanonicalAugment, validateCanonicalAugmentTarget } from './augments.ts';
+import { validateInfusedQuality, type InfusionState } from './infusers.ts';
+import { canApplyQuality, qualityCap } from './quality.ts';
+import { validateChanceResult, type SpecialState } from './special.ts';
+import { bloodforgedMods, validateBloodforgedRoll, validateForgemark, type ForgemarkState } from './benches.ts';
+import { currencyCategories, currencyNames } from './identities.ts';
+import { getWorkshopTargetKind, targetCapacity } from './targets.ts';
+
+export type Rarity = 'normal' | 'magic' | 'rare' | 'unique';
 export type Affix = 'prefix' | 'suffix';
 export type Currency =
   | 'transmutation'
@@ -80,6 +104,7 @@ export interface ModPoolLink {
 }
 
 export interface Catalog {
+  readonly uniques?: readonly UniqueTemplate[];
   readonly game: 'poe2';
   readonly patch: string;
   readonly bases: readonly BaseRecord[];
@@ -89,6 +114,11 @@ export interface Catalog {
 export interface RolledModifier {
   readonly id: string;
   readonly values: Readonly<Record<string, number>>;
+  readonly instanceId?: string;
+  readonly literalValue?: number;
+  readonly convertedFrom?: RolledModifier;
+  readonly origin?: 'converted' | 'natural' | 'essence' | 'artifice' | 'emotion' | 'bloodforged' | 'desecrated' | 'corrupted' | 'enchanted' | 'unique' | 'implicit';
+  readonly sourceId?: string;
 }
 
 export interface Item {
@@ -97,11 +127,30 @@ export interface Item {
   readonly rarity: Rarity;
   readonly modifiers: readonly RolledModifier[];
   readonly sockets: readonly (Augment | null)[];
+  readonly socketTopology?: AugmentSocketTopology;
   readonly quality?: number;
   readonly qualityType?: string;
   readonly implicitRolls?: readonly RolledModifier[];
   readonly fracturedId?: string;
   readonly craftedId?: string;
+  readonly retainedCrafts?: readonly [string, string];
+  readonly pending?: AbyssPending;
+  readonly special?: SpecialState;
+  readonly corruption?: CorruptionState;
+  readonly infusion?: InfusionState;
+  readonly perfectFlux?: PerfectFluxState;
+  readonly grantedSkills?: GrantedSkills;
+  readonly sanctification?: SanctificationState;
+  readonly siphon?: SiphonState;
+  readonly cultivation?: CultivationState;
+  readonly skillGemLevel?: number;
+  readonly instilledNotable?: {
+    readonly id: string;
+    readonly name: string;
+    readonly emotions: readonly [string, string, string];
+  };
+  readonly supportSockets?: number;
+  readonly forgemark?: ForgemarkState;
 }
 
 export interface Augment {
@@ -115,6 +164,7 @@ export interface Augment {
 }
 
 export interface Engine {
+  readonly uniques?: readonly UniqueTemplate[];
   readonly patch: string;
   readonly base: BaseRecord;
   readonly mods: readonly ModRecord[];
@@ -213,8 +263,8 @@ export const CURRENCIES: readonly CurrencyDefinition[] = Object.freeze([
   {
     id: 'divine',
     name: 'Divine Orb',
-    action: 'Reroll unlocked numeric values',
-    operation: 'Reroll implicit and unlocked explicit values within their ranges.',
+    action: 'Reroll implicit and unlocked explicit values',
+    operation: 'Reroll implicit and unlocked explicit values within their ranges. The Blessed limits this to implicits.',
   },
   ...([
     ['transmutation', 'Orb of Transmutation', 'Normal → Magic · adds one affix', 44, 70],
@@ -277,7 +327,6 @@ function parseStats(value: unknown, path: string): readonly StatRange[] {
     const id = string(row.id, `${path}[${index}].id`);
     const min = numberOrNull(row.min, `${path}[${index}].min`);
     const max = numberOrNull(row.max, `${path}[${index}].max`);
-    if (min !== null && max !== null && max < min) throw new Error(`${path}[${index}]: max is below min`);
     return { id, min, max };
   });
 }
@@ -376,6 +425,7 @@ function parseMod(value: unknown, path: string): ModRecord {
   return {
     id: string(row.id, `${path}.id`),
     name: typeof row.name === 'string' ? row.name : null,
+    ...(typeof row.family === 'string' && row.family ? { family: row.family } : {}),
     text: typeof row.text === 'string' ? row.text : null,
     domain: typeof row.domain === 'string' ? row.domain : null,
     affixType: affixType as ModRecord['affixType'],
@@ -399,20 +449,49 @@ export function parseCatalog(value: unknown): Catalog {
     throw new Error('PoE2 item catalog must include bases and modifier records.');
   const bases = bundle.bases.map((base, index) => parseBase(base, `catalog.bases[${index}]`));
   const mods = bundle.mods.map((mod, index) => parseMod(mod, `catalog.mods[${index}]`));
+  return validatedCatalog(patch, bases, mods, uniqueTemplates(bundle.uniques));
+}
+
+/** The supplement shares the parsed equipment modifier table and introduces no new definitions. */
+export function equipmentForWorkshop(catalog: Catalog): Catalog {
+  return validatedCatalog(catalog.patch, catalog.bases.filter(workshopEquipment), catalog.mods, catalog.uniques);
+}
+
+export function withWorkshopTargets(catalog: Catalog, value: unknown): Catalog {
+  const t = record(value, 'crafting targets');
+  if (!Array.isArray(t.bases) || !t.bases.length || t.patch !== catalog.patch ||
+      t.sourceRevision !== '5fd57bd592f1d08a9768e3283aa14ba7fbc71511')
+    throw new Error('Incomplete or incompatible Workshop targets.');
+  const targets = t.bases.map((v, index) => parseBase(v, 'crafting targets[' + index + ']'));
+  return validatedCatalog(catalog.patch, [...catalog.bases.filter(workshopEquipment), ...targets], catalog.mods, catalog.uniques);
+}
+
+function validatedCatalog(patch: string, bases: readonly BaseRecord[], mods: readonly ModRecord[],
+  uniques?: readonly UniqueTemplate[]): Catalog {
   const baseIds = new Set<string>();
   for (const base of bases) {
     if (baseIds.has(base.id)) throw new Error(`Duplicate base ID: ${base.id}`);
+    if (base.source.recordId && base.source.recordId !== base.id)
+      throw new Error(`Base source identity does not match ${base.id}.`);
+    if (new Set(base.modPool).size !== base.modPool.length)
+      throw new Error(`Duplicate modifier in base ${base.id}.`);
     baseIds.add(base.id);
   }
   const modIds = new Set<string>();
   for (const mod of mods) {
     if (modIds.has(mod.id)) throw new Error(`Duplicate modifier ID: ${mod.id}`);
+    if (mod.sourceRecord.id && mod.sourceRecord.id !== mod.id)
+      throw new Error(`Modifier source identity does not match ${mod.id}.`);
     modIds.add(mod.id);
   }
   const modsById = new Map(mods.map((mod) => [mod.id, mod]));
   for (const base of bases) {
     const missing = base.modPool.find((id) => !modIds.has(id));
     if (missing) throw new Error(`Base ${base.id} references missing modifier ${missing}.`);
+    if (base.modPoolLinks && (base.modPoolLinks.length !== base.modPool.length ||
+        new Set(base.modPoolLinks.map(link => link.id)).size !== base.modPool.length ||
+        base.modPoolLinks.some(link => !base.modPool.includes(link.id))))
+      throw new Error(`Incomplete per-base modifier links for ${base.id}.`);
     const missingLink = base.modPoolLinks?.find((link) => !modIds.has(link.id));
     if (missingLink) throw new Error(`Base ${base.id} has an unresolved modifier link ${missingLink.id}.`);
     const mismatchedLink = base.modPoolLinks?.find((link) => {
@@ -422,30 +501,68 @@ export function parseCatalog(value: unknown): Catalog {
     if (mismatchedLink)
       throw new Error(`Base ${base.id} has an affix type mismatch for modifier link ${mismatchedLink.id}.`);
   }
-  return Object.freeze({ game: 'poe2', patch, bases: Object.freeze(bases), mods: Object.freeze(mods) });
+  return Object.freeze({ game: 'poe2', patch, bases: Object.freeze(bases), mods: Object.freeze(mods), ...(uniques && { uniques }) });
+}
+
+// Keep global lookup indexes out of the structured-clone payload sent to a worker.
+const catalogIndexes = new WeakMap<Catalog, {
+  bases: Map<string, BaseRecord>; mods: Map<string, ModRecord>;
+}>();
+
+const catalogByEngine = new WeakMap<Engine, Catalog>();
+const siblings = new WeakMap<Engine, Map<string, Engine>>();
+/** Re-resolve a transformed base through the same local catalog, never through caller-provided fields. */
+export function siblingEngine(engine: Engine, id: string): Engine | undefined {
+  if (engine.base.id === id) return engine;
+  const catalog = catalogByEngine.get(engine);
+  const base = catalog && catalogIndexes.get(catalog)?.bases.get(id);
+  if (!catalog || !base) return undefined;
+  let cache = siblings.get(engine);
+  if (!cache) siblings.set(engine, cache = new Map());
+  let sibling = cache.get(id);
+  if (!sibling) cache.set(id, sibling = createEngine(catalog, base));
+  return sibling;
 }
 
 export function createEngine(catalog: Catalog, base: BaseRecord): Engine {
   if (catalog.game !== 'poe2') throw new Error('PoE2 crafting cannot use another game catalog.');
-  const catalogBase = catalog.bases.find((candidate) => candidate.id === base.id);
+  let index = catalogIndexes.get(catalog);
+  if (!index) {
+    index = {
+      bases: new Map(catalog.bases.map(row => [row.id, row])),
+      mods: new Map(catalog.mods.map(row => [row.id, row])),
+    };
+    catalogIndexes.set(catalog, index);
+  }
+  const catalogBase = index.bases.get(base.id);
   if (!catalogBase) throw new Error('Base is not in the selected PoE2 catalog.');
-  const byId = new Map(catalog.mods.map((mod) => [mod.id, mod]));
+  if (catalogBase !== base && JSON.stringify(catalogBase) !== JSON.stringify(base))
+    throw new Error('Base fields do not match the selected PoE2 catalog.');
   const mods = catalogBase.modPool.map((id) => {
-    const mod = byId.get(id);
+    const mod = index.mods.get(id);
     if (!mod) throw new Error(`Base ${catalogBase.id} references missing modifier ${id}.`);
     return mod;
   });
   const requiredItemLevelById = new Map((catalogBase.modPoolLinks ?? []).map((link) => [link.id, link.requiredItemLevel]));
   const familyById = new Map((catalogBase.modPoolLinks ?? [])
     .flatMap((link) => link.family ? [[link.id, link.family] as const] : []));
-  return Object.freeze({
+  const byId = new Map(mods.map(row => [row.id, row]));
+  const engine: Engine = Object.freeze({
     patch: catalog.patch,
     base: catalogBase,
+    ...(catalog.uniques && { uniques: catalog.uniques }),
     mods: Object.freeze(mods),
     byId,
     requiredItemLevelById,
     familyById,
   });
+  catalogByEngine.set(engine, catalog);
+  // Special sources may supply definitions for display, validation and recovery.
+  // They never extend the exact base's natural modPool or its list of spawn links.
+  for (const mod of [...essenceForcedMods(engine, catalogBase), ...artificeForcedMods(engine, catalogBase), ...emotionForcedMods(engine, catalogBase), ...bloodforgedMods(engine, catalogBase), ...desecratedModsForBase(engine), ...warpingDefinitions(catalogBase), ...conversionDefinitions(catalogBase)]) {
+    if (!byId.has(mod.id)) byId.set(mod.id, mod);
+  }
+  return engine;
 }
 
 export function createItem(base: BaseRecord, itemLevel: number, rarity: Rarity = 'normal'): Item {
@@ -453,7 +570,12 @@ export function createItem(base: BaseRecord, itemLevel: number, rarity: Rarity =
     throw new Error('Item level must be an integer from 1 to 100.');
   if (base.dropLevel !== null && itemLevel < base.dropLevel)
     throw new Error(`Item level must be at least the base drop level (${base.dropLevel}).`);
-  return Object.freeze({ base, itemLevel, rarity, modifiers: Object.freeze([]), sockets: Object.freeze([]) });
+  if (rarity !== 'normal' && rarity !== 'magic' && rarity !== 'rare')
+    throw new Error('Choose Normal, Magic or Rare for a new item.');
+  if (rarity !== 'normal' && !affixCapacity(base, rarity))
+    throw new Error(`${base.itemClass} does not have a ${rarity} crafting state.`);
+  return Object.freeze({ base, itemLevel, rarity, modifiers: Object.freeze([]), sockets: Object.freeze(Array<null>(nativeSockets(base)).fill(null)),
+    ...(getWorkshopTargetKind({ base }) === 'gem' ? { supportSockets: 2 } : {}) });
 }
 
 export function definition(engine: Engine, id: string): ModRecord {
@@ -462,48 +584,91 @@ export function definition(engine: Engine, id: string): ModRecord {
   return mod;
 }
 
-const cap = (rarity: Rarity, base: BaseRecord): number => rarity === 'magic' ? 1 :
-  rarity === 'rare' ? (/jewel/i.test(base.itemClass) ? 2 : 3) : 0;
+export function affixCapacity(base: BaseRecord, rarity: Rarity): number {
+  if (rarity === 'unique' || rarity === 'normal') return 0;
+  if (base.itemClass === 'Jewel' && rarity === 'rare') return 2;
+  return targetCapacity(base, rarity).prefix;
+}
+const cap = (rarity: Rarity, base: BaseRecord) => affixCapacity(base, rarity);
+
+export function affixLimit(item: Item, side: Affix): number {
+  return affixCapacity(item.base, item.rarity) + emotionAllowance(item, side) + (side === 'suffix' ? suffixBonus(item) : 0);
+}
 
 export function affixCount(engine: Engine, item: Item, affix: Affix): number {
-  return item.modifiers.filter((rolled) => definition(engine, rolled.id).affixType === affix).length;
+  return item.modifiers.filter((rolled) => definition(engine, rolled.id).affixType === affix).length +
+    Number(item.pending?.lockedSide === affix) +
+    (item.pending?.remainingSides?.filter(s => s === affix).length ?? 0);
 }
 
 export function openAffixCount(engine: Engine, item: Item): number {
-  return Math.max(0, cap(item.rarity, item.base) - affixCount(engine, item, 'prefix')) +
-    Math.max(0, cap(item.rarity, item.base) - affixCount(engine, item, 'suffix'));
+  return Math.max(0, affixLimit(item, 'prefix') - affixCount(engine, item, 'prefix')) +
+    Math.max(0, affixLimit(item, 'suffix') - affixCount(engine, item, 'suffix'));
 }
 
 export function maxSocketCount(item: Item): number {
-  const itemClass = item.base.itemClass.toLowerCase();
-  const category = item.base.category.toLowerCase();
-  const slots = new Set(item.base.allowedSlots);
-  if (/quiver|ring|amulet|belt|focus/.test(itemClass) || category === 'jewellery' || category === 'jewelry') return 0;
-  const isBodyArmour = itemClass.includes('body armour') || itemClass.includes('chest');
-  const isArmour = isBodyArmour || /helmet|gloves|boots|shield|armour/.test(itemClass) ||
-    item.base.tags.includes('armour') || category === 'armour';
-  const socketableWeapons = new Set([
-    'bow', 'claw', 'crossbow', 'dagger', 'flail', 'one hand axe', 'one hand mace',
-    'one hand sword', 'spear', 'talisman', 'two hand axe', 'two hand mace',
-    'two hand sword', 'warstaff', 'wand', 'staff',
-  ]);
-  const isWeapon = slots.has('main-hand') && socketableWeapons.has(item.base.itemClass.toLowerCase());
-  if (!isArmour && !isWeapon) return 0;
-  const isTwoHanded = /two.?hand|two handed|quarterstaff|warstaff|\bstaff\b|\bbow\b|\bcrossbow\b/.test(itemClass) ||
-    item.base.tags.some((tag) => tag === 'twohand' || tag === 'two_hand_weapon');
-  const baseBonus = item.base.implicit.reduce((sum, line) =>
-    sum + line.stats.reduce((lineSum, stat) =>
-      /max_sockets/i.test(stat.id) && stat.min !== null ? lineSum + stat.min : lineSum, 0), 0);
-  return Math.min(3, (isBodyArmour || isTwoHanded ? 2 : 1) + Math.max(0, Math.floor(baseBonus)));
+  return canonicalSocketCap(item);
+}
+
+export function mutationBlock(item: Item): string | null {
+  if (item.siphon?.stage === 'incubating') return 'Finish the Vaal Siphoner kill step first.';
+  if (item.special?.destroyed) return 'Both the item and any remaining crafting options were lost.';
+  if (item.special?.mirrored) return 'A mirrored copy cannot be modified.';
+  if (item.special?.corrupted) return 'Corruption prevents further ordinary crafting.';
+  if (item.special?.sanctified) return 'A sanctified item cannot be modified.';
+  if (item.rarity === 'unique') return 'This unique is a final result. Its modifiers are not a rare affix pool.';
+  if (item.pending) return 'Finish the pending choice at the Well of Souls first.';
+  if (item.forgemark) return 'Resolve the marked modifier at the Reforging Bench first.';
+  return null;
+}
+
+/** Socketing an existing slot remains possible after ordinary corruption. */
+export function socketMutationBlock(item: Item): string | null {
+  return mutationBlock({ ...item, rarity: item.rarity === 'unique' ? 'normal' : item.rarity,
+    ...(item.special?.corrupted && { special: { ...item.special, corrupted: false } }) });
+}
+
+export interface SocketResult {
+  readonly ok: true;
+  readonly item: Item;
+  readonly secondaryAugments?: readonly Augment[];
+  readonly destroyedAugments?: readonly Augment[];
+}
+
+/** Preview and commit share the exact same deterministic target and transformation logic. */
+export function previewSocket(engine: Engine, item: Item, id: string, index: number):
+  SocketResult | { readonly ok: false; readonly reason: string } {
+  const reason = validateItem(engine, item) ?? socketMutationBlock(item);
+  if (reason) return { ok: false, reason };
+  const uniqueName = item.special?.uniqueId && engine.uniques?.find(u => u.id === item.special?.uniqueId)?.name;
+  if (getAugmentSpecialRule(id)?.kind === 'modifier-conversion') {
+    const conversion = previewRuneConversion(engine, item, id, index);
+    if (!conversion.ok) return conversion;
+    const issue = validateItem(engine, conversion.item);
+    return issue ? { ok: false, reason: issue } : conversion;
+  }
+  const special = specialSocketTransformation(item, id, index, uniqueName);
+  if (special && !special.ok) return special;
+  if (!special) {
+    const placement = validateCanonicalAugmentTarget(item, index, id);
+    if (!placement.ok) return placement;
+  }
+  const result = special ?? { ok: true as const, item: socketCanonicalAugment(item, index, id) };
+  let next = result.item;
+  const crafted = item.modifiers.filter(isCrafted);
+  if (item.sockets[index]?.id === extraCraftRune && crafted.length === 2 && craftLimit(next) === 1) {
+    next = { ...next, retainedCrafts: [crafted[0]!.id, crafted[1]!.id] };
+  }
+  next = reconcileCrafts(next);
+  const issue = validateItem(engine, next);
+  return issue ? { ok: false, reason: issue } : { ...result, item: next };
 }
 
 export function socketAugment(item: Item, augment: Augment, index: number): Item {
-  if (!Number.isSafeInteger(index) || index < 0 || index >= item.sockets.length)
-    throw new Error('Choose an open Augment socket.');
-  if (item.sockets[index]?.socketBound) throw new Error('That socket contains a socket-bound Augment and cannot be changed.');
-  const sockets = [...item.sockets];
-  sockets[index] = Object.freeze({ ...augment, effects: Object.freeze([...augment.effects]) });
-  return Object.freeze({ ...item, sockets: Object.freeze(sockets) });
+  const reason = socketMutationBlock(item);
+  if (reason) throw new Error(reason);
+  if (item.sockets[index]?.socketBound) throw new Error('That socket contains a socket-bound Augment.');
+  return socketCanonicalAugment(item, index, augment.id);
 }
 
 function addedTags(mod: ModRecord): readonly string[] {
@@ -513,11 +678,45 @@ function addedTags(mod: ModRecord): readonly string[] {
 
 function canSpawnOnTags(mod: ModRecord, tags: ReadonlySet<string>): boolean {
   // The client dump's 0/1 values mark compatible item tags; they are not spawn odds.
-  const compatible = mod.spawnWeights.some((weight) =>
-    weight.tag !== 'default' && tags.has(weight.tag) && weight.weight > 0,
-  );
-  if (compatible) return true;
-  return mod.spawnWeights.some((weight) => weight.tag === 'default' && weight.weight > 0);
+  const match = mod.spawnWeights.find(w => w.tag === 'default' || tags.has(w.tag));
+  return !!match && match.weight > 0;
+}
+
+export function modifierLevel(engine: Engine, mod: ModRecord): number {
+  return engine.requiredItemLevelById.get(mod.id) ?? mod.levelRange?.min ?? mod.requiredLevel ?? 0;
+}
+
+export function modifierFamily(engine: Engine, mod: ModRecord): string {
+  return engine.familyById.get(mod.id) ?? mod.family ??
+    (typeof mod.sourceRecord.type === 'string' ? mod.sourceRecord.type : undefined) ??
+    mod.groups[0] ?? mod.id;
+}
+
+export function expectedDomain(base: BaseRecord): string {
+  switch (base.itemClass) {
+    case 'Map': case 'ExpeditionLogbook': case 'Expedition2Logbooks': return 'area';
+    case 'TowerAugmentation': return 'tablet';
+    case 'Relic': return 'sanctum_relic';
+    case 'LifeFlask': case 'ManaFlask': case 'UtilityFlask': return 'flask';
+    case 'Jewel': return 'misc';
+    default: return 'item';
+  }
+}
+
+function naturalSource(base: BaseRecord, mod: ModRecord): boolean {
+  if (mod.sourceRecord.is_essence_only || mod.sourceRecord.isEssenceOnly) return false;
+  if (mod.sourceRecord.generationType && mod.sourceRecord.generationType !== mod.affixType) return false;
+  if (mod.domain === expectedDomain(base)) return true;
+  return !base.source.recordId && (mod.domain === null || mod.domain === 'item');
+}
+
+export function modifierGroups(engine: Engine, mod: ModRecord): readonly string[] {
+  return [...mod.groups, modifierFamily(engine, mod)];
+}
+
+export function sameBase(engine: Engine, item: Item): boolean {
+  return engine.base === item.base || (engine.base.id === item.base?.id &&
+    JSON.stringify(engine.base) === JSON.stringify(item.base));
 }
 
 export interface EligibleMod {
@@ -525,32 +724,43 @@ export interface EligibleMod {
 }
 
 export function eligibleMods(engine: Engine, item: Item): readonly EligibleMod[] {
+  return poolWithCapacity(engine, item, affixLimit(item, 'prefix'), affixLimit(item, 'suffix'));
+}
+
+/** A Vaal jewel addition alone may exceed the ordinary two-per-side limit. */
+export function jewelCorruptionPool(engine: Engine, item: Item): readonly EligibleMod[] {
+  if (item.base.itemClass !== 'Jewel') return [];
+  return poolWithCapacity(engine, item, item.rarity === 'rare' ? 3 : item.rarity === 'magic' ? 2 : 1);
+}
+
+function poolWithCapacity(engine: Engine, item: Item, limit: number, suffixLimit = limit): readonly EligibleMod[] {
+  if (!sameBase(engine, item) || mutationBlock(item) || item.modifiers.some(row => !engine.byId.has(row.id))) return [];
   const existing = item.modifiers.map((rolled) => definition(engine, rolled.id));
-  const groups = new Set(existing.flatMap((mod) => [
-    ...mod.groups,
-    ...(engine.familyById.has(mod.id) ? [engine.familyById.get(mod.id)!] : []),
-  ]));
+  const groups = new Set(existing.flatMap(mod => modifierGroups(engine, mod)));
   const existingIds = new Set(existing.map((mod) => mod.id));
+  const influence = warpingTags(item);
   const tags = new Set([
-    ...item.base.tags,
+    ...item.base.tags, ...influence,
     ...existing.flatMap(addedTags),
   ]);
   const prefixCount = existing.filter((mod) => mod.affixType === 'prefix').length;
   const suffixCount = existing.filter((mod) => mod.affixType === 'suffix').length;
-  return engine.mods.flatMap((mod) => {
+  const candidates = influence.length ? [...engine.mods,
+    ...warpingDefinitions(engine.base).filter(mod => hasInfluence(item, mod))] : engine.mods;
+  return candidates.flatMap((mod) => {
     if (
       (mod.affixType !== 'prefix' && mod.affixType !== 'suffix') ||
-      (mod.domain !== null && mod.domain !== 'item' && !(item.base.itemClass === 'Jewel' && mod.domain === 'misc')) ||
+      !naturalSource(item.base, mod) ||
       existingIds.has(mod.id) ||
       mod.groups.some((group) => groups.has(group)) ||
-      (mod.affixType === 'prefix' && prefixCount >= cap(item.rarity, item.base)) ||
-      (mod.affixType === 'suffix' && suffixCount >= cap(item.rarity, item.base))
+      (mod.affixType === 'prefix' && prefixCount >= limit) ||
+      (mod.affixType === 'suffix' && suffixCount >= suffixLimit)
     ) return [];
     const linkedLevel = engine.requiredItemLevelById.get(mod.id);
     const requiredItemLevel = linkedLevel ?? mod.levelRange?.min ?? mod.requiredLevel ?? 0;
     if (requiredItemLevel > item.itemLevel) return [];
-    const family = engine.familyById.get(mod.id);
-    if (family && groups.has(family)) return [];
+    const family = modifierFamily(engine, mod);
+    if (groups.has(family)) return [];
     return canSpawnOnTags(mod, tags) ? [{ mod }] : [];
   });
 }
@@ -574,11 +784,8 @@ export function eligibleModsForCurrency(engine: Engine, item: Item, currency: Cu
   const pool = eligibleMods(engine, item);
   const floor = minimumLevel(currency);
   if (!floor) return pool;
-  const level = (mod: ModRecord) => engine.requiredItemLevelById.get(mod.id) ??
-    mod.levelRange?.min ?? mod.requiredLevel ?? 0;
-  const family = (mod: ModRecord) => engine.familyById.get(mod.id) ??
-    (typeof mod.sourceRecord.type === 'string' ? mod.sourceRecord.type : undefined) ??
-    mod.groups[0] ?? mod.id;
+  const level = (mod: ModRecord) => modifierLevel(engine, mod);
+  const family = (mod: ModRecord) => modifierFamily(engine, mod);
   const highest = new Map<string, number>();
   for (const { mod } of pool) {
     const key = `${mod.affixType}:${family(mod)}`;
@@ -591,13 +798,16 @@ export function eligibleModsForCurrency(engine: Engine, item: Item, currency: Cu
 }
 
 export function hasVariableImplicit(item: Item): boolean {
-  return item.base.implicit.some(line => line.stats.some(stat =>
-    stat.min !== null && stat.max !== null && stat.max > stat.min));
+  return itemImplicits(item).some(line => line.stats.some(stat =>
+    stat.min !== null && stat.max !== null && stat.max !== stat.min));
 }
 
-export function rollImplicits(item: Item, rng: Rng): Item {
-  if (!item.base.implicit.length) return item;
-  const implicitRolls = item.base.implicit.map(line => rollModifier(line, rng));
+export function rollImplicits(item: Item, rng: Rng, newBeltRng?: Rng): Item {
+  const rows = newBeltRng ? implicitDefinitions(item.base, item.itemLevel, item.base.implicit.length + 1)
+    : itemImplicits(item);
+  if (!rows.length) return item;
+  const implicitRolls = rows.map((line, index) =>
+    rollModifier(line, index < item.base.implicit.length ? rng : newBeltRng ?? rng));
   return Object.freeze({ ...item, implicitRolls: Object.freeze(implicitRolls) });
 }
 
@@ -605,7 +815,7 @@ export function rollModifier(mod: Pick<ModRecord, 'id' | 'stats'>, rng: Rng): Ro
   const values: Record<string, number> = {};
   for (const stat of mod.stats) {
     if (stat.min !== null && stat.max !== null)
-      values[stat.id] = integer(rng, Math.ceil(stat.min), Math.floor(stat.max));
+      values[stat.id] = integer(rng, Math.ceil(Math.min(stat.min, stat.max)), Math.floor(Math.max(stat.min, stat.max)));
   }
   return Object.freeze({ id: mod.id, values: Object.freeze(values) });
 }
@@ -619,11 +829,229 @@ function addRandom(engine: Engine, item: Item, rng: Rng, currency: Currency): It
 }
 
 export type ApplyResult =
-  | { readonly ok: true; readonly item: Item }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: true; readonly item: Item; readonly secondary?: readonly Item[]; readonly secondaryAugments?: readonly Augment[];
+      readonly outcome?: 'success' | 'failure' }
+  | { readonly ok: false; readonly reason: string; readonly code?: string };
+
+/** Exact integer rolls are stored separately from the item's effective, quality-scaled text. */
+export function validRoll(line: Pick<ModRecord, 'id' | 'stats'>, roll: RolledModifier): boolean {
+  if (!roll || roll.id !== line.id || !roll.values || typeof roll.values !== 'object' ||
+      Array.isArray(roll.values)) return false;
+  // Six Waystone records repeat the same fixed, hidden zero stat in two source slots.
+  // Keep both links for provenance. The value record has one key per distinct stat.
+  const keys = Object.keys(roll.values);
+  if (keys.some(key => !line.stats.some(s => s.id === key))) return false;
+  const count = keys.length;
+  if (count !== line.stats.length) {
+    const seen = new Set<string>();
+    for (const s of line.stats) {
+      if (seen.has(s.id) && (s.id !== 'dummy_stat_display_nothing' || s.min !== 0 || s.max !== 0))
+        return false;
+      seen.add(s.id);
+    }
+    if (seen.size !== count) return false;
+  }
+  return line.stats.every(({ id, min, max }) => {
+    const value = roll.values[id];
+    return Object.hasOwn(roll.values, id) && min !== null && max !== null && value !== undefined && Number.isSafeInteger(value) &&
+      value >= Math.min(min, max) && value <= Math.max(min, max);
+  });
+}
+
+function knownNaturalSource(id: string | undefined): boolean {
+  if (id === undefined) return true;
+  const name = currencyNames.get(id);
+  return currencyCategories.get(id) === 'Orbs' && CURRENCIES.some(
+    orb => orb.name === name && !['artificer', 'divine', 'annulment'].includes(orb.id));
+}
+
+/** Check an item from an import, a worker or a transaction before trusting it. */
+export function validateItem(engine: Engine, item: Item): string | null {
+  if (!item || !item.base || !sameBase(engine, item)) return 'Item and crafting engine have different base identities.';
+  const { base, itemLevel, rarity, modifiers, pending, special } = item;
+  if (!Number.isSafeInteger(itemLevel) || itemLevel < Math.max(1, base.dropLevel ?? 1) || itemLevel > 100)
+    return 'The item level is outside this base’s legal range.';
+  if (!['normal', 'magic', 'rare', 'unique'].includes(rarity) ||
+      (rarity === 'unique') !== Boolean(special?.uniqueId)) return 'Unverified item rarity or unique identity.';
+  if ((rarity === 'magic' || rarity === 'rare') && !affixCapacity(base, rarity))
+    return 'The item class cannot have this rarity.';
+  if (special !== undefined && (!special || typeof special !== 'object' || Array.isArray(special) ||
+      Object.entries(special).some(([key, value]) => key === 'uniqueId' || key === 'uniqueRecipe' || key === 'ancientsBaseId'
+        ? typeof value !== 'string' || !value
+        : key === 'chanceOutcome' ? !['unique', 'destroyed', 'protected-failure'].includes(String(value))
+        : key === 'uniqueModifiers' ? !Array.isArray(value) || !value.every(line => typeof line === 'string')
+        : !['destroyed', 'corrupted', 'sanctified', 'mirrored', 'hinekoraLock', 'putrefied'].includes(key) ||
+          typeof value !== 'boolean'))) return 'Unsupported or malformed special item state.';
+  if (item.cultivation !== undefined) {
+    const invalid = validateCultivation(item);
+    if (invalid) return invalid;
+  }
+  if (special?.ancientsBaseId && !special.chanceOutcome) return 'Missing Omen of the Ancients outcome.';
+  if (special?.uniqueRecipe || special?.uniqueId || special?.uniqueModifiers || special?.chanceOutcome) {
+    if (special.chanceOutcome && special.uniqueRecipe) return 'Conflicting unique source records.';
+    const reason = special.chanceOutcome ? validateChanceResult(item, engine) : validateUnique(engine, item);
+    if (reason) return reason;
+  }
+  if (item.instilledNotable !== undefined) {
+    if (!item.instilledNotable || !Array.isArray(item.instilledNotable.emotions) ||
+        item.instilledNotable.emotions.length !== 3 || item.instilledNotable.emotions.some(id => typeof id !== 'string'))
+      return 'Invalid instilled notable record.';
+    const problem = validateInstill(item);
+    if (problem) return problem;
+  }
+  const invalidGrant = validateGrantedSkills(item);
+  if (invalidGrant) return invalidGrant;
+  const kind = getWorkshopTargetKind(item);
+  if (item.skillGemLevel !== undefined && (kind !== 'gem' || !Number.isInteger(item.skillGemLevel) ||
+      item.skillGemLevel < 1 || item.skillGemLevel > 20)) return 'Invalid skill gem level.';
+  if (item.supportSockets !== undefined && (kind !== 'gem' || !Number.isInteger(item.supportSockets) ||
+      item.supportSockets < 2 || item.supportSockets > 5)) return 'Invalid skill gem support sockets.';
+  if (item.socketTopology !== undefined) {
+    const t = item.socketTopology;
+    const source = t && canonicalAugment(t.changedBy);
+    if (!source || socketEffectProblem(base, t.changedBy) || getAugmentSpecialRule(t.changedBy)?.kind !== 'jewel-socket-creation' ||
+        t.augmentSockets !== 0 || t.jewelSockets !== 1 ||
+        !source.targets.some(r => matchesSocketTarget(r.category, base)))
+      return 'Invalid or incompatible Jewel socket conversion.';
+  }
+  if (!Array.isArray(item.sockets) || item.sockets.length > maxSocketCount(item) ||
+      item.sockets.length < minimumSockets(item)) return 'Illegal equipment socket count.';
+  for (const [i, socket] of item.sockets.entries()) {
+    if (socket === null) continue;
+    if (!socket || typeof socket.id !== 'string') return 'Unknown socket identity.';
+    const canonical = validateCanonicalAugmentTarget({
+      ...item, sockets: item.sockets.map((other, index) => index === i ? null : other),
+    }, i, socket.id);
+    if (!canonical.ok) return canonical.reason;
+    const source = canonical.augment;
+    if (source.name !== socket.name || source.icon !== socket.icon || source.limit !== socket.limit ||
+        source.level !== socket.level || !!source.socketBound !== !!socket.socketBound ||
+        JSON.stringify(source.effects) !== JSON.stringify(socket.effects))
+      return 'Socket data does not match the pinned augment and target.';
+  }
+  const quality = item.quality ?? 0;
+  if (item.infusion !== undefined) {
+    if (!item.infusion || typeof item.infusion !== 'object' || !Array.isArray(item.modifiers) ||
+        item.modifiers.some(m => !m || typeof m.id !== 'string' || !m.values) ||
+        item.implicitRolls !== undefined && !Array.isArray(item.implicitRolls))
+      return 'Invalid infusion record.';
+    const invalid = validateInfusedQuality(item, engine);
+    if (invalid) return invalid;
+  }
+  if (!Number.isSafeInteger(quality) || quality < 0 || (!item.infusion && quality > qualityCap(item)) ||
+      (quality && !item.qualityType) || (item.qualityType &&
+        canApplyQuality(engine, { ...item, quality: 0 }, item.qualityType)))
+    return 'The quality type or amount is invalid for this item.';
+  const implicits = itemImplicits(item);
+  if (item.implicitRolls !== undefined && (!Array.isArray(item.implicitRolls) ||
+      item.implicitRolls.length !== implicits.length ||
+      implicits.some((line, index) => !validRoll(line, item.implicitRolls![index]!))))
+    return 'Implicit rolls do not match the pinned base.';
+  if (!Array.isArray(modifiers) || modifiers.length > 6 + suffixBonus(item)) return 'Invalid explicit modifier list.';
+  const corruptionIssue = validateCorruption(engine, item);
+  if (corruptionIssue) return corruptionIssue;
+  const counts = { prefix: 0, suffix: 0 };
+  const groups = new Set<string>();
+  const instances = new Set<string>();
+  const ids = new Set<string>();
+  const tags = new Set([...base.tags, ...warpingTags(item)]);
+  let desecrated = 0;
+  for (const row of modifiers) {
+    const mod: ModRecord | undefined = row ? engine.byId.get(row.id) : undefined;
+    if (!mod || (mod.affixType !== 'prefix' && mod.affixType !== 'suffix'))
+      return 'Unresolved or incompatible explicit modifier.';
+    if (!validRoll(mod, row)) return 'A modifier has missing or out-of-range values: ' + mod.id;
+    if (row.instanceId !== undefined) {
+      if (!row.instanceId || typeof row.instanceId !== 'string' || row.instanceId.length > 200 ||
+          instances.has(row.instanceId)) return 'Invalid or repeated affix instance.';
+      instances.add(row.instanceId);
+    }
+    const extraJewel = item.corruption?.addedId && rarity === 'rare' &&
+      engine.byId.get(item.corruption.addedId)?.affixType === mod.affixType;
+    if (++counts[mod.affixType] > affixLimit(item, mod.affixType) + Number(!!extraJewel)) return 'The item exceeds its ' + mod.affixType + ' limit.';
+    const conflicts = modifierGroups(engine, mod);
+    if (ids.has(mod.id) || conflicts.some(group => groups.has(group)))
+      return 'Duplicate or conflicting modifier family: ' + mod.id;
+    ids.add(mod.id);
+    for (const group of conflicts) groups.add(group);
+    const source = row.sourceId ? currencyNames.get(row.sourceId) : undefined;
+    if (row.literalValue !== undefined && row.origin !== 'emotion') return 'Unexpected literal modifier value.';
+    if (row.convertedFrom !== undefined && row.origin !== 'converted') return 'Invalid converted modifier history.';
+    if (row.origin === 'converted') {
+      const invalid = validateConversionRoll(engine, item, row);
+      if (row.convertedFrom && (!knownNaturalSource(row.convertedFrom.sourceId) ||
+          row.convertedFrom.instanceId !== row.instanceId || row.convertedFrom.literalValue !== undefined))
+        return 'Invalid source identity on converted modifier.';
+      if (invalid) return invalid;
+    } else if (row.origin === 'essence') {
+      if (!source || !isValidEssenceRoll(engine, item, row.id, source))
+        return 'The crafted effect does not match its Essence or target.';
+    } else if (row.origin === 'emotion') {
+      const problem = validateEmotionRoll(engine, item, row);
+      if (problem) return problem;
+    } else if (row.origin === 'artifice') {
+      const problem = validateArtificeRoll(engine, item, row);
+      if (problem) return problem;
+    } else if (row.origin === 'bloodforged') {
+      const problem = validateBloodforgedRoll(engine, item, row);
+      if (problem) return problem;
+    } else if (row.origin === 'desecrated') {
+      if ((++desecrated > 1 && !special?.putrefied) || rarity !== 'rare')
+        return 'Only Putrefaction allows multiple Desecrated modifiers on rare items.';
+      const invalid = validateAbyssRoll(engine, item, row);
+      if (invalid) return invalid;
+    } else {
+      const vaalRoll = row.origin === 'corrupted' && row.sourceId === vaal && item.special?.corrupted;
+      if ((!vaalRoll && row.origin !== undefined && row.origin !== 'natural') ||
+          (!vaalRoll && !knownNaturalSource(row.sourceId)) ||
+          (!base.modPool.includes(mod.id) && !hasInfluence(item, mod)) || !naturalSource(base, mod) ||
+          modifierLevel(engine, mod) > itemLevel || !canSpawnOnTags(mod, tags))
+        return 'An explicit modifier cannot roll from this source at this item level: ' + mod.id;
+    }
+    for (const tag of addedTags(mod)) tags.add(tag);
+  }
+  const fluxReason = validatePerfectFlux(engine, item);
+  if (fluxReason) return fluxReason;
+  const siphonReason = validateSiphon(engine, item);
+  if (siphonReason) return siphonReason;
+  const sanctificationReason = validateSanctificationState(item, engine);
+  if (sanctificationReason) return sanctificationReason;
+  if (item.fracturedId !== undefined && (rarity !== 'rare' || !ids.has(item.fracturedId)))
+    return 'The fractured modifier is missing or invalid.';
+  const craftProblem = validCrafts(item);
+  if (craftProblem) return craftProblem;
+  if (special?.putrefied && (!special.corrupted || (!pending && !desecrated) ||
+      modifiers.some(m => m.id !== item.fracturedId && m.origin !== 'desecrated')))
+    return 'Putrefaction requires a corrupted item with only Desecrated and fractured modifiers.';
+  if (pending !== undefined) {
+    if (!pending || rarity !== 'rare' || item.forgemark || (desecrated && !special?.putrefied) ||
+        (mutationBlockWithoutChoice(item) && !special?.putrefied) ||
+        !Array.isArray(pending.options) || ![0, 1].includes(pending.rerollsUsed) ||
+        !pending.offerId || typeof pending.offerId !== 'string' ||
+        counts[pending.lockedSide] >= affixLimit(item, pending.lockedSide)) return 'Invalid pending desecration or occupied side.';
+    const invalid = validatePending(engine, item);
+    if (invalid) return invalid;
+    for (const option of pending.options) {
+      const mod = option && engine.byId.get(option.modId);
+      if (!mod || mod.affixType !== pending.lockedSide || !validRoll(mod, { id: mod.id, values: option.values }))
+        return 'Invalid pending option side or values.';
+    }
+  }
+  return item.forgemark ? validateForgemark(engine, item) : null;
+}
+
+function mutationBlockWithoutChoice(item: Item): string | null {
+  const { pending: _pending, ...other } = item;
+  return mutationBlock(other);
+}
 
 export function canApply(engine: Engine, item: Item, currency: Currency): ApplyResult | { readonly ok: true } {
   const no = (reason: string): ApplyResult => ({ ok: false, reason: `Can't apply ${CURRENCIES.find((entry) => entry.id === currency)?.name ?? currency}: ${reason}.` });
+  if (!CURRENCIES.some(row => row.id === currency)) return no('unknown currency identity');
+  const invalid = validateItem(engine, item) ?? mutationBlock(
+    currency === 'artificer' && item.rarity === 'unique' ? { ...item, rarity: 'normal' } : item);
+  if (invalid) return no(invalid);
+  if (getWorkshopTargetKind(item) === 'gem') return no('skill gems use support sockets and gem currencies');
   const pool = eligibleModsForCurrency(engine, item, currency);
   switch (baseCurrency(currency)) {
     case 'transmutation':
@@ -678,8 +1106,9 @@ export function canApply(engine: Engine, item: Item, currency: Currency): ApplyR
       if (!item.modifiers.some((mod) => mod.id !== item.fracturedId)) return no('the item has no removable explicit affix');
       return { ok: true };
     case 'divine':
-      if (hasVariableImplicit(item)) return { ok: true };
-      if (!item.modifiers.some((rolled) => rolled.id !== item.fracturedId && definition(engine, rolled.id).stats.some((stat) => stat.min !== null && stat.max !== null && stat.max > stat.min)))
+      if (!hasVariableImplicit(item) && !item.modifiers.some((rolled) => rolled.id !== item.fracturedId &&
+          (emotionRange(definition(engine, rolled.id)) || definition(engine, rolled.id).stats.some((stat) =>
+            stat.min !== null && stat.max !== null && stat.max !== stat.min))))
         return no('none of the existing affixes has a variable numeric source range');
       return { ok: true };
   }
@@ -700,7 +1129,7 @@ export function applyCurrency(engine: Engine, item: Item, currency: Currency, rn
       let result: Item = Object.freeze({ ...item, rarity: 'rare', modifiers: Object.freeze([]) });
       for (let index = 0; index < 4; index++) {
         const pool = eligibleMods(engine, result);
-        if (!pool.length) throw new Error('The selected base could not complete four eligible affixes.');
+        if (!pool.length) return { ok: false, reason: 'The selected base could not complete four eligible affixes.', code: 'pool-exhausted' };
         result = addRandom(engine, result, rng, currency);
       }
       return { ok: true, item: result };
@@ -717,10 +1146,10 @@ export function applyCurrency(engine: Engine, item: Item, currency: Currency, rn
       return { ok: true, item: Object.freeze({ ...item, modifiers: Object.freeze(item.modifiers.filter((_, index) => index !== removeIndex)) }) };
     }
     case 'divine': {
-      const rerolled = hasVariableImplicit(item) ? rollImplicits(item, rng) : item;
-      const modifiers = item.modifiers.map((rolled) => rolled.id === item.fracturedId
-        ? rolled : rollModifier(definition(engine, rolled.id), rng));
-      return { ok: true, item: Object.freeze({ ...rerolled, modifiers: Object.freeze(modifiers) }) };
+      const modifiers = item.modifiers.map(rolled => rolled.id === item.fracturedId
+        ? rolled : Object.freeze({ ...rolled, values: rollModifier(definition(engine, rolled.id), rng).values,
+          ...sampleEmotionValue(definition(engine, rolled.id), rng) }));
+      return { ok: true, item: rollImplicits(Object.freeze({ ...item, modifiers: Object.freeze(modifiers) }), rng) };
     }
   }
 }

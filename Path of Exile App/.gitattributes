@@ -11,3 +11,23 @@ calculation-engine/poe2/validation/** text eol=lf
 calculation-engine/reference/** text eol=lf
 scripts/pob2-reference.lua text eol=lf
 scripts/probe-poe2.py text eol=crlf
+
+# These generated artifacts and their inputs have reproducible byte-level checks.
+docs/POE2-WORKSHOP-*.json text eol=lf linguist-generated=true
+docs/POE2-WORKSHOP-*.md text eol=lf
+crafting-engine/poe2/*.json text eol=lf linguist-generated=true
+crafting-engine/poe2/*.generated.ts text eol=lf linguist-generated=true
+crafting-engine/poe2/abyss-mods.ts text eol=lf linguist-generated=true
+crafting-engine/poe2/augment-influence-rules.ts text eol=lf linguist-generated=true
+crafting-engine/poe2/augment-rules.ts text eol=lf linguist-generated=true
+crafting-engine/poe2/artifice-rules.ts text eol=lf linguist-generated=true
+crafting-engine/poe2/identities.ts text eol=lf linguist-generated=true
+scripts/test-poe2-workshop.mjs text eol=lf
+
+renderer/dist/index.html text eol=lf linguist-generated=true
+renderer/dist/assets/*.js text eol=lf linguist-generated=true
+renderer/dist/assets/*.css text eol=lf linguist-generated=true
+
+# Collapse generated target evidence in PRs so source and rule changes are easy to review.
+data-sources/poe2/augments/target-matrix.json linguist-generated=true
+renderer/public/poe2/crafting/*.json linguist-generated=true

@@ -1,3 +1,4 @@
+import { beltImplicit, itemImplicits } from '../../../../../crafting-engine/poe2/belt.ts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -5,6 +6,8 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { eligibleMods, maxSocketCount, type ModRecord } from '../../../../../crafting-engine/poe2/engine.ts';
 import { canApplyQuality, qualityCap, qualityNames } from '../../../../../crafting-engine/poe2/quality.ts';
+import { getAugmentSpecialRule } from '../../../../../crafting-engine/poe2/augment-special.ts';
+import { minimumSockets, socketTargetClass, socketEffectProblem } from '../../../../../crafting-engine/poe2/augments.ts';
 import { augmentTarget, conflictsWithLimit } from '../augments';
 import { Artwork } from '../Artwork';
 import { ItemCard } from '../ItemCard';
@@ -106,7 +109,10 @@ export default function RareEditor(p: Props) {
   }
   const index=Math.min(socket,(raw?.sockets.length??0)-1);
   const augments=item?p.data.augments.flatMap(row=>{
-    const target=augmentTarget(row,item.base.itemClass,item.base.tags);
+    const special = getAugmentSpecialRule(row.id);
+    if ((special && (special.placement !== 'ordinary' || special.kind === 'modifier-conversion')) ||
+        socketEffectProblem(item.base, row.id)) return [];
+    const target=augmentTarget(row,socketTargetClass(item.base),item.base.tags);
     return target?.effects.length && [row.name,...target.effects].join(' ').toLowerCase().includes(augmentQuery.toLowerCase())
       ? [{row,target}]:[];
   }):[];
@@ -138,12 +144,20 @@ export default function RareEditor(p: Props) {
           {(basePage+1)*60<matches.length&&<Button variant="outline" onClick={()=>pageBases(basePage+1)}>More bases</Button>}
         </div>
         <small>{matches.length?'Choose a base to start a new rare.':'No compatible bases found.'}</small>
-        {raw&&item&&numberField('Item level',raw.itemLevel,Math.max(1,item.base.dropLevel??1),100,n=>update({...raw,itemLevel:n}))}
+        {raw&&item&&numberField('Item level',raw.itemLevel,Math.max(1,item.base.dropLevel??1),100,n=>{
+          const rolls = raw.implicitRolls?.map(roll => {
+            if (!roll.id.startsWith('BeltImplicitCharmSlots')) return roll;
+            const definition = beltImplicit(n);
+            if (roll.id === definition.id) return roll;
+            return { id: definition.id, values: { local_charm_slots: 1 } };
+          });
+          return update({...raw,itemLevel:n, ...(rolls && { implicitRolls: rolls })});
+        })}
         {raw && raw.rarity!=='rare' && <Button onClick={()=>update({...raw,rarity:'rare'})}>Design as rare</Button>}
       </section>
       {raw&&item&&engine&&<>
-        {item.base.implicit.length>0&&<section className="item-box"><h3>Implicits</h3>
-          {item.base.implicit.map((line,i)=><div key={line.id}>{line.text}{rolls(line,raw.implicitRolls![i],true)}</div>)}</section>}
+        {itemImplicits(item).length>0&&<section className="item-box"><h3>Implicits</h3>
+          {itemImplicits(item).map((line,i)=><div key={line.id}>{line.text}{rolls(line,raw.implicitRolls![i],true)}</div>)}</section>}
         {['prefix','suffix'].map(type=>{
           const list=raw.modifiers.filter(m=>engine.byId.get(m.id)?.affixType===type);
           const cap=raw.rarity==='rare'?(item.base.itemClass==='Jewel'?2:3):raw.rarity==='magic'?1:0;
@@ -192,7 +206,8 @@ export default function RareEditor(p: Props) {
               const n=Number(e.target.value);
               if(raw.sockets.slice(n).some(Boolean)){fail('Remove occupied augments before reducing sockets.');return;}
               update({...raw,sockets:Array.from({length:n},(_,i)=>raw.sockets[i]??null)});
-            }}>{Array.from({length:maxSocketCount(item)+1},(_,i)=><option key={i} value={i}>{i}</option>)}</SpringSelect></label>
+            }}>{Array.from({length:maxSocketCount(item)-minimumSockets(item)+1},(_,i)=>i+minimumSockets(item))
+              .map(n=><option key={n} value={n}>{n}</option>)}</SpringSelect></label>
           {index>=0&&<>
             <SpringSelect aria-label="Socket position" value={index} onChange={e=>selectSocket(Number(e.target.value))}>
               {item.sockets.map((s,i)=><option key={i} value={i}>{(i+1)+' · '+(s?.name??'Empty')}</option>)}

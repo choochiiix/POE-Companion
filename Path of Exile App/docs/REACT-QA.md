@@ -1,5 +1,42 @@
 # React QA evidence
 
+## December 22, 2026 · Crafting Workshop
+
+This verification used the tracked production build, Node 24.24.0, pnpm 11.25.0,
+isolated Edge contexts and ephemeral loopback ports. The older migration records
+below remain historical. No personal saves or browser captures are committed.
+
+- The app typecheck, renderer typecheck and production build passed. The app suite
+  passed 901 tests. The separate recursive PoE2 renderer run passed 590 tests.
+  Calculator independence passed on both loopback servers and the offline renderer.
+- [Workshop journeys](POE2-WORKSHOP-BROWSER.json) passed 18 checks at 1440, 1100 and
+  390 CSS pixels, including keyboard focus, reduced motion, stable and stale Well
+  offers, Echoes, replay, canceled batches, special outcomes, support sockets,
+  target changes and a PoE1 return. All 578 milestone icons decoded offline.
+  Desktop and mobile captures were inspected locally. See the [art audit](POE2-WORKSHOP-ART.md).
+- The separate build flow, seven-screen workspace, Vault, item card, Build Intelligence,
+  consumer and Workshop transfer journeys passed. They cover denied storage, reload,
+  archived copies, stale proposals, both weapon sets and consumer restrictions.
+- The integrated verifier passed all 37 evidence checks. Strict mode reports
+  incomplete coverage and exits 1. The [implementation review](POE2-WORKSHOP-REVIEW.md)
+  lists the precise gaps and generator order.
+
+```powershell
+node --experimental-strip-types --test crafting-engine/test/poe2*.test.ts
+node --experimental-strip-types --test "renderer/src/features/poe2/**/*.test.ts" "renderer/src/features/poe2/**/*.test.mjs"
+node scripts/test-poe2-workshop.mjs --check
+node scripts/test-poe2-workshop-transfer.mjs
+node scripts/test-poe2-build-flow.mjs
+node scripts/test-poe2-workspace-qa.mjs
+node scripts/test-poe2-item-vault.mjs
+node scripts/test-poe2-item-cards.mjs
+node scripts/test-build-intelligence.mjs
+node scripts/test-poe2-consumer-qa.mjs
+pnpm run poe2:check-independence
+```
+
+## Earlier evidence
+
 For the separate PoE2 implementation and its verification, see the linked guides. [PoE2 guide](POE2.md) · [QA record](POE2-QA.md)
 
 ## Latest recorded verification — November 21, 2026

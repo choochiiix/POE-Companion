@@ -9,6 +9,7 @@ import { createDraft, minimumRoll, resolveDraft, structuredSnapshot, craftedSnap
 import { adaptPoe2Build } from '../calculations-adapter.ts';
 import { parseItem } from '../interop/paste.ts';
 import { parsePob2Item } from '../interop/pob2-items.ts';
+import { isReadOnlyLegacySnapshot, legacyHandoffBlock } from './legacy.ts';
 
 const read=(path:string)=>JSON.parse(readFileSync(new URL('../../../../public/poe2/'+path,import.meta.url),'utf8'));
 const library=read('items/items.json');
@@ -25,6 +26,7 @@ test('imported equipped ring is stored as an independent reference copy',()=>{
   const equipped=parsePob2Item('Rarity: RARE\nAsh Loop\nRuby Ring\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life',library).instance;
   const store=new VaultStore(data,disk());
   assert.equal(store.create({status:'reference',item:equipped,warnings:['Exact raw rolls are unavailable.']},'equipped','Ash Loop').ok,true);
+  assert.equal(isReadOnlyLegacySnapshot(store.entries[0]!.snapshot),false);
   (store.entries[0].snapshot.item.explicit as Array<{text:string}>)[0].text='+82 to maximum Life';
   assert.equal(equipped.explicit[0].text,'+50 to maximum Life');
 });
@@ -153,6 +155,51 @@ test('Chain Mail multi-stat rolls, canonical sockets and per-item limits',()=>{
   assert.throws(()=>resolveDraft(data,{...design,sockets:[{id:'unavailable'}]}));
   const forged = {...augment,effects:['fake']};
   assert.throws(()=>resolveDraft(data,{...design,sockets:[forged]}));
+});
+test('previous-main socketed archive remains readable and preserves its bytes across metadata saves',()=>{
+  const fixture=JSON.parse(readFileSync(new URL('./fixtures/previous-main-vault.json',import.meta.url),'utf8'));
+  const archive=JSON.stringify(fixture);
+  const storage=disk(); storage.setItem('poe-companion.poe2.item-vault.v1',archive);
+  const store=new VaultStore(data,storage);
+  for(const entry of fixture.entries) {
+    const single={...fixture,entries:[entry]};
+    const isolated=new VaultStore(data,{getItem:()=>JSON.stringify(single),setItem:()=>{}});
+    assert.equal(isolated.status,'durable',entry.id+' '+isolated.warning);
+  }
+  assert.equal(store.status,'durable',store.warning);
+  assert.equal(store.entries.length,fixture.entries.length);
+  assert.equal(store.entries[0].snapshot.status,'structured');
+  for(const entry of store.entries.slice(2)) {
+    assert.equal(entry.snapshot.status,'reference');
+    assert.equal(isReadOnlyLegacySnapshot(entry.snapshot),true);
+    assert.match(legacyHandoffBlock(entry.snapshot)!,/cannot be equipped/);
+  }
+  assert.equal(legacyHandoffBlock(store.entries[0].snapshot),null);
+  const duplicate=store.duplicate(fixture.entries[2].id);
+  assert.equal(duplicate.ok,true);
+  assert.equal(isReadOnlyLegacySnapshot(store.entries[3]!.snapshot),true);
+  assert.equal(store.update(fixture.entries[1].id,store.entries[1].updatedAt,{notes:'updated'}).ok,true);
+  assert.equal(store.update(fixture.entries[2].id,store.entries[2].updatedAt,{favorite:true}).ok,true);
+  const exported=store.export();
+  // Archived bytes remain in the old representation; no guessed fields are written.
+  assert.equal(JSON.stringify(JSON.parse(exported).entries[0].snapshot.item.sockets[0]).includes('socketBound'),false);
+  const reloaded=new VaultStore(data,{getItem:()=>exported,setItem:()=>{}});
+  assert.equal(reloaded.status,'durable');
+  assert.equal(reloaded.entries.length,fixture.entries.length+1);
+  assert.equal(reloaded.entries[1].notes,'updated');
+  for(const entry of reloaded.entries.slice(2)) {
+    assert.equal(entry.snapshot.status,'reference');
+    assert.equal(isReadOnlyLegacySnapshot(entry.snapshot),true);
+    assert.match(legacyHandoffBlock(entry.snapshot)!,/cannot be equipped/);
+  }
+  assert.equal(JSON.stringify(JSON.parse(exported).entries[2].snapshot),
+    JSON.stringify(fixture.entries[2].snapshot));
+  const spoofed=JSON.parse(archive);
+  spoofed.entries[0].snapshot.raw.sockets[0]={id:'Metadata/Items/SoulCores/RetiredTransformationOutput'};
+  const rejected=new VaultStore(data,{getItem:()=>JSON.stringify(spoofed),setItem:()=>{}});
+  assert.equal(rejected.status,'conflict');
+  const corrupt=JSON.parse(archive); corrupt.entries[1].snapshot.item.name='Forged unrelated item';
+  assert.equal(new VaultStore(data,{getItem:()=>JSON.stringify(corrupt),setItem:()=>{}}).status,'conflict');
 });
 test('Breach caps, jewel affix limit and illegal base rejection',()=>{
   for(const [name,quality] of [['Breach Ring',40],['Refined Breach Ring',45]] as const){

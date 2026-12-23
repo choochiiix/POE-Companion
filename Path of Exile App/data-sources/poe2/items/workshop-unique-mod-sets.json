@@ -1,0 +1,115 @@
+{
+  "patch": "1.0.0.2.8",
+  "checkedOn": "2026-12-22",
+  "records": [
+    {
+      "recordId": "512",
+      "name": "Ako's Answer",
+      "baseType": "Barrier Quarterstaff",
+      "baseId": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff8",
+      "sourceUrl": "https://poe2db.tw/us/Akos_Answer",
+      "corroboration": "https://poe2k.com/db/uniques/akos-answer",
+      "introduced": "https://www.pathofexile2.com/community/post/683/comment/1453",
+      "modIds": [
+        "UniqueLocalIncreasedPhysicalDamagePercent31",
+        "UniqueGlobalMeleeGemLevel2",
+        "UniqueStunDamageIncrease3",
+        "UniqueBellSkillsAreAncestrallyBoosted1",
+        "UniqueBellSkillLimit1",
+        "UniqueBellsAreImmuneToElementalAilments1",
+        "UniqueHitsWithThisWeaponDoNotDecreaseBellCount1"
+      ]
+    },
+    {
+      "introduced": "https://pathofexile2.com/community/post/683",
+      "recordId": "251",
+      "name": "Pragmatism",
+      "baseType": "Maji Platemail",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyStrDexUnique1",
+      "sourceUrl": "https://poe2db.tw/Pragmatism",
+      "corroboration": "https://poe2db.tw/us/Version_1.0.0",
+      "modIds": [
+        "UniqueLocalIncreasedArmourAndEvasion22",
+        [
+          "UniqueAllResistances5",
+          "UniqueAllResistances6",
+          "UniqueAllResistances7",
+          "UniqueAllResistances10",
+          "UniqueAllResistances13",
+          "UniqueAllResistances15",
+          "UniqueAllResistances23",
+          "UniqueAllResistances26",
+          "UniqueAllResistances27",
+          "UniqueAllResistances28",
+          "UniqueAllResistances29"
+        ],
+        "UniqueChaosResist19",
+        "UniqueGlobalAdditionalCharm2",
+        "UniqueCannotUseCharms1",
+        "UniqueWildwoodEmpowerment1"
+      ]
+    },
+    {
+      "introduced": "https://pathofexile2.com/community/post/683",
+      "recordId": "282",
+      "name": "Zerphi's Serape",
+      "baseId": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt11",
+      "baseType": "Reckoner Jacket",
+      "sourceUrl": "https://poe2db.tw/us/Zerphis_Serape",
+      "corroboration": "https://poe2db.tw/us/Reckoner_Jacket",
+      "modIds": [
+        "UniqueLocalIncreasedEvasionAndEnergyShield9",
+        "UniqueLifeRegenOverflowLife1",
+        "UniqueZerphisSerapeFinalLifeRegen1",
+        "UniqueLifeLossPercentWhileSoulEater1",
+        "UniqueLifeRegenRatePerSoulEater1",
+        "UniqueHasSoulEater1"
+      ]
+    },
+    {
+      "introduced": "https://pathofexile2.com/community/post/683",
+      "recordId": "506",
+      "name": "Bonemeld",
+      "baseId": "Metadata/Items/Amulets/FourAmulet10",
+      "baseType": "Gold Amulet",
+      "sourceUrl": "https://poe2db.tw/us/Bonemeld",
+      "corroboration": "https://poe2k.com/db/uniques/bonemeld",
+      "modIds": [
+        [
+          "UniqueAllAttributes7",
+          "UniqueAllAttributes8",
+          "UniqueAllAttributes11",
+          "UniqueAllAttributes12",
+          "UniqueAllAttributes13",
+          "UniqueAllAttributes14",
+          "UniqueAllAttributes20",
+          "UniqueAllAttributes21",
+          "UniqueAllAttributes22"
+        ],
+        "UniqueArmourPerUndeadMinion1",
+        "UniqueBlockPerUndeadMinion1",
+        [
+          "UniqueGlobalMinionSpellSkillGemLevel1",
+          "UniqueGlobalMinionSpellSkillGemLevel4"
+        ],
+        "UniqueMinionReviveSpeed5"
+      ]
+    },
+    {
+      "recordId": "381",
+      "name": "Hinekora's Sight",
+      "baseType": "Stellar Amulet",
+      "baseId": "Metadata/Items/Amulets/FourAmulet8",
+      "sourceUrl": "https://poe2db.tw/us/Hinekoras_Sight",
+      "corroboration": "https://poe2k.com/db/uniques/hinekoras-sight",
+      "introduced": "https://www.pathofexile2.com/community/post/683/comment/1494",
+      "modIds": [
+        "UniqueIncreasedAccuracy13",
+        "UniqueIncreasedEvasionRating5",
+        "BlindImmunityUnique__1",
+        "InevitableAttackCriticalHitsUnique__1"
+      ]
+    }
+  ],
+  "notes": "An array at one modifier position identifies raw records with identical stat IDs, ranges and printed effect. The output retains all candidates without claiming a specific hidden source ID."
+}

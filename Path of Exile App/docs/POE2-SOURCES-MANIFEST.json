@@ -3,34 +3,39 @@
   "game": "poe2",
   "patch": "1.0.0 Hotfix 9",
   "snapshotVersion": "poe2-1.0.0-hotfix9",
-  "generatedAt": "2026-12-21T18:41:57.741Z",
+  "generatedAt": "2026-12-23T00:12:21.677Z",
   "generatedBy": {
     "path": "scripts/poe2-manifest.mjs",
     "version": "1.0.0",
-    "sha256": "e1f99fa55b084f1030f6c9e56f3ccc39c5c653568333f6ce0634947af961e7bf"
+    "sha256": "f5a4dee5a92cb911ae4a395d2156ed2e1c6bdd784dd4972d787f87871c31775a"
   },
   "hashAlgorithm": "SHA-256",
   "roots": [
     {
       "path": "data-sources/poe2",
       "exists": true,
-      "fileCount": 1137,
-      "totalBytes": 105074191,
+      "fileCount": 1216,
+      "totalBytes": 108155830,
       "skipped": []
     },
     {
       "path": "renderer/public/poe2",
       "exists": true,
-      "fileCount": 2255,
-      "totalBytes": 100190446,
+      "fileCount": 2398,
+      "totalBytes": 103077159,
       "skipped": []
     }
   ],
   "files": [
     {
       "path": "data-sources/poe2/augments/provenance.json",
-      "sizeBytes": 1168,
-      "sha256": "57047687d676eae4fad06f93c758a9d7e4cd3e880ec516b7705dbac402a4c988"
+      "sizeBytes": 102425,
+      "sha256": "4ef82467426d5bd4bdc8e5be1db110f0edc71f0b7178f87249d8d57633485d26"
+    },
+    {
+      "path": "data-sources/poe2/augments/target-matrix.json",
+      "sizeBytes": 2250518,
+      "sha256": "d29d2fd019b33d5916f60895589b25e4c27bba284363b5e03595daee99e94380"
     },
     {
       "path": "data-sources/poe2/character/ascendancies.json",
@@ -54,13 +59,23 @@
     },
     {
       "path": "data-sources/poe2/crafting/provenance.json",
-      "sizeBytes": 104423,
-      "sha256": "c11b56e1a1782c82f787c965960ac2473285b4a0355b4307dfb5337f37e24a33"
+      "sizeBytes": 160839,
+      "sha256": "8044437f2ec7266aa645226a78fa2dfef01b9a3c5383bf15a7e9a861462beaaf"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/003e0891bb13eceba2402979.webp",
+      "sizeBytes": 6540,
+      "sha256": "003e0891bb13eceba240297929e9ee94f3db82b84f85db514a85bb5dd63f8680"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/007a09d12d4a98dd5c02a29b.webp",
       "sizeBytes": 4884,
       "sha256": "007a09d12d4a98dd5c02a29b192379a228ea179134a7dede0cd0def8bebebbe2"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/00849c1f601a84539ebac103.webp",
+      "sizeBytes": 2882,
+      "sha256": "00849c1f601a84539ebac10318f677c0c786183fe62d882d4547e1ecc0204075"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/00d2f5d74bb83452a557c40b.webp",
@@ -103,9 +118,29 @@
       "sha256": "088f5bd72949599331fb1b444b8d3e18a132f9d0fed71aae6ba1a34b1048ea92"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/08fe321262d1a69afe153bef.webp",
+      "sizeBytes": 3472,
+      "sha256": "08fe321262d1a69afe153bef0227abb48f128a2ac2476382192b18af54d71190"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/09a81e390ba6790287b328a5.webp",
       "sizeBytes": 4514,
       "sha256": "09a81e390ba6790287b328a5f25fbca9f4a67fc1b5692ce9d7b61f775155836f"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/0b7e9502aec6aee38b649746.webp",
+      "sizeBytes": 4180,
+      "sha256": "0b7e9502aec6aee38b649746d04cb3f077b470a6d212c6d11df90591f1f6d1d1"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/0cb2077b2d93088f0ffd1b4b.webp",
+      "sizeBytes": 5050,
+      "sha256": "0cb2077b2d93088f0ffd1b4bd543d53e996ddcf5adb4ecffd22987a7c597e59d"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/0d2f93014a0c8d1050973a12.webp",
+      "sizeBytes": 3278,
+      "sha256": "0d2f93014a0c8d1050973a12cefa2da61c6f2e9f816cb933bae1f2252b1b5c66"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/0d9898c3fef15be18250367c.webp",
@@ -128,6 +163,16 @@
       "sha256": "1388d3c48b22eb31eb181c788528107b989839790d2035e6d07263ac0c00f9cb"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/13ebb358d1d6ee8beb6c0908.webp",
+      "sizeBytes": 5834,
+      "sha256": "13ebb358d1d6ee8beb6c0908101becbc862b7141f7244f12e4c06416dec9237e"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/15b11d57fb470f5e4ee7f9eb.webp",
+      "sizeBytes": 3768,
+      "sha256": "15b11d57fb470f5e4ee7f9eb24e4ab7a2d0199f36184d36135dace7a10084be0"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/16c4830e6d5893c818b7b54c.webp",
       "sizeBytes": 2374,
       "sha256": "16c4830e6d5893c818b7b54cd19d58506f4ec35e8e1eab104389c62994f77395"
@@ -148,6 +193,11 @@
       "sha256": "185b5f0caee422939026c2a02116ae516a8c68f50bb43767139f230cab4430ec"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/187f0d36bb76907d5b801f58.webp",
+      "sizeBytes": 3326,
+      "sha256": "187f0d36bb76907d5b801f582adb51d81f71b8106cf73342a5614faa379a53c1"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/19afa4e29d5ee225adb9b24d.webp",
       "sizeBytes": 4130,
       "sha256": "19afa4e29d5ee225adb9b24def6770d297e3eb4f66ad95b983e780d330e5cc79"
@@ -158,9 +208,19 @@
       "sha256": "1b8202ff9481675c507a9202d5e98c01c3a7b4e832f2ca6322f74c5543d8ecde"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/1c8ad038f64b621cb9290784.webp",
+      "sizeBytes": 4086,
+      "sha256": "1c8ad038f64b621cb9290784084d5bef5d01d0ea1de9690ab3912182ae40ffb1"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/1e7e6ad69eee761692a5ce71.webp",
       "sizeBytes": 5562,
       "sha256": "1e7e6ad69eee761692a5ce71f929e267253ac1d9f6b807d48b1152501a604b54"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/2064184e479081a1a5512067.webp",
+      "sizeBytes": 3312,
+      "sha256": "2064184e479081a1a5512067f2378cadeebcd46a15aea6f0d5e2cc57aa7de787"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/216ba7619aacfa40ab77851c.webp",
@@ -198,6 +258,16 @@
       "sha256": "2b3e06d282ef252d96da0dcf46673483be184d1d2f77828a7273a01493305d31"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/2b7110a7c7bf501e66b7d6cb.webp",
+      "sizeBytes": 5008,
+      "sha256": "2b7110a7c7bf501e66b7d6cbf0bed63ce347fa06466e654d1f32913ac9441e7b"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/2c4b158cc1a446efc55bd9e3.webp",
+      "sizeBytes": 6300,
+      "sha256": "2c4b158cc1a446efc55bd9e3f5ff0c342ec6a1d4d9eea12915f03bee0d38ce70"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/2cae831da94fb08a12bae93b.webp",
       "sizeBytes": 7278,
       "sha256": "2cae831da94fb08a12bae93bf38417b1b22c6beb70d77c4e0f272f464424d4db"
@@ -218,9 +288,24 @@
       "sha256": "2f1ea1d807e4248c4ad2686f3394a8350a49bdfba25da97a5b22d67d48297e22"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/319c843d0e435ace4636f057.webp",
+      "sizeBytes": 5674,
+      "sha256": "319c843d0e435ace4636f057b00185a7954601a770c5ba0f64d90de3478b441f"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/321fd9c28e3f66b85d0cdc4d.webp",
       "sizeBytes": 4842,
       "sha256": "321fd9c28e3f66b85d0cdc4d424710b54bd49efdbe1aee32bd546476f5d89b88"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/32fd6be56f9395b144b21042.webp",
+      "sizeBytes": 3968,
+      "sha256": "32fd6be56f9395b144b21042fe23ba3f51906763a6ac25fd6439fd76fdef6720"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/3351f09459d6dcf42586f804.webp",
+      "sizeBytes": 6230,
+      "sha256": "3351f09459d6dcf42586f804299aaae9f37b6acadbdde4efddd41c844ecb96c6"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/33d07842e00b54bd26f71e7a.webp",
@@ -233,6 +318,16 @@
       "sha256": "348edd923a971c3979dc4e4315d386db237fe3706a07667deb0e86df08f622b3"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/35f308836aa8fe07794e93eb.webp",
+      "sizeBytes": 4918,
+      "sha256": "35f308836aa8fe07794e93eb9618678af8e013fa6ae58b0c4fffb8052e834136"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/36cd05a4a166a3046ff58631.webp",
+      "sizeBytes": 3904,
+      "sha256": "36cd05a4a166a3046ff5863176b4e3d4beff1098f333ff0891fe288b2ead8335"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/377d1f675b7a47850dcc1bf2.webp",
       "sizeBytes": 7372,
       "sha256": "377d1f675b7a47850dcc1bf203c16d150a5e8ab61a7a83992cb059ccfa709f23"
@@ -243,9 +338,19 @@
       "sha256": "37a593b56800e825a06ec7579186f9222f4de5a3e93cc4291c4c7e34bdcca0b1"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/3a7371a6b8bb7386bf1c0b83.webp",
+      "sizeBytes": 6294,
+      "sha256": "3a7371a6b8bb7386bf1c0b833a763737afcb1dc69cf39cd4c71e4271b84b72c0"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/3b4174f0f50de860f051857a.webp",
       "sizeBytes": 4248,
       "sha256": "3b4174f0f50de860f051857a25f2fad43159a69c2de0488d6f302cdfb57e0de3"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/3cc3df5240bf6cca88838666.webp",
+      "sizeBytes": 4078,
+      "sha256": "3cc3df5240bf6cca88838666cbd25a2a69053ddaa8f5abfbfcc17c8163dc3e1d"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/3d1f7c4c89847309c5429f5f.webp",
@@ -278,6 +383,11 @@
       "sha256": "40ce7394beca07a9568563366ac6a098f27061c6858eed2964802d53c2917cce"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/410e5b1964a0851eb1e843a0.webp",
+      "sizeBytes": 2760,
+      "sha256": "410e5b1964a0851eb1e843a086393ecdc2acd63b7b81fd5e3fb27024009a0535"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/41251446be167bd83e80fe1b.webp",
       "sizeBytes": 6572,
       "sha256": "41251446be167bd83e80fe1b977bc4de971e34190b6aa9112f34c9b840ab82a6"
@@ -298,9 +408,19 @@
       "sha256": "4412a2a4cf3355bc4a1a7308ddbe30d6c2d8e54bb19414b9777688a5bdccbb6b"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/45815c54f9951266c80c12ae.webp",
+      "sizeBytes": 4338,
+      "sha256": "45815c54f9951266c80c12ae6334ac1e230efa22e132756719b639f95c357c9a"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/46fd21bfadb4ae087c6acbf3.webp",
       "sizeBytes": 4804,
       "sha256": "46fd21bfadb4ae087c6acbf3e2f3cb29bf013ceeafbb43ab877a5537021c30a1"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/48f5f0ca27aa468c7712ae9b.webp",
+      "sizeBytes": 5136,
+      "sha256": "48f5f0ca27aa468c7712ae9b41604a40068ddf3cb54211a8af99c9b193d8b5c4"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/49ab2b88d2e9e1033304466a.webp",
@@ -316,6 +436,16 @@
       "path": "data-sources/poe2/crafting/raw/currency/4ec3fefbd686b3e22cd99607.webp",
       "sizeBytes": 4934,
       "sha256": "4ec3fefbd686b3e22cd99607f7e2d1a8e92ee1143a9f2a300e5a049d86effb27"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/50046280333f3c690bb086c4.webp",
+      "sizeBytes": 2892,
+      "sha256": "50046280333f3c690bb086c4fe8af99af08536b99a3bd36224dde813d4460a61"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/501a1a13081ffd34764cee41.webp",
+      "sizeBytes": 3914,
+      "sha256": "501a1a13081ffd34764cee4119c0997d9aca8c558b2ae1ad500d2e666631e7ad"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/52d91b65b45b14de25d1b45c.webp",
@@ -358,6 +488,26 @@
       "sha256": "582b4700c9a235fb3855b711e8e267cb79b3a011678f03d3011d3d77825a388b"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/5897e13e803a034fdf8d2466.webp",
+      "sizeBytes": 2712,
+      "sha256": "5897e13e803a034fdf8d24668205b23db73fafdabdea9a5e4d37b277e72834af"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/5ac272ab32bb51f233cd13d1.webp",
+      "sizeBytes": 3668,
+      "sha256": "5ac272ab32bb51f233cd13d18d815ab8607b0570fcc58a937483324863d712ab"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/5c57de2577021226532635e1.webp",
+      "sizeBytes": 22234,
+      "sha256": "5c57de2577021226532635e1e26ae19e77d0fef99aba685f2b9db3158b0854e4"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/5def5e6e4f92f5baf431f77d.webp",
+      "sizeBytes": 4784,
+      "sha256": "5def5e6e4f92f5baf431f77d481cd1f84eff2e4fa80fe5532fcc00693f771a21"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/5e3dd6a98654f42d5ab7e211.webp",
       "sizeBytes": 5494,
       "sha256": "5e3dd6a98654f42d5ab7e211fa9fb3b76db785b31653f8bcdc66f9349f025be2"
@@ -366,6 +516,11 @@
       "path": "data-sources/poe2/crafting/raw/currency/5f0a45815403e97511548832.webp",
       "sizeBytes": 8544,
       "sha256": "5f0a45815403e975115488328f3ad3f4d2e7e97154eca1469540913603623f6f"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/60c97c477e192bece9df7777.webp",
+      "sizeBytes": 3934,
+      "sha256": "60c97c477e192bece9df777752eaeb61b3ed74389cf189295fb425862233f1fa"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/61a19c93df77618ea4d71fa0.webp",
@@ -383,6 +538,11 @@
       "sha256": "636862726d02ed622c3072d01f43c25f097cb23bc391624b03a44207566d3979"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/63889222a498ce8bc2b7dd22.webp",
+      "sizeBytes": 5024,
+      "sha256": "63889222a498ce8bc2b7dd22071df96b03d8daeafc526d4c47ddda13b6712181"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/63cd2414deddda05c29c8a8f.webp",
       "sizeBytes": 2370,
       "sha256": "63cd2414deddda05c29c8a8f6a9386537b7c3da949b1427a01a5e1c1ed4c0548"
@@ -391,6 +551,21 @@
       "path": "data-sources/poe2/crafting/raw/currency/662c7bc5d0b5dbf0abdb6785.webp",
       "sizeBytes": 5752,
       "sha256": "662c7bc5d0b5dbf0abdb6785c8a6c1a5a5c68a53e20f9db299e3ff41c1e9623e"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/663bd8bb04ce3cf7ede79b0e.webp",
+      "sizeBytes": 3018,
+      "sha256": "663bd8bb04ce3cf7ede79b0e477806a6752ab8e3f830391ac3b4f84dc2fa2943"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/6689083c2745529f396e20f3.webp",
+      "sizeBytes": 4938,
+      "sha256": "6689083c2745529f396e20f3597754ee44470484ebf5b6fa49012d0d80c2d777"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/66c0d581471f7cedd125c4c7.webp",
+      "sizeBytes": 4698,
+      "sha256": "66c0d581471f7cedd125c4c742850b8f0b3d477e7c0b1aea434512d4a92f360c"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/689b3a8b38eccd6febb6f355.webp",
@@ -406,6 +581,21 @@
       "path": "data-sources/poe2/crafting/raw/currency/6af0a0b7f0422968f84a17fa.webp",
       "sizeBytes": 3426,
       "sha256": "6af0a0b7f0422968f84a17fab9c954f7a26c0a6ce744842e9c9edd621efecaf5"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/704f2de486f55c7b3eea72f9.webp",
+      "sizeBytes": 3218,
+      "sha256": "704f2de486f55c7b3eea72f9e67368b0e0587facdb3d14830ecb8a99db5dbe9e"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/71707d662bdbf89cb59327b5.webp",
+      "sizeBytes": 4922,
+      "sha256": "71707d662bdbf89cb59327b5d3eb6d1ba1bf68ed96e7654d40544960dbc3b087"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/720885f92f5ad8b37c75e097.webp",
+      "sizeBytes": 5002,
+      "sha256": "720885f92f5ad8b37c75e09746e5945b2acdc4e809ad327a28214dea9969f874"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/7552f7e00cdc47100a183482.webp",
@@ -433,6 +623,11 @@
       "sha256": "7785db5b71f756d9a3bc360300aad4d76a881c60c33fff03bd1b1368e394c820"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/783957d4632647b39d7b3d92.webp",
+      "sizeBytes": 3408,
+      "sha256": "783957d4632647b39d7b3d92dfeade4d531fc9ab819d726776d3d984fc46c906"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/7912c40184cb56ecbd899065.webp",
       "sizeBytes": 5968,
       "sha256": "7912c40184cb56ecbd89906535608f384ba40a7f25209593f3ad9f33fc77beb4"
@@ -446,6 +641,11 @@
       "path": "data-sources/poe2/crafting/raw/currency/7c54655011859bdb6c9e2db0.webp",
       "sizeBytes": 4884,
       "sha256": "7c54655011859bdb6c9e2db081f7acbfd57a54c4e92ce6387c439e0d536ddb48"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/7decaea019d04ca00bba8294.webp",
+      "sizeBytes": 3646,
+      "sha256": "7decaea019d04ca00bba8294694f94657f403d46c14d4880af10967dbffcc18d"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/7e081e31f7655ac649543de5.webp",
@@ -473,6 +673,11 @@
       "sha256": "823b6e78d736a1078d3f0face8fbd538e3ba1aee3487284d9d643664afd5f2a0"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/83ceba73d64f7d777b8696c1.webp",
+      "sizeBytes": 5892,
+      "sha256": "83ceba73d64f7d777b8696c102b50f699de4ec840815e3456b0dec1e5676c2d9"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/850506cd53323a97a689e668.webp",
       "sizeBytes": 4400,
       "sha256": "850506cd53323a97a689e668598b9f008c5ab074b7e551dadff11fb4b98a3b71"
@@ -496,6 +701,11 @@
       "path": "data-sources/poe2/crafting/raw/currency/86e9dfc17ae6a083fab51512.webp",
       "sizeBytes": 5004,
       "sha256": "86e9dfc17ae6a083fab51512a0836e4f0119d74c02855634424d6a00aba8ed8e"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/878195c49bb41a5a40db0bab.webp",
+      "sizeBytes": 4816,
+      "sha256": "878195c49bb41a5a40db0bab7e1fb01dee7ecee06b77f2a35d2a26fe67b71323"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/8a21a7089bb3d447b7289cd3.webp",
@@ -523,9 +733,19 @@
       "sha256": "8d8d780103ab9547a3b4a8c2659f6cee97d6e0966b4ccc3cd69487893b086e22"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/931642ab9fe78047ed24f889.webp",
+      "sizeBytes": 5268,
+      "sha256": "931642ab9fe78047ed24f889e6dcb369c66febcfa98fc1587925c1e8d7af945a"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/936f61fa9674edb66f6d253b.webp",
       "sizeBytes": 2486,
       "sha256": "936f61fa9674edb66f6d253bbd94670a8a3e578371e82e136d4b9445aae656be"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/9449154fcdcbf3395adde10b.webp",
+      "sizeBytes": 4954,
+      "sha256": "9449154fcdcbf3395adde10b9de4623b616274843c7ecd3c6584dbae33b43568"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/945fa914f489fc4160343f3d.webp",
@@ -541,6 +761,11 @@
       "path": "data-sources/poe2/crafting/raw/currency/96e0d6334840bb2227d25407.webp",
       "sizeBytes": 4858,
       "sha256": "96e0d6334840bb2227d25407e16fadc9ecc1f62468c0ba6c6ae8589e05cc0941"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/97366c1ce57d4c4d7e115242.webp",
+      "sizeBytes": 28436,
+      "sha256": "97366c1ce57d4c4d7e1152426efb25d8c464daa4cf482203aa40912046cf1211"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/97649346a764abfeca0ec5e7.webp",
@@ -583,6 +808,16 @@
       "sha256": "9e30cc7ac211a3b8c22633f3954d2c12804249d931ac44190158086d9d4ae8e3"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/9e4fc56e2a29cfb5ef43a2d2.webp",
+      "sizeBytes": 3832,
+      "sha256": "9e4fc56e2a29cfb5ef43a2d24ea4f81f2b80591f8cc16bc6704fb48f725e4669"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/9f4e1ffb57e6458c37ab5830.webp",
+      "sizeBytes": 4874,
+      "sha256": "9f4e1ffb57e6458c37ab583067f023d474bf16b9e61f58d869215cb07fbf3ba7"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/9fbaccf6190a0c8f32b19b7c.webp",
       "sizeBytes": 8464,
       "sha256": "9fbaccf6190a0c8f32b19b7cb817dd2c9ad77348e00c9a59ef434191c8422527"
@@ -618,6 +853,11 @@
       "sha256": "a6682581a003d38314995469a38f98135a2ec1efc1c9d7b0af76747f8201121d"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/a6add420e4460462199fd12b.webp",
+      "sizeBytes": 5960,
+      "sha256": "a6add420e4460462199fd12bd6ae83b465616506239efac56c52acf783cf2b7b"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/a830dee431adf3bd265fc316.webp",
       "sizeBytes": 5178,
       "sha256": "a830dee431adf3bd265fc3169490475164bddc9291184fb9eea0f684d2b847e7"
@@ -633,9 +873,19 @@
       "sha256": "aa64ecc911e47412547b7b853f646a73b801e984f0b07c9c23ca5c35b57dfcba"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/ab5e5c27335d1f8333c7ab04.webp",
+      "sizeBytes": 5966,
+      "sha256": "ab5e5c27335d1f8333c7ab044de7f71172c7e913dee42f02ce93aa1f205be297"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/acbed619d809ccab1a08b6fa.webp",
       "sizeBytes": 4838,
       "sha256": "acbed619d809ccab1a08b6fa6b6433a39be4ae3a7aacbba79b1ff6e964cd8fe4"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/ad054a4610478a1cc0c244a3.webp",
+      "sizeBytes": 5338,
+      "sha256": "ad054a4610478a1cc0c244a3b52a5ce2b2a31bd55e6b2cc6007500c6ac673757"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/ad08648fe2759e2dfe147e98.webp",
@@ -646,6 +896,16 @@
       "path": "data-sources/poe2/crafting/raw/currency/ae5bbb751116e963e5056b9c.webp",
       "sizeBytes": 4656,
       "sha256": "ae5bbb751116e963e5056b9c72a08d96b3a607fa9d464258a2dba8d2d429eebd"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/ae7242c11611b190f4194b80.webp",
+      "sizeBytes": 6416,
+      "sha256": "ae7242c11611b190f4194b80674cd19fc5b91d504a79b0984683a32740f9a231"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/aee56367d87785edc08680f9.webp",
+      "sizeBytes": 5828,
+      "sha256": "aee56367d87785edc08680f977c8d4f3e9bab53a9f3df9b8a7fb3e40a6d8d857"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/aef48f231bb777ca315acee7.webp",
@@ -671,6 +931,11 @@
       "path": "data-sources/poe2/crafting/raw/currency/augmentation.webp",
       "sizeBytes": 5776,
       "sha256": "61f82dec48fbf585fc7575b3cc17d63f2b971a52cfd147030a34ab08186a4942"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/b00b73837b79ef0b6ff7d1bb.webp",
+      "sizeBytes": 2918,
+      "sha256": "b00b73837b79ef0b6ff7d1bbfa9d24a9ba8a66f56f865300552f5b1f9b7a5462"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/b1063a8bd1459129b157c819.webp",
@@ -733,14 +998,44 @@
       "sha256": "bcd10bb9ffb236990358138f81288af5fe01dcf76b0a465b919dc776a9d50ac2"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/bd35d3d1e1c54dda54e4f16c.webp",
+      "sizeBytes": 3850,
+      "sha256": "bd35d3d1e1c54dda54e4f16ccbfc04afea90d24e3294ad9aa745a4de00b1e567"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/bdfecdabdeb2c24efaa969a1.webp",
+      "sizeBytes": 4636,
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/be4353043c1f1257bf781bd6.webp",
       "sizeBytes": 3756,
       "sha256": "be4353043c1f1257bf781bd67528e93c8c6432c8f99becb2df460cd6aaa1da50"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/be9575980248d1509aba2624.webp",
+      "sizeBytes": 4206,
+      "sha256": "be9575980248d1509aba26247c7a79c2aecde3694131e3b2ad3edfeccabc606c"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/beb2adf9ff5d9b37e83a7a6f.webp",
       "sizeBytes": 5158,
       "sha256": "beb2adf9ff5d9b37e83a7a6f3f7c2af8f29adf86d46f8e4c468da00c0364f41d"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/bf59e708441a4f18a1f8e0aa.webp",
+      "sizeBytes": 6300,
+      "sha256": "bf59e708441a4f18a1f8e0aae3e52baaaa151e1f031212762539155b591ddbb2"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/c783e06c971f6d66d7364f76.webp",
+      "sizeBytes": 3498,
+      "sha256": "c783e06c971f6d66d7364f76b7a25465fbff4283b8abcfaad172014e48ffa57e"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/c7b2e5c3c84605e0f2bf836f.webp",
+      "sizeBytes": 3086,
+      "sha256": "c7b2e5c3c84605e0f2bf836f34f9d083df5a1b66bbc64bf850e95c7ad529173a"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/ca2d84025bb704e3acf31207.webp",
@@ -783,9 +1078,19 @@
       "sha256": "d0d91ae01659d2ebab794eb67217369064f57991772a57c032e9637e97d916a7"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/d16c2fcb88060ff6743b5130.webp",
+      "sizeBytes": 3750,
+      "sha256": "d16c2fcb88060ff6743b513051485cc7cc67b0e78f9f2c9d07ee5b93b4f5bbf5"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/d50650a5fd430b4c6291a217.webp",
       "sizeBytes": 4492,
       "sha256": "d50650a5fd430b4c6291a217b85e3e068f738618428c59b2e761c913aab538cd"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/d556dc8b745eea761cb9f7b3.webp",
+      "sizeBytes": 4024,
+      "sha256": "d556dc8b745eea761cb9f7b3be79327b0cecf098c792ba259c2210f256e85c74"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/d5611eccfaea7ae9c1644168.webp",
@@ -796,6 +1101,21 @@
       "path": "data-sources/poe2/crafting/raw/currency/d7dc2f992852c228c0a6a210.webp",
       "sizeBytes": 4726,
       "sha256": "d7dc2f992852c228c0a6a2100454c77a59106c372c6f76346dbf8cf7af498411"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/d93b150600a7efa0e5ad9535.webp",
+      "sizeBytes": 4394,
+      "sha256": "d93b150600a7efa0e5ad95353602f21ee2e9e59234035c3e323887836505712d"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/da40eaa9b85093b2b7412c9a.webp",
+      "sizeBytes": 3654,
+      "sha256": "da40eaa9b85093b2b7412c9ac6bf2ed86156b629b81ab9a4a99be58d490ebf7e"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/ddfc144f2e22d9a1191c6d57.webp",
+      "sizeBytes": 31236,
+      "sha256": "ddfc144f2e22d9a1191c6d57fd5814e3563935c980892ca51776990edc234ba0"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/dea16237ddd49660abb460ae.webp",
@@ -813,6 +1133,11 @@
       "sha256": "d194893d3633cea67f8b71410796bf3e383ef109df94b5ddda18e72d2c3ee002"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/e12771cf19f2fb7efcbcf50d.webp",
+      "sizeBytes": 4630,
+      "sha256": "e12771cf19f2fb7efcbcf50d95df9f5820c9a609fa758d77c0bbd1dc60972bc7"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/e5184009230dfb62e3108093.webp",
       "sizeBytes": 5332,
       "sha256": "e5184009230dfb62e3108093ed15c2ede327eb7f88a4b035f07bed7f917836bd"
@@ -821,6 +1146,11 @@
       "path": "data-sources/poe2/crafting/raw/currency/e673f346c0c0eee796328f6d.webp",
       "sizeBytes": 7236,
       "sha256": "e673f346c0c0eee796328f6d622e8eba9e8e2950407d339b38e9926a88183f06"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/e69584aaa3ed96235f93825b.webp",
+      "sizeBytes": 6002,
+      "sha256": "e69584aaa3ed96235f93825bfb3ade45a4bd46f4ba462052f0d7657a29ca472f"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/e6abbe1418f4128caea84da8.webp",
@@ -858,6 +1188,11 @@
       "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/eca0b955b0ab71cba2d285d6.webp",
+      "sizeBytes": 5744,
+      "sha256": "eca0b955b0ab71cba2d285d6ceb38c0da53a4ee85ec957741d2741677751d1e4"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/ede6b4f956954277b11ee0fb.webp",
       "sizeBytes": 5526,
       "sha256": "ede6b4f956954277b11ee0fbbfed813d2225a6c81a8e2ba22cedcf1b104f2591"
@@ -871,6 +1206,11 @@
       "path": "data-sources/poe2/crafting/raw/currency/eef48a51503fd6d7017ab974.webp",
       "sizeBytes": 3738,
       "sha256": "eef48a51503fd6d7017ab974a3e708326687508ee3780c1cacb8206bc29e10cc"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/eef83a01968d0d64c63e386b.webp",
+      "sizeBytes": 31732,
+      "sha256": "eef83a01968d0d64c63e386b5a92ce12baa852d78a67bb1c0c3ad6938c3e2ae4"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/exalted.webp",
@@ -923,6 +1263,11 @@
       "sha256": "f7db8bd9f64794015465fc7fc7caae8bcc440020d70a302ec150929024db578e"
     },
     {
+      "path": "data-sources/poe2/crafting/raw/currency/f7ee9af892c32ba5719d92f4.webp",
+      "sizeBytes": 4244,
+      "sha256": "f7ee9af892c32ba5719d92f4b8ae9168252be8db82f2e0bff6a005b939e5fbce"
+    },
+    {
       "path": "data-sources/poe2/crafting/raw/currency/f84db2f5a6a9d56ed159a382.webp",
       "sizeBytes": 2394,
       "sha256": "f84db2f5a6a9d56ed159a382c2bb93696128f77b0bcfa1c21a3461238b441943"
@@ -946,6 +1291,21 @@
       "path": "data-sources/poe2/crafting/raw/currency/f9c6a1277d3c6acb555aa098.webp",
       "sizeBytes": 5116,
       "sha256": "f9c6a1277d3c6acb555aa098ae42b21a1dfe93cd966099f39ac4c37947f5976f"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/fa4033818947fb410bf32033.webp",
+      "sizeBytes": 4298,
+      "sha256": "fa4033818947fb410bf3203383eb34ea777a637a71c0b79cf35eb71ffabf38e9"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/faa1a8f82f192c9b8381298f.webp",
+      "sizeBytes": 3598,
+      "sha256": "faa1a8f82f192c9b8381298f13c65251a0bcd725302ab551df94a5ea00c98a65"
+    },
+    {
+      "path": "data-sources/poe2/crafting/raw/currency/fbde80ec881e57d266cb5e0c.webp",
+      "sizeBytes": 6276,
+      "sha256": "fbde80ec881e57d266cb5e0c8ff38e2ba4e0746008d3707af66fe62e737de113"
     },
     {
       "path": "data-sources/poe2/crafting/raw/currency/ffa33b73aa0c6ea426983354.webp",
@@ -973,9 +1333,14 @@
       "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
     },
     {
+      "path": "data-sources/poe2/items/alloy-targets.json",
+      "sizeBytes": 13370,
+      "sha256": "9a3f3e7eff63d6f8d3f988422f09d074d3a98195fc3aa35da4b27e97871621e5"
+    },
+    {
       "path": "data-sources/poe2/items/import-report.json",
-      "sizeBytes": 720670,
-      "sha256": "6138ac6688e37019e7093c7d7e642003bbc0112a65542213da214a57d1864ff6"
+      "sizeBytes": 714749,
+      "sha256": "648548df2628ae54d790839f7eb900d738c7e647af092c01a3319ec2a2a26707"
     },
     {
       "path": "data-sources/poe2/items/pob2-provenance.json",
@@ -984,8 +1349,8 @@
     },
     {
       "path": "data-sources/poe2/items/provenance.json",
-      "sizeBytes": 9123,
-      "sha256": "7edb3e737aa539ee07474a2643f1d06f38669454759227830c5f791073da3d5e"
+      "sizeBytes": 10512,
+      "sha256": "baae620269aeb30f9b755e2a1d3f499eb6040cda211bb9d60547807055a97d5d"
     },
     {
       "path": "data-sources/poe2/items/raw/augments.json",
@@ -1216,6 +1581,36 @@
       "path": "data-sources/poe2/items/raw/uniques.json",
       "sizeBytes": 197402,
       "sha256": "145b7fc17e0c4a9615a31a9a236ed00755f635d03cd4b5d75fe37c14b2ff21c2"
+    },
+    {
+      "path": "data-sources/poe2/items/runeforging-recipes.json",
+      "sizeBytes": 7168,
+      "sha256": "873fd033efa830cbddc38445f9f311df81fe7c166921048e1d2bf6b6209beaf7"
+    },
+    {
+      "path": "data-sources/poe2/items/runeforging-table.json",
+      "sizeBytes": 222595,
+      "sha256": "16d2781f646edebc5074befa76ae52c6d9226aef246de5c8e636b6aab382105d"
+    },
+    {
+      "path": "data-sources/poe2/items/runeforging-unique-evidence.json",
+      "sizeBytes": 8463,
+      "sha256": "1701c4be2c6504ca10ed1583e543b44234819375ee3f3a0915ddeaf00b934bce"
+    },
+    {
+      "path": "data-sources/poe2/items/workshop-provenance.json",
+      "sizeBytes": 2266,
+      "sha256": "59ee36aa66fc89297bc8ecf0344b76f2162fb8be385ec1bed6bd1fb672f055ca"
+    },
+    {
+      "path": "data-sources/poe2/items/workshop-unique-corrections.json",
+      "sizeBytes": 3952,
+      "sha256": "de0972c4861093efa4f0157b479ba8d529791f30bd5553bec1d547c2c311cb03"
+    },
+    {
+      "path": "data-sources/poe2/items/workshop-unique-mod-sets.json",
+      "sizeBytes": 4162,
+      "sha256": "abfd71e7199e0f15b9b3548977c80f06f21adfbc0defc92ed49d3ceb01fd6926"
     },
     {
       "path": "data-sources/poe2/provenance.json",
@@ -6839,8 +7234,8 @@
     },
     {
       "path": "renderer/public/poe2/augments/index.json",
-      "sizeBytes": 131331,
-      "sha256": "9dda54b0e3c1a2be4289cffcb52620f82b48b52015efd847d6e4ef21df739d52"
+      "sizeBytes": 132007,
+      "sha256": "3db4db6ab6b576d1979506129171f2330f7dbe213d48e1e4ac164891f96f8871"
     },
     {
       "path": "renderer/public/poe2/character/classes.json",
@@ -6848,9 +7243,19 @@
       "sha256": "d618c30330697c5f019ec4212bac9084a912e773612429dec2e7a24359b48908"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/003e0891bb13eceba2402979.webp",
+      "sizeBytes": 6540,
+      "sha256": "003e0891bb13eceba240297929e9ee94f3db82b84f85db514a85bb5dd63f8680"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/007a09d12d4a98dd5c02a29b.webp",
       "sizeBytes": 4884,
       "sha256": "007a09d12d4a98dd5c02a29b192379a228ea179134a7dede0cd0def8bebebbe2"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/00849c1f601a84539ebac103.webp",
+      "sizeBytes": 2882,
+      "sha256": "00849c1f601a84539ebac10318f677c0c786183fe62d882d4547e1ecc0204075"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/00d2f5d74bb83452a557c40b.webp",
@@ -6893,9 +7298,29 @@
       "sha256": "088f5bd72949599331fb1b444b8d3e18a132f9d0fed71aae6ba1a34b1048ea92"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/08fe321262d1a69afe153bef.webp",
+      "sizeBytes": 3472,
+      "sha256": "08fe321262d1a69afe153bef0227abb48f128a2ac2476382192b18af54d71190"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/09a81e390ba6790287b328a5.webp",
       "sizeBytes": 4514,
       "sha256": "09a81e390ba6790287b328a5f25fbca9f4a67fc1b5692ce9d7b61f775155836f"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/0b7e9502aec6aee38b649746.webp",
+      "sizeBytes": 4180,
+      "sha256": "0b7e9502aec6aee38b649746d04cb3f077b470a6d212c6d11df90591f1f6d1d1"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/0cb2077b2d93088f0ffd1b4b.webp",
+      "sizeBytes": 5050,
+      "sha256": "0cb2077b2d93088f0ffd1b4bd543d53e996ddcf5adb4ecffd22987a7c597e59d"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/0d2f93014a0c8d1050973a12.webp",
+      "sizeBytes": 3278,
+      "sha256": "0d2f93014a0c8d1050973a12cefa2da61c6f2e9f816cb933bae1f2252b1b5c66"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/0d9898c3fef15be18250367c.webp",
@@ -6918,6 +7343,16 @@
       "sha256": "1388d3c48b22eb31eb181c788528107b989839790d2035e6d07263ac0c00f9cb"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/13ebb358d1d6ee8beb6c0908.webp",
+      "sizeBytes": 5834,
+      "sha256": "13ebb358d1d6ee8beb6c0908101becbc862b7141f7244f12e4c06416dec9237e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/15b11d57fb470f5e4ee7f9eb.webp",
+      "sizeBytes": 3768,
+      "sha256": "15b11d57fb470f5e4ee7f9eb24e4ab7a2d0199f36184d36135dace7a10084be0"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/16c4830e6d5893c818b7b54c.webp",
       "sizeBytes": 2374,
       "sha256": "16c4830e6d5893c818b7b54cd19d58506f4ec35e8e1eab104389c62994f77395"
@@ -6938,6 +7373,11 @@
       "sha256": "185b5f0caee422939026c2a02116ae516a8c68f50bb43767139f230cab4430ec"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/187f0d36bb76907d5b801f58.webp",
+      "sizeBytes": 3326,
+      "sha256": "187f0d36bb76907d5b801f582adb51d81f71b8106cf73342a5614faa379a53c1"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/19afa4e29d5ee225adb9b24d.webp",
       "sizeBytes": 4130,
       "sha256": "19afa4e29d5ee225adb9b24def6770d297e3eb4f66ad95b983e780d330e5cc79"
@@ -6948,9 +7388,19 @@
       "sha256": "1b8202ff9481675c507a9202d5e98c01c3a7b4e832f2ca6322f74c5543d8ecde"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/1c8ad038f64b621cb9290784.webp",
+      "sizeBytes": 4086,
+      "sha256": "1c8ad038f64b621cb9290784084d5bef5d01d0ea1de9690ab3912182ae40ffb1"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/1e7e6ad69eee761692a5ce71.webp",
       "sizeBytes": 5562,
       "sha256": "1e7e6ad69eee761692a5ce71f929e267253ac1d9f6b807d48b1152501a604b54"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/2064184e479081a1a5512067.webp",
+      "sizeBytes": 3312,
+      "sha256": "2064184e479081a1a5512067f2378cadeebcd46a15aea6f0d5e2cc57aa7de787"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/216ba7619aacfa40ab77851c.webp",
@@ -6988,6 +7438,16 @@
       "sha256": "2b3e06d282ef252d96da0dcf46673483be184d1d2f77828a7273a01493305d31"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/2b7110a7c7bf501e66b7d6cb.webp",
+      "sizeBytes": 5008,
+      "sha256": "2b7110a7c7bf501e66b7d6cbf0bed63ce347fa06466e654d1f32913ac9441e7b"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/2c4b158cc1a446efc55bd9e3.webp",
+      "sizeBytes": 6300,
+      "sha256": "2c4b158cc1a446efc55bd9e3f5ff0c342ec6a1d4d9eea12915f03bee0d38ce70"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/2cae831da94fb08a12bae93b.webp",
       "sizeBytes": 7278,
       "sha256": "2cae831da94fb08a12bae93bf38417b1b22c6beb70d77c4e0f272f464424d4db"
@@ -7008,9 +7468,24 @@
       "sha256": "2f1ea1d807e4248c4ad2686f3394a8350a49bdfba25da97a5b22d67d48297e22"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/319c843d0e435ace4636f057.webp",
+      "sizeBytes": 5674,
+      "sha256": "319c843d0e435ace4636f057b00185a7954601a770c5ba0f64d90de3478b441f"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/321fd9c28e3f66b85d0cdc4d.webp",
       "sizeBytes": 4842,
       "sha256": "321fd9c28e3f66b85d0cdc4d424710b54bd49efdbe1aee32bd546476f5d89b88"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/32fd6be56f9395b144b21042.webp",
+      "sizeBytes": 3968,
+      "sha256": "32fd6be56f9395b144b21042fe23ba3f51906763a6ac25fd6439fd76fdef6720"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/3351f09459d6dcf42586f804.webp",
+      "sizeBytes": 6230,
+      "sha256": "3351f09459d6dcf42586f804299aaae9f37b6acadbdde4efddd41c844ecb96c6"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/33d07842e00b54bd26f71e7a.webp",
@@ -7023,6 +7498,16 @@
       "sha256": "348edd923a971c3979dc4e4315d386db237fe3706a07667deb0e86df08f622b3"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/35f308836aa8fe07794e93eb.webp",
+      "sizeBytes": 4918,
+      "sha256": "35f308836aa8fe07794e93eb9618678af8e013fa6ae58b0c4fffb8052e834136"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/36cd05a4a166a3046ff58631.webp",
+      "sizeBytes": 3904,
+      "sha256": "36cd05a4a166a3046ff5863176b4e3d4beff1098f333ff0891fe288b2ead8335"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/377d1f675b7a47850dcc1bf2.webp",
       "sizeBytes": 7372,
       "sha256": "377d1f675b7a47850dcc1bf203c16d150a5e8ab61a7a83992cb059ccfa709f23"
@@ -7033,9 +7518,19 @@
       "sha256": "37a593b56800e825a06ec7579186f9222f4de5a3e93cc4291c4c7e34bdcca0b1"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/3a7371a6b8bb7386bf1c0b83.webp",
+      "sizeBytes": 6294,
+      "sha256": "3a7371a6b8bb7386bf1c0b833a763737afcb1dc69cf39cd4c71e4271b84b72c0"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/3b4174f0f50de860f051857a.webp",
       "sizeBytes": 4248,
       "sha256": "3b4174f0f50de860f051857a25f2fad43159a69c2de0488d6f302cdfb57e0de3"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/3cc3df5240bf6cca88838666.webp",
+      "sizeBytes": 4078,
+      "sha256": "3cc3df5240bf6cca88838666cbd25a2a69053ddaa8f5abfbfcc17c8163dc3e1d"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/3d1f7c4c89847309c5429f5f.webp",
@@ -7068,6 +7563,11 @@
       "sha256": "40ce7394beca07a9568563366ac6a098f27061c6858eed2964802d53c2917cce"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/410e5b1964a0851eb1e843a0.webp",
+      "sizeBytes": 2760,
+      "sha256": "410e5b1964a0851eb1e843a086393ecdc2acd63b7b81fd5e3fb27024009a0535"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/41251446be167bd83e80fe1b.webp",
       "sizeBytes": 6572,
       "sha256": "41251446be167bd83e80fe1b977bc4de971e34190b6aa9112f34c9b840ab82a6"
@@ -7088,9 +7588,19 @@
       "sha256": "4412a2a4cf3355bc4a1a7308ddbe30d6c2d8e54bb19414b9777688a5bdccbb6b"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/45815c54f9951266c80c12ae.webp",
+      "sizeBytes": 4338,
+      "sha256": "45815c54f9951266c80c12ae6334ac1e230efa22e132756719b639f95c357c9a"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/46fd21bfadb4ae087c6acbf3.webp",
       "sizeBytes": 4804,
       "sha256": "46fd21bfadb4ae087c6acbf3e2f3cb29bf013ceeafbb43ab877a5537021c30a1"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/48f5f0ca27aa468c7712ae9b.webp",
+      "sizeBytes": 5136,
+      "sha256": "48f5f0ca27aa468c7712ae9b41604a40068ddf3cb54211a8af99c9b193d8b5c4"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/49ab2b88d2e9e1033304466a.webp",
@@ -7106,6 +7616,16 @@
       "path": "renderer/public/poe2/crafting/currency/4ec3fefbd686b3e22cd99607.webp",
       "sizeBytes": 4934,
       "sha256": "4ec3fefbd686b3e22cd99607f7e2d1a8e92ee1143a9f2a300e5a049d86effb27"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/50046280333f3c690bb086c4.webp",
+      "sizeBytes": 2892,
+      "sha256": "50046280333f3c690bb086c4fe8af99af08536b99a3bd36224dde813d4460a61"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/501a1a13081ffd34764cee41.webp",
+      "sizeBytes": 3914,
+      "sha256": "501a1a13081ffd34764cee4119c0997d9aca8c558b2ae1ad500d2e666631e7ad"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/52d91b65b45b14de25d1b45c.webp",
@@ -7148,6 +7668,26 @@
       "sha256": "582b4700c9a235fb3855b711e8e267cb79b3a011678f03d3011d3d77825a388b"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/5897e13e803a034fdf8d2466.webp",
+      "sizeBytes": 2712,
+      "sha256": "5897e13e803a034fdf8d24668205b23db73fafdabdea9a5e4d37b277e72834af"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/5ac272ab32bb51f233cd13d1.webp",
+      "sizeBytes": 3668,
+      "sha256": "5ac272ab32bb51f233cd13d18d815ab8607b0570fcc58a937483324863d712ab"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/5c57de2577021226532635e1.webp",
+      "sizeBytes": 22234,
+      "sha256": "5c57de2577021226532635e1e26ae19e77d0fef99aba685f2b9db3158b0854e4"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/5def5e6e4f92f5baf431f77d.webp",
+      "sizeBytes": 4784,
+      "sha256": "5def5e6e4f92f5baf431f77d481cd1f84eff2e4fa80fe5532fcc00693f771a21"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/5e3dd6a98654f42d5ab7e211.webp",
       "sizeBytes": 5494,
       "sha256": "5e3dd6a98654f42d5ab7e211fa9fb3b76db785b31653f8bcdc66f9349f025be2"
@@ -7156,6 +7696,11 @@
       "path": "renderer/public/poe2/crafting/currency/5f0a45815403e97511548832.webp",
       "sizeBytes": 8544,
       "sha256": "5f0a45815403e975115488328f3ad3f4d2e7e97154eca1469540913603623f6f"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/60c97c477e192bece9df7777.webp",
+      "sizeBytes": 3934,
+      "sha256": "60c97c477e192bece9df777752eaeb61b3ed74389cf189295fb425862233f1fa"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/61a19c93df77618ea4d71fa0.webp",
@@ -7173,6 +7718,11 @@
       "sha256": "636862726d02ed622c3072d01f43c25f097cb23bc391624b03a44207566d3979"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/63889222a498ce8bc2b7dd22.webp",
+      "sizeBytes": 5024,
+      "sha256": "63889222a498ce8bc2b7dd22071df96b03d8daeafc526d4c47ddda13b6712181"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/63cd2414deddda05c29c8a8f.webp",
       "sizeBytes": 2370,
       "sha256": "63cd2414deddda05c29c8a8f6a9386537b7c3da949b1427a01a5e1c1ed4c0548"
@@ -7181,6 +7731,21 @@
       "path": "renderer/public/poe2/crafting/currency/662c7bc5d0b5dbf0abdb6785.webp",
       "sizeBytes": 5752,
       "sha256": "662c7bc5d0b5dbf0abdb6785c8a6c1a5a5c68a53e20f9db299e3ff41c1e9623e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/663bd8bb04ce3cf7ede79b0e.webp",
+      "sizeBytes": 3018,
+      "sha256": "663bd8bb04ce3cf7ede79b0e477806a6752ab8e3f830391ac3b4f84dc2fa2943"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/6689083c2745529f396e20f3.webp",
+      "sizeBytes": 4938,
+      "sha256": "6689083c2745529f396e20f3597754ee44470484ebf5b6fa49012d0d80c2d777"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/66c0d581471f7cedd125c4c7.webp",
+      "sizeBytes": 4698,
+      "sha256": "66c0d581471f7cedd125c4c742850b8f0b3d477e7c0b1aea434512d4a92f360c"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/689b3a8b38eccd6febb6f355.webp",
@@ -7196,6 +7761,21 @@
       "path": "renderer/public/poe2/crafting/currency/6af0a0b7f0422968f84a17fa.webp",
       "sizeBytes": 3426,
       "sha256": "6af0a0b7f0422968f84a17fab9c954f7a26c0a6ce744842e9c9edd621efecaf5"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/704f2de486f55c7b3eea72f9.webp",
+      "sizeBytes": 3218,
+      "sha256": "704f2de486f55c7b3eea72f9e67368b0e0587facdb3d14830ecb8a99db5dbe9e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/71707d662bdbf89cb59327b5.webp",
+      "sizeBytes": 4922,
+      "sha256": "71707d662bdbf89cb59327b5d3eb6d1ba1bf68ed96e7654d40544960dbc3b087"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/720885f92f5ad8b37c75e097.webp",
+      "sizeBytes": 5002,
+      "sha256": "720885f92f5ad8b37c75e09746e5945b2acdc4e809ad327a28214dea9969f874"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/7552f7e00cdc47100a183482.webp",
@@ -7223,6 +7803,11 @@
       "sha256": "7785db5b71f756d9a3bc360300aad4d76a881c60c33fff03bd1b1368e394c820"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/783957d4632647b39d7b3d92.webp",
+      "sizeBytes": 3408,
+      "sha256": "783957d4632647b39d7b3d92dfeade4d531fc9ab819d726776d3d984fc46c906"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/7912c40184cb56ecbd899065.webp",
       "sizeBytes": 5968,
       "sha256": "7912c40184cb56ecbd89906535608f384ba40a7f25209593f3ad9f33fc77beb4"
@@ -7236,6 +7821,11 @@
       "path": "renderer/public/poe2/crafting/currency/7c54655011859bdb6c9e2db0.webp",
       "sizeBytes": 4884,
       "sha256": "7c54655011859bdb6c9e2db081f7acbfd57a54c4e92ce6387c439e0d536ddb48"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/7decaea019d04ca00bba8294.webp",
+      "sizeBytes": 3646,
+      "sha256": "7decaea019d04ca00bba8294694f94657f403d46c14d4880af10967dbffcc18d"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/7e081e31f7655ac649543de5.webp",
@@ -7263,6 +7853,11 @@
       "sha256": "823b6e78d736a1078d3f0face8fbd538e3ba1aee3487284d9d643664afd5f2a0"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/83ceba73d64f7d777b8696c1.webp",
+      "sizeBytes": 5892,
+      "sha256": "83ceba73d64f7d777b8696c102b50f699de4ec840815e3456b0dec1e5676c2d9"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/850506cd53323a97a689e668.webp",
       "sizeBytes": 4400,
       "sha256": "850506cd53323a97a689e668598b9f008c5ab074b7e551dadff11fb4b98a3b71"
@@ -7286,6 +7881,11 @@
       "path": "renderer/public/poe2/crafting/currency/86e9dfc17ae6a083fab51512.webp",
       "sizeBytes": 5004,
       "sha256": "86e9dfc17ae6a083fab51512a0836e4f0119d74c02855634424d6a00aba8ed8e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/878195c49bb41a5a40db0bab.webp",
+      "sizeBytes": 4816,
+      "sha256": "878195c49bb41a5a40db0bab7e1fb01dee7ecee06b77f2a35d2a26fe67b71323"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/8a21a7089bb3d447b7289cd3.webp",
@@ -7313,9 +7913,19 @@
       "sha256": "8d8d780103ab9547a3b4a8c2659f6cee97d6e0966b4ccc3cd69487893b086e22"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/931642ab9fe78047ed24f889.webp",
+      "sizeBytes": 5268,
+      "sha256": "931642ab9fe78047ed24f889e6dcb369c66febcfa98fc1587925c1e8d7af945a"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/936f61fa9674edb66f6d253b.webp",
       "sizeBytes": 2486,
       "sha256": "936f61fa9674edb66f6d253bbd94670a8a3e578371e82e136d4b9445aae656be"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/9449154fcdcbf3395adde10b.webp",
+      "sizeBytes": 4954,
+      "sha256": "9449154fcdcbf3395adde10b9de4623b616274843c7ecd3c6584dbae33b43568"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/945fa914f489fc4160343f3d.webp",
@@ -7331,6 +7941,11 @@
       "path": "renderer/public/poe2/crafting/currency/96e0d6334840bb2227d25407.webp",
       "sizeBytes": 4858,
       "sha256": "96e0d6334840bb2227d25407e16fadc9ecc1f62468c0ba6c6ae8589e05cc0941"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/97366c1ce57d4c4d7e115242.webp",
+      "sizeBytes": 28436,
+      "sha256": "97366c1ce57d4c4d7e1152426efb25d8c464daa4cf482203aa40912046cf1211"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/97649346a764abfeca0ec5e7.webp",
@@ -7373,6 +7988,16 @@
       "sha256": "9e30cc7ac211a3b8c22633f3954d2c12804249d931ac44190158086d9d4ae8e3"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/9e4fc56e2a29cfb5ef43a2d2.webp",
+      "sizeBytes": 3832,
+      "sha256": "9e4fc56e2a29cfb5ef43a2d24ea4f81f2b80591f8cc16bc6704fb48f725e4669"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/9f4e1ffb57e6458c37ab5830.webp",
+      "sizeBytes": 4874,
+      "sha256": "9f4e1ffb57e6458c37ab583067f023d474bf16b9e61f58d869215cb07fbf3ba7"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/9fbaccf6190a0c8f32b19b7c.webp",
       "sizeBytes": 8464,
       "sha256": "9fbaccf6190a0c8f32b19b7cb817dd2c9ad77348e00c9a59ef434191c8422527"
@@ -7408,6 +8033,11 @@
       "sha256": "a6682581a003d38314995469a38f98135a2ec1efc1c9d7b0af76747f8201121d"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/a6add420e4460462199fd12b.webp",
+      "sizeBytes": 5960,
+      "sha256": "a6add420e4460462199fd12bd6ae83b465616506239efac56c52acf783cf2b7b"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/a830dee431adf3bd265fc316.webp",
       "sizeBytes": 5178,
       "sha256": "a830dee431adf3bd265fc3169490475164bddc9291184fb9eea0f684d2b847e7"
@@ -7423,9 +8053,19 @@
       "sha256": "aa64ecc911e47412547b7b853f646a73b801e984f0b07c9c23ca5c35b57dfcba"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/ab5e5c27335d1f8333c7ab04.webp",
+      "sizeBytes": 5966,
+      "sha256": "ab5e5c27335d1f8333c7ab044de7f71172c7e913dee42f02ce93aa1f205be297"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/acbed619d809ccab1a08b6fa.webp",
       "sizeBytes": 4838,
       "sha256": "acbed619d809ccab1a08b6fa6b6433a39be4ae3a7aacbba79b1ff6e964cd8fe4"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/ad054a4610478a1cc0c244a3.webp",
+      "sizeBytes": 5338,
+      "sha256": "ad054a4610478a1cc0c244a3b52a5ce2b2a31bd55e6b2cc6007500c6ac673757"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/ad08648fe2759e2dfe147e98.webp",
@@ -7436,6 +8076,16 @@
       "path": "renderer/public/poe2/crafting/currency/ae5bbb751116e963e5056b9c.webp",
       "sizeBytes": 4656,
       "sha256": "ae5bbb751116e963e5056b9c72a08d96b3a607fa9d464258a2dba8d2d429eebd"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/ae7242c11611b190f4194b80.webp",
+      "sizeBytes": 6416,
+      "sha256": "ae7242c11611b190f4194b80674cd19fc5b91d504a79b0984683a32740f9a231"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/aee56367d87785edc08680f9.webp",
+      "sizeBytes": 5828,
+      "sha256": "aee56367d87785edc08680f977c8d4f3e9bab53a9f3df9b8a7fb3e40a6d8d857"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/aef48f231bb777ca315acee7.webp",
@@ -7461,6 +8111,11 @@
       "path": "renderer/public/poe2/crafting/currency/augmentation.webp",
       "sizeBytes": 5776,
       "sha256": "61f82dec48fbf585fc7575b3cc17d63f2b971a52cfd147030a34ab08186a4942"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/b00b73837b79ef0b6ff7d1bb.webp",
+      "sizeBytes": 2918,
+      "sha256": "b00b73837b79ef0b6ff7d1bbfa9d24a9ba8a66f56f865300552f5b1f9b7a5462"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/b1063a8bd1459129b157c819.webp",
@@ -7523,14 +8178,44 @@
       "sha256": "bcd10bb9ffb236990358138f81288af5fe01dcf76b0a465b919dc776a9d50ac2"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/bd35d3d1e1c54dda54e4f16c.webp",
+      "sizeBytes": 3850,
+      "sha256": "bd35d3d1e1c54dda54e4f16ccbfc04afea90d24e3294ad9aa745a4de00b1e567"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/bdfecdabdeb2c24efaa969a1.webp",
+      "sizeBytes": 4636,
+      "sha256": "bdfecdabdeb2c24efaa969a16e00b969f3047e6c93450e7964fdcad32aed9553"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/be4353043c1f1257bf781bd6.webp",
       "sizeBytes": 3756,
       "sha256": "be4353043c1f1257bf781bd67528e93c8c6432c8f99becb2df460cd6aaa1da50"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/be9575980248d1509aba2624.webp",
+      "sizeBytes": 4206,
+      "sha256": "be9575980248d1509aba26247c7a79c2aecde3694131e3b2ad3edfeccabc606c"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/beb2adf9ff5d9b37e83a7a6f.webp",
       "sizeBytes": 5158,
       "sha256": "beb2adf9ff5d9b37e83a7a6f3f7c2af8f29adf86d46f8e4c468da00c0364f41d"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/bf59e708441a4f18a1f8e0aa.webp",
+      "sizeBytes": 6300,
+      "sha256": "bf59e708441a4f18a1f8e0aae3e52baaaa151e1f031212762539155b591ddbb2"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/c783e06c971f6d66d7364f76.webp",
+      "sizeBytes": 3498,
+      "sha256": "c783e06c971f6d66d7364f76b7a25465fbff4283b8abcfaad172014e48ffa57e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/c7b2e5c3c84605e0f2bf836f.webp",
+      "sizeBytes": 3086,
+      "sha256": "c7b2e5c3c84605e0f2bf836f34f9d083df5a1b66bbc64bf850e95c7ad529173a"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/ca2d84025bb704e3acf31207.webp",
@@ -7573,9 +8258,19 @@
       "sha256": "d0d91ae01659d2ebab794eb67217369064f57991772a57c032e9637e97d916a7"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/d16c2fcb88060ff6743b5130.webp",
+      "sizeBytes": 3750,
+      "sha256": "d16c2fcb88060ff6743b513051485cc7cc67b0e78f9f2c9d07ee5b93b4f5bbf5"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/d50650a5fd430b4c6291a217.webp",
       "sizeBytes": 4492,
       "sha256": "d50650a5fd430b4c6291a217b85e3e068f738618428c59b2e761c913aab538cd"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/d556dc8b745eea761cb9f7b3.webp",
+      "sizeBytes": 4024,
+      "sha256": "d556dc8b745eea761cb9f7b3be79327b0cecf098c792ba259c2210f256e85c74"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/d5611eccfaea7ae9c1644168.webp",
@@ -7586,6 +8281,21 @@
       "path": "renderer/public/poe2/crafting/currency/d7dc2f992852c228c0a6a210.webp",
       "sizeBytes": 4726,
       "sha256": "d7dc2f992852c228c0a6a2100454c77a59106c372c6f76346dbf8cf7af498411"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/d93b150600a7efa0e5ad9535.webp",
+      "sizeBytes": 4394,
+      "sha256": "d93b150600a7efa0e5ad95353602f21ee2e9e59234035c3e323887836505712d"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/da40eaa9b85093b2b7412c9a.webp",
+      "sizeBytes": 3654,
+      "sha256": "da40eaa9b85093b2b7412c9ac6bf2ed86156b629b81ab9a4a99be58d490ebf7e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/ddfc144f2e22d9a1191c6d57.webp",
+      "sizeBytes": 31236,
+      "sha256": "ddfc144f2e22d9a1191c6d57fd5814e3563935c980892ca51776990edc234ba0"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/dea16237ddd49660abb460ae.webp",
@@ -7603,6 +8313,11 @@
       "sha256": "d194893d3633cea67f8b71410796bf3e383ef109df94b5ddda18e72d2c3ee002"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/e12771cf19f2fb7efcbcf50d.webp",
+      "sizeBytes": 4630,
+      "sha256": "e12771cf19f2fb7efcbcf50d95df9f5820c9a609fa758d77c0bbd1dc60972bc7"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/e5184009230dfb62e3108093.webp",
       "sizeBytes": 5332,
       "sha256": "e5184009230dfb62e3108093ed15c2ede327eb7f88a4b035f07bed7f917836bd"
@@ -7611,6 +8326,11 @@
       "path": "renderer/public/poe2/crafting/currency/e673f346c0c0eee796328f6d.webp",
       "sizeBytes": 7236,
       "sha256": "e673f346c0c0eee796328f6d622e8eba9e8e2950407d339b38e9926a88183f06"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/e69584aaa3ed96235f93825b.webp",
+      "sizeBytes": 6002,
+      "sha256": "e69584aaa3ed96235f93825bfb3ade45a4bd46f4ba462052f0d7657a29ca472f"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/e6abbe1418f4128caea84da8.webp",
@@ -7648,6 +8368,11 @@
       "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/eca0b955b0ab71cba2d285d6.webp",
+      "sizeBytes": 5744,
+      "sha256": "eca0b955b0ab71cba2d285d6ceb38c0da53a4ee85ec957741d2741677751d1e4"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/ede6b4f956954277b11ee0fb.webp",
       "sizeBytes": 5526,
       "sha256": "ede6b4f956954277b11ee0fbbfed813d2225a6c81a8e2ba22cedcf1b104f2591"
@@ -7661,6 +8386,11 @@
       "path": "renderer/public/poe2/crafting/currency/eef48a51503fd6d7017ab974.webp",
       "sizeBytes": 3738,
       "sha256": "eef48a51503fd6d7017ab974a3e708326687508ee3780c1cacb8206bc29e10cc"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/eef83a01968d0d64c63e386b.webp",
+      "sizeBytes": 31732,
+      "sha256": "eef83a01968d0d64c63e386b5a92ce12baa852d78a67bb1c0c3ad6938c3e2ae4"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/exalted.webp",
@@ -7713,6 +8443,11 @@
       "sha256": "f7db8bd9f64794015465fc7fc7caae8bcc440020d70a302ec150929024db578e"
     },
     {
+      "path": "renderer/public/poe2/crafting/currency/f7ee9af892c32ba5719d92f4.webp",
+      "sizeBytes": 4244,
+      "sha256": "f7ee9af892c32ba5719d92f4b8ae9168252be8db82f2e0bff6a005b939e5fbce"
+    },
+    {
       "path": "renderer/public/poe2/crafting/currency/f84db2f5a6a9d56ed159a382.webp",
       "sizeBytes": 2394,
       "sha256": "f84db2f5a6a9d56ed159a382c2bb93696128f77b0bcfa1c21a3461238b441943"
@@ -7736,6 +8471,21 @@
       "path": "renderer/public/poe2/crafting/currency/f9c6a1277d3c6acb555aa098.webp",
       "sizeBytes": 5116,
       "sha256": "f9c6a1277d3c6acb555aa098ae42b21a1dfe93cd966099f39ac4c37947f5976f"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/fa4033818947fb410bf32033.webp",
+      "sizeBytes": 4298,
+      "sha256": "fa4033818947fb410bf3203383eb34ea777a637a71c0b79cf35eb71ffabf38e9"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/faa1a8f82f192c9b8381298f.webp",
+      "sizeBytes": 3598,
+      "sha256": "faa1a8f82f192c9b8381298f13c65251a0bcd725302ab551df94a5ea00c98a65"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/currency/fbde80ec881e57d266cb5e0c.webp",
+      "sizeBytes": 6276,
+      "sha256": "fbde80ec881e57d266cb5e0c8ff38e2ba4e0746008d3707af66fe62e737de113"
     },
     {
       "path": "renderer/public/poe2/crafting/currency/ffa33b73aa0c6ea426983354.webp",
@@ -7763,9 +8513,329 @@
       "sha256": "e9b716ee6179935f5a0e76a1076fbd4926f45dd45c8b643bf1e15a730b0b0e32"
     },
     {
+      "path": "renderer/public/poe2/crafting/target-art/02ba7b31f71fede66d396050.webp",
+      "sizeBytes": 4348,
+      "sha256": "02ba7b31f71fede66d396050ca24474c2823098e339b2500bc98b1601495a027"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/05bea8b5e4ed20bf8e28d4ac.webp",
+      "sizeBytes": 5822,
+      "sha256": "05bea8b5e4ed20bf8e28d4ac5a45634687abc6bbb9de1ab1b039727b859ed455"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/096788073de1018925f60301.webp",
+      "sizeBytes": 4592,
+      "sha256": "096788073de1018925f60301381024ac1dfa75b0b1320bf00b6b8ec381f92a05"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/0b425b303a9ab1fd816a5713.webp",
+      "sizeBytes": 6720,
+      "sha256": "0b425b303a9ab1fd816a5713611b4745cc7ac47998df997daf65612fa132d91c"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/0bb4710ee3cee4be990bde9a.webp",
+      "sizeBytes": 5400,
+      "sha256": "0bb4710ee3cee4be990bde9ae34d5890110a740a99da1d033413556df06f2630"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/0c283a60c055f7be2cfc651a.webp",
+      "sizeBytes": 3810,
+      "sha256": "0c283a60c055f7be2cfc651a182fa33d38ffcbcefe57552cf685a293c5c792a6"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/0ee8b4acc77eafa6b1db46c1.webp",
+      "sizeBytes": 4932,
+      "sha256": "0ee8b4acc77eafa6b1db46c1114a2d3cb3b5d92274690dec96c583300d5773d6"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/12d84b30f72222292d06c329.webp",
+      "sizeBytes": 4844,
+      "sha256": "12d84b30f72222292d06c3295ee206f394c8d85a1c93c416d47f7e10b2ce5546"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/1589d11e614ddc820354025b.webp",
+      "sizeBytes": 4396,
+      "sha256": "1589d11e614ddc820354025b8510480ece89d3fc3e161ff1cf39c3cafc37883e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/165f10b5e832a9deca20f09e.webp",
+      "sizeBytes": 5366,
+      "sha256": "165f10b5e832a9deca20f09ed4876cb562055dd2bcb0f5e60851d634246bf494"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/16d6cd063745e9bc88cea4d2.webp",
+      "sizeBytes": 3838,
+      "sha256": "16d6cd063745e9bc88cea4d28538c5be18ca8e8bc264c1117778fc38218718de"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/17a1d1b73933cb192e1c0711.webp",
+      "sizeBytes": 4516,
+      "sha256": "17a1d1b73933cb192e1c071103ed762f18feefaad22867415394ed2b95ff1bac"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/1f07ad5d5efa0b317add1b54.webp",
+      "sizeBytes": 5142,
+      "sha256": "1f07ad5d5efa0b317add1b5435007ee6dd1cf40ff69690bfeb141fc0498f0d86"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/21ca5e348f54e959dd4c03bc.webp",
+      "sizeBytes": 5828,
+      "sha256": "21ca5e348f54e959dd4c03bcaa5d281fed0eda54bce9dc019d6303275751d6d2"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/281ad237a79ea3a4cd38b7aa.webp",
+      "sizeBytes": 4732,
+      "sha256": "281ad237a79ea3a4cd38b7aad51d7853607fccd9a59001d1e957987a21683f27"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/2873cfd53428efd9cc737616.webp",
+      "sizeBytes": 5896,
+      "sha256": "2873cfd53428efd9cc737616126b70c1802a9a02ca4d6e9fa36303bc68387619"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/2d82e06083541b3549573255.webp",
+      "sizeBytes": 4424,
+      "sha256": "2d82e06083541b3549573255edfa721d3085be9abd13072f13237ac122bb30d6"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/2f9fbbb0683b2a59239ad91b.webp",
+      "sizeBytes": 8016,
+      "sha256": "2f9fbbb0683b2a59239ad91b4f6218fd1edad05c5f786aac560be9b7c372cd3d"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/30f0effa7ec97c107c874182.webp",
+      "sizeBytes": 6196,
+      "sha256": "30f0effa7ec97c107c874182fb7126365df32c1396aada7a2aeabe0f3696fd54"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/3b9adaca4d59cf2489bd9ed8.webp",
+      "sizeBytes": 4308,
+      "sha256": "3b9adaca4d59cf2489bd9ed83c170f260f89a6f37af033b780f5c37e64139e77"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/3c9047d7a091f49ac0666fd0.webp",
+      "sizeBytes": 4876,
+      "sha256": "3c9047d7a091f49ac0666fd07138c08521324a9ad119aad381abde4493b77913"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/3c936dd523fded0a26042947.webp",
+      "sizeBytes": 6046,
+      "sha256": "3c936dd523fded0a26042947d5f1744f717bdd09d60e4655b2cb8cbe038fcd46"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/43c527ba4f4872627d679b36.webp",
+      "sizeBytes": 4654,
+      "sha256": "43c527ba4f4872627d679b3604b9afd25e00d21a18facd47198c7ef20ce793a6"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/4ac0dda375b17c2ce0998585.webp",
+      "sizeBytes": 4830,
+      "sha256": "4ac0dda375b17c2ce099858560f147c2f89afe74ce64c41f22d70bd66807879e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/4cb04aad8dcd724f13b47654.webp",
+      "sizeBytes": 7620,
+      "sha256": "4cb04aad8dcd724f13b47654eaa27dbd9efb6e75c291aaf5688eebd8e7e29654"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/5354cec34dd890238364f155.webp",
+      "sizeBytes": 4532,
+      "sha256": "5354cec34dd890238364f1554d07868d89efe90803824fafb377c21dc0cc9ca9"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/5993551ba58126d3719302aa.webp",
+      "sizeBytes": 4412,
+      "sha256": "5993551ba58126d3719302aafd0e5a31d1291371db14fddc32ce46b15a47b556"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/74c59efb5b39e2b64a762792.webp",
+      "sizeBytes": 5134,
+      "sha256": "74c59efb5b39e2b64a762792b080a8b156a9cf8c368a687f7c63f97edc080387"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/752ff199da467e3a1a7a5665.webp",
+      "sizeBytes": 5018,
+      "sha256": "752ff199da467e3a1a7a56656a32049b9e589e74fe40c8918bee40fda7c38c81"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/779d65c14d8e7713e0f2df72.webp",
+      "sizeBytes": 4330,
+      "sha256": "779d65c14d8e7713e0f2df725ae647703036619c20c34566bd1479930753e41f"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/78bd96f1ff1d2e266776394d.webp",
+      "sizeBytes": 5020,
+      "sha256": "78bd96f1ff1d2e266776394d7e68a94f7a05380bd3c8653ffe25351dc0fcf26e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/7ef76d6b159065e67bbd5437.webp",
+      "sizeBytes": 4998,
+      "sha256": "7ef76d6b159065e67bbd5437dc1fbc223a941e88c655894d1a2435c698523034"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/83c74403732d26257f185d83.webp",
+      "sizeBytes": 3288,
+      "sha256": "83c74403732d26257f185d834c79b890026d1d81033654ab6778f99db1b073ad"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/847e48063c1b955012a6313d.webp",
+      "sizeBytes": 5632,
+      "sha256": "847e48063c1b955012a6313dc1edbf330b14697fa7114d75c19f620645331f58"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/8d5796a45fc981800dda3582.webp",
+      "sizeBytes": 4822,
+      "sha256": "8d5796a45fc981800dda358286ebb0209ac3b9b5818b924a3eff125d4ba7a518"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/8e2e435006862fbd9409a678.webp",
+      "sizeBytes": 4920,
+      "sha256": "8e2e435006862fbd9409a6788caeaf43b59804cdd41cad318f4efdc7e4b24ac6"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/975fe351b682122111c8a566.webp",
+      "sizeBytes": 4572,
+      "sha256": "975fe351b682122111c8a56660538ab64caa28398b1a5b1e18d03514ff8b5936"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/9a58e9e8b50a9bed3df3c457.webp",
+      "sizeBytes": 3452,
+      "sha256": "9a58e9e8b50a9bed3df3c4572a86a81a8eda933d448c5cd87cadc3de37a108bf"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/9c6189df6500d70196929815.webp",
+      "sizeBytes": 4402,
+      "sha256": "9c6189df6500d7019692981574cfa8fa91bf8082c87f769e0481b38a2185993f"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/9e9a242edc991e89aafadfa2.webp",
+      "sizeBytes": 2938,
+      "sha256": "9e9a242edc991e89aafadfa2385bc859b89c4c6fe065d97c31889abdd9b0b65f"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/9ed1286f6769865b054831a9.webp",
+      "sizeBytes": 6550,
+      "sha256": "9ed1286f6769865b054831a9d6df479f24222c12ddd69a6054814a63fc2a98f1"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/a1638d92448591501865b113.webp",
+      "sizeBytes": 4654,
+      "sha256": "a1638d92448591501865b1134088ef561d6d42963584ba47a960b92ff09eebea"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/a2e08e4260668ccce6a71388.webp",
+      "sizeBytes": 4484,
+      "sha256": "a2e08e4260668ccce6a713888b9fd64c56351c537fe1538248d6da48fa3b3d17"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/a46dae33b8b140ca4c90bcf1.webp",
+      "sizeBytes": 3290,
+      "sha256": "a46dae33b8b140ca4c90bcf139da3a163650b8f623d288bb5d83085a85d3ba4e"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/a6b336345d51fbff7df60c83.webp",
+      "sizeBytes": 5794,
+      "sha256": "a6b336345d51fbff7df60c83f9d8a1daac8cd9bf4fdad614a7f938de86ae785b"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/b4be7af5e1d04a3c0b94c84a.webp",
+      "sizeBytes": 9650,
+      "sha256": "b4be7af5e1d04a3c0b94c84afd2833eadea4054b0c3c761cfc4fe371057024b4"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/c172289ad3a89516d804233f.webp",
+      "sizeBytes": 1842,
+      "sha256": "c172289ad3a89516d804233fc879ae9a980d0a193192f0c4706d8013f8d574a2"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/c231b11e14ad411bd4345db3.webp",
+      "sizeBytes": 5216,
+      "sha256": "c231b11e14ad411bd4345db3893b033f29b84cb70511857e9ec1b52dcbef7bc6"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/c8b3f07652722d44f93281bc.webp",
+      "sizeBytes": 4808,
+      "sha256": "c8b3f07652722d44f93281bc485605a727360486eb1e6caa59b4fc4f0bcbd321"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/cf3fb51cc8febc4e8e50c70d.webp",
+      "sizeBytes": 4600,
+      "sha256": "cf3fb51cc8febc4e8e50c70df2555b1793a6f298689354f9e4a37a4c5760a428"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/cf43a9ab847557858e0d7eb4.webp",
+      "sizeBytes": 7476,
+      "sha256": "cf43a9ab847557858e0d7eb487e4b0bf8ddf662a6ea2f9ccdc39b3a4a9c41f59"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/d52044a55e0c3f283b43cda0.webp",
+      "sizeBytes": 4482,
+      "sha256": "d52044a55e0c3f283b43cda025705a7e4a1f29ce1f204df1c5aae7b24dbea3e7"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/dd5a657030537c4480b4c0c9.webp",
+      "sizeBytes": 4606,
+      "sha256": "dd5a657030537c4480b4c0c9f572987076ae5aac8c69bbc4acaaceaa4975123b"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/ddae0162f2044a947944082e.webp",
+      "sizeBytes": 3778,
+      "sha256": "ddae0162f2044a947944082ebcd02d791cec3d1b6ed5f469958a4e29ca589a24"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/dfa4376b3d74074947ab3c74.webp",
+      "sizeBytes": 4360,
+      "sha256": "dfa4376b3d74074947ab3c74045d726a0a946f5f801e9a25c3bd8b240fc90c24"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/e0217b322b285e98b616eaa9.webp",
+      "sizeBytes": 5346,
+      "sha256": "e0217b322b285e98b616eaa910bafac373edbc3c8dc18e41d586c01baa17a2a3"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/e7ff6d165d4d8da0fd659568.webp",
+      "sizeBytes": 4322,
+      "sha256": "e7ff6d165d4d8da0fd6595683ea16f2ea77ea9be587203703803bef8e26a2a20"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/eaf22f4b47890fd0f0e7204f.webp",
+      "sizeBytes": 4774,
+      "sha256": "eaf22f4b47890fd0f0e7204f5d64f701f237b3fa7e2cbc320e6d87def9537aa0"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/ef1956fefbc8ee220e536767.webp",
+      "sizeBytes": 4392,
+      "sha256": "ef1956fefbc8ee220e5367675c620aaad4a2d4b016bdde8a197eeeba87a37d78"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/f08d01ff21515cadd1ce8221.webp",
+      "sizeBytes": 4728,
+      "sha256": "f08d01ff21515cadd1ce822107f17fd5ba8389c1076fb0696c590d5748fe9206"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/f4f745520a2ba33008274a2f.webp",
+      "sizeBytes": 4488,
+      "sha256": "f4f745520a2ba33008274a2fa67d209fa078c0a3d2cef81ed9785d83c79b628f"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/target-art/fa0c89815bb0a104b2591ac4.webp",
+      "sizeBytes": 4906,
+      "sha256": "fa0c89815bb0a104b2591ac49f93869d4877a92598e22b7d3c0edbc388aa7e24"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/targets.json",
+      "sizeBytes": 1008429,
+      "sha256": "687cd6005c55141b16fdf283286f0d67a836b178dc1370420f964bc411e5f3fe"
+    },
+    {
+      "path": "renderer/public/poe2/crafting/targets.provenance.json",
+      "sizeBytes": 19536,
+      "sha256": "780ccb509995e5d9c36633fde5bce9011367557785c768d0163e8b71107746ed"
+    },
+    {
       "path": "renderer/public/poe2/currency/catalog.json",
-      "sizeBytes": 60203,
-      "sha256": "9fc8bce042d245c26c3548cecae0a346182ed497b2af9224d125d027f08f59ac"
+      "sizeBytes": 173634,
+      "sha256": "3c87b42acb16a45984515f78ba686e46c78c743bf6d4bfa19e187374eb0eb10d"
     },
     {
       "path": "renderer/public/poe2/items/art/0035a6bd19d58dba2da16861.webp",
@@ -7856,6 +8926,11 @@
       "path": "renderer/public/poe2/items/art/0547afbe07cdc6fead80c35a.webp",
       "sizeBytes": 21538,
       "sha256": "0547afbe07cdc6fead80c35ab7b56e9baa33cb4588a6c33a5b0035c1582f36d1"
+    },
+    {
+      "path": "renderer/public/poe2/items/art/0596a513530139acc6863179.webp",
+      "sizeBytes": 14556,
+      "sha256": "0596a513530139acc68631791f5dad7da5deb3b46e4ef30957948bf88c9ba8d3"
     },
     {
       "path": "renderer/public/poe2/items/art/05bd5baee30dd83a4a16443c.webp",
@@ -8558,6 +9633,11 @@
       "sha256": "29c040125a238a299fd438e9187041e58395a0dd437fcd52e88fdd45657c6f80"
     },
     {
+      "path": "renderer/public/poe2/items/art/2a030e12706819304475d1e8.webp",
+      "sizeBytes": 19052,
+      "sha256": "2a030e12706819304475d1e8810ecaeca00ab0d9c0f135602bedaf048ba7dd12"
+    },
+    {
       "path": "renderer/public/poe2/items/art/2a3222c34902cc0cd7818f31.webp",
       "sizeBytes": 16000,
       "sha256": "2a3222c34902cc0cd7818f313f26528203baac911e12c1f3c5707da1a34d50b6"
@@ -9208,6 +10288,11 @@
       "sha256": "4aa147e5bbbb131b120cab9b1421c5a22878e425e83069b764a84d2e99c9a8ad"
     },
     {
+      "path": "renderer/public/poe2/items/art/4b0a621b77cb86baeb31b794.webp",
+      "sizeBytes": 13464,
+      "sha256": "4b0a621b77cb86baeb31b794bbec274ee57c8761bd2d2a5105fe675329a1838f"
+    },
+    {
       "path": "renderer/public/poe2/items/art/4b7328ce834ebe16e8fde835.webp",
       "sizeBytes": 3030,
       "sha256": "4b7328ce834ebe16e8fde83530240fd76c1116951f10981e72ac9833f23edae4"
@@ -9538,6 +10623,11 @@
       "sha256": "5c8f593347b7ccd0295c5682ca6669438c49c524b2c6317e98a51ad91f490dbd"
     },
     {
+      "path": "renderer/public/poe2/items/art/5c98a1c576c48b4435712ce7.webp",
+      "sizeBytes": 23138,
+      "sha256": "5c98a1c576c48b4435712ce72602a062b4b875164f58cbe4ba3fc3855ed2dc38"
+    },
+    {
       "path": "renderer/public/poe2/items/art/5cf23a4e29f8c3d77eeb7b71.webp",
       "sizeBytes": 14372,
       "sha256": "5cf23a4e29f8c3d77eeb7b714db70ea8fc85e1f7548438c55149d617057543e1"
@@ -9576,6 +10666,11 @@
       "path": "renderer/public/poe2/items/art/5e1efa59dfab5bfa17ac6cbd.webp",
       "sizeBytes": 14174,
       "sha256": "5e1efa59dfab5bfa17ac6cbd4a65af6e62de0e60091389fb7941dc574256d5b2"
+    },
+    {
+      "path": "renderer/public/poe2/items/art/5e35a592ba85a87fcfe90add.webp",
+      "sizeBytes": 13920,
+      "sha256": "5e35a592ba85a87fcfe90add6940bd974a170d8c89d301271931f1d5a242a32d"
     },
     {
       "path": "renderer/public/poe2/items/art/5e38454c0f61f59ae02ae6bf.webp",
@@ -9976,6 +11071,11 @@
       "path": "renderer/public/poe2/items/art/74cbd5a82f7336ebb188f2b2.webp",
       "sizeBytes": 20488,
       "sha256": "74cbd5a82f7336ebb188f2b25e33dfd4e20802a5f6f5808e8e9e7b4babfe8214"
+    },
+    {
+      "path": "renderer/public/poe2/items/art/74e18cf47631b6f73752bd71.webp",
+      "sizeBytes": 12186,
+      "sha256": "74e18cf47631b6f73752bd713187399593953e0492df57a476b20d9473e92973"
     },
     {
       "path": "renderer/public/poe2/items/art/74edd760df22c92a63a0f34a.webp",
@@ -11236,6 +12336,11 @@
       "path": "renderer/public/poe2/items/art/b58945009baca1bc9bfd153a.webp",
       "sizeBytes": 21404,
       "sha256": "b58945009baca1bc9bfd153adb8a7cd21b63642bf134eb50a6134dcc9e54d5fd"
+    },
+    {
+      "path": "renderer/public/poe2/items/art/b6144b4f82080198e82aeb2f.webp",
+      "sizeBytes": 19798,
+      "sha256": "b6144b4f82080198e82aeb2ff184b1679427c53e38af209a9d3685820edfb4a4"
     },
     {
       "path": "renderer/public/poe2/items/art/b617a5a05afbcbb91aa8993e.webp",
@@ -12563,6 +13668,11 @@
       "sha256": "fcdfa5f1d4c6c0c647f6c5df2a4364f77281bc907b3023ee3d0f4564bc60576d"
     },
     {
+      "path": "renderer/public/poe2/items/art/fd19a8b2cdbca9e8a28ef2a8.webp",
+      "sizeBytes": 19958,
+      "sha256": "fd19a8b2cdbca9e8a28ef2a8f5eabd75a22e7109e69b06af1470eae111da5d3c"
+    },
+    {
       "path": "renderer/public/poe2/items/art/fd971bff1ce95ead2cb43ae5.webp",
       "sizeBytes": 13554,
       "sha256": "fd971bff1ce95ead2cb43ae5f15bc9e6dc985c681d6e63ce5986e3e7517e2ae8"
@@ -12609,8 +13719,8 @@
     },
     {
       "path": "renderer/public/poe2/items/items.json",
-      "sizeBytes": 51207031,
-      "sha256": "0c52966005861b450aa9e3d5675f0548a8f31b694610daef7e952e7d48f353f9"
+      "sizeBytes": 52092428,
+      "sha256": "8b46a5ec5cede6ca6f0d71e0e78416cdd002eb969d83ada1708db092f55ccc3b"
     },
     {
       "path": "renderer/public/poe2/skills/assets/Art/2DArt/BuffIcons/4k/consecrated.webp",
@@ -17076,14 +18186,16 @@
   "featureProvenance": [
     {
       "metadataPath": "data-sources/poe2/augments/provenance.json",
-      "sourceId": "repoe-fork/poe2",
+      "sourceId": "https://github.com/repoe-fork/poe2/tree/5fd57bd592f1d08a9768e3283aa14ba7fbc71511/data",
       "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
-      "sourceVersion": "1.0.0.2.8",
       "inputs": [
-        "data-sources/poe2/items/raw/augments.json",
-        "data-sources/poe2/items/raw/base_items.json"
+        "renderer/public/poe2/items/items.json",
+        "data-sources/poe2/items/raw/base_items.json",
+        "data-sources/poe2/items/raw/augments.json"
       ],
       "outputs": [
+        "data-sources/poe2/augments/target-matrix.json",
+        "renderer/public/poe2/augments/index.json",
         "renderer/public/poe2/augments/art/02fcdc855aad2a3ca365b511.webp",
         "renderer/public/poe2/augments/art/03939658c3f81f6588a6f090.webp",
         "renderer/public/poe2/augments/art/04988aece2b07dcd8cf290bf.webp",
@@ -17308,19 +18420,14 @@
         "renderer/public/poe2/augments/art/fcdafadef73e2224519904fd.webp",
         "renderer/public/poe2/augments/art/fe18b07e192e82d3643ef282.webp",
         "renderer/public/poe2/augments/art/fe5fdde3cfe495f5aa2918c6.webp",
-        "renderer/public/poe2/augments/art/ff22502fbd05518e44b3ed47.webp",
-        "renderer/public/poe2/augments/index.json"
+        "renderer/public/poe2/augments/art/ff22502fbd05518e44b3ed47.webp"
       ],
       "generator": {
         "path": "scripts/poe2-augments.mjs",
-        "version": 1
+        "version": 2
       },
-      "normalization": [
-        "Join released bases by metadata ID. Preserve target, ordinary and Bonded text separately. Resolve visual_identity DDS paths against the pinned WebP archive staged by scripts/poe2-stage.ps1."
-      ],
-      "unresolved": [
-        "Missing art IDs in index.json report.missing. No global cross-item limit check."
-      ]
+      "normalization": [],
+      "unresolved": []
     },
     {
       "metadataPath": "data-sources/poe2/character/provenance.json",
@@ -17358,6 +18465,7 @@
       "sourceVersion": "1.0.0.2.8",
       "inputs": [
         "data-sources/poe2/items/raw/base_items.json",
+        "data-sources/poe2/items/runeforging-recipes.json",
         "data-sources/poe2/crafting/raw/currency/37a593b56800e825a06ec757.webp",
         "data-sources/poe2/crafting/raw/currency/d0365b0016112908ba4fec56.webp",
         "data-sources/poe2/crafting/raw/currency/321fd9c28e3f66b85d0cdc4d.webp",
@@ -17378,6 +18486,10 @@
         "data-sources/poe2/crafting/raw/currency/7f9284b9dba9eb0a35d2273b.webp",
         "data-sources/poe2/crafting/raw/currency/b79444752cb37c3c878fdcc9.webp",
         "data-sources/poe2/crafting/raw/currency/f50e2147e863b66bf1488dc9.webp",
+        "data-sources/poe2/crafting/raw/currency/a6add420e4460462199fd12b.webp",
+        "data-sources/poe2/crafting/raw/currency/aee56367d87785edc08680f9.webp",
+        "data-sources/poe2/crafting/raw/currency/ab5e5c27335d1f8333c7ab04.webp",
+        "data-sources/poe2/crafting/raw/currency/e69584aaa3ed96235f93825b.webp",
         "data-sources/poe2/crafting/raw/currency/98c39fcd83c93323e2835fe7.webp",
         "data-sources/poe2/crafting/raw/currency/348edd923a971c3979dc4e43.webp",
         "data-sources/poe2/crafting/raw/currency/7912c40184cb56ecbd899065.webp",
@@ -17429,6 +18541,21 @@
         "data-sources/poe2/crafting/raw/currency/52d91b65b45b14de25d1b45c.webp",
         "data-sources/poe2/crafting/raw/currency/85fe3bf355b7efc608fa126a.webp",
         "data-sources/poe2/crafting/raw/currency/e93cc8c9fb9e4c59d153186b.webp",
+        "data-sources/poe2/crafting/raw/currency/c7b2e5c3c84605e0f2bf836f.webp",
+        "data-sources/poe2/crafting/raw/currency/0b7e9502aec6aee38b649746.webp",
+        "data-sources/poe2/crafting/raw/currency/48f5f0ca27aa468c7712ae9b.webp",
+        "data-sources/poe2/crafting/raw/currency/0cb2077b2d93088f0ffd1b4b.webp",
+        "data-sources/poe2/crafting/raw/currency/319c843d0e435ace4636f057.webp",
+        "data-sources/poe2/crafting/raw/currency/720885f92f5ad8b37c75e097.webp",
+        "data-sources/poe2/crafting/raw/currency/0d2f93014a0c8d1050973a12.webp",
+        "data-sources/poe2/crafting/raw/currency/5def5e6e4f92f5baf431f77d.webp",
+        "data-sources/poe2/crafting/raw/currency/878195c49bb41a5a40db0bab.webp",
+        "data-sources/poe2/crafting/raw/currency/d556dc8b745eea761cb9f7b3.webp",
+        "data-sources/poe2/crafting/raw/currency/6689083c2745529f396e20f3.webp",
+        "data-sources/poe2/crafting/raw/currency/9449154fcdcbf3395adde10b.webp",
+        "data-sources/poe2/crafting/raw/currency/9f4e1ffb57e6458c37ab5830.webp",
+        "data-sources/poe2/crafting/raw/currency/83ceba73d64f7d777b8696c1.webp",
+        "data-sources/poe2/crafting/raw/currency/45815c54f9951266c80c12ae.webp",
         "data-sources/poe2/crafting/raw/currency/850506cd53323a97a689e668.webp",
         "data-sources/poe2/crafting/raw/currency/a0d5d705d51be377556ed480.webp",
         "data-sources/poe2/crafting/raw/currency/02c59d5a97182ff82ea3bdfb.webp",
@@ -17498,13 +18625,65 @@
         "data-sources/poe2/crafting/raw/currency/annulment.webp",
         "data-sources/poe2/crafting/raw/currency/chaos.webp",
         "data-sources/poe2/crafting/raw/currency/3ef5025b0a6bf05b82394a1e.webp",
+        "data-sources/poe2/crafting/raw/currency/bdfecdabdeb2c24efaa969a1.webp",
+        "data-sources/poe2/crafting/raw/currency/13ebb358d1d6ee8beb6c0908.webp",
         "data-sources/poe2/crafting/raw/currency/regal.webp",
         "data-sources/poe2/crafting/raw/currency/945fa914f489fc4160343f3d.webp",
         "data-sources/poe2/crafting/raw/currency/54f71e029bfd27a8a9917453.webp",
         "data-sources/poe2/crafting/raw/currency/transmutation.webp",
         "data-sources/poe2/crafting/raw/currency/e9b716ee6179935f5a0e76a1.webp",
         "data-sources/poe2/crafting/raw/currency/alchemy.webp",
+        "data-sources/poe2/crafting/raw/currency/501a1a13081ffd34764cee41.webp",
+        "data-sources/poe2/crafting/raw/currency/9e4fc56e2a29cfb5ef43a2d2.webp",
+        "data-sources/poe2/crafting/raw/currency/7decaea019d04ca00bba8294.webp",
+        "data-sources/poe2/crafting/raw/currency/931642ab9fe78047ed24f889.webp",
+        "data-sources/poe2/crafting/raw/currency/eca0b955b0ab71cba2d285d6.webp",
+        "data-sources/poe2/crafting/raw/currency/1c8ad038f64b621cb9290784.webp",
+        "data-sources/poe2/crafting/raw/currency/60c97c477e192bece9df7777.webp",
+        "data-sources/poe2/crafting/raw/currency/36cd05a4a166a3046ff58631.webp",
+        "data-sources/poe2/crafting/raw/currency/32fd6be56f9395b144b21042.webp",
+        "data-sources/poe2/crafting/raw/currency/d93b150600a7efa0e5ad9535.webp",
+        "data-sources/poe2/crafting/raw/currency/3cc3df5240bf6cca88838666.webp",
+        "data-sources/poe2/crafting/raw/currency/e12771cf19f2fb7efcbcf50d.webp",
+        "data-sources/poe2/crafting/raw/currency/35f308836aa8fe07794e93eb.webp",
+        "data-sources/poe2/crafting/raw/currency/fa4033818947fb410bf32033.webp",
+        "data-sources/poe2/crafting/raw/currency/ad054a4610478a1cc0c244a3.webp",
+        "data-sources/poe2/crafting/raw/currency/71707d662bdbf89cb59327b5.webp",
+        "data-sources/poe2/crafting/raw/currency/66c0d581471f7cedd125c4c7.webp",
+        "data-sources/poe2/crafting/raw/currency/2b7110a7c7bf501e66b7d6cb.webp",
+        "data-sources/poe2/crafting/raw/currency/63889222a498ce8bc2b7dd22.webp",
+        "data-sources/poe2/crafting/raw/currency/3351f09459d6dcf42586f804.webp",
+        "data-sources/poe2/crafting/raw/currency/97366c1ce57d4c4d7e115242.webp",
+        "data-sources/poe2/crafting/raw/currency/5c57de2577021226532635e1.webp",
+        "data-sources/poe2/crafting/raw/currency/eef83a01968d0d64c63e386b.webp",
+        "data-sources/poe2/crafting/raw/currency/ddfc144f2e22d9a1191c6d57.webp",
         "data-sources/poe2/crafting/raw/currency/77825026978e17a6eff3b74e.webp",
+        "data-sources/poe2/crafting/raw/currency/410e5b1964a0851eb1e843a0.webp",
+        "data-sources/poe2/crafting/raw/currency/bd35d3d1e1c54dda54e4f16c.webp",
+        "data-sources/poe2/crafting/raw/currency/5897e13e803a034fdf8d2466.webp",
+        "data-sources/poe2/crafting/raw/currency/00849c1f601a84539ebac103.webp",
+        "data-sources/poe2/crafting/raw/currency/08fe321262d1a69afe153bef.webp",
+        "data-sources/poe2/crafting/raw/currency/783957d4632647b39d7b3d92.webp",
+        "data-sources/poe2/crafting/raw/currency/2064184e479081a1a5512067.webp",
+        "data-sources/poe2/crafting/raw/currency/704f2de486f55c7b3eea72f9.webp",
+        "data-sources/poe2/crafting/raw/currency/15b11d57fb470f5e4ee7f9eb.webp",
+        "data-sources/poe2/crafting/raw/currency/da40eaa9b85093b2b7412c9a.webp",
+        "data-sources/poe2/crafting/raw/currency/b00b73837b79ef0b6ff7d1bb.webp",
+        "data-sources/poe2/crafting/raw/currency/f7ee9af892c32ba5719d92f4.webp",
+        "data-sources/poe2/crafting/raw/currency/50046280333f3c690bb086c4.webp",
+        "data-sources/poe2/crafting/raw/currency/663bd8bb04ce3cf7ede79b0e.webp",
+        "data-sources/poe2/crafting/raw/currency/c783e06c971f6d66d7364f76.webp",
+        "data-sources/poe2/crafting/raw/currency/faa1a8f82f192c9b8381298f.webp",
+        "data-sources/poe2/crafting/raw/currency/5ac272ab32bb51f233cd13d1.webp",
+        "data-sources/poe2/crafting/raw/currency/187f0d36bb76907d5b801f58.webp",
+        "data-sources/poe2/crafting/raw/currency/be9575980248d1509aba2624.webp",
+        "data-sources/poe2/crafting/raw/currency/d16c2fcb88060ff6743b5130.webp",
+        "data-sources/poe2/crafting/raw/currency/3a7371a6b8bb7386bf1c0b83.webp",
+        "data-sources/poe2/crafting/raw/currency/2c4b158cc1a446efc55bd9e3.webp",
+        "data-sources/poe2/crafting/raw/currency/003e0891bb13eceba2402979.webp",
+        "data-sources/poe2/crafting/raw/currency/bf59e708441a4f18a1f8e0aa.webp",
+        "data-sources/poe2/crafting/raw/currency/ae7242c11611b190f4194b80.webp",
+        "data-sources/poe2/crafting/raw/currency/fbde80ec881e57d266cb5e0c.webp",
         "data-sources/poe2/crafting/raw/currency/3b4174f0f50de860f051857a.webp",
         "data-sources/poe2/crafting/raw/currency/ad08648fe2759e2dfe147e98.webp",
         "data-sources/poe2/crafting/raw/currency/e89cf364a32b4391cf3a7fc6.webp",
@@ -17564,6 +18743,10 @@
         "renderer/public/poe2/crafting/currency/7f9284b9dba9eb0a35d2273b.webp",
         "renderer/public/poe2/crafting/currency/b79444752cb37c3c878fdcc9.webp",
         "renderer/public/poe2/crafting/currency/f50e2147e863b66bf1488dc9.webp",
+        "renderer/public/poe2/crafting/currency/a6add420e4460462199fd12b.webp",
+        "renderer/public/poe2/crafting/currency/aee56367d87785edc08680f9.webp",
+        "renderer/public/poe2/crafting/currency/ab5e5c27335d1f8333c7ab04.webp",
+        "renderer/public/poe2/crafting/currency/e69584aaa3ed96235f93825b.webp",
         "renderer/public/poe2/crafting/currency/98c39fcd83c93323e2835fe7.webp",
         "renderer/public/poe2/crafting/currency/348edd923a971c3979dc4e43.webp",
         "renderer/public/poe2/crafting/currency/7912c40184cb56ecbd899065.webp",
@@ -17615,6 +18798,21 @@
         "renderer/public/poe2/crafting/currency/52d91b65b45b14de25d1b45c.webp",
         "renderer/public/poe2/crafting/currency/85fe3bf355b7efc608fa126a.webp",
         "renderer/public/poe2/crafting/currency/e93cc8c9fb9e4c59d153186b.webp",
+        "renderer/public/poe2/crafting/currency/c7b2e5c3c84605e0f2bf836f.webp",
+        "renderer/public/poe2/crafting/currency/0b7e9502aec6aee38b649746.webp",
+        "renderer/public/poe2/crafting/currency/48f5f0ca27aa468c7712ae9b.webp",
+        "renderer/public/poe2/crafting/currency/0cb2077b2d93088f0ffd1b4b.webp",
+        "renderer/public/poe2/crafting/currency/319c843d0e435ace4636f057.webp",
+        "renderer/public/poe2/crafting/currency/720885f92f5ad8b37c75e097.webp",
+        "renderer/public/poe2/crafting/currency/0d2f93014a0c8d1050973a12.webp",
+        "renderer/public/poe2/crafting/currency/5def5e6e4f92f5baf431f77d.webp",
+        "renderer/public/poe2/crafting/currency/878195c49bb41a5a40db0bab.webp",
+        "renderer/public/poe2/crafting/currency/d556dc8b745eea761cb9f7b3.webp",
+        "renderer/public/poe2/crafting/currency/6689083c2745529f396e20f3.webp",
+        "renderer/public/poe2/crafting/currency/9449154fcdcbf3395adde10b.webp",
+        "renderer/public/poe2/crafting/currency/9f4e1ffb57e6458c37ab5830.webp",
+        "renderer/public/poe2/crafting/currency/83ceba73d64f7d777b8696c1.webp",
+        "renderer/public/poe2/crafting/currency/45815c54f9951266c80c12ae.webp",
         "renderer/public/poe2/crafting/currency/850506cd53323a97a689e668.webp",
         "renderer/public/poe2/crafting/currency/a0d5d705d51be377556ed480.webp",
         "renderer/public/poe2/crafting/currency/02c59d5a97182ff82ea3bdfb.webp",
@@ -17684,13 +18882,65 @@
         "renderer/public/poe2/crafting/currency/annulment.webp",
         "renderer/public/poe2/crafting/currency/chaos.webp",
         "renderer/public/poe2/crafting/currency/3ef5025b0a6bf05b82394a1e.webp",
+        "renderer/public/poe2/crafting/currency/bdfecdabdeb2c24efaa969a1.webp",
+        "renderer/public/poe2/crafting/currency/13ebb358d1d6ee8beb6c0908.webp",
         "renderer/public/poe2/crafting/currency/regal.webp",
         "renderer/public/poe2/crafting/currency/945fa914f489fc4160343f3d.webp",
         "renderer/public/poe2/crafting/currency/54f71e029bfd27a8a9917453.webp",
         "renderer/public/poe2/crafting/currency/transmutation.webp",
         "renderer/public/poe2/crafting/currency/e9b716ee6179935f5a0e76a1.webp",
         "renderer/public/poe2/crafting/currency/alchemy.webp",
+        "renderer/public/poe2/crafting/currency/501a1a13081ffd34764cee41.webp",
+        "renderer/public/poe2/crafting/currency/9e4fc56e2a29cfb5ef43a2d2.webp",
+        "renderer/public/poe2/crafting/currency/7decaea019d04ca00bba8294.webp",
+        "renderer/public/poe2/crafting/currency/931642ab9fe78047ed24f889.webp",
+        "renderer/public/poe2/crafting/currency/eca0b955b0ab71cba2d285d6.webp",
+        "renderer/public/poe2/crafting/currency/1c8ad038f64b621cb9290784.webp",
+        "renderer/public/poe2/crafting/currency/60c97c477e192bece9df7777.webp",
+        "renderer/public/poe2/crafting/currency/36cd05a4a166a3046ff58631.webp",
+        "renderer/public/poe2/crafting/currency/32fd6be56f9395b144b21042.webp",
+        "renderer/public/poe2/crafting/currency/d93b150600a7efa0e5ad9535.webp",
+        "renderer/public/poe2/crafting/currency/3cc3df5240bf6cca88838666.webp",
+        "renderer/public/poe2/crafting/currency/e12771cf19f2fb7efcbcf50d.webp",
+        "renderer/public/poe2/crafting/currency/35f308836aa8fe07794e93eb.webp",
+        "renderer/public/poe2/crafting/currency/fa4033818947fb410bf32033.webp",
+        "renderer/public/poe2/crafting/currency/ad054a4610478a1cc0c244a3.webp",
+        "renderer/public/poe2/crafting/currency/71707d662bdbf89cb59327b5.webp",
+        "renderer/public/poe2/crafting/currency/66c0d581471f7cedd125c4c7.webp",
+        "renderer/public/poe2/crafting/currency/2b7110a7c7bf501e66b7d6cb.webp",
+        "renderer/public/poe2/crafting/currency/63889222a498ce8bc2b7dd22.webp",
+        "renderer/public/poe2/crafting/currency/3351f09459d6dcf42586f804.webp",
+        "renderer/public/poe2/crafting/currency/97366c1ce57d4c4d7e115242.webp",
+        "renderer/public/poe2/crafting/currency/5c57de2577021226532635e1.webp",
+        "renderer/public/poe2/crafting/currency/eef83a01968d0d64c63e386b.webp",
+        "renderer/public/poe2/crafting/currency/ddfc144f2e22d9a1191c6d57.webp",
         "renderer/public/poe2/crafting/currency/77825026978e17a6eff3b74e.webp",
+        "renderer/public/poe2/crafting/currency/410e5b1964a0851eb1e843a0.webp",
+        "renderer/public/poe2/crafting/currency/bd35d3d1e1c54dda54e4f16c.webp",
+        "renderer/public/poe2/crafting/currency/5897e13e803a034fdf8d2466.webp",
+        "renderer/public/poe2/crafting/currency/00849c1f601a84539ebac103.webp",
+        "renderer/public/poe2/crafting/currency/08fe321262d1a69afe153bef.webp",
+        "renderer/public/poe2/crafting/currency/783957d4632647b39d7b3d92.webp",
+        "renderer/public/poe2/crafting/currency/2064184e479081a1a5512067.webp",
+        "renderer/public/poe2/crafting/currency/704f2de486f55c7b3eea72f9.webp",
+        "renderer/public/poe2/crafting/currency/15b11d57fb470f5e4ee7f9eb.webp",
+        "renderer/public/poe2/crafting/currency/da40eaa9b85093b2b7412c9a.webp",
+        "renderer/public/poe2/crafting/currency/b00b73837b79ef0b6ff7d1bb.webp",
+        "renderer/public/poe2/crafting/currency/f7ee9af892c32ba5719d92f4.webp",
+        "renderer/public/poe2/crafting/currency/50046280333f3c690bb086c4.webp",
+        "renderer/public/poe2/crafting/currency/663bd8bb04ce3cf7ede79b0e.webp",
+        "renderer/public/poe2/crafting/currency/c783e06c971f6d66d7364f76.webp",
+        "renderer/public/poe2/crafting/currency/faa1a8f82f192c9b8381298f.webp",
+        "renderer/public/poe2/crafting/currency/5ac272ab32bb51f233cd13d1.webp",
+        "renderer/public/poe2/crafting/currency/187f0d36bb76907d5b801f58.webp",
+        "renderer/public/poe2/crafting/currency/be9575980248d1509aba2624.webp",
+        "renderer/public/poe2/crafting/currency/d16c2fcb88060ff6743b5130.webp",
+        "renderer/public/poe2/crafting/currency/3a7371a6b8bb7386bf1c0b83.webp",
+        "renderer/public/poe2/crafting/currency/2c4b158cc1a446efc55bd9e3.webp",
+        "renderer/public/poe2/crafting/currency/003e0891bb13eceba2402979.webp",
+        "renderer/public/poe2/crafting/currency/bf59e708441a4f18a1f8e0aa.webp",
+        "renderer/public/poe2/crafting/currency/ae7242c11611b190f4194b80.webp",
+        "renderer/public/poe2/crafting/currency/fbde80ec881e57d266cb5e0c.webp",
         "renderer/public/poe2/crafting/currency/3b4174f0f50de860f051857a.webp",
         "renderer/public/poe2/crafting/currency/ad08648fe2759e2dfe147e98.webp",
         "renderer/public/poe2/crafting/currency/e89cf364a32b4391cf3a7fc6.webp",
@@ -17733,12 +18983,150 @@
         "version": 2
       },
       "normalization": [
-        "Select released records in explicit PoE2 crafting families from the pinned base_items.json; the raw release flag also includes legacy and internal records.",
+        "Select released records from explicit verified PoE2 crafting families in the pinned base_items.json; do not treat the raw release flag as proof of active gameplay.",
         "Resolve visual_identity.dds_file to the matching archive WebP, copy its bytes unchanged, and deduplicate identical art.",
-        "For the two Necrotic Catalyst variants absent from the archive, use hash-pinned PoE2DB images matched by metadata ID and art path.",
-        "Preserve semantic filenames for existing currency icons. Strip source markup from descriptions."
+        "For the two Necrotic Catalyst variants absent from the archive, use hash-pinned PoE2DB images matched by metadata ID and art path; retain but do not redistribute other supplemental leads without a clear rights grant.",
+        "Preserve distinct currency metadata IDs, source names, descriptions, target-family hints, and per-asset source provenance.",
+        "Preserve semantic filenames for existing currency icons. Record unavailable original-art leads with their page, image URL, digest, and explicit missing-art status. Strip source markup from descriptions."
       ],
-      "unresolved": []
+      "unresolved": [
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeArmour",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RefinedScarletHide.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RefinedScarletHide.webp",
+          "sourceSha256": "34482c787ab3ff4c3d5d058465cf5b97a8d12ad06e95c6dadf04d7091470c01c"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeArmourHigh",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/PerfectScarletHide.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectScarletHide.webp",
+          "sourceSha256": "8fce03c31f11c6d556e97e6ef05602a67ec268c0590385b6a4e4ec19b294e84e"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeArmourLow",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/ScarletHide.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/ScarletHide.webp",
+          "sourceSha256": "65a0734ed12e636d5ed094838523d4a0ff87bee68c03a13000df0d382c2439c2"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeArmourModTier",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonLeather.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonLeather.webp",
+          "sourceSha256": "9b6be8fbe51b8bc00baa114bc4bebb9fe8ebbe5957d3d03009ec704f9f3d0089"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeEzomyte",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/EzomyteBossBloodVial.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/EzomyteBossBloodVial.webp",
+          "sourceSha256": "b6fbcfa418101d961f8130d56caedc80b67d8c084708dc0008d10e11df89e4c7"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeJewel",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RawBloodstone.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RawBloodstone.webp",
+          "sourceSha256": "7276d9abf00af4db29160a2bbc04cd232cd445c23702805a13d55b137d1c0920"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeJewellery",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RefinedVermilionGold.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RefinedVermilionGold.webp",
+          "sourceSha256": "919ed747a2ec1c5b9470f51c844cb0079845b2434b33cdfee085591f86c83af4"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/PerfectVermilionGold.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectVermilionGold.webp",
+          "sourceSha256": "97bbd3b2004d3a352a98bed62289a3684a24da9a12348622720a7a31b134e82f"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeJewelleryLow",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/VermilionGold.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/VermilionGold.webp",
+          "sourceSha256": "86de9fbed34e6c6afa94955c3d1c853ffdb9d408fa149852c13709000a346bd5"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonSilver.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonSilver.webp",
+          "sourceSha256": "c11393e0f7236adc36f03af65df80bd7c743fd8cc511f5e97005669f0cf94a9d"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeKarui",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/KaruiBossBloodVial.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/KaruiBossBloodVial.webp",
+          "sourceSha256": "00d491c1471b4525e2b15a63dec8ab07164779b68e121fb4744a26f2c6eb8bb1"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeMaraketh",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/MarakethBossBloodVial.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/MarakethBossBloodVial.webp",
+          "sourceSha256": "8c5e9992f750f7651917c3bf1808f5339b5ac2b78c91d6a3453a374f18e445e3"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/VampireBossBloodVial1.dds",
+          "sourcePage": "https://poe2db.tw/Forgemarks",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/VampireBossBloodVial1.webp",
+          "sourceSha256": "707be9861f6ec77f66d4669ad5eeafc7a2d206c1591a6dd3759f965058649670"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeWeapon",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/RefinedCrimsonIron.dds",
+          "sourcePage": "https://poe2db.tw/Sanguine_Iron",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/RefinedCrimsonIron.webp",
+          "sourceSha256": "0bf4ecad2798baccc864afb3cc3a3ce1ff323c965781fe6d97e74305eaee90ef"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeWeaponHigh",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/PerfectCrimsonIron.dds",
+          "sourcePage": "https://poe2db.tw/Sovereign_Iron",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/PerfectCrimsonIron.webp",
+          "sourceSha256": "713e94d9958f88de0fd23a419258f18ff5fb6b0f496409abd6b35dd068f2735c"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeWeaponLow",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonIron.dds",
+          "sourcePage": "https://poe2db.tw/Crimson_Iron",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonIron.webp",
+          "sourceSha256": "51a8359bbcfd7129b9927b5e882914a70c964be1a2e1a1230ae0f1884cf4a815"
+        },
+        {
+          "id": "Metadata/Items/Currency/ConquerorsReforgeWeaponModTier",
+          "reason": "No redistribution permission found for this GGG game asset; catalog entry retained without local art.",
+          "ddsPath": "Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonCopper.dds",
+          "sourcePage": "https://poe2db.tw/Crimson_Copper",
+          "sourceImage": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/ConquerorsofWraeclast/CrimsonCopper.webp",
+          "sourceSha256": "6f3d48288df89167ae3e11e5b6d572b5f72e914f988efeaa4377abfb884b5223"
+        }
+      ]
     },
     {
       "metadataPath": "data-sources/poe2/items/pob2-provenance.json",
@@ -17800,6 +19188,9 @@
         "data-sources/poe2/items/raw/tag_details.json",
         "data-sources/poe2/items/raw/stat_translations/advanced_mod_stat_descriptions.json",
         "data-sources/poe2/items/pob2-provenance.json",
+        "data-sources/poe2/items/runeforging-unique-evidence.json",
+        "data-sources/poe2/items/workshop-unique-mod-sets.json",
+        "data-sources/poe2/items/workshop-unique-corrections.json",
         "data-sources/poe2/items/raw/pob2/src/Data/Bases/sceptre.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/Generated.lua",
         "data-sources/poe2/items/raw/pob2/src/Data/Uniques/Special/New.lua",
@@ -17857,6 +19248,7 @@
         "renderer/public/poe2/items/art/0525896df39d02378c66ada3.webp",
         "renderer/public/poe2/items/art/0531b7899e825ef628049112.webp",
         "renderer/public/poe2/items/art/0547afbe07cdc6fead80c35a.webp",
+        "renderer/public/poe2/items/art/0596a513530139acc6863179.webp",
         "renderer/public/poe2/items/art/05bd5baee30dd83a4a16443c.webp",
         "renderer/public/poe2/items/art/05d19c47da229a7f86cfed7c.webp",
         "renderer/public/poe2/items/art/0670286cadc28879ce2e2b28.webp",
@@ -17997,6 +19389,7 @@
         "renderer/public/poe2/items/art/28c97a128a8c3accc1919a40.webp",
         "renderer/public/poe2/items/art/299df5640838b46ed4f9d7ed.webp",
         "renderer/public/poe2/items/art/29c040125a238a299fd438e9.webp",
+        "renderer/public/poe2/items/art/2a030e12706819304475d1e8.webp",
         "renderer/public/poe2/items/art/2a3222c34902cc0cd7818f31.webp",
         "renderer/public/poe2/items/art/2a7d2edec6db6b85935922c9.webp",
         "renderer/public/poe2/items/art/2ad6511f96e676d196708fc2.webp",
@@ -18127,6 +19520,7 @@
         "renderer/public/poe2/items/art/49ceb8ea28ad310f571b33bf.webp",
         "renderer/public/poe2/items/art/4a9aa9367f39d17070c07002.webp",
         "renderer/public/poe2/items/art/4aa147e5bbbb131b120cab9b.webp",
+        "renderer/public/poe2/items/art/4b0a621b77cb86baeb31b794.webp",
         "renderer/public/poe2/items/art/4b7328ce834ebe16e8fde835.webp",
         "renderer/public/poe2/items/art/4c12d9dc5afe5ad47c2fac90.webp",
         "renderer/public/poe2/items/art/4d04149ce410a2c25de3f7f7.webp",
@@ -18193,6 +19587,7 @@
         "renderer/public/poe2/items/art/5c04ab1b74162d2cfc7a6288.webp",
         "renderer/public/poe2/items/art/5c2da984111352b699fe8e8f.webp",
         "renderer/public/poe2/items/art/5c8f593347b7ccd0295c5682.webp",
+        "renderer/public/poe2/items/art/5c98a1c576c48b4435712ce7.webp",
         "renderer/public/poe2/items/art/5cf23a4e29f8c3d77eeb7b71.webp",
         "renderer/public/poe2/items/art/5d62dde39d98b940cf1dab4e.webp",
         "renderer/public/poe2/items/art/5d6e6e88091b758254265b73.webp",
@@ -18201,6 +19596,7 @@
         "renderer/public/poe2/items/art/5db8dadf88f2257e1548062c.webp",
         "renderer/public/poe2/items/art/5e1bd546c0067a68739c8808.webp",
         "renderer/public/poe2/items/art/5e1efa59dfab5bfa17ac6cbd.webp",
+        "renderer/public/poe2/items/art/5e35a592ba85a87fcfe90add.webp",
         "renderer/public/poe2/items/art/5e38454c0f61f59ae02ae6bf.webp",
         "renderer/public/poe2/items/art/5e42f4568b55d97ee7d0809c.webp",
         "renderer/public/poe2/items/art/5e65a7f14077f27f7deb2fd5.webp",
@@ -18281,6 +19677,7 @@
         "renderer/public/poe2/items/art/74c7b3d19bcbf53e758869ea.webp",
         "renderer/public/poe2/items/art/74c8c4c6a83d146ac8b5345d.webp",
         "renderer/public/poe2/items/art/74cbd5a82f7336ebb188f2b2.webp",
+        "renderer/public/poe2/items/art/74e18cf47631b6f73752bd71.webp",
         "renderer/public/poe2/items/art/74edd760df22c92a63a0f34a.webp",
         "renderer/public/poe2/items/art/75132709b81d798abe58b6fd.webp",
         "renderer/public/poe2/items/art/7550a9adb5424fee226d88b0.webp",
@@ -18533,6 +19930,7 @@
         "renderer/public/poe2/items/art/b47f6431adba8b8b5ab81776.webp",
         "renderer/public/poe2/items/art/b56201a3408908aac77259bf.webp",
         "renderer/public/poe2/items/art/b58945009baca1bc9bfd153a.webp",
+        "renderer/public/poe2/items/art/b6144b4f82080198e82aeb2f.webp",
         "renderer/public/poe2/items/art/b617a5a05afbcbb91aa8993e.webp",
         "renderer/public/poe2/items/art/b64c03f0c6e3a70aeaf28bd9.webp",
         "renderer/public/poe2/items/art/b6e8462bbd55b333b283ae0f.webp",
@@ -18798,6 +20196,7 @@
         "renderer/public/poe2/items/art/fc2f580ef20f364105baec90.webp",
         "renderer/public/poe2/items/art/fc5167cba0704f7c6d33c2e5.webp",
         "renderer/public/poe2/items/art/fcdfa5f1d4c6c0c647f6c5df.webp",
+        "renderer/public/poe2/items/art/fd19a8b2cdbca9e8a28ef2a8.webp",
         "renderer/public/poe2/items/art/fd971bff1ce95ead2cb43ae5.webp",
         "renderer/public/poe2/items/art/fdf9a58294a3e230d0d8a01f.webp",
         "renderer/public/poe2/items/art/fe4caa7d64c8a3b36fdc5469.webp",
@@ -18811,13 +20210,105 @@
       ],
       "generator": {
         "path": "scripts/poe2-items.mjs",
-        "version": 1
+        "version": 6
       },
       "normalization": [
+        "Unique variants preserve source order, filter version-tagged lines to Current, and combine all explicitly selected variant axes for the source default. Single-axis IDs remain stable. Three display-only implicit IDs resolve the corresponding Raise Shield, Parry and Spear Throw grants in the archived unique descriptions.",
         "Only released, equippable base and unique records are emitted; all excluded source records are retained by stable ID in import-report.json.",
         "Modifier-pool tier minimums come from mods_by_base and are stored per base under modPoolLinks.requiredItemLevel; mods.json.required_level is preserved separately as a character level.",
         "Implicit and unique modifier wording is cleaned from RePoE markup; PoB2 unique variants preserve variant labels and text without fabricated stat ranges.",
         "Artwork paths resolve against the hash-verified staged RePoE archive; emitted WebP files are content-addressed."
+      ],
+      "unresolved": []
+    },
+    {
+      "metadataPath": "data-sources/poe2/items/workshop-provenance.json",
+      "sourceId": "repoe-poe2-data",
+      "revision": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+      "sourceVersion": "1.0.0.2.8",
+      "inputs": [
+        "data-sources/poe2/items/raw/base_items.json",
+        "data-sources/poe2/items/raw/mods_by_base.json",
+        "data-sources/poe2/items/raw/mods.json",
+        "data-sources/poe2/items/raw/item_classes.json",
+        "renderer/public/poe2/skills/data.json",
+        "data-sources/poe2/items/alloy-targets.json",
+        "data-sources/poe2/items/runeforging-table.json"
+      ],
+      "outputs": [
+        "renderer/public/poe2/crafting/targets.json",
+        "renderer/public/poe2/crafting/targets.provenance.json",
+        "renderer/public/poe2/crafting/target-art/02ba7b31f71fede66d396050.webp",
+        "renderer/public/poe2/crafting/target-art/05bea8b5e4ed20bf8e28d4ac.webp",
+        "renderer/public/poe2/crafting/target-art/096788073de1018925f60301.webp",
+        "renderer/public/poe2/crafting/target-art/0b425b303a9ab1fd816a5713.webp",
+        "renderer/public/poe2/crafting/target-art/0bb4710ee3cee4be990bde9a.webp",
+        "renderer/public/poe2/crafting/target-art/0c283a60c055f7be2cfc651a.webp",
+        "renderer/public/poe2/crafting/target-art/0ee8b4acc77eafa6b1db46c1.webp",
+        "renderer/public/poe2/crafting/target-art/12d84b30f72222292d06c329.webp",
+        "renderer/public/poe2/crafting/target-art/1589d11e614ddc820354025b.webp",
+        "renderer/public/poe2/crafting/target-art/165f10b5e832a9deca20f09e.webp",
+        "renderer/public/poe2/crafting/target-art/16d6cd063745e9bc88cea4d2.webp",
+        "renderer/public/poe2/crafting/target-art/17a1d1b73933cb192e1c0711.webp",
+        "renderer/public/poe2/crafting/target-art/1f07ad5d5efa0b317add1b54.webp",
+        "renderer/public/poe2/crafting/target-art/21ca5e348f54e959dd4c03bc.webp",
+        "renderer/public/poe2/crafting/target-art/281ad237a79ea3a4cd38b7aa.webp",
+        "renderer/public/poe2/crafting/target-art/2873cfd53428efd9cc737616.webp",
+        "renderer/public/poe2/crafting/target-art/2d82e06083541b3549573255.webp",
+        "renderer/public/poe2/crafting/target-art/2f9fbbb0683b2a59239ad91b.webp",
+        "renderer/public/poe2/crafting/target-art/30f0effa7ec97c107c874182.webp",
+        "renderer/public/poe2/crafting/target-art/3b9adaca4d59cf2489bd9ed8.webp",
+        "renderer/public/poe2/crafting/target-art/3c9047d7a091f49ac0666fd0.webp",
+        "renderer/public/poe2/crafting/target-art/3c936dd523fded0a26042947.webp",
+        "renderer/public/poe2/crafting/target-art/43c527ba4f4872627d679b36.webp",
+        "renderer/public/poe2/crafting/target-art/4ac0dda375b17c2ce0998585.webp",
+        "renderer/public/poe2/crafting/target-art/4cb04aad8dcd724f13b47654.webp",
+        "renderer/public/poe2/crafting/target-art/5354cec34dd890238364f155.webp",
+        "renderer/public/poe2/crafting/target-art/5993551ba58126d3719302aa.webp",
+        "renderer/public/poe2/crafting/target-art/74c59efb5b39e2b64a762792.webp",
+        "renderer/public/poe2/crafting/target-art/752ff199da467e3a1a7a5665.webp",
+        "renderer/public/poe2/crafting/target-art/779d65c14d8e7713e0f2df72.webp",
+        "renderer/public/poe2/crafting/target-art/78bd96f1ff1d2e266776394d.webp",
+        "renderer/public/poe2/crafting/target-art/7ef76d6b159065e67bbd5437.webp",
+        "renderer/public/poe2/crafting/target-art/83c74403732d26257f185d83.webp",
+        "renderer/public/poe2/crafting/target-art/847e48063c1b955012a6313d.webp",
+        "renderer/public/poe2/crafting/target-art/8d5796a45fc981800dda3582.webp",
+        "renderer/public/poe2/crafting/target-art/8e2e435006862fbd9409a678.webp",
+        "renderer/public/poe2/crafting/target-art/975fe351b682122111c8a566.webp",
+        "renderer/public/poe2/crafting/target-art/9a58e9e8b50a9bed3df3c457.webp",
+        "renderer/public/poe2/crafting/target-art/9c6189df6500d70196929815.webp",
+        "renderer/public/poe2/crafting/target-art/9e9a242edc991e89aafadfa2.webp",
+        "renderer/public/poe2/crafting/target-art/9ed1286f6769865b054831a9.webp",
+        "renderer/public/poe2/crafting/target-art/a1638d92448591501865b113.webp",
+        "renderer/public/poe2/crafting/target-art/a2e08e4260668ccce6a71388.webp",
+        "renderer/public/poe2/crafting/target-art/a46dae33b8b140ca4c90bcf1.webp",
+        "renderer/public/poe2/crafting/target-art/a6b336345d51fbff7df60c83.webp",
+        "renderer/public/poe2/crafting/target-art/b4be7af5e1d04a3c0b94c84a.webp",
+        "renderer/public/poe2/crafting/target-art/c172289ad3a89516d804233f.webp",
+        "renderer/public/poe2/crafting/target-art/c231b11e14ad411bd4345db3.webp",
+        "renderer/public/poe2/crafting/target-art/c8b3f07652722d44f93281bc.webp",
+        "renderer/public/poe2/crafting/target-art/cf3fb51cc8febc4e8e50c70d.webp",
+        "renderer/public/poe2/crafting/target-art/cf43a9ab847557858e0d7eb4.webp",
+        "renderer/public/poe2/crafting/target-art/d52044a55e0c3f283b43cda0.webp",
+        "renderer/public/poe2/crafting/target-art/dd5a657030537c4480b4c0c9.webp",
+        "renderer/public/poe2/crafting/target-art/ddae0162f2044a947944082e.webp",
+        "renderer/public/poe2/crafting/target-art/dfa4376b3d74074947ab3c74.webp",
+        "renderer/public/poe2/crafting/target-art/e0217b322b285e98b616eaa9.webp",
+        "renderer/public/poe2/crafting/target-art/e7ff6d165d4d8da0fd659568.webp",
+        "renderer/public/poe2/crafting/target-art/eaf22f4b47890fd0f0e7204f.webp",
+        "renderer/public/poe2/crafting/target-art/ef1956fefbc8ee220e536767.webp",
+        "renderer/public/poe2/crafting/target-art/f08d01ff21515cadd1ce8221.webp",
+        "renderer/public/poe2/crafting/target-art/f4f745520a2ba33008274a2f.webp",
+        "renderer/public/poe2/crafting/target-art/fa0c89815bb0a104b2591ac4.webp"
+      ],
+      "generator": {
+        "path": "scripts/poe2-workshop-provenance.mjs",
+        "version": 1
+      },
+      "normalization": [
+        "scripts/poe2-workshop-targets.mjs joins standalone gems, consumables and map bases by pinned metadata ID. The public provenance lists each image digest and exclusion.",
+        "scripts/poe2-workshop-artifice.mjs joins the reviewed PoE2DB class and modifier keys to pinned RePoE rows. See the individual URLs and retrieval date in alloy-targets.json.",
+        "scripts/poe2-workshop-runeforging.mjs resolves recipe targets, ingredient quantities and base properties from the dated table at https://poe2db.tw/us/Runeforging. Unresolved joins remain blocked."
       ],
       "unresolved": []
     },
@@ -21494,8 +22985,8 @@
     }
   ],
   "coverage": {
-    "fileCount": 3392,
-    "totalBytes": 205264637,
+    "fileCount": 3614,
+    "totalBytes": 211232989,
     "unmappedFiles": [],
     "missingInputs": [],
     "missingOutputs": [],

@@ -1,0 +1,1336 @@
+{
+  "patch": "1.0.0",
+  "reviewed": "2026-12-22",
+  "inputs": {
+    "data-sources/poe2/items/alloy-targets.json": "9a3f3e7eff63d6f8d3f988422f09d074d3a98195fc3aa35da4b27e97871621e5",
+    "data-sources/poe2/items/raw/base_items.json": "8116f0177c49cf6bf657fc416bdabb3bba43ee2e34efdacf546ef2e247012475",
+    "data-sources/poe2/items/raw/mods.json": "f07c3b90cecd2167eb282117fc8cff62a1745b2150fbe8bb452c120c921a0ef3"
+  },
+  "effects": 47,
+  "targetCount": 142,
+  "targets": [
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy1",
+      "name": "Runic Alloy",
+      "itemClass": "Ring",
+      "modId": "AlloyMaximumRunicWard1",
+      "side": "prefix",
+      "level": 13,
+      "source": "https://poe2db.tw/us/Runic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy1",
+      "name": "Runic Alloy",
+      "itemClass": "Amulet",
+      "modId": "AlloyMaximumRunicWardPercent1",
+      "side": "prefix",
+      "level": 13,
+      "source": "https://poe2db.tw/us/Runic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy1",
+      "name": "Runic Alloy",
+      "itemClass": "Belt",
+      "modId": "AlloyRunicWardRechargeRate1",
+      "side": "prefix",
+      "level": 13,
+      "source": "https://poe2db.tw/us/Runic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy2",
+      "name": "Adaptive Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloyDamageAsExtraFireTwoHandWhileMissingRunicWard1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Adaptive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy2",
+      "name": "Adaptive Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloyDamageAsExtraFireWhileMissingRunicWard1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Adaptive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy2",
+      "name": "Adaptive Alloy",
+      "itemClass": "Sceptre",
+      "modId": "AlloyPuppetMasterChance1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Adaptive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy2",
+      "name": "Adaptive Alloy",
+      "itemClass": "Gloves",
+      "modId": "AlloyAttackSpeedIfMissingWardRecently1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Adaptive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Belt",
+      "modId": "AlloyRecoverRunicWardOnCharmUse1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "One Hand Sword",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "One Hand Axe",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "One Hand Mace",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Two Hand Sword",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Two Hand Axe",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Two Hand Mace",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Spear",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Bow",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Warstaff",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Dagger",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Crossbow",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Flail",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Talisman",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Sceptre",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "TrapTool",
+      "modId": "AlloyMaximumRunicWardWeapon1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "TowerShield",
+      "modId": "AlloyRunicWardOnBlock1",
+      "side": "suffix",
+      "level": 13,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Buckler",
+      "modId": "AlloyRunicWardOnBlock1",
+      "side": "suffix",
+      "level": 13,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "Targe",
+      "modId": "AlloyRunicWardOnBlock1",
+      "side": "suffix",
+      "level": 13,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy3",
+      "name": "Protective Alloy",
+      "itemClass": "CrestShield",
+      "modId": "AlloyRunicWardOnBlock1",
+      "side": "suffix",
+      "level": 13,
+      "source": "https://poe2db.tw/us/Protective_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy4",
+      "name": "Expansive Alloy",
+      "itemClass": "Gloves",
+      "modId": "AlloyRemnantPickupRange1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Expansive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy4",
+      "name": "Expansive Alloy",
+      "itemClass": "Body Armour",
+      "modId": "AlloyPresenceAreaOfEffect1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Expansive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy4",
+      "name": "Expansive Alloy",
+      "itemClass": "Helmet",
+      "modId": "AlloyManaCostEfficiency1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Expansive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy4",
+      "name": "Expansive Alloy",
+      "itemClass": "Boots",
+      "modId": "AlloyTemporaryMinionSkillLimit1",
+      "side": "suffix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Expansive_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "itemClass": "Gloves",
+      "modId": "AlloyCastSpeedGloves1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Swift_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "itemClass": "Ring",
+      "modId": "AlloyAttackSpeedRing1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Swift_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "itemClass": "TowerShield",
+      "modId": "AlloyTotemPlacementSpeed1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Swift_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "itemClass": "Buckler",
+      "modId": "AlloyTotemPlacementSpeed1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Swift_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "itemClass": "Targe",
+      "modId": "AlloyTotemPlacementSpeed1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Swift_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "itemClass": "CrestShield",
+      "modId": "AlloyTotemPlacementSpeed1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Swift_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy5",
+      "name": "Swift Alloy",
+      "itemClass": "Focus",
+      "modId": "AlloyTotemPlacementSpeed1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Swift_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy6",
+      "name": "Cyclonic Alloy",
+      "itemClass": "Body Armour",
+      "modId": "AlloyReducedSlowPotency1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Cyclonic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy6",
+      "name": "Cyclonic Alloy",
+      "itemClass": "Boots",
+      "modId": "AlloySkillEffectDuration1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Cyclonic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy6",
+      "name": "Cyclonic Alloy",
+      "itemClass": "Gloves",
+      "modId": "AlloyDamagingAilmentDuration1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Cyclonic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy6",
+      "name": "Cyclonic Alloy",
+      "itemClass": "Helmet",
+      "modId": "AlloyArchonDuration1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Cyclonic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Gloves",
+      "modId": "AlloyElementalPenetration1",
+      "side": "prefix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "One Hand Sword",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "One Hand Axe",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "One Hand Mace",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Two Hand Sword",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Two Hand Axe",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Two Hand Mace",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Spear",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Bow",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Warstaff",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Dagger",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Crossbow",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Flail",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Talisman",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "TrapTool",
+      "modId": "AlloyAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloyExposureEffect1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloyExposureEffect1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Focus",
+      "modId": "AlloyExposureEffect1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy7",
+      "name": "Prismatic Alloy",
+      "itemClass": "Sceptre",
+      "modId": "AlloyMinionDamagingAilmentMagnitude1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Prismatic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "itemClass": "Helmet",
+      "modId": "AlloySpellAreaOfEffect1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Mystic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "itemClass": "Gloves",
+      "modId": "AlloyAttackAreaOfEffect1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Mystic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "itemClass": "Boots",
+      "modId": "AlloySpiritOnBoots1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Mystic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "itemClass": "Quiver",
+      "modId": "AlloyChanceToChain1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Mystic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloyMaximumElementalInfusions1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Mystic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloyMaximumElementalInfusions1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Mystic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy8",
+      "name": "Mystic Alloy",
+      "itemClass": "Sceptre",
+      "modId": "AlloyMaximumElementalInfusions1",
+      "side": "suffix",
+      "level": 45,
+      "source": "https://poe2db.tw/us/Mystic_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "One Hand Sword",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "One Hand Axe",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "One Hand Mace",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Two Hand Sword",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Two Hand Axe",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Two Hand Mace",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Spear",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Bow",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Warstaff",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Dagger",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Crossbow",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Flail",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Talisman",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Sceptre",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "TrapTool",
+      "modId": "AlloyEffectOfSocketedAugments1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Helmet",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Body Armour",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Gloves",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Boots",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "TowerShield",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Buckler",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Focus",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Targe",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "CrestShield",
+      "modId": "AlloyLocalWardIncreasePercent1",
+      "side": "prefix",
+      "level": 25,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Ring",
+      "modId": "AlloyEffectOfResistanceMods1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Amulet",
+      "modId": "AlloyEffectOfResistanceMods1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy9",
+      "name": "Sovereign Alloy",
+      "itemClass": "Belt",
+      "modId": "AlloyEffectOfResistanceMods1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Sovereign_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloySpellLevelManaHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloySpellLevelManaHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "One Hand Sword",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "One Hand Axe",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "One Hand Mace",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Two Hand Sword",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Two Hand Axe",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Two Hand Mace",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Spear",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Bow",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Warstaff",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Dagger",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Crossbow",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Flail",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "Talisman",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy10",
+      "name": "Celestial Alloy",
+      "itemClass": "TrapTool",
+      "modId": "AlloyAccuracyCritChanceHybrid1",
+      "side": "prefix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Celestial_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloyCastSpeedDamageAsExtraColdHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Focus",
+      "modId": "AlloyCastSpeedDamageAsExtraColdHybridOneHand1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloyCastSpeedDamageAsExtraColdHybridOneHand1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "One Hand Sword",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "One Hand Axe",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "One Hand Mace",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Two Hand Sword",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Two Hand Axe",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Two Hand Mace",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Spear",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Bow",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Warstaff",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Dagger",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Crossbow",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Flail",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "Talisman",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy11",
+      "name": "Transcendent Alloy",
+      "itemClass": "TrapTool",
+      "modId": "AlloyAttributeIncreasedLocalPhysicalDamageHybrid1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/Transcendent_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy12",
+      "name": "The Runebinder's Alloy",
+      "itemClass": "Staff",
+      "modId": "AlloyNaturesArchon1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runebinders_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy12",
+      "name": "The Runebinder's Alloy",
+      "itemClass": "Wand",
+      "modId": "AlloyElementalSkillLimit1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runebinders_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy12",
+      "name": "The Runebinder's Alloy",
+      "itemClass": "Sceptre",
+      "modId": "AlloyPuppeteerStacks1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runebinders_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy12",
+      "name": "The Runebinder's Alloy",
+      "itemClass": "Crossbow",
+      "modId": "AlloyBallistaLimit1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runebinders_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy12",
+      "name": "The Runebinder's Alloy",
+      "itemClass": "Bow",
+      "modId": "AlloyMarkEffect",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runebinders_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy13",
+      "name": "The Runefather's Alloy",
+      "itemClass": "One Hand Mace",
+      "modId": "AlloyRetainGlory1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runefathers_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy13",
+      "name": "The Runefather's Alloy",
+      "itemClass": "Two Hand Mace",
+      "modId": "AlloyRetainGlory1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runefathers_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy13",
+      "name": "The Runefather's Alloy",
+      "itemClass": "Warstaff",
+      "modId": "AlloyBellLimit1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runefathers_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy13",
+      "name": "The Runefather's Alloy",
+      "itemClass": "Spear",
+      "modId": "AlloyMeleeStrikeRange1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runefathers_Alloy"
+    },
+    {
+      "id": "Metadata/Items/Currency/CurrencyVerisiumAlloy13",
+      "name": "The Runefather's Alloy",
+      "itemClass": "Talisman",
+      "modId": "AlloyLightningDamageIgnites1",
+      "side": "suffix",
+      "level": 65,
+      "source": "https://poe2db.tw/us/The_Runefathers_Alloy"
+    }
+  ],
+  "excluded": [
+    {
+      "id": "AlloyLocalWardIncreasePercent2",
+      "reason": "No matching 1.0 target row with this stat and range."
+    },
+    {
+      "id": "AlloyFlaskChargesPerSecond1",
+      "reason": "No matching 1.0 target row with this stat and range."
+    },
+    {
+      "id": "AlloyAccuracyAttackSpeedHybrid1",
+      "reason": "No matching 1.0 target row with this stat and range."
+    },
+    {
+      "id": "AlloyManaNearbyAllyAttackSpeedHybrid1",
+      "reason": "No matching 1.0 target row with this stat and range."
+    },
+    {
+      "id": "AlloySpiritPresenceAreaOfEffectHybrid1",
+      "reason": "No matching 1.0 target row with this stat and range."
+    }
+  ],
+  "fluxes": [
+    {
+      "currencyId": "Metadata/Items/Currency/CurrencyArcaneFluxFire",
+      "currency": "Blazing Flux",
+      "description": "Transforms a random [Cold] or [Lightning] Resistance modifier on an item to\nan equivalent [Fire] Resistance modifier"
+    },
+    {
+      "currencyId": "Metadata/Items/Currency/CurrencyArcaneFluxCold",
+      "currency": "Chilling Flux",
+      "description": "Transforms a random [Fire] or [Lightning] Resistance modifier on an item to\nan equivalent [Cold] Resistance modifier"
+    },
+    {
+      "currencyId": "Metadata/Items/Currency/CurrencyArcaneFluxLightning",
+      "currency": "Crackling Flux",
+      "description": "Transforms a random [Fire] or [Cold] Resistance modifier on an item to\nan equivalent [Lightning] Resistance modifier"
+    },
+    {
+      "currencyId": "Metadata/Items/Currency/CurrencyArcaneFluxChaos",
+      "currency": "Void Flux",
+      "description": "Transforms a random [Fire], [Cold] or [Lightning] Resistance modifier on an item to\nan equivalent [Chaos] resistance modifier"
+    }
+  ],
+  "grantedSkills": 58
+}
