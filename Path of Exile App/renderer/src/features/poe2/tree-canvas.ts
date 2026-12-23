@@ -177,8 +177,16 @@ export function drawPoe2Tree(
       }
       continue;
     }
-    if (icon && !node.isJewelSocket) draw(icon, size * .68);
-    else if (frame && !node.isJewelSocket) {
+    if (icon && !node.isJewelSocket) {
+      // Skill sprites have opaque square corners. Clip only the icon so ornate
+      // frame details and the selection ring can extend beyond the circle.
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, size * .34, 0, Math.PI * 2);
+      ctx.clip();
+      draw(icon, size * .68);
+      ctx.restore();
+    } else if (frame && !node.isJewelSocket) {
       ctx.beginPath(); ctx.arc(x, y, size * .34, 0, Math.PI * 2);
       ctx.fillStyle = allocated.has(node.id) ? accent : rare; ctx.fill();
     }
