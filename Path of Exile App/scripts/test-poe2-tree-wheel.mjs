@@ -38,6 +38,8 @@ try {
   await expectFrame('mercenary', 0, 0);
   await choose(/^Ascendancy/, 'Witchhunter');
   await expectFrame('mercenary', 0, 1500);
+  assert.equal(await page.locator('.poe2-tree-intelligence').count(), 0);
+  await page.locator('.poe2-tree-page').screenshot({ path: '.validation/tree-without-suggestions.png' });
   await page.getByRole('button', { name: 'Focus ascendancy' }).click();
   await canvas.screenshot({ path: '.validation/witchhunter-branch.png' });
   const bounds = await canvas.boundingBox();

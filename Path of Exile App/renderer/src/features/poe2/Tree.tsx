@@ -22,6 +22,9 @@ import { comparisonGate, evaluateBuild } from './evaluation';
 import { useLab } from './intelligence/lab';
 import { ProposalPreview } from './ProposalPreview';
 
+// Keep the retired panel available only to its dedicated historical QA builds.
+const showTreeIntelligence = import.meta.env.MODE === 'tree-intelligence-qa';
+
 const blankSnapshot = (className: string, ascendancy: string, level: number): TreeSnapshot => ({
   className, ascendancy, allocatedNodeIds: [], nodeWeaponSets: {}, attributeSelections: {},
   variantSelections: {}, masterySelections: {}, passivePointBudget: Math.max(0, level - 1),
@@ -105,7 +108,7 @@ export default function Tree({ build, patch, active }: Props) {
   const [optimizerTarget,setOptimizerTarget]=useState('');
   const [compareId,setCompareId]=useState('working');
   const lab=useLab();
-  const calculation=useCalculationData(active && (objective !== 'cost' || !!optimizerTarget));
+  const calculation=useCalculationData(showTreeIntelligence && active && (objective !== 'cost' || !!optimizerTarget));
 
   useEffect(() => {
     let live = true;
@@ -237,7 +240,7 @@ export default function Tree({ build, patch, active }: Props) {
     previewPassiveCost && `${previewPassiveCost} passive`,
     previewAscendancyCost && `${previewAscendancyCost} ascendancy`,
   ].filter(Boolean).join(' + ');
-  const recommendations=useMemo(()=>data&&cls?recommendTreePaths(data,snapshot,optimizerBudget):undefined,[data,cls,snapshot,optimizerBudget]);
+  const recommendations=useMemo(()=>showTreeIntelligence && data&&cls?recommendTreePaths(data,snapshot,optimizerBudget):undefined,[data,cls,snapshot,optimizerBudget]);
   const recommended=recommendations?.errors.length?undefined:recommendations?.paths.find(row=>row.targetId===optimizerTarget);
   const recommendationPath=useMemo(()=>recommended?.path??[],[recommended]);
   const proposedTree=useCallback((recommendationPath:string[])=>{
@@ -249,6 +252,7 @@ export default function Tree({ build, patch, active }: Props) {
   },[snapshot,cls,asc,level,nodes,build,allocationMode,state]);
   const recommendationBuild=useMemo(()=>recommended?proposedTree(recommendationPath):undefined,[proposedTree,recommended,recommendationPath])
   useEffect(()=>{
+    if (!showTreeIntelligence) return;
     score({})
     const local=calculation.data
     if(!active||!local||objective==='cost'||!recommendations?.paths.length||recommendations.errors.length)return
@@ -303,9 +307,12 @@ export default function Tree({ build, patch, active }: Props) {
       }
     } catch {return undefined;}
   },[recommendationBuild,calculation.data,build,lab.encounter]);
-  const compareBuild=lab.entries.find(row=>row.id===compareId)?.build??lab.build;
-  const variantSnapshot=validSnapshot(compareBuild.tree,String(compareBuild.className??'Warrior'),String(compareBuild.ascendancy??''),Number(compareBuild.level??1));
-  const treeDiff=compareTreeSnapshots(snapshot,variantSnapshot);
+  const treeDiff = useMemo(() => {
+    if (!showTreeIntelligence) return undefined;
+    const other = lab.entries.find(row => row.id === compareId)?.build ?? lab.build;
+    return compareTreeSnapshots(snapshot, validSnapshot(other.tree, String(other.className ?? 'Warrior'),
+      String(other.ascendancy ?? ''), Number(other.level ?? 1)));
+  }, [snapshot, lab.entries, lab.build, compareId]);
   const viewFor = (id?: string) => id && id !== ascId ? id : 'passive';
   const revealRecommendation=(id:string)=>{searchReveal.current='';setOptimizerTarget(id);setCurrentId(id);setTreeView(viewFor(nodes.get(id)?.ascendancyId));};
 
@@ -511,7 +518,7 @@ export default function Tree({ build, patch, active }: Props) {
         {matches.length > 20 && <div className="poe2-tree-results-pages"><Button variant="outline" disabled={resultPage === 0} onClick={event => { focusPagedResult.current = event.detail === 0; setResultPage(page => page - 1); }}>Previous results</Button><span>Page {resultPage + 1} of {Math.ceil(matches.length / 20)}</span><Button variant="outline" disabled={(resultPage + 1) * 20 >= matches.length} onClick={event => { focusPagedResult.current = event.detail === 0; setResultPage(page => page + 1); }}>Next results</Button></div>}
       </>}
     </section>}
-    <section className="poe2-tree-intelligence" aria-label="Tree intelligence">
+    {showTreeIntelligence && treeDiff && <section className="poe2-tree-intelligence" aria-label="Tree intelligence">
       <div className="poe2-tree-intelligence-heading"><div><h2>Legal path suggestions</h2><p>Bounded connected paths from this allocation. Partial model. Sort by cost or modeled gain per point. Missing metrics and keystones stay unranked.</p></div>
         <label>Objective<Select aria-label="Path objective" value={objective} onChange={e=>{score({});chooseObjective(e.target.value);}}><option value="cost">Fewest points</option><option value="life">Life</option><option value="cold">Cold resistance (pp)</option><option value="hit">Average hit</option></Select></label>
         <label>New points <Select aria-label="Optimizer point budget" value={String(optimizerBudget)} onChange={e=>{setOptimizerBudget(Number(e.target.value));setOptimizerTarget('');}}>{Array.from({length:10},(_,i)=><option key={i+1} value={i+1}>{i+1}</option>)}</Select></label>
@@ -523,7 +530,7 @@ export default function Tree({ build, patch, active }: Props) {
         {recommended&&<div className="poe2-tree-evaluation" aria-live="polite"><strong>Candidate: {nodes.get(recommended.targetId)?.name??recommended.targetId}</strong><p>{recommendationMetric?`Modeled average hit ${recommendationMetric.before.offence?.averageHit??'—'} → ${recommendationMetric.after.offence?.averageHit??'—'}; life ${recommendationMetric.before.resources.life.value??'—'} → ${recommendationMetric.after.resources.life.value??'—'}. Partial evaluator; unchanged scenario.`:calculation.error?`Calculation data unavailable: ${calculation.error}`:!calculation.data?'Loading path comparison data.':'No comparable modeled metrics available for this build and selected skill.'}</p>{recommendationMetric&&<p>{recommendationMetric.after.diagnostics.length} evaluator diagnostics remain. Check requirements and conditions.</p>}{recommendationBuild&&<ProposalPreview build={lab.build} changes={{tree:recommendationBuild.tree}} label={`Tree path · ${nodes.get(recommended.targetId)?.name??recommended.targetId}`}/>}</div>}
       </>}
       <details className="poe2-tree-diff"><summary>Compare this tree with a build snapshot</summary><label>Compare with <Select aria-label="Build snapshot to compare" value={compareId} onChange={e=>setCompareId(e.target.value)}>{lab.entries.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>{treeDiff.compatible?<p>Added: {treeDiff.added.join(', ')||'none'} · Removed: {treeDiff.removed.join(', ')||'none'} · Retained: {treeDiff.retained.length}</p>:<p>{treeDiff.limitation}</p>}</details>
-    </section>
+    </section>}
     <section className="poe2-tree-actions" aria-label="Tree actions"><Button variant="outline" onClick={() => { searchReveal.current = ''; if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); setRevision(n => n + 1); } }}>Fit tree</Button>
       {ascId && treeView === 'passive' && <Button variant="outline" onClick={() => {
         const c = canvas.current;
