@@ -1,0 +1,1 @@
+import{v as i}from"./index-BORwWVyq.js";let o;function s(e,n){o={choice:{...e},...n!==void 0?{text:n}:{}},i("notes")}function d(){const e=o;return o=void 0,e}typeof window<"u"&&window.addEventListener("hashchange",()=>{location.hash!=="#notes"&&(o=void 0)});export{s,d as t};

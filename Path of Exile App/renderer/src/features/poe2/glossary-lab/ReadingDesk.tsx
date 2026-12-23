@@ -46,7 +46,7 @@ export function ReadingDesk({records,current,pins,onRead,onPin,onBrowse}:{record
     const query=termQuery.trim().toLocaleLowerCase();
     const candidates = records.filter(record => {
       if (!isTerm(record)) return false;
-      if (!query) return !/DNT-UNUSED/i.test(record.name) && !!record.definition;
+      if (!query) return !/\bDNT\b/i.test(record.name) && !!record.definition;
       return [displayName(record), record.id, ...record.aliases].some(term =>
         term.toLocaleLowerCase().includes(query));
     });
