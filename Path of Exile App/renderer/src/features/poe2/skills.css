@@ -116,7 +116,7 @@
   .socket-panel { grid-row: 2; max-height: none; }
   .poe2-skill-results { max-height: 120px; }
   .socket-results { max-height: 32vh; }
-  .poe2-skill-filters { grid-template-columns: minmax(0,1fr) 115px !important; }
+  .poe2-skill-filters { grid-template-columns: minmax(0,1fr) 144px !important; }
   .poe2-skill-filters label { min-width: 0; }
 }
 @media (max-width: 480px) {

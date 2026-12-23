@@ -17,7 +17,7 @@ import { weaponSetsFor } from './weaponSets';
 import './skills.css';
 import { ProposalPreview } from './ProposalPreview';
 
-type KindFilter = 'all' | 'active' | 'spirit' | 'support';
+type KindFilter = 'main' | 'all' | 'active' | 'spirit' | 'support';
 
 function GemIcon({ gem }: { gem: SkillGem }) {
   return <Artwork name={gem.name} src={gem.icon} kind={gem.kind === 'support' ? 'support' : 'skill'} />;
@@ -88,7 +88,7 @@ export default function Skills({ build, patch, active }: Props) {
   const [loadError, setLoadError] = useState('');
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<KindFilter>('all');
+  const [kind, setKind] = useState<KindFilter>('main');
   const [visibleLimit, setVisibleLimit] = useState(180);
   const [selectedId, setSelectedId] = useState('');
   useEffect(() => {
@@ -137,7 +137,7 @@ export default function Skills({ build, patch, active }: Props) {
   const matching = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     return gems.filter(gem => {
-      if (kind !== 'all' && gem.gemType !== kind) return false;
+      if (kind === 'main' ? gem.gemType === 'support' : kind !== 'all' && gem.gemType !== kind) return false;
       if (!term) return true;
       return `${gem.name} ${gem.id} ${gem.tags.join(' ')} ${gem.tagLabels.join(' ')} ${gem.skillDefinitions.map(def => `${def.displayName} ${def.description}`).join(' ')}`.toLocaleLowerCase().includes(term);
     });
@@ -265,7 +265,11 @@ export default function Skills({ build, patch, active }: Props) {
         <div className="poe2-skill-filters">
           <label>Search gems<Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name, ID, tag, or skill text" /></label>
           <label>Gem type<Select aria-label="Gem type" value={kind} onChange={event => setKind(event.target.value as KindFilter)}>
-            <option value="all">All types</option><option value="active">Active</option><option value="spirit">Spirit</option><option value="support">Support</option>
+            <option value="main">Active + Spirit</option>
+            <option value="active">Active</option>
+            <option value="spirit">Spirit</option>
+            <option value="support">Support</option>
+            <option value="all">All types</option>
           </Select></label>
         </div>
         <div className="poe2-skill-results" role="list" aria-label={`${matching.length} gems`}>

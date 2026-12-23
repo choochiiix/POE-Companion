@@ -47,6 +47,12 @@ try {
     await search.waitFor();
     for (const [name, count] of [['Trinity', 5], ['Abiding Hex', 0]]) {
       await page.getByLabel('Search gems').fill(name);
+      if (name === 'Abiding Hex') {
+        await page.getByText('No gems match this search.', { exact: true }).waitFor();
+        await page.getByLabel('Gem type', { exact: true }).click();
+        await page.getByRole('listbox', { name: 'Gem type options' })
+          .getByRole('option', { name: 'Support', exact: true }).click();
+      }
       await page.locator('.poe2-skill-result').getByText(name, { exact: true }).first().click();
       assert.equal(await slots.count(), count);
     }

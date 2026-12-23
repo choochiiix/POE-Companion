@@ -250,6 +250,9 @@ try {
       }
       routeDurations[`${id}-${width}`] = Math.round(performance.now() - start);
       if (id === 'skills') {
+        await view.getByLabel('Gem type', { exact: true }).click();
+        await page.getByRole('listbox', { name: 'Gem type options' })
+          .getByRole('option', { name: 'All types', exact: true }).click();
         const rows = view.locator('.poe2-skill-result');
         const missing = rows.filter({ has: page.locator('[data-missing="true"]') }).first();
         await missing.click();
