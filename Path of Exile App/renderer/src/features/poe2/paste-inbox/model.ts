@@ -98,3 +98,51 @@ export const clipboardInbox = {
     });
   },
 };
+
+export type ReviewGroup = 'accepted' | 'review' | 'saved';
+export function reviewGroup(row: ReviewedEntry): ReviewGroup {
+  return row.saved ? 'saved' : row.parsed && !row.parsed.unknown.length ? 'accepted' : 'review';
+}
+
+export function sourceLineFeedback(row: ReviewedEntry) {
+  const lines = row.raw.split(/\r?\n/);
+  if (!row.parsed) return lines.flatMap((text, index) => text.trim() ? [{
+    number: index + 1, text: text.trim(), status: 'unreviewed', reason: 'Item header or equipment source rejected; line interpretation withheld.',
+  }] : []);
+  const accepted = row.parsed.instance.modifiers.map(line => line.source ?? line.text);
+  const unresolved = [...row.parsed.unknown];
+  let header = true;
+  return lines.flatMap((raw, index) => {
+    const text = raw.trim();
+    if (!text) return [];
+    const take = (values: string[]) => {
+      const found = values.indexOf(text);
+      if (found < 0) return false;
+      values.splice(found, 1);
+      return true;
+    };
+    let status: 'identity' | 'field' | 'accepted' | 'unresolved' | 'separator';
+    let reason: string;
+    if (/^-{5,}$/.test(text)) { header = false; status = 'separator'; reason = 'Item section delimiter.'; }
+    else if (header) { status = 'identity'; reason = 'Recognized equipment header and pinned base identity.'; }
+    else if (take(accepted)) { status = 'accepted'; reason = 'Simple global modifier accepted by the clipboard parser.'; }
+    else if (take(unresolved)) {
+      status = 'unresolved';
+      reason = /damage|speed|armour|evasion|energy shield|critical/i.test(text) ?
+        'This parser excludes damage, speed, defence and critical wording; retained as source text.' :
+        'No supported clipboard interpretation; retained as source text.';
+    } else { status = 'field'; reason = 'Source item level or requirement field recognized.'; }
+    return [{ number: index + 1, text, status, reason }];
+  });
+}
+
+export function rejectionFeedback(rows: ReviewedEntry[]) {
+  return rows.map((row, index) => {
+    const name = row.parsed?.instance.name ?? 'Unsupported item ' + (index + 1);
+    const source = row.parsed ? 'Pinned record: ' + row.parsed.record.id + '\nSlots: ' + row.parsed.slots.join(', ') :
+      'Parser result: ' + (row.error ?? 'Unreviewed source.');
+    const lines = sourceLineFeedback(row).filter(line => line.status === 'unresolved' || line.status === 'unreviewed');
+    return [name, source, ...lines.map(line => 'Line ' + line.number + ': ' + line.text + '\n  ' + line.reason),
+      ...(lines.length ? [] : ['No unresolved source lines reported.'])].join('\n');
+  }).join('\n\n');
+}

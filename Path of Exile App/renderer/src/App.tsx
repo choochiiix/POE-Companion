@@ -1,9 +1,12 @@
-import { Component, type ErrorInfo, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
+import { Component, Fragment, type CSSProperties, type ErrorInfo, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
+import { Crest, RailShortcut } from './features/poe2/studio/Rail';
+import { Layouts } from './features/poe2/studio/Layouts.tsx';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
-import { LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter } from '@/components/ui/icons';
+import { LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter, NotebookPen, Swords } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
+import { QuickCapture } from './features/poe2/notes/QuickCapture';
 import './styles/workbench.css';
 import { ItemWorkspace } from './features/poe2/ItemWorkspace';
 import { Discovery } from './features/poe2/Discovery';
@@ -12,25 +15,28 @@ import { ActiveBuild, Poe2Workspace } from './features/poe2/Workspace';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { BrandIcon, CompendiumIcon, SkillTreeIcon, CraftingIcon, ItemLibraryIcon, SettingsIcon, SkillsIcon, TheorycraftingIcon, CharacterIcon, MarketIcon, SidebarCollapseIcon, SidebarExpandIcon } from '@/components/ui/icons';
+import { CompendiumIcon, SkillTreeIcon, CraftingIcon, ItemLibraryIcon, SettingsIcon, SkillsIcon, TheorycraftingIcon, CharacterIcon, MarketIcon, SidebarCollapseIcon, SidebarExpandIcon } from '@/components/ui/icons';
 import { getAppearanceStatus, subscribeAppearance } from '@/adapters/appearance';
 import SettingsPage from '@/features/settings/SettingsPage';
 
 export const routes = [
   ['studio', 'Build Studio', LayoutDashboard],
+  ['play', 'Play Mode', Swords],
   ['character', 'Character', CharacterIcon],
-  ['crafting', 'Crafting', CraftingIcon],
-  ['tree', 'Skill tree', SkillTreeIcon],
   ['skills', 'Skills', SkillsIcon],
+  ['tree', 'Skill tree', SkillTreeIcon],
   ['theorycrafting', 'Theorycrafting', TheorycraftingIcon],
   ['canvas', 'Canvas', Workflow],
+  ['notes', 'Notes', NotebookPen],
+  ['compendium', 'Compendium', CompendiumIcon],
+  ['crafting', 'Crafting', CraftingIcon],
   ['items', 'Item library', ItemLibraryIcon],
   ['filters', 'Loot filters', ListFilter],
-  ['compendium', 'Compendium', CompendiumIcon],
   ['market', 'Market', MarketIcon],
   ['settings', 'Settings', SettingsIcon],
 ] as const;
 export type Route = typeof routes[number][0];
+const headings: Partial<Record<Route,string>> = { studio: 'Build', theorycrafting: 'Research', crafting: 'Equipment' };
 
 const readRoute = (): Route => {
   const requested = location.hash.slice(1) || new URLSearchParams(location.search).get('screen');
@@ -64,6 +70,8 @@ export function App() {
   );
   const [settingsOpen, setSettingsOpen] = useState(() => readRoute() === 'settings');
   const [pinned, pin] = useState<Exclude<Route, 'settings'> | null>(null);
+  const [ratio, setRatio] = useState(50);
+  const adjust = (value: number) => setRatio(Math.max(30, Math.min(70, Math.round(value))));
   const [wide, setWide] = useState(() => matchMedia('(min-width: 1060px)').matches);
   const split = wide && pinned && pinned !== route ? pinned : null;
   useEffect(() => {
@@ -107,11 +115,11 @@ export function App() {
 
   return (
     <LabProvider><BuildHistory><ItemWorkspace enabled><div className="app-shell" data-game="poe2" data-route={route} data-split={Boolean(split)}
-      data-sidebar-collapsed={sidebarCollapsed}>
+      data-sidebar-collapsed={sidebarCollapsed} style={{ '--left-size': ratio + '%' } as CSSProperties}>
       <a className="skip-link" href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById('workspace-content')?.focus(); }}>Skip to content</a>
       <aside className="app-sidebar">
         <header>
-          <strong className="app-brand"><BrandIcon size={23} strokeWidth={3} aria-hidden />Exile Companion</strong>
+          <strong className="app-brand"><Crest/><span>Exile <b>Companion</b></span></strong>
         </header>
         <Button variant="ghost" className="sidebar-toggle"
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -126,8 +134,10 @@ export function App() {
           </span>
         </Button>
         <nav aria-label="App sections">
-          {routes.map(([id, label, Icon]) => (
-            <Button key={id} variant="ghost" className="nav-item" title={label} data-section={id}
+          {routes.map(([id, label, Icon]) => <Fragment key={id}>
+            {headings[id] && <span className="nav-group-label" aria-hidden>{headings[id]}</span>}
+            {id === 'settings' && <RailShortcut/>}
+            <Button variant="ghost" className="nav-item" title={wide && id !== 'settings' ? label + ' · Shift-click to pin' : label} data-section={id}
               aria-label={label} aria-current={route === id ? 'page' : undefined} data-pinned={split === id}
               onClick={event => {
                 if (id === 'settings') setSettingsOpen(true);
@@ -137,17 +147,21 @@ export function App() {
                   location.hash = id;
                 }
               }}>
-              <span aria-hidden="true"><Icon size={16} strokeWidth={1.8}/></span>
+              <span aria-hidden="true"><Icon size={17} strokeWidth={1.75}/></span>
               <span className="nav-label">{label}</span>
             </Button>
-          ))}
+          </Fragment>)}
         </nav>
 
       </aside>
       <div className="workspace">
         <header className="utility-bar">
           <Discovery />
+          <QuickCapture />
           <HistoryControls />
+          {wide && <Layouts left={route} right={split} ratio={ratio} onApply={(left, right, share) => {
+            setRoute(left); pin(right); adjust(share); location.hash = left;
+          }}/>}
           {wide && <Button variant="ghost" size="sm" className="split-toggle" aria-label="Split view"
             aria-pressed={Boolean(split)} title="Split view · Shift-click a section to pin it"
             onClick={() => pin(split ? null : route === 'tree' ? 'character' : 'tree')}>
@@ -169,6 +183,22 @@ export function App() {
           {appearanceWarning && <p className="save-warning" role="status">{appearanceWarning}</p>}
           {saveWarning && <p className="save-warning" role="status">{saveWarning}</p>}
           <Poe2Workspace route={route} split={split} Boundary={FeatureBoundary}/>
+          {split && <div className="pane-resizer" role="separator" tabIndex={0} aria-label="Resize split view"
+            aria-orientation="vertical" aria-valuemin={30} aria-valuemax={70} aria-valuenow={ratio}
+            title="Drag to resize · Double-click to reset" onDoubleClick={() => adjust(50)}
+            onPointerDown={e => { if (e.button === 0) e.currentTarget.setPointerCapture(e.pointerId); }}
+            onPointerMove={e => {
+              if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+              const rect = e.currentTarget.parentElement!.getBoundingClientRect();
+              adjust((e.clientX - rect.left) * 100 / rect.width);
+            }}
+            onKeyDown={e => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                adjust(ratio + (e.key === 'ArrowLeft' ? -2 : 2)); e.preventDefault();
+              } else if (e.key === 'Home' || e.key === 'End') {
+                adjust(e.key === 'Home' ? 30 : 70); e.preventDefault();
+              } else if (e.key === 'Enter') adjust(50);
+            }}/>}
         </main>
       </div>
       <Dialog open={settingsOpen} onOpenChange={open => {

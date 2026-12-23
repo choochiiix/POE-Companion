@@ -281,7 +281,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           <nav aria-label="Skill research">
             {(['Trial','Map','Supports','Sources'] as const).map(section => <Button key={section} variant="ghost"
               aria-pressed={view === section} onClick={() => setView(section)}>
-              {{ Trial: 'Experiment', Map: 'Interaction map', Supports: 'Recommended', Sources: 'All matches' }[section]}
+              {{ Trial: 'Experiment', Map: 'Interaction map', Supports: 'Source picks', Sources: 'All matches' }[section]}
             </Button>)}
           </nav>
         </section>
@@ -300,7 +300,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           }}
           onSkill={useSkillInBuild} onItem={inspectItem} onNode={inspectNode} />}
         {view === 'Supports' && <section className="poe2-theory-section" aria-labelledby="poe2-theory-supports">
-          <div className="poe2-theory-section-heading"><h2 id="poe2-theory-supports">Recommended supports</h2></div>
+          <div className="poe2-theory-section-heading"><h2 id="poe2-theory-supports">Supports listed by the skill source</h2></div>
           {sourceRecommendedSupports.length ? <div className="poe2-theory-supports">{sourceRecommendedSupports.map(({support, result}) => {
             const alreadySelected = selectedSupportIds.has(support.id);
             const groupCheck = linkedChecks?.find(row => row.support.id === support.id);

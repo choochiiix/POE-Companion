@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import {
   Archive, ArrowRight, BookMarked, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
   ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
-  LayoutDashboard, ListFilter, Star, CircleDot, Workflow,
+  LayoutDashboard, ListFilter, Star, CircleDot, Workflow, Dices, Target, Columns2, Gauge, Milestone, GitFork, ScanSearch, Shield, FlaskConical, GitCompareArrows, NotebookPen, ListChecks,
 } from '@/components/ui/icons';
 import { EquipmentCard } from '../EquipmentCard';
 import { Artwork } from '../Artwork';
@@ -14,16 +14,22 @@ import { useLab } from '../intelligence/lab';
 import { downloadText } from '../ForeignTransfer';
 import { openItem, destinations, openTool, type Tool } from '../tools';
 import './palette.css';
+import { ActiveBuildPreview, ToolPreview } from './ToolPreview';
 import { sendToCanvas } from '../canvas/send';
 import type { Kind } from '../canvas/types';
+import { sendToNotes } from '../notes/send';
+import type { NoteKind } from '../notes/types';
 
 const cardKind = (hit: Hit): Kind | undefined => {
   if (hit.kind === 'Gem') return hit.gemKind;
   return ({ Build: 'build', Unique: 'unique', Base: 'base', Passive: 'passive', Mechanic: 'mechanic' } as Record<string, Kind>)[hit.kind];
 };
+const referenceKind = (hit: Hit): NoteKind | undefined => cardKind(hit) ??
+  (hit.kind === 'Currency' ? 'currency' : hit.kind === 'Glossary' ? 'term' : undefined);
 
 const key = 'poe-companion.poe2.bookmarks.v1';
 let memory: Mark[] | undefined;
+let recentTools: Tool[] = [];
 type CommandHit = Hit & { tool?: Tool };
 type Filter = 'All' | 'Tools' | 'Builds' | 'Bookmarks' | CatalogCategory;
 const filters: Filter[] = ['All', 'Tools', 'Builds', ...categories, 'Bookmarks'];
@@ -34,6 +40,7 @@ function load() {
 }
 
 function toolGroup(route: string) {
+  if (route === 'canvas') return 'Ideas and canvas';
   if (route === 'studio' || route === 'character') return 'Character and builds';
   if (route === 'tree' || route === 'skills' || route === 'theorycrafting') return 'Skills and progression';
   if (route === 'crafting' || route === 'items' || route === 'filters') return 'Crafting and items';
@@ -60,7 +67,16 @@ function toolIcon(route?: string) {
 }
 
 function resultIcon(hit: CommandHit) {
-  if (hit.tool || hit.kind === 'Workspace') return toolIcon(hit.route);
+  if (hit.tool) {
+    const icons: Partial<Record<Tool, typeof Compass>> = {
+      draft: Dices, target: Target, targetTree: Target, compare: Columns2, projection: Gauge,
+      roadmap: Milestone, remix: GitFork, scout: ScanSearch, stress: Shield, trial: FlaskConical,
+      interactions: Workflow, marketCompare: GitCompareArrows, recipes: NotebookPen, simulate: Dices,
+      links: ListChecks, stats: Gauge,
+    };
+    return icons[hit.tool] ?? toolIcon(hit.route);
+  }
+  if (hit.kind === 'Workspace') return toolIcon(hit.route);
   if (hit.kind === 'Build') return Archive;
   if (hit.kind === 'Passive') return SkillTreeIcon;
   if (hit.kind === 'Modifier') return CircleDot;
@@ -110,6 +126,7 @@ export default function Palette({ close }: { close: () => void }) {
   const source = useRef(initialRaw);
   const searchInput = useRef<HTMLInputElement>(null);
   const [query, edit] = useState('');
+  const [startRoute] = useState(() => location.hash.slice(1));
   const deferredQuery = useDeferredValue(query);
   const [filter, setFilter] = useState<Filter>('All');
   const [selectedKey, setSelectedKey] = useState('');
@@ -171,7 +188,18 @@ export default function Palette({ close }: { close: () => void }) {
     const result: Array<{ name: string; hits: CommandHit[] }> = [];
     if (filter === 'All' || filter === 'Tools') {
       const matchingTools = query.trim() ? search(tools, query, 100, 100) : tools;
-      result.push(...groupHits(matchingTools, hit => toolGroup(hit.route ?? '')));
+      if (!query.trim()) {
+        const recent = recentTools.flatMap(id => {
+          const match = matchingTools.find(hit => hit.tool === id);
+          return match ? [match] : [];
+        });
+        if (recent.length) result.push({ name: 'Recently opened', hits: recent });
+        const recentKeys = new Set(recent.map(hit => hit.key));
+        const contextual = matchingTools.filter(hit => hit.route === startRoute && !recentKeys.has(hit.key));
+        if (contextual.length) result.push({ name: 'Current workspace', hits: contextual });
+        const shown = new Set([...recent, ...contextual].map(hit => hit.key));
+        result.push(...groupHits(matchingTools.filter(hit => !shown.has(hit.key)), hit => toolGroup(hit.route ?? '')));
+      } else result.push(...groupHits(matchingTools, hit => toolGroup(hit.route ?? '')));
     }
     if (filter === 'All' || filter === 'Builds') {
       const matchingBuilds = query.trim() ? search(builds, query, 30, 30) : builds;
@@ -183,10 +211,12 @@ export default function Palette({ close }: { close: () => void }) {
       result.push(...groupHits(matches, hit => hit.kind === 'Base' ? 'Item bases' : hit.kind === 'Unique' ? 'Unique items' : hit.kind + ' records'));
     }
     return result;
-  }, [filter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, legacyMarket]);
+  }, [filter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, legacyMarket, startRoute]);
   const hits = useMemo(() => groups.flatMap(group => group.hits), [groups]);
   const current = hits.find(hit => hit.key === selectedKey) ?? hits[0];
   const mark = saved.find(value => value.key === current?.key);
+  const activeBuildName = lab.entries.find(build => build.id === lab.id)?.name ?? 'Active character';
+  const previewBuild = current?.kind === 'Build' ? lab.entries.find(build => build.id === current.id) : undefined;
   const loading = demand.some(category => !loaded[category] && !failures[category]);
   const visibleFailures = demand.filter(category => failures[category]);
   const currentIndex = current ? hits.indexOf(current) : -1;
@@ -240,12 +270,18 @@ export default function Palette({ close }: { close: () => void }) {
     return undefined;
   }
 
+  function openCommand(tool: Tool) {
+    recentTools = [tool, ...recentTools.filter(value => value !== tool)].slice(0, 6);
+    close();
+    openTool(tool);
+  }
+
   function open(hit: CommandHit) {
-    if (hit.tool) { close(); openTool(hit.tool); }
+    if (hit.tool) openCommand(hit.tool);
     else if (hit.kind === 'Build') { lab.select(hit.id); location.hash = 'character'; close(); }
     else if (hit.route) { close(); reveal(hit); }
-    else if (hit.kind === 'Glossary' || hit.kind === 'Mechanic') { close(); openTool('compendium'); }
-    else if (hit.kind === 'Augment') { close(); openTool('craft'); }
+    else if (hit.kind === 'Glossary' || hit.kind === 'Mechanic') openCommand('compendium');
+    else if (hit.kind === 'Augment') openCommand('craft');
   }
 
   function navigateKeys(event: KeyboardEvent<HTMLInputElement>) {
@@ -294,12 +330,12 @@ export default function Palette({ close }: { close: () => void }) {
       <section className="discovery-results-pane">
         <header><span>{filter === 'All' && !query.trim() ? 'Jump to workspace' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + ' results'}</small></header>
         <div role="listbox" id="discovery-command-results" aria-label="Command results" className="discovery-results">
-          {groups.map(group => <div role="group" aria-label={group.name} key={group.name} className="discovery-result-group">
+          {groups.map(group => <div role="group" aria-label={group.name} key={group.name} className="discovery-result-group" data-context={group.name === 'Current workspace' || group.name === 'Recently opened'}>
             <h3>{group.name}</h3>
             {group.hits.map(hit => {
               const index = hits.indexOf(hit);
               return <button type="button" role="option" key={hit.key} id={'discovery-hit-' + index} className="discovery-hit"
-                data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
+                data-tool={Boolean(hit.tool)} data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
                 tabIndex={-1} onMouseDown={event => event.preventDefault()} onClick={() => { setSelectedKey(hit.key); searchInput.current?.focus(); }}
                 onDoubleClick={() => open(hit)}>
                 <HitArtwork hit={hit} />
@@ -320,9 +356,13 @@ export default function Palette({ close }: { close: () => void }) {
             <div><small>{current.tool ? toolGroup(current.route ?? '') : current.kind}</small><h2>{current.name}</h2></div>
           </header>
           <div className="discovery-preview-body" aria-live="polite">
-            {current.equipment
-              ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
-              : <p className="discovery-info">{current.info || 'Source record does not contain a description.'}</p>}
+            {current.tool ? <>
+              <p className="discovery-info discovery-tool-description">{destinations[current.tool][2]}</p>
+              <ToolPreview tool={current.tool} build={lab.build} buildName={activeBuildName} onTool={openCommand} onReference={open} />
+            </> : previewBuild ? <ActiveBuildPreview build={previewBuild.build} name={previewBuild.name} active={previewBuild.id === lab.id} />
+              : current.equipment
+                ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
+                : <p className="discovery-info">{current.info || 'Source record does not contain a description.'}</p>}
             {!current.tool && <details className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
             {current.kind === 'Modifier' && <details className="discovery-details">
               <summary>{linkedBases.length} linked bases · exact pool ID</summary>
@@ -335,6 +375,9 @@ export default function Palette({ close }: { close: () => void }) {
             {cardKind(current) && <Button variant="outline" onClick={() => {
               close(); sendToCanvas({ kind: cardKind(current)!, sourceId: current.id, title: current.name });
             }}><Workflow size={14}/> Add to Canvas</Button>}
+            {referenceKind(current) && <Button variant="outline" onClick={() => {
+              close(); sendToNotes({ kind: referenceKind(current)!, sourceId: current.id, title: current.name });
+            }}><NotebookPen size={14}/> Add to Notes</Button>}
             {actionLabel(current) && <Button onClick={() => open(current)}>{actionLabel(current)}<ArrowRight size={14} aria-hidden /></Button>}
             <Button variant="outline" onClick={() => toggleBookmark(current)}>{mark ? 'Remove bookmark' : 'Bookmark'}<Star size={14} aria-hidden /></Button>
           </div>

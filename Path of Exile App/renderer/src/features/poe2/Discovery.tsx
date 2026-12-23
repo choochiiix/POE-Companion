@@ -21,7 +21,7 @@ export function Discovery() {
 
   return <>
     <Button className="utility-search" variant="ghost" aria-label="Search PoE2" onClick={() => setOpen(true)}>
-      <SearchIcon size={15} aria-hidden /><span>Search</span><kbd>Ctrl K</kbd>
+      <SearchIcon size={15} aria-hidden /><span>Search builds, tools and gear</span><kbd>Ctrl K</kbd>
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="discovery-dialog">

@@ -1,4 +1,4 @@
-import { Axe, BowArrow, Crosshair, Flame, Hammer, Leaf, Skull, Sword, Wand } from '@/components/ui/icons';
+import { Axe, BowArrow, Crosshair, Flame, Hammer, Leaf, NotebookPen, Skull, Sword, Wand } from '@/components/ui/icons';
 import { SupportSockets } from './SupportSockets';
 import { resolveSelectedSkillGroup, selectedSkillGroups } from './selected-skill-group.ts';
 import { hasHexblastScenario } from './skills-model';
@@ -22,6 +22,7 @@ import { GemProgression } from './link-studio/GemProgression';
 import { ShoppingSheet } from './link-studio/ShoppingSheet';
 import type { LinkDraft } from './link-studio/model';
 import { useTool } from './tools';
+import { sendToNotes } from './notes/send';
 
 const skillClasses = [
   ['Elemental', Flame], ['Occult', Skull], ['Primal', Leaf],
@@ -90,8 +91,10 @@ function LinkedEffects({ group, gems, options }: {
   </section>;
 }
 
-function GemCardView({ selectedGem, level, quality, children }: {
+function GemCardView({ selectedGem, level, quality, tools, controls, children }: {
   children?: React.ReactNode;
+  tools?: React.ReactNode;
+  controls?: React.ReactNode;
   selectedGem: SkillGem; level: number; quality: number;
 }) {
   const uid = useId();
@@ -102,13 +105,14 @@ function GemCardView({ selectedGem, level, quality, children }: {
   const definition = part?.skill ?? selectedGem.skillDefinitions.find(d => d.primary) ?? selectedGem.skillDefinitions[0];
   const selectedSet = part?.set ?? definition?.statSets[0];
   return (
-    <article className="gem-card">
+    <article className="gem-card" data-gem-role={selectedGem.gemType}>
       <div className="poe2-skill-detail-title"><GemIcon gem={selectedGem}/>
         <div><h3>{selectedGem.name}</h3><span>{card.type}</span>
           {card.tags && <span className="gem-tags"> · {card.tags}</span>}
         </div>
-
       </div>
+      {controls}
+      {tools}
       {card.facts.length > 0 && <dl>{card.facts.map(([label, value]) =>
         <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       <p className="gem-flavour">{part?.skill.description || selectedGem.description || selectedGem.skillDefinitions[0]?.description}</p>
@@ -343,9 +347,8 @@ export default function Skills({ build, patch, active }: Props) {
 
   return <div className="poe2-skills">
     <header className="poe2-skills-header">
-      <h1>Skills</h1>
+      <div className="skills-title-block"><h1>Skills</h1>{catalog && <div className="skills-catalog-stats" aria-label="Gem catalog totals"><span data-role="active">{gems.filter(gem => gem.gemType === 'active').length} active</span><span data-role="spirit">{catalog.gemCounts.spirit} spirit</span><span data-role="support">{gems.filter(gem => gem.gemType === 'support').length} support</span></div>}</div>
       {catalog && <ShoppingSheet saved={build.poe2Skills} gems={gems} skillTypes={catalog.skillTypes}/>}
-      {catalog && <span className="poe2-skills-count">{gems.filter(gem => gem.gemType === 'active').length} active · {catalog.gemCounts.spirit} spirit · {gems.filter(gem => gem.gemType === 'support').length} support</span>}
     </header>
     {loadError && <Panel title="Skill data unavailable"><p role="alert">{loadError}</p><Button variant="outline" onClick={() => { setCatalog(undefined); setRetry(value => value + 1); }}>Retry</Button></Panel>}
     {!catalog && !loadError && <p role="status">Loading the offline PoE2 gem catalog…</p>}
@@ -373,9 +376,9 @@ export default function Skills({ build, patch, active }: Props) {
           </button>)}
         </div>
         <div key={JSON.stringify([skillClass, kind, query])} className="poe2-skill-results" role="list" aria-label={`${matching.length} gems`}>
-          {matching.slice(0, visibleLimit).map(gem => <button type="button" role="listitem" className={`poe2-skill-result${selectedGem?.id === gem.id ? ' is-selected' : ''}`} key={gem.id} onClick={() => setSelectedId(gem.id)}>
+          {matching.slice(0, visibleLimit).map(gem => <button type="button" role="listitem" className={`poe2-skill-result${selectedGem?.id === gem.id ? ' is-selected' : ''}`} key={gem.id} data-gem-role={gem.gemType} aria-current={selectedGem?.id === gem.id ? 'true' : undefined} title={gem.name} onClick={() => setSelectedId(gem.id)}>
             {skillClass && gem.craftingLevel && <small className="skill-tier">T{gem.craftingLevel}</small>}
-            <GemIcon gem={gem} /><span><strong>{gem.name}</strong><small>{gem.gemType === 'spirit' ? 'Spirit gem' : gem.gemType === 'support' ? 'Support gem' : 'Active skill'}{!gem.selectable ? ' · granted/internal' : ''}</small></span>
+            <GemIcon gem={gem} /><span className="skill-gallery-info"><strong>{gem.name}</strong><small className="skill-gallery-role">{gem.gemType === 'spirit' ? 'Spirit gem' : gem.gemType === 'support' ? 'Support gem' : 'Active skill'}{!gem.selectable ? ' · granted/internal' : ''}</small></span>
           </button>)}
           {!matching.length && <p>{comingSoon
             ? skillClass + ' skills are coming soon. Choose another class or browse support gems.'
@@ -383,28 +386,30 @@ export default function Skills({ build, patch, active }: Props) {
           {matching.length > visibleLimit && <Button variant="ghost" onClick={() => setVisibleLimit(value => Math.min(matching.length, value + 180))}>Load more gems ({matching.length - visibleLimit} remaining)</Button>}
         </div>
       </section>
-      {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" aria-label={`${selectedGem.name} details`}>
+      {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" data-gem-role={selectedGem.gemType} data-editing={Boolean(editing)} aria-label={`${selectedGem.name} details`}>
         <header className="skill-panel-heading">
           <h2>{selectedGem.kind === 'active' ? 'Main skill' : 'Support gem'}</h2>
-          <span>{editing ? 'Editing' : 'Preview'} · Set {weaponSet}</span>
+          <span className="skills-selection-state">{editing ? 'Editing' : 'Preview'} · Set {weaponSet}</span>
         </header>
-        <div className="skills-experiment-tools">
-        <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
-        {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
-          skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
-          groups={groups} set={weaponSet} level={level} quality={quality} build={build}
-          active={active} onSave={saveGroups} drafts={linkDrafts[draftKey] ?? []}
-          skillTypes={catalog.skillTypes} openRequested={linkOpenTarget === selectedGem.id}
-          onOpenRequestHandled={() => setLinkOpenTarget(undefined)}
-          onDraftsChange={drafts => setLinkDrafts(rows => ({ ...rows, [draftKey]: drafts }))}/>}
-        </div>
-        <GemCardView selectedGem={selectedGem} level={level} quality={quality}>
+        <GemCardView selectedGem={selectedGem} level={level} quality={quality} tools={<div className="skills-experiment-tools">
+          <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
+          {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
+            skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
+            groups={groups} set={weaponSet} level={level} quality={quality} build={build}
+            active={active} onSave={saveGroups} drafts={linkDrafts[draftKey] ?? []}
+            skillTypes={catalog.skillTypes} openRequested={linkOpenTarget === selectedGem.id}
+            onOpenRequestHandled={() => setLinkOpenTarget(undefined)}
+            onDraftsChange={drafts => setLinkDrafts(rows => ({ ...rows, [draftKey]: drafts }))}/>}
+          <Button size="sm" variant="outline" onClick={()=>sendToNotes({kind:selectedGem.kind==='support'?'support':'skill',sourceId:selectedGem.id,title:selectedGem.name},
+            (editing?'Selected group':'Gem preview')+' · Level '+level+' · Quality '+quality+'%')}><NotebookPen size={14}/> Add to Notes</Button>
+        </div>} controls={selectedGem.kind === 'active' && <div className="skills-quick-controls">
+          <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))}/></label>
+          {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))}/></label>}
+          {selectedGem.selectable && !editing && <Button disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem)}>{groups.some(group => group.skillId === selectedGem.id && group.weaponSet === weaponSet) ? 'Select existing group' : 'Add to this set'}</Button>}
+        </div>}>
           {socketGroup && <LinkedEffects group={socketGroup} gems={gems} options={supportOptions}/>}
         </GemCardView>
-        {selectedGem.kind === 'active' && <div className="poe2-skill-controls">
-          <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))} /></label>
-          {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))} /></label>}
-          {editing && hasMinionCountOption(selectedGem) && <label>Active minions
+        {selectedGem.kind === 'active' && <div className="poe2-skill-controls">          {editing && hasMinionCountOption(selectedGem) && <label>Active minions
             <Input type="number" min="0" step="1" aria-label="Active minions"
               value={typeof selectedGroup.activeMinionCount === 'number' ? selectedGroup.activeMinionCount : ''}
               onChange={event => {
@@ -527,7 +532,6 @@ export default function Skills({ build, patch, active }: Props) {
           {editing && <label>Calculated part (PoB index)<Input type="number" min="1" max="100" value={Number(selectedGroup.skillPart ?? 1)} onChange={event => updateSelected({ skillPart: Math.max(1, Math.min(100, Math.trunc(Number(event.target.value)) || 1)) })} /></label>}
         </div>}
         {selectedGem.kind === 'active' && selectedGem.selectable && <div className="poe2-skill-group-tools">
-            {!editing && <Button disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem)}>{groups.some(group => group.skillId === selectedGem.id && group.weaponSet === Number(build.weaponSet ?? 1)) ? 'Select existing group' : 'Add to this set'}</Button>}
             <Button variant="outline" disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem, true)}>Add as new group</Button>
           </div>}
         <details className="poe2-skill-source-details"><summary>Gem details</summary>

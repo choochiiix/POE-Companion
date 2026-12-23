@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, LayoutGrid } from '@/components/ui/icons';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { cardHeight, cardWidth } from './types';
 import type { Diagram, Viewport } from './types';
@@ -10,6 +11,7 @@ interface Props {
   width: number;
   height: number;
   onPan: (x: number, y: number) => void;
+  compact?: boolean;
 }
 
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -23,7 +25,10 @@ function overviewBounds(diagram: Diagram, viewport: Bounds): Bounds {
   return { x: minX - padding, y: minY - padding, width: maxX - minX + padding * 2, height: maxY - minY + padding * 2 };
 }
 
-export function MiniMap({ diagram, view, width, height, onPan }: Props) {
+export function MiniMap({ diagram, view, width, height, onPan, compact = false }: Props) {
+  const mapId = useId();
+  const [manualExpanded, setManualExpanded] = useState<boolean>();
+  const expanded = manualExpanded ?? !compact;
   const zoom = Number.isFinite(view.zoom) && view.zoom > 0 ? view.zoom : 1;
   const viewport = { x: -view.x / zoom, y: -view.y / zoom, width: Math.max(1, width) / zoom, height: Math.max(1, height) / zoom };
   const [frozenBounds, setFrozenBounds] = useState<Bounds>();
@@ -31,6 +36,11 @@ export function MiniMap({ diagram, view, width, height, onPan }: Props) {
   const fit = overviewBounds(diagram, viewport);
   const bounds = frozenBounds ?? fit;
   const nodeMap = useMemo(() => new Map(diagram.nodes.map(node => [node.id, node])), [diagram.nodes]);
+  useEffect(() => {
+    if (expanded) return;
+    drag.current = undefined;
+    setFrozenBounds(undefined);
+  }, [expanded]);
 
   const panAt = (event: PointerEvent<SVGSVGElement>, inverse: DOMMatrix) => {
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(inverse);
@@ -82,11 +92,18 @@ export function MiniMap({ diagram, view, width, height, onPan }: Props) {
     event.stopPropagation();
   };
 
-  return <aside className="poe2-canvas-minimap" aria-label="Canvas overview" onPointerDown={event => event.stopPropagation()}>
-    <div className="poe2-canvas-minimap-header">
-      <span>Overview</span><span>{Math.round(zoom * 100)}%</span>
-    </div>
-    <svg className="poe2-canvas-minimap-map" role="button" tabIndex={0}
+  return <aside className="poe2-canvas-minimap" aria-label="Canvas overview" data-expanded={expanded} data-compact={compact}
+    onPointerDown={event => event.stopPropagation()}>
+    <button type="button" className="poe2-canvas-minimap-toggle" aria-controls={mapId} aria-expanded={expanded}
+      aria-label={expanded ? 'Collapse canvas overview' : 'Expand canvas overview'}
+      title={expanded ? 'Collapse overview' : 'Expand overview'}
+      onClick={event => { event.stopPropagation(); setManualExpanded(!expanded); }}>
+      <LayoutGrid size={13} aria-hidden="true"/>
+      <span>Overview</span>
+      {expanded && <span className="poe2-canvas-minimap-zoom">{Math.round(zoom * 100)}%</span>}
+      {expanded ? <ChevronDown size={14} aria-hidden="true"/> : <ChevronUp size={14} aria-hidden="true"/>}
+    </button>
+    <svg id={mapId} className="poe2-canvas-minimap-map" role="button" tabIndex={expanded ? 0 : -1} aria-hidden={!expanded}
       aria-label="Canvas minimap. Click or drag to pan, arrow keys to move, Enter to center the diagram."
       viewBox={[bounds.x, bounds.y, bounds.width, bounds.height].join(' ')}
       onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish}
@@ -101,7 +118,7 @@ export function MiniMap({ diagram, view, width, height, onPan }: Props) {
       </g>
       <g className="poe2-canvas-minimap-nodes" aria-hidden="true">
         {diagram.nodes.map(node => <rect key={node.id} data-kind={node.kind} x={node.x} y={node.y}
-          width={cardWidth} height={cardHeight} rx={12} vectorEffect="non-scaling-stroke"/>)}
+          width={cardWidth} height={cardHeight} rx={12} vectorEffect="non-scaling-stroke"><title>{node.title} · {node.kind}</title></rect>)}
       </g>
       <rect className="poe2-canvas-minimap-viewport" aria-hidden="true" x={viewport.x} y={viewport.y}
         width={viewport.width} height={viewport.height} rx={5} vectorEffect="non-scaling-stroke"/>

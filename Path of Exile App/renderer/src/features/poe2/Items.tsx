@@ -12,7 +12,7 @@ import { EquipmentCard } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Archive, Columns2, Hammer, ItemLibraryIcon, ListChecks, ListFilter, SearchIcon, Star } from '@/components/ui/icons';
+import { Archive, Columns2, Hammer, ItemLibraryIcon, ListChecks, ListFilter, NotebookPen, SearchIcon, Star } from '@/components/ui/icons';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
 import { weaponSetsFor } from './weaponSets';
@@ -32,6 +32,7 @@ import { ItemScout } from './item-scout/ItemScout';
 import { focusSection, useItemReveal, useTool } from './tools';
 import { candidateKey, initialScoutFilters, scoutItems, validateScoutSave, type ScoutFilters, type ScoutSave } from './item-scout/model';
 import { readSave, writeSave } from '@/adapters/storage';
+import { sendToNotes } from './notes/send';
 import './items.css';
 
 const PAGE_SIZE = 54;
@@ -235,7 +236,10 @@ export default function Items({ build, patch, active }: Props) {
     {!!item.tags.length && <div className="poe2-item-tags" aria-label="Item tags">
       {item.tags.slice(0, 18).map(tag => <span key={tag}>{tag}</span>)}
     </div>}
-    <div className="poe2-item-inspector-actions"><h3>Item actions</h3><CaptureItem key={item.id + itemVariantId} source="catalog" item={{ ...makeItemInstance(item, variant), allowedSlots: item.allowedSlots, icon: item.icon }}/></div>
+    <div className="poe2-item-inspector-actions"><h3>Item actions</h3><CaptureItem key={item.id + itemVariantId} source="catalog" item={{ ...makeItemInstance(item, variant), allowedSlots: item.allowedSlots, icon: item.icon }}/>
+      <Button variant="outline" size="sm" onClick={()=>sendToNotes({kind:item.rarity==='Unique'?'unique':'base',sourceId:item.id,title:item.name},
+        variant ? 'Catalog variant · '+variant.label : undefined)}><NotebookPen size={14}/> Add to Notes</Button>
+    </div>
     {!!data && !!item.allowedSlots.length && item.baseId && <section className="poe2-item-equip" aria-label="Add item to the PoE2 build">
       <h3>Build destination</h3><div className="item-equip-fields"><label>
         Equipment slot

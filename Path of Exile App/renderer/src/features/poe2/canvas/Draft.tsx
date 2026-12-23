@@ -134,18 +134,17 @@ export function Draft({ data, onDeal, onClose }: Props) {
         }
       }}>
       <header className="wild-draft-heading">
-        <div className="wild-draft-mark"><Dices size={30} aria-hidden="true" /></div>
-        <div>
+        <div className="wild-draft-mark"><Dices size={26} aria-hidden="true" /></div>
+        <div className="wild-draft-title">
           <h2>Wild draft</h2>
-          <p>Deal an unexpected build concept. Lock the cards you like, then reroll the rest.</p>
+          <p>Lock promising cards and reroll the rest to explore a build concept.</p>
         </div>
-        <Button size="sm" variant="outline" onClick={onClose}><CloseIcon size={16} /> Close</Button>
+        <div className="wild-draft-actions">
+          <span className="wild-draft-count"><strong>{available.length}/4 dealt</strong> · {held.length} locked</span>
+          <Button type="button" size="sm" disabled={allHeld} onClick={reroll}><RotateCcw size={16} /> Reroll unlocked</Button>
+          <Button type="button" size="sm" variant="outline" onClick={onClose}><CloseIcon size={16} /> Close</Button>
+        </div>
       </header>
-
-      <div className="wild-draft-dealbar">
-        <div><strong>{available.length} / 4</strong> cards dealt <span>· {held.length} locked</span></div>
-        <Button size="sm" disabled={allHeld} onClick={reroll}><RotateCcw size={16} /> Reroll unlocked</Button>
-      </div>
       <div className="wild-draft-stage">
         <div className="wild-draft-cards">
           {slots.map((slot) => {
@@ -161,7 +160,7 @@ export function Draft({ data, onDeal, onClose }: Props) {
 
       <footer className="wild-draft-footer">
         <form className="wild-draft-seed" onSubmit={(event) => { event.preventDefault(); applyInput(); }}>
-          <label htmlFor="wild-draft-code">Reproducible seed / draft code</label>
+          <label htmlFor="wild-draft-code">Draft seed or code</label>
           <div>
             <input id="wild-draft-code" ref={seedInput} value={input} maxLength={12000}
               spellCheck={false} onChange={(event) => setInput(event.target.value)} />
@@ -176,11 +175,20 @@ export function Draft({ data, onDeal, onClose }: Props) {
         </div>
       </footer>
       <div className="wild-draft-status" role="status">
-        {message || (draw.value ? 'Draft concepts use local reference records. Apply and test them in the build tools.' : 'No active skill is available in the loaded reference data.')}
+        {message || (draw.value ? 'Draft code reproduces this deal. Expand card details for source evidence.' : 'No active skill is available in the loaded reference data.')}
         <span>R rerolls unlocked cards · Esc closes</span>
       </div>
     </section>
   );
+}
+
+function shortDescription(text: string, limit = 145) {
+  const clean = nodeText(text).replace(/\s+/g, ' ').trim();
+  if (clean.length <= limit) return clean;
+  const sentence = clean.match(/^.*?[.!?](?:\s|$)/)?.[0].trim();
+  if (sentence && sentence.length <= limit) return sentence;
+  const boundary = clean.lastIndexOf(' ', limit);
+  return clean.slice(0, boundary > 0 ? boundary : limit).trimEnd() + '…';
 }
 
 function DraftCard({ slot, card, data, passive, sprites, locked, carried, relationship, onLock }: {
@@ -190,15 +198,23 @@ function DraftCard({ slot, card, data, passive, sprites, locked, carried, relati
   const gem = slot === 'skill' || slot === 'support' ? data.skills?.gems?.find((item) => item.id === card?.sourceId) : undefined;
   const unique = slot === 'unique' ? data.catalog?.uniques?.find((item) => item.id === card?.sourceId) : undefined;
   const tags = gem?.tagLabels || gem?.tags || [];
+  const displayTags = [...new Set(tags)].filter((tag) =>
+    !/^(?:intelligence|strength|dexterity|support|active|skill|gem|grants? (?:active|support) skill|active skill)$/i.test(tag.trim())).slice(0, 3);
   const element = tags.find((tag) => ['fire', 'cold', 'lightning', 'chaos', 'physical'].includes(tag.toLowerCase()));
   const tone = slot === 'unique' ? 'unique' : slot === 'passive' ? 'passive' :
     element?.toLowerCase() || (gem?.color === 'r' ? 'fire' : gem?.color === 'g' ? 'dexterity' : gem?.color === 'b' ? 'cold' : 'neutral');
-  const detail = gem ? [gem.description] : unique ?
-    [...(unique.implicit || []), ...(unique.explicit || [])].slice(0, 3).flatMap((mod) => mod.text || mod.name || []) :
-    passive?.stats?.slice(0, 3) || [];
+  const modifiers = unique ? [...new Set([...(unique.implicit || []), ...(unique.explicit || [])]
+    .flatMap((mod) => mod.text || mod.name || [])
+    .map((line) => nodeText(line).trim())
+    .filter((line) => line && !/^(?:implicits?|explicits?)\s*:\s*\d+$/i.test(line)))] : [];
+  const matching = modifiers.filter((line) => card?.note && nodeText(card.note).includes(line));
+  const orderedMods = [...matching, ...modifiers.filter((line) => !matching.includes(line))];
+  const detail = gem ? [nodeText(gem.description)] : unique ? orderedMods : (passive?.stats || []).map(nodeText);
+  const preview = gem ? [shortDescription(gem.description)] :
+    detail.slice(0, 3).map((line) => shortDescription(line, 105));
   const subtitle = gem ? [gem.gemType === 'spirit' ? 'Spirit' : undefined, gem.weaponTypes?.join(', ')].filter(Boolean).join(' · ')
     : unique ? [unique.baseType, unique.itemClass].filter(Boolean).join(' · ')
-      : passive ? passive.type || 'Passive tree' : '';
+      : passive ? (passive.isKeystone ? 'Keystone' : passive.isNotable ? 'Notable' : 'Passive tree') : '';
   const Icon = slotIcons[slot];
   const iconKey = typeof passive?.icon === 'string' ? passive.icon : '';
   const type = passive?.isKeystone || passive?.type === 'keystone' ? 'keystone' : passive?.isNotable || passive?.type === 'notable' ? 'notable' : 'normal';
@@ -210,10 +226,10 @@ function DraftCard({ slot, card, data, passive, sprites, locked, carried, relati
         <span><Icon size={15} />{slotLabels[slot]}</span>
         <button type="button" className="wild-card-lock" disabled={!card} aria-pressed={locked}
           aria-label={(locked ? 'Unlock ' : 'Lock ') + slotLabels[slot]} onClick={onLock}>
-          {locked ? <><Check size={13} /><LockKeyhole size={14} /></> : <><LockKeyhole size={14} /><small>Lock</small></>}
+          {locked ? <><LockKeyhole size={14} /><small>Locked</small></> : <><LockKeyhole size={14} /><small>Lock</small></>}
         </button>
       </header>
-      <div className="wild-card-art">
+      <div className="wild-card-art" data-slot={slot}>
         {card && (gem || unique) ? <Artwork className="wild-card-artwork" kind={slot === 'unique' ? 'item' : slot === 'support' ? 'support' : 'skill'}
           name={card.title} src={safeCardArtwork(gem?.icon || unique?.icon)} />
           : sprite ? <svg className="wild-card-passive" aria-hidden="true"
@@ -224,12 +240,24 @@ function DraftCard({ slot, card, data, passive, sprites, locked, carried, relati
       <div className="wild-card-copy">
         <h3>{card?.title || 'Unavailable'}</h3>
         {subtitle && <p className="wild-card-subtitle">{subtitle}</p>}
-        {!!tags.length && <div className="wild-card-tags">{tags.slice(0, 4).map((tag) => <span key={tag}>{tag}</span>)}</div>}
-        {detail.length ? <div className="wild-card-details">{detail.map((line, index) => <p key={index}>{nodeText(line)}</p>)}</div> :
-          !card && <p className="wild-card-details">No card could be dealt from this source.</p>}
-        {card && slot !== 'skill' && <p className={relationship ? 'wild-card-evidence' : 'wild-card-evidence unverified'}>
-          {relationship || 'Pairing unverified for this active skill'}</p>}
-        {card?.note && <p className="wild-card-note">{carried && 'Original card note · '}{card.note}</p>}
+        {!!displayTags.length && <div className="wild-card-tags">{displayTags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+        {preview.length ? <div className="wild-card-details">{preview.map((line, index) => <p key={index}>{line}</p>)}</div> :
+          !card && <p className="wild-card-details">No card available from this source.</p>}
+        {card && <>
+          <div className="wild-card-evidence-footer">
+            {slot !== 'skill' && <p className={relationship ? 'wild-card-evidence' : 'wild-card-evidence unverified'}>
+              {relationship && <Check size={13} aria-hidden="true"/>}{relationship || 'Pairing unverified'}
+            </p>}
+            <details className="wild-card-disclosure">
+              <summary>{slot === 'skill' ? 'Skill details' : 'Details & evidence'}</summary>
+              <div className="wild-card-full-details">
+                {detail.map((line, index) => <p key={index}>{line}</p>)}
+                {card.note && <p className="wild-card-note"><strong>{carried ? 'Original card note' : 'Source evidence'}</strong>{card.note}</p>}
+                {!relationship && slot !== 'skill' && <p className="wild-card-note">No source-backed pairing was found for this active skill.</p>}
+              </div>
+            </details>
+          </div>
+        </>}
       </div>
     </article>
   );

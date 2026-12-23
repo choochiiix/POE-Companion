@@ -7,7 +7,7 @@ export type Step = { label: string; build: Build };
 type Pin = Step & { id: string };
 type Session = {
   base: Build; steps: Step[]; cursor: number; pins: Pin[]; reference: string; name: string;
-  tab: 'Links' | 'Passives' | 'Uniques' | 'Isolate';
+  tab: 'Advisor' | 'Curve' | 'Links' | 'Passives' | 'Uniques' | 'Isolate';
 };
 
 // Drafts live in this window, outside the saved build. Keep recent edited sessions only.
@@ -22,7 +22,7 @@ function start(base: Build, skill: SkillRecord): Step {
 export function useTrialSession(id: string, source: Build, skill: SkillRecord) {
   const key = JSON.stringify([id, source.weaponSet ?? 1, skill.id]);
   const [session, set] = useState<Session>(() => sessions.get(key) ?? {
-    base: source, steps: [start(source, skill)], cursor: 0, pins: [], reference: '', name: '', tab: 'Links',
+    base: source, steps: [start(source, skill)], cursor: 0, pins: [], reference: '', name: '', tab: 'Advisor',
   });
   useLayoutEffect(() => {
     sessions.delete(key);

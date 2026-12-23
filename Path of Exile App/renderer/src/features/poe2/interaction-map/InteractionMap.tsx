@@ -52,12 +52,42 @@ function ConnectionArt({ connection, sprites }: { connection: MapConnection; spr
   return <span className="interaction-map-node-symbol" aria-hidden="true"><Icon /></span>;
 }
 
+function connectionTone(connection: MapConnection): 'source' | 'conditional' | 'unresolved' | 'blocked' {
+  if (connection.status === 'recommended' || connection.status === 'eligible' || connection.status === 'reviewed' || connection.status === 'source-recommended') return 'source';
+  if (connection.status === 'conditional') return 'conditional';
+  if (connection.status === 'ineligible') return 'blocked';
+  return 'unresolved';
+}
+
+function connectionStatus(connection: MapConnection): string {
+  switch (connection.status) {
+    case 'recommended': return 'Source recommended';
+    case 'eligible': return 'Type eligible';
+    case 'reviewed': return 'Reviewed source';
+    case 'source-recommended': return 'Source listed';
+    case 'conditional': return 'Conditional scope';
+    case 'ineligible': return 'Ineligible';
+    default: return 'Unverified';
+  }
+}
+
+function NetworkLines({ selected }: { selected?: Branch }) {
+  const paths: Record<Branch, string> = {
+    support: 'M 50 50 C 46 34 43 25 34 25',
+    item: 'M 50 50 C 54 34 57 25 66 25',
+    passive: 'M 50 50 C 46 66 43 75 34 75',
+    ascendancy: 'M 50 50 C 54 66 57 75 66 75',
+  };
+  return <svg className="interaction-map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {Object.entries(paths).map(([branch, d]) => <path key={branch} d={d} data-branch={branch} data-active={branch === selected} vectorEffect="non-scaling-stroke" />)}
+  </svg>;
+}
 function EvidenceDetails({ connection, skill, linkedIds, onSkill, onItem, onNode, sprites, version, research }: Pick<Props, 'skill' | 'linkedIds' | 'onSkill' | 'onItem' | 'onNode' | 'version'> & { connection: MapConnection; sprites?: Poe2SpriteLookup; research: ReturnType<typeof useResearchBoards> }) {
   const support = connection.branch === 'support';
   const branch = branches.find(row => row.id === connection.branch)!;
   const canAdd = support && connection.status === 'recommended' && !connection.linked && linkedIds.size < 5;
   return (
-    <div className="interaction-map-detail" aria-live="polite">
+    <div className="interaction-map-detail" data-tone={connectionTone(connection)} aria-live="polite">
       <header className="interaction-map-detail-flow">
         <div className="interaction-map-detail-origin">
           <Artwork name={skill.name} src={skill.icon} kind="skill" />
@@ -70,15 +100,14 @@ function EvidenceDetails({ connection, skill, linkedIds, onSkill, onItem, onNode
         <div className="interaction-map-detail-target">
           <ConnectionArt connection={connection} sprites={sprites} />
           <div>
-            <span className="interaction-map-kicker">{branch.title} · {connection.status}{connection.sourceRecommended && connection.status !== 'recommended' && ' · Source-listed recommendation'}{connection.linked && ' · In skill group'}</span>
+            <span className="interaction-map-kicker">{branch.title}{connection.linked && ' · In skill group'}</span>
             <h3>{connection.name}</h3>
+            <span className="interaction-map-status" data-tone={connectionTone(connection)}><i aria-hidden="true" />{connectionStatus(connection)}{connection.sourceRecommended && connection.status !== 'recommended' && ' · Source listed'}</span>
           </div>
         </div>
       </header>
       <p className="interaction-map-explanation">{connection.explanation}</p>
-      {connection.evidence.length > 0 && <ul className="interaction-map-evidence">
-        {connection.evidence.map((line, i) => <li key={i}>{line}</li>)}
-      </ul>}
+
       {connection.conditions.length > 0 && <div className="interaction-map-conditions">
         <strong>Conditions to check</strong>
         <ul>{connection.conditions.map((condition, i) => <li key={i}>{condition}</li>)}</ul>
@@ -93,6 +122,10 @@ function EvidenceDetails({ connection, skill, linkedIds, onSkill, onItem, onNode
           <Button variant="outline" onClick={() => onItem(connection.target as ItemRecord)}>Inspect in Item library <ArrowRight aria-hidden="true" /></Button> :
           <Button variant="outline" onClick={() => onNode(connection.target as TreeNode)}>Inspect on Skill tree <ArrowRight aria-hidden="true" /></Button>}
       </div>
+      {connection.evidence.length > 0 && <details className="interaction-map-source-evidence" open>
+        <summary>Source effect and type evidence</summary>
+        <ul className="interaction-map-evidence">{connection.evidence.map((line, i) => <li key={i}>{line}</li>)}</ul>
+      </details>}
       <details className="poe2-reference-source">
         <summary>Source records</summary>
         {connection.sources.length ? <ul>{connection.sources.map((source, i) => <li key={i}>{recordSourceLabel(source)}</li>)}</ul> : <p>No source reference supplied.</p>}
@@ -195,15 +228,17 @@ export function InteractionMap(props: Props) {
     setFocusNotice(matching ? '' : 'This pinned connection is unavailable in the current source records.');
   }
 
-  return <Panel className="interaction-map" title="Skill interaction map" aria-label="Skill interaction map"
-    description="Explore source-listed supports and conditional modifier relationships for the selected skill.">
-    <div className="research-workspace-nav">
+  return <Panel className="interaction-map" aria-label="Skill interaction map">
+    <div className="interaction-map-heading">
+      <div><h2>Skill interaction map</h2><p>{connections.length} source relationships · {research.board.pins.length} pinned</p></div>
+      <div className="research-workspace-nav">
       <div role="group" aria-label="Research workspace view">
         <Button variant={view === 'map' ? 'secondary' : 'ghost'} size="sm" aria-pressed={view === 'map'} onClick={() => setView('map')}>Explore map</Button>
         <Button variant={view === 'compare' ? 'secondary' : 'ghost'} size="sm" aria-pressed={view === 'compare'} onClick={() => setView('compare')}>Compare skills</Button>
         <Button variant={view === 'board' ? 'secondary' : 'ghost'} size="sm" aria-pressed={view === 'board'} onClick={() => setView('board')}>Research board · {research.board.pins.length}</Button>
       </div>
-      <span title={research.board.name}>Active board: {research.board.name}</span>
+      <span title={research.board.name}>Board: {research.board.name}</span>
+      </div>
     </div>
     {research.warning && <p role="status" className="research-version-warning">{research.warning}</p>}
     {view === 'board' && <ResearchBoardView research={research} version={props.version} skills={props.activeSkills}
@@ -222,23 +257,23 @@ export function InteractionMap(props: Props) {
         <span>Find a connection</span>
         <Input type="search" placeholder="Name, effect or condition" value={query} onChange={event => { setQuery(event.target.value); setLimit(8); }} />
       </label>
-    </div>
-    <div className="interaction-map-options">
-      <div role="group" aria-label="Map card density">
+      <div className="interaction-map-density" role="group" aria-label="Map card density">
         <Button size="sm" variant={density === 'comfortable' ? 'secondary' : 'ghost'} aria-pressed={density === 'comfortable'} onClick={() => setDensity('comfortable')}>Comfortable</Button>
         <Button size="sm" variant={density === 'compact' ? 'secondary' : 'ghost'} aria-pressed={density === 'compact'} onClick={() => setDensity('compact')}>Compact</Button>
       </div>
-      <span className="interaction-map-key-hint">Arrow keys navigate · Home/End jump · P pins</span>
+
     </div>
     <div className="interaction-map-layout">
     <div className="interaction-map-network">
     <div className="interaction-map-canvas" data-density={density} data-focused={branch !== 'all'}>
+      {branch === 'all' && <NetworkLines selected={selected?.branch} />}
       <div className="interaction-map-root">
         <Artwork name={skill.name} src={skill.icon} kind="skill" />
         <div>
-          <span className="interaction-map-kicker">Selected skill</span>
+          <span className="interaction-map-kicker">Skill hub</span>
           <h3>{skill.name}</h3>
-          <div className="interaction-map-root-tags">{(skill.tagLabels?.length ? skill.tagLabels : skill.tags ?? []).filter(tag => tag !== 'grants_active_skill').slice(0, 5).join(' · ')}</div>
+          <span className="interaction-map-hub-count">{filtered.length} connections</span>
+          <div className="interaction-map-root-tags">{(skill.tagLabels?.length ? skill.tagLabels : skill.tags ?? []).filter(tag => !/^grants[_ ]active[_ ]skill$/i.test(tag)).slice(0, 5).join(' · ')}</div>
         </div>
       </div>
       <div className="interaction-map-branches">
@@ -251,10 +286,10 @@ export function InteractionMap(props: Props) {
             </header>
             <div className="interaction-map-nodes">
               {row.connections.slice(0, visibleLimit).map(connection => <button
-                className="interaction-map-node" type="button" key={connection.id}
+                className="interaction-map-node" data-tone={connectionTone(connection)} type="button" key={connection.id}
                 aria-pressed={selected?.id === connection.id} onKeyDown={event => keyboardNavigate(event, connection)} onClick={() => setRequestedId(connection.id)}>
                 <ConnectionArt connection={connection} sprites={sprites} />
-                <span className="interaction-map-node-copy"><strong>{connection.name}</strong><small>{connection.linked ? 'Linked · ' : ''}{connection.status}</small></span>
+                <span className="interaction-map-node-copy"><strong>{connection.name}</strong><small className="interaction-map-status" data-tone={connectionTone(connection)}><i aria-hidden="true" />{connection.linked ? 'Saved · ' : ''}{connectionStatus(connection)}</small></span>
                 {research.board.pins.some(pin => pin.id === pinIdentity(skill.id, connection.branch, connection.target.id)) && <span className="interaction-map-pin-mark" aria-label="Pinned"><Check aria-hidden="true" /></span>}
               </button>)}
               {!row.connections.length && <p className="interaction-map-empty">No connections found.</p>}
@@ -271,6 +306,12 @@ export function InteractionMap(props: Props) {
     <div className="interaction-map-summary" role="status">
       {filtered.length} matching connection{filtered.length !== 1 ? 's' : ''} · {displayedConnections.length} shown
       {selected && <span> · Inspecting {selected.name}</span>}
+    </div>
+    <div className="interaction-map-legend">
+      <span className="interaction-map-status" data-tone="source"><i aria-hidden="true" />Source evidence</span>
+      <span className="interaction-map-status" data-tone="conditional"><i aria-hidden="true" />Conditional scope</span>
+      <span className="interaction-map-status" data-tone="unresolved"><i aria-hidden="true" />Unverified</span>
+      <span className="interaction-map-key-hint">Arrow keys · Home/End · P pins</span>
     </div>
     </div>
     <div className="interaction-map-inspector">

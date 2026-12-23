@@ -1,0 +1,22 @@
+.dialog-content.quick-capture-dialog { width:min(480px,calc(100vw - 24px));padding:17px;max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel);color:var(--text); }
+.quick-capture-dialog h2 { margin:0 0 5px;font-size:18px;font-weight:650; }
+.quick-capture-dialog [data-description],.quick-capture-dialog > p { color:var(--text-secondary);font-size:12px;line-height:1.45;margin:0 0 10px; }
+.quick-capture-form { display:grid;gap:8px;min-width:0; }
+.quick-capture-form label { display:grid;gap:4px;min-width:0;color:var(--text-secondary);font-size:12px;font-weight:550; }
+.quick-capture-form textarea { width:100%;min-height:115px;padding:8px;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--raised);color:var(--text);font:inherit;resize:vertical; }
+.quick-capture-top,.quick-capture-types,.quick-capture-actions { display:flex;align-items:center;gap:5px; }
+.quick-capture-top { justify-content:space-between; }
+.quick-capture-types { padding:2px;border:1px solid var(--divider);border-radius:var(--control-radius);background:var(--raised); }
+.quick-capture-types > button { min-width:66px; }
+.quick-capture-form small { color:var(--text-secondary);font-size:11px; }
+.quick-capture-count { justify-self:end;margin-top:-5px;font-variant-numeric:tabular-nums; }
+.quick-capture-form .quick-capture-build { display:flex;align-items:center;gap:7px;padding:7px;border:1px solid var(--divider);border-radius:var(--control-radius);background:var(--raised); }
+.quick-capture-build input { accent-color:var(--accent); }
+.quick-capture-build span { display:grid;gap:2px; }
+.quick-capture-build strong { color:var(--text);font-size:12px; }
+.quick-capture-form p { margin:0;overflow-wrap:anywhere;font-size:12px;line-height:1.4; }
+.quick-capture-error { color:var(--danger,#e88376); }
+.quick-capture-warning { color:var(--warning); }
+.quick-capture-status { color:var(--accent); }
+.quick-capture-actions { justify-content:flex-end;border-top:1px solid var(--divider);padding-top:8px; }
+.quick-capture-form :is(input,textarea,button):focus-visible { outline:2px solid var(--accent);outline-offset:2px; }

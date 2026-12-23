@@ -1,0 +1,40 @@
+.note-history-dialog { width: min(920px, calc(100vw - 24px)); max-height: min(85vh, 780px); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.note-history-layout { display: grid; grid-template-columns: minmax(160px,.8fr) minmax(0,2.4fr); gap: 10px; min-height: 0; overflow: auto; }
+.note-history-revisions { display: grid; align-content: start; gap: 4px; border: 1px solid var(--line); border-radius: var(--panel-radius); padding: 7px; min-width: 0; max-height: min(590px, 62vh); overflow: auto; }
+.note-history-revision-count { padding: 3px; color: var(--text-muted); font-size: 11px; }
+.note-history-revisions > button { display: grid; gap: 3px; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--divider); border-radius: var(--control-radius); padding: 7px; min-width: 0; background: var(--panel); color: var(--text); overflow-wrap: anywhere; }
+.note-history-revisions > button:hover, .note-history-revisions > button[aria-pressed='true'] { border-color: var(--accent); background: var(--selected); }
+.note-history-revisions > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note-history-revisions strong { font-size: 12px; color: var(--text); }
+.note-history-revisions span { font-size: 12px; color: var(--text-secondary); }
+.note-history-revisions small { font-size: 10px; color: var(--text-muted); }
+.note-history-comparison { display: grid; align-content: start; gap: 8px; min-width: 0; border: 1px solid var(--line); border-radius: var(--panel-radius); padding: 10px; background: var(--panel); }
+.note-history-comparison header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
+.note-history-comparison h3 { margin: 0 0 4px; font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
+.note-history-comparison header small { color: var(--text-muted); font-size: 11px; }
+.note-history-comparison p { font-size: 12px; margin: 4px 0; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
+.note-history-counts { display: flex; flex-wrap: wrap; gap: 7px; font-size: 11px; font-weight: 600; }
+.note-history-added { color: var(--success); }
+.note-history-removed { color: var(--danger); }
+.note-history-title-change { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius); font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.note-history-title-change svg { color: var(--accent); }
+.note-history-metadata { background: var(--panel); border-left: 2px solid var(--line); padding: 4px 8px; }
+.note-history-diff-tools { display: flex; justify-content: flex-end; }
+.note-history-diff { display: grid; align-content: start; max-height: min(390px, 42vh); overflow: auto; min-width: 0; padding: 5px; border: 1px solid var(--line); border-radius: var(--control-radius); }
+.note-history-diff-line { display: grid; grid-template-columns: 18px minmax(0,1fr); padding: 3px 5px; gap: 4px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 Consolas, monospace; color: var(--text-secondary); }
+.note-history-diff-line[data-kind='added'] { background: color-mix(in srgb,var(--success) 12%,var(--panel)); color: var(--text); }
+.note-history-diff-line[data-kind='removed'] { background: color-mix(in srgb,var(--danger) 12%,var(--panel)); color: var(--text); }
+.note-history-diff-line[data-kind='added'] > span:first-child { color: var(--success); }
+.note-history-diff-line[data-kind='removed'] > span:first-child { color: var(--danger); }
+.note-history-omitted { font-size: 11px; color: var(--text-muted); text-align: center; padding: 5px; border-block: 1px solid var(--divider); }
+.note-history-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.note-history-actions p { flex: 1 1 100%; border-left: 2px solid var(--rare); padding-left: 8px; }
+.note-history-empty { display: grid; gap: 5px; justify-items: center; text-align: center; color: var(--text-secondary); padding: 35px 10px; }
+.note-history-empty svg { color: var(--accent); }
+.note-history-empty strong { color: var(--text); font-size: 14px; }
+.note-history-empty p { font-size: 12px; margin: 0; }
+:root[data-interface='ink'] .note-history-revisions, :root[data-interface='ink'] .note-history-comparison { border-radius: 2px; }
+@media(max-width: 620px) {
+  .note-history-layout { grid-template-columns: minmax(0,1fr); }
+  .note-history-revisions { max-height: 170px; }
+}

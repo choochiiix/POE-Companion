@@ -3,11 +3,13 @@ import { lazy, Suspense, type ComponentType, type ReactNode, useState } from 're
 import type { Route } from '@/App';
 import { mergePoe2Build, type Props } from './platform';
 import { useLab } from './intelligence/lab';
-import { CharacterIcon } from '@/components/ui/icons';
+import { RailPortrait } from './studio/Rail';
 import { SpringSelect } from '@/components/ui/spring-select';
 
 const pages = {
   studio: lazy(() => import('./studio/Studio')),
+  play: lazy(() => import('./play/Play')),
+  notes: lazy(() => import('./notes/Notes')),
   canvas: lazy(() => import('./canvas/Canvas')),
   filters: lazy(() => import('./filter-studio/LootFilterStudio')),
   character: lazy(() => import('./Character')),
@@ -38,10 +40,10 @@ function Page({ id, active, ...props }: Props & { id: PageId }) {
 }
 
 export function ActiveBuild() {
-  const { id, entries, select } = useLab();
+  const { id, entries, select, build } = useLab();
   return (
     <div className="utility-build poe2-active-build" aria-label="Active PoE2 build">
-      <CharacterIcon size={15} aria-hidden />
+      <RailPortrait build={build}/>
       <SpringSelect value={id} onChange={event => select(event.target.value)}
         title={entries.find(entry => entry.id === id)?.name} aria-label="Select active build">
         {entries.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}

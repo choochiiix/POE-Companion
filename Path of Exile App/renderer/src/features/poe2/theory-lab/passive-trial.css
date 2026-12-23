@@ -94,3 +94,8 @@
   .poe2-passive-trial-budget { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .poe2-passive-trial-budget > div:first-child, .poe2-passive-trial-budget > button { grid-column: 1 / -1; }
 }
+.poe2-passive-trial-access[data-status=nearby] { color:var(--accent); }
+.poe2-passive-trial-access[data-status=nearby]::before { background:currentColor; }
+.poe2-passive-trial-access[data-status=review] { color:var(--warning); }
+.poe2-passive-trial-access[data-status=unreachable] { color:var(--danger); }
+.poe2-passive-trial-detail .poe2-passive-trial-path > p { overflow-wrap:anywhere; }

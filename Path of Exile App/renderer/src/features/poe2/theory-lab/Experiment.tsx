@@ -4,7 +4,11 @@ import { SkillContext } from './SkillContext';
 import { EncounterDial } from './EncounterDial';
 import { Readiness } from './Readiness';
 import { Isolate } from './Isolate';
-import { ScanSearch } from '@/components/ui/icons';
+import { activeProfile } from '../advisor/profile';
+import { checkLink } from '../advisor/links';
+import { Advisor } from '../advisor/Advisor';
+import { PowerCurve } from './PowerCurve';
+import { ScanSearch, ChartNoAxesCombined, Sparkles } from '@/components/ui/icons';
 import { useTrialSession } from './session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,7 +19,7 @@ import { useLab } from '../intelligence/lab';
 import { mergePoe2Build, validateBuild, type Build } from '../platform';
 import { supportSockets } from '../skills-model';
 import type { PoE2SkillGroup } from '../skills-types';
-import { theorycraftingSkillHandoff, type SkillGroupSave } from '../theorycrafting-skill-handoff';
+import type { SkillGroupSave } from '../theorycrafting-skill-handoff';
 import type { ItemRecord, SkillRecord, TheoryRelation, TreeNode } from '../theory-data';
 import { analyzeSupports } from './support-analysis';
 import { SupportTrial } from './SupportTrial';
@@ -27,7 +31,7 @@ import './experiment.css';
 
 type Inputs = { skill: SkillRecord; supports: SkillRecord[]; types: string[];
   items: ItemRecord[]; nodes: TreeNode[]; relations: TheoryRelation[] };
-const sections = [['Links', SkillsIcon], ['Passives', SkillTreeIcon], ['Uniques', ItemLibraryIcon], ['Isolate', ScanSearch]] as const;
+const sections = [['Advisor', Sparkles], ['Links', SkillsIcon], ['Passives', SkillTreeIcon], ['Uniques', ItemLibraryIcon], ['Curve', ChartNoAxesCombined], ['Isolate', ScanSearch]] as const;
 const groups = (build: Build) => (build.poe2Skills ?? []) as SkillGroupSave[];
 
 export function Experiment({ skill, supports, types, items, nodes, relations }: Inputs) {
@@ -41,6 +45,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
   const linked = group?.supports ?? [];
   const rows = useMemo(() => analyzeSupports(skill, supports, types, group?.supports ?? [], group as PoE2SkillGroup),
     [skill, supports, types, group]);
+  const profile = useMemo(() => group ? activeProfile(skill, group, draft) : undefined, [skill, group, draft]);
   const slots = supportSockets(linked, group?.supportMetadata);
   const stale = lab.build !== base && JSON.stringify(base) !== JSON.stringify(lab.build);
   const enabledCount = rows.filter(row => row.state === 'eligible').length;
@@ -64,8 +69,13 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
         ? { ...entry, supports: linked.filter(link => link !== id), supportMetadata: metadata } : entry);
       stage({ poe2Skills: next }, 'Removed ' + row.support.name);
     } else if (row.state === 'eligible' && row.socketAvailable) {
-      const next = theorycraftingSkillHandoff(groups(draft), skill, set, id);
-      if (next) stage({ poe2Skills: next }, 'Linked ' + row.support.name);
+      if (!profile) return;
+      const check = checkLink(profile, row.support, supports, types);
+      if (!check.next || check.state !== 'eligible') {
+        setNotice(check.reasons.join(' ') || 'Unable to confirm this complete link set.');
+        return;
+      }
+      stage({ poe2Skills: groups(draft).map(entry => entry === group ? check.next : entry) }, 'Linked ' + row.support.name);
     }
   }
   function adjust(field: 'level' | 'quality', value: number) {
@@ -74,7 +84,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
     stage({ poe2Skills: groups(draft).map(row => row === group ? { ...row, [field]: value } : row) },
       (field === 'level' ? 'Gem level ' : 'Quality ') + value);
   }
-  if (!group) return <p role="alert">The build has reached its skill group limit. Remove an unused group in Skills to try a new skill.</p>;
+  if (!group || !profile) return <p role="alert">The build has reached its skill group limit. Remove an unused group in Skills to try a new skill.</p>;
   return <div className="theory-trial">
     <div className="trial-top">
       <div className="trial-links">
@@ -114,10 +124,13 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
           <Button key={label} size="sm" variant="ghost" aria-pressed={tab === label} onClick={() => update({ tab: label })}><Icon size={15}/>{label}</Button>)}
         </nav>
         {tab === 'Links' ? <SupportTrial rows={rows} onToggle={toggle}/> : !data ? <p>{error || 'Opening local sources…'}</p> :
+          tab === 'Advisor' ? <Advisor profile={profile} supports={supports} data={data} types={types} rows={rows}
+            onStage={stage} onBrowse={() => update({ tab:'Links' })}/> :
+          tab === 'Curve' ? <PowerCurve skill={skill} draft={draft} group={group} onStage={stage}/> :
           tab === 'Isolate' ? <Isolate draft={draft} onStage={stage}/> :
-          tab === 'Passives' ? <PassiveTrial build={draft} tree={data.tree} relations={relations} nodes={nodes}
+          tab === 'Passives' ? <PassiveTrial profile={profile} build={draft} tree={data.tree} relations={relations} nodes={nodes}
             onStage={changes => stage(changes, 'Added passive path')}/> :
-          <UniqueTrialBrowser build={draft} data={data} items={items} relations={relations}
+          <UniqueTrialBrowser profile={profile} build={draft} data={data} items={items} relations={relations}
             onStage={changes => stage(changes, 'Changed equipment')}/>}
       </div>
       <div className="trial-impact">

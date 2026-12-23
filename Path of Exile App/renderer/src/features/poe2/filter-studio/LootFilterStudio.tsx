@@ -67,7 +67,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   const [itemClass, setItemClass] = useState('all');
   const [catalogLimit, setCatalogLimit] = useState(80);
   const [sampleLevel, setSampleLevel] = useState(75);
-  const [simulationMode, setSimulationMode] = useState<'catalog' | 'drops'>('catalog');
+  const [simulationMode, setSimulationMode] = useState<'catalog' | 'drops'>('drops');
   const [sampleScope, setSampleScope] = useState<'all' | 'matched' | 'unchanged'>('all');
   const [sampleQuery, setSampleQuery] = useState('');
   const [sampleLimit, setSampleLimit] = useState(60);
@@ -297,8 +297,8 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
             <Button size="sm" variant="outline" onClick={() => removeRule(selected.id)}>Remove group</Button>
           </div>
           {selected.enabled && selectedDiagnostic && (selectedDiagnostic.fullyShadowed || selectedDiagnostic.sameStyleRedundant || selectedDiagnostic.overlappingBases.length > 0) &&
-            <details className="loot-proof-detail" open>
-              <summary>Rule diagnostics across item levels 1–100</summary>
+            <details className="loot-proof-detail">
+              <summary>Rule diagnostics · {selectedDiagnostic.fullyShadowed ? 'fully shadowed' : selectedDiagnostic.sameStyleRedundant ? 'redundant style' : selectedDiagnostic.overlappingBases.length + ' overlapping'}</summary>
               {selectedDiagnostic.fullyShadowed ? <p>Every known base in this group always matches an earlier enabled rule first.</p>
                 : selectedDiagnostic.sameStyleRedundant ? <p>Whenever this group wins, the next eligible group applies the same border. Disabling this group would preserve visibility and border styling for its known base names.</p>
                   : <p>{selectedDiagnostic.overlappingBases.length} base names match an earlier group at one or more item levels.</p>}
@@ -339,7 +339,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
           <Button size="sm" variant={simulationMode === 'drops' ? 'secondary' : 'ghost'} aria-pressed={simulationMode === 'drops'} onClick={() => setSimulationMode('drops')}>Drop playground</Button>
         </div>
         <div hidden={simulationMode !== 'drops'}>
-          <DropPlayground bases={bases} rules={rules} onEdit={id => {
+          <DropPlayground bases={bases} rules={rules} previewNames={preview.map(base => base.name)} previewLevel={sampleLevel} groupNames={(selected?.bases ?? []).filter(name => available.has(name))} onEdit={id => {
             setSelectedId(id);
             requestAnimationFrame(() => document.querySelector('.loot-edit-panel')?.scrollIntoView({ block: 'nearest' }));
           }} />
@@ -353,7 +353,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
           <div><strong>{simulation.winnerByBase.size.toLocaleString()}</strong><span>Highlighted names</span></div>
           <div><strong>{(bases.length - simulation.winnerByBase.size).toLocaleString()}</strong><span>Unaffected names</span></div>
         </div>
-        <p className="loot-notice">Each catalog name is tested at the chosen item level. Drop availability and existing game filter rules are outside this preview.</p>
+        <small className="loot-stage-note">Tests each exact catalog name at the chosen level. Actual drop availability and other filter rules are outside the snippet.</small>
         <div className="loot-sim-controls">
           <div className="loot-scope" role="group" aria-label="Preview filter">
             {(['all', 'matched', 'unchanged'] as const).map(scope => <Button key={scope} size="sm" variant={scope === sampleScope ? 'secondary' : 'ghost'}
@@ -384,9 +384,9 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
       <header><div><h2>Filter output</h2><small>{blockCount} exact-name Show blocks · ordered by group</small></div>
         <Button variant="outline" disabled={!compiled.text || !!compiled.error} onClick={() => downloadText(exportFilename(name), compiled.text + '\n')}>Export .filter</Button>
       </header>
-      <p>Insert these Show blocks above broader rules in a copy of your game filter. Groups expand into individual exact-name blocks. Items outside the snippet continue through the rest of your filter.</p>
+      <p>Insert these exact-name Show blocks above broader rules in a copy of your game filter; unmatched items continue through the remaining rules.</p>
       {compiled.error && <p role="alert" className="loot-notice">{compiled.error}</p>}
-      <textarea readOnly value={compiled.text} aria-label="Generated filter text" placeholder="Add enabled groups with local base names to generate a snippet." rows={8} />
+      <textarea readOnly value={compiled.text} aria-label="Generated filter text" placeholder="Add enabled groups with local base names to generate a snippet." rows={6} />
     </section>
   </div>;
 }

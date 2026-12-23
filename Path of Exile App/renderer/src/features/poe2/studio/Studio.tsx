@@ -134,6 +134,7 @@ function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
   </>;
 }
 
+import { RecentNotes } from './RecentNotes';
 function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) => void }) {
   const lab = useLab();
   const { build } = lab;
@@ -304,7 +305,7 @@ export default function Studio({ active, build }: Props) {
     </header>
     {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
       tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
-      tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
+      tab === 'Overview' ? <><Overview data={catalogs} change={change}/><RecentNotes/></> :
       tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
       tab === 'Compare' ? <ComparisonBoard/> :
       tab === 'Projection' ? <Projection/> :

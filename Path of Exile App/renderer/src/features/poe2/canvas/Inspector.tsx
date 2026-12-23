@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowRight, CloseIcon, Link2, Trash2 } from '@/components/ui/icons';
+import { ArrowRight, CloseIcon, Link2, NotebookPen, Trash2 } from '@/components/ui/icons';
 import type { Board, BoardEdge, BoardNode, Sources } from './types';
 import { validateBoard } from './storage';
 import { SourceInspector } from './SourceCard';
 import { Evidence } from './Evidence.tsx';
+import { sendToNotes } from '../notes/send';
 import './inspector.css';
 
 type Props = {
@@ -70,7 +71,12 @@ function NodeEditor({ board, data, node, onSelect, onLink, onChange }: Shared & 
         })}
       </div>}
     </section>
-    {node.kind !== 'note' && <SourceInspector node={{ ...node, note: undefined }} data={data}/>}
+    {node.kind !== 'note' && <>
+      <SourceInspector node={{ ...node, note: undefined }} data={data}/>
+      <Button size="sm" variant="outline" onClick={()=>sendToNotes({kind:node.kind,sourceId:node.sourceId,title:node.title},note.trim()||undefined)}>
+        <NotebookPen size={14}/> Add to Notes
+      </Button>
+    </>}
     <footer className="canvas-inspector-remove">
       <Button size="sm" variant="destructive" onClick={remove}><Trash2 size={14}/> Remove card{related.length > 0 ? ' and links' : ''}</Button>
     </footer>

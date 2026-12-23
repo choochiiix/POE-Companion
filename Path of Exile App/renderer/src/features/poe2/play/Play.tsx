@@ -1,0 +1,90 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Clock3, Coins, ListChecks, ScanSearch, Swords, Timer, Zap, Pin, CloseIcon, Milestone, BookMarked } from '@/components/ui/icons';
+import { Debrief } from './Debrief';
+import { XPTracker } from './XPTracker';
+import { ChartNoAxesCombined } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
+import { useTool } from '../tools';
+import type { Props } from '../platform';
+import { RunClock } from './RunClock';
+import { SessionBoard } from './SessionBoard';
+import { Rotation } from './Rotation';
+import { DropCheck } from './DropCheck';
+import { LootTally } from './LootTally';
+import { clockElapsed, readClockSnapshot, subscribeClock, updateClock } from './run-clock-store';
+import { formatClock, splitClock } from './run-clock-model';
+import './play.css';
+
+const desks = [
+  ['play', 'Run clock', Timer, RunClock],
+  ['session', 'Session board', ListChecks, SessionBoard],
+  ['loot', 'Loot tally', Coins, LootTally],
+  ['triage', 'Drop check', ScanSearch, DropCheck],
+  ['rotation', 'Rotation', Zap, Rotation],
+  ['xp', 'XP pace', ChartNoAxesCombined, XPTracker],
+  ['debrief', 'Debrief', BookMarked, Debrief],
+] as const;
+type Desk = typeof desks[number][0];
+
+function MiniClock({ show }: { show: () => void }) {
+  const { store: {run}, warning } = useSyncExternalStore(subscribeClock, readClockSnapshot);
+  const [, tick] = useState(0);
+  const [issue, setIssue] = useState('');
+  useEffect(() => {
+    if (run.status !== 'running') return;
+    const timer = window.setInterval(() => tick(t => t + 1), 500);
+    return () => window.clearInterval(timer);
+  }, [run.status]);
+  if (run.status !== 'running' && run.status !== 'paused') return null;
+  return <div className="play-mini-clock">
+    <button onClick={show}><Clock3 size={15}/><strong>{formatClock(clockElapsed(run),false)}</strong>
+      {run.status === 'paused' && <small>Paused</small>} {run.labels[run.splits.length]}</button>
+    {run.status === 'running' && <Button variant="outline" size="sm" onClick={() => {
+      try { updateClock((value,time,now) => splitClock(value,time,now)); setIssue(''); }
+      catch (error) { setIssue(String(error)); }
+    }}><Milestone size={14}/> {run.splits.length + 1 === run.labels.length ? 'Finish run' : 'Split'}</Button>}
+    {(issue || warning) && <small role="status">{issue || warning}</small>}
+  </div>;
+}
+
+function Pane({ id, visible, pinned }: { id: Desk; visible: boolean; pinned: boolean }) {
+  const [visited, visit] = useState(visible);
+  if (visible && !visited) visit(true);
+  if (!visible && (!visited || id === 'debrief')) return null;
+  const View = desks.find(([key]) => key === id)![3];
+  return <div hidden={!visible} data-desk={id} style={{ order: pinned ? 2 : 1 }}><View/></div>;
+}
+
+export default function Play({active}: Props) {
+  const [current, select] = useState<Desk>('play');
+  const [side, pin] = useState<Desk>();
+  function open(id: Desk) {
+    if (id === side) pin(current);
+    select(id);
+  }
+  useTool('play', () => open('play'));
+  useTool('session', () => open('session'));
+  useTool('loot', () => open('loot'));
+  useTool('triage', () => open('triage'));
+  useTool('rotation', () => open('rotation'));
+  useTool('debrief', () => open('debrief'));
+  useTool('xp', () => open('xp'));
+  return <section className="play-desk">
+    <header>
+      <h1><Swords size={23}/>Play Mode</h1>
+      {active && current !== 'play' && side !== 'play' && <MiniClock show={() => open('play')}/>}
+      <span>Shift-click a tool to pin it alongside</span>
+    </header>
+    <nav aria-label="Session tools">{desks.map(([id, title, Icon]) => <div key={id} data-on={current === id} data-side={side === id}>
+      <button aria-pressed={current === id} onClick={e => {
+        if (e.shiftKey && id !== current) pin(side === id ? undefined : id);
+        else open(id);
+      }}><Icon size={17}/>{title}</button>
+      {current !== id && <button title={side === id ? 'Unpin' : 'Pin alongside'} aria-label={(side === id ? 'Unpin ' : 'Pin ') + title}
+        onClick={() => pin(side === id ? undefined : id)}>{side === id ? <CloseIcon size={14}/> : <Pin size={12}/>}</button>}
+    </div>)}</nav>
+    <div className="play-decks" data-dual={!!side}>
+      {desks.map(([id]) => <Pane key={id} id={id} pinned={id === side} visible={id === current || id === side}/>)}
+    </div>
+  </section>;
+}

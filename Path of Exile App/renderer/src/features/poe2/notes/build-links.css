@@ -1,0 +1,32 @@
+.notes-build-links { min-width: 0; display: grid; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: var(--panel-radius,6px); background: var(--panel); color: var(--text); }
+.notes-build-links header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 7px; }
+.notes-build-links h3 { margin: 0; font-size: 13px; }
+.notes-build-links header small { color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.note-build-progress { display: flex; align-items: center; gap: 8px; }
+.note-build-progress > strong { color: var(--accent); font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note-build-progress > strong span { color: var(--text-secondary); font-size: 14px; }
+.note-build-progress-track { display: flex; align-items: stretch; min-width: 0; flex: 1; height: 8px; border-radius: 3px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+.note-build-progress-track span:first-child { background: var(--success); }
+.note-build-progress-track span:nth-child(2) { background: var(--text-muted); }
+.note-build-counts { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 11px; color: var(--text-secondary); }
+.note-build-counts > span:first-child { color: var(--success); }
+.note-build-filters { display: flex; gap: 3px; flex-wrap: wrap; }
+.note-build-filters button { flex: 1 1 auto; font-size: 11px; padding-inline: 5px; }
+.note-build-mentions { display: grid; gap: 4px; max-height: 340px; overflow: auto; }
+.note-build-mention { display: grid; grid-template-columns: 29px minmax(0,1fr) 14px; align-items: start; gap: 5px; min-width: 0; padding: 5px; background: var(--bg); border: 1px solid var(--divider); border-radius: var(--control-radius,4px); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.note-build-mention:hover { border-color: var(--accent); background: var(--selected); }
+.note-build-mention:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.note-build-mention > .poe2-artwork { --art-size: 29px; }
+.note-build-node-icon { display: grid; place-items: center; width: 29px; height: 29px; color: var(--rare); }
+.note-build-mention-info { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.note-build-mention-info strong { font-size: 12px; line-height: 1.3; }
+.note-build-mention-info small { color: var(--text-secondary); font-size: 10.5px; line-height: 1.3; }
+.note-build-mention-state { display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--text-secondary); }
+.note-build-mention-state i { display: inline-block; border-radius: 50%; width: 10px; height: 10px; border: 1px solid currentColor; }
+.note-build-mention[data-state='present'] .note-build-mention-state { color: var(--success); }
+.note-build-mention[data-state='inactive'] .note-build-mention-state { color: var(--text-muted); }
+.note-build-mention[data-state='missing'] .note-build-mention-state { color: var(--rare); }
+.note-build-mention[data-state='unresolved'] .note-build-mention-state { color: var(--warning); }
+.note-build-mention-arrow { color: var(--accent); }
+.notes-build-links-empty, .notes-build-links-note { margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.45; }
+:root[data-interface='ink'] :is(.notes-build-links,.note-build-mention) { border-radius: 0; }

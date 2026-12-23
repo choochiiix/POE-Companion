@@ -46,14 +46,19 @@ function starterGrant(source: Poe2CharacterClass, gem: SkillGem, weapon: ItemRec
   const definition = grants[0];
   const restrictions = [gem.card?.weapons?.split(',') ?? [], gem.weaponTypes, definition.weaponRestrictions];
   if (restrictions.some(types => types.length && !types.some(type => weaponCategory(type) === weaponCategory(weapon.itemClass)))) return undefined;
-  const statSet = definition.statSets[0];
+  const first = definition.statSets[0];
+  // These two grants have an initial aggregate/strike record without a source
+  // damage multiplier. Start on their first explicit, level-one damage part.
+  const statSet = ['rolling_slam', 'boneshatter'].includes(definition.id)
+    ? definition.statSets.find(set => set.levels.some(row => row.level === 1 && typeof row.damageMultiplier === 'number' && row.damageMultiplier > 0)) ?? first
+    : first;
   if (!statSet) return undefined;
   const level = statSet.levels.find(row => row.level === 1);
   const requirements = resolvePoe2GemRequirements({ selectedSkillId: definition.id,
     source: { id: gem.id, skillId: definition.id, kind: 'socketed-gem' }, requiredLevel: level?.requiredLevel, weights: gem.requirementWeights });
   if (!level || !requirements.requirementsKnown || requirements.requiredLevel === undefined || requirements.requiredLevel > 1 ||
       !requirements.requiredAttributes || !classMeets(source, requirements.requiredAttributes)) return undefined;
-  return { definition, statSet };
+  return { definition, statSet, skillPart: definition.statSets.indexOf(statSet) + 1 };
 }
 
 export function startOptions(source: Poe2CharacterClass, gems: SkillGem[], items: ItemCatalogData) {
@@ -81,7 +86,7 @@ export function newCharacter(source: Poe2CharacterClass, ascendancy: string, lev
       ...options.weapon, requirements: { ...options.weapon.requirements },
     }),
     poe2Skills: [{ name: skill.name, groupId: 'studio-1', skillId, level: 1, quality: 0,
-      skillDefinitionId: grant.definition.id, statSetId: grant.statSet.id, skillPart: 1,
+      skillDefinitionId: grant.definition.id, statSetId: grant.statSet.id, skillPart: grant.skillPart,
       supports: [], selected: true, weaponSet: 1 }],
   });
 }

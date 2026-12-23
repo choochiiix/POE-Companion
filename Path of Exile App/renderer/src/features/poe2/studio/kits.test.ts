@@ -32,6 +32,8 @@ test('all 10 starter kits expose three source-valid level-one choices and remix 
       const part = definition.statSets.find(row => row.id === group.statSetId)!;
       assert.equal(definition.manuallyCasted, true);
       assert.equal(part.id, definition.statSets[Number(group.skillPart) - 1].id);
+      if (skill.name === 'Rolling Slam') assert.equal(group.statSetId, 'RollingSlamFirstSlamPlayer');
+      if (skill.name === 'Boneshatter') assert.equal(group.statSetId, 'BoneshatterShockwavePlayer');
       assert.equal(group.level, 1);
       assert.equal(group.quality, 0);
       assert.equal(group.selected, true);

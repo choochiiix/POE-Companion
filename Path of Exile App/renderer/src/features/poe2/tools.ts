@@ -2,6 +2,15 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { Route } from '@/App';
 
 export const destinations = {
+  notes: ['notes', 'Notes', 'Link gems, uniques, passives and builds with @ or [[ and organize notes with tags'],
+  newNote: ['notes', 'New note', 'Start a blank note in your journal'],
+  play: ['play', 'Run clock', 'Track campaign splits and compare personal bests in Play Mode'],
+  session: ['play', 'Session board', 'Track goals during a play session'],
+  loot: ['play', 'Loot tally', 'Count drops and check cached prices'],
+  triage: ['play', 'Drop check', 'Paste an item to try it against your equipment'],
+  rotation: ['play', 'Rotation planner', 'Arrange skill uses on a timing and Mana timeline'],
+  debrief: ['play', 'Session debrief', 'Compare splits and save a recap to Notes'],
+  xp: ['play', 'XP pace', 'Track experience and observed time per level'],
   canvas: ['canvas', 'Canvas', 'Connect gems, gear and paths on a freeform board'],
   draft: ['canvas', 'Wild Draft', 'Deal a new set of skill and equipment ideas'],
   target: ['studio', 'Target build', 'Track the gear, gems and passives for another build'],

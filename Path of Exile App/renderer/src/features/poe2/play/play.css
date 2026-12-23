@@ -1,0 +1,27 @@
+.play-desk { max-width: 1780px; margin: 0 auto; display: grid; gap: 16px; min-width: 0; }
+.play-desk > header,.play-desk > nav,.play-desk > nav > div,.play-desk > nav button,.play-mini-clock,.play-mini-clock > button:first-child,.play-desk h1 { display: flex; align-items: center; }
+.play-desk > header { gap: 20px; flex-wrap: wrap; }
+.play-desk h1 { gap: 11px; color: var(--text); font-size: 1.65rem; font-weight: 600; letter-spacing: -.03em; }
+.play-desk h1 svg { color: var(--accent); }
+.play-desk > header > span { margin-left: auto; font-size: var(--text-xs); color: var(--text-muted); }
+.play-desk > nav { flex-wrap: wrap; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.play-desk > nav > div { gap: 0; border-radius: var(--panel-radius); border: 1px solid transparent; color: var(--text-secondary); }
+.play-desk > nav > div:hover { background: var(--raised); }
+.play-desk > nav button { font-weight: 550; padding: 9px 10px; gap: 8px; color: inherit; }
+.play-desk > nav button + button { padding: 9px 8px; color: var(--text-muted); }
+.play-desk > nav > div[data-on=true], .play-desk > nav > div[data-side=true] { border-color: color-mix(in srgb,var(--accent) 40%,var(--line)); color: var(--accent); }
+.play-desk > nav > div[data-on=true] { background: var(--selected); }
+.play-desk > nav button:hover { color: var(--accent); }
+.play-mini-clock { gap: 8px; flex-wrap: wrap; color: var(--accent); }
+.play-mini-clock > button:first-child { gap: 8px; color: inherit; }
+.play-mini-clock strong { font-variant-numeric: tabular-nums; }
+.play-mini-clock small { color: var(--warning); }
+.play-decks { display: grid; gap: 18px; grid-template-columns: minmax(0,1fr); min-width: 0; align-items: start; }
+.play-decks > [data-desk] { min-width: 0; container-type: inline-size; }
+@container workspace (min-width:1040px) {
+  .play-decks[data-dual=true] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container workspace (max-width:850px) {
+  .play-desk > header > span { display: none; }
+  .play-desk > nav button { padding: 6px 7px; }
+}

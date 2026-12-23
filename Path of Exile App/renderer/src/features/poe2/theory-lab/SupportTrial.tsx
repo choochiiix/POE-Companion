@@ -65,7 +65,7 @@ function TrialCard({ row, onToggle }: { row: SupportAnalysisRow; onToggle: (id: 
         {row.costMultiplier !== undefined && <div><dt>Source cost multiplier</dt><dd>{row.costMultiplier}%</dd></div>}
         {sourceRule.supportsGemsOnly && <div><dt>Restriction</dt><dd>Skill gems only</dd></div>}
       </dl>}
-      {row.evidence.length > 0 && <><h5>Source evidence and goal matches</h5><ul>{row.evidence.map(item => <li key={item}>{item}</li>)}</ul></>}
+      {row.evidence.length > 0 && <><h5>Source evidence and text matches</h5><ul>{row.evidence.map(item => <li key={item}>{item}</li>)}</ul></>}
     </details>
   </article>;
 }
@@ -84,7 +84,7 @@ export function SupportTrial({ rows, onToggle }: { rows: SupportAnalysisRow[]; o
   const linked = rows.filter(row => row.linked).length;
 
   return <section className="support-trial" aria-label="Support gem research">
-    <header className="support-trial-heading"><div><h3>Explore supports</h3><p>Search source effects, review type rules and choose supports for the trial.</p></div>
+    <header className="support-trial-heading"><div><h3>Explore supports</h3><p>Search all effects, including drawbacks. Use Advisor for positive matches.</p></div>
       <span>{linked} linked · {rows.length} source records</span></header>
     <div className="support-trial-search">
       <SearchIcon size={16} aria-hidden="true"/><Input type="search" aria-label="Search trial supports" value={query} placeholder="Gem, effect, skill type or mechanic" onChange={event => {setQuery(event.target.value);setLimit(18);}}/>
@@ -95,11 +95,11 @@ export function SupportTrial({ rows, onToggle }: { rows: SupportAnalysisRow[]; o
       </button>)}
     </div>
     <div className="support-trial-goal-filters" role="group" aria-label="Support mechanic goal">
-      <span>Effect focus</span><button type="button" aria-pressed={!goal} onClick={() => {setGoal('');setLimit(18);}}>All effects</button>
+      <span>Effect text mentions</span><button type="button" aria-pressed={!goal} onClick={() => {setGoal('');setLimit(18);}}>All effects</button>
       {goals.map(entry => <button type="button" key={entry.id} aria-pressed={goal === entry.id} onClick={() => {setGoal(goal === entry.id ? '' : entry.id);setLimit(18);}}>{entry.label}<small>{stateMatches.filter(row => row.goals.includes(entry.id)).length}</small></button>)}
     </div>
     <div className="support-trial-results-heading"><span role="status">{filtered.length} matching {filtered.length === 1 ? 'support' : 'supports'}</span>
-      <span>Linked and source-recommended first, then A–Z</span></div>
+      <span>Sorted by link status and source list</span></div>
     <div className="support-trial-results">
       {filtered.slice(0, limit).map(row => <TrialCard row={row} key={row.support.id} onToggle={onToggle}/>)}
     </div>

@@ -1,9 +1,9 @@
 .poe2-canvas-minimap {
   width: clamp(150px, 18vw, 204px);
   max-width: 100%;
-  padding: 6px;
+  padding: 5px;
   display: grid;
-  gap: 5px;
+  gap: 4px;
   box-sizing: border-box;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -11,20 +11,18 @@
   box-shadow: 0 4px 14px #0004;
   user-select: none;
 }
-.poe2-canvas-minimap-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  padding-inline: 3px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+.poe2-canvas-minimap[data-expanded=false] { width: max-content; max-width: 100%; padding: 3px; }
+.poe2-canvas-minimap-toggle {
+  display: flex; align-items: center; justify-content: flex-start; gap: 6px;
+  width: 100%; padding: 4px 5px; color: var(--text-primary, var(--text));
+  background: transparent; border: 0; border-radius: var(--control-radius, 4px);
+  font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; text-align: left;
 }
-.poe2-canvas-minimap-header span:first-child {
-  color: var(--text);
-  font-weight: 600;
-}
+.poe2-canvas-minimap-toggle > svg:first-child { color: var(--accent); }
+.poe2-canvas-minimap-toggle > svg:last-child { margin-left: auto; color: var(--text-secondary); flex: none; }
+.poe2-canvas-minimap-toggle:hover { background: var(--raised); }
+.poe2-canvas-minimap-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.poe2-canvas-minimap-zoom { margin-left: auto; color: var(--text-secondary); font-variant-numeric: tabular-nums; font-weight: 400; }
 .poe2-canvas-minimap-map {
   width: 100%;
   height: 105px;
@@ -35,16 +33,24 @@
   cursor: crosshair;
   touch-action: none;
 }
+.poe2-canvas-minimap[data-expanded=false] .poe2-canvas-minimap-map { display: none; }
 .poe2-canvas-minimap-map:active { cursor: grabbing; }
 .poe2-canvas-minimap-map:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.poe2-canvas-minimap-edges { stroke: var(--text-secondary); stroke-width: .65; opacity: .65; }
-.poe2-canvas-minimap-nodes rect { fill: var(--raised); stroke: var(--text-secondary); stroke-width: .75; }
-.poe2-canvas-minimap-nodes rect[data-kind=skill],
-.poe2-canvas-minimap-nodes rect[data-kind=build] { fill: var(--accent); stroke: var(--accent); }
-.poe2-canvas-minimap-nodes rect[data-kind=unique],
-.poe2-canvas-minimap-nodes rect[data-kind=passive] { fill: var(--rare); stroke: var(--rare); }
-.poe2-canvas-minimap-viewport { fill: var(--accent); fill-opacity: .13; stroke: var(--accent); stroke-width: 1.55; }
+.poe2-canvas-minimap-edges { stroke: var(--text-secondary); stroke-width: .65; opacity: .7; }
+/* Keep the overview colors aligned with the source cards in the board. */
+.poe2-canvas-minimap-nodes rect { --overview-card: #b9c5d6; fill: var(--overview-card); stroke: color-mix(in srgb,var(--overview-card) 80%,var(--bg)); stroke-width: .85; fill-opacity: .88; }
+.poe2-canvas-minimap-nodes rect[data-kind=skill] { --overview-card: #73c9ff; }
+.poe2-canvas-minimap-nodes rect[data-kind=support] { --overview-card: #9bdcb7; }
+.poe2-canvas-minimap-nodes rect[data-kind=unique] { --overview-card: #e2a269; }
+.poe2-canvas-minimap-nodes rect[data-kind=base] { --overview-card: #b9c5d6; }
+.poe2-canvas-minimap-nodes rect[data-kind=passive] { --overview-card: #e4c27d; }
+.poe2-canvas-minimap-nodes rect[data-kind=mechanic] { --overview-card: #c1a5ed; }
+.poe2-canvas-minimap-nodes rect[data-kind=build] { --overview-card: #85dcca; }
+.poe2-canvas-minimap-nodes rect[data-kind=note] { --overview-card: #e8d79c; }
+.poe2-canvas-minimap-viewport { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.55; }
+.poe2-canvas-minimap[data-compact=true][data-expanded=true] { width: min(172px,100%); }
+.poe2-canvas-minimap[data-compact=true] .poe2-canvas-minimap-map { height: 88px; }
 @media (max-width: 620px) {
-  .poe2-canvas-minimap { width: 138px; padding: 4px; }
+  .poe2-canvas-minimap[data-expanded=true] { width: 138px; padding: 4px; }
   .poe2-canvas-minimap-map { height: 78px; }
 }

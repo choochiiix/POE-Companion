@@ -168,7 +168,7 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
       <Button size="icon-sm" variant="ghost" aria-label="Fit board" title="Fit board (0)" onClick={refit}><Maximize size={15}/></Button>
     </div>
     {nodes.length > 1 && size.width > 650 && <div className="canvas-map" data-no-pan>
-      <MiniMap diagram={board} view={view} width={size.width} height={size.height} onPan={focus}/>
+      <MiniMap compact={!!selection || size.width < 1050} diagram={board} view={view} width={size.width} height={size.height} onPan={focus}/>
     </div>}
   </div>;
 }
