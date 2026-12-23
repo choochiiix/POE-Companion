@@ -18,6 +18,8 @@ import { portraitCell } from './character-model';
 import { loadPoe2TreeAssets } from './tree-assets';
 import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
+import { planRoute } from './tree-planner/route-plan';
+import { RoutePlanner } from './tree-planner/RoutePlanner';
 import { recommendTreePaths, compareTreeSnapshots } from './mechanics-model';
 import { useCalculationData } from './Comparison';
 import { comparisonGate, evaluateBuild } from './evaluation';
@@ -110,6 +112,7 @@ export default function Tree({ build, patch, active }: Props) {
   const searchReveal = useRef('');
   const [status, setStatus] = useState('');
   const [history, setHistory] = useState<TreeSnapshot[]>([]);
+  const [routeGoals, setRouteGoals] = useState<string[]>([]);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [allocationMode, setAllocationMode] = useState<0 | WeaponSetId>(0);
   const [optimizerBudget,setOptimizerBudget]=useState(3);
@@ -205,6 +208,7 @@ export default function Tree({ build, patch, active }: Props) {
   const reach = useMemo(() => reachable(nodes, roots, allocated), [nodes, roots, allocated]);
   const availableWeaponSets = allocated.has('50042') ? [1, 2, 3] as const : [1, 2] as const;
   const counts = useMemo(() => countPoints(nodes, roots, snapshot, allocationMode === 0 ? 1 : allocationMode), [nodes, roots, snapshot, allocationMode]);
+  const routePlan = useMemo(() => planRoute(nodes, roots, snapshot, cls?.treeIndex ?? -1, ascId, routeGoals), [nodes, roots, snapshot, cls, ascId, routeGoals]);
   const previewRoute = useMemo(() => {
     if (!selected || allocated.has(selected.id) || !data || !cls) return [];
     const ascId = cls.ascendancies.find(row => row.name === asc)?.id ?? '';
@@ -330,14 +334,32 @@ export default function Tree({ build, patch, active }: Props) {
     }
     setTreeView(viewFor(node.ascendancyId)); setCurrentId(node.id);
   };
+  const revealRouteGoal = (id: string) => {
+    const node = nodes.get(id);
+    if (!node) return;
+    searchReveal.current = id;
+    setCurrentId(id);
+    setTreeView(viewFor(node.ascendancyId));
+    if (canvas.current) {
+      const c = canvas.current, scale = Math.min(.2, c.clientWidth / 2600);
+      camera.current = { scale, x: c.clientWidth / 2 - node.x * scale, y: c.clientHeight / 2 - node.y * scale };
+      redraw();
+    }
+  };
+  const applyRoute = () => {
+    if (!routePlan.canApply || allocationMode !== 0) return;
+    checkpoint();
+    save(routePlan.next);
+    setStatus('Applied the connected route. Use Undo to refund this plan.');
+  };
   const goToMatch = () => { if (matches.length) selectMatch((matchIndex + 1) % matches.length); };
 
   const draw = useCallback(() => {
     const element = canvas.current;
     if (!element || !data) return;
     const highlight = new Set(matches.map(row => row.id));
-    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, inspectedId, previewRoute, recommendationPath, hoveredId]);
+    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? routePlan.routes : [], viewGraph === nodes ? routeGoals : []);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, inspectedId, previewRoute, recommendationPath, hoveredId, routePlan, routeGoals, nodes]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
@@ -354,7 +376,7 @@ export default function Tree({ build, patch, active }: Props) {
       window.removeEventListener('storage', redraw);
     };
   }, []);
-  useEffect(() => { searchReveal.current = ''; setOptimizerTarget('');setHistory([]); setTreeView('passive'); setCurrentId(''); setAllocationMode(0); }, [cls?.name, asc, lab.id]);
+  useEffect(() => { searchReveal.current = ''; setOptimizerTarget('');setHistory([]); setRouteGoals([]); setTreeView('passive'); setCurrentId(''); setAllocationMode(0); }, [cls?.name, asc, lab.id]);
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -557,6 +579,9 @@ export default function Tree({ build, patch, active }: Props) {
         redraw();
       }}>Focus ascendancy</Button>}
       <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>{matches.length > 1 && <Button variant="outline" onClick={goToMatch}>Next match</Button>}<Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
+    <RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}
+      onChange={setRouteGoals} onApply={applyRoute} sharedMode={allocationMode === 0}
+      budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>
     <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." />
       <aside className="poe2-tree-inspector" data-empty={!selected} aria-live="polite" key={inspectedId || 'empty'}>
         {selected ? <>
@@ -579,6 +604,13 @@ export default function Tree({ build, patch, active }: Props) {
           {!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
             <Button onClick={toggleNode} disabled={viewGraph !== nodes || (!allocated.has(selected.id) && !previewPath.length)}>
               {allocated.has(selected.id) ? 'Refund node' : 'Allocate shortest path'}
+            </Button>}
+          {!roots.includes(selected.id) && selected.type !== 'masteryMarker' && viewGraph === nodes &&
+            allowedForBuild(selected, cls.treeIndex, ascId) && <Button variant="outline"
+              disabled={allocationMode !== 0} aria-pressed={routeGoals.includes(selected.id)}
+              onClick={() => { setRouteGoals(goals => goals.includes(selected.id)
+                ? goals.filter(id => id !== selected.id) : [...goals, selected.id]); setCurrentId(selected.id); }}>
+              {routeGoals.includes(selected.id) ? 'Remove route goal' : 'Add route goal'}
             </Button>}
         </> : <>
           <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a node to inspect</p>

@@ -94,6 +94,8 @@ export function drawPoe2Tree(
   route: readonly string[] = [],
   portrait?: Poe2Sprite,
   hovered?: string,
+  plannedRoutes: readonly (readonly string[])[] = [],
+  goals: readonly string[] = [],
 ) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -187,10 +189,38 @@ export function drawPoe2Tree(
     ctx.stroke(path);
     ctx.restore();
   }
+  if (plannedRoutes.length) {
+    const displayedIds = new Set(nodes.map(node => node.id));
+    const path = new Path2D();
+    for (const planned of plannedRoutes) {
+      for (let i = 1; i < planned.length; i++) {
+        const from = nodeMap.get(planned[i - 1]), to = nodeMap.get(planned[i]);
+        if (from && to && displayedIds.has(from.id) && displayedIds.has(to.id) && from.links.has(to.id)) traceLink(path, from, to);
+      }
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(4, unit * 14 + 3);
+    ctx.strokeStyle = canvasBg;
+    ctx.stroke(path);
+    ctx.lineWidth = Math.max(2.5, unit * 14 + 1);
+    ctx.strokeStyle = accent;
+    ctx.setLineDash([5, 3]);
+    ctx.stroke(path);
+    ctx.restore();
+  }
+  const goalSet = new Set(goals);
   let hoverRadius: number | undefined;
   for (const node of visibleNodes) {
     const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
     const size = treeNodeSize(node, unit);
+    if (goalSet.has(node.id)) {
+      ctx.beginPath();
+      ctx.arc(x, y, size / 2 + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
     const keyType = node.isKeystone ? 'keystone' : node.isNotable ? 'notable' : 'normal';
     const state = allocated.has(node.id) ? 'Active' : 'Inactive';
     const sheet = allocated.has(node.id) ? 'skills' : 'skills-disabled';

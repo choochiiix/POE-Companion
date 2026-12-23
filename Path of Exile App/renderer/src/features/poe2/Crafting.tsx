@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { Archive, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, Undo2 } from '@/components/ui/icons';
+import { Archive, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
 import {
   CraftSession, SeededRng, createEngine, eligibleMods, startWorkshop, withWorkshopTargets,
   type BaseRecord, type Catalog, type Engine, type Item, type ModRecord, type Rarity,
@@ -42,6 +42,7 @@ import { WorkshopPool } from './WorkshopPool';
 import WorkshopInspector from './WorkshopInspector';
 import { WellOfSouls } from './WellOfSouls';
 import { initialChoice, makeLibrary, messageOf, rarityLabel, type Library, type SessionState } from './workshop-model';
+import { CraftLab } from './craft-lab/CraftLab';
 import './crafting.css';
 import './workshop-interface.css';
 
@@ -53,7 +54,7 @@ function defaultSlot(base: BaseRecord): string {
   return preferred.find((slot) => base.allowedSlots.includes(slot)) || base.allowedSlots[0] || '';
 }
 
-type Drawer = 'History' | 'Modifier pool' | 'Recipes' | 'Compare' | 'Vault & equipment';
+type Drawer = 'History' | 'Modifier pool' | 'Recipes' | 'Simulation lab' | 'Compare' | 'Vault & equipment';
 const rawhide = 'Metadata/Items/Belts/FourBelt1';
 const kinds = [
   ['equipment', 'Equipment'], ['jewel','Jewels'], ['gem','Skill gems'], ['flask','Flasks'],
@@ -515,7 +516,7 @@ export default function Crafting({ build, patch, active }: Props) {
     slot, raw: getEquippedItem(build, slot.key, Number(build.weaponSet ?? 1) as 1 | 2 | 3),
   })).filter(row => !!row.raw);
   const drawerButtons = [
-    ['Modifier pool', ListFilter], ['History', History], ['Recipes', BookMarked], ['Compare', GitFork],
+    ['Modifier pool', ListFilter], ['History', History], ['Recipes', BookMarked], ['Simulation lab', TheorycraftingIcon], ['Compare', GitFork],
   ] as const;
   return <div id="poe2CraftingPanel" className="poe2-crafting">
     <header className="ws-head">
@@ -593,7 +594,7 @@ export default function Crafting({ build, patch, active }: Props) {
     <div className="ws-tools">
       <span className="poe2-crafting-status" role="status">{(!drawer && status) ||
         'In memory · starting rolls are free.'}</span>
-      <div className="ws-actions">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
+      <div className="ws-actions cl-toolbar">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
         key={label} onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer(label); }}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
     </div>
     </div>
@@ -679,6 +680,9 @@ export default function Crafting({ build, patch, active }: Props) {
       }}>
         <DialogTitle>{drawer}</DialogTitle>
         <DialogDescription>{currentSession.label} · item level {item.itemLevel} · seed {currentSession.seed} · step {session.step}</DialogDescription>
+        {drawer === 'Simulation lab' && <CraftLab key={currentSession.id + selected.id + session.step} current={currentSession} selected={selected} library={library} onCopy={reference => {
+          try { copyItem(reference); setDrawer(undefined); } catch (err) { setStatus(messageOf(err)); }
+        }}/>}
         {drawer === 'Modifier pool' && <WorkshopPool current={currentSession} selected={selected.id} target={pickTarget}/>}
         {drawer === 'History' && <WorkshopHistory current={currentSession} library={library} fork={forkSession} copy={copyItem}/>}
         {drawer === 'Compare' && <div className="ws-compare">
