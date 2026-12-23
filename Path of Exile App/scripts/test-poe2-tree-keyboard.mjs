@@ -167,8 +167,10 @@ try {
     if (width === 390) {
       await link.tap();
       await preview.waitFor({ timeout: 2000 });
-      await page.touchscreen.tap(5, 5);
+      // A corner tap can hit the Class label after the inspector scrolls into view.
+      await results.getByRole('status').tap();
       await preview.waitFor({ state: 'hidden', timeout: 2000 });
+      assert.equal(await page.getByLabel('Class', { exact: true }).getAttribute('aria-expanded'), 'false');
     }
     assert.equal(await save(), prior);
     await chooseClass('Duelist');

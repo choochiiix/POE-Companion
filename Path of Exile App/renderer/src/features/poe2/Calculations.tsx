@@ -30,14 +30,15 @@ const format = (value: number | null | undefined) => value == null || !Number.is
   : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 function metricNote(evaluation: ReturnType<typeof evaluateBuild> | undefined, metricId: string): string | undefined {
-  if (!evaluation || evaluateBuildMetricEligibility(evaluation, metricId).status === 'eligible') return undefined;
+  if (!evaluation) return undefined;
+  const eligibility = evaluateBuildMetricEligibility(evaluation, metricId);
+  if (eligibility.status === 'eligible') return undefined;
   const result = evaluation.result;
   const validity = result.validity[metricId];
-  const eligibility = evaluateBuildMetricEligibility(evaluation, metricId);
   const reasons = [...(validity?.reasons ?? []), ...eligibility.reasons]
     .filter((reason, index, rows) => rows.indexOf(reason) === index).join(' ');
   return validity?.status === 'verified'
-    ? `Runtime inputs are complete; Phase 4 eligibility is ${eligibility.status}. ${reasons}`
+    ? `Inputs verified. Optimization eligibility is ${eligibility.status}. ${reasons}`
     : `${validity?.status ?? 'Runtime validity unavailable'}. ${reasons}`;
 }
 
@@ -53,14 +54,33 @@ async function loadFirst<T>(paths: readonly string[]): Promise<{ value?: T; erro
   return { error: issue };
 }
 
-function Breakdown({ breakdown }: { breakdown?: Poe2Breakdown }) {
-  if (!breakdown) return null;
-  return <details className="poe2-calc-breakdown">
-    <summary>Modifier breakdown · {format(breakdown.value)}</summary>
-    <p>Base {format(breakdown.base)} · increased {format(breakdown.increased)}% · more multiplier {format(breakdown.more)}×</p>
-    {breakdown.contributions.length > 0 && <ul>{breakdown.contributions.map((entry, index) =>
-      <li key={`${entry.sourceId}:${entry.id}:${index}`}>{entry.sourceId}: {entry.value > 0 ? '+' : ''}{format(entry.value)} {entry.kind} {entry.stat}</li>,
-    )}</ul>}
+type Evaluation = ReturnType<typeof evaluateBuild>;
+
+function MetricDetails({ evaluation, id, label, reason, breakdown }: {
+  evaluation?: Evaluation;
+  id: string;
+  label: string;
+  reason?: string;
+  breakdown?: Poe2Breakdown;
+}) {
+  const note = metricNote(evaluation, id);
+  const validity = evaluation?.result.validity[id]?.status;
+  const status = validity && validity !== 'verified' ? validity
+    : note ? 'Preview only' : reason ? 'See limits' : '';
+  if (!status && !breakdown) return null;
+  return <details className="poe2-metric-details">
+    <summary>
+      <span className="sr-only">{label} · </span>
+      {status ? <span className="poe2-metric-limit">{status}</span> : 'Breakdown'}
+    </summary>
+    {reason && <p>{reason}</p>}
+    {note && <p>{note}</p>}
+    {breakdown && <>
+      <p>Base {format(breakdown.base)} · increased {format(breakdown.increased)}% · more multiplier {format(breakdown.more)}×</p>
+      {breakdown.contributions.length > 0 && <ul>{breakdown.contributions.map((entry, index) =>
+        <li key={entry.sourceId + ':' + entry.id + ':' + index}>{entry.sourceId}: {entry.value > 0 ? '+' : ''}{format(entry.value)} {entry.kind} {entry.stat}</li>,
+      )}</ul>}
+    </>}
   </details>;
 }
 
@@ -184,27 +204,22 @@ export default function Calculations({ build, active }: Props) {
 
   return <div className="poe2-calculations" aria-label="PoE 2 build calculations">
     <header className="poe2-calculations-header">
-      <div><small>POE 2 · {data?.patch?.toUpperCase() ?? '1.0.0 HOTFIX 9'}</small><h2>Calculations</h2></div>
+      <h2>Calculations</h2>
       <span className={`poe2-calc-status ${isPartial ? 'is-partial' : 'is-subset'}`}>
-        {isPartial ? 'Partial · review diagnostics' : 'Supported subset'}
+        {isPartial ? 'Partial results' : 'Supported subset'}
       </span>
     </header>
-    <p role="status">Companion independent TypeScript engine · {provider ? `${provider.id} v${provider.version}` : 'calculation unavailable'} · partial mechanical coverage</p>
 
     <div className="poe2-calculation-grid">
-      <Panel title="Resources and defences" description="Companion TypeScript subset. Values without a supplied base are left unavailable.">
+      <Panel title="Resources and defences">
         <div className="poe2-calc-metrics">
           {corePools.map(({ id, label }) => {
             const metric = calculation?.resources[id];
-            const validity = calculation?.validity[`resources.${id}`];
-            const eligibilityNote = metricNote(evaluated, `resources.${id}`);
             return <div className="poe2-calc-metric" key={id}>
               <span>{label}</span>
               <strong>{metric?.value === null || metric?.value === undefined ? '—' : format(metric.value)}</strong>
-              {eligibilityNote && <small>{eligibilityNote}</small>}
-              {metric?.breakdown && <Breakdown breakdown={metric.breakdown} />}
-              {metric?.reason && <small>{metric.reason}</small>}
-              {validity && validity.status !== 'verified' && <small title={validity.reasons.join(' ')}>{validity.status} · known subtotal or unavailable</small>}
+              <MetricDetails evaluation={evaluated} id={'resources.' + id} label={label}
+                reason={metric?.reason} breakdown={metric?.breakdown} />
             </div>;
           })}
         </div>
@@ -231,12 +246,11 @@ export default function Calculations({ build, active }: Props) {
             </div>)}
             {presetStatus&&<p role="status">{presetStatus}</p>}
           </details>
-        <p className="poe2-calc-assumption">Set this to match your current campaign progress; it starts at 0% because the build does not track completed acts.</p>
+        <p className="poe2-calc-assumption">Enter your campaign penalty manually. The default is 0%.</p>
         {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
           <div className="poe2-calc-resistance-grid">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
             <div key={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small>
-              {metricNote(evaluated, `resistances.${type}`) && <small>{metricNote(evaluated, `resistances.${type}`)}</small>}
-              {calculation?.validity[`resistances.${type}`]?.status !== 'verified' && <small>{calculation?.validity[`resistances.${type}`]?.status} · reward state or source context unresolved</small>}
+              <MetricDetails evaluation={evaluated} id={'resistances.' + type} label={type} />
             </div>,
           )}</div>
           <details className="poe2-calc-breakdown"><summary>Hit chance context</summary>
@@ -262,13 +276,21 @@ export default function Calculations({ build, active }: Props) {
           <div className="poe2-calc-resistance-grid">
             {(['strength', 'dexterity', 'intelligence'] as const).map(attribute => <div key={attribute}>
               <span>{attribute}</span><strong>{format(calculation?.attributes[attribute].value)}</strong>
-              {metricNote(evaluated, `attributes.${attribute}`) && <small>{metricNote(evaluated, `attributes.${attribute}`)}</small>}
-              {calculation?.attributes[attribute].breakdown && <Breakdown breakdown={calculation.attributes[attribute].breakdown} />}
+              <MetricDetails evaluation={evaluated} id={'attributes.' + attribute} label={attribute}
+                breakdown={calculation?.attributes[attribute].breakdown} />
             </div>)}
-            <div><span>Player Accuracy</span><strong>{format(calculation?.defences.playerAccuracy.value)}</strong><small>{calculation?.defences.playerAccuracy.reason}</small>{metricNote(evaluated, 'defences.playerAccuracy') && <small>{metricNote(evaluated, 'defences.playerAccuracy')}</small>}</div>
-            <div><span>Player Evasion</span><strong>{format(calculation?.defences.playerEvasion.value)}</strong><small>{calculation?.defences.playerEvasion.reason}</small>{metricNote(evaluated, 'defences.playerEvasion') && <small>{metricNote(evaluated, 'defences.playerEvasion')}</small>}</div>
-            <div><span>Outgoing chance to hit</span><strong>{format(calculation?.defences.outgoingChanceToHit.value)}%</strong><small>{calculation?.defences.outgoingChanceToHit.reason}</small>{metricNote(evaluated, 'defences.outgoingChanceToHit') && <small>{metricNote(evaluated, 'defences.outgoingChanceToHit')}</small>}</div>
-            <div><span>Incoming chance to evade</span><strong>{format(calculation?.defences.chanceToEvadeIncomingHit.value)}%</strong><small>{calculation?.defences.chanceToEvadeIncomingHit.reason}</small>{metricNote(evaluated, 'defences.chanceToEvadeIncomingHit') && <small>{metricNote(evaluated, 'defences.chanceToEvadeIncomingHit')}</small>}</div>
+            {([
+              ['playerAccuracy', 'Player Accuracy', ''],
+              ['playerEvasion', 'Player Evasion', ''],
+              ['outgoingChanceToHit', 'Outgoing chance to hit', '%'],
+              ['chanceToEvadeIncomingHit', 'Incoming chance to evade', '%'],
+            ] as const).map(([id, label, unit]) => {
+              const metric = calculation?.defences[id];
+              return <div key={id}>
+                <span>{label}</span><strong>{format(metric?.value)}{metric?.value != null && unit}</strong>
+                <MetricDetails evaluation={evaluated} id={'defences.' + id} label={label} reason={metric?.reason} />
+              </div>;
+            })}
           </div>
           <h3>Spirit reservation</h3>
           {evaluated?.input.reservationGroups?.map(group => group.enabled && group.component &&
@@ -283,11 +305,11 @@ export default function Calculations({ build, active }: Props) {
             {row.itemId ?? row.sourceId} · {row.slot} · {row.status}
             {Object.keys(row.deficits).length ? ` · deficits ${Object.entries(row.deficits).map(([key, value]) => `${key} ${format(value)}`).join(', ')}` : ''}
             {row.reasons.length ? ` · ${row.reasons.join(' ')}` : ''}
-          </p>) : <p>No equipped item or active gem requirements were supplied.</p>}
+          </p>) : <p>No gear or gem requirements.</p>}
         </div>
       </Panel>
 
-      <Panel title="Offence" description="Selected skill and individual scenarios. Unresolved components remain outside whole-skill DPS.">
+      <Panel title="Offence" description={selectedSkill ? "DPS excludes unresolved components." : undefined}>
         {armourBreak && <details className="poe2-calc-breakdown" style={{overflowWrap:'anywhere'}}>
           <summary>Armour break per landed hit · {format(armourBreak.unrounded)} before rounding</summary>
           <p>{armourBreak.id} · level {armourBreak.level} · base {armourBreak.base} from apply_X_armour_break_on_hit</p>
@@ -346,7 +368,7 @@ export default function Calculations({ build, active }: Props) {
         </> : !missingState && <p className="poe2-calc-empty">{selectedSkill ? `Base damage or action time for ${skillName} is not available in the pinned snapshot.` : 'Select a skill group in Skills to calculate offence.'}</p>}
       </Panel>
 
-      <Panel title="Incoming hit" description="Temporary scenario. This control does not change the saved build.">
+      <Panel title="Incoming hit" description="Preview only. Your build stays unchanged.">
         <div className="poe2-calc-scenario">
           <label>Hit damage<Input type="number" min="0" max="1000000000" step="any" value={hitAmount} aria-invalid={!validHit} onChange={event => setHitAmount(event.target.value)} /></label>
           <label>Damage type<SpringSelect aria-label="Incoming hit damage type" value={hitType} onChange={event => setHitType(event.target.value as Poe2DamageType)}>{damageTypes.map(type => <option key={type} value={type}>{type[0]!.toUpperCase() + type.slice(1)}</option>)}</SpringSelect></label>
@@ -357,7 +379,10 @@ export default function Calculations({ build, active }: Props) {
           {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}</dl>}
       </Panel>
 
-      <Panel title="Diagnostics and assumptions" description="The calculation reports unresolved effects instead of treating them as zero-cost mechanics.">
+      <Panel title="Diagnostics and assumptions">
+        <p className="poe2-calc-assumption" role="status">
+          Companion independent TypeScript engine · {provider ? provider.id + ' v' + provider.version : 'calculation unavailable'} · {data?.patch}
+        </p>
         {loading && <p role="status">Loading pinned local PoE 2 calculation data…</p>}
         {sourceIssues.length > 0 && <div className="poe2-calc-source-issues" role="status"><strong>Some local sources could not be loaded.</strong><ul>{sourceIssues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
         {failed && <p className="poe2-calc-error" role="alert">Calculation unavailable: {evaluation.error}</p>}

@@ -1,17 +1,35 @@
 import { useState } from 'react';
 import { Comparison } from '../Comparison';
 import { summarizeMilestoneTransitions } from './milestone-transition';
-import type { MilestoneSnapshot } from './milestone-transition';
+import type { MilestoneLevelCheck, MilestoneSnapshot } from './milestone-transition';
 
 const describe = (value: unknown) => value === undefined ? 'not captured' : JSON.stringify(value);
+const levelCount = (count: number) => count === 1 ? '1 level' : `${count} levels`;
+function describeLevelCheck(check: MilestoneLevelCheck): string {
+  if (check.status === 'unknown') return 'level comparison unavailable (target or captured level missing or invalid)';
+  if (check.status === 'at') return 'captured level equals target';
+  return `captured level ${levelCount(check.levels)} ${check.status} target`;
+}
 
 export function MilestoneTransition({ before, after }: { before: MilestoneSnapshot; after: MilestoneSnapshot }) {
   const [metricsOpen, setMetricsOpen] = useState(false);
   const transition = summarizeMilestoneTransitions([before, after])[0];
-  const { tree, equipment, skills } = transition;
+  const { levelPlan, tree, equipment, skills } = transition;
+  const delta = levelPlan.targetDelta;
+  const interval = delta === null ? 'Target interval unavailable.'
+    : delta === 0 ? `Same target level (${transition.to.targetLevel}).`
+    : delta > 0 ? `Target increases from level ${transition.from.targetLevel} to ${transition.to.targetLevel} (+${levelCount(delta)}).`
+    : `Target decreases from level ${transition.from.targetLevel} to ${transition.to.targetLevel} (-${levelCount(-delta)}). Review the saved order.`;
   return <div className="milestone-transition">
     <p>Saved order: {transition.from.name} → {transition.to.name}. Target levels do not change captured builds.</p>
     <p>Captured class / ascendancy: {String(before.build.className ?? 'unknown')} / {String(before.build.ascendancy ?? (before.build.tree as {ascendancy?: string} | undefined)?.ascendancy ?? 'unknown')} → {String(after.build.className ?? 'unknown')} / {String(after.build.ascendancy ?? (after.build.tree as {ascendancy?: string} | undefined)?.ascendancy ?? 'unknown')}.</p>
+    <h4>Level plan</h4>
+    <p>{interval}</p>
+    <ul>
+      <li>Previous milestone: {describeLevelCheck(levelPlan.from)}.</li>
+      <li>Current milestone: {describeLevelCheck(levelPlan.to)}.</li>
+    </ul>
+    <p>This checks captured levels only, not gear, gem or passive requirements or build legality.</p>
     <h4>Passive tree</h4>
     {!tree.comparable ? <p>{tree.reason}</p> : <>
       <p>Source-unverified: snapshots do not capture the passive-tree source or version. Node IDs are shown as recorded.</p>

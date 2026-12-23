@@ -118,11 +118,9 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             id="interfaceTheme"
             value={interfaceChoice}
             onChange={event => chooseInterface(event.target.value)}
-            aria-describedby="interface-theme-hint"
           >
             {interfaceChoices.map(choice => <option key={choice} value={choice}>{interfaceLabel(choice)}</option>)}
           </Select>
-          <small id="interface-theme-hint">Choose a palette for the whole app. Changes apply immediately.</small>
           <div className="interface-theme-previews" aria-label="Theme previews">
             {interfaceChoices.map(choice => (
               <button
@@ -152,7 +150,6 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
                 <option key={preset.id} value={preset.id}>{preset.label}</option>
               ))}
             </Select>
-            <small>Optional saved color overrides remain active when you switch themes.</small>
           </label>
           <label>
             Font style
@@ -173,62 +170,59 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             </Select>
           </label>
         </div>
-        <label className="settings-override-toggle" htmlFor="paletteOverridesEnabled">
-          <input
-            id="paletteOverridesEnabled"
-            type="checkbox"
-            checked={overridesEnabled}
-            disabled={Object.keys(theme.colors).length === 0}
-            onChange={event => togglePaletteOverrides(event.target.checked)}
-            aria-describedby="palette-overrides-hint"
-          />
-          Use saved palette overrides
-          <small id="palette-overrides-hint">Turn this off to preview the selected theme's original colors. Your saved colors remain available to turn back on.</small>
-        </label>
-        <p className="settings-note">Fonts use local installations with system fallbacks. Nothing is downloaded. Palette colors can be switched off or cleared without changing your font choice.</p>
-        <div className="settings-actions">
-          <Button
-            variant="outline"
-            disabled={!overridesEnabled}
-            onClick={() => togglePaletteOverrides(false)}
-          >
-            Restore original theme
-          </Button>
-          <Button
-            variant="outline"
-            disabled={Object.keys(theme.colors).length === 0}
-            onClick={() => {
-              const result = controller.resetOverrides();
-              setTheme(result.theme);
-              setOverridesEnabled(controller.getPaletteOverridesEnabled());
-              setStatus(result.persisted ? 'Saved color overrides cleared.' : result.error);
-              window.dispatchEvent(new Event('appearance:change'));
-            }}
-          >
-            Clear saved colors
-          </Button>
-        </div>
+        {Object.keys(theme.colors).length > 0 && <>
+          <label className="settings-override-toggle" htmlFor="paletteOverridesEnabled">
+            <input
+              id="paletteOverridesEnabled"
+              type="checkbox"
+              checked={overridesEnabled}
+              onChange={event => togglePaletteOverrides(event.target.checked)}
+              aria-describedby="palette-overrides-hint"
+            />
+            Use saved palette overrides
+            <small id="palette-overrides-hint">Turn off to use the theme defaults without deleting saved colors.</small>
+          </label>
+          <div className="settings-actions">
+            <Button
+              variant="outline"
+              disabled={!overridesEnabled}
+              onClick={() => togglePaletteOverrides(false)}
+            >
+              Restore original theme
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                const result = controller.resetOverrides();
+                setTheme(result.theme);
+                setOverridesEnabled(controller.getPaletteOverridesEnabled());
+                setStatus(result.persisted ? 'Saved color overrides cleared.' : result.error);
+                window.dispatchEvent(new Event('appearance:change'));
+              }}
+            >
+              Clear saved colors
+            </Button>
+          </div>
+        </>}
       </section>
 
       <section className="settings-card" aria-labelledby="settings-display-title">
         <h2 id="settings-display-title">Display preferences</h2>
         <div className="form-grid settings-display-grid">
           {([
-            ['Display density', 'density', [['standard', 'Standard'], ['compact', 'Compact']], 'Compact reduces spacing in controls and panels.'],
-            ['Text size', 'textSize', [['standard', 'Standard'], ['large', 'Large']], 'Larger text for controls and reference cards.'],
-            ['Motion', 'motion', [['system', 'Follow system'], ['reduced', 'Reduce motion']], 'Your operating system’s reduced-motion preference is always respected.'],
-          ] as const).map(([label, key, choices, hint]) => (
+            ['Display density', 'density', [['standard', 'Standard'], ['compact', 'Compact']]],
+            ['Text size', 'textSize', [['standard', 'Standard'], ['large', 'Large']]],
+            ['Motion', 'motion', [['system', 'Follow system'], ['reduced', 'Reduce motion']]],
+          ] as const).map(([label, key, choices]) => (
             <label key={key}>
               {label}
               <Select
                 value={settings[key]}
                 aria-label={label}
-                aria-describedby={`settings-${key}-hint`}
                 onChange={event => save({ ...settings, [key]: event.target.value })}
               >
                 {choices.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
               </Select>
-              <small id={`settings-${key}-hint`}>{hint}</small>
             </label>
           ))}
         </div>

@@ -126,6 +126,10 @@
   gap: 4px;
   min-width: 0;
 }
+.market .market-converter-summary > div + div {
+  padding-left: 10px;
+  border-left: 1px solid var(--market-line);
+}
 .market .market-converter-summary strong {
   overflow-wrap: anywhere;
   font-size: 15px;
@@ -182,5 +186,10 @@
   .market .market-converter-summary,
   .market .market-converter-equivalents > div {
     grid-template-columns: 1fr;
+  }
+  .market .market-converter-summary > div + div {
+    padding: 9px 0 0;
+    border-top: 1px solid var(--market-line);
+    border-left: 0;
   }
 }

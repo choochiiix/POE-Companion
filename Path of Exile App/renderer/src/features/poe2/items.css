@@ -499,7 +499,24 @@
   background: var(--panel);
 }
 
-.poe2-items-page .page-heading:has(h1) { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.poe2-items-page > .poe2-items-toolbar {
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--divider);
+}
+.poe2-items-page > .poe2-items-toolbar button[aria-pressed] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+  border-radius: 0;
+}
+.poe2-items-page > .poe2-items-toolbar button[aria-pressed]:hover { background: var(--raised); }
+.poe2-items-page > .poe2-items-toolbar button[aria-pressed=true] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.poe2-items-page > .poe2-items-toolbar > button:not([aria-pressed]) { margin-left: auto; }
+.poe2-items-page > .poe2-items-toolbar small { flex-basis: 100%; color: var(--warning); }
 .catalog-picker { margin: 10px 0 14px; container-type: inline-size; }
 .catalog-picker .poe2-items-toolbar { align-items: center; padding-bottom: 10px; }
 .catalog-query { display: flex; align-items: center; position: relative; min-width: 0; flex: 1 1 210px; }
@@ -511,12 +528,12 @@
   gap: 4px;
 }
 .catalog-types button {
-  display: grid; place-items: center; grid-template-rows: 29px auto; gap: 3px;
+  display: grid; place-items: center; grid-template-rows: 24px auto; gap: 2px;
   border-radius: var(--control-radius); border: 1px solid transparent;
-  padding: 5px 2px; font-size: 11px; line-height: 1.2;
+  padding: 3px 2px; font-size: 11px; line-height: 1.2;
   color: var(--text-secondary); cursor: pointer; background: var(--panel);
 }
-.catalog-types img { object-fit: contain; height: 28px; width: 28px; }
+.catalog-types img { object-fit: contain; height: 24px; width: 24px; }
 .catalog-types button:hover { background: var(--raised); color: var(--text); }
 .catalog-types button[aria-pressed=true] { background: var(--selected); color: var(--accent); border-color: var(--accent); }
 .catalog-picker .poe2-items-filter-grid { margin-top: 10px; }

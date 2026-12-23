@@ -558,7 +558,7 @@ export default function Tree({ build, patch, active }: Props) {
       }}>Focus ascendancy</Button>}
       <Button variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>{matches.length > 1 && <Button variant="outline" onClick={goToMatch}>Next match</Button>}<Button variant="outline" onClick={() => { const text = JSON.stringify({game:'poe2',version:data.version,tree:snapshot},null,2); const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='poe2-tree.json'; a.click(); URL.revokeObjectURL(url); }}>Export</Button><label className="poe2-tree-import">Import<input type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const value=JSON.parse(await file.text());if(value.game!=='poe2'||value.version!==data.version||!value.tree)throw new Error('This file is not a tree export for the current PoE2 snapshot.');const imported=validSnapshot(value.tree,cls.name,asc,level);const errors=validateTreeSnapshot(imported,nodes,roots,cls.treeIndex,cls.ascendancies.find(a=>a.name===asc)?.id??'');if(errors.length)throw new Error(errors.slice(0,2).join('; '));checkpoint();save(imported);setStatus('Tree imported.');}catch(err){setStatus(err instanceof Error?err.message:'Tree import failed.');}e.currentTarget.value='';}} /></label><Button variant="ghost" onClick={() => { checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.'); }}>Clear allocations</Button><span className="poe2-tree-match-count" role="status">{query ? `${matches.length ? matchIndex < 0 ? matches.length+' matches' : `${matchIndex+1} / ${matches.length}` : '0 matches'}` : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span></section>
     <div className="poe2-tree-map-wrap"><canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." />
-      <aside className="poe2-tree-inspector" aria-live="polite" key={inspectedId || 'empty'}>
+      <aside className="poe2-tree-inspector" data-empty={!selected} aria-live="polite" key={inspectedId || 'empty'}>
         {selected ? <>
           <TreeNodeDetails node={selected} sprites={sprites} variant={snapshot.variantSelections[selected.id]}
             allocated={allocated.has(selected.id)} connected={reach.has(selected.id)}/>
@@ -581,13 +581,11 @@ export default function Tree({ build, patch, active }: Props) {
               {allocated.has(selected.id) ? 'Refund node' : 'Allocate shortest path'}
             </Button>}
         </> : <>
-          <h2>Inspect a passive</h2>
-          <p>Hover to preview its effects and cost. Click to pin the details.</p>
-          <p>{matches.length ? `${matches.length} matching nodes` : 'Drag to pan · Scroll to zoom'}</p>
+          <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a node to inspect</p>
         </>}
       </aside>
     </div>
     {status&&<p role="status" className="poe2-tree-status">{status}</p>}
-    {data.sourceCommit&&<p className="poe2-tree-footnote">Official passive-tree export · {Object.keys(data.nodes).length.toLocaleString()} nodes · {data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</p>}
+    {data.sourceCommit&&<details className="poe2-tree-footnote"><summary>Tree data · {Object.keys(data.nodes).length.toLocaleString()} nodes</summary>{data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</details>}
   </main>;
 }

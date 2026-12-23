@@ -17,8 +17,21 @@ function copy(value: unknown): unknown { return value === undefined ? undefined 
 function fields(a: Record<string, unknown>, b: Record<string, unknown>, names: readonly string[]): Change[] {
   return names.filter(key => !same(a[key], b[key])).map(field => ({ field, before: copy(a[field]), after: copy(b[field]) }));
 }
+function validLevel(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 100 ? value : null;
+}
 function capturedLevel(build: Build): number | null {
-  return typeof build.level === 'number' && Number.isInteger(build.level) && build.level >= 1 && build.level <= 100 ? build.level : null;
+  return validLevel(build.level);
+}
+
+export type MilestoneLevelCheck =
+  | { status: 'unknown'; levels: null }
+  | { status: 'below' | 'at' | 'above'; levels: number };
+
+function levelCheck(target: number | null, captured: number | null): MilestoneLevelCheck {
+  if (target === null || captured === null) return { status: 'unknown', levels: null };
+  const difference = captured - target;
+  return { status: difference < 0 ? 'below' : difference > 0 ? 'above' : 'at', levels: Math.abs(difference) };
 }
 function treeIdentity(build: Build): { tree: Record<string, unknown>; identity: string } | null {
   const tree = build.tree;
@@ -124,8 +137,14 @@ export function summarizeMilestoneTransitions(milestones: readonly MilestoneSnap
     const numeric = a === null || b === null ? { comparable: false, reason: 'Captured build level is missing or invalid.' }
       : a !== b ? { comparable: false, reason: 'Captured build levels differ; numeric comparison is unavailable.' }
       : { comparable: true, reason: 'Same captured level; metric comparisons still require the existing evaluator gates.' };
+    const fromTarget = validLevel(from.level), toTarget = validLevel(to.level);
+    const levelPlan = {
+      targetDelta: fromTarget === null || toTarget === null ? null : toTarget - fromTarget,
+      from: levelCheck(fromTarget, a),
+      to: levelCheck(toTarget, b),
+    };
     return { from: { id: from.id, name: from.name, targetLevel: from.level, capturedLevel: a },
-      to: { id: to.id, name: to.name, targetLevel: to.level, capturedLevel: b }, numeric,
+      to: { id: to.id, name: to.name, targetLevel: to.level, capturedLevel: b }, levelPlan, numeric,
       tree: treeDiff(from.build, to.build), equipment: equipmentDiff(from.build, to.build), skills: skillDiff(from.build, to.build) };
   });
 }

@@ -22,6 +22,42 @@ test('uses adjacent saved order, preserves captured and target levels, and never
   assert.equal(summarizeMilestoneTransitions([milestones[0], milestone('same', 99, base())])[0].numeric.comparable, true);
 });
 
+test('describes planned level intervals and each captured level relative to its own target', () => {
+  const plans = [
+    milestone('first', 10, { ...base(), level: 8 }),
+    milestone('second', 20, { ...base(), level: 20 }),
+    milestone('third', 20, { ...base(), level: 21 }),
+    milestone('fourth', 1, { ...base(), level: 20 }),
+    milestone('legacy', 100, { ...base(), level: undefined }),
+  ];
+  const original = structuredClone(plans);
+  const rows = summarizeMilestoneTransitions(plans);
+  assert.deepEqual(rows.map(row => row.levelPlan), [
+    { targetDelta: 10, from: { status: 'below', levels: 2 }, to: { status: 'at', levels: 0 } },
+    { targetDelta: 0, from: { status: 'at', levels: 0 }, to: { status: 'above', levels: 1 } },
+    { targetDelta: -19, from: { status: 'above', levels: 1 }, to: { status: 'above', levels: 19 } },
+    { targetDelta: 99, from: { status: 'above', levels: 19 }, to: { status: 'unknown', levels: null } },
+  ]);
+  assert.deepEqual(plans, original, 'Reviewing the level plan cannot alter captured builds or saved order.');
+});
+
+test('withholds invalid level comparisons without changing the captured-level numeric gate', () => {
+  const invalidLevels = [undefined, null, '10', NaN, Infinity, 0, 101, 1.5];
+  for (const invalid of invalidLevels) {
+    const badCapture = milestone('invalid-capture', 20, { ...base(), level: invalid });
+    const badTarget = { ...milestone('invalid-target', 20, base()), level: invalid as number };
+    const valid = milestone('valid', 10, base());
+    const capture = summarizeMilestoneTransitions([valid, badCapture])[0];
+    assert.equal(capture.levelPlan.targetDelta, 10);
+    assert.deepEqual(capture.levelPlan.to, { status: 'unknown', levels: null });
+    assert.equal(capture.numeric.comparable, false);
+    const target = summarizeMilestoneTransitions([valid, badTarget])[0];
+    assert.equal(target.levelPlan.targetDelta, null);
+    assert.deepEqual(target.levelPlan.to, { status: 'unknown', levels: null });
+    assert.equal(target.numeric.comparable, true, 'Target level is not an evaluation input.');
+  }
+});
+
 test('compares allocated tree, retained choices and weapon-set assignments only for matching identities', () => {
   const a = base(), b = { ...base(), tree: tree({ allocatedNodeIds: ['2', '3'], nodeWeaponSets: { '2': [2, 3] },
     attributeSelections: { '2': 'dexterity', '3': 'strength' }, variantSelections: { '2': 4 } }) };

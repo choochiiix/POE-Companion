@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Plus } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -92,16 +92,19 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
       </>}
     </div>
     {index >= 0 && !blocked && <div className="socket-results" key={index + ':' + query}>
-      {matches.slice(0, limit).map(({ gem, assessment, effects }) =>
-        <button type="button" key={gem.id} aria-label={`Socket ${gem.name}`} onClick={() => link(gem.id)}>
-          <Artwork kind="support" name={gem.name} src={gem.icon}/>
-          <span><strong>{gem.name}</strong>
-            {assessment.state === 'recommended' && <em>Recommended</em>}
-            {effects.length ? effects.map(line => <small key={line}>{line}</small>)
-              : <small>Direct modifier text unavailable in the source data.</small>}
-          </span>
-          <Plus size={15}/>
-        </button>)}
+      {matches.slice(0, limit).map(({ gem, assessment, effects }, row) =>
+        <Fragment key={gem.id}>
+          {matches[row - 1]?.assessment.state !== assessment.state &&
+            <h3>{assessment.state === 'recommended' ? 'Recommended' : 'Other compatible supports'}</h3>}
+          <button type="button" aria-label={`Socket ${gem.name}`} onClick={() => link(gem.id)}>
+            <Artwork kind="support" name={gem.name} src={gem.icon}/>
+            <span><strong>{gem.name}</strong>
+              {effects.length ? effects.map(line => <small key={line}>{line}</small>)
+                : <small>Direct modifier text unavailable in the source data.</small>}
+            </span>
+            <Plus size={15}/>
+          </button>
+        </Fragment>)}
       {matches.length > limit && <Button variant="ghost" onClick={() => setLimit(limit + 40)}>Load more supports</Button>}
       {!matches.length && <p>{term ? 'No matches. Try a different name or effect.'
         : 'No further supports are confirmed compatible with this skill.'}</p>}

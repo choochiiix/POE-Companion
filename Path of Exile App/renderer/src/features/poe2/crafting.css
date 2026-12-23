@@ -45,8 +45,6 @@
 .ws-head { padding: 0 1px 5px; }
 .ws-head h1 { font-size: 25px; line-height: 1.25; letter-spacing: -.035em; font-weight: 650; }
 .ws-head .eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: .15em; color: var(--ws-highlight); }
-.ws-live { display: inline-flex; gap: 7px; align-items: center; color: var(--ws-muted); font-size: 12px; margin-right: 8px; }
-.ws-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ws-highlight); }
 .ws-panel {
   border: 1px solid var(--ws-line);
   background: color-mix(in srgb, var(--ws-bg) 91%, transparent);
@@ -292,7 +290,6 @@
   .ws-board .ws-inspector { grid-column: 2; }
   .ws-groups { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .ws-groups button { flex-direction: column; font-size: 11px; }
-  .ws-live { display: none; }
   .ws-setup { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .ws-head .ws-actions button { padding-inline: 8px; }
   .ws-tools .ws-actions, .ws-tabs .ws-actions { gap: 4px; }

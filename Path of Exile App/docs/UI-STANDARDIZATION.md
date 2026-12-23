@@ -40,6 +40,19 @@ selection when the content cannot fit. Test focus, final-row visibility and pres
 short heights, 768px, 390px and enlarged text. Keep the tree canvas flexible and tables scrollable
 within their section.
 
+Keep Search and the active build in the utility bar. The page heading identifies the current
+tool. At 760px and below, use a single row of navigation icons with accessible names, a visible
+active state and keyboard focus. Keep storage and data warnings visible at every width.
+
+Show each calculation value alongside its status. Put reasons and contributions in a native
+disclosure that includes the metric name in its accessible label. Enter and Space must toggle
+the disclosure without changing the build. Keep conditional, preview and unavailable states
+visible while collapsed.
+
+Group recommended and other compatible support gems under separate headings in Skills.
+In Theorycrafting, include the support name in the accessible name of each **Add** action.
+Keep restrictions visible even when a description is collapsed.
+
 ## Shared design and behavior
 
 Reuse shared controls and Lucide icons. SpringSelect retains native select events, keyboard

@@ -60,7 +60,10 @@ export default function WorkshopInspector({ current, sessions, library, catalog,
     <div className="ws-panel-title"><h2>Action inspector</h2><span>{category}</span></div>
     <div className="ws-inspect-action">
       <CraftArt entry={selected} size={62}/>
-      <div><small>{selected.tier} · {item.base.name}</small><h3>{name}</h3></div>
+      <div>
+        <small>{selected.tier && !name.startsWith(selected.tier) && selected.tier + ' · '}{item.base.name}</small>
+        <h3>{name}</h3>
+      </div>
     </div>
     {!augment && <p className="ws-description">{rule?.operation || selected.description}</p>}
     {name.includes("Jeweller's Orb") && <small>Applies to a standalone Skill Gem or every recorded skill on one item. Augment sockets stay unchanged.</small>}

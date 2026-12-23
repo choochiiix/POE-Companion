@@ -12,6 +12,20 @@ then visit **http://127.0.0.1:4317/**. The tracked `renderer/dist/` is the produ
 this origin for existing browser saves; localhost and other ports have separate storage. Crafting
 history is session-only and clears on refresh.
 
+### Finding details in the workspace
+
+Use **Search** or **Ctrl+K** to jump between tools. The active build selector stays in the
+top bar. On narrow screens, the navigation icons sit in a single row above it.
+
+- **Character → Calculations** shows values and status together. Expand a status or
+  **Breakdown** to inspect limits and modifier contributions. Use **Diagnostics and
+  assumptions** for engine and patch information.
+- **Theorycrafting → Recommended supports** lets you expand a gem name to read its
+  description when available. **Add** opens Skills with the support in the first free socket.
+- **Crafting Workshop** keeps the compact modifier list beside the action inspector on
+  desktop. **Full item card** opens the detailed game view.
+- **Market** keeps ranking criteria under **Ranking method** when supplied by the feed.
+
 ### PoE2 calculations
 
 The [project roadmap](../POE2-PROJECT-ROADMAP.md) tracks all phases and the current completion
@@ -42,6 +56,7 @@ Install dependencies with `pnpm install --frozen-lockfile` in this directory and
 | App | `npm run typecheck` | Check engine and app TypeScript projects |
 | App | `npm test` | Run the app Node regression suite |
 | App | `npm run test:calculations` | Run calculation engine tests |
+| App | `npm run verify:integration` | Types, fresh production build, regressions and isolated browser smoke |
 | App | `npm run poe2:compare-reference` | Compare with captured PoB2 values |
 | App | `npm run poe2:check-independence` | Check production paths and removed endpoints |
 | App | `node renderer/server.mjs` | Built preview plus data/artwork on port 4321 |
@@ -53,6 +68,15 @@ Install dependencies with `pnpm install --frozen-lockfile` in this directory and
 React browser checks live in `scripts/test-react-*.mjs`; use isolated storage and ports. See the
 [renderer guide](renderer/README.md) for preview details. Installer builds (`pnpm desktop:dist`),
 commits, pushes, tags and publishing require explicit authorization.
+
+For a small integration PR, run `npm run verify:integration` (or
+`node scripts/verify-integration.mjs`) from the app directory in an isolated checkout with
+both dependency sets installed and Microsoft Edge plus a resolvable Playwright module. It
+rebuilds the tracked renderer, fails on the first failing check, and isolates Market QA data
+under ignored `.validation/` or the fixture test's own temporary directory; no live feeds
+or installer builds are requested. This is a local preflight, not a substitute for strict
+calculation coverage or release checks. See
+[the integration record](docs/INTEGRATION-2026-12-23.md).
 
 ## Current evidence and limits
 

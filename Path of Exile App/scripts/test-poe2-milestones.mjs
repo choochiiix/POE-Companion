@@ -22,7 +22,7 @@ const missing = structuredClone(changed); delete missing.level;
 for (const candidate of [build, changed, missing, nova, novaSupported]) validateBuild(candidate);
 const milestone = (id, level, value) => ({ id, name: id, level, notes: '', done: [], build: value });
 const store = { schemaVersion: 1, variants: [{ id: 'milestone-qa', name: 'Milestone QA', build, updatedAt: 1, checkpoints: [], notes: '', milestones: [
-  milestone('First', 90, build), milestone('Same', 15, build), milestone('Changed', 10, changed), milestone('Legacy', 50, missing), milestone('Nova', 1, nova), milestone('Nova supported', 1, novaSupported),
+  milestone('First', 90, build), milestone('Same', 15, build), milestone('Changed', 10, changed), milestone('Legacy', 50, missing), milestone('Nova', 1, nova), milestone('Nova supported', 1, novaSupported), milestone('Later target', 20, novaSupported),
 ] }] };
 const server = makeServer(); server.listen(0, '127.0.0.1'); await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -45,16 +45,25 @@ try {
     const select = page.getByLabel('Select active build', { exact: true });
     await select.click();
     await page.getByRole('listbox', { name: 'Select active build options' }).getByRole('option', { name: 'Milestone QA', exact: true }).click();
+    await page.getByRole('button', {name: 'Build Lab', exact: true}).click();
     const disclosure = page.getByText('Notes and progression milestones', { exact: true });
-    await disclosure.focus(); await page.keyboard.press('Enter');
+    await disclosure.waitFor({ state: 'visible' });
+    await disclosure.focus();
+    assert.equal(await disclosure.evaluate(el => document.activeElement === el), true, 'Milestone disclosure receives keyboard focus');
+    await page.keyboard.press('Enter');
+    assert.equal(await disclosure.evaluate(el => el.parentElement.open), true, 'Keyboard opens milestone disclosure');
     const items = page.locator('details').filter({ has: disclosure }).locator(':scope > ol > li');
-    assert.equal(await items.count(), 6);
+    assert.equal(await items.count(), 7);
     assert.match(await items.nth(0).innerText(), /First · Target level 90 · Captured level 100/);
     assert.match(await items.nth(1).innerText(), /Same · Target level 15 · Captured level 100/);
     assert.match(await items.nth(2).innerText(), /Changed · Target level 10 · Captured level 99/);
     assert.match(await items.nth(3).innerText(), /Legacy · Target level 50 · Captured level unknown/);
     const open = async i => { const summary = items.nth(i).getByText('Compare previous milestone', { exact: true }); await summary.focus(); await page.keyboard.press('Enter'); await items.nth(i).getByText(/Saved order:/).waitFor(); };
     await open(1);
+    assert.match(await items.nth(1).innerText(), /Target decreases from level 90 to 15 \(-75 levels\). Review the saved order./);
+    assert.match(await items.nth(1).innerText(), /Previous milestone: captured level 10 levels above target/);
+    assert.match(await items.nth(1).innerText(), /Current milestone: captured level 85 levels above target/);
+    assert.match(await items.nth(1).innerText(), /checks captured levels only, not gear, gem or passive requirements or build legality/);
     await items.nth(1).getByText('Compare modeled metrics', { exact: true }).click();
     const rows = items.nth(1).locator('.experiment tbody tr'); await rows.first().waitFor();
     const values = await rows.allInnerTexts();
@@ -71,7 +80,10 @@ try {
     assert.equal(await items.nth(2).getByText('Compare modeled metrics', { exact: true }).count(), 0);
     await open(3);
     assert.match(await items.nth(3).innerText(), /Numeric comparison unavailable: Captured build level is missing or invalid/);
+    assert.match(await items.nth(3).innerText(), /Current milestone: level comparison unavailable/);
     await open(5);
+    assert.match(await items.nth(5).innerText(), /Same target level \(1\)/);
+    assert.match(await items.nth(5).innerText(), /Current milestone: captured level equals target/);
     await items.nth(5).getByText('Compare modeled metrics', { exact: true }).click();
     const comparison = items.nth(5).locator('.experiment');
     const hit = comparison.getByRole('row', { name: /^Average hit/ });
@@ -82,12 +94,16 @@ try {
     assert.match(crit, /provisional/);
     assert.match(crit, /Blocked:.*outside the registered Phase 4 objective subset/);
     assert.doesNotMatch(crit, /0 pp/);
+    await open(6);
+    assert.match(await items.nth(6).innerText(), /Target increases from level 1 to 20 \(\+19 levels\)/);
+    assert.match(await items.nth(6).innerText(), /Current milestone: captured level 19 levels below target/);
     assert.deepEqual(await saves(), initial, 'Viewing summaries does not change saved build or lab');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Narrow layout fits');
     await page.reload(); assert.deepEqual(await saves(), initial, 'Reload preserves exact saved data');
     await page.getByRole('button', { name: 'Character', exact: true }).click();
     await page.getByLabel('Select active build', { exact: true }).click();
     await page.getByRole('listbox', { name: 'Select active build options' }).getByRole('option', { name: 'Milestone QA', exact: true }).click();
+    await page.getByRole('button', {name: 'Build Lab', exact: true}).click();
     await page.getByText('Notes and progression milestones', { exact: true }).click();
     const changedRow = page.locator('details').filter({ has: page.getByText('Notes and progression milestones', { exact: true }) }).locator(':scope > ol > li').nth(2);
     await changedRow.getByRole('button', { name: 'Test milestone in new variant' }).click();

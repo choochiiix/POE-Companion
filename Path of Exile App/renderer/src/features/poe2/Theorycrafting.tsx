@@ -2,6 +2,7 @@ import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { Artwork } from './Artwork';
 import { interactions, takeSkill } from './interactions';
 import { supportAssessment } from './skills-model';
+import { theorycraftingSkillHandoff, type SkillGroupSave } from './theorycrafting-skill-handoff';
 import { useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { Button } from '@/components/ui/button';
@@ -25,16 +26,6 @@ import { useLab } from './intelligence/lab';
 import { ColdSpellEvidence } from './ColdSpellEvidence';
 
 type StartMode = 'skill' | 'unique' | 'mechanic';
-type SkillGroupSave = {
-  groupId?: string;
-  name?: string;
-  skillId?: string;
-  level?: number;
-  quality?: number;
-  supports?: string[];
-  selected?: boolean;
-  weaponSet?: 1 | 2 | 3;
-};
 
 function skillRows(data?: Poe2ReferenceData['skills']) {
   return (data?.gems || []).filter(row => typeof row.id === 'string' && typeof row.name === 'string');
@@ -67,6 +58,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const lab = useLab();
   const [data, setData] = useState<Poe2ReferenceData>();
   const [loadError, setLoadError] = useState('');
+  const [handoffNotice, setHandoffNotice] = useState('');
   const [retry, setRetry] = useState(0);
   const [mode, setMode] = useState<StartMode>('skill');
   const [mechanicId, setMechanicId] = useState('freeze');
@@ -78,6 +70,8 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const activeGroup = setGroups.find(group => group.selected) || setGroups[0];
   const [skillId, setSkillId] = useState(activeGroup?.skillId || '');
   const [uniqueId, setUniqueId] = useState(typeof build.selectedItemId === 'string' ? build.selectedItemId : '');
+
+  useEffect(() => setHandoffNotice(''), [mode, skillId, mechanicId, weaponSet, build.poe2Skills]);
 
   useEffect(() => {
     if (!active) return;
@@ -159,28 +153,13 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const version = envelopeVersion(data?.skills, data?.catalog, data?.tree, data?.theory);
 
   function useSkillInBuild(skill: SkillRecord, supportId?: string, experiment=false) {
-    const groups = Array.isArray(build.poe2Skills) ? [...build.poe2Skills as SkillGroupSave[]] : [];
-    let index = groups.findIndex(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id && group.selected);
-    if (index < 0) index = groups.findIndex(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id);
-    const existing = index >= 0 ? groups[index] : undefined;
-    const supportsForSkill = existing?.skillId === skill.id ? [...(existing.supports || [])] : [];
-    if (supportId && !supportsForSkill.includes(supportId)) {
-      if (supportsForSkill.length >= 5) return;
-      supportsForSkill.push(supportId);
+    const next = theorycraftingSkillHandoff(buildGroups, skill, weaponSet, supportId);
+    if (!next) {
+      const matching = buildGroups.some(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id);
+      setHandoffNotice(matching ? 'Support link limit reached.' : 'Skill group limit reached (100).');
+      return;
     }
-    const group: SkillGroupSave = {
-      groupId: existing?.groupId || crypto.randomUUID(),
-      name: existing?.name || skill.name,
-      skillId: skill.id,
-      level: existing?.skillId === skill.id ? existing.level || 1 : 1,
-      quality: existing?.skillId === skill.id ? existing.quality || 0 : 0,
-      supports: supportsForSkill,
-      selected: true,
-      weaponSet,
-    };
-    const next: SkillGroupSave[] = groups.map(row => (row.weaponSet ?? 1) === weaponSet ? { ...row, selected: false } : row);
-    if (index >= 0) next[index] = group;
-    else next.push(group);
+    setHandoffNotice('');
     if(experiment){
       try{lab.create((selectedMechanic.name+' · '+skill.name).slice(0,200),{...build,poe2Skills:next,poe2MechanicDraft:{id:selectedMechanic.id,catalogVersion:mechanicCatalogVersion}})}catch(e){window.alert(String(e))}
       return
@@ -215,7 +194,6 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         <div>
           <h1>Theorycrafting</h1>
         </div>
-        <span className="poe2-data-version" title="Version of the bundled offline source snapshots">Data · {version}</span>
       </header>
 
       <Panel>
@@ -242,6 +220,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           </div>
         )}
         <p className="source-note">Weapon set {weaponSet}{targetGroup ? " · " + targetGroup.name + " · " + selectedSupportIds.size + "/5 supports" : ""}</p>
+        <div role="status">{handoffNotice && <p className="source-note">{handoffNotice}</p>}</div>
       </Panel>
 
       {mode === 'mechanic' && selectedMechanic && <Panel title={selectedMechanic.name} description={selectedMechanic.summary}>
@@ -250,7 +229,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         {selectedMechanic.id === 'freeze' && <ColdSpellEvidence />}
         {!selectedMechanic.edges.length&&<p>No reviewed edge is currently cataloged for this mechanic.</p>}
         <p className="source-note">Source candidates use keyword matching only and are not verified synergies.</p>
-        <div className="poe2-theory-cards">{(['skill','item','passive'] as const).flatMap(kind=>mechanicMatches.filter(s=>s.type===kind).slice(0,10)).map(source=><article className="poe2-theory-card" key={`${source.type}-${source.id}`}><div className="poe2-theory-card-title"><h3>{source.name}</h3><span className="poe2-evidence-badge">candidate</span></div><p>{source.type} · {source.id}</p><p>{source.detail.slice(0,350)}</p><p>{source.condition}</p>{source.type==='skill'&&<Button variant="outline" onClick={()=>useSkillInBuild(activeSkills.find(g=>g.id===source.id)!,undefined,true)}>Seed variant with {source.name}</Button>}{source.type==='passive'&&<Button variant="outline" onClick={()=>goToTree(source.id)}>Inspect in Tree</Button>}</article>)}</div>
+        <div className="poe2-theory-cards">{(['skill','item','passive'] as const).flatMap(kind=>mechanicMatches.filter(s=>s.type===kind).slice(0,10)).map(source=><article className="poe2-theory-card" key={`${source.type}-${source.id}`}><div className="poe2-theory-card-title"><h3>{source.name}</h3><span className="poe2-evidence-badge">candidate</span></div><p>{source.type} · {source.condition}</p><details className="poe2-theory-match-text"><summary>Matched source text</summary><small>{source.id}</small><p>{source.detail.slice(0,350)}</p></details>{source.type==='skill'&&<Button variant="outline" onClick={()=>useSkillInBuild(activeSkills.find(g=>g.id===source.id)!,undefined,true)}>Seed variant with {source.name}</Button>}{source.type==='passive'&&<Button variant="outline" onClick={()=>goToTree(source.id)}>Inspect in Tree</Button>}</article>)}</div>
         {!mechanicMatches.length&&<p>No text candidates found in the loaded local snapshots.</p>}
       </Panel>}
 
@@ -266,16 +245,30 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         </Panel>
         <section className="poe2-theory-section" aria-labelledby="poe2-theory-supports">
           <div className="poe2-theory-section-heading"><h2 id="poe2-theory-supports">Recommended supports</h2></div>
-          {sourceRecommendedSupports.length ? <div className="poe2-theory-cards">{sourceRecommendedSupports.map(({support, result}) => {
+          {sourceRecommendedSupports.length ? <div className="poe2-theory-supports">{sourceRecommendedSupports.map(({support, result}) => {
             const alreadySelected = selectedSupportIds.has(support.id);
             const evidence = result.message;
             const conditions = support.supportEligibility?.conditions || [];
-            return <article className="poe2-theory-card" key={support.id}>
-              <div className="poe2-theory-card-title"><Artwork name={support.name} src={support.icon} kind="support" /><h3>{support.name}</h3><span className="poe2-evidence-badge">{result.state}</span></div>
-              {support.description && <p>{support.description}</p>}
-              {result.state !== "recommended" && evidence && <p className="poe2-theory-evidence">{evidence}</p>}
-              {conditions.length > 0 && <ul className="poe2-theory-conditions">{conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
-              <Button variant="outline" disabled={alreadySelected || result.state !== 'recommended' || selectedSupportIds.size >= 5} onClick={() => useSkillInBuild(selectedSkill, support.id)}>{alreadySelected ? 'Added' : selectedSupportIds.size >= 5 ? 'Group full' : 'Add and inspect in Skills'}</Button>
+            const action = alreadySelected ? 'Added' : selectedSupportIds.size >= 5 ? 'Group full' : 'Add';
+            return <article className="poe2-theory-support" key={support.id}>
+              <Artwork name={support.name} src={support.icon} kind="support" />
+              <div>
+                {support.description ? <details>
+                  <summary>{support.name}</summary>
+                  <p>{support.description}</p>
+                </details> : <strong>{support.name}</strong>}
+                {result.state !== 'recommended' && <p>
+                  <strong className="poe2-support-limit">{result.state}</strong>{evidence && ' · ' + evidence}
+                </p>}
+                {conditions.length > 0 && <ul className="poe2-theory-conditions">
+                  {conditions.map(condition => <li key={condition}>{condition}</li>)}
+                </ul>}
+              </div>
+              <Button variant="outline" size="sm"
+                aria-label={action === 'Add' ? 'Add and inspect in Skills · ' + support.name : action + ' · ' + support.name}
+                title={action === 'Add' ? 'Add and inspect in Skills' : undefined}
+                disabled={action !== 'Add' || result.state !== 'recommended'}
+                onClick={() => useSkillInBuild(selectedSkill, support.id)}>{action}</Button>
             </article>;
           })}</div> : <Panel><p>No recommendations for this skill. Browse compatible supports in Skills.</p></Panel>}
         </section>

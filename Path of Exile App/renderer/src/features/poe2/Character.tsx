@@ -277,10 +277,7 @@ export default function Character({ build, patch, active }: Props) {
   return (
     <section className="poe2-character" hidden={!active} aria-label="PoE 2 Character">
       <header className="poe2-character-heading">
-        <div>
-          <p className="poe2-character-kicker">PATH OF EXILE 2 · {characterData?.patch ?? '1.0.0 Hotfix 9'}</p>
-          <h1>Character</h1>
-        </div>
+        <h1>Character</h1>
         <div className="poe2-character-tools">
           <PasteItem build={build} />
           <Button variant="outline" aria-expanded={labOpen} aria-controls="character-lab"
@@ -311,7 +308,7 @@ export default function Character({ build, patch, active }: Props) {
           <label>Variant notes<textarea maxLength={4000} value={lab.notes} onChange={event => lab.setNotes(event.target.value)} rows={3}/></label>
           <div><label>Milestone name<Input maxLength={200} value={milestoneName} onChange={event => setMilestoneName(event.target.value)}/></label><label>Target level<Input type="number" min={1} max={100} value={milestoneLevel} onChange={event => setMilestoneLevel(event.target.value)}/></label><label>Notes / goals<Input maxLength={4000} value={milestoneNotes} onChange={event => setMilestoneNotes(event.target.value)}/></label><Button type="button" size="sm" variant="outline" onClick={() => { try { lab.addMilestone(milestoneName, Number(milestoneLevel), milestoneNotes); setMilestoneName(''); setMilestoneLevel(''); setMilestoneNotes(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not add milestone.'); } }}>Add milestone snapshot</Button></div>
           <p role="status" aria-live="polite">{milestoneMoveStatus}</p><ol>{lab.milestones.map((milestone, index) => <li key={milestone.id} tabIndex={-1}><strong>{milestone.name}</strong> · Target level {milestone.level} · Captured level {typeof milestone.build.level === 'number' && Number.isInteger(milestone.build.level) && milestone.build.level >= 1 && milestone.build.level <= 100 ? milestone.build.level : 'unknown'}<p>{milestone.notes || 'No notes'}</p><label><input type="checkbox" checked={milestone.done.length > 0} onChange={event => lab.updateMilestone(milestone.id, { done: event.target.checked ? ['Reviewed'] : [] })}/> Reviewed</label>{index > 0 && <MilestoneComparison before={lab.milestones[index - 1]!} after={milestone}/>}{([-1, 1] as const).map(direction => <Button key={direction} type="button" size="sm" variant="outline" aria-label={`Move ${milestone.name} ${direction === -1 ? 'earlier' : 'later'}`} disabled={direction === -1 ? index === 0 : index === lab.milestones.length - 1} onClick={event => { const row = event.currentTarget.closest('li'); setMilestoneMoveStatus(''); const result = lab.moveMilestone(milestone.id, direction); if (result) { if (result === 'saved') setMilestoneMoveStatus(`${milestone.name} moved to position ${index + direction + 1} of ${lab.milestones.length}.`); requestAnimationFrame(() => row?.focus()); } }}>{direction === -1 ? 'Move earlier' : 'Move later'}</Button>)}<Button type="button" size="sm" variant="outline" onClick={() => { const label = `${lab.entries.find(entry => entry.id === lab.id)?.name} · ${milestone.name}`.slice(0, 200); lab.create(label, milestone.build); }}>Test milestone in new variant</Button></li>)}</ol>
-          <p>Milestones retain the build snapshot and notes. They never grant levels, points, or auto-allocate.</p>
+          <p>Milestones save a snapshot without changing your build.</p>
         </details>}
         <details><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>
       </Panel>
@@ -457,7 +454,7 @@ export default function Character({ build, patch, active }: Props) {
                 </div>
                 <EquipmentCard item={item} source="Equipped"/>
                 {!itemEligibleForSlot(item, slot.key) && (
-                  <small className="poe2-item-warning">This item does not match this slot's source eligibility.</small>
+                  <small className="poe2-item-warning">This item cannot be equipped in this slot.</small>
                 )}
                 {requirementWarnings(item, slot.key).map(reason => (
                   <small className="poe2-item-warning" key={reason}>{reason}</small>
@@ -491,7 +488,7 @@ export default function Character({ build, patch, active }: Props) {
 
       <details className="poe2-rewards">
         <summary>Campaign rewards</summary>
-        <p>Leave a reward unknown when you have not confirmed it. Missing states do not count as absent or completed.</p>
+        <p>Use Unknown for rewards you haven’t confirmed.</p>
         <div className="poe2-character-campaign-rewards">
           {campaignRewardControls.map(({ id, label }) => {
             const calculation = isRecord(build.calculation) ? build.calculation : {};
@@ -526,12 +523,6 @@ export default function Character({ build, patch, active }: Props) {
         </div>
       </details>
 
-      {characterData?.excludedClasses && characterData.excludedClasses.length > 0 && (
-        <p className="poe2-character-source-note">
-          Unreleased class records are excluded from selection: {characterData.excludedClasses.map(row => row.name).join(', ')}.
-        </p>
-      )}
-
       <Calculations build={build} patch={patch} active={active} />
 
       <Dialog open={active && selectedSlot !== null} onOpenChange={open => { if (!open) setSelectedSlot(null); }}>
@@ -539,7 +530,7 @@ export default function Character({ build, patch, active }: Props) {
           <DialogHeader>
             <DialogTitle>Choose {EQUIPMENT_SLOTS.find(row => row.key === selectedSlot)?.label ?? 'equipment'}</DialogTitle>
             <DialogDescription>
-              Results are filtered by the source-derived eligible slots for this PoE 2 item.
+              Only compatible items are shown.
             </DialogDescription>
           </DialogHeader>
           <label className="poe2-item-search">
