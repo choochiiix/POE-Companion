@@ -19,6 +19,7 @@ import { formatSanctifiedModifierText } from '../../../../crafting-engine/poe2/r
 import { useItems } from './ItemWorkspace';
 import { buildItemInstance, displayModText, implicitLines, qualityStats } from './item-editor/item-bridge';
 import { itemProperties, itemRequirements } from './item-card-model';
+import { workshopItemTotals } from './workshop-totals';
 import { CraftArt } from './CurrencyPicker';
 import { rarityLabel, type Library, type SessionState } from './workshop-model';
 
@@ -148,6 +149,12 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
   const implicits = implicitLines(item);
   const implicitDefinitions = itemImplicits(item);
   const model = useMemo(() => buildItemInstance(item, engine, 'preview', 0), [item, engine]);
+  const totals = workshopItemTotals(model);
+  const bonuses = [
+    ['Elemental res', totals.elemental, '%'], ['Total res', totals.total, '%'],
+    ['Life', totals.life, ''], ['Mana', totals.mana, ''], ['Energy shield', totals.energyShield, ''],
+    ['Strength', totals.strength, ''], ['Dexterity', totals.dexterity, ''], ['Intelligence', totals.intelligence, ''],
+  ] as const;
   const modifiers = item.modifiers.map((row, index) => ({ row, mod: definition(engine, row.id),
     text: model.explicit[index]!.text, values: row.values }));
   const unique = engine.uniques?.find(entry => entry.id === special?.uniqueId);
@@ -193,6 +200,19 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
       </div>
       <span className="ws-item-seed">Seed {current.seed}</span>
     </div>
+    {!special?.destroyed && bonuses.some(([, value]) => value !== 0) && (
+      <details className="ws-totals">
+        <summary>
+          <strong>Item totals</strong>
+          {bonuses.filter(([, value]) => value !== 0).map(([label, value, unit]) => (
+            <span key={label}>{label} <b>{value > 0 ? '+' : ''}{value}{unit}</b></span>
+          ))}
+        </summary>
+        <p>Fire {totals.fire}% · Cold {totals.cold}% · Lightning {totals.lightning}% · Chaos {totals.chaos}%</p>
+        <p>Elemental sums fire, cold and lightning. Total includes chaos. Counts direct modifier and socket bonuses only.
+          Flat bonuses exclude base defences, percentage increases and conditional effects.</p>
+      </details>
+    )}
     <div className="ws-modifiers">
       {item.rarity === 'unique' ? <div className="ws-card"><CraftCard engine={engine} item={item}/></div> : !special?.destroyed && <>
       <div className="ws-modifier-tabs" aria-label="Item details">

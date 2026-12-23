@@ -92,6 +92,12 @@ try {
   await panel.locator('.ws-board').waitFor();
   await expectText(item, /Rawhide Belt/);
   assert.equal(await item.getAttribute('data-rarity'), 'rare');
+  const totals = item.locator('.ws-totals summary');
+  assert.deepEqual(await totals.locator('span').allTextContents(),
+    ['Elemental res +42%', 'Total res +66%', 'Strength +24']);
+  await totals.click();
+  await expectText(item, /Fire 42% · Cold 0% · Lightning 0% · Chaos 24%/);
+  await totals.click();
   assert.equal(await stepCount(), 0);
   assert.ok(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
   for (const width of viewport) {
