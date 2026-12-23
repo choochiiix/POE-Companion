@@ -2,6 +2,10 @@
 
 [PoE2 Market](POE2-MARKET.md) owns the lazy renderer under `renderer/src/features/poe2/market/`, the loopback API and SQLite service under `crafting-ui/market/`, and the `scripts/*market*.mjs` checks. Keep Market databases outside the application tree.
 
+## PoE2 tree skill previews
+
+After updating the pinned tree or local gem artwork, run `node scripts/poe2-tree-skill-previews.mjs` from the app folder. It builds `renderer/public/poe2/tree/skill-previews.json` from the official tree export and local skill icon paths. `TreeNodeDetails.tsx` loads this file on demand.
+
 ## PoE2 Workshop ownership
 
 - `crafting-engine/poe2/workshop.ts` dispatches legal previews and commits.

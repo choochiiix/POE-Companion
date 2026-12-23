@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Popover } from 'radix-ui';
 import { fetchJson } from '@/adapters/api';
 import type { IndexedTreeNode } from './tree-model';
 import type { Poe2SpriteLookup } from './tree-assets';
@@ -11,9 +12,109 @@ export function nodeText(text: string) {
     .replace(/<underline>\{([^}]+)\}/g, '$1');
 }
 
+type Property = { name: string; values: [string, number][] };
+type Preview = {
+  properties: Property[];
+  weaponRequirements?: Property[];
+  requirements?: Property[];
+  icon?: string;
+  secDescrText: string;
+  gemTabs: { name?: string; pages: {
+    skillName: string; properties?: Property[]; description?: string; stats?: string[];
+  }[] }[];
+};
+
+let previews: Promise<Record<string, Preview>> | undefined;
+function loadPreviews() {
+  return previews ??= fetchJson<Record<string, Preview>>('/poe2/tree/skill-previews.json')
+    .catch(error => { previews = undefined; throw error; });
+}
+
+function Facts({ rows, prefix = '' }: { rows?: Property[]; prefix?: string }) {
+  if (!rows?.length) return null;
+  return <div className="tree-skill-facts">{rows.map(({ name, values }, i) =>
+    <span key={i}>{prefix}{nodeText([name, values.map(([value]) => value).join(', ')].filter(Boolean).join(' '))}</span>
+  )}</div>;
+}
+
+function SkillLink({ name }: { name: string }) {
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 930px)').matches);
+  const [open, setOpen] = useState(false);
+  const [skill, setSkill] = useState<Preview>();
+  const [failed, setFailed] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const id = useId();
+  const cancel = () => window.clearTimeout(timer.current);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 930px)');
+    const resize = () => setNarrow(media.matches);
+    media.addEventListener('change', resize);
+    return () => {
+      media.removeEventListener('change', resize);
+      window.clearTimeout(timer.current);
+    };
+  }, []);
+  function show() {
+    cancel();
+    setOpen(true);
+    if (skill || open) return;
+    setFailed(false);
+    loadPreviews().then(data => {
+      setSkill(data[name]);
+      setFailed(!data[name]);
+    }, () => setFailed(true));
+  }
+  function leave() {
+    cancel();
+    timer.current = window.setTimeout(() => setOpen(false), 200);
+  }
+  return <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Anchor asChild>
+      <button type="button" className="tree-skill-link" aria-haspopup="dialog"
+        aria-expanded={open} aria-controls={open ? id : undefined}
+        onPointerEnter={event => { if (event.pointerType === 'mouse') show(); }}
+        onPointerLeave={event => { if (event.pointerType === 'mouse') leave(); }}
+        onFocus={show} onClick={event => {
+          show();
+          if (!event.detail) requestAnimationFrame(() => document.getElementById(id)?.focus());
+        }}>{name}</button>
+    </Popover.Anchor>
+    <Popover.Portal>
+      <Popover.Content id={id} className="tree-skill-preview" aria-label={name}
+        side={narrow ? 'top' : 'left'} sideOffset={8} collisionPadding={12} sticky="always"
+        onPointerEnter={cancel} onPointerLeave={event => { if (event.pointerType === 'mouse') leave(); }}
+        onOpenAutoFocus={event => event.preventDefault()}
+        onEscapeKeyDown={() => {
+          if (document.activeElement?.id === id) document.querySelector<HTMLButtonElement>('[aria-controls="' + id + '"]')?.focus();
+        }}
+        onCloseAutoFocus={event => event.preventDefault()}>
+        <header>{skill?.icon && <img src={skill.icon} alt="" width="42" height="42"/>}
+          <div><small>Granted skill</small><h3>{name}</h3></div>
+        </header>
+        {skill ? <>
+          <Facts rows={skill.properties}/>
+          <Facts rows={skill.requirements} prefix="Requires "/>
+          <Facts rows={skill.weaponRequirements} prefix="Requires "/>
+          <p>{nodeText(skill.secDescrText)}</p>
+          {skill.gemTabs.flatMap(tab => tab.pages.map(page => ({ ...page, title: page.skillName || tab.name })))
+            .map((page, index) => <section key={index}>
+              {page.title !== name && <h4>{page.title}</h4>}
+              <Facts rows={page.properties}/>
+              {page.description && <p>{nodeText(page.description)}</p>}
+              {page.stats?.map((line, i) => <div key={i}>{nodeText(line)}</div>)}
+            </section>)}
+        </> : <p>{failed ? 'Skill data unavailable. Reopen to retry.' : 'Loading skill…'}</p>}
+      </Popover.Content>
+    </Popover.Portal>
+  </Popover.Root>;
+}
+
 function Effect({ text }: { text: string }) {
   const chunks = text.split(/(\[[^\]]+\]|<underline>\{[^}]+\}|[+-]?\d+(?:\.\d+)?%?)/g);
   return <p className="poe2-tree-stat">{chunks.map((chunk, index) => {
+    if (chunk.startsWith('<underline>') && text.includes('Grants Skill:')) {
+      return <SkillLink key={index} name={nodeText(chunk)}/>;
+    }
     if (chunk.startsWith('[') || chunk.startsWith('<underline>')) {
       return <strong key={index}>{nodeText(chunk)}</strong>;
     }
