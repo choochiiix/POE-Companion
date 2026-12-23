@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
-import { duplicateSkillGroup, readSkillGroups, supportAssessment, socketedSkillKind, isSocketableSpiritSkill, skillInfusionOptions, hasFrostboltOriginOption, hasFrostboltTargetOptions, hasMinionCountOption, hasFrenzyChargeOption, hasFlickerStrikeChargeOption, hasSalvoSealOption, projectileHitLimit, hasStealthProjectileOption, hasDarknessProjectileOption } from './skills-model';
+import { supportSockets, duplicateSkillGroup, readSkillGroups, supportAssessment, socketedSkillKind, isSocketableSpiritSkill, skillInfusionOptions, hasFrostboltOriginOption, hasFrostboltTargetOptions, hasMinionCountOption, hasFrenzyChargeOption, hasFlickerStrikeChargeOption, hasSalvoSealOption, projectileHitLimit, hasStealthProjectileOption, hasDarknessProjectileOption } from './skills-model';
 import type { SkillGem, SkillsSnapshot, PoE2SkillGroup } from './skills-types';
 import { weaponSetsFor } from './weaponSets';
 import './skills.css';
@@ -42,7 +42,50 @@ function EffectRows({ lines }: { lines: string[] }) {
   </ul>;
 }
 
-function GemCardView({ selectedGem, level, quality }: {
+function LinkedEffects({ group, gems, options }: {
+  group: Record<string, unknown>;
+  gems: SkillGem[];
+  options: { gem: SkillGem }[];
+}) {
+  const ids = group.supports as string[];
+  if (!ids?.length) return null;
+  const metadata = group.supportMetadata as PoE2SkillGroup['supportMetadata'];
+  const slots = [...supportSockets(ids, metadata), ...ids.slice(5)];
+  return <section className="gem-effects linked-effects" aria-label="Socketed support effects">
+    <h4>Socketed support effects</h4>
+    {slots.map((id, index) => {
+      if (!id) return null;
+      const gem = gems.find(row => row.id === id);
+      const settings = metadata?.[id];
+      const status = settings?.enabled === false ? 'Disabled'
+        : settings?.verified === false || !options.some(row => row.gem.id === id)
+          ? 'Compatibility unverified' : undefined;
+      const card = gem && gemCard(gem, settings?.level ?? 1, settings?.quality ?? 0);
+      const extra = gem ? gemParts(gem).filter(part => !part.skill.supportRules).map(part => ({
+        name: part.name, lines: gemCard(gem, settings?.level ?? 1, settings?.quality ?? 0, part).effects,
+      })).filter(part => part.lines.length) : [];
+      const cost = card?.facts.find(([label]) => label === 'Cost multiplier')?.[1];
+      return <div className="linked-effect" key={id}>
+        <h5>{gem && <GemIcon gem={gem}/>}
+          <span>{index < 5 ? index + 1 : 'Imported'} · {gem?.name ?? id}</span>
+          {cost && !status && <small>Cost multiplier {cost}</small>}
+        </h5>
+        {status ? <p>{status}</p> : <>
+          {card?.effects.length
+            ? <EffectRows lines={[...card.effects, ...(settings?.quality ? card.qualityEffects : [])]}/>
+            : <p>Direct modifier text unavailable in the source data.</p>}
+          {extra.map(part => <details key={part.name} open={!card?.effects.length}>
+            <summary>{part.name}</summary>
+            <EffectRows lines={part.lines}/>
+          </details>)}
+        </>}
+      </div>;
+    })}
+  </section>;
+}
+
+function GemCardView({ selectedGem, level, quality, children }: {
+  children?: React.ReactNode;
   selectedGem: SkillGem; level: number; quality: number;
 }) {
   const uid = useId();
@@ -78,13 +121,14 @@ function GemCardView({ selectedGem, level, quality }: {
       </div>}
       <div id={uid + '-effects'} role={parts.length > 1 ? 'tabpanel' : undefined}
         aria-labelledby={parts.length > 1 ? uid + '-tab-' + current : undefined}>
-      {parts.length > 1 && !card.effects.length && <p className="gem-effects">No additional modifiers at this level.</p>}
+      {!card.effects.length && <p className="gem-effects">No modifier text supplied for this part at this level.</p>}
       {card.effects.length > 0 && <div className="gem-effects"><h4>{selectedGem.kind === 'support' ? 'Support effects' : 'Skill effects'}</h4><EffectRows lines={card.effects}/></div>}
       {(card.qualityEffects.length > 0 || (current === 0 && selectedGem.qualityApplicable)) && <div className="gem-effects">
         <h4>Additional effects from quality</h4>
         {card.qualityEffects.length ? <EffectRows lines={card.qualityEffects}/> : <p>Quality text unavailable</p>}
       </div>}
       </div>
+      {children}
       {selectedSet && definition && <ComponentDetails gem={selectedGem} preview selection={{
         gemId: selectedGem.id, definitionId: definition.id, setId: selectedSet.id,
         level, quality, additional: false,
@@ -324,7 +368,9 @@ export default function Skills({ build, patch, active }: Props) {
           <h2>{selectedGem.kind === 'active' ? 'Main skill' : 'Support gem'}</h2>
           <span>{editing ? 'Editing' : 'Preview'} · Set {weaponSet}</span>
         </header>
-        <GemCardView selectedGem={selectedGem} level={level} quality={quality}/>
+        <GemCardView selectedGem={selectedGem} level={level} quality={quality}>
+          {socketGroup && <LinkedEffects group={socketGroup} gems={gems} options={supportOptions}/>}
+        </GemCardView>
         {selectedGem.kind === 'active' && <div className="poe2-skill-controls">
           <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))} /></label>
           {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))} /></label>}

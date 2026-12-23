@@ -45,20 +45,28 @@ try {
     await chooseClass('All gems');
     await rows.getByText('Abyssal Apparition', { exact: true }).waitFor();
     await slots.nth(3).click();
+    await search.fill('30% more Hit Damage');
+    await page.getByRole('button', { name: 'Socket Controlled Destruction', exact: true }).waitFor();
     await search.fill('Controlled Destruction');
     await page.getByRole('button', { name: 'Socket Controlled Destruction', exact: true }).click();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
     await page.reload();
     await open();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
+    const linked = page.getByRole('region', { name: 'Socketed support effects' });
+    assert.match(await linked.innerText(), /4 · Controlled Destruction/);
+    assert.match(await linked.innerText(), /30% more Hit Damage/);
+    assert.match(await linked.innerText(), /cannot deal Critical Hits/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.screenshot({ path: '.validation/skills-' + width + '.png' });
     await slots.nth(3).click();
     await results.first().click();
+    assert.doesNotMatch(await linked.innerText(), /Controlled Destruction/);
     assert.doesNotMatch(await slots.nth(3).innerText(), /Controlled Destruction/);
     await slots.nth(3).click();
     await page.locator('.socket-current button').click();
     assert.equal(await page.locator('.socket-rack [data-filled=true]').count(), 0);
+    assert.equal(await linked.count(), 0);
     for (let i = 0; i < 5; i++) await results.first().click();
     assert.equal(await page.locator('.socket-rack [data-filled=true]').count(), 5);
     assert.equal(await search.count(), 0);
@@ -71,6 +79,15 @@ try {
     assert.match(await effects.first().innerText(), /Physical damage to Fire damage/);
     assert.ok(await effects.first().locator('li').count() >= 9);
     assert.match(await effects.nth(1).innerText(), /Rage cost/);
+    assert.equal(await linked.count(), 0);
+    for (const name of ['Defy II', 'Efficiency II', 'Elemental Penetration', 'Fiery Death', 'Fire Attunement']) {
+      await search.fill(name);
+      await page.getByRole('button', { name: 'Socket ' + name, exact: true }).first().click();
+    }
+    assert.equal(await linked.locator('h5').count(), 5);
+    assert.match(await linked.innerText(), /40% less Cost/);
+    assert.match(await linked.innerText(), /50% less Cold and Lightning Damage/);
+    assert.match(await linked.innerText(), /25% of Damage as Extra Fire Damage/);
     await page.locator('.gem-card').screenshot({ path: '.validation/flame-' + width + '.png' });
     for (const [name, count] of [['Trinity', 5], ['Abiding Hex', 0]]) {
       await page.getByLabel('Search gems').fill(name);

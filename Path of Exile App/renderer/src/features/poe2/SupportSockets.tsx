@@ -3,6 +3,7 @@ import { Plus } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Artwork } from './Artwork';
+import { gemCard } from './gem-card';
 import { supportSockets } from './skills-model';
 import type { PoE2SkillGroup, SkillGem } from './skills-types';
 
@@ -28,8 +29,10 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
   const index = target ?? slots.indexOf('');
   const current = gems.find(gem => gem.id === slots[index]);
   const term = query.trim().toLowerCase();
-  const matches = options.filter(({ gem }) => !ids.includes(gem.id) && (!term ||
-    [gem.name, gem.description, ...gem.tagLabels].join(' ').toLowerCase().includes(term)));
+  const matches = options.filter(({ gem }) => !ids.includes(gem.id))
+    .map(row => ({ ...row, effects: gemCard(row.gem, 1, 0).effects }))
+    .filter(({ gem, effects }) => !term ||
+      [gem.name, gem.description, ...gem.tagLabels, ...effects].join(' ').toLowerCase().includes(term));
   const blocked = !skill.selectable || (!group && full);
 
   function link(id: string) {
@@ -89,12 +92,13 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
       </>}
     </div>
     {index >= 0 && !blocked && <div className="socket-results" key={index + ':' + query}>
-      {matches.slice(0, limit).map(({ gem, assessment }) =>
+      {matches.slice(0, limit).map(({ gem, assessment, effects }) =>
         <button type="button" key={gem.id} aria-label={`Socket ${gem.name}`} onClick={() => link(gem.id)}>
           <Artwork kind="support" name={gem.name} src={gem.icon}/>
           <span><strong>{gem.name}</strong>
             {assessment.state === 'recommended' && <em>Recommended</em>}
-            <small>{gem.description || gem.tagLabels.join(' · ')}</small>
+            {effects.length ? effects.map(line => <small key={line}>{line}</small>)
+              : <small>Direct modifier text unavailable in the source data.</small>}
           </span>
           <Plus size={15}/>
         </button>)}

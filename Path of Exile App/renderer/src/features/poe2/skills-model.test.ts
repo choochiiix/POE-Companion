@@ -316,3 +316,22 @@ test('support sockets preserve sparse positions and fill legacy or conflicting l
   assert.deepEqual(supportSockets(group.supports, group.supportMetadata), ['b', 'c', '', 'a', '']);
   assert.deepEqual(supportSockets(ids, undefined), ['a', 'b', 'c', '', '']);
 });
+
+test('gem effects preserve source modifier text for every catalog part and level', () => {
+  const { gems }: { gems: SkillGem[] } = JSON.parse(readFileSync(
+    new URL('../../../public/poe2/skills/data.json', import.meta.url), 'utf8'));
+  for (const gem of gems.filter(row => row.name !== 'Coming Soon')) {
+    const parts = gemParts(gem);
+    if (gem.kind === 'support') {
+      assert.ok(parts[0]?.skill.supportRules, gem.id);
+      assert.deepEqual(gemCard(gem, 1, 0).effects, gemCard(gem, 1, 0, parts[0]).effects, gem.id);
+    }
+    for (const part of parts) {
+      const { set } = part;
+      for (const row of set.levels.length ? set.levels : [{ level: 1, statLines: [] }]) {
+        const expected = new Set([...row.statLines, ...(set.staticLines ?? [])].map(line => line.text).filter(Boolean));
+        assert.deepEqual(gemCard(gem, row.level, 0, part).effects, [...expected], gem.id);
+      }
+    }
+  }
+});
