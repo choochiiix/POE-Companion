@@ -1,3 +1,375 @@
-.poe2-calculations{min-width:0;color:var(--text);display:grid;gap:16px}.poe2-calculations-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:2px 0 4px}.poe2-calculations-header small{display:block;margin-bottom:5px;color:var(--text-muted);font-size:10px;letter-spacing:1.25px}.poe2-calculations-header h2{margin:0 0 4px;font-size:21px;font-weight:600}.poe2-calculations-header p{margin:0;color:var(--text-muted);font-size:12px}.poe2-calc-status{flex:none;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--text-secondary);font-size:10px}.poe2-calc-status.is-partial{color:#f1c980;border-color:#9d783e80}.poe2-calc-status.is-subset{color:var(--success);border-color:color-mix(in srgb,var(--success) 35%,transparent)}.poe2-calculation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}.poe2-calculation-grid>.ui-panel{min-width:0;height:100%}.poe2-calc-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.poe2-calc-metric{min-width:0;border:1px solid var(--line);border-radius:7px;background:color-mix(in srgb,var(--surface) 72%,transparent);padding:9px 10px}.poe2-calc-metric>span{display:block;color:var(--text-muted);font-size:11px}.poe2-calc-metric>strong{display:block;margin-top:2px;font-size:17px;font-weight:600;overflow-wrap:anywhere}.poe2-calc-metric>small{display:block;margin-top:3px;color:var(--text-muted);font-size:10px;line-height:1.4}.poe2-calc-resistances{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}.poe2-calc-resistances h3{margin:0 0 10px;font-size:13px}.poe2-calc-inline-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,140px);align-items:center;gap:12px;margin:0 0 10px}.poe2-calc-resistance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.poe2-calc-resistance-grid>div{min-width:0;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px;border:1px solid var(--line);border-radius:6px;padding:7px 9px}.poe2-calc-resistance-grid span{text-transform:capitalize;color:var(--text-secondary);font-size:11px}.poe2-calc-resistance-grid strong{font-size:14px;font-weight:600}.poe2-calc-resistance-grid small{grid-column:1/-1;color:var(--text-muted);font-size:10px}.poe2-calc-offence-summary{border:1px solid var(--line);border-radius:7px;background:color-mix(in srgb,var(--surface) 72%,transparent);padding:11px}.poe2-calc-offence-summary>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.poe2-calc-offence-summary>div span{color:var(--text-secondary);font-size:12px;overflow-wrap:anywhere}.poe2-calc-offence-summary>div strong{font-size:18px;white-space:nowrap}.poe2-calc-offence-summary dl,.poe2-calc-hit-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:11px 0 0}.poe2-calc-offence-summary dl>div,.poe2-calc-hit-result>div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:7px}.poe2-calc-offence-summary dt,.poe2-calc-hit-result dt{color:var(--text-muted);font-size:10px}.poe2-calc-offence-summary dd,.poe2-calc-hit-result dd{margin:0;font-size:11px;text-align:right}.poe2-calc-damage-table{display:grid;gap:6px;margin-top:13px}.poe2-calc-damage-table>strong{margin-bottom:2px;color:var(--text-muted);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}.poe2-calc-damage-table>div{display:grid;grid-template-columns:minmax(70px,1fr) minmax(90px,1fr) minmax(55px,auto);gap:8px;padding-bottom:5px;border-bottom:1px solid var(--line);font-size:11px}.poe2-calc-damage-table>div span:first-child{text-transform:capitalize;color:var(--text-secondary)}.poe2-calc-damage-table>div span:nth-child(2){text-align:right;color:var(--text-muted)}.poe2-calc-damage-table>div strong{text-align:right;font-weight:600}.poe2-calc-scenario{display:grid;grid-template-columns:1fr 1fr;gap:10px}.poe2-calc-hit-result{margin-top:14px}.poe2-calc-hit-result>div{padding-top:8px}.poe2-calc-empty,.poe2-calc-error,.poe2-calc-source-issues,.poe2-calc-assumption{margin:0;color:var(--text-muted);font-size:11px;line-height:1.5}.poe2-calc-error{margin-top:5px;color:#f2a6a0}.poe2-calc-source-issues{margin:6px 0;color:#f1c980}.poe2-calc-source-issues ul,.poe2-calc-diagnostics{margin:6px 0 0;padding-left:18px;overflow-wrap:anywhere}.poe2-calc-diagnostics{display:grid;gap:6px;max-height:260px;overflow:auto;color:var(--text-secondary);font-size:11px}.poe2-calc-diagnostics strong{color:var(--text)}.poe2-calc-assumption{padding-top:8px;border-top:1px solid var(--line)}.poe2-calc-breakdown{margin-top:6px;color:var(--text-muted);font-size:10px}.poe2-calc-breakdown summary{cursor:pointer;color:var(--text-secondary)}.poe2-calc-breakdown p{margin:5px 0}.poe2-calc-breakdown ul{margin:3px 0;padding-left:16px;overflow-wrap:anywhere}.poe2-calculations :focus-visible{outline-color:var(--accent)}
-@media(max-width:900px){.poe2-calculation-grid{grid-template-columns:minmax(0,1fr)}.poe2-calculations-header h2{font-size:19px}}
-@media(max-width:480px){.poe2-calculations{gap:12px}.poe2-calculations-header{display:grid;gap:8px}.poe2-calc-status{justify-self:start}.poe2-calculation-grid{gap:10px}.poe2-calculation-grid>.ui-panel{padding:12px}.poe2-calc-metrics{gap:6px}.poe2-calc-metric{padding:8px}.poe2-calc-metric>strong{font-size:15px}.poe2-calc-resistance-grid{gap:6px}.poe2-calc-scenario{grid-template-columns:minmax(0,1fr)}.poe2-calc-offence-summary>div{align-items:flex-start}.poe2-calc-damage-table>div{grid-template-columns:minmax(52px,.75fr) minmax(72px,1fr) minmax(48px,auto);gap:5px;font-size:10px}}
+.poe2-calculations {
+  display: grid;
+  min-width: 0;
+  gap: var(--panel-gap, 12px);
+  color: var(--text);
+}
+
+.poe2-calculations-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.poe2-calculations-header small {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
+.poe2-calculations-header h2 {
+  margin: 0 0 3px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.poe2-calculations-header p,
+.poe2-calculations > [role='status'] {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.poe2-calc-status {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.poe2-calc-status.is-partial {
+  border-color: var(--rare);
+  color: var(--rare);
+}
+
+.poe2-calc-status.is-subset {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.poe2-calculation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--panel-gap, 12px);
+}
+
+.poe2-calculation-grid > .ui-panel {
+  min-width: 0;
+  height: 100%;
+}
+
+.poe2-calculations .ui-panel :is(h2, h3) {
+  line-height: 1.3;
+}
+
+.poe2-calc-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.poe2-calc-metric {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--raised);
+}
+
+.poe2-calc-metric > span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.poe2-calc-metric > strong {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--numeric-font, inherit);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.poe2-calc-metric > small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.poe2-calc-resistances {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
+
+.poe2-calc-resistances h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.poe2-calc-inline-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 140px);
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 9px;
+}
+
+.poe2-calc-resistance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.poe2-calc-resistance-grid > div {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+}
+
+.poe2-calc-resistance-grid span {
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.poe2-calc-resistance-grid strong {
+  font-family: var(--numeric-font, inherit);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.poe2-calc-resistance-grid small {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.poe2-calc-offence-summary {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--raised);
+}
+
+.poe2-calc-offence-summary > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.poe2-calc-offence-summary > div span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.poe2-calc-offence-summary > div strong {
+  font-family: var(--numeric-font, inherit);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.poe2-calc-offence-summary dl,
+.poe2-calc-hit-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+  margin: 10px 0 0;
+}
+
+.poe2-calc-offence-summary dl > div,
+.poe2-calc-hit-result > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+
+.poe2-calc-offence-summary dt,
+.poe2-calc-hit-result dt {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.poe2-calc-offence-summary dd,
+.poe2-calc-hit-result dd {
+  margin: 0;
+  font-family: var(--numeric-font, inherit);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.poe2-calc-damage-table {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.poe2-calc-damage-table > strong {
+  margin-bottom: 1px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.poe2-calc-damage-table > div {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) minmax(90px, 1fr) minmax(55px, auto);
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--divider);
+  font-family: var(--numeric-font, inherit);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.poe2-calc-damage-table > div span:first-child {
+  color: var(--text-secondary);
+  font-family: var(--font-ui, inherit);
+  text-transform: capitalize;
+}
+
+.poe2-calc-damage-table > div span:nth-child(2) {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.poe2-calc-damage-table > div strong {
+  font-weight: 600;
+  text-align: right;
+}
+
+.poe2-calc-scenario {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.poe2-calc-hit-result {
+  margin-top: 12px;
+}
+
+.poe2-calc-hit-result > div {
+  padding-top: 7px;
+}
+
+.poe2-calc-empty,
+.poe2-calc-error,
+.poe2-calc-source-issues,
+.poe2-calc-assumption {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.poe2-calc-error {
+  margin-top: 5px;
+  color: var(--danger);
+}
+
+.poe2-calc-source-issues {
+  margin: 6px 0;
+  color: var(--rare);
+}
+
+.poe2-calc-source-issues ul,
+.poe2-calc-diagnostics {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.poe2-calc-diagnostics {
+  display: grid;
+  max-height: 260px;
+  gap: 6px;
+  overflow: auto;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.poe2-calc-diagnostics strong {
+  color: var(--text);
+}
+
+.poe2-calc-assumption {
+  padding-top: 8px;
+  border-top: 1px solid var(--divider);
+}
+
+.poe2-calc-breakdown {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.poe2-calc-breakdown summary {
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.poe2-calc-breakdown p {
+  margin: 5px 0;
+}
+
+.poe2-calc-breakdown ul {
+  margin: 3px 0;
+  padding-left: 16px;
+  overflow-wrap: anywhere;
+}
+
+.poe2-calculations :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .poe2-calculation-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .poe2-calculations { gap: 10px; }
+  .poe2-calculations-header { display: grid; gap: 8px; }
+  .poe2-calc-status { justify-self: start; }
+  .poe2-calculation-grid { gap: 10px; }
+  .poe2-calculation-grid > .ui-panel { padding: 12px; }
+  .poe2-calc-metrics,
+  .poe2-calc-resistance-grid { gap: 5px; }
+  .poe2-calc-metric { padding: 7px; }
+  .poe2-calc-metric > strong { font-size: 14px; }
+  .poe2-calc-scenario { grid-template-columns: minmax(0, 1fr); }
+  .poe2-calc-offence-summary > div { align-items: flex-start; }
+  .poe2-calc-damage-table > div {
+    grid-template-columns: minmax(52px, .75fr) minmax(72px, 1fr) minmax(48px, auto);
+    gap: 5px;
+    font-size: 10px;
+  }
+}

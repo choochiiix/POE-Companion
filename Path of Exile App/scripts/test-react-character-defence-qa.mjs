@@ -70,15 +70,14 @@ try {
   await metric('physical').filter({ hasText: /\d/ }).waitFor();
   assert.equal(await toggle.isChecked(), false, 'Scenario resets on reload');
   assert.equal(await metric('physical').textContent(), afterLevel, 'Build level remains saved');
-  await mkdir('.validation/character-defence', { recursive: true });
+  await mkdir('.validation/carbon-ink/character-defence', { recursive: true });
   const focusColors = new Set();
-  for (const palette of ['emerald', 'violet', 'rosegold']) {
+  for (const palette of ['carbon', 'ink']) {
     await page.evaluate(value => {
-      localStorage.setItem('poe-companion.aurora-background.v1', value);
-      dispatchEvent(new StorageEvent('storage', { key: 'poe-companion.aurora-background.v1', newValue: value }));
-      dispatchEvent(new Event('aurora:change'));
+      localStorage.setItem('poe-companion.interface.v1', value);
+      dispatchEvent(new StorageEvent('storage', { key: 'poe-companion.interface.v1', newValue: value }));
     }, palette);
-    assert.equal(await page.locator('.app-shell').getAttribute('data-aurora'), palette);
+    assert.equal(await page.locator('html').getAttribute('data-interface'), palette);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await toggle.check();
@@ -88,12 +87,12 @@ try {
       await amount.focus();
       assert.equal(await amount.evaluate(node => getComputedStyle(node).outlineStyle !== 'none' || getComputedStyle(node).boxShadow !== 'none'), true, 'Visible keyboard focus');
       focusColors.add(await amount.evaluate(node => getComputedStyle(node).outlineColor));
-      await panel.screenshot({ path: `.validation/character-defence/${palette}-${width}.png` });
+      await panel.screenshot({ path: `.validation/carbon-ink/character-defence/${palette}-${width}.png` });
     }
   }
-  assert.equal(focusColors.size, 3, 'Keyboard focus follows each Aurora palette');
+  assert.equal(focusColors.size, 2, 'Keyboard focus follows each interface palette');
   assert.deepEqual(errors, []);
-  console.log('PASS Character Defence: baseline, scenario validation and keyboard, build recalculation, temporary storage, three palettes, desktop/narrow, reduced motion');
+  console.log('PASS Character Defence: baseline, scenario validation and keyboard, build recalculation, temporary storage, both palettes, desktop/narrow, reduced motion');
 } finally {
   await browser?.close();
   server.close();

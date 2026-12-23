@@ -27,7 +27,7 @@ export function ActionWindow({ term, component, level }: { term: ActionLimit; co
   const [first, setFirst] = useState('');
   const repeats = term.operation === 'interval' || term.operation === 'lockout';
   const result = value ? evaluateActionLimit(term, Number(value), first ? Number(first) : undefined) : undefined;
-  return <details className="poe2-calc-breakdown" style={{ overflowWrap: 'anywhere' }}>
+  return <details className="poe2-calc-breakdown">
     <summary>Action limit · {term.label}</summary>
     <p>{component} · level {level} · <code>{term.id}</code> · {term.raw} {term.unit}</p>
     <p>Base component only. Other effects, available targets and total DPS are excluded.</p>

@@ -60,7 +60,7 @@ export default function WorkshopInspector({ current, sessions, library, catalog,
     <div className="ws-panel-title"><h2>Action inspector</h2><span>{category}</span></div>
     <div className="ws-inspect-action">
       <CraftArt entry={selected} size={62}/>
-      <div><small>{selected.tier} · {item.base.itemClass}</small><h3>{name}</h3></div>
+      <div><small>{selected.tier} · {item.base.name}</small><h3>{name}</h3></div>
     </div>
     {!augment && <p className="ws-description">{rule?.operation || selected.description}</p>}
     {name.includes("Jeweller's Orb") && <small>Applies to a standalone Skill Gem or every recorded skill on one item. Augment sockets stay unchanged.</small>}
@@ -135,7 +135,7 @@ export default function WorkshopInspector({ current, sessions, library, catalog,
         </p>)}
       </div>}
     </>}
-    {applicable.length > 0 && !item.pending && !item.forgemark && <div className="ws-omens"><h4>Applicable Omens</h4>
+    {applicable.length > 0 && !item.pending && !item.forgemark && <div className="ws-omens"><h4>Applicable Omens <span>{applicable.length}</span></h4>
       {applicable.map(o => {
         const enabled = activeOmens.includes(o);
         const blocker = enabled ? null : omenReason(o, activeOmens, item);

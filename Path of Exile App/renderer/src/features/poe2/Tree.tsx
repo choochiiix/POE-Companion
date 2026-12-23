@@ -277,6 +277,15 @@ export default function Tree({ build, patch, active }: Props) {
     drawPoe2Tree(element, viewNodes, nodes, allocated, reach, camera.current, sprites, highlight, inspectedId, new Set(recommendationPath.length?recommendationPath:previewPath));
   }, [data, viewNodes, nodes, allocated, reach, sprites, matches, inspectedId, previewPath, recommendationPath, revision]);
   useEffect(() => { draw(); }, [draw]);
+  useEffect(() => {
+    const redraw = () => setRevision(value => value + 1);
+    window.addEventListener('appearance:change', redraw);
+    window.addEventListener('storage', redraw);
+    return () => {
+      window.removeEventListener('appearance:change', redraw);
+      window.removeEventListener('storage', redraw);
+    };
+  }, []);
   useEffect(() => { searchReveal.current = ''; setOptimizerTarget('');setHistory([]); setTreeView('passive'); setCurrentId(''); setAllocationMode(0); }, [cls?.name, asc, lab.id]);
   useEffect(() => {
     const element = canvas.current;

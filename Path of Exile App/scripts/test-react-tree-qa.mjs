@@ -270,12 +270,12 @@ try {
   const motion = settings.locator('select[aria-label="Motion"]');
   await motion.selectOption('reduced');
   assert.equal(await motion.inputValue(), 'reduced', 'Reduce motion preference can be selected');
-  for (const palette of ['emerald', 'violet', 'rosegold']) {
-    await settings.locator('#auroraBackground').selectOption(palette);
+  for (const palette of ['carbon', 'ink']) {
+    await settings.locator('#interfaceTheme').selectOption(palette);
     await page.keyboard.press('Escape');
     await settings.waitFor({ state: 'hidden' });
     await page.getByRole('button', { name: 'Skill tree', exact: true }).click();
-    await page.waitForFunction(value => document.querySelector('.app-shell')?.getAttribute('data-aurora') === value, palette);
+    await page.waitForFunction(value => document.documentElement.getAttribute('data-interface') === value, palette);
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.waitForFunction(() => {
@@ -288,7 +288,7 @@ try {
         `Canvas remains visible at ${width}px`);
       await capture(`${palette}-${width}.png`);
     }
-    if (palette !== 'rosegold') {
+    if (palette !== 'ink') {
       await page.getByRole('button', { name: 'Settings', exact: true }).click();
       await settings.waitFor({ state: 'visible' });
     }
@@ -328,7 +328,7 @@ try {
     for (let i = 0; i < data.length; i += 4 * 4096) colors.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
     return colors.size > 3;
   }), 'Fallback canvas contains rendered tree art');
-  console.log(`PASS tree QA: allocation/refund, mastery/undo/export, Character calculations, search/filter, hit/pan/zoom/focus, DPR 2 backing on resize, image fallback, reduced motion, three palettes and 390/768/1440px. Screenshots: ${outputDir}`);
+  console.log(`PASS tree QA: allocation/refund, mastery/undo/export, Character calculations, search/filter, hit/pan/zoom/focus, DPR 2 backing on resize, image fallback, reduced motion, both palettes and 390/768/1440px. Screenshots: ${outputDir}`);
 } finally {
   await browser?.close();
   server.close();

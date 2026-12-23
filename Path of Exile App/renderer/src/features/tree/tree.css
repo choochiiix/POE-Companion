@@ -30,8 +30,8 @@
   min-width: 112px;
   padding: var(--space-1) var(--space-card);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: var(--control-radius, 4px);
+  background: var(--panel);
 }
 
 .tree-counts span,
@@ -48,8 +48,11 @@
 }
 
 .tree-control-panel {
-  padding: var(--space-2);
+  padding: var(--panel-gap, 12px);
   margin-bottom: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 6px);
+  background: var(--panel);
 }
 
 .tree-control-primary {
@@ -124,6 +127,9 @@
   --tree-selection: var(--accent);
 
   padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 6px);
+  background: var(--panel);
 }
 
 .tree-map-hint {
@@ -149,9 +155,9 @@
   display: block;
   width: 100%;
   height: clamp(500px, 70vh, 860px);
-  border: 1px solid color-mix(in srgb, #83653d 55%, var(--line));
-  border-radius: var(--radius-sm);
-  background: #0b1015;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--bg);
   touch-action: none;
   cursor: grab;
 }
@@ -161,7 +167,7 @@
   outline-offset: -2px;
 }
 
-.tree-inspector.workspace-glass {
+.tree-inspector.workspace-panel {
   position: sticky;
   top: var(--space-card);
   min-height: 240px;
@@ -170,17 +176,13 @@
   overflow-wrap: anywhere;
   scrollbar-color: var(--control-border) transparent;
   padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 6px);
+  background: var(--panel);
 }
 
 .tree-inspector.has-node {
   border-color: var(--control-border);
-}
-
-.tree-inspector > .character-glass-layer::after {
-  position: absolute;
-  inset: 0;
-  background: rgb(3 11 21 / .34);
-  content: '';
 }
 
 .tree-inspector-header {
@@ -250,13 +252,13 @@
   margin: var(--space-card) 0;
   padding: var(--space-control);
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: var(--control-radius, 4px);
+  background: var(--raised);
   color: var(--text);
   font: .86em/1.5 monospace;
 }
 
-[data-density='compact'] :is(.tree-control-panel, .tree-inspector.workspace-glass) {
+[data-density='compact'] :is(.tree-control-panel, .tree-inspector.workspace-panel) {
   padding: var(--space-card);
 }
 
@@ -269,7 +271,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .tree-inspector.workspace-glass {
+  .tree-inspector.workspace-panel {
     position: relative;
     top: auto;
     max-height: none;
@@ -317,9 +319,9 @@
 }
 
 @media (forced-colors: active) {
-  .tree-inspector.workspace-glass,
-  .tree-map-panel.workspace-glass,
-  .tree-control-panel.workspace-glass {
+  .tree-inspector.workspace-panel,
+  .tree-map-panel.workspace-panel,
+  .tree-control-panel.workspace-panel {
     border-color: CanvasText;
     background: Canvas;
     color: CanvasText;

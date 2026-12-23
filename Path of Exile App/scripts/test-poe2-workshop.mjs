@@ -22,7 +22,7 @@ const urls = new Set();
 const viewport = [1440, 1100, 390];
 const digest = data => createHash('sha256').update(data).digest('hex');
 const filepath = 'docs/POE2-WORKSHOP-BROWSER.json';
-const capturesRoot = '.validation/workshop-browser';
+const capturesRoot = '.validation/carbon-ink/workshop-browser';
 let browser, page;
 try {
   await mkdir(capturesRoot, { recursive: true });

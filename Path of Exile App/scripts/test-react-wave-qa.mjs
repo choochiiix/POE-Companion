@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { makeServer } from '../crafting-ui/server.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const output = resolve('.validation', 'aurora-migration', 'legacy-captures');
+const output = resolve('.validation', 'carbon-ink', 'wave');
 const server = makeServer();
 let browser;
 
@@ -49,6 +49,8 @@ try {
   assert.ok(await fits(), 'Skills overflow');
   await page.screenshot({ path: resolve(output, 'skills-mobile.png') });
   await page.getByRole('button', { name: 'Compendium', exact: true }).click();
+  // The pinned glossary marks Ignite as source-extracted, outside Reviewed definitions.
+  await page.getByRole('button', { name: 'Drafts', exact: true }).click();
   await page.getByLabel('Search definitions').fill('Ignite');
   const ignite = page.getByRole('button', { name: 'Ignite', exact: true });
   await ignite.first().click();

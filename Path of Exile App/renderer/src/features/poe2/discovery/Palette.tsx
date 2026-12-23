@@ -6,6 +6,7 @@ import {entry,basesFor,catalog,type Hit} from './index'
 import {filterSnippet,marks,search,type Mark} from './search'
 import {useLab} from '../intelligence/lab'
 import {downloadText} from '../ForeignTransfer'
+import './palette.css'
 const key='poe-companion.poe2.bookmarks.v1'
 let memory:Mark[]|undefined
 function load(){
@@ -66,7 +67,7 @@ export default function Palette({close}:{close:()=>void}){
  return h?.kind==='Base'?[{...m,name:h.name}]:[]
  }))}catch{return null}
  },[saved,rows])
- return <section className="experiment">
+ return <section className="experiment discovery-palette">
  <Input autoFocus type="search" maxLength={140} aria-label="Search offline catalog" placeholder="Fireball, cold resistance, Orb…" value={query} onChange={e=>{edit(e.target.value);select(0)}} onKeyDown={e=>{
  if(!hits.length)return
  if(e.key==='Enter')open(current)
@@ -76,7 +77,7 @@ export default function Palette({close}:{close:()=>void}){
  {saved.length>0&&<Button variant="outline" onClick={()=>downloadText('Bookmarks.json',JSON.stringify(saved,null,2))}>Export list</Button>}</div>
  {warning&&<p role="alert">{warning}</p>}
  {failure?<Button onClick={()=>{fail('');again(retry+1)}}>Retry local search</Button>:!rows.length?<p>Indexing pinned data…</p>:!hits.length?<p>No matches.</p>:<>
- <div className="experiment-scroll" style={{maxHeight:'26vh'}}>{hits.map((h,i)=><button key={h.key} className="discovery-hit" data-item-rarity={h.equipment?.rarity} id={'hit-'+i} aria-pressed={current===h} onClick={()=>select(i)} onDoubleClick={()=>open(h)}>{h.name} · {h.kind}</button>)}</div>
+ <div className="experiment-scroll discovery-results">{hits.map((h,i)=><button key={h.key} className="discovery-hit" data-item-rarity={h.equipment?.rarity} id={'hit-'+i} aria-pressed={current===h} onClick={()=>select(i)} onDoubleClick={()=>open(h)}>{h.name} · {h.kind}</button>)}</div>
  <div aria-live="polite">{current.equipment ? <EquipmentCard item={{...current.equipment}} source="Offline search"/> : <><strong>{current.name}</strong><p>{current.info}</p><small>{current.id}</small></>}</div>
  {current.kind==='Modifier'&&<details><summary>{bases.length} linked bases · exact pool ID, check level and conditions</summary><div className="experiment-scroll">{bases.map(b=><button className="discovery-hit" data-item-rarity="Normal" key={b.key} onClick={()=>open(b)}>{b.name}</button>)}</div></details>}
  <div className="experiment-actions">{(current.route||current.kind==='Build')&&<Button onClick={()=>open(current)}>{current.kind==='Build'?'Select build':'Open '+current.kind}</Button>}

@@ -48,8 +48,14 @@ export function drawPoe2Tree(
   if (canvas.height !== h) canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const styles = getComputedStyle(canvas);
+  const color = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+  const canvasBg = color('--bg', '#111314');
+  const accent = color('--accent', '#79d4be');
+  const rare = color('--rare', '#e1bb7b');
+  const text = color('--text', '#ededec');
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.fillStyle = '#101316'; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = canvasBg; ctx.fillRect(0, 0, width, height);
   const bg = sprites?.('background', 'Background2');
   if (bg) {
     const pattern = document.createElement('canvas'); pattern.width = bg.rect.w; pattern.height = bg.rect.h;
@@ -76,7 +82,7 @@ export function drawPoe2Tree(
       const onPath = allocated.has(node.id) && allocated.has(id);
       const onPreview = preview.has(node.id) && preview.has(id);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
-      ctx.strokeStyle = onPreview ? '#f2d28e' : onPath ? '#d4ac70' : '#6c6455'; ctx.globalAlpha = onPreview ? 1 : onPath ? .95 : .55; ctx.stroke();
+      ctx.strokeStyle = onPreview ? accent : onPath ? rare : color('--line', '#33373b'); ctx.globalAlpha = onPreview ? 1 : onPath ? .95 : .55; ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
@@ -100,27 +106,27 @@ export function drawPoe2Tree(
       ctx.drawImage(sprite.image, sprite.rect.x, sprite.rect.y, sprite.rect.w, sprite.rect.h, x - s / 2, y - s / 2, s, s);
     if (unit <= .065) {
       ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-      ctx.fillStyle = allocated.has(node.id) ? '#e3bd7c' : node.isKeystone ? '#b99358' : node.isNotable ? '#9e8b6a' : '#756d5f';
+      ctx.fillStyle = allocated.has(node.id) ? accent : node.isKeystone ? rare : node.isNotable ? color('--text-secondary', '#c3c8cb') : color('--line', '#33373b');
       ctx.fill();
     if (selected === node.id || highlighted.has(node.id) || preview.has(node.id)) {
         ctx.beginPath(); ctx.arc(x, y, size / 2 + (selected === node.id ? 3 : 1.5), 0, Math.PI * 2);
-        ctx.strokeStyle = selected === node.id ? '#fff' : preview.has(node.id) ? '#f2d28e' : '#f7e1ab'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = selected === node.id ? text : preview.has(node.id) ? accent : rare; ctx.lineWidth = 1.5; ctx.stroke();
       }
       continue;
     }
     if (icon && !node.isJewelSocket) draw(icon, size * .68);
     else if (frame && !node.isJewelSocket) {
       ctx.beginPath(); ctx.arc(x, y, size * .34, 0, Math.PI * 2);
-      ctx.fillStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.fill();
+      ctx.fillStyle = allocated.has(node.id) ? accent : rare; ctx.fill();
     }
     if (frame) draw(frame, size);
     else {
       ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-      if (icon && !node.isJewelSocket) { ctx.strokeStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.lineWidth = 1; ctx.stroke(); }
-      else { ctx.fillStyle = allocated.has(node.id) ? '#d5a968' : '#c4b28f'; ctx.fill(); }
+      if (icon && !node.isJewelSocket) { ctx.strokeStyle = allocated.has(node.id) ? accent : rare; ctx.lineWidth = 1; ctx.stroke(); }
+      else { ctx.fillStyle = allocated.has(node.id) ? accent : rare; ctx.fill(); }
     }
-    if (preview.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = '#f2d28e'; ctx.lineWidth = 2; ctx.stroke(); }
-    else if (highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = '#f7e1ab'; ctx.lineWidth = 2; ctx.stroke(); }
-    if (selected === node.id) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 6, 0, Math.PI * 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (preview.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke(); }
+    else if (highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = rare; ctx.lineWidth = 2; ctx.stroke(); }
+    if (selected === node.id) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 6, 0, Math.PI * 2); ctx.strokeStyle = text; ctx.lineWidth = 2; ctx.stroke(); }
   }
 }

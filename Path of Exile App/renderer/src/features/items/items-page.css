@@ -1,0 +1,60 @@
+.poe1-items {
+  min-width: 0;
+  color: var(--text);
+}
+
+.poe1-items .page-heading h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.poe1-items .page-heading .muted,
+.poe1-items .source-note {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.poe1-items .ui-panel,
+.poe1-items .library-categories,
+.poe1-items .library-inspector {
+  color: var(--text);
+  border-color: var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.poe1-items .ui-panel {
+  margin-block: 12px;
+  padding: 12px;
+}
+
+.poe1-items .library-filter-grid { gap: 8px; }
+.poe1-items .library-filter-grid label { color: var(--text-secondary); font-size: 12px; }
+.poe1-items :is(input, select, textarea) {
+  color: var(--text);
+  background: var(--raised);
+  border-color: var(--line);
+  border-radius: var(--control-radius);
+}
+.poe1-items :is(input, select, textarea):focus-visible,
+.poe1-items button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.poe1-items .library-inspector-content :is(h2, h3, h4) { color: var(--text); }
+.poe1-items .library-inspector-content :is(p, small, dt) { color: var(--text-secondary); }
+.poe1-items details.source-note {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+}
+
+@media (forced-colors: active) {
+  .poe1-items .library-categories,
+  .poe1-items .library-inspector,
+  .poe1-items details.source-note { border-color: CanvasText; }
+}

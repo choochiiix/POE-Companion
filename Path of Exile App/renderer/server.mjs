@@ -11,6 +11,7 @@ const server = createServer(async (req,res)=>{
   try { const file = new URL(path==='/'?'index.html':path.slice(1),root); const body=await readFile(file);res.writeHead(200,{'Content-Type':mime[file.pathname.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});res.end(body); }
   catch {res.writeHead(404);res.end('Renderer file not found. Build renderer first.');}
 });
+server.once('close', () => legacy.emit('close'));
 server.listen(Number(process.env.RENDERER_PORT||4321),'127.0.0.1',()=>console.log(`React renderer: http://127.0.0.1:${server.address().port}`));
 async function stop() {
   server.close(() => process.exit(0));

@@ -17,11 +17,11 @@ const rows = [
 const rgb = hex => hex.slice(1).match(/../g).map(part=>parseInt(part,16));
 function mix(a,b,amount) { return '#'+rgb(a).map((value,index)=>Math.round(value+(rgb(b)[index]-value)*amount).toString(16).padStart(2,'0')).join(''); }
 export const presetFontStyles = Object.freeze({
-  system: { label:'System sans-serif', fonts:{'--font-ui':'system','--font-reference':'system','--font-display':'system'} },
-  mono: { label:'Consolas / monospace', fonts:{'--font-ui':'mono','--font-reference':'mono','--font-display':'mono'} },
-  'fira-code': { label:'Fira Code (if installed)', fonts:{'--font-ui':'system','--font-reference':'fira-code','--font-display':'fira-code'} },
-  'jetbrains-mono': { label:'JetBrains Mono (if installed)', fonts:{'--font-ui':'system','--font-reference':'jetbrains-mono','--font-display':'jetbrains-mono'} },
-  serif: { label:'Georgia / serif', fonts:{'--font-ui':'system','--font-reference':'serif','--font-display':'serif'} },
+  system: { label:'System sans-serif', fonts:{'--font-ui':'system','--font-reference':'system','--font-display':'system','--numeric-font':'system'} },
+  mono: { label:'Consolas / monospace', fonts:{'--font-ui':'mono','--font-reference':'mono','--font-display':'mono','--numeric-font':'mono'} },
+  'fira-code': { label:'Fira Code (if installed)', fonts:{'--font-ui':'system','--font-reference':'fira-code','--font-display':'fira-code','--numeric-font':'fira-code'} },
+  'jetbrains-mono': { label:'JetBrains Mono (if installed)', fonts:{'--font-ui':'system','--font-reference':'jetbrains-mono','--font-display':'jetbrains-mono','--numeric-font':'jetbrains-mono'} },
+  serif: { label:'Georgia / serif', fonts:{'--font-ui':'system','--font-reference':'serif','--font-display':'serif','--numeric-font':'serif'} },
 });
 function build(row) {
   const [id,label,bg,panel,surface,text,accent,gold,green,source]=row;
@@ -35,7 +35,7 @@ function build(row) {
   };
   return {id,label,source,theme:validateTheme({version:1,colors,fonts:{'--font-ui':'system','--font-reference':'mono','--font-display':'mono'}})};
 }
-export const themePresets = [{id:'ayu-aurora',label:'Ayu Aurora — original',source:null,theme:defaultTheme()},...rows.map(build)];
+export const themePresets = [{id:'ayu-aurora',label:'No color overrides',source:null,theme:defaultTheme()},...rows.map(build)];
 export function identifyPreset(theme) {
   return themePresets.find(preset=>JSON.stringify(Object.entries(preset.theme.colors).sort())===JSON.stringify(Object.entries(theme.colors).sort()))?.id || 'custom';
 }

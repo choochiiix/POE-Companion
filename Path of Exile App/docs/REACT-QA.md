@@ -1,5 +1,53 @@
 # React QA evidence
 
+## December 23, 2026 · Carbon and Ink
+
+Run from the app directory with installed frozen packages, Edge and Node 22.18 or later. This pass used Node 24.24.0 and pnpm 11.25.0. The local npm CLI was invoked via Node. For a pnpm store that cannot be revalidated in the sandbox, use the installed packages with `pnpm --config.verifyDepsBeforeRun=false -C renderer run build`. No dependency changes are required.
+
+```powershell
+pnpm -C renderer run typecheck
+pnpm -C renderer run build
+npm run typecheck
+npm test
+node --experimental-strip-types --test "renderer/src/**/*.test.ts" "renderer/src/**/*.test.mjs"
+$env:PLAYWRIGHT_MODULE = 'playwright'
+$env:DESIGN_QA_DIR = Join-Path $env:TEMP ("companion-design-" + [Guid]::NewGuid())
+node scripts/test-react-design-qa.mjs
+node scripts/test-react-runtime-qa.mjs --electron
+node scripts/test-react-aurora-migration.mjs after
+node scripts/test-react-theme-qa.mjs
+node scripts/test-carbon-workflows.mjs
+node scripts/test-market-states.mjs
+npm run market:test
+npm run market:qa
+npm run market:runtimes
+npm run poe2:check-independence
+npm run poe2:workshop:check-coverage
+npm run poe2:workshop:check
+```
+
+The design sweep uses the preview with an isolated Market store. Set `DESIGN_QA_PORT` if 4341 is busy. The full run writes a result table, JSON, screenshots of the routes and selected menus at desktop and phone sizes, plus key states at 1920, 1366, 1280, 1100 and 768px. Use `--routes=Character,Crafting,Market` for targeted iteration. Check the images as well as the assertions. Contrast samples use computed opaque text and composited RGB surfaces. They do not measure artwork pixels or certify WCAG compliance. Runtime QA starts a separate production origin. The optional Electron pass uses a fresh profile and port, tests 200% zoom, then closes the app. Browser captures remain local.
+
+### Verification record
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| 1 · Density and opaque surfaces | Verified | Compared both seeded Workshop captures with the references. Root colors, visible chrome, menus, control heights and decorative filters passed the sweep. |
+| 2 · Both games and responsive views | Verified | 158 design captures, 81 overlay states, both games at 1440 × 900 and 390 × 844. Inspected both palettes, narrow views, full game cards, editors, menus, expanded charts and errors. Critical widths included 1920 × 1080, 1366 × 768, 1280 × 800, 1100 × 800 and 768 × 800. |
+| 3 · Preferences and state | Verified | 11 palette presets and 5 font styles, retained custom choices, reload and cross-tab changes, malformed and denied storage, live drafts, keyboard interaction, motion, compact density, large text and Electron at 200% zoom. |
+| 4 · Workflows | Verified | All 19 Workshop journeys and item transfers. React foundation, theme, storage, SpringSelect, defence, gear, crafting, items, tree, theorycrafting, screens, wave, Plan Switch and visual sweep passed. PoE2 workspace, build flow, item cards and Vault, tree keyboard and artwork, scenarios, transfer, consumer and encounter journeys passed. Market covered 24 categories, local chart history, expanded charts and keyboard return, archived, stale, missing, offline and failure states. |
+| 5 · Builds, regressions and evidence | Verified | Both typechecks, Vite, 911 app tests, 604 colocated tests, 66 Market tests, Market runtime and browser checks, calculator independence, Workshop coverage and all 37 integrated evidence checks passed. The stress test verified 100,173 transitions. The independent Phase 3.4 pin issue is described below. |
+| 6 · Distribution and documentation | Verified | The production guard matched the 37 renderer files against a fresh in-memory build. The normal server, preview and isolated desktop app used the rebuilt UI. The current UI standard, renderer guide, storage notes and handoff describe this implementation. |
+
+**Seeded Workshop measurements.** At 1440 × 900, the 184px rail, 45px utility row and 20px inset put the first panel at x=204. The pane widths were 304 / 548 / 340px with 12px Carbon gaps and 310 / 559 / 347px with shared Ink edges. The 41px headings start just inside the board at y=228. The board begins 19px below the study to keep the session notice next to its controls. The art well is 94 × 61px. The first modifier begins at y=447 and the final row ends at y=771, above the footer at y=797. The selected currency starts at y=557 because the live tier filter remains available. The 34px action begins at y=451 below the assumptions. Six Omens fit below it. The real level 85, seed 42 Rare Rawhide Belt supports Preserved Collarbone. The live model includes a separate Charm Slot implicit. Unsupported item levels use a dash. The footer retains the equip destination and comparison preview. No example-only sessions or computed odds were added.
+
+### What changed in the checks
+
+- The former Aurora assertions now require the selected Carbon or Ink palette, opaque menus, readable controls, working focus and no decorative glass. The archived runs below remain historical. The same-tab Settings URL retains Item library following the catalog alias. A new tab without a prior route still opens Settings over Character.
+- SpringSelect uses the gear editor's actual **Equipment Base** accessible name. The glossary journey includes Drafts to find the current unreviewed Ignite record. Workshop quality lives in the item header. Live Magic inspection opens **Full item card** before checking the rendered bands against equipment. The gameplay, storage and numerical assertions remain in force.
+- Use the [Workshop evidence workflow](POE2-WORKSHOP-REVIEW.md) for intentional bundle changes. Run `npm run poe2:workshop:qa` only when recording new browser evidence, review the diff and rerun the guard. The new record retains the previous 19 checks, 11 capture names, inventory and empty diagnostics. The performance recorder refreshed a stale source fingerprint with unchanged workload digests. Strict mechanics coverage remains incomplete.
+- The optional Phase 3.4 component quality check stops before measurements on the existing item snapshot pin (expected `0c529660…`, actual `8b46a5ec…`). The tracked data and the reference guard have no changes. No updated Phase 3.4 numerical acceptance is implied.
+
 ## December 22, 2026 · Crafting Workshop
 
 This verification used the tracked production build, Node 24.24.0, pnpm 11.25.0,

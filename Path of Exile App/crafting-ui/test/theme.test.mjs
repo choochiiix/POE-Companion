@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultTheme, validateTheme, importTheme, exportTheme, themeStorageKey } from '../features/settings/theme-model.js';
+import { defaultInterface, defaultTheme, interfaceStorageKey, validateInterface, validateTheme, importTheme, exportTheme, themeStorageKey } from '../features/settings/theme-model.js';
 import { createThemeController } from '../features/settings/theme-controller.js';
 
 function fixture() {
@@ -36,15 +36,82 @@ test('theme previews cancel, save persists, reset preserves other keys and geome
   assert.equal(data.get('poe-companion.skills.v1'),'untouched');
 });
 test('invalid stored themes and unavailable storage leave a usable default/session theme',()=>{
-  const {root,values,storage,data}=fixture();data.set(themeStorageKey,'broken JSON');
+  const {root,values,storage,data}=fixture();data.set(themeStorageKey,'broken JSON');data.set(interfaceStorageKey,'ink');
   const controller=createThemeController({root,getStorage:()=>storage});
   assert.ok(controller.getError());
   assert.deepEqual(controller.getTheme(),defaultTheme());
+  assert.equal(controller.getInterface(),'ink','invalid palette data does not discard a valid interface choice');
   assert.throws(()=>controller.preview({version:1,colors:{'--bg':'red;display:none'}}));
   assert.equal(values.has('--bg'),false);
   const blocked=createThemeController({root,getStorage:()=>{throw Error('denied')}});
   assert.equal(blocked.save(custom).persisted,false);
   assert.equal(values.get('--bg'),'#123');
+  const sessionChoice=blocked.setInterface('ink');
+  assert.equal(sessionChoice.persisted,false);
+  assert.equal(sessionChoice.error.includes('session only'),true);
+  assert.equal(blocked.getInterface(),'ink');
   blocked.cancelPreview();
   assert.equal(values.get('--bg'),'#123');
+});
+test('Carbon and Ink persist independently from explicit palette and font overrides',()=>{
+  const {root,values,data,storage}=fixture();
+  root.dataset={};
+  const custom={version:1,colors:{'--accent':'#abcdef'},fonts:{'--font-ui':'serif'}};
+  const controller=createThemeController({root,getStorage:()=>storage});
+  assert.equal(defaultInterface,'carbon');
+  assert.equal(validateInterface('ink'),'ink');
+  assert.equal(validateInterface('invalid'),'carbon');
+  assert.equal(controller.getInterface(),'carbon');
+  assert.equal(root.dataset.interface,'carbon');
+  controller.save(custom);
+  assert.equal(controller.getPaletteOverridesEnabled(),true);
+  controller.setInterface('ink');
+  assert.equal(root.dataset.interface,'ink');
+  assert.equal(values.get('--accent'),'#abcdef');
+  assert.equal(data.get(interfaceStorageKey),'ink');
+  const secondRoot={style:{getPropertyValue:key=>'',getPropertyPriority:()=>'',setProperty:(key,value)=>values.set(key,value),removeProperty:key=>values.delete(key)},dataset:{}};
+  const refreshed=createThemeController({root:secondRoot,getStorage:()=>storage});
+  assert.deepEqual(refreshed.getTheme(),custom);
+  assert.equal(refreshed.getInterface(),'ink');
+  assert.equal(refreshed.getPaletteOverridesEnabled(),true);
+  refreshed.setPaletteOverridesEnabled(false);
+  assert.deepEqual(refreshed.getTheme(),custom,'disabling preserves custom colors');
+  assert.equal(values.has('--accent'),false);
+  refreshed.setPaletteOverridesEnabled(true);
+  assert.equal(values.get('--accent'),'#abcdef');
+  refreshed.resetOverrides();
+  assert.equal(refreshed.getInterface(),'ink');
+  assert.equal(refreshed.getPaletteOverridesEnabled(),false);
+  assert.equal(values.has('--accent'),false);
+  assert.equal(values.get('--font-ui'),"Georgia,'Times New Roman',serif");
+  assert.equal(data.has(interfaceStorageKey),true);
+});
+test('refresh picks up valid cross-tab choices and malformed interface values default to Carbon',()=>{
+  const {root,data,storage}=fixture();
+  root.dataset={};
+  data.set(interfaceStorageKey,'corrupt');
+  const controller=createThemeController({root,getStorage:()=>storage});
+  assert.equal(controller.getInterface(),'carbon');
+  data.set(interfaceStorageKey,'ink');
+  assert.equal(controller.refresh().interface,'ink');
+  assert.equal(root.dataset.interface,'ink');
+});
+test('legacy saved color overrides remain enabled when the new toggle key is absent',()=>{
+  const {root,data,storage}=fixture();
+  root.dataset={};
+  data.set(themeStorageKey,exportTheme(custom));
+  const controller=createThemeController({root,getStorage:()=>storage});
+  assert.equal(controller.getPaletteOverridesEnabled(),true);
+  assert.equal(root.style.getPropertyValue('--accent'),'#abcdef');
+});
+test('legacy palette fields map onto semantic Carbon and Ink roles while overrides are enabled',()=>{
+  const {root,values,storage}=fixture();
+  root.dataset={};
+  const controller=createThemeController({root,getStorage:()=>storage});
+  controller.save({version:1,colors:{'--bg-secondary':'#123456','--surface-raised':'#234567','--surface':'#345678','--control-border':'#456789','--selection-bg':'#56789a','--accent-gold':'#6789ab'},fonts:{}});
+  assert.equal(values.get('--panel'),'#123456');
+  assert.equal(values.get('--raised'),'#234567');
+  assert.equal(values.get('--line'),'#456789');
+  assert.equal(values.get('--selected'),'#56789a');
+  assert.equal(values.get('--rare'),'#6789ab');
 });

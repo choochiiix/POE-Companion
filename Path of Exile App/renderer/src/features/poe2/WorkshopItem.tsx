@@ -1,7 +1,8 @@
 import { grantNames, grantPool, grantedLevels } from '../../../../crafting-engine/poe2/granted-skills.ts';
-import { itemImplicits } from '../../../../crafting-engine/poe2/belt.ts';
-import { useMemo, type ReactNode } from 'react';
+import { beltSlotsKnown, itemImplicits } from '../../../../crafting-engine/poe2/belt.ts';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { LockKeyhole, Pin } from '@/components/ui/icons';
 import {
   affixCapacity, affixLimit, affixCount, definition, type Engine, type Item, type RolledModifier,
@@ -16,7 +17,8 @@ import { finishSiphon } from '../../../../crafting-engine/poe2/siphoner.ts';
 import { sanctifiedValues } from '../../../../crafting-engine/poe2/incursion.ts';
 import { formatSanctifiedModifierText } from '../../../../crafting-engine/poe2/roll-text.ts';
 import { useItems } from './ItemWorkspace';
-import { buildItemInstance, displayModText } from './item-editor/item-bridge';
+import { buildItemInstance, displayModText, implicitLines, qualityStats } from './item-editor/item-bridge';
+import { itemProperties, itemRequirements } from './item-card-model';
 import { CraftArt } from './CurrencyPicker';
 import { rarityLabel, type Library, type SessionState } from './workshop-model';
 
@@ -39,6 +41,12 @@ export function CraftCard({ engine, item }: { engine: Engine; item: Item }) {
       {snapshot.template.referenceImplicits.map((line, i) => <small key={i}>{line}</small>)}
       <small>These source lines are not rolled or applied to the item.</small>
     </div>}
+    <CraftEffects engine={engine} item={item}/>
+  </>;
+}
+
+function CraftEffects({engine, item}: {engine: Engine; item: Item}) {
+  return <>
     {item.corruption && <section className="ws-corrupted">
       <strong>{item.corruption.twice ? 'Twice-corrupted' : 'Corrupted'} · {item.corruption.outcome.replaceAll('-', ' ')}</strong>
       {item.corruption.enchantments.map(row => {
@@ -132,18 +140,116 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
 }) {
   const { engine, session } = current;
   const { item, activeOmens, history } = session;
+  const [fullCardOpen, setFullCardOpen] = useState(false);
   const { pending, special, forgemark, base } = item;
   const cap = affixCapacity(base, item.rarity);
   const echo = 'Omen of Abyssal Echoes';
   const old = history.at(-1)?.before;
+  const implicits = implicitLines(item);
+  const implicitDefinitions = itemImplicits(item);
+  const model = useMemo(() => buildItemInstance(item, engine, 'preview', 0), [item, engine]);
+  const modifiers = item.modifiers.map((row, index) => ({ row, mod: definition(engine, row.id),
+    text: model.explicit[index]!.text, values: row.values }));
+  const unique = engine.uniques?.find(entry => entry.id === special?.uniqueId);
+  const itemName = unique?.name ?? base.name;
+  const baseProperties = itemProperties(qualityStats(item));
+  const requirements = itemRequirements({ ...base.requirements });
+  const charmSlots = beltSlotsKnown(item) ? item.implicitRolls?.[base.implicit.length]?.values.local_charm_slots : undefined;
+  const rangeText = (stats: readonly { min: number | null; max: number | null }[]) => {
+    if (!stats.length || stats.some(stat => stat.min == null || stat.max == null)) return '—';
+    const bounds = stats.map(stat => stat.min === stat.max ? String(stat.min) : `${stat.min}–${stat.max}`);
+    return bounds.join(' · ');
+  };
+  const rollPosition = (values: Readonly<Record<string, number>>, stats: readonly { id: string; min: number | null; max: number | null }[]) => {
+    if (stats.length !== 1) return undefined;
+    const stat = stats[0]!;
+    const value = values[stat.id];
+    if (value == null || stat.min == null || stat.max == null || stat.max <= stat.min) return undefined;
+    return Math.max(0, Math.min(100, (value - stat.min) / (stat.max - stat.min) * 100));
+  };
   return <section className="ws-panel poe2-craft-item" data-rarity={item.rarity} aria-label="Current item" tabIndex={-1}>
     <div className="ws-panel-title">
       <h2>Current item</h2>
-      <span>iLvl {item.itemLevel} · Seed {current.seed}</span>
+      <Button variant="outline" size="sm" onClick={() => setFullCardOpen(true)}>Full item card</Button>
       <Button variant="ghost" size="sm" onClick={pin}><Pin/>Pin</Button>
     </div>
-    <div className="ws-occupancy" aria-label="Affix slots">
-      {cap > 0 && (['prefix','suffix'] as const).map(side => {
+    <div className="ws-item-hero">
+      <div className="ws-item-art" aria-hidden="true">
+        {base.icon ? <img src={base.icon} alt=""/> : <span>{base.name.slice(0, 2)}</span>}
+      </div>
+      <div className="ws-item-heading">
+        <div className="ws-item-rarity">{item.rarity} <span>·</span> {base.itemClass}</div>
+        <h3>{itemName}</h3>
+        {unique && <div className="ws-item-base">{base.name}</div>}
+        <div className="ws-item-meta"><span>Item level <b>{item.itemLevel}</b></span>
+          {base.itemClass === 'Belt' && <span>Charm slots <b>{charmSlots ?? 'Unknown'}</b></span>}
+          {!!item.sockets.length && <span>Augment sockets <b>{item.sockets.filter(Boolean).length}/{item.sockets.length}</b></span>}
+          {!!item.quality && <span>{item.qualityType && item.qualityType + ' · '}Quality +{item.quality}%</span>}
+        </div>
+        {baseProperties.length > 0 && <div className="ws-base-properties" aria-label="Base properties">
+          {baseProperties.map(property => <span key={property.label}>{property.label} <b>{property.value}</b></span>)}
+        </div>}
+        {requirements && <div className="ws-item-requirements">Requires {requirements}</div>}
+      </div>
+      <span className="ws-item-seed">Seed {current.seed}</span>
+    </div>
+    <div className="ws-modifiers">
+      {item.rarity === 'unique' ? <div className="ws-card"><CraftCard engine={engine} item={item}/></div> : !special?.destroyed && <>
+      <div className="ws-modifier-tabs" aria-label="Item details">
+        <strong>Modifiers</strong>
+      </div>
+      <div className="ws-modifier-head" aria-hidden="true"><span>Modifier</span><span>Range</span><span>Band</span><span>ilvl</span></div>
+      {implicits.length > 0 && <div className="ws-modifier-group ws-implicit"><strong>Implicit</strong></div>}
+      {implicits.map((line, index) => {
+        const stats = implicitDefinitions[index]?.stats ?? line.stats;
+        const values = item.implicitRolls?.[index]?.values ?? {};
+        const mod = engine.byId.get(line.id);
+        return <div className="ws-modifier-row" key={line.id}>
+          <div className="ws-modifier-effect">{line.text}</div>
+          <div className="ws-modifier-range">{rangeText(stats)}
+            {rollPosition(values, stats) != null && <i style={{ '--roll': `${rollPosition(values, stats)}%` } as CSSProperties}/>}</div>
+          <span>{mod ? tierLabel(engine, mod).replace(/^Band\s+/, '') : '—'}</span>
+          <span>{mod ? engine.requiredItemLevelById.get(mod.id) ?? '—' : '—'}</span>
+        </div>;
+      })}
+      {(['prefix', 'suffix'] as const).map(side => {
+        const rows = modifiers.filter(entry => entry.mod.affixType === side);
+        const used = affixCount(engine, item, side);
+        const total = Math.max(used, affixLimit(item, side));
+        return <div className={`ws-modifier-section ws-${side}`} key={side}>
+          <div className="ws-modifier-group"><strong>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} {used}/{total}</strong>
+            <span className="ws-slot-meter" aria-label={`${used} of ${total} ${side} slots used`}>
+              {Array.from({ length: total }, (_, index) => <i key={index} data-filled={index < used}/>)}</span>
+          </div>
+          {rows.map(({ row, mod, values, text }) => <div className="ws-modifier-row" key={row.instanceId ?? row.id}>
+            <div className="ws-modifier-effect"><strong>{text}</strong>
+              {mod.name && <small>{mod.name}</small>}
+            </div>
+            <div className="ws-modifier-range">{rangeText(mod.stats)}
+              {rollPosition(values, mod.stats) != null && <i style={{ '--roll': `${rollPosition(values, mod.stats)}%` } as CSSProperties}/>}</div>
+            <span>{tierLabel(engine, mod).replace(/^Band\s+/, '')}</span>
+            <span>{engine.requiredItemLevelById.get(mod.id) ?? '—'}</span>
+          </div>)}
+          {used < total && <div className="ws-free-slots">{total - used} open {side}{total - used === 1 ? '' : 'es'}</div>}
+        </div>;
+      })}
+      {item.modifiers.some(row => !['prefix', 'suffix'].includes(engine.byId.get(row.id)?.affixType ?? '')) &&
+        <div className="ws-modifier-section ws-other-mods"><div className="ws-modifier-group"><strong>Other modifiers</strong></div>
+          {modifiers.filter(entry => !['prefix', 'suffix'].includes(entry.mod.affixType)).map(({ row, mod, values, text }) =>
+            <div className="ws-modifier-row" key={row.instanceId ?? row.id}><div className="ws-modifier-effect"><strong>{text}</strong>
+              {mod.name && <small>{mod.name}</small>}</div><div className="ws-modifier-range">{rangeText(mod.stats)}</div>
+              <span>{tierLabel(engine, mod).replace(/^Band\s+/, '')}</span>
+              <span>{engine.requiredItemLevelById.get(mod.id) ?? '—'}</span></div>)}</div>}
+      <CraftEffects engine={engine} item={item}/>
+      </>}
+      {old ? <RollChanges engine={engine} item={item} before={old}/> : item.modifiers.length > 0 && (
+        <details className="ws-roll-sources">
+          <summary>Roll sources and values</summary>
+          <RollChanges engine={engine} item={item}/>
+        </details>
+      )}
+    <div className="ws-occupancy" aria-label="Item conditions">
+      {pending && cap > 0 && (['prefix','suffix'] as const).map(side => {
         const used = affixCount(engine, item, side);
         const total = Math.max(used, affixLimit(item, side));
         return <span key={side}>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} {used}/{total}
@@ -151,7 +257,6 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
             data-pending={pending?.lockedSide === side && used - 1 === i}/>)}
         </span>;
       })}
-      {!!item.quality && <span>{item.qualityType} · Quality +{item.quality}%</span>}
       {item.fracturedId && <span><LockKeyhole size={12}/> Fractured · protected</span>}
       {item.supportSockets && <span>Support sockets {item.supportSockets}/5 · Gem level {item.skillGemLevel ?? 1}</span>}
       {special?.hinekoraLock && <b>Hinekora’s Lock</b>}
@@ -184,10 +289,6 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
     {special?.destroyed ? <div className="ws-empty"><strong>Item destroyed</strong>
       <p>The input was consumed. Review the result in history or undo this step.</p></div> :
       <>
-        <div className="ws-card" data-item-rarity={rarityLabel[item.rarity]}>
-          {base.icon && <img className="ws-base-art" src={base.icon} alt={base.name} />}
-          <CraftCard engine={engine} item={item}/>
-        </div>
         {item.instilledNotable && <p>Instilled · {item.instilledNotable.name}</p>}
         {item.sockets.length > 0 && <div className="ws-sockets">
           {item.sockets.map((aug, i) => <Button key={i} size="sm" variant="outline"
@@ -199,15 +300,22 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
         {item.sockets.map((aug, index) => {
           if (!aug) return null;
           const bonded = canonicalBondedEffects(item, aug.id);
-          return <details key={index} className="ws-socket-info">
+          return <details key={index} className="ws-socket-info" open>
             <summary>Socket {index + 1} effects · {aug.name}</summary>
             {aug.effects.map(line => <p key={line}>{line}</p>)}
             {bonded.length > 0 && <section><small>Bonded only · conditional</small>
               {bonded.map(line => <p key={line}>{line}</p>)}</section>}
           </details>;
         })}
-        <RollChanges engine={engine} item={item} before={old}/>
       </>}
-    {children}
+    </div>
+    <div className="ws-item-footer">{children}</div>
+    <Dialog open={fullCardOpen} onOpenChange={setFullCardOpen}>
+      <DialogContent className="ws-dialog ws-full-item-dialog">
+        <DialogTitle>Full item card</DialogTitle>
+        <DialogDescription>{itemName} · item level {item.itemLevel} · {item.rarity}</DialogDescription>
+        <div className="ws-card" data-item-rarity={rarityLabel[item.rarity]}><CraftCard engine={engine} item={item}/></div>
+      </DialogContent>
+    </Dialog>
   </section>;
 }

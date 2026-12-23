@@ -1,0 +1,311 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Item, Status } from '@legacy/market/model.ts';
+import type { Props } from '../platform';
+import { Button } from '@/components/ui/button';
+import { RotateCcw, SearchIcon } from '@/components/ui/icons';
+import { SpringSelect } from '@/components/ui/spring-select';
+import { read, Revision, useMarket } from './shared';
+import { Explorer } from './Explorer';
+import { Overview } from './Overview';
+import { Converter } from './Converter';
+import { Detail } from './Detail';
+import './market.css';
+
+const stamp = (time?: number) => (time ? new Date(time).toLocaleString() : 'No observations');
+type Control = (action: string, league?: string, type?: string) => void;
+
+export default function Market({ active }: Props) {
+  const [status, set] = useState<Status>();
+  const [error, fail] = useState('');
+  const request = useRef(0);
+  const pending = useRef(false);
+  async function update(action = '', league = '', type = '') {
+    if (!action && pending.current) return;
+    const seq = ++request.current;
+    pending.current = true;
+    try {
+      const next = action
+        ? await read<Status>('sync?' + new URLSearchParams({ action, league, type }), {
+            method: 'POST',
+            headers: { 'X-Market-Control': '1' },
+          })
+        : await read<Status>('status', {});
+      if (seq === request.current) {
+        set(next);
+        fail('');
+      }
+    } catch (e) {
+      if (seq === request.current) fail((e as Error).message);
+    } finally {
+      if (seq === request.current) pending.current = false;
+    }
+  }
+  useEffect(() => {
+    if (!active) return;
+    void update();
+    const timer = window.setInterval(() => void update(), status?.online ? 2500 : 15000);
+    return () => clearInterval(timer);
+  }, [active, status?.online]);
+  return (
+    <div className="market">
+      {error && (
+        <p role="alert">
+          {error} <Button onClick={() => update()}>Retry</Button>
+        </p>
+      )}
+      {!status && !error && <p role="status">Opening local market…</p>}
+      {status && (
+        <Revision.Provider
+          value={JSON.stringify([
+            status.league,
+            status.last,
+            status.categories.map((c) => status.feeds[c.type]?.success),
+          ])}
+        >
+          <Workspace key={status.league} status={status} control={update} />
+        </Revision.Provider>
+      )}
+    </div>
+  );
+}
+
+function Workspace({ status: s, control }: { status: Status; control: Control }) {
+  const { league, categories, feeds } = s;
+  const { data: currencies = [], error } = useMarket<Item[]>('rates', { league });
+  const [setup, showSetup] = useState(false);
+  const [selection, choose] = useState('');
+  const primary = currencies[0]?.primary;
+  const units = currencies.filter(
+    (i) => i.id === primary || (/^(Exalted|Divine) Orb$/i.test(i.name) && i.price),
+  );
+  const quote =
+    units.find((i) => i.id === selection)?.id ||
+    units.find((i) => i.name === 'Exalted Orb')?.id ||
+    primary ||
+    '';
+  const [tab, show] = useState('Overview');
+  const [search, setSearch] = useState('');
+  const [direction, filter] = useState('');
+  const [selected, select] = useState<Item>();
+  const previous = useRef<{ element: HTMLElement; scroll: number; windowTop: number } | undefined>(
+    undefined,
+  );
+  const latest = useMarket<Item>(selected ? 'item' : '', {
+    league,
+    quote,
+    type: selected?.type || '',
+    id: selected?.id || '',
+  });
+  const loaded = categories.map((c) => feeds[c.type]).filter((f) => f?.success);
+  const last = Math.max(0, ...loaded.map((f) => f.data || 0));
+  const stale = last && Date.now() - last > 7200000;
+  function open(item: Item) {
+    const main = document.getElementById('workspace-content');
+    previous.current = {
+      element: document.activeElement as HTMLElement,
+      scroll: main?.scrollTop || 0,
+      windowTop: window.scrollY,
+    };
+    select(item);
+    requestAnimationFrame(() => {
+      main?.scrollTo(0, 0);
+      document.querySelector<HTMLElement>('.market-back')?.focus();
+    });
+  }
+  function back() {
+    select(undefined);
+    requestAnimationFrame(() => {
+      previous.current?.element.focus({ preventScroll: true });
+      document.getElementById('workspace-content')?.scrollTo(0, previous.current?.scroll || 0);
+      window.scrollTo(0, previous.current?.windowTop || 0);
+    });
+  }
+  function explore(value: string) {
+    filter(value);
+    show('Explorer');
+    select(undefined);
+  }
+  const props = {
+    league,
+    quote,
+    categories,
+    search,
+    setSearch,
+    open,
+    explore,
+    direction,
+    onCategory: (type: string) => {
+      if (type && s.online) control('prioritize', league, type);
+    },
+  };
+  return (
+    <>
+      <header className="market-tools">
+        <h1>Market</h1>
+        <SpringSelect
+          aria-label="League"
+          value={league}
+          disabled={!s.leagues.length}
+          onChange={(e) => control('select', e.target.value)}
+        >
+          {!league && <option value="">No leagues cached</option>}
+          {s.leagues.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.id + (l.archived ? ' · Archived' : '')}
+            </option>
+          ))}
+        </SpringSelect>
+        <SpringSelect
+          aria-label="Denomination"
+          value={quote}
+          disabled={!quote}
+          onChange={(e) => choose(e.target.value)}
+        >
+          {!units.some((i) => i.id === primary) && (
+            <option value={primary || ''}>{primary || 'No rates'}</option>
+          )}
+          {units.map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+            </option>
+          ))}
+        </SpringSelect>
+        <span className="market-fresh">
+          {s.busy ? 'Syncing · ' : ''}
+          {stale ? 'Stale · ' : ''}
+          {last ? 'Updated ' + stamp(last) : 'No cached prices'}
+        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-pressed={s.online}
+          onClick={() => {
+            showSetup(true);
+            control(s.online ? 'offline' : 'online');
+          }}
+        >
+          {s.online ? 'Go offline' : 'Go online'}
+        </Button>
+        <Button
+          size="icon-sm"
+          variant="outline"
+          disabled={!s.online || s.paused}
+          aria-label="Refresh market"
+          title="Refresh due feeds"
+          onClick={() => control('refresh')}
+        >
+          <RotateCcw />
+        </Button>
+      </header>
+      <div className="market-tabs">
+        {['Overview', 'Explorer', 'Converter'].map((t) => (
+          <Button
+            key={t}
+            variant="ghost"
+            size="sm"
+            aria-pressed={tab === t && !selected}
+            onClick={() => {
+              show(t);
+              select(undefined);
+              filter('');
+            }}
+          >
+            {t}
+          </Button>
+        ))}
+        <label>
+          <SearchIcon size={16} />
+          <input
+            type="search"
+            aria-label="Search market"
+            placeholder="Search market"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              explore('search');
+            }}
+          />
+        </label>
+      </div>
+      <details className="market-sources">
+        <summary>
+          Sources · {s.online ? (s.paused ? 'Paused' : 'Online') : 'Offline'} · {loaded.length}/
+          {categories.length} categories · poe.ninja &amp; GGG
+        </summary>
+        <p>
+          <a href="https://poe.ninja/docs/api" target="_blank" rel="noreferrer">
+            poe.ninja
+          </a>{' '}
+          supplies estimates and trends.{' '}
+          <a
+            href="https://www.pathofexile.com/developer/docs/reference#currency-exchange"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GGG
+          </a>{' '}
+          supplies hourly traded pairs across leagues.
+        </p>
+        {s.message && <p>{s.message}</p>}
+        {feeds.ggg?.error && <p>{feeds.ggg.error}</p>}
+        <p>
+          Trade history · {stamp(s.first)} {s.last ? ' – ' + stamp(s.last) : ''}{' '}
+          {s.online && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => control(s.paused ? 'resume' : 'pause')}
+            >
+              {s.paused ? 'Resume sync' : 'Pause sync'}
+            </Button>
+          )}
+        </p>
+        <div>
+          {categories.map((c) => (
+            <p key={c.type}>
+              {c.label} ·{' '}
+              {feeds[c.type]?.error ||
+                (feeds[c.type]?.empty ? 'Empty' : stamp(feeds[c.type]?.data))}{' '}
+              {feeds[c.type]?.checked && <small>· Checked {stamp(feeds[c.type].checked)}</small>}
+            </p>
+          ))}
+        </div>
+      </details>
+      {(error || (s.message && s.message !== 'Offline' && (setup || s.online || !league))) && (
+        <p className="market-info" role="status">
+          {error || s.message}
+        </p>
+      )}
+      {!league ? (
+        <section className="market-start">
+          <h2>{s.online ? 'Discovering leagues…' : 'No market history yet'}</h2>
+          <p>
+            Go online to discover PoE2 leagues and collect hourly estimates. Cached prices and
+            charts remain available offline.
+          </p>
+          <p>
+            Only league and category requests go to the providers. Searches and character data stay
+            on this computer.
+          </p>
+        </section>
+      ) : (
+        <>
+          <div hidden={!!selected || tab !== 'Overview'}>
+            <Overview {...props} />
+          </div>
+          <div hidden={!!selected || tab !== 'Explorer'}>
+            <Explorer {...props} />
+          </div>
+          <div hidden={!!selected || tab !== 'Converter'}>
+            {currencies.length ? (
+              <Converter currencies={currencies} quote={quote} />
+            ) : (
+              <p>Waiting for Currency rates.</p>
+            )}
+          </div>
+          {selected && <Detail item={latest.data || selected} league={league} onBack={back} />}
+        </>
+      )}
+    </>
+  );
+}

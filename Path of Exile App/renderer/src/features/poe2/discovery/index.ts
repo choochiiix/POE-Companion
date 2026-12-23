@@ -18,6 +18,7 @@ async function load(){
  fetchJson<{nodes:Record<string,Row>}>('/poe2/tree/tree.json'),fetchJson<{currencies:Row[]}>('/poe2/currency/catalog.json'),
  fetchJson<{entries:Row[]}>('/poe2/augments/index.json'),fetchJson<{terms:Row[]}>('/poe2/theory/index.json')])
  const rows:Hit[]=[]
+ rows.push(entry('Workspace',{id:'market',name:'Market'},'market','PoE2 market overview and item history'))
  for(const m of mechanics)rows.push(entry('Mechanic',m,undefined,m.summary))
  for(const g of skills.gems)rows.push(entry('Gem',g,'skills',g.tagLabels.join(', ')+' · '+g.description))
  for(const n of Object.values(tree.nodes))rows.push(entry('Passive',n,'tree'))

@@ -8,8 +8,6 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
-import { LiquidGlassLayer } from '@/components/ui/LiquidGlassLayer';
-
 type GearRoll = { id: string; values: Record<string, number> };
 export interface GearRow {
   baseId: string;
@@ -189,12 +187,12 @@ export function GearEditor({ slot, bases, mods, equipment, current, onClose, onS
 
   return (
     <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
-      <DialogContent variant="character" className="character-glass-dialog gear-editor" onEscapeKeyDown={event => {
+      <DialogContent variant="character" className="character-dialog gear-editor" onEscapeKeyDown={event => {
         if (!searchOpen) return;
         event.preventDefault();
         closeSearch();
       }}>
-        <LiquidGlassLayer className="character-glass-layer character-dialog-glass" />
+
         <DialogHeader>
           <DialogTitle>Create / Edit {slot.replaceAll('-', ' ')} Equipment</DialogTitle>
           <DialogDescription>Ordinary equipment only. Eligibility uses the local crafting snapshot; special crafting systems are not included.</DialogDescription>

@@ -1,7 +1,20 @@
 // Editable appearance only: geometry and layout tokens are intentionally excluded.
 export const themeStorageKey = 'poe-companion.theme.v1';
+export const interfaceStorageKey = 'poe-companion.interface.v1';
+export const paletteOverridesStorageKey = 'poe-companion.palette-overrides.v1';
+export const defaultInterface = 'carbon';
+export const defaultPaletteOverridesEnabled = false;
+export const interfaceChoices = Object.freeze(['carbon', 'ink']);
+export function validateInterface(value) {
+  return interfaceChoices.includes(value) ? value : defaultInterface;
+}
+export function validatePaletteOverridesEnabled(value, fallback = defaultPaletteOverridesEnabled) {
+  if (value === 'enabled') return true;
+  if (value === 'disabled') return false;
+  return fallback;
+}
 export const themeColors = Object.freeze({
-  '--bg':'Background', '--bg-secondary':'Panel background', '--surface':'Control background',
+  '--bg':'Background', '--nav':'Navigation background', '--bg-secondary':'Panel background', '--surface':'Control background',
   '--surface-raised':'Raised surface', '--text':'Primary text', '--text-secondary':'Secondary text',
   '--text-muted':'Muted text', '--text-caption':'Captions', '--accent':'Accent',
   '--accent-hover':'Accent hover', '--accent-gold':'Gold accent', '--accent-blue':'Blue accent',
@@ -10,6 +23,9 @@ export const themeColors = Object.freeze({
   '--reference-value':'Reference values', '--reference-mod':'Reference modifiers',
   '--glow-warm':'Warm background glow', '--glow-cool':'Cool background glow',
   '--gem-color':'Gem text', '--unique-color':'Unique item text',
+  '--panel':'Panel surface', '--raised':'Raised surface', '--line':'Panel border', '--divider':'Subtle divider',
+  '--selected':'Selected surface', '--on-accent':'Text on primary action', '--rare':'Rare and warm emphasis',
+  '--prefix':'Prefix emphasis', '--suffix':'Suffix emphasis', '--header-bg':'Header surface',
 });
 export const themeFonts = Object.freeze({
   'fira-code': "'Fira Code',Consolas,'Courier New',monospace",
@@ -18,7 +34,10 @@ export const themeFonts = Object.freeze({
   serif: "Georgia,'Times New Roman',serif",
   mono: "Consolas,'Courier New',monospace",
 });
-export const themeFontFields = Object.freeze({ '--font-ui':'Interface font', '--font-reference':'Reference font', '--font-display':'Card title font' });
+export const themeFontFields = Object.freeze({
+  '--font-ui':'Interface font', '--font-reference':'Reference font', '--font-display':'Card title font',
+  '--numeric-font':'Numeric font',
+});
 export function defaultTheme() { return {version:1,colors:{},fonts:{}}; }
 
 export function validateTheme(value) {

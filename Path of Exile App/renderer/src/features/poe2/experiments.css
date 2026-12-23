@@ -1,18 +1,180 @@
-.dialog-content.experiment-dialog {width:min(680px,94vw);max-height:86dvh;overflow:auto;display:block;padding:26px;overflow-wrap:anywhere}
-.experiment-dialog > :is(h2,p,section,div:not(.liquid-glass-layer)),.experiment p {margin-block:10px}
-.experiment,.experiment-dialog {font-size:13px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
-.experiment pre {white-space:pre-wrap;max-height:15rem;overflow:auto}
-.experiment-scroll {max-width:100%;overflow:auto;max-height:360px}
-.experiment table {width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.experiment :is(td,th) {padding:5px 7px;border-bottom:1px solid #8884}
-.experiment th:first-child {text-align:left}
-.experiment summary {cursor:pointer;padding:5px 0;font-weight:600}
-.experiment-actions {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block:8px}
-.poe2-build-lab-actions>label{max-width:100%}
-.poe2-build-lab-actions+details, .poe2-workspace details>summary{cursor:pointer}
-.experiment-dialog textarea {display:block;width:100%;padding:10px;background:#1115;border:1px solid #8888;border-radius:10px;color:inherit}
-.experiment-dialog button {white-space:normal;height:auto;overflow-wrap:anywhere;max-width:100%}
-.discovery-hit{display:block;text-align:left;background:transparent;color:inherit;width:100%;padding:7px 10px;border:0;border-radius:6px}
-.discovery-hit:hover,.discovery-hit[aria-pressed=true]{background:var(--aurora-selection);color:var(--aurora-accent)}
-.poe2-active-build{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:13px;color:var(--text-secondary)}
-.poe2-active-build>*{max-width:100%;min-width:0}
+.dialog-content.experiment-dialog {
+  display: block;
+  width: min(760px, calc(100vw - 24px));
+  max-height: min(88dvh, 900px);
+  padding: 16px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 6px);
+  color: var(--text);
+}
+
+.experiment-dialog > :is(h2, p, section, div),
+.experiment p {
+  margin-block: 8px;
+}
+
+.experiment,
+.experiment-dialog {
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.milestone-transition { overflow-wrap: anywhere; }
+
+.experiment > summary {
+  padding-block: 8px;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.experiment > summary:focus-visible,
+.experiment-dialog :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.experiment pre {
+  max-height: 15rem;
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--raised);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+.experiment-scroll {
+  max-width: 100%;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.experiment table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.experiment :is(td, th) {
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.experiment th:first-child { text-align: left; }
+
+.experiment summary {
+  cursor: pointer;
+  padding: 5px 0;
+  font-weight: 600;
+}
+
+.experiment-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.poe2-build-lab-actions > label { max-width: 100%; }
+.poe2-build-lab-actions + details,
+.poe2-workspace details > summary { cursor: pointer; }
+
+.experiment-dialog textarea,
+.experiment textarea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.experiment-dialog button,
+.experiment button {
+  max-width: 100%;
+  height: auto;
+  min-height: 30px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.experiment input[type='file'] {
+  max-width: 100%;
+  color: var(--text-secondary);
+}
+
+.experiment label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin-block: 8px;
+  color: var(--text-secondary);
+}
+
+.experiment label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.experiment :is(input, select, textarea) { max-width: 100%; }
+
+.discovery-hit {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--control-radius, 4px);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.discovery-hit:hover,
+.discovery-hit[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--accent);
+}
+
+
+
+
+
+.poe2-build-transfer {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 6px);
+  background: var(--panel);
+}
+
+.poe2-build-transfer > h2 { margin: 0; font-size: 15px; }
+.poe2-build-transfer > small { color: var(--text-muted); line-height: 1.45; }
+.poe2-build-transfer > .settings-actions { margin: 0; }
+.poe2-build-transfer > p { margin: 0; color: var(--text-secondary); }
+
+@media (max-width: 480px) {
+  .dialog-content.experiment-dialog { width: calc(100vw - 16px); padding: 12px; }
+  .experiment-scroll { max-height: 46dvh; }
+  .experiment-actions > * { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experiment *,
+  .experiment-dialog * { scroll-behavior: auto; }
+}

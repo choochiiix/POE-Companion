@@ -7,9 +7,20 @@ import { pathToFileURL } from 'node:url';
 const root = new URL('./', import.meta.url);
 const rendererRoot = new URL('../renderer/dist/', import.meta.url);
 export function makeServer() {
+  let market;
   const server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+      if (path.startsWith('/api/market/')) {
+        market ??= import('./market/api.mjs').then(module => module.createMarket());
+        try { return await (await market).handle(req, res); }
+        catch {
+          market = undefined;
+          res.writeHead(503, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Market storage unavailable. Check directory permissions, available space and database version.' }));
+          return;
+        }
+      }
       // Serve the React app at the established origin so existing browser saves
       // remain available. Other requests go through the narrow local data/API map below.
       const rendererPath = path === '/' || path === '/index.html'
@@ -65,6 +76,7 @@ export function makeServer() {
       res.end('Unable to serve local file');
     }
   });
+  server.once('close', () => market?.then(service => service.close()).catch(() => {}));
   return server;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

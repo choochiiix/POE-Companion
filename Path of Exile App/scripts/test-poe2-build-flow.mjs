@@ -76,7 +76,7 @@ try {
   await button('Quality').click();
   await picker.locator('.ws-choice[data-usable="true"]').first().click();
   await ws.inspector.locator('.ws-apply').click();
-  await page.locator('.ws-occupancy').getByText(/Quality \+1%/).waitFor();
+  await ws.item.locator('.ws-item-meta').getByText(/Quality \+1%/).waitFor();
   await picker.getByRole('searchbox').fill('exalted orb');
   await option('Perfect Exalted Orb').waitFor();
   assert.equal(await picker.locator('strong').filter({hasText:/Exalted Orb$/}).count(), 3);
@@ -87,7 +87,7 @@ try {
     await picker.scrollIntoViewIfNeeded();
     await picker.locator('img').first().evaluate(img => img.decode());
     assert.ok(await picker.evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
-    await picker.screenshot({path:'.validation/currencies-' + width + '.png'});
+    await picker.screenshot({path:'.validation/carbon-ink/currencies-' + width + '.png'});
   }
   await page.setViewportSize({width:1440,height:1000});
   console.log('PASS tiered Omen, essence, fracture, quality and currency search');

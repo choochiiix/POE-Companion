@@ -1,102 +1,21 @@
-.app-shell .app-sidebar header > div:first-child {
-  display: grid;
-  gap: 4px;
-}
-.app-shell .app-sidebar header strong { font-size: 15px; }
-.app-shell .app-sidebar header .eyebrow { letter-spacing: 1px; }
 .game-switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--aurora-border);
-  border-radius: 10px;
-  background: rgb(3 11 21 / 52%);
+  grid-template-columns: repeat(2,1fr);
+  gap: 2px;
+  padding: 2px;
+  margin-inline: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--bg);
 }
-.game-switch button {
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  min-height: 29px;
-  padding: 2px 8px;
-}
+.game-switch button { min-height: 25px; color: var(--text-muted); font-size: var(--text-xs); border-radius: var(--control-radius); }
 .game-switch button:hover { background: var(--control-hover); }
-.game-switch button[aria-pressed=true] {
-  background: var(--aurora-selection);
-  color: var(--aurora-accent);
-  border-color: var(--aurora-border);
-}
-.app-sidebar .game-switch button:focus-visible {
-  outline: 2px solid var(--aurora-accent);
-  outline-offset: -2px;
-}
-.poe2-workspace, .poe2-page { min-width: 0; max-width: 100%; }
+.game-switch button[aria-pressed=true] { color: var(--text); background: var(--raised); font-weight: 600; }
+.game-switch button:focus-visible { outline-offset: -1px; }
 .poe2-page { overflow-wrap: anywhere; }
 .poe2-page :where(input,select,textarea) { max-width: 100%; min-width: 0; }
-@media (min-width: 761px) {
-  .app-shell[data-game][data-sidebar-collapsed=true] .app-sidebar header {
-    display: flex;
-    justify-content: center;
-    align-self: center;
-    width: 40px;
-    padding: 0;
-    overflow: visible;
-  }
-  .app-shell[data-sidebar-collapsed=true] .app-sidebar header > div:first-child { display: none; }
-  .app-shell[data-sidebar-collapsed=true] .game-switch {
-    grid-template-columns: 1fr;
-    width: 36px;
-    margin-top: 28px;
-    padding: 1px;
-  }
-  .app-shell[data-sidebar-collapsed=true] .game-switch button { font-size: 11px; padding: 0; }
+@media(min-width:761px) {
+  [data-sidebar-collapsed=true] .game-switch { grid-template-columns: 1fr; margin: 50px 0 0; }
+  [data-sidebar-collapsed=true] .game-switch button { font-size: .85rem; }
 }
-@media (max-width: 760px) {
-  .app-shell .app-sidebar header { flex-wrap: wrap; gap: 8px; }
-  .app-shell[data-game] .app-sidebar { gap: 14px; }
-  .app-shell .app-sidebar header > div:first-child { gap: 0; }
-  .game-switch button { min-width: 56px; min-height: 32px; }
-}
-.save-warning {
-  border: 1px solid var(--aurora-border);
-  background: #06131e;
-  padding: var(--space-card);
-  border-radius: var(--radius-lg);
-}
-
-/* Local contrast for text sitting over the bright ridge of each Aurora. */
-.app-shell[data-game=poe2] {
-  --muted-foreground: var(--text-muted);
-  --card: rgb(3 15 26 / 73%);
-  --border: var(--aurora-border);
-  --radius: var(--radius-lg);
-  --foreground: var(--text);
-  --primary: var(--aurora-accent);
-}
-.app-shell[data-game=poe2] .workspace {
-  background: linear-gradient(to bottom, rgb(3 11 21 / 38%), rgb(3 11 21 / 18%) 65%, transparent);
-}
-.app-shell[data-game=poe2] .workspace .poe2-page .ui-panel.workspace-glass {
-  background-color: rgb(3 13 24 / 52%) !important;
-}
-.poe2-page .poe2-theory, .poe2-page .poe2-compendium {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-}
-.poe2-page .poe2-theory-card, .poe2-page .poe2-compendium-inspector,
-.poe2-page .poe2-compendium-list { background-color: var(--card); border-radius: var(--radius-lg); }
-.poe2-page .poe2-theory-card { display: flex; flex-direction: column; gap: 8px; }
-.poe2-page .poe2-theory-card > button { margin-top: auto; align-self: start; }
-.poe2-page .poe2-theory-card > p { margin: 0; }
-.poe2-page .poe2-reference-source { font-size: 11px; }
-.poe2-page .poe2-theory-tags span { font-size: 11px; }
-.poe2-page .poe2-theory-card-title img { width: 32px; height: 32px; object-fit: contain; }
-.poe2-page .poe2-theory-card-title h3 { flex: 1; }
-@media (max-width:760px) {
-  .app-shell[data-game] .app-sidebar { background-color: rgb(3 11 21 / 50%) !important; }
-  .app-shell[data-game] .app-sidebar header { margin-bottom: 0; }
-}
+@media(max-width:760px) { .game-switch button { min-width: 52px; min-height: 30px; } }

@@ -9,7 +9,7 @@ import { makeServer } from '../crafting-ui/server.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const phase = process.argv[2] || 'after';
 assert.ok(['before', 'foundation', 'after'].includes(phase));
-const evidence = resolve('.validation', 'aurora-migration', phase);
+const evidence = resolve('.validation', phase === 'before' ? 'aurora-migration' : 'carbon-ink', phase);
 const overlaysOnly = process.argv.includes('--overlays-only');
 const routes = [
   ['character', 'Character', '#characterPanel', '.loadout-panel'],
@@ -19,9 +19,9 @@ const routes = [
   ['items', 'Item library', '#catalogPanel', '.unique-card'],
   ['compendium', 'Compendium', '#compendiumPanel', 'tbody tr'],
 ];
-const colors = ['emerald', 'violet', 'rosegold'];
-const accents = { emerald: '#7be1c7', violet: '#d3b8ef', rosegold: '#f3b4a0' };
-const auroraKey = 'poe-companion.aurora-background.v1';
+const colors = phase === 'before' ? ['emerald', 'violet', 'rosegold'] : ['carbon', 'ink'];
+const accents = { carbon: '#79d4be', ink: '#86b4ff' };
+const auroraKey = phase === 'before' ? 'poe-companion.aurora-background.v1' : 'poe-companion.interface.v1';
 const profile = {
   'poe-companion.character.v1': { characterClass: 'Ranger', ascendancy: 'Deadeye' },
   'poe-companion.calculation.v1': { version: 1, level: 42, penalty: -30, enemyResistance: 25 },
@@ -85,7 +85,7 @@ async function capture(page, name, statistics) {
     const representative = route?.querySelector('.loadout-panel, .ui-panel, .library-inspector, .tree-stage');
     const backdrop = shell.querySelector('.character-glass-backdrop, .aurora-backdrop');
     return {
-      route: shell.dataset.route, aurora: shell.dataset.aurora, width: innerWidth,
+      route: shell.dataset.route, aurora: document.documentElement.dataset.interface ?? shell.dataset.aurora, width: innerWidth,
       documentWidth: document.documentElement.scrollWidth, dpr: devicePixelRatio, scrollY,
       workspaceColumns: getComputedStyle(shell).gridTemplateColumns,
       characterColumns: route?.querySelector('.calculation-main-grid')
@@ -117,10 +117,16 @@ async function capture(page, name, statistics) {
   statistics[name] = metrics;
   assert.ok(metrics.documentWidth <= metrics.width, `${name} horizontal overflow ${metrics.documentWidth}`);
   if (phase === 'after') {
-    assert.match(metrics.shell.backgroundImage, new RegExp(`aurora-${metrics.aurora}[^"]+\\.png`), name);
+    assert.equal(metrics.shell.backgroundImage, 'none', name);
     assert.equal(metrics.nav['--accent'], accents[metrics.aurora], `${name} navigation accent`);
-    assert.match(metrics.sidebarGlass.backdropFilter, /blur\(4px\)/, `${name} navigation glass`);
-    if (!metrics.dialog && !metrics.menu) assert.ok(metrics.liveGlassCount > 0, `${name} route glass`);
+    assert.equal(metrics.sidebarGlass, null, name);
+    assert.equal(metrics.sidebar.backdropFilter, 'none', name);
+    assert.match(metrics.sidebar.backgroundColor, /^rgb\(/, name);
+    assert.equal(metrics.liveGlassCount ?? 0, 0, name);
+    for (const surface of [metrics.menu, metrics.dialog].filter(Boolean)) {
+      assert.equal(surface.backdropFilter, 'none', name);
+      assert.match(surface.backgroundColor, /^rgb\(/, name);
+    }
     if (metrics.dialog) assert.equal(metrics.dialog['--accent'], accents[metrics.aurora], `${name} dialog accent`);
     if (metrics.menu) assert.equal(metrics.menu['--accent'], accents[metrics.aurora], `${name} menu accent`);
   }
@@ -201,11 +207,11 @@ async function routeOverlays(page, captureState) {
   await captureState('items-compare');
   await closeDialog(page, comparison);
   const settings = await showSettings(page);
-  await settings.locator('#auroraBackground').click();
+  await settings.locator('#interfaceTheme').click();
   const menu = page.locator('.spring-dropdown-menu:popover-open');
-  await menu.getByRole('option', { name: /Rose Gold/ }).waitFor();
+  await menu.getByRole('option', { name: /Ink/ }).waitFor();
   await page.waitForFunction(() => Number(document.querySelector('.spring-dropdown-menu:popover-open')?.style.opacity) > 0.99);
-  await captureState('items-settings-aurora-menu');
+  await captureState('items-settings-interface-menu');
   await page.keyboard.press('Escape');
   await menu.waitFor({ state: 'hidden' });
   assert.ok(await settings.isVisible(), 'Nested Escape preserves Settings dialog over Item library');
@@ -227,7 +233,7 @@ try {
   profile['poe-companion.equipment.v1'] = { helmet: helmet.id };
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   console.log(`${phase} using Edge ${browser.version()} at ${origin}`);
-  for (const aurora of phase === 'foundation' ? ['emerald'] : colors) {
+  for (const aurora of phase === 'foundation' ? ['carbon'] : colors) {
     const browserContext = await browser.newContext({ deviceScaleFactor: 1, locale: 'en-US' });
     await browserContext.addInitScript(({ profile, aurora, auroraKey }) => {
       window.qaWorkspacePanels = [];
@@ -235,7 +241,7 @@ try {
       if (sessionStorage.getItem('aurora-migration-fixture')) return;
       sessionStorage.setItem('aurora-migration-fixture', 'true');
       Object.entries(profile).forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
-      if (aurora !== 'emerald') localStorage.setItem(auroraKey, aurora);
+      localStorage.setItem(auroraKey, aurora);
     }, { profile, aurora, auroraKey });
     await browserContext.route('**/*', route => {
       if (route.request().url().startsWith(`${origin}/`)) return route.continue();
@@ -278,19 +284,19 @@ try {
         await nav.getByRole('button', { name: 'Character', exact: true }).click();
       }
     }
-    if (!overlaysOnly && aurora === 'emerald') {
+    if (!overlaysOnly && aurora === colors[0]) {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       await page.evaluate(() => scrollTo(0, 0));
-      await capture(page, 'emerald-1440-character-collapsed', statistics);
+      await capture(page, aurora + '-1440-character-collapsed', statistics);
       await page.getByRole('button', { name: 'Expand sidebar' }).click();
       for (const width of [1051, 1049, 761, 759, 621, 619]) {
         await page.setViewportSize({ width, height: 1000 });
-        await capture(page, `emerald-${width}-character`, statistics);
+        await capture(page, `${aurora}-${width}-character`, statistics);
         if (width < 630) {
           await page.getByRole('button', { name: 'Edit character' }).click();
           const identity = page.getByRole('dialog', { name: 'Edit character' });
-          await capture(page, `emerald-${width}-character-identity`, statistics);
+          await capture(page, `${aurora}-${width}-character-identity`, statistics);
           await closeDialog(page, identity);
         }
       }
@@ -300,7 +306,18 @@ try {
         await page.waitForFunction(() => window.qaWorkspacePanels.at(-1) === 'catalogPanel');
         await page.goto(`${origin}/#settings`);
         await page.getByRole('dialog', { name: 'Settings', exact: true }).waitFor();
-        assert.equal(await page.locator('.app-shell').getAttribute('data-route'), 'character');
+        assert.equal(await page.locator('.app-shell').getAttribute('data-route'), 'items',
+          'Settings preserves the last route from ?screen=catalog');
+        await page.keyboard.press('Escape');
+        await page.locator('#catalogPanel').waitFor();
+        await page.goto(origin + '/#catalog');
+        await page.locator('#catalogPanel').waitFor();
+        const fresh = await browserContext.newPage();
+        await fresh.goto(origin + '/#settings');
+        await fresh.getByRole('dialog', { name: 'Settings', exact: true }).waitFor();
+        assert.equal(await fresh.locator('.app-shell').getAttribute('data-route'), 'character',
+          'Settings with no prior tab route opens over Character');
+        await fresh.close();
       }
     }
     await browserContext.close();

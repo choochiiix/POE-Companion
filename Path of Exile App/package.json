@@ -8,6 +8,11 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "market:test": "node --experimental-strip-types --test crafting-ui/market/*.test.mjs renderer/src/features/poe2/market/*.test.ts",
+    "market:qa": "node scripts/test-market.mjs",
+    "market:runtimes": "node scripts/test-market-runtimes.mjs",
+    "market:live": "node scripts/market-live.mjs",
+    "market:relay": "node crafting-ui/market/relay.mjs",
     "start": "node crafting-ui/server.mjs",
     "desktop:dev": "electron desktop/main.cjs",
     "desktop:dist": "electron-builder --win nsis --x64",

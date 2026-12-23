@@ -1,8 +1,10 @@
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
 import './styles/index.css';
-import './features/character/aurora-palette.generated.css';
+import { applyAppearance } from './adapters/appearance';
 import './styles/workspace.css';
 import './styles/icons.css';
-createRoot(document.getElementById('root')!).render(<App/>);
 import './styles/games.css';
+import { App } from './App';
+
+applyAppearance();
+createRoot(document.getElementById('root')!).render(<App />);

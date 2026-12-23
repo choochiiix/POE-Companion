@@ -1,5 +1,9 @@
 # Current handoff
 
+## December 23, 2026 · Carbon and Ink
+
+The shared interface ships in the tracked renderer. See the [UI standard](UI-STANDARDIZATION.md) for appearance storage, palette precedence and responsive layout, and [React QA](REACT-QA.md) for reproducible browser, Market, Workshop and isolated Electron checks. The full game card remains available from the current item, including the original rarity, property and modifier bands. PoE2 Market stays local to that game. The design work makes no change to calculation authority, coverage or data pins.
+
 ## December 22, 2026 · Phase 3.4 in progress
 
 Start with the [review](../calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) and [reproduction commands](../calculation-engine/poe2/validation/README.md). The [documented target](../calculation-engine/poe2/validation/PHASE34-CONTINUATION.md) was at most 100 unresolved source groups. The strict count fell from 2,329 to **44**. The [remaining list](../calculation-engine/poe2/validation/PHASE34-REMAINING.md) includes 23 hit cases without sustained DPS, 15 unusual or conflicting mechanics and six parked reservation modifiers. The 680 missing original Spirit costs use a separate count. The expanded audit separates additional active, support and parent relationships. The previous 50 active and 101 support identities remain present. Siege Cascade adds hit coverage only. Keep Phase 4 closed.
@@ -251,14 +255,8 @@ The dual-game renderer includes the [planning and comparison updates](POE2.md#pl
 - `SpringSelect` is the shared dropdown used across screens. Recent work reduced dropdown motion and tightened the option highlight response.
 - UI icons use `lucide-react` through `renderer/src/components/ui/icons.ts`. Keep future generic interface icons on this shared entry point. Preserve game-specific tree symbols and PoE artwork.
 - The user prefers a compact, restrained interface and dislikes blocky panels and strong/violent motion. Keep motion modest and respect reduced-motion preferences, keyboard access, focus behavior, narrow screens, and offline use.
-- All routes use the selected fixed ASCII Aurora background and matching palette (Emerald by default), and shared GlassSurface layers on its sidebar and main panels. Glass uses the shared native backdrop filter and live background sampling. See [renderer README](../renderer/README.md) for ownership and tuning notes.
-- Character overview layout: wide Equipment workspace beside a narrower right statistics rail for core stats, attributes, and breakdown. Resistance and skill context remain in lower support panels; the areas stack below 1050px. The aurora is fixed behind the full scrolling Character page.
-- Current glass settings use native live backdrop filtering with restrained distortion and neutral white/gray text; accents, panel borders, and keyboard focus follow the selected Aurora palette.
-- Character-card glass readability is controlled by the generated GlassSurface tint gradient and live backdrop filter. Change it in `renderer/scripts/generate-aurora.mjs`, regenerate, rebuild, and inspect the actual overlay; changing the base panel background alone will not meaningfully change the glass. See [UI standardization](UI-STANDARDIZATION.md#live-glass-and-aurora).
-- The shared workspace breadcrumb/header was removed from the app shell; route content now begins directly below the shell top. Navigation, route content, and storage behavior are unchanged.
-- Character equipment cards now use rarity-colored item detail layouts. The resistance source disclosure groups modifiers by equipment source, including armor, weapons, jewelry, and passive tree points.
-- The equipment editor uses the Character route's liquid-glass treatment, responsive spacing, and Aurora-specific accents. Since its dialog is portaled outside the Character panel, theme tokens are explicitly bound to the dialog for Emerald, Violet, and Rose Gold; input text and placeholder colors follow the selected palette. Labels use consistent Title Case.
-- The shared `LiquidGlassLayer` lives in `renderer/src/components/ui/LiquidGlassLayer.tsx` for shared workspace panels, the app shell and gear editor. Settings uses lightweight cards without decorative glass layers.
+- December 23, 2026 · Carbon and Ink share an opaque shell and utility row. The workshop has a compact modifier table and preserves full game inspection through Full item card. Keep the Character equipment, stats rail and item card geometry intact.
+- [Interface ownership and preferences](UI-STANDARDIZATION.md#carbon-and-ink) cover cross-game selection and reversible palette overrides. Use the [browser checks](REACT-QA.md) after rebuilding the tracked renderer. Legacy Aurora instructions below describe past releases.
 - The November 21 calculation upgrade records renderer typecheck/build success, isolated desktop/narrow Edge smoke checks, and a passing gear-editor regression for all ten slots. Earlier missing-Playwright notes describe an older environment, not that run.
 
 ## Preservation rules

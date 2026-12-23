@@ -29,5 +29,5 @@ function Editor({build}:{build:Build}){
 }
 export function PasteItem({build}:{build:Build}){
  const [open,set]=useState(false)
- return <><Button variant="outline" onClick={()=>set(true)}>Paste item</Button><Dialog open={open} onOpenChange={set}><DialogContent className="experiment-dialog"><DialogTitle>Paste item</DialogTitle><DialogDescription>English equipment only. Confirm the game and base. Only simple global lines and pinned base stats count. Variant, local rolls, quality and sockets remain unverified. Raw text stays with the item. No crafting state is inferred.</DialogDescription>{open&&<Editor build={build}/>}</DialogContent></Dialog></>
+ return <><Button variant="outline" onClick={()=>set(true)}>Paste item</Button><Dialog open={open} onOpenChange={set}><DialogContent className="experiment-dialog item-paste-dialog"><DialogTitle>Paste item</DialogTitle><DialogDescription>English equipment only. Confirm the game and base. Only simple global lines and pinned base stats count. Variant, local rolls, quality and sockets remain unverified. Raw text stays with the item. No crafting state is inferred.</DialogDescription>{open&&<Editor build={build}/>}</DialogContent></Dialog></>
 }

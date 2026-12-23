@@ -425,9 +425,10 @@ export function drawTree(canvas: HTMLCanvasElement, drawing: TreeDrawing, zoomPr
   }
   ctx.beginPath();
   ctx.arc(x, y, radius + (pinned ? 4 : 2), 0, Math.PI * 2);
+  const styles = getComputedStyle(canvas);
   ctx.strokeStyle = pinned
-    ? getComputedStyle(canvas).getPropertyValue('--tree-selection').trim() || '#ffda9d'
-    : '#f5e7c9';
+    ? styles.getPropertyValue('--accent').trim() || '#79d4be'
+    : styles.getPropertyValue('--rare').trim() || '#e1bb7b';
   ctx.lineWidth = pinned ? 2.5 : 1.4;
   ctx.stroke();
 }
@@ -450,7 +451,11 @@ function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, {
       patterns.set(ctx, pattern);
     }
   }
-  ctx.fillStyle = '#0b1015';
+  const styles = getComputedStyle(ctx.canvas);
+  const color = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+  const accent = color('--accent', '#79d4be');
+  const rare = color('--rare', '#e1bb7b');
+  ctx.fillStyle = color('--bg', '#111314');
   ctx.fillRect(0, 0, w, h);
   if (background && pattern) {
     const tileScale = Math.max(.9, unit);
@@ -528,16 +533,16 @@ function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, {
       node.classStartIndex === undefined ? undefined : data.classes[node.classStartIndex]?.name)) {
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = on ? '#c69b54' : '#242a30';
+      ctx.fillStyle = on ? accent : color('--line', '#33373b');
       ctx.fill();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = '#8e7b60';
+      ctx.strokeStyle = rare;
       ctx.stroke();
     }
     if (label) {
       ctx.textAlign = 'center';
       ctx.font = '600 12px Segoe UI';
-      ctx.fillStyle = '#f1dfbf';
+      ctx.fillStyle = color('--text', '#ededec');
       ctx.shadowColor = '#000';
       ctx.shadowBlur = 4;
       ctx.fillText(startLabel(data, node), x, y + radius + 14);
@@ -546,7 +551,7 @@ function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, {
     if (highlight !== 'all' && match && !inspected) {
       ctx.beginPath();
       ctx.arc(x, y, radius + 1, 0, Math.PI * 2);
-      ctx.strokeStyle = '#efb35f';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 1.2;
       ctx.stroke();
     }

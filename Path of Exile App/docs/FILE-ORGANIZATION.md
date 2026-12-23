@@ -1,5 +1,7 @@
 # File organization
 
+[PoE2 Market](POE2-MARKET.md) owns the lazy renderer under `renderer/src/features/poe2/market/`, the loopback API and SQLite service under `crafting-ui/market/`, and the `scripts/*market*.mjs` checks. Keep Market databases outside the application tree.
+
 ## PoE2 Workshop ownership
 
 - `crafting-engine/poe2/workshop.ts` dispatches legal previews and commits.

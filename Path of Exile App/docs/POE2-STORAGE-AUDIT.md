@@ -18,12 +18,14 @@ the React preview on port 4321 use separate origin storage.
 | `poe.tree.3_29.<class>.<ascendancy>` | PoE1 selected node IDs and mastery choices, scoped by class and ascendancy. | `TreePage` reads and writes `localStorage` directly. |
 | `poe-companion.settings.v1` | Shared application preferences. | Settings model with the shared storage adapter. |
 | `poe-companion.theme.v1` | Theme and font preferences. | Retained settings theme controller accesses storage directly. |
-| `poe-companion.aurora-background.v1` | `emerald`, `violet`, or `rosegold`. | Aurora adapter, with a session-memory fallback. |
+| `poe-companion.interface.v1` | `carbon` (default) or `ink`. | Shared appearance controller. |
+| `poe-companion.palette-overrides.v1` | `enabled` or `disabled`. Previously saved valid colors apply by default. | Disabling retains colors and fonts. |
+| `poe-companion.aurora-background.v1` | Historical visual choice. | Inactive, preserved as saved. |
 | `poe-companion-sidebar-collapsed` | Boolean string for navigation width. | App shell accesses storage directly. |
 
 `crafting-ui/features/settings/theme-controller.js` is a retained direct-storage
 path; `SettingsPage` also probes `poe-companion.settings.v1` directly before
-loading or saving preferences through the shared adapter. Theme, Aurora, and
+loading or saving preferences through the shared adapter. Theme, interface, override and
 sidebar values are shared appearance preferences.
 Crafting history is held in the crafting session and does not persist. Item and
 Compendium filters are in React state and do not persist.

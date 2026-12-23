@@ -38,9 +38,9 @@ try {
       await page.setViewportSize({width,height:947});
       await face.waitFor({state:'visible'});
       await face.scrollIntoViewIfNeeded();
-      await face.screenshot({path:'.validation/item-card-'+rarity+'-'+width+'.png'});
+      await face.screenshot({path:'.validation/carbon-ink/item-card-'+rarity+'-'+width+'.png'});
       assert.ok(await face.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth),rarity+' overflow '+width);
-      if (rarity==='Rare' && width===832) await card.locator('..').screenshot({path:'.validation/item-card-panel.png'});
+      if (rarity==='Rare' && width===832) await card.locator('..').screenshot({path:'.validation/carbon-ink/item-card-panel.png'});
     }
     await page.setViewportSize({width:1440,height:947});
     return text;
@@ -74,9 +74,12 @@ try {
   const ws = workshopControls(page);
   await ws.start();
   await ws.apply('Orb of Transmutation');
-  const live=page.locator('.poe2-craft-item .design-card[data-rarity="Magic"] .item-tooltip');
+  await ws.btn('Full item card').click();
+  const live=page.getByRole('dialog', {name:'Full item card'}).locator('.design-card[data-rarity="Magic"] .item-tooltip');
   await live.waitFor();
+  assert.ok((await live.boundingBox()).width >= 300, 'Full card has room for its property and modifier bands');
   const liveText=await live.innerText();
+  await ws.close();
   await btn('Equip in PoE2 build').click();
   await nav('Character');
   const equipped=page.locator('.poe2-equipment-slot .item-tooltip').first();

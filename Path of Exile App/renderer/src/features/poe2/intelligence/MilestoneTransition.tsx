@@ -9,7 +9,7 @@ export function MilestoneTransition({ before, after }: { before: MilestoneSnapsh
   const [metricsOpen, setMetricsOpen] = useState(false);
   const transition = summarizeMilestoneTransitions([before, after])[0];
   const { tree, equipment, skills } = transition;
-  return <div style={{ overflowWrap: 'anywhere' }}>
+  return <div className="milestone-transition">
     <p>Saved order: {transition.from.name} → {transition.to.name}. Target levels do not change captured builds.</p>
     <p>Captured class / ascendancy: {String(before.build.className ?? 'unknown')} / {String(before.build.ascendancy ?? (before.build.tree as {ascendancy?: string} | undefined)?.ascendancy ?? 'unknown')} → {String(after.build.className ?? 'unknown')} / {String(after.build.ascendancy ?? (after.build.tree as {ascendancy?: string} | undefined)?.ascendancy ?? 'unknown')}.</p>
     <h4>Passive tree</h4>

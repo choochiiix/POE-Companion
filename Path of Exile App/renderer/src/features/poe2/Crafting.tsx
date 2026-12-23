@@ -43,6 +43,7 @@ import WorkshopInspector from './WorkshopInspector';
 import { WellOfSouls } from './WellOfSouls';
 import { initialChoice, makeLibrary, messageOf, rarityLabel, type Library, type SessionState } from './workshop-model';
 import './crafting.css';
+import './workshop-interface.css';
 
 const recipeKey = 'poe-companion.poe2.recipe.v1';
 const asRecord = (value: unknown): Record<string, unknown> =>
@@ -545,10 +546,11 @@ export default function Crafting({ build, patch, active }: Props) {
         onChange={e => setSeed(e.target.value)}/></label>
       <Button disabled={!selectedBase} onClick={createSession}><Plus/>Create session</Button>
     </div>
+    <div className="ws-session">
     <div className="ws-tabs">
       <nav ref={sessionBar} className="poe2-craft-tabs" aria-label="Crafting sessions">
         {sessions.map((entry, index) => <Button key={entry.id} size="sm"
-          data-item-rarity={rarityLabel[entry.session.item.rarity]} variant="ghost"
+          variant="ghost"
           aria-label={`Session ${index + 1}: ${entry.label}, ${rarityLabel[entry.session.item.rarity]}, item level ${entry.session.item.itemLevel}, seed ${entry.seed}, step ${entry.session.step}`}
           aria-pressed={entry.id === activeSessionId} onClick={() => { activate(entry); setStatus(''); }}>
           <span title={`Session ${index + 1} · ${entry.label} · iLvl ${entry.session.item.itemLevel} · seed ${entry.seed} · step ${entry.session.step}`}>#{index + 1} {entry.label} · {rarityLabel[entry.session.item.rarity]} {entry.session.item.pending ? '· Pending' : ''}</span>
@@ -570,6 +572,7 @@ export default function Crafting({ build, patch, active }: Props) {
         'In memory · seeded starting rolls are free.'}</span>
       <div className="ws-actions">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
         key={label} onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer(label); }}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
+    </div>
     </div>
     {discoveryCurrency && <p role="status">Currency reference · {discoveryCurrency}</p>}
       {lab.ring&&<section className="experiment">

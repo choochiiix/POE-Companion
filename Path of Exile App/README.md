@@ -1,5 +1,7 @@
 # POE Companion
 
+Open **PoE2 → Market** for exchange and stash estimates, trade history and the stack converter. Market starts offline. The [Market guide](docs/POE2-MARKET.md) covers setup, all 24 categories, database retention, source limitations and verification. Distributed clients require a [shared relay](docs/MARKET-RELAY.md).
+
 The [Phase 3.4 review](calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) records the current PoE2 calculation scope. Use the [validation guide](calculation-engine/poe2/validation/README.md) to reproduce the source audit, generated builds, benchmark and strict checks. Phase 4 remains closed.
 
 In PoE2 Skills, select a gem and choose **Explore component formulas**. The same calculations appear for selected gems under Character → Calculations. Enter the requested values to inspect one effect without changing the build. The [coverage notes](calculation-engine/poe2/validation/PHASE34-CONTINUATION.md) explain what the scenarios establish and list the [44 open groups](calculation-engine/poe2/validation/PHASE34-REMAINING.md).
@@ -13,6 +15,8 @@ Choose **PoE1** or **PoE2** under the app name. PoE1 is the default. PoE2 has se
 Local-first Path of Exile 1 and 2 workspace for Character builds, Crafting, Skill tree, Skills, Item library and Compendium. React 19 and TypeScript provide the interface; a loopback Node server serves the built renderer, offline data, artwork and engine modules. Electron wraps the same server and renderer on Windows.
 
 ## Run
+
+Choose Carbon or Ink in Settings → Appearance. You can temporarily disable saved colors while keeping the palette and font. See the [interface guide](docs/UI-STANDARDIZATION.md).
 
 Use Node.js 22.18 or newer. From this directory, run `npm start` or open `Start Crafting.cmd`, then visit **http://127.0.0.1:4317/**. The tracked `renderer/dist/` is the production UI. Keep this origin for existing browser saves; localhost and other ports have separate storage. Crafting history is session-only and clears on refresh.
 
@@ -39,7 +43,7 @@ Install dependencies with `pnpm install --frozen-lockfile` in this directory and
 | App | `node renderer/server.mjs` | Built preview plus data/artwork on port 4321 |
 | `renderer/` | `pnpm dev` | Vite on port 4320; start the 4321 server first for proxies |
 | `renderer/` | `pnpm typecheck` / `pnpm build` | Check types / check types and rebuild tracked `dist/` |
-| `renderer/` | `pnpm generate:aurora` | Regenerate Aurora CSS after generator changes |
+| App | `node scripts/test-react-design-qa.mjs` | Capture Carbon and Ink across both games using isolated browser fixtures |
 | App | `pnpm desktop:dev` | Launch Electron |
 
 React browser checks live in `scripts/test-react-*.mjs`; use isolated storage and ports. See the [renderer guide](renderer/README.md) for preview details. Installer builds (`pnpm desktop:dist`), commits, pushes, tags and publishing require explicit authorization. Source package version is 0.3.0; the checked-in installer remains 0.2.0.

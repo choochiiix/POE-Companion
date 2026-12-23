@@ -1,5 +1,7 @@
 # POE Companion — PoE2 roadmap and progress
 
+**December 22, 2026 · PoE2 Market 1.0 and 1.1.** The [Market workspace](Path%20of%20Exile%20App/docs/POE2-MARKET.md) now includes opt-in sync, local SQLite history, 24 categories, an overview, Explorer, item charts and a converter. Offline fixtures cover both feeds and the GGG importer. Live verification is pending a real provider contact or configured relay. This delivery leaves calculation and Workshop phase decisions unchanged.
+
 ## Current project status
 
 **December 22, 2026 · Crafting Workshop review.** The

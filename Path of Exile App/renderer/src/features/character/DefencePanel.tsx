@@ -4,7 +4,6 @@ import {InfoIcon} from '@/components/ui/icons';
 import {characterDefence,type calculationInput} from '@/adapters/calculations';
 import {Input} from '@/components/ui/input';
 import {SpringSelect} from '@/components/ui/spring-select';
-import {LiquidGlassLayer} from '@/components/ui/LiquidGlassLayer';
 import type {DamageType} from '../../../../calculation-engine/src/model.ts';
 import type {calculateSurvivability} from '../../../../calculation-engine/src/advanced-defence.ts';
 const types: DamageType[]=['physical','fire','cold','lightning','chaos'];
@@ -21,7 +20,7 @@ export function DefencePanel({input,error}:{input?:ReturnType<typeof calculation
  try {if(input&&(!custom||valid))calculation=characterDefence(input,custom?{kind:'attack',damage:{[type]:Number(amount)}}:undefined);}
  catch(error){issue=(error as Error).message;}
  const survival=calculation?.survivability;
- return <section className="character-panel character-defence" aria-labelledby="defence-heading"><LiquidGlassLayer/>
+ return <section className="character-panel character-defence" aria-labelledby="defence-heading">
  <h3 id="defence-heading">Defence <small>Partial estimate</small></h3>
  <div className="defence-limit-heading"><strong>Single-hit limit · higher is better</strong><Tooltip.Provider delayDuration={180}><Tooltip.Root><Tooltip.Trigger asChild><button type="button" className="defence-info" aria-label="About Defence estimates"><InfoIcon size={15} strokeWidth={1.8} aria-hidden="true"/></button></Tooltip.Trigger><Tooltip.Portal><Tooltip.Content className="definition-bubble defence-info-tooltip" side="left" sideOffset={8} collisionPadding={16}><strong>How much damage can you withstand?</strong><p>Each limit is the incoming damage needed to exhaust your life, starting at full life and energy shield. Higher means better protection.</p><p>More life raises the limits. Resistance reduces damage, so it takes a larger hit of that type to defeat you.</p><p>Example: 100 life withstands just under 100 fire damage at 0% resistance, or just under 200 at 50%. A hit at the limit exhausts life.</p><p>For the test hit below, damage after defences is better when lower. Depletion totals are better when higher and assume no healing. Chaos bypasses energy shield.</p><Tooltip.Arrow/></Tooltip.Content></Tooltip.Portal></Tooltip.Root></Tooltip.Provider></div>
  <dl className="defence-values">{types.map(type=><div key={type}><dt>{type}</dt><dd><MetricValue metric={survival?.maxHit[type]}/></dd></div>)}</dl>

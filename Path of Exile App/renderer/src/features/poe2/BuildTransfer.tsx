@@ -39,7 +39,7 @@ export function BuildTransfer() {
   }
 
   return (
-    <section className="settings-card workspace-glass" aria-labelledby="poe2-transfer-heading">
+    <section className="settings-card poe2-build-transfer" aria-labelledby="poe2-transfer-heading">
       <h2 id="poe2-transfer-heading">PoE2 build · {poe2Patch}</h2>
       <small>Active · {entries.find(e=>e.id===id)?.name}. Save your character, equipment, skill groups and tree. Crafting history lasts until reload.</small>
       <div className="settings-actions">

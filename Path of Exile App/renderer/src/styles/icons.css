@@ -1,9 +1,5 @@
-.nav-item>span {display:inline-flex;flex:0 0 18px;height:18px;align-items:center;justify-content:center}
-.nav-item>span svg {display:block}
-.app-sidebar :is(.nav-item > [aria-hidden='true'], .sidebar-toggle-glyph) {
-  color: var(--aurora-accent);
-}
-.dialog-dismiss {display:grid;width:36px;height:36px;padding:0;place-items:center;font-size:initial;line-height:1}
-.dialog-dismiss svg {display:block}
-@media(max-width:760px) {.nav-item>span {display:none}}
-.nav-item>.nav-label{width:auto;flex:1;text-align:left}
+.nav-item > [aria-hidden], .sidebar-toggle-glyph, .dialog-dismiss { display: grid; place-items: center; flex: none; }
+.nav-item svg, .sidebar-toggle-glyph svg { color: var(--text-muted); }
+.nav-item[aria-current=page] svg, .sidebar-toggle:hover svg { color: var(--accent); }
+.nav-label { text-align: left; }
+.dialog-dismiss { width: 30px; height: 30px; border-radius: var(--control-radius); }

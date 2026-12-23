@@ -19,7 +19,7 @@ await page.getByRole('button',{name:'Character',exact:true}).click();
 const trigger=page.getByRole('button',{name:'Edit character'});await trigger.click();const dialog=page.getByRole('dialog',{name:'Edit character'});await dialog.waitFor();await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});assert.equal(await trigger.evaluate(element=>element===document.activeElement),true,'Escape returns focus to dialog opener');
 await trigger.click();await dialog.waitFor();await page.locator('.dialog-overlay').click({position:{x:4,y:4}});await dialog.waitFor({state:'hidden'});assert.equal(await trigger.evaluate(element=>element===document.activeElement),true,'Backdrop dismissal returns focus to opener');
 await trigger.click();await dialog.waitFor();const bounds=await dialog.boundingBox();assert.ok(bounds);await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await page.mouse.down();await page.mouse.move(4,4);await page.mouse.up();assert.equal(await dialog.isVisible(),true,'Dragging from inside to the backdrop does not dismiss');await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
-await mkdir('docs/previews/react-migration',{recursive:true});await page.screenshot({path:'docs/previews/react-migration/foundation-mobile.png'});
+await mkdir('.validation/carbon-ink/react',{recursive:true});await page.screenshot({path:'.validation/carbon-ink/react/foundation-mobile.png'});
 assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log('PASS six-page mobile navigation, Settings modal, Escape/backdrop focus, drag dismissal, overflow, and offline requests.');await browser.close(); server.kill();
 
 

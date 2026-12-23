@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { LiquidGlassLayer } from '@/components/ui/LiquidGlassLayer';
 import './library.css';
 
 interface LibraryLayoutProps {
@@ -37,14 +36,12 @@ export function LibraryLayout({ categories, children, inspector, title, tools }:
         </Button>
       )}
       <div className={`library-workspace${visible ? '' : ' inspector-hidden'}`}>
-        <nav className="library-categories workspace-glass" aria-label={`${title} categories`}>
-          <LiquidGlassLayer />
+        <nav className="library-categories workspace-panel" aria-label={`${title} categories`}>
           {categories}
         </nav>
         <div className="library-results">{children}</div>
         {visible && (
-          <aside className="library-inspector workspace-glass" aria-label={title}>
-            <LiquidGlassLayer />
+          <aside className="library-inspector workspace-panel" aria-label={title}>
             <div className="library-inspector-scroll">
               <header className="panel-heading">
                 <h2>{title}</h2>

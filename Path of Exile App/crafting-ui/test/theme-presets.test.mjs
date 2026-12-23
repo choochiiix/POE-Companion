@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {themePresets,choosePreset,identifyPreset,identifyFontStyle,presetFontStyles} from '../features/settings/theme-presets.js';
 import {validateTheme} from '../features/settings/theme-model.js';
-test('ten sourced palettes plus the original theme contain only valid appearance tokens',()=>{
+test('ten sourced palette overrides plus the no-override choice contain only valid tokens',()=>{
   assert.equal(themePresets.length,11);
   assert.equal(new Set(themePresets.map(p=>p.id)).size,11);
   for(const preset of themePresets){assert.deepEqual(validateTheme(preset.theme),preset.theme);assert.equal(identifyPreset(preset.theme),preset.id);assert.equal(identifyFontStyle(preset.theme),'theme');assert.ok(Object.keys(preset.theme.colors).every(k=>!/(radius|space|size|width|height)/.test(k)));}

@@ -3,6 +3,7 @@ import { lazy, Suspense, type ComponentType, type ReactNode, useState } from 're
 import type { Route } from '@/App';
 import { mergePoe2Build, type Props } from './platform';
 import { useLab } from './intelligence/lab';
+import { CharacterIcon } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 
 const pages = {
@@ -13,6 +14,7 @@ const pages = {
   theorycrafting: lazy(() => import('./Theorycrafting')),
   items: lazy(() => import('./Items')),
   compendium: lazy(() => import('./Compendium')),
+  market: lazy(() => import('./market/Market')),
 } satisfies Record<Exclude<Route, 'settings'>, ComponentType<Props>>;
 
 type PageId = keyof typeof pages;
@@ -32,21 +34,28 @@ function Page({ id, active, ...props }: Props & { id: PageId }) {
   );
 }
 
+export function ActiveBuild() {
+  const { id, entries, select } = useLab();
+  return (
+    <div className="utility-build poe2-active-build" aria-label="Active PoE2 build">
+      <CharacterIcon size={15} aria-hidden />
+      <SpringSelect value={id} onChange={event => select(event.target.value)}
+        title={entries.find(entry => entry.id === id)?.name} aria-label="Select active build">
+        {entries.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+      </SpringSelect>
+    </div>
+  );
+}
+
 export function Poe2Workspace({ route, Boundary }: {
   route: Route;
   Boundary: ComponentType<{ children: ReactNode }>;
 }) {
-  const { build, id, entries, replace, select, warning } = useLab();
+  const { build, replace, warning } = useLab();
   const patch = (changes: Props['build']) => replace(mergePoe2Build(build, changes));
   return (
     <div className="poe2-workspace">
-      <div className="poe2-active-build" aria-label="Active PoE2 build">
-        <span>Active build</span>
-        <SpringSelect value={id} onChange={event => select(event.target.value)} aria-label="Select active build">
-          {entries.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-        </SpringSelect>
-        {warning && <span role="status">{warning}</span>}
-      </div>
+      {warning && <p className="save-warning" role="status">{warning}</p>}
       {(Object.keys(pages) as PageId[]).map(id => (
         <div key={id} hidden={route !== id}>
           <Boundary>

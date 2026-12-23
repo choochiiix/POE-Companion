@@ -1,0 +1,81 @@
+export type Category = { type: string; label: string; feed: 'exchange' | 'stash' };
+export type Item = {
+  id: string;
+  type: string;
+  name: string;
+  baseType?: string;
+  variant?: string;
+  corrupted?: boolean;
+  rarity?: string;
+  art?: string;
+  stats?: string[];
+  price: number | null;
+  primary: string;
+  volumeUnit?: string;
+  volume?: number;
+  listings?: number;
+  trend?: (number | null)[];
+  pair?: string;
+  rate?: number;
+  time: number;
+  fetched: number;
+  detailsId?: string;
+  category?: string;
+  benchmarkLabel?: string;
+  changes?: Record<string, number | null>;
+};
+export type Snapshot = {
+  items: Item[];
+  secondary?: string;
+  providerRates?: Record<string, number>;
+  rates: Record<string, number>;
+  primary: string;
+  time?: number;
+  fetched?: number;
+};
+export type Point = {
+  time: number;
+  value: number | null;
+  activity?: number;
+  low?: number;
+  high?: number;
+};
+export type Series = {
+  points: Point[];
+  step: number;
+  unit: string;
+  activityUnit: string;
+  source: string;
+};
+export type Feed = {
+  attempts?: number;
+  checked?: number;
+  success?: number;
+  data?: number;
+  error?: string;
+  next?: number;
+  etag?: string;
+  empty?: boolean;
+};
+export type Status = {
+  online: boolean;
+  paused: boolean;
+  busy: boolean;
+  message: string;
+  league: string;
+  leagues: { id: string; archived: boolean }[];
+  categories: Category[];
+  feeds: Record<string, Feed>;
+  first?: number;
+  last?: number;
+  cursor?: number;
+};
+export type Results = { items: Item[]; total: number };
+export type Dashboard = {
+  cards: Item[];
+  gainers: Item[];
+  losers: Item[];
+  active: Item[];
+  volumeUnit: string;
+  eligibility: string;
+};

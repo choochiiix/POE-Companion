@@ -13,7 +13,7 @@ export default defineConfig({
     },
   }],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)), '@legacy': fileURLToPath(new URL('../crafting-ui', import.meta.url)) } },
-  server: { fs: { allow: ['..'] }, proxy: Object.fromEntries(['/assets','/tree-data','/data','/calculation-data.json','/catalog-data.json','/skills-data.json','/tag-data.json','/tooltip-data.json','/buff-data.json','/glossary-data.json','/unique-art.json'].map(path => [path, previewOrigin])) },
+  server: { fs: { allow: ['..'] }, proxy: Object.fromEntries(['/api/market/','/assets','/tree-data','/data','/calculation-data.json','/catalog-data.json','/skills-data.json','/tag-data.json','/tooltip-data.json','/buff-data.json','/glossary-data.json','/unique-art.json'].map(path => [path, path === '/api/market/' ? { target: previewOrigin, changeOrigin: false } : previewOrigin])) },
   // The local server serves public/poe2 directly, avoiding a second copy of the archive.
   build: { target: 'es2022', copyPublicDir: false },
 });

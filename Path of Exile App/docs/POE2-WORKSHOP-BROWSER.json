@@ -1,6 +1,6 @@
 {
-  "bundle": "2ec3a39a138443e94fed95736fc2650f71bb0fd1d82e90007b11ba807c43315a",
-  "script": "8b7e25a2c391015f3a401e3d0df000da4a67f94322abb4f5ea5efd98b32d8f86",
+  "bundle": "c45e86b5f2ae84e91036e84558d97b48089b1eb4e06a21990684bedc5f4a3e47",
+  "script": "f148b2ef4aad888fc996c11896e56d1e98a89b50fb670ceceb4247d97b811790",
   "browser": "Edge",
   "viewport": [
     1440,
@@ -26,6 +26,7 @@
     "Core input, two-copy recombination, mirror output and immutable result",
     "PoE1 crafting navigation and PoE2 session retention",
     "Keyboard focus follows the new session when mobile settings close",
+    "Recipe targets and options survive session switches and fork independently",
     "Ancients, locked same-class forecast, base change, three paid inputs and replay"
   ],
   "captures": [

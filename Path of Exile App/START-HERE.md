@@ -1,5 +1,7 @@
 # Start here
 
+Choose **PoE2 → Market** to open cached rates. The first visit has no prices until you [configure a provider contact or relay](docs/POE2-MARKET.md) and choose **Go online**. Market league selection is independent of the active build.
+
 In PoE2 **Skills**, select **Self Sacrifice** and set Quality to 20%. Open **Explore component formulas**, expand the recovery line under Quality contribution, confirm that the condition applies and enter 200 for Life sacrificed. The selected 300% base and 30% bonus recover 660 Life over four seconds. **Source values** shows the coefficient and rounding. Change the preview level or gem to clear the example.
 
 In **Character → Calculations**, open the skill or support’s **component formulas** for its selected level, skill part and quality. Leave a condition unspecified if you do not know whether it applies. These values stay in the panel. They never change saved build data, DPS, Doctor recommendations or upgrade rankings. The [remaining groups](calculation-engine/poe2/validation/PHASE34-REMAINING.md) explain why some effects still need evidence.
@@ -17,6 +19,8 @@ The production app is the React renderer. Read the project [README](README.md), 
 Run the app with **Start Crafting.cmd** or `npm start`, then use **http://127.0.0.1:4317/**. Keep this origin for existing browser saves. The React preview on port 4321 has separate browser storage. Crafting history is session-only and is cleared by refresh.
 
 PoE2 Character, comparison and preview calculations run through the Companion's independent TypeScript engine. The calculation model is partial and reports unsupported effects. PoB2 XML or compressed codes can be imported as build data; imported totals are not displayed as current calculations. Production use does not need a PoB installation, Python, Lua, or internet access. See the [calculation validation guide](calculation-engine/poe2/validation/README.md) for captured-reference checks.
+
+Choose Carbon (default) or Ink in Settings → Appearance. Both games share this choice. In Crafting, open Full item card in the PoE2 Workshop to inspect the original game layout.
 
 ## Project map
 

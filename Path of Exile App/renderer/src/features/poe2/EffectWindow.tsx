@@ -17,7 +17,7 @@ export function EffectWindow({ value }: { value: Window }) {
   const debuff = source.kind === 'debuff' && duration && starts && (!source.spreadMore || count) ?
     debuffWindow(source, Number(duration), starts, Number(count)) : undefined;
   const title = source.kind === 'release' ? 'Channel release' : source.kind === 'poison' ? 'Single poison' : 'Chaos debuff';
-  return <details className="poe2-calc-breakdown" style={{ overflowWrap: 'anywhere' }}>
+  return <details className="poe2-calc-breakdown">
     <summary>{title} · level {level} · quality {quality}</summary>
     <p>{id} · one target, before external modifiers, mitigation and final rounding. This scenario excludes other components.</p>
     {source.kind === 'release' ? <>

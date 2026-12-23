@@ -65,7 +65,7 @@ try{
 
  await page.getByRole('button',{name:'Add helmet item'}).click();
  const gearDialog=page.getByRole('dialog');
- const base=gearDialog.locator('select[aria-label="Equipment base"]');
+ const base=gearDialog.locator('select[aria-label="Equipment Base"]');
  await base.click();
  assert.equal(await page.locator('.spring-dropdown-menu:popover-open').count(),1,'Gear editor select mounts');
  await page.keyboard.press('Escape');

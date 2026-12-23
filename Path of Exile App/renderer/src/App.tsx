@@ -1,21 +1,16 @@
-import { Activity, Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react';
+import { Activity, Component, type ErrorInfo, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { readGame, saveGame, type Game } from './features/poe2/platform';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { ItemWorkspace } from './features/poe2/ItemWorkspace';
 import { Discovery } from './features/poe2/Discovery';
 import { BuildTransfer } from './features/poe2/BuildTransfer';
-import { Poe2Workspace } from './features/poe2/Workspace';
+import { ActiveBuild, Poe2Workspace } from './features/poe2/Workspace';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { CompendiumIcon, SkillTreeIcon, CraftingIcon, ItemLibraryIcon, SettingsIcon, SkillsIcon, TheorycraftingIcon, CharacterIcon, SidebarCollapseIcon, SidebarExpandIcon } from '@/components/ui/icons';
-import { readAurora, auroraStorageKey, type AuroraChoice } from '@/adapters/aurora';
-import { applyAppearance } from '@/adapters/appearance';
+import { BrandIcon, ChevronRight, CompendiumIcon, SkillTreeIcon, CraftingIcon, ItemLibraryIcon, SettingsIcon, SkillsIcon, TheorycraftingIcon, CharacterIcon, MarketIcon, SidebarCollapseIcon, SidebarExpandIcon } from '@/components/ui/icons';
+import { getAppearanceStatus, subscribeAppearance } from '@/adapters/appearance';
 import CharacterPage from '@/features/character/CharacterPage';
-import { LiquidGlassLayer } from '@/components/ui/LiquidGlassLayer';
-import auroraEmerald from '@/features/character/aurora-emerald.png';
-import auroraViolet from '@/features/character/aurora-violet.png';
-import auroraRoseGold from '@/features/character/aurora-rosegold.png';
 import SkillsPage from '@/features/skills/SkillsPage';
 import CompendiumPage from '@/features/compendium/CompendiumPage';
 import SettingsPage from '@/features/settings/SettingsPage';
@@ -23,10 +18,10 @@ import CraftingPage from '@/features/crafting/CraftingPage';
 import ItemsPage from '@/features/items/ItemsPage';
 import TreePage from '@/features/tree/TreePage';
 import TheorycraftingPage from '@/features/theorycrafting/TheorycraftingPage';
-export const routes = [ ['character','Character',CharacterIcon],['crafting','Crafting',CraftingIcon],['tree','Skill tree',SkillTreeIcon],['skills','Skills',SkillsIcon],['theorycrafting','Theorycrafting',TheorycraftingIcon],['items','Item library',ItemLibraryIcon],['compendium','Compendium',CompendiumIcon],['settings','Settings',SettingsIcon] ] as const;
+export const routes = [ ['character','Character',CharacterIcon],['crafting','Crafting',CraftingIcon],['tree','Skill tree',SkillTreeIcon],['skills','Skills',SkillsIcon],['theorycrafting','Theorycrafting',TheorycraftingIcon],['items','Item library',ItemLibraryIcon],['compendium','Compendium',CompendiumIcon],['market','Market',MarketIcon],['settings','Settings',SettingsIcon] ] as const;
 export type Route = typeof routes[number][0];
 const readRoute = (): Route => {const requested=location.hash.slice(1)||new URLSearchParams(location.search).get('screen');return routes.find(([id]) => id === (requested==='catalog'?'items':requested))?.[0] || 'character';};
-const auroraArt={emerald:auroraEmerald,violet:auroraViolet,rosegold:auroraRoseGold} as const;
+const routeForGame = (route: Route, game: Game): Route => game === 'poe1' && route === 'market' ? 'character' : route;
 class FeatureBoundary extends Component<{children:ReactNode}, {error:string}> {
   state = {error:''};
   static getDerivedStateFromError(error:Error) { return {error:error.message}; }
@@ -52,7 +47,7 @@ const games = {
 function lastRoute(game: Game): Route {
   try {
     const id = sessionStorage.getItem('poe-companion.route.v1.' + game);
-    return routes.find(([key]) => key === id && key !== 'settings')?.[0] ?? 'character';
+    return routeForGame(routes.find(([key]) => key === id && key !== 'settings')?.[0] ?? 'character', game);
   } catch {
     return 'character';
   }
@@ -84,7 +79,7 @@ export function App() {
   }, [game]);
   const [routesByGame, setRoutes] = useState<Partial<Record<Game, Route>>>(() => ({
     [game]: readRoute() === 'settings' || (!location.hash && !location.search)
-      ? lastRoute(game) : readRoute(),
+      ? lastRoute(game) : routeForGame(readRoute(), game),
   }));
   const route = routesByGame[game] ?? 'character';
   const [settingsOpen, setSettingsOpen] = useState(() => readRoute() === 'settings');
@@ -92,7 +87,6 @@ export function App() {
     try { return localStorage.getItem('poe-companion-sidebar-collapsed') === 'true'; }
     catch { return false; }
   });
-  const [aurora, setAurora] = useState<AuroraChoice>(readAurora);
 
   function switchGame(next: Game) {
     if (next === game) return;
@@ -103,29 +97,13 @@ export function App() {
     setGame(next);
   }
 
-  useEffect(() => {
-    applyAppearance();
-    const sync = () => applyAppearance();
-    const syncAurora = () => setAurora(readAurora());
-    const storage = (event: StorageEvent) => {
-      sync();
-      if (!event.key || event.key === auroraStorageKey) syncAurora();
-    };
-    window.addEventListener('storage', storage);
-    window.addEventListener('appearance:change', sync);
-    window.addEventListener('aurora:change', syncAurora);
-    return () => {
-      window.removeEventListener('storage', storage);
-      window.removeEventListener('appearance:change', sync);
-      window.removeEventListener('aurora:change', syncAurora);
-    };
-  }, []);
+  const appearanceWarning = useSyncExternalStore(subscribeAppearance, getAppearanceStatus);
 
   useEffect(() => {
     const hash = () => {
-      const next = readRoute();
-      if (next === 'settings') setSettingsOpen(true);
-      else setRoutes(current => ({...current, [game]: next}));
+      const next = routeForGame(readRoute(), game);
+      setSettingsOpen(next === 'settings');
+      if (next !== 'settings') setRoutes(current => ({...current, [game]: next}));
     };
     window.addEventListener('hashchange', hash);
     return () => window.removeEventListener('hashchange', hash);
@@ -141,16 +119,11 @@ export function App() {
 
   return (
     <LabProvider><ItemWorkspace enabled={game === 'poe2'}><div className="app-shell" data-game={game} data-route={route}
-      data-sidebar-collapsed={sidebarCollapsed} data-aurora={aurora}
-      style={{ backgroundImage: 'url(' + auroraArt[aurora] + ')' }}>
-      <a className="skip-link" href="#workspace-content">Skip to content</a>
+      data-sidebar-collapsed={sidebarCollapsed}>
+      <a className="skip-link" href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById("workspace-content")?.focus(); }}>Skip to content</a>
       <aside className="app-sidebar">
-        <LiquidGlassLayer borderRadius={0}/>
         <header>
-          <div>
-            <span className="eyebrow">PATH OF EXILE {game === 'poe1' ? 1 : 2} · {games[game].version}</span>
-            <strong>Exile companion</strong>
-          </div>
+          <strong className="app-brand"><BrandIcon size={23} strokeWidth={3} aria-hidden />Exile Companion</strong>
           <GameSwitch game={game} onChange={switchGame}/>
         </header>
         <Button variant="ghost" className="sidebar-toggle"
@@ -166,8 +139,8 @@ export function App() {
           </span>
         </Button>
         <nav aria-label="App sections">
-          {routes.map(([id,label,Icon]) => (
-            <Button key={id} variant="ghost" className="nav-item" title={sidebarCollapsed ? label : undefined}
+          {routes.filter(([id]) => id !== 'market' || game === 'poe2').map(([id,label,Icon]) => (
+            <Button key={id} variant="ghost" className="nav-item" title={label} data-section={id}
               aria-label={label} aria-current={route === id ? 'page' : undefined}
               onClick={() => {
                 if (id === 'settings') setSettingsOpen(true);
@@ -178,13 +151,22 @@ export function App() {
             </Button>
           ))}
         </nav>
-        {game==='poe2'&&<Discovery compact={sidebarCollapsed}/>}
+
         <p className="sidebar-note"><span className="connection-dot"/>
-          <span className="sidebar-note-label">Personal workspace<small>Stored on this device</small></span>
+          <span className="sidebar-note-label">Local workspace</span>
         </p>
       </aside>
       <div className="workspace">
+        <header className="utility-bar">
+          <div className="workspace-path">
+            <span>{games[game].label} · {games[game].version}</span>
+            <ChevronRight size={14} aria-hidden />
+            <strong>{routes.find(([key]) => key === route)?.[1]}</strong>
+          </div>
+          {game === 'poe2' && <><Discovery /><ActiveBuild /></>}
+        </header>
         <main id="workspace-content" className="workspace-content" tabIndex={-1}>
+          {appearanceWarning && <p className="save-warning" role="status">{appearanceWarning}</p>}
           {saveWarning && <p className="save-warning" role="status">{saveWarning}</p>}
           {routesByGame.poe1 && (
             <Activity mode={game === 'poe1' ? 'visible' : 'hidden'}>
@@ -198,7 +180,10 @@ export function App() {
           )}
         </main>
       </div>
-      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+      <Dialog open={settingsOpen} onOpenChange={open => {
+        setSettingsOpen(open);
+        if (!open && readRoute() === 'settings') history.replaceState(history.state, '', '#' + route);
+      }}>
         <DialogContent variant="settings" className="settings-dialog">
           <DialogHeader>
             <DialogTitle>Settings</DialogTitle>

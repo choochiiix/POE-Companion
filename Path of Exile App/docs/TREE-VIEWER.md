@@ -30,4 +30,4 @@ Budget is user-configured, not level/quest-derived; reducing it does not automat
 
 ## Visual requirements
 
-Use the shared Aurora roles and [UI standard](UI-STANDARDIZATION.md), while retaining game-specific tree meanings. Earlier sprite-based or sidebar-search screenshots are historical. Keep allocation marks and highlight rings so color is not the only cue. Respect reduced motion for pointer-responsive highlights. Keep tooltips readable and their controls reachable by pointer and keyboard. Preserve offline operation and existing saved selections.
+Use the shared interface tokens and [UI standard](UI-STANDARDIZATION.md), while retaining game-specific tree meanings. Earlier sprite-based or sidebar-search screenshots are historical. Keep allocation marks and highlight rings so color is not the only cue. Respect reduced motion for pointer-responsive highlights. Keep tooltips readable and their controls reachable by pointer and keyboard. Preserve offline operation and existing saved selections.

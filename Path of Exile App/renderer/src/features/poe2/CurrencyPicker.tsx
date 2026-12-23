@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { CraftingIcon, SearchIcon, History, Check, CloseIcon } from '@/components/ui/icons';
+import { CraftingIcon, SearchIcon, History, Check, LockKeyhole, CloseIcon } from '@/components/ui/icons';
 import { mutationBlock, previewSocket } from '../../../../crafting-engine/poe2/engine.ts';
 import { coreProblem, destabiliser, soulCores } from '../../../../crafting-engine/poe2/cores.ts';
 import { availableRecipes } from '../../../../crafting-engine/poe2/runeforge.ts';
@@ -142,9 +142,9 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
             title={reason ?? row.description}>
             <CraftArt entry={row} size={35}/>
             <span><strong>{row.name}</strong>
-              <small>{armed ? 'Armed' : reason ? 'Unavailable' : 'Ready'}{row.tier !== 'Basic' ? ' · ' + row.tier : ''}</small>
+              {armed && <small>Armed</small>}
             </span>
-            {row.id === selected.id && <Check size={16} aria-hidden="true"/>}
+            {reason ? <LockKeyhole size={13} aria-hidden="true"/> : <Check size={15} aria-hidden="true"/>}
           </button>
         </div>;
       })}

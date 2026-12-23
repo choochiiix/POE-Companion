@@ -8,6 +8,7 @@ const { pathToFileURL } = require('node:url');
 const host = '127.0.0.1';
 const port = app.isPackaged ? 4317 : Number(process.env.POE_COMPANION_TEST_PORT || 4317);
 const appRoot = app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..');
+const marketDir = process.env.POE_MARKET_DIR || path.join(app.getPath('userData'), 'market');
 const serverEntry = path.join(appRoot, 'crafting-ui', 'server.mjs');
 let serverProcess;
 let window;
@@ -48,7 +49,13 @@ async function startServer() {
     cwd: appRoot,
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     windowsHide: true,
-    env: { ...process.env, POE_COMPANION_TEST_PORT: String(port), ELECTRON_RUN_AS_NODE: '1' },
+    env: {
+      ...process.env,
+      POE_COMPANION_TEST_PORT: String(port),
+      POE_MARKET_DIR: marketDir,
+      ...(app.isPackaged ? { POE_MARKET_PACKAGED: '1' } : {}),
+      ELECTRON_RUN_AS_NODE: '1',
+    },
   });
   serverProcess.once('error', (error) => console.error('Unable to launch the local app server:', error));
   serverProcess.once('exit', (code) => {
@@ -75,14 +82,26 @@ function createWindow() {
       sandbox: true,
     },
   });
+  const openSafeExternal = (rawUrl) => {
+    try {
+      const target = new URL(rawUrl);
+      if (target.protocol === 'https:') void shell.openExternal(target.href);
+    } catch {}
+  };
+  const isAppUrl = (rawUrl) => {
+    try {
+      const target = new URL(rawUrl);
+      return target.protocol === 'http:' && target.hostname === host && Number(target.port) === port;
+    } catch { return false; }
+  };
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (!url.startsWith(`http://${host}:${port}/`)) void shell.openExternal(url);
+    if (!isAppUrl(url)) openSafeExternal(url);
     return { action: 'deny' };
   });
   window.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(`http://${host}:${port}/`)) {
+    if (!isAppUrl(url)) {
       event.preventDefault();
-      void shell.openExternal(url);
+      openSafeExternal(url);
     }
   });
   window.loadURL(`http://${host}:${port}/`);

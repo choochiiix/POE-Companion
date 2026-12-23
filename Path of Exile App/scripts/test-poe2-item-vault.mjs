@@ -28,7 +28,7 @@ try {
       await page.setViewportSize({width,height:960});
       await page.waitForTimeout(150);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width);
-      await page.screenshot({path:'.validation/item-'+name+'-'+width+'.png'});
+      await page.screenshot({path:'.validation/carbon-ink/item-'+name+'-'+width+'.png'});
     }
     await page.setViewportSize({width:1440,height:960});
   }

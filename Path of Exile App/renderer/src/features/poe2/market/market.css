@@ -1,0 +1,201 @@
+.market {
+  --market-bg: var(--bg);
+  --market-panel: var(--panel);
+  --market-raised: var(--raised);
+  --market-line: var(--line);
+  --market-divider: var(--divider);
+  --market-text: var(--text);
+  --market-secondary: var(--text-secondary);
+  --market-muted: var(--text-muted);
+  --market-accent: var(--accent);
+  --market-selected: var(--selected);
+  --market-radius: var(--panel-radius);
+  --market-control-radius: var(--control-radius);
+  --background: var(--bg);
+  --card: var(--panel);
+  --foreground: var(--text);
+  --muted-foreground: var(--text-muted);
+  --border: var(--line);
+  --primary: var(--accent);
+  --radius: var(--panel-radius);
+  --text-primary: var(--text);
+  --surface-raised: var(--raised);
+  --surface-card: var(--panel);
+  --border-subtle: var(--line);
+  --accent-gold: var(--accent);
+  color: var(--market-text);
+  padding: 16px 20px 40px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.market *,
+.market *::before,
+.market *::after {
+  box-sizing: border-box;
+}
+.market [hidden] {
+  display: none !important;
+}
+.market-tools,
+.market-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.market-tools {
+  min-height: 38px;
+}
+.market-tools h1 {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 650;
+  margin: 0 8px 0 0;
+}
+.market-tools .react-spring-select {
+  width: clamp(140px, 16vw, 220px);
+  min-width: 0;
+}
+.market-fresh {
+  margin-left: auto;
+  color: var(--market-muted);
+  font-size: 12px;
+}
+.market-tabs {
+  gap: 4px;
+  border-bottom: 1px solid var(--market-divider);
+  padding-bottom: 8px;
+}
+.market-tabs button[aria-pressed='true'] {
+  color: var(--market-accent);
+  background: var(--market-selected);
+}
+.market-tabs label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  width: min(285px, 100%);
+  min-height: 32px;
+  background: var(--market-bg);
+  border: 1px solid var(--market-line);
+  border-radius: var(--market-control-radius);
+  padding: 4px 9px;
+  color: var(--market-muted);
+}
+.market-tabs input {
+  flex: 1;
+  background: none;
+  border: 0;
+  min-width: 0;
+  width: 100%;
+  color: var(--market-text);
+  font: inherit;
+}
+.market-tabs input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.market-sources {
+  font-size: 12px;
+  color: var(--market-secondary);
+  margin: 0 0 12px;
+  border: 1px solid var(--market-divider);
+  border-radius: var(--market-control-radius);
+  background: var(--market-panel);
+  padding: 7px 10px;
+}
+.market-sources summary {
+  cursor: pointer;
+  color: var(--market-muted);
+}
+.market-sources a {
+  color: var(--market-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.market-sources > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 6px 12px;
+}
+.market-sources p {
+  margin: 6px 0;
+}
+.market-info,
+.market-start,
+.market-error-inline {
+  color: var(--market-rare);
+}
+.market-info {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.market-start {
+  padding: 20px;
+  border-radius: var(--market-radius);
+  background: var(--market-panel);
+  border: 1px solid var(--market-line);
+}
+.market-start h2 {
+  font-size: 18px;
+  color: var(--market-text);
+  margin: 0 0 8px;
+}
+.market-start p {
+  margin: 8px 0;
+  max-width: 65ch;
+  color: var(--market-secondary);
+}
+.market-missing {
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--control-radius);
+  background: var(--market-raised);
+  color: var(--market-rare);
+  border: 1px solid var(--market-line);
+}
+.market :focus-visible {
+  outline: 2px solid var(--market-accent);
+  outline-offset: 2px;
+}
+.market button:disabled {
+  cursor: default;
+}
+@media (max-width: 768px) {
+  .market {
+    padding: 12px 12px 32px;
+  }
+  .market-tools h1 {
+    width: 100%;
+  }
+  .market-tools .react-spring-select {
+    width: calc(50% - 4px);
+  }
+  .market-fresh {
+    margin: 0 auto 0 0;
+  }
+  .market-tabs label {
+    width: 100%;
+    margin-left: 0;
+  }
+  .market-tabs {
+    gap: 3px;
+  }
+  .market-tabs button {
+    padding: 6px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market *,
+  .market *::before,
+  .market *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

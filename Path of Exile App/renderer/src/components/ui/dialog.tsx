@@ -2,7 +2,6 @@ import { useRef, type ComponentProps } from 'react';
 import { Dialog as Primitive } from 'radix-ui';
 import { cn } from '@/lib/utils';
 import { CloseIcon } from './icons';
-import { LiquidGlassLayer } from './LiquidGlassLayer';
 
 export const Dialog = Primitive.Root;
 export const DialogTrigger = Primitive.Trigger;
@@ -53,7 +52,6 @@ export function DialogContent({
         }}
         {...props}
       >
-        {variant === 'workspace' && <LiquidGlassLayer />}
         {children}
         <Primitive.Close className="dialog-dismiss" aria-label="Close dialog">
           <CloseIcon size={16} strokeWidth={1.8} aria-hidden="true" />

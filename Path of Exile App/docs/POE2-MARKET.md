@@ -1,0 +1,76 @@
+# PoE2 Market 1.0 and 1.1
+
+From the app folder, run `node crafting-ui/server.mjs`, open [the local app](http://127.0.0.1:4317/), choose PoE2 and open **Market**. With PoE2 active, [#market](http://127.0.0.1:4317/#market) opens the workspace directly. PoE1 ignores that route. Market never changes a build, Workshop session or calculation provider.
+
+## First use and network access
+
+Every server starts offline. Opening Market loads its local database. A new database contains no prices. For personal development in PowerShell, run the following in a fresh server session.
+
+```powershell
+$env:POE_MARKET_CONTACT = Read-Host 'Public developer contact for provider User-Agent'
+node crafting-ui/server.mjs
+```
+
+Choose **Go online** to discover leagues and start collecting. The first listed league is the default. An explicit league choice persists, including when the league becomes archived. Select an active league to resume collecting estimates. **Sources** shows coverage, individual errors, trade history bounds and a pause control. **Go offline** cancels the server's pending external work for all local windows. Closing a tab does not terminate a running server. Manual refresh only requests due feeds.
+
+The service requests public league, category and trade digest data. Search text, builds and quantities stay local. It uses local artwork first. Personal direct mode can also cache selected raster icons from approved provider hosts. Shared or packaged clients use local and cached art with an initial fallback. Packaged clients require the [shared relay](MARKET-RELAY.md). No relay is deployed by this project.
+
+## Reading prices
+
+- [poe.ninja](https://poe.ninja/docs/api) supplies current estimates and recent trends. Exchange activity is value in the reported reference currency. Stash activity counts listings. The undated sparklines use provider samples, which can refer to a different highest-volume pair. They do not supply historical prices.
+- Currency, Fragments, Abyssal Bones, Uncut Gems, Lineage Gems, Essences, Soul Cores, Idols, Runes, Omens, Expedition, Liquid Emotions, Catalysts, Verisium and Forgemarks & Bloodmarks use exchange overviews.
+- Unique Weapons, Unique Armour, Unique Accessories, Unique Flasks, Unique Charms, Unique Jewels, Unique Relics, Unique Tablets and Precursor Tablets use stash overviews. The exact wire names and labels live in `crafting-ui/market/ninja.mjs`.
+- Prices are quote units per base item. Converter totals add quantity × source price / target price from one Currency snapshot. Missing or invalid legs produce partial totals. These are estimates. No trade execution or fill is implied.
+- The local observation time is the successful sampling time when the source supplies no timestamp. A 304 updates the check time only. The scheduler serializes jobs, normally three seconds apart, and waits at least an hour per successfully sampled league/category. Failures use exponential delays with jitter and respect later retry deadlines. Prices older than two hours may be stale.
+- Change uses the closest sample within one hour of the target, with a positive starting price. Currency conversions use nearby compatible reference observations within one hour, never a current rate retroactively. The raw rates map is retained separately. A rate-only reference is priced only when priced lines establish direction. Movers require a seven-day comparison and at least one primary unit of comparable exchange volume. Rankings exclude listing counts.
+- [GGG Currency Exchange](https://www.pathofexile.com/developer/docs/reference#currency-exchange) provides historical aggregates across leagues. A single checkpoint advances atomically with a digest. The continuation is interpreted as the boundary following the completed hour. The importer requests one page per minute while catching up and waits for the next UTC hour on a stationary cursor. Unknown pairs stay in SQLite. The versioned four-currency crosswalk uses local base IDs for Divine, Exalted, Chaos and Mirror. Live provider ID compatibility and cursor timing still need verification. Stock and ratio dictionaries are retained. Ratio extrema are not plotted without verified orientation.
+- Traded prices divide summed quote amounts by summed base amounts, with daily UTC buckets beyond seven days. For local periods longer than 90 days, points are daily sample means with the last observed activity. The displayed mean is arithmetic across available chart points. Gaps are unknown. League means all available history. Neither source establishes complete coverage. The responsive SVG chart ships in the lazy Market bundle so it needs no CDN, chart runtime or canvas lifecycle. Keyboard arrows inspect points, and the observations table provides numeric values.
+
+## Service and storage
+
+Use Node 22.18+ with built-in SQLite. The standalone directory is `%LOCALAPPDATA%\ExileCompanion\market` on Windows, falling back to the home directory when LOCALAPPDATA is absent. Electron passes its userData market subdirectory. An absolute `POE_MARKET_DIR` overrides either for testing. Do not point it into the app or repository. The schema is version 1 and uses WAL. Preserve the entire directory when backing up with the server stopped. There is no automatic pruning. Disk use grows with successive item observations, imported active pairs across leagues and cached icon bytes. An incompatible or inaccessible database leaves other features usable. Check free space, version and write permissions before restarting.
+
+The main server and preview share `crafting-ui/market/api.mjs`. Vite proxies the prefix to preview. All paths below start with `/api/market/`. Use URL-encoded parameters, epoch milliseconds for times and provider seconds only for the GGG cursor. JSON is same-origin and uncached at the HTTP layer. The renderer coalesces identical requests and invalidates on feed revisions.
+
+| Method and path | Contract |
+| --- | --- |
+| GET status | Sync flags, selected league, leagues, categories, feeds with checked/success/data/next/error when available, global first/last and cursor |
+| GET leagues / categories | Ordered league objects with archived flag, or exact type/label/feed registry |
+| GET rates | league → current Currency rows in primary units |
+| GET dashboard | league, quote → cards, gainers, losers, active, volumeUnit and eligibility |
+| GET overview | league, optional quote, type, q, min, max, activity, baseType, rarity, corrupted (true or false), direction (up or down), sort (name, price, volume, listings, time or change), dir (asc or desc), offset and limit (1–100) → items and total |
+| GET item | league, type, id, quote → item with changes or null |
+| GET series | league, type, id, quote, from, to, source (local or ggg) → points, step, unit, activityUnit and source. GGG requires a non-identity Currency pair |
+| GET art | key supplied in a response → cached raster or 204. No URL parameter |
+| POST sync | Query action online, offline, refresh, pause, resume, select (league) or prioritize (type). Send same-origin Origin and X-Market-Control header set to 1. Returns status |
+
+Invalid parameters return 400, disallowed origins 403, unknown endpoints 404, unsupported methods 405 and storage failures 503. Sync errors remain in feed status so cached reads still work.
+
+## Verification
+
+Run from the app directory after building the renderer. These commands do not need npm wrappers.
+
+```powershell
+node --experimental-strip-types --test crafting-ui/market/*.test.mjs renderer/src/features/poe2/market/*.test.ts
+node scripts/test-market-runtimes.mjs
+node scripts/test-market.mjs
+node scripts/test-poe2-independence.mjs
+node scripts/test-poe2-workshop.mjs --check
+```
+
+The first three have pnpm aliases `market:test`, `market:runtimes` and `market:qa`. Browser checks use installed Edge and Playwright, optionally resolved via PLAYWRIGHT_MODULE. Fixtures are synthetic. Screenshots and databases go to temporary directories. For an explicit network check, configure the contact or relay and run `node scripts/market-live.mjs` (`pnpm market:live`). This uses isolated storage and the paced scheduler for a single pass, reporting each category, response keys, dates and unverified feeds. Do not repeat it to bypass provider cache periods.
+
+
+## Verification record · December 22, 2026
+
+Node 24.24.0 and Edge were used on Windows. The baseline and final app suite each passed 907 tests. Both package typechecks passed. The renderer used its installed TypeScript and Vite executables because pnpm stopped at an ignored esbuild install script. The new lazy Market chunk measured 37.83 kB JavaScript and 24.96 kB CSS before compression, 11.51 kB and 5.29 kB gzipped. Existing large bundle and module directive warnings remain.
+
+| Gate | Result |
+| --- | --- |
+| Real providers | Blocked. The opt-in command exited before external requests because neither a real contact nor a relay was configured. All 24 live categories, live league discovery, the GGG hour interpretation and production rate direction remain unverified. |
+| Category coverage | Passed with synthetic payloads for 15 exchange and 9 stash categories. Built Edge opened each category and detail, checked price/activity units, changed range and returned. An archived empty category was also exercised. |
+| History | Passed with fixtures. The last browser run imported 25 synthetic hours from 2026-12-22 02:00 UTC through 2026-12-23 02:00 UTC. Reopen tests recovered exchange and stash estimates, multi-league trades and the global cursor. No real hours were imported. |
+| Arithmetic | Passed with synthetic data, including 3 × 20 / 5 = 12, inverse direction, missing conversions and volume-weighted 70 / 4 = 17.5. |
+| Reliability | Passed the covered scenarios. The 66 focused tests include retries, 304 handling, rollover, cancellation, invalid payloads, schema refusal, storage failure, offline reopen and relay coalescing. Actual disk exhaustion and upstream rate policies were not induced. |
+| Visual and regression | Inspected overview captures at 1440, 1100, 900, 768 and 390 pixels and checked the narrow converter. Edge exercised reduced motion, keyboard return focus, chart expansion, GGG source, converter, game switching, denied storage and reload. The final fixture pass made 162 loopback Market requests and zero external browser requests. A 5,000-item synthetic SQLite lookup took 75 ms and the smaller cross-category browser search took 46 ms to display results. Timings describe a single local run. |
+| Delivery | Rebuilt tracked renderer. Main and preview servers, Vite proxy, Electron as Node and resource filter checks passed. Independence passed. Workshop's stale evidence was regenerated with its recorder, and all 19 browser checks passed with the original guard. No installer or deployment was produced. |
