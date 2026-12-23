@@ -3,6 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Artwork } from '../Artwork';
+import { affixCapacity } from '../../../../../crafting-engine/poe2/engine.ts';
+import type { ItemData } from '../item-editor/item-bridge';
+import { readSave, writeSave } from '@/adapters/storage';
+import { AffixTargetPlanner } from './AffixTargetPlanner';
+import { MAX_TARGETS, PLAN_KEY, targetKey, toTarget, validateTargets, type Target } from './target-model';
 import type { ItemCatalogData, ItemRecord, ItemStatRange } from '../items-types';
 import { affixAvailability, affixBreakpoints, affixFamilies, highestLevelEntries, visibleAffixFamilies, type AffixFamily, type AffixView, type Availability } from './affix-model';
 
@@ -52,7 +57,7 @@ function LevelControl({ label, level, maximum, points, onChange }: {
   </div>;
 }
 
-export function AffixAtlas({ catalog, selected, onInspect }: { catalog: ItemCatalogData; selected?: ItemRecord; onInspect: (item: ItemRecord) => void }) {
+export function AffixAtlas({ catalog, craftingData, selected, onInspect }: { catalog: ItemCatalogData; craftingData?: ItemData; selected?: ItemRecord; onInspect: (item: ItemRecord) => void }) {
   const [lockedBase, setLockedBase] = useState('');
   const [query, setQuery] = useState('');
   const [type, setType] = useState<'all' | 'prefix' | 'suffix'>('all');
@@ -60,6 +65,12 @@ export function AffixAtlas({ catalog, selected, onInspect }: { catalog: ItemCata
   const [levelA, setLevelA] = useState(65);
   const [levelB, setLevelB] = useState(85);
   const [focusFamily, setFocusFamily] = useState('');
+  const [targets, setTargets] = useState(() => readSave(PLAN_KEY, validateTargets));
+  const [planWarning, setPlanWarning] = useState('');
+  function persistTargets(next: Target[]) {
+    setTargets(next);
+    setPlanWarning(writeSave(PLAN_KEY, next));
+  }
   const bases = useMemo(() => catalog.bases.filter(base => base.modPoolLinks?.length).sort((a, b) => a.name.localeCompare(b.name)), [catalog.bases]);
   const options = useMemo(() => [
     <option key="" value="">Follow selected library item</option>,
@@ -68,6 +79,9 @@ export function AffixAtlas({ catalog, selected, onInspect }: { catalog: ItemCata
   const index = useMemo(() => new Map(catalog.mods.map(mod => [mod.id, mod])), [catalog.mods]);
   const selectedBase = catalog.bases.find(base => base.id === selected?.baseId || base.id === selected?.id);
   const base = (lockedBase ? bases.find(candidate => candidate.id === lockedBase) : selectedBase) ?? bases[0];
+  const engineBase = craftingData?.catalog.bases.find(candidate => candidate.id === base?.id);
+  const cap = engineBase ? affixCapacity(engineBase, 'rare') : undefined;
+  const capacity = cap === undefined ? undefined : { prefix: cap, suffix: cap };
   const families = useMemo(() => affixFamilies(base, index), [base, index]);
   const points = useMemo(() => affixBreakpoints(families), [families]);
   const maximum = Math.max(100, points.at(-1)?.level ?? 100);
@@ -102,6 +116,8 @@ export function AffixAtlas({ catalog, selected, onInspect }: { catalog: ItemCata
         <div><span>Net change</span><strong>{delta > 0 ? '+' : ''}{delta}</strong><small>{changes} changed records{unknown ? ' · ' + unknown + ' unknown' : ''}</small></div>
       </div>
     </div>
+    <AffixTargetPlanner base={base} targets={targets} mods={index} level={levelB} capacity={capacity}
+      warning={planWarning} onRemove={target => persistTargets(targets.filter(other => targetKey(other) !== targetKey(target)))}/>
     <details className="affix-atlas-breakpoints"><summary>Item level breakpoints · {points.length}</summary>
       <p className="item-scout-help">Choose a breakpoint to set level B. Counts show newly level-eligible source records.</p>
       <div className="affix-atlas-chips">{points.map(({ level, count }) => <button type="button" key={level} aria-pressed={levelB === level} title={count + ' records unlock here'} onClick={() => setLevelB(level)}>
@@ -134,12 +150,20 @@ export function AffixAtlas({ catalog, selected, onInspect }: { catalog: ItemCata
               <thead><tr><th scope="col">Item level</th><th scope="col">Modifier / roll ranges</th><th scope="col">Char. level</th><th scope="col">Available</th></tr></thead>
               <tbody>{active.entries.map(({ link, mod }) => {
                 const availability = affixAvailability(link, levelA, levelB);
+                const target = toTarget({ link, mod });
+                const marked = targets.some(other => targetKey(other) === targetKey(target));
                 return <tr key={link.id + ':' + link.requiredItemLevel} data-availability={availability}>
                   <td><strong>{link.requiredItemLevel ?? '—'}</strong>{mod?.tier && <small>{mod.tier}</small>}</td>
                   <td><strong>{mod?.name || link.id}</strong><p>{mod?.text || 'No translated modifier text'}</p>
                     {mod?.stats.length ? <details><summary>{mod.stats.length} source roll {mod.stats.length === 1 ? 'range' : 'ranges'}</summary><dl>{mod.stats.map((stat, idx) => <div key={stat.id + idx}><dt>{stat.id}</dt><dd>{rangeLabel(stat)}</dd></div>)}</dl></details> : <small>No numerical source range</small>}
                   </td>
-                  <td>{mod?.requiredLevel ?? '—'}</td><td><span className="affix-atlas-status">{statusLabel[availability]}</span></td>
+                  <td>{mod?.requiredLevel ?? '—'}</td><td><span className="affix-atlas-status">{statusLabel[availability]}</span>
+                    <Button className="affix-target-add" size="xs" variant={marked ? 'default' : 'outline'} aria-pressed={marked}
+                      aria-label={(marked ? 'Unmark ' : 'Mark ') + (mod?.name ?? link.id) + ' as affix target'}
+                      disabled={!marked && targets.length >= MAX_TARGETS}
+                      onClick={() => persistTargets(marked ? targets.filter(other => targetKey(other) !== targetKey(target)) : [...targets, target])}>
+                      {marked ? 'Marked' : 'Mark target'}
+                    </Button></td>
                 </tr>;
               })}</tbody>
             </table>
@@ -147,6 +171,6 @@ export function AffixAtlas({ catalog, selected, onInspect }: { catalog: ItemCata
         </> : <p className="item-scout-help">No linked families match these filters. Choose another base, search or availability filter.</p>}
       </div>
     </div>
-    <p className="item-scout-help">Availability uses the catalog's base-specific item level thresholds. Roll ranges are stored source values, which can use internal units. Conditional restrictions, selection groups and roll probabilities are outside this view.</p>
+    <p className="item-scout-help">Availability uses the catalog's base-specific item level thresholds. Roll ranges are stored source values, which can use internal units. The planner checks source groups and ordinary capacity. Conditional restrictions and roll probabilities remain outside this view.</p>
   </section>;
 }

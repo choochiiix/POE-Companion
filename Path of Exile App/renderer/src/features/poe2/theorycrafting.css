@@ -85,12 +85,28 @@
   .poe2-theory-heading { align-items: flex-start; flex-direction: column; gap: 2px; }
 }
 
-@media (max-width: 480px) {
+@container workspace (max-width: 480px) {
   .poe2-theory-card { padding: 8px; }
   .poe2-theory-card-title { flex-wrap: wrap; }
 }
 
-@media (max-width: 640px) {
+@container workspace (max-width: 640px) {
   :root[data-interface='ink'] .poe2-theory-cards { gap: 0; }
   :root[data-interface='ink'] .poe2-theory-card + .poe2-theory-card { border-left: 0; border-top: 1px solid var(--line); }
+}
+.theory-skill-banner { display: grid; gap: 14px; align-items: center; grid-template-columns: auto minmax(0,1fr) auto; padding: 10px 2px 12px; }
+.theory-skill-banner > .poe2-artwork { --art-size: 64px; }
+.theory-skill-banner h2 { font-size: 1.58rem; letter-spacing: -.03em; margin: 0; }
+.theory-skill-banner p, .theory-skill-banner summary { font-size: var(--text-xs); color: var(--text-muted); margin: 4px 0; }
+.theory-skill-banner nav { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--divider); }
+.theory-skill-banner nav button { padding: 9px 12px; border-radius: 0; font-weight: 500; color: var(--text-secondary); }
+.theory-skill-banner nav [aria-pressed=true] { box-shadow: inset 0 -2px var(--accent); color: var(--accent); }
+@container poe2-theory (max-width: 1000px) {
+  .theory-skill-banner { grid-template-columns: auto minmax(0,1fr); }
+  .theory-skill-banner nav { grid-column: 1/-1; }
+  .theory-skill-banner nav button { padding-inline: 7px; }
+}
+@container poe2-theory (max-width: 650px) {
+  .poe2-theory-controls { grid-template-columns: minmax(0,1fr); }
+  .theory-skill-banner nav { display:grid; grid-template-columns: 1fr 1fr; }
 }

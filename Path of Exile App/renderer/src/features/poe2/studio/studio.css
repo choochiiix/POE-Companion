@@ -132,7 +132,7 @@
   .studio-list { max-height: 200px; }
 }
 @container studio (max-width: 540px) {
-  .studio-tabs { width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1px; }
+  .studio-tabs { width: 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1px; }
   .studio-tabs button { justify-content: center; padding: 7px 1px; font-size: .89rem; }
   .studio-tabs button svg, .studio-workflows button > svg:last-child, .studio-links svg { display: none; }
   .studio-classes button { min-height: 65px; aspect-ratio: auto; }
@@ -151,4 +151,8 @@
   .studio-hero { min-height: 214px; }
   .studio-create .ui-button { flex: 1; }
   .studio-vitals dd:first-of-type { font-size: 1.47rem; }
+}
+@container studio (max-width: 750px) {
+  .studio-tabs { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .studio-tabs button { justify-content: center; }
 }

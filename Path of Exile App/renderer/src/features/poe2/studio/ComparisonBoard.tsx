@@ -7,7 +7,9 @@ import { characterPortrait, isRecord, type Poe2CharacterData } from '../characte
 import type { SkillsSnapshot } from '../skills-types';
 import type { Poe2TreeData } from '../tree-types';
 import { Artwork } from '../Artwork';
-import { compareColumns, gearChanges, itemLabel, modifierLines, skillChanges, treeChanges } from './comparison-board-model';
+import { compareColumns, gearChanges, itemLabel, skillChanges, treeChanges } from './comparison-board-model';
+import { describeValue, exactAffixes, exactGemChanges, exactRequirements, type FieldChange } from './comparison-board-detail';
+import { comparisonMarkdown } from './comparison-board-report';
 import './comparison-board.css';
 
 const sections = ['Offence', 'Resources', 'Defences', 'Resistances'];
@@ -18,11 +20,20 @@ function text(value: unknown) {
   return typeof value === 'string' ? value : JSON.stringify(value) ?? 'Unset';
 }
 
+function Fields({ rows }: { rows: readonly FieldChange[] }) {
+  if (!rows.length) return <p className="comparison-board-note">No recorded differences.</p>;
+  return <div className="comparison-board-field-scroll"><table className="comparison-board-fields">
+    <thead><tr><th>Field</th><th>Baseline</th><th>Compared build</th></tr></thead>
+    <tbody>{rows.map(row => <tr key={row.label}><th>{row.label}</th><td>{describeValue(row.before)}</td><td>{describeValue(row.after)}</td></tr>)}</tbody>
+  </table></div>;
+}
+
 export function ComparisonBoard() {
   const lab = useLab();
   const sources = useMemo(() => [...lab.entries, ...lab.checkpointEntries], [lab.entries, lab.checkpointEntries]);
   const [selected, setSelected] = useState(() => [lab.id, ...sources.filter(row => row.id !== lab.id).slice(0, 1).map(row => row.id)]);
   const [onlyChanges, setOnlyChanges] = useState(false);
+  const [inputChangesOnly, setInputChangesOnly] = useState(true);
   const ids = selected.filter(id => sources.some(row => row.id === id));
   const chosen = useMemo(() => {
     const live = selected.flatMap(id => sources.filter(row => row.id === id));
@@ -52,9 +63,20 @@ export function ComparisonBoard() {
           (isRecord(metadata[id]) && metadata[id].enabled === false ? ' (disabled)' : '')).join(', ') || 'No supports'}</p></div>
     </div>;
   }
+  function downloadReport() {
+    const markdown = comparisonMarkdown(chosen, comparison, { ...lab.encounter, patch: data?.patch }, inputChangesOnly, onlyChanges);
+    const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'poe-companion-comparison.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   return <section className="comparison-board" aria-label="Build comparison board">
     <header><div><h2>Comparison board</h2><p>Inspect up to four builds against a chosen baseline.</p></div>
-      <span>{chosen.length}/4 builds</span></header>
+      <span>{chosen.length}/4 builds</span>{chosen.length >= 2 && <Button variant="outline" size="sm" onClick={downloadReport}>Download Markdown report</Button>}</header>
     <div className="comparison-board-add">
       <label>Add variant or checkpoint<SpringSelect value="" disabled={chosen.length >= 4 || sources.length <= chosen.length} onChange={event => {
         if (event.target.value && chosen.length < 4) setSelected([...chosen.map(row => row.id), event.target.value]);
@@ -113,9 +135,11 @@ export function ComparisonBoard() {
         {rows?.length === 0 && <p role="status">No verified metric differences in this selection.</p>}
       </>}
       <div className="comparison-board-inspection">
-        <h3>Inspect direct build changes</h3>
+        <div className="comparison-board-inspection-heading"><h3>Inspect direct build changes</h3>
+          <label><input type="checkbox" checked={inputChangesOnly} onChange={event => setInputChangesOnly(event.target.checked)}/> Input differences only</label>
+        </div>
         <p className="comparison-board-note">The following saved differences are direct input changes. They do not establish a mechanical gain.</p>
-        {chosen.slice(1).map(entry => {
+        {chosen.slice(1).map((entry, comparedIndex) => {
           const before = chosen[0].build, after = entry.build;
           const gear = gearChanges(before, after), skills = skillChanges(before, after), tree = treeChanges(before, after);
           return <details key={entry.id} className="comparison-board-inspector">
@@ -125,15 +149,32 @@ export function ComparisonBoard() {
               {gear.length === 0 ? <p>No active gear changes.</p> : gear.map(change => <details key={change.slot}>
                 <summary>{change.slot} · {itemLabel(change.before)} → {itemLabel(change.after)}</summary>
                 <p className="comparison-board-note">Changed fields: {change.changedFields.join(', ') || 'Item presence'}</p>
-                <div className="comparison-board-diff-pair">{[change.before, change.after].map((value, index) => <div key={index}>
-                  <small>{index ? 'Compared build' : 'Baseline'}</small><strong>{itemLabel(value)}</strong>
-                  {modifierLines(value).map((line, i) => <p key={i}>{line}</p>)}
-                </div>)}</div>
+                <div className="comparison-board-affixes">
+                  {exactAffixes(change.before, change.after, inputChangesOnly).map((row, index) => <details key={index}>
+                    <summary><span className={'comparison-board-affix-' + row.status.toLowerCase()}>{row.status}</span> <small>{row.affix.field}</small> {row.affix.text}</summary>
+                    <p>{describeValue(row.affix.source)}</p>
+                  </details>)}
+                  {exactAffixes(change.before, change.after, inputChangesOnly).length === 0 && <p>No recorded affix differences.</p>}
+                </div>
+                {(() => {
+                  const requirements = exactRequirements(change.before, change.after, comparison?.columns[0]?.evaluation,
+                    comparison?.columns[comparedIndex + 1]?.evaluation, change.slotKey, inputChangesOnly);
+                  return <><h5>Saved requirements</h5><Fields rows={requirements.saved}/>
+                    <h5>Engine-resolved requirements</h5><Fields rows={requirements.modeled}/></>;
+                })()}
               </details>)}
               <h4>Skills</h4>
               {skills.length === 0 ? <p>No skill group changes.</p> : skills.map(change => <details key={change.id}>
                 <summary>{skillName(change.before)} → {skillName(change.after)} <small>{change.id}</small></summary>
                 <div className="comparison-board-diff-pair"><div>{skillLine(change.before)}</div><div>{skillLine(change.after)}</div></div>
+                {(() => {
+                  const details = exactGemChanges(change.before, change.after, inputChangesOnly);
+                  return <><h5>Gem fields</h5><Fields rows={details.fields}/>
+                    <h5>Linked supports</h5>{details.links.length ? details.links.map(link => <details key={link.id} className="comparison-board-gem-link">
+                      <summary><span className={'comparison-board-affix-' + link.status.toLowerCase()}>{link.status}</span> {gems.find(gem => gem.id === link.id)?.name ?? link.id}</summary>
+                      <Fields rows={link.fields}/>
+                    </details>) : <p>No recorded support differences.</p>}</>;
+                })()}
               </details>)}
               <h4>Passive tree</h4>
               {tree.added.length === 0 && tree.removed.length === 0 && tree.changed.length === 0 ? <p>No allocated node or recorded selection changes.</p> :

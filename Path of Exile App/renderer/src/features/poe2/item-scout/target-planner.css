@@ -1,0 +1,41 @@
+.affix-target-planner {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--panel);
+}
+.affix-target-planner header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.affix-target-planner h3 { margin: 0; color: var(--text-primary); font-size: var(--text-sm); }
+.affix-target-planner header p { margin: 4px 0 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.affix-target-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 5px; }
+.affix-target-summary > div { display: grid; gap: 3px; padding: 7px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--control-radius); }
+.affix-target-summary small { color: var(--text-secondary); font-size: var(--text-xs); }
+.affix-target-summary strong { color: var(--text-primary); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.affix-target-result { margin: 0; font-size: var(--text-xs); color: var(--success); font-weight: 600; }
+.affix-target-result[data-blocked=true] { color: var(--rare); }
+.affix-target-rows { display: grid; gap: 4px; max-height: 320px; overflow-y: auto; }
+.affix-target-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.affix-target-row[data-blocked=true] { border-left: 2px solid var(--rare); }
+.affix-target-row > div { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.affix-target-row strong { color: var(--text-primary); font-size: var(--text-sm); }
+.affix-target-row small { color: var(--text-secondary); font-size: var(--text-xs); }
+.affix-target-row p { margin: 0; color: var(--text-primary); font-size: var(--text-xs); }
+.affix-target-row ul { margin: 0; padding-left: 15px; color: var(--rare); font-size: var(--text-xs); }
+.affix-target-checklist { width: 100%; min-width: 0; resize: vertical; padding: 8px; color: var(--text-primary); border: 1px solid var(--line); background: var(--bg); border-radius: var(--control-radius); font-size: var(--text-xs); }
+.affix-atlas-table .affix-target-add { margin-top: 6px; display: block; }

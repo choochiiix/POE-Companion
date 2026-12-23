@@ -9,6 +9,13 @@ import { Explorer } from './Explorer';
 import { Overview } from './Overview';
 import { Converter } from './Converter';
 import { Detail } from './Detail';
+import { Portfolio } from './Portfolio';
+import { useTool } from '../tools';
+import { MappingLog } from './MappingLog';
+import { Compare } from './Compare';
+import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-model';
+import type { ComparePin } from './compare-model';
+import { readSave, writeSave } from '@/adapters/storage';
 import './market.css';
 
 const stamp = (time?: number) => (time ? new Date(time).toLocaleString() : 'No observations');
@@ -84,9 +91,16 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     primary ||
     '';
   const [tab, show] = useState('Overview');
+  const [portfolioItem, setPortfolioItem] = useState<Item>();
+  const compareStorageKey = 'poe-companion:market-compare:v1:' + encodeURIComponent(league);
+  const [comparePins, setComparePins] = useState(() => readSave(compareStorageKey, validatePins));
+  const [compareNotice, setCompareNotice] = useState('');
   const [search, setSearch] = useState('');
   const [direction, filter] = useState('');
   const [selected, select] = useState<Item>();
+  useTool('portfolio', () => { select(undefined); show('Portfolio'); });
+  useTool('marketCompare', () => { select(undefined); show('Compare'); });
+  useTool('mapping', () => { select(undefined); show('Mapping log'); });
   const previous = useRef<{ element: HTMLElement; scroll: number; windowTop: number } | undefined>(
     undefined,
   );
@@ -119,6 +133,18 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
       document.getElementById('workspace-content')?.scrollTo(0, previous.current?.scroll || 0);
       window.scrollTo(0, previous.current?.windowTop || 0);
     });
+  }
+  function storePins(next: ComparePin[]) {
+    setComparePins(next);
+    setCompareNotice(writeSave(compareStorageKey, next));
+  }
+  function pinComparison(item: Item) {
+    if (comparePins.some((pin) => compareKey(pin) === compareKey(item))) return;
+    if (comparePins.length >= COMPARE_LIMIT) {
+      setCompareNotice('Remove a pin before adding another item.');
+      return;
+    }
+    storePins(validatePins([...comparePins, pinFromItem(item)]));
   }
   function explore(value: string) {
     filter(value);
@@ -198,7 +224,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
         </Button>
       </header>
       <div className="market-tabs">
-        {['Overview', 'Explorer', 'Converter'].map((t) => (
+        {['Overview', 'Explorer', 'Converter', 'Portfolio', 'Mapping log', 'Compare'].map((t) => (
           <Button
             key={t}
             variant="ghost"
@@ -276,8 +302,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           {error || s.message}
         </p>
       )}
+      {tab === 'Mapping log' && !selected && <MappingLog league={league} quote={quote} />}
       {!league ? (
-        <section className="market-start">
+        <section className="market-start" hidden={tab === 'Mapping log'}>
           <h2>{s.online ? 'Discovering leagues…' : 'No market history yet'}</h2>
           <p>
             Go online to discover PoE2 leagues and collect hourly estimates. Cached prices and
@@ -303,7 +330,42 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
               <p>Waiting for Currency rates.</p>
             )}
           </div>
-          {selected && <Detail item={latest.data || selected} league={league} onBack={back} />}
+          {tab === 'Compare' && !selected && (
+            <Compare league={league} quote={quote} pins={comparePins} add={pinComparison}
+              remove={(pin) => storePins(comparePins.filter((entry) => compareKey(entry) !== compareKey(pin)))}
+              notice={compareNotice} />
+          )}
+          {tab === 'Portfolio' && (
+            <div hidden={!!selected}>
+              <Portfolio
+                league={league}
+                quote={quote}
+                fromDetail={portfolioItem}
+                onConsumeDetail={() => setPortfolioItem(undefined)}
+                open={open}
+              />
+            </div>
+          )}
+          {selected && (
+            <Detail
+              item={latest.data || selected}
+              league={league}
+              onBack={back}
+              onCompare={(item) => {
+                pinComparison(item);
+                show('Compare');
+                select(undefined);
+                requestAnimationFrame(() => {
+                  document.querySelector<HTMLInputElement>('[aria-label="Find items to compare"]')?.focus();
+                });
+              }}
+              onTrack={(item) => {
+                setPortfolioItem(item);
+                show('Portfolio');
+                select(undefined);
+              }}
+            />
+          )}
         </>
       )}
     </>

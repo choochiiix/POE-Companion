@@ -10,6 +10,8 @@ import {
   collapseBases, colors, compileRules, exportFilename, maxBases, maxRules, maxSets,
   moveRule, parseSets, simulate, type Border, type LootBase, type LootRule, type LootSet,
 } from './model';
+import { DropPlayground } from './DropPlayground';
+import { diagnoseRules } from './playground-model';
 import './loot-filter.css';
 
 const storageKey = 'poe-companion.poe2.loot-filter-sets.v1';
@@ -65,6 +67,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   const [itemClass, setItemClass] = useState('all');
   const [catalogLimit, setCatalogLimit] = useState(80);
   const [sampleLevel, setSampleLevel] = useState(75);
+  const [simulationMode, setSimulationMode] = useState<'catalog' | 'drops'>('catalog');
   const [sampleScope, setSampleScope] = useState<'all' | 'matched' | 'unchanged'>('all');
   const [sampleQuery, setSampleQuery] = useState('');
   const [sampleLimit, setSampleLimit] = useState(60);
@@ -86,8 +89,10 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
 
   const bases = useMemo(() => collapseBases(catalog?.bases ?? []), [catalog]);
   const available = useMemo(() => new Set(bases.map(base => base.name)), [bases]);
+  const diagnostics = useMemo(() => diagnoseRules(rules, available), [rules, available]);
   const classes = useMemo(() => [...new Set(bases.map(base => base.itemClass))].sort(), [bases]);
   const selected = rules.find(rule => rule.id === selectedId) ?? rules[0];
+  const selectedDiagnostic = selected ? diagnostics.get(selected.id) : undefined;
   const selectedBases = useMemo(() => new Set(selected?.bases ?? []), [selected]);
   const catalogMatches = useMemo(() => {
     const words = query.trim().toLocaleLowerCase().split(/\s+/);
@@ -244,6 +249,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
         <div className="loot-rule-list">
           {rules.map((rule, index) => {
             const counts = simulation.counts.get(rule.id);
+            const diagnostic = diagnostics.get(rule.id);
             const activeRule = rule.id === selected?.id;
             return <article className="loot-rule-row" key={rule.id} data-selected={activeRule} data-enabled={rule.enabled} data-dragging={dragId === rule.id}
               onDragOver={event => { if (dragRef.current) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
@@ -256,6 +262,9 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
                 <span className="loot-rule-title"><i style={{ background: colorFor(rule) }} /><strong>{rule.label || 'Untitled group'}</strong></span>
                 <small>{rule.enabled ? rule.bases.length + ' bases · ilvl ≥ ' + rule.minLevel : 'Disabled'}</small>
                 {rule.enabled && <small>{counts?.winners ?? 0} winning · {(counts?.candidates ?? 0) - (counts?.winners ?? 0)} shadowed</small>}
+                {rule.enabled && diagnostic?.fullyShadowed && <small className="loot-proof-tag">Fully shadowed at all levels</small>}
+                {rule.enabled && diagnostic?.sameStyleRedundant && <small className="loot-proof-tag">Redundant highlight</small>}
+                {rule.enabled && !diagnostic?.fullyShadowed && !!diagnostic?.fullyShadowedBases.length && <small className="loot-proof-tag">{diagnostic.fullyShadowedBases.length} bases never win</small>}
               </button>
               <div className="loot-order-actions">
                 <Button size="sm" variant="ghost" aria-label={'Move ' + rule.label + ' up'} disabled={index === 0} onClick={() => step(rule.id, -1)}>↑</Button>
@@ -287,6 +296,15 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
             <Button size="sm" variant="outline" disabled={rules.length >= maxRules} onClick={() => addRule(selected)}>Duplicate</Button>
             <Button size="sm" variant="outline" onClick={() => removeRule(selected.id)}>Remove group</Button>
           </div>
+          {selected.enabled && selectedDiagnostic && (selectedDiagnostic.fullyShadowed || selectedDiagnostic.sameStyleRedundant || selectedDiagnostic.overlappingBases.length > 0) &&
+            <details className="loot-proof-detail" open>
+              <summary>Rule diagnostics across item levels 1–100</summary>
+              {selectedDiagnostic.fullyShadowed ? <p>Every known base in this group always matches an earlier enabled rule first.</p>
+                : selectedDiagnostic.sameStyleRedundant ? <p>Whenever this group wins, the next eligible group applies the same border. Disabling this group would preserve visibility and border styling for its known base names.</p>
+                  : <p>{selectedDiagnostic.overlappingBases.length} base names match an earlier group at one or more item levels.</p>}
+              {selectedDiagnostic.fullyShadowedBases.length > 0 && <p>Never wins for {selectedDiagnostic.fullyShadowedBases.join(', ')}.</p>}
+              {selectedDiagnostic.missingBases.length > 0 && <p>Missing catalog names: {selectedDiagnostic.missingBases.join(', ')}.</p>}
+            </details>}
           <div className="loot-group-head"><h3>Selected bases <small>{selected.bases.length}</small></h3><Button variant="ghost" size="sm" onClick={() => editRule(selected.id, { bases: [] })} disabled={!selected.bases.length}>Clear</Button></div>
           <div className="loot-base-chips">
             {selected.bases.map(base => <Button key={base} size="sm" variant="outline" aria-label={'Remove ' + base} onClick={() => editRule(selected.id, { bases: selected.bases.filter(name => name !== base) })}>
@@ -316,6 +334,17 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
 
       <section className="loot-panel loot-simulation" aria-label="First-match simulation">
         <header><div><h2>First-match simulator</h2><small>{catalog?.patch || 'Local catalog'} · hypothetical item level</small></div></header>
+        <div className="loot-simulation-tabs" role="group" aria-label="Simulator mode">
+          <Button size="sm" variant={simulationMode === 'catalog' ? 'secondary' : 'ghost'} aria-pressed={simulationMode === 'catalog'} onClick={() => setSimulationMode('catalog')}>Catalog overview</Button>
+          <Button size="sm" variant={simulationMode === 'drops' ? 'secondary' : 'ghost'} aria-pressed={simulationMode === 'drops'} onClick={() => setSimulationMode('drops')}>Drop playground</Button>
+        </div>
+        <div hidden={simulationMode !== 'drops'}>
+          <DropPlayground bases={bases} rules={rules} onEdit={id => {
+            setSelectedId(id);
+            requestAnimationFrame(() => document.querySelector('.loot-edit-panel')?.scrollIntoView({ block: 'nearest' }));
+          }} />
+        </div>
+        <div hidden={simulationMode !== 'catalog'}>
         <div className="loot-sample-level">
           <label>Sample item level<Input type="number" min={1} max={100} value={sampleLevel} onChange={event => setSampleLevel(clampLevel(Number(event.target.value)))} /></label>
           <input type="range" aria-label="Sample item level slider" min={1} max={100} value={sampleLevel} onChange={event => setSampleLevel(Number(event.target.value))} />
@@ -347,6 +376,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
           {!preview.length && <p className="loot-empty">No names match this preview.</p>}
         </div>
         {preview.length > sampleLimit && <Button size="sm" variant="outline" onClick={() => setSampleLimit(n => n + 60)}>Show more of {preview.length}</Button>}
+        </div>
       </section>
     </div>
 

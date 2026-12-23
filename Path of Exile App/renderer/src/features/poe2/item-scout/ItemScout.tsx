@@ -1,15 +1,19 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Artwork } from '../Artwork';
 import { AffixAtlas } from './AffixAtlas';
+import { focusSection } from '../tools';
+import type { ItemData } from '../item-editor/item-bridge';
 import { selectedVariant, labelForSlot } from '../items-model';
 import type { ItemCatalogData, ItemRecord, ItemFilters, ItemModLine } from '../items-types';
 import { candidateKey, candidateLines, initialScoutFilters, requirements, type Candidate, type ScoutFilters, type ScoutSave } from './model';
 
 type Props = {
   catalog: ItemCatalogData;
+  craftingData?: ItemData;
+  reveal?: number;
   selected?: ItemRecord;
   library: ItemFilters;
   filters: ScoutFilters;
@@ -25,10 +29,16 @@ function lines(value: ItemModLine[]): ReactNode {
   return value.length ? <ul>{value.map((line, index) => <li key={line.id + index}>{line.text || line.id}</li>)}</ul> : <span className="item-scout-muted">None listed</span>;
 }
 
-export function ItemScout({ catalog, selected, library, filters, onLibrary, onFilters, saved, onSave, onInspect, onCraft }: Props) {
+export function ItemScout({ catalog, craftingData, reveal, selected, library, filters, onLibrary, onFilters, saved, onSave, onInspect, onCraft }: Props) {
   const [open, setOpen] = useState(false);
   const [comparison, setComparison] = useState(false);
   const [atlas, setAtlas] = useState(false);
+  useEffect(() => {
+    if (!reveal) return;
+    setOpen(true);
+    setAtlas(true);
+    focusSection('.item-scout-filters');
+  }, [reveal]);
   const [differenceOnly, setDifferenceOnly] = useState(false);
   const [name, setName] = useState('');
   const [preset, setPreset] = useState('');
@@ -86,7 +96,7 @@ export function ItemScout({ catalog, selected, library, filters, onLibrary, onFi
         <Button variant="ghost" disabled={!preset || !selectedPreset} onClick={() => { onSave({ ...saved, searches: saved.searches.filter((_, index) => index !== Number(preset)) }); setPreset(''); }}>Delete</Button>
       </div>
     </div>}
-    {atlas && <AffixAtlas catalog={catalog} selected={selected} onInspect={item => onInspect(item, { id: item.id, variantId: item.variantId ?? '' })}/>}
+    {atlas && <AffixAtlas catalog={catalog} craftingData={craftingData} selected={selected} onInspect={item => onInspect(item, { id: item.id, variantId: item.variantId ?? '' })}/>}
     {comparison && <div className="item-scout-compare">
       {saved.candidates.length > candidates.length && <p role="status">{saved.candidates.length - candidates.length} saved targets are missing from this catalog. <Button size="sm" variant="outline" onClick={() => onSave({ ...saved, candidates: candidates.map(entry => entry.candidate) })}>Remove unavailable targets</Button></p>}
       {candidates.length ? <>

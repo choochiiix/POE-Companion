@@ -97,7 +97,7 @@ export function gearChanges(before: Build, after: Build) {
     const before = a[slot.key], after = b[slot.key];
     const first = isRecord(before) ? before : {}, second = isRecord(after) ? after : {};
     return {
-      slot: slot.label, before, after,
+      slot: slot.label, slotKey: slot.key, before, after,
       changedFields: [...new Set([...Object.keys(first), ...Object.keys(second)])]
         .filter(key => different(first[key], second[key])),
     };

@@ -41,6 +41,7 @@ import { Doctor } from './intelligence/Doctor';
 import { Comparison } from './Comparison';
 import { ProgressionRoadmap } from './intelligence/ProgressionRoadmap';
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
+import { GearBoard } from './gear-board/GearBoard';
 import { CampaignPlanner } from './campaign/CampaignPlanner';
 import { focusSection, useTool } from './tools';
 
@@ -93,6 +94,7 @@ function requirementLevel(item: Poe2ItemRecord): number {
 
 export default function Character({ build, patch, active }: Props) {
   const lab = useLab();
+  const [gearView, setGearView] = useState<'Outfit' | 'Cards'>('Outfit');
   const [labOpen, setLabOpen] = useState(false);
   const [variantName, setVariantName] = useState('');
   const [checkpointName, setCheckpointName] = useState('');
@@ -378,7 +380,13 @@ export default function Character({ build, patch, active }: Props) {
         </Panel>
       </div>
 
-      <Panel title="Equipment">
+      <Panel className="character-gear">
+        <header className="panel-heading gear-heading"><h2>Equipment</h2>
+          <div role="group" aria-label="Equipment display">
+            {(['Outfit','Cards'] as const).map(mode => <Button key={mode} size="sm" variant="ghost"
+              aria-pressed={mode === gearView} onClick={() => setGearView(mode)}>{mode}</Button>)}
+          </div>
+        </header>
         {loadState.items && loadState.items !== 'loading' && (
           <div className="poe2-character-inline-error" role="status">
             <span>The item list did not load. Existing equipment is still shown. {loadState.items}</span>
@@ -387,7 +395,9 @@ export default function Character({ build, patch, active }: Props) {
             </Button>
           </div>
         )}
-        <div className="poe2-equipment-grid" data-filled={EQUIPMENT_SLOTS.some(slot => getEquippedItem(build, slot.key, identity.weaponSet))}>
+        {gearView === 'Outfit' ? <GearBoard build={build} onPick={slot => {
+          setSelectedSlot(slot); setItemQuery('');
+        }}/> : <div className="poe2-equipment-grid" data-filled={EQUIPMENT_SLOTS.some(slot => getEquippedItem(build, slot.key, identity.weaponSet))}>
           {EQUIPMENT_SLOTS.map(slot => {
             const item = getEquippedItem(build, slot.key, identity.weaponSet);
             const choose = () => { setSelectedSlot(slot.key); setItemQuery(''); };
@@ -435,7 +445,7 @@ export default function Character({ build, patch, active }: Props) {
               </article>
             );
           })}
-        </div>
+        </div>}
       </Panel>
 
       <CampaignPlanner/>

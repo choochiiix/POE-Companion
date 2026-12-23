@@ -1,91 +1,352 @@
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Archive, ArrowRight, BookMarked, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
+  ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
+  LayoutDashboard, ListFilter, Star, CircleDot,
+} from '@/components/ui/icons';
 import { EquipmentCard } from '../EquipmentCard';
-import {useEffect,useMemo,useState,useRef} from 'react'
-import {Button} from '@/components/ui/button'
-import {Input} from '@/components/ui/input'
-import {entry,basesFor,catalog,type Hit} from './index'
-import {filterSnippet,marks,search,type Mark} from './search'
-import {useLab} from '../intelligence/lab'
-import {downloadText} from '../ForeignTransfer'
-import './palette.css'
-const key='poe-companion.poe2.bookmarks.v1'
-let memory:Mark[]|undefined
-function load(){
- try{return localStorage.getItem(key)}catch{return null}
+import { Artwork } from '../Artwork';
+import { entry, basesFor, catalogSlice, categories, categoryForKind, type Hit, type CatalogCategory } from './index';
+import { filterSnippet, marks, search, type Mark } from './search';
+import { useLab } from '../intelligence/lab';
+import { downloadText } from '../ForeignTransfer';
+import { openItem, destinations, openTool, type Tool } from '../tools';
+import './palette.css';
+
+const key = 'poe-companion.poe2.bookmarks.v1';
+let memory: Mark[] | undefined;
+type CommandHit = Hit & { tool?: Tool };
+type Filter = 'All' | 'Tools' | 'Builds' | 'Bookmarks' | CatalogCategory;
+const filters: Filter[] = ['All', 'Tools', 'Builds', ...categories, 'Bookmarks'];
+
+function load() {
+  try { return localStorage.getItem(key); }
+  catch { return null; }
 }
-function reveal(hit:Hit){
- const selector=hit.kind==='Gem'?'.poe2-skill-result':hit.kind==='Passive'?'canvas':hit.kind==='Currency'?'.ui-panel':'.poe2-item-card'
- location.hash=hit.route!
- let attempts=0
- function check(){
- if(location.hash!=='#'+hit.route)return
- if(document.querySelector('.poe2-page[data-page="'+hit.route+'"]:not([hidden]) '+selector)){
- window.dispatchEvent(new CustomEvent('poe2:reveal',{detail:hit}))
- }else if(++attempts<100)setTimeout(check,50)
- }
- setTimeout(check,60)
+
+function toolGroup(route: string) {
+  if (route === 'studio' || route === 'character') return 'Character and builds';
+  if (route === 'tree' || route === 'skills' || route === 'theorycrafting') return 'Skills and progression';
+  if (route === 'crafting' || route === 'items' || route === 'filters') return 'Crafting and items';
+  if (route === 'market') return 'Economy';
+  return 'Reference and settings';
 }
-export default function Palette({close}:{close:()=>void}){
- const lab=useLab(),source=useRef(load())
- const [rows,set]=useState<Hit[]>([]),[failure,fail]=useState(''),[retry,again]=useState(0)
- const [query,edit]=useState(''),[index,select]=useState(0),[only,toggle]=useState(false)
- const [saved,update]=useState<Mark[]>([]),[warning,warn]=useState(''),[bases,list]=useState<Hit[]>([])
- useEffect(()=>{
- try{update(memory??marks(source.current))}catch(e){warn(String(e))}
- let live=true
- catalog().then(data=>{if(live)set(data)}).catch(e=>{if(live)fail(String(e))})
- return ()=>{live=false}
- },[retry])
- const all=useMemo(()=>[...lab.entries.map(e=>entry('Build',e)),...rows],[lab.entries,rows])
- const hits=useMemo(()=>{
- const keys=new Set(saved.map(s=>s.key))
- const pool=only?all.filter(h=>keys.has(h.key)):all
- return query.trim()?search(pool,query):pool.slice(0,40)
- },[all,query,saved,only])
- const current=hits[index]??hits[0],mark=saved.find(m=>m.key===current?.key)
- useEffect(()=>{
- let live=true;list([])
- if(current?.kind==='Modifier')basesFor(current.id).then(bs=>{if(live)list(bs.map(b=>entry('Base',b,'items')))})
- return ()=>{live=false}
- },[current])
- function write(next:Mark[]){
- try{
- const raw=JSON.stringify(next);marks(raw);marks(source.current)
- if(load()!==source.current)throw Error('Bookmarks changed elsewhere. Reopen search.')
- try{localStorage.setItem(key,raw);source.current=raw;memory=undefined;warn('')}
- catch{memory=next;warn('Bookmarks are session only.')}
- update(next)
- }catch(e){warn(String(e))}
- }
- function adjust(change:Partial<Mark>){write(saved.map(m=>m===mark?{...m,...change}:m))}
- function open(h:Hit){
- if(h.kind==='Build'){lab.select(h.id);location.hash='character';close()}
- else if(h.route){close();reveal(h)}
- }
- const filter=useMemo(()=>{
- try{return filterSnippet(saved.flatMap(m=>{
- const h=rows.find(r=>r.key===m.key)
- return h?.kind==='Base'?[{...m,name:h.name}]:[]
- }))}catch{return null}
- },[saved,rows])
- return <section className="experiment discovery-palette">
- <Input autoFocus type="search" maxLength={140} aria-label="Search offline catalog" placeholder="Fireball, cold resistance, Orb…" value={query} onChange={e=>{edit(e.target.value);select(0)}} onKeyDown={e=>{
- if(!hits.length)return
- if(e.key==='Enter')open(current)
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=(index+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;select(i);document.getElementById('hit-'+i)?.scrollIntoView({block:'nearest'})}
- }}/>
- <div className="experiment-actions"><Button variant="outline" aria-pressed={only} onClick={()=>{select(0);toggle(!only)}}>Bookmarks · {saved.length}</Button>
- {saved.length>0&&<Button variant="outline" onClick={()=>downloadText('Bookmarks.json',JSON.stringify(saved,null,2))}>Export list</Button>}</div>
- {warning&&<p role="alert">{warning}</p>}
- {failure?<Button onClick={()=>{fail('');again(retry+1)}}>Retry local search</Button>:!rows.length?<p>Indexing pinned data…</p>:!hits.length?<p>No matches.</p>:<>
- <div className="experiment-scroll discovery-results">{hits.map((h,i)=><button key={h.key} className="discovery-hit" data-item-rarity={h.equipment?.rarity} id={'hit-'+i} aria-pressed={current===h} onClick={()=>select(i)} onDoubleClick={()=>open(h)}>{h.name} · {h.kind}</button>)}</div>
- <div aria-live="polite">{current.equipment ? <EquipmentCard item={{...current.equipment}} source="Offline search"/> : <><strong>{current.name}</strong><p>{current.info}</p><small>{current.id}</small></>}</div>
- {current.kind==='Modifier'&&<details><summary>{bases.length} linked bases · exact pool ID, check level and conditions</summary><div className="experiment-scroll">{bases.map(b=><button className="discovery-hit" data-item-rarity="Normal" key={b.key} onClick={()=>open(b)}>{b.name}</button>)}</div></details>}
- <div className="experiment-actions">{(current.route||current.kind==='Build')&&<Button onClick={()=>open(current)}>{current.kind==='Build'?'Select build':'Open '+current.kind}</Button>}
- <Button variant="outline" onClick={()=>write(mark?saved.filter(m=>m!==mark):[...saved,{key:current.key,note:'',priority:2,level:1}])}>{mark?'Remove bookmark':'Bookmark'}</Button></div>
- {mark&&<><label>Notes and target rolls<Input maxLength={500} value={mark.note} onChange={e=>adjust({note:e.target.value})}/></label>
- {current.kind==='Base'&&<div className="experiment-actions"><label>Minimum item level<Input type="number" min="1" max="100" key={mark.key} defaultValue={mark.level} onBlur={e=>adjust({level:Number(e.target.value)})}/></label>
- <label>Priority (1–3)<Input type="number" min="1" max="3" value={mark.priority} onChange={e=>adjust({priority:Number(e.target.value)})}/></label></div>}</>}
- </>}
- {filter===null?<p>Unsupported base name. Filter unavailable.</p>:filter&&<details><summary>Loot filter · watched bases</summary><p>Insert above broader rules in a copy of your filter. First matching rule wins. Show rules only. No hidden affixes are inferred.</p><pre>{filter}</pre><Button onClick={()=>downloadText('Watched-bases.filter',filter)}>Save snippet</Button></details>}
- </section>
+
+function toolIcon(route?: string) {
+  switch (route) {
+    case 'studio': return LayoutDashboard;
+    case 'character': return CharacterIcon;
+    case 'tree': return SkillTreeIcon;
+    case 'skills': return SkillsIcon;
+    case 'theorycrafting': return TheorycraftingIcon;
+    case 'crafting': return CraftingIcon;
+    case 'items': return ItemLibraryIcon;
+    case 'filters': return ListFilter;
+    case 'market': return MarketIcon;
+    case 'compendium': return CompendiumIcon;
+    case 'settings': return SettingsIcon;
+    default: return Compass;
+  }
+}
+
+function resultIcon(hit: CommandHit) {
+  if (hit.tool || hit.kind === 'Workspace') return toolIcon(hit.route);
+  if (hit.kind === 'Build') return Archive;
+  if (hit.kind === 'Passive') return SkillTreeIcon;
+  if (hit.kind === 'Modifier') return CircleDot;
+  if (hit.kind === 'Mechanic' || hit.kind === 'Glossary') return CompendiumIcon;
+  return Compass;
+}
+
+function HitArtwork({ hit }: { hit: CommandHit }) {
+  if (hit.equipment || hit.icon || hit.kind === 'Gem') {
+    return <Artwork name={hit.equipment?.name || hit.name} src={hit.equipment?.icon ?? hit.icon}
+      kind={hit.gemKind ?? 'item'} />;
+  }
+  const Icon = resultIcon(hit);
+  return <span className="discovery-result-icon"><Icon size={17} aria-hidden /></span>;
+}
+
+function reveal(hit: Hit) {
+  if (hit.kind === 'Base' || hit.kind === 'Unique') return openItem(hit.kind, hit.id);
+  const selector = hit.kind === 'Gem' ? '.poe2-skill-result' : hit.kind === 'Passive' ? 'canvas' :
+    hit.kind === 'Currency' ? '.ui-panel' : '.poe2-item-card';
+  location.hash = hit.route!;
+  if (hit.kind === 'Workspace') return;
+  let attempts = 0;
+  function check() {
+    if (location.hash !== '#' + hit.route) return;
+    if (document.querySelector('.poe2-page[data-page="' + hit.route + '"]:not([hidden]) ' + selector)) {
+      window.dispatchEvent(new CustomEvent('poe2:reveal', { detail: hit }));
+    } else if (++attempts < 100) setTimeout(check, 50);
+  }
+  setTimeout(check, 60);
+}
+
+function groupHits(rows: CommandHit[], group: (hit: CommandHit) => string) {
+  const groups = new Map<string, CommandHit[]>();
+  for (const row of rows) {
+    const name = group(row);
+    const existing = groups.get(name) ?? [];
+    existing.push(row);
+    groups.set(name, existing);
+  }
+  return [...groups].map(([name, hits]) => ({ name, hits }));
+}
+
+export default function Palette({ close }: { close: () => void }) {
+  const lab = useLab();
+  const [initialRaw] = useState(load);
+  const source = useRef(initialRaw);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [query, edit] = useState('');
+  const deferredQuery = useDeferredValue(query);
+  const [filter, setFilter] = useState<Filter>('All');
+  const [selectedKey, setSelectedKey] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [loaded, setLoaded] = useState<Partial<Record<CatalogCategory, Hit[]>>>({});
+  const [failures, setFailures] = useState<Partial<Record<CatalogCategory, string>>>({});
+  const [saved, update] = useState<Mark[]>([]);
+  const [warning, warn] = useState('');
+  const [linkedBases, setLinkedBases] = useState<Hit[]>([]);
+  const [linkedFailure, setLinkedFailure] = useState('');
+
+  useEffect(() => {
+    try { update(memory ?? marks(source.current)); }
+    catch (error) { warn(String(error)); }
+    searchInput.current?.focus();
+  }, []);
+
+  const demand = useMemo(() => {
+    if (filter === 'Bookmarks') return [...new Set(saved.flatMap(mark => {
+      const category = categoryForKind(mark.key.split(':')[0]);
+      return category ? [category] : [];
+    }))];
+    if (categories.includes(filter as CatalogCategory)) return [filter as CatalogCategory];
+    return filter === 'All' && query.trim() ? [...categories] : [];
+  }, [filter, query, saved]);
+  const demandKey = demand.join('|');
+
+  useEffect(() => {
+    if (!demandKey) return;
+    let live = true;
+    const wanted = demandKey.split('|') as CatalogCategory[];
+    setFailures(old => Object.fromEntries(Object.entries(old).filter(([category]) => !wanted.includes(category as CatalogCategory))));
+    for (const category of wanted) {
+      catalogSlice(category).then(rows => {
+        if (live) setLoaded(old => old[category] === rows ? old : { ...old, [category]: rows });
+      }).catch(error => {
+        if (live) setFailures(old => ({ ...old, [category]: error instanceof Error ? error.message : String(error) }));
+      });
+    }
+    return () => { live = false; };
+  }, [demandKey, retry]);
+
+  const tools = useMemo<CommandHit[]>(() => Object.entries(destinations).map(([id, destination]) => ({
+    ...entry('Tool', { id, name: destination[1] }, destination[0], destination[2] + ' · ' + toolGroup(destination[0])),
+    tool: id as Tool,
+  })), []);
+  const builds = useMemo(() => lab.entries.map(build => entry('Build', build, undefined,
+    build.id === lab.id ? 'Active build · character workspace' : 'Saved build · select as active')), [lab.entries, lab.id]);
+  const legacyMarket = useMemo(() => entry('Workspace', { id: 'market', name: 'Market' }, 'market', 'PoE2 market overview and item history'), []);
+  const rows = useMemo(() => categories.flatMap(category => loaded[category] ?? []), [loaded]);
+  const savedKeys = useMemo(() => new Set(saved.map(mark => mark.key)), [saved]);
+
+  const groups = useMemo(() => {
+    if (filter === 'Bookmarks') {
+      const pool = [...tools, ...builds, legacyMarket, ...rows].filter(hit => savedKeys.has(hit.key));
+      const result = deferredQuery.trim() ? search(pool, deferredQuery, 50, 200) : pool;
+      return groupHits(result, hit => hit.kind);
+    }
+    const result: Array<{ name: string; hits: CommandHit[] }> = [];
+    if (filter === 'All' || filter === 'Tools') {
+      const matchingTools = query.trim() ? search(tools, query, 100, 100) : tools;
+      result.push(...groupHits(matchingTools, hit => toolGroup(hit.route ?? '')));
+    }
+    if (filter === 'All' || filter === 'Builds') {
+      const matchingBuilds = query.trim() ? search(builds, query, 30, 30) : builds;
+      if (matchingBuilds.length) result.push({ name: 'Your builds', hits: matchingBuilds });
+    }
+    if (filter !== 'Tools' && filter !== 'Builds' && (filter !== 'All' || deferredQuery.trim())) {
+      const pool = filter === 'All' ? rows : loaded[filter as CatalogCategory] ?? [];
+      const matches = filter === 'All' ? search(pool, deferredQuery) : search(pool, deferredQuery, 32, 100);
+      result.push(...groupHits(matches, hit => hit.kind === 'Base' ? 'Item bases' : hit.kind === 'Unique' ? 'Unique items' : hit.kind + ' records'));
+    }
+    return result;
+  }, [filter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, legacyMarket]);
+  const hits = useMemo(() => groups.flatMap(group => group.hits), [groups]);
+  const current = hits.find(hit => hit.key === selectedKey) ?? hits[0];
+  const mark = saved.find(value => value.key === current?.key);
+  const loading = demand.some(category => !loaded[category] && !failures[category]);
+  const visibleFailures = demand.filter(category => failures[category]);
+  const currentIndex = current ? hits.indexOf(current) : -1;
+  const currentOption = currentIndex >= 0 ? 'discovery-hit-' + currentIndex : undefined;
+
+  useEffect(() => {
+    setLinkedBases([]);
+    setLinkedFailure('');
+    if (current?.kind !== 'Modifier') return;
+    let live = true;
+    basesFor(current.id).then(bases => {
+      if (live) setLinkedBases(bases.map(base => ({ ...entry('Base', base, 'items'), equipment: base })));
+    }).catch(error => { if (live) setLinkedFailure(String(error)); });
+    return () => { live = false; };
+  }, [current?.key]);
+
+  function write(next: Mark[]) {
+    try {
+      const raw = JSON.stringify(next);
+      marks(raw);
+      marks(source.current);
+      if (load() !== source.current) throw Error('Bookmarks changed elsewhere. Reopen search.');
+      try {
+        localStorage.setItem(key, raw);
+        source.current = raw;
+        memory = undefined;
+        warn('');
+      } catch {
+        memory = next;
+        warn('Bookmarks are session only.');
+      }
+      update(next);
+    } catch (error) { warn(String(error)); }
+  }
+
+  function adjust(change: Partial<Mark>) {
+    if (mark) write(saved.map(value => value.key === mark.key ? { ...value, ...change } : value));
+  }
+
+  function toggleBookmark(hit: CommandHit) {
+    const previous = saved.find(value => value.key === hit.key);
+    write(previous ? saved.filter(value => value.key !== hit.key) : [...saved, { key: hit.key, note: '', priority: 2, level: 1 }]);
+  }
+
+  function actionLabel(hit: CommandHit) {
+    if (hit.tool) return 'Open ' + hit.name;
+    if (hit.kind === 'Build') return 'Select build';
+    if (hit.route) return 'Open ' + hit.kind;
+    if (hit.kind === 'Glossary' || hit.kind === 'Mechanic') return 'Browse Compendium';
+    if (hit.kind === 'Augment') return 'Open Crafting Workshop';
+    return undefined;
+  }
+
+  function open(hit: CommandHit) {
+    if (hit.tool) { close(); openTool(hit.tool); }
+    else if (hit.kind === 'Build') { lab.select(hit.id); location.hash = 'character'; close(); }
+    else if (hit.route) { close(); reveal(hit); }
+    else if (hit.kind === 'Glossary' || hit.kind === 'Mechanic') { close(); openTool('compendium'); }
+    else if (hit.kind === 'Augment') { close(); openTool('craft'); }
+  }
+
+  function navigateKeys(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter' && current) {
+      event.preventDefault();
+      open(current);
+    }
+    if (hits.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const index = (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+      setSelectedKey(hits[index].key);
+      document.getElementById('discovery-hit-' + index)?.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  const watchedFilter = useMemo(() => {
+    if (!loaded.Items) return '';
+    try {
+      return filterSnippet(saved.flatMap(mark => {
+        const hit = loaded.Items?.find(row => row.key === mark.key);
+        return hit?.kind === 'Base' ? [{ ...mark, name: hit.name }] : [];
+      }));
+    } catch { return null; }
+  }, [saved, loaded.Items]);
+
+  return <section className="discovery-palette">
+    <div className="discovery-search-field">
+      <SearchIcon size={21} aria-hidden />
+      <Input ref={searchInput} autoFocus role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="discovery-command-results"
+        aria-activedescendant={currentOption} type="search" maxLength={140} aria-label="Search offline catalog"
+        placeholder="Jump to a tool, build, item or mechanic…" value={query}
+        onChange={event => { edit(event.target.value); setSelectedKey(''); }} onKeyDown={navigateKeys} />
+      <kbd>Esc</kbd>
+    </div>
+
+    <div className="discovery-filters" role="group" aria-label="Search categories">
+      {filters.map(value => <Button key={value} size="sm" variant={value === filter ? 'secondary' : 'ghost'}
+        aria-pressed={value === filter} onClick={() => { setFilter(value); setSelectedKey(''); searchInput.current?.focus(); }}>
+        {value === 'Bookmarks' ? <><BookMarked size={14} aria-hidden /> Bookmarks · {saved.length}</> : value}
+      </Button>)}
+    </div>
+    {warning && <p role="alert" className="discovery-notice">{warning}</p>}
+    {visibleFailures.length > 0 && <p role="status" className="discovery-notice">Unavailable: {visibleFailures.join(', ')} <Button variant="outline" size="sm" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
+
+    <div className="discovery-main">
+      <section className="discovery-results-pane">
+        <header><span>{filter === 'All' && !query.trim() ? 'Jump to workspace' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + ' results'}</small></header>
+        <div role="listbox" id="discovery-command-results" aria-label="Command results" className="discovery-results">
+          {groups.map(group => <div role="group" aria-label={group.name} key={group.name} className="discovery-result-group">
+            <h3>{group.name}</h3>
+            {group.hits.map(hit => {
+              const index = hits.indexOf(hit);
+              return <button type="button" role="option" key={hit.key} id={'discovery-hit-' + index} className="discovery-hit"
+                data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
+                tabIndex={-1} onMouseDown={event => event.preventDefault()} onClick={() => { setSelectedKey(hit.key); searchInput.current?.focus(); }}
+                onDoubleClick={() => open(hit)}>
+                <HitArtwork hit={hit} />
+                <span className="discovery-hit-copy"><strong>{hit.name}{!hit.tool && <small> · {hit.kind}</small>}</strong><span>{hit.tool ? destinations[hit.tool][2] : hit.info}</span></span>
+                {savedKeys.has(hit.key) && <Star size={14} className="discovery-star" aria-label="Bookmarked" />}
+                {actionLabel(hit) && <ArrowRight size={15} className="discovery-hit-arrow" aria-hidden />}
+              </button>;
+            })}
+          </div>)}
+          {!hits.length && <p className="discovery-empty">{loading ? 'Loading the requested local references…' : filter === 'Bookmarks' ? 'No matching bookmarked records.' : 'No matching tools or records.'}</p>}
+        </div>
+      </section>
+
+      <aside className="discovery-preview" aria-label="Selected result">
+        {current ? <>
+          <header className="discovery-preview-heading">
+            <HitArtwork hit={current} />
+            <div><small>{current.tool ? toolGroup(current.route ?? '') : current.kind}</small><h2>{current.name}</h2></div>
+          </header>
+          <div className="discovery-preview-body" aria-live="polite">
+            {current.equipment
+              ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
+              : <p className="discovery-info">{current.info || 'Source record does not contain a description.'}</p>}
+            {!current.tool && <details className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
+            {current.kind === 'Modifier' && <details className="discovery-details">
+              <summary>{linkedBases.length} linked bases · exact pool ID</summary>
+              <p>Check level and conditions against the item source.</p>
+              {linkedFailure && <p role="alert">{linkedFailure}</p>}
+              <div className="discovery-linked-bases">{linkedBases.map(base => <button type="button" key={base.key} onClick={() => open(base)}><HitArtwork hit={base}/><span>{base.name}</span><ArrowRight size={14} aria-hidden /></button>)}</div>
+            </details>}
+          </div>
+          <div className="discovery-preview-actions">
+            {actionLabel(current) && <Button onClick={() => open(current)}>{actionLabel(current)}<ArrowRight size={14} aria-hidden /></Button>}
+            <Button variant="outline" onClick={() => toggleBookmark(current)}>{mark ? 'Remove bookmark' : 'Bookmark'}<Star size={14} aria-hidden /></Button>
+          </div>
+          {mark && <div className="discovery-bookmark-editor">
+            <label>Notes and target rolls<Input maxLength={500} value={mark.note} onChange={event => adjust({ note: event.target.value })}/></label>
+            {current.kind === 'Base' && <div className="discovery-bookmark-fields">
+              <label>Minimum item level<Input type="number" min="1" max="100" key={mark.key + '-level'} defaultValue={mark.level} onBlur={event => adjust({ level: Number(event.target.value) })}/></label>
+              <label>Priority (1–3)<Input type="number" min="1" max="3" key={mark.key + '-priority'} defaultValue={mark.priority} onBlur={event => adjust({ priority: Number(event.target.value) })}/></label>
+            </div>}
+          </div>}
+        </> : <div className="discovery-empty">Choose a tool or source record to inspect it here.</div>}
+      </aside>
+    </div>
+
+    <footer className="discovery-footer">
+      <div className="discovery-shortcuts"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Tab</kbd> Actions</div>
+      {saved.length > 0 && <Button variant="ghost" size="sm" onClick={() => downloadText('Bookmarks.json', JSON.stringify(saved, null, 2))}>Export bookmarks</Button>}
+    </footer>
+    {watchedFilter === null ? <p role="status" className="discovery-notice">Unsupported base name. Filter unavailable.</p> : watchedFilter && <details className="discovery-watched">
+      <summary>Loot filter · watched bases</summary>
+      <p>Insert these exact-name Show rules above broader rules in a copy of your filter. First matching rule wins.</p>
+      <pre>{watchedFilter}</pre>
+      <Button size="sm" onClick={() => downloadText('Watched-bases.filter', watchedFilter)}>Save snippet</Button>
+    </details>}
+  </section>;
 }

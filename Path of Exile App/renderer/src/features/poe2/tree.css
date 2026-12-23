@@ -298,3 +298,17 @@
 .poe2-heatmap-matches .ui-button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 .poe2-heatmap-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text-secondary); font-size: 12px; padding-top: 8px; }
 @media (max-width: 620px) { .poe2-heatmap-controls { grid-template-columns: repeat(2,minmax(0,1fr)); } .poe2-heatmap-controls > button { grid-column: 1 / -1; } }
+
+.poe2-route-order-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.poe2-route-order-preview {
+  display: grid; gap: 8px; padding: 10px; background: var(--raised);
+  border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: var(--control-radius, 4px);
+}
+.poe2-route-order-preview > strong { color: var(--text); font-size: 13px; }
+.poe2-route-order-costs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,110px),1fr)); gap: 6px; }
+.poe2-route-order-costs > span { display: grid; gap: 3px; padding: 7px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--control-radius, 4px); color: var(--text-secondary); font-size: 11px; }
+.poe2-route-order-costs b { color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+.poe2-route-order-costs > span:last-child b { color: var(--accent); font-size: 16px; }
+.poe2-route-order-sequence { margin: 0; padding: 4px 0 4px 23px; max-height: 96px; overflow: auto; color: var(--text-secondary); font-size: 12px; }
+.poe2-route-order-sequence li { padding: 2px; overflow-wrap: anywhere; }
+.poe2-route-order-sequence li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }

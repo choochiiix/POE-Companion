@@ -17,6 +17,11 @@ import type { SkillGem, SkillsSnapshot, PoE2SkillGroup } from './skills-types';
 import { weaponSetsFor } from './weaponSets';
 import './skills.css';
 import { ProposalPreview } from './ProposalPreview';
+import { LinkStudio } from './link-studio/LinkStudio';
+import { GemProgression } from './link-studio/GemProgression';
+import { ShoppingSheet } from './link-studio/ShoppingSheet';
+import type { LinkDraft } from './link-studio/model';
+import { useTool } from './tools';
 
 const skillClasses = [
   ['Elemental', Flame], ['Occult', Skull], ['Primal', Leaf],
@@ -169,6 +174,8 @@ export default function Skills({ build, patch, active }: Props) {
   const [groups, setGroups] = useState<Array<Record<string, unknown>>>([]);
   const [preview, setPreview] = useState({ id: '', level: 1, quality: 0 });
   const [status, setStatus] = useState('');
+  const [linkDrafts, setLinkDrafts] = useState<Record<string, LinkDraft[]>>({});
+  const [linkOpenTarget, setLinkOpenTarget] = useState<string>();
 
   useEffect(() => {
     if (!active || catalog) return;
@@ -200,6 +207,15 @@ export default function Skills({ build, patch, active }: Props) {
   const editingGroups = selectedSkillGroups(groups, Number(build.weaponSet ?? 1));
   const selectedGroup = editingGroups.length === 1 ? editingGroups[0] : undefined;
   const selectedGem = gems.find(gem => gem.id === selectedId) ?? gems.find(gem => gem.id === selectedGroup?.skillId);
+  const directGroups = selectedSkillGroups(Array.isArray(build.poe2Skills) ? build.poe2Skills as Array<Record<string, unknown>> : [], Number(build.weaponSet ?? 1));
+  const directTarget = gems.find(gem => gem.id === (directGroups[0]?.skillId ?? selectedGroup?.skillId) && gem.kind === 'active' && gem.selectable)
+    ?? (selectedGem?.kind === 'active' && selectedGem.selectable ? selectedGem : undefined)
+    ?? gems.find(gem => gem.kind === 'active' && gem.selectable);
+  useTool('links', () => {
+    if (!directTarget) return;
+    setSelectedId(directTarget.id);
+    setLinkOpenTarget(directTarget.id);
+  }, active && !!catalog && !!directTarget);
   const comingSoon = skillClass && kind === 'main' &&
     !gems.some(gem => gem.kind === 'active' && gem.craftingTypes?.includes(skillClass)) &&
     catalog?.gems.some(gem => gem.name === 'Coming Soon' && gem.craftingTypes?.includes(skillClass));
@@ -312,6 +328,7 @@ export default function Skills({ build, patch, active }: Props) {
 
   const editing = selectedGroup && selectedGroup.skillId === selectedGem?.id;
   const weaponSet = Number(build.weaponSet ?? 1);
+  const draftKey = `${selectedGem?.id ?? ''}:${weaponSet}`;
   const socketGroup = editing ? selectedGroup : groups.find(group =>
     group.weaponSet === weaponSet && group.skillId === selectedGem?.id);
   const level = editing ? Number(selectedGroup.level ?? 1) : preview.id === selectedId ? preview.level : 1;
@@ -327,6 +344,7 @@ export default function Skills({ build, patch, active }: Props) {
   return <div className="poe2-skills">
     <header className="poe2-skills-header">
       <h1>Skills</h1>
+      {catalog && <ShoppingSheet saved={build.poe2Skills} gems={gems} skillTypes={catalog.skillTypes}/>}
       {catalog && <span className="poe2-skills-count">{gems.filter(gem => gem.gemType === 'active').length} active · {catalog.gemCounts.spirit} spirit · {gems.filter(gem => gem.gemType === 'support').length} support</span>}
     </header>
     {loadError && <Panel title="Skill data unavailable"><p role="alert">{loadError}</p><Button variant="outline" onClick={() => { setCatalog(undefined); setRetry(value => value + 1); }}>Retry</Button></Panel>}
@@ -370,6 +388,16 @@ export default function Skills({ build, patch, active }: Props) {
           <h2>{selectedGem.kind === 'active' ? 'Main skill' : 'Support gem'}</h2>
           <span>{editing ? 'Editing' : 'Preview'} · Set {weaponSet}</span>
         </header>
+        <div className="skills-experiment-tools">
+        <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
+        {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
+          skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
+          groups={groups} set={weaponSet} level={level} quality={quality} build={build}
+          active={active} onSave={saveGroups} drafts={linkDrafts[draftKey] ?? []}
+          skillTypes={catalog.skillTypes} openRequested={linkOpenTarget === selectedGem.id}
+          onOpenRequestHandled={() => setLinkOpenTarget(undefined)}
+          onDraftsChange={drafts => setLinkDrafts(rows => ({ ...rows, [draftKey]: drafts }))}/>}
+        </div>
         <GemCardView selectedGem={selectedGem} level={level} quality={quality}>
           {socketGroup && <LinkedEffects group={socketGroup} gems={gems} options={supportOptions}/>}
         </GemCardView>

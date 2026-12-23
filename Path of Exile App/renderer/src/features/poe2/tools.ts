@@ -2,6 +2,12 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { Route } from '@/App';
 
 export const destinations = {
+  items: ['items', 'Item library', 'Browse equipment, bases and uniques'],
+  compare: ['studio', 'Compare builds', 'Explore four builds side by side'],
+  projection: ['studio', 'Level projection', 'Scrub through level and gear requirements'],
+  recipes: ['crafting', 'Recipe designer', 'Build a repeatable sequence of crafting steps'],
+  mechanics: ['theorycrafting', 'Mechanic browser', 'Explore ailments, conditions, defence and skill delivery'],
+  marketCompare: ['market', 'Price comparison', 'Compare up to five cached price histories'],
   overview: ['studio', 'Build overview', 'Open your build dashboard and checkpoints'],
   new: ['studio', 'New build', 'Choose a class, starting skill and weapon'],
   remix: ['studio', 'Remix builds', 'Combine equipment, skill links and passives'],
@@ -29,7 +35,8 @@ export const destinations = {
 } as const satisfies Record<string, readonly [Route, string, string]>;
 export type Tool = keyof typeof destinations;
 
-let request: { tool: Tool } | undefined;
+type ItemReveal = { kind: 'Base' | 'Unique'; id: string };
+let request: { tool: Tool; item?: ItemReveal } | undefined;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -41,9 +48,25 @@ function onRoute() {
   if (request && location.hash.slice(1) !== destinations[request.tool][0]) request = undefined;
   notify();
 }
-window.addEventListener('hashchange', onRoute);
+if (typeof window !== 'undefined') window.addEventListener('hashchange', onRoute);
 
 /** Leave the request alive while a lazy page and its local data load. Never reopen on a later visit. */
+export function openItem(kind: ItemReveal['kind'], id: string) {
+  request = { tool: 'items', item: { kind, id } };
+  location.hash = 'items';
+  notify();
+}
+
+export function useItemReveal(run: (kind: ItemReveal['kind'], id: string) => void, ready: boolean) {
+  const current = useSyncExternalStore(subscribe, snapshot);
+  useEffect(() => {
+    if (!ready || !current?.item || request !== current || location.hash !== '#items') return;
+    request = undefined;
+    notify();
+    run(current.item.kind, current.item.id);
+  }, [current, ready, run]);
+}
+
 export function openTool(tool: Tool) {
   request = { tool };
   location.hash = destinations[tool][0];
@@ -53,7 +76,7 @@ export function openTool(tool: Tool) {
 export function useTool(tool: Tool, run: () => void, ready = true) {
   const current = useSyncExternalStore(subscribe, snapshot);
   useEffect(() => {
-    if (!ready || current?.tool !== tool || request !== current ||
+    if (!ready || current?.item || current?.tool !== tool || request !== current ||
         location.hash.slice(1) !== destinations[tool][0]) return;
     request = undefined;
     notify();

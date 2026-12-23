@@ -1,3 +1,4 @@
+import { useTool } from './tools';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
@@ -201,6 +202,7 @@ export default function Crafting({ build, patch, active }: Props) {
   const sessions = useMemo(() => storedSessions.map(row =>
     row.engine === row.session.engine ? row : { ...row, engine: row.session.engine }), [storedSessions, revision]);
   const currentSession = sessions.find(entry => entry.id === activeSessionId);
+  useTool('recipes', () => setDrawer('Recipes'), active && !!currentSession);
   useTool('simulate', () => setDrawer('Simulation lab'), active && !!currentSession);
   useTool('bench', () => setDrawer('Branch bench'), active && !!currentSession);
   const item = currentSession?.session.item;
@@ -867,4 +869,3 @@ export default function Crafting({ build, patch, active }: Props) {
     </Dialog>
   </div>;
 }
-import { useTool } from './tools';

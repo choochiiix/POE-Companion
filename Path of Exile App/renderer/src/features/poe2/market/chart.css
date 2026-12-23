@@ -313,7 +313,7 @@
 .market-spark-empty {
   color: var(--muted-foreground);
 }
-@media (max-width: 540px) {
+@container workspace (max-width: 540px) {
   .market-detail-head {
     align-items: flex-start;
     padding: 0.75rem;

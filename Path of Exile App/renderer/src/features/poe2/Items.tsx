@@ -29,7 +29,7 @@ import {
 } from './items-model';
 import type { ItemFilters, ItemRecord, ItemVariant } from './items-types';
 import { ItemScout } from './item-scout/ItemScout';
-import { focusSection, useTool } from './tools';
+import { focusSection, useItemReveal, useTool } from './tools';
 import { candidateKey, initialScoutFilters, scoutItems, validateScoutSave, type ScoutFilters, type ScoutSave } from './item-scout/model';
 import { readSave, writeSave } from '@/adapters/storage';
 import './items.css';
@@ -50,13 +50,18 @@ function hasThirdWeaponSet(build: Record<string, unknown>): boolean {
 export default function Items({ build, patch, active }: Props) {
   useItemDataDemand(active);
   const { data, catalog, catalogError: loadError, retry: retryItems, mode, show, draft, start, revision, onDirty, updated } = useItems();
+  const [scoutReveal, setScoutReveal] = useState(0);
   useTool('scout', () => {
     show('Library');
-    focusSection('.item-scout');
+    setScoutReveal(value => value + 1);
   }, active && !!catalog);
   useTool('loadout', () => {
     show('Item Vault');
-    focusSection('.loadout-studio');
+    requestAnimationFrame(() => {
+      const closed = document.querySelector<HTMLButtonElement>('.poe2-page:not([hidden]) .loadout-studio button[aria-expanded="false"]');
+      closed?.click();
+      focusSection('.loadout-plan');
+    });
   }, active && !!data);
   const vault = useItemVault();
   const [editing, setEditing] = useState(false);
@@ -154,16 +159,27 @@ export default function Items({ build, patch, active }: Props) {
     setStatus(`${record.name} selected.`);
   }
 
-  useEffect(()=>{
-    function reveal(e:Event){
-      const {kind,id}=(e as CustomEvent).detail
-      if(!active||!catalog||!['Base','Unique'].includes(kind))return
-      const record=(kind==='Base'?catalog.bases:catalog.uniques).find(i=>i.id===id)
-      if(record){show('Library');setScout(initialScoutFilters);setFilters({...initialItemFilters,mode:kind==='Base'?'base':'unique',search:record.name});setSelectedId(id)}
+  function showRecord(kind: 'Base' | 'Unique', id: string) {
+    if (!active || !catalog) return;
+    const record = (kind === 'Base' ? catalog.bases : catalog.uniques).find(item => item.id === id);
+    if (!record) return;
+    show('Library');
+    setScout(initialScoutFilters);
+    updateFilters({ ...initialItemFilters, mode: kind === 'Base' ? 'base' : 'unique', search: record.name });
+    chooseItem(record);
+  }
+
+  useItemReveal(showRecord, active && !!catalog);
+  useEffect(() => {
+    function reveal(event: Event) {
+      const detail = (event as CustomEvent).detail;
+      if (detail && (detail.kind === 'Base' || detail.kind === 'Unique') && typeof detail.id === 'string') {
+        showRecord(detail.kind, detail.id);
+      }
     }
-    window.addEventListener('poe2:reveal',reveal)
-    return ()=>window.removeEventListener('poe2:reveal',reveal)
-  },[active,catalog])
+    window.addEventListener('poe2:reveal', reveal);
+    return () => window.removeEventListener('poe2:reveal', reveal);
+  }, [active, catalog]);
   function equipItem(record: ItemRecord, slot: string, selectedVariant?: ItemVariant) {
     if (!active || !record.baseId || !slot) return;
     const instance = makeItemInstance(record, selectedVariant);
@@ -355,7 +371,7 @@ export default function Items({ build, patch, active }: Props) {
           </div>
         </div>
       </section>
-      <ItemScout catalog={catalog} selected={item} library={filters} filters={scout} onFilters={updateScout} onLibrary={updateFilters}
+      <ItemScout catalog={catalog} craftingData={data} reveal={scoutReveal} selected={item} library={filters} filters={scout} onFilters={updateScout} onLibrary={updateFilters}
         saved={scoutSave} onSave={persistScout}
         onInspect={(record, candidate) => {
           setScout(initialScoutFilters);

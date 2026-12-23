@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,6 +15,7 @@ import { getAppearanceController } from '@/adapters/appearance';
 import { readSave, writeSave } from '@/adapters/storage';
 import {
   themePresets,
+  signaturePalettes,
   presetFontStyles,
   identifyPreset,
   identifyFontStyle,
@@ -137,13 +138,61 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             ))}
           </div>
         </div>
+        <div className="settings-palette-heading">
+          <h3>Companion palettes</h3>
+          <small>{interfaceLabel(interfaceChoice)} interface · {overridesEnabled ? 'Palette overrides active' : 'Base colors active'}</small>
+        </div>
+        <div className="settings-signature-palettes" role="group" aria-label="Companion color palettes">
+          {signaturePalettes.map(preset => {
+            const colors = preset.theme.colors as Record<string, string>;
+            const active = palette === preset.id && overridesEnabled;
+            const saved = palette === preset.id && !overridesEnabled;
+            const style = {
+              '--swatch-bg': colors['--bg'],
+              '--swatch-nav': colors['--nav'],
+              '--swatch-panel': colors['--panel'],
+              '--swatch-raised': colors['--raised'],
+              '--swatch-text': colors['--text'],
+              '--swatch-muted': colors['--text-muted'],
+              '--swatch-accent': colors['--accent'],
+              '--swatch-line': colors['--line'],
+              '--swatch-selected': colors['--selected'],
+              '--swatch-rare': colors['--rare'],
+              '--swatch-prefix': colors['--prefix'],
+              '--swatch-on-accent': colors['--on-accent'],
+            } as CSSProperties;
+            return <button key={preset.id} type="button" style={style}
+              className="settings-palette-preview" aria-pressed={active}
+              aria-label={'Apply ' + preset.label + ' palette'}
+              onClick={() => saveTheme(choosePreset(preset.id, 'custom', theme), true)}>
+              <span className="settings-swatch-window" aria-hidden="true">
+                <span className="settings-swatch-sidebar"><i/><i/><i/></span>
+                <span className="settings-swatch-content">
+                  <span className="settings-swatch-title"><i/><b/></span>
+                  <span className="settings-swatch-cards"><i/><b/><i/></span>
+                  <span className="settings-swatch-action">Aa</span>
+                </span>
+              </span>
+              <span className="settings-swatch-caption">
+                <strong>{preset.label}</strong>
+                <small>{preset.description}</small>
+                <span className="settings-swatch-colors" aria-hidden="true"><i/><i/><i/></span>
+                {(active || saved) && <span className="settings-swatch-status">{active ? 'Active' : 'Saved · paused'}</span>}
+              </span>
+            </button>;
+          })}
+        </div>
         <div className="form-grid settings-appearance-grid">
           <label>
             Palette override
             <Select
               id="colorTheme"
               value={palette}
-              onChange={event => saveTheme(choosePreset(event.target.value, font, theme), event.target.value !== 'ayu-aurora')}
+              onChange={event => saveTheme(choosePreset(
+                event.target.value,
+                signaturePalettes.some(preset => preset.id === event.target.value) ? 'custom' : font,
+                theme,
+              ), event.target.value !== 'ayu-aurora')}
             >
               <option value="custom" disabled>Custom overrides</option>
               {themePresets.map(preset => (

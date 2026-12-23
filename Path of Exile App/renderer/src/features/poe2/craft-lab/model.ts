@@ -15,22 +15,27 @@ export interface LabRequest {
 }
 
 const states = ['Target met', 'Below minimum', 'Stat absent', 'Pending decision', 'Destroyed', 'Action failed', 'Rejected'] as const;
-type Outcome = typeof states[number];
+export type LabOutcome = typeof states[number];
+export const MAX_RETAINED_SAMPLES = 44;
 
 export interface LabExample {
-  readonly outcome: Outcome;
+  readonly outcome: LabOutcome;
   readonly seed: number;
+  readonly trial: number;
+  readonly frequency: number;
+  readonly valueFrequency?: number;
   readonly item: Item;
   readonly value?: number;
 }
 
 export interface LabResult {
   readonly trials: number;
-  readonly counts: Record<Outcome, number>;
+  readonly counts: Record<LabOutcome, number>;
   readonly interval: readonly [number, number];
   readonly probability: number;
   readonly distribution: readonly { value: number; count: number }[];
   readonly examples: readonly LabExample[];
+  readonly uniqueCounts: Record<LabOutcome, number>;
   readonly resources: readonly { id: string; amount: number }[];
   readonly rejectedReasons: readonly string[];
   readonly separateOutputs: number;
@@ -65,6 +70,32 @@ export function labBlock(engine: Engine, item: Item, action: string, omens: read
   return previewWorkshop(engine, item, action, omens).reason;
 }
 
+type Retained = Omit<LabExample, 'frequency' | 'valueFrequency'> & { key: string };
+
+function itemStateKey(outcome: LabOutcome, item: Item) {
+  const { base, ...state } = item;
+  return JSON.stringify({ outcome, baseId: base.id, state }, (_key, value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+      : value);
+}
+
+function retain(rows: Retained[], sample: Retained, limit: number, compare?: (left: Retained, right: Retained) => number) {
+  if (rows.some(row => row.key === sample.key)) return;
+  if (!compare && rows.length >= limit) return;
+  if (compare && rows.length >= limit && compare(sample, rows.at(-1)!) >= 0) return;
+  rows.push(sample);
+  if (compare) rows.sort(compare);
+  if (rows.length > limit) rows.pop();
+}
+
+function highValue(left: Retained, right: Retained) {
+  return (right.value ?? -Infinity) - (left.value ?? -Infinity) || left.trial - right.trial;
+}
+function lowValue(left: Retained, right: Retained) {
+  return (left.value ?? Infinity) - (right.value ?? Infinity) || left.trial - right.trial;
+}
+
 export function sampleLab(engine: Engine, request: LabRequest) {
   const { item, action, omens, target, trials, seed, step } = request;
   if (!Number.isInteger(trials) || trials < 1 || trials > 5000 ||
@@ -77,9 +108,13 @@ export function sampleLab(engine: Engine, request: LabRequest) {
   for (const id of preview.costs) {
     resourceCounts.set(id, (resourceCounts.get(id) ?? 0) + (preview.amounts?.[id] ?? 1));
   }
-  const counts = Object.fromEntries(states.map(state => [state, 0])) as Record<Outcome, number>;
+  const counts = Object.fromEntries(states.map(state => [state, 0])) as Record<LabOutcome, number>;
   const values = new Map<number, number>();
-  const examples = new Map<Outcome, LabExample>();
+  const retained = new Map<LabOutcome, { first: Retained[]; highest: Retained[]; nearest: Retained[] }>();
+  // At most 5,000 compact item-state signatures; only selected complete Item
+  // objects are retained. Counts remain exact across the whole modeled sample.
+  const frequencies = new Map<string, number>();
+  const uniqueCounts = Object.fromEntries(states.map(state => [state, 0])) as Record<LabOutcome, number>;
   const rejected = new Set<string>();
   const seedStream = new SeededRng(seed);
   let completed = 0;
@@ -105,11 +140,25 @@ export function sampleLab(engine: Engine, request: LabRequest) {
         : !resolvedEngine ? 'Rejected' : undefined;
       if (terminal === 'Rejected') rejected.add('Output base is unavailable.');
       const value = !terminal && resolvedEngine ? targetValue(resolvedEngine, output, target) : undefined;
-      const outcome: Outcome = terminal ?? (value === undefined ? 'Stat absent' : value >= target.minimum ? 'Target met' : 'Below minimum');
+      const outcome: LabOutcome = terminal ?? (value === undefined ? 'Stat absent' : value >= target.minimum ? 'Target met' : 'Below minimum');
       if (value !== undefined) values.set(value, (values.get(value) ?? 0) + 1);
       counts[outcome]++;
-      if (!examples.has(outcome) && outcome !== 'Rejected') {
-        examples.set(outcome, { outcome, seed: rollSeed, item: output, value });
+      if (outcome !== 'Rejected') {
+        const key = itemStateKey(outcome, output);
+        const previous = frequencies.get(key) ?? 0;
+        frequencies.set(key, previous + 1);
+        if (!previous) uniqueCounts[outcome]++;
+        const bucket = retained.get(outcome) ?? { first: [], highest: [], nearest: [] };
+        retained.set(outcome, bucket);
+        const sample: Retained = { key, outcome, seed: rollSeed, trial: completed, item: output, value };
+        if (outcome === 'Target met') {
+          retain(bucket.first, sample, 8);
+          retain(bucket.highest, sample, 6, highValue);
+          retain(bucket.nearest, sample, 6, lowValue);
+        } else if (outcome === 'Below minimum') {
+          retain(bucket.first, sample, 4);
+          retain(bucket.highest, sample, 8, highValue);
+        } else retain(bucket.first, sample, 3);
       }
     },
     finish(): LabResult {
@@ -119,7 +168,19 @@ export function sampleLab(engine: Engine, request: LabRequest) {
         probability: counts['Target met'] / trials,
         distribution: [...values].sort(([left], [right]) => left - right)
           .map(([value, count]) => ({ value, count })),
-        examples: states.flatMap(state => examples.has(state) ? [examples.get(state)!] : []),
+        uniqueCounts,
+        examples: states.flatMap(state => {
+          const bucket = retained.get(state);
+          if (!bucket) return [];
+          const distinct = new Map<string, Retained>();
+          for (const sample of [...bucket.first, ...bucket.highest, ...bucket.nearest]) {
+            if (!distinct.has(sample.key)) distinct.set(sample.key, sample);
+          }
+          return [...distinct.values()].sort(highValue).map(({ key, ...sample }) => ({
+            ...sample, frequency: frequencies.get(key)!,
+            ...(sample.value !== undefined && { valueFrequency: values.get(sample.value)! }),
+          }));
+        }),
         resources: [...resourceCounts].map(([id, amount]) => ({ id, amount })),
         rejectedReasons: [...rejected], separateOutputs,
       };

@@ -167,7 +167,7 @@
 .market button:disabled {
   cursor: default;
 }
-@media (max-width: 768px) {
+@container workspace (max-width: 768px) {
   .market {
     padding: 12px 12px 32px;
   }

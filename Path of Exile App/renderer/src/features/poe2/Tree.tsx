@@ -19,6 +19,7 @@ import { loadPoe2TreeAssets } from './tree-assets';
 import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
 import { planRoute } from './tree-planner/route-plan';
+import { shorterRouteOrder } from './tree-planner/route-order';
 import { RoutePlanner } from './tree-planner/RoutePlanner';
 import { TreeDiffPanel } from './tree-planner/TreeDiffPanel';
 import { StatHeatmapPanel } from './tree-planner/StatHeatmapPanel';
@@ -627,6 +628,7 @@ export default function Tree({ build, patch, active }: Props) {
       onReveal={revealHeatMatch} selectedId={currentId}/>
     <div className="poe2-tree-planning-tools"><RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}
       onChange={setRouteGoals} onApply={applyRoute} sharedMode={allocationMode === 0}
+      onFindShorterOrder={() => shorterRouteOrder(nodes, roots, snapshot, cls.treeIndex, ascId, routeGoals, routePlan)}
       budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>
       <TreeDiffPanel entries={comparisonEntries} referenceId={referenceId} onSelect={selectReference}
         diff={visualDiff} overlay={diffOverlay} onOverlay={setDiffOverlay} nodes={nodes}

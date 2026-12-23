@@ -416,3 +416,6 @@
     grid-row: span 3;
   }
 }
+.character-gear .gear-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.character-gear .gear-heading h2 { margin: 0; }
+.character-gear .gear-heading button[aria-pressed=true] { background: var(--selected); color: var(--accent); }

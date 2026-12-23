@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {
-  ArrowRight, ArrowUpRight, Check, GitFork, Plus, Layers, GitCompareArrows, Milestone,
+  ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
   Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon,
   TheorycraftingIcon, History, Archive, CharacterIcon,
 } from '@/components/ui/icons';
@@ -20,14 +20,16 @@ import type { ItemCatalogData } from '../items-types';
 import { Artwork } from '../Artwork';
 import { describeBuild, differentDomains, newCharacter, remixBuild, starts, startOptions, type Domain } from './model';
 import { useHistory } from './BuildHistory';
+import { Projection } from './Projection';
+import { ComparisonBoard } from './ComparisonBoard';
 import { BuildCard } from './BuildCard';
 import { openTool, useTool } from '../tools';
 import './studio.css';
 
 type Catalogs = Poe2CalculationData & { characters: Poe2CharacterData; skills: SkillsSnapshot; items: ItemCatalogData };
-type StudioTab = 'Overview' | 'New build' | 'Remix' | 'Progression';
+type StudioTab = 'Overview' | 'New build' | 'Remix' | 'Compare' | 'Projection' | 'Progression';
 const tabs = [
-  ['Overview', Layers], ['New build', Plus], ['Remix', GitCompareArrows], ['Progression', Milestone],
+  ['Overview', Layers], ['New build', Plus], ['Remix', GitCompareArrows], ['Compare', Columns2], ['Projection', Gauge], ['Progression', Milestone],
 ] as const;
 function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; ascendancy?: string }) {
   const art = characterPortrait(source, ascendancy);
@@ -279,6 +281,8 @@ export default function Studio({ active, build }: Props) {
   useTool('overview', () => change('Overview'), active);
   useTool('new', () => change('New build'), active);
   useTool('remix', () => change('Remix'), active);
+  useTool('compare', () => change('Compare'), active);
+  useTool('projection', () => change('Projection'), active);
   useTool('roadmap', () => change('Progression'), active);
   if (!active) return null;
   const catalogs = data as Catalogs | undefined;
@@ -292,6 +296,8 @@ export default function Studio({ active, build }: Props) {
     {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
       tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
       tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
+      tab === 'Compare' ? <ComparisonBoard/> :
+      tab === 'Projection' ? <Projection/> :
       tab === 'Remix' ? <Remix key={lab.id} onCreated={() => change('Overview')}/> :
       <section className="studio-surface">
         {lab.id === 'working' ? <><h2>Plan a leveling route</h2><p>Progression belongs to a saved variant. Fork the working character to get started.</p>
