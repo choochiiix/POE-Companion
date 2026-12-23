@@ -29,6 +29,9 @@ import { TargetGoalsPanel } from './tree-planner/TargetGoalsPanel';
 import { NodeLauncher } from './tree-planner/NodeLauncher';
 import type { LauncherMode } from './tree-planner/NodeLauncher';
 import { favoriteLimit, useTreeBookmarks } from './tree-planner/node-bookmarks';
+import { MapPinEditor, MapPinsPanel } from './tree-planner/MapPins';
+import { useTreePins } from './tree-planner/use-tree-pins';
+import { drawMapPins } from './tree-planner/draw-map-pins';
 import { getTargetId } from './target/model';
 import { focusSection, useTool } from './tools';
 import { StatHeatmapPanel } from './tree-planner/StatHeatmapPanel';
@@ -148,6 +151,7 @@ export default function Tree({ build, patch, active }: Props) {
   const [optimizerTarget,setOptimizerTarget]=useState('');
   const [compareId,setCompareId]=useState('working');
   const lab=useLab();
+  const mapPins = useTreePins(lab.id);
   const comparisonEntries = useMemo(() => [...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries], [lab.entries, lab.checkpointEntries, lab.id]);
   const referenceBuild = comparisonEntries.find(entry => entry.id === referenceId)?.build;
   const referenceSets = useMemo(() => (referenceBuild?.tree as Partial<TreeSnapshot> | undefined)?.nodeWeaponSets ?? {}, [referenceBuild]);
@@ -240,6 +244,7 @@ export default function Tree({ build, patch, active }: Props) {
       return !warband || n.group !== '1085';
     });
   }, [viewNodes, warband]);
+  const pinView = useMemo(() => new Map(displayNodes.map(node => [node.id, node])), [displayNodes]);
   const heatmap = useMemo(() => matchTreeStats(displayNodes, heatFamily, heatQuery), [displayNodes, heatFamily, heatQuery]);
   const hoveredId = useTreePointer(canvas, camera, displayNodes, searchReveal, setCurrentId, redraw, active);
   const inspectedId = currentId || hoveredId;
@@ -249,6 +254,7 @@ export default function Tree({ build, patch, active }: Props) {
     const views = new Set(cls?.ascendancies.map(row => row.id) ?? []);
     const eligible = (node: IndexedTreeNode) => (!node.ascendancyId || views.has(node.ascendancyId)) &&
       (!q || node.search.includes(q));
+    if (launcherMode === 'pins') return [];
     if (launcherMode === 'search') return q ? [...nodes.values()].filter(eligible) : [];
     if (launcherMode === 'favorite' || launcherMode === 'recent') {
       return (launcherMode === 'favorite' ? bookmarks.favorites : bookmarks.recent)
@@ -463,6 +469,11 @@ export default function Tree({ build, patch, active }: Props) {
   const changeLauncherMode = (mode: LauncherMode) => { setLauncherMode(mode); setResultPage(0); setMatchIndex(-1); };
   const openLauncher = () => { if (!query.trim() && launcherMode === 'search') changeLauncherMode('keystone'); setLauncherOpen(true); setTreeTool('search'); };
   const closeLauncher = () => { setLauncherOpen(false); setTreeTool(''); searchInput.current?.focus(); };
+  const browsePins = () => { setQuery(''); changeLauncherMode('pins'); setLauncherOpen(true); setTreeTool('search'); };
+  const canRevealPin = (id: string) => {
+    const node = nodes.get(id);
+    return !!node && (!node.ascendancyId || !!cls?.ascendancies.some(row => row.id === node.ascendancyId));
+  };
   const toggleTreeTool = (tool: TreeTool) => { setLauncherOpen(false); setTreeTool(current => current === tool ? '' : tool); };
 
   const draw = useCallback(() => {
@@ -471,7 +482,8 @@ export default function Tree({ build, patch, active }: Props) {
     const highlight = new Set(query.trim() && launcherMode === 'search' ? matches.map(row => row.id) : []);
     if (alternateSelected) for (const id of alternateRoute?.added ?? []) highlight.add(id);
     drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap]);
+    if (viewGraph === nodes) drawMapPins(element, pinView, camera.current, mapPins.collection);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, pinView, mapPins.collection]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
@@ -733,6 +745,8 @@ export default function Tree({ build, patch, active }: Props) {
                   ? `Requires ${selected.ascendancyName}` : 'No connected path'}
             </span>}
           </div>
+          {viewGraph === nodes && canRevealPin(selected.id) && selected.type !== 'masteryMarker' &&
+            <MapPinEditor node={selected} collection={mapPins.collection} onSave={mapPins.savePin} onRemove={mapPins.removePin} onBrowse={browsePins}/>}
           <div className="poe2-tree-inspector-actions">{!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
             <Button onClick={toggleNode} disabled={viewGraph !== nodes || (!allocated.has(selected.id) && !previewPath.length)}>
               {allocated.has(selected.id) ? 'Refund node' : 'Allocate shortest path'}
@@ -758,7 +772,11 @@ export default function Tree({ build, patch, active }: Props) {
       matches={matches} page={resultPage} activeId={currentId} listRef={resultsList} onSelect={selectMatch}
       onPage={(page, focus) => { focusPagedResult.current = focus; setResultPage(page); }} onClose={closeLauncher}
       sprites={sprites} favorites={bookmarks.favorites} onFavorite={bookmarks.toggleFavorite} temporary={bookmarks.temporary}
-      distance={launcherDistance} selectedName={currentId ? selected?.name : undefined}/>}
+      distance={launcherDistance} selectedName={currentId ? selected?.name : undefined}
+      pinCount={mapPins.collection.pins.length} pinsPanel={<MapPinsPanel collection={mapPins.collection} query={query} nodes={nodes} goals={routeGoals}
+        canReveal={canRevealPin} canQueue={id => { const node = nodes.get(id); return !!node && allocationMode === 0 && !allocated.has(id) && allowedForBuild(node, cls.treeIndex, ascId); }}
+        onReveal={revealRouteGoal} onQueue={id => { setRouteGoals(goals => goals.includes(id) ? goals.filter(goal => goal !== id) : [...goals, id]); setShowAlternate(false); }}
+        onSaveFolder={mapPins.saveFolder} onRemoveFolder={mapPins.removeFolder} temporary={mapPins.temporary}/>}/>}
         </div>
         <div className="poe2-tree-tool-panel" id="tree-route-tool" hidden={treeTool !== 'route'}>
           <RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}

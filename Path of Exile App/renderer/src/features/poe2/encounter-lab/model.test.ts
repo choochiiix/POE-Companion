@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePenalty, parsePositive, runStressTest, sampledThreshold, refineBreakpoint, runBreakpointSweep, parseScenarioDamage, runDefensiveComparison, type HitPoint } from './model.ts';
+import { parsePenalty, parsePositive, runStressTest, sampledThreshold, refineBreakpoint, runBreakpointSweep, parseScenarioDamage, runDefensiveComparison, parseHitSizes, scaleDamage, runMixedThreshold, type HitPoint } from './model.ts';
 
 const point = (raw: number, taken: number | null, preview: number | null = null): HitPoint =>
   ({ raw, taken, preview, reason: '' });
@@ -85,4 +85,24 @@ test('defensive comparison independently measures identical mixed hits and withh
   assert.equal(rows[0].hits?.[0].preview, 210);
   assert.equal(rows[0].hits?.[0].byType, undefined);
   assert.equal(first.calculation.movementState, 'moving');
+});
+
+test('mixed threshold samples preserve composition, total and validation bounds', () => {
+  assert.deepEqual(parseHitSizes('200, 100 300'), [100, 200, 300]);
+  assert.equal(parseHitSizes('100, 100'), null);
+  assert.equal(parseHitSizes('100, Infinity'), null);
+  assert.deepEqual(scaleDamage({ fire: 30, cold: 20 }, 100), { fire: 60, cold: 40 });
+  const mix = scaleDamage({ physical: 8, fire: 1, lightning: 2 }, 123)!;
+  assert.equal(Object.values(mix).reduce((sum, value) => sum + value, 0), 123);
+});
+test('mixed curves use independent actual engine samples and retain unavailable pool/mitigation evidence', () => {
+  const data = { characters: { classes: [{
+    name: 'Warrior', ascendancies: [], baseStats: { life: 16, mana: 30, strength: 12, dexterity: 7, intelligence: 7 },
+  }] } };
+  const build = { className: 'Warrior', level: 10 };
+  const curves = runMixedThreshold([{ id: 'a', name: 'A', build }, { id: 'b', name: 'B', build }],
+    data, { penalty: -60, movement: 'stationary' }, { fire: 2, chaos: 1 }, [150, 300], 0, undefined);
+  assert.deepEqual(curves[0].points.map(point => point.raw), [150, 300]);
+  assert.deepEqual(curves[0].points.map(point => point.preview), [210, 420]);
+  assert.ok(curves.every(column => column.points.every(point => point.taken === null && point.byType === undefined)));
 });

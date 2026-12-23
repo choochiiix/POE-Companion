@@ -9,6 +9,7 @@ import { downloadText } from '../ForeignTransfer';
 import { useItemVault } from './provider';
 import { LoadoutStudio } from './LoadoutStudio';
 import { BulkCompare } from './BulkCompare';
+import { SaleStudio } from './SaleStudio';
 import { duplicateGroups, filterInventory, InventoryViewsStore, inventoryField } from './inventory-model';
 import { eligibleSlots, type StagedPiece } from './loadouts';
 import { maxArchiveBytes, type ItemData, type VaultEntry } from './model';
@@ -114,6 +115,7 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
     </div>
     <p>Planning copies shared across builds. Equipped copies remain independent.</p>
     <LoadoutStudio data={data} request={request}/>
+    <SaleStudio entries={vault.entries} selected={selected} folder={folder?.name} blocked={vault.status==="conflict"||vault.status==="loading"}/>
     {notice&&<p role="status">{notice}</p>}
     <div className="item-columns"><div className="item-box">
       <Input type="search" aria-label="Search vault" placeholder="Name, item ID, base ID, modifier, tag or notes" maxLength={512} value={query} onChange={e=>{search(e.target.value);selectView('')}}/>

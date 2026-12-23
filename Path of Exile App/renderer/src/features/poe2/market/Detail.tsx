@@ -11,6 +11,7 @@ export function Detail({
   onTrack,
   onCompare,
   onShop,
+  onTrade,
 }: {
   item: Item;
   league: string;
@@ -18,6 +19,7 @@ export function Detail({
   onTrack: (item: Item) => void;
   onCompare: (item: Item) => void;
   onShop: (item: Item) => void;
+  onTrade: (item: Item) => void;
 }) {
   const exactName = [item.name, item.variant, item.corrupted ? 'Corrupted' : undefined]
     .filter(Boolean)
@@ -42,6 +44,7 @@ export function Detail({
             Pin to comparison
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={() => onShop(item)}>Add to shopping basket</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => onTrade(item)}>Record trade</Button>
           </div>
           <p className="market-detail-price">
             {item.price == null

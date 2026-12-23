@@ -20,6 +20,7 @@ import {
 } from './theory-data';
 import { createGlossaryLookup, findTextCitations, followExplicitLinks, rememberReference } from './research/research-model';
 import { ResearchText } from './research/ResearchText';
+import { ReadingDesk } from './glossary-lab/ReadingDesk';
 import { ComparisonLens } from './research/ComparisonLens';
 import { ResearchNotebook } from './research/ResearchNotebook';
 import { savedCitation, referenceKey } from './research/notebook-model';
@@ -226,7 +227,7 @@ export default function Compendium({ build, patch, active }: Props) {
   const [selectedId, setSelectedId] = useState('');
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
   const [comparePins, setComparePins] = useState(false);
-  const [view, setView] = useState<'browse' | 'pins' | 'notebook'>('browse');
+  const [view, setView] = useState<'browse' | 'pins' | 'notebook' | 'desk'>('browse');
   const readerRef = useRef<HTMLElement>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [citationKind, setCitationKind] = useState<'all' | Kind>('all');
@@ -290,7 +291,7 @@ export default function Compendium({ build, patch, active }: Props) {
     setView('browse');
   }
 
-  function chooseView(next: 'browse' | 'pins' | 'notebook') {
+  function chooseView(next: 'browse' | 'pins' | 'notebook' | 'desk') {
     setView(next);
     if (next === 'notebook') notebook.setOpened(true);
   }
@@ -392,6 +393,7 @@ export default function Compendium({ build, patch, active }: Props) {
       <nav className="poe2-guide-nav" aria-label="Compendium workspace">
         <Button variant={view === 'browse' ? 'secondary' : 'ghost'} aria-pressed={view === 'browse'} onClick={() => chooseView('browse')}><CompendiumIcon size={16} aria-hidden /> Reference library</Button>
         <Button variant={view === 'pins' ? 'secondary' : 'ghost'} aria-pressed={view === 'pins'} onClick={() => chooseView('pins')}><Pin size={16} aria-hidden /> Pinned references <small>{pinned.length}/3</small></Button>
+        <Button variant={view === 'desk' ? 'secondary' : 'ghost'} aria-pressed={view === 'desk'} onClick={() => chooseView('desk')}><CompendiumIcon size={16} aria-hidden /> Reading desk</Button>
         <Button variant={view === 'notebook' ? 'secondary' : 'ghost'} aria-pressed={view === 'notebook'} onClick={() => chooseView('notebook')}><BookMarked size={16} aria-hidden /> Build notebook <small>{notebook.collections.length}</small></Button>
       </nav>
       <div hidden={view !== 'browse'} className="poe2-compendium-tools">
@@ -417,6 +419,7 @@ export default function Compendium({ build, patch, active }: Props) {
           onClick={() => openInReader(entry.id)}>{entry.name}</Button>)}</div>
       </section>}
 
+      {view === 'desk' && <ReadingDesk records={allEntries} current={selected} pins={pinned} onPin={togglePin} onRead={setSelectedId} onBrowse={openInReader}/>}
       <div hidden={view !== 'notebook'} className="poe2-guide-workbench"><ResearchNotebook notebook={notebook} buildName={buildName} current={selected} pinned={pinned} version={version}
         available={(id, kind) => entryById.get(id)?.kind === kind}
         onRead={openInReader} destination={destination} onDestination={openDestination} /></div>

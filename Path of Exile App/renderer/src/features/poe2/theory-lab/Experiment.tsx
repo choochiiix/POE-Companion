@@ -113,7 +113,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
         <Button size="sm" variant="outline" onClick={reset}><RotateCcw size={14}/> Reset trial</Button>
       </div>
     </div>
-    <SkillContext skill={skill} group={group} onStage={(replacement, label) =>
+    <SkillContext skill={skill} group={group} build={draft} onStage={(replacement, label) =>
       stage({ poe2Skills: groups(draft).map(row => row === group ? replacement : row) }, label)}/>
     {stale && <p className="trial-warning" role="status">The active build changed. This trial still uses your earlier snapshot. Reset the trial to use the latest build.</p>}
     {linked.length > 5 && <p className="trial-warning">This imported group has extra sockets. All {linked.length} links are preserved.</p>}

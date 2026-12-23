@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { recommend, shortlist } from './recommend.ts';
 import { checkProposal } from './preview.ts';
 import { activeProfile } from './profile.ts';
 import { checkLink } from './links.ts';
@@ -67,4 +68,25 @@ test('verified flat mana preview uses the selected source setup and fails closed
   const limited=checkProposal(activeProfile({...arc},selected,withoutTree),link.next!,data,encounter);
   assert.ok(limited.costs.includes('Verified upfront Mana cost is unavailable for this linked setup.'));
   assert.ok(!limited.costs.some(value=>value.includes(' → ')));
+});
+
+test('Spark recommendations distinguish speed, resource savings, coverage and real drawbacks', () => {
+  const { ideas } = recommend(profile, supports, skills.skillTypes, encounter);
+  const choices = shortlist(ideas, { goal: 'balanced', tier: 5, includeSpecial: false });
+  const pick = (name: string) => {
+    const choice = choices.find(row => row.support.name === name);
+    assert.ok(choice, name);
+    return choice;
+  };
+  assert.equal(pick('Rapid Casting II').focus.goal, 'speed');
+  assert.equal(pick('Efficiency I').state, 'fit');
+  assert.deepEqual(pick('Efficiency I').tradeoffs, []);
+  assert.match(pick('Elemental Focus').tradeoffs.join(' '), /cannot inflict Elemental Ailments/i);
+  assert.equal(pick('Multishot I').focus.goal, 'clear');
+  assert.match(pick('Multishot I').tradeoffs.join(' '), /less Damage/);
+  assert.notEqual(pick('Cold Attunement').state, 'fit');
+  const early = shortlist(ideas, { goal: 'damage', tier: 1, includeSpecial: false });
+  assert.ok(early.every(row => row.support.craftingLevel === 1 && row.focus.goal === 'damage'));
+  assert.ok(!early.some(row => row.support.name === 'Multishot I'));
+  assert.deepEqual(group.supports, []);
 });

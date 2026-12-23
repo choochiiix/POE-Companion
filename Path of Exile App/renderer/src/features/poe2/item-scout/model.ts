@@ -72,6 +72,11 @@ function within(value: number | null, maximum: string) {
   return maximum === '' || (value !== null && value <= Number(maximum));
 }
 
+export function matchesScoutLines(lines: ItemRecord['modifiers'], terms: string[]) {
+  return terms.every(term => lines.some(line =>
+    [line.text, line.id, ...(line.tags ?? [])].join(' ').toLowerCase().includes(term)));
+}
+
 export function scoutItems(items: ItemRecord[], filters: ScoutFilters, mods: Map<string, ModRecord>) {
   const terms = filters.modifiers.toLowerCase().split(',').map(term => term.trim()).filter(Boolean);
   return items.filter(item => {
@@ -90,7 +95,7 @@ export function scoutItems(items: ItemRecord[], filters: ScoutFilters, mods: Map
     const variants = item.variants.length ? item.variants : [item];
     return variants.some(variant => {
       const lines = [...variant.implicit, ...variant.explicit];
-      return terms.every(term => lines.some(line => [line.text, line.id, ...(line.tags ?? [])].join(' ').toLowerCase().includes(term)));
+      return matchesScoutLines(lines, terms);
     });
   });
 }

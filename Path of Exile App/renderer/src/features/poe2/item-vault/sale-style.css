@@ -1,0 +1,20 @@
+.vault-sale { display:grid;gap:8px; }
+.vault-sale header,.vault-sale-toolbar,.vault-sale-bulk,.vault-sale-totals { display:flex;align-items:center;flex-wrap:wrap;gap:7px; }
+.vault-sale header > div { display:flex;align-items:center;gap:7px;margin-right:auto; }
+.vault-sale h3 { margin:0;font-size:15px; }
+.vault-sale small { color:var(--text-secondary);display:block;font-size:11px;line-height:1.3; }
+.vault-sale-toolbar > span { margin-left:auto;color:var(--text-secondary);font-size:12px; }
+.vault-sale-toolbar > select { max-width:220px; }
+.vault-sale-bulk,.vault-sale-totals { background:var(--raised);border:1px solid var(--divider);border-radius:var(--control-radius);padding:8px; }
+.vault-sale-bulk > div:first-child { flex:1 1 180px; }
+.vault-sale-list { display:grid;gap:4px;max-height:420px;overflow:auto; }
+.vault-sale-row { display:grid;grid-template-columns:20px minmax(145px,1fr) minmax(260px,2fr) auto;align-items:center;gap:8px;padding:7px;border:1px solid var(--divider);border-radius:var(--control-radius); }
+.vault-sale-row input[type=checkbox] { accent-color:var(--accent);justify-self:center; }
+.vault-sale-identity { display:grid;gap:3px;min-width:0; }
+.vault-sale-row[data-state=changed],.vault-sale-row[data-state=removed] { border-left:3px solid var(--warning); }
+.vault-sale-row[data-state=ready] { border-left:3px solid var(--success); }
+.vault-sale-fields { display:grid;grid-template-columns:minmax(70px,1fr) minmax(64px,.72fr) minmax(95px,1.35fr);gap:5px;flex:1 1 250px; }
+.vault-sale-row-actions { display:flex;align-items:center;gap:4px; }
+.vault-sale-totals > div { padding:5px 9px;border-left:1px solid var(--divider); }
+.vault-sale-totals b { font-size:13px;color:var(--text);font-variant-numeric:tabular-nums; }
+@media(max-width:760px){.vault-sale-row{grid-template-columns:20px minmax(0,1fr)}.vault-sale-row .vault-sale-fields,.vault-sale-row-actions{grid-column:2}.vault-sale-fields{grid-template-columns:minmax(65px,1fr) minmax(60px,.7fr) minmax(85px,1.1fr)}}

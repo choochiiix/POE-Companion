@@ -2,29 +2,40 @@ import { useImperativeHandle, useLayoutEffect, useRef, useState, type CSSPropert
 import { Button } from '@/components/ui/button';
 import { Link2, Maximize, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
 import { cardHeight, cardWidth, type Board, type BoardEdge, type BoardNode, type Sources, type Viewport } from './types';
-import { center, constrain, fit, toWorld, wire, zoomAt, type Point, type Size } from './geometry';
+import { center, fit, toWorld, wire, zoomAt, type Point, type Size } from './geometry';
+import { groupMove, gridStep, marqueeIds, selectedEdge, selectionIds, selectCards, toggleCard, type Positions, type Selection } from './selection-layout';
 import { SourceCard } from './SourceCard';
 import { MiniMap } from './MiniMap';
 
-export type Selection = string | BoardEdge | undefined;
+export type { Selection } from './selection-layout';
 export type StageApi = { center: () => Point; focus: (node: Point) => void; fit: (board: Board) => void };
 type Props = {
   board: Board; data: Sources; selection: Selection; linking: string; ref: Ref<StageApi>;
-  onMove: (id: string, point: Point) => void; onSelect: (next: Selection) => void;
+  marqueeMode: boolean; snapEnabled: boolean;
+  onMove: (positions: Positions) => void; onSelect: (next: Selection) => void;
   onLink: (id: string) => void;
 };
-type Drag = { start: Point; view: Viewport; pointer: number; card?: BoardNode; moved: boolean };
+type Drag = {
+  start: Point; view: Viewport; pointer: number; anchor?: BoardNode; cards: BoardNode[];
+  marquee: boolean; additive: boolean; origin: Point; moved: boolean;
+};
+type Marquee = { x: number; y: number; width: number; height: number };
 const idFor = (edge: BoardEdge) => JSON.stringify([edge.from, edge.to]);
 
-export function Stage({ board, data, selection, linking, onMove, onLink, onSelect, ref }: Props) {
+export function Stage({ board, data, selection, linking, marqueeMode, snapEnabled, onMove, onLink, onSelect, ref }: Props) {
   const surface = useRef<HTMLDivElement>(null);
   const [size, resize] = useState<Size>({ width: 0, height: 0 });
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, zoom: 1 });
   const drag = useRef<Drag | null>(null);
   const swallowClick = useRef(false);
-  const [moving, move] = useState<BoardNode>();
-  const nodes = board.nodes.map(node => node.id === moving?.id ? moving : node);
+  const [moving, move] = useState<Positions>();
+  const [marquee, setMarquee] = useState<Marquee>();
+  const [previewSelection, setPreviewSelection] = useState<string[]>();
+  const nodes = board.nodes.map(node => moving?.has(node.id) ? { ...node, ...moving.get(node.id)! } : node);
   const byId = new Map(nodes.map(node => [node.id, node]));
+  const ids = selectionIds(selection);
+  const selectedIds = new Set(ids);
+  const activeEdge = selectedEdge(selection);
   const focus = (x: number, y: number) => setView(v => ({
     ...v, x: size.width / 2 - x * v.zoom, y: size.height / 2 - y * v.zoom,
   }));
@@ -65,8 +76,21 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
     if (el.closest('[data-no-pan]')) return;
     const card = byId.get(el.closest<HTMLElement>('[data-canvas-card]')?.dataset.canvasCard ?? '');
     if (!card) surface.current?.focus({ preventScroll: true });
+    const bounds = e.currentTarget.getBoundingClientRect();
     swallowClick.current = false;
-    drag.current = { pointer: e.pointerId, start: { x: e.clientX, y: e.clientY }, view, card, moved: false };
+    drag.current = {
+      pointer: e.pointerId, start: { x: e.clientX, y: e.clientY }, view,
+      anchor: card, cards: card ? selectedIds.has(card.id) ? board.nodes.filter(node => selectedIds.has(node.id)) : [card] : [],
+      marquee: !card && !linking && (marqueeMode || e.shiftKey), additive: e.shiftKey,
+      origin: { x: bounds.left, y: bounds.top }, moved: false,
+    };
+  }
+  function marqueeSelection(d: Drag, current: Point) {
+    const start = { x: d.start.x - d.origin.x, y: d.start.y - d.origin.y };
+    const end = { x: current.x - d.origin.x, y: current.y - d.origin.y };
+    const area = { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width: Math.abs(start.x - end.x), height: Math.abs(start.y - end.y) };
+    const matches = marqueeIds(board.nodes, toWorld(d.view, start), toWorld(d.view, end));
+    return { area, chosen: d.additive ? [...new Set([...ids, ...matches])] : matches };
   }
   function update(e: PointerEvent<HTMLDivElement>) {
     const d = drag.current;
@@ -75,26 +99,33 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
     if (!d.moved && Math.hypot(dx, dy) < 4) return;
     if (!d.moved) e.currentTarget.setPointerCapture(e.pointerId);
     d.moved = true;
-    if (d.card) move({ ...d.card, x: constrain(d.card.x + dx / d.view.zoom), y: constrain(d.card.y + dy / d.view.zoom) });
-    else setView({ ...d.view, x: d.view.x + dx, y: d.view.y + dy });
+    if (d.anchor) move(groupMove(d.cards, d.anchor.id, { x: dx / d.view.zoom, y: dy / d.view.zoom }, snapEnabled));
+    else if (d.marquee) {
+      const preview = marqueeSelection(d, { x: e.clientX, y: e.clientY });
+      setMarquee(preview.area); setPreviewSelection(preview.chosen);
+    } else setView({ ...d.view, x: d.view.x + dx, y: d.view.y + dy });
   }
   function end(e: PointerEvent<HTMLDivElement>) {
     const d = drag.current;
     if (!d || e.pointerId !== d.pointer) return;
     drag.current = null;
-    if (d.moved && d.card && e.type === 'pointerup') {
-      onMove(d.card.id, { x: constrain(d.card.x + (e.clientX - d.start.x) / d.view.zoom),
-        y: constrain(d.card.y + (e.clientY - d.start.y) / d.view.zoom) });
+    if (d.moved && e.type === 'pointerup') {
+      if (d.anchor) {
+        onMove(groupMove(d.cards, d.anchor.id, { x: (e.clientX - d.start.x) / d.view.zoom,
+          y: (e.clientY - d.start.y) / d.view.zoom }, snapEnabled));
+        if (!linking && !selectedIds.has(d.anchor.id)) onSelect(d.anchor.id);
+      } else if (d.marquee) onSelect(selectCards(marqueeSelection(d, { x: e.clientX, y: e.clientY }).chosen));
     }
     swallowClick.current = d.moved;
-    move(undefined);
+    move(undefined); setMarquee(undefined); setPreviewSelection(undefined);
   }
 
   const scale = (factor: number) => setView(v => zoomAt(v, v.zoom * factor, center(size)));
   const refit = () => setView(fit(board, size));
-  const selectedId = typeof selection === 'string' ? selection : '';
-  return <div className="canvas-stage" ref={surface} tabIndex={0} aria-label="Idea board. Drag the background to pan. Use plus and minus to zoom or zero to fit."
-    style={{ '--grid-size': Math.max(9, 22 * view.zoom) + 'px', '--grid-x': view.x + 'px', '--grid-y': view.y + 'px' } as CSSProperties}
+  return <div className="canvas-stage" ref={surface} tabIndex={0}
+    data-marquee-mode={marqueeMode} data-marquee-drag={!!marquee} data-snap={snapEnabled}
+    aria-label="Idea board. Drag cards to move; Shift-click to select multiple, Shift-drag background for marquee. Arrow keys move selected cards or pan. Plus and minus zoom; zero fits."
+    style={{ '--grid-size': (snapEnabled ? gridStep * view.zoom * Math.max(1, Math.ceil(9 / (gridStep * view.zoom))) : Math.max(9, gridStep * view.zoom)) + 'px', '--grid-x': view.x + 'px', '--grid-y': view.y + 'px' } as CSSProperties}
     onPointerDown={begin} onPointerMove={update} onPointerUp={end} onPointerCancel={end}
     onClickCapture={e => {
       if (swallowClick.current && e.detail) {
@@ -105,17 +136,25 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
       if (!(e.target as Element).closest('button, [data-no-pan]')) onSelect(undefined);
     }}
     onKeyDown={e => {
-      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest('[data-no-pan]')) return;
+      if ((e.target as Element).closest('[data-no-pan]')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault(); onSelect(selectCards(board.nodes.map(node => node.id))); return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === '+' || e.key === '=') scale(1.2);
       else if (e.key === '-') scale(1 / 1.2);
       else if (e.key === '0') refit();
       else if (e.key.startsWith('Arrow')) {
-        const amount = e.shiftKey ? 60 : 12;
+        const amount = snapEnabled ? gridStep * (e.shiftKey ? 5 : 1) : e.shiftKey ? 60 : 12;
         const x = e.key === 'ArrowLeft' ? -amount : e.key === 'ArrowRight' ? amount : 0;
         const y = e.key === 'ArrowUp' ? -amount : e.key === 'ArrowDown' ? amount : 0;
-        const node = byId.get((e.target as HTMLElement).dataset.canvasCard ?? '');
-        if (node) onMove(node.id, { x: constrain(node.x + x), y: constrain(node.y + y) });
-        else setView(v => ({ ...v, x: v.x - x * 2, y: v.y - y * 2 }));
+        const focused = byId.get((e.target as HTMLElement).dataset.canvasCard ?? '');
+        const movingIds = focused && !selectedIds.has(focused.id) ? [focused.id] : ids;
+        const selectedNodes = board.nodes.filter(node => movingIds.includes(node.id));
+        if (selectedNodes.length) {
+          onMove(groupMove(selectedNodes, focused?.id ?? selectedNodes[0]!.id, { x, y }, snapEnabled));
+          if (focused && !selectedIds.has(focused.id) && !linking) onSelect(focused.id);
+        } else setView(v => ({ ...v, x: v.x - x * 2, y: v.y - y * 2 }));
       } else return;
       e.preventDefault();
     }}>
@@ -125,8 +164,8 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
           const source = byId.get(edge.from), target = byId.get(edge.to);
           if (!source || !target) return null;
           const path = wire(source, target);
-          const selected = typeof selection === 'object' && idFor(selection) === idFor(edge);
-          return <g key={idFor(edge)} data-active={selected || edge.from === selectedId || edge.to === selectedId}>
+          const selected = activeEdge && idFor(activeEdge) === idFor(edge);
+          return <g key={idFor(edge)} data-active={!!selected || selectedIds.has(edge.from) || selectedIds.has(edge.to)}>
             <path d={path.d}/><circle cx={path.sx} cy={path.sy} r="3.5"/><circle cx={path.ex} cy={path.ey} r="4"/>
           </g>;
         })}
@@ -138,14 +177,15 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
         const label = from.title + ' → ' + to.title;
         return <button key={idFor(edge)} data-no-pan className="canvas-edge" style={{ left: mx, top: my }}
           title={label + (edge.label ? ' · ' + edge.label : '')} aria-label={'Inspect link ' + label}
-          aria-pressed={typeof selection === 'object' && idFor(selection) === idFor(edge)}
+          aria-pressed={!!activeEdge && idFor(activeEdge) === idFor(edge)}
           onClick={() => onSelect(edge)}><Link2 size={13}/></button>;
       })}
       {nodes.map(node => <div className="canvas-piece" key={node.id} data-kind={node.kind}
-        data-selected={selectedId === node.id} data-armed={linking === node.id} data-moving={moving?.id === node.id}
+        data-selected={selectedIds.has(node.id)} data-marquee-preview={previewSelection?.includes(node.id) ?? false}
+        data-armed={linking === node.id} data-moving={moving?.has(node.id) ?? false}
         style={{ left:node.x, top:node.y, width:cardWidth, height:cardHeight }}>
         <button className="canvas-card" data-canvas-card={node.id} aria-label={node.title + ' · ' + node.kind}
-          aria-pressed={selectedId === node.id} onClick={() => onSelect(node.id)}
+          aria-pressed={selectedIds.has(node.id)} onClick={e => onSelect(e.shiftKey && !linking ? toggleCard(selection, node.id) : node.id)}
           onFocus={e => {
             if (!e.currentTarget.matches(':focus-visible')) return;
             const x = view.x + node.x * view.zoom, y = view.y + node.y * view.zoom;
@@ -159,6 +199,7 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
           onClick={() => onLink(node.id)}><Link2 size={13}/></button>
       </div>)}
     </div>
+    {marquee && <div className="canvas-marquee" aria-hidden="true" style={{ left: marquee.x, top: marquee.y, width: marquee.width, height: marquee.height }} />}
     {!nodes.length && <div className="canvas-empty"><Workflow size={31}/><h2>Start with a single idea</h2>
       <p>Add a card, map a build or deal a Wild Draft. Use the link on a card to connect it to another.</p></div>}
     <div className="canvas-scale" data-no-pan>
@@ -168,7 +209,7 @@ export function Stage({ board, data, selection, linking, onMove, onLink, onSelec
       <Button size="icon-sm" variant="ghost" aria-label="Fit board" title="Fit board (0)" onClick={refit}><Maximize size={15}/></Button>
     </div>
     {nodes.length > 1 && size.width > 650 && <div className="canvas-map" data-no-pan>
-      <MiniMap compact={!!selection || size.width < 1050} diagram={board} view={view} width={size.width} height={size.height} onPan={focus}/>
+      <MiniMap compact={!!selection || size.width < 1050} diagram={{ ...board, nodes }} view={view} width={size.width} height={size.height} onPan={focus}/>
     </div>}
   </div>;
 }

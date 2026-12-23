@@ -181,28 +181,80 @@ export function runDefensiveComparison(
         ...Object.entries(result.resistances).map(([type, value]) =>
           metric('resistances.' + type, type + ' resistance', value.effective, '%')),
       ];
-      const hits = scenarios.map(scenario => {
-        const raw = Object.values(scenario.damage).reduce((sum, value) => sum + value, 0);
-        if (!Number.isFinite(raw) || raw <= 0 || raw > 1e9 || Object.values(scenario.damage).some(value => value < 0 || !Number.isFinite(value)))
-          return { raw, taken: null, preview: null, reason: 'Invalid source damage amounts.', byType: undefined };
-        try {
-          const result = evaluatePoe2({ ...evaluation.input, incomingHit: { damage: scenario.damage } }).result;
-          const eligibility = evaluateBuildMetricEligibility({ ...evaluation, result }, 'incomingHit.afterDefences');
-          const after = result.incomingHit?.afterDefences;
-          const finite = typeof after === 'number' && Number.isFinite(after);
-          const trusted = eligibility.status === 'eligible' && finite;
-          return {
-            raw, taken: trusted ? after! : null, preview: !trusted && finite && eligibility.status !== 'rejected' ? after! : null,
-            reason: eligibility.reasons.join(' ') || result.validity['incomingHit.afterDefences']?.reasons.join(' ') || 'Damage unavailable.',
-            byType: trusted ? result.incomingHit?.byType : undefined,
-          };
-        } catch (error) {
-          return { raw, taken: null, preview: null, reason: String(error), byType: undefined };
-        }
-      });
+      const hits = scenarios.map(scenario => measureDefensiveHit(evaluation, scenario.damage));
       return { entry, metrics, hits, diagnostics: result.diagnostics.length, weaponSet: evaluation.input.weaponSet, enemyAccuracy: evaluation.input.enemy?.accuracy, conditions: evaluation.input.conditions };
     } catch (error) {
       return { entry, error: String(error) };
+    }
+  });
+}
+
+function measureDefensiveHit(evaluation: Evaluation, damage: DefensiveScenario['damage']) {
+  const amounts = Object.values(damage);
+  const raw = amounts.reduce((sum, value) => sum + value, 0);
+  if (!Number.isFinite(raw) || raw <= 0 || raw > 1e9 || amounts.some(value => value < 0 || !Number.isFinite(value)))
+    return { raw, taken: null, preview: null, reason: 'Invalid source damage amounts.', byType: undefined };
+  try {
+    const result = evaluatePoe2({ ...evaluation.input, incomingHit: { damage } }).result;
+    const eligibility = evaluateBuildMetricEligibility({ ...evaluation, result }, 'incomingHit.afterDefences');
+    const after = result.incomingHit?.afterDefences;
+    const finite = typeof after === 'number' && Number.isFinite(after);
+    const trusted = eligibility.status === 'eligible' && finite;
+    return {
+      raw, taken: trusted ? after! : null, preview: !trusted && finite && eligibility.status !== 'rejected' ? after! : null,
+      reason: eligibility.reasons.join(' ') || result.validity['incomingHit.afterDefences']?.reasons.join(' ') || 'Damage unavailable.',
+      byType: trusted ? result.incomingHit?.byType : undefined,
+    };
+  } catch (error) { return { raw, taken: null, preview: null, reason: String(error), byType: undefined }; }
+}
+
+export function parseHitSizes(text: string) {
+  const values = text.trim().split(/[\s,;]+/).filter(Boolean).map(Number);
+  return values.length >= 2 && values.length <= 24 && values.every(value => Number.isFinite(value) && value > 0 && value <= 1e9) &&
+    new Set(values).size === values.length ? values.sort((a, b) => a - b) : null;
+}
+
+/** Scale the authored composition, preserving the requested total hit size. */
+export function scaleDamage(damage: DefensiveScenario['damage'], raw: number): DefensiveScenario['damage'] | null {
+  const entries = encounterDamageTypes.flatMap(type => {
+    const value = damage[type];
+    return value !== undefined ? [[type, value] as const] : [];
+  });
+  if (!Number.isFinite(raw) || raw <= 0 || raw > 1e9 || entries.some(([, value]) => !Number.isFinite(value) || value < 0)) return null;
+  const positive = entries.filter(([, value]) => value > 0);
+  const sum = positive.reduce((total, [, value]) => total + value, 0);
+  if (!Number.isFinite(sum) || sum <= 0 || sum > 1e9) return null;
+  let remainder = raw;
+  return Object.fromEntries(positive.map(([type, amount], index) => {
+    const value = index === positive.length - 1 ? remainder : Math.min(remainder, raw * (amount / sum));
+    remainder -= value;
+    return [type, value];
+  }));
+}
+
+export function runMixedThreshold(
+  builds: readonly [DefensiveBuild, DefensiveBuild], data: Poe2CalculationData, profile: Profile,
+  mix: DefensiveScenario['damage'], sizes: readonly number[], enemy: number, encounter: EncounterContext,
+) {
+  if (builds[0].id === builds[1].id || sizes.length < 2 || sizes.length > 24 ||
+      new Set(sizes).size !== sizes.length || sizes.some(size => !scaleDamage(mix, size))) throw Error('Choose two different builds and 2–24 distinct valid hit sizes.');
+  const sorted = [...sizes].sort((a, b) => a - b);
+  return builds.map(entry => {
+    try {
+      const evaluation = evaluateProfile(entry.build, data, profile, enemy, encounter);
+      const pool = (id: 'life' | 'energyShield') => {
+        const value = evaluation.result.resources[id].value;
+        const gate = evaluateBuildMetricEligibility(evaluation, 'resources.' + id);
+        return { value: gate.status === 'eligible' ? value : null, reason: gate.reasons.join(' ') };
+      };
+      return {
+        entry, points: sorted.map(raw => ({ ...measureDefensiveHit(evaluation, scaleDamage(mix, raw)!), raw })),
+        life: pool('life'), energyShield: pool('energyShield'), diagnosticCount: evaluation.result.diagnostics.length,
+        conditions: evaluation.input.conditions,
+      };
+    } catch (error) {
+      return { entry, points: sorted.map(raw => ({ raw, taken: null, preview: null, reason: String(error), byType: undefined })),
+        life: { value: null, reason: String(error) }, energyShield: { value: null, reason: String(error) }, diagnosticCount: undefined, conditions: undefined };
     }
   });
 }

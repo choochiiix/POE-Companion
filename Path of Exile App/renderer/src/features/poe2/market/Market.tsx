@@ -10,6 +10,7 @@ import { Overview } from './Overview';
 import { Converter } from './Converter';
 import { Detail } from './Detail';
 import { Portfolio } from './Portfolio';
+import { TradeJournal } from './TradeJournal';
 import { useTool } from '../tools';
 import { MappingLog } from './MappingLog';
 import { Compare } from './Compare';
@@ -98,6 +99,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   const [visited, setVisited] = useState<string[]>(['Overview']);
   const [portfolioItem, setPortfolioItem] = useState<Item>();
   const [shoppingItem, setShoppingItem] = useState<Item>();
+  const [tradeItem, setTradeItem] = useState<Item>();
   const [shoppingRequestId, setShoppingRequestId] = useState<string>();
   const [shoppingRevision, setShoppingRevision] = useState(0);
   const noteBasket = useNoteBasketHandoff();
@@ -168,6 +170,10 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     setShoppingItem(item);
     show('Shopping');
     select(undefined);
+  }
+  function journal(item?: Item) {
+    setTradeItem(item);
+    navigate('Journal');
   }
   function navigate(next: string) {
     setVisited((previous) => previous.includes(next) ? previous : [...previous, next]);
@@ -261,7 +267,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           <nav className="market-nav-group" key={group.label} aria-label={group.label}>
             <small>{group.label}</small>
             {group.tabs.map((t) => (
-              <Button key={t} variant="ghost" size="sm" aria-pressed={tab === t && !selected}
+              <Button key={t} variant="ghost" size="sm" aria-pressed={(tab === t || (t === 'Portfolio' && tab === 'Journal')) && !selected}
                 onClick={() => navigate(t)}>{t}</Button>
             ))}
           </nav>
@@ -376,6 +382,10 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
               remove={(pin) => storePins(comparePins.filter((entry) => compareKey(entry) !== compareKey(pin)))}
               notice={compareNotice} />
           )}
+          {tab === 'Journal' && !selected && (
+            <TradeJournal key={league} league={league} quote={quote} fromDetail={tradeItem}
+              onConsumeDetail={() => setTradeItem(undefined)} onBack={() => navigate('Portfolio')} />
+          )}
           {tab === 'Portfolio' && (
             <div hidden={!!selected}>
               <Portfolio
@@ -385,6 +395,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
                 onConsumeDetail={() => setPortfolioItem(undefined)}
                 open={open}
                 onShop={shop}
+                onJournal={journal}
               />
             </div>
           )}
@@ -394,6 +405,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
               league={league}
               onBack={back}
               onShop={shop}
+              onTrade={journal}
               onCompare={(item) => {
                 pinComparison(item);
                 show('Compare');

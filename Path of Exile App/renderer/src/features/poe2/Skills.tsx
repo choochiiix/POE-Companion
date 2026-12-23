@@ -22,6 +22,7 @@ import { GemProgression } from './link-studio/GemProgression';
 import { ShoppingSheet } from './link-studio/ShoppingSheet';
 import type { LinkDraft } from './link-studio/model';
 import { useTool } from './tools';
+import { SkillFinder, useSkillFinder } from './skill-index/SkillFinder';
 import { sendToNotes } from './notes/send';
 
 const skillClasses = [
@@ -206,6 +207,7 @@ export default function Skills({ build, patch, active }: Props) {
   }, [build.poe2Skills, build.weaponSet]);
 
   const gems = useMemo(() => catalog?.gems.filter(gem => gem.name !== 'Coming Soon') ?? [], [catalog]);
+  const finder=useSkillFinder(gems,build,active);
   // The editor must retain access to a disabled group's controls so it can be
   // enabled again. Calculation requires an enabled, unambiguous selection.
   const editingGroups = selectedSkillGroups(groups, Number(build.weaponSet ?? 1));
@@ -226,6 +228,7 @@ export default function Skills({ build, patch, active }: Props) {
   const matching = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     const matches = gems.filter(gem => {
+      if (!finder.matches.has(gem.id)) return false;
       if (skillClass && !gem.craftingTypes?.includes(skillClass)) return false;
       if (kind === 'main' ? gem.gemType === 'support' : kind !== 'all' && gem.gemType !== kind) return false;
       if (!term) return true;
@@ -233,7 +236,7 @@ export default function Skills({ build, patch, active }: Props) {
     });
     if (skillClass) matches.sort((a, b) => (a.craftingLevel ?? 99) - (b.craftingLevel ?? 99));
     return matches;
-  }, [gems, kind, query, skillClass]);
+  }, [gems, kind, query, skillClass, finder.matches]);
   const supportOptions = useMemo(() => selectedGem?.kind !== 'active' ? [] : gems.filter(gem => gem.gemType === 'support').map(gem => ({
     gem,
     assessment: supportAssessment(selectedGem, gem, catalog?.skillTypes ?? []),
@@ -246,7 +249,7 @@ export default function Skills({ build, patch, active }: Props) {
   const socketOptions = socketKind ? gems.filter(gem => isSocketableSpiritSkill(gem, socketKind)) : [];
   const selectedSupports = Array.isArray(selectedGroup?.supports) ? selectedGroup.supports as string[] : [];
 
-  useEffect(() => { setVisibleLimit(180); }, [query, kind, skillClass]);
+  useEffect(() => { setVisibleLimit(180); }, [query, kind, skillClass, finder.criteria]);
 
   function saveGroups(next: Array<Record<string, unknown>>) {
     setGroups(next);
@@ -365,6 +368,7 @@ export default function Skills({ build, patch, active }: Props) {
             <option value="all">All types</option>
           </Select></label>
         </div>
+        <SkillFinder state={finder}/>
         <div className="skill-classes" role="group" aria-label="Skill class">
           <button type="button" aria-pressed={!skillClass} onClick={() => setSkillClass('')}>All gems</button>
           {skillClasses.map(([name, Icon]) => <button type="button" key={name}

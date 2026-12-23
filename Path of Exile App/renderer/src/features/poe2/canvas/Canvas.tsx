@@ -4,7 +4,7 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ArrowDownToLine, ArrowUpFromLine, Check, CloseIcon, Dices, Layers, LayoutGrid, Link2, Pencil,
-  Plus, Redo2, StickyNote, Trash2, Undo2, Workflow } from '@/components/ui/icons';
+  MousePointer2, Plus, Redo2, StickyNote, Trash2, Undo2, Workflow } from '@/components/ui/icons';
 import { downloadText } from '../ForeignTransfer';
 import { useLab } from '../intelligence/lab';
 import type { Props } from '../platform';
@@ -23,6 +23,8 @@ import { Walkthrough } from './Walkthrough';
 import { Expand } from './Expand';
 import { Draft } from './Draft.tsx';
 import { Stage, type Selection, type StageApi } from './Stage';
+import { applyPositions, selectedEdge, selectionIds, selectCards, type Positions } from './selection-layout';
+import { CanvasControlsHelp, SelectionTools } from './SelectionTools';
 import { maxCards, maxEdges, type Board, type CardRef, type Diagram, type Sources } from './types';
 import './canvas.css';
 
@@ -79,19 +81,28 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
   const [selection, select] = useState<Selection>();
   const [linking, link] = useState('');
   const [draft, setDraft] = useState(false);
+  const [marqueeMode, setMarqueeMode] = useState(false);
+  const [snapEnabled, setSnapEnabled] = useState(false);
   const api = useRef<StageApi>(null);
-  const selected = board.nodes.find(row => row.id === selection);
+  const selected = typeof selection === 'string' ? board.nodes.find(row => row.id === selection) : undefined;
+  const selectedIds = selectionIds(selection).filter(id => board.nodes.some(node => node.id === id));
+  const multiple = selectedIds.length > 1;
   const pending = board.nodes.find(row => row.id === linking);
-  const edge = typeof selection === 'object' ? board.edges.find(row => row.from === selection.from && row.to === selection.to) : undefined;
+  const chosenEdge = selectedEdge(selection);
+  const edge = chosenEdge ? board.edges.find(row => row.from === chosenEdge.from && row.to === chosenEdge.to) : undefined;
   const current = lab.entries.find(entry => entry.id === lab.id)!;
 
-  function clear() { select(undefined); link(''); tell(''); }
+  function clear() { select(undefined); link(''); setMarqueeMode(false); tell(''); }
   function create(diagram: Diagram, title: string) {
     const success = shelf.create(diagram, title);
     if (success) { clear(); setDraft(false); }
     return success;
   }
   function change(next: Board) { edit(next); }
+  function commitPositions(positions: Positions) {
+    const next = applyPositions(board, positions);
+    if (next !== board) edit(next);
+  }
   function add(cards: CardRef[], from?: string) {
     if (board.nodes.length + cards.length > maxCards || from && board.edges.length + cards.length > maxEdges) {
       tell('A board holds up to 80 cards and 160 links. Make a new board to explore more.'); return;
@@ -128,10 +139,10 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
   }
   function startLink(id: string) {
     if (linking) { pick(id); return; }
-    select(undefined); link(id);
+    select(undefined); link(id); setMarqueeMode(false);
   }
   function navigate(forward: boolean) {
-    clear();
+    link(''); tell('');
     if (forward) shelf.redo(); else shelf.undo();
   }
   useTool('draft', () => { setDraft(true); clear(); }, active);
@@ -145,7 +156,11 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
     const card = takeCard();
     if (card) add([card]);
   }, active);
-  useEffect(() => { select(undefined); link(''); }, [board.id]);
+  useEffect(() => { select(undefined); link(''); setMarqueeMode(false); }, [board.id]);
+  useEffect(() => {
+    if (selectionIds(selection).length !== selectedIds.length) select(selectCards(selectedIds));
+    if (chosenEdge && !edge) select(undefined);
+  }, [board.nodes, board.edges, selection]);
 
   return <section className="idea-canvas" onKeyDown={event => {
     if (!active || (event.target as HTMLElement).closest('input, select, textarea, [role=dialog], [contenteditable]')) return;
@@ -180,6 +195,12 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
             edit(next); api.current?.fit(next);
           }} disabled={board.nodes.length < 2}><LayoutGrid size={15}/> Arrange</Button>
           <span className="canvas-divider"/>
+          <Button variant={marqueeMode ? 'secondary' : 'ghost'} size="sm" aria-pressed={marqueeMode} title="Select cards by dragging a box"
+            onClick={() => { setMarqueeMode(value => !value); link(''); }}><MousePointer2 size={14}/> Marquee</Button>
+          <Button variant={snapEnabled ? 'secondary' : 'ghost'} size="sm" aria-pressed={snapEnabled} title="Snap card and group movement to the grid"
+            onClick={() => setSnapEnabled(value => !value)}>Snap {snapEnabled ? 'on' : 'off'}</Button>
+          {multiple && <span className="canvas-selection-count" role="status">{selectedIds.length} selected</span>}
+          <span className="canvas-divider"/>
           <Button variant="ghost" size="icon-sm" title="Undo board edit" aria-label="Undo board edit" disabled={!shelf.canUndo} onClick={() => navigate(false)}><Undo2 size={15}/></Button>
           <Button variant="ghost" size="icon-sm" title="Redo board edit" aria-label="Redo board edit" disabled={!shelf.canRedo} onClick={() => navigate(true)}><Redo2 size={15}/></Button>
           <span className="canvas-grow"/>
@@ -188,8 +209,8 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
         </div>
         <div className="canvas-room">
           <Stage ref={api} key={board.id} board={board} data={data} selection={selection} linking={linking} onLink={startLink}
-            onMove={(id, point) => edit({ ...board, nodes: board.nodes.map(row => row.id === id ? { ...row, ...point } : row) })}
-            onSelect={pick}/>
+            marqueeMode={marqueeMode} snapEnabled={snapEnabled} onMove={commitPositions} onSelect={pick}/>
+          {multiple && <aside className="canvas-rail"><SelectionTools board={board} ids={selectedIds} onApply={commitPositions} onClear={clear}/></aside>}
           {(selected || edge) && <aside className="canvas-rail">
             {selected && <Expand node={selected} data={data} board={board} onAdd={cards => add(cards, selected.id)}/>}
             <Inspector board={board} data={data} selection={(selected?.id ?? edge)!} onLink={startLink} onChange={change}
@@ -205,7 +226,8 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
         </div>
         <footer className="canvas-help">
           <span><Layers size={14}/>{board.nodes.length} cards · {board.edges.length} links</span>
-          <span>Drag to move · Scroll to zoom · Select a link to inspect evidence</span>
+          <span>Drag to move · Shift-click or Shift-drag to select</span>
+          <CanvasControlsHelp/>
           {!shelf.warning && <span><Check size={14}/> Local board</span>}
         </footer>
       </div>}

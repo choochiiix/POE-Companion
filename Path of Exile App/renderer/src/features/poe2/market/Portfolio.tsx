@@ -17,6 +17,7 @@ type Props = {
   onConsumeDetail: () => void;
   open: (item: Item) => void;
   onShop: (item: Item) => void;
+  onJournal: (item?: Item) => void;
 };
 
 export function usePortfolioQuotes(league: string, quote: string, positions: Pick<Position, 'id' | 'type'>[]) {
@@ -56,7 +57,7 @@ export function usePortfolioQuotes(league: string, quote: string, positions: Pic
 const signed = (value: number | null) => value == null ? '—' : (value > 0 ? '+' : '') + format(value);
 const tone = (value: number | null) => value == null || value === 0 ? '' : value > 0 ? 'gain' : 'loss';
 
-export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, onShop }: Props) {
+export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, onShop, onJournal }: Props) {
   const storageKey = 'poe-companion:market-portfolio:v1:' + encodeURIComponent(league);
   const [save, setSave] = useState(() => readSave<PortfolioSave | null>(storageKey, (value) => parsePortfolio(value, league)));
   const [query, setQuery] = useState('');
@@ -154,7 +155,8 @@ export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, on
           <h2>Portfolio</h2>
           <p>{league} · {unit} · Local prices and watch targets</p>
         </div>
-        <Button size="sm" variant="outline" onClick={exportPortfolio} disabled={!save}>Export JSON</Button>
+        <div className="portfolio-row-actions"><Button size="sm" variant="outline" onClick={() => onJournal()}>Trade journal</Button>
+          <Button size="sm" variant="outline" onClick={exportPortfolio} disabled={!save}>Export JSON</Button></div>
       </header>
       <div className="portfolio-metrics">
         <div>
@@ -295,6 +297,7 @@ export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, on
                       <Button type="button" size="xs" variant="outline" onClick={() => setEditing(row.position)}>Edit</Button>
                       {row.item && <Button type="button" size="xs" variant="ghost" onClick={() => open(row.item!)}>Chart</Button>}
                       {row.item && <Button type="button" size="xs" variant="ghost" onClick={() => onShop(row.item!)}>Shop</Button>}
+                      {row.item && <Button type="button" size="xs" variant="ghost" onClick={() => onJournal(row.item!)}>Trade</Button>}
                       <Button type="button" size="xs" variant="ghost" aria-label={'Remove ' + row.position.name} onClick={() => remove(row.position)}>Remove</Button>
                     </div>
                   </td>

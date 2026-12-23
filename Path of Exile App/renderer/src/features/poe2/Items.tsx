@@ -5,7 +5,9 @@ import ItemVault from './item-vault/ItemVault';
 import { ItemDestination } from './ItemDestination';
 import {PasteItem} from './PasteItem'
 import {ProposalPreview} from './ProposalPreview'
-import {equipmentPatch,type Poe2EquipmentSlot} from './character-model'
+import { EQUIPMENT_SLOTS, equipmentPatch, getEquippedItem, itemStableId, type Poe2EquipmentSlot } from './character-model';
+import { orders, parseQuery, searchCatalog, type CatalogOrder } from './catalog/query';
+import { QueryTools, moveInGallery } from './catalog/QueryTools';
 
 import { Artwork } from './Artwork';
 import { CatalogEmblem } from './CatalogEmblem';
@@ -13,7 +15,7 @@ import { EquipmentCard } from './EquipmentCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Archive, Columns2, Hammer, ItemLibraryIcon, ListChecks, ListFilter, NotebookPen, SearchIcon, Star } from '@/components/ui/icons';
+import { Archive, Columns2, Hammer, ItemLibraryIcon, Brackets, ListChecks, ListFilter, NotebookPen, SearchIcon, Star } from '@/components/ui/icons';
 import { Select } from '@/components/ui/select';
 import type { Props } from './platform';
 import { weaponSetsFor } from './weaponSets';
@@ -68,6 +70,8 @@ export default function Items({ build, patch, active }: Props) {
   const vault = useItemVault();
   const [editing, setEditing] = useState(false);
   if (mode === 'Rare Editor' && !editing) setEditing(true);
+  const [help, setHelp] = useState(false);
+  const [order, setOrder] = useState<CatalogOrder>('Catalog order');
   const [advanced, setAdvanced] = useState(false);
   const [display, setDisplay] = useState<'art' | 'list'>('art');
   const [filters, setFilters] = useState<ItemFilters>(initialItemFilters);
@@ -94,7 +98,7 @@ export default function Items({ build, patch, active }: Props) {
     const item = [...catalog.uniques, ...catalog.bases].find(record => record.id === incoming);
     if (item) {
       setScout(initialScoutFilters);
-      setFilters(current => ({ ...current, mode: catalog.uniques.includes(item) ? 'unique' : 'base' }));
+      setFilters({ ...initialItemFilters, mode: catalog.uniques.includes(item) ? 'unique' : 'base', search: item.name });
       setSelectedId(item.id);
       setTargetSlot(item.allowedSlots[0] ?? '');
       setStatus(`Opened ${item.name} from a PoE2 workspace link.`);
@@ -106,9 +110,33 @@ export default function Items({ build, patch, active }: Props) {
     return filters.mode === 'unique' ? catalog.uniques : catalog.bases;
   }, [catalog, filters.mode]);
   const linkedModIndex = useMemo(() => new Map(catalog?.mods.map(mod => [mod.id, mod])), [catalog]);
-  const filtered = useMemo(() => scoutItems(filterItems(source, filters), scout, linkedModIndex), [source, filters, scout, linkedModIndex]);
+  const plan = useMemo(() => parseQuery(filters.search), [filters.search]);
+  const worn = useMemo(() => {
+    const ids = new Set<string>();
+    for (const slot of EQUIPMENT_SLOTS) {
+      for (const set of slot.weapon ? weaponSetsFor(build) : [1] as const) {
+        const id = itemStableId(getEquippedItem(build, slot.key, set));
+        if (id) ids.add(id);
+      }
+    }
+    return ids;
+  }, [build]);
+  const { results: filtered, variants: matchingVariants } = useMemo(() => {
+    const basic = filterItems(source, plan.advanced ? { ...filters, search: '' } : filters);
+    const withScout = scoutItems(basic, scout, linkedModIndex);
+    return searchCatalog(withScout, plan, {
+      equipped: worn,
+      shortlisted: new Set(scoutSave.candidates.map(candidate => candidate.id)),
+      scoutTerms: scout.source === 'item' ? scout.modifiers.toLowerCase().split(',').map(s => s.trim()).filter(Boolean) : [],
+    }, order);
+  }, [source, filters, plan, scout, linkedModIndex, worn, scoutSave.candidates, order]);
   const item = filtered.find(record => record.id === selectedId) ?? filtered[0];
-  const itemVariantId = item ? variantIds[item.id] ?? item.variantId ?? item.variants[0]?.id ?? '' : '';
+  function resultVariant(record: ItemRecord) {
+    const matches = matchingVariants.get(record.id);
+    const preferred = variantIds[record.id] ?? record.variantId ?? record.variants[0]?.id ?? '';
+    return matches && !matches.includes(preferred) ? matches[0] : preferred;
+  }
+  const itemVariantId = item ? resultVariant(item) : '';
   const variant = item && itemVariantId ? selectedVariant(item, itemVariantId) : undefined;
 
   const types = useMemo(() => {
@@ -155,10 +183,23 @@ export default function Items({ build, patch, active }: Props) {
     setStatus('');
   }
 
+  function toggleShortlist(record: ItemRecord) {
+    const candidate = { id: record.id, variantId: resultVariant(record) };
+    const remaining = scoutSave.candidates.filter(row => candidateKey(row) !== candidateKey(candidate));
+    if (remaining.length === scoutSave.candidates.length) {
+      if (remaining.length >= 8) {
+        setScoutWarning('Your shortlist has eight items. Remove a version to make room.');
+        return;
+      }
+      remaining.push(candidate);
+    }
+    persistScout({ ...scoutSave, candidates: remaining });
+  }
+
   function chooseItem(record: ItemRecord) {
     setSelectedId(record.id);
     setTargetSlot(record.allowedSlots[0] ?? '');
-    if (record.variantId) setVariantIds(current => ({ ...current, [record.id]: record.variantId! }));
+
     setStatus(`${record.name} selected.`);
   }
 
@@ -202,13 +243,7 @@ export default function Items({ build, patch, active }: Props) {
       <div><small>Selected item</small><strong>{item.name}</strong></div>
     <Button variant="outline" size="sm" aria-pressed={shortlisted} aria-label={shortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
       disabled={scoutSave.candidates.length >= 8 && !shortlisted}
-      onClick={() => {
-        const candidate = { id: item.id, variantId: itemVariantId };
-        const existing = scoutSave.candidates.some(other => candidateKey(other) === candidateKey(candidate));
-        persistScout({ ...scoutSave, candidates: existing
-          ? scoutSave.candidates.filter(other => candidateKey(other) !== candidateKey(candidate))
-          : [...scoutSave.candidates, candidate] });
-      }}>
+      onClick={() => toggleShortlist(item)}>
       <Star size={14} aria-hidden="true"/>{shortlisted ? 'Shortlisted' : 'Shortlist'}
     </Button>
     </div>
@@ -218,6 +253,9 @@ export default function Items({ build, patch, active }: Props) {
       {item.dropLevel !== null && <span>Drop level {item.dropLevel}</span>}
       <span>{requirementSummary(item)}</span>
     </div>
+    {matchingVariants.has(item.id) && <p className="catalog-match">
+      {matchingVariants.get(item.id)?.length} of {item.variants.length} versions match · Clear search filters to see all.
+    </p>}
     {item.variants.length > 1 && <label className="poe2-item-variant-label">
       Variant
       <Select
@@ -229,7 +267,7 @@ export default function Items({ build, patch, active }: Props) {
           setStatus(`${item.name} · ${nextVariant?.label ?? 'Current'} variant selected.`);
         }}
       >
-        {item.variants.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+        {item.variants.filter(option => !matchingVariants.has(item.id) || matchingVariants.get(item.id)?.includes(option.id)).map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
       </Select>
     </label>}
     {item.detailStatus && <p className="poe2-item-source-gap" role="note">{item.detailStatus}</p>}
@@ -334,13 +372,27 @@ export default function Items({ build, patch, active }: Props) {
           <label className="catalog-query">
             <SearchIcon size={15} aria-hidden="true"/>
             <Input type="search" aria-label="Search names, bases, tags and modifiers" value={filters.search}
-              placeholder="Search the item catalog…" onChange={event => updateFilters({ ...filters, search: event.target.value })} />
+              placeholder={'Search names and modifiers, or try slot:ring mod:"maximum life"'} maxLength={420}
+              aria-invalid={!!plan.error} aria-describedby={plan.error ? 'catalog-query-error' : undefined}
+              onKeyDown={event => {
+                if (event.key !== 'ArrowDown' && event.key !== 'Enter') return;
+                const first = event.currentTarget.closest('.poe2-item-library-layout')?.querySelector<HTMLButtonElement>('.poe2-item-card-select');
+                if (first) { event.preventDefault(); first.focus(); }
+              }}
+              onChange={event => updateFilters({ ...filters, search: event.target.value })} />
           </label>
+          <Button variant="outline" aria-expanded={help} title="Show query examples"
+            onClick={() => setHelp(open => !open)}><Brackets/>Query</Button>
           <Button variant="outline" aria-expanded={advanced} aria-controls="catalog-refinements"
             onClick={() => setAdvanced(value => !value)}><ListFilter/>Item filters
             {(filters.tag || filters.maxLevel || filters.attribute || filters.rarity) && ' •'}
           </Button>
         </div>
+        {plan.error && <p className="catalog-query-error" role="status" id="catalog-query-error">{plan.error}</p>}
+        {help && <QueryTools run={search => updateFilters({ ...filters, search })} clear={() => {
+          setScout(initialScoutFilters);
+          updateFilters({ ...initialItemFilters, mode: filters.mode });
+        }}/>}
       </section>
       <aside className="catalog-sidebar" aria-label="Catalog categories and refinements">
         <div className="catalog-sidebar-heading"><h3>Browse by type</h3><small>{types.length} types</small></div>
@@ -403,15 +455,27 @@ export default function Items({ build, patch, active }: Props) {
           <div className="poe2-items-results-header"><div><h3>{filters.category || (filters.mode === 'unique' ? 'Unique equipment' : 'Equipment bases')}</h3><p className="poe2-items-result-count" role="status">
             {Math.min(limit, filtered.length).toLocaleString()} of {filtered.length.toLocaleString()} items
           </p></div><div className="poe2-items-display" role="group" aria-label="Catalog display">
+            <div className="catalog-sort"><Select aria-label="Sort items" value={order}
+              onChange={event => { setOrder(event.target.value as CatalogOrder); setLimit(PAGE_SIZE); setSelectedId(''); }}>
+              {orders.map(value => <option key={value} value={value}>{value}</option>)}
+            </Select></div>
             <Button size="xs" variant={display === 'art' ? 'default' : 'outline'} aria-pressed={display === 'art'} onClick={() => setDisplay('art')}><Columns2 size={14} aria-hidden="true"/>Gallery</Button>
             <Button size="xs" variant={display === 'list' ? 'default' : 'outline'} aria-pressed={display === 'list'} onClick={() => setDisplay('list')}><ListChecks size={14} aria-hidden="true"/>List</Button>
           </div></div>
           {filtered.length ? <div className="poe2-item-grid" data-display={display} key={JSON.stringify(filters)}>
-            {pageItems.map(record => <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} data-rarity={record.rarity} key={record.id}>
-              <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id} onClick={() => chooseItem(record)}>
+            {pageItems.map((record, index) => {
+              const pinned = scoutSave.candidates.some(row => row.id === record.id && row.variantId === resultVariant(record));
+              return <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} data-rarity={record.rarity} key={record.id}>
+              <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id}
+                title="Arrow keys to inspect · S to shortlist" aria-keyshortcuts="S"
+                tabIndex={record.id === item?.id || (!index && !pageItems.includes(item)) ? 0 : -1}
+                onKeyDown={event => {
+                  const move = moveInGallery(event, index);
+                  if (move?.pin) toggleShortlist(record);
+                  else if (move) chooseItem(pageItems[move.index]);
+                }} onClick={() => chooseItem(record)}>
                 <span className="poe2-item-card-art">
                   {record.icon ? <Artwork kind="item" name={record.name} src={record.icon}/> : <CatalogEmblem record={record}/> }
-                  {scoutSave.candidates.some(candidate => candidate.id === record.id) && <span className="poe2-item-card-mark"><Star size={13} aria-hidden="true"/><span className="sr-only">Shortlisted</span></span>}
                 </span>
                 <span className="poe2-item-card-copy">
                   <strong>{record.name}</strong>
@@ -420,7 +484,13 @@ export default function Items({ build, patch, active }: Props) {
                 </span>
                 <span className="poe2-item-card-foot"><span>{record.rarity}</span>{record.requirements.level > 0 && <span>Lv {record.requirements.level}</span>}</span>
               </button>
-            </article>)}
+              <button className="catalog-pin" type="button" aria-pressed={pinned}
+                aria-label={(pinned ? 'Remove from shortlist · ' : 'Shortlist · ') + record.name}
+                title={pinned ? 'Remove from shortlist (S)' : 'Shortlist this version (S)'}
+                tabIndex={-1} disabled={!pinned && scoutSave.candidates.length >= 8}
+                onClick={() => toggleShortlist(record)}><Star size={14}/></button>
+            </article>;
+          })}
           </div> : <div className="poe2-items-empty-results"><h2>No matching items</h2><p>Change a filter or clear the current search.</p></div>}
           {filtered.length > pageItems.length && <Button variant="outline" onClick={() => setLimit(value => value + PAGE_SIZE)}>Show more items</Button>}
         </section>

@@ -4,6 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { SlidersHorizontal } from '@/components/ui/icons';
 import type { SkillRecord } from '../theory-data';
+import type { Build } from '../platform';
+import { SkillDossier } from './dossier-view';
 import type { SkillGroupSave } from '../theorycrafting-skill-handoff';
 import {
   hasDarknessProjectileOption, hasFlickerStrikeChargeOption, hasFrenzyChargeOption,
@@ -39,8 +41,8 @@ function IntegerChoice({ label, value, min, max, onChange }: { label: string; va
 }
 
 /** Stage exact source grant and condition choices into the existing experiment group. */
-export function SkillContext({ skill, group, onStage }: {
-  skill: SkillRecord; group: SkillGroupSave; onStage: (replacement: SkillGroupSave, label: string) => void;
+export function SkillContext({ skill, group, build, onStage }: {
+  skill: SkillRecord; group: SkillGroupSave; build?: Build; onStage: (replacement: SkillGroupSave, label: string) => void;
 }) {
   const identity = `${skill.id}:${group.groupId ?? ''}:${group.weaponSet ?? 1}`;
   const [draft, setDraft] = useState<{ identity: string; changes: ContextChange }>({ identity, changes: {} });
@@ -141,6 +143,7 @@ export function SkillContext({ skill, group, onStage }: {
       </div>{hexblast && <p className="theory-skill-context-note">Hexblast requires zero quality for the supported calculation. Curse application time is excluded.</p>}</section>
       : <p className="theory-skill-context-note">No additional saved scenario inputs are exposed for this gem.</p>}
       {socketKind && <p className="theory-skill-context-note">Socketed {socketKind} skills: {Array.isArray(effective.socketedSkillIds) ? `${effective.socketedSkillIds.length} configured` : 'unknown'}. Use Skills to edit the actual socketed gem identities.</p>}
+      <SkillDossier skill={skill} group={effective} build={build}/>
       <div className="theory-skill-context-actions"><Button disabled={!pending || inconsistent || invalidLevel || invalidQuality || levelUnavailable} onClick={stage}>Stage skill context</Button><Button variant="ghost" disabled={!pending} onClick={() => setDraft({ identity, changes: {} })}>Reset pending changes</Button>
         <span>Unknown choices remain unspecified in the experiment.</span></div>
     </div>

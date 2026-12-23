@@ -8,6 +8,7 @@ import type { Poe2CalculationData } from '../calculations-adapter';
 import { useLab } from '../intelligence/lab';
 import { encounterDamageTypes, parsePenalty, parsePositive, parseScenarioDamage, runDefensiveComparison, type Movement } from './model';
 import './defensive-compare.css';
+import { MixedThreshold } from './MixedThreshold';
 
 type DraftScenario = { id: string; name: string; raw: Record<Poe2DamageType, string> };
 const empty: Record<Poe2DamageType, string> = { physical: '', fire: '', cold: '', lightning: '', chaos: '' };
@@ -96,6 +97,10 @@ export function DefensiveCompare({ data }: { data?: Poe2CalculationData }) {
         <Button variant="outline" onClick={() => { setPenalty(String(lab.encounter.penalty)); setAccuracy(lab.encounter.accuracy === undefined ? '' : String(lab.encounter.accuracy)); }}>Use shared encounter inputs</Button>
         <span role="status">{!data ? 'Waiting for source data.' : !valid ? 'Select two or three builds and enter named hits with positive total damage and valid assumptions.' : report ? 'Results match current assumptions.' : 'Evaluate to calculate current selection.'}</span>
       </div>
+      {data && valid && parsedPenalty !== null && <MixedThreshold builds={chosen} data={data}
+        scenarios={scenarios.map(row => ({ ...row, damage: row.damage! }))}
+        profile={{ penalty: parsedPenalty, movement }} enemy={lab.encounter.enemy}
+        encounter={{ ...lab.encounter, accuracy: parsedAccuracy }} budget={parsedBudget}/>}
       {error && <p role="alert">{error}</p>}
       {report && <div className="defensive-results">
         <h4>{name.trim() || 'Defensive comparison'} · landed-hit results</h4>

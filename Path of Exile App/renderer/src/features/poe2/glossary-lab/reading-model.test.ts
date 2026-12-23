@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { glossaryIndex, linkedText, findUsages, type DeskRecord } from './reading-model.ts';
+const term=(id:string,name:string,definition='',relatedIds:string[]=[]):DeskRecord=>({id,name,definition,relatedIds,kind:id.split(':')[0]!,aliases:[],category:'Mechanic',sourceRefs:[]});
+test('explicit markup follows canonical glossary IDs, usage preserves exact lines',()=>{
+ const fire=term('keyword:Fire','Fire');
+ const status=term('status:fire','Fire');
+ const burn=term('status:ignited','Ignited','Deals [Fire|fire] damage.');
+ const ambiguous=term('keyword:Other','Flame');
+ const second=term('keyword:Other2','Flame');
+ const record={...term('skill:test','Skill','Firewall and Fire damage and [Flame].'),kind:'skill'};
+ const entries=[fire,status,burn,ambiguous,second,record];
+ const index=glossaryIndex(entries);
+ assert.equal(linkedText(burn.definition,burn,index).find(part=>part.target)?.target?.id,fire.id);
+ assert.equal(index.resolve('Flame'),undefined);
+ const usages=findUsages(entries,fire,'',index);
+ assert.equal(usages[0]?.line,burn.definition);
+ assert.equal(usages[0]?.kind,'markup');
+ assert.ok(usages.some(row=>row.record.id===record.id&&row.kind==='text'));
+});

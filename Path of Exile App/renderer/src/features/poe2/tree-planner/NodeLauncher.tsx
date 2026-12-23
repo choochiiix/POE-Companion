@@ -1,4 +1,4 @@
-import type { KeyboardEvent, RefObject } from 'react';
+import type { KeyboardEvent, RefObject, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import type { IndexedTreeNode } from '../tree-model';
 import type { Poe2SpriteLookup } from '../tree-assets';
@@ -6,7 +6,7 @@ import { favoriteLimit } from './node-bookmarks';
 
 export const launcherModes = [
   ['search', 'All nodes'], ['keystone', 'Keystones'], ['notable', 'Notables'],
-  ['ascendancy', 'Ascendancy'], ['favorite', 'Favorites'], ['recent', 'Recent'],
+  ['ascendancy', 'Ascendancy'], ['favorite', 'Favorites'], ['recent', 'Recent'], ['pins', 'Map pins'],
 ] as const;
 export type LauncherMode = typeof launcherModes[number][0];
 
@@ -27,6 +27,8 @@ interface Props {
   temporary: boolean;
   distance?: string;
   selectedName?: string;
+  pinsPanel?: ReactNode;
+  pinCount?: number;
 }
 
 const pageSize = 20;
@@ -40,7 +42,7 @@ function NodeArt({ node, sprites }: { node: IndexedTreeNode; sprites?: Poe2Sprit
 }
 
 export function NodeLauncher({ mode, onMode, query, matches, page, activeId, listRef, onSelect, onPage,
-  onClose, sprites, favorites, onFavorite, temporary, distance, selectedName }: Props) {
+  onClose, sprites, favorites, onFavorite, temporary, distance, selectedName, pinsPanel, pinCount }: Props) {
   const maxPage = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
   const currentPage = Math.min(page, maxPage);
   const keyNavigate = (event: KeyboardEvent<HTMLUListElement>) => {
@@ -58,13 +60,14 @@ export function NodeLauncher({ mode, onMode, query, matches, page, activeId, lis
     <header>
       <div className="poe2-launcher-modes" aria-label="Node collections">
         {launcherModes.map(([id, name]) => <Button key={id} size="sm" variant="ghost" aria-pressed={mode === id}
-          onClick={() => onMode(id)}>{name}{id === 'favorite' && favorites.length ? ' (' + favorites.length + ')' : ''}</Button>)}
+          onClick={() => onMode(id)}>{name}{id === 'favorite' && favorites.length ? ' (' + favorites.length + ')' : id === 'pins' && pinCount ? ' (' + pinCount + ')' : ''}</Button>)}
       </div>
       <Button variant="outline" size="sm" onClick={onClose}>Close browser</Button>
     </header>
     {selectedName && distance && <div className="poe2-launcher-distance" aria-live="polite">
       <strong>{selectedName}</strong><span>{distance}</span>
     </div>}
+    {mode === 'pins' ? pinsPanel : <>
     <p role="status">{matches.length ? matches.length + ' nodes · Showing ' + (currentPage * pageSize + 1) + '–' + Math.min((currentPage + 1) * pageSize, matches.length)
       : !query.trim() && mode === 'search' ? 'Search by node name or stat, or choose a landmark collection.'
       : mode === 'favorite' ? 'No favorite nodes match this class and search.'
@@ -88,6 +91,7 @@ export function NodeLauncher({ mode, onMode, query, matches, page, activeId, lis
         <span>Page {currentPage + 1} of {maxPage + 1}</span>
         <Button variant="outline" disabled={currentPage === maxPage} onClick={event => onPage(currentPage + 1, event.detail === 0)}>Next results</Button>
       </div>}
+    </>}
     </>}
     {favorites.length >= favoriteLimit && <p>Favorites are full. Remove a saved node before adding another.</p>}
     {temporary && <p role="note">Personal node shortcuts are available for this session. Browser storage is unavailable.</p>}
