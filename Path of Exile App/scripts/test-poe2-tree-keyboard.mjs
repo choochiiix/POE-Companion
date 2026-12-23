@@ -114,6 +114,21 @@ try {
     assert.ok(!JSON.parse(await save()).tree.allocatedNodeIds.includes('3936'));
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     assert.ok(JSON.parse(await save()).tree.allocatedNodeIds.includes('3936'));
+    await chooseClass('Duelist');
+    await page.locator('.poe2-tree-controls label').filter({hasText: /^Ascendancy/})
+      .locator('select').first().selectOption({label: 'Knight'}, {force: true});
+    await search.fill('60095');
+    await search.press('Enter');
+    const inspector = page.locator('.poe2-tree-inspector');
+    await inspector.getByRole('heading', { name: 'Righteous Bastion' }).waitFor();
+    assert.equal(await inspector.locator('.poe2-tree-stat').textContent(),
+      'Gain Guard for 4 seconds equal to 25% of Damage Blocked');
+    assert.equal(await inspector.locator('.poe2-tree-path-cost').textContent(), '2 ascendancy points');
+    assert.ok(await inspector.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await inspector.screenshot({path: '.validation/node-details-' + width + '.png'});
+    await inspector.getByText('Explain keywords').click();
+    await inspector.getByText(/Guard is a Buff that provides a buffer/).waitFor();
+    await inspector.getByText('Explain keywords').click();
     assert.deepEqual(errors, []);
     console.log(`PASS ${width}px keyboard results, focus, paging, no results, cross-tree center, save and reduced motion`);
     await context.close();
