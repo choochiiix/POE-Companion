@@ -2,6 +2,7 @@ import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { Artwork } from './Artwork';
 import { interactions, takeSkill } from './interactions';
 import { supportAssessment } from './skills-model';
+import { theorycraftingSkillHandoff, type SkillGroupSave } from './theorycrafting-skill-handoff';
 import { useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { Button } from '@/components/ui/button';
@@ -25,16 +26,6 @@ import { useLab } from './intelligence/lab';
 import { ColdSpellEvidence } from './ColdSpellEvidence';
 
 type StartMode = 'skill' | 'unique' | 'mechanic';
-type SkillGroupSave = {
-  groupId?: string;
-  name?: string;
-  skillId?: string;
-  level?: number;
-  quality?: number;
-  supports?: string[];
-  selected?: boolean;
-  weaponSet?: 1 | 2 | 3;
-};
 
 function skillRows(data?: Poe2ReferenceData['skills']) {
   return (data?.gems || []).filter(row => typeof row.id === 'string' && typeof row.name === 'string');
@@ -67,6 +58,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const lab = useLab();
   const [data, setData] = useState<Poe2ReferenceData>();
   const [loadError, setLoadError] = useState('');
+  const [handoffNotice, setHandoffNotice] = useState('');
   const [retry, setRetry] = useState(0);
   const [mode, setMode] = useState<StartMode>('skill');
   const [mechanicId, setMechanicId] = useState('freeze');
@@ -78,6 +70,8 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const activeGroup = setGroups.find(group => group.selected) || setGroups[0];
   const [skillId, setSkillId] = useState(activeGroup?.skillId || '');
   const [uniqueId, setUniqueId] = useState(typeof build.selectedItemId === 'string' ? build.selectedItemId : '');
+
+  useEffect(() => setHandoffNotice(''), [mode, skillId, mechanicId, weaponSet, build.poe2Skills]);
 
   useEffect(() => {
     if (!active) return;
@@ -159,28 +153,13 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const version = envelopeVersion(data?.skills, data?.catalog, data?.tree, data?.theory);
 
   function useSkillInBuild(skill: SkillRecord, supportId?: string, experiment=false) {
-    const groups = Array.isArray(build.poe2Skills) ? [...build.poe2Skills as SkillGroupSave[]] : [];
-    let index = groups.findIndex(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id && group.selected);
-    if (index < 0) index = groups.findIndex(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id);
-    const existing = index >= 0 ? groups[index] : undefined;
-    const supportsForSkill = existing?.skillId === skill.id ? [...(existing.supports || [])] : [];
-    if (supportId && !supportsForSkill.includes(supportId)) {
-      if (supportsForSkill.length >= 5) return;
-      supportsForSkill.push(supportId);
+    const next = theorycraftingSkillHandoff(buildGroups, skill, weaponSet, supportId);
+    if (!next) {
+      const matching = buildGroups.some(group => (group.weaponSet ?? 1) === weaponSet && group.skillId === skill.id);
+      setHandoffNotice(matching ? 'Support link limit reached.' : 'Skill group limit reached (100).');
+      return;
     }
-    const group: SkillGroupSave = {
-      groupId: existing?.groupId || crypto.randomUUID(),
-      name: existing?.name || skill.name,
-      skillId: skill.id,
-      level: existing?.skillId === skill.id ? existing.level || 1 : 1,
-      quality: existing?.skillId === skill.id ? existing.quality || 0 : 0,
-      supports: supportsForSkill,
-      selected: true,
-      weaponSet,
-    };
-    const next: SkillGroupSave[] = groups.map(row => (row.weaponSet ?? 1) === weaponSet ? { ...row, selected: false } : row);
-    if (index >= 0) next[index] = group;
-    else next.push(group);
+    setHandoffNotice('');
     if(experiment){
       try{lab.create((selectedMechanic.name+' · '+skill.name).slice(0,200),{...build,poe2Skills:next,poe2MechanicDraft:{id:selectedMechanic.id,catalogVersion:mechanicCatalogVersion}})}catch(e){window.alert(String(e))}
       return
@@ -242,6 +221,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           </div>
         )}
         <p className="source-note">Weapon set {weaponSet}{targetGroup ? " · " + targetGroup.name + " · " + selectedSupportIds.size + "/5 supports" : ""}</p>
+        <div role="status">{handoffNotice && <p className="source-note">{handoffNotice}</p>}</div>
       </Panel>
 
       {mode === 'mechanic' && selectedMechanic && <Panel title={selectedMechanic.name} description={selectedMechanic.summary}>

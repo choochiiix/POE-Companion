@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -8,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { makeServer } from '../crafting-ui/server.mjs';
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
-const isolatedTemp = fileURLToPath(new URL('../node_modules/poe2-independence-qa-temp/', import.meta.url));
-mkdirSync(isolatedTemp, { recursive: true });
+const validation = fileURLToPath(new URL('../.validation/', import.meta.url));
+mkdirSync(validation, { recursive: true });
+const isolatedTemp = mkdtempSync(join(validation, 'independence-'));
 process.env.TEMP = isolatedTemp;
 process.env.TMP = isolatedTemp;
 process.env.TMPDIR = isolatedTemp;

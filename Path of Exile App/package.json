@@ -37,6 +37,7 @@
     "poe2:workshop:check": "node --experimental-strip-types scripts/poe2-workshop-verify.mjs --check",
     "poe2:workshop:verify": "node --experimental-strip-types scripts/poe2-workshop-verify.mjs --strict",
     "poe2:check-independence": "node --experimental-strip-types scripts/test-poe2-independence.mjs",
+    "verify:integration": "node scripts/verify-integration.mjs",
     "typecheck": "tsc --project crafting-engine/tsconfig.json && tsc --project calculation-engine/tsconfig.json"
   },
   "devDependencies": {
