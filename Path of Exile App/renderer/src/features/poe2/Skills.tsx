@@ -33,6 +33,15 @@ function GemIcon({ gem }: { gem: SkillGem }) {
   return <Artwork name={gem.name} src={gem.icon} kind={gem.kind === 'support' ? 'support' : 'skill'} />;
 }
 
+function EffectRows({ lines }: { lines: string[] }) {
+  return <ul className="gem-effect-rows">
+    {lines.map(line => <li key={line}>
+      {line.split(/([+−-]?\d+(?:\.\d+)?%?)/g).map((part, i) =>
+        i % 2 ? <strong key={i}>{part}</strong> : part)}
+    </li>)}
+  </ul>;
+}
+
 function GemCardView({ selectedGem, level, quality }: {
   selectedGem: SkillGem; level: number; quality: number;
 }) {
@@ -70,10 +79,10 @@ function GemCardView({ selectedGem, level, quality }: {
       <div id={uid + '-effects'} role={parts.length > 1 ? 'tabpanel' : undefined}
         aria-labelledby={parts.length > 1 ? uid + '-tab-' + current : undefined}>
       {parts.length > 1 && !card.effects.length && <p className="gem-effects">No additional modifiers at this level.</p>}
-      {card.effects.length > 0 && <div className="gem-effects">{card.effects.map(text => <p key={text}>{text}</p>)}</div>}
+      {card.effects.length > 0 && <div className="gem-effects"><h4>{selectedGem.kind === 'support' ? 'Support effects' : 'Skill effects'}</h4><EffectRows lines={card.effects}/></div>}
       {(card.qualityEffects.length > 0 || (current === 0 && selectedGem.qualityApplicable)) && <div className="gem-effects">
         <h4>Additional effects from quality</h4>
-        {card.qualityEffects.length ? card.qualityEffects.map(text => <p key={text}>{text}</p>) : <p>Quality text unavailable</p>}
+        {card.qualityEffects.length ? <EffectRows lines={card.qualityEffects}/> : <p>Quality text unavailable</p>}
       </div>}
       </div>
       {selectedSet && definition && <ComponentDetails gem={selectedGem} preview selection={{

@@ -64,6 +64,14 @@ try {
     assert.equal(await search.count(), 0);
     await slots.first().click();
     await search.waitFor();
+    await page.getByLabel('Search gems').fill('Flame Breath');
+    await rows.getByText('Flame Breath', { exact: true }).first().click();
+    const effects = page.locator('.gem-card .gem-effect-rows');
+    await effects.first().getByText('100%', { exact: true }).first().waitFor();
+    assert.match(await effects.first().innerText(), /Physical damage to Fire damage/);
+    assert.ok(await effects.first().locator('li').count() >= 9);
+    assert.match(await effects.nth(1).innerText(), /Rage cost/);
+    await page.locator('.gem-card').screenshot({ path: '.validation/flame-' + width + '.png' });
     for (const [name, count] of [['Trinity', 5], ['Abiding Hex', 0]]) {
       await page.getByLabel('Search gems').fill(name);
       if (name === 'Abiding Hex') {
