@@ -79,7 +79,8 @@ try {
   await ws.item.locator('.ws-item-meta').getByText(/Quality \+1%/).waitFor();
   await picker.getByRole('searchbox').fill('exalted orb');
   await option('Perfect Exalted Orb').waitFor();
-  assert.equal(await picker.locator('strong').filter({hasText:/Exalted Orb$/}).count(), 3);
+  const exalted = picker.getByRole('group', { name: 'Exalted Orb', exact: true });
+  assert.equal(await exalted.getByRole('button').count(), 3);
   await option('Omen of Sinistral Exaltation').waitFor();
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({width,height:950});
