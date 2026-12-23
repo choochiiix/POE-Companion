@@ -40,11 +40,11 @@ export function gemParts(gem: SkillGem) {
   const names = new Map<string, number>();
   return gem.skillDefinitions.flatMap(skill => skill.statSets.flatMap(set => {
     const label = set.label?.split(' · ').at(-1)?.trim();
-    if (label === 'Hidden' || (!label && !skill.displayName && skill.supportRules)) return [];
-    if (!label && !skill.displayName && !set.staticLines?.length &&
+    if (label === 'Hidden') return [];
+    if (!skill.supportRules && !label && !skill.displayName && !set.staticLines?.length &&
         !set.levels.some(row => row.statLines.length || row.damageMultiplier != null)) return [];
     const title = set.id === 'PlagueBearerNovaPlayer' ? 'Plague Nova'
-      : label || skill.displayName || gem.name;
+      : label || skill.displayName || (skill.supportRules ? 'Support' : gem.name);
     const count = (names.get(title) ?? 0) + 1;
     names.set(title, count);
     return [{ skill, set, name: count === 1 ? title : title + ' ' + count }];

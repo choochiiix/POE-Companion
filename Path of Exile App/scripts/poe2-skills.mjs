@@ -201,6 +201,7 @@ const normalized = Object.entries(gems).map(([id, gem]) => {
     grantIds: gem.grants_skills ?? [],
     color: gem.color ?? null,
     dropLevel: typeof base?.drop_level === 'number' ? base.drop_level : null,
+    craftingTypes: gem.crafting_types ?? [],
     craftingLevel: typeof gem.crafting_level === 'number' ? gem.crafting_level : null,
     requirementWeights: {
       strength: gem.requirement_weights?.strength ?? 0,

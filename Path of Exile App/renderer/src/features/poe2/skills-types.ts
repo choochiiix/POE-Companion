@@ -84,6 +84,7 @@ export interface SkillGem {
   grantIds: string[];
   color?: string | null;
   dropLevel?: number | null;
+  craftingTypes?: string[];
   craftingLevel?: number | null;
   requirementWeights: Record<'strength' | 'dexterity' | 'intelligence', number>;
   weaponTypes: string[];
@@ -147,6 +148,6 @@ export interface PoE2SkillGroup {
   fromStealth?: boolean;
   darknessSpent?: number;
   enabled?: boolean;
-  supportMetadata?: Record<string, { level?: number; quality?: number; enabled?: boolean; verified?: boolean; statSetId?: string }>;
+  supportMetadata?: Record<string, { socket?: number; level?: number; quality?: number; enabled?: boolean; verified?: boolean; statSetId?: string }>;
   [key: string]: unknown;
 }

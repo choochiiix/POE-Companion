@@ -12,7 +12,7 @@ let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   for (const width of [1440, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width, height: 1000 }, hasTouch: width === 390, reducedMotion: 'reduce' });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     const errors = [];
@@ -25,6 +25,14 @@ try {
       await page.getByLabel('Class', { exact: true }).click();
       await page.getByRole('listbox', { name: 'Class options' }).getByRole('option', { name, exact: true }).click();
     };
+    const optionsButton = page.getByRole('button', { name: 'Tree options' });
+    const budget = page.getByLabel('Passive point budget');
+    assert.equal(await budget.isVisible(), false);
+    await optionsButton.press('Enter');
+    await budget.waitFor();
+    await optionsButton.press('Space');
+    assert.equal(await budget.isVisible(), false);
+    assert.ok(await page.locator('.poe2-tree-controls').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await chooseClass('Warrior');
     await page.evaluate(() => localStorage.setItem('p8-sentinel', 'unchanged'));
     const save = () => page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
@@ -99,7 +107,10 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('p8-sentinel')), 'unchanged');
     await chooseClass('Warrior');
     // Exercise pointer inspection and the existing explicit allocation, refund, and undo controls.
-    await page.getByLabel('Passive point budget').fill('100');
+    await optionsButton.click();
+    await budget.fill('100');
+    await optionsButton.click();
+    assert.equal(await budget.inputValue(), '100');
     await search.fill('3936');
     await search.press('Enter');
     await page.locator('.poe2-tree-inspector').getByText('NODE 3936', { exact: true }).waitFor();
@@ -128,6 +139,46 @@ try {
     await inspector.getByText('Explain keywords').click();
     await inspector.getByText(/Guard is a Buff that provides a buffer/).waitFor();
     await inspector.getByText('Explain keywords').click();
+    await chooseClass('Monk');
+    await page.locator('.poe2-tree-controls label').filter({hasText: /^Ascendancy/})
+      .locator('select').first().selectOption({label: 'Acolyte of Chayula'}, {force: true});
+    await search.fill('34567');
+    await search.press('Enter');
+    const link = inspector.getByRole('button', { name: 'Archon of Chayula', exact: true });
+    const preview = page.getByRole('dialog', { name: 'Archon of Chayula' });
+    const prior = await save();
+    await link.hover();
+    await preview.getByText('Requires 100 Glory to use').waitFor({ timeout: 5000 });
+    await preview.getByText("Chayula's Will", { exact: true }).waitFor();
+    await preview.hover();
+    await page.waitForTimeout(300);
+    assert.ok(await preview.isVisible());
+    assert.ok(await preview.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight + 1;
+    }));
+    await page.screenshot({ path: '.validation/tree-preview-' + width + '.png' });
+    await page.mouse.move(1, 1);
+    await preview.waitFor({ state: 'hidden', timeout: 2000 });
+    await link.focus();
+    await preview.waitFor({ timeout: 2000 });
+    await page.keyboard.press('Escape');
+    await preview.waitFor({ state: 'hidden', timeout: 2000 });
+    if (width === 390) {
+      await link.tap();
+      await preview.waitFor({ timeout: 2000 });
+      await page.touchscreen.tap(5, 5);
+      await preview.waitFor({ state: 'hidden', timeout: 2000 });
+    }
+    assert.equal(await save(), prior);
+    await chooseClass('Duelist');
+    await page.locator('.poe2-tree-controls label').filter({hasText: /^Ascendancy/})
+      .locator('select').first().selectOption({label: 'Master at Arms'}, {force: true});
+    await search.fill('635');
+    await search.press('Enter');
+    await inspector.getByRole('button', { name: 'Forge of the Molten One' }).focus({ timeout: 5000 });
+    await page.getByRole('dialog').getByText(/Superheat your weapon/).waitFor({ timeout: 3000 });
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
     console.log(`PASS ${width}px keyboard results, focus, paging, no results, cross-tree center, save and reduced motion`);
     await context.close();

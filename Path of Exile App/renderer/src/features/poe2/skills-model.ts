@@ -171,6 +171,7 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
       const value = entry as Record<string, unknown>;
       supportMetadata[id] = {
+        ...(Number.isInteger(value.socket) && Number(value.socket) >= 1 && Number(value.socket) <= 5 ? { socket: Number(value.socket) } : {}),
         ...(Number.isInteger(value.level) && Number(value.level) >= 1 && Number(value.level) <= 100 ? { level: Number(value.level) } : {}),
         ...(Number.isInteger(value.quality) && Number(value.quality) >= 0 && Number(value.quality) <= 100 ? { quality: Number(value.quality) } : {}),
         ...(typeof value.enabled === 'boolean' ? { enabled: value.enabled } : {}),
@@ -396,4 +397,16 @@ export function supportAssessment(
     };
   }
   return result;
+}
+
+/** Older builds have ordered links only. Reserve explicitly placed sockets first. */
+export function supportSockets(ids: string[], metadata: PoE2SkillGroup['supportMetadata']) {
+  const slots = Array<string>(5).fill('');
+  const pending: string[] = [];
+  for (const id of ids.slice(0, 5)) {
+    const slot = metadata?.[id]?.socket;
+    if (slot && Number.isInteger(slot) && slot >= 1 && slot <= 5 && !slots[slot - 1]) slots[slot - 1] = id;
+    else pending.push(id);
+  }
+  return slots.map(id => id || pending.shift() || '');
 }

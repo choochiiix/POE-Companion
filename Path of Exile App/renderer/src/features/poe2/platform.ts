@@ -435,7 +435,8 @@ function validateKnownFields(build: Build): void {
       if (skill.supportMetadata !== undefined) {
         if (!skill.supportMetadata || typeof skill.supportMetadata !== 'object' || Array.isArray(skill.supportMetadata) || Object.keys(skill.supportMetadata).length > 12) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
         for (const [id, metadata] of Object.entries(skill.supportMetadata)) {
-          if (id.length < 1 || id.length > 256 || !isRecord(metadata) || Object.keys(metadata).some(key => !['level', 'quality', 'enabled', 'verified', 'statSetId'].includes(key))) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
+          if (id.length < 1 || id.length > 256 || !isRecord(metadata) || Object.keys(metadata).some(key => !['level', 'quality', 'enabled', 'verified', 'statSetId', 'socket'].includes(key))) throw new TypeError(`Build skill row ${index + 1} has invalid support metadata.`);
+          if (metadata.socket !== undefined && (!Number.isInteger(metadata.socket) || Number(metadata.socket) < 1 || Number(metadata.socket) > 5)) throw new TypeError('Invalid support socket.');
           if (metadata.enabled !== undefined && typeof metadata.enabled !== 'boolean') throw new TypeError('Invalid support enabled state.');
           if (metadata.verified !== undefined && typeof metadata.verified !== 'boolean') throw new TypeError('Invalid support verification state.');
           if (metadata.statSetId !== undefined && (typeof metadata.statSetId !== 'string' || metadata.statSetId.length < 1 || metadata.statSetId.length > 256)) throw new TypeError('Invalid support stat set ID.');

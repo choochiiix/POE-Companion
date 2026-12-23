@@ -41,6 +41,41 @@ try {
         calls.length=0; render(nodes.map(n=>n.id)); const allActiveCalls=[...calls];
         calls.length=0; render([]); const allInactiveCalls=[...calls];
         calls.length=0; render([nodes[1].id],sprites,.04); const coarseCalls=[...calls];
+        // A route changes the connecting lines only, at both sprite and overview zoom.
+        nodes[0].links.add(nodes[1].id);
+        nodes[1].links.add(nodes[2].id);
+        const ctx = canvas.getContext('2d');
+        const stroke = ctx.stroke.bind(ctx);
+        for (const scale of [.04, .2]) {
+          let strokes = 0;
+          ctx.stroke = (...args) => {
+            if (!(args[0] instanceof Path2D)) strokes++;
+            stroke(...args);
+          };
+          const drawRoute = route => drawPoe2Tree(canvas, nodes, map, new Set(), new Set(),
+            {...camera, scale}, sprites, new Set(), nodes[2].id, route);
+          drawRoute([]);
+          const baseline = strokes;
+          strokes = 0;
+          drawRoute(nodes.map(n => n.id));
+          if (strokes !== baseline) throw Error('Preview added intermediate node outlines');
+        }
+        ctx.stroke = stroke;
+        // Ascendancy notables have padded frames. Keep the outline close to the visible rim.
+        const notable = {...nodes[1], ascendancyId:'Warrior', isNotable:true};
+        const arc = ctx.arc.bind(ctx);
+        for (const scale of [.2, .45]) {
+          for (const pinned of [false, true]) {
+            let radius = 0;
+            ctx.arc = (...args) => { radius = args[2]; arc(...args); };
+            drawPoe2Tree(canvas, [notable], new Map([[notable.id, notable]]), new Set(), new Set(),
+              {...camera, scale}, sprites, new Set(), pinned ? notable.id : undefined, [], undefined,
+              pinned ? undefined : notable.id);
+            const gap = radius - calls.at(-1).args[6] * .4;
+            if (!(gap >= 1 && gap <= 3)) throw Error('Unexpected Ascendancy ring gap: ' + gap);
+          }
+        }
+        ctx.arc = arc;
         const jewelSource = sources.find(n => n.type === 'jewelSocket');
         const jewel = {...jewelSource,x:0,y:0,isJewelSocket:true,links:new Set(),search:''};
         calls.length=0; drawPoe2Tree(canvas,[jewel],new Map([[jewel.id,jewel]]),new Set(),new Set(),camera,sprites);

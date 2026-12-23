@@ -12,6 +12,13 @@ try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.addInitScript(() => {
+    const stroke = CanvasRenderingContext2D.prototype.stroke;
+    CanvasRenderingContext2D.prototype.stroke = function (...args) {
+      if (this.canvas.matches('.poe2-tree-canvas') && args[0] instanceof Path2D) {
+        window.routeWidth = this.lineWidth;
+      }
+      return stroke.apply(this, args);
+    };
     const draw = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
       if (this.canvas.matches('.poe2-tree-canvas') && image.src?.includes('/background-')) {
@@ -101,6 +108,59 @@ try {
   await page.mouse.move(before.x + 100, before.y - 20);
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(y => document.querySelector('.poe2-tree-canvas').getBoundingClientRect().y > y, before.y);
+  await page.setViewportSize({ width: 1679, height: 947 });
+  await choose(/^Class/, 'Monk');
+  await choose(/^Ascendancy/, 'Acolyte of Chayula');
+  await page.getByRole('button', { name: 'Focus ascendancy' }).click();
+  await canvas.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => window.treePortrait.src.endsWith('/background-monk.webp') &&
+    window.treePortrait.scale > .15);
+  const area = await canvas.boundingBox();
+  const view = await page.evaluate(() => window.treePortrait);
+  // Centered Monk3 coordinates in the pinned tree snapshot.
+  const at = (x, y) => [area.x + view.cx + x * view.scale, area.y + view.cy + y * view.scale];
+  const [archonX, archonY] = at(-491.303, -965.025);
+  await page.evaluate(() => { window.routeWidth = 0; });
+  await page.mouse.move(archonX, archonY);
+  await inspector.getByText('4 ascendancy points', {exact: true}).waitFor({timeout: 3000});
+  await page.waitForFunction(scale => window.routeWidth > 14 * scale, view.scale, {timeout: 3000});
+  await canvas.screenshot({ path: '.validation/archon-route.png' });
+  // The first segment must be drawn even for a single point.
+  await page.evaluate(() => { window.routeWidth = 0; });
+  await page.mouse.move(...at(575.681, -680.821));
+  await inspector.getByText('1 ascendancy point', {exact: true}).waitFor({timeout: 3000});
+  await page.waitForFunction(() => window.routeWidth > 0, null, {timeout: 3000});
+  const [x, y] = at(1008.559, 409.295);
+  const other = at(572.073, 389.689);
+  const keepers = inspector.getByRole('heading', { name: 'Order of the Keepers' });
+  await page.mouse.move(x - 12, y);
+  await keepers.waitFor({ timeout: 3000 });
+  assert.equal(await canvas.evaluate(el => el.style.cursor), 'pointer');
+  await page.mouse.down();
+  await page.mouse.move(x - 9, y);
+  await page.mouse.up();
+  await inspector.getByRole('button', { name: 'Unpin' }).waitFor({ timeout: 3000 });
+  await page.mouse.move(...other);
+  assert.ok(await keepers.isVisible(), 'Crossing another node must retain the pin');
+  assert.equal(await page.evaluate(() => window.treePortrait.cx), view.cx);
+  await inspector.getByRole('button', { name: 'Keeper of the Flame' }).hover();
+  await page.getByRole('dialog', { name: 'Keeper of the Flame' }).waitFor({ timeout: 3000 });
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog', { name: 'Keeper of the Flame' }).waitFor({state: 'hidden'});
+  assert.ok(await keepers.isVisible(), 'Dismissing a skill preview retains its pinned node');
+  await page.mouse.move(...other);
+  await page.mouse.down();
+  await page.mouse.move(other[0] - 35, other[1]);
+  assert.equal(await canvas.evaluate(el => el.style.cursor), 'grabbing');
+  await page.mouse.move(...other);
+  await page.mouse.up();
+  assert.ok(await keepers.isVisible(), 'Dragging back to the origin must not trigger a click');
+  await page.mouse.click(...other);
+  await inspector.getByRole('heading', { name: 'Threads of Chaos' }).waitFor({ timeout: 3000 });
+  await inspector.getByRole('button', { name: 'Unpin' }).click();
+  await page.mouse.move(x, y);
+  await keepers.waitFor({ timeout: 3000 });
+  console.log('PASS edge hits, click jitter, stable pin, skill preview, drag return and unpin');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
   await canvas.screenshot({ path: '.validation/tree-lich-mobile.png' });

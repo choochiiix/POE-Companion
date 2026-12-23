@@ -22,10 +22,31 @@ try {
   const nav=name=>page.getByRole('navigation',{name:'App sections'}).getByRole('button',{name,exact:true}).click();
   await page.goto(origin);
   await nav('Item library');
+  const entries = page.locator('.poe2-item-card-select');
+  const inspector = page.locator('.poe2-items-inspector');
+  await entries.first().waitFor();
+  const first = entries.first();
+  const second = entries.nth(1);
+  for (const width of [1679, 390]) {
+    await page.setViewportSize({ width, height: 947 });
+    await second.click();
+    await inspector.getByRole('heading', { name: await second.locator('strong').innerText(), exact: true }).waitFor();
+    assert.equal(await second.getAttribute('aria-pressed'), 'true');
+    assert.equal(await first.getAttribute('aria-pressed'), 'false');
+    assert.doesNotMatch(await second.innerText(), /attribute requirements/i);
+    const resultsBox = await page.locator('.poe2-items-results').boundingBox();
+    const previewBox = await inspector.boundingBox();
+    if (width === 1679) assert.ok(previewBox.x >= resultsBox.x + resultsBox.width);
+    else assert.ok(previewBox.y >= resultsBox.y + resultsBox.height - 1);
+    await page.screenshot({ path: '.validation/library-' + width + '.png' });
+    await first.press('Enter');
+    await inspector.getByRole('heading', { name: await first.locator('strong').innerText(), exact: true }).waitFor();
+  }
+  await page.setViewportSize({width:1440,height:960});
   const types = page.getByRole('group', { name: 'Base type', exact: true });
   await types.getByRole('button', { name: 'Bow', exact: true }).click();
   assert.ok(await page.locator('.poe2-item-card-select').count());
-  assert.ok((await page.locator('.poe2-item-card-select').allInnerTexts()).every(text => /· Bow\b/.test(text)));
+  assert.ok((await entries.locator('small').allInnerTexts()).every(text => /(?:^|· )Bow$/.test(text)));
   const query = page.getByPlaceholder('Search the item catalog…');
   await query.fill('Quill Rain');
   assert.equal(await page.locator('.poe2-item-card-select').count(), 1);
@@ -37,7 +58,7 @@ try {
   }
   await types.getByRole('button', { name: 'Belt', exact: true }).focus();
   await page.keyboard.press('Enter');
-  assert.ok((await page.locator('.poe2-item-card-select').allInnerTexts()).every(text => /· Belt\b/.test(text)));
+  assert.ok((await entries.locator('small').allInnerTexts()).every(text => /(?:^|· )Belt$/.test(text)));
   await btn('All types').click();
   await page.setViewportSize({width:1440, height:960});
   const colors = new Set();

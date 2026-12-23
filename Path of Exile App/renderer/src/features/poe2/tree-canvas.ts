@@ -18,13 +18,21 @@ export function zoomTree(camera: Camera, factor: number, x: number, y: number): 
   return { scale, x: x - (x - camera.x) * scale / camera.scale, y: y - (y - camera.y) * scale / camera.scale };
 }
 
+function treeNodeSize(node: IndexedTreeNode, unit: number) {
+  const minSize = node.isKeystone ? 5 : node.isNotable ? 3.5 : node.type === 'classStart' ? 6 : 2.1;
+  const worldSize = node.isKeystone ? 145 : node.isNotable ? 125 : node.isJewelSocket ? 110 : node.type === 'classStart' ? 210 : 82;
+  return Math.max(minSize, worldSize * unit * (node.ascendancyId ? 1.35 : 1));
+}
+
 export function hitTreeNode(nodes: IndexedTreeNode[], x: number, y: number, camera: Camera) {
   let nearest: IndexedTreeNode | undefined, distance = Infinity;
-  const radius = Math.max(9, 31 * camera.scale);
   for (const node of nodes) {
+    if (node.type === 'masteryMarker') continue;
     const dx = node.x * camera.scale + camera.x - x, dy = node.y * camera.scale + camera.y - y;
     const d = dx * dx + dy * dy;
-    if (d <= radius * radius && d < distance) { nearest = node; distance = d; }
+    if (d >= distance) continue;
+    const radius = Math.max(6, treeNodeSize(node, camera.scale) / 2 + 2);
+    if (d <= radius * radius) { nearest = node; distance = d; }
   }
   return nearest;
 }
@@ -71,6 +79,8 @@ function drawPortrait(ctx: CanvasRenderingContext2D, camera: Camera, sprite: Poe
   ctx.restore();
 }
 
+const backgrounds = new WeakMap<Poe2Sprite, CanvasPattern>();
+
 export function drawPoe2Tree(
   canvas: HTMLCanvasElement,
   nodes: IndexedTreeNode[],
@@ -81,8 +91,9 @@ export function drawPoe2Tree(
   sprites?: Poe2SpriteLookup,
   highlighted = new Set<string>(),
   selected?: string,
-  preview = new Set<string>(),
+  route: readonly string[] = [],
   portrait?: Poe2Sprite,
+  hovered?: string,
 ) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -93,6 +104,8 @@ export function drawPoe2Tree(
   if (!ctx) return;
   const styles = getComputedStyle(canvas);
   const color = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+  const lineColor = color('--line', '#33373b');
+  const muted = color('--text-secondary', '#c3c8cb');
   const canvasBg = color('--bg', '#111314');
   const accent = color('--accent', '#79d4be');
   const rare = color('--rare', '#e1bb7b');
@@ -101,13 +114,19 @@ export function drawPoe2Tree(
   ctx.fillStyle = canvasBg; ctx.fillRect(0, 0, width, height);
   const bg = sprites?.('background', 'Background2');
   if (bg) {
-    const pattern = document.createElement('canvas'); pattern.width = bg.rect.w; pattern.height = bg.rect.h;
-    const pctx = pattern.getContext('2d');
-    if (pctx) {
-      pctx.drawImage(bg.image, bg.rect.x, bg.rect.y, bg.rect.w, bg.rect.h, 0, 0, bg.rect.w, bg.rect.h);
-      const fill = ctx.createPattern(pattern, 'repeat');
-      if (fill) { ctx.globalAlpha = .22; ctx.fillStyle = fill; ctx.fillRect(0, 0, width, height); ctx.globalAlpha = 1; }
+    let fill = backgrounds.get(bg);
+    if (!fill) {
+      const tile = document.createElement('canvas');
+      tile.width = bg.rect.w;
+      tile.height = bg.rect.h;
+      const paint = tile.getContext('2d');
+      if (paint) {
+        paint.drawImage(bg.image, bg.rect.x, bg.rect.y, bg.rect.w, bg.rect.h, 0, 0, tile.width, tile.height);
+        fill = ctx.createPattern(tile, 'repeat') ?? undefined;
+        if (fill) backgrounds.set(bg, fill);
+      }
     }
+    if (fill) { ctx.globalAlpha = .22; ctx.fillStyle = fill; ctx.fillRect(0, 0, width, height); ctx.globalAlpha = 1; }
   }
   const unit = camera.scale;
   const radius = 1350 * unit;
@@ -119,40 +138,59 @@ export function drawPoe2Tree(
     const x = n.x * unit + camera.x, y = n.y * unit + camera.y;
     return x > -40 && x < width + 40 && y > -40 && y < height + 40;
   };
-  ctx.lineWidth = Math.max(.45, unit * 14);
-  const visibleIds = new Set(nodes.map(node => node.id));
-  for (const node of nodes) {
-    if (!visible(node) || node.type === 'masteryMarker') continue;
-    const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
+  function traceLink(path: CanvasRenderingContext2D | Path2D, node: IndexedTreeNode, other: IndexedTreeNode) {
+    path.moveTo(node.x * unit + camera.x, node.y * unit + camera.y);
+    const arc = node.arcCenters?.get(other.id);
+    if (!arc) {
+      path.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
+      return;
+    }
+    const [cx, cy] = arc;
+    const start = Math.atan2(node.y - cy, node.x - cx);
+    const end = Math.atan2(other.y - cy, other.x - cx);
+    path.arc(cx * unit + camera.x, cy * unit + camera.y,
+      Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
+  }
+  const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && visible(node));
+  const visibleIds = new Set(visibleNodes.map(node => node.id));
+  for (const node of visibleNodes) {
     for (const id of node.links) {
       const other = nodeMap.get(id);
-      if (!visibleIds.has(id) || !other || other.id < node.id || !visible(other) || other.type === 'masteryMarker') continue;
+      if (!visibleIds.has(id) || !other || other.id < node.id) continue;
       const onPath = allocated.has(node.id) && allocated.has(id);
-      const onPreview = preview.has(node.id) && preview.has(id);
       ctx.beginPath();
-      const arc = node.arcCenters?.get(id);
-      if (arc) {
-        const [cx, cy] = arc;
-        const start = Math.atan2(node.y - cy, node.x - cx);
-        const end = Math.atan2(other.y - cy, other.x - cx);
-        ctx.arc(cx * unit + camera.x, cy * unit + camera.y,
-          Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
-      } else {
-        ctx.moveTo(x, y);
-        ctx.lineTo(other.x * unit + camera.x, other.y * unit + camera.y);
-      }
+      traceLink(ctx, node, other);
       const branch = node.ascendancyId || other.ascendancyId;
       ctx.lineWidth = Math.max(branch ? .85 : .45, unit * 14);
-      ctx.strokeStyle = onPreview ? accent : onPath || branch ? rare : color('--line', '#33373b'); ctx.globalAlpha = onPreview ? 1 : onPath ? .95 : branch ? .79 : .55; ctx.stroke();
+      ctx.strokeStyle = onPath || branch ? rare : lineColor;
+      ctx.globalAlpha = onPath ? .95 : branch ? .79 : .55;
+      ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
-  for (const node of nodes) {
-    if (!visible(node) || node.type === 'masteryMarker') continue;
+  // Paint only consecutive edges, above crossing links and beneath the node artwork.
+  if (route.length > 1) {
+    const path = new Path2D();
+    for (let i = 1; i < route.length; i++) {
+      const from = nodeMap.get(route[i - 1]);
+      const to = nodeMap.get(route[i]);
+      if (from && to && from.links.has(to.id)) traceLink(path, from, to);
+    }
+    const weight = Math.max(2.5, unit * 14 + 2);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = weight + 3;
+    ctx.strokeStyle = canvasBg;
+    ctx.stroke(path);
+    ctx.lineWidth = weight;
+    ctx.strokeStyle = accent;
+    ctx.stroke(path);
+    ctx.restore();
+  }
+  let hoverRadius: number | undefined;
+  for (const node of visibleNodes) {
     const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
-    const minSize = node.isKeystone ? 5 : node.isNotable ? 3.5 : node.type === 'classStart' ? 6 : 2.1;
-    const worldSize = node.isKeystone ? 145 : node.isNotable ? 125 : node.isJewelSocket ? 110 : node.type === 'classStart' ? 210 : 82;
-    const size = Math.max(minSize, worldSize * unit * (node.ascendancyId ? 1.35 : 1));
+    const size = treeNodeSize(node, unit);
     const keyType = node.isKeystone ? 'keystone' : node.isNotable ? 'notable' : 'normal';
     const state = allocated.has(node.id) ? 'Active' : 'Inactive';
     const sheet = allocated.has(node.id) ? 'skills' : 'skills-disabled';
@@ -169,11 +207,11 @@ export function drawPoe2Tree(
       ctx.drawImage(sprite.image, sprite.rect.x, sprite.rect.y, sprite.rect.w, sprite.rect.h, x - s / 2, y - s / 2, s, s);
     if (unit <= .065) {
       ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-      ctx.fillStyle = allocated.has(node.id) ? accent : node.isKeystone ? rare : node.ascendancyId ? rare : node.isNotable ? color('--text-secondary', '#c3c8cb') : color('--line', '#33373b');
+      ctx.fillStyle = allocated.has(node.id) ? accent : node.isKeystone ? rare : node.ascendancyId ? rare : node.isNotable ? muted : lineColor;
       ctx.fill();
-    if (selected === node.id || highlighted.has(node.id) || preview.has(node.id)) {
+      if (selected === node.id || highlighted.has(node.id)) {
         ctx.beginPath(); ctx.arc(x, y, size / 2 + (selected === node.id ? 3 : 1.5), 0, Math.PI * 2);
-        ctx.strokeStyle = selected === node.id ? text : preview.has(node.id) ? accent : rare; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = selected === node.id ? text : rare; ctx.lineWidth = 1.5; ctx.stroke();
       }
       continue;
     }
@@ -196,8 +234,24 @@ export function drawPoe2Tree(
       if (icon && !node.isJewelSocket) { ctx.strokeStyle = allocated.has(node.id) ? accent : rare; ctx.lineWidth = 1; ctx.stroke(); }
       else { ctx.fillStyle = allocated.has(node.id) ? accent : rare; ctx.fill(); }
     }
-    if (preview.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke(); }
-    else if (highlighted.has(node.id)) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.strokeStyle = rare; ctx.lineWidth = 2; ctx.stroke(); }
-    if (selected === node.id) { ctx.beginPath(); ctx.arc(x, y, size / 2 + 6, 0, Math.PI * 2); ctx.strokeStyle = text; ctx.lineWidth = 2; ctx.stroke(); }
+    // Ascendancy frames have transparent padding outside their gold rim.
+    const rimRadius = frame && frameKey.startsWith('AscendancyFrame') ? size * .4 + 2.5 : undefined;
+    if (hovered === node.id) hoverRadius = rimRadius;
+    if (selected === node.id || highlighted.has(node.id)) {
+      const radius = rimRadius ?? size / 2 + (selected === node.id ? 6 : 4);
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = selected === node.id ? text : rare;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+  const target = hovered && hovered !== selected && visibleIds.has(hovered) && nodeMap.get(hovered);
+  if (target) {
+    ctx.beginPath();
+    ctx.arc(target.x * unit + camera.x, target.y * unit + camera.y,
+      hoverRadius ?? treeNodeSize(target, unit) / 2 + 3, 0, Math.PI * 2);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
   }
 }

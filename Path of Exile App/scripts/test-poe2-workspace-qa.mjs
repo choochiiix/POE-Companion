@@ -250,6 +250,9 @@ try {
       }
       routeDurations[`${id}-${width}`] = Math.round(performance.now() - start);
       if (id === 'skills') {
+        await view.getByLabel('Gem type', { exact: true }).click();
+        await page.getByRole('listbox', { name: 'Gem type options' })
+          .getByRole('option', { name: 'All types', exact: true }).click();
         const rows = view.locator('.poe2-skill-result');
         const missing = rows.filter({ has: page.locator('[data-missing="true"]') }).first();
         await missing.click();
@@ -268,7 +271,7 @@ try {
           const box = await tile.boundingBox();
           assert.ok(box && box.width === box.height && box.width >= 40, 'Gem artwork must stay square');
         }
-        const search = view.getByRole('searchbox').first();
+        const search = view.getByRole('searchbox', { name: 'Search gems' });
         for (const [name, level, effect] of [['Cull The Weak', '3', '109%'], ['Trinity', '23', '100 Spirit']]) {
           await search.fill(name);
           await rows.filter({hasText: name}).first().click();
