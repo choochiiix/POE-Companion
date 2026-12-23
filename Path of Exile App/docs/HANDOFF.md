@@ -1,5 +1,9 @@
 # Current handoff
 
+The current product is PoE2-only. Earlier dated entries retain evidence from prior app versions;
+they are not current feature descriptions or instructions. Use the app README, PoE2 guide and
+current source when a historical entry conflicts with the checked-out implementation.
+
 ## December 23, 2026 · Carbon and Ink
 
 The shared interface ships in the tracked renderer. See the [UI standard](UI-STANDARDIZATION.md) for appearance storage, palette precedence and responsive layout, and [React QA](REACT-QA.md) for reproducible browser, Market, Workshop and isolated Electron checks. The full game card remains available from the current item, including the original rarity, property and modifier bands. PoE2 Market stays local to that game. The design work makes no change to calculation authority, coverage or data pins.
@@ -130,7 +134,7 @@ reference-matched eligible average hits; their total DPS remains provisional. Th
 ten-build report remains separate (40 matches, 50 mismatches, 10 unavailable, 160 not comparable).
 Fresh verification for this handoff passed app typecheck, 244 app tests, 110 calculation tests,
 80 colocated adapter/evaluation tests, renderer typecheck, and the Vite production build. The Phase
-3.1 and 3.2 verifiers, non-strict Phase 3.3 suite, strict source manifest, crafting audit, PoE1
+3.1 and 3.2 verifiers, non-strict Phase 3.3 suite, strict source manifest, crafting audit, legacy
 release reference, and independence check passed. The strict Phase 3.3 completion option remains
 open. The new Armour Breaker and support timing comparisons include activation rate and total DPS,
 bringing the pinned melee/support check to 60 values. Isolated workspace, item-vault, item-card,
@@ -168,7 +172,7 @@ The preserved historical ten-fixture comparison is reported separately: 40 match
 Fresh acceptance checks for this task:
 
 - App TypeScript checks and renderer TypeScript check passed; the Vite production build passed and rebuilt the tracked bundle (2,077 modules; existing source-map, `use client`, and large-chunk notices remain).
-- Full app tests passed 225/225, calculation tests 91/91, and recursive PoE2 renderer tests 120/120. The Phase 3.1 corpus passed 8/8. The Phase 3.2 reference verifier passed all gates and captured comparisons; strict source manifest covered 3,391 files without missing inputs/outputs, hash, metadata, or record errors. The crafting audit passed; the PoE1 pinned release reference matched 190/190.
+- Full app tests passed 225/225, calculation tests 91/91, and recursive PoE2 renderer tests 120/120. The Phase 3.1 corpus passed 8/8. The Phase 3.2 reference verifier passed all gates and captured comparisons; strict source manifest covered 3,391 files without missing inputs/outputs, hash, metadata, or record errors. The crafting audit passed; the legacy pinned release reference matched 190/190.
 - The original captured reference SHA-256 remains `12A9D187BE58150559DDEA03A927FD008C1958EE2DA99014413F25786D3D0D16`; the Phase 3.2 baseline report SHA-256 is `F395B768950244F08A648E15250F82C00BF9D589E7E180CA7D544F24EA76BDAB`. The fresh PoB2 recapture matched the preserved capture byte for byte and did not replace it.
 - The isolated preview smoke check displayed the Character and Items views, produced no browser console errors, and had no horizontal overflow at 390 px. The automated Edge workflow could not launch Edge (`TransactNamedPipe: The pipe has been ended (0x6D)`), so the remaining scripted browser workflows were not verified.
 - `npm`/`pnpm` wrappers are unavailable in this shell; equivalent local Node, TypeScript, and Vite entry points were used. No installer or release artifact was built.
@@ -188,7 +192,7 @@ Fresh checks for this task:
 - `pnpm run typecheck` passed; renderer TypeScript check and Vite production build passed (2,075 modules; existing Radix `use client`, sourcemap, and large-chunk warnings remain).
 - `pnpm test` passed 217/217; `pnpm run test:calculations` passed 83/83; all PoE2 renderer feature tests passed 114/114.
 - `pnpm run poe2:verify-phase31` passed 8/8 analytical cases; captured comparison verified fixture/tool hashes and retained 39/51/10/160.
-- `pnpm run calculations:release` matched 190/190 PoE1 references. The strict PoE2 source manifest covered 3,391 files with no missing inputs/outputs, hash mismatches, metadata or record errors. The crafting audit passed. Optional PoE2 Lua reference comparison passed 11/11 Armour/attack-hit checks at `1e-9`.
+- A then-current legacy reference comparison matched its captured values. The strict PoE2 source manifest covered 3,391 files with no missing inputs/outputs, hash mismatches, metadata or record errors. The crafting audit passed. Optional PoE2 Lua reference comparison passed 11/11 Armour/attack-hit checks at `1e-9`.
 - The seven requested isolated Edge workflows and browser phase of the independence script could not launch Edge in this sandbox. Playwright reported `Target page, context or browser has been closed`; Edge exited immediately with a Crashpad pipe error. The independence script did verify removed calculation endpoints return 404 on the normal server and built preview before its browser phase failed. `pnpm test` independently passed the production call-graph, bundled-renderer, normal-server endpoint, and React-shell checks.
 
 Protected SHA-256 values match the pre-task baseline: original TypeScript report `8E02B91CF0F3059EBCF9F9E7B9A27167F877CE63E9D4E49EFB78E458551F4E19`; Phase 3 report `E282C37521BDD0B6C8F36454B7E8414CEB258642AA429D9FC2BCF0060CB65DE0`; captured reference `12A9D187BE58150559DDEA03A927FD008C1958EE2DA99014413F25786D3D0D16`; historical native report `18F3D640F9AAC51F3311404FBDDF94BCC07F5EE1E32210C28C969AE23949FD27`. Fixture IDs and the preserved capture Lua/Python hashes were also verified by the comparator.
@@ -199,11 +203,11 @@ The remaining Phase 4 blockers are independent numeric verification for real pin
 
 ## Phase 3 calculation work — December 18, 2026
 
-The independent PoE2 engine and application adapters now use provider `companion-subset v2`. The production order is: class/level and normalized current build inputs → local equipment resolution → flat/increased/more modifier stacking → resources, resistances and requirements → exact selected gem/support levels and all active-set Spirit reservations → supported offence/hit chance and per-hit defence. Character, Calculations, Comparison, Combat, Build Doctor, upgrade checks and equipment previews use that pipeline. Item-pick lists use the shared requirements stage instead of recalculating offence and defence for every candidate. No saved schema, key, PoE1 formula, or imported PoB total is a calculation input.
+The independent PoE2 engine and application adapters now use provider `companion-subset v2`. The production order is: class/level and normalized current build inputs → local equipment resolution → flat/increased/more modifier stacking → resources, resistances and requirements → exact selected gem/support levels and all active-set Spirit reservations → supported offence/hit chance and per-hit defence. Character, Calculations, Comparison, Combat, Build Doctor, upgrade checks and equipment previews use that pipeline. Item-pick lists use the shared requirements stage instead of recalculating offence and defence for every candidate. No saved schema, key, or imported PoB total is a calculation input.
 
 Phase 3 status is **partial**. The registry and [Phase 3 guide](../calculation-engine/poe2/PHASE3.md) record source status and limits for the 13 domains. The [fresh TypeScript report](../calculation-engine/poe2/validation/whole-build-typescript-report-phase3.json) preserves all ten original fixtures and classifies 39 matches, 51 mismatches, 10 unavailable and 160 not comparable. The previous 12 matches remain; 27 new matches are known zero Energy Shield (10), zero Armour (7) and Evasion (10). Thirty formerly unavailable values are now known (10 Energy Shield, 10 Armour, 10 Evasion); Spirit remains unknown. Open differences are Life (10), Mana (10), Fire Resistance (10), Cold Resistance (8), Lightning Resistance (10) and Armour (3). The captured bare Ranger expects Life 65/1,061 and Mana 50/382 at levels 1/80, versus the current 42/990 and 48/364; the source build has no campaign reward state for the consistent +10 resistance discrepancy. Imported gear Armour differences remain unresolved. Player base Evasion 7 and the player-specific incoming hit formula now match this corpus, based on GGG's 0.3.1 player change note; the absence of a Hotfix 9-specific confirmation remains documented. The exact earlier tracked report remains intact at SHA-256 `8E02B91CF0F3059EBCF9F9E7B9A27167F877CE63E9D4E49EFB78E458551F4E19`. These mismatches are open and do not support an unqualified claim of numerical completeness.
 
-Fresh checks for this work: `pnpm run typecheck` passed; `pnpm test` passed 207 tests; `pnpm run test:calculations` passed 73; 60 focused PoE2 tests passed; renderer `tsc --noEmit` passed; PoE1 release comparison matched 190/190; the Vite production bundle rebuilt (2,074 modules). The strict source manifest passed for 3,391 files with no coverage or record errors; the crafting audit passed. The independent guard returned 404 for removed endpoints on normal and preview servers and passed offline calculation checks. All eight isolated Edge scripts passed (independence, seven-route workspace, build flow, Item Vault, item cards, PoB workflow, transfer and Phase 2 semantic roundtrip). The Character hit-context controls were checked in the workspace QA; all seven routes were checked at 1440, 768 and 390 px. The environment lacks `npm`; renderer `pnpm` attempted a dependency symlink and hit `EPERM`, so local installed TypeScript and Vite binaries were used. Vite emitted existing `use client` and large-chunk warnings. No dependency install, browser-profile reuse, source-data regeneration or user save changes occurred.
+Fresh checks for this work: `pnpm run typecheck` passed; `pnpm test` passed 207 tests; `pnpm run test:calculations` passed 73; 60 focused PoE2 tests passed; renderer `tsc --noEmit` passed; the Vite production bundle rebuilt (2,074 modules). The strict source manifest passed for 3,391 files with no coverage or record errors; the crafting audit passed. The independent guard returned 404 for removed endpoints on normal and preview servers and passed offline calculation checks. All eight isolated Edge scripts passed (independence, seven-route workspace, build flow, Item Vault, item cards, PoB workflow, transfer and Phase 2 semantic roundtrip). The Character hit-context controls were checked in the workspace QA; all seven routes were checked at 1440, 768 and 390 px. The environment lacks `npm`; renderer `pnpm` attempted a dependency symlink and hit `EPERM`, so local installed TypeScript and Vite binaries were used. Vite emitted existing `use client` and large-chunk warnings. No dependency install, browser-profile reuse, source-data regeneration or user save changes occurred.
 
 ## Phase 2 interchange work — December 18, 2026
 
@@ -211,7 +215,7 @@ The Phase 2 PoB2 workflow has typed mapping reports, isolated preview/save behav
 
 Equipment references retain exact raw item properties and lines. Quality scaling, local/socket semantics and unresolved modifiers remain diagnostics when they cannot be reconstructed exactly. Structured Rare Editor recovery is offered only when every implicit and explicit line matches one exact pinned local catalog record and the draft passes normal validation. Imported point budgets are unverified, pause legality recommendations, and can be replaced with explicit user-supplied passive, ascendancy and weapon-set budgets. Mastery choices preserve numeric effect IDs, but the local tree snapshot lacks records for all mastery effects, so unsupported selections remain visible in calculation diagnostics.
 
-Fresh Phase 2 verification: all three app TypeScript projects and renderer `tsc --noEmit` passed; 203 app tests and 102 renderer unit tests passed, plus the isolated PoE1 Skills workflow; the production Vite build passed. Isolated Edge checks passed for the Phase 2 import/edit/XML/code round trip, all seven required PoE2 workflows, and related PoE1 storage/crafting/Skills workflows. The PoE2 independence guard passed, including 404 checks for removed calculation endpoints. PoE1 release comparison matched 190/190; strict manifest and crafting audit passed. Captured PoE2 comparison reproduced the existing 12 matches, 48 mismatches, 40 unavailable and 160 not-comparable; its historical report was restored unchanged. No PoB, Python or Lua runtime was executed. `.build` exports merge supported canonical passive/skill edits while preserving unrelated guidance fields. Encounter presets save supported penalty/resistance values and inert imported inputs under a separate versioned key; the end-to-end fixture verifies save/apply/reference retention. Remaining limits include unverified PoB client acceptance, unsupported source-specific item/socket effects and GGG inventory/interval fields without a safe canonical mapping.
+Fresh Phase 2 verification: all three app TypeScript projects and renderer `tsc --noEmit` passed; 203 app tests and 102 renderer unit tests passed, ; the production Vite build passed. Isolated Edge checks passed for the Phase 2 import/edit/XML/code round trip, all seven required PoE2 workflows, . The PoE2 independence guard passed, including 404 checks for removed calculation endpoints. strict manifest and crafting audit passed. Captured PoE2 comparison reproduced the existing 12 matches, 48 mismatches, 40 unavailable and 160 not-comparable; its historical report was restored unchanged. No PoB, Python or Lua runtime was executed. `.build` exports merge supported canonical passive/skill edits while preserving unrelated guidance fields. Encounter presets save supported penalty/resistance values and inert imported inputs under a separate versioned key; the end-to-end fixture verifies save/apply/reference retention. Remaining limits include unverified PoB client acceptance, unsupported source-specific item/socket effects and GGG inventory/interval fields without a safe canonical mapping.
 
 ## Production calculation architecture
 
@@ -240,12 +244,12 @@ using simulation results or extending a target. History and pending choices are
 session-local. Keep the explicit Vault and equipment copy boundaries. The
 strict verifier remains red on the documented coverage gaps.
 
-The dual-game renderer includes the [planning and comparison updates](POE2.md#planning-and-comparing-setups). Review the app changes, bundled data and rebuilt renderer together before pushing. See the [QA record](POE2-QA.md) for the December 15 checks and [next tasks](NEXT-TASK.md) for remaining work.
+The earlier renderer includes the [planning and comparison updates](POE2.md#planning-and-comparing-setups). Review the app changes, bundled data and rebuilt renderer together before pushing. See the [QA record](POE2-QA.md) for the December 15 checks and [next tasks](NEXT-TASK.md) for remaining work.
 
-## Earlier PoE1 calculation upgrade
+## Earlier calculation upgrade
 
 - The production workspace adapter now resolves rolled weapon stats and exposes hit, resource, and survivability breakdowns. Existing screens use the same adapter and save formats. Future panels can read the new outputs directly. Scenario controls can supply optional encounter inputs through the adapter.
-- The executable PoB Community 2.68.1 comparison matched 190 selected values across seven fixtures. The full regression passed 145 tests, including 57 calculation-engine tests, and the production bundle passed desktop and narrow Edge smoke checks. See the [reference guide](../calculation-engine/reference/v2.68.1/README.md) for reproduction commands, field mappings, and coverage limits.
+- The executable PoB Community 2.68.1 comparison matched 190 selected values across seven fixtures. The full regression passed 145 tests, including 57 calculation-engine tests, and the production bundle passed desktop and narrow Edge smoke checks. Those pinned comparisons are historical evidence for the earlier calculator and are not part of current PoE2 calculation validation.
 - Settings now uses an opaque outer dialog and lightweight preference cards. The rebuilt renderer includes these styles and the calculation upgrade.
 
 ## Current state
@@ -256,7 +260,7 @@ The dual-game renderer includes the [planning and comparison updates](POE2.md#pl
 - UI icons use `lucide-react` through `renderer/src/components/ui/icons.ts`. Keep future generic interface icons on this shared entry point. Preserve game-specific tree symbols and PoE artwork.
 - The user prefers a compact, restrained interface and dislikes blocky panels and strong/violent motion. Keep motion modest and respect reduced-motion preferences, keyboard access, focus behavior, narrow screens, and offline use.
 - December 23, 2026 · Carbon and Ink share an opaque shell and utility row. The workshop has a compact modifier table and preserves full game inspection through Full item card. Keep the Character equipment, stats rail and item card geometry intact.
-- [Interface ownership and preferences](UI-STANDARDIZATION.md#carbon-and-ink) cover cross-game selection and reversible palette overrides. Use the [browser checks](REACT-QA.md) after rebuilding the tracked renderer. Legacy Aurora instructions below describe past releases.
+- [Interface ownership and preferences](UI-STANDARDIZATION.md#carbon-and-ink) cover reversible palette overrides. Use the [browser checks](REACT-QA.md) after rebuilding the tracked renderer.
 - The November 21 calculation upgrade records renderer typecheck/build success, isolated desktop/narrow Edge smoke checks, and a passing gear-editor regression for all ten slots. Earlier missing-Playwright notes describe an older environment, not that run.
 
 ## Preservation rules
@@ -269,25 +273,17 @@ The dual-game renderer includes the [planning and comparison updates](POE2.md#pl
 
 ## Verification boundary
 
-The latest recorded November 21 run passed 145 Node tests, including 57 calculation-engine tests; the archived trial matched 26 fields and the archived corpus matched 288 comparisons. The PoB 2.68.1 comparison matched 190 selected values across seven fixtures. See the [reference guide](../calculation-engine/reference/v2.68.1/README.md) for commands and limits. These results supersede the migration-era 128/130 result and its two stale capture failures; they are not a fresh November 25 test run or full mechanics/release acceptance.
+The archived November 21 run recorded 145 Node tests, 26 trial comparisons, 288 corpus comparisons and 190 selected external reference matches. These earlier calculator results are historical evidence only; their implementation and reference tooling have been removed from the PoE2-only product. They do not establish current calculation parity or release acceptance.
 
 The original pre-migration engine/data SHA-256 baseline remains absent. Do not fabricate it or interpret later authorized engine changes as migration preservation proof. Historical browser runs remain separately recorded in [React QA](REACT-QA.md).
 
 ## Repository and release state
 
-At the November 25 documentation review, main was clean and matched the locally recorded origin/main at 5b8b698; no remote fetch was performed. The accumulated UI and calculation work is committed. Source version is 0.3.0; the tracked installer remains 0.2.0. No 0.3.0 installer, tag or publication is established by the source version.
+At the November 25 documentation review, main was clean and matched the locally recorded origin/main at 5b8b698; no remote fetch was performed. This is historical repository-state evidence and does not describe the current checkout.
 
 ## Next chat
 
 Read [README](../README.md), [renderer README](../renderer/README.md), [START-HERE](../START-HERE.md), and [NEXT-TASK](NEXT-TASK.md), then inspect `git status` before editing. Use `http://127.0.0.1:4317/#character` for the Character route; this is not a claim about an active browser session. Inspect current Git status and preserve any existing work.
-
-## Release prep — 0.3.0
-
-- The renderer now offers Emerald (default), Violet, and Rose Gold aurora backgrounds in Settings. The selected art updates the page background and live glass sampler together; corresponding accent, focus, and selection colors update with it. The choice is saved locally under `poe-companion.aurora-background.v1`, separately from theme/font preferences and Character saves.
-- Settings uses a near-opaque dark outer dialog (94% background, no backdrop filter) and lightweight palette-tinted preference cards without LiquidGlassLayer. The Aurora background dropdown is intentionally available for future variants through the same shared SpringSelect control.
-- Source PNGs live in `renderer/src/features/character/`; `renderer/dist/` contains the built renderer served by the normal local app and desktop package.
-- Current source version: 0.3.0. The existing committed setup artifact remains 0.2.0 until the 0.3.0 installer is built and approved for release.
-- Release checklist: build/typecheck renderer, inspect each background and accent pairing in the browser, run applicable requested checks, prepare the tagged release summary, and obtain user sign-off before pushing/tagging.
 
 ## Character Defence — November 25, 2026
 
@@ -295,7 +291,7 @@ Character now includes a compact Defence panel in the statistics rail. `DefenceP
 
 ## Theorycrafting — November 26, 2026
 
-- Added the read-only `#theorycrafting` route. The starter scenario works without a saved build; mode and selection changes do not write Character, Skills, passive-tree, equipment, or other save data. The full source and milestone scope is in [Theorycrafting](THEORYCRAFTING.md).
+- Added a read-only `#theorycrafting` route in the earlier app. Its route and guide were retired in the PoE2-only cleanup; the dated implementation details remain historical.
 - Skill-first results include source-matched supports, unique variants, passive nodes, exact individual mastery effects, and relevant ascendancy nodes. Unique-first results match skill tags against item-specific rules, state slot and mechanic conditions, and preserve the exact item variant/source identity.
 - Fireball surfaces Heart of Flame with a 15-point legal Witch path, the Fire Mastery Exposure effect with its cluster prerequisite and 10-point path, Mastermind of Discord with the unmet Fire Exposure requirement and separate ascendancy cost, and Shaper of Flames. Attack-only and defensive-only nodes are not labeled as Fireball hit scaling; conditional source lines are carried into their cards.
 - Doryani's Prototype lists pinned pure-lightning hit interactions, its non-Lightning restriction, nearby enemy resistance rule, and the hit versus damage-over-time distinction. It rejects hybrid physical/lightning minion spells and filters supports that add non-Lightning damage. Numeric output is suppressed because those material effects are not modeled. Replica Blood Thorn supplies the fixed-assumption calculated comparison example; the calculator holds the selected skill and encounter inputs constant.
@@ -307,8 +303,8 @@ Character now includes a compact Defence panel in the statistics rail. `DefenceP
 
 ## Theorycrafting logic and UI review — November 27, 2026
 
-- The [Theorycrafting guide](THEORYCRAFTING.md) records public PoE player
-  examples and how clear, single-target damage, and sustain influence links.
+- The retired Theorycrafting guide recorded public player examples and how
+  clear, single-target damage and sustain influence links.
 - The support shortlist checks PoB eligibility and a reviewed benefit rule.
   Each choice is evaluated independently, with explicit conditions for costs,
   damage sources, or changes in projectile coverage. Fireball recommends Fire

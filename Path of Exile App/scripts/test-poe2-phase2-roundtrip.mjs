@@ -18,7 +18,6 @@ try {
   const button = name => page.getByRole('button', { name, exact: true });
   const address = 'http://127.0.0.1:' + server.address().port;
   await page.goto(address);
-  await button('PoE2').click();
   const working = await page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
   const gems = (await (await page.request.get(address + '/poe2/skills/data.json')).json()).gems;
   const gem = gems.find(row => row.selectable && row.name === 'Rolling Slam');

@@ -23,7 +23,6 @@ try {
   await page.route('**/poe2/character/classes.json', route =>
     ++attempts === 1 ? route.fulfill({status:503,body:'test failure'}) : route.continue());
   await page.goto(url);
-  await button('PoE2').click();
   await page.locator('.poe2-character-alert').getByText('Retry').click();
   await page.locator('.poe2-character select option').first().waitFor({state:'attached'});
   assert.equal(attempts,2);
@@ -40,16 +39,16 @@ try {
   const crafted = page.locator('.poe2-craft-item[data-rarity=magic]');
   await crafted.waitFor();
   const first = await crafted.innerText();
-  await button('PoE1').click();
+  await nav('Character');
+  await crafted.waitFor({ state: 'hidden' });
   await nav('Crafting');
-  await button('PoE2').click();
   assert.equal(await crafted.innerText(),first);
   await button('Undo last action').click();
   await ws.apply('Orb of Transmutation');
   assert.equal(await crafted.innerText(),first);
   await button('Equip in PoE2 build').click();
   assert.ok((await build()).weaponSets?.['1']?.['main-hand']);
-  console.log('PASS seeded currency replay, cross-game session, equip');
+  console.log('PASS seeded currency replay, route session, equip');
   const { picker, option } = ws;
   await button('Omens').click();
   await ws.apply('Omen of Sinistral Coronation');

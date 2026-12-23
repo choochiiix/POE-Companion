@@ -34,7 +34,6 @@ try {
   await page.goto(origin);
   await page.evaluate(value => {
     localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(value));
-    localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
   }, build);
   await page.reload();
   await page.getByRole('button', { name: 'Skills', exact: true }).click();

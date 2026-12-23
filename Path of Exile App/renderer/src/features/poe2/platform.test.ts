@@ -56,18 +56,23 @@ const validItem = {
   baseStats: { spellDamage: 0 },
 };
 
-test('game selection defaults to PoE1 and is stored independently', () => {
-  assert.equal(platform.readGame(), 'poe1');
-  assert.equal(platform.saveGame('poe2'), '');
-  assert.equal(platform.readGame(), 'poe2');
-  assert.equal(stored.get(platform.gameStorageKey), '"poe2"');
-  stored.set(platform.gameStorageKey, '"poe1"');
-  storageHandlers[0]({ key: platform.gameStorageKey } as StorageEvent);
-  assert.equal(platform.readGame(), 'poe2', 'an external preference change must not switch an open tab');
+test('existing PoE2 build survives a stale game preference and unrelated storage events', () => {
+  const oldGame = 'poe-companion.game.v1';
+  const oldBuild = 'poe-companion.poe1.build.v1';
+  stored.set(oldGame, '"poe1"');
+  stored.set(oldBuild, '{"level":74}');
+  stored.set('poe-companion.poe2.build.v1', '{"level":42}');
+  const snapshot = platform.readBuildSnapshot();
+  assert.deepEqual(snapshot, { level: 42 });
+  storageHandlers[0]({ key: oldGame } as StorageEvent);
+  assert.equal(platform.readBuildSnapshot(), snapshot);
+  platform.replaceBuild({ level: 43 });
+  assert.equal(stored.get(oldGame), '"poe1"');
+  assert.equal(stored.get(oldBuild), '{"level":74}');
+  assert.equal(stored.get('poe-companion.poe2.build.v1'), '{"level":43}');
 });
 
-test('cache identities include both game and snapshot version', () => {
-  assert.notEqual(platform.cacheIdentity('poe1', 'tree-3.29', '/tree.json'), platform.cacheIdentity('poe2', 'poe2-1.0.0-hotfix9', '/tree.json'));
+test('cache identities include the snapshot version', () => {
   assert.notEqual(platform.cacheIdentity('poe2', 'poe2-1.0.0-hotfix9', '/tree.json'), platform.cacheIdentity('poe2', 'poe2-next', '/tree.json'));
 });
 
@@ -78,7 +83,6 @@ test('PoE2 build writes use their isolated key and reject malformed updates befo
   assert.ok(stored.has(platform.poe2BuildStorageKey));
   assert.throws(() => platform.replaceBuild({ level: 101 }), /integer from 1 to 100/);
   assert.deepEqual(platform.readBuildSnapshot(), original);
-  assert.equal(platform.readGame(), 'poe2');
 });
 
 test('external storage updates invalidate the affected build snapshot only', () => {
@@ -153,7 +157,10 @@ test('PoE2 envelopes identify game, schema, snapshot and patch, and round-trip s
 
 test('imports reject cross-game, stale-snapshot, malformed and invalid known fields without writing', () => {
   const encoded = platform.exportBuild({ className: 'Warrior', level: 20 }, 'poe2');
-  assert.throws(() => platform.importBuild(encoded, 'poe1'), /for POE2, not POE1/);
+  assert.deepEqual(platform.importBuild(encoded), { className: 'Warrior', level: 20 });
+  const foreignEnvelope = JSON.parse(encoded) as Record<string, unknown>;
+  foreignEnvelope.game = 'poe1';
+  assert.throws(() => platform.importBuild(foreignEnvelope, 'poe2'), /Only PoE2 build files are supported/);
   const stale = JSON.parse(encoded) as Record<string, unknown>;
   stale.snapshotVersion = 'poe2-old';
   assert.throws(() => platform.importBuild(stale, 'poe2'), /active snapshot/);

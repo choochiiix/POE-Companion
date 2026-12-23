@@ -67,7 +67,6 @@ try {
     externalRequests.push(route.request().url());
     return route.abort();
   });
-  await page.addInitScript(() => localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2')));
   await page.goto(`${serverUrl}/#crafting`);
   await page.locator('.app-shell[data-game="poe2"]').waitFor();
   const workshop = page.locator('.poe2-page[data-page="crafting"]');
@@ -136,13 +135,6 @@ try {
   await page.locator('.app-shell[data-route="crafting"]').waitFor();
   await waitForSessionStep(page, 4);
 
-  const gameSwitch = page.getByRole('group', { name: 'Game workspace' });
-  await gameSwitch.getByRole('button', { name: 'PoE1', exact: true }).click();
-  await page.locator('.app-shell[data-game="poe1"]').waitFor();
-  await gameSwitch.getByRole('button', { name: 'PoE2', exact: true }).click();
-  await page.locator('.app-shell[data-game="poe2"][data-route="crafting"]').waitFor();
-  await waitForSessionStep(page, 4);
-
   await page.getByRole('navigation', { name: 'App sections' })
     .getByRole('button', { name: 'Settings', exact: true }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
@@ -158,11 +150,11 @@ try {
   const preservedHistory = page.getByRole('dialog', { name: 'History' });
   await preservedHistory.waitFor({ state: 'visible' });
   assert.ok(await preservedHistory.getByRole('button').filter({ hasText: 'Orb of Annulment' }).count() > 0,
-    'craft history survives route, game, and theme changes');
+    'craft history survives route and theme changes');
 
   assert.deepEqual(pageErrors, [], 'workflows produce no page errors');
   assert.deepEqual(externalRequests, [], 'all browser requests stay on the local renderer');
-  console.log('Carbon workflow QA passed: blocked action, Well of Souls, seeded undo/redo, history fork, route/game/theme preservation.');
+  console.log('Carbon workflow QA passed: blocked action, Well of Souls, seeded undo/redo, history fork, route/theme preservation.');
 } finally {
   await context?.close();
   await browser?.close();

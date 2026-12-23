@@ -38,7 +38,13 @@ test('production calculation call graph uses the independent TypeScript provider
   assert.equal(packageJson.scripts['pob2:reference'], undefined);
   const resources = packageJson.build.extraResources.flatMap(entry => entry.filter ?? []);
   assert.ok(!resources.some(path => /pob2-runtime-worker|native-runtime|native-contract|scripts\/\*\*/i.test(path)));
-  assert.ok(resources.includes('calculation-engine/src/**'));
+  // Vite bundles the independent engines. Electron only needs the renderer and local data.
+  for (const path of ['renderer/dist/**', 'renderer/public/poe2/**', 'crafting-ui/server.mjs', 'crafting-ui/market/*.mjs']) {
+    assert.ok(resources.includes(path), path);
+  }
+  assert.ok(!resources.some(path => /^(?:calculation-engine|crafting-engine|crafting-data|data-sources|glossary)\//.test(path)));
+  assert.equal(packageJson.build.appId, 'com.exilecompanion.desktop');
+  assert.equal(packageJson.build.productName, 'Exile Companion');
 });
 
 test('built renderer contains no native calculation client or endpoint', async () => {

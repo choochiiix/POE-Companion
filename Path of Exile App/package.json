@@ -1,5 +1,5 @@
 {
-  "name": "poe1-crafting-project",
+  "name": "exile-companion",
   "version": "0.3.0",
   "private": true,
   "main": "desktop/main.cjs",
@@ -16,15 +16,8 @@
     "start": "node crafting-ui/server.mjs",
     "desktop:dev": "electron desktop/main.cjs",
     "desktop:dist": "electron-builder --win nsis --x64",
-    "tags:build": "node scripts/build-tags.mjs",
-    "data:build": "node --experimental-strip-types scripts/build-data.mjs",
-    "test": "node --experimental-strip-types --test crafting-engine/test/*.test.ts crafting-data/test/*.test.ts crafting-ui/test/*.test.mjs calculation-engine/test/*.test.ts",
+    "test": "node --experimental-strip-types --test crafting-engine/test/*.test.ts crafting-ui/test/*.test.mjs calculation-engine/test/*.test.ts crafting-ui/market/*.test.mjs \"renderer/src/features/poe2/**/*.test.ts\" \"renderer/src/features/poe2/**/*.test.mjs\"",
     "test:calculations": "node --experimental-strip-types --test calculation-engine/test/*.test.ts",
-    "calculations:compare": "node --experimental-strip-types calculation-engine/reference/compare.ts",
-    "calculations:trial": "node --experimental-strip-types calculation-engine/trial/run.ts",
-    "calculations:corpus": "node --experimental-strip-types calculation-engine/corpus/run.ts",
-    "calculations:release": "node --experimental-strip-types calculation-engine/reference/v2.68.1/compare.mjs",
-    "calculations:data": "node scripts/build-calculation-ui.mjs",
     "poe2:compare-reference": "node --experimental-strip-types scripts/compare-poe2-captured.mjs",
     "poe2:verify-phase31": "node --experimental-strip-types scripts/verify-poe2-phase31-corpus.mjs",
     "poe2:verify-phase33-item-passive": "node --experimental-strip-types scripts/verify-poe2-phase33-item-passive.mjs",
@@ -44,7 +37,7 @@
     "poe2:workshop:check": "node --experimental-strip-types scripts/poe2-workshop-verify.mjs --check",
     "poe2:workshop:verify": "node --experimental-strip-types scripts/poe2-workshop-verify.mjs --strict",
     "poe2:check-independence": "node --experimental-strip-types scripts/test-poe2-independence.mjs",
-    "typecheck": "tsc --project crafting-engine/tsconfig.json && tsc --project crafting-data/tsconfig.json && tsc --project calculation-engine/tsconfig.json"
+    "typecheck": "tsc --project crafting-engine/tsconfig.json && tsc --project calculation-engine/tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -68,20 +61,13 @@
         "from": ".",
         "to": ".",
         "filter": [
-          "crafting-ui/**",
+          "crafting-ui/server.mjs",
+          "crafting-ui/market/*.mjs",
+          "!crafting-ui/market/*.test.mjs",
+          "!crafting-ui/market/fixtures.mjs",
+          "!crafting-ui/market/relay.mjs",
           "renderer/dist/**",
-          "renderer/public/poe2/**",
-          "glossary/master.json",
-          "catalog-data.json",
-          "unique-art.json",
-          "skills-data.json",
-          "tag-data.json",
-          "tooltip-data.json",
-          "buff-data.json",
-          "data-sources/pob-tree-3_29/**",
-          "crafting-data/repoe-poe1.json",
-          "crafting-engine/**",
-          "calculation-engine/src/**"
+          "renderer/public/poe2/**"
         ]
       }
     ],

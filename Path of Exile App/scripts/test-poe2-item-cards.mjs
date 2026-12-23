@@ -21,7 +21,6 @@ try {
   const btn=name=>page.getByRole('button',{name,exact:typeof name==='string'});
   const nav=name=>page.getByRole('navigation',{name:'App sections'}).getByRole('button',{name,exact:true}).click();
   await page.goto(origin);
-  await btn('PoE2').click();
   await nav('Item library');
   const types = page.getByRole('group', { name: 'Base type', exact: true });
   await types.getByRole('button', { name: 'Bow', exact: true }).click();

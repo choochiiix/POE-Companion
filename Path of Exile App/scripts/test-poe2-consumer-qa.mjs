@@ -40,7 +40,6 @@ try {
   await page.goto(origin);
   await page.evaluate(({ value, candidate }) => {
     localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(value));
-    localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
     localStorage.setItem('poe-companion.poe2.lab.v1', JSON.stringify({ schemaVersion: 1,
       variants: [{ id: 'qa-ring', name: 'Supported ring', build: candidate, updatedAt: 1,
         checkpoints: [], notes: '', milestones: [] }] }));

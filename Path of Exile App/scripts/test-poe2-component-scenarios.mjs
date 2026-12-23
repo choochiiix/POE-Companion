@@ -29,7 +29,6 @@ try {
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.evaluate(({ build, key }) => {
       localStorage.setItem(key, JSON.stringify(build));
-      localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
     }, { build, key });
     const menu = name => page.getByRole('button', { name, exact: true });
     const enter = async locator => {

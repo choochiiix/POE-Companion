@@ -1,13 +1,12 @@
 import { weaponSetsFor } from './weaponSets.ts';
 import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
 import type { Poe2TreeBuildState } from './tree-types.ts';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
-export type Game = 'poe1' | 'poe2';
+type Game = 'poe2';
 export type Build = Record<string, unknown>;
 export type Props = { build: Build; patch: (changes: Build) => void; active: boolean };
 
-export const gameStorageKey = 'poe-companion.game.v1';
 export const poe2BuildStorageKey = 'poe-companion.poe2.build.v1';
 export const buildEnvelopeFormat = 'poe-companion-build';
 export const buildEnvelopeVersion = 1;
@@ -16,7 +15,7 @@ export const poe2SnapshotVersion = 'poe2-1.0.0-hotfix9';
 export const poe2Patch = '1.0.0 Hotfix 9';
 
 export function cacheIdentity(game: Game, version: string, resource: string): string {
-  if (!isGame(game)) throw new TypeError('Game must be poe1 or poe2.');
+  if (game !== 'poe2') throw new TypeError('Only PoE2 resources are supported.');
   if (typeof version !== 'string' || !version || version.length > 100 ||
       typeof resource !== 'string' || !resource || resource.length > 1000) {
     throw new TypeError('A cache identity needs a version and resource key.');
@@ -45,21 +44,8 @@ export type BuildEnvelope = {
 };
 
 const memoryValues = new Map<string, string>();
-const buildSnapshots = new Map<Game, Build>();
-const gameListeners = new Set<() => void>();
-let selectedGame: Game | undefined;
-const buildListeners = new Map<Game, Set<() => void>>([
-  ['poe1', new Set()],
-  ['poe2', new Set()],
-]);
-
-function isGame(value: unknown): value is Game {
-  return value === 'poe1' || value === 'poe2';
-}
-
-function buildKey(game: Game): string {
-  return game === 'poe2' ? poe2BuildStorageKey : 'poe-companion.poe1.build.v1';
-}
+let buildSnapshot: Build | undefined;
+const buildListeners = new Set<() => void>();
 
 function readRaw(key: string): string | null {
   if (memoryValues.has(key)) return memoryValues.get(key) ?? null;
@@ -80,75 +66,25 @@ function writeRaw(key: string, value: string): string {
   }
 }
 
-function notifyBuild(game: Game, source: 'local' | 'storage', warning = ''): void {
-  buildListeners.get(game)?.forEach(listener => listener());
+function notifyBuild(source: 'local' | 'storage', warning = ''): void {
+  buildListeners.forEach(listener => listener());
   if (typeof document !== 'undefined') {
     document.dispatchEvent(
       new CustomEvent('poe-companion:build-change', {
-        detail: { game, key: buildKey(game), source, warning },
-      }),
-    );
-  }
-}
-
-function notifyGame(source: 'local' | 'storage', warning = ''): void {
-  gameListeners.forEach(listener => listener());
-  if (typeof document !== 'undefined') {
-    document.dispatchEvent(
-      new CustomEvent('poe-companion:game-change', {
-        detail: { game: readGame(), key: gameStorageKey, source, warning },
+        detail: { game: 'poe2', key: poe2BuildStorageKey, source, warning },
       }),
     );
   }
 }
 
 function onStorage(event: StorageEvent): void {
-  if (event.key === null) {
-    memoryValues.clear();
-    buildSnapshots.clear();
-    notifyBuild('poe1', 'storage');
-    notifyBuild('poe2', 'storage');
-    return;
-  }
-
-  memoryValues.delete(event.key);
-  // Selection is a per-tab session choice. New tabs and reloads read the latest preference.
-  if (event.key === gameStorageKey) return;
-  if (event.key === poe2BuildStorageKey) {
-    buildSnapshots.delete('poe2');
-    notifyBuild('poe2', 'storage');
-  } else if (event.key === buildKey('poe1')) {
-    buildSnapshots.delete('poe1');
-    notifyBuild('poe1', 'storage');
-  }
+  if (event.key !== null && event.key !== poe2BuildStorageKey) return;
+  memoryValues.delete(poe2BuildStorageKey);
+  buildSnapshot = undefined;
+  notifyBuild('storage');
 }
 
 if (typeof window !== 'undefined') window.addEventListener('storage', onStorage);
-
-export function readGame(): Game {
-  if (selectedGame) return selectedGame;
-  const raw = readRaw(gameStorageKey);
-  if (raw === null) {
-    selectedGame = 'poe1';
-    return selectedGame;
-  }
-  try {
-    const saved: unknown = JSON.parse(raw);
-    selectedGame = isGame(saved) ? saved : 'poe1';
-  } catch {
-    selectedGame = 'poe1';
-  }
-  return selectedGame;
-}
-
-export function saveGame(game: Game): string {
-  if (!isGame(game)) throw new TypeError('Game must be poe1 or poe2.');
-  const previous = readGame();
-  selectedGame = game;
-  const warning = writeRaw(gameStorageKey, JSON.stringify(game));
-  if (game !== previous) notifyGame('local', warning);
-  return warning;
-}
 
 function safeJsonClone(value: unknown): JsonValue {
   let nodes = 0;
@@ -540,12 +476,10 @@ function deepFreeze<T>(value: T): T {
   return Object.freeze(value);
 }
 
-function readBuild(game: Game): Build {
-  const cached = buildSnapshots.get(game);
-  if (cached) return cached;
-
+export function readBuildSnapshot(): Build {
+  if (buildSnapshot) return buildSnapshot;
   let build = emptyBuild;
-  const raw = readRaw(buildKey(game));
+  const raw = readRaw(poe2BuildStorageKey);
   if (raw !== null) {
     try {
       build = validateBuild(JSON.parse(raw));
@@ -553,33 +487,23 @@ function readBuild(game: Game): Build {
       build = emptyBuild;
     }
   }
-  buildSnapshots.set(game, build);
+  buildSnapshot = build;
   return build;
 }
 
-export function readBuildSnapshot(game: Game = 'poe2'): Build {
-  return readBuild(game);
-}
-
-function subscribeBuild(game: Game, listener: () => void): () => void {
-  const listeners = buildListeners.get(game)!;
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-function subscribeGame(listener: () => void): () => void {
-  gameListeners.add(listener);
-  return () => gameListeners.delete(listener);
+function subscribeBuild(listener: () => void): () => void {
+  buildListeners.add(listener);
+  return () => buildListeners.delete(listener);
 }
 
 export function replaceBuild(build: Build, game: Game = 'poe2'): string {
-  if (!isGame(game)) throw new TypeError('Game must be poe1 or poe2.');
+  if (game !== 'poe2') throw new TypeError('Only PoE2 builds are supported.');
   const checked = validateBuild(build);
   const encoded = JSON.stringify(checked);
   if (encoded.length > maximumDocumentLength) throw new TypeError('Build is larger than the 1 MiB limit.');
-  buildSnapshots.set(game, checked);
-  const warning = writeRaw(buildKey(game), encoded);
-  notifyBuild(game, 'local', warning);
+  buildSnapshot = checked;
+  const warning = writeRaw(poe2BuildStorageKey, encoded);
+  notifyBuild('local', warning);
   return warning;
 }
 
@@ -604,27 +528,21 @@ export function mergePoe2Build(previous: Build, changes: Build): Build {
   return next;
 }
 
-function patchBuild(game: Game, changes: Build): void {
-  const checkedChanges = validateBuild(changes);
-  const previous = readBuild(game);
-  replaceBuild(game === 'poe2' ? mergePoe2Build(previous, checkedChanges) : { ...previous, ...checkedChanges }, game);
+function patchBuild(changes: Build): void {
+  replaceBuild(mergePoe2Build(readBuildSnapshot(), validateBuild(changes)));
 }
 
 export function useBuild(): Props {
-  const game: Game = 'poe2';
-  const subscribe = useCallback((listener: () => void) => subscribeBuild(game, listener), [game]);
-  const getSnapshot = useCallback(() => readBuild(game), [game]);
-  const build = useSyncExternalStore(subscribe, getSnapshot, () => emptyBuild);
-  const patch = useCallback((changes: Build) => patchBuild(game, changes), [game]);
-  return { build, patch, active: true };
+  const build = useSyncExternalStore(subscribeBuild, readBuildSnapshot, () => emptyBuild);
+  return { build, patch: patchBuild, active: true };
 }
 
 export function validateBuildEnvelope(
   raw: string | unknown,
-  expectedGame: Game = readGame(),
+  expectedGame: Game = 'poe2',
   expectedSnapshotVersion = poe2SnapshotVersion,
 ): BuildEnvelope {
-  if (!isGame(expectedGame)) throw new TypeError('Expected game must be poe1 or poe2.');
+  if (expectedGame !== 'poe2') throw new TypeError('Only PoE2 build files are supported.');
   if (typeof expectedSnapshotVersion !== 'string' || expectedSnapshotVersion.length < 1 || expectedSnapshotVersion.length > 100) {
     throw new TypeError('Expected snapshot version must contain between 1 and 100 characters.');
   }
@@ -643,16 +561,15 @@ export function validateBuildEnvelope(
   if (JSON.stringify(safe).length > maximumDocumentLength) throw new TypeError('Build file is larger than the 1 MiB limit.');
   if (safe.format !== buildEnvelopeFormat) throw new TypeError('Unrecognized build file format.');
   if (safe.formatVersion !== buildEnvelopeVersion) throw new TypeError('Unsupported build envelope version.');
-  if (!isGame(safe.game)) throw new TypeError('Build file has an invalid game identity.');
-  if (safe.game !== expectedGame) throw new TypeError(`This build is for ${safe.game.toUpperCase()}, not ${expectedGame.toUpperCase()}.`);
+  if (safe.game !== 'poe2') throw new TypeError('Only PoE2 build files are supported.');
   if (safe.schemaVersion !== buildSchemaVersion) throw new TypeError('Unsupported build schema version.');
-  if (safe.game === 'poe2' && safe.snapshotVersion !== expectedSnapshotVersion) {
+  if (safe.snapshotVersion !== expectedSnapshotVersion) {
     throw new TypeError(`This PoE 2 build targets ${String(safe.snapshotVersion ?? 'an unknown snapshot')}; the active snapshot is ${expectedSnapshotVersion}.`);
   }
   if (safe.snapshotVersion !== undefined && (typeof safe.snapshotVersion !== 'string' || safe.snapshotVersion.length > 100)) {
     throw new TypeError('Build file has an invalid snapshot version.');
   }
-  if (safe.game === 'poe2' && safe.patch !== poe2Patch) throw new TypeError(`This PoE 2 build targets ${String(safe.patch ?? 'an unknown patch')}; the active patch is ${poe2Patch}.`);
+  if (safe.patch !== poe2Patch) throw new TypeError(`This PoE 2 build targets ${String(safe.patch ?? 'an unknown patch')}; the active patch is ${poe2Patch}.`);
   if (safe.patch !== undefined && (typeof safe.patch !== 'string' || safe.patch.length > 100)) {
     throw new TypeError('Build file has an invalid patch label.');
   }
@@ -671,7 +588,7 @@ export function validateBuildEnvelope(
 
 export function importBuild(
   raw: string | unknown,
-  expectedGame: Game = readGame(),
+  expectedGame: Game = 'poe2',
   expectedSnapshotVersion = poe2SnapshotVersion,
 ): Build {
   return validateBuildEnvelope(raw, expectedGame, expectedSnapshotVersion).build;
@@ -680,22 +597,19 @@ export function importBuild(
 export function exportBuild(
   build: Build,
   game: Game = 'poe2',
-  snapshotVersion = game === 'poe2' ? poe2SnapshotVersion : undefined,
+  snapshotVersion = poe2SnapshotVersion,
 ): string {
-  if (!isGame(game)) throw new TypeError('Game must be poe1 or poe2.');
-  if (game === 'poe2' && (typeof snapshotVersion !== 'string' || !snapshotVersion || snapshotVersion.length > 100)) {
+  if (game !== 'poe2') throw new TypeError('Only PoE2 builds are supported.');
+  if (typeof snapshotVersion !== 'string' || !snapshotVersion || snapshotVersion.length > 100) {
     throw new TypeError('A verified PoE 2 snapshot version is required to export this build.');
-  }
-  if (snapshotVersion !== undefined && (typeof snapshotVersion !== 'string' || snapshotVersion.length < 1 || snapshotVersion.length > 100)) {
-    throw new TypeError('Snapshot version must contain between 1 and 100 characters.');
   }
   const envelope: BuildEnvelope = {
     format: buildEnvelopeFormat,
     formatVersion: buildEnvelopeVersion,
     game,
     schemaVersion: buildSchemaVersion,
-    ...(snapshotVersion ? { snapshotVersion } : {}),
-    ...(game === 'poe2' ? { patch: poe2Patch } : {}),
+    snapshotVersion,
+    patch: poe2Patch,
     build: validateBuild(build),
   };
   const encoded = JSON.stringify(envelope, null, 2);

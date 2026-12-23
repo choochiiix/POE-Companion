@@ -29,7 +29,7 @@ try{
    passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0},
    pointBudgetProvenance:'verified'}})
  await page.goto(origin)
- await page.evaluate(v=>{localStorage.setItem('poe-companion.poe2.build.v1',v);localStorage.setItem('poe-companion.game.v1',JSON.stringify('poe2'));localStorage.setItem('poe1-sentinel','safe')},native)
+ await page.evaluate(v=>{localStorage.setItem('poe-companion.poe2.build.v1',v);localStorage.setItem('legacy-sentinel','safe')},native)
  await page.reload()
  await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
  await page.getByLabel('New variant name').fill('Crit experiment')
@@ -206,7 +206,7 @@ try{
  assert.equal(await page.locator('select[aria-label="Select active build"]').inputValue(),'working')
  assert.ok(await read('bookmarks'))
  assert.ok(await read('recipe'))
- assert.equal(await page.evaluate(()=>localStorage.getItem('poe1-sentinel')),'safe')
+ assert.equal(await page.evaluate(()=>localStorage.getItem('legacy-sentinel')),'safe')
  await btn('Character').click()
  await select('Select active build',v.id)
  await btn('Paste item').click()
@@ -224,7 +224,6 @@ try{
  const denied=await browser.newPage()
  await denied.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Test quota','QuotaExceededError')}})
  await denied.goto(origin)
- await denied.getByRole('button',{name:'PoE2',exact:true}).click()
  await denied.getByRole('button', { name: 'Build Lab', exact: true }).click();
  await denied.getByLabel('New variant name').fill('Temporary')
  await denied.getByRole('button',{name:'Create from current'}).click()

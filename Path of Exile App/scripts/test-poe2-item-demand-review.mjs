@@ -8,7 +8,7 @@ const server=makeServer();server.listen(0,'127.0.0.1');await once(server,'listen
 const catalog=JSON.parse(await readFile(new URL('../renderer/public/poe2/items/items.json',import.meta.url),'utf8'));delete catalog.report.artwork;const badCatalog=JSON.stringify(catalog);
 const browser=await chromium.launch({channel:'msedge',headless:true});
 const paths={catalog:'/poe2/items/items.json',augments:'/poe2/augments/index.json'};
-async function pageFor(){const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),page=await context.newPage();page.setDefaultTimeout(45000);await page.addInitScript(()=>{localStorage.setItem('poe-companion.game.v1',JSON.stringify('poe2'));localStorage.setItem('p8-review-sentinel','unchanged')});const errors=[];page.on('pageerror',e=>errors.push(e.message));return {context,page,errors}}
+async function pageFor(){const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),page=await context.newPage();page.setDefaultTimeout(45000);await page.addInitScript(()=>{localStorage.setItem('p8-review-sentinel','unchanged')});const errors=[];page.on('pageerror',e=>errors.push(e.message));return {context,page,errors}}
 async function exerciseFailures(failCatalog,failAugments){
  const {context,page,errors}=await pageFor();let items=0,aug=0;
  await page.route('**'+paths.catalog,r=>++items===1&&failCatalog?failCatalog==='http'?r.fulfill({status:503,body:'fail'}):r.fulfill({status:200,contentType:'application/json',body:badCatalog}):r.continue());

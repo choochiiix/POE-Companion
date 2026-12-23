@@ -25,7 +25,6 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin);
-    await page.getByRole('button', { name: 'PoE2', exact: true }).click();
     await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Theorycrafting', exact: true }).click();
     await page.evaluate(() => localStorage.setItem('p6-sentinel', 'unchanged'));
     const saves = () => page.evaluate(() => [localStorage.getItem('poe-companion.poe2.build.v1'), localStorage.getItem('poe-companion.poe2.lab.v1'), localStorage.getItem('p6-sentinel')]);

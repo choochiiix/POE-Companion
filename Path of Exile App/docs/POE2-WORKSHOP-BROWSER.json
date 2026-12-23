@@ -1,6 +1,6 @@
 {
-  "bundle": "c45e86b5f2ae84e91036e84558d97b48089b1eb4e06a21990684bedc5f4a3e47",
-  "script": "f148b2ef4aad888fc996c11896e56d1e98a89b50fb670ceceb4247d97b811790",
+  "bundle": "f38ee3ccb5248d02988faa9227c737c0122669c2e91df39c29e49e7fef5aea5b",
+  "script": "f49f020198f4e8265389e6002fd42862561a3427acb8f2bea125195ddca18767",
   "browser": "Edge",
   "viewport": [
     1440,
@@ -10,6 +10,9 @@
   "reducedMotion": true,
   "checks": [
     "Desktop, compact and mobile layout, reduced motion and status",
+    "One Exalted Orb row with three keyboard-selectable tiers",
+    "Essence of Insulation tier selection and stable badges under filtering",
+    "Vision Rune tier selection and stable badges under filtering",
     "12 categories and 578 browser-decoded local icons in scope",
     "Rare belt, Echoes, stable Well offers, navigation, one reroll, keyboard confirmation, undo, redo, compare and fork",
     "Recipe priority, forged stale selection rejection, worker cancellation, 500 trials and seeded replay",
@@ -24,7 +27,7 @@
     "Flask and gem quality, all three Jewellers, Waystone, refined Jewel and Catalyst replacement",
     "Runeforging quantities, transformed base, separate unique output, Bloodforged suffix and Sanctification",
     "Core input, two-copy recombination, mirror output and immutable result",
-    "PoE1 crafting navigation and PoE2 session retention",
+    "route navigation and workshop session retention",
     "Keyboard focus follows the new session when mobile settings close",
     "Recipe targets and options survive session switches and fork independently",
     "Ancients, locked same-class forecast, base change, three paid inputs and replay"
@@ -35,6 +38,9 @@
     "start-390.jpg",
     "library-390.jpg",
     "action-390.jpg",
+    "orb-families-1440.jpg",
+    "Essence-of-Insulation-1440.jpg",
+    "Vision-Rune-1440.jpg",
     "well-1440.jpg",
     "well-390.jpg",
     "recipes-1440.jpg",

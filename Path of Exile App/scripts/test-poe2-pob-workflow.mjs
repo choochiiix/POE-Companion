@@ -17,7 +17,6 @@ try {
   const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
   const readBuild = () => page.evaluate(() => JSON.parse(localStorage.getItem('poe-companion.poe2.build.v1')));
   await page.goto('http://127.0.0.1:' + server.address().port);
-  await button('PoE2').click();
   await page.getByRole('spinbutton',{name:'Character level'}).fill('72')
   await page.getByRole('spinbutton',{name:'Character level'}).blur()
   const working = await readBuild()

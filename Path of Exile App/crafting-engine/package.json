@@ -1,10 +1,10 @@
 {
-  "name": "poe1-crafting-engine",
+  "name": "poe2-crafting-engine",
   "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Offline crafting logic with explicitly provisional mechanics",
-  "exports": "./src/index.ts",
+  "exports": "./poe2/engine.ts",
   "engines": {
     "node": ">=22.18.0"
   },

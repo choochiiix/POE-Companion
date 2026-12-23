@@ -117,7 +117,6 @@ try {
   };
   await page.goto(`${baseUrl}/#market`, { waitUntil: 'domcontentloaded' });
   if (!(await page.getByRole('heading', { name: /^Market$/i }).count())) {
-    await page.getByRole('button', { name: 'PoE2', exact: true }).click();
     await page
       .getByRole('navigation', { name: 'App sections' })
       .getByRole('button', { name: 'Market', exact: true })

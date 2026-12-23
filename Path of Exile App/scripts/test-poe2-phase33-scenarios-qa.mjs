@@ -35,7 +35,6 @@ try {
   await page.goto('http://127.0.0.1:' + server.address().port);
   await page.evaluate(({ key, build }) => {
     localStorage.setItem(key, JSON.stringify(build));
-    localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
   }, { key, build });
   await page.reload();
   const openSkills = async () => page.getByRole('button', { name: 'Skills', exact: true }).click();

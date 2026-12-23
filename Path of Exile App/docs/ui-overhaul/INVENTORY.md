@@ -15,4 +15,4 @@ This is a functional inventory, not a current source-path map. The React impleme
 | Settings | Theme/font, density, text size, motion, scoped resets, and storage notices |
 | Shared reference UI | Inline definitions, fixed game-reference colors, and focus behavior |
 
-Keep user save keys and schemas stable. Crafting history is session-only. Keep unsupported game mechanics visible as diagnostics rather than implying complete calculation coverage. These requirements are also recorded in the current [handoff](../HANDOFF.md) and [calculation limits](../CALCULATIONS-UI.md).
+Keep user save keys and schemas stable. Crafting history is session-only. Keep unsupported game mechanics visible as diagnostics rather than implying complete calculation coverage. These requirements are also recorded in the current [handoff](../HANDOFF.md) and calculation validation notes.

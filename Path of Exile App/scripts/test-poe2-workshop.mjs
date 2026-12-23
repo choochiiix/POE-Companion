@@ -87,7 +87,6 @@ try {
     assert.deepEqual(dim.overflow, [], file + ' ' + JSON.stringify(dim.overflow));
   }
   await page.goto(origin);
-  await btn('PoE2').click();
   await nav('Crafting');
   await panel.locator('.ws-board').waitFor();
   await expectText(item, /Rawhide Belt/);
@@ -569,15 +568,11 @@ try {
   await panel.getByRole('button', { name: copyLabel, exact: true }).click();
   await inspect('Chaos Orb');
   passed('Core input, two-copy recombination, mirror output and immutable result');
-  await btn('PoE1').click();
-  await nav('Crafting');
-  await panel.waitFor({state:'hidden'});
-  assert.ok(await page.locator('main').innerText());
-  await btn('PoE2').click();
+  await nav('Theorycrafting');
   await nav('Crafting');
   await panel.locator('.ws-board').waitFor();
   await expectText(inspector, /mirrored/i);
-  passed('PoE1 crafting navigation and PoE2 session retention');
+  passed('route navigation and workshop session retention');
 
   await resize(390);
   await btn('New item').click();

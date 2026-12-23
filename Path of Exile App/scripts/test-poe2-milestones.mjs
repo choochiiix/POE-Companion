@@ -35,7 +35,6 @@ try {
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin);
     await page.evaluate(({build,store}) => {
-      localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
       localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(build));
       localStorage.setItem('poe-companion.poe2.lab.v1', JSON.stringify(store));
       localStorage.setItem('p7-sentinel', 'unchanged');

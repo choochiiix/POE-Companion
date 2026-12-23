@@ -8,13 +8,9 @@ Open **Item library → Rare Editor** to design gear or **Item Vault** to reuse 
 
 [PoE2 crafting workshop](POE2-CRAFTING.md) covers currency rules, artwork, limitations and verification.
 
-## Switch games
+## Opening your workspace
 
-Open the local app at http://127.0.0.1:4317/ and use the **PoE1** or **PoE2** button under the app name. On a collapsed sidebar these buttons stack vertically. The active button has a pressed state. With no valid preference the app opens PoE1. New tabs and reloads use the most recently saved choice. An open tab keeps its own choice so edits in another tab cannot move you to a different game.
-
-The app keeps the last route for each game in the tab. An explicit URL fragment such as #tree takes priority on load. Appearance settings apply across games. Each game's crafting history lasts until reload. Switch games freely during a craft. A page refresh, closing the app or rebuilding and reloading a preview discards unsaved sessions.
-
-In PoE2, **Settings → Export build** downloads the current build. **Import build** validates the file before offering replacement. Confirming replaces the current PoE2 build. Export a backup first if you need both. The file identifies its game, schema and snapshot. PoE1 uses its established save keys and export formats. See the [storage audit](POE2-STORAGE-AUDIT.md).
+Open http://127.0.0.1:4317/ to use your existing PoE2 saves. An explicit URL fragment such as #tree takes priority over the tab’s last section. Crafting history lasts until reload. In Settings, export a backup before replacing the selected build. See the [storage audit](POE2-STORAGE-AUDIT.md).
 
 ## Planning and comparing setups
 
@@ -51,18 +47,18 @@ The target is PoE2 1.0.0 Hotfix 9 on December 14, 2026. GGG's passive tree is ta
 
 The loopback server and preview serve normalized JSON and artwork from renderer/public/poe2. Vite serves this public directory directly during development. Electron includes the directory through the packaged file list. The renderer build excludes a second copy of this directory. Keep it alongside renderer/dist when moving the app. Raw snapshots and the Lua reference files are development inputs only.
 
-## Coverage against PoE1
+## Coverage
 
-| Area | PoE1 baseline | PoE2 implementation and checks | Limits |
-| --- | --- | --- | --- |
-| Shell and Settings | Persistent appearance, route aliases, local saves | Shared appearance controls, separate game selection, per-game route memory, build transfer and store validators. See platform tests and browser checks. | Browser storage denial makes changes session-only. A different origin uses separate data. |
-| Character | Class, gear editor, comparison and calculation panels | Class and ascendancy selection, level, equipment and two weapon sets. Duelist Master at Arms unlocks a third through Manifold Master (50042). Character model tests cover identity and slot handling. | Check individual effects in Diagnostics. |
-| Passive tree | Canvas, legal path editing, masteries and per-class saves | The official export has 5,593 records including the root sentinel, 5,592 positioned nodes, 2,046 groups and 67 jewel sockets. The import checks all 13,212 directed references. | 435 mastery markers do not supply PoE1-style mastery effect choices. The export includes internal classes and ascendancy IDs. |
-| Skills | Catalog, group editor, supports and calculation handoff | The searchable catalog includes 632 active, 49 Spirit and 717 support gems. Each set has independent groups. Local art covers 1,067 gems. RePoE source has 1,492 gem records and 9,963 underlying skills. The gem catalog and underlying engine skills have different scopes. | 331 gems lack artwork and display initials. Round badges identify supports, and square badges identify other gems. Quality effects and dynamic support conditions require further modeling. |
-| Crafting | Seeded operations, history, worker odds, comparison and equip | 188 illustrated currencies, 107 supported actions, session snapshots and socket selection. Augment tests cover ordinary and Bonded effects, target restrictions and limits. | No exhaustive outcome odds. The augment selector checks limits on the current item only. Bonded text is informational. |
-| Item library | Cascading filters, variant inspection and equip | 1,870 bases, 490 uniques, 3,108 modifiers and 274,962 per-base links. | The import report flags 207 missing art assets, 84 unique text gaps and 86 unmatched unique base names. |
-| Calculations | PoE1 engine with pinned PoB regression cases | Independent PoE2 TypeScript provider. The executable comparison checks five physical armour inputs and six accuracy/evasion inputs against pinned PoB2 Lua, with a separate captured whole-build TypeScript report. | This covers selected rules and fixture fields only. Full-build DPS and survivability parity remain unverified. |
-| Theorycrafting and Compendium | Skill-first and unique-first scenarios, status and glossary lookup | Separate PoE2 reference catalogs, source-linked conditions and terms. | Qualitative matches do not establish a numerical damage gain. |
+| Area | PoE2 implementation and checks | Limits |
+| --- | --- | --- |
+| Shell and Settings | Shared appearance controls, per-tab route memory, build transfer and store validators. See platform tests and browser checks. | Browser storage denial makes changes session-only. A different origin uses separate data. |
+| Character | Class and ascendancy selection, level, equipment and two weapon sets. Duelist Master at Arms unlocks a third through Manifold Master (50042). Character model tests cover identity and slot handling. | Check individual effects in Diagnostics. |
+| Passive tree | The official export has 5,593 records including the root sentinel, 5,592 positioned nodes, 2,046 groups and 67 jewel sockets. The import checks all 13,212 directed references. | 435 mastery markers do not supply mastery effect choices. The export includes internal classes and ascendancy IDs. |
+| Skills | The searchable catalog includes 632 active, 49 Spirit and 717 support gems. Each set has independent groups. Local art covers 1,067 gems. RePoE source has 1,492 gem records and 9,963 underlying skills. The gem catalog and underlying engine skills have different scopes. | 331 gems lack artwork and display initials. Round badges identify supports, and square badges identify other gems. Quality effects and dynamic support conditions require further modeling. |
+| Crafting | 188 illustrated currencies, 107 supported actions, session snapshots and socket selection. Augment tests cover ordinary and Bonded effects, target restrictions and limits. | No exhaustive outcome odds. The augment selector checks limits on the current item only. Bonded text is informational. |
+| Item library | 1,870 bases, 490 uniques, 3,108 modifiers and 274,962 per-base links. | The import report flags 207 missing art assets, 84 unique text gaps and 86 unmatched unique base names. |
+| Calculations | Independent PoE2 TypeScript provider. The executable comparison checks five physical armour inputs and six accuracy/evasion inputs against pinned PoB2 Lua, with a separate captured whole-build TypeScript report. | This covers selected rules and fixture fields only. Full-build DPS and survivability parity remain unverified. |
+| Theorycrafting and Compendium | Separate PoE2 reference catalogs, source-linked conditions and terms. | Qualitative matches do not establish a numerical damage gain. |
 
 ## Remaining work
 

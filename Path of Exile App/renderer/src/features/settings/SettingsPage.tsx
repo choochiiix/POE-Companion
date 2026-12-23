@@ -122,7 +122,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
           >
             {interfaceChoices.map(choice => <option key={choice} value={choice}>{interfaceLabel(choice)}</option>)}
           </Select>
-          <small id="interface-theme-hint">Choose a palette for the whole app. Changes apply across both games immediately.</small>
+          <small id="interface-theme-hint">Choose a palette for the whole app. Changes apply immediately.</small>
           <div className="interface-theme-previews" aria-label="Theme previews">
             {interfaceChoices.map(choice => (
               <button

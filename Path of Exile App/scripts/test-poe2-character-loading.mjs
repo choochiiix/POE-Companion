@@ -19,7 +19,6 @@ try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   const overview = await browser.newPage({ reducedMotion: 'reduce' });
   await overview.goto(origin);
-  await overview.getByRole('button', { name: 'PoE2', exact: true }).click();
   const lab = overview.getByRole('button', { name: 'Build Lab', exact: true });
   await lab.waitFor();
   assert.equal(await lab.getAttribute('aria-expanded'), 'false');
@@ -59,7 +58,6 @@ try {
     await page.goto(origin);
     await page.evaluate(value => {
       localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(value));
-      localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
     }, build);
     let release;
     const held = new Promise(resolve => { release = resolve; });

@@ -66,6 +66,9 @@
   .app-brand { font-size: 13px; gap: 4px; }
   .app-sidebar .nav-item { padding-inline: 7px; gap: 7px; }
 }
+@media(min-width:761px) and (min-height:681px) {
+  [data-sidebar-collapsed=true] .app-sidebar header { min-height: 42px; }
+}
 @media(min-width:761px) {
   .app-shell[data-sidebar-collapsed=true] { --rail: 58px; }
   [data-sidebar-collapsed=true] .app-sidebar { padding: 0 8px; }
@@ -98,5 +101,4 @@
   .workspace-path > :is(span,svg) { display: none; }
   .utility-build { padding-left: 8px; max-width: 52%; }
   .utility-bar { gap: 4px; }
-  [data-game=poe1] .utility-bar { display: none; }
 }

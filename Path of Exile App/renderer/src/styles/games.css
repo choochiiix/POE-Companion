@@ -1,21 +1,2 @@
-.game-switch {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 2px;
-  padding: 2px;
-  margin-inline: 2px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--bg);
-}
-.game-switch button { min-height: 25px; color: var(--text-muted); font-size: var(--text-xs); border-radius: var(--control-radius); }
-.game-switch button:hover { background: var(--control-hover); }
-.game-switch button[aria-pressed=true] { color: var(--text); background: var(--raised); font-weight: 600; }
-.game-switch button:focus-visible { outline-offset: -1px; }
 .poe2-page { overflow-wrap: anywhere; }
 .poe2-page :where(input,select,textarea) { max-width: 100%; min-width: 0; }
-@media(min-width:761px) {
-  [data-sidebar-collapsed=true] .game-switch { grid-template-columns: 1fr; margin: 50px 0 0; }
-  [data-sidebar-collapsed=true] .game-switch button { font-size: .85rem; }
-}
-@media(max-width:760px) { .game-switch button { min-width: 52px; min-height: 30px; } }

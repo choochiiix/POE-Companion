@@ -38,7 +38,6 @@ async function run(which, exercise, selectedFixture = fixture) {
     const page = await context.newPage(); page.setDefaultTimeout(45000);
     const errors=[]; page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(value => {
-      localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2'));
       localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(value));
       localStorage.setItem('p8-perf-sentinel','unchanged');
       window.__longTasks=[];
@@ -74,7 +73,7 @@ async function costPreview(which) {
   try {
     const context = await browser.newContext({viewport:{width:1440,height:1000}}), page=await context.newPage();
     page.setDefaultTimeout(45000);
-    await page.addInitScript(value=>{localStorage.setItem('poe-companion.game.v1',JSON.stringify('poe2'));localStorage.setItem('poe-companion.poe2.build.v1',JSON.stringify(value));},nova);
+    await page.addInitScript(value=>{localStorage.setItem('poe-companion.poe2.build.v1',JSON.stringify(value));},nova);
     await page.goto(origins[which]+'/#tree');
     const before = await page.evaluate(()=>localStorage.getItem('poe-companion.poe2.build.v1'));
     await page.getByRole('button',{name:'Show path'}).first().click();
@@ -90,7 +89,7 @@ async function testDemand() {
   try {
     const context = await browser.newContext({viewport:{width:1440,height:1000}});
     const page = await context.newPage(); page.setDefaultTimeout(45000);
-    await page.addInitScript(value => { localStorage.setItem('poe-companion.game.v1', JSON.stringify('poe2')); localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(value)); }, nova);
+    await page.addInitScript(value => {  localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(value)); }, nova);
     let release, started; const wait = new Promise(resolve => { release=resolve; }), requested = new Promise(resolve => { started=resolve; });
     await page.route('**/poe2/skills/data.json', async route => { started(); await wait; await route.continue(); });
     await page.goto(origins.candidate+'/#tree');
@@ -108,7 +107,7 @@ async function testDemand() {
     await context.close();
     const failed = await browser.newContext({viewport:{width:1440,height:1000}}), failingPage=await failed.newPage();
     failingPage.setDefaultTimeout(45000);
-    await failingPage.addInitScript(value=>{localStorage.setItem('poe-companion.game.v1',JSON.stringify('poe2'));localStorage.setItem('poe-companion.poe2.build.v1',JSON.stringify(value));},nova);
+    await failingPage.addInitScript(value=>{localStorage.setItem('poe-companion.poe2.build.v1',JSON.stringify(value));},nova);
     await failingPage.route('**/poe2/skills/data.json', route => route.fulfill({status:503,body:'unavailable'}));
     await failingPage.goto(origins.candidate+'/#tree');
     await failingPage.getByRole('button',{name:'Show path'}).first().click();
