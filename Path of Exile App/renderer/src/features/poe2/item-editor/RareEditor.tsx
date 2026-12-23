@@ -11,6 +11,7 @@ import { minimumSockets, socketTargetClass, socketEffectProblem } from '../../..
 import { augmentTarget, conflictsWithLimit } from '../augments';
 import { Artwork } from '../Artwork';
 import { ItemCard } from '../ItemCard';
+import { ForgeVariants } from './ForgeVariants';
 import { createDraft, displayModText, minimumRoll, resolveDraft, structuredSnapshot, type ExactDraft,
   type ItemData, type StoredItemSnapshot } from './item-bridge';
 
@@ -235,6 +236,7 @@ export default function RareEditor(p: Props) {
         <label>Vault label<Input maxLength={120} value={label} placeholder={String(snapshot.item.name)} onChange={e=>{rename(e.target.value);changed(true)}}/></label>
         <div className="item-actions">
           <Button disabled={bad} onClick={()=>save('new')}>Save as new</Button>
+          {raw&&<ForgeVariants raw={raw} data={p.data} baseline={snapshot} label={label} disabled={bad} onSave={p.onSave}/>}
           {p.canUpdate&&<Button variant="outline" disabled={bad||raw?.baseId!==p.initial?.baseId} onClick={()=>save('update')}>Update vault entry</Button>}
         </div>
         </div>

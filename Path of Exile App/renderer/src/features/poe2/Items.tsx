@@ -28,9 +28,14 @@ import {
   selectedVariant,
 } from './items-model';
 import type { ItemFilters, ItemRecord, ItemVariant } from './items-types';
+import { ItemScout } from './item-scout/ItemScout';
+import { focusSection, useTool } from './tools';
+import { candidateKey, initialScoutFilters, scoutItems, validateScoutSave, type ScoutFilters, type ScoutSave } from './item-scout/model';
+import { readSave, writeSave } from '@/adapters/storage';
 import './items.css';
 
 const PAGE_SIZE = 54;
+const SCOUT_KEY = 'poe-companion.item-scout.v1';
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -45,11 +50,22 @@ function hasThirdWeaponSet(build: Record<string, unknown>): boolean {
 export default function Items({ build, patch, active }: Props) {
   useItemDataDemand(active);
   const { data, catalog, catalogError: loadError, retry: retryItems, mode, show, draft, start, revision, onDirty, updated } = useItems();
+  useTool('scout', () => {
+    show('Library');
+    focusSection('.item-scout');
+  }, active && !!catalog);
+  useTool('loadout', () => {
+    show('Item Vault');
+    focusSection('.loadout-studio');
+  }, active && !!data);
   const vault = useItemVault();
   const [editing, setEditing] = useState(false);
   if (mode === 'Rare Editor' && !editing) setEditing(true);
   const [advanced, setAdvanced] = useState(false);
   const [filters, setFilters] = useState<ItemFilters>(initialItemFilters);
+  const [scout, setScout] = useState<ScoutFilters>(initialScoutFilters);
+  const [scoutSave, setScoutSave] = useState(() => readSave(SCOUT_KEY, validateScoutSave));
+  const [scoutWarning, setScoutWarning] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [variantIds, setVariantIds] = useState<Record<string, string>>({});
   const [targetSlot, setTargetSlot] = useState('');
@@ -69,6 +85,7 @@ export default function Items({ build, patch, active }: Props) {
     if (!incoming || !catalog) return;
     const item = [...catalog.uniques, ...catalog.bases].find(record => record.id === incoming);
     if (item) {
+      setScout(initialScoutFilters);
       setFilters(current => ({ ...current, mode: catalog.uniques.includes(item) ? 'unique' : 'base' }));
       setSelectedId(item.id);
       setTargetSlot(item.allowedSlots[0] ?? '');
@@ -80,7 +97,8 @@ export default function Items({ build, patch, active }: Props) {
     if (!catalog) return [];
     return filters.mode === 'unique' ? catalog.uniques : catalog.bases;
   }, [catalog, filters.mode]);
-  const filtered = useMemo(() => filterItems(source, filters), [source, filters]);
+  const linkedModIndex = useMemo(() => new Map(catalog?.mods.map(mod => [mod.id, mod])), [catalog]);
+  const filtered = useMemo(() => scoutItems(filterItems(source, filters), scout, linkedModIndex), [source, filters, scout, linkedModIndex]);
   const item = filtered.find(record => record.id === selectedId) ?? filtered[0];
   const itemVariantId = item ? variantIds[item.id] ?? item.variantId ?? item.variants[0]?.id ?? '' : '';
   const variant = item && itemVariantId ? selectedVariant(item, itemVariantId) : undefined;
@@ -105,8 +123,22 @@ export default function Items({ build, patch, active }: Props) {
     (poolType === 'all' || link.affixType === poolType) &&
     (!poolSearch.trim() || `${link.id} ${link.family} ${mod?.name ?? ''} ${mod?.text ?? ''}`.toLowerCase().includes(poolSearch.trim().toLowerCase())),
   );
+  const shortlistCandidate = item ? { id: item.id, variantId: itemVariantId } : undefined;
+  const shortlisted = !!shortlistCandidate && scoutSave.candidates.some(candidate => candidateKey(candidate) === candidateKey(shortlistCandidate));
   const availableSlots = item?.allowedSlots ?? [];
   const selectedSlot = availableSlots.includes(targetSlot) ? targetSlot : availableSlots[0] ?? '';
+
+  function updateScout(next: ScoutFilters) {
+    setScout(next);
+    setLimit(PAGE_SIZE);
+    setSelectedId('');
+    setStatus('');
+  }
+
+  function persistScout(next: ScoutSave) {
+    setScoutSave(next);
+    setScoutWarning(writeSave(SCOUT_KEY, next));
+  }
 
   function updateFilters(next: ItemFilters) {
     setFilters(next);
@@ -127,7 +159,7 @@ export default function Items({ build, patch, active }: Props) {
       const {kind,id}=(e as CustomEvent).detail
       if(!active||!catalog||!['Base','Unique'].includes(kind))return
       const record=(kind==='Base'?catalog.bases:catalog.uniques).find(i=>i.id===id)
-      if(record){show('Library');setFilters({...initialItemFilters,mode:kind==='Base'?'base':'unique',search:record.name});setSelectedId(id)}
+      if(record){show('Library');setScout(initialScoutFilters);setFilters({...initialItemFilters,mode:kind==='Base'?'base':'unique',search:record.name});setSelectedId(id)}
     }
     window.addEventListener('poe2:reveal',reveal)
     return ()=>window.removeEventListener('poe2:reveal',reveal)
@@ -172,6 +204,17 @@ export default function Items({ build, patch, active }: Props) {
     {!!item.tags.length && <div className="poe2-item-tags" aria-label="Item tags">
       {item.tags.slice(0, 18).map(tag => <span key={tag}>{tag}</span>)}
     </div>}
+    <Button variant="outline" size="sm" aria-pressed={shortlisted}
+      disabled={scoutSave.candidates.length >= 8 && !shortlisted}
+      onClick={() => {
+        const candidate = { id: item.id, variantId: itemVariantId };
+        const existing = scoutSave.candidates.some(other => candidateKey(other) === candidateKey(candidate));
+        persistScout({ ...scoutSave, candidates: existing
+          ? scoutSave.candidates.filter(other => candidateKey(other) !== candidateKey(candidate))
+          : [...scoutSave.candidates, candidate] });
+      }}>
+      {shortlisted ? 'Remove from shortlist' : 'Add to shortlist'}
+    </Button>
     <CaptureItem key={item.id + itemVariantId} source="catalog" item={{ ...makeItemInstance(item, variant), allowedSlots: item.allowedSlots, icon: item.icon }}/>
     {!!data && !!item.allowedSlots.length && item.baseId && <section className="poe2-item-equip" aria-label="Add item to the PoE2 build">
       <label>
@@ -312,6 +355,16 @@ export default function Items({ build, patch, active }: Props) {
           </div>
         </div>
       </section>
+      <ItemScout catalog={catalog} selected={item} library={filters} filters={scout} onFilters={updateScout} onLibrary={updateFilters}
+        saved={scoutSave} onSave={persistScout}
+        onInspect={(record, candidate) => {
+          setScout(initialScoutFilters);
+          updateFilters({ ...initialItemFilters, mode: catalog.uniques.includes(record) ? 'unique' : 'base', search: record.name });
+          chooseItem(record);
+          setVariantIds(current => ({ ...current, [record.id]: candidate.variantId }));
+        }}
+        onCraft={record => start({ baseId: record.baseId ?? record.id })}/>
+      {scoutWarning && <p className="poe2-items-status" role="status">{scoutWarning}</p>}
       <div className="poe2-items-workspace">
         <section className="poe2-items-results" aria-label="Item results">
           <p className="poe2-items-result-count" role="status">

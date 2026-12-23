@@ -43,6 +43,10 @@ import WorkshopInspector from './WorkshopInspector';
 import { WellOfSouls } from './WellOfSouls';
 import { initialChoice, makeLibrary, messageOf, rarityLabel, type Library, type SessionState } from './workshop-model';
 import { CraftLab } from './craft-lab/CraftLab';
+import { RecipeDesigner } from './craft-lab/recipe-designer';
+import type { DesignResult } from './craft-lab/recipe-model';
+import { BranchBench } from './craft-lab/BranchBench';
+import { freezeCheckpoint, openCheckpointBranch, liveBranchCount, MAX_CHECKPOINTS, MAX_BENCH_BRANCHES, type BranchCheckpoint } from './craft-lab/branch-model';
 import './crafting.css';
 import './workshop-interface.css';
 
@@ -54,7 +58,7 @@ function defaultSlot(base: BaseRecord): string {
   return preferred.find((slot) => base.allowedSlots.includes(slot)) || base.allowedSlots[0] || '';
 }
 
-type Drawer = 'History' | 'Modifier pool' | 'Recipes' | 'Simulation lab' | 'Compare' | 'Vault & equipment';
+type Drawer = 'History' | 'Modifier pool' | 'Recipes' | 'Simulation lab' | 'Branch bench' | 'Compare' | 'Vault & equipment';
 const rawhide = 'Metadata/Items/Belts/FourBelt1';
 const kinds = [
   ['equipment', 'Equipment'], ['jewel','Jewels'], ['gem','Skill gems'], ['flask','Flasks'],
@@ -107,6 +111,8 @@ export default function Crafting({ build, patch, active }: Props) {
   const [selectedId, setSelected] = useState('');
   const [storedSessions, setSessions] = useState<SessionState[]>([]);
   const [activeSessionId, setActiveSessionId] = useState('');
+  const [checkpoints, setCheckpoints] = useState<BranchCheckpoint[]>([]);
+  const [checkpointId, setCheckpointId] = useState('');
   const [clearOpen, setClearOpen] = useState(false);
   const sessionBar = useRef<HTMLElement>(null);
   const focusCreatedSession = useRef(false);
@@ -195,6 +201,8 @@ export default function Crafting({ build, patch, active }: Props) {
   const sessions = useMemo(() => storedSessions.map(row =>
     row.engine === row.session.engine ? row : { ...row, engine: row.session.engine }), [storedSessions, revision]);
   const currentSession = sessions.find(entry => entry.id === activeSessionId);
+  useTool('simulate', () => setDrawer('Simulation lab'), active && !!currentSession);
+  useTool('bench', () => setDrawer('Branch bench'), active && !!currentSession);
   const item = currentSession?.session.item;
   const engine = currentSession?.engine;
   const selected = library?.get(selectedId) ?? library?.rows[0];
@@ -257,6 +265,7 @@ export default function Crafting({ build, patch, active }: Props) {
       setSessionCounter(value => value + 1);
       activate(fresh);
     }
+    setCheckpoints(rows => rows.map(row => ({ ...row, branchIds: row.branchIds.filter(branchId => branchId !== id) })));
     setTargetDrafts(({ [id]: removed, ...rest }) => rest);
     setOptionDrafts(({ [id]: removed, ...rest }) => rest);
     setClearOpen(false);
@@ -314,6 +323,42 @@ export default function Crafting({ build, patch, active }: Props) {
       setTargetModId(targetModId); setTargetStatId(targetStatId); setTargetMinimum(targetMinimum); setTargetPriority(targetPriority);
       nameRecipe(recipeName); setAnyTier(anyTier); setAnyTarget(anyTarget);
       notify('Created an independent branch from step ' + n + '.');
+    } catch (e) { setStatus(messageOf(e)); }
+  }
+  function freezeBench(name: string, step: number) {
+    if (!currentSession) return;
+    try {
+      if (checkpoints.length >= MAX_CHECKPOINTS) throw Error('Frozen checkpoint limit reached.');
+      const id = 'checkpoint-' + (checkpoints.length + 1);
+      const checkpoint = freezeCheckpoint(currentSession, id, name, step);
+      setCheckpoints(rows => [...rows, checkpoint]); setCheckpointId(id);
+      setTargetDrafts(rows => ({ ...rows, [id]: [...targets] }));
+      setOptionDrafts(rows => ({ ...rows, [id]: {
+        modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority,
+        recipeName, anyTier, anyTarget,
+      } }));
+      setStatus('Frozen ' + name + ' at step ' + step + '.');
+    } catch (e) { setStatus(messageOf(e)); }
+  }
+  function createBenchBranch(id: string, name: string) {
+    const checkpoint = checkpoints.find(row => row.id === id);
+    if (!checkpoint) return;
+    try {
+      if (liveBranchCount(checkpoints, sessions) >= MAX_BENCH_BRANCHES) throw Error('Branch bench limit reached.');
+      const branch = openCheckpointBranch(checkpoint, 's' + sessionCounter, name);
+      const frozenTargets = targetDrafts[id] ?? [];
+      const frozenOptions = optionDrafts[id];
+      append(branch);
+      setCheckpoints(rows => rows.map(row => row.id === id ? { ...row, branchIds: [...row.branchIds, branch.id] } : row));
+      setTargets([...frozenTargets]);
+      setTargetDrafts(rows => ({ ...rows, [branch.id]: [...frozenTargets] }));
+      if (frozenOptions) {
+        setOptionDrafts(rows => ({ ...rows, [branch.id]: { ...frozenOptions } }));
+        setTargetModId(frozenOptions.modId); setTargetStatId(frozenOptions.statId);
+        setTargetMinimum(frozenOptions.minimum); setTargetPriority(frozenOptions.priority);
+        nameRecipe(frozenOptions.recipeName); setAnyTier(frozenOptions.anyTier); setAnyTarget(frozenOptions.anyTarget);
+      }
+      notify('Opened ' + name + ' from frozen ' + checkpoint.label + '.');
     } catch (e) { setStatus(messageOf(e)); }
   }
   function copyItem(reference: Item) {
@@ -422,6 +467,26 @@ export default function Crafting({ build, patch, active }: Props) {
     } catch (e) { setStatus(messageOf(e)); }
   }
 
+  function resumeDesign(result: DesignResult, recipe: SavedRecipe) {
+    const { run, stoppedForTarget } = result;
+    if (run.session.item.special?.destroyed) return;
+    try {
+      const id = 's' + sessionCounter;
+      append({ id, label: recipe.name ?? 'Crafting design', engine: run.session.engine,
+        session: run.session.fork(), initialRarity: recipe.initialRarity ?? 'normal', seed: recipe.seed,
+        ...(run.reference && { reference: run.reference }) });
+      const replayTargets = recipe.targets.map((target, index) => ({ id: 'design-' + index, ...target }));
+      setTargets(replayTargets); setTargetDrafts(rows => ({ ...rows, [id]: replayTargets }));
+      setOptionDrafts(rows => ({ ...rows, [id]: {
+        modId: '', statId: '', minimum: '', priority: 'Required', recipeName: recipe.name ?? 'Crafting design',
+        anyTier: !!recipe.anyTier, anyTarget: !!recipe.anyTarget,
+      } }));
+      nameRecipe(recipe.name ?? 'Crafting design'); setAnyTier(!!recipe.anyTier); setAnyTarget(!!recipe.anyTarget);
+      notify(stoppedForTarget ? 'Opened the result at the first matching target.' : run.stop
+        ? 'Opened the result at its last valid checkpoint. ' + run.stop.reason
+        : 'Opened the exact dry-run result as an independent session.');
+    } catch (error) { setStatus(messageOf(error)); }
+  }
   function addTarget() {
     const mod = engine?.byId.get(targetModId);
     const minimum = Number(targetMinimum);
@@ -516,7 +581,7 @@ export default function Crafting({ build, patch, active }: Props) {
     slot, raw: getEquippedItem(build, slot.key, Number(build.weaponSet ?? 1) as 1 | 2 | 3),
   })).filter(row => !!row.raw);
   const drawerButtons = [
-    ['Modifier pool', ListFilter], ['History', History], ['Recipes', BookMarked], ['Simulation lab', TheorycraftingIcon], ['Compare', GitFork],
+    ['Modifier pool', ListFilter], ['History', History], ['Recipes', BookMarked], ['Simulation lab', TheorycraftingIcon], ['Branch bench', GitFork], ['Compare', GitFork],
   ] as const;
   return <div id="poe2CraftingPanel" className="poe2-crafting">
     <header className="ws-head">
@@ -683,6 +748,11 @@ export default function Crafting({ build, patch, active }: Props) {
         {drawer === 'Simulation lab' && <CraftLab key={currentSession.id + selected.id + session.step} current={currentSession} selected={selected} library={library} onCopy={reference => {
           try { copyItem(reference); setDrawer(undefined); } catch (err) { setStatus(messageOf(err)); }
         }}/>}
+        {drawer === 'Branch bench' && <BranchBench current={currentSession} sessions={sessions} library={library}
+          checkpoints={checkpoints} checkpointId={checkpointId} onSelectCheckpoint={setCheckpointId}
+          onFreeze={freezeBench} onBranch={createBenchBranch} onResume={entry => {
+            activate(entry); setDrawer(undefined); setStatus('Resumed ' + entry.label + '.');
+          }}/>}
         {drawer === 'Modifier pool' && <WorkshopPool current={currentSession} selected={selected.id} target={pickTarget}/>}
         {drawer === 'History' && <WorkshopHistory current={currentSession} library={library} fork={forkSession} copy={copyItem}/>}
         {drawer === 'Compare' && <div className="ws-compare">
@@ -709,6 +779,7 @@ export default function Crafting({ build, patch, active }: Props) {
           {!equipped.length && <p>No equipped items on this weapon set.</p>}
         </div>}
         {drawer === 'Recipes' && <>
+        <RecipeDesigner catalog={catalog} current={currentSession} selectedId={selected.id} library={library} onResume={resumeDesign}/>
       <details className="experiment"><summary>Portable recipe · {savedRecipe?.name??savedRecipe?.baseId??'none loaded'}</summary>
           <label>Load JSON for review · session only<Input type="file" accept=".json" onChange={async e=>{
             const file=e.target.files?.[0];e.target.value='';if(!file)return
@@ -796,3 +867,4 @@ export default function Crafting({ build, patch, active }: Props) {
     </Dialog>
   </div>;
 }
+import { useTool } from './tools';

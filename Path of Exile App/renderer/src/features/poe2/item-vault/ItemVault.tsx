@@ -7,6 +7,7 @@ import { EquipmentSummary } from '../EquipmentCard';
 import { ItemCard } from '../ItemCard';
 import { downloadText } from '../ForeignTransfer';
 import { useItemVault } from './provider';
+import { LoadoutStudio } from './LoadoutStudio';
 import { maxArchiveBytes, type ItemData, type VaultEntry } from './model';
 import type { Outcome } from './store';
 
@@ -62,6 +63,7 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
       <label>Import vault <input type="file" accept=".json,application/json" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/></label>
     </div>
     <p>Planning copies shared across builds. Equipped copies remain independent.</p>
+    <LoadoutStudio data={data}/>
     {notice&&<p role="status">{notice}</p>}
     <div className="item-columns"><div className="item-box">
       <Input type="search" aria-label="Search vault" placeholder="Name, modifier, tag or notes" value={query} onChange={e=>search(e.target.value)}/>

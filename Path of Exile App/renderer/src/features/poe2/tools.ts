@@ -1,0 +1,73 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import type { Route } from '@/App';
+
+export const destinations = {
+  overview: ['studio', 'Build overview', 'Open your build dashboard and checkpoints'],
+  new: ['studio', 'New build', 'Choose a class, starting skill and weapon'],
+  remix: ['studio', 'Remix builds', 'Combine equipment, skill links and passives'],
+  roadmap: ['studio', 'Progression roadmap', 'Plan leveling milestones and gear transitions'],
+  character: ['character', 'Character', 'Change character level and equipment'],
+  lab: ['character', 'Build Lab', 'Manage variants, archives and Build Doctor'],
+  campaign: ['character', 'Campaign planner', 'Review act rewards and choices'],
+  stress: ['character', 'Encounter stress lab', 'Test defensive thresholds against incoming hits'],
+  stats: ['character', 'Calculations', 'Inspect resources, defence and damage'],
+  tree: ['tree', 'Passive route planner', 'Queue destinations on the skill tree'],
+  skills: ['skills', 'Skills', 'Browse active gems and support sockets'],
+  links: ['skills', 'Link studio', 'Experiment with support combinations'],
+  trial: ['theorycrafting', 'Theorycrafting experiment', 'Stage supports, unique equipment and passives together'],
+  interactions: ['theorycrafting', 'Skill interaction map', 'Trace gear, passive and support connections'],
+  craft: ['crafting', 'Crafting Workshop', 'Work on your active item'],
+  simulate: ['crafting', 'Simulation lab', 'Sample crafting results, odds and costs'],
+  bench: ['crafting', 'Branch bench', 'Try independent crafts from a checkpoint'],
+  scout: ['items', 'Item scout', 'Find items by modifier and compare a shortlist'],
+  filters: ['filters', 'Loot filters', 'Create, simulate and export Show rules'],
+  loadout: ['items', 'Loadout studio', 'Stage an outfit from the Item Vault'],
+  compendium: ['compendium', 'Compendium', 'Research mechanics and source references'],
+  portfolio: ['market', 'Market portfolio', 'Track holdings, valuations and targets'],
+  mapping: ['market', 'Mapping log', 'Track runs, costs and profit per hour'],
+  settings: ['settings', 'Settings', 'Appearance, display, import and export'],
+} as const satisfies Record<string, readonly [Route, string, string]>;
+export type Tool = keyof typeof destinations;
+
+let request: { tool: Tool } | undefined;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+function notify() { for (const listener of listeners) listener(); }
+const snapshot = () => request;
+function onRoute() {
+  if (request && location.hash.slice(1) !== destinations[request.tool][0]) request = undefined;
+  notify();
+}
+window.addEventListener('hashchange', onRoute);
+
+/** Leave the request alive while a lazy page and its local data load. Never reopen on a later visit. */
+export function openTool(tool: Tool) {
+  request = { tool };
+  location.hash = destinations[tool][0];
+  notify();
+}
+
+export function useTool(tool: Tool, run: () => void, ready = true) {
+  const current = useSyncExternalStore(subscribe, snapshot);
+  useEffect(() => {
+    if (!ready || current?.tool !== tool || request !== current ||
+        location.hash.slice(1) !== destinations[tool][0]) return;
+    request = undefined;
+    notify();
+    run();
+  }, [current, ready, run, tool]);
+}
+
+export function focusSection(selector: string, expand = false) {
+  requestAnimationFrame(() => {
+    const target = document.querySelector<HTMLElement>('.poe2-page:not([hidden]) ' + selector);
+    if (!target) return;
+    if (expand && target instanceof HTMLDetailsElement) target.open = true;
+    target.scrollIntoView({ block: 'start' });
+    const focus = target.querySelector<HTMLElement>('summary, input, button');
+    focus?.focus({ preventScroll: true });
+  });
+}
