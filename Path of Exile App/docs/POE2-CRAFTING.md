@@ -40,6 +40,31 @@ supported sequences. Replaying an unavailable priority pauses at that decision. 
 that cannot preserve the item receives a specific reason. Equipping requires an explicit
 action. The independent character calculator and existing save keys are unchanged.
 
+## Craft Lab and route planning
+
+Open the Workshop's **Simulation lab** drawer on a current item. Configure a precise
+modifier target, tier and independent trial count. Review the observed outcomes,
+effective rolls, resource accounting and sample items. Trials replay the local engine in
+a worker. The results are simulated under the pinned coverage and sampling assumptions.
+The practice bench allows rehearsal before committing an action to the original session.
+
+Use **Branch bench** to freeze a named checkpoint and open independent routes from the
+same item and seed state. Compare their recorded outcomes and resource spend. Up to four
+checkpoints and eight live branches are supported. These branches and the practice
+bench belong to the in-memory Workshop state.
+
+The **Recipe designer** builds a bounded sequence of up to 24 steps with explicit inputs,
+targets and stopping conditions. Save or resume the local draft, run independent trials,
+and inspect individual samples. The current design is stored under
+`poe-companion.poe2.crafting-design.v1`. Character Fit evaluates up to 40 replayed
+samples for a selected slot and supported metric. Invalid handoffs, incompatible slots,
+unavailable metrics and replay failures are reported as exclusions. Results do not
+establish exact in-game odds or guarantee the selected craft can be made.
+
+The History cost panel can use exact matching cached Market estimates or manual prices.
+Unpriced inputs remain visible and totals are conditional estimates. Item Vault copies
+and the existing Workshop session remain independent. See the [innovation overview](INNOVATION-LAB.md).
+
 ## Evidence and limits
 
 The [category ledger](POE2-WORKSHOP-COVERAGE.md) counts 290 paid identities among 295.

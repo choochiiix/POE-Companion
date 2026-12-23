@@ -10,6 +10,11 @@ Open **Item library → Rare Editor** to design gear or **Item Vault** to reuse 
 
 ## Opening your workspace
 
+Start in **Build Studio** to create, fork or compare characters. The
+[desktop workspace guide](INNOVATION-LAB.md) covers Notes, Canvas, Play Mode, printable
+guides, loot filters, gear sets and support experiments. Use **Ctrl+K** to find tools and
+records or Shift-click a section to pin it alongside your current work.
+
 Open http://127.0.0.1:4317/ to use your existing PoE2 saves. An explicit URL fragment such as #tree takes priority over the tab’s last section. Crafting history lasts until reload. In Settings, export a backup before replacing the selected build. See the [storage audit](POE2-STORAGE-AUDIT.md).
 
 ## Planning and comparing setups

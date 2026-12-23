@@ -2,7 +2,11 @@
 
 POE Companion is a local-first workspace for Path of Exile 2 builds, crafting, passive trees,
 skills, item reference and market tools. It uses a React frontend, a local Node server and offline
-data; it does not use a cloud backend.
+data. Your builds and notes stay local. Market sync is optional.
+
+Start with the [desktop workspace guide](Path%20of%20Exile%20App/docs/INNOVATION-LAB.md)
+for Build Studio, linked Notes, Canvas, Play Mode, crafting experiments and build guides.
+The guide includes a Spark walkthrough and keyboard shortcuts.
 
 The app and contributor instructions are in [`Path of Exile App/`](Path%20of%20Exile%20App/README.md).
 See the [PoE2 project roadmap](POE2-PROJECT-ROADMAP.md) for calculation milestones and current

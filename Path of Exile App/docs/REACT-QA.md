@@ -5,6 +5,10 @@ It describes earlier application versions; the current product is PoE2-only. For
 verification, use the dated [PoE2 QA record](POE2-QA.md) and the specific calculation or Workshop
 evidence linked there.
 
+The [desktop workspace preview](POE2-QA.md#december-23-2026--desktop-workspace-preview)
+records the focused renderer build, model and isolated Edge review. The
+[desktop guide](INNOVATION-LAB.md) includes keyboard shortcuts and a reproducible walkthrough.
+
 ## Preservation boundary
 
 The original React migration SHA baseline is missing. The requested comparison cannot run because

@@ -1,5 +1,13 @@
 # Next-task guide
 
+## December 23, 2026 · Desktop branch review
+
+Use the [walkthrough](INNOVATION-LAB.md) and [QA scope](POE2-QA.md) when reviewing
+[PR #29](https://github.com/choochiiix/POE-Companion/pull/29). Check complex imported
+characters, restricted links, storage conflicts and keyboard navigation across split panes.
+The review can use an isolated browser profile without changing existing 4317 saves. The
+remaining calculation work below has the same evidence requirements.
+
 ## December 22, 2026 · Remaining calculation work
 
 The owner’s target of at most 100 unresolved source groups has been met. Start with the [44 documented cases](../calculation-engine/poe2/validation/PHASE34-REMAINING.md). Pick a case with a reproducible observation and follow its inventory ID to the exact levels and source tuple. The 23 hit-only groups need evidence of repeat timing, state changes, costs or target behavior before enabling DPS. Fifteen further cases have uncertain units, virtual hits or flags. Six depend on the parked reservation work.

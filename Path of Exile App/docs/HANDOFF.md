@@ -4,6 +4,19 @@ The current product is PoE2-only. Earlier dated entries retain evidence from pri
 they are not current feature descriptions or instructions. Use the app README, PoE2 guide and
 current source when a historical entry conflicts with the checked-out implementation.
 
+## December 23, 2026 · Desktop review
+
+The [innovation branch](https://github.com/choochiiix/POE-Companion/pull/29) includes the tracked
+renderer and the [desktop walkthrough](INNOVATION-LAB.md). Review the active build, a separate
+trial and a saved variant as distinct states. The [ownership map](FILE-ORGANIZATION.md) and
+[storage inventory](POE2-STORAGE-AUDIT.md) distinguish the native build from independent notes,
+boards, item archives, market records and planning preferences.
+
+The [QA record](POE2-QA.md) describes the focused desktop pass. Full regression, broad layout
+coverage and installer verification remain outside this preview. The Phase 3.4 calculation
+evidence below still applies. Source matching and staged suggestions cannot qualify a build
+for general optimization.
+
 ## December 23, 2026 · Carbon and Ink
 
 The shared interface ships in the tracked renderer. See the [UI standard](UI-STANDARDIZATION.md) for appearance storage, palette precedence and responsive layout, and [React QA](REACT-QA.md) for reproducible browser, Market, Workshop and isolated Electron checks. The full game card remains available from the current item, including the original rarity, property and modifier bands. PoE2 Market stays local to that game. The design work makes no change to calculation authority, coverage or data pins.

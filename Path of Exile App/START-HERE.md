@@ -4,6 +4,12 @@ Run the app with **Start Crafting.cmd** or `npm start`, then use
 **http://127.0.0.1:4317/**. Keep this origin for existing browser saves. The React preview on
 port 4321 has separate browser storage. Crafting history is session-only and clears on refresh.
 
+Start in **Build Studio**. Open **New build** to choose a class and starter skill, or select
+a saved character. Capture a checkpoint before experimenting. Press **Ctrl+K** to find a tool,
+item or note. In **Notes**, type `@` for a game reference, `[[` for another note and `#` for
+a tag. The [desktop walkthrough](docs/INNOVATION-LAB.md) covers support trials, target plans,
+saved layouts, Play Mode and exporting a guide.
+
 Open **PoE2 → Market** for cached rates. The first visit has no prices until you
 [configure a provider contact or relay](docs/POE2-MARKET.md) and choose **Go online**. Market
 league selection is independent of the active build.

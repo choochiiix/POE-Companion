@@ -4,6 +4,11 @@ PoE2 screens and models live in `renderer/src/features/poe2`. Keep `renderer/pub
 alongside `renderer/dist`. Source records live in `data-sources/poe2`. See the
 [PoE2 guide](../docs/POE2.md) and [QA record](../docs/POE2-QA.md).
 
+The [desktop guide](../docs/INNOVATION-LAB.md) covers Build Studio, keyboard and split
+workflows, the Notes editor and portable guides. See the [feature ownership map](../docs/FILE-ORGANIZATION.md)
+for component locations. The shell preserves mounted views during route changes. Scope global
+handlers to the active pane and avoid reusing element IDs across simultaneously visible tools.
+
 The React 19 / TypeScript app is the normal frontend. The regular launcher serves built files
 from `renderer/dist` at `http://127.0.0.1:4317/`, keeping the established browser origin and
 saved data. The local server provides offline data, artwork and the Market API.

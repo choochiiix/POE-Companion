@@ -4,8 +4,13 @@ PoE2 uses persistent routes and keyboard search. The [Build Intelligence guide](
 covers comparison tables and scenario charts, including missing-value handling.
 
 Use the shared PoE2 Artwork component for gem and catalog thumbnails. Preserve complete images
-with contain sizing. Keep missing records aligned with neighboring records using initials; expose
+with contain sizing. The Item library uses category crests from `CatalogEmblem.tsx` where art
+is absent. Other artwork controls can show initials. Keep missing records aligned and expose
 unavailable status in the accessible label and tooltip.
+
+The [desktop workspace](INNOVATION-LAB.md) can display two tools side by side. Verify focus
+and contrast inside each pane, including keyboard-only inspection and visible status labels
+for conditional, unresolved and unavailable values.
 
 Show player-facing names, effects and actions first. Keep record IDs, revision strings and
 technical metadata in expandable details. Retain visible eligibility warnings and explicit limits
