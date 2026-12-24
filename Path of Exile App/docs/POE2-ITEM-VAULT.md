@@ -10,6 +10,17 @@ Set a final supported quality percentage and choose compatible augments. Switchi
 
 Select a slot and, for weapons, an available set. Check the active build, equipped item and requirements, then **Preview**. Comparison uses the selected set for both sides under the same encounter and the independent TypeScript calculation path. Applying equipment to another set leaves the active set selection alone. Apply to the current build or test in a new Build Lab variant. Each receives embedded equipment by value. Later vault changes leave Working Character, variants, checkpoints and build exports independent. Copies are planning templates.
 
+## Organize, stage and compare
+
+- **Rare Editor → Forge variants** lets you review source-valid minimum, midpoint, maximum and explicitly chosen rolls for the current design. Compare the recorded modifier ranges and keep named versions as separate Vault copies.
+- **Item Vault** supports multi-selection, pinned folders, saved filter views, tag collections, base and item ID search, eligibility by slot and matching equipped evidence across the current character's weapon sets. Duplicate candidate groups compare stored identity and roll evidence. Independently copied references may match without establishing exact in-game rolls.
+- **Loadout studio** stages compatible Vault copies together. Review the active weapon set, requirements, source evidence and independent calculation before saving a named loadout or creating a build variant. A changed Vault entry must be reviewed and staged again.
+- **Character → Gear locker** captures the equipped armor, accessories and each available weapon set, including empty slots. Save an outfit, select changed positions, compare on a selected set, and choose **Create gear variant** once the equipment combination is verified for all available sets. Selecting an empty stored position clears that slot in the new variant.
+- **Sale staging** accepts selected Vault entries and a stash tab, including a selected pinned folder as the initial tab name. Set desired amount and currency for individual drafts or a selected group. Totals group matching denominations without conversion. Copy the visible ready WTS lines or export CSV with guarded spreadsheet cells. Changed and removed items are excluded until reviewed. Removing a sale draft only removes the listing draft.
+- The paste inbox reviews multiple explicitly pasted items, recognizes supported sources, and allows chosen Vault captures. A note's **Collect gear** control reviews actual linked equipment references and stores named catalog copies without asserting exact raw rolls.
+
+These tools use the same validated equipment and item adapters. Comparisons remain limited by supported calculation coverage. Sale prices are user-entered intentions. No live listing, game stash access or transaction execution is implied. See the [innovation overview](INNOVATION-LAB.md).
+
 ## What can be edited
 
 The editor and vault share a rarity-coloured item card. The header identifies Normal, Magic, Rare or Unique equipment. The property block shows base values with modeled quality, before any local modifier effects. For example, Quill Rain shows the Shortbow's base attack rate separately from its attack speed modifier. Expand **Details & rolls** for source IDs, unscaled rolls, modifier groups and model warnings. Original clipboard text remains separately accessible.
@@ -23,6 +34,8 @@ The pinned snapshot is `poe2-1.0.0-hotfix9`. See [source provenance](POE2-SOURCE
 ## Local storage and transfer
 
 The separate origin-local key is `poe-companion.poe2.item-vault.v1`. There is no migration or automatic collection. The vault is shared by PoE2 builds on that origin. Preview ports and localhost have separate storage. **Export vault** downloads a JSON archive with format `poe-companion-poe2-item-vault`, schema version 1, game, snapshot, revision and entries. Native build and Lab archives remain separate.
+
+The Vault's new preferences are independent of entry metadata and equipment. Their keys are `poe-companion.poe2.vault-views.v1` (24 views), `poe-companion.poe2.vault-folders.v1` (30 pinned folders), `poe-companion.poe2.vault-loadouts.v1` (30 named loadouts), `poe-companion.poe2.vault-sale-drafts.v1` (100 listing drafts) and `poe-companion.poe2.gear-locker.v1` (24 outfits). Each has validated local storage and session fallback. Folder membership does not update equipment or invalidate a staged Vault revision. The Vault JSON archive contains Vault entries rather than these independent preferences.
 
 The Workshop's **Vault & equipment** drawer opens a new independent session from a validated structured Vault item (**Craft a copy**) or a supported equipped item (**Recover a copy**). Completed Workshop items can be saved as copies or equipped after handoff validation. Transfers preserve exact unscaled implicit and explicit rolls, modifier origins and sources, quality, supported sockets, and validated special metadata. Unknown or unresolved lines stay reference-only; pending choices and states the destination cannot represent are blocked. Verified granted-skill records are retained as raw item metadata through save and recovery, but character calculations do not currently consume them.
 

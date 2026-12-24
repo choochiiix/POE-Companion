@@ -121,30 +121,16 @@ export function Overview({ league, quote, categories, open, explore, onCategory 
         )}
       </div>
       <div className="market-overview-main">
-        <section className="market-panel market-chart-panel">
-          <header className="market-panel-heading">
-            <div>
-              <span className="market-eyebrow">SELECTED MARKET</span>
-              <h3>{current ? `${current.name} / ${unitName(quote)}` : 'Price history'}</h3>
-            </div>
-            <button
-              type="button"
-              className="market-link-button"
-              onClick={() => current && open(current)}
-              disabled={!current}
-            >
-              Item details ↗
-            </button>
-          </header>
-          {current ? (
-            <Chart item={current} league={league} />
-          ) : (
+        {current ? (
+          <Chart item={current} league={league} onDetails={() => open(current)} />
+        ) : (
+          <section className="market-panel market-chart-panel">
+            <header className="market-panel-heading"><h3>Price history</h3></header>
             <div className="market-chart-empty">
-              Select a priced market to see its available trend. Historical observations appear here
-              as they are collected.
+              Select a priced market to see available historical observations.
             </div>
-          )}
-        </section>
+          </section>
+        )}
         <section className="market-panel market-movers-panel">
           <header className="market-panel-heading">
             <div>
@@ -157,7 +143,7 @@ export function Overview({ league, quote, categories, open, explore, onCategory 
           </header>
           <div className="market-movers-columns">
             <div>
-              <h4>Gainers</h4>
+              <h4 className="market-positive">Gainers <span>↑</span></h4>
               {(data?.gainers ?? []).slice(0, 4).map((item) => (
                 <ItemLine
                   key={item.type + ':' + item.id}
@@ -171,7 +157,7 @@ export function Overview({ league, quote, categories, open, explore, onCategory 
               )}
             </div>
             <div>
-              <h4>Losers</h4>
+              <h4 className="market-negative">Losers <span>↓</span></h4>
               {(data?.losers ?? []).slice(0, 4).map((item) => (
                 <ItemLine
                   key={item.type + ':' + item.id}

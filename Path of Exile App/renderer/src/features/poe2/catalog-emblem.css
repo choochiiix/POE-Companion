@@ -1,0 +1,31 @@
+.catalog-emblem {
+  --emblem-metal: #a1a9af;
+  --emblem-shine: #edf2f4;
+  --emblem-shadow: #29333c;
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:90px;
+  max-height:90px;
+  overflow:visible;
+  flex:none;
+  filter: drop-shadow(0 2px 3px #070a0dc0);
+}
+.catalog-emblem[data-rarity=magic] {
+  --emblem-metal:#8caee1;
+  --emblem-shine:#d8ebff;
+  --emblem-shadow:#253862;
+}
+.catalog-emblem[data-rarity=rare] {
+  --emblem-metal:#d1b579;
+  --emblem-shine:#fff1c6;
+  --emblem-shadow:#5e4727;
+}
+.catalog-emblem[data-rarity=unique] {
+  --emblem-metal:#ce965d;
+  --emblem-shine:#ffe0b6;
+  --emblem-shadow:#67402c;
+}
+@media (forced-colors:active) {
+  .catalog-emblem { --emblem-metal: ButtonText; --emblem-shine: ButtonText; --emblem-shadow: ButtonFace; filter:none; }
+}

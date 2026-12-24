@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { CharacterIcon, ChevronDown, Plus } from '@/components/ui/icons';
+import { CharacterIcon, ChevronDown, Plus, Shield, Sword } from '@/components/ui/icons';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
 import type { Props } from './platform';
@@ -39,10 +39,11 @@ import { useLab } from './intelligence/lab';
 import { PasteItem } from './PasteItem';
 import { Doctor } from './intelligence/Doctor';
 import { Comparison } from './Comparison';
-import { MilestoneTransition } from './intelligence/MilestoneTransition';
-import type { MilestoneSnapshot } from './intelligence/milestone-transition';
+import { ProgressionRoadmap } from './intelligence/ProgressionRoadmap';
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
-import type { Poe2CampaignRewardId } from '../../../../calculation-engine/poe2/model.ts';
+import { GearBoard } from './gear-board/GearBoard';
+import { CampaignPlanner } from './campaign/CampaignPlanner';
+import { focusSection, useTool } from './tools';
 
 type ItemLibraryData = { bases?: unknown[]; uniques?: unknown[] };
 
@@ -91,43 +92,14 @@ function requirementLevel(item: Poe2ItemRecord): number {
     : 0;
 }
 
-const campaignRewardControls: readonly { id: Poe2CampaignRewardId; label: string }[] = [
-  { id: 'act1.beira.cold-resistance', label: 'Act 1 · Beira · +10% Cold Resistance' },
-  { id: 'act1.king-in-mists.spirit', label: 'Act 1 · King in the Mists · +30 Spirit' },
-  { id: 'act1.candlemass.life', label: 'Act 1 · Candlemass · +20 maximum Life' },
-  { id: 'act2.sisters.lightning-resistance', label: 'Act 2 · Sisters of Garukhan · +10% Lightning Resistance' },
-  { id: 'act3.blackjaw.fire-resistance', label: 'Act 3 · Blackjaw · +10% Fire Resistance' },
-  { id: 'act3.ignagduk.spirit', label: 'Act 3 · Ignagduk · +30 Spirit' },
-  { id: 'act4.hinekora.mana', label: 'Act 4 · Eye of Hinekora · +5% maximum Mana' },
-  { id: 'act5.mysterious-vial.life', label: 'Act 5 · Mysterious Vial · +5% maximum Life' },
-  { id: 'act5.heart-of-the-blight.spirit', label: 'Act 5 · Heart of the Blight · +40 Spirit' },
-  { id: 'endgame.vorana.elemental-resistance', label: 'Endgame · Vorana · +5% elemental Resistances' },
-  { id: 'endgame.uhtred.spirit', label: 'Endgame · Uhtred · +10 Spirit' },
-  { id: 'endgame.medved.life-mana', label: 'Endgame · Medved · +5% maximum Life and Mana' },
-];
-
-const campaignChoices = [
-  { key: 'tawhoa', label: 'Act 4 · Tawhoa', attribute: 'act4.tawhoa.dexterity', resistance: 'act4.tawhoa.lightning-resistance', attributeLabel: '+5 Dexterity', resistanceLabel: '+5% Lightning Resistance' },
-  { key: 'tasalio', label: 'Act 4 · Tasalio', attribute: 'act4.tasalio.intelligence', resistance: 'act4.tasalio.cold-resistance', attributeLabel: '+5 Intelligence', resistanceLabel: '+5% Cold Resistance' },
-  { key: 'ngamahu', label: 'Act 4 · Ngamahu', attribute: 'act4.ngamahu.strength', resistance: 'act4.ngamahu.fire-resistance', attributeLabel: '+5 Strength', resistanceLabel: '+5% Fire Resistance' },
-] as const;
-
-function MilestoneComparison({ before, after }: { before: MilestoneSnapshot; after: MilestoneSnapshot }) {
-  const [open, setOpen] = useState(false);
-  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>Compare previous milestone</summary>{open && <MilestoneTransition before={before} after={after}/>}</details>;
-}
-
 export default function Character({ build, patch, active }: Props) {
   const lab = useLab();
+  const [gearView, setGearView] = useState<'Outfit' | 'Cards'>('Outfit');
   const [labOpen, setLabOpen] = useState(false);
   const [variantName, setVariantName] = useState('');
   const [checkpointName, setCheckpointName] = useState('');
-  const [milestoneName, setMilestoneName] = useState('');
-  const [milestoneLevel, setMilestoneLevel] = useState('');
-  const [milestoneNotes, setMilestoneNotes] = useState('');
-  const [milestoneMoveStatus, setMilestoneMoveStatus] = useState('');
   const [compareId, setCompareId] = useState('');
-  useEffect(()=>{setLevelDraft(undefined);setCompareId(lab.id==='working'?'':'working');setMilestoneName('');setMilestoneLevel('');setMilestoneNotes('');setMilestoneMoveStatus('')},[lab.id]);
+  useEffect(()=>{setLevelDraft(undefined);setCompareId(lab.id==='working'?'':'working')},[lab.id]);
   const [archiveDraft, setArchiveDraft] = useState<{ raw: string; names: string[] }>();
   const [characterData, setCharacterData] = useState<Poe2CharacterData | null>(null);
   const [catalog, setCatalog] = useState<Poe2ItemRecord[]>([]);
@@ -256,28 +228,21 @@ export default function Character({ build, patch, active }: Props) {
     setItemQuery('');
   }
 
-  function saveCampaignReward(id: Poe2CampaignRewardId, value: string, alternative?: Poe2CampaignRewardId) {
-    if (!active) return;
-    const calculation = isRecord(build.calculation) ? build.calculation : {};
-    const previous = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
-    const next: Record<string, unknown> = { ...previous };
-    if (value === 'present' || value === 'absent') next[id] = value;
-    else delete next[id];
-    if (alternative) {
-      if (value === 'present') next[alternative] = 'absent';
-      else if (value === 'absent') next[alternative] = 'present';
-      else delete next[alternative];
-    }
-    const nextCalculation: Record<string, unknown> = { ...calculation };
-    if (Object.keys(next).length) nextCalculation.campaignRewards = next;
-    else delete nextCalculation.campaignRewards;
-    patch({ calculation: nextCalculation });
-  }
+  useTool('lab', () => { setLabOpen(true); focusSection('#character-lab'); }, active);
+  useTool('stats', () => focusSection('.poe2-calculations'), active);
+  useTool('stress', () => focusSection('.encounter-lab > details', true), active && !!characterData);
+  useTool('campaign', () => focusSection('.campaign-planner', true), active);
 
   return (
-    <section className="poe2-character" hidden={!active} aria-label="PoE 2 Character">
+    <section className="poe2-character" data-gear-view={gearView} hidden={!active} aria-label="PoE 2 Character">
       <header className="poe2-character-heading">
         <h1>Character</h1>
+        <nav className="poe2-character-nav" aria-label="Character sections">
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('#character-profile')}>Profile</Button>
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('.character-gear')}>Equipment</Button>
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('.campaign-planner',true)}>Campaign</Button>
+          <Button size="sm" variant="ghost" onClick={()=>focusSection('.poe2-calculations')}>Calculations</Button>
+        </nav>
         <div className="poe2-character-tools">
           <PasteItem build={build} />
           <Button variant="outline" aria-expanded={labOpen} aria-controls="character-lab"
@@ -304,12 +269,7 @@ export default function Character({ build, patch, active }: Props) {
           <label>Compare active build with <SpringSelect aria-label="Comparison baseline" value={compareId} onChange={event => setCompareId(event.target.value)}><option value="">Select a baseline</option>{[...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries].map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</SpringSelect></label>
           {[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId) && <Comparison before={[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId)!.build} after={build}/>}
         </details>
-        {lab.id !== 'working' && <details><summary>Notes and progression milestones</summary>
-          <label>Variant notes<textarea maxLength={4000} value={lab.notes} onChange={event => lab.setNotes(event.target.value)} rows={3}/></label>
-          <div><label>Milestone name<Input maxLength={200} value={milestoneName} onChange={event => setMilestoneName(event.target.value)}/></label><label>Target level<Input type="number" min={1} max={100} value={milestoneLevel} onChange={event => setMilestoneLevel(event.target.value)}/></label><label>Notes / goals<Input maxLength={4000} value={milestoneNotes} onChange={event => setMilestoneNotes(event.target.value)}/></label><Button type="button" size="sm" variant="outline" onClick={() => { try { lab.addMilestone(milestoneName, Number(milestoneLevel), milestoneNotes); setMilestoneName(''); setMilestoneLevel(''); setMilestoneNotes(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not add milestone.'); } }}>Add milestone snapshot</Button></div>
-          <p role="status" aria-live="polite">{milestoneMoveStatus}</p><ol>{lab.milestones.map((milestone, index) => <li key={milestone.id} tabIndex={-1}><strong>{milestone.name}</strong> · Target level {milestone.level} · Captured level {typeof milestone.build.level === 'number' && Number.isInteger(milestone.build.level) && milestone.build.level >= 1 && milestone.build.level <= 100 ? milestone.build.level : 'unknown'}<p>{milestone.notes || 'No notes'}</p><label><input type="checkbox" checked={milestone.done.length > 0} onChange={event => lab.updateMilestone(milestone.id, { done: event.target.checked ? ['Reviewed'] : [] })}/> Reviewed</label>{index > 0 && <MilestoneComparison before={lab.milestones[index - 1]!} after={milestone}/>}{([-1, 1] as const).map(direction => <Button key={direction} type="button" size="sm" variant="outline" aria-label={`Move ${milestone.name} ${direction === -1 ? 'earlier' : 'later'}`} disabled={direction === -1 ? index === 0 : index === lab.milestones.length - 1} onClick={event => { const row = event.currentTarget.closest('li'); setMilestoneMoveStatus(''); const result = lab.moveMilestone(milestone.id, direction); if (result) { if (result === 'saved') setMilestoneMoveStatus(`${milestone.name} moved to position ${index + direction + 1} of ${lab.milestones.length}.`); requestAnimationFrame(() => row?.focus()); } }}>{direction === -1 ? 'Move earlier' : 'Move later'}</Button>)}<Button type="button" size="sm" variant="outline" onClick={() => { const label = `${lab.entries.find(entry => entry.id === lab.id)?.name} · ${milestone.name}`.slice(0, 200); lab.create(label, milestone.build); }}>Test milestone in new variant</Button></li>)}</ol>
-          <p>Milestones save a snapshot without changing your build.</p>
-        </details>}
+        <ProgressionRoadmap/>
         <details><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>
       </Panel>
 
@@ -323,7 +283,7 @@ export default function Character({ build, patch, active }: Props) {
       )}
 
       <div className="poe2-character-top">
-        <Panel className="poe2-profile">
+        <Panel id="character-profile" className="poe2-profile">
           <div className="poe2-character-identity">
             <div
               className={`poe2-character-portrait${portrait ? ' has-portrait' : ''}`}
@@ -338,7 +298,7 @@ export default function Character({ build, patch, active }: Props) {
               {!portrait && <><CharacterIcon size={28} aria-hidden="true" /><span>Portrait unavailable</span></>}
             </div>
             <div className="poe2-profile-name">
-              <h2>{identity.className}</h2>
+              <div className="poe2-profile-title"><small>Character profile</small><h2>{identity.ascendancy || identity.className}{identity.ascendancy && <span>{identity.className}</span>}</h2></div>
               {currentClass?.description && <details className="poe2-character-description"><summary>Class story</summary>{currentClass.description}</details>}
             </div>
             <div className="poe2-character-fields">
@@ -380,7 +340,7 @@ export default function Character({ build, patch, active }: Props) {
               </label>
             </div>
             {startingStats.length > 0 && (
-              <dl className="poe2-character-base-stats" aria-label="Starting attributes">
+              <dl className="poe2-character-base-stats" aria-label="Class base attributes">
                 {startingStats.map(([stat, value]) => (
                   <div key={stat}><dt>{stat}</dt><dd>{value}</dd></div>
                 ))}
@@ -397,7 +357,8 @@ export default function Character({ build, patch, active }: Props) {
           )}
         </Panel>
 
-        <Panel title="Weapon sets">
+        <Panel className="poe2-weapon-panel">
+          <header className="panel-heading poe2-weapon-heading"><h2>Weapon sets</h2>
           <div className="poe2-weapon-set-list" role="group" aria-label="Active weapon set">
             {([1, 2, 3] as const).map(set => (
               <Button
@@ -411,22 +372,35 @@ export default function Character({ build, patch, active }: Props) {
                 Set {set}
               </Button>
             ))}
-          </div>
+          </div></header>
           <div className="poe2-weapon-summary">
             {(['main-hand', 'off-hand'] as const).map(slot => {
               const item = getEquippedItem(build, slot, identity.weaponSet);
+              const source = item ? catalog.find(row=>itemStableId(row)===itemStableId(item)) ??
+                catalog.find(row=>itemStableId(row)===item.baseId) : undefined;
+              const slotLabel = slot === 'main-hand' ? 'Main hand' : 'Off hand';
+              const EmptyIcon = slot === 'main-hand' ? Sword : Shield;
               return (
-                <div key={slot} className="poe2-weapon-summary-slot">
-                  <span>{slot === 'main-hand' ? 'Main hand' : 'Off hand'}</span>
-                  {item ? <EquipmentSummary item={item} /> : <span>Unequipped</span>}
-                </div>
+                <button type="button" key={slot} className="poe2-weapon-summary-slot" data-filled={Boolean(item)}
+                  aria-label={'Edit ' + slotLabel.toLowerCase() + ' in active set'} disabled={!catalog.length}
+                  onClick={()=>{setSelectedSlot(slot);setItemQuery('')}}>
+                  <span className="poe2-weapon-slot-label">{slotLabel}</span>
+                  {item ? <EquipmentSummary item={{...item,icon:item.icon??source?.icon}} /> :
+                    <span className="poe2-weapon-empty"><EmptyIcon size={32} aria-hidden="true"/><span>Empty slot</span></span>}
+                </button>
               );
             })}
           </div>
         </Panel>
       </div>
 
-      <Panel title="Equipment">
+      <Panel className="character-gear">
+        <header className="panel-heading gear-heading"><h2>Equipment</h2>
+          <div role="group" aria-label="Equipment display">
+            {(['Outfit','Cards'] as const).map(mode => <Button key={mode} size="sm" variant="ghost"
+              aria-pressed={mode === gearView} onClick={() => setGearView(mode)}>{mode}</Button>)}
+          </div>
+        </header>
         {loadState.items && loadState.items !== 'loading' && (
           <div className="poe2-character-inline-error" role="status">
             <span>The item list did not load. Existing equipment is still shown. {loadState.items}</span>
@@ -435,7 +409,9 @@ export default function Character({ build, patch, active }: Props) {
             </Button>
           </div>
         )}
-        <div className="poe2-equipment-grid" data-filled={EQUIPMENT_SLOTS.some(slot => getEquippedItem(build, slot.key, identity.weaponSet))}>
+        {gearView === 'Outfit' ? <GearBoard build={build} onPick={slot => {
+          setSelectedSlot(slot); setItemQuery('');
+        }}/> : <div className="poe2-equipment-grid" data-filled={EQUIPMENT_SLOTS.some(slot => getEquippedItem(build, slot.key, identity.weaponSet))}>
           {EQUIPMENT_SLOTS.map(slot => {
             const item = getEquippedItem(build, slot.key, identity.weaponSet);
             const choose = () => { setSelectedSlot(slot.key); setItemQuery(''); };
@@ -483,45 +459,10 @@ export default function Character({ build, patch, active }: Props) {
               </article>
             );
           })}
-        </div>
+        </div>}
       </Panel>
 
-      <details className="poe2-rewards">
-        <summary>Campaign rewards</summary>
-        <p>Use Unknown for rewards you haven’t confirmed.</p>
-        <div className="poe2-character-campaign-rewards">
-          {campaignRewardControls.map(({ id, label }) => {
-            const calculation = isRecord(build.calculation) ? build.calculation : {};
-            const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
-            const state = rewards[id];
-            return <label key={id}>{label}
-              <SpringSelect aria-label={label} value={state === 'present' || state === 'absent' ? state : 'unknown'}
-                onChange={event => saveCampaignReward(id, event.target.value)}>
-                <option value="unknown">Unknown</option><option value="present">Present</option><option value="absent">Absent</option>
-              </SpringSelect>
-            </label>;
-          })}
-          {campaignChoices.map(choice => {
-            const calculation = isRecord(build.calculation) ? build.calculation : {};
-            const rewards = isRecord(calculation.campaignRewards) ? calculation.campaignRewards : {};
-            const selected = rewards[choice.attribute] === 'present' ? 'attribute'
-              : rewards[choice.resistance] === 'present' ? 'resistance' : 'unknown';
-            const label = `${choice.label} reward choice`;
-            return <label key={choice.key}>{label}
-              <SpringSelect aria-label={label} value={selected} onChange={event => {
-                const value = event.target.value;
-                if (value === 'attribute') saveCampaignReward(choice.attribute, 'present', choice.resistance);
-                else if (value === 'resistance') saveCampaignReward(choice.resistance, 'present', choice.attribute);
-                else saveCampaignReward(choice.attribute, 'unknown', choice.resistance);
-              }}>
-                <option value="unknown">Unknown</option>
-                <option value="attribute">{choice.attributeLabel}</option>
-                <option value="resistance">{choice.resistanceLabel}</option>
-              </SpringSelect>
-            </label>;
-          })}
-        </div>
-      </details>
+      <CampaignPlanner/>
 
       <Calculations build={build} patch={patch} active={active} />
 

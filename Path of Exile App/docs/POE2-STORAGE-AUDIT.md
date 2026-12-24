@@ -59,3 +59,54 @@ derived lookup. It keeps identical paths separate across snapshot
 revisions. The persistent build key is game-scoped; it intentionally survives a
 dataset cache revision so saved stable IDs can be checked and resolved against
 the newly selected snapshot on load.
+
+## December 23, 2026 workspace expansion
+
+The [innovation lab record](INNOVATION-LAB.md) describes feature scope. The renderer continues to use the application's established loopback origin. Browser profile, protocol, host and port all scope the following storage. The desktop application and browser at the production origin use their respective browser profiles. Development and preview ports and `localhost` have separate stores. No new preference or personal research store is included implicitly in a native build export.
+
+### Local workspace data
+
+| Storage key or prefix | Stored content and scope | Owner |
+| --- | --- | --- |
+| `poe-companion.poe2.lab.v1` | Named variants and checkpoints; existing Lab key extended by the Lab model. | intelligence/lab |
+| `poe-companion.targets.v1.poe2` | Current-to-target variant ID pairings, separate from either build. | target/model |
+| `poe-companion.workspace-layouts.v1.poe2` | Named workspace layouts. | studio/layouts |
+| `poe-companion.poe2.notes.v1` | Notebook v1, note bodies, exact reference IDs and aliases, linked build IDs, star and active note. | notes/storage, bridge |
+| `poe-companion.poe2.canvas.v1` | Board diagrams, saved source IDs, cards and edges. | canvas/storage |
+| `poe-companion.poe2.research-notebooks.v1` | Named Compendium collections, pinned source references, annotations and associated build IDs. | research/use-notebook |
+| `poe2.research-boards.v1` | Saved interaction research boards. | interaction-map/research-model |
+| `poe-companion.poe2.bookmarks.v1` | Catalog bookmarks, notes and filter snippet parameters. | discovery/Palette |
+| `poe-companion.poe2.tree-bookmarks.v1` and `poe-companion.poe2.tree-pins.v1.<buildId>` | Tree bookmarks and per-build map pins. | tree-planner |
+| `poe-companion.poe2.link-presets.v1` | Named reusable skill/support presets. | link-studio |
+| `poe-companion.poe2.gear-locker.v1` | Equipment reference locker. | gear-board |
+| `poe-companion.poe2.item-vault.v1`, `poe-companion.poe2.vault-loadouts.v1`, `poe-companion.poe2.vault-folders.v1`, `poe-companion.poe2.vault-views.v1`, `poe-companion.poe2.vault-sale-drafts.v1` | Vault snapshots, loadouts, organization, saved views and manual sale drafts. | item-vault |
+| `poe-companion.affix-targets.v1`, `poe-companion.item-scout.v1` | Item target plans and scouting preferences. | item-scout, Items |
+| `poe-companion.poe2.crafting-design.v1`, `poe-companion.poe2.recipe.v1` | Recipe design and crafting recipe, separate from the live crafting history. | craft-lab, Crafting |
+| `poe-companion.poe2.loot-filter-sets.v1` | Named offline loot filter sets and rule configuration. | filter-studio |
+| `poe-companion.poe2.encounter-presets.v1`, `poe-companion.poe2.scenario.v1` | Named encounter presets and combat scenario preset. | intelligence, Combat |
+| `poe-companion.campaign-checklist.v1.poe2:<buildId>` | Per-build campaign route checks. | campaign |
+| `poe-companion.poe2.guide-outline.v1`, `poe-companion.poe2.guide-itinerary.v1:<buildId>` | Guide ordering, visibility, prose overrides and per-build itinerary. | guide |
+| `poe-companion.poe2.play-session-board.v1`, `poe-companion.poe2.rotation-plans.v1` | Build-linked session tasks/notes and rotation plans. | play |
+| `poe-companion.play.death-log.v1`, `poe-companion.play.run-clock.v1.poe2`, `poe-companion.play.run-journal.v1.poe2`, `poe-companion.play.xp-tracker.v1.poe2:<buildId>`, `poe-companion:play-loot-tally:v1` | Local play observations, run timing and snapshots, per-build XP log and loot tally. | play |
+| `poe-companion:market-compare:v1:<league>`, `poe-companion:market-shopping:v1:<league>`, `poe-companion:market-portfolio:v1:<league>`, `poe-companion:market-trade-journal:v1:<league>` | Market pins, shopping baskets, portfolio and trade sessions by encoded league. | market |
+| `poe-companion:mapping-log:v1` | Market mapping log. | market |
+
+The stores above use individual parsers/models and localStorage. Most feature stores retain
+session memory on storage denial, with warnings where implemented. The shared storage
+adapter caches writes in memory. Specialized stores such as the notebook, vault, session board,
+run logs and itinerary handle invalid records or detect concurrent changes before overwriting,
+according to their own storage contracts. This is not a single transactional database.
+Reading-only searches, selected result, note revision and navigation history, and derived recommendation
+results are transient. A draft persisted by the notebook bridge is immediately visible to consumers
+in the same renderer, with durable writes coalesced.
+
+Session-scoped navigation uses `poe-companion.route.v1.poe2` and
+`poe-companion.active-variant.v1.poe2` in sessionStorage; `poe2.tree.pendingNodeId` is
+a one-shot tree handoff removed after consumption. These are independent of durable saves.
+
+### Transfer scope
+
+- Native build import/export remains the versioned validated build envelope. The review now offers a separate variant or an explicitly confirmed replacement. PoB2/GGG guidance retains source metadata and the mapping report within the imported build; encounter inputs remain subject to explicit application.
+- Notes have their own notebook JSON and Markdown transfer. Imported notebook copies receive new IDs and remap internal note links while preserving external IDs. Canvas board JSON and selected Compendium collection JSON/Markdown are separate transfers.
+- Loot Filter Studio exports compiled `.filter` text for the supported rule subset, rather than the full workspace save. Play views offer report/CSV or clipboard output where shown. Build Guide output uses the guide's presentation/export controls.
+- Vault, crafting, market, research and guide records are independent from the native build envelope even where a feature supports its own transfer. Exporting a build is not a full profile backup.

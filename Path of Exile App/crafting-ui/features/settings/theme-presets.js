@@ -35,7 +35,64 @@ function build(row) {
   };
   return {id,label,source,theme:validateTheme({version:1,colors,fonts:{'--font-ui':'system','--font-reference':'mono','--font-display':'mono'}})};
 }
-export const themePresets = [{id:'ayu-aurora',label:'No color overrides',source:null,theme:defaultTheme()},...rows.map(build)];
+// Original companion palettes. Explicit semantic roles keep foreground contrast and
+// navigation consistent across base interface geometries.
+function signature(id, label, description, values) {
+  const colors = {
+    '--bg': values.bg,
+    '--nav': values.nav,
+    '--panel': values.panel,
+    '--raised': values.raised,
+    '--line': values.line,
+    '--divider': values.divider,
+    '--text': values.text,
+    '--text-secondary': values.secondary,
+    '--text-muted': values.muted,
+    '--text-caption': values.muted,
+    '--accent': values.accent,
+    '--accent-hover': mix(values.accent, values.text, .2),
+    '--selected': values.selected,
+    '--on-accent': values.onAccent,
+    '--rare': values.rare,
+    '--prefix': values.prefix,
+    '--suffix': values.suffix,
+    '--success': values.success,
+    '--accent-gold': values.rare,
+    '--accent-blue': values.prefix,
+    '--control-border': mix(values.line, values.muted, .45),
+    '--control-hover': mix(values.raised, values.text, .09),
+    '--selection-bg': values.selected,
+    '--header-bg': values.panel,
+    '--glow-warm': values.accent + '10',
+    '--glow-cool': values.prefix + '08',
+  };
+  return { id, label, description, source: null, theme: validateTheme({ version: 1, colors, fonts: {} }) };
+}
+export const signaturePalettes = [
+  signature('ember', 'Ember', 'Obsidian · amber · copper', {
+    bg: '#101010', nav: '#171413', panel: '#1d1917', raised: '#2a221d',
+    line: '#68503d', divider: '#392e27', text: '#fff0e3', secondary: '#e4c9b5',
+    muted: '#c8aa95', accent: '#ffbd78', selected: '#402d20', onAccent: '#24160c',
+    rare: '#f8cb88', prefix: '#8dd7e3', suffix: '#dfa8d4', success: '#9ee2b7',
+  }),
+  signature('vaal', 'Vaal', 'Black cherry · garnet · gold', {
+    bg: '#160e16', nav: '#1d101a', panel: '#271924', raised: '#38222f',
+    line: '#78505e', divider: '#4a2d3e', text: '#fff0e4', secondary: '#e5c6ce',
+    muted: '#c7a4b2', accent: '#f6ca80', selected: '#492b36', onAccent: '#291620',
+    rare: '#f8d899', prefix: '#a5cdeb', suffix: '#f0acc2', success: '#a8d9b3',
+  }),
+  signature('glacier', 'Glacier', 'Midnight · ice blue · silver', {
+    bg: '#0b1320', nav: '#0e1b2a', panel: '#142439', raised: '#203650',
+    line: '#4d6c8a', divider: '#293e56', text: '#f0f7ff', secondary: '#c4dcf1',
+    muted: '#a8c2da', accent: '#91d9ff', selected: '#234662', onAccent: '#0b2432',
+    rare: '#f5d8a0', prefix: '#82dfd6', suffix: '#c6b6ee', success: '#9ce4c3',
+  }),
+];
+export const themePresets = [
+  {id:'ayu-aurora',label:'No color overrides',source:null,theme:defaultTheme()},
+  ...signaturePalettes,
+  ...rows.map(build),
+];
 export function identifyPreset(theme) {
   return themePresets.find(preset=>JSON.stringify(Object.entries(preset.theme.colors).sort())===JSON.stringify(Object.entries(theme.colors).sort()))?.id || 'custom';
 }

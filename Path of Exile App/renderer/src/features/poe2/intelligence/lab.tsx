@@ -26,7 +26,7 @@ type LabApi = {
   sendRing: (life:number,cold:number,chaos:number)=>void
   clearRing: ()=>void
   build: Build; id: string; entries: Entry[];
-  create: (name: string, build: Build) => void;
+  create: (name: string, build: Build) => boolean;
   replace: (build: Build) => void;
   select: (id: string) => void;
   rename: (id: string, name: string) => void;
@@ -34,7 +34,7 @@ type LabApi = {
   checkpoints: Checkpoint[];
   checkpointEntries: Entry[];
   notes: string; setNotes: (notes: string) => void;
-  milestones: Milestone[]; addMilestone: (name: string, level: number, notes: string) => void;
+  milestones: Milestone[]; addMilestone: (name: string, level: number, notes: string, source?: Build) => string | false;
   updateMilestone: (id: string, changes: Partial<Pick<Milestone, 'name' | 'level' | 'notes' | 'done'>>) => void;
   moveMilestone: (id: string, direction: -1 | 1) => 'saved' | 'session' | false;
   checkpoint: (name: string) => void;
@@ -96,7 +96,16 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const currentStore=useRef(store)
   const sessionOnly=useRef(false)
   const workingState = useBuild();
-  const [id, setId] = useState('working');
+  const [id, setId] = useState(() => {
+    try {
+      const last = sessionStorage.getItem('poe-companion.active-variant.v1.poe2');
+      if (last && store.variants.some(entry => entry.id === last)) return last;
+    } catch { /* The working character is always available. */ }
+    return 'working';
+  });
+  useEffect(() => {
+    try { sessionStorage.setItem('poe-companion.active-variant.v1.poe2', id); } catch {}
+  }, [id]);
   const [encounter, changeEncounter] = useState<Encounter>({penalty:0,enemy:0})
   const [encounterPresets, changeEncounterPresets] = useState<EncounterPreset[]>(readEncounterPresets)
   const [ring, setRing] = useState<RingObjective>()
@@ -133,7 +142,9 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const create = useCallback((name: string, next: Build) => {
     if (store.variants.length >= maxVariants) throw new TypeError('Lab limit reached (30 variants).');
     const variant = { id: crypto.randomUUID(), name: cleanName(name), build: validateBuild(next), updatedAt: Date.now(), checkpoints: [], notes: '', milestones: [] };
-    if (commitStore({ ...store, variants: [...store.variants, variant] })) setId(variant.id);
+    if (!commitStore({ ...store, variants: [...store.variants, variant] })) return false;
+    setId(variant.id);
+    return true;
   }, [store, commitStore]);
   const api = useMemo<LabApi>(() => ({
     encounter, encounterPresets, ring, clearRing:()=>setRing(undefined),
@@ -179,7 +190,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
     notes: active?.notes ?? '',
     setNotes: notes => { if (notes.length > 4000) throw new TypeError('Notes are limited to 4,000 characters.'); if (active) commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, notes } : v) }); },
     milestones: active?.milestones ?? [],
-    addMilestone: (name, level, notes) => { if (!active) throw new TypeError('Select a variant to add a milestone.'); if (active.milestones.length >= 30) throw new TypeError('Milestone limit reached.'); if (!Number.isInteger(level) || level < 1 || level > 100) throw new TypeError('Milestone level must be 1–100.'); const milestone: Milestone = { id: crypto.randomUUID(), name: cleanName(name), level, notes: notes.slice(0, 4000), done: [], build: validateBuild(build) }; commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones: [...v.milestones, milestone] } : v) }); },
+    addMilestone: (name, level, notes, source = build) => { if (!active) throw new TypeError('Select a variant to add a milestone.'); if (active.milestones.length >= 30) throw new TypeError('Milestone limit reached.'); if (!Number.isInteger(level) || level < 1 || level > 100) throw new TypeError('Milestone level must be 1–100.'); const milestone: Milestone = { id: crypto.randomUUID(), name: cleanName(name), level, notes: notes.slice(0, 4000), done: [], build: validateBuild(source) }; return commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones: [...v.milestones, milestone] } : v) }) ? milestone.id : false; },
     updateMilestone: (milestoneId, changes) => { if (!active) return; commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, milestones: v.milestones.map(m => m.id === milestoneId ? { ...m, ...changes, name: changes.name === undefined ? m.name : cleanName(changes.name), notes: (changes.notes ?? m.notes).slice(0, 4000), level: Math.max(1, Math.min(100, Math.round(changes.level ?? m.level))) } : m) } : v) }); },
     moveMilestone: (milestoneId, direction) => {
       if (!active || !milestoneId || active.milestones.filter(m => m.id === milestoneId).length !== 1) return false;

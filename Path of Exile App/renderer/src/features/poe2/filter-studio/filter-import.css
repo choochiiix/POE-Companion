@@ -1,0 +1,44 @@
+.loot-filter-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.loot-filter-import-dialog.dialog-content { width: min(760px, calc(100% - 36px)); max-height: calc(100dvh - 36px); overflow: auto; }
+.loot-filter-import-input { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.loot-filter-import-input label, .loot-filter-import-source { display: grid; gap: 4px; min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.loot-filter-import-file input { width: 100%; min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.loot-filter-import-file input::file-selector-button { border: 1px solid var(--line); padding: 6px; border-radius: var(--control-radius); color: var(--text-primary); background: var(--raised); cursor: pointer; }
+.loot-filter-import-source textarea {
+  min-height: 120px; resize: vertical; width: 100%; box-sizing: border-box; padding: 8px;
+  border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--bg); color: var(--text-primary); font-family: Consolas, monospace; font-size: var(--text-xs);
+}
+.loot-filter-import-source textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.loot-filter-import-preview-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.loot-filter-import-preview-head small { font-size: var(--text-xs); color: var(--text-muted); }
+.loot-filter-import-output { display: grid; gap: 10px; min-width: 0; }
+.loot-filter-import-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+}
+.loot-filter-import-stats > div { min-width: 0; display: grid; gap: 3px; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--raised); }
+.loot-filter-import-stats small { font-size: var(--text-xs); color: var(--text-secondary); }
+.loot-filter-import-stats strong { color: var(--text-primary); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.loot-filter-import-complete, .loot-filter-import-notice { margin: 0; padding: 7px; border-left: 3px solid var(--success); background: var(--raised); color: var(--text-primary); font-size: var(--text-xs); line-height: 1.45; }
+.loot-filter-import-notice { border-left-color: var(--warning); }
+.loot-filter-import-diagnostics, .loot-filter-import-groups, .loot-filter-import-compare { min-width: 0; display: grid; gap: 6px; }
+.loot-filter-import-output h3 { font-size: var(--text-sm); color: var(--text-primary); margin: 0; }
+.loot-filter-import-diagnostic-list, .loot-filter-import-group-list { display: grid; gap: 4px; max-height: 250px; overflow-y: auto; padding: 2px; }
+.loot-filter-import-diagnostic-list article, .loot-filter-import-group-list article { padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--panel); min-width: 0; }
+.loot-filter-import-diagnostic-list article header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+.loot-filter-import-diagnostic-list strong { color: var(--warning); text-transform: capitalize; font-size: var(--text-xs); }
+.loot-filter-import-diagnostic-list small, .loot-filter-import-group-list small { color: var(--text-secondary); font-variant-numeric: tabular-nums; font-size: var(--text-xs); }
+.loot-filter-import-diagnostic-list p, .loot-filter-import-group-list p, .loot-filter-import-compare p { margin: 4px 0 0; font-size: var(--text-xs); color: var(--text-primary); overflow-wrap: anywhere; }
+.loot-filter-import-diagnostic-list code { display: block; color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; white-space: pre-wrap; margin: 4px 0 0; }
+.loot-filter-import-group-list article { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 6px; align-items: start; }
+.loot-filter-import-group-list article > div { display: grid; gap: 2px; min-width: 0; }
+.loot-filter-import-group-list strong { color: var(--text-primary); font-size: var(--text-sm); }
+.loot-filter-import-dot { display: block; width: 9px; height: 9px; margin-top: 5px; border-radius: 3px; }
+.loot-filter-import-compare details { padding: 5px 7px; border: 1px solid var(--line); border-radius: var(--control-radius); }
+.loot-filter-import-compare summary { cursor: pointer; font-size: var(--text-xs); color: var(--text-secondary); }
+.loot-parked-drafts { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 8px; border: 1px solid var(--line); border-top: 0; background: var(--panel); border-radius: 0 0 var(--panel-radius) var(--panel-radius); }
+.loot-parked-drafts label { min-width: min(100%, 210px); }
+.loot-parked-drafts small { align-self: center; font-size: var(--text-xs); color: var(--text-secondary); }
+@media (max-width: 560px) {
+  .loot-filter-import-input { grid-template-columns: minmax(0, 1fr); }
+  .loot-filter-import-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

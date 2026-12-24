@@ -1,0 +1,45 @@
+.dialog-content.poe2-note-refactor-dialog {
+  width: min(920px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  display: grid; gap: 11px; min-width: 0;
+}
+.poe2-note-refactor-dialog .dialog-header { margin-bottom: 0; }
+.poe2-note-refactor-dialog .dialog-header p { color: var(--text-secondary); font-size: 12px; margin: 5px 0 0; }
+.poe2-note-refactor-toolbar { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 6px; }
+.poe2-note-refactor-toolbar > span { margin-right: auto; color: var(--text-secondary); font-size: 12px; }
+.poe2-note-refactor-toolbar strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.poe2-note-refactor-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0,.9fr); gap: 10px; min-width: 0; align-items: start; }
+.poe2-note-refactor-matches {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; max-height: min(56vh,480px);
+  overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+}
+.poe2-note-refactor-matches li {
+  display: grid; gap: 7px; padding: 9px; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--control-radius,4px);
+}
+.poe2-note-refactor-choice { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+.poe2-note-refactor-choice input { accent-color: var(--accent); width: 17px; height: 17px; flex: none; }
+.poe2-note-refactor-choice input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.poe2-note-refactor-choice > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.poe2-note-refactor-choice strong { font-size: 13px; color: var(--text-primary, var(--text)); }
+.poe2-note-refactor-choice small { font-size: 11px; color: var(--text-secondary); }
+.poe2-note-refactor-matches li[data-review=exact] .poe2-note-refactor-choice small { color: var(--accent); }
+.poe2-note-refactor-matches li[data-review=short] .poe2-note-refactor-choice small,
+.poe2-note-refactor-matches li[data-review=ambiguous] .poe2-note-refactor-choice small { color: var(--rare); }
+.poe2-note-refactor-context { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+.poe2-note-refactor-context mark { background: var(--selected); color: var(--accent); border-radius: 2px; }
+.poe2-note-refactor-resolve { display: grid; gap: 4px; min-width: 0; color: var(--text-secondary); font-size: 12px; }
+.poe2-note-refactor-source { display: grid; gap: 4px; padding: 6px; background: var(--raised); border-radius: var(--control-radius,4px); min-width: 0; }
+.poe2-note-refactor-source small { font-size: 10px; color: var(--text-muted); overflow-wrap: anywhere; }
+.poe2-note-refactor-source p { margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.poe2-note-refactor-preview { display: grid; gap: 7px; min-width: 0; padding: 10px; border: 1px solid var(--line); background: var(--raised); border-radius: var(--panel-radius,6px); }
+.poe2-note-refactor-preview header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; }
+.poe2-note-refactor-preview h3 { margin: 0; font-size: 13px; }
+.poe2-note-refactor-preview header span { font-size: 11px; color: var(--accent); }
+.poe2-note-refactor-preview pre { padding: 9px; margin: 0; min-height: 130px; max-height: min(43vh,360px); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 12px; line-height: 1.6; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: var(--control-radius,4px); }
+.poe2-note-refactor-preview p { margin: 0; font-size: 11px; line-height: 1.45; color: var(--text-secondary); }
+.poe2-note-refactor-notice { margin: 0; padding: 8px 10px; color: var(--text-secondary); font-size: 12px; line-height: 1.45; border-left: 2px solid var(--rare); background: var(--raised); }
+.poe2-note-refactor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px; }
+@media (max-width: 700px) {
+  .poe2-note-refactor-body { grid-template-columns: minmax(0,1fr); }
+  .poe2-note-refactor-matches { max-height: 310px; }
+  .poe2-note-refactor-preview pre { max-height: 170px; }
+}

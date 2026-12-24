@@ -1,0 +1,117 @@
+.board-source-card {
+  --source-color: #d9ba88;
+  display: grid;
+  grid-template-columns: 53px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 7px;
+  text-align: left;
+  color: var(--text-primary);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--source-color) 13%, var(--panel)), var(--panel) 76%);
+  border-left: 3px solid var(--source-color);
+  border-radius: inherit;
+}
+.board-source-card[data-kind=skill], .board-source-inspector-heading[data-kind=skill] { --source-color: #73c9ff; }
+.board-source-card[data-kind=support], .board-source-inspector-heading[data-kind=support] { --source-color: #9bdcb7; }
+.board-source-card[data-kind=unique], .board-source-inspector-heading[data-kind=unique] { --source-color: #e2a269; }
+.board-source-card[data-kind=base], .board-source-inspector-heading[data-kind=base] { --source-color: #b9c5d6; }
+.board-source-card[data-kind=passive], .board-source-inspector-heading[data-kind=passive] { --source-color: #e4c27d; }
+.board-source-card[data-kind=mechanic], .board-source-inspector-heading[data-kind=mechanic] { --source-color: #c1a5ed; }
+.board-source-card[data-kind=build], .board-source-inspector-heading[data-kind=build] { --source-color: #85dcca; }
+.board-source-card[data-kind=note], .board-source-inspector-heading[data-kind=note] { --source-color: #e8d79c; }
+.board-source-card[data-unavailable=true] { --source-color: var(--text-muted); }
+.board-source-art {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 62px;
+  border: 1px solid color-mix(in srgb, var(--source-color) 40%, var(--line));
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--source-color) 15%, var(--bg)), var(--bg) 85%);
+  overflow: hidden;
+}
+.board-source-card .board-source-artwork, .board-source-card .board-source-symbol {
+  width: 48px;
+  height: 54px;
+}
+.board-source-artwork { box-sizing: border-box; }
+.board-source-symbol {
+  display: grid;
+  place-items: center;
+  color: var(--source-color);
+  width: 52px;
+  height: 52px;
+}
+.board-source-symbol canvas { width: 100%; height: 100%; border-radius: 100%; object-fit: contain; }
+.board-source-copy { display: grid; align-content: center; gap: 3px; min-width: 0; max-height: 80px; overflow: hidden; }
+.board-source-copy > small { color: var(--source-color); font-size: 10px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.board-source-copy > strong { color: var(--text-primary); font-size: 13px; font-weight: 660; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.board-source-copy > p { color: var(--text-secondary); font-size: 10.5px; line-height: 1.25; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.board-source-inspector {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.board-source-inspector-heading {
+  --source-color: var(--accent);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--source-color) 40%, var(--line));
+  border-left: 3px solid var(--source-color);
+  border-radius: var(--control-radius);
+  background: color-mix(in srgb, var(--source-color) 9%, var(--panel));
+}
+.board-source-inspector-heading .board-source-artwork { width: 52px; height: 60px; }
+.board-source-inspector-heading h3 { margin: 3px 0 0; color: var(--text-primary); font-size: var(--text-lg); line-height: 1.2; }
+.board-source-inspector-heading small { color: var(--source-color); font-weight: 600; }
+.board-source-inspector h4 { margin: 0; color: var(--text-primary); font-size: var(--text-sm); }
+.board-source-inspector p { margin: 0; line-height: 1.45; }
+.board-source-muted { color: var(--text-secondary); }
+.board-source-note { padding: 8px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--raised); }
+.board-source-note p { white-space: pre-wrap; margin: 4px 0 0; color: var(--text-secondary); }
+.board-source-facts { margin: 0; display: grid; gap: 3px; }
+.board-source-facts > div { display: grid; grid-template-columns: minmax(65px, 0.8fr) minmax(0, 1.2fr); align-items: start; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--divider); }
+.board-source-facts dt { color: var(--text-secondary); font-size: var(--text-xs); }
+.board-source-facts dd { text-align: right; margin: 0; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.board-source-lines { display: grid; gap: 5px; margin: 0; padding-left: 16px; color: var(--text-primary); }
+.board-source-disclosure {
+  display: grid;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  min-width: 0;
+}
+.board-source-disclosure summary { color: var(--text-primary); font-weight: 600; cursor: pointer; }
+.board-source-disclosure[open] summary { margin-bottom: 7px; }
+.board-source-disclosure > *:not(summary) { margin-top: 5px; }
+.board-source-disclosure label { display: grid; gap: 4px; min-width: 0; color: var(--text-secondary); }
+.board-source-disclosure label select { width: 100%; min-width: 0; }
+.board-source-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.board-source-tags span { border: 1px solid var(--line); background: var(--raised); border-radius: var(--control-radius); padding: 3px 5px; color: var(--text-secondary); }
+.board-source-flavor { font-style: italic; color: var(--rare); }
+.board-source-mechanic-edge {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--raised);
+}
+.board-source-mechanic-edge strong { color: var(--text-primary); }
+.board-source-mechanic-edge small { color: var(--text-secondary); }
+.board-source-mechanic-edge .board-source-disclosure { padding: 4px; }

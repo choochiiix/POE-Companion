@@ -9,7 +9,19 @@ import { Explorer } from './Explorer';
 import { Overview } from './Overview';
 import { Converter } from './Converter';
 import { Detail } from './Detail';
+import { Portfolio } from './Portfolio';
+import { TradeJournal } from './TradeJournal';
+import { useTool } from '../tools';
+import { MappingLog } from './MappingLog';
+import { Compare } from './Compare';
+import { Shopping } from './Shopping';
+import { dismissNoteBasketHandoff, useNoteBasketHandoff } from './notes-basket';
+import { Cockpit } from './Cockpit';
+import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-model';
+import type { ComparePin } from './compare-model';
+import { readSave, writeSave } from '@/adapters/storage';
 import './market.css';
+import './terminal.css';
 
 const stamp = (time?: number) => (time ? new Date(time).toLocaleString() : 'No observations');
 type Control = (action: string, league?: string, type?: string) => void;
@@ -84,9 +96,31 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     primary ||
     '';
   const [tab, show] = useState('Overview');
+  const [visited, setVisited] = useState<string[]>(['Overview']);
+  const [portfolioItem, setPortfolioItem] = useState<Item>();
+  const [shoppingItem, setShoppingItem] = useState<Item>();
+  const [tradeItem, setTradeItem] = useState<Item>();
+  const [shoppingRequestId, setShoppingRequestId] = useState<string>();
+  const [shoppingRevision, setShoppingRevision] = useState(0);
+  const noteBasket = useNoteBasketHandoff();
+  const compareStorageKey = 'poe-companion:market-compare:v1:' + encodeURIComponent(league);
+  const [comparePins, setComparePins] = useState(() => readSave(compareStorageKey, validatePins));
+  const [compareNotice, setCompareNotice] = useState('');
   const [search, setSearch] = useState('');
   const [direction, filter] = useState('');
   const [selected, select] = useState<Item>();
+  useTool('portfolio', () => { select(undefined); show('Portfolio'); });
+  useTool('marketCompare', () => { select(undefined); show('Compare'); });
+  useTool('mapping', () => { select(undefined); show('Mapping log'); });
+  useEffect(() => {
+    if (!noteBasket || location.hash !== '#market' || noteBasket.league !== league) return;
+    dismissNoteBasketHandoff(noteBasket);
+    setShoppingItem(undefined);
+    setShoppingRequestId(noteBasket.basketId);
+    setShoppingRevision((value) => value + 1);
+    select(undefined);
+    show('Shopping');
+  }, [noteBasket, league]);
   const previous = useRef<{ element: HTMLElement; scroll: number; windowTop: number } | undefined>(
     undefined,
   );
@@ -120,7 +154,35 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
       window.scrollTo(0, previous.current?.windowTop || 0);
     });
   }
+  function storePins(next: ComparePin[]) {
+    setComparePins(next);
+    setCompareNotice(writeSave(compareStorageKey, next));
+  }
+  function pinComparison(item: Item) {
+    if (comparePins.some((pin) => compareKey(pin) === compareKey(item))) return;
+    if (comparePins.length >= COMPARE_LIMIT) {
+      setCompareNotice('Remove a pin before adding another item.');
+      return;
+    }
+    storePins(validatePins([...comparePins, pinFromItem(item)]));
+  }
+  function shop(item: Item) {
+    setShoppingItem(item);
+    show('Shopping');
+    select(undefined);
+  }
+  function journal(item?: Item) {
+    setTradeItem(item);
+    navigate('Journal');
+  }
+  function navigate(next: string) {
+    setVisited((previous) => previous.includes(next) ? previous : [...previous, next]);
+    show(next);
+    select(undefined);
+    filter('');
+  }
   function explore(value: string) {
+    setVisited((previous) => previous.includes('Explorer') ? previous : [...previous, 'Explorer']);
     filter(value);
     show('Explorer');
     select(undefined);
@@ -142,6 +204,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     <>
       <header className="market-tools">
         <h1>Market</h1>
+        <div className="market-context-field"><span>League</span>
         <SpringSelect
           aria-label="League"
           value={league}
@@ -155,8 +218,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             </option>
           ))}
         </SpringSelect>
-        <SpringSelect
-          aria-label="Denomination"
+        </div><div className="market-context-field"><span>Quote currency</span><SpringSelect aria-label="Denomination"
           value={quote}
           disabled={!quote}
           onChange={(e) => choose(e.target.value)}
@@ -170,7 +232,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             </option>
           ))}
         </SpringSelect>
-        <span className="market-fresh">
+        </div><span className="market-fresh" data-state={s.online && !s.paused ? (stale ? 'stale' : 'online') : 'offline'}><i aria-hidden="true" />
           {s.busy ? 'Syncing · ' : ''}
           {stale ? 'Stale · ' : ''}
           {last ? 'Updated ' + stamp(last) : 'No cached prices'}
@@ -198,20 +260,17 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
         </Button>
       </header>
       <div className="market-tabs">
-        {['Overview', 'Explorer', 'Converter'].map((t) => (
-          <Button
-            key={t}
-            variant="ghost"
-            size="sm"
-            aria-pressed={tab === t && !selected}
-            onClick={() => {
-              show(t);
-              select(undefined);
-              filter('');
-            }}
-          >
-            {t}
-          </Button>
+        {[
+          { label: 'Browse', tabs: ['Overview', 'Explorer', 'Compare', 'Converter'] },
+          { label: 'Plan & track', tabs: ['Portfolio', 'Shopping', 'Mapping log'] },
+        ].map((group) => (
+          <nav className="market-nav-group" key={group.label} aria-label={group.label}>
+            <small>{group.label}</small>
+            {group.tabs.map((t) => (
+              <Button key={t} variant="ghost" size="sm" aria-pressed={(tab === t || (t === 'Portfolio' && tab === 'Journal')) && !selected}
+                onClick={() => navigate(t)}>{t}</Button>
+            ))}
+          </nav>
         ))}
         <label>
           <SearchIcon size={16} />
@@ -276,8 +335,18 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           {error || s.message}
         </p>
       )}
+      {tab === 'Overview' && (
+        <div hidden={!!selected}><Cockpit status={s} quote={quote} pins={comparePins} open={open} navigate={navigate} /></div>
+      )}
+      {noteBasket && noteBasket.league !== league && (
+        <p className="market-info" role="status">
+          Shopping basket “{noteBasket.name}” is saved in {noteBasket.league}. Choose that league to open it.
+          {' '}<Button variant="ghost" size="xs" onClick={() => dismissNoteBasketHandoff(noteBasket)}>Dismiss</Button>
+        </p>
+      )}
+      {tab === 'Mapping log' && !selected && <MappingLog league={league} quote={quote} />}
       {!league ? (
-        <section className="market-start">
+        <section className="market-start" hidden={tab === 'Mapping log'}>
           <h2>{s.online ? 'Discovering leagues…' : 'No market history yet'}</h2>
           <p>
             Go online to discover PoE2 leagues and collect hourly estimates. Cached prices and
@@ -293,9 +362,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           <div hidden={!!selected || tab !== 'Overview'}>
             <Overview {...props} />
           </div>
-          <div hidden={!!selected || tab !== 'Explorer'}>
-            <Explorer {...props} />
-          </div>
+          {visited.includes('Explorer') && (
+            <div hidden={!!selected || tab !== 'Explorer'}><Explorer {...props} active={tab === 'Explorer'} onShop={shop} /></div>
+          )}
           <div hidden={!!selected || tab !== 'Converter'}>
             {currencies.length ? (
               <Converter currencies={currencies} quote={quote} />
@@ -303,7 +372,55 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
               <p>Waiting for Currency rates.</p>
             )}
           </div>
-          {selected && <Detail item={latest.data || selected} league={league} onBack={back} />}
+          {tab === 'Shopping' && !selected && (
+            <Shopping key={shoppingRevision} league={league} quote={quote} fromDetail={shoppingItem}
+              requestedBasketId={shoppingRequestId} onConsumeBasket={() => setShoppingRequestId(undefined)}
+              onConsumeDetail={() => setShoppingItem(undefined)} />
+          )}
+          {tab === 'Compare' && !selected && (
+            <Compare league={league} quote={quote} pins={comparePins} add={pinComparison}
+              remove={(pin) => storePins(comparePins.filter((entry) => compareKey(entry) !== compareKey(pin)))}
+              notice={compareNotice} />
+          )}
+          {tab === 'Journal' && !selected && (
+            <TradeJournal key={league} league={league} quote={quote} fromDetail={tradeItem}
+              onConsumeDetail={() => setTradeItem(undefined)} onBack={() => navigate('Portfolio')} />
+          )}
+          {tab === 'Portfolio' && (
+            <div hidden={!!selected}>
+              <Portfolio
+                league={league}
+                quote={quote}
+                fromDetail={portfolioItem}
+                onConsumeDetail={() => setPortfolioItem(undefined)}
+                open={open}
+                onShop={shop}
+                onJournal={journal}
+              />
+            </div>
+          )}
+          {selected && (
+            <Detail
+              item={latest.data || selected}
+              league={league}
+              onBack={back}
+              onShop={shop}
+              onTrade={journal}
+              onCompare={(item) => {
+                pinComparison(item);
+                show('Compare');
+                select(undefined);
+                requestAnimationFrame(() => {
+                  document.querySelector<HTMLInputElement>('[aria-label="Find items to compare"]')?.focus();
+                });
+              }}
+              onTrack={(item) => {
+                setPortfolioItem(item);
+                show('Portfolio');
+                select(undefined);
+              }}
+            />
+          )}
         </>
       )}
     </>

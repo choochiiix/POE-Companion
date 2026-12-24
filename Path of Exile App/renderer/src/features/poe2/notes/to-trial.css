@@ -1,0 +1,26 @@
+.notes-to-trial { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.notes-to-trial > small { color: var(--accent); font-size: var(--text-xs); }
+.notes-to-trial-dialog.dialog-content { width: min(760px, calc(100% - 24px)); }
+.notes-to-trial-body { display: grid; gap: 10px; min-width: 0; }
+.notes-to-trial-section { border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 10px; min-width: 0; display: grid; gap: 7px; }
+.notes-to-trial-section h3 { margin: 0; font-size: var(--text-lg); }
+.notes-to-trial-section > p, .notes-to-trial-note { color: var(--text-muted); font-size: var(--text-xs); margin: 0; }
+.notes-to-trial-section > label { display: grid; gap: 5px; color: var(--text-secondary); }
+.notes-to-trial-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 6px; }
+.notes-to-trial-options label { display: flex; align-items: center; gap: 7px; padding: 7px; min-width: 0; background: var(--raised); border: 1px solid var(--divider); border-radius: var(--panel-radius); cursor: pointer; }
+.notes-to-trial-options label.is-selected { border-color: var(--accent); }
+.notes-to-trial-options input { accent-color: var(--accent); flex: 0 0 auto; }
+.notes-to-trial-options .poe2-artwork { --art-size: 34px; flex: 0 0 auto; }
+.notes-to-trial-options label > span:last-child { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.notes-to-trial-options strong { font-size: var(--text-sm); }
+.notes-to-trial-options small { color: var(--text-muted); font-size: var(--text-xs); }
+.notes-to-trial-review header { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
+.notes-to-trial-ready, .notes-to-trial-blocked { font-weight: 600; padding: 7px 9px; border-inline-start: 2px solid var(--accent); background: var(--raised); color: var(--accent); }
+.notes-to-trial-blocked { border-inline-start-color: var(--danger); color: var(--danger); }
+.notes-to-trial-review ul { padding-left: 16px; margin: 5px 0; list-style: disc; color: var(--text-secondary); font-size: var(--text-xs); }
+.notes-to-trial-review .notes-to-trial-issues { color: var(--warning); }
+.notes-to-trial-review li { margin: 4px 0; overflow-wrap: anywhere; }
+.notes-to-trial-review details summary { cursor: pointer; color: var(--accent); }
+.notes-to-trial-review details p { color: var(--text-muted); font-size: var(--text-xs); }
+.notes-to-trial-footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.notes-to-trial-footer label { display: grid; gap: 5px; flex: 1 1 250px; color: var(--text-secondary); }

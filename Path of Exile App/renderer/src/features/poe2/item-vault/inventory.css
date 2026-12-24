@@ -1,0 +1,119 @@
+.vault-inventory-tools,
+.vault-view-save,
+.vault-duplicate-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.vault-inventory-tools > strong {
+  margin-right: auto;
+  font-size: 12px;
+}
+.vault-inventory-views,
+.vault-bulk {
+  display: grid;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  background: var(--raised);
+}
+.vault-inventory-views summary {
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.vault-inventory-views[open] summary {
+  margin-bottom: 6px;
+}
+.vault-view-save {
+  margin-top: 5px;
+}
+.vault-view-save input,
+.vault-duplicate-group > span {
+  flex: 1;
+  min-width: 0;
+}
+.vault-duplicate-group {
+  padding: 5px 0;
+  border-top: 1px solid var(--divider);
+}
+.vault-duplicate-group strong {
+  color: var(--text);
+  font-size: 12px;
+}
+.vault-bulk {
+  border-color: var(--accent);
+}
+.vault-inventory-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0,1fr);
+  align-items: start;
+  min-width: 0;
+  border-bottom: 1px solid var(--divider);
+}
+.vault-inventory-row input[type=checkbox] {
+  justify-self: center;
+  margin-top: 10px;
+  accent-color: var(--accent);
+}
+.item-design .vault-list .vault-inventory-row button {
+  border-bottom: 0;
+  min-width: 0;
+  width: 100%;
+}
+.vault-inventory-row[data-selected=true] {
+  background: var(--selected);
+}
+.dialog-content.experiment-dialog.vault-compare-dialog {
+  width: min(1100px, calc(100vw - 24px));
+}
+.vault-compare-scroll {
+  overflow: auto;
+  margin-block: 8px;
+}
+.vault-compare-scroll table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.vault-compare-scroll :is(th,td) {
+  padding: 7px;
+  border: 1px solid var(--divider);
+  text-align: left;
+}
+.vault-compare-scroll th {
+  background: var(--raised);
+  color: var(--text);
+}
+.vault-compare-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap: 6px;
+}
+.vault-compare-cards section {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--divider);
+  border-radius: var(--panel-radius);
+  background: var(--raised);
+}
+.vault-compare-cards details summary {
+  cursor: pointer;
+}
+.vault-compare-cards p {
+  margin: 4px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.vault-folder-bar { display:grid;gap:6px;padding:8px;border:1px solid var(--divider);border-radius:var(--control-radius);background:var(--raised); }
+.vault-folder-tabs { display:flex;align-items:center;gap:5px;flex-wrap:wrap; }
+.vault-folder-tabs button { max-width:100%;overflow:hidden;text-overflow:ellipsis; }
+.vault-equipped-mark { color:var(--accent);font-weight:600; }

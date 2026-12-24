@@ -14,6 +14,8 @@ import {type Poe2CalculationData} from './calculations-adapter';
 import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calculation-engine/poe2/index.ts';
 import './calculations.css';
 import { Combat } from './Combat';
+import { EncounterLab } from './encounter-lab/EncounterLab';
+import { SourceBreakdown } from './encounter-lab/SourceBreakdown';
 import { EffectWindow } from './EffectWindow';
 import { TargetCullingContext } from './TargetCullingContext';
 import { SupportCombatContextFields } from './SupportCombatContextFields';
@@ -210,6 +212,8 @@ export default function Calculations({ build, active }: Props) {
       </span>
     </header>
 
+    <EncounterLab data={data} />
+    <SourceBreakdown evaluation={evaluated} data={data} />
     <div className="poe2-calculation-grid">
       <Panel title="Resources and defences">
         <div className="poe2-calc-metrics">

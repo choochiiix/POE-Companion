@@ -1,0 +1,59 @@
+.support-trial { display: grid; min-width: 0; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); background: var(--panel); color: var(--text); }
+.support-trial-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
+.support-trial-heading h3 { margin: 0; font-size: 16px; color: var(--text); }
+.support-trial-heading p { margin: 3px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+.support-trial-heading > span { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.support-trial-search { display: flex; align-items: center; gap: 7px; background: var(--bg); border: 1px solid var(--line); padding: 3px 7px; border-radius: var(--control-radius, 4px); }
+.support-trial-search > svg { flex: 0 0 auto; color: var(--accent); }
+.support-trial-search > input { min-width: 0; flex: 1 1 100%; border: 0; background: transparent; }
+.support-trial-search:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
+.support-trial-filters, .support-trial-goal-filters { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.support-trial-filters { padding-bottom: 8px; border-bottom: 1px solid var(--divider); }
+.support-trial-filters button, .support-trial-goal-filters button { display: flex; align-items: center; gap: 7px; justify-content: center; background: var(--bg); color: var(--text-secondary); border: 1px solid var(--line); border-radius: var(--control-radius, 4px); font: inherit; cursor: pointer; padding: 5px 8px; min-height: 30px; }
+.support-trial-filters button { flex: 1 1 auto; font-size: 12px; font-weight: 600; }
+.support-trial-goal-filters > span { font-size: 12px; color: var(--text-secondary); padding-right: 4px; }
+.support-trial-goal-filters button { font-size: 12px; }
+.support-trial-filters button small, .support-trial-goal-filters button small { font-size: 11px; font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.support-trial button[aria-pressed='true'] { border-color: var(--accent); background: var(--selected); color: var(--accent); }
+.support-trial button[aria-pressed='true'] small { color: var(--accent); }
+.support-trial button:not(:disabled):hover { border-color: var(--accent); }
+.support-trial button:focus-visible, .support-trial summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.support-trial-results-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 12px; color: var(--text-secondary); }
+.support-trial-results-heading > span:first-child { color: var(--text); font-weight: 600; }
+.support-trial-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 6px; align-items: start; }
+.support-trial-card { display: grid; gap: 6px; min-width: 0; border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); background: var(--bg); padding: 8px; overflow-wrap: anywhere; }
+.support-trial-card[data-linked='true'] { border-top: 2px solid var(--accent); background: color-mix(in srgb, var(--selected) 24%, var(--bg)); }
+.support-trial-card-top { display: grid; min-width: 0; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 7px; }
+.support-trial-card-top > .poe2-artwork { --art-size: 36px; }
+.support-trial-card-top > button { align-self: start; white-space: nowrap; }
+.support-trial-card-name { min-width: 0; }
+.support-trial-card-name h4 { margin: 0; color: var(--text); font-size: 14px; line-height: 1.3; }
+.support-trial-labels { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; color: var(--text-secondary); font-size: 11px; }
+.support-trial-state { display: inline-flex; align-items: center; gap: 2px; color: var(--success); font-weight: 600; }
+.support-trial-state[data-state='unverified'] { color: var(--warning); }
+.support-trial-state[data-state='ineligible'] { color: var(--danger); }
+.support-trial-labels .support-trial-recommended { color: var(--rare); }
+.support-trial-effect { margin: 0; color: var(--text); line-height: 1.45; font-size: 12px; min-height: 2.9em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.support-trial-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.support-trial-card-bottom small { color: var(--warning); font-size: 11px; }
+.support-trial-card-goals { display: flex; flex-wrap: wrap; gap: 4px; }
+.support-trial-card-goals span { color: var(--text-secondary); font-size: 10px; font-weight: 600; border: 1px solid var(--divider); border-radius: var(--control-radius, 4px); padding: 1px 5px; background: var(--raised); }
+.support-trial-reason { color: var(--text-secondary); margin: 0; font-size: 11px; line-height: 1.45; }
+.support-trial-evidence { font-size: 12px; color: var(--text-secondary); border-top: 1px solid var(--divider); padding-top: 5px; }
+.support-trial-evidence summary { cursor: pointer; color: var(--accent); }
+.support-trial-evidence ul { padding-left: 16px; margin: 5px 0; display: grid; gap: 3px; }
+.support-trial-evidence h5 { margin: 8px 0 3px; font-size: 12px; color: var(--text); }
+.support-trial-evidence dl { display: grid; gap: 5px; margin: 8px 0; }
+.support-trial-evidence dt { color: var(--text); font-weight: 600; }
+.support-trial-evidence dd { margin: 0; }
+.support-trial-empty { padding: 18px 8px; text-align: center; display: grid; justify-items: center; gap: 8px; color: var(--text-secondary); }
+.support-trial-more { justify-self: center; min-width: min(100%, 230px); }
+:root[data-interface='ink'] .support-trial { border-radius: 0; }
+:root[data-interface='ink'] .support-trial-results { gap: 0; }
+:root[data-interface='ink'] .support-trial-card { border-radius: 0; }
+@media (max-width: 500px) {
+  .support-trial { padding: 8px; }
+  .support-trial-card-top { grid-template-columns: 32px minmax(0,1fr) auto; }
+  .support-trial-card-top > .poe2-artwork { --art-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .support-trial * { scroll-behavior: auto; transition-duration: .01ms; } }

@@ -165,7 +165,7 @@
   color: var(--market-muted);
   font-size: 12px;
 }
-@media (max-width: 767px) {
+@container workspace (max-width: 767px) {
   .market .market-converter-target {
     align-items: stretch;
     flex-direction: column;

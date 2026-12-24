@@ -1,3 +1,4 @@
+import { CraftCost } from './market/CraftCost';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CraftArt } from './CurrencyPicker';
@@ -21,6 +22,11 @@ export function WorkshopHistory({ current, library, fork, copy }: {
   current: SessionState; library: Library; fork: (step: number) => void; copy: (item: Item) => void;
 }) {
   const { history } = current.session;
+  const costs: Record<string, number> = {};
+  for (const [id, count] of Object.entries(current.session.spentById)) {
+    const name = library.get(id)?.name ?? orbName(id) ?? id;
+    costs[name] = (costs[name] ?? 0) + count;
+  }
   const forItem = (item: Item) => siblingEngine(current.engine, item.base.id)!;
   const [index, select] = useState<number>();
   const selected = index !== undefined && history[index] ? index : history.length - 1;
@@ -40,6 +46,7 @@ export function WorkshopHistory({ current, library, fork, copy }: {
       <Spending current={current} library={library}/>
     </div>
     {entry ? <div>
+      <CraftCost key={current.id} costs={costs}/>
       <div className="ws-panel-title"><h3>Step {selected + 1}</h3>
         <Button size="sm" variant="outline" onClick={() => fork(selected + 1)}>Fork checkpoint</Button>
       </div>

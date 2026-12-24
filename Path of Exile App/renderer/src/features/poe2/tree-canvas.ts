@@ -1,4 +1,6 @@
 import type { IndexedTreeNode } from './tree-model';
+import type { TreeDiff, TreeDiffStatus } from './tree-planner/tree-diff';
+import type { StatHeatmap } from './tree-planner/stat-heatmap';
 import type { Poe2Sprite, Poe2SpriteLookup } from './tree-assets';
 
 export type Camera = { scale: number; x: number; y: number };
@@ -94,6 +96,10 @@ export function drawPoe2Tree(
   route: readonly string[] = [],
   portrait?: Poe2Sprite,
   hovered?: string,
+  plannedRoutes: readonly (readonly string[])[] = [],
+  goals: readonly string[] = [],
+  diff?: TreeDiff,
+  heatmap?: StatHeatmap,
 ) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -110,6 +116,13 @@ export function drawPoe2Tree(
   const accent = color('--accent', '#79d4be');
   const rare = color('--rare', '#e1bb7b');
   const text = color('--text', '#ededec');
+  const heatColor = color('--tree-heatmap', '#f6a25d');
+  const diffColors: Record<TreeDiffStatus, string> = {
+    shared: color('--tree-diff-shared', '#b5c0c7'),
+    current: color('--tree-diff-current', '#f28b87'),
+    reference: color('--tree-diff-reference', '#c4a2f8'),
+    changed: color('--tree-diff-changed', '#efc775'),
+  };
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.fillStyle = canvasBg; ctx.fillRect(0, 0, width, height);
   const bg = sprites?.('background', 'Background2');
@@ -133,6 +146,20 @@ export function drawPoe2Tree(
   if (portrait && camera.x > -radius && camera.y > -radius &&
       camera.x < width + radius && camera.y < height + radius) {
     drawPortrait(ctx, camera, portrait, nodes.some(n => n.ascendancyId));
+  }
+  if (heatmap?.clusters.length) {
+    ctx.save();
+    ctx.fillStyle = heatColor;
+    for (const cluster of heatmap.clusters) {
+      const x = cluster.x * unit + camera.x, y = cluster.y * unit + camera.y;
+      const r = Math.max(9, cluster.radius * unit);
+      if (x + r < 0 || y + r < 0 || x - r > width || y - r > height) continue;
+      ctx.globalAlpha = Math.min(.12 + cluster.count * .018, .25);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = .07;
+      ctx.beginPath(); ctx.arc(x, y, r + Math.max(4, r * .25), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
   const visible = (n: IndexedTreeNode) => {
     const x = n.x * unit + camera.x, y = n.y * unit + camera.y;
@@ -164,7 +191,17 @@ export function drawPoe2Tree(
       ctx.lineWidth = Math.max(branch ? .85 : .45, unit * 14);
       ctx.strokeStyle = onPath || branch ? rare : lineColor;
       ctx.globalAlpha = onPath ? .95 : branch ? .79 : .55;
+      if (diff) {
+        const onReference = diff.referenceAllocated.has(node.id) && diff.referenceAllocated.has(id);
+        if (onPath || onReference) {
+          ctx.strokeStyle = diffColors[onPath && onReference ? 'shared' : onPath ? 'current' : 'reference'];
+          ctx.lineWidth = Math.max(1.7, unit * 18);
+          ctx.globalAlpha = .9;
+          if (!onPath) ctx.setLineDash([4, 3]);
+        }
+      }
       ctx.stroke();
+      if (diff) ctx.setLineDash([]);
     }
   }
   ctx.globalAlpha = 1;
@@ -187,10 +224,71 @@ export function drawPoe2Tree(
     ctx.stroke(path);
     ctx.restore();
   }
+  if (plannedRoutes.length) {
+    const displayedIds = new Set(nodes.map(node => node.id));
+    const path = new Path2D();
+    for (const planned of plannedRoutes) {
+      for (let i = 1; i < planned.length; i++) {
+        const from = nodeMap.get(planned[i - 1]), to = nodeMap.get(planned[i]);
+        if (from && to && displayedIds.has(from.id) && displayedIds.has(to.id) && from.links.has(to.id)) traceLink(path, from, to);
+      }
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(4, unit * 14 + 3);
+    ctx.strokeStyle = canvasBg;
+    ctx.stroke(path);
+    ctx.lineWidth = Math.max(2.5, unit * 14 + 1);
+    ctx.strokeStyle = accent;
+    ctx.setLineDash([5, 3]);
+    ctx.stroke(path);
+    ctx.restore();
+  }
+  const goalSet = new Set(goals);
   let hoverRadius: number | undefined;
   for (const node of visibleNodes) {
     const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
     const size = treeNodeSize(node, unit);
+    if (heatmap?.hits.has(node.id)) {
+      ctx.save();
+      ctx.fillStyle = heatColor;
+      ctx.globalAlpha = .24;
+      ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(x + size / 2 + 4, y - size / 2 - 1, unit > .065 ? 3.5 : 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    const diffStatus = diff?.statuses.get(node.id);
+    if (diffStatus) {
+      const rim = size / 2 + (diffStatus === 'shared' ? 2 : 4);
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = diffColors[diffStatus];
+      ctx.lineWidth = diffStatus === 'shared' ? 1.3 : 2;
+      if (diffStatus === 'current') {
+        ctx.rect(x - rim, y - rim, rim * 2, rim * 2);
+      } else if (diffStatus === 'changed') {
+        const corner = rim * Math.SQRT2;
+        ctx.moveTo(x, y - corner);
+        ctx.lineTo(x + corner, y);
+        ctx.lineTo(x, y + corner);
+        ctx.lineTo(x - corner, y);
+        ctx.closePath();
+      } else {
+        if (diffStatus === 'reference') ctx.setLineDash([3, 2]);
+        ctx.arc(x, y, rim, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (goalSet.has(node.id)) {
+      ctx.beginPath();
+      ctx.arc(x, y, size / 2 + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
     const keyType = node.isKeystone ? 'keystone' : node.isNotable ? 'notable' : 'normal';
     const state = allocated.has(node.id) ? 'Active' : 'Inactive';
     const sheet = allocated.has(node.id) ? 'skills' : 'skills-disabled';

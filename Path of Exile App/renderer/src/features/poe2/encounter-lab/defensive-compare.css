@@ -1,0 +1,33 @@
+.defensive-compare { min-width: 0; border-top: 1px solid var(--divider); padding-top: 8px; margin-top: 8px; }
+.defensive-compare > summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+.defensive-compare-body { display: grid; gap: 10px; margin-top: 9px; min-width: 0; }
+.defensive-compare-header h3, .defensive-results h4, .defensive-scenarios-heading h4 { margin: 0; font-size: var(--text-lg); }
+.defensive-compare-header p, .defensive-note { color: var(--text-muted); font-size: var(--text-xs); margin: 3px 0; }
+.defensive-compare-entry-control, .defensive-compare-actions, .defensive-scenarios-heading { display: flex; align-items: end; gap: 7px; flex-wrap: wrap; justify-content: space-between; }
+.defensive-compare-entry-control > label { flex: 1 1 260px; min-width: 0; }
+.defensive-compare-entry-control small, .defensive-compare-actions span { color: var(--text-muted); font-size: var(--text-xs); }
+.defensive-compare-builds { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 6px; }
+.defensive-compare-builds article { display: flex; align-items: start; justify-content: space-between; gap: 5px; min-width: 0; padding: 8px; background: var(--raised); border: 1px solid var(--divider); border-radius: var(--panel-radius); }
+.defensive-compare-builds article > div { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.defensive-compare-builds small { color: var(--text-muted); font-size: var(--text-xs); }
+.defensive-compare-assumptions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,155px),1fr)); gap: 8px; }
+.defensive-scenario-scroll, .defensive-result-scroll { min-width: 0; overflow-x: auto; border: 1px solid var(--divider); border-radius: var(--panel-radius); }
+.defensive-scenario-table, .defensive-result-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.defensive-scenario-table th, .defensive-scenario-table td, .defensive-result-table th, .defensive-result-table td { padding: 6px; border-bottom: 1px solid var(--divider); min-width: 68px; vertical-align: top; text-align: left; }
+.defensive-scenario-table th { color: var(--text-secondary); font-size: var(--text-xs); text-transform: capitalize; }
+.defensive-scenario-table th:first-child { min-width: 150px; }
+.defensive-scenario-table td:last-child { min-width: 36px; width: 36px; }
+.defensive-scenario-table input { min-width: 65px; }
+.defensive-result-table thead th { color: var(--text-secondary); font-size: var(--text-sm); background: var(--raised); font-weight: 600; min-width: 150px; }
+.defensive-result-table tbody th { color: var(--text-secondary); font-size: var(--text-sm); text-transform: capitalize; min-width: 145px; }
+.defensive-result-table th small, .defensive-result-table td small { display: block; color: var(--text-muted); font-weight: 400; font-size: var(--text-xs); margin: 3px 0; }
+.defensive-result-table td strong { color: var(--text); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.defensive-result-table td small.defensive-verified { color: var(--accent); }
+.defensive-result-table td small.defensive-provisional { color: var(--warning); }
+.defensive-budget-bar { height: 5px; background: var(--raised); border-radius: 3px; overflow: hidden; margin: 5px 0; }
+.defensive-budget-bar span { display: block; height: 100%; background: var(--accent); }
+.defensive-budget-bar span.over { background: var(--danger); }
+.defensive-result-table details { color: var(--text-muted); font-size: var(--text-xs); }
+.defensive-result-table summary { cursor: pointer; color: var(--accent); }
+.defensive-result-table details p { margin: 4px 0; overflow-wrap: anywhere; }
+.defensive-results { display: grid; gap: 8px; }

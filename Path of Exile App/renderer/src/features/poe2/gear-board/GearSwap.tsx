@@ -1,0 +1,146 @@
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { SpringSelect } from '@/components/ui/spring-select';
+import { EquipmentSummary } from '../EquipmentCard';
+import { ItemLoading, useItemDataDemand, useItems } from '../ItemWorkspace';
+import { useItemVault } from '../item-vault/provider';
+import { activeSet, eligibleSlots, outfitCandidate } from '../item-vault/loadouts';
+import { getEquippedItem, isRecord, type Poe2EquipmentSlot } from '../character-model';
+import { useLab } from '../intelligence/lab';
+import { useCalculationData, fmt } from '../Comparison';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation';
+import type { Build } from '../platform';
+import { modifierDiff } from './swap-model';
+
+const attributes = ['strength', 'dexterity', 'intelligence'] as const;
+type Props = { build: Build; slot: Poe2EquipmentSlot; label: string };
+
+export function GearSwap({ build, slot, label }: Props) {
+  useItemDataDemand();
+  const { data } = useItems();
+  const vault = useItemVault();
+  const lab = useLab();
+  const [selection, select] = useState<{ id: string; updatedAt: number }>();
+  const [notice, report] = useState<{ text: string; error?: boolean }>();
+  const set = activeSet(build);
+  const beforeItem = getEquippedItem(build, slot, set);
+  const entry = vault.entries.find(item => item.id === selection?.id);
+  const afterItem = entry?.snapshot.item;
+  const candidates = useMemo(() => data ?
+    vault.entries.filter(entry => eligibleSlots(entry, data).some(option => option.key === slot)) : [],
+  [data, vault.entries, slot]);
+  const { data: calculations, error: calculationError } = useCalculationData(Boolean(selection));
+  const validEncounter = Number.isFinite(lab.encounter.penalty) && lab.encounter.penalty >= -200 && lab.encounter.penalty <= 0 &&
+    Number.isFinite(lab.encounter.enemy) && lab.encounter.enemy >= -100 && lab.encounter.enemy <= 100;
+  const candidate = useMemo(() => {
+    if (!selection || !data) return {};
+    try {
+      if (vault.status === 'conflict') throw Error('Reload to review changed Vault entries.');
+      return { build: outfitCandidate(build, { [slot]: selection }, vault.entries, data) };
+    } catch (error) { return { error: String(error) }; }
+  }, [build, data, selection, slot, vault.entries, vault.status]);
+  const pair = useMemo(() => {
+    if (!candidate.build || !calculations || !validEncounter) return;
+    try {
+      const evaluate = (value: Build) => evaluateBuild(value, calculations, lab.encounter.penalty, lab.encounter.enemy, undefined, lab.encounter);
+      return { before: evaluate(build), after: evaluate(candidate.build) };
+    } catch { return; }
+  }, [build, candidate.build, calculations, lab.encounter, validEncounter]);
+  const weapon = slot === 'main-hand' || slot === 'off-hand';
+  const other = weapon ? getEquippedItem(build, slot === 'main-hand' ? 'off-hand' : 'main-hand', set) : null;
+  const sourceId = weapon ? 'weapon-set-' + set + ':' + slot : 'equipment:' + slot;
+  const requirement = pair?.after.result.requirements.find(row => row.sourceId === sourceId);
+  const legality = pair?.after.legality.equipment;
+  const gate = pair && candidate.build ? comparisonGate(build, candidate.build, pair.before, pair.after, validEncounter) : undefined;
+  const differences = afterItem ? modifierDiff(beforeItem, afterItem) : undefined;
+  const stale = JSON.stringify(build) !== JSON.stringify(lab.build);
+  const permitted = Boolean(candidate.build && requirement?.status === 'met' && legality === 'verified' && !stale);
+  const name = entry?.label ?? '';
+
+  function choose(id: string) {
+    const selected = candidates.find(entry => entry.id === id);
+    select(selected ? { id: selected.id, updatedAt: selected.updatedAt } : undefined);
+    report(undefined);
+  }
+
+  function tryOn() {
+    if (!permitted || !candidate.build || !selection || !data) return;
+    try {
+      if (JSON.stringify(lab.build) !== JSON.stringify(build) || vault.status === 'conflict')
+        throw Error('Build or Vault changed. Review the swap again.');
+      const next = outfitCandidate(lab.build, { [slot]: selection }, vault.entries, data);
+      if (JSON.stringify(next) !== JSON.stringify(candidate.build)) throw Error('Swap inputs changed. Review again.');
+      if (!lab.create((label + ' · ' + name).slice(0, 120), next))
+        throw Error('New variant could not be saved. Review Lab storage status.');
+      report({ text: 'Created and selected separate build variant.' });
+      select(undefined);
+    } catch (error) { report({ text: String(error), error: true }); }
+  }
+
+  return <section className="gear-swap" aria-label="Compare with Vault equipment">
+    <h3>Try a Vault swap</h3>
+    {!data ? <ItemLoading/> : <>
+      <label>Verified slot destinations · {candidates.length} Vault copies
+        <SpringSelect aria-label={'Compare Vault item for ' + label} value={selection?.id ?? ''} onChange={e => choose(e.target.value)}>
+          <option value="">Choose a Vault item</option>
+          {selection && !candidates.some(entry => entry.id === selection.id) && <option value={selection.id}>Unavailable Vault item</option>}
+          {candidates.map(entry => <option key={entry.id} value={entry.id}>{entry.favorite ? '★ ' : ''}{entry.label}</option>)}
+        </SpringSelect>
+      </label>
+      {!candidates.length && <small>Save a compatible equipment reference or design to the Item Vault.</small>}
+    </>}
+    {selection && entry && afterItem && <div className="gear-swap-pair">
+      <div><small>Current</small>{beforeItem ? <EquipmentSummary item={beforeItem}/> : <p>Empty slot</p>}</div>
+      <div><small>Vault candidate · {entry.snapshot.status}</small><EquipmentSummary item={afterItem} label={entry.label}/></div>
+    </div>}
+    {selection && candidate.error && <p role="alert">{candidate.error} {entry && <Button size="sm" variant="outline" onClick={() => choose(entry.id)}>Review current Vault copy</Button>}</p>}
+    {selection && !candidate.error && afterItem && <div className="gear-swap-table"><table>
+      <thead><tr><th>Item requirement</th><th>Current</th><th>Vault</th></tr></thead>
+      <tbody>{(['level', ...attributes] as const).map(stat => {
+        const value = (item: typeof beforeItem | typeof afterItem) => {
+          const requirements = item?.requirements;
+          const amount = isRecord(requirements) ? requirements[stat] : undefined;
+          return typeof amount === 'number' ? amount : '—';
+        };
+        return <tr key={stat}><th>{stat}</th><td>{value(beforeItem)}</td><td>{value(afterItem)}</td></tr>;
+      })}</tbody>
+    </table></div>}
+    {differences && <div className="gear-swap-mods">
+      {(['removed', 'added', 'unchanged'] as const).map(kind =>
+        <details key={kind} open={kind !== 'unchanged'}>
+          <summary>{kind[0].toUpperCase() + kind.slice(1)} · {differences[kind].length} source lines</summary>
+          <ul>{differences[kind].map((line, index) => <li key={index}><small>{line.band}</small>{' ' + line.text}</li>)}</ul>
+        </details>)}
+      {entry?.snapshot.warnings.length ? <details><summary>Source evidence · {entry.snapshot.warnings.length} notes</summary>
+        {entry.snapshot.warnings.map((warning, index) => <p key={index}>{warning}</p>)}</details> : null}
+    </div>}
+    {candidate.build && !pair && <p role="status">{!validEncounter ? 'Review the active encounter inputs before comparing.' : calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…')}</p>}
+    {pair && <div className="gear-swap-table"><table>
+      <thead><tr><th>Build attribute</th><th>Current</th><th>Swap</th><th>Change</th></tr></thead>
+      <tbody>{attributes.map(stat => {
+        const metric = 'attributes.' + stat;
+        const before = pair.before.result.attributes[stat].value;
+        const after = pair.after.result.attributes[stat].value;
+        const delta = before !== null && after !== null && gate?.canCompareMetric(metric) ? after - before : null;
+        const value = (n: number | null, evaluation: typeof pair.before) => n === null ? '—' :
+          fmt(n) + (evaluateBuildMetricEligibility(evaluation, metric).status === 'eligible' ? '' : ' · provisional');
+        return <tr key={stat}><th>{stat}</th><td>{value(before, pair.before)}</td><td>{value(after, pair.after)}</td>
+          <td>{delta === null ? 'Blocked' : (delta > 0 ? '+' : '') + fmt(delta)}</td></tr>;
+      })}</tbody>
+    </table></div>}
+    {pair && <div className="gear-swap-evidence">
+      {other && <p>Other hand · {String(other.name ?? other.baseType)} · active set {set}</p>}
+      {requirement?.status === 'met' ? <p>Candidate requirements met.</p> :
+        <p role="alert">{requirement ? [...requirement.reasons, ...Object.entries(requirement.deficits).map(([key, value]) => key + ' short by ' + value)].join(' ') ||
+          'Requirement status: ' + requirement.status : 'Candidate requirements are unavailable.'}</p>}
+      {legality !== 'verified' && <p role="alert">{legality === 'illegal' ?
+        'Resulting equipment combination is illegal. Review hand and item requirements.' :
+        'Resulting equipment combination remains unverified. Trial creation is blocked.'}</p>}
+      {stale && <p role="alert">Active build changed. Review the swap again.</p>}
+      <Button disabled={!permitted} onClick={tryOn}>Try on in new build variant</Button>
+      <small>Only the separate trial build is selected after creation.</small>
+    </div>}
+    {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
+    {vault.warning && <p role="alert">{vault.warning}</p>}
+  </section>;
+}

@@ -1,0 +1,62 @@
+.target-passives { display: grid; gap: 10px; min-width: 0; container: target-passives / inline-size; }
+.target-passives h3, .target-passives h4 { margin: 0; color: var(--text); }
+.target-passives h3 { font-size: 15px; }
+.target-passives h4 { font-size: 13px; }
+.target-passives p { color: var(--text-secondary); font-size: 12px; line-height: 1.5; margin: 4px 0; overflow-wrap: anywhere; }
+.target-passives-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.target-passives-header h3 { display: flex; align-items: center; gap: 6px; }
+.target-passives-header h3 svg, .target-passives-header button svg { width: 16px; height: 16px; color: var(--accent); }
+.target-passive-identities, .target-passive-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; min-width: 0; }
+.target-passive-identities > div { display: grid; gap: 4px; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: var(--panel-radius); }
+.target-passive-identities strong { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.target-passive-identities small, .target-passive-identities span, .target-passive-side small, .target-passive-card header small { color: var(--text-muted); font-size: 11px; overflow-wrap: anywhere; }
+.target-passive-score { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; padding: 9px; border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--selected); }
+.target-passive-score > div { display: grid; justify-items: center; text-align: center; gap: 3px; min-width: 0; }
+.target-passive-score strong { color: var(--accent); font-size: 22px; }
+.target-passive-score small { color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.target-passive-path-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 9px; border: 1px solid var(--line); border-radius: var(--panel-radius); }
+.target-passive-path-summary > div:first-child { flex: 1 1 260px; }
+.target-passive-path-counts { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--text-secondary); }
+.target-passive-path-counts > span { display: grid; justify-items: center; gap: 3px; }
+.target-passive-path-counts strong { color: var(--text); font-size: 17px; }
+.target-passive-warnings { padding: 8px 10px; border: 1px solid var(--line); border-left: 3px solid var(--rare); border-radius: var(--control-radius); color: var(--text-secondary); font-size: 12px; }
+.target-passive-warnings summary, .target-passive-details summary { cursor: pointer; }
+.target-passive-warnings summary:focus-visible, .target-passive-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.target-passive-filters { display: grid; gap: 8px; min-width: 0; }
+.target-passive-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.target-passive-tabs button[aria-pressed='true'] { background: var(--selected); color: var(--accent); }
+.target-passive-controls { display: grid; grid-template-columns: minmax(0,1.5fr) repeat(3,minmax(0,1fr)); gap: 7px; min-width: 0; }
+.target-passive-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); gap: 8px; align-items: start; min-width: 0; }
+.target-passive-card { display: grid; gap: 7px; min-width: 0; border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--panel); padding: 9px; }
+.target-passive-card[data-status='missing'] { border-left: 3px solid var(--accent); }
+.target-passive-card[data-status='changed'] { border-left: 3px solid var(--rare); }
+.target-passive-card > header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.target-passive-card > header h4 { font-size: 15px; margin-top: 2px; overflow-wrap: anywhere; }
+.target-passive-card > header > span { color: var(--text-secondary); background: var(--selected); border: 1px solid var(--line); border-radius: var(--control-radius); padding: 3px 5px; font-size: 10px; }
+.target-passive-side { display: grid; gap: 5px; min-width: 0; padding: 7px; border: 1px solid var(--divider); border-radius: var(--control-radius); overflow-wrap: anywhere; }
+.target-passive-side strong { color: var(--text); font-size: 12px; }
+.target-passive-side ul { color: var(--text-secondary); padding-left: 15px; margin: 3px 0; font-size: 11px; line-height: 1.5; }
+.target-passive-region { color: var(--text-secondary); font-size: 11px; }
+.target-passive-absent { align-content: start; }
+.target-passive-choice { border-left: 2px solid var(--accent); padding-left: 6px; display: grid; gap: 2px; }
+.target-passive-choice span { font-size: 11px; color: var(--text); }
+.target-passive-details { color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.target-passives p.target-passive-warning { color: var(--rare); }
+.target-passive-result-count, .target-passive-caption { color: var(--text-muted); font-size: 11px; }
+.target-passive-empty { padding: 8px; }
+:root[data-interface='ink'] .target-passive-identities > div, :root[data-interface='ink'] .target-passive-score, :root[data-interface='ink'] .target-passive-path-summary, :root[data-interface='ink'] .target-passive-card { border-radius: 2px; }
+@container target-passives (max-width: 760px) {
+  .target-passive-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .target-passive-score { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container target-passives (max-width: 400px) {
+  .target-passive-controls, .target-passive-identities, .target-passive-pair { grid-template-columns: minmax(0,1fr); }
+}
+
+.target-passive-path-detail { padding: 8px; border: 1px solid var(--line); border-radius: var(--panel-radius); min-width: 0; }
+.target-passive-path-detail > summary { cursor: pointer; font-size: 12px; color: var(--text); }
+.target-passive-path-detail > .target-passive-tabs { margin: 8px 0; }
+.target-passive-path-list { display: grid; gap: 3px; }
+.target-passive-path-list > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.target-passive-path-list > div > span { padding: 5px 7px; border: 1px solid var(--divider); border-radius: var(--control-radius); color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.target-passive-path-detail summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

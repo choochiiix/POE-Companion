@@ -1,5 +1,22 @@
 # File organization
 
+## Desktop workspace
+
+The [desktop guide](INNOVATION-LAB.md) describes the user flows. Paths in this table are
+relative to `renderer/src/features/poe2/`. The shell in `renderer/src/App.tsx` owns routes,
+pane sizing and global navigation. See [storage ownership](POE2-STORAGE-AUDIT.md) before
+changing an import, export or persistence boundary.
+
+| Area | Owners |
+| --- | --- |
+| Build Studio, checkpoints, trials and destinations | `studio/`, `intelligence/`, `target/`, `campaign/`, `guide/` |
+| Search, notebooks, boards, traces and source reading | `discovery/`, `notes/`, `canvas/`, `interaction-map/`, `glossary-lab/` |
+| Recommendations and context | `advisor/`, `theory-lab/`, `skill-index/`, `link-studio/`, `encounter-lab/` |
+| Equipment, filters and craft experiments | `gear-board/`, `catalog/`, `item-scout/`, `item-editor/`, `item-vault/`, `paste-inbox/`, `filter-studio/`, `craft-lab/` |
+| Tree routes and map pins | `Tree.tsx`, `tree-planner/` |
+| Run tools and market journals | `play/`, `market/` |
+| Import review | `BuildTransfer.tsx`, `ForeignTransfer.tsx`, `interop/` |
+
 [PoE2 Market](POE2-MARKET.md) owns the lazy renderer under `renderer/src/features/poe2/market/`, the loopback API and SQLite service under `crafting-ui/market/`, and the `scripts/*market*.mjs` checks. Keep Market databases outside the application tree.
 
 ## PoE2 tree skill previews

@@ -1,0 +1,19 @@
+.canvas-evidence { display: grid; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.canvas-evidence header h3 { margin: 0; font-size: var(--text-lg); }
+.canvas-evidence header p, .canvas-evidence-note { color: var(--text-muted); font-size: var(--text-xs); margin: 4px 0; }
+.canvas-evidence > p { margin: 2px 0; line-height: 1.45; }
+.canvas-evidence-state { border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 6px 8px; font-size: var(--text-sm); font-weight: 600; background: var(--raised); }
+.canvas-evidence-state.linked, .canvas-evidence-verified { color: var(--accent); border-color: var(--accent); }
+.canvas-evidence-state.blocked { color: var(--danger); }
+.canvas-evidence-state.unknown, .canvas-evidence-caution { color: var(--warning) !important; }
+.canvas-evidence details { padding: 6px 0; border-bottom: 1px solid var(--divider); color: var(--text-secondary); }
+.canvas-evidence details summary { cursor: pointer; color: var(--accent); font-size: var(--text-xs); }
+.canvas-evidence ul { list-style: disc; margin: 5px 0; padding-left: 16px; }
+.canvas-evidence li, .canvas-evidence details p { font-size: var(--text-xs); margin: 4px 0; }
+.canvas-evidence-metrics { display: grid; gap: 5px; }
+.canvas-evidence-metrics > div { border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 7px; display: grid; gap: 4px; }
+.canvas-evidence-metrics > div > strong { font-size: var(--text-sm); }
+.canvas-evidence-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; font-variant-numeric: tabular-nums; }
+.canvas-evidence-pair > span { display: grid; gap: 2px; min-width: 0; }
+.canvas-evidence-pair small { color: var(--text-muted); font-size: var(--text-xs); }
+.canvas-evidence-verified { font-size: var(--text-xs); font-variant-numeric: tabular-nums; }

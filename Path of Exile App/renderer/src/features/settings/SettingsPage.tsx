@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
+import { CharacterIcon, Check, Gem, ItemLibraryIcon, SearchIcon, Shield, Sparkles, Sword } from '@/components/ui/icons';
 import {
   Dialog,
   DialogClose,
@@ -15,6 +16,7 @@ import { getAppearanceController } from '@/adapters/appearance';
 import { readSave, writeSave } from '@/adapters/storage';
 import {
   themePresets,
+  signaturePalettes,
   presetFontStyles,
   identifyPreset,
   identifyFontStyle,
@@ -29,6 +31,93 @@ import { interfaceChoices, paletteOverridesStorageKey } from '@legacy/features/s
 import type { SettingsSave } from './types';
 import './settings.css';
 
+type PalettePreset = typeof themePresets[number];
+
+function paletteStyle(colors: Record<string, string>) {
+  return {
+    '--swatch-bg': colors['--bg'],
+    '--swatch-nav': colors['--nav'] ?? colors['--bg-secondary'] ?? colors['--bg'],
+    '--swatch-panel': colors['--panel'] ?? colors['--bg-secondary'],
+    '--swatch-raised': colors['--raised'] ?? colors['--surface-raised'] ?? colors['--surface'],
+    '--swatch-text': colors['--text'],
+    '--swatch-muted': colors['--text-muted'] ?? colors['--text-secondary'],
+    '--swatch-accent': colors['--accent'],
+    '--swatch-line': colors['--line'] ?? colors['--control-border'],
+    '--swatch-selected': colors['--selected'] ?? colors['--selection-bg'],
+    '--swatch-rare': colors['--rare'] ?? colors['--accent-gold'],
+    '--swatch-prefix': colors['--prefix'] ?? colors['--accent-blue'],
+    '--swatch-on-accent': colors['--on-accent'] ?? '#101820',
+  } as CSSProperties;
+}
+
+function PalettePreview({ preset, active, saved, onChoose }: {
+  preset: PalettePreset; active: boolean; saved: boolean; onChoose: () => void;
+}) {
+  const colors = preset.theme.colors as Record<string, string>;
+  const description = 'description' in preset ? String(preset.description) : undefined;
+  return <button type="button" style={paletteStyle(colors)} className="settings-palette-preview"
+    aria-pressed={active} aria-label={'Apply ' + preset.label + ' palette'} onClick={onChoose}>
+    <span className="settings-swatch-window" aria-hidden="true">
+      <span className="settings-swatch-sidebar"><i/><i/><i/></span>
+      <span className="settings-swatch-content">
+        <span className="settings-swatch-title"><span>Build Lab</span><SearchIcon size={9}/></span>
+        <span className="settings-swatch-cards"><span><b>75%</b><small>Resist</small></span><span><b>2,480</b><small>Armour</small></span></span>
+        <span className="settings-swatch-action">Compare</span>
+      </span>
+    </span>
+    <span className="settings-swatch-caption">
+      <strong>{preset.label}</strong>
+      {description && <small>{description}</small>}
+      <span className="settings-swatch-colors" aria-hidden="true"><i/><i/><i/></span>
+      {(active || saved) && <span className="settings-swatch-status">{active ? 'Active' : 'Saved · paused'}</span>}
+    </span>
+  </button>;
+}
+
+function LiveAppearance({ interfaceName, paletteName, source, fontName }: {
+  interfaceName: string; paletteName: string; source: string; fontName: string;
+}) {
+  return <section className="settings-live-appearance" aria-label="Live appearance preview and typography">
+    <div className="settings-live-heading">
+      <div><h3>Live workspace preview</h3><small>{interfaceName} · {paletteName}</small></div>
+      <span className="settings-live-current"><Check size={13} aria-hidden="true"/>Current</span>
+    </div>
+    <div className="settings-demo-window" aria-label="Example workspace using current appearance">
+      <div className="settings-demo-topbar"><span><Gem size={14} aria-hidden="true"/>Companion</span><span><SearchIcon size={13} aria-hidden="true"/>Search</span><CharacterIcon size={14} aria-hidden="true"/></div>
+      <div className="settings-demo-body">
+        <div className="settings-demo-nav" aria-hidden="true">
+          <span><CharacterIcon size={14}/> Character</span>
+          <span className="settings-demo-nav-selected"><ItemLibraryIcon size={14}/> Items</span>
+          <span><Sword size={14}/> Skills</span>
+          <span><Sparkles size={14}/> Lab</span>
+        </div>
+        <div className="settings-demo-content">
+          <div className="settings-demo-section-title"><strong>Defence overview</strong><small>Example data</small></div>
+          <div className="settings-demo-stat-grid">
+            <div><Shield size={16} aria-hidden="true"/><small>Armour</small><strong>2,480</strong></div>
+            <div className="settings-demo-selected"><small>Fire resistance</small><strong>75%</strong><span>Selected</span></div>
+          </div>
+          <div className="settings-demo-reference">
+            <small>Sample modifier</small><strong>+35 to maximum Life</strong>
+            <span>Source range 28–35</span>
+          </div>
+          <div className="settings-demo-footer"><span>Ready to compare</span><span className="settings-demo-primary">Compare</span></div>
+        </div>
+      </div>
+    </div>
+    <div className="settings-type-sample">
+      <div><small>Display</small><strong>Passive allocation</strong></div>
+      <div><small>Interface</small><span>Equipment and skills</span></div>
+      <div><small>Reference</small><span>Reduces mana cost</span></div>
+      <div><small>Numeric</small><span>012,345.67</span></div>
+    </div>
+    <dl className="settings-source-facts">
+      <div><dt>Current interface</dt><dd>{interfaceName}</dd></div>
+      <div><dt>Palette source</dt><dd>{source}</dd></div>
+      <div><dt>Font style</dt><dd>{fontName}</dd></div>
+    </dl>
+  </section>;
+}
 export default function SettingsPage({ children }: { children?: React.ReactNode }) {
   const [controller] = useState(getAppearanceController);
   const [initial] = useState(() => {
@@ -48,6 +137,14 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
   const [resetOpen, setResetOpen] = useState(false);
   const palette = identifyPreset(theme);
   const font = identifyFontStyle(theme);
+  const selectedPreset = themePresets.find(preset => preset.id === palette);
+  const activePalette = overridesEnabled ? selectedPreset?.label || 'Custom overrides' : 'Base colors';
+  const paletteSource = !overridesEnabled ? (Object.keys(theme.colors).length ? 'Base interface · overrides saved and paused' : 'Base interface defaults')
+    : signaturePalettes.some(preset => preset.id === palette) ? 'Original Companion palette'
+      : selectedPreset?.source ? selectedPreset.label + ' · sourced palette adaptation'
+        : 'Saved custom overrides';
+  const fontName = font === 'theme' ? 'Theme default' : presetFontStyles[font as keyof typeof presetFontStyles]?.label || 'Custom fonts';
+  const sourcedPalettes = themePresets.filter(preset => preset.id !== 'ayu-aurora' && !signaturePalettes.some(signature => signature.id === preset.id));
 
   useEffect(() => {
     const sync = (event: StorageEvent) => {
@@ -111,7 +208,13 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
   return (
     <div id="settingsPanel" className="settings-panel">
       <section className="settings-card" aria-labelledby="settings-appearance-title">
-        <h2 id="settings-appearance-title">Appearance</h2>
+        <div className="settings-studio-heading">
+          <div><h2 id="settings-appearance-title">Appearance</h2><p>Interface style, palette and typography</p></div>
+          <span className="settings-studio-source">{interfaceLabel(interfaceChoice)} · {activePalette}</span>
+        </div>
+        <div className="settings-studio-grid">
+        <LiveAppearance interfaceName={interfaceLabel(interfaceChoice)} paletteName={activePalette} source={paletteSource} fontName={fontName}/>
+        <div className="settings-studio-controls">
         <div className="settings-interface-choice">
           <label htmlFor="interfaceTheme">Interface theme</label>
           <Select
@@ -137,13 +240,34 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             ))}
           </div>
         </div>
+        <div className="settings-palette-heading">
+          <h3>Companion palettes</h3>
+          <small>{interfaceLabel(interfaceChoice)} interface · {overridesEnabled ? 'Palette overrides active' : 'Base colors active'}</small>
+        </div>
+        <div className="settings-signature-palettes" role="group" aria-label="Companion color palettes">
+          {signaturePalettes.map(preset => <PalettePreview key={preset.id} preset={preset}
+            active={palette === preset.id && overridesEnabled} saved={palette === preset.id && !overridesEnabled}
+            onChoose={() => saveTheme(choosePreset(preset.id, 'custom', theme), true)}/>)}
+        </div>
+        <details className="settings-palette-library">
+          <summary>More palettes <small>{sourcedPalettes.length} sourced options</small></summary>
+          <div className="settings-sourced-palettes">
+            {sourcedPalettes.map(preset => <PalettePreview key={preset.id} preset={preset}
+              active={palette === preset.id && overridesEnabled} saved={palette === preset.id && !overridesEnabled}
+              onChoose={() => saveTheme(choosePreset(preset.id, font, theme), true)}/>)}
+          </div>
+        </details>
         <div className="form-grid settings-appearance-grid">
           <label>
             Palette override
             <Select
               id="colorTheme"
               value={palette}
-              onChange={event => saveTheme(choosePreset(event.target.value, font, theme), event.target.value !== 'ayu-aurora')}
+              onChange={event => saveTheme(choosePreset(
+                event.target.value,
+                signaturePalettes.some(preset => preset.id === event.target.value) ? 'custom' : font,
+                theme,
+              ), event.target.value !== 'ayu-aurora')}
             >
               <option value="custom" disabled>Custom overrides</option>
               {themePresets.map(preset => (
@@ -204,6 +328,8 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             </Button>
           </div>
         </>}
+        </div>
+        </div>
       </section>
 
       <section className="settings-card" aria-labelledby="settings-display-title">

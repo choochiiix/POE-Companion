@@ -1,0 +1,118 @@
+.loadout-studio {
+  margin-top: 12px;
+}
+.loadout-heading,
+.loadout-actions,
+.loadout-progress,
+.loadout-saved > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.loadout-heading,
+.loadout-saved > div {
+  justify-content: space-between;
+}
+.loadout-progress span {
+  width: 7px;
+  height: 17px;
+  border-radius: 2px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.loadout-progress span[data-staged=true] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.loadout-progress strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.loadout-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 6px;
+  margin-block: 4px;
+}
+.loadout-slot {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 9px;
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  background: var(--raised);
+}
+.loadout-slot[data-staged=true] {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+.loadout-slot h4,
+.loadout-saved h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.loadout-current {
+  min-height: 56px;
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 4px;
+}
+.loadout-slot .equipment-summary {
+  align-items: center;
+}
+.loadout-slot .equipment-summary .poe2-artwork {
+  width: 26px;
+  height: 26px;
+  flex-basis: 26px;
+}
+.loadout-slot label > * {
+  margin-top: 3px;
+}
+.loadout-slot .loadout-requirement[data-status=met] {
+  color: var(--accent);
+}
+.loadout-slot .loadout-requirement:not([data-status=met]) {
+  color: var(--danger, #e88376);
+}
+.loadout-actions {
+  align-items: end;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+.loadout-actions label {
+  flex: 1 1 190px;
+}
+.loadout-actions button {
+  min-height: 32px;
+}
+.loadout-saved {
+  display: grid;
+  gap: 3px;
+}
+.loadout-saved > div {
+  border-top: 1px solid var(--divider);
+  padding: 5px 0;
+}
+.loadout-saved > div > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+@container workspace (max-width: 500px) {
+  .loadout-heading {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .loadout-actions button {
+    flex: 1 1 auto;
+  }
+}
+.loadout-plan {
+  display: grid;
+  gap: 8px;
+}
+.loadout-heading > div:first-child {
+  flex: 1;
+}

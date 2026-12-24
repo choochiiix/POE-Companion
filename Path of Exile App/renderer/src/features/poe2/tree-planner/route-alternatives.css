@@ -1,0 +1,26 @@
+.poe2-route-alternatives { display: grid; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); min-width: 0; }
+.poe2-route-alternatives header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.poe2-route-alternatives h3 { margin: 0 0 4px; font-size: 13px; font-weight: 650; }
+.poe2-route-alternatives p { margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.45; }
+.poe2-route-alternatives-travel { display: grid; gap: 3px; list-style: none; padding: 0; margin: 0; max-height: 210px; overflow: auto; overscroll-behavior: contain; }
+.poe2-route-alternatives-travel li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: var(--control-radius,4px); background: var(--bg); }
+.poe2-route-alternatives-travel li[data-mark=avoid] { border-left: 2px solid var(--danger,#f08a8a); }
+.poe2-route-alternatives-travel li[data-mark=required] { border-left: 2px solid var(--accent); }
+.poe2-alternate-node-link { display: grid; gap: 3px; min-width: 0; text-align: left; background: transparent; border: 0; font: inherit; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
+.poe2-alternate-node-link strong { font-size: 12px; }
+.poe2-alternate-node-link small { color: var(--text-secondary); font-size: 10px; }
+.poe2-alternate-node-link:hover strong { color: var(--accent); }
+.poe2-alternate-node-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.poe2-route-alternatives-travel li[data-mark=avoid] button[aria-pressed=true] { color: var(--danger,#f08a8a); border-color: var(--danger,#f08a8a); }
+.poe2-route-alternatives-travel li[data-mark=required] button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+.poe2-alt-totals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,120px),1fr)); gap: 5px; }
+.poe2-alt-totals > span { display: grid; gap: 4px; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius,4px); color: var(--text-secondary); font-size: 11px; background: var(--bg); }
+.poe2-alt-totals b { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text); }
+.poe2-alt-totals span:last-child b { color: var(--accent); font-size: 16px; }
+.poe2-alt-warning { border-left: 2px solid var(--rare); background: var(--raised); padding: 6px 8px; }
+.poe2-alt-differences { display: grid; gap: 5px; }
+.poe2-alt-differences details { color: var(--text-secondary); font-size: 11px; border: 1px solid var(--line); border-radius: var(--control-radius,4px); background: var(--bg); padding: 6px; }
+.poe2-alt-differences summary { cursor: pointer; color: var(--text); }
+.poe2-alt-differences ul { list-style: none; margin: 4px 0 0; padding: 0; max-height: 115px; overflow: auto; }
+.poe2-alt-differences button { color: var(--accent); background: transparent; border: 0; font: inherit; cursor: pointer; text-align: left; padding: 2px; }
+.poe2-alt-differences button:hover { text-decoration: underline; }

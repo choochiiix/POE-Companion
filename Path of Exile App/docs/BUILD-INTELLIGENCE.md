@@ -6,6 +6,16 @@ The existing bounded previews and Doctor can use the verified metric-specific ca
 
 Local development build for PoE2 1.0.0 Hotfix 9. No installer or version change.
 
+## Current authoring and review tools · December 23, 2026
+
+The [Innovation Lab guide](INNOVATION-LAB.md) describes the current desktop workflows. The Studio is the build workspace (`renderer/src/features/poe2/studio/`), with source-checked starter kits, remix, comparison, progression, and build history. The same active Lab build supplies Skills, Theorycrafting and the printable Build Guide. Local Notes, Canvas, and Play Mode keep their own authoring records without granting allocations, equipment, or combat inputs.
+
+- **Theorycrafting → Advisor and Experiment** use the exact selected grant, stat set, source level and linked supports. The `advisor/` modules extract applicable source facts and evaluate link proposals. The `theory-lab/` modules stage gear, passive paths, skill context and support changes in an independent trial. Recommendation ordering is based on source evidence, conditions, trade-offs and cost multipliers. Verified comparison values use the canonical selected-build calculation and its eligibility gates. There is no general damage score, automatic optimization or guaranteed upgrade. Conditional and unresolved effects remain visible. Link packages recheck each selected step and stage the completed verified package together. Individual trial stages and saved variants are explicit actions.
+- **Skills** keeps the gem library and exact finder, editable socket groups, Link Studio A/B drafts, reusable socket presets, progression source rows and an assignment-based shopping sheet. The owner is `renderer/src/features/poe2/Skills.tsx` with `skill-index/` and `link-studio/`. Source compatibility, saved level or quality and exact requirement evidence are checked separately from calculated performance. Unresolved conditions, costs and imported link context remain visible.
+- **Build transfers** use the same read-only import review for native JSON and foreign PoB2 or GGG guidance candidates. Equipment, skill groups, passive allocations and source omissions are shown against the active build before an explicit import action. See [PoE2 interchange](POE2-INTERCHANGE.md).
+
+Production numerical results continue to come from `calculation-engine/poe2/` through the renderer's calculation adapter and evaluation gates. Phase 3.4 remains in progress and Phase 4 remains closed. The new research and planning workflows do not change the independent calculation boundary or the readiness contract linked above.
+
 ## Independent calculation workflow
 
 Character Calculations and preview comparisons use the same Companion TypeScript provider (`companion-subset v2`) with current build inputs and the shared encounter. Character, comparison, Doctor and candidate equipment checks read the canonical engine result, including effective attributes and explicit requirement status. Imported item XML is retained as input metadata; its calculated totals are inert. Unsupported effects remain visible, and comparisons or upgrade recommendations suppress deltas when skill setup, weapon set, required inputs or unresolved effects prevent a fair result. This subset is not full game parity. See the [calculation validation guide](../calculation-engine/poe2/validation/README.md), [Phase 3 calculation guide](../calculation-engine/poe2/PHASE3.md) and [fresh TypeScript comparison report](../calculation-engine/poe2/validation/whole-build-typescript-report-phase3.json).
@@ -74,6 +84,6 @@ node scripts/test-poe2-transfer.mjs
 node scripts/test-poe2-build-flow.mjs
 node scripts/test-poe2-workspace-qa.mjs
 ```
-# Imported skill state
+## Imported skill state · current contract
 
-PoB2 skill group enabled states and recognized support level, quality and enabled values are retained in additive build fields. Disabled groups do not reserve Spirit or supply the selected calculation. Support level and quality are not calculated; their presence remains a diagnostic. The partial PoB2 export reports omissions and uses the current Lab encounter. Imported encounter settings remain inert until explicitly applied.
+PoB2 skill group enabled states and recognized support level, quality and enabled values are retained in additive build fields. Disabled groups do not reserve Spirit or supply the selected calculation. Exact source-backed support levels and quality may enter the independent engine where its supported rules establish applicability. Unresolved levels, conditions and effects remain diagnostic. The partial PoB2 export reports omissions and uses the current Lab encounter. Imported encounter settings remain inert until explicitly applied.

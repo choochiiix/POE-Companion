@@ -12,6 +12,13 @@ then visit **http://127.0.0.1:4317/**. The tracked `renderer/dist/` is the produ
 this origin for existing browser saves; localhost and other ports have separate storage. Crafting
 history is session-only and clears on refresh.
 
+### Desktop preview
+
+Follow the [desktop workspace walkthrough](docs/INNOVATION-LAB.md) to create a build, stage a
+support experiment, link sources in Notes and export a printable guide. **Build Studio** is the
+starting screen. **Ctrl+Shift+J** captures a note, and Shift-clicking a section opens a second
+pane. Build exports, notebooks, boards and Vault archives have separate transfer formats.
+
 ### Finding details in the workspace
 
 Use **Search** or **Ctrl+K** to jump between tools. The active build selector stays in the
@@ -20,8 +27,9 @@ top bar. On narrow screens, the navigation icons sit in a single row above it.
 - **Character → Calculations** shows values and status together. Expand a status or
   **Breakdown** to inspect limits and modifier contributions. Use **Diagnostics and
   assumptions** for engine and patch information.
-- **Theorycrafting → Recommended supports** lets you expand a gem name to read its
-  description when available. **Add** opens Skills with the support in the first free socket.
+- **Theorycrafting → Experiment** separates source fit, assumptions, conflicts and
+  tradeoffs. Compare a support or try a sequence in the trial before saving a variant.
+- **Play Mode** pairs run tools, loot and observation logs with a manual debrief.
 - **Crafting Workshop** keeps the compact modifier list beside the action inspector on
   desktop. **Full item card** opens the detailed game view.
 - **Market** keeps ranking criteria under **Ranking method** when supplied by the feed.

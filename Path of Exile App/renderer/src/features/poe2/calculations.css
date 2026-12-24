@@ -294,11 +294,11 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 900px) {
+@container workspace (max-width: 900px) {
   .poe2-calculation-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 480px) {
+@container workspace (max-width: 480px) {
   .poe2-calculations { gap: 10px; }
   .poe2-calculation-grid { gap: 10px; }
   .poe2-calculation-grid > .ui-panel { padding: 12px; }

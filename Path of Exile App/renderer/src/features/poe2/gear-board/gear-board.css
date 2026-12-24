@@ -1,0 +1,549 @@
+.gear-board {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.gear-board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--divider);
+}
+.gear-board-count,
+.gear-board-set {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.gear-board-count > strong {
+  color: var(--text);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.gear-board-count > strong > small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.gear-board-set svg {
+  color: var(--accent);
+}
+.gear-board-meter {
+  display: flex;
+  gap: 3px;
+}
+.gear-board-meter span {
+  display: block;
+  width: 5px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.gear-board-meter span[data-filled=true] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.gear-board-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 1.32fr) minmax(0, 1fr);
+  grid-template-areas:
+    'helmet portrait amulet'
+    'body-armour portrait gloves'
+    'main-hand portrait off-hand'
+    'ring-one portrait ring-two'
+    'boots portrait belt';
+  gap: 7px 14px;
+  align-items: stretch;
+}
+.gear-board-slot {
+  --gear-edge: var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  min-width: 0;
+  position: relative;
+  border: 1px solid var(--gear-edge);
+  border-radius: var(--control-radius);
+  background: var(--raised);
+  overflow: hidden;
+}
+.gear-board-slot[data-filled=true] {
+  --gear-edge: color-mix(in srgb, var(--trim) 68%, var(--line));
+  background: color-mix(in srgb, var(--enamel) 20%, var(--panel));
+}
+.gear-board-slot[data-filled=false] {
+  border-style: dashed;
+}
+.gear-board-slot[data-inspected=true],
+.gear-board-slot:focus-within {
+  border-color: var(--accent);
+}
+.gear-board-slot:hover {
+  background: var(--selected);
+}
+.gear-board-pick {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.gear-board-pick:focus-visible,
+.gear-board-info:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.gear-board-slot[data-side=left] .gear-board-pick {
+  grid-template-columns: minmax(0,1fr) 52px;
+  text-align: right;
+}
+.gear-board-slot[data-side=left] .gear-board-tile {
+  order: 2;
+}
+.gear-board-slot[data-side=left] .gear-board-info {
+  grid-column: 1;
+  grid-row: 1;
+}
+.gear-board-slot[data-side=left] {
+  grid-template-columns: auto minmax(0,1fr);
+}
+.gear-board-slot[data-side=left] .gear-board-pick {
+  grid-column: 2;
+  grid-row: 1;
+}
+.gear-board-tile {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  border: 1px solid var(--gear-edge);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--rarity, var(--accent)) 13%, transparent), transparent 72%), var(--bg);
+  color: var(--text-secondary);
+}
+.gear-board-tile > .poe2-artwork {
+  --art-size: 46px;
+}
+.gear-board-slot[data-filled=false] .gear-board-tile > .poe2-artwork {
+  opacity: .28;
+  filter: grayscale(1);
+}
+.gear-board-add {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--accent);
+}
+.gear-board-slot-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.gear-board-slot-label {
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.gear-board-slot-copy strong {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.gear-board-slot[data-filled=true] .gear-board-slot-copy strong {
+  color: var(--rarity);
+}
+.gear-board-slot-copy small {
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.gear-board-slot-copy .gear-board-requirement {
+  color: var(--danger, #e88376);
+}
+.gear-board-info {
+  display: grid;
+  place-items: center;
+  min-width: 25px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.gear-board-info:hover,
+.gear-board-info[aria-expanded=true] {
+  color: var(--accent);
+}
+.gear-board-portrait {
+  grid-area: portrait;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 220px;
+  padding: 6px;
+}
+.gear-board-portrait-frame {
+  display: grid;
+  place-items: center;
+  width: min(100%, 380px);
+  aspect-ratio: 1;
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 11%, var(--panel)), transparent 74%);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.gear-board-portrait-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  mask-image: radial-gradient(circle, #000 63%, transparent 71%);
+}
+.gear-board-portrait-fallback {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+.gear-board-portrait-fallback small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.gear-board-identity {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  margin-top: 4px;
+}
+.gear-board-identity span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.gear-board-identity strong {
+  color: var(--text);
+  font-weight: 600;
+  font-size: clamp(17px, 2vw, 23px);
+}
+.gear-board-inspector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--panel-radius);
+  background: var(--raised);
+}
+.gear-board-inspector > header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 5px;
+}
+.gear-board-inspector h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.gear-board-inspector-actions {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.gear-board-inspector-actions p {
+  margin: 0;
+}
+.gear-board-warning,
+.gear-board-inspector-actions [role=alert] {
+  color: var(--danger, #e88376);
+}
+@media (max-width: 900px) {
+  .gear-board-stage {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:
+      'portrait portrait'
+      'helmet amulet'
+      'body-armour gloves'
+      'main-hand off-hand'
+      'ring-one ring-two'
+      'boots belt';
+    gap: 7px;
+  }
+  .gear-board-portrait {
+    min-height: auto;
+  }
+  .gear-board-portrait-frame {
+    width: min(100%, 260px);
+  }
+  .gear-board-slot[data-side=left] {
+    grid-template-columns: minmax(0,1fr) auto;
+  }
+  .gear-board-slot[data-side=left] .gear-board-pick {
+    grid-column: 1;
+    text-align: left;
+    grid-template-columns: 52px minmax(0,1fr);
+  }
+  .gear-board-slot[data-side=left] .gear-board-tile {
+    order: 0;
+  }
+  .gear-board-slot[data-side=left] .gear-board-info {
+    grid-column: 2;
+  }
+}
+@media (max-width: 520px) {
+  .gear-board-pick,
+  .gear-board-slot[data-side=left] .gear-board-pick {
+    grid-template-columns: minmax(0,1fr);
+    justify-items: center;
+    text-align: center;
+    padding: 6px 3px;
+    gap: 4px;
+  }
+  .gear-board-slot-copy {
+    text-align: center;
+  }
+  .gear-board-tile {
+    width: 46px;
+    height: 46px;
+  }
+  .gear-board-tile > .poe2-artwork {
+    --art-size: 40px;
+  }
+  .gear-board-info {
+    min-width: 21px;
+    padding: 2px;
+  }
+  .gear-board-header {
+    justify-content: start;
+  }
+  .gear-board-inspector {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+.gear-swap {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--divider);
+  min-width: 0;
+}
+.gear-swap label,
+.gear-swap-mods,
+.gear-swap-evidence {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.gear-swap-pair {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 5px;
+}
+.gear-swap-pair > div,
+.gear-swap-mods details {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  background: var(--panel);
+}
+.gear-swap-pair > div > small {
+  display: block;
+  margin-bottom: 4px;
+}
+.gear-swap-mods summary {
+  color: var(--text);
+  cursor: pointer;
+}
+.gear-swap-mods ul {
+  margin: 4px 0;
+  padding-inline-start: 18px;
+}
+.gear-swap-mods li {
+  overflow-wrap: anywhere;
+}
+.gear-swap-mods li small {
+  color: var(--text-muted);
+}
+.gear-swap-table {
+  overflow: auto;
+  min-width: 0;
+}
+.gear-swap-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.gear-swap-table :is(th,td) {
+  text-align: start;
+  border-bottom: 1px solid var(--divider);
+  padding: 4px;
+}
+.gear-swap-table th {
+  color: var(--text);
+  font-weight: 600;
+}
+.gear-swap-table td {
+  color: var(--text-secondary);
+}
+.gear-swap-evidence {
+  padding: 6px;
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  background: var(--panel);
+}
+@media (max-width: 480px) {
+  .gear-swap-pair {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* Desktop paper doll: one large class plate, generous actual item artwork,
+   and compact mirrored slot rows. */
+.gear-board { container: gear-sheet / inline-size; }
+@container gear-sheet (min-width: 850px) {
+  .gear-board { gap: 8px; }
+  .gear-board-header { padding: 5px 2px 7px; }
+  .gear-board-count strong { font-size: 21px; }
+  .gear-board-meter { gap: 3px; margin-left: 3px; }
+  .gear-board-meter span { width: 8px; height: 7px; border-radius: 2px; }
+  .gear-board-set { font-size: 12px; font-weight: 550; }
+  .gear-board-stage {
+    grid-template-columns: minmax(0,1fr) minmax(270px,1.53fr) minmax(0,1fr);
+    gap: 7px 17px;
+  }
+  .gear-board-slot {
+    --slot-tile-width: 64px;
+    --slot-tile-height: 64px;
+    border-radius: var(--control-radius);
+    background: color-mix(in srgb, var(--raised) 68%, var(--panel));
+  }
+  .gear-board-slot[data-weapon=true] {
+    --slot-tile-width: 70px;
+    --slot-tile-height: 90px;
+  }
+  .gear-board-slot[data-filled=true] {
+    background: linear-gradient(115deg,color-mix(in srgb,var(--enamel) 30%,var(--panel)),var(--panel));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--trim) 10%,transparent);
+  }
+  .gear-board-slot[data-filled=true][data-side=left] {
+    box-shadow: inset -2px 0 var(--trim);
+  }
+  .gear-board-slot[data-filled=true][data-side=right] {
+    box-shadow: inset 2px 0 var(--trim);
+  }
+  .gear-board-slot[data-filled=false] { border-style: solid; border-color: var(--divider); }
+  .gear-board-slot:hover { border-color: var(--accent); background: var(--selected); }
+  .gear-board-slot[data-inspected=true],
+  .gear-board-slot:focus-within { border-color: var(--accent); }
+  .gear-board-pick {
+    grid-template-columns: var(--slot-tile-width) minmax(0,1fr);
+    min-height: calc(var(--slot-tile-height) + 12px);
+    gap: 11px;
+    padding: 6px 8px;
+  }
+  .gear-board-slot[data-side=left] .gear-board-pick {
+    grid-template-columns: minmax(0,1fr) var(--slot-tile-width);
+  }
+  .gear-board-tile {
+    width: var(--slot-tile-width);
+    height: var(--slot-tile-height);
+    background: radial-gradient(ellipse at center,color-mix(in srgb,var(--rarity,var(--accent)) 17%,transparent),transparent 80%),var(--bg);
+  }
+  .gear-board-tile > .poe2-artwork {
+    --art-size: 60px;
+    width: calc(var(--slot-tile-width) - 5px);
+    height: calc(var(--slot-tile-height) - 5px);
+  }
+  .gear-board-slot[data-filled=false] .gear-board-tile > .poe2-artwork { opacity: .46; }
+  .gear-board-add { right: 2px; bottom: 2px; width: 19px; height: 19px; }
+  .gear-board-slot-copy { gap: 3px; }
+  .gear-board-slot-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 650;
+  }
+  .gear-board-slot-copy strong {
+    font-size: 15px;
+    font-weight: 570;
+    color: var(--text-secondary);
+  }
+  .gear-board-slot[data-filled=true] .gear-board-slot-copy strong {
+    color: var(--rarity);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    font-variant: small-caps;
+    letter-spacing: .025em;
+    font-weight: 650;
+    line-height: 1.18;
+  }
+  .gear-board-slot-copy small { font-size: 11px; line-height: 1.35; }
+  .gear-board-slot[data-filled=false] .gear-board-slot-copy small { color: var(--accent); font-weight: 500; }
+  .gear-board-info { min-width: 29px; background: color-mix(in srgb,var(--panel) 50%,transparent); }
+  .gear-board-portrait { gap: 2px; padding: 3px 8px; }
+  .gear-board-portrait-frame {
+    width: min(100%,420px);
+    padding: 7px;
+    border-color: color-mix(in srgb,var(--accent) 40%,var(--line));
+    box-shadow: inset 0 0 0 3px color-mix(in srgb,var(--accent) 7%,transparent),0 0 28px color-mix(in srgb,var(--accent) 7%,transparent);
+  }
+  .gear-board-portrait-art { mask-image: radial-gradient(circle,#000 65%,transparent 71%); }
+  .gear-board-identity { margin-top: 1px; gap: 1px; }
+  .gear-board-identity span { color: var(--text-secondary); font-size: 12px; letter-spacing: .015em; }
+  .gear-board-identity strong { color: var(--text); font-size: 24px; font-weight: 620; letter-spacing: -.025em; }
+}
+@media (min-width: 761px) {
+@container gear-sheet (max-width: 760px) {
+  .gear-board-stage {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-areas:
+      'portrait portrait'
+      'helmet amulet'
+      'body-armour gloves'
+      'main-hand off-hand'
+      'ring-one ring-two'
+      'boots belt';
+    gap: 7px;
+  }
+  .gear-board-slot[data-side=left] { grid-template-columns: minmax(0,1fr) auto; }
+  .gear-board-slot[data-side=left] .gear-board-pick { grid-column: 1; grid-template-columns: 52px minmax(0,1fr); text-align: left; }
+  .gear-board-slot[data-side=left] .gear-board-tile { order: 0; }
+  .gear-board-slot[data-side=left] .gear-board-info { grid-column: 2; }
+  .gear-board-portrait-frame { width:min(100%,260px); }
+}
+}

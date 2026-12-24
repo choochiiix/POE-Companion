@@ -1,0 +1,73 @@
+.dialog-content.canvas-walkthrough-dialog {
+  width: min(1040px, calc(100vw - 24px));
+  display: grid;
+  gap: 16px;
+  max-height: calc(100dvh - 24px);
+  animation: none;
+}
+.canvas-walkthrough-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 0;
+}
+.canvas-walkthrough-header h2 { margin: 0 0 4px; }
+.canvas-walkthrough-header p { color: var(--text-secondary); font-size: 12px; margin: 0; }
+.canvas-walkthrough-progress { display: grid; gap: 5px; color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.canvas-walkthrough-progress progress { width: min(220px, 42vw); height: 7px; accent-color: var(--accent); }
+.canvas-walkthrough-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 30%); gap: 16px; align-items: start; min-width: 0; }
+.canvas-walkthrough-stage {
+  display: grid; gap: 16px; align-content: start; min-height: 340px; min-width: 0;
+  padding: clamp(14px, 2vw, 26px); border: 1px solid var(--line); border-top: 2px solid var(--accent);
+  border-radius: var(--panel-radius, 6px); background: var(--bg);
+}
+.canvas-walkthrough-stage[data-kind=unique], .canvas-walkthrough-stage[data-kind=passive] { border-top-color: var(--rare); }
+.canvas-walkthrough-stage > header { display: flex; gap: 18px; align-items: center; min-width: 0; }
+.canvas-walkthrough-stage > header > div { min-width: 0; overflow-wrap: anywhere; }
+.canvas-walkthrough-art { --art-size: clamp(72px, 9vw, 112px); width: var(--art-size); height: var(--art-size); flex: none; }
+.canvas-walkthrough-passive { border-radius: 50%; box-shadow: 0 0 0 1px var(--rare), 0 0 0 5px var(--raised); }
+.canvas-walkthrough-symbol { display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); background: var(--raised); color: var(--accent); }
+.canvas-walkthrough-category { color: var(--accent); font-size: 12px; font-weight: 600; }
+.canvas-walkthrough-stage[data-kind=unique] .canvas-walkthrough-category, .canvas-walkthrough-stage[data-kind=passive] .canvas-walkthrough-category { color: var(--rare); }
+.canvas-walkthrough-stage h2 { margin: 5px 0 0; font-size: clamp(22px, 3vw, 34px); line-height: 1.14; }
+.canvas-walkthrough-stage h3, .canvas-walkthrough-location h3 { margin: 0 0 7px; font-size: 14px; }
+.canvas-walkthrough-detail, .canvas-walkthrough-note p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); line-height: 1.55; font-size: 15px; }
+.canvas-walkthrough-stage p[role=note] { margin: 0; color: var(--text-secondary); font-size: 12px; }
+.canvas-walkthrough-from { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.canvas-walkthrough-from span { padding: 4px 7px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); color: var(--accent); }
+.canvas-walkthrough-note { padding: 12px; background: var(--raised); border-left: 2px solid var(--rare); border-radius: var(--control-radius, 4px); }
+.canvas-walkthrough-branches { border-top: 1px solid var(--line); padding-top: 12px; min-width: 0; }
+.canvas-walkthrough-branches > p { color: var(--text-secondary); font-size: 12px; margin: 0; }
+.canvas-walkthrough-branch-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr)); gap: 8px; }
+.canvas-walkthrough-branch-grid button {
+  display: grid; gap: 6px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px);
+  text-align: left; color: var(--text); cursor: pointer; font: inherit; background: var(--panel); overflow-wrap: anywhere;
+}
+.canvas-walkthrough-branch-grid button:hover:enabled { border-color: var(--accent); }
+.canvas-walkthrough-branch-grid button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.canvas-walkthrough-branch-grid button:disabled { opacity: .65; cursor: default; }
+.canvas-walkthrough-branch-grid button small { color: var(--text-secondary); font-size: 11px; }
+.canvas-walkthrough-branch-grid button strong { font-size: 13px; }
+.canvas-walkthrough-branch-grid button span { color: var(--accent); font-size: 11px; }
+.canvas-walkthrough-location { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); background: var(--raised); border-radius: var(--panel-radius, 6px); min-width: 0; }
+.canvas-walkthrough-location svg { width: 100%; height: 170px; border: 1px solid var(--line); background: var(--bg); border-radius: var(--control-radius, 4px); }
+.canvas-walkthrough-location svg line { stroke: var(--text-secondary); stroke-width: .65; opacity: .65; }
+.canvas-walkthrough-location svg rect { fill: var(--raised); stroke: var(--text-secondary); stroke-width: .7; cursor: pointer; }
+.canvas-walkthrough-location svg rect[data-seen=true] { fill: var(--text-secondary); }
+.canvas-walkthrough-location svg rect[data-current=true] { fill: var(--accent); stroke: var(--accent); stroke-width: 2; }
+.canvas-walkthrough-location label { display: grid; gap: 4px; color: var(--text-secondary); font-size: 12px; min-width: 0; }
+.canvas-walkthrough-map-key { display: flex; gap: 7px; flex-wrap: wrap; color: var(--text-secondary); font-size: 11px; }
+.canvas-walkthrough-map-key span { display: flex; align-items: center; gap: 4px; }
+.canvas-walkthrough-map-key span::before { content: ''; width: 8px; height: 8px; border: 1px solid var(--text-secondary); background: var(--raised); }
+.canvas-walkthrough-map-key span:first-child::before { background: var(--accent); border-color: var(--accent); }
+.canvas-walkthrough-map-key span:nth-child(2)::before { background: var(--text-secondary); }
+.canvas-walkthrough-footer { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding-block-start: 12px; }
+.canvas-walkthrough-footer > span { margin-right: auto; color: var(--text-secondary); font-size: 12px; }
+@media (max-width: 700px) {
+  .canvas-walkthrough-body { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .canvas-walkthrough-stage { min-height: 0; gap: 12px; }
+  .canvas-walkthrough-location svg { height: 120px; }
+  .canvas-walkthrough-footer > span { width: 100%; order: -1; }
+}

@@ -4,6 +4,18 @@ POE Companion is a Path of Exile 2-only product. The dated counts and verificati
 are snapshots of PoE2 calculation work; records of earlier application scope are retained only as
 historical evidence in the linked handoff and QA documents.
 
+**December 23, 2026 · Desktop preview under review.** [PR #29](https://github.com/choochiiix/POE-Companion/pull/29)
+adds a [desktop workspace](Path%20of%20Exile%20App/docs/INNOVATION-LAB.md) around the existing
+engine. The previews below explore parts of Phases 5–8. Their presence leaves the completion
+criteria and the Phase 3.4 and Phase 4 gates unchanged.
+
+| Roadmap area | Available to try | Evidence still needed |
+| --- | --- | --- |
+| 5 · Crafting | Seeded outcomes, recipes, material histories and character checks on selected samples | Calibrated probabilities, expected costs and broader mechanic coverage |
+| 6 · Interactions | Goal-specific support facts, trial links, directed traces, Canvas and linked references | Numerical verification of unresolved conditions and interactions |
+| 7 · Progression | Targets, equipment swap order, alternate passive paths, gem itineraries and reward reviews | Broader intermediate-state coverage and verified source requirements |
+| 8 · Desktop experience | Keyboard search, split layouts, transferable guides and isolated desktop checks | Wider accessibility, performance, regression and release verification |
+
 **Small integration improvements (December 23, 2026).** A bounded Phase 6 handoff preserves
 existing skill-group and support-socket metadata, Phase 7 milestone comparisons describe captured
 levels versus targets, and Phase 8 has a repeatable local integration preflight. The Carbon

@@ -50,6 +50,10 @@ export type ItemRecord = {
 export type TreeNode = {
   id: string;
   name?: string;
+  icon?: string;
+  isNotable?: boolean;
+  isKeystone?: boolean;
+  ascendancyName?: string;
   stats?: string[];
   className?: string;
   ascendancy?: string;

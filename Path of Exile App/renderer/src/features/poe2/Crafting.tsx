@@ -1,3 +1,4 @@
+import { useTool } from './tools';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
@@ -5,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { Archive, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, Undo2 } from '@/components/ui/icons';
+import { Archive, ArrowLeftRight, ArrowRight, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
 import {
   CraftSession, SeededRng, createEngine, eligibleMods, startWorkshop, withWorkshopTargets,
   type BaseRecord, type Catalog, type Engine, type Item, type ModRecord, type Rarity,
@@ -37,11 +38,19 @@ import CurrencyPicker, { CraftArt } from './CurrencyPicker';
 import { WorkshopItem, CraftCard } from './WorkshopItem';
 import { WorkshopHistory, Spending } from './WorkshopHistory';
 import { WorkshopResults } from './WorkshopResults';
+import { CharacterFit } from './craft-lab/CharacterFit';
 import type { RecipeSimulation } from '../../../../crafting-engine/poe2/recipe-simulation.ts';
 import { WorkshopPool } from './WorkshopPool';
 import WorkshopInspector from './WorkshopInspector';
 import { WellOfSouls } from './WellOfSouls';
 import { initialChoice, makeLibrary, messageOf, rarityLabel, type Library, type SessionState } from './workshop-model';
+import { CraftLab } from './craft-lab/CraftLab';
+import { useScoutCraftPlan, consumeScoutCraftPlan } from './craft-lab/scout-plan';
+import { resolveScoutExperiment, scoutReady, scoutMatches, type ScoutExperiment } from './craft-lab/scout-experiment';
+import { RecipeDesigner } from './craft-lab/recipe-designer';
+import type { DesignResult } from './craft-lab/recipe-model';
+import { BranchBench } from './craft-lab/BranchBench';
+import { freezeCheckpoint, openCheckpointBranch, liveBranchCount, MAX_CHECKPOINTS, MAX_BENCH_BRANCHES, type BranchCheckpoint } from './craft-lab/branch-model';
 import './crafting.css';
 import './workshop-interface.css';
 
@@ -53,7 +62,7 @@ function defaultSlot(base: BaseRecord): string {
   return preferred.find((slot) => base.allowedSlots.includes(slot)) || base.allowedSlots[0] || '';
 }
 
-type Drawer = 'History' | 'Modifier pool' | 'Recipes' | 'Compare' | 'Vault & equipment';
+type Drawer = 'History' | 'Modifier pool' | 'Recipes' | 'Simulation lab' | 'Branch bench' | 'Compare' | 'Vault & equipment';
 const rawhide = 'Metadata/Items/Belts/FourBelt1';
 const kinds = [
   ['equipment', 'Equipment'], ['jewel','Jewels'], ['gem','Skill gems'], ['flask','Flasks'],
@@ -106,6 +115,10 @@ export default function Crafting({ build, patch, active }: Props) {
   const [selectedId, setSelected] = useState('');
   const [storedSessions, setSessions] = useState<SessionState[]>([]);
   const [activeSessionId, setActiveSessionId] = useState('');
+  const pendingScoutPlan = useScoutCraftPlan();
+  const [scoutExperiments, setScoutExperiments] = useState<Record<string, ScoutExperiment>>({});
+  const [checkpoints, setCheckpoints] = useState<BranchCheckpoint[]>([]);
+  const [checkpointId, setCheckpointId] = useState('');
   const [clearOpen, setClearOpen] = useState(false);
   const sessionBar = useRef<HTMLElement>(null);
   const focusCreatedSession = useRef(false);
@@ -194,7 +207,13 @@ export default function Crafting({ build, patch, active }: Props) {
   const sessions = useMemo(() => storedSessions.map(row =>
     row.engine === row.session.engine ? row : { ...row, engine: row.session.engine }), [storedSessions, revision]);
   const currentSession = sessions.find(entry => entry.id === activeSessionId);
+  useTool('recipes', () => setDrawer('Recipes'), active && !!currentSession);
+  useTool('simulate', () => setDrawer('Simulation lab'), active && !!currentSession);
+  useTool('bench', () => setDrawer('Branch bench'), active && !!currentSession);
   const item = currentSession?.session.item;
+  const pendingScout = useMemo(() => catalog && pendingScoutPlan ? resolveScoutExperiment(catalog, pendingScoutPlan) : undefined,
+    [catalog, pendingScoutPlan]);
+  const acceptedScout = currentSession ? scoutExperiments[currentSession.id] : undefined;
   const engine = currentSession?.engine;
   const selected = library?.get(selectedId) ?? library?.rows[0];
   const socket = Math.min(socketIndex, Math.max(0, (item?.sockets.length ?? 1) - 1));
@@ -256,6 +275,8 @@ export default function Crafting({ build, patch, active }: Props) {
       setSessionCounter(value => value + 1);
       activate(fresh);
     }
+    setCheckpoints(rows => rows.map(row => ({ ...row, branchIds: row.branchIds.filter(branchId => branchId !== id) })));
+    setScoutExperiments(({ [id]: removed, ...rest }) => rest);
     setTargetDrafts(({ [id]: removed, ...rest }) => rest);
     setOptionDrafts(({ [id]: removed, ...rest }) => rest);
     setClearOpen(false);
@@ -315,12 +336,70 @@ export default function Crafting({ build, patch, active }: Props) {
       notify('Created an independent branch from step ' + n + '.');
     } catch (e) { setStatus(messageOf(e)); }
   }
-  function copyItem(reference: Item) {
+  function freezeBench(name: string, step: number) {
+    if (!currentSession) return;
+    try {
+      if (checkpoints.length >= MAX_CHECKPOINTS) throw Error('Frozen checkpoint limit reached.');
+      const id = 'checkpoint-' + (checkpoints.length + 1);
+      const checkpoint = freezeCheckpoint(currentSession, id, name, step);
+      setCheckpoints(rows => [...rows, checkpoint]); setCheckpointId(id);
+      setTargetDrafts(rows => ({ ...rows, [id]: [...targets] }));
+      setOptionDrafts(rows => ({ ...rows, [id]: {
+        modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority,
+        recipeName, anyTier, anyTarget,
+      } }));
+      setStatus('Frozen ' + name + ' at step ' + step + '.');
+    } catch (e) { setStatus(messageOf(e)); }
+  }
+  function createBenchBranch(id: string, name: string) {
+    const checkpoint = checkpoints.find(row => row.id === id);
+    if (!checkpoint) return;
+    try {
+      if (liveBranchCount(checkpoints, sessions) >= MAX_BENCH_BRANCHES) throw Error('Branch bench limit reached.');
+      const branch = openCheckpointBranch(checkpoint, 's' + sessionCounter, name);
+      const frozenTargets = targetDrafts[id] ?? [];
+      const frozenOptions = optionDrafts[id];
+      append(branch);
+      setCheckpoints(rows => rows.map(row => row.id === id ? { ...row, branchIds: [...row.branchIds, branch.id] } : row));
+      setTargets([...frozenTargets]);
+      setTargetDrafts(rows => ({ ...rows, [branch.id]: [...frozenTargets] }));
+      if (frozenOptions) {
+        setOptionDrafts(rows => ({ ...rows, [branch.id]: { ...frozenOptions } }));
+        setTargetModId(frozenOptions.modId); setTargetStatId(frozenOptions.statId);
+        setTargetMinimum(frozenOptions.minimum); setTargetPriority(frozenOptions.priority);
+        nameRecipe(frozenOptions.recipeName); setAnyTier(frozenOptions.anyTier); setAnyTarget(frozenOptions.anyTarget);
+      }
+      notify('Opened ' + name + ' from frozen ' + checkpoint.label + '.');
+    } catch (e) { setStatus(messageOf(e)); }
+  }
+  function adoptScout(create: boolean) {
+    if (!catalog || !currentSession || !pendingScout || !scoutReady(pendingScout)) return;
+    try {
+      let row = currentSession;
+      if (create) {
+        const base = catalog.bases.find(base => base.id === pendingScout.plan.baseId);
+        if (!base) throw Error('The requested Scout base is unavailable.');
+        const engine = createEngine(catalog, base);
+        const session = startWorkshop(engine, pendingScout.plan.itemLevel, currentSession.seed, 'normal');
+        row = { id: 's' + sessionCounter, label: 'Scout plan · ' + base.name, engine, session,
+          initialRarity: 'normal', seed: currentSession.seed };
+      } else if (!scoutMatches(pendingScout, currentSession.session.item)) {
+        throw Error('The Workshop item must match the exact Scout base and item level.');
+      }
+      if (!consumeScoutCraftPlan(pendingScout.plan)) throw Error('The pending Scout request changed. Review the latest request.');
+      if (create) append(row);
+      setScoutExperiments(rows => ({ ...rows, [row.id]: pendingScout }));
+      setDrawer('Simulation lab');
+      notify(create ? 'Opened a separate clean Scout experiment. Existing sessions are preserved.'
+        : 'Attached exact Scout tiers to this session. Its item, history and random stream are unchanged.');
+    } catch (error) { setStatus(messageOf(error)); }
+  }
+  function copyItem(reference: Item, label?: string) {
     if (!catalog) return;
     const engine = createEngine(catalog, reference.base);
     const sourceSeed = currentSession?.seed ?? 42;
     const session = new CraftSession(engine, reference, new SeededRng(sourceSeed));
-    append({ engine, session, label: 'Copy · ' + reference.base.name, id: 's' + sessionCounter, reference,
+    append({ engine, session, label: label ?? 'Copy · ' + reference.base.name, id: 's' + sessionCounter, reference,
       initialRarity: reference.rarity, seed: sourceSeed });
     notify('Independent copy. The original item and its locks are preserved.');
   }
@@ -421,6 +500,32 @@ export default function Crafting({ build, patch, active }: Props) {
     } catch (e) { setStatus(messageOf(e)); }
   }
 
+  function resumeDesign(result: DesignResult, recipe: SavedRecipe) {
+    const { run, stoppedForTarget } = result;
+    if (run.session.item.special?.destroyed) return;
+    try {
+      const id = 's' + sessionCounter;
+      append({ id, label: recipe.name ?? 'Crafting design', engine: run.session.engine,
+        session: run.session.fork(), initialRarity: recipe.initialRarity ?? 'normal', seed: recipe.seed,
+        ...(run.reference && { reference: run.reference }) });
+      if (acceptedScout && result.requiredModIds && scoutMatches(acceptedScout, run.session.item) &&
+          result.requiredModIds.length === acceptedScout.targets.length &&
+          acceptedScout.targets.every(target => result.requiredModIds!.includes(target.id))) {
+        const scout = acceptedScout;
+        setScoutExperiments(rows => ({ ...rows, [id]: scout }));
+      }
+      const replayTargets = recipe.targets.map((target, index) => ({ id: 'design-' + index, ...target }));
+      setTargets(replayTargets); setTargetDrafts(rows => ({ ...rows, [id]: replayTargets }));
+      setOptionDrafts(rows => ({ ...rows, [id]: {
+        modId: '', statId: '', minimum: '', priority: 'Required', recipeName: recipe.name ?? 'Crafting design',
+        anyTier: !!recipe.anyTier, anyTarget: !!recipe.anyTarget,
+      } }));
+      nameRecipe(recipe.name ?? 'Crafting design'); setAnyTier(!!recipe.anyTier); setAnyTarget(!!recipe.anyTarget);
+      notify(stoppedForTarget ? 'Opened the result at the first matching target.' : run.stop
+        ? 'Opened the result at its last valid checkpoint. ' + run.stop.reason
+        : 'Opened the exact dry-run result as an independent session.');
+    } catch (error) { setStatus(messageOf(error)); }
+  }
   function addTarget() {
     const mod = engine?.byId.get(targetModId);
     const minimum = Number(targetMinimum);
@@ -515,11 +620,20 @@ export default function Crafting({ build, patch, active }: Props) {
     slot, raw: getEquippedItem(build, slot.key, Number(build.weaponSet ?? 1) as 1 | 2 | 3),
   })).filter(row => !!row.raw);
   const drawerButtons = [
-    ['Modifier pool', ListFilter], ['History', History], ['Recipes', BookMarked], ['Compare', GitFork],
+    ['Modifier pool', ListFilter], ['History', History], ['Compare', ArrowLeftRight],
   ] as const;
+  const experimentButtons = [
+    ['Simulation lab', TheorycraftingIcon, 'Measure the selected craft'],
+    ['Recipes', BookMarked, 'Design and replay a sequence'],
+    ['Branch bench', GitFork, 'Try and compare alternate routes'],
+  ] as const;
+  function openDrawer(label: Drawer, trigger: HTMLElement) {
+    drawerTrigger.current = trigger;
+    setDrawer(label);
+  }
   return <div id="poe2CraftingPanel" className="poe2-crafting">
     <header className="ws-head">
-      <div><span className="eyebrow">PoE2 · Offline {catalog.patch}</span>
+      <div className="ws-heading"><span className="eyebrow">PoE2 · Offline {catalog.patch}</span>
         <h1>Crafting Workshop</h1></div>
     <Button className="ws-setup-toggle" variant="outline" aria-expanded={setupOpen}
       aria-controls="ws-new-session" onClick={() => showSetup(!setupOpen)}><Plus/>
@@ -593,10 +707,18 @@ export default function Crafting({ build, patch, active }: Props) {
     <div className="ws-tools">
       <span className="poe2-crafting-status" role="status">{(!drawer && status) ||
         'In memory · starting rolls are free.'}</span>
-      <div className="ws-actions">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
-        key={label} onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer(label); }}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
+      <div className="ws-actions ws-utility-tools">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
+        key={label} onClick={e => openDrawer(label, e.currentTarget)}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
     </div>
     </div>
+    <nav className="ws-experiment-nav" aria-label="Crafting experiments">
+      {experimentButtons.map(([label, Icon, detail]) => <Button key={label} variant="outline"
+        className="ws-tool-card" aria-label={label} onClick={e => openDrawer(label, e.currentTarget)}>
+        <span className="ws-tool-icon" aria-hidden="true"><Icon size={22}/></span>
+        <span className="ws-tool-copy"><strong>{label}</strong><small>{detail}</small></span>
+        <ArrowRight size={16} aria-hidden="true" className="ws-tool-arrow"/>
+      </Button>)}
+    </nav>
     {discoveryCurrency && <p role="status">Currency reference · {discoveryCurrency}</p>}
       {lab.ring&&<section className="experiment">
         <h3>Ring 1 / {lab.entries.find(e=>e.id===lab.ring?.baselineId)?.name??'Captured baseline'}</h3>
@@ -679,6 +801,23 @@ export default function Crafting({ build, patch, active }: Props) {
       }}>
         <DialogTitle>{drawer}</DialogTitle>
         <DialogDescription>{currentSession.label} · item level {item.itemLevel} · seed {currentSession.seed} · step {session.step}</DialogDescription>
+        {drawer === 'Simulation lab' && <CraftLab key={currentSession.id + selected.id + session.step + (acceptedScout?.targets.map(target => target.id).join('|') ?? '')} current={currentSession} selected={selected} library={library}
+          pendingScout={pendingScout} acceptedScout={acceptedScout} onAcceptScout={() => adoptScout(false)} onCreateScout={() => adoptScout(true)}
+          onDismissScout={() => { if (pendingScout) consumeScoutCraftPlan(pendingScout.plan); }}
+          onClearScout={() => setScoutExperiments(({ [currentSession.id]: removed, ...rest }) => rest)}
+          onScoutRecipe={() => setDrawer('Recipes')} onCopy={(reference, example) => {
+          try {
+            copyItem(reference, 'Hypothetical · ' + reference.base.name + ' · T' + example.trial);
+            if (acceptedScout && scoutMatches(acceptedScout, reference))
+              setScoutExperiments(rows => ({ ...rows, ['s' + sessionCounter]: acceptedScout }));
+            setDrawer(undefined);
+          } catch (err) { setStatus(messageOf(err)); }
+        }}/>}
+        {drawer === 'Branch bench' && <BranchBench current={currentSession} sessions={sessions} library={library}
+          checkpoints={checkpoints} checkpointId={checkpointId} onSelectCheckpoint={setCheckpointId}
+          onFreeze={freezeBench} onBranch={createBenchBranch} onResume={entry => {
+            activate(entry); setDrawer(undefined); setStatus('Resumed ' + entry.label + '.');
+          }}/>}
         {drawer === 'Modifier pool' && <WorkshopPool current={currentSession} selected={selected.id} target={pickTarget}/>}
         {drawer === 'History' && <WorkshopHistory current={currentSession} library={library} fork={forkSession} copy={copyItem}/>}
         {drawer === 'Compare' && <div className="ws-compare">
@@ -705,6 +844,7 @@ export default function Crafting({ build, patch, active }: Props) {
           {!equipped.length && <p>No equipped items on this weapon set.</p>}
         </div>}
         {drawer === 'Recipes' && <>
+        <RecipeDesigner catalog={catalog} current={currentSession} selectedId={selected.id} library={library} scout={acceptedScout} onResume={resumeDesign}/>
       <details className="experiment"><summary>Portable recipe · {savedRecipe?.name??savedRecipe?.baseId??'none loaded'}</summary>
           <label>Load JSON for review · session only<Input type="file" accept=".json" onChange={async e=>{
             const file=e.target.files?.[0];e.target.value='';if(!file)return
@@ -766,6 +906,7 @@ export default function Crafting({ build, patch, active }: Props) {
             'Recipes persist only after you choose Save recipe.')}</p>
           {batchResult && savedRecipe && <WorkshopResults
             result={batchResult} recipe={savedRecipe} library={library}/>}
+          {batchResult && savedRecipe && <CharacterFit result={batchResult} catalog={catalog} recipe={savedRecipe} build={build}/>}
           {targets.length > 0 && <ul>{targets.map((target) => {
             const values = item.modifiers.map((row, index) => ({ row, effective: effectiveModifierValues(engine, item, index) }));
             const eligibleValues = values.filter(({ row }) => anyTier || row.id === target.modId);

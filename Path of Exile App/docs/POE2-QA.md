@@ -4,6 +4,36 @@ Entries below are dated evidence from earlier PoE2 releases. Some checks ran whi
 contained PoE1 routes; those checks are historical and do not describe current product scope.
 Use the current code and scripts for fresh verification after the PoE2-only cleanup.
 
+## December 23, 2026 · Desktop workspace preview
+
+Scope is [PR #29](https://github.com/choochiiix/POE-Companion/pull/29) and the
+[desktop walkthrough](INNOVATION-LAB.md). This entry records a focused preview pass.
+The historical checks below retain their original dates and coverage.
+
+- The production renderer built with TypeScript and Vite using the existing dependencies.
+  Vite flagged large chunks, including the app entry and component scenarios.
+- All ten Node tests passed across five focused files. These covered Spark
+  support benefits and drawbacks, trial isolation, modifier queries on one item version,
+  import comparisons, currency-specific sale totals and exact note-link repair.
+- Isolated Headless Edge sessions used a temporary loopback preview on port 4499. At 1440 × 900
+  the final review created a Sorceress with Spark, ran the Life rings query, found six records
+  in the pinned catalog, navigated with arrow keys, toggled one shortlist entry with **S** and
+  verified the result using `is:shortlist`. It opened the Gear locker, Guide itinerary,
+  Reading desk and Loot rehearsal with no second filter present.
+- Earlier isolated branch checks covered build and target selection, split panes, Canvas
+  dealing, presentation and undo, linked notes through reload, tasks, manual run tools,
+  link comparison, package planning and note-to-Canvas transfer. A downloaded guide opened
+  offline with all 11 images present and zero network requests.
+- Full app and calculation regressions, wide device coverage, provider synchronization,
+  installer builds and release validation were outside this pass. The numerical reference
+  coverage and Phase 4 entry criteria remain unchanged.
+
+From the app folder, reproduce the focused model pass with the following command.
+
+```sh
+node --experimental-strip-types --test renderer/src/features/poe2/catalog/query.test.ts renderer/src/features/poe2/advisor/preview.test.ts renderer/src/features/poe2/item-vault/sale-model.test.ts renderer/src/features/poe2/interop/review-model.test.ts renderer/src/features/poe2/notes/note-links.test.ts
+```
+
 ## December 22, 2026 · Skills and Character component calculations
 
 The production renderer build and both typechecks passed. The application, calculation and recursive renderer suites passed 670, 526 and 581 tests respectively. These suites overlap. The [command record](../calculation-engine/poe2/validation/phase34-commands.json) distinguishes the focused checks from the full suites.

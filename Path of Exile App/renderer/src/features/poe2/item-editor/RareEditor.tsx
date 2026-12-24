@@ -4,13 +4,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { eligibleMods, maxSocketCount, type ModRecord } from '../../../../../crafting-engine/poe2/engine.ts';
+import { affixLimit, eligibleMods, maxSocketCount, type Affix, type ModRecord } from '../../../../../crafting-engine/poe2/engine.ts';
 import { canApplyQuality, qualityCap, qualityNames } from '../../../../../crafting-engine/poe2/quality.ts';
 import { getAugmentSpecialRule } from '../../../../../crafting-engine/poe2/augment-special.ts';
 import { minimumSockets, socketTargetClass, socketEffectProblem } from '../../../../../crafting-engine/poe2/augments.ts';
 import { augmentTarget, conflictsWithLimit } from '../augments';
 import { Artwork } from '../Artwork';
 import { ItemCard } from '../ItemCard';
+import { ForgeVariants } from './ForgeVariants';
+import { DraftComparison } from './DraftComparison';
+import { TierSwitch } from './TierSwitch';
+import { AffixGhost, RollRangeLab } from './RollRangeLab';
+import { forgeAffixes, rollPosition } from './forge-model';
+import { emptyHistory, recordDraft, stepDraft } from './draft-lab-model';
+import './draft-lab.css';
 import { createDraft, displayModText, minimumRoll, resolveDraft, structuredSnapshot, type ExactDraft,
   type ItemData, type StoredItemSnapshot } from './item-bridge';
 
@@ -30,6 +37,8 @@ export default function RareEditor(p: Props) {
   const [category, filter] = useState('');
   const [raw, setRaw] = useState(() => p.initial ?? (p.baseId && bases.some(b => b.id === p.baseId)
     ? createDraft(p.data, p.baseId, 100) : undefined));
+  const [baseline, setBaseline] = useState(raw);
+  const [history, setHistory] = useState(emptyHistory);
   const [label, rename] = useState(p.label ?? '');
   const [dirty, mark] = useState(false);
   const [pending, confirm] = useState<string>();
@@ -46,6 +55,7 @@ export default function RareEditor(p: Props) {
   const resolved = useMemo(() => raw && resolveDraft(p.data, raw), [p.data, raw]);
   const snapshot = useMemo(() => raw && structuredSnapshot(p.data, raw), [p.data, raw]);
   const item = resolved?.item, engine = resolved?.engine;
+  const sourceAffixes = useMemo(() => raw ? forgeAffixes(p.data, raw) : [], [p.data, raw]);
   const bad = !!Object.keys(invalid).length;
   const matches = bases.filter(b => (!category || b.itemClass === category) &&
     [b.name,b.itemClass,b.category,...b.implicit.map(i => i.text)].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
@@ -60,8 +70,9 @@ export default function RareEditor(p: Props) {
   function changed(value:boolean) { mark(value); p.onDirty(value); report(''); }
   function reset(id:string) {
     try {
-      setRaw(id === 'new' ? undefined : id ? createDraft(p.data,id,100) : p.initial ??
-        (p.baseId && bases.some(b=>b.id===p.baseId) ? createDraft(p.data,p.baseId,100) : undefined));
+      const next = id === 'new' ? undefined : id ? createDraft(p.data,id,100) : p.initial ??
+        (p.baseId && bases.some(b=>b.id===p.baseId) ? createDraft(p.data,p.baseId,100) : undefined);
+      setRaw(next); setBaseline(next); setHistory(emptyHistory);
       if(id==='new'){search('');filter('');pageBases(0);}
       rename(id ? '' : p.label ?? ''); setInvalid({}); fail(''); replace(''); selectSocket(0);
       changed(!!id && id!=='new'); confirm(undefined); paginate(0);
@@ -70,6 +81,7 @@ export default function RareEditor(p: Props) {
   function update(next:ExactDraft) {
     try {
       resolveDraft(p.data,next);
+      if (raw && JSON.stringify(raw) !== JSON.stringify(next)) setHistory(previous => recordDraft(previous, raw));
       setRaw(next); changed(true); fail(''); replace(''); paginate(0); return true;
     } catch(e) { fail(String(e)); return false; }
   }
@@ -90,22 +102,43 @@ export default function RareEditor(p: Props) {
         min={min} max={max} value={value} onChange={e=>change(e.target.value)}/>}
     </label>;
   }
+  function restoreStep(direction: 'undo' | 'redo') {
+    if (!raw) return;
+    const step = stepDraft(history, raw, direction);
+    if (!step) return;
+    try {
+      resolveDraft(p.data, step.next);
+      setHistory(step.history); setRaw(step.next); setInvalid({}); changed(true); fail(''); replace(''); paginate(0);
+    } catch (error) { fail(String(error)); }
+  }
+
   function rolls(line:Pick<ModRecord,'stats'|'id'>, roll:Roll, implicit=false) {
     if (!raw) return null;
-    return line.stats.map(stat=>{
-      const min=Math.min(stat.min!,stat.max!), max=Math.max(stat.min!,stat.max!);
-      const key=line.id+' · '+stat.id;
-      if(min===max)return <small key={key}>{stat.id} · {min} fixed</small>;
-      const field=implicit?'implicitRolls':'modifiers';
-      return numberField(key,roll.values[stat.id],min,max,value=>update({...raw,
-        [field]:raw[field]!.map(m=>m===roll?{...m,values:{...m.values,[stat.id]:value}}:m)}),
-        raw.fracturedId===line.id);
-    });
+    const field = implicit ? 'implicitRolls' : 'modifiers';
+    const index = raw[field]?.findIndex(candidate => candidate === roll) ?? -1;
+    const affix = sourceAffixes.find(candidate => candidate.field === field && candidate.index === index);
+    if (!affix) return null;
+    const locked = Boolean(affix.locked);
+    return <div className="draft-roll-inspector">
+      {affix.locked && <small className="draft-lab-muted">{affix.locked}</small>}
+      <AffixGhost key={affix.key} row={affix} raw={raw} data={p.data} disabled={bad} onApply={update}/>
+      {affix.stats.map(stat => {
+        const value = stat.current;
+        const position = rollPosition(stat, value);
+        const key = line.id+' · '+stat.id;
+        if (position === null) return <small key={key} className="draft-lab-muted">{stat.id} · {value} fixed</small>;
+        return <div className="draft-roll-field" key={key}>
+          <div className="draft-roll-meta"><small>{stat.min}–{stat.max} source range</small><strong>{Math.round(position)}%</strong></div>
+          <div className="draft-lab-track" aria-hidden="true"><span style={{width:position+'%'}}/></div>
+          {numberField(key,value,stat.min,stat.max,next=>update({...raw,[field]:raw[field]!.map(m=>m===roll?{...m,values:{...m.values,[stat.id]:next}}:m)}),locked)}
+        </div>;
+      })}
+    </div>;
   }
   function save(action:'new'|'update') {
     if(!snapshot||bad)return;
     const result=p.onSave(snapshot,label.trim()||String(snapshot.item.name),action);
-    if(result.ok){changed(false);report('Saved to Item Vault.');fail('');}else fail(result.error);
+    if(result.ok){setBaseline(raw);changed(false);report('Saved to Item Vault.');fail('');}else fail(result.error);
   }
   const index=Math.min(socket,(raw?.sockets.length??0)-1);
   const augments=item?p.data.augments.flatMap(row=>{
@@ -120,6 +153,8 @@ export default function RareEditor(p: Props) {
     <div className="item-actions"><h2>Rare Editor</h2>
       <Button variant="outline" onClick={()=>dirty?confirm('new'):reset('new')}>New draft</Button>
       <Button variant="outline" onClick={()=>dirty?confirm(''):reset('')}>Reset draft</Button>
+      <Button variant="outline" disabled={!history.undo.length} onClick={()=>restoreStep('undo')}>Undo draft edit</Button>
+      <Button variant="outline" disabled={!history.redo.length} onClick={()=>restoreStep('redo')}>Redo</Button>
       <Button variant="ghost" onClick={p.onCancel}>Close editor</Button>
     </div>
     <div className="item-columns"><div>
@@ -156,26 +191,33 @@ export default function RareEditor(p: Props) {
         {raw && raw.rarity!=='rare' && <Button onClick={()=>update({...raw,rarity:'rare'})}>Design as rare</Button>}
       </section>
       {raw&&item&&engine&&<>
+        <DraftComparison data={p.data} raw={raw} baseline={baseline} onBaseline={()=>setBaseline(raw)}
+          onRestore={()=>{if(baseline&&update(baseline))setInvalid({})}}/>
+        <RollRangeLab raw={raw} data={p.data} disabled={bad} onApply={update}/>
         {itemImplicits(item).length>0&&<section className="item-box"><h3>Implicits</h3>
           {itemImplicits(item).map((line,i)=><div key={line.id}>{line.text}{rolls(line,raw.implicitRolls![i],true)}</div>)}</section>}
         {['prefix','suffix'].map(type=>{
           const list=raw.modifiers.filter(m=>engine.byId.get(m.id)?.affixType===type);
-          const cap=raw.rarity==='rare'?(item.base.itemClass==='Jewel'?2:3):raw.rarity==='magic'?1:0;
+          const cap=affixLimit(item,type as Affix);
           return <section className="item-box" key={type}><h3>{type==='prefix'?'Prefixes':'Suffixes'} · {list.length}/{cap}</h3>
             {list.map(m=>{
               const line=engine.byId.get(m.id)!, locked=raw.fracturedId===m.id;
+              const lockReason=sourceAffixes.find(affix=>affix.field==='modifiers'&&affix.index===raw.modifiers.indexOf(m))?.locked;
+              const protectedRoll=!!lockReason;
               return <div className="item-roll" key={m.id}>
                 <strong>{locked?'Locked · ':''}{displayModText(line,m.values)}</strong>
                 <small>{m.id} · {engine.familyById.get(m.id)??line.groups.join(', ')} · Tier {line.tier??'unknown'}</small>
                 {rolls(line,m)}
+                <TierSwitch line={line} roll={m} engine={engine} item={item} disabled={bad||protectedRoll}
+                  onReplace={next=>update({...raw,modifiers:raw.modifiers.map(row=>row===m?next:row)})}/>
                 <div className="item-actions">
-                  <Button size="sm" variant="outline" disabled={bad||locked} onClick={()=>{replace(m.id);group(type);find('');paginate(0)}}>Replace</Button>
-                  <Button size="sm" variant="ghost" disabled={bad||locked} onClick={()=>update({...raw,modifiers:raw.modifiers.filter(r=>r!==m)})}>Remove</Button>
-                  {locked?<Button size="sm" onClick={()=>{const {fracturedId,...rest}=raw;update(rest)}}>Unlock fracture</Button>:
-                    <Button size="sm" variant="outline" disabled={bad||!!raw.fracturedId||raw.rarity!=='rare'} onClick={()=>update({...raw,fracturedId:m.id})}>Lock fracture</Button>}
+                  <Button size="sm" variant="outline" disabled={bad||protectedRoll} onClick={()=>{replace(m.id);group(type);find('');paginate(0)}}>Replace</Button>
+                  <Button size="sm" variant="ghost" disabled={bad||protectedRoll} onClick={()=>update({...raw,modifiers:raw.modifiers.filter(r=>r!==m)})}>Remove</Button>
+                  {locked?<Button size="sm" disabled={bad||lockReason!=='Fracture locked'} onClick={()=>{const {fracturedId,...rest}=raw;update(rest)}}>Unlock fracture</Button>:
+                    <Button size="sm" variant="outline" disabled={bad||protectedRoll||!!raw.fracturedId||raw.rarity!=='rare'} onClick={()=>update({...raw,fracturedId:m.id})}>Lock fracture</Button>}
                 </div></div>;
             })}
-            {Array.from({length:cap-list.length},(_,i)=><small key={i}>Empty {type}</small>)}
+            {Array.from({length:Math.max(0,cap-list.length)},(_,i)=><small key={i}>Empty {type}</small>)}
           </section>;
         })}
         <section className="item-box">
@@ -235,6 +277,7 @@ export default function RareEditor(p: Props) {
         <label>Vault label<Input maxLength={120} value={label} placeholder={String(snapshot.item.name)} onChange={e=>{rename(e.target.value);changed(true)}}/></label>
         <div className="item-actions">
           <Button disabled={bad} onClick={()=>save('new')}>Save as new</Button>
+          {raw&&<ForgeVariants raw={raw} data={p.data} baseline={snapshot} label={label} disabled={bad} onSave={p.onSave}/>}
           {p.canUpdate&&<Button variant="outline" disabled={bad||raw?.baseId!==p.initial?.baseId} onClick={()=>save('update')}>Update vault entry</Button>}
         </div>
         </div>

@@ -1,0 +1,37 @@
+.build-target, .target-welcome { display:grid; gap:14px; min-width:0; }
+.target-controls, .target-controls h2, .build-target > nav, .build-target > nav button, .target-candidates button { display:flex; align-items:center; gap:9px; }
+.target-controls { flex-wrap:wrap; }
+.target-controls h2 { font-size:1.26rem; margin:0 8px 0 0; letter-spacing:-.02em; }
+.target-controls h2 svg, .target-candidates svg:first-child { color:var(--accent); }
+.target-controls > .react-spring-select { min-width:min(270px,100%); flex:1; max-width:480px; }
+.target-journey { display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.target-hero, .target-intro { background:var(--panel); border:1px solid var(--line); border-radius:var(--panel-radius); padding:clamp(18px,2.3cqw,38px); min-width:0; }
+.target-hero { position:relative; overflow:hidden; isolation:isolate; display:flex; align-items:center; color:#faf7ef; background:#0f1418; min-height:190px; }
+.target-hero > .studio-portrait { left:auto; right:-12%; width:85%; aspect-ratio:1; top:50%; transform:translateY(-37%); z-index:-2; }
+.target-hero::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#0b1015 3%,#0b1015de 34%,#0b101515 91%),linear-gradient(transparent 52%,#0b10158c); z-index:-1; }
+.target-hero > div { width:78%; text-shadow:0 1px 5px #000; }
+.target-hero small { font-weight:600; text-transform:uppercase; letter-spacing:.12em; color:#dbdede; font-size:.82rem; }
+.target-hero:last-child small { color:#ffda87; }
+.target-hero h2 { font:400 clamp(1.85rem,2.7cqw,3.1rem)/1.12 var(--font-display); letter-spacing:-.025em; margin:9px 0 17px; overflow-wrap:anywhere; }
+.target-hero p { color:#f1efeb; line-height:1.5; margin:0; font-size:.96rem; }
+.target-journey > span { position:absolute; z-index:1; top:50%; left:50%; transform:translate(-50%,-50%); width:37px; height:37px; border:1px solid var(--control-border); color:var(--accent); background:var(--bg); border-radius:50%; display:grid; place-items:center; }
+.target-intro { display:grid; align-content:center; gap:9px; }
+.target-intro p, .target-intro h2 { margin:0; }
+.target-intro p { line-height:1.5; color:var(--text-secondary); }
+.build-target > nav { flex-wrap:wrap; border-bottom:1px solid var(--line); gap:2px; }
+.build-target > nav button { padding:10px 17px; color:var(--text-secondary); font-size:var(--text-sm); }
+.build-target > nav [aria-pressed=true] { box-shadow:inset 0 -2px var(--accent); color:var(--accent); background:var(--selected); }
+.target-candidates { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:10px; }
+.target-candidates button { background:var(--panel); border:1px solid var(--line); border-radius:var(--panel-radius); padding:14px; text-align:left; }
+.target-candidates button span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.target-candidates button small { display:block; color:var(--text-muted); margin-top:4px; }
+.target-candidates button:hover, .build-target > nav button:hover { background:var(--raised); }
+.target-view { min-width:0; }
+@container studio (max-width:780px) {
+  .target-journey { grid-template-columns:minmax(0,1fr); }
+  .target-journey > span { display:none; }
+  .target-hero { min-height:130px; }
+  .target-hero h2 { margin:5px 0 9px; }
+  .build-target > nav button { padding:8px; }
+  .target-controls > .react-spring-select { max-width:none; }
+}

@@ -1,0 +1,32 @@
+.bc-history,.bc-diff,.bc-spend {display:grid;gap:10px;min-width:0}
+.bc-history {border:1px solid var(--line,#33373b);background:var(--bg,#111314);padding:12px;border-radius:6px}
+.bc-history-head,.bc-diff>header,.bc-card>header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bc-history-head>div {display:grid;gap:4px}
+.bc-pair,.bc-header {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bc-header {background:var(--raised,#212529);padding:8px;text-align:center;font-size:12px;border-radius:4px}
+.bc-card {min-width:0;border:1px solid var(--line,#33373b);padding:8px;border-radius:4px}
+.bc-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.bc-counts span {display:flex;gap:7px;align-items:center;border:1px solid var(--line,#33373b);padding:7px;font-size:12px}
+.bc-counts b {font-size:20px}
+.bc-counts [data-tone=add] b,.bc-mod[data-change=Added] .bc-mod-title b {color:var(--success,#9ad2a4)}
+.bc-counts [data-tone=remove] b,.bc-mod[data-change=Removed] .bc-mod-title b {color:var(--danger,#eda7a1)}
+.bc-counts [data-tone=change] b,.bc-mod[data-change="Tier / identity changed"] .bc-mod-title b {color:var(--rare,#e9ca91)}
+.bc-mod,.bc-fact {border:1px solid var(--line,#33373b);border-radius:4px;padding:8px;min-width:0;display:grid;gap:6px}
+.bc-mod-title {display:flex;gap:8px;align-items:baseline;font-size:12px;flex-wrap:wrap}
+.bc-mod-title>span {font-size:11px}
+.bc-line,.bc-roll {display:grid;gap:4px;min-width:0;background:var(--raised,#212529);padding:8px;border-radius:4px}
+.bc-line strong {font-size:12px;overflow-wrap:anywhere}
+.bc-line small {font-size:10px}
+.bc-family {font-family:monospace;overflow-wrap:anywhere}
+.bc-roll {background:var(--bg,#111314);font-size:11px;padding:5px}
+.bc-roll b {font-size:12px}
+.bc-absent {display:grid;place-items:center;color:var(--muted,#9fa3a6);font-size:22px;border:1px dashed var(--line,#33373b);border-radius:4px}
+.bc-fact>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-wrap:anywhere;font-size:12px}
+.bc-note {font-size:11px;color:var(--text-secondary,#c3c8cb);line-height:1.45}
+.bc-spend {padding:9px;background:var(--raised,#212529);border-radius:4px}
+.bc-money {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,38px);align-items:center;gap:5px;font-size:11px}
+.bc-money span {display:flex;align-items:center;gap:4px;min-width:0}
+.bc-money b {text-align:right;font-variant-numeric:tabular-nums}
+.bc-money b:last-child {color:var(--accent,#8ad8c6)}
+.bc-money-head b:last-child {color:inherit}
+.bc-money b[data-positive=true] {color:var(--rare,#e9ca91)}

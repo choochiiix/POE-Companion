@@ -1,4 +1,5 @@
 import type { Item } from '@legacy/market/model.ts';
+import { Button } from '@/components/ui/button';
 import { Art, format, unitName } from './shared';
 import { Chart, Spark } from './Chart';
 import './chart.css';
@@ -7,10 +8,18 @@ export function Detail({
   item,
   league,
   onBack,
+  onTrack,
+  onCompare,
+  onShop,
+  onTrade,
 }: {
   item: Item;
   league: string;
   onBack: () => void;
+  onTrack: (item: Item) => void;
+  onCompare: (item: Item) => void;
+  onShop: (item: Item) => void;
+  onTrade: (item: Item) => void;
 }) {
   const exactName = [item.name, item.variant, item.corrupted ? 'Corrupted' : undefined]
     .filter(Boolean)
@@ -27,6 +36,16 @@ export function Detail({
             {item.type} · {league}
           </p>
           <h1>{exactName}</h1>
+          <div className="compare-detail-actions">
+          <Button type="button" size="sm" variant="outline" onClick={() => onTrack(item)}>
+            Track in portfolio
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => onCompare(item)}>
+            Pin to comparison
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => onShop(item)}>Add to shopping basket</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => onTrade(item)}>Record trade</Button>
+          </div>
           <p className="market-detail-price">
             {item.price == null
               ? 'No current estimate'
