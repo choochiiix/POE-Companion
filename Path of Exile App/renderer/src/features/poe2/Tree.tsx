@@ -776,7 +776,7 @@ export default function Tree({ build, patch, active }: Props) {
       pinCount={mapPins.collection.pins.length} pinsPanel={<MapPinsPanel collection={mapPins.collection} query={query} nodes={nodes} goals={routeGoals}
         canReveal={canRevealPin} canQueue={id => { const node = nodes.get(id); return !!node && allocationMode === 0 && !allocated.has(id) && allowedForBuild(node, cls.treeIndex, ascId); }}
         onReveal={revealRouteGoal} onQueue={id => { setRouteGoals(goals => goals.includes(id) ? goals.filter(goal => goal !== id) : [...goals, id]); setShowAlternate(false); }}
-        onSaveFolder={mapPins.saveFolder} onRemoveFolder={mapPins.removeFolder} temporary={mapPins.temporary}/>}/>}
+        onSaveFolder={mapPins.saveFolder} onRemoveFolder={mapPins.removeFolder} temporary={mapPins.temporary} warning={mapPins.warning}/>}/>}
         </div>
         <div className="poe2-tree-tool-panel" id="tree-route-tool" hidden={treeTool !== 'route'}>
           <RoutePlanner goals={routeGoals} nodes={nodes} plan={routePlan} onReveal={revealRouteGoal}

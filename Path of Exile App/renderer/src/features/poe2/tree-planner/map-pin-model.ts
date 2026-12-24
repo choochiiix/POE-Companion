@@ -18,32 +18,38 @@ const validText = (text: unknown, max: number, required: boolean): text is strin
   typeof text === 'string' && text.length <= max && (!required || !!text.trim()) && !/[\u0000-\u001f\u007f-\u009f]/u.test(text);
 
 export function parsePins(raw: string | null): PinCollection {
-  if (!raw || raw.length > 90_000) return emptyPins;
+  if (raw === null) return emptyPins;
+  if (!raw || raw.length > 90_000) throw new Error('Unreadable map pins.');
   try {
     const parsed = JSON.parse(raw) as { folders?: unknown; pins?: unknown };
+    if (!parsed || !Array.isArray(parsed.folders) || !Array.isArray(parsed.pins) ||
+        parsed.folders.length > maxPinFolders || parsed.pins.length > maxTreePins)
+      throw new Error('Invalid map pin collection.');
     const folders = [defaultPinFolder];
     const folderIds = new Set(['general']);
     const folderNames = new Set(['general']);
     for (const row of Array.isArray(parsed?.folders) ? parsed.folders : []) {
-      if (folders.length >= maxPinFolders) break;
+      if (row?.id === 'general' && row.name === 'General' && row.color === 'mint') continue;
+      if (folders.length >= maxPinFolders) throw new Error('Too many folders.');
       if (!row || typeof row.id !== 'string' || !idPattern.test(row.id) || folderIds.has(row.id) ||
-          !validText(row.name, 45, true) || folderNames.has(row.name.trim().toLocaleLowerCase()) || !validColor(row.color)) continue;
+          !validText(row.name, 45, true) || folderNames.has(row.name.trim().toLocaleLowerCase()) || !validColor(row.color)) throw new Error('Invalid folder.');
       folders.push({ id: row.id, name: row.name.trim(), color: row.color });
       folderIds.add(row.id); folderNames.add(row.name.trim().toLocaleLowerCase());
     }
     const pins: TreePin[] = [];
     const seen = new Set<string>();
     for (const row of Array.isArray(parsed?.pins) ? parsed.pins : []) {
-      if (pins.length >= maxTreePins) break;
+      if (pins.length >= maxTreePins) throw new Error('Too many pins.');
       if (!row || typeof row.nodeId !== 'string' || !idPattern.test(row.nodeId) || seen.has(row.nodeId) ||
-          !validText(row.title, pinTitleLimit, true) || !validText(row.note, pinNoteLimit, false)) continue;
+          !validText(row.title, pinTitleLimit, true) || !validText(row.note, pinNoteLimit, false) ||
+          !folderIds.has(row.folderId) || (row.color !== undefined && !validColor(row.color))) throw new Error('Invalid pin.');
       pins.push({ nodeId: row.nodeId, title: row.title.trim(), note: row.note,
         folderId: folderIds.has(row.folderId) ? row.folderId : 'general',
         ...(validColor(row.color) ? { color: row.color } : {}) });
       seen.add(row.nodeId);
     }
     return { folders, pins };
-  } catch { return emptyPins; }
+  } catch { throw new Error('Saved map pins could not be read.'); }
 }
 
 export function pinColor(pin: TreePin, folders: PinFolder[]) {

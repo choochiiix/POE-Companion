@@ -2,7 +2,8 @@ import { useContext, useEffect, useState } from 'react';
 import type { Item, Results } from '@legacy/market/model.ts';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { readSave, writeSave } from '@/adapters/storage';
+import { readSave } from '@/adapters/storage';
+import { GuardedMarketStore, marketStorage } from './guarded-store';
 import {
   MAX_POSITIONS, parseAmount, parsePortfolio, positionFromItem, positionKey, summarizePortfolio,
 } from './portfolio-model';
@@ -57,13 +58,24 @@ export function usePortfolioQuotes(league: string, quote: string, positions: Pic
 const signed = (value: number | null) => value == null ? '—' : (value > 0 ? '+' : '') + format(value);
 const tone = (value: number | null) => value == null || value === 0 ? '' : value > 0 ? 'gain' : 'loss';
 
-export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, onShop, onJournal }: Props) {
+export function Portfolio(props: Props) {
+  return <PortfolioSession key={props.league} {...props}/>;
+}
+
+function PortfolioSession({ league, quote, fromDetail, onConsumeDetail, open, onShop, onJournal }: Props) {
   const storageKey = 'poe-companion:market-portfolio:v1:' + encodeURIComponent(league);
-  const [save, setSave] = useState(() => readSave<PortfolioSave | null>(storageKey, (value) => parsePortfolio(value, league)));
+  const [store] = useState(() => new GuardedMarketStore(marketStorage, storageKey,
+    (value) => {
+      const parsed = parsePortfolio(value, league);
+      if (value !== null && !parsed) throw new Error('Unreadable portfolio');
+      return parsed;
+    }, () => readSave<PortfolioSave | null>(storageKey, (value) => parsePortfolio(value, league))));
+  const [save, setSave] = useState(() => store.value);
+  const [conflict, setConflict] = useState(() => store.sessionOnly);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<Position>();
   const [message, setMessage] = useState('');
-  const [storageMessage, setStorageMessage] = useState('');
+  const [storageMessage, setStorageMessage] = useState(() => store.sessionOnly ? 'Storage unavailable or unreadable. Changes last for this session.' : '');
   const [importText, setImportText] = useState('');
   const [mode, setMode] = useState('all');
   const denomination = save?.quote || quote;
@@ -84,8 +96,16 @@ export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, on
   }, [fromDetail]);
 
   function persist(next: PortfolioSave) {
+    const result = store.write(next);
+    if (result === 'conflict') {
+      setConflict(true);
+      setStorageMessage('Portfolio changed elsewhere. Reload it before saving; your current view remains available for export.');
+      return false;
+    }
     setSave(next);
-    setStorageMessage(writeSave(storageKey, next));
+    if (result === 'session') setConflict(true);
+    setStorageMessage(result === 'session' ? 'Storage unavailable or unreadable. Changes last for this session.' : '');
+    return true;
   }
 
   function update(position: Position) {
@@ -98,7 +118,7 @@ export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, on
       setMessage('Position could not be saved. Check the denomination, amounts and 100-position limit.');
       return;
     }
-    persist(validated);
+    if (!persist(validated)) return;
     setEditing(undefined);
     setQuery('');
     setMessage('Position saved.');
@@ -106,7 +126,7 @@ export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, on
 
   function remove(position: Position) {
     if (!save) return;
-    persist({ ...save, positions: positions.filter((entry) => positionKey(entry) !== positionKey(position)) });
+    if (!persist({ ...save, positions: positions.filter((entry) => positionKey(entry) !== positionKey(position)) })) return;
     if (editing && positionKey(editing) === positionKey(position)) setEditing(undefined);
     setMessage('Position removed.');
   }
@@ -135,7 +155,7 @@ export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, on
       const combined = [...positions, ...incoming.positions];
       const validated = parsePortfolio({ ...incoming, positions: combined }, league);
       if (!validated) throw new Error('Import contains duplicate items or exceeds the 100-position limit.');
-      persist(validated);
+      if (!persist(validated)) return;
       setImportText('');
       setMessage('Portfolio imported.');
     } catch (error) {
@@ -224,6 +244,10 @@ export function Portfolio({ league, quote, fromDetail, onConsumeDetail, open, on
           </details>
           {message && <p role="status">{message}</p>}
           {storageMessage && <p role="status">{storageMessage}</p>}
+          {conflict && <Button variant="outline" size="sm" onClick={() => {
+            if (!store.reload()) { setStorageMessage('Could not reload the saved portfolio. Your current view is still available for export.'); return; }
+            setSave(store.value); setEditing(undefined); setConflict(false); setStorageMessage('Loaded the latest portfolio.');
+          }}>Reload saved portfolio</Button>}
         </section>
         <section className="portfolio-panel">
           <header className="portfolio-section-head">

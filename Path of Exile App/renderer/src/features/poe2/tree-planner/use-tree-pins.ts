@@ -1,31 +1,33 @@
 import { useSyncExternalStore } from 'react';
-import { emptyPins, parsePins, saveTreePin, savePinFolder, removePinFolder } from './map-pin-model';
+import { saveTreePin, savePinFolder, removePinFolder } from './map-pin-model';
 import type { PinCollection, PinFolder, TreePin } from './map-pin-model';
+import { readPins, updatePins, type StoredPins } from './pin-storage';
 
 const prefix = 'poe-companion.poe2.tree-pins.v1.';
-type Stored = { collection: PinCollection; temporary: boolean };
-const cache = new Map<string, Stored>();
+const storage = {
+  getItem: (key: string) => localStorage.getItem(key),
+  setItem: (key: string, value: string) => localStorage.setItem(key, value),
+};
+const cache = new Map<string, StoredPins>();
 const listeners = new Set<() => void>();
 const publish = () => listeners.forEach(listener => listener());
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
-function read(id: string): Stored {
+function read(id: string): StoredPins {
   const stored = cache.get(id);
   if (stored) return stored;
-  let value: Stored;
-  try { value = { collection: parsePins(localStorage.getItem(prefix + id)), temporary: false }; }
-  catch { value = { collection: emptyPins, temporary: true }; }
+  const value = readPins(storage, prefix + id);
   cache.set(id, value);
   return value;
 }
 
 function update(id: string, change: (collection: PinCollection) => PinCollection) {
   if (!/^[\w-]{1,80}$/.test(id)) throw new Error('Build pin identity is unavailable.');
-  const collection = change(read(id).collection);
-  let temporary = false;
-  try { localStorage.setItem(prefix + id, JSON.stringify(collection)); }
-  catch { temporary = true; }
-  cache.set(id, { collection, temporary });
+  try { cache.set(id, updatePins(storage, prefix + id, read(id), change)); }
+  catch (error) {
+    if (error instanceof Error && error.message.startsWith('Map pins changed')) { cache.delete(id); publish(); }
+    throw error;
+  }
   publish();
 }
 
@@ -35,7 +37,7 @@ if (typeof window !== 'undefined') window.addEventListener('storage', event => {
   } else if (event.key.startsWith(prefix)) {
     const id = event.key.slice(prefix.length);
     if (cache.get(id)?.temporary) return;
-    cache.set(id, { collection: parsePins(event.newValue), temporary: false });
+    cache.delete(id);
   } else return;
   publish();
 });

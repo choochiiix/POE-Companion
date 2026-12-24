@@ -85,10 +85,14 @@ export function moveSection(order: Section[], section: Section, direction: -1 | 
 
 type Shelf = { entries: Map<string, OutlineState>; warning?: string };
 let temporary = false;
+let temporaryWarning = 'Guide outline edits are available for this session only.';
 function read(): Shelf {
   try {
     const entries = parseOutlineStore(localStorage.getItem(outlineStorageKey));
-    return entries ? { entries } : { entries: new Map(), warning: 'Saved guide outlines could not be read. Defaults are available.' };
+    if (entries) return { entries };
+    temporary = true;
+    temporaryWarning = 'Saved guide outlines could not be read. Original data is preserved; edits last for this session.';
+    return { entries: new Map(), warning: temporaryWarning };
   } catch {
     temporary = true;
     return { entries: new Map(), warning: 'Guide outline edits are available for this session only.' };
@@ -118,7 +122,7 @@ function validPatch(patch: Partial<OutlineState>): boolean {
   return true;
 }
 
-function changeOutline(buildId: string, patch: Partial<OutlineState>) {
+export function changeOutline(buildId: string, patch: Partial<OutlineState>) {
   if (!validId(buildId) || !validPatch(patch)) {
     publish({ ...shelf, warning: 'The guide edit has invalid text or section order. Check the field limits.' });
     return;
@@ -129,12 +133,20 @@ function changeOutline(buildId: string, patch: Partial<OutlineState>) {
       // Merge the latest other-build preferences before saving this patch.
       const stored = parseOutlineStore(localStorage.getItem(outlineStorageKey));
       if (stored) current = stored;
-    } catch { /* The in-memory preference remains usable. */ }
+      else {
+        temporary = true;
+        temporaryWarning = 'Saved guide outlines could not be read. Original data is preserved; edits last for this session.';
+      }
+    } catch { temporary = true; }
   }
   const next = new Map(current);
   next.delete(buildId);
   next.set(buildId, normalizeOutline({ ...(current.get(buildId) ?? defaultOutline()), ...patch }));
   while (next.size > maxEntries) next.delete(next.keys().next().value!);
+  if (temporary) {
+    publish({ entries: next, warning: temporaryWarning });
+    return;
+  }
   try {
     localStorage.setItem(outlineStorageKey, JSON.stringify({ version: 1, entries: [...next] }));
     temporary = false;
@@ -149,7 +161,11 @@ if (typeof window !== 'undefined') window.addEventListener('storage', event => {
   if (temporary || event.key !== null && event.key !== outlineStorageKey) return;
   const next = parseOutlineStore(event.key === null ? null : event.newValue);
   if (next) publish({ entries: next });
-  else publish({ ...shelf, warning: 'An updated guide outline could not be read; the current editor remains available.' });
+  else {
+    temporary = true;
+    temporaryWarning = 'An updated guide outline could not be read. Original data is preserved; edits last for this session.';
+    publish({ ...shelf, warning: temporaryWarning });
+  }
 });
 
 const fallback = defaultOutline();

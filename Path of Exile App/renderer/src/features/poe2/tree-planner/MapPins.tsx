@@ -50,7 +50,10 @@ export function MapPinEditor({ node, collection, onSave, onRemove, onBrowse }: {
       </div>
       <div className="poe2-map-pin-actions">
         <Button size="sm" disabled={!title.trim() || !saved && collection.pins.length >= maxTreePins} onClick={save}>{saved ? 'Save pin' : 'Create pin'}</Button>
-        {saved && <Button size="sm" variant="ghost" onClick={() => { onRemove(node.id); setStatus('Map pin removed.'); }}>Remove pin</Button>}
+        {saved && <Button size="sm" variant="ghost" onClick={() => {
+          try { onRemove(node.id); setStatus('Map pin removed.'); }
+          catch (error) { setStatus(error instanceof Error ? error.message : 'Unable to remove map pin.'); }
+        }}>Remove pin</Button>}
         <Button size="sm" variant="ghost" onClick={onBrowse}>Browse pins</Button>
       </div>
       {status && <p role="status">{status}</p>}
@@ -59,11 +62,11 @@ export function MapPinEditor({ node, collection, onSave, onRemove, onBrowse }: {
 }
 
 export function MapPinsPanel({ collection, query, nodes, goals, canReveal, canQueue, onReveal, onQueue,
-  onSaveFolder, onRemoveFolder, temporary }: {
+  onSaveFolder, onRemoveFolder, temporary, warning }: {
   collection: PinCollection; query: string; nodes: Map<string, IndexedTreeNode>; goals: string[];
   canReveal: (id: string) => boolean; canQueue: (id: string) => boolean;
   onReveal: (id: string) => void; onQueue: (id: string) => void;
-  onSaveFolder: (folder: PinFolder) => void; onRemoveFolder: (id: string) => void; temporary: boolean;
+  onSaveFolder: (folder: PinFolder) => void; onRemoveFolder: (id: string) => void; temporary: boolean; warning: string;
 }) {
   const [editing, setEditing] = useState<PinFolder>();
   const [status, setStatus] = useState('');
@@ -91,7 +94,10 @@ export function MapPinsPanel({ collection, query, nodes, goals, canReveal, canQu
         <Button size="sm" disabled={!editing.name.trim()} onClick={saveFolder}>Save folder</Button>
         <Button size="sm" variant="ghost" onClick={() => setEditing(undefined)}>Cancel</Button>
         {collection.folders.some(folder => folder.id === editing.id) && <Button size="sm" variant="ghost"
-          onClick={() => { onRemoveFolder(editing.id); setEditing(undefined); setStatus('Folder removed. Pins moved to General.'); }}>Remove folder</Button>}
+          onClick={() => {
+            try { onRemoveFolder(editing.id); setEditing(undefined); setStatus('Folder removed. Pins moved to General.'); }
+            catch (error) { setStatus(error instanceof Error ? error.message : 'Unable to remove folder.'); }
+          }}>Remove folder</Button>}
       </div>
     </div>}
     {!matches.length && <p>{needle ? 'No matching pins.' : 'Select a tree node and open Add map pin in the inspector.'}</p>}
@@ -117,6 +123,6 @@ export function MapPinsPanel({ collection, query, nodes, goals, canReveal, canQu
       </details>;
     })}
     {status && <p role="status">{status}</p>}
-    {temporary && <p role="note">Map pins are available for this session. Browser storage is unavailable.</p>}
+    {temporary && <p role="note">{warning}</p>}
   </section>;
 }

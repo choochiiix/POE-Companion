@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appendLayout, normalizeArrangement, parseLayouts, readLayoutSnapshot, removeLayout, sameArrangement, saveLayout, workflowLayouts, type LayoutRoute } from './layouts.ts';
 
-const allowed: LayoutRoute[] = ['studio','character','crafting','tree','skills','theorycrafting','canvas','items','filters','compendium','market'];
+const allowed: LayoutRoute[] = ['studio','play','character','crafting','tree','skills','theorycrafting','canvas','notes','items','filters','compendium','market'];
 const arrangement = { left: 'character' as const, right: 'tree' as const, ratio: 40 };
 
 test('layouts validate real routes, unique names, pane arrangement and integer ratios', () => {

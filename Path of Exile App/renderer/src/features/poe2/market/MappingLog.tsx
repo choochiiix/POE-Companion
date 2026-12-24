@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Item, Results } from '@legacy/market/model.ts';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { readSave, writeSave } from '@/adapters/storage';
+import { readSave } from '@/adapters/storage';
+import { GuardedMarketStore, marketStorage } from './guarded-store';
 import { parseAmount, positionFromItem, positionKey } from './portfolio-model';
 import { frozenEstimate, mappingGroups, mappingStrategies, MAX_LINES, MAX_RUNS, measureRun, parseDelta, parseMappingSave } from './mapping-model';
 import type { MappingLine, MappingRun, MappingSave } from './mapping-model';
@@ -12,6 +13,9 @@ import './mapping.css';
 
 type Props = { league: string; quote: string };
 const KEY = 'poe-companion:mapping-log:v1';
+const canonical = (value: unknown) => JSON.stringify(value, (_key, row: unknown) =>
+  row && typeof row === 'object' && !Array.isArray(row)
+    ? Object.fromEntries(Object.entries(row).sort(([a], [b]) => a.localeCompare(b))) : row);
 const signed = (value: number | null) => value === null ? '—' : (value > 0 ? '+' : '') + format(value);
 const tone = (value: number | null) => value === null || value === 0 ? '' : value > 0 ? 'gain' : 'loss';
 const duration = (elapsed: number) => {
@@ -21,9 +25,15 @@ const duration = (elapsed: number) => {
 };
 
 export function MappingLog({ league, quote }: Props) {
-  const [save, setSave] = useState(() => readSave(KEY, parseMappingSave));
+  const [store] = useState(() => new GuardedMarketStore(marketStorage, KEY, value => {
+    const parsed = parseMappingSave(value);
+    if (value !== null && canonical(parsed) !== canonical(value)) throw new Error('Unreadable mapping log');
+    return parsed;
+  }, () => readSave(KEY, parseMappingSave)));
+  const [save, setSave] = useState(() => store.value);
+  const [conflict, setConflict] = useState(() => store.sessionOnly);
   const [notice, setNotice] = useState('');
-  const [storageNotice, setStorageNotice] = useState('');
+  const [storageNotice, setStorageNotice] = useState(() => store.sessionOnly ? 'Storage unavailable or unreadable. Changes last for this session.' : '');
   const [now, setNow] = useState(Date.now());
   const [expanded, setExpanded] = useState('');
   const active = save.active;
@@ -40,19 +50,27 @@ export function MappingLog({ league, quote }: Props) {
     const validated = parseMappingSave(next);
     if (validated.runs.length !== next.runs.length || validated.active?.id !== next.active?.id) {
       setNotice('The run could not be saved. Check the entered amounts.');
-      return;
+      return false;
+    }
+    const result = store.write(validated);
+    if (result === 'conflict') {
+      setConflict(true);
+      setStorageNotice('Mapping log changed elsewhere. Reload it before saving; your current view remains available for export.');
+      return false;
     }
     setSave(validated);
-    setStorageNotice(writeSave(KEY, validated));
+    if (result === 'session') setConflict(true);
+    setStorageNotice(result === 'session' ? 'Storage unavailable or unreadable. Changes last for this session.' : '');
+    return true;
   }
 
   function start(name: string, runLeague: string, denomination: string, cost: number | null) {
     const started = Date.now();
     setNow(started);
-    persist({ ...save, active: {
+    if (!persist({ ...save, active: {
       id: crypto.randomUUID(), name, league: runLeague, quote: denomination,
       started, ended: null, entryCost: cost, lines: [],
-    } });
+    } })) return;
     setRepeat(undefined);
     setNotice('Run started.');
   }
@@ -67,7 +85,7 @@ export function MappingLog({ league, quote }: Props) {
   function finish() {
     if (!active || save.runs.length >= MAX_RUNS) return;
     const ended = Math.max(active.started, Date.now());
-    persist({ version: 1, active: null, runs: [{ ...active, ended }, ...save.runs] });
+    if (!persist({ version: 1, active: null, runs: [{ ...active, ended }, ...save.runs] })) return;
     setExpanded(active.id);
     setNotice('Run recorded with frozen item values.');
   }
@@ -100,6 +118,10 @@ export function MappingLog({ league, quote }: Props) {
       )}
       {notice && <p className="portfolio-observations" role="status">{notice}</p>}
       {storageNotice && <p className="portfolio-observations" role="status">{storageNotice}</p>}
+      {conflict && <Button variant="outline" size="sm" onClick={() => {
+        if (!store.reload()) { setStorageNotice('Could not reload the saved mapping log. Your current view is still available for export.'); return; }
+        setSave(store.value); setConflict(false); setStorageNotice('Loaded the latest mapping log.');
+      }}>Reload saved mapping log</Button>}
       <section className="portfolio-panel">
         <header className="portfolio-section-head">
           <h3>Recorded performance</h3><small>{save.runs.length}/{MAX_RUNS} runs</small>
@@ -178,7 +200,7 @@ function StartForm({ league, quote, template, disabled, onStart }: Props & {
 }
 
 function ActiveRun({ run, now, marketLeague, onUpdate, onFinish }: {
-  run: MappingRun; now: number; marketLeague: string; onUpdate: (run: MappingRun) => void; onFinish: () => void;
+  run: MappingRun; now: number; marketLeague: string; onUpdate: (run: MappingRun) => boolean; onFinish: () => void;
 }) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Item>();
@@ -192,10 +214,11 @@ function ActiveRun({ run, now, marketLeague, onUpdate, onFinish }: {
     league: marketLeague, quote: run.quote, q: query.trim(), sort: 'volume', dir: 'desc', limit: '12',
   });
   function add(line: MappingLine) {
-    if (run.lines.length >= MAX_LINES) return;
-    onUpdate({ ...run, lines: [...run.lines, line] });
+    if (run.lines.length >= MAX_LINES) return false;
+    if (!onUpdate({ ...run, lines: [...run.lines, line] })) return false;
     setPicked(undefined);
     setQuery('');
+    return true;
   }
   return (
     <>
@@ -264,7 +287,7 @@ function ActiveRun({ run, now, marketLeague, onUpdate, onFinish }: {
 }
 
 function LineForm({ item, quote, disabled, onAdd }: {
-  item?: Item; quote: string; disabled: boolean; onAdd: (line: MappingLine) => void;
+  item?: Item; quote: string; disabled: boolean; onAdd: (line: MappingLine) => boolean;
 }) {
   const cached = item ? frozenEstimate(item, quote) : { source: 'unknown' as const, price: null, observed: null };
   const [name, setName] = useState(item ? positionFromItem(item).name : '');
@@ -282,8 +305,8 @@ function LineForm({ item, quote, disabled, onAdd }: {
       const estimate = mode === 'cache' ? cached : mode === 'manual'
         ? { price: manual, source: 'manual' as const, observed: null }
         : { price: null, source: 'unknown' as const, observed: null };
-      onAdd({ key: crypto.randomUUID(), name: name.trim(), quantity: delta, ...estimate,
-        itemId: item?.id, itemType: item?.type });
+      if (!onAdd({ key: crypto.randomUUID(), name: name.trim(), quantity: delta, ...estimate,
+        itemId: item?.id, itemType: item?.type })) return;
       if (!item) { setName(''); setQuantity('1'); setPrice(''); }
     }}>
       <div className="portfolio-editor-grid">
