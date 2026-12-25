@@ -4,8 +4,24 @@ import { once } from 'node:events';
 import { createTransport, marketUserAgent } from './transport.mjs';
 import { createRelayServer } from './relay.mjs';
 
-test('transport blocks unconfigured and packaged direct requests', async () => {
-  for (const env of [{}, { POE_MARKET_PACKAGED: '1', POE_MARKET_CONTACT: 'dev@example.test' }]) {
+test('local direct requests use the GitHub project contact by default', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push(options.headers['User-Agent']);
+    return Response.json({});
+  });
+  for (const env of [{}, { POE_MARKET_CONTACT: '  ' }]) {
+    const transport = createTransport(env);
+    assert.equal(transport.configMessage, '');
+    await transport.request({ feed: 'exchange', league: 'Standard', type: 'Currency' });
+    await transport.request({ feed: 'ggg' });
+  }
+  const identity = 'POE-Companion/1.0 (contact: https://github.com/choochiiix/POE-Companion)';
+  assert.deepEqual(calls, [identity, 'OAuth ' + identity, identity, 'OAuth ' + identity]);
+});
+
+test('packaged clients still require a relay', async () => {
+  for (const env of [{ POE_MARKET_PACKAGED: '1' }, { POE_MARKET_PACKAGED: '1', POE_MARKET_CONTACT: 'dev@example.test' }]) {
     const transport = createTransport(env);
     assert.ok(transport.configMessage);
     await assert.rejects(

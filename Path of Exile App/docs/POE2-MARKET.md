@@ -43,12 +43,7 @@ live results, failed copies and shortcut changes. Both use isolated profiles and
 
 ## First use and network access for cached estimates
 
-Every server starts offline. Opening Market loads its local database. A new database contains no prices. For personal development in PowerShell, run the following in a fresh server session.
-
-```powershell
-$env:POE_MARKET_CONTACT = Read-Host 'Public developer contact for provider User-Agent'
-node crafting-ui/server.mjs
-```
+Every server starts offline. Opening Market loads its local database. A new database contains no prices. Local development uses the [project repository](https://github.com/choochiiix/POE-Companion) as the provider contact by default. Set `POE_MARKET_CONTACT` before launch only to override it.
 
 Choose **Go online** to discover leagues and start collecting. The first listed league is the default. An explicit league choice persists, including when the league becomes archived. Select an active league to resume collecting estimates. **Sources** shows coverage, individual errors, trade history bounds and a pause control. **Go offline** cancels the server's pending external work for all local windows. Closing a tab does not terminate a running server. Manual refresh only requests due feeds.
 
@@ -110,7 +105,7 @@ node scripts/test-poe2-independence.mjs
 node scripts/test-poe2-workshop.mjs --check
 ```
 
-The first three have pnpm aliases `market:test`, `market:runtimes` and `market:qa`. Browser checks use installed Edge and Playwright, optionally resolved via PLAYWRIGHT_MODULE. Fixtures are synthetic. Screenshots and databases go to temporary directories. For an explicit network check, configure the contact or relay and run `node scripts/market-live.mjs` (`pnpm market:live`). This uses isolated storage and the paced scheduler for a single pass, reporting each category, response keys, dates and unverified feeds. Do not repeat it to bypass provider cache periods.
+The first three have pnpm aliases `market:test`, `market:runtimes` and `market:qa`. Browser checks use installed Edge and Playwright, optionally resolved via PLAYWRIGHT_MODULE. Fixtures are synthetic. Screenshots and databases go to temporary directories. For an explicit network check, run `node scripts/market-live.mjs` (`pnpm market:live`). This uses isolated storage and the paced scheduler for a single pass, reporting each category, response keys, dates and unverified feeds. Do not repeat it to bypass provider cache periods.
 
 
 ## Verification record · December 22, 2026

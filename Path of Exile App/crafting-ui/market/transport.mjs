@@ -6,10 +6,12 @@ const types = (feed) => new Set(categories.filter((c) => c.feed === feed).map((c
 const exchangeTypes = types('exchange');
 const stashTypes = types('stash');
 const MAX_BODY = 2 * 1024 * 1024;
+const projectContact = 'https://github.com/choochiiix/POE-Companion';
+const contactFor = (contact) => String(contact ?? '').trim() || projectContact;
 export const marketUserAgent = (contact) =>
-  `POE-Companion/1.0 (contact: ${String(contact).trim()})`;
+  `POE-Companion/1.0 (contact: ${contactFor(contact)})`;
 export const gggUserAgent = (contact) =>
-  `OAuth POE-Companion/1.0 (contact: ${String(contact).trim()})`;
+  `OAuth POE-Companion/1.0 (contact: ${contactFor(contact)})`;
 
 function retryAt(value, now) {
   if (!value) return undefined;
@@ -41,10 +43,8 @@ export function createTransport(env = process.env) {
         'POE_MARKET_RELAY must be an HTTPS URL or a loopback HTTP URL without credentials, query, or fragment.';
     }
   }
-  if (!relay && (packaged || !contact)) {
-    configMessage = packaged
-      ? 'Configure POE_MARKET_RELAY to enable market data in the packaged app.'
-      : 'Set POE_MARKET_CONTACT to a real contact address before using direct market requests.';
+  if (!relay && packaged) {
+    configMessage = 'Configure POE_MARKET_RELAY to enable market data in the packaged app.';
   }
   const request = async ({ feed, league, type, cursor, etag, signal } = {}) => {
     if (!feeds.has(feed)) throw new TypeError('Unsupported market feed');

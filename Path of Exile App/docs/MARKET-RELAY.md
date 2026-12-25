@@ -4,7 +4,7 @@ The Market backend uses `crafting-ui/market/transport.mjs` for four HTTPS feeds:
 
 ## Local development
 
-Direct requests are disabled until a real contact address is configured. In PowerShell, launch the app in the same session after setting it:
+Direct requests from local development builds use the [GitHub repository](https://github.com/choochiiix/POE-Companion) as the public contact. Choose **Go online** in Market to begin syncing. To override the contact, launch the app in the same PowerShell session after setting it:
 
 ```powershell
 $env:POE_MARKET_CONTACT = Read-Host 'Public developer contact'

@@ -57,7 +57,6 @@ export function createArtwork(db, env) {
         !data &&
         online &&
         urls.has(key) &&
-        env.POE_MARKET_CONTACT &&
         !env.POE_MARKET_RELAY &&
         env.POE_MARKET_PACKAGED !== '1'
       ) {

@@ -10,9 +10,9 @@ item or note. In **Notes**, type `@` for a game reference, `[[` for another note
 a tag. The [desktop walkthrough](docs/INNOVATION-LAB.md) covers support trials, target plans,
 saved layouts, Play Mode and exporting a guide.
 
-Open **PoE2 → Market** for cached rates. The first visit has no prices until you
-[configure a provider contact or relay](docs/POE2-MARKET.md) and choose **Go online**. Market
-league selection is independent of the active build.
+Open **PoE2 → Market** and choose **Go online** to populate cached rates. Local development
+uses the project's GitHub URL as the provider contact. Packaged builds need a
+[shared relay](docs/MARKET-RELAY.md). Market league selection is independent of the active build.
 
 In PoE2 Skills, select a gem and open **Explore component formulas**. In Character → Calculations,
 inspect component formulas for the selected level, skill part and quality. Leave a condition
