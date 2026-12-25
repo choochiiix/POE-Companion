@@ -17,6 +17,7 @@ import { Compare } from './Compare';
 import { Shopping } from './Shopping';
 import { dismissNoteBasketHandoff, useNoteBasketHandoff } from './notes-basket';
 import { Cockpit } from './Cockpit';
+import { LiveTrade } from './LiveTrade';
 import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-model';
 import type { ComparePin } from './compare-model';
 import { readSave, writeSave } from '@/adapters/storage';
@@ -261,7 +262,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
       </header>
       <div className="market-tabs">
         {[
-          { label: 'Browse', tabs: ['Overview', 'Explorer', 'Compare', 'Converter'] },
+          { label: 'Browse', tabs: ['Overview', 'Explorer', 'Compare', 'Converter', 'Live trade'] },
           { label: 'Plan & track', tabs: ['Portfolio', 'Shopping', 'Mapping log'] },
         ].map((group) => (
           <nav className="market-nav-group" key={group.label} aria-label={group.label}>
@@ -330,7 +331,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           ))}
         </div>
       </details>
-      {(error || (s.message && s.message !== 'Offline' && (setup || s.online || !league))) && (
+      {tab !== 'Live trade' && (error || (s.message && s.message !== 'Offline' && (setup || s.online || !league))) && (
         <p className="market-info" role="status">
           {error || s.message}
         </p>
@@ -345,7 +346,8 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
         </p>
       )}
       {tab === 'Mapping log' && !selected && <MappingLog league={league} quote={quote} />}
-      {!league ? (
+      {tab === 'Live trade' && !selected && <LiveTrade league={league} />}
+      {tab === 'Live trade' ? null : !league ? (
         <section className="market-start" hidden={tab === 'Mapping log'}>
           <h2>{s.online ? 'Discovering leagues…' : 'No market history yet'}</h2>
           <p>
@@ -353,8 +355,8 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             charts remain available offline.
           </p>
           <p>
-            Only league and category requests go to the providers. Searches and character data stay
-            on this computer.
+            Cached searches stay local. Live trade sends your chosen filters to the official site
+            when you search.
           </p>
         </section>
       ) : (

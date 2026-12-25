@@ -6,6 +6,8 @@ import { createSync } from './sync.mjs';
 import { createTransport } from './transport.mjs';
 import { categories } from './ninja.mjs';
 import { createArtwork } from './art.mjs';
+import { createTradeProvider } from './trade-provider.mjs';
+import { handleTrade } from './trade-api.mjs';
 
 const controls = ['online', 'offline', 'select', 'prioritize', 'pause', 'resume', 'refresh'];
 const fields = {
@@ -62,7 +64,7 @@ function valid(path, p, status) {
   );
 }
 
-export function createMarket(env = process.env) {
+export function createMarket(env = process.env, trade = createTradeProvider()) {
   const dir = env.POE_MARKET_DIR || join(env.LOCALAPPDATA || homedir(), 'ExileCompanion', 'market');
   const store = openStore(dir);
   try {
@@ -92,6 +94,13 @@ export function createMarket(env = process.env) {
           return send(403, { error: 'Local origin required' });
         const url = new URL(req.url, 'http://' + host);
         const path = url.pathname.slice('/api/market/'.length);
+        if (['trade/parse', 'trade/search', 'trade/leagues'].includes(path)) {
+          if (req.method !== 'POST') return send(405, { error: 'POST required' });
+          if (!origin || req.headers['x-market-control'] !== '1')
+            return send(403, { error: 'Same-origin control required' });
+          if (url.search) return send(400, { error: 'Unexpected query parameters' });
+          return await handleTrade(req, path, trade, send);
+        }
         if (!Object.hasOwn(fields, path)) return send(404, { error: 'Unknown Market endpoint' });
         if (req.method !== (path === 'sync' ? 'POST' : 'GET'))
           return send(405, { error: 'Unsupported method' });

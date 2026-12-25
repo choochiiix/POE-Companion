@@ -2,7 +2,46 @@
 
 From the app folder, run `node crafting-ui/server.mjs`, open [the local app](http://127.0.0.1:4317/), and open **Market**. The [#market](http://127.0.0.1:4317/#market) route opens the workspace directly. Market never changes a build, Workshop session or calculation provider.
 
-## First use and network access
+## Live trade and the Windows overlay
+
+Open **Market → Live trade**. Copy English equipment text with Ctrl+C, paste it and choose
+**Read item**. Load the official leagues or enter one manually. Check the base, rarity and
+selected minimums, then choose **Search live offers**. For magic items, remove affix names
+from the base field. You can also enter a base directly. Results show up to ten instant-buyout
+asking prices in their original currencies. Open the full search to inspect additional offers.
+An empty search does not imply zero value. Matching uses single-number explicit modifiers only.
+Review ambiguous lines and unlabelled implicit modifiers before searching.
+
+For the Windows desktop overlay, start Electron with port 4317 free so it can own its server.
+In **Market → Live trade**, set the overlay league, choose a shortcut and select **Enable overlay**.
+Hover over English equipment in the foreground PoE2 window and press and release **Ctrl+D**.
+Companion sends one Ctrl+C, which replaces the clipboard, checks for fresh item text and
+automatically searches with the recognized explicit modifiers as minimums. Use **Edit search
+filters** to broaden the search if the item has few matches. Close the overlay or press Escape
+while it has focus. Choose **Disable overlay** or quit the app to stop the helper.
+
+Change the shortcut with **Save settings**. Combine Ctrl, Alt or Shift with a letter or digit.
+Ctrl+C is reserved. The league and shortcut are stored in `trade-overlay.json` in Electron user
+data. Activation lasts for the current session. Windows PowerShell and .NET must be available.
+The helper watches foreground window changes and registers the shortcut only for recognized
+PoE2 clients. It sends no input when the foreground check fails. Avoid exclusive fullscreen
+and running the game at a higher privilege level than Companion.
+
+These user-triggered requests operate independently of the background Market sync switch and
+relay. Reading an item requests the public stat catalog. Loading leagues requests the league
+catalog. Search sends the league, base, rarity, optional unique name and selected modifier
+minimums directly to the official trade website. Clipboard text stays local. No account
+credentials are used. The website interface is undocumented and can change or reject requests.
+Identical searches share a 15-second in-memory cache. Catalogs are cached for ten minutes.
+
+The same-origin JSON POST routes `/api/market/trade/parse`, `/api/market/trade/leagues` and
+`/api/market/trade/search` require the same control header as sync. Run
+`node --test crafting-ui/market/trade*.test.mjs desktop/trade-*.test.cjs` offline.
+After rebuilding the renderer, `node scripts/test-live-trade.mjs` checks a synthetic live search
+in Edge. `node scripts/test-trade-overlay.mjs` simulates a shortcut capture in Electron and checks
+live results, failed copies and shortcut changes. Both use isolated profiles and require Playwright.
+
+## First use and network access for cached estimates
 
 Every server starts offline. Opening Market loads its local database. A new database contains no prices. For personal development in PowerShell, run the following in a fresh server session.
 
@@ -13,7 +52,7 @@ node crafting-ui/server.mjs
 
 Choose **Go online** to discover leagues and start collecting. The first listed league is the default. An explicit league choice persists, including when the league becomes archived. Select an active league to resume collecting estimates. **Sources** shows coverage, individual errors, trade history bounds and a pause control. **Go offline** cancels the server's pending external work for all local windows. Closing a tab does not terminate a running server. Manual refresh only requests due feeds.
 
-The service requests public league, category and trade digest data. Search text, builds and quantities stay local. It uses local artwork first. Personal direct mode can also cache selected raster icons from approved provider hosts. Shared or packaged clients use local and cached art with an initial fallback. Packaged clients require the [shared relay](MARKET-RELAY.md). No relay is deployed by this project.
+Background sync requests public league, category and trade digest data. Cached Explorer searches, builds and quantities stay local. It uses local artwork first. Personal direct mode can also cache selected raster icons from approved provider hosts. Shared or packaged clients use local and cached art with an initial fallback. Packaged clients require the [shared relay](MARKET-RELAY.md) for background data. No relay is deployed by this project.
 
 ## Reading prices
 

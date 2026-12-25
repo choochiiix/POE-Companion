@@ -244,8 +244,9 @@
   .market .portfolio-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .market .portfolio-workbench { grid-template-columns: minmax(0, 1fr); }
   .market .market-row-spark { display: block; }
-  .market .market-active-list .market-list-row { grid-template-columns: 28px minmax(78px, 1fr) 38px 57px 52px 68px; }
-  .market .market-row-volume { grid-column: auto; }
+  .market .market-active-list .market-list-row { grid-template-columns: 28px minmax(0, 1fr) 57px 52px; }
+  .market .market-active-list .market-row-spark { display: none; }
+  .market .market-active-list .market-row-volume { grid-column: 2 / -1; justify-self: end; }
 }
 
 @container workspace (max-width: 820px) { .market .market-axis-label { font-size: 15px; } }

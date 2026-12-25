@@ -1,9 +1,10 @@
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, screen, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const http = require('node:http');
 const { createServer } = http;
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { createTradeOverlay } = require('./trade-overlay.cjs');
 
 const host = '127.0.0.1';
 const port = app.isPackaged ? 4317 : Number(process.env.POE_COMPANION_TEST_PORT || 4317);
@@ -13,6 +14,9 @@ const serverEntry = path.join(appRoot, 'crafting-ui', 'server.mjs');
 let serverProcess;
 let window;
 let ownsServer = false;
+let tradeOverlay;
+const origin = `http://${host}:${port}`;
+const preloadPath = path.join(__dirname, 'trade-preload.cjs');
 
 function isServerReady() {
   return new Promise((resolve) => {
@@ -77,10 +81,17 @@ function createWindow() {
     backgroundColor: '#0b1114',
     autoHideMenuBar: true,
     webPreferences: {
+      // Do not grant desktop capabilities to an existing process on the loopback port.
+      ...(ownsServer ? { preload: preloadPath } : {}),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
     },
+  });
+  const current = window;
+  current.on('closed', () => {
+    if (window === current) window = undefined;
+    if (process.platform === 'win32' && !app.isQuitting) app.quit();
   });
   const openSafeExternal = (rawUrl) => {
     try {
@@ -110,6 +121,10 @@ function createWindow() {
 app.whenReady().then(async () => {
   try {
     await startServer();
+    tradeOverlay = createTradeOverlay({ BrowserWindow, ipcMain, screen, shell }, {
+      getMainWindow: () => window, origin, preloadPath,
+      settingsPath: path.join(app.getPath('userData'), 'trade-overlay.json'),
+    });
     createWindow();
   } catch (error) {
     dialog.showErrorBox('Exile Companion could not start', error.message);
@@ -123,6 +138,7 @@ app.on('activate', () => {
 
 app.on('before-quit', (event) => {
   app.isQuitting = true;
+  tradeOverlay?.dispose();
   if (serverProcess?.connected) {
     event.preventDefault();
     const child = serverProcess;

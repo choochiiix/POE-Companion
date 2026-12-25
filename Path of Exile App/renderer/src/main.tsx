@@ -7,4 +7,11 @@ import './styles/games.css';
 import { App } from './App';
 
 applyAppearance();
-createRoot(document.getElementById('root')!).render(<App />);
+const root = createRoot(document.getElementById('root')!);
+if (location.hash === '#live-trade-overlay') {
+  void import('./features/poe2/market/TradeOverlay').then(({ TradeOverlay }) =>
+    root.render(<TradeOverlay />),
+  );
+} else {
+  root.render(<App />);
+}
