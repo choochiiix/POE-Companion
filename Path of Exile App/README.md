@@ -33,6 +33,9 @@ and divider position.
 - **Character → Calculations** shows values and status together. Expand a status or
   **Breakdown** to inspect limits and modifier contributions. Use **Diagnostics and
   assumptions** for engine and patch information.
+- **Skill tree** keeps the main wheel in the center. Click or tap an Ascendancy
+  portrait to inspect its tree without changing your class. Use **Fit** to return
+  to the overview and **Focus ascendancy** to find your chosen branch.
 - **[Theorycrafting → Discover](docs/THEORYCRAFTING.md)** starts from an item, a skill
   or an outcome. Try Voltaxic Rift to see how a quiver can let Chaos hits build Freeze
   and Electrocute. Check the supporting clauses and missing conditions before trying

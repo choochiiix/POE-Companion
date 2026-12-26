@@ -11,7 +11,10 @@ limits still matter.
   Select a node to see its effects and **Why it matches**. Drag to pan, scroll or
   use **+** and **−** to zoom, and use the arrow keys to step through matches.
   Expand the map to inspect clusters. **All nodes** also lets you search beyond
-  the skill matches. Highlights identify matching modifiers. Damage depends on the rest of the build.
+  the skill matches. Damage depends on the rest of the build.
+- **Ascendancies** appear around the wheel as portraits. The badge counts the
+  highlighted nodes in that branch. Select a portrait to zoom in and inspect
+  the first match. **Fit passive tree** returns to the current search results.
 - **Shortlist** a passive or unique without allocating or equipping it. Squares
   mark shortlisted passives. In **Advisor**, **Consider for advice** lets you
   include one resolved source from that list.
