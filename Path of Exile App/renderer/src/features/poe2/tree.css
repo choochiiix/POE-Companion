@@ -502,3 +502,131 @@
   #tree-options:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .poe2-tree-inspector:not([data-empty=true]) { inset: auto 8px 8px auto; width: min(270px,calc(100% - 16px)); }
 }
+
+/* Map-first workbench: keep setup and utilities compact so the tree owns the viewport. */
+.poe2-tree-page { gap: 6px; }
+.poe2-tree-heading { min-height: 28px; gap: 6px 12px; }
+.poe2-tree-totals { gap: 4px 6px; }
+.poe2-tree-totals span {
+  gap: 5px; padding: 4px 8px; border-color: var(--line);
+  background: var(--panel); font-size: 11px;
+}
+.poe2-tree-totals b { font-size: 12px; }
+.poe2-tree-controls {
+  grid-template-columns: minmax(112px, 138px) minmax(132px, 165px) minmax(260px, 1fr) auto;
+  gap: 6px; padding: 6px;
+}
+.poe2-tree-controls label, .poe2-tree-inspector label { gap: 3px; font-size: 11px; }
+.poe2-tree-search { grid-template-columns: minmax(0, 1fr) auto; gap: 5px; }
+.poe2-tree-controls > button { min-height: var(--control-height, 30px); }
+.poe2-tree-toolbar { gap: 5px 8px; padding: 4px 6px; }
+.poe2-tree-actions { gap: 4px; }
+.poe2-tree-actions > .ui-button { min-height: 28px; }
+.poe2-tree-match-count { font-size: 11px; }
+.poe2-tree-more-actions { position: relative; flex: none; }
+.poe2-tree-more-actions > summary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 28px; padding: 0 8px; border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px); color: var(--text-secondary);
+  background: var(--raised); cursor: pointer; font-size: 12px; list-style: none;
+}
+.poe2-tree-more-actions > summary::-webkit-details-marker { display: none; }
+.poe2-tree-more-actions > summary::marker { content: ''; }
+.poe2-tree-more-actions > summary:hover, .poe2-tree-more-actions[open] > summary {
+  color: var(--accent); border-color: var(--accent); background: var(--selected);
+}
+.poe2-tree-more-actions > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.poe2-tree-more-actions > div {
+  position: absolute; z-index: 30; right: 0; top: calc(100% + 5px);
+  display: grid; gap: 4px; min-width: 148px; padding: 6px;
+  border: 1px solid var(--line); border-radius: var(--panel-radius, 6px);
+  background: var(--panel); box-shadow: var(--shadow-overlay, 0 10px 30px #0007);
+}
+.poe2-tree-more-actions > div > .ui-button, .poe2-tree-more-actions .poe2-tree-import {
+  width: 100%; justify-content: flex-start; min-height: 30px; box-sizing: border-box;
+}
+.poe2-tree-stage {
+  height: max(440px, calc(100dvh - 190px));
+  gap: 7px;
+}
+.poe2-tree-stage[data-tool-open=true] { grid-template-columns: minmax(0, 1fr) minmax(290px, 30%); }
+.poe2-tree-stage .poe2-tree-map-wrap { border-radius: var(--panel-radius, 6px); }
+.poe2-tree-map-controls {
+  position: absolute; z-index: 4; top: 10px; right: 10px;
+  display: flex; align-items: center; gap: 4px; padding: 4px;
+  border: 1px solid var(--line); border-radius: var(--control-radius, 4px);
+  background: var(--panel); box-shadow: var(--shadow-overlay, 0 6px 18px #0005);
+}
+.poe2-tree-map-controls .ui-button { min-height: 28px; }
+.poe2-tree-map-controls .ui-button[data-size='icon-sm'] { width: 30px; }
+.poe2-tree-map-controls .ui-button:focus-visible { outline-offset: 1px; }
+.poe2-tree-inspector:not([data-empty=true]) {
+  inset: auto auto 10px 10px; width: min(350px, calc(52% - 14px));
+  max-height: min(54%, 470px); padding: 12px; gap: 8px;
+}
+.poe2-tree-inspector:not([data-empty=true])[data-pinned=false] { max-height: min(44%, 390px); }
+.poe2-tree-inspector-close { position: absolute; top: 6px; right: 6px; z-index: 2; }
+.tree-node-heading { padding-right: 22px; gap: 10px; }
+.tree-node-heading svg { width: 48px; height: 48px; }
+.tree-node-heading h2 { font-size: clamp(15px, 1.3vw, 19px); }
+.tree-node-heading .eyebrow { font-size: 10px; }
+.tree-node-context { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; }
+.tree-node-context > span:last-child { color: var(--text-secondary); }
+.tree-node-state {
+  display: inline-flex; align-items: center; min-height: 20px; padding: 1px 6px;
+  border: 1px solid var(--line); border-radius: var(--control-radius, 4px);
+  color: var(--text-secondary); background: var(--raised); font-size: 10px; font-weight: 600;
+}
+.tree-node-state[data-state=allocated] { color: var(--accent); border-color: var(--accent); background: var(--selected); }
+.tree-node-state[data-state=connected] { color: var(--text); }
+.tree-node-state[data-state=unconnected] { color: var(--rare); }
+.tree-node-effects { padding: 2px 9px; }
+.tree-node-effects p { padding-block: 6px; }
+.tree-node-effects .poe2-tree-stat { font-size: 13px; line-height: 1.45; }
+.tree-keywords summary { font-size: 11px; }
+.poe2-tree-inspector .tree-node-footer { justify-content: flex-start; gap: 5px 9px; }
+.poe2-tree-inspector-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.poe2-tree-inspector-actions > .ui-button { flex: 1 1 130px; }
+.poe2-tree-tool-rail { border-radius: var(--panel-radius, 6px); }
+.poe2-tree-tool-rail-close { position: sticky; top: 0; z-index: 2; background: var(--panel); }
+.poe2-tree-tool-panel > section { padding: 10px; }
+.poe2-tree-tool-rail .poe2-node-launcher ul { gap: 5px; }
+.poe2-tree-tool-rail .poe2-node-launcher ul > li { padding: 4px; }
+.poe2-launcher-effect {
+  display: -webkit-box; min-width: 0; overflow: hidden; color: var(--text-secondary);
+  font-size: 11px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.poe2-launcher-effect mark { color: var(--accent); background: var(--selected); border-radius: 2px; }
+.poe2-tree-tool-rail .poe2-launcher-select svg,
+.poe2-tree-tool-rail .poe2-launcher-art-fallback { width: 32px; height: 32px; }
+.poe2-tree-inspector[data-empty=true] { inset: auto auto 8px 8px; }
+
+@container workspace (max-width: 930px) {
+  .poe2-tree-controls {
+    grid-template-columns: minmax(100px, .8fr) minmax(120px, .9fr) minmax(270px, 2fr) auto;
+  }
+  .poe2-tree-search { grid-template-columns: minmax(0, 1fr) auto; }
+  .poe2-tree-stage[data-tool-open=true] { grid-template-columns: minmax(0, 1fr) minmax(260px, 34%); }
+  .poe2-tree-inspector:not([data-empty=true]) { width: min(315px, calc(55% - 12px)); }
+}
+@container workspace (max-width: 680px) {
+  .poe2-tree-heading { flex-direction: row; align-items: center; }
+  .poe2-tree-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poe2-tree-controls .poe2-tree-search { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; }
+  .poe2-tree-stage[data-tool-open=true] {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(360px, 54vh) minmax(250px, auto);
+    height: auto;
+  }
+  .poe2-tree-stage:not([data-tool-open=true]) { height: max(390px, calc(100dvh - 290px)); }
+  .poe2-tree-stage[data-tool-open=true] .poe2-tree-tool-rail { max-height: min(420px, 44dvh); }
+  .poe2-tree-map-controls { top: 7px; right: 7px; gap: 3px; padding: 3px; }
+  .poe2-tree-map-controls .ui-button { min-height: 27px; }
+  .poe2-tree-inspector:not([data-empty=true]) {
+    inset: auto auto 8px 8px; width: min(330px, calc(100% - 16px));
+    max-height: min(48%, 330px); padding: 10px; gap: 7px;
+  }
+  .poe2-tree-inspector:not([data-empty=true])[data-pinned=false] { max-height: min(42%, 290px); }
+  .poe2-tree-inspector-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .poe2-tree-inspector-actions > .ui-button { flex: none; }
+  .poe2-tree-more-actions > div { right: 0; }
+}

@@ -200,7 +200,12 @@ export function TreeNodeDetails({ node, sprites, variant, allocated, connected }
       <div>
         <span className="eyebrow">{kinds[node.type] ?? 'Passive'}</span>
         <h2>{node.name || kinds[node.type] || 'Passive'}</h2>
-        <p>{node.ascendancyName || 'Passive tree'} · {allocated ? 'Allocated' : connected ? 'Connected' : 'Not connected'}</p>
+        <p className="tree-node-context">
+          <span className="tree-node-state" data-state={allocated ? 'allocated' : connected ? 'connected' : 'unconnected'}>
+            {allocated ? 'Allocated' : connected ? 'Path connected' : 'Not connected'}
+          </span>
+          <span>{node.ascendancyName || 'Shared passive tree'}</span>
+        </p>
       </div>
     </header>
     <div className="tree-node-effects">
