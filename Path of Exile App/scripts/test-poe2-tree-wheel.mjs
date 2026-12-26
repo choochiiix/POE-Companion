@@ -11,6 +11,7 @@ let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(12000);
   await page.addInitScript(() => {
     const stroke = CanvasRenderingContext2D.prototype.stroke;
     CanvasRenderingContext2D.prototype.stroke = function (...args) {
@@ -20,11 +21,19 @@ try {
       return stroke.apply(this, args);
     };
     const draw = CanvasRenderingContext2D.prototype.drawImage;
+    // A portrait can be drawn straight from the class sheet or from a small
+    // cached tile. Track the source cell all the way to its position on the map.
+    const cells = new WeakMap();
+    window.treeFrames = {};
     CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
-      if (this.canvas.matches('.poe2-tree-canvas') && image.src?.includes('/background-')) {
+      const direct = image.src?.includes('/background-');
+      const cell = direct ? { src: image.src, x: args[0], y: args[1] } : cells.get(image);
+      if (cell && this.canvas.matches('.poe2-tree-canvas')) {
         const { a, e, f } = this.getTransform();
-        window.treePortrait = { src: image.src, x: args[0], y: args[1], scale: a, cx: e, cy: f };
-      }
+        const scale = direct ? a : a * args[2] / (2 * 1470);
+        const key = [cell.src.split('/').pop(), cell.x, cell.y].join(':');
+        window.treeFrames[key] = { ...cell, scale, cx: e, cy: f };
+      } else if (direct) cells.set(this.canvas, cell);
       return draw.call(this, image, ...args);
     };
   });
@@ -36,17 +45,23 @@ try {
 
   const choose = (field, label) => page.locator('.poe2-tree-page label')
     .filter({ hasText: field }).locator('select').first().selectOption({ label }, { force: true });
-  const expectFrame = (name, x, y) => page.waitForFunction(([name, x, y]) => {
-    const p = window.treePortrait;
-    return p?.src.endsWith('/background-' + name + '.webp') && p.x === x && p.y === y;
-  }, [name, x, y]);
+  const expectFrame = async (name, x, y) => {
+    const key = ['background-' + name + '.webp', x, y].join(':');
+    await page.waitForFunction(key => !!window.treeFrames[key], key);
+    await page.evaluate(key => {
+      Object.defineProperty(window, 'treePortrait', { configurable: true, get: () => window.treeFrames[key] });
+    }, key);
+  };
   await choose(/^Class/, 'Mercenary');
   await expectFrame('mercenary', 0, 0);
   await choose(/^Ascendancy/, 'Witchhunter');
   await expectFrame('mercenary', 0, 1500);
   assert.equal(await page.locator('.poe2-tree-intelligence').count(), 0);
   await page.locator('.poe2-tree-page').screenshot({ path: '.validation/tree-without-suggestions.png' });
-  await page.getByRole('button', { name: 'Focus ascendancy' }).click();
+  await page.waitForFunction(() => window.treePortrait.scale < .048);
+  const portrait = await page.evaluate(() => window.treePortrait);
+  await canvas.click({position: { x: portrait.cx, y: portrait.cy }});
+  await page.waitForFunction(() => window.treePortrait.scale > .15);
   await canvas.screenshot({ path: '.validation/witchhunter-branch.png' });
   const bounds = await canvas.boundingBox();
   const { cx, cy, scale } = await page.evaluate(() => window.treePortrait);
@@ -56,7 +71,10 @@ try {
   await page.getByRole('button', { name: 'Allocate shortest path' }).click();
   await page.getByRole('button', { name: 'Refund node' }).waitFor();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  // The Witchhunter portrait now sits at the left edge, behind the pinned inspector.
+  await page.getByRole('button', { name: 'Unpin', exact: true }).click();
   await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
+  await page.waitForFunction(() => window.treePortrait.scale < .048);
   await canvas.evaluate(el => {
     const rect = el.getBoundingClientRect();
     const { cx, cy } = window.treePortrait;
@@ -113,8 +131,8 @@ try {
   await choose(/^Ascendancy/, 'Acolyte of Chayula');
   await page.getByRole('button', { name: 'Focus ascendancy' }).click();
   await canvas.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await page.waitForFunction(() => window.treePortrait.src.endsWith('/background-monk.webp') &&
-    window.treePortrait.scale > .15);
+  await expectFrame('monk', 1500, 1500);
+  await page.waitForFunction(() => window.treePortrait.scale > .15);
   const area = await canvas.boundingBox();
   const view = await page.evaluate(() => window.treePortrait);
   // Centered Monk3 coordinates in the pinned tree snapshot.

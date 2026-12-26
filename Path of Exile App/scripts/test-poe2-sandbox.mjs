@@ -5,6 +5,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fitWheel, layoutTree } from '../renderer/src/features/poe2/tree-layout.ts';
+import { indexTree } from '../renderer/src/features/poe2/tree-model.ts';
+import { interactions } from '../renderer/src/features/poe2/interactions.ts';
 import { fitTree } from '../renderer/src/features/poe2/tree-canvas.ts';
 import { makeServer } from '../crafting-ui/server.mjs';
 
@@ -112,7 +115,8 @@ try {
     const filter = map.locator('select[aria-label="Passive highlights"]');
     // Pick a second match at its actual position on the main tree.
     await filter.selectOption('main', { force: true });
-    const { nodes } = await (await page.request.get(origin + '/poe2/tree/tree.json')).json();
+    const tree = await (await page.request.get(origin + '/poe2/tree/tree.json')).json();
+    const { nodes } = tree;
     const main = Object.values(nodes).filter((node) => !node.ascendancyId);
     const target = main.find((node) => node.name === 'Agile Succession');
     const size = await canvas.evaluate((el) => ({
@@ -126,6 +130,21 @@ try {
     assert.equal(await title.innerText(), target.name);
     await filter.selectOption('ascendancy', { force: true });
     assert.ok((await count()) > 0 && (await count()) < matches);
+    const { gems } = await (await page.request.get(origin + '/poe2/skills/data.json')).json();
+    const skill = gems.find((gem) => gem.name === 'Rolling Slam' && gem.selectable);
+    const relations = interactions([skill], [], Object.values(nodes), skill.id, undefined, 'tree');
+    const ids = new Set(relations.map((row) => nodes[row.targetId].ascendancyId).filter(Boolean));
+    const { branches } = layoutTree(indexTree(tree, ''), tree.ascendancies, ids);
+    const branch = branches.find((b) => b.name !== 'Master at Arms');
+    const wheel = fitWheel(size);
+    await canvas.click({
+      position: {
+        x: wheel.x + wheel.scale * branch.x,
+        y: wheel.y + wheel.scale * branch.y,
+      },
+    });
+    assert.equal(await map.locator('.passive-detail small').innerText(), branch.name);
+    await button('Fit passive tree').click();
     await filter.selectOption('matches', { force: true });
     const search = map.getByRole('searchbox');
     await search.fill('no matching passive xyz');
