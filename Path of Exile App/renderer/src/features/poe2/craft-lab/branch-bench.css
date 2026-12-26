@@ -46,6 +46,31 @@
 .bb-costs { display: grid; gap: 5px; }
 .bb-costs > span { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px; font-size: 12px; }
 .bb-costs b { font-weight: 600; white-space: nowrap; }
+.branch-bench {
+  container-type: inline-size;
+  --bb-surface: color-mix(in srgb, var(--panel, #191c1f) 88%, var(--bg, #111314));
+}
+.branch-bench :is(button:focus-visible, input:focus-visible, select:focus-visible) {
+  outline: 2px solid var(--accent, #79d4be);
+  outline-offset: 2px;
+}
+.branch-bench .bb-column { background: var(--bb-surface); }
+.branch-bench .bb-routes button[aria-pressed=true] {
+  border-color: var(--accent, #79d4be);
+  color: var(--accent, #79d4be);
+  background: var(--selected, #1d3532);
+}
+@container (max-width: 700px) {
+  .branch-bench .bb-form { grid-template-columns: minmax(0, 1fr) minmax(90px, .65fr); }
+  .branch-bench .bb-form > button { grid-column: 1 / -1; }
+  .branch-bench .bb-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 440px) {
+  .branch-bench .bb-form, .branch-bench .bb-route { grid-template-columns: minmax(0, 1fr); }
+  .branch-bench .bb-form > button { grid-column: auto; }
+  .branch-bench .bb-column header { align-items: stretch; }
+  .branch-bench .bb-column header button { width: 100%; }
+}
 @media (max-width: 650px) {
   .bb-form, .bb-route { grid-template-columns: minmax(0, 1fr); }
   .bb-columns { grid-template-columns: minmax(0, 1fr); }

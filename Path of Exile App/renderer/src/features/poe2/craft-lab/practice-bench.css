@@ -29,3 +29,21 @@
 .pb-evidence summary{cursor:pointer}
 .pb-error{color:var(--danger,#f3a6a4);font-size:12px}
 @media(max-width:600px){.pb-workspace{grid-template-columns:minmax(0,1fr)}}
+.practice-bench { container-type: inline-size; }
+.practice-bench :is(button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible) {
+  outline: 2px solid var(--accent, #80d8c1);
+  outline-offset: 2px;
+}
+.pb-actions > button:hover:not(:disabled) {
+  border-color: var(--accent, #80d8c1);
+  background: var(--selected, #1d3532);
+}
+.pb-controls { align-items: center; }
+@container (max-width: 700px) {
+  .pb-fields, .pb-workspace { grid-template-columns: minmax(0, 1fr); }
+  .pb-wide { grid-column: auto; }
+}
+@container (max-width: 440px) {
+  .pb-score { grid-template-columns: minmax(0, 1fr); }
+  .pb-controls > button { min-height: 36px; }
+}
