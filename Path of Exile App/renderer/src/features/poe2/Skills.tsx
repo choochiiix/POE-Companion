@@ -455,8 +455,7 @@ export default function Skills({ build, patch, active }: Props) {
         <GemCardView selectedGem={selectedGem} level={level} quality={quality} tools={<div className="skills-experiment-tools">
           <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
           {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
-            skill={selectedGem} gems={gems} options={supportOptions}
-        onInspectSkill={() => jump('detail')} group={socketGroup}
+            skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
             groups={groups} set={weaponSet} level={level} quality={quality} build={build}
             active={active} onSave={saveGroups} drafts={linkDrafts[draftKey] ?? []}
             skillTypes={catalog.skillTypes} openRequested={linkOpenTarget === selectedGem.id}
