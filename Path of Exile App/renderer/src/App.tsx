@@ -104,12 +104,30 @@ export function App() {
   );
   const [settingsOpen, setSettingsOpen] = useState(() => readRoute() === 'settings');
   const [pinned, pin] = useState<Exclude<Route, 'settings'> | null>(null);
-  const [ratio, setRatio] = useState(50);
-  const adjust = (value: number) => setRatio(Math.max(30, Math.min(70, Math.round(value))));
+  const workspace = useRef<HTMLDivElement>(null);
+  const [preferredRatio, setPreferredRatio] = useState(50);
+  const [minShare, setMinShare] = useState(30);
+  const maxShare = 100 - minShare;
+  const clampShare = (value: number) => Math.max(minShare, Math.min(maxShare, Math.round(value)));
+  const ratio = clampShare(preferredRatio);
+  const adjust = (value: number) => setPreferredRatio(clampShare(value));
   const [wide, setWide] = useState(() => matchMedia('(min-width: 1060px)').matches);
   const pairedRoute = companionPane[route === 'settings' ? 'studio' : route];
   const pairedLabel = routes.find(([id]) => id === pairedRoute)?.[1];
   const split = wide && pinned && pinned !== route ? pinned : null;
+  useLayoutEffect(() => {
+    const host = workspace.current;
+    if (!wide || !host) return;
+    // Leave room for a phone layout plus pane padding and a desktop scrollbar.
+    // A temporary squeeze shouldn't overwrite the user's preferred proportions.
+    const minimumPaneWidth = 344;
+    const measure = () => setMinShare(Math.min(50, Math.max(30,
+      Math.ceil(100 * minimumPaneWidth / host.clientWidth))));
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    measure();
+    return () => observer.disconnect();
+  }, [wide]);
   useEffect(() => {
     const query = matchMedia('(min-width: 1060px)');
     const resize = () => setWide(query.matches);
@@ -235,12 +253,12 @@ export function App() {
         </nav>
 
       </aside>
-      <div className="workspace">
+      <div className="workspace" ref={workspace}>
         <header className="utility-bar">
           <Discovery route={route} />
           <div className="utility-capture"><QuickCapture /></div>
           {wide && <Layouts left={route} right={split} ratio={ratio} onApply={(left, right, share) => {
-            setRoute(left); pin(right); adjust(share); location.hash = left;
+            setRoute(left); pin(right); setPreferredRatio(share); location.hash = left;
           }}/>}
           {wide && <Button variant="ghost" size="sm" className="split-toggle" aria-label="Split view"
             aria-pressed={Boolean(split)}
@@ -260,7 +278,7 @@ export function App() {
             {ratio} / {100 - ratio}
           </Button>
           <Button variant="ghost" size="icon-sm" title="Swap panes" aria-label="Swap panes"
-            onClick={() => { if (route !== 'settings') pin(route); adjust(100 - ratio); location.hash = split; }}>
+            onClick={() => { if (route !== 'settings') pin(route); setPreferredRatio(100 - preferredRatio); location.hash = split; }}>
             <ArrowLeftRight size={15}/></Button>
           <SpringSelect value={split} aria-label="Right pane" onChange={event => pin(event.target.value as typeof split)}>
             {routes.filter(([id]) => id !== route && id !== 'settings').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -272,7 +290,7 @@ export function App() {
           {saveWarning && <p className="save-warning" role="status">{saveWarning}</p>}
           <Poe2Workspace route={route} split={split} Boundary={FeatureBoundary}/>
           {split && <div className="pane-resizer" role="separator" tabIndex={0} aria-label="Resize split view"
-            aria-orientation="vertical" aria-valuemin={30} aria-valuemax={70} aria-valuenow={ratio} aria-valuetext={ratio + '% left, ' + (100 - ratio) + '% right'}
+            aria-orientation="vertical" aria-valuemin={minShare} aria-valuemax={maxShare} aria-valuenow={ratio} aria-valuetext={ratio + '% left, ' + (100 - ratio) + '% right'}
             title="Drag to resize · Double-click to reset" onDoubleClick={() => adjust(50)}
             onPointerDown={e => { if (e.button === 0) e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerMove={e => {
@@ -284,7 +302,7 @@ export function App() {
               if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 adjust(ratio + (e.key === 'ArrowLeft' ? -2 : 2)); e.preventDefault();
               } else if (e.key === 'Home' || e.key === 'End') {
-                adjust(e.key === 'Home' ? 30 : 70); e.preventDefault();
+                adjust(e.key === 'Home' ? minShare : maxShare); e.preventDefault();
               } else if (e.key === 'Enter') adjust(50);
             }}/>}
         </main>

@@ -50,6 +50,20 @@ async function layouts(page) {
   await open();
   await button(popover, /My passive plan ·/).click();
   assert.equal(await divider.getAttribute('aria-valuenow'), '58');
+  await divider.press('Home');
+  assert.equal(await divider.getAttribute('aria-valuenow'), '30');
+  const original = page.viewportSize();
+  await page.setViewportSize({ ...original, width: 1060 });
+  await page.waitForFunction(() => {
+    const divider = document.querySelector('.pane-resizer');
+    return Number(divider?.getAttribute('aria-valuemin')) > 30;
+  });
+  const minimum = await divider.getAttribute('aria-valuemin');
+  assert.equal(await divider.getAttribute('aria-valuenow'), minimum);
+  const narrow = page.locator('[data-pane=left]:not([hidden])');
+  assert.ok((await narrow.boundingBox()).width >= 344);
+  await page.setViewportSize(original);
+  await page.locator('.pane-resizer[aria-valuenow="30"]').waitFor();
   await button(page, 'Close split view').click();
 }
 
