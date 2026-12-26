@@ -16,6 +16,7 @@ import {
   Workflow,
 } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
+import { clean } from '../advisor/concept-sources';
 import { ConceptAdvice } from '../advisor/ConceptAdvice';
 import { arrange } from '../canvas/layout';
 import { sendDiagram } from '../canvas/send';
@@ -30,6 +31,7 @@ import type {
   TheoryRelation,
   TreeNode,
 } from '../theory-data';
+import { PassiveMap } from './PassiveMap';
 import { SkillContext } from './SkillContext';
 import { SupportTrial } from './SupportTrial';
 import { analyzeSupports } from './support-analysis';
@@ -55,55 +57,181 @@ type Props = {
   onItem: (item: ItemRecord) => void;
 };
 
-function Ideas({
-  kind,
-  plan,
-  items,
-  nodes,
-  relations,
-  onItem,
-  onNode,
-}: Omit<Props, 'data' | 'supports'> & {
-  kind: 'Passives' | 'Uniques';
-}) {
+function PassiveIdeas({ plan, data, nodes, relations, onNode }: Props) {
+  const [query, setQuery] = useState('');
+  const [scope, setScope] = useState('matches');
+  const [id, select] = useState('');
+  const evidence = useMemo(
+    () =>
+      new Map(
+        relations
+          .filter((row) => row.kind === 'skill-passive' || row.kind === 'skill-ascendancy')
+          .map((row) => [row.targetId, row]),
+      ),
+    [relations],
+  );
+  const all = scope === 'all' || !evidence.size;
+  const needle = query.trim().toLowerCase();
+  const results = useMemo(
+    () =>
+      nodes
+        .filter((node) => {
+          if (scope === 'major' && !node.isNotable && !node.isKeystone) return false;
+          if (scope === 'main' && node.ascendancyId) return false;
+          if (scope === 'ascendancy' && !node.ascendancyId) return false;
+          if (!node.name || node.type === 'masteryMarker' || (!all && !evidence.has(node.id)))
+            return false;
+          if (
+            !evidence.has(node.id) &&
+            !node.isKeystone &&
+            !node.isNotable &&
+            !node.ascendancyId &&
+            !node.stats?.length
+          )
+            return false;
+          return (
+            !needle ||
+            [
+              node.name,
+              node.ascendancyName,
+              ...(node.stats ?? []).map(clean),
+              evidence.get(node.id)?.explanation,
+            ]
+              .join(' ')
+              .toLowerCase()
+              .includes(needle)
+          );
+        })
+        .sort(
+          (a, b) =>
+            Number(evidence.has(b.id)) - Number(evidence.has(a.id)) ||
+            Number(!!(b.isNotable || b.isKeystone)) - Number(!!(a.isNotable || a.isKeystone)) ||
+            (a.name ?? '').localeCompare(b.name ?? ''),
+        ),
+    [nodes, evidence, all, needle, scope],
+  );
+  const ids = useMemo(() => results.map((node) => node.id), [results]);
+  const highlights = useMemo(
+    () => (all && !needle ? [...evidence.keys()] : ids),
+    [all, needle, ids, evidence],
+  );
+  const pins = useMemo(
+    () => plan.picks.filter((pick) => pick.kind === 'passive').map((pick) => pick.sourceId),
+    [plan.picks],
+  );
+  const node = results.find((row) => row.id === id) ?? results[0];
+  const relation = node && evidence.get(node.id);
+  const added = !!node && pins.includes(node.id);
+  return (
+    <PassiveMap
+      tree={data.tree}
+      skill={plan.skill.name}
+      ids={ids}
+      highlights={highlights}
+      pins={pins}
+      selected={node?.id}
+      onSelect={select}
+      controls={
+        <div className="passive-filters">
+          <Input
+            type="search"
+            aria-label="Search passives"
+            placeholder="Name or effect"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              select('');
+            }}
+          />
+          <Select
+            aria-label="Passive highlights"
+            value={all ? 'all' : scope}
+            onChange={(event) => {
+              setScope(event.target.value);
+              select('');
+            }}
+          >
+            <option value="matches" disabled={!evidence.size}>
+              Matches · {evidence.size}
+            </option>
+            <option value="main" disabled={!evidence.size}>
+              Main tree
+            </option>
+            <option value="major" disabled={!evidence.size}>
+              Notables &amp; keystones
+            </option>
+            <option value="ascendancy" disabled={!evidence.size}>
+              Ascendancies
+            </option>
+            <option value="all">All nodes</option>
+          </Select>
+        </div>
+      }
+    >
+      {!evidence.size && <small>No direct matches. Search the full tree by name or effect.</small>}
+      {node && (
+        <article className="passive-detail" aria-label="Selected passive">
+          <div aria-live="polite">
+            <small>
+              {node.ascendancyName ||
+                (node.isKeystone ? 'Keystone' : node.isNotable ? 'Notable' : 'Passive')}
+            </small>
+            <h3>{node.name}</h3>
+            {node.stats?.map((line, i) => (
+              <p key={i}>{clean(line)}</p>
+            ))}
+            {relation && (
+              <details>
+                <summary>Why it matches</summary>
+                <p>{relation.explanation}</p>
+                {relation.conditions.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </details>
+            )}
+            <Button variant="ghost" size="sm" onClick={() => onNode(node)}>
+              Inspect on Skill tree
+            </Button>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={added}
+            aria-label={(added ? 'Remove ' : 'Shortlist ') + node.name}
+            disabled={!added && plan.picks.length >= pickLimit}
+            onClick={() =>
+              plan.togglePick({ kind: 'passive', sourceId: node.id, title: node.name || node.id })
+            }
+          >
+            {added ? <Check size={14} /> : <Plus size={14} />}
+            {added ? 'Added' : 'Shortlist'}
+          </Button>
+        </article>
+      )}
+    </PassiveMap>
+  );
+}
+
+function UniqueIdeas({ plan, items, relations, onItem }: Props) {
   const [search, filter] = useState('');
   const [all, showAll] = useState(false);
   const [limit, more] = useState(12);
-  const unique = kind === 'Uniques';
   const choices = useMemo(() => {
     const evidence = new Map(
-      relations
-        .filter((r) =>
-          unique
-            ? r.kind === 'skill-item'
-            : r.kind === 'skill-passive' || r.kind === 'skill-ascendancy',
-        )
-        .map((r) => [r.targetId, r]),
+      relations.filter((row) => row.kind === 'skill-item').map((row) => [row.targetId, row]),
     );
-    const candidates = unique
-      ? items
-      : nodes.filter(
-          (n) => n.name && (n.isKeystone || n.isNotable || n.ascendancyId || n.stats?.length),
+    return items
+      .map((item) => {
+        const title = item.name || item.id;
+        const pick: CardRef = { kind: 'unique', sourceId: item.id, title };
+        const category = item.baseType || item.itemClass;
+        const lines = [...(item.implicit ?? []), ...(item.explicit ?? [])].map(
+          (mod) => mod.text || mod.name || '',
         );
-    return candidates
-      .map((source) => {
-        const item = unique ? (source as ItemRecord) : undefined;
-        const node = !unique ? (source as TreeNode) : undefined;
-        const title = source.name || source.id;
-        const pick: CardRef = { kind: unique ? 'unique' : 'passive', sourceId: source.id, title };
-        const category =
-          item?.baseType ||
-          node?.ascendancyName ||
-          (node?.isKeystone ? 'Keystone' : node?.isNotable ? 'Notable' : 'Passive');
-        const lines = item
-          ? [...(item.implicit ?? []), ...(item.explicit ?? [])].map(
-              (mod) => mod.text || mod.name || '',
-            )
-          : (node?.stats ?? []);
-        const relation = evidence.get(source.id);
-        const conflict = item && pairingConflict(plan.skill, item);
+        const relation = evidence.get(item.id);
+        const conflict = pairingConflict(plan.skill, item);
         const text = [title, category, ...lines, relation?.explanation].join(' ').toLowerCase();
-        return { item, node, pick, category, lines, relation, text, conflict };
+        return { item, pick, category, lines, relation, text, conflict };
       })
       .sort(
         (a, b) =>
@@ -111,18 +239,18 @@ function Ideas({
           Number(!!a.conflict) - Number(!!b.conflict) ||
           a.pick.title.localeCompare(b.pick.title),
       );
-  }, [unique, nodes, items, relations, plan.skill]);
+  }, [items, relations, plan.skill]);
   const count = choices.filter((c) => c.relation).length;
   const needle = search.trim().toLowerCase();
   const results = choices.filter(
     (c) => (all || !count || c.relation) && (!needle || c.text.includes(needle)),
   );
   return (
-    <section className="sandbox-ideas" aria-label={kind + ' for ' + plan.skill.name}>
+    <section className="sandbox-ideas" aria-label={'Uniques for ' + plan.skill.name}>
       <div className="sandbox-filters">
         <Input
           type="search"
-          aria-label={'Search ' + kind.toLowerCase()}
+          aria-label="Search uniques"
           placeholder="Name or effect"
           value={search}
           onChange={(e) => {
@@ -170,15 +298,11 @@ function Ideas({
           </Button>
         </p>
       )}
-      {results.slice(0, limit).map(({ item, node, pick, category, relation, lines, conflict }) => {
+      {results.slice(0, limit).map(({ item, pick, category, relation, lines, conflict }) => {
         const added = plan.picks.some((p) => p.kind === pick.kind && p.sourceId === pick.sourceId);
         return (
           <article key={pick.sourceId}>
-            {item ? (
-              <Artwork kind="item" name={pick.title} src={item.icon} />
-            ) : (
-              <SkillTreeIcon size={21} />
-            )}
+            <Artwork kind="item" name={pick.title} src={item.icon} />
             <div>
               <small>{category}</small>
               <h3>{pick.title}</h3>
@@ -192,16 +316,9 @@ function Ideas({
                 {relation?.conditions.map((line) => (
                   <p key={line}>{line}</p>
                 ))}
-                {node && (
-                  <Button size="sm" variant="outline" onClick={() => onNode(node)}>
-                    Inspect on Skill tree
-                  </Button>
-                )}
-                {item && (
-                  <Button size="sm" variant="outline" onClick={() => onItem(item)}>
-                    Inspect in Item library
-                  </Button>
-                )}
+                <Button size="sm" variant="outline" onClick={() => onItem(item)}>
+                  Inspect in Item library
+                </Button>
               </details>
             </div>
             <Button
@@ -243,13 +360,11 @@ function board(plan: SandboxPlan, supports: SkillRecord[]) {
     ...plan.picks,
   ];
   const nodes = cards.map((card, i) => ({ ...card, id: 'idea-' + i, x: 0, y: 0 }));
-  const edges = nodes
-    .slice(1)
-    .map((n) => ({
-      from: nodes[0].id,
-      to: n.id,
-      label: n.kind === 'support' ? 'Link' : 'Consider',
-    }));
+  const edges = nodes.slice(1).map((n) => ({
+    from: nodes[0].id,
+    to: n.id,
+    label: n.kind === 'support' ? 'Link' : 'Consider',
+  }));
   sendDiagram(arrange({ nodes, edges }), plan.skill.name + ' · Sandbox');
 }
 
@@ -412,8 +527,10 @@ export function Sandbox(props: Props) {
             />
           ) : tab === 'Links' ? (
             <SupportTrial rows={rows} onToggle={toggle} />
+          ) : tab === 'Passives' ? (
+            <PassiveIdeas {...props} />
           ) : (
-            <Ideas key={tab} {...props} kind={tab} />
+            <UniqueIdeas {...props} />
           )}
         </div>
         <aside id="sandbox-plan" tabIndex={-1} className="trial-save sandbox-plan">
