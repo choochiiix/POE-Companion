@@ -17,10 +17,11 @@ type Props = {
   full: boolean;
   searchForId?: string;
   onSearchIntentHandled?: () => void;
+  onInspectSkill: () => void;
   onChange: (links: Links) => void;
 };
 
-export function SupportSockets({ skill, gems, options, group, set, full, searchForId, onSearchIntentHandled, onChange }: Props) {
+export function SupportSockets({ skill, gems, options, group, set, full, searchForId, onSearchIntentHandled, onInspectSkill, onChange }: Props) {
   const search = useRef<HTMLInputElement>(null);
   const searchIntent = useRef('');
   const [query, setQuery] = useState('');
@@ -70,9 +71,12 @@ export function SupportSockets({ skill, gems, options, group, set, full, searchF
     setLimit(40);
   }
 
-  return <section className="socket-panel" aria-label={`${skill.name} support sockets`}>
+  return <section className="socket-panel" tabIndex={-1} aria-label={`${skill.name} support sockets`}>
     <header className="skill-panel-heading">
       <h2>Support sockets</h2><span>{slots.filter(Boolean).length} / 5</span>
+      <div className="skills-jump">
+        <Button variant="outline" size="xs" onClick={onInspectSkill}>Main skill</Button>
+      </div>
     </header>
     <div className="socket-rack">
       {slots.map((id, i) => {

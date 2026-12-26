@@ -5,7 +5,7 @@ import { hasHexblastScenario } from './skills-model';
 import { gemCard, gemParts } from './gem-card';
 import { ComponentDetails } from './ComponentDetails';
 import { Artwork } from './Artwork';
-import { useId, useEffect, useMemo, useState } from 'react';
+import { useCallback, useId, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -170,14 +170,32 @@ export default function Skills({ build, patch, active }: Props) {
   const [skillClass, setSkillClass] = useState('');
   const [visibleLimit, setVisibleLimit] = useState(180);
   const [selectedId, setSelectedId] = useState('');
+  const workspace = useRef<HTMLDivElement>(null);
+  const jump = useCallback((panel: 'library' | 'detail' | 'sockets') => {
+    const root = workspace.current;
+    if (!root?.querySelector<HTMLElement>('.skills-jump')?.offsetWidth) return;
+    const selector = {
+      library: '.poe2-skill-browser',
+      detail: '.poe2-skill-detail',
+      sockets: '.socket-panel',
+    }[panel];
+    const target = root.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    target.scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
+  }, []);
+  const inspectGem = useCallback((id: string) => {
+    setSelectedId(id);
+    requestAnimationFrame(() => jump('detail'));
+  }, [jump]);
   useEffect(() => {
     const reveal = (event: Event) => {
       const detail = (event as CustomEvent<{ kind?: string; id?: string }>).detail;
-      if (detail?.kind === 'Gem' && typeof detail.id === 'string') setSelectedId(detail.id);
+      if (detail?.kind === 'Gem' && typeof detail.id === 'string') inspectGem(detail.id);
     };
     window.addEventListener('poe2:reveal', reveal);
     return () => window.removeEventListener('poe2:reveal', reveal);
-  }, []);
+  }, [inspectGem]);
   const [replacementIds, setReplacementIds] = useState<Record<string, string>>({});
   const [groups, setGroups] = useState<Array<Record<string, unknown>>>([]);
   const [preview, setPreview] = useState({ id: '', level: 1, quality: 0 });
@@ -355,6 +373,7 @@ export default function Skills({ build, patch, active }: Props) {
     setSocketSearchRequest(canFilterToSupport && !selectedSupportAlreadyLinked
       ? { skillId: selectedSocketSkill.id, supportId: selectedGem.id } : undefined);
     setSelectedId(selectedSocketSkill.id);
+    requestAnimationFrame(() => jump('sockets'));
   }
 
   const editing = selectedGroup && selectedGroup.skillId === selectedGem?.id;
@@ -373,7 +392,7 @@ export default function Skills({ build, patch, active }: Props) {
     else setPreview({ id: selectedGem.id, level, quality, [key]: next });
   }
 
-  return <div className="poe2-skills">
+  return <div className="poe2-skills" ref={workspace}>
     <header className="poe2-skills-header">
       <div className="skills-title-block"><h1>Skills</h1>{catalog && <div className="skills-catalog-stats" aria-label="Gem catalog totals"><span data-role="active">{gems.filter(gem => gem.gemType === 'active').length} active</span><span data-role="spirit">{catalog.gemCounts.spirit} spirit</span><span data-role="support">{gems.filter(gem => gem.gemType === 'support').length} support</span></div>}</div>
       {catalog && <ShoppingSheet saved={build.poe2Skills} gems={gems} skillTypes={catalog.skillTypes}/>}
@@ -381,7 +400,7 @@ export default function Skills({ build, patch, active }: Props) {
     {loadError && <Panel title="Skill data unavailable"><p role="alert">{loadError}</p><Button variant="outline" onClick={() => { setCatalog(undefined); setRetry(value => value + 1); }}>Retry</Button></Panel>}
     {!catalog && !loadError && <p role="status">Loading the offline PoE2 gem catalog…</p>}
     {catalog && <div className={`poe2-skills-layout${selectedGem?.kind === 'active' ? ' has-sockets' : ''}`}>
-      <section className="poe2-skill-browser" aria-label="PoE2 gem catalog">
+      <section className="poe2-skill-browser" tabIndex={-1} aria-label="PoE2 gem catalog">
         <header className="skill-panel-heading">
           <h2>Gem library</h2>
           {skillClass && <Button variant="ghost" size="xs" className="skill-filter-active"
@@ -412,7 +431,7 @@ export default function Skills({ build, patch, active }: Props) {
           </button>)}
         </div>
         <div key={JSON.stringify([skillClass, kind, query, finder.criteria])} className="poe2-skill-results" role="list" aria-label={`${matching.length} gems`}>
-          {matching.slice(0, visibleLimit).map(gem => <button type="button" role="listitem" className={`poe2-skill-result${selectedGem?.id === gem.id ? ' is-selected' : ''}`} key={gem.id} data-gem-role={gem.gemType} aria-current={selectedGem?.id === gem.id ? 'true' : undefined} title={gem.name} onClick={() => setSelectedId(gem.id)}>
+          {matching.slice(0, visibleLimit).map(gem => <button type="button" role="listitem" className={`poe2-skill-result${selectedGem?.id === gem.id ? ' is-selected' : ''}`} key={gem.id} data-gem-role={gem.gemType} aria-current={selectedGem?.id === gem.id ? 'true' : undefined} title={gem.name} onClick={() => inspectGem(gem.id)}>
             {skillClass && gem.craftingLevel && <small className="skill-tier">T{gem.craftingLevel}</small>}
             <GemIcon gem={gem} /><span className="skill-gallery-info"><strong>{gem.name}</strong><small className="skill-gallery-role">{gem.gemType === 'spirit' ? 'Spirit gem' : gem.gemType === 'support' ? 'Support gem' : 'Active skill'}{!gem.selectable ? ' · granted/internal' : ''}</small></span>
           </button>)}
@@ -423,15 +442,21 @@ export default function Skills({ build, patch, active }: Props) {
           {matching.length > visibleLimit && <Button variant="ghost" onClick={() => setVisibleLimit(value => Math.min(matching.length, value + 180))}>Load more gems ({matching.length - visibleLimit} remaining)</Button>}
         </div>
       </section>
-      {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" data-gem-role={selectedGem.gemType} data-editing={Boolean(editing)} aria-label={`${selectedGem.name} details`}>
+      {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" tabIndex={-1} data-gem-role={selectedGem.gemType} data-editing={Boolean(editing)} aria-label={`${selectedGem.name} details`}>
         <header className="skill-panel-heading">
           <h2>{selectedGem.kind === 'active' ? 'Main skill' : 'Support gem'}</h2>
           <span className="skills-selection-state">{editing ? 'Editing' : 'Preview'} · Set {weaponSet}</span>
+          <div className="skills-jump">
+            <Button size="xs" variant="outline" onClick={() => jump('library')}>Library</Button>
+            {selectedGem.kind === 'active' &&
+              <Button size="xs" variant="outline" onClick={() => jump('sockets')}>Sockets</Button>}
+          </div>
         </header>
         <GemCardView selectedGem={selectedGem} level={level} quality={quality} tools={<div className="skills-experiment-tools">
           <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
           {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
-            skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
+            skill={selectedGem} gems={gems} options={supportOptions}
+        onInspectSkill={() => jump('detail')} group={socketGroup}
             groups={groups} set={weaponSet} level={level} quality={quality} build={build}
             active={active} onSave={saveGroups} drafts={linkDrafts[draftKey] ?? []}
             skillTypes={catalog.skillTypes} openRequested={linkOpenTarget === selectedGem.id}
@@ -642,6 +667,7 @@ export default function Skills({ build, patch, active }: Props) {
       {selectedGem?.kind === 'active' && <SupportSockets
         key={selectedGem.id + ':' + weaponSet + ':' + String(socketGroup?.groupId ?? '')}
         skill={selectedGem} gems={gems} options={supportOptions}
+        onInspectSkill={() => jump('detail')}
         group={socketGroup} set={weaponSet} full={groups.length >= 100}
         searchForId={socketSearchRequest?.skillId === selectedGem.id ? socketSearchRequest.supportId : undefined}
         onSearchIntentHandled={() => setSocketSearchRequest(undefined)}
