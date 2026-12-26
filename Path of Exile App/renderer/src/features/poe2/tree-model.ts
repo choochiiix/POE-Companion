@@ -1,4 +1,5 @@
-import { abyssalSkills, arcs, offsets } from './tree-positions.generated.ts';
+import { positionBranches } from './tree-layout.ts';
+import { abyssalSkills } from './tree-positions.generated.ts';
 import type {AttributeChoice, Poe2TreeData, Poe2TreeNode, TreeSnapshot, WeaponSetId} from './tree-types';
 
 export type IndexedTreeNode = Poe2TreeNode & {links: Set<string>; search: string; arcCenters?: Map<string, [number, number]>};
@@ -39,22 +40,7 @@ export function rootsFor(data: Poe2TreeData, className: string, ascendancy: stri
 // The source graph lives off-map. Apply the same translation and scale to every
 // node, including its start, so directions, branch angles and distances stay proportional.
 export function centerAscendancy(nodes: Map<string, IndexedTreeNode>, ascId: string) {
-  const offset = offsets[ascId];
-  if (!offset) return nodes;
-  const branch = [...nodes.values()].filter(node => node.ascendancyId === ascId);
-  const start = branch.find(node => node.type === 'ascendancyStart');
-  if (!start) return nodes;
-  const centerX = start.x + offset[0], centerY = start.y + offset[1];
-  const result = new Map(nodes);
-  for (const node of branch) {
-    const arcCenters = new Map<string, [number, number]>();
-    for (const next of node.links) {
-      const arc = arcs[[node.id, next].sort().join(':')];
-      if (arc) arcCenters.set(next, [(arc[0] - centerX) * .82, (arc[1] - centerY) * .82]);
-    }
-    result.set(node.id, { ...node, arcCenters, x: (node.x - centerX) * .82, y: (node.y - centerY) * .82 });
-  }
-  return result;
+  return positionBranches(nodes, [{ id: ascId, x: 0, y: 0 }]);
 }
 
 export function isInView(node: Poe2TreeNode, view: string): boolean {
