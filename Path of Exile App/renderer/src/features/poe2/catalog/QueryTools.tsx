@@ -22,13 +22,16 @@ export function QueryTools({ run, clear }: { run: (query: string) => void; clear
         onClick={() => run(query)}>{label}<ArrowUpRight size={12}/></button>)}</div>
       <p>Examples replace the search in this catalog. Save a query in Scout filters.</p>
     </div>
-    <div className="catalog-reference">
-      <p><b>Match</b><code>name:</code><code>base:</code><code>slot:</code><code>class:</code><code>tag:</code><code>rarity:</code></p>
-      <p><b>Require</b><code>level&lt;=30</code><code>str&gt;0</code><code>dex=0</code><code>int&lt;20</code><code>drop&gt;=15</code></p>
-      <p><b>Combine</b><code>mod:"maximum life" -mod:mana</code><code>stat:fire</code><code>|</code> for OR</p>
-      <p><b>Inspect</b><code>is:equipped</code><code>is:shortlist</code><code>has:art</code><code>has:variants</code><code>has:pool</code></p>
-      <p>Modifier and stat conditions must match a single version. Equipment checks all weapon sets by catalog ID.</p>
-    </div>
+    <details className="catalog-reference">
+      <summary>Query syntax</summary>
+      <div>
+        <p><b>Match</b><code>name:</code><code>base:</code><code>slot:</code><code>class:</code><code>tag:</code><code>rarity:</code></p>
+        <p><b>Require</b><code>level&lt;=30</code><code>str&gt;0</code><code>dex=0</code><code>int&lt;20</code><code>drop&gt;=15</code></p>
+        <p><b>Combine</b><code>mod:"maximum life" -mod:mana</code><code>stat:fire</code><code>|</code> for OR</p>
+        <p><b>Inspect</b><code>is:equipped</code><code>is:shortlist</code><code>has:art</code><code>has:variants</code><code>has:pool</code></p>
+        <p>Modifier and stat conditions must match a single version. Equipment checks all weapon sets by catalog ID.</p>
+      </div>
+    </details>
   </section>;
 }
 

@@ -5,6 +5,9 @@
 .glossary-desk-layout { display:grid;grid-template-columns:205px minmax(0,1fr);gap:9px; }
 .glossary-desk-library,.glossary-desk-page,.glossary-desk-usage { border:1px solid var(--line);background:var(--panel);border-radius:var(--panel-radius,6px);padding:10px;min-width:0; }
 .glossary-desk-library>label { display:grid;gap:6px;color:var(--text-secondary);font-size:11px; }
+.glossary-desk-library>label>small { color:var(--text-muted);font-size:10px; }
+.glossary-desk-empty { display:grid;gap:4px;padding:9px;border:1px dashed var(--line);border-radius:4px;color:var(--text-secondary);font-size:11px;line-height:1.45; }
+.glossary-desk-empty strong { color:var(--text-primary);font-size:12px; }
 .glossary-desk-term-list { max-height:580px;overflow:auto;display:grid;gap:2px;margin-top:5px; }
 .glossary-desk-term-list>button,.glossary-desk-links>button { display:flex;text-align:left;justify-content:space-between;align-items:center;gap:5px;min-width:0;color:var(--text-primary);border:1px solid transparent;padding:6px;border-radius:4px;cursor:pointer; }
 .glossary-desk-term-list>button[aria-current=page],.glossary-desk-term-list>button:hover,.glossary-desk-links>button:hover { border-color:var(--line);background:var(--selected); }
@@ -32,8 +35,9 @@
 .glossary-desk-page>footer { border-top:1px solid var(--line);padding-top:7px;display:grid;gap:3px;overflow-wrap:anywhere; }
 .glossary-desk-page>footer small,.glossary-desk-page>footer code,.glossary-desk-usage-list footer small { color:var(--text-muted);font-size:10px; }
 .glossary-desk-usage { display:grid;gap:10px; }
-.glossary-desk-usage-tools { display:flex;gap:8px; }
-.glossary-desk-usage-tools>input { flex:1; }
+.glossary-desk-usage-tools { display:flex;align-items:center;gap:8px; }
+.glossary-desk-usage-tools>input { flex:1 1 240px;min-width:0; }
+.glossary-desk-usage-tools>.react-spring-select { flex:0 1 210px;min-width:145px; }
 .glossary-desk-usage-list { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:6px; }
 .glossary-desk-usage-list article { padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--raised);display:grid;gap:7px;min-width:0; }
 .glossary-desk-usage-list article header>button { display:grid;gap:3px;text-align:left;cursor:pointer;flex:1;min-width:0;color:var(--text-primary); }
