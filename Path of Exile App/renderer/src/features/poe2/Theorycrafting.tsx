@@ -209,7 +209,15 @@ export default function Theorycrafting({ build, patch, active }: Props) {
     }
     setHandoffNotice('');
     if(experiment){
-      try{lab.create((selectedMechanic.name+' · '+skill.name).slice(0,200),{...build,poe2Skills:next,poe2MechanicDraft:{id:selectedMechanic.id,catalogVersion:mechanicCatalogVersion}})}catch(e){window.alert(String(e))}
+      try {
+        lab.create((selectedMechanic.name + ' · ' + skill.name).slice(0, 200), {
+          ...build,
+          poe2Skills: next,
+          poe2MechanicDraft: { id: selectedMechanic.id, catalogVersion: mechanicCatalogVersion },
+        });
+      } catch (reason) {
+        setHandoffNotice(reason instanceof Error ? reason.message : String(reason));
+      }
       return
     }
     patch({ poe2Skills: next });
@@ -240,8 +248,11 @@ export default function Theorycrafting({ build, patch, active }: Props) {
       <header className="page-heading poe2-theory-heading">
         <div>
           <h1>Theorycrafting</h1>
+          <p className="poe2-theory-intro">
+            Explore source-backed interactions before deciding what to change.
+          </p>
         </div>
-        <div className="poe2-theory-modes" role="group" aria-label="Starting point type">
+        <div className="poe2-theory-modes" role="group" aria-label="Start from">
           <Button variant={mode === 'discover' ? 'secondary' : 'ghost'} aria-pressed={mode === 'discover'} className="theory-start-discovery" onClick={() => explore()}><Compass size={16}/>Discover</Button>
           <Button variant={mode === 'skill' ? 'secondary' : 'ghost'} aria-pressed={mode === 'skill'} aria-label="Skill first" onClick={() => setMode('skill')}><span>Skill<span className="theory-first"> first</span></span></Button>
           <Button variant={mode === 'unique' ? 'secondary' : 'ghost'} aria-pressed={mode === 'unique'} aria-label="Unique first" onClick={() => setMode('unique')}><span>Unique<span className="theory-first"> first</span></span></Button>
@@ -279,7 +290,20 @@ export default function Theorycrafting({ build, patch, active }: Props) {
 
       {active && !data && !loadError && <p className="source-note" role="status">Loading local PoE2 references…</p>}
       {loadError && <Panel title="Theorycrafting data unavailable"><p role="alert">{loadError}</p><Button variant="outline" onClick={() => setRetry(value => value + 1)}>Retry local data</Button></Panel>}
-      {mode !== 'discover' && data && data.issues.length > 0 && <Panel title="Reference coverage"><p>Some offline references are unavailable. Related results are limited to the snapshots that loaded.</p><ul className="poe2-theory-issues">{data.issues.map(issue => <li key={issue}>{issue}</li>)}</ul><Button variant="outline" onClick={() => setRetry(value => value + 1)}>Retry local data</Button></Panel>}
+      {mode !== 'discover' && data && data.issues.length > 0 && (
+        <Panel title={`Reference coverage · ${data.issues.length}`}>
+          <p>Some offline references are unavailable. Related results only use snapshots that loaded.</p>
+          <details className="poe2-reference-source">
+            <summary>Show unavailable references</summary>
+            <ul className="poe2-theory-issues">
+              {data.issues.map((issue) => <li key={issue}>{issue}</li>)}
+            </ul>
+          </details>
+          <Button variant="outline" onClick={() => setRetry((value) => value + 1)}>
+            Retry local data
+          </Button>
+        </Panel>
+      )}
 
       {exploration && data && <div hidden={mode !== 'discover'}>
         <Suspense fallback={<p role="status">Opening discovery workspace…</p>}>

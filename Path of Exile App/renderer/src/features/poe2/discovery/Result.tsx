@@ -1,5 +1,5 @@
 import { displayItemClass } from '../../../../../calculation-engine/poe2/discovery/labels.ts';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import {
@@ -61,6 +61,7 @@ export function ResultList({
           const root = c.steps.at(-1);
           const payoff = root ? index.byId.get(root.rule.entity) : undefined;
           const state = e ? roleOf(c, e) : 'Outside this proof';
+          const evidence = statusOf(c, query);
           const label = e?.name ?? c.headline;
           const trigger =
             c.target === 'trigger:fire' && c.steps.find((s) => s.rule.gives === 'payload:fire');
@@ -95,6 +96,9 @@ export function ResultList({
                 <strong>{label}</strong>
                 <small>{summary}</small>
                 {detail && <small>{detail}</small>}
+                <small className="tc-branch-status" data-verified={evidence === 'Rule verified'}>
+                  {evidence}
+                </small>
               </span>
               <ChevronRight size={15} aria-hidden />
             </button>
@@ -153,7 +157,9 @@ export function Result({
   const requirementCount = needed.length + gaps.length + c.costs.length;
   const hasExtras =
     recipes.length || c.consequences?.length || c.redundant?.length || c.alternatives.length;
-  const [proof, setProof] = useState(true);
+  const [proof, setProof] = useState(false);
+  const proofId = useId();
+  const proofSummary = `${c.steps.length} ${c.steps.length === 1 ? 'step' : 'steps'}`;
   const pathway = entities.filter(
     (e) =>
       !query.locked?.includes(e.id) ||
@@ -430,8 +436,14 @@ export function Result({
           </details>
         )}
         <div className="tc-actions">
-          <Button size="sm" variant="ghost" onClick={() => setProof(!proof)} aria-expanded={proof}>
-            {proof ? 'Hide proof' : 'Show proof'}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setProof(!proof)}
+            aria-expanded={proof}
+            aria-controls={proofId}
+          >
+            {proof ? 'Hide proof' : `Show proof · ${proofSummary}`}
             <ArrowRight size={13} />
           </Button>
           {!removal && (
@@ -442,15 +454,17 @@ export function Result({
           )}
         </div>
       </div>
-      {proof && (
-        <Proof
-          key={JSON.stringify(c.steps.map((step) => step.rule.id))}
-          {...actions}
-          index={index}
-          concept={c}
-          query={query}
-        />
-      )}
+      <div id={proofId} hidden={!proof}>
+        {proof && (
+          <Proof
+            key={JSON.stringify(c.steps.map((step) => step.rule.id))}
+            {...actions}
+            index={index}
+            concept={c}
+            query={query}
+          />
+        )}
+      </div>
     </article>
   );
 }
