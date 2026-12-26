@@ -19,6 +19,8 @@ import {
   ZoomOut,
 } from '@/components/ui/icons';
 import { drawPoe2Tree, drawTreeMatches, fitTree, zoomTree, type Camera } from '../tree-canvas';
+import { layoutTree, fitWheel, focusBranch, type Branch } from '../tree-layout';
+import { useBranchArt } from '../useBranchArt';
 import { indexTree, type IndexedTreeNode } from '../tree-model';
 import { loadPoe2TreeAssets, type Poe2SpriteLookup } from '../tree-assets';
 import { clean } from '../advisor/concept-sources';
@@ -56,18 +58,19 @@ export function PassiveMap({
 }: Props) {
   const [expanded, expand] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const graph = useMemo(() => {
-    if (!isPassiveTreeData(tree)) return new Map<string, IndexedTreeNode>();
-    const nodes = indexTree(tree, '');
-    // Ascendancy starts have logical links to class starts across the entire
-    // map. They do not represent traversable paths on the passive wheel.
-    for (const node of nodes.values()) {
-      for (const link of node.links) {
-        if (node.ascendancyId !== nodes.get(link)?.ascendancyId) node.links.delete(link);
-      }
+  const source = useMemo(
+    () => (isPassiveTreeData(tree) ? indexTree(tree, '') : new Map<string, IndexedTreeNode>()),
+    [tree],
+  );
+  const { nodes: graph, branches } = useMemo(() => {
+    if (!isPassiveTreeData(tree)) return { nodes: source, branches: [] };
+    const included = new Set<string>();
+    for (const id of ids) {
+      const branch = source.get(id)?.ascendancyId;
+      if (branch) included.add(branch);
     }
-    return nodes;
-  }, [tree]);
+    return layoutTree(source, tree.ascendancies, included);
+  }, [tree, source, ids]);
   const [sprites, setSprites] = useState<Poe2SpriteLookup>();
   useEffect(() => {
     let active = true;
@@ -82,7 +85,18 @@ export function PassiveMap({
     <div className="passive-map">
       {controls}
       <MapCanvas
-        {...{ graph, sprites, skill, ids, highlights, selected, pins, allocated, onSelect }}
+        {...{
+          graph,
+          branches,
+          sprites,
+          skill,
+          ids,
+          highlights,
+          selected,
+          pins,
+          allocated,
+          onSelect,
+        }}
         expandButton={
           !expanded && (
             <Button
@@ -123,11 +137,13 @@ export function PassiveMap({
 type CanvasProps = Required<Pick<Props, 'ids' | 'pins' | 'allocated' | 'highlights'>> &
   Pick<Props, 'selected' | 'skill' | 'onSelect'> & {
     graph: Map<string, IndexedTreeNode>;
+    branches: Branch[];
     sprites?: Poe2SpriteLookup;
     expandButton: ReactNode;
   };
 function MapCanvas({
   graph,
+  branches,
   sprites,
   skill,
   ids,
@@ -162,12 +178,23 @@ function MapCanvas({
   const matches = useMemo(() => resolve(highlights), [resolve, highlights]);
   const marked = useMemo(() => resolve(pins), [resolve, pins]);
   const active = useMemo(() => new Set(allocated), [allocated]);
+  const art = useBranchArt(branches);
   const base = useMemo(() => {
-    // The source places ascendancies outside the main tree. Include the branches
-    // under consideration without choosing a class or moving their nodes.
-    const branches = new Set(targets.map((n) => n.ascendancyId));
-    return [...graph.values()].filter((n) => !n.ascendancyId || branches.has(n.ascendancyId));
-  }, [graph, targets]);
+    const visible = new Set(branches.map((b) => b.id));
+    return [...graph.values()].filter((n) => !n.ascendancyId || visible.has(n.ascendancyId));
+  }, [graph, branches]);
+  const counts = useMemo(() => {
+    const result = new Map<string, number>();
+    for (const node of matches) {
+      const id = node.ascendancyId;
+      if (id) result.set(id, (result.get(id) ?? 0) + 1);
+    }
+    return result;
+  }, [matches]);
+  const pinned = useMemo(
+    () => new Set(marked.flatMap((n) => (n.ascendancyId ? [n.ascendancyId] : []))),
+    [marked],
+  );
   const index = ids.indexOf(selected ?? '');
   const current = selected ? graph.get(selected) : undefined;
   const choose = useCallback(
@@ -176,7 +203,14 @@ function MapCanvas({
     },
     [onSelect],
   );
-  const hovered = useTreePointer(
+  const inspectBranch = useCallback(
+    (id: string) => {
+      const match = targets.find((node) => node.ascendancyId === id);
+      if (match) onSelect(match.id);
+    },
+    [targets, onSelect],
+  );
+  const { hovered, branch } = useTreePointer(
     canvas,
     camera,
     targets,
@@ -185,27 +219,74 @@ function MapCanvas({
     redraw,
     !!graph.size,
     minimum,
+    branches,
+    inspectBranch,
   );
   const hover = ids.includes(hovered) ? graph.get(hovered) : undefined;
   const fit = useCallback(() => {
     const el = canvas.current;
     if (!el) return;
-    const view = fitTree(el, targets.length && targets.length < 12 ? targets : base);
+    const solo = branches.length === 1 && targets.every((n) => n.ascendancyId === branches[0].id);
+    const view = solo
+      ? focusBranch(el, branches[0])
+      : branches.length
+        ? fitWheel(el)
+        : fitTree(el, targets.length && targets.length < 12 ? targets : base);
     camera.current =
       view.scale > 0.35
         ? zoomTree(view, 0.35 / view.scale, el.clientWidth / 2, el.clientHeight / 2, minimum)
         : view;
     redraw();
-  }, [targets, base, redraw]);
+  }, [targets, base, branches, redraw]);
   useLayoutEffect(() => {
     paint.current = () => {
       const el = canvas.current;
       if (!el) return;
-      drawPoe2Tree(el, base, graph, active, none, camera.current, sprites);
+      drawPoe2Tree(
+        el,
+        base,
+        graph,
+        active,
+        none,
+        camera.current,
+        sprites,
+        none,
+        undefined,
+        [],
+        undefined,
+        undefined,
+        [],
+        [],
+        undefined,
+        undefined,
+        {
+          branches,
+          art,
+          counts,
+          pinned,
+          hovered: branch,
+          selected: current?.ascendancyId,
+        },
+      );
       drawTreeMatches(el, camera.current, matches, marked, current, hover);
     };
     redraw();
-  }, [base, graph, active, sprites, matches, marked, current, hover, redraw]);
+  }, [
+    base,
+    graph,
+    active,
+    sprites,
+    matches,
+    marked,
+    current,
+    hover,
+    redraw,
+    art,
+    branches,
+    counts,
+    pinned,
+    branch,
+  ]);
   useLayoutEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -286,7 +367,10 @@ function MapCanvas({
           <canvas
             ref={canvas}
             tabIndex={0}
-            aria-label={skill + ' passive tree. Arrow keys browse nodes. Plus and minus zoom.'}
+            aria-label={
+              skill +
+              ' passive tree. Select a portrait to zoom. Arrow keys browse nodes. Plus and minus zoom.'
+            }
             onKeyDown={(e) => {
               if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 e.preventDefault();

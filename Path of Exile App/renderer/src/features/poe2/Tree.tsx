@@ -1,3 +1,5 @@
+import { fitWheel, focusBranch, layoutTree } from './tree-layout';
+import { useBranchArt } from './useBranchArt';
 import { useTreePointer } from './useTreePointer';
 import { ChevronDown, CloseIcon, Ellipsis, Maximize, SettingsIcon, ZoomIn, ZoomOut } from '@/components/ui/icons';
 import { TreeNodeDetails, nodeText } from './TreeNodeDetails';
@@ -9,12 +11,11 @@ import { Select } from '@/components/ui/select';
 import { fetchJson } from '@/adapters/api';
 import type { Props } from './platform';
 import { poe2Patch } from './platform';
-import { allocationPath, shortestPath, allowedForBuild, countPoints, centerAscendancy, indexTree, pruneDisconnected, reachable, rootsFor, validateTreeSnapshot } from './tree-model';
+import { allocationPath, shortestPath, allowedForBuild, countPoints, indexTree, pruneDisconnected, reachable, rootsFor, validateTreeSnapshot } from './tree-model';
 import type { IndexedTreeNode } from './tree-model';
 import type { AttributeChoice, Poe2TreeBuildState, Poe2TreeData, TreeSnapshot, WeaponSetId } from './tree-types';
 import { drawPoe2Tree, fitTree, zoomTree } from './tree-canvas';
 import type { Camera } from './tree-canvas';
-import { portraitCell } from './character-model';
 import { loadPoe2TreeAssets } from './tree-assets';
 import type { Poe2SpriteLookup } from './tree-assets';
 import './tree.css';
@@ -123,7 +124,7 @@ export default function Tree({ build, patch, active }: Props) {
   const zoomMap = (factor: number) => {
     const element = canvas.current;
     if (!element) return;
-    camera.current = zoomTree(camera.current, factor, element.clientWidth / 2, element.clientHeight / 2);
+    camera.current = zoomTree(camera.current, factor, element.clientWidth / 2, element.clientHeight / 2, .004);
     redraw();
   };
   const [query, setQuery] = useState('');
@@ -190,15 +191,16 @@ export default function Tree({ build, patch, active }: Props) {
     return () => { live = false; };
   }, [active, sheet]);
   const portrait = treeView === 'passive' && sheet && portraits
-    ? portraits(sheet, `class${cls?.name}:Class${portraitCell(selectedAscendancy?.id)}`)
+    ? portraits(sheet, `class${cls?.name}:Class0`)
     : undefined;
   const level = typeof build.level === 'number' && Number.isFinite(build.level) ? Math.max(1, Math.floor(build.level)) : 1;
   const state = useMemo(()=>normalizedState(build.tree),[build.tree]);
   const ascId = selectedAscendancy?.id ?? '';
-  const nodes = useMemo(() => {
-    if (!data || !cls) return new Map<string, IndexedTreeNode>();
-    return centerAscendancy(indexTree(data, cls.name, undefined, asc), ascId);
-  }, [data, cls, asc, ascId]);
+  const layout = useMemo(() => {
+    if (!data || !cls) return { nodes: new Map<string, IndexedTreeNode>(), branches: [] };
+    return layoutTree(indexTree(data, cls.name, undefined, asc), data.ascendancies);
+  }, [data, cls, asc]);
+  const nodes = layout.nodes;
   const roots = useMemo(() => data && cls ? rootsFor(data, cls.name, asc) : [], [data, cls?.name, asc]);
   const snapshot = useMemo(() => {
     const raw = validSnapshot(state?.className === cls?.name && state?.ascendancy === asc ? state : undefined,
@@ -231,14 +233,22 @@ export default function Tree({ build, patch, active }: Props) {
   const allocated = useMemo(() => new Set([...snapshot.allocatedNodeIds, ...roots]), [snapshot, roots]);
   // The two Lich views share IDs. Preview the other version without replacing
   // the active build's graph or changing which nodes can be allocated.
-  const viewGraph = useMemo(() => {
-    if (!data || !cls || treeView === 'passive' || treeView === ascId) return nodes;
-    if (treeView !== 'Witch3' && treeView !== 'Witch3b') return nodes;
-    return indexTree(data, cls.name, undefined, data.ascendancies[treeView]?.name);
-  }, [data, cls, treeView, ascId, nodes]);
-  const viewNodes = useMemo(() => [...viewGraph.values()].filter(n => treeView === 'passive'
-    ? !n.ascendancyId || n.ascendancyId === ascId
-    : n.ascendancyId === treeView), [viewGraph, treeView, ascId]);
+  const viewLayout = useMemo(() => {
+    if (!data || !cls || treeView === 'passive' || treeView === ascId) return layout;
+    if (treeView !== 'Witch3' && treeView !== 'Witch3b') return layout;
+    return layoutTree(indexTree(data, cls.name, undefined, data.ascendancies[treeView]?.name), data.ascendancies);
+  }, [data, cls, treeView, ascId, layout]);
+  const viewGraph = viewLayout.nodes;
+  const branches = useMemo(() => viewLayout.branches.filter(b => treeView === 'passive' || b.id === treeView), [viewLayout, treeView]);
+  const branchArt = useBranchArt(branches, active);
+  const viewNodes = useMemo(() => {
+    const visible = new Set(branches.map(b => b.id));
+    return [...viewGraph.values()].filter(n => n.ascendancyId ? visible.has(n.ascendancyId) : treeView === 'passive');
+  }, [viewGraph, branches, treeView]);
+  const fitView = useCallback((element: HTMLCanvasElement) => {
+    if (treeView !== 'passive' && branches[0]) return focusBranch(element, branches[0]);
+    return branches.length ? fitWheel(element) : fitTree(element, viewNodes);
+  }, [treeView, branches, viewNodes]);
   // Lessons in War has four shared positions. Each effect replaces the same
   // four Warband markers, so drawing every choice would stack unrelated skills.
   const warband = snapshot.variantSelections['635'];
@@ -252,7 +262,9 @@ export default function Tree({ build, patch, active }: Props) {
   }, [viewNodes, warband]);
   const pinView = useMemo(() => new Map(displayNodes.map(node => [node.id, node])), [displayNodes]);
   const heatmap = useMemo(() => matchTreeStats(displayNodes, heatFamily, heatQuery), [displayNodes, heatFamily, heatQuery]);
-  const hoveredId = useTreePointer(canvas, camera, displayNodes, searchReveal, setCurrentId, redraw, active);
+  const { hovered: hoveredId, branch: hoveredBranch } = useTreePointer(
+    canvas, camera, displayNodes, searchReveal, setCurrentId, redraw, active, .004, branches,
+  );
   const inspectedId = currentId || hoveredId;
   const selected = viewGraph.get(inspectedId);
   const matches = useMemo(() => {
@@ -503,9 +515,16 @@ export default function Tree({ build, patch, active }: Props) {
     if (!element || !data) return;
     const highlight = new Set(query.trim() && launcherMode === 'search' ? matches.map(row => row.id) : []);
     if (alternateSelected) for (const id of alternateRoute?.added ?? []) highlight.add(id);
-    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap);
+    const counts = new Map<string, number>();
+    for (const id of highlight) {
+      const branch = viewGraph.get(id)?.ascendancyId;
+      if (branch) counts.set(branch, (counts.get(branch) ?? 0) + 1);
+    }
+    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap, {
+      branches, art: branchArt, active: ascId, hovered: hoveredBranch, selected: selected?.ascendancyId, counts,
+    });
     if (viewGraph === nodes) drawMapPins(element, pinView, camera.current, mapPins.collection);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, pinView, mapPins.collection]);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, pinView, mapPins.collection, branches, branchArt, ascId, hoveredBranch, selected]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
@@ -536,17 +555,18 @@ export default function Tree({ build, patch, active }: Props) {
       if (node && viewFor(node.ascendancyId) === treeView) {
         const scale = Math.min(.2, element.clientWidth / 2600);
         camera.current = { scale, x: element.clientWidth / 2 - node.x * scale, y: element.clientHeight / 2 - node.y * scale };
-      } else if (previousSize) {
+      } else if (previousSize && !(treeView === 'passive' && camera.current.scale ===
+        fitWheel({ clientWidth: previousSize.width, clientHeight: previousSize.height }).scale)) {
         camera.current = { ...camera.current,
           x: camera.current.x + (element.clientWidth - previousSize.width) / 2,
           y: camera.current.y + (element.clientHeight - previousSize.height) / 2 };
-      } else camera.current = fitTree(element, viewNodes);
+      } else camera.current = fitView(element);
       previousSize = { width: element.clientWidth, height: element.clientHeight };
       redraw();
     });
     resize.observe(element);
     return () => resize.disconnect();
-  }, [viewNodes, nodes, treeView]);
+  }, [fitView, nodes, treeView]);
   useEffect(() => {
     const node = nodes.get(searchReveal.current), element = canvas.current;
     if (!element || !node || node.id !== currentId || viewFor(node.ascendancyId) !== treeView) return;
@@ -738,8 +758,8 @@ export default function Tree({ build, patch, active }: Props) {
         const c = canvas.current;
         if (!c) return;
         searchReveal.current = '';
-        camera.current = { scale: Math.min(c.clientWidth, c.clientHeight) / 3450,
-          x: c.clientWidth / 2, y: c.clientHeight / 2 };
+        const branch = branches.find(row => row.id === ascId);
+        if (branch) camera.current = focusBranch(c, branch);
         redraw();
       }}>Focus ascendancy</Button>}
       <Button size="sm" variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>
@@ -786,13 +806,13 @@ export default function Tree({ build, patch, active }: Props) {
     {status&&<p role="status" className="poe2-tree-status">{status}</p>}
     <div className="poe2-tree-stage" data-tool-open={!!treeTool}>
     <div className="poe2-tree-map-wrap">
-      <canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." />
+      <canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Select a portrait to zoom. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." />
       <div className="poe2-tree-map-controls" role="group" aria-label="Map view controls">
         <Button size="icon-sm" variant="outline" aria-label="Zoom out" title="Zoom out · keyboard -" onClick={() => zoomMap(1 / 1.2)}><ZoomOut size={16}/></Button>
         <Button size="icon-sm" variant="outline" aria-label="Zoom in" title="Zoom in · keyboard +" onClick={() => zoomMap(1.2)}><ZoomIn size={16}/></Button>
-        <Button size="sm" variant="outline" onClick={() => {
+        <Button size="sm" variant="outline" aria-label="Fit tree" onClick={() => {
           searchReveal.current = '';
-          if (canvas.current) { camera.current = fitTree(canvas.current, viewNodes); redraw(); }
+          if (canvas.current) { camera.current = fitView(canvas.current); redraw(); }
         }}><Maximize size={14}/> Fit</Button>
       </div>
       <aside className="poe2-tree-inspector" data-empty={!selected} data-pinned={!!currentId}
@@ -827,7 +847,7 @@ export default function Tree({ build, patch, active }: Props) {
             <MapPinEditor node={selected} collection={mapPins.collection} onSave={mapPins.savePin} onRemove={mapPins.removePin} onBrowse={browsePins}/>}
           <div className="poe2-tree-inspector-actions">{!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
             <Button onClick={toggleNode} disabled={viewGraph !== nodes || (!allocated.has(selected.id) && !previewPath.length)}>
-              {allocated.has(selected.id) ? 'Refund node' : 'Allocate path to node'}
+              {allocated.has(selected.id) ? 'Refund node' : 'Allocate shortest path'}
             </Button>}
           {!roots.includes(selected.id) && selected.type !== 'masteryMarker' && viewGraph === nodes &&
             allowedForBuild(selected, cls.treeIndex, ascId) && <Button variant="outline"
@@ -839,7 +859,7 @@ export default function Tree({ build, patch, active }: Props) {
             </Button>}
           </div>
         </> : <>
-          <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a node to inspect</p>
+          <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a portrait to zoom</p>
         </>}
       </aside>
     </div>
