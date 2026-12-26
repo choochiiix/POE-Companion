@@ -75,14 +75,14 @@ export default function Market({ active }: Props) {
             status.categories.map((c) => status.feeds[c.type]?.success),
           ])}
         >
-          <Workspace key={status.league} status={status} control={update} />
+          <Workspace key={status.league} status={status} control={update} active={active} />
         </Revision.Provider>
       )}
     </div>
   );
 }
 
-function Workspace({ status: s, control }: { status: Status; control: Control }) {
+function Workspace({ status: s, control, active }: { status: Status; control: Control; active: boolean }) {
   const { league, categories, feeds } = s;
   const { data: currencies = [], error } = useMarket<Item[]>('rates', { league });
   const [setup, showSetup] = useState(false);
@@ -108,6 +108,7 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   const [comparePins, setComparePins] = useState(() => readSave(compareStorageKey, validatePins));
   const [compareNotice, setCompareNotice] = useState('');
   const [search, setSearch] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
   const [direction, filter] = useState('');
   const [selected, select] = useState<Item>();
   useTool('portfolio', () => { select(undefined); show('Portfolio'); });
@@ -134,6 +135,38 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   const loaded = categories.map((c) => feeds[c.type]).filter((f) => f?.success);
   const last = Math.max(0, ...loaded.map((f) => f.data || 0));
   const stale = last && Date.now() - last > 7200000;
+  const marketState = !s.online
+    ? 'offline'
+    : s.busy
+      ? 'syncing'
+      : s.paused
+        ? 'paused'
+        : stale
+          ? 'stale'
+          : 'online';
+  const marketStateLabel = marketState === 'online'
+    ? 'Live'
+    : marketState[0].toUpperCase() + marketState.slice(1);
+  useEffect(() => {
+    if (!active) return;
+    function handleMarketShortcut(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const isEditing = target.isContentEditable || target.matches(
+        'input, textarea, select, [role="textbox"], [role="combobox"]',
+      );
+      if (event.key === '/' && !isEditing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      } else if (event.key === 'Escape' && target === searchRef.current && search) {
+        setSearch('');
+      }
+    }
+    window.addEventListener('keydown', handleMarketShortcut);
+    return () => window.removeEventListener('keydown', handleMarketShortcut);
+  }, [active, search]);
   function open(item: Item) {
     const main = document.getElementById('workspace-content');
     previous.current = {
@@ -233,15 +266,21 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             </option>
           ))}
         </SpringSelect>
-        </div><span className="market-fresh" data-state={s.online && !s.paused ? (stale ? 'stale' : 'online') : 'offline'}><i aria-hidden="true" />
-          {s.busy ? 'Syncing · ' : ''}
-          {stale ? 'Stale · ' : ''}
-          {last ? 'Updated ' + stamp(last) : 'No cached prices'}
+        </div>
+        <span
+          className="market-fresh"
+          data-state={marketState}
+          aria-label={'Market ' + marketStateLabel.toLowerCase() +
+            (last ? ', last price update ' + stamp(last) : ', no cached prices')}
+        >
+          <i aria-hidden="true" />
+          <strong>{marketStateLabel}</strong>
+          <span>{last ? 'Updated ' + stamp(last) : 'No cached prices'}</span>
         </span>
         <Button
           size="sm"
           variant="outline"
-          aria-pressed={s.online}
+          aria-label={s.online ? 'Stop market updates and work offline' : 'Start market updates'}
           onClick={() => {
             showSetup(true);
             control(s.online ? 'offline' : 'online');
@@ -273,18 +312,31 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             ))}
           </nav>
         ))}
-        <label>
+        <label className="market-search-field">
           <SearchIcon size={16} />
           <input
+            ref={searchRef}
             type="search"
             aria-label="Search market"
-            placeholder="Search market"
+            aria-keyshortcuts="/"
+            placeholder="Search currency or item"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               explore('search');
             }}
           />
+          {search ? (
+            <button
+              type="button"
+              className="market-search-clear"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => { setSearch(''); searchRef.current?.focus(); }}
+              aria-label="Clear market search"
+            >
+              Clear
+            </button>
+          ) : <kbd aria-hidden="true">/</kbd>}
         </label>
       </div>
       <details className="market-sources">
@@ -365,7 +417,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             <Overview {...props} />
           </div>
           {visited.includes('Explorer') && (
-            <div hidden={!!selected || tab !== 'Explorer'}><Explorer {...props} active={tab === 'Explorer'} onShop={shop} /></div>
+            <div hidden={!!selected || tab !== 'Explorer'}>
+              <Explorer {...props} active={tab === 'Explorer'} online={s.online} onShop={shop} />
+            </div>
           )}
           <div hidden={!!selected || tab !== 'Converter'}>
             {currencies.length ? (
