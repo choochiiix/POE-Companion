@@ -4,7 +4,7 @@ export type LayoutRoute = Exclude<Route, 'settings'>;
 export type Arrangement = { left: LayoutRoute; right: LayoutRoute | null; ratio: number };
 export type NamedLayout = Arrangement & { id: string; name: string };
 export type TemplateLayout = NamedLayout & { description: string };
-const maximumLayouts = 16;
+export const maximumLayouts = 16;
 export const layoutStorageKey = 'poe-companion.workspace-layouts.v1.poe2';
 
 export const workflowLayouts: readonly TemplateLayout[] = [
@@ -16,7 +16,26 @@ export const workflowLayouts: readonly TemplateLayout[] = [
   { id: 'studio-skills', name: 'Build development', description: 'Variant lab and skill groups', left: 'studio', right: 'skills', ratio: 46 },
   { id: 'character-skills', name: 'Gem tuning', description: 'Character stats beside gem links', left: 'character', right: 'skills', ratio: 46 },
   { id: 'market-items', name: 'Item research', description: 'Market and item catalog', left: 'market', right: 'items', ratio: 56 },
+  { id: 'filter-items', name: 'Filter testing', description: 'Look up bases while writing rules', left: 'filters', right: 'items', ratio: 56 },
+  { id: 'reference-notes', name: 'Reference desk', description: 'Capture notes while reading references', left: 'compendium', right: 'notes', ratio: 56 },
 ];
+
+export function suggestedLayouts(current: Arrangement | null, allowed: readonly LayoutRoute[]) {
+  function rank(layout: TemplateLayout) {
+    if (!current) return 0;
+    if (sameArrangement(layout, current)) return 0;
+    const panes = [layout.left, layout.right];
+    const primary = panes.includes(current.left);
+    const secondary = current.right && panes.includes(current.right);
+    if (primary && secondary) return 1;
+    if (layout.left === current.left) return 2;
+    if (primary) return 3;
+    return secondary ? 4 : 5;
+  }
+  return workflowLayouts
+    .filter(layout => allowed.includes(layout.left) && (!layout.right || allowed.includes(layout.right)))
+    .sort((a, b) => rank(a) - rank(b));
+}
 
 function record(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value));
