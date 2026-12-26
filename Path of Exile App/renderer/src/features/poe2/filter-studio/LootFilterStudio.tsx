@@ -319,7 +319,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
       <div className="loot-set-actions">
         {stored.sets.length > 0 && <Button variant="outline" disabled={!savedChoice || (savedChoice === loadedId && !dirty)}
           onClick={() => openSaved(savedChoice)}>Open set</Button>}
-        {!untouched && <Button variant="outline" onClick={fresh}>New draft</Button>
+        {!untouched && <Button variant="outline" onClick={fresh}>New draft</Button>}
         <Button disabled={!name.trim() || (!loadedId && stored.sets.length >= maxSets)} onClick={() => save()}>{loadedId ? 'Save changes' : 'Save set'}</Button>
         {loadedId && <Button variant="outline" disabled={stored.sets.length >= maxSets} onClick={() => save(true)}>Save as new</Button>}
       </div>
@@ -416,7 +416,8 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
               <option value="all">All item classes</option>{classes.map(value => <option key={value} value={value}>{value}</option>)}
             </SpringSelect>
           </div>
-          {tooMany ? <p className="loot-empty">Narrow the search to add up to {maxBases - selectedBases.size} more bases.</p>
+          {selectedBases.size >= maxBases ? <p className="loot-empty">Group full · {maxBases} bases. Remove one to add another.</p>
+            : tooMany ? <p className="loot-empty">Narrow the search to add up to {maxBases - selectedBases.size} more.</p>
             : additions.length > 0 && <Button size="sm" variant="outline" onClick={addVisible}>
               Add {additions.length} displayed {additions.length === 1 ? 'base' : 'bases'}
             </Button>}
