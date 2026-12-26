@@ -111,15 +111,13 @@ The [innovation lab record](INNOVATION-LAB.md) describes feature scope. The rend
 | `poe-companion.poe2.encounter-presets.v1`, `poe-companion.poe2.scenario.v1` | Named encounter presets and combat scenario preset. | intelligence, Combat |
 | `poe-companion.campaign-checklist.v1.poe2:<buildId>` | Per-build campaign route checks. | campaign |
 | `poe-companion.poe2.guide-outline.v1`, `poe-companion.poe2.guide-itinerary.v1:<buildId>` | Guide ordering, visibility, prose overrides and per-build itinerary. | guide |
-| `poe-companion.poe2.play-session-board.v1`, `poe-companion.poe2.rotation-plans.v1` | Build-linked session tasks/notes and rotation plans. | play |
-| `poe-companion.play.death-log.v1`, `poe-companion.play.run-clock.v1.poe2`, `poe-companion.play.run-journal.v1.poe2`, `poe-companion.play.xp-tracker.v1.poe2:<buildId>`, `poe-companion:play-loot-tally:v1` | Local play observations, run timing and snapshots, per-build XP log and loot tally. | play |
 | `poe-companion:market-compare:v1:<league>`, `poe-companion:market-shopping:v1:<league>`, `poe-companion:market-portfolio:v1:<league>`, `poe-companion:market-trade-journal:v1:<league>` | Market pins, shopping baskets, portfolio and trade sessions by encoded league. | market |
 | `poe-companion:mapping-log:v1` | Market mapping log. | market |
 
 The stores above use individual parsers/models and localStorage. Most feature stores retain
 session memory on storage denial, with warnings where implemented. The shared storage
-adapter caches writes in memory. Specialized stores such as the notebook, vault, session board,
-run logs and itinerary handle invalid records or detect concurrent changes before overwriting,
+adapter caches writes in memory. Specialized stores such as the notebook, vault
+and itinerary handle invalid records or detect concurrent changes before overwriting,
 according to their own storage contracts. This is not a single transactional database.
 Reading-only searches, selected result, note revision and navigation history, and derived recommendation
 results are transient. A draft persisted by the notebook bridge is immediately visible to consumers
@@ -133,5 +131,5 @@ a one-shot tree handoff removed after consumption. These are independent of dura
 
 - Native build import/export remains the versioned validated build envelope. The review now offers a separate variant or an explicitly confirmed replacement. PoB2/GGG guidance retains source metadata and the mapping report within the imported build; encounter inputs remain subject to explicit application.
 - Notes have their own notebook JSON and Markdown transfer. Imported notebook copies receive new IDs and remap internal note links while preserving external IDs. Canvas board JSON and selected Compendium collection JSON/Markdown are separate transfers.
-- Loot Filter Studio exports compiled `.filter` text for the supported rule subset, rather than the full workspace save. Play views offer report/CSV or clipboard output where shown. Build Guide output uses the guide's presentation/export controls.
+- Loot Filter Studio exports compiled `.filter` text for the supported rule subset, rather than the full workspace save. Build Guide output uses the guide's presentation/export controls.
 - Vault, crafting, market, research and guide records are independent from the native build envelope even where a feature supports its own transfer. Exporting a build is not a full profile backup.

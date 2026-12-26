@@ -11,7 +11,7 @@ Open **Item library → Rare Editor** to design gear or **Item Vault** to reuse 
 ## Opening your workspace
 
 Start in **Build Studio** to create, fork or compare characters. The
-[desktop workspace guide](INNOVATION-LAB.md) covers Notes, Canvas, Play Mode, printable
+[desktop workspace guide](INNOVATION-LAB.md) covers Notes, Canvas, printable
 guides, loot filters, gear sets and support experiments. Use **Ctrl+K** to find tools and
 records or Shift-click a section to pin it alongside your current work.
 

@@ -3,7 +3,7 @@ import { routes, type Route } from '@/App';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Archive, ArrowRight, BookMarked, Swords, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
+  Archive, ArrowRight, BookMarked, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
   ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
   LayoutDashboard, ListFilter, Star, CircleDot, Workflow, Dices, Target, Columns2, Gauge, Milestone, GitFork, ScanSearch, Shield, FlaskConical, GitCompareArrows, NotebookPen, ListChecks,
 } from '@/components/ui/icons';
@@ -46,7 +46,6 @@ function load() {
 
 const sectionHints: Partial<Record<Route, string>> = {
   studio: 'Choose a class, open a build or compare variants',
-  play: 'Track your run, loot and session goals',
   tree: 'Search and allocate passives',
   theorycrafting: 'Explore interactions and test build ideas',
   crafting: 'Craft an item or try a recipe',
@@ -54,7 +53,6 @@ const sectionHints: Partial<Record<Route, string>> = {
 };
 
 function toolGroup(route: string) {
-  if (route === 'play') return 'Play Mode';
   if (route === 'notes') return 'Research and notes';
   if (route === 'canvas') return 'Ideas and canvas';
   if (route === 'studio' || route === 'character') return 'Character and builds';
@@ -67,7 +65,6 @@ function toolGroup(route: string) {
 function toolIcon(route?: string) {
   switch (route) {
     case 'studio': return LayoutDashboard;
-    case 'play': return Swords;
     case 'notes': return NotebookPen;
     case 'canvas': return Workflow;
     case 'character': return CharacterIcon;

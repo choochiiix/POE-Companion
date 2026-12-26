@@ -4,7 +4,7 @@ import { Crest, RailShortcut } from './features/poe2/studio/Rail';
 import { Layouts } from './features/poe2/studio/Layouts.tsx';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
-import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter, NotebookPen, Swords } from '@/components/ui/icons';
+import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter, NotebookPen } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import { QuickCapture } from './features/poe2/notes/QuickCapture';
@@ -22,7 +22,6 @@ import SettingsPage from '@/features/settings/SettingsPage';
 
 export const routes = [
   ['studio', 'Build Studio', LayoutDashboard],
-  ['play', 'Play Mode', Swords],
   ['character', 'Character', CharacterIcon],
   ['skills', 'Skills', SkillsIcon],
   ['tree', 'Skill tree', SkillTreeIcon],
@@ -39,7 +38,7 @@ export const routes = [
 export type Route = typeof routes[number][0];
 type WorkspaceRoute = Exclude<Route, 'settings'>;
 const companionPane: Record<WorkspaceRoute, WorkspaceRoute> = {
-  studio: 'skills', play: 'notes', character: 'tree', skills: 'character',
+  studio: 'skills', character: 'tree', skills: 'character',
   tree: 'character', theorycrafting: 'canvas', canvas: 'theorycrafting', notes: 'compendium',
   compendium: 'notes', crafting: 'items', items: 'crafting', filters: 'items', market: 'items',
 };

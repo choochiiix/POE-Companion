@@ -9,7 +9,6 @@ export const layoutStorageKey = 'poe-companion.workspace-layouts.v1.poe2';
 
 export const workflowLayouts: readonly TemplateLayout[] = [
   { id: 'research-notes', name: 'Field journal', description: 'Take linked notes alongside the theorycrafter', left: 'theorycrafting', right: 'notes', ratio: 58 },
-  { id: 'run-journal', name: 'Map journal', description: 'Session tools and a linked run journal', left: 'play', right: 'notes', ratio: 58 },
   { id: 'character-tree', name: 'Character planner', description: 'Stats and passive allocations', left: 'character', right: 'tree', ratio: 40 },
   { id: 'canvas-theory', name: 'Interaction lab', description: 'Build map and mechanic research', left: 'canvas', right: 'theorycrafting', ratio: 54 },
   { id: 'items-crafting', name: 'Crafting station', description: 'Item references beside crafting', left: 'items', right: 'crafting', ratio: 40 },
@@ -59,10 +58,17 @@ export function parseLayouts(raw: string | null, allowed: readonly LayoutRoute[]
   if (!record(value) || value.version !== 1 || !Array.isArray(value.layouts) || value.layouts.length > maximumLayouts) throw new TypeError('Invalid workspace layouts.');
   const ids = new Set<string>();
   const names = new Set<string>();
-  return value.layouts.map(row => {
-    if (!record(row) || typeof row.id !== 'string' || !/^[\w-]{1,80}$/.test(row.id) || ids.has(row.id) || typeof row.name !== 'string' || !row.name.trim() || row.name.length > 60 || names.has(row.name.trim().toLocaleLowerCase()) || !isRoute(row.left, allowed) || row.right !== null && !isRoute(row.right, allowed) || row.left === row.right || !isRatio(row.ratio)) throw new TypeError('Invalid saved workspace layout.');
+  return value.layouts.flatMap<NamedLayout>(row => {
+    if (!record(row) || typeof row.id !== 'string' || !/^[\w-]{1,80}$/.test(row.id) || ids.has(row.id) || typeof row.name !== 'string' || !row.name.trim() || row.name.length > 60 || names.has(row.name.trim().toLocaleLowerCase()) || row.left === row.right || !isRatio(row.ratio)) throw new TypeError('Invalid saved workspace layout.');
     ids.add(row.id); names.add(row.name.trim().toLocaleLowerCase());
-    return { id: row.id, name: row.name.trim(), left: row.left, right: row.right, ratio: row.ratio };
+    // Keep the surviving pane of a legacy split without rewriting storage on load.
+    if (row.left === 'play' && row.right === null) return [];
+    const left = row.left === 'play' ? row.right : row.left;
+    const right = row.left === 'play' || row.right === 'play' ? null : row.right;
+    if (!isRoute(left, allowed) || right !== null && !isRoute(right, allowed)) {
+      throw new TypeError('Invalid saved workspace layout.');
+    }
+    return { id: row.id, name: row.name.trim(), left, right, ratio: row.ratio };
   });
 }
 

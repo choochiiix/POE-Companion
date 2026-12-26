@@ -129,12 +129,7 @@ category crest denotes a record with unavailable art.
   two saved or staged designs in Loot rehearsal using the same seeded catalog sample.
   The sample demonstrates styling and overlap, without predicting drop rates.
 
-## Play and Market
-
-In **Play Mode**, pin two desks for a run. Use manual splits and best times, session checklists,
-a rotation timeline, XP observations, drop inspection and loot tallies. The optional death log
-records suspected causes. Review or correct those observations, then choose which sections to
-send to Notes in a debrief. The app does not read game memory or control gameplay.
+## Market
 
 **Market** starts offline. Select the league explicitly and check observation times and units.
 Use saved baskets, portfolios, a mapping log or a manual trade journal. Recorded purchase lots

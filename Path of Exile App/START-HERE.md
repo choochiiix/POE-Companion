@@ -9,7 +9,7 @@ a saved character. Capture a checkpoint before experimenting or use **Fork** to 
 Press **Ctrl+K** to find a tool, item or note. On phones, open **All sections** from the grid
 button at the top left. In **Notes**, type `@` for a game reference, `[[` for another note and `#` for
 a tag. The [desktop walkthrough](docs/INNOVATION-LAB.md) covers support trials, target plans,
-saved layouts, Play Mode and exporting a guide.
+saved layouts and exporting a guide.
 
 To explore an idea before making a build, open **Theorycrafting → Discover**.
 Pick **Voltaxic Rift** and follow the branches to **Beyond Reach** and **Yoke of

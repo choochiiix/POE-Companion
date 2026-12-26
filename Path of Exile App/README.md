@@ -43,7 +43,6 @@ and divider position.
 - **Theorycrafting → Sandbox** opens by default. Start with any skill or unique,
   try links and shortlist passives without a character. Switch to **Current build**
   to check equipment, level and passive routes before saving a variant.
-- **Play Mode** pairs run tools, loot and observation logs with a manual debrief.
 - **Crafting Workshop** keeps the compact modifier list beside the action inspector on
   desktop. **Full item card** opens the detailed game view.
 - **Loot filters** parks edited drafts when you open a saved set or start a new draft.

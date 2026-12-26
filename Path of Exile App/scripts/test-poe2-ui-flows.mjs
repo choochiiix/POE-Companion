@@ -33,6 +33,7 @@ async function layouts(page) {
   const divider = page.locator('.pane-resizer');
   await open();
   assert.match(await popover.locator('.layouts-card').first().innerText(), /Character planner/);
+  assert.equal(await button(popover, /Map journal/).count(), 0);
   await button(popover, /Character planner/).click();
   assert.equal(await divider.getAttribute('aria-valuenow'), '40');
   await divider.press('ArrowRight');
@@ -69,14 +70,18 @@ async function layouts(page) {
 
 async function phoneSearch(page) {
   await button(page, 'All sections').click();
+  assert.equal(await button(page.locator('.section-menu'), 'Play Mode').count(), 0);
   await button(page.locator('.section-menu'), 'Build Studio').click();
   await page.locator('.section-menu').waitFor({ state: 'hidden' });
   await page.waitForURL('**/#studio');
   await page.keyboard.press('Control+k');
   const search = page.getByRole('combobox', { name: 'Search offline catalog' });
+  await button(page.locator('.discovery-filters'), 'Tools').click();
   await search.fill('Play Mode');
+  await page.getByText('No matching tools or records.', { exact: true }).waitFor();
+  await search.fill('Notes');
   const option = page.locator('.discovery-hit[aria-selected=true]');
-  assert.equal(await option.locator('strong').innerText(), 'Play Mode');
+  assert.equal(await option.locator('strong').innerText(), 'Notes');
   await option.click();
   const back = button(page, 'Back to search results');
   await back.waitFor();
@@ -84,8 +89,8 @@ async function phoneSearch(page) {
   await back.click();
   assert.equal(await search.evaluate((el) => el === document.activeElement), true);
   await search.press('Enter');
-  await page.waitForURL('**/#play');
-  await button(page, 'Start run').waitFor();
+  await page.waitForURL('**/#notes');
+  await button(page, 'Show notes list').waitFor();
 }
 
 async function drafts(page) {
@@ -123,7 +128,9 @@ try {
     page.setDefaultTimeout(8000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(base + '/#character');
+    await page.goto(base + '/#play');
+    await page.locator('.app-shell[data-route="character"]').waitFor();
+    assert.equal(await button(page.getByRole('navigation', { name: 'App sections' }), 'Play Mode').count(), 0);
     await sectionScroll(page);
     if (width > 1000) await layouts(page);
     else await phoneSearch(page);

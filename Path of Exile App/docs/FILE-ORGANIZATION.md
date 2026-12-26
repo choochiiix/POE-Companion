@@ -14,7 +14,7 @@ changing an import, export or persistence boundary.
 | Recommendations and context | `advisor/`, `theory-lab/`, `skill-index/`, `link-studio/`, `encounter-lab/` |
 | Equipment, filters and craft experiments | `gear-board/`, `catalog/`, `item-scout/`, `item-editor/`, `item-vault/`, `paste-inbox/`, `filter-studio/`, `craft-lab/` |
 | Tree routes and map pins | `Tree.tsx`, `tree-planner/` |
-| Run tools and market journals | `play/`, `market/` |
+| Market and mapping journals | `market/` |
 | Import review | `BuildTransfer.tsx`, `ForeignTransfer.tsx`, `interop/` |
 
 [PoE2 Market](POE2-MARKET.md) owns the lazy renderer under `renderer/src/features/poe2/market/`, the loopback API and SQLite service under `crafting-ui/market/`, and the `scripts/*market*.mjs` checks. Keep Market databases outside the application tree.

@@ -8,7 +8,6 @@ import { SpringSelect } from '@/components/ui/spring-select';
 
 const pages = {
   studio: lazy(() => import('./studio/Studio')),
-  play: lazy(() => import('./play/Play')),
   notes: lazy(() => import('./notes/Notes')),
   canvas: lazy(() => import('./canvas/Canvas')),
   filters: lazy(() => import('./filter-studio/LootFilterStudio')),

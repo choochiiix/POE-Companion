@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appendLayout, normalizeArrangement, parseLayouts, readLayoutSnapshot, removeLayout, sameArrangement, saveLayout, suggestedLayouts, workflowLayouts, type LayoutRoute } from './layouts.ts';
 
-const allowed: LayoutRoute[] = ['studio','play','character','crafting','tree','skills','theorycrafting','canvas','notes','items','filters','compendium','market'];
+const allowed: LayoutRoute[] = ['studio','character','crafting','tree','skills','theorycrafting','canvas','notes','items','filters','compendium','market'];
 const arrangement = { left: 'character' as const, right: 'tree' as const, ratio: 40 };
 
 test('layouts validate real routes, unique names, pane arrangement and integer ratios', () => {
@@ -19,6 +19,21 @@ test('layouts validate real routes, unique names, pane arrangement and integer r
   assert.throws(() => parseLayouts(JSON.stringify({ version: 1, layouts: [{ ...presets[0], right: 'character' }] }), allowed));
   assert.deepEqual(parseLayouts(JSON.stringify({ version: 1, layouts: presets }), allowed), presets);
   assert.equal(sameArrangement({ left:'studio', right:null, ratio:30 }, { left:'studio', right:null, ratio:70 }), true);
+});
+
+test('retired play panes leave other saved workspaces and the surviving pane usable', () => {
+  const split = { ...arrangement, id: 'one', name: 'My plan' };
+  const layouts = [
+    split,
+    { id: 'two', name: 'Journal', left: 'play', right: 'notes', ratio: 58 },
+    { id: 'three', name: 'Prices', left: 'market', right: 'play', ratio: 42 },
+    { id: 'four', name: 'Clock', left: 'play', right: null, ratio: 50 },
+  ];
+  assert.deepEqual(parseLayouts(JSON.stringify({ version: 1, layouts }), allowed), [
+    split,
+    { id: 'two', name: 'Journal', left: 'notes', right: null, ratio: 58 },
+    { id: 'three', name: 'Prices', left: 'market', right: null, ratio: 42 },
+  ]);
 });
 
 test('layout storage denial keeps independent session layouts usable and reports fallback', () => {
@@ -41,7 +56,7 @@ test('layout suggestions favor the current tools without changing template order
   assert.equal(list[0]?.id, 'character-skills');
   assert.equal(list[1]?.id, 'studio-skills');
   assert.equal(suggestedLayouts(arrangement, allowed)[0]?.id, 'character-tree');
-  assert.equal(suggestedLayouts(null, ['play', 'notes']).length, 1);
+  assert.equal(suggestedLayouts(null, ['compendium', 'notes']).length, 1);
   assert.deepEqual(workflowLayouts.map(layout => layout.id), ids);
   for (const left of allowed) {
     const first = suggestedLayouts({ left, right: null, ratio: 50 }, allowed)[0];
