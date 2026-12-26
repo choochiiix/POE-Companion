@@ -58,18 +58,18 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
   const gem = gemId === undefined ? options.skills[0] : options.skills.find(row => row.id === gemId);
   const grant = gem && options.weapon ? starterGrant(source,gem,options.weapon) : undefined;
   const suggested = [ascendancy || source.name, gem?.name].filter(Boolean).join(' · ');
-  const starter = gem && options.weapon ? gem.name + ' · ' + options.weapon.name : 'Blank starting point';
+  const availableClasses = Object.keys(starts).flatMap(key => classes.filter(row => row.name === key));
+  const part = grant?.statSet.label?.split(' · ').at(-1);
   return <section className="studio-start">
     <div className="studio-start-art">
       <Portrait source={source} ascendancy={ascendancy}/>
       <div className="studio-start-story">
-        <span className="studio-kicker">New character</span>
+        <span className="studio-kicker">Level {level || 1} · New character</span>
         <h2>{source.name}</h2>
         {ascendancy && <span className="studio-start-ascendancy">{ascendancy}</span>}
         <div className="studio-attributes">{['strength','dexterity','intelligence'].map(key =>
           <span key={key}>{key.slice(0, 3)} <b>{String(source.baseStats?.[key] ?? '—')}</b></span>)}</div>
         <p>{source.description}</p>
-        <span className="studio-start-level">Level {level} · {starter}</span>
       </div>
     </div>
     <form className="studio-start-setup" onSubmit={event => {
@@ -80,35 +80,43 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
       } catch (reason) { fail(String(reason)); }
     }}>
       <div className="studio-start-intro">
-        <span aria-hidden="true">01</span>
-        <div><h2>Choose your class</h2><p>Pick a starting point. You can change gear, skills and passives later.</p></div>
+        <h2>Choose your class</h2>
+        <small>{availableClasses.length} classes</small>
       </div>
       <div className="studio-classes" role="group" aria-label="Starting class">
-        {Object.keys(starts).flatMap(key => classes.filter(row => row.name === key)).map(row =>
+        {availableClasses.map(row =>
           <button type="button" key={row.name} aria-pressed={source === row} onClick={() => {
             select(row.name); ascend(''); choose(undefined); fail('');
           }}><Portrait source={row}/><span>{row.name}</span></button>)}
       </div>
+      {options.skills.length > 0 && <div className="studio-starter">
+          <div className="studio-section-title"><h3>Starter skill</h3><span>{gem ? options.weapon?.name : 'No equipment'}</span></div>
+          <div className="studio-kits" role="group" aria-label="Starting skill">
+            {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
+              <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
+            <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
+          </div>
+          {grant && (grant.statSet.id === 'BoneshatterShockwavePlayer' || (grant.definition.statSets.length > 1 && part)) &&
+            <p className="studio-dim">{[part, grant.statSet.id === 'BoneshatterShockwavePlayer' && 'Requires a Heavy Stun.'].filter(Boolean).join(' · ')}</p>}
+      </div>}
       <details className="studio-start-customize">
-        <summary><span><strong>Customize the starting point</strong><small>{starter} · Level {level}</small></span><ChevronDown size={17} aria-hidden="true"/></summary>
+        <summary>
+          <strong>Level and ascendancy</strong>
+          <small>Level {level || 1} · {ascendancy || 'Base class'}</small>
+          <ChevronDown size={17} aria-hidden="true"/>
+        </summary>
         <div className="studio-customize-body">
           <div className="studio-start-fields">
             <label>Ascendancy<SpringSelect value={ascendancy} onChange={event => ascend(event.target.value)}>
               <option value="">Base class</option>
               {source.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}
             </SpringSelect></label>
-            <label>Level<Input type="number" required min="1" max="100" value={level || ''}
+            <label>Level<Input type="number" required min="1" max="100" onInvalid={event => {
+                const details = event.currentTarget.closest('details');
+                if (details) details.open = true;
+              }} value={level || ''}
               onChange={event => setLevel(Number(event.target.value))}/></label>
           </div>
-          <div className="studio-section-title"><h3>Starter skill</h3><span>Optional</span></div>
-          <div className="studio-kits" role="group" aria-label="Starting skill">
-            {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
-              <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
-            <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
-          </div>
-          <p className="studio-dim">{grant ? <>Level 1 {gem?.name} · {options.weapon?.name}
-            {grant.definition.statSets.length > 1 && <> · Selected part: {grant.statSet.label || grant.statSet.id}</>}
-            {grant.statSet.id === 'BoneshatterShockwavePlayer' && ' · Requires a Heavy Stun.'}</> : 'Start with empty equipment and skill groups.'}</p>
         </div>
       </details>
       <div className="studio-create">
