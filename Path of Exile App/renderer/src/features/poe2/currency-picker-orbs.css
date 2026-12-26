@@ -64,3 +64,16 @@
 @container craft-list (max-width: 230px) {
   .poe2-orb-family { flex-direction: column-reverse; align-items: flex-start; gap: 2px; padding-inline: 6px; }
 }
+.poe2-crafting .poe2-orb-choice:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--ws-highlight);
+  outline-offset: 1px;
+}
+.poe2-crafting .poe2-orb-choice[data-usable=true] .poe2-orb-status { color: var(--ws-highlight); }
+.poe2-crafting .poe2-orb-choice[data-usable=false] .poe2-orb-status { color: var(--ws-muted); }
+.poe2-crafting .poe2-orb-choice[aria-pressed=true] .poe2-orb-art > small {
+  color: var(--ws-action-ink);
+  background: var(--ws-highlight);
+  box-shadow: 0 0 0 1px var(--ws-highlight);
+}
+.poe2-crafting .poe2-orb-family-name { line-height: 1.25; }

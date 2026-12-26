@@ -140,14 +140,16 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
         const entries = byGroup.get(g)!;
         const image = library.get(groupIcons[g]) ?? entries.find(r => r.icon);
         const counts = count(entries) + ' usable of ' + entries.length;
-        return <button type="button" key={g} onClick={() => openGroup(g)} aria-label={g}
-          aria-pressed={!recent && !term && g === group} title={g + ' · ' + counts}>
-          <CraftArt entry={image} size={25}/><span>{g}</span><span className="sr-only">{counts}</span>
+        return <button type="button" key={g} onClick={() => openGroup(g)}
+          aria-label={`${g}, ${counts}`} aria-pressed={!recent && !term && g === group}
+          title={g + ' · ' + counts}>
+          <CraftArt entry={image} size={25}/><span>{g}</span>
         </button>;
       })}
     </nav>
     <div className="ws-library-filters">
-      <strong>{recent ? 'Recent' : term ? 'Matches' : group} · {count(filtered)}/{filtered.length}</strong>
+      <strong>{recent ? 'Recent' : term ? 'Matches' : group}</strong>
+      <span className="ws-library-count">{count(filtered)} usable · {filtered.length} total</span>
       <label><input type="checkbox" checked={onlyUsable} onChange={e => filter(e.target.checked)}/> Usable only</label>
     </div>
     {(kinds.length > 1 || tiers.length > 1) && <div className="ws-filters">
@@ -170,7 +172,7 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
               return <button type="button" className="ws-choice poe2-orb-choice" data-id={variant.id}
                 data-usable={!reason} aria-pressed={variant.id === selected.id}
                 onClick={() => onSelect(variant, true)}
-                aria-label={variant.name + (reason ? ' · unavailable' : ' · usable')}
+                aria-label={variant.name + (reason ? ' · unavailable: ' + reason : ' · usable')}
                 title={variant.name + ' · ' + (reason ?? variant.description)} key={variant.id}>
                 <span className="sr-only">{variant.name}</span><span className="poe2-orb-art"><CraftArt entry={variant} size={35}/>
                   <small aria-hidden="true">{numerals[tierNumber(variant)]}</small></span>
@@ -186,7 +188,8 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
         return <div key={row.id} className="poe2-currency-choice">
           <button type="button" className="ws-choice" data-id={row.id} data-usable={!reason}
             aria-pressed={row.id === selected.id} onClick={() => onSelect(row, true)}
-            aria-label={row.name + (armed ? ' · armed' : reason ? ' · unavailable' : ' · usable')}
+            aria-label={row.name + (armed ? ' · armed' : '') +
+              (reason ? ' · unavailable: ' + reason : ' · usable')}
             title={reason ?? row.description}>
             <CraftArt entry={row} size={35}/>
             <span><strong>{row.name}</strong>

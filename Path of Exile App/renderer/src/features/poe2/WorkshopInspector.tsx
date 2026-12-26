@@ -109,16 +109,18 @@ export default function WorkshopInspector({ current, sessions, library, catalog,
           <option value="">Choose a modifier</option>
           {item.modifiers.map(m => <option key={m.id} value={m.id}>{engine.byId.get(m.id)?.text ?? m.id}</option>)}
         </SpringSelect></label>}
-      <div className="ws-decision" data-enabled={!reason} id="ws-current-reason">
-        <b>{unsupported ? evidence?.status === 'historical' ? 'Historical' : 'Evidence missing' : reason ? 'Unavailable' : armed ? 'Armed' : omen ? 'Ready to arm' : 'Ready'}</b>
-        {reason ? <p>{reason}</p> : !omen && <span> · {preview.costs.length} {preview.costs.length === 1 ? 'input' : 'inputs'}</span>}
-        {!reason && preview.risk && <p className="ws-warning">{preview.risk}</p>}
+      <div className="ws-action-commit">
+        <div className="ws-decision" data-enabled={!reason} id="ws-current-reason">
+          <b>{unsupported ? evidence?.status === 'historical' ? 'Historical' : 'Evidence missing' : reason ? 'Unavailable' : armed ? 'Armed' : omen ? 'Ready to arm' : 'Ready'}</b>
+          {reason ? <p>{reason}</p> : !omen && <span> · {preview.costs.length} {preview.costs.length === 1 ? 'input' : 'inputs'}</span>}
+          {!reason && preview.risk && <p className="ws-warning">{preview.risk}</p>}
+        </div>
+        {!omen && !reason && preview.assumption && <small className="ws-assumption">{preview.assumption}</small>}
+        <Button className="ws-apply" aria-describedby="ws-current-reason" disabled={!!reason}
+          onClick={() => { if (!reason) { if (omen) toggle(name); else if (act(id, selection)) mark(''); } }}>
+          {omen ? armed ? 'Disarm' : 'Arm Omen' : 'Apply ' + name}
+        </Button>
       </div>
-      {!omen && !reason && preview.assumption && <small className="ws-assumption">{preview.assumption}</small>}
-      <Button className="ws-apply" aria-describedby="ws-current-reason" aria-disabled={!!reason}
-        onClick={() => { if (!reason) { if (omen) toggle(name); else if (act(id, selection)) mark(''); } }}>
-        {omen ? armed ? 'Disarm' : 'Arm Omen' : 'Apply ' + name}
-      </Button>
       {item.special?.hinekoraLock && id !== destabiliser && !omen && !reason && !hidden &&
         <Button variant="outline" onClick={() => {
           const result = session.forecast(id, selection);
