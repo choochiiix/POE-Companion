@@ -116,7 +116,7 @@ export default function WorkshopInspector({ current, sessions, library, catalog,
           {!reason && preview.risk && <p className="ws-warning">{preview.risk}</p>}
         </div>
         {!omen && !reason && preview.assumption && <small className="ws-assumption">{preview.assumption}</small>}
-        <Button className="ws-apply" aria-describedby="ws-current-reason" disabled={!!reason}
+        <Button className="ws-apply" aria-describedby="ws-current-reason" aria-disabled={!!reason} disabled={!!reason}
           onClick={() => { if (!reason) { if (omen) toggle(name); else if (act(id, selection)) mark(''); } }}>
           {omen ? armed ? 'Disarm' : 'Arm Omen' : 'Apply ' + name}
         </Button>

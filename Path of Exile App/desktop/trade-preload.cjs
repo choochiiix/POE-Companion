@@ -16,6 +16,19 @@ contextBridge.exposeInMainWorld('companionTrade', {
     ipcRenderer.on('companion-trade:changed', listener);
     return () => { ipcRenderer.off('companion-trade:changed', listener); };
   },
+  getActiveContext: () => ipcRenderer.invoke('companion-trade:context'),
+  compareLocally: (value) => ipcRenderer.send('companion-trade:compare-local', value),
+  onContextRequest: (callback) => {
+    const listener = (_event, requestId) => callback(requestId);
+    ipcRenderer.on('companion-trade:context-request', listener);
+    return () => { ipcRenderer.off('companion-trade:context-request', listener); };
+  },
+  replyContext: (requestId, value) => ipcRenderer.send('companion-trade:context-reply', requestId, value),
+  onCompareLocal: (callback) => {
+    const listener = (_event, value) => callback(value);
+    ipcRenderer.on('companion-trade:compare-local', listener);
+    return () => { ipcRenderer.off('companion-trade:compare-local', listener); };
+  },
   onItem: (callback) => {
     if (typeof callback !== 'function') return () => {};
     listeners.add(callback);

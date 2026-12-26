@@ -1,19 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { SpringSelect } from '@/components/ui/spring-select';
 import { Archive, ArrowRight, ArrowLeftRight, GitFork, Milestone, Gauge, SkillTreeIcon, SkillsIcon, ItemLibraryIcon, Target, Plus } from '@/components/ui/icons';
 import { characterPortrait, type Poe2CharacterData } from '../character-model';
 import type { Build } from '../platform';
 import { describeBuild } from '../studio/model';
 import { openTool } from '../tools';
 import { useTarget } from './useTarget';
+import { consumeTargetFocus, type TargetFocus } from './navigation';
 import { TargetMetrics } from './TargetMetrics';
 import { TargetGear } from './TargetGear';
 import { TargetSwapOrder } from './TargetSwapOrder';
 import { TargetProgression } from './TargetProgression';
 import { TargetPassives } from './TargetPassives';
 import { TargetSkills } from './TargetSkills';
+import { GuidePairing } from './GuidePairing';
 import './screen.css';
 
 const views = [
@@ -41,12 +42,17 @@ function Hero({ entry, characters, goal }: {
 }
 
 export default function TargetScreen({ characters }: { characters: Poe2CharacterData }) {
-  const { choices, target, current, preferred, temporary, choose } = useTarget();
+  const { choices, target, current, preferred, choose } = useTarget();
   const [view, change] = useState<typeof views[number][0]>('Progression');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(8);
-  const builds = choices.filter(row => !row.id.startsWith('checkpoint:'));
-  const checkpoints = choices.filter(row => row.id.startsWith('checkpoint:'));
+  const [focusRequest, setFocusRequest] = useState<TargetFocus>();
+  useEffect(() => {
+    const request = consumeTargetFocus();
+    if (!request) return;
+    change(request.view);
+    setFocusRequest(request);
+  }, []);
   const search = choices.length > 8 && !target ? query.trim().toLowerCase() : '';
   const matches = search ? choices.filter(row => {
     const info = describeBuild(row.build);
@@ -54,23 +60,14 @@ export default function TargetScreen({ characters }: { characters: Poe2Character
   }) : choices;
   const Panel = views.find(([name]) => name === view)![2];
   return <div className="build-target">
+    <GuidePairing />
     <div className="target-controls">
       <h2><Target size={18}/> Target build</h2>
-      {choices.length > 0 && <SpringSelect value={target?.id ?? ''} aria-label="Choose a target build" onChange={event => choose(event.target.value)}>
-        <option value="">Choose a build or checkpoint</option>
-        {builds.length > 0 && <optgroup label="Builds">
-          {builds.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-        </optgroup>}
-        {checkpoints.length > 0 && <optgroup label="Checkpoints">
-          {checkpoints.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-        </optgroup>}
-      </SpringSelect>}
       {target ? <>
         <Button size="sm" variant="outline" onClick={() => openTool('remix')}><GitFork size={14}/> Remix with target</Button>
         <Button size="sm" variant="ghost" onClick={() => { choose(''); setQuery(''); setLimit(8); }}>Clear target</Button>
       </> : <Button size="sm" variant="outline" onClick={() => openTool('new')}><Plus size={14}/> New build</Button>}
     </div>
-    {temporary && <p role="status">Storage unavailable. This pairing will last until refresh.</p>}
     {preferred && !target && <p role="status">The previous target is unavailable. Choose another build to continue.</p>}
     {target ? <>
       <div className="target-journey">
@@ -84,7 +81,10 @@ export default function TargetScreen({ characters }: { characters: Poe2Character
         </button>)}
       </nav>
       <div key={current.id + '/' + target.id} className="target-view">
-        <Panel current={current.build} target={target.build}/>
+        {view === 'Equipment' ? <TargetGear current={current.build} target={target.build} focusEntryId={focusRequest?.vaultEntryId}/> :
+          view === 'Gems' ? <TargetSkills current={current.build} target={target.build} focusGemKey={focusRequest?.gemKey}/> :
+          view === 'Passives' ? <TargetPassives current={current.build} target={target.build} focusPassiveId={focusRequest?.passiveId}/> :
+          <Panel current={current.build} target={target.build}/>}
       </div>
     </> : <div className="target-welcome">
       <div className="target-journey">

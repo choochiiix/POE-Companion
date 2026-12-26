@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   characterIdentityChanges,
+  availableEquipmentSlots,
   characterPortrait,
   equipmentPatch,
   getEquippedItem,
@@ -116,4 +117,21 @@ test('equipped items are read from the requested set and eligibility is source-d
   assert.equal(getEquippedItem(build, 'main-hand', 2)?.itemId, 'crossbow-2');
   assert.equal(itemEligibleForSlot({ allowedSlots: ['main-hand'] }, 'off-hand'), false);
   assert.equal(itemEligibleForSlot({ allowedSlots: ['main-hand', 'off-hand'] }, 'off-hand'), true);
+  assert.equal(itemEligibleForSlot({ allowedSlots: ['ring-one', 'ring-two'] }, 'ring-three'), true);
+});
+
+test('the third ring is available only from the allocated Ritualist grant and saved gear remains addressable', () => {
+  const ordinary = { className: 'Huntress', ascendancy: 'Ritualist', tree: { allocatedNodeIds: [] } };
+  const ritualist = { ...ordinary, tree: { allocatedNodeIds: ['34785'] } };
+  assert.equal(availableEquipmentSlots(ordinary).includes('ring-three'), false);
+  assert.equal(availableEquipmentSlots({ ...ritualist, ascendancy: 'Witchhunter' }).includes('ring-three'), false);
+  assert.equal(availableEquipmentSlots({ ...ritualist, className: 'Warrior' }).includes('ring-three'), false);
+  assert.equal(availableEquipmentSlots(ritualist).includes('ring-three'), true);
+  const item: Poe2ItemRecord = { itemId: 'ring-c', allowedSlots: ['ring-one', 'ring-two'] };
+  const saved = { ...ordinary, ...equipmentPatch(ordinary, 'ring-three', 1, item) };
+  assert.equal(getEquippedItem(saved, 'ring-three', 1)?.itemId, 'ring-c');
+  assert.equal(availableEquipmentSlots(saved).includes('ring-three'), false);
+  const reallocated = { ...saved, tree: { allocatedNodeIds: ['34785'] } };
+  assert.equal(getEquippedItem(reallocated, 'ring-three', 1)?.itemId, 'ring-c');
+  assert.equal(availableEquipmentSlots(reallocated).includes('ring-three'), true);
 });

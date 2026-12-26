@@ -1,0 +1,81 @@
+.decision-box,
+.decision-match {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--panel-radius);
+  color: var(--text);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.decision-body,
+.decision-match,
+.decision-goals[open] {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.decision-body { margin-top: 10px; container-type: inline-size; }
+.active-snapshot { white-space: nowrap; color: var(--text-muted); font-size: 12px; }
+@media (max-width: 980px) {
+  .active-snapshot { white-space: normal; max-width: 48px; font-size: 11px; line-height: 1.2; }
+}
+@media (max-width: 370px) { .active-snapshot { display: none; } }
+[data-split=true] .poe2-workspace > section { grid-column: 1 / -1; }
+.decision-body p, .decision-match p { margin: 0; }
+.decision-box summary, .decision-goals summary, .decision-match summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+}
+.decision-goals, .decision-reasons { padding-block: 6px; border-block-start: 1px solid var(--divider); }
+.decision-fields {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+}
+.decision-context, .decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+  align-items: center;
+}
+.decision-context label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.decision-context input { max-width: 84px; }
+.decision-body small, .decision-match small {
+  display: block;
+  color: var(--text-secondary);
+  font-weight: 400;
+  font-size: 12px;
+}
+.decision-scroll { max-width: 100%; overflow: auto; }
+.decision-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.decision-scroll :is(th, td) {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: top;
+  text-align: start;
+  min-width: 90px;
+}
+.decision-scroll td[data-result] { min-width: 125px; }
+@container (max-width: 470px) {
+  .decision-scroll :is(th, td), .decision-scroll td[data-result] {
+    min-width: 58px;
+    padding: 7px 3px;
+    font-size: 12px;
+    overflow-wrap: normal;
+  }
+  .decision-scroll th:first-child { position: sticky; left: 0; background: var(--panel); }
+  .decision-scroll td small, .decision-scroll th small { font-size: 11px; }
+}
+.decision-body [data-result="miss"] > :is(strong, b) { color: var(--danger, var(--text)); }
+.decision-body [data-result="met"] > :is(strong, b) { color: var(--success); }
+.decision-body :focus-visible, .decision-match :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -1,6 +1,6 @@
 import { activeProfile } from '../advisor/profile.ts';
 import { grantOptions } from '../canvas/materialize-model.ts';
-import { getEquippedItem, itemStableId } from '../character-model.ts';
+import { availableEquipmentSlots, getEquippedItem, itemStableId } from '../character-model.ts';
 import { supportCompatibility } from '../skills-model.ts';
 import { indexTree, ascendancyId, validateTreeSnapshot } from '../tree-model.ts';
 import { activeRoots } from './passive-route.ts';
@@ -71,18 +71,6 @@ export type TriggerPlanResult = {
   costs: string[];
 };
 
-const equipmentSlots = [
-  'helmet',
-  'body-armour',
-  'gloves',
-  'boots',
-  'belt',
-  'amulet',
-  'ring-one',
-  'ring-two',
-  'main-hand',
-  'off-hand',
-] as const;
 const asRecord = (value: unknown): Record<string, unknown> | undefined =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -229,7 +217,7 @@ function ownerName(
   ].filter((id): id is string => typeof id === 'string');
   if (!grantedIds.includes(skillId))
     return { error: 'The pinned item record does not structurally identify this granted skill.' };
-  const equipped = equipmentSlots.some((slot) => {
+  const equipped = availableEquipmentSlots(build).some((slot) => {
     const instance = getEquippedItem(build, slot, set);
     return (
       itemStableId(instance) === sourceItem.id &&

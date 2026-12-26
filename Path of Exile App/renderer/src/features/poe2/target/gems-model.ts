@@ -1,4 +1,5 @@
 import { createShoppingSheet, type ShoppingAssignment, type ShoppingGroup } from '../link-studio/ShoppingModel.ts';
+import { gemRequirement } from '../intelligence/progression.ts';
 import { supportSockets } from '../skills-model.ts';
 import type { PoE2SkillGroup, SkillGem } from '../skills-types.ts';
 
@@ -11,6 +12,7 @@ export type GemCopy = ShoppingAssignment & {
   socket?: number;
   ordinal: number;
   sourceStatus: string;
+  requiredLevel?: number | null;
 };
 
 export type GemAction = 'ready' | 'move' | 'upgrade' | 'acquire' | 'review';
@@ -49,6 +51,7 @@ function copies(saved: unknown, groups: ShoppingGroup[], gems: SkillGem[]) {
         key: JSON.stringify([group.key, role, ordinal, assignment.id, fixed.level, fixed.quality, assignment.active, socket, assignment.set]),
         groupKey: group.key,
         sourceStatus: assignment.status,
+        ...(role === 'main' && { requiredLevel: gemRequirement(source, byId) }),
       });
     }
     if (group.skill) add(group.skill, 'main', 0);

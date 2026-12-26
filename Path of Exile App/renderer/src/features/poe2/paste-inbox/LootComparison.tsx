@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { EquipmentSummary, EquipmentCard } from '../EquipmentCard';
-import { EQUIPMENT_SLOTS, equipmentPatch, getEquippedItem, isRecord, type Poe2EquipmentSlot } from '../character-model';
+import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2EquipmentSlot } from '../character-model';
 import { useItems } from '../ItemWorkspace';
 import { useLab } from '../intelligence/lab';
 import { useCalculationData } from '../Comparison';
@@ -10,9 +10,12 @@ import { weaponSetsFor } from '../weaponSets';
 import { validateBuild } from '../platform';
 import { ProposalPreview } from '../ProposalPreview';
 import { modifierDiff } from '../gear-board/swap-model';
+import { CompareSlots } from '../decisions/CompareSlots';
+import { resolveClipboard } from '../decisions/exact';
+import { replacementPatch, supportedSlots } from '../decisions/compare';
 import type { ReviewedEntry } from './model';
 
-export function LootComparison({ row }: { row: ReviewedEntry }) {
+export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavigate?: () => void }) {
   const parsed = row.parsed!;
   const lab = useLab();
   const { data } = useItems();
@@ -22,12 +25,16 @@ export function LootComparison({ row }: { row: ReviewedEntry }) {
   const unique = data?.uniques?.find(item => item.id === parsed.record.id && item.baseId === parsed.instance.baseId);
   const base = data?.catalog.bases.find(item => item.id === parsed.instance.baseId &&
     (parsed.instance.rarity === 'Unique' ? unique?.itemClass === parsed.record.itemClass : item.itemClass === parsed.record.itemClass));
-  const slots = EQUIPMENT_SLOTS.filter(option => parsed.slots.includes(option.key) &&
-    base?.allowedSlots.includes(option.key) && (!unique || unique.allowedSlots.includes(option.key)));
+  const exact = useMemo(() => data && resolveClipboard(row, data), [row, data]);
+  const item = exact?.item ?? parsed.instance;
+  const destinations = calculations && supportedSlots(lab.build, item, calculations);
+  const slots = EQUIPMENT_SLOTS.filter(option => destinations ? destinations.includes(option.key)
+    : parsed.slots.includes(option.key) && base?.allowedSlots.includes(option.key) &&
+      (!unique || unique.allowedSlots.includes(option.key)));
   const destination = slots.find(option => option.key === slot) ?? slots[0];
   const before = destination && getEquippedItem(lab.build, destination.key, set);
   const candidate = useMemo(() => {
-    if (!destination) return {};
+    if (!destination || !exact) return {};
     try {
       if (destination.weapon && isRecord(lab.build.equipment)) {
         const other = destination.key === 'main-hand' ? 'off-hand' : 'main-hand';
@@ -35,11 +42,11 @@ export function LootComparison({ row }: { row: ReviewedEntry }) {
         if (isRecord(lab.build.equipment[other]) && (!isRecord(currentSet) || !(other in currentSet)))
           throw Error('Resolve legacy hand equipment before comparing this weapon.');
       }
-      const changes = equipmentPatch(lab.build, destination.key, set, parsed.instance);
+      const { changes } = replacementPatch(lab.build, destination.key, set, item);
       const build = validateBuild({ ...lab.build, ...changes });
       return { changes, build };
     } catch (error) { return { error: String(error) }; }
-  }, [lab.build, destination, set, parsed.instance]);
+  }, [lab.build, destination, set, item, exact]);
   const assessment = useMemo(() => {
     if (!candidate.build || !destination || !calculations) return;
     try {
@@ -60,6 +67,8 @@ export function LootComparison({ row }: { row: ReviewedEntry }) {
     return { ...item, icon: item.icon ?? source?.icon };
   }
   return <section className="clipboard-loot-comparison" aria-label="Equipped item comparison">
+    {exact ? <CompareSlots open item={exact.item} destination={slot} onChoose={choose} canSave={false} onNavigate={onNavigate}/>
+      : <p role="status">Compare all slots · Need more information. Paste full item text with item level, all implicit and explicit rolls and requirements. Ambiguous or unsupported rolls stay available as references.</p>}
     <div className="clipboard-review-heading"><h4>Equipped comparison</h4><small>Active set {set}</small></div>
     <label>Destination slot<SpringSelect aria-label="Destination slot" value={destination?.key ?? ''} onChange={e=>choose(e.target.value as Poe2EquipmentSlot)}>
       {!slots.length && <option value="">Awaiting verified slots</option>}
@@ -84,15 +93,15 @@ export function LootComparison({ row }: { row: ReviewedEntry }) {
         <ul>{comparison.unchanged.map((line,index)=><li key={index}>{line.text}</li>)}</ul></details>
     </div>}
     {candidate.error && <p role="alert">{candidate.error}</p>}
-    {candidate.build && !assessment && <p role="status">{error || (calculations ? 'Requirements unavailable.' : 'Loading requirements…')}</p>}
-    {assessment && <>
+    {exact && candidate.build && !assessment && <p role="status">{error || (calculations ? 'Requirements unavailable.' : 'Loading requirements…')}</p>}
+    {exact && assessment && <>
       {assessment.requirement?.status === 'met' ? <p>Candidate requirements met.</p> :
         <p role="alert">{assessment.requirement ? [...assessment.requirement.reasons,
           ...Object.entries(assessment.requirement.deficits).map(([key,value])=>key+' short by '+value)].join(' ') ||
           'Requirement status: '+assessment.requirement.status : 'Candidate requirements unavailable.'}</p>}
       {assessment.legality!=='verified' && <p role="alert">{assessment.legality==='illegal'?'Resulting equipment combination is illegal.':'Resulting equipment combination remains unverified.'}</p>}
     </>}
-    {destination && candidate.changes && <ProposalPreview build={lab.build} changes={candidate.changes} compareSet={set}
+    {exact && destination && candidate.changes && <ProposalPreview build={lab.build} changes={candidate.changes} compareSet={set}
       label={parsed.instance.name+' · '+destination.label+' · set '+set}/>}
     <details className="clipboard-full-card"><summary>Full pasted item card</summary><EquipmentCard item={parsed.instance} source="Clipboard"/></details>
   </section>;

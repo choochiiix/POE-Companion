@@ -1,6 +1,7 @@
 import { displayItemClass } from '../../../../../calculation-engine/poe2/discovery/labels.ts';
 import { developmentReference } from '../../../../../calculation-engine/poe2/discovery/catalog.ts';
 import {
+  availableEquipmentSlots,
   equipmentPatch,
   getEquippedItem,
   itemEligibleForSlot,
@@ -70,18 +71,6 @@ export type PlanPreviewModel = {
   canStage: boolean;
 };
 
-const slots: Poe2EquipmentSlot[] = [
-  'helmet',
-  'body-armour',
-  'gloves',
-  'boots',
-  'belt',
-  'amulet',
-  'ring-one',
-  'ring-two',
-  'main-hand',
-  'off-hand',
-];
 
 function passiveReference(
   id: string,
@@ -364,6 +353,7 @@ export function materializePlan(
     : [];
 
   let candidate = base;
+  const slots = availableEquipmentSlots(base);
   const planChoices = { ...(options.choices ?? {}), ...Object.fromEntries(encodedChoices) };
   for (const [nodeId, effectId] of Object.entries(options.choices ?? {})) {
     const source = nodeById.get(nodeId) as

@@ -3,7 +3,7 @@ import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 import { ActionWindow } from './ActionWindow.tsx';
 import { SelectedComponents } from './ComponentDetails';
 import { useEffect, useMemo, useState } from 'react';
-import type { Props } from './platform';
+import { poe2Patch, poe2SnapshotVersion, type Props } from './platform';
 import { fetchJson } from '@/adapters/api';
 import { Input } from '@/components/ui/input';
 import { ArrowRight, SkillsIcon } from '@/components/ui/icons';
@@ -231,8 +231,8 @@ export default function Calculations({ build, active }: Props) {
         ...(items.value !== undefined ? { items: items.value } : {}),
         ...(characters.value !== undefined ? { characters: characters.value } : {}),
         ...(augments.value !== undefined ? { augments: augments.value } : {}),
-        snapshotId: 'poe2-1.0.0-hotfix9',
-        patch: '1.0.0 Hotfix 9',
+        snapshotId: poe2SnapshotVersion,
+        patch: poe2Patch,
       };
       setData(value);
       setSourceIssues([tree.error, skills.error, items.error, characters.error, augments.error].filter((issue): issue is string => Boolean(issue)));

@@ -19,6 +19,17 @@ support experiment, link sources in Notes and export a printable guide. **Build 
 starting screen. **Ctrl+Shift+J** captures a note, and Shift-clicking a section opens a second
 pane. Build exports, notebooks, boards and Vault archives have separate transfer formats.
 
+### Compare an item or follow a build
+
+Start in **Build Studio** to create a level-one plan, import a character or pair a guide stage.
+Open **Items → Paste item** and paste complete English item text. **Compare all slots** shows
+which goals survive the swap. Save an exact plan, try it on a separate build or send the
+missing roll to Crafting. The same checks are available from the Item Vault and Build Doctor.
+Use **Settings → Workspace archive** for a private transfer between profiles.
+
+See [player decisions](docs/PLAYER-DECISIONS.md) for worked examples, evidence limits and
+[workspace backup and recovery](docs/WORKSPACE-ARCHIVE.md) for restore behavior.
+
 ### Finding details in the workspace
 
 Use **Search** or **Ctrl+K** (**⌘K** on Mac) to find a tool, build or game record. Use the
@@ -80,6 +91,9 @@ Install dependencies with `pnpm install --frozen-lockfile` in this directory and
 | App | `npm run typecheck` | Check engine and app TypeScript projects |
 | App | `npm test` | Run the app Node regression suite |
 | App | `npm run test:calculations` | Run calculation engine tests |
+| App | `npm run preflight` | Check pinned manifests, types, regressions including desktop, Discover and independence |
+| App | `npm run poe2:decisions` | Exercise the built UI at desktop and narrow widths with isolated fixtures |
+| App | `npm run desktop:decisions -- --exe "<path>"` | Measure and verify two clean profiles of an unpacked Windows build |
 | App | `npm run verify:integration` | Types, fresh production build, regressions and isolated browser smoke |
 | App | `npm run poe2:discovery:audit -- --check` | Verify catalog coverage, provenance and rule drift |
 | App | `npm run poe2:discovery:benchmarks -- --check` | Replay retrieval, rejected routes and isolated plans |

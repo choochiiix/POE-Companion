@@ -19,6 +19,22 @@ changing an import, export or persistence boundary.
 
 [PoE2 Market](POE2-MARKET.md) owns the lazy renderer under `renderer/src/features/poe2/market/`, the loopback API and SQLite service under `crafting-ui/market/`, and the `scripts/*market*.mjs` checks. Keep Market databases outside the application tree.
 
+## Player decisions and compatibility
+
+- `renderer/src/features/poe2/decisions/` owns clipboard roll evidence, character goals,
+  per-slot comparison, plans and handoffs. The independent evaluator owns metric eligibility.
+- `studio/` builds initial plans and shows readiness. Regenerate the small pinned catalog with
+  `node scripts/generate-poe2-studio-starters.mjs` after approved catalog changes.
+- `patch-review/` contains reviewed deltas, intersection logic and native inspection.
+  `node scripts/generate-poe2-version-manifest.mjs` regenerates the shared version manifest.
+  Run either generator with `--check` to report drift without writing.
+- `target/` owns paired plans, Vault matching and swap sequencing. `guide/` owns the previewed
+  sharing format. `archive/` owns private multi-store backup, ID remapping and restore validation.
+- `discovery/interaction-checks-model.ts` rechecks protected sources. `craft-lab/spending-model.ts`
+  owns bounded trial ledgers. `filter-studio/TemporaryGoalHighlight.tsx` stages base highlights.
+- `scripts/preflight.mjs` checks a checkout offline. `scripts/verify-integration.mjs` rebuilds
+  and exercises the renderer. See [desktop QA](DESKTOP-DECISION-QA.md) for Electron coverage.
+
 ## Theorycrafting and mechanic discovery
 
 Paths in this table are relative to the app directory. In the renderer,

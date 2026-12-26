@@ -13,7 +13,8 @@ import { entry, basesFor, catalogSlice, categories, categoryForKind, type Hit, t
 import { filterSnippet, marks, search, type Mark } from './search';
 import { useLab } from '../intelligence/lab';
 import { downloadText } from '../ForeignTransfer';
-import { openItem, destinations, openTool, type Tool } from '../tools';
+import { reveal } from './reveal';
+import { destinations, openTool, type Tool } from '../tools';
 import './palette.css';
 import { ActiveBuildPreview, ToolPreview } from './ToolPreview';
 import { sendToCanvas } from '../canvas/send';
@@ -108,22 +109,6 @@ function HitArtwork({ hit }: { hit: CommandHit }) {
   }
   const Icon = resultIcon(hit);
   return <span className="discovery-result-icon"><Icon size={17} aria-hidden /></span>;
-}
-
-function reveal(hit: Hit) {
-  if (hit.kind === 'Base' || hit.kind === 'Unique') return openItem(hit.kind, hit.id);
-  const selector = hit.kind === 'Gem' ? '.poe2-skill-result' : hit.kind === 'Passive' ? 'canvas' :
-    hit.kind === 'Currency' ? '.ui-panel' : '.poe2-item-card';
-  location.hash = hit.route!;
-  if (hit.kind === 'Workspace') return;
-  let attempts = 0;
-  function check() {
-    if (location.hash !== '#' + hit.route) return;
-    if (document.querySelector('.poe2-page[data-page="' + hit.route + '"]:not([hidden]) ' + selector)) {
-      window.dispatchEvent(new CustomEvent('poe2:reveal', { detail: hit }));
-    } else if (++attempts < 100) setTimeout(check, 50);
-  }
-  setTimeout(check, 60);
 }
 
 function groupHits(rows: CommandHit[], group: (hit: CommandHit) => string) {

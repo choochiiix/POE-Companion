@@ -33,6 +33,18 @@ test('loadout applies two independent ring copies atomically to an isolated cand
   assert.throws(() => outfitCandidate(build, { 'ring-one': { ...pieces['ring-one']!, updatedAt: 0 } }, vault.entries, data), /changed or is missing/);
 });
 
+test('Vault ring three placement requires the allocated Unfurled Finger passive', () => {
+  const vault = new VaultStore(data, disk());
+  assert.ok(vault.create(ring, 'manual', 'Third').ok);
+  const [entry] = vault.entries;
+  const inactive = { className: 'Huntress', ascendancy: 'Ritualist', tree: { allocatedNodeIds: [] } };
+  const staged: Outfit = { 'ring-three': { id: entry.id, updatedAt: entry.updatedAt } };
+  assert.throws(() => outfitCandidate(inactive, staged, vault.entries, data), /no verified destination in Ring 3/);
+  const active = { ...inactive, tree: { allocatedNodeIds: ['34785'] } };
+  const candidate = outfitCandidate(active, staged, vault.entries, data);
+  assert.equal((candidate.equipment as Record<string, { itemId?: string }>)['ring-three']?.itemId, ring.item.itemId);
+});
+
 test('saved loadout revisions persist separately and conflicts preserve earlier data', () => {
   const storage = disk();
   const first = new LoadoutStore(storage);

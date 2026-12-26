@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "changes": [
+    {
+      "id": "shaper-of-storms-merge",
+      "fromPatch": "1.0.0 Hotfix 9",
+      "toPatch": "1.0.1",
+      "kind": "topology",
+      "sourceIds": ["18849", "39640"],
+      "mappedIds": [],
+      "title": "Shaper of Winter and Shaper of Storms were merged",
+      "summary": "The two separate nodes are replaced by Shaper of Storms with changed connections. Review allocation and routes."
+    },
+    {
+      "id": "entwined-realities-radius",
+      "fromPatch": "1.0.0 Hotfix 9",
+      "toPatch": "1.0.1",
+      "kind": "effect",
+      "sourceIds": ["32905"],
+      "mappedIds": ["32905"],
+      "title": "Entwined Realities radius increased",
+      "summary": "The radius increased from Medium to Very Large. Recheck Oracle paths and choices in range."
+    },
+    {
+      "id": "adaptive-skin-maximum-resistance",
+      "fromPatch": "1.0.0 Hotfix 9",
+      "toPatch": "1.0.1",
+      "kind": "effect",
+      "sourceIds": ["43250"],
+      "mappedIds": ["43250"],
+      "title": "Adaptive Skin maximum resistance increased",
+      "summary": "The conditional maximum resistance bonus increased from +1% to +2%. Recheck dependent defense claims."
+    }
+  ]
+}

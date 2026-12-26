@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { collapseBases, compileRules, exportFilename, moveRule, parseSets, simulate, type LootRule } from './model.ts';
+import { collapseBases, compileRules, exportFilename, moveRule, parseSets, simulate, stageTemporaryGoal, subscribeTemporaryGoals, takeTemporaryGoal, temporaryGoalRule, type LootRule } from './model.ts';
 
 const bases = collapseBases([
   { name: 'Ruby', itemClass: 'Jewel', icon: 'ruby.webp', dropLevel: 20 },
@@ -50,4 +50,31 @@ test('saved sets reject unsafe rules, duplicate identities, invalid levels and d
   assert.throws(() => parseSets(JSON.stringify([{ ...set, rules: [first, first] }])));
   assert.throws(() => parseSets(JSON.stringify([set, { ...set, id: 'b', name: 'my SET' }])));
   assert.equal(exportFilename('../Unsafe:Set'), 'UnsafeSet.filter');
+});
+
+test('temporary goal cue is constrained to a supported base and item level', () => {
+  const rule = temporaryGoalRule('Gold Ring', 72, 'Ring 2 cold +35%');
+  assert.deepEqual(rule.bases, ['Gold Ring']);
+  assert.equal(rule.minLevel, 72);
+  assert.throws(() => temporaryGoalRule('bad; command', 72, 'Goal'));
+  assert.throws(() => temporaryGoalRule('Gold Ring', 101, 'Goal'));
+  stageTemporaryGoal(rule);
+  assert.deepEqual(takeTemporaryGoal(), rule);
+  assert.equal(takeTemporaryGoal(), undefined);
+});
+
+test('Workshop previews reach active filters and drain once when filters reopen', () => {
+  const received: LootRule[] = [];
+  const receive = (rule: LootRule) => received.push(rule);
+  const first = temporaryGoalRule('Gold Ring', 72, 'First');
+  const second = temporaryGoalRule('Iron Ring', 80, 'Second');
+  const stop = subscribeTemporaryGoals(receive);
+  stageTemporaryGoal(first);
+  assert.deepEqual(received, [first]);
+  stop();
+  stageTemporaryGoal(second);
+  assert.deepEqual(received, [first]);
+  subscribeTemporaryGoals(receive)();
+  subscribeTemporaryGoals(receive)();
+  assert.deepEqual(received, [first, second]);
 });

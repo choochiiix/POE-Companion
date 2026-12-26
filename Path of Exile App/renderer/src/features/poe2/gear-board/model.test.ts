@@ -25,6 +25,16 @@ test('paper doll shows all ten canonical slots and isolates active weapon set', 
   assert.equal(gearBoardRows({ className: 'Warrior', weaponSet: 3 }, catalog).set, 1);
 });
 
+test('Ritualist retains the disabled third ring after a refund without changing other outfits', () => {
+  const build = { className: 'Huntress', ascendancy: 'Ritualist',
+    equipment: { 'ring-three': { itemId: 'ring', name: 'Iron Ring' } } };
+  const active = { ...build, tree: { allocatedNodeIds: ['34785'] } };
+  const row = (value: typeof build) => gearBoardRows(value, catalog).rows.find(r => r.key === 'ring-three');
+  assert.equal(row(active)?.available, true);
+  assert.equal(row(build)?.available, false);
+  assert.equal(row(build)?.item?.name, 'Iron Ring');
+});
+
 test('artwork uses safe local paths and resolves catalog fallback for equipped copies', () => {
   assert.equal(gearIcon({ itemId: 'steel', icon: 'https://example.com/untrusted.webp' }, 'helmet', catalog), steel.icon);
   assert.equal(gearIcon({ itemId: 'unknown', icon: 'https://example.com/untrusted.webp' }, 'helmet', catalog), undefined);

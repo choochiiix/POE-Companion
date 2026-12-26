@@ -8,7 +8,7 @@ import {
   TheorycraftingIcon, History, Archive, BookOpenText,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
-import { characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
+import { activeEquipmentBuild, availableEquipmentSlots, characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
 import { useLab } from '../intelligence/lab';
 import { ProgressionRoadmap } from '../intelligence/ProgressionRoadmap';
 import { useCalculationData, Comparison, fmt } from '../Comparison';
@@ -19,6 +19,8 @@ import type { SkillsSnapshot } from '../skills-types';
 import type { ItemCatalogData } from '../items-types';
 import { Artwork } from '../Artwork';
 import { describeBuild, differentDomains, newCharacter, remixBuild, starts, starterGrant, startOptions, type Domain } from './model';
+import { useStarterData, type StarterData } from './starter-data';
+import { StarterReadiness } from './StarterReadiness';
 import { useHistory } from './BuildHistory';
 import { QuickFork } from './QuickFork';
 import { Projection } from './Projection';
@@ -45,7 +47,7 @@ function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; as
     style={{ backgroundImage: 'url("' + art.url + '")', backgroundSize: art.size, backgroundPosition: art.position }} /> : null;
 }
 
-function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void }) {
+function StartBuild({ data, onCreated, compareGuide }: { data: StarterData; onCreated: () => void; compareGuide: () => void }) {
   const lab = useLab();
   const classes = data.characters.classes;
   const [selected, select] = useState(String(lab.build.className || 'Warrior'));
@@ -82,6 +84,13 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
         if (lab.create(name.trim() || suggested, build)) onCreated();
       } catch (reason) { fail(String(reason)); }
     }}>
+      <div className="studio-entry-actions" aria-label="Start a Studio workflow">
+        <Button type="button" variant="secondary" aria-current="page" onClick={event => {
+          event.currentTarget.form?.querySelector<HTMLButtonElement>('.studio-classes [aria-pressed="true"]')?.focus();
+        }}>Start fresh</Button>
+        <Button type="button" variant="outline" onClick={() => openTool('settings')}>Import my character</Button>
+        <Button type="button" variant="outline" onClick={compareGuide}>Compare with a guide</Button>
+      </div>
       <div className="studio-start-intro">
         <h2>Choose your class</h2>
         <small>{availableClasses.length} classes</small>
@@ -166,7 +175,7 @@ function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
 function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) => void }) {
   const lab = useLab();
   const { build } = lab;
-  const info = describeBuild(build);
+  const info = describeBuild(activeEquipmentBuild(build));
   const source = data.characters.classes.find(row => row.name === info.className);
   const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
   const skill = data.skills.gems.find(row => row.id === group?.skillId);
@@ -205,11 +214,12 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
         <div className="studio-section-title"><h2>Build snapshot</h2><a href="#character" onClick={event => { event.preventDefault(); openTool('stats'); }}>Calculations <ArrowUpRight size={14}/></a></div>
         <VitalStats data={data} build={build}/>
         <div className="studio-links">
-          <a href="#items"><ItemLibraryIcon size={16}/> Gear <b>{info.gear.length}/10</b></a>
+          <a href="#items"><ItemLibraryIcon size={16}/> Gear <b>{info.gear.length}/{availableEquipmentSlots(build).length}</b></a>
           <a href="#tree"><SkillTreeIcon size={16}/> Passives <b>{info.nodes}</b></a>
           <a href="#skills"><SkillsIcon size={16}/> Groups <b>{info.groups.length}</b></a>
         </div>
       </section>
+      <StarterReadiness build={build} data={data}/>
       <RecentNotes />
     </div>
     <div className="studio-right">
@@ -338,9 +348,10 @@ const toolGroups = [
 
 export default function Studio({ active, build }: Props) {
   const lab = useLab();
-  const { data, error } = useCalculationData(active);
   const [tab, change] = useState<StudioTab>(() =>
     !Object.keys(build).length && lab.entries.length === 1 ? 'New build' : 'Overview');
+  const starter = useStarterData(active && tab === 'New build');
+  const { data, error } = useCalculationData(active && tab !== 'New build');
   useTool('overview', () => change('Overview'), active);
   useTool('target', () => change('Target'), active);
   useTool('new', () => change('New build'), active);
@@ -349,7 +360,7 @@ export default function Studio({ active, build }: Props) {
   useTool('projection', () => change('Projection'), active);
   useTool('roadmap', () => change('Progression'), active);
   useTool('guide', () => change('Guide'), active);
-  if (!active) return null;
+  if (!active && !starter.data) return null;
   const catalogs = data as Catalogs | undefined;
   return <section className="build-studio">
     <header className="studio-title"><h1>Build Studio</h1>
@@ -358,8 +369,11 @@ export default function Studio({ active, build }: Props) {
           <Icon size={15}/>{id}</button>)}
       </div>
     </header>
-    {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
-      tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
+    {tab === 'New build' && (starter.error ? <p role="alert">Unable to load the pinned starter catalog · {starter.error}</p>
+      : !starter.data ? <p role="status">Loading pinned starter choices and validating the local patch…</p> : null)}
+    {starter.data && <div hidden={tab !== 'New build'}><StartBuild data={starter.data}
+      onCreated={() => change('Overview')} compareGuide={() => change('Target')}/></div>}
+    {tab !== 'New build' && (error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading character, tree, skill, equipment and calculation evidence…</p> :
       tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
       tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
       tab === 'Compare' ? <ComparisonBoard/> :
@@ -382,7 +396,7 @@ export default function Studio({ active, build }: Props) {
           </div>
         </> :
           <ProgressionRoadmap expanded/>}
-      </section>}
+      </section>)}
     {tab === 'Overview' && <section className="studio-workflows">
       <details>
         <summary><span><strong>More tools</strong><small>Planning, experiments, crafting and tracking</small></span><ChevronDown size={18} aria-hidden="true"/></summary>

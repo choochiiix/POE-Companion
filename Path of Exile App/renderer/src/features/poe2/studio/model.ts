@@ -3,6 +3,62 @@ import type { ItemCatalogData, ItemRecord } from '../items-types.ts';
 import { resolvePoe2GemRequirements } from '../../../../../calculation-engine/poe2/gem-requirements.ts';
 import { mergePoe2Build, validateBuild, type Build } from '../platform.ts';
 import type { SkillGem } from '../skills-types.ts';
+import { poe2CampaignRewardIds } from '../../../../../calculation-engine/poe2/model.ts';
+
+/** Explicit evaluator context that can only be derived from a true level-one start. */
+export function freshStartState(source: Poe2CharacterClass, level: number, ascendancy: string) {
+  if (level !== 1 || ascendancy) return {};
+  return {
+    tree: {
+      schemaVersion: 1,
+      className: source.name,
+      ascendancy: 'None',
+      allocationMode: 0,
+      savedStates: {},
+      allocatedNodeIds: [],
+      nodeWeaponSets: {},
+      attributeSelections: {},
+      variantSelections: {},
+      masterySelections: {},
+      passivePointBudget: 0,
+      ascendancyPointBudget: 0,
+      weaponSetPointBudgets: { '1': 0, '2': 0, '3': 0 },
+      pointBudgetProvenance: 'unverified',
+    },
+    calculation: {
+      studioFreshStart: true,
+      campaignRewards: Object.fromEntries(poe2CampaignRewardIds.map(id => [id, 'absent'])),
+    },
+  };
+}
+
+/** Add controlled provenance only to an internal evaluation copy of a complete fresh-start save. */
+export function controlledStarterEvaluationBuild(build: Build): Build | undefined {
+  const tree = build.tree as Record<string, unknown> | undefined;
+  const rewards = (build.calculation as Record<string, unknown> | undefined)?.campaignRewards as
+    Record<string, unknown> | undefined;
+  const calculation = build.calculation as Record<string, unknown> | undefined;
+  if (calculation?.studioFreshStart !== true || build.pobSource || build.guidance || build.guidanceSource || build.importedEncounter || typeof build.className !== 'string' || !Object.hasOwn(starts, build.className) || build.level !== 1 || (typeof build.ascendancy === 'string' && build.ascendancy) ||
+      !tree || tree.className !== build.className || tree.ascendancy !== 'None' ||
+      tree.pointBudgetProvenance !== 'unverified' || !Array.isArray(tree.allocatedNodeIds) || tree.allocatedNodeIds.length ||
+      !isEmptyRecord(tree.nodeWeaponSets) || !isEmptyRecord(tree.attributeSelections) ||
+      !isEmptyRecord(tree.variantSelections) || !isEmptyRecord(tree.masterySelections) || !isEmptyRecord(tree.savedStates) ||
+      tree.schemaVersion !== 1 || tree.allocationMode !== 0 ||
+      tree.passivePointBudget !== 0 || tree.ascendancyPointBudget !== 0 || !zeroWeaponSetBudgets(tree.weaponSetPointBudgets) ||
+      !rewards || Object.keys(rewards).length !== poe2CampaignRewardIds.length ||
+      poe2CampaignRewardIds.some(id => rewards[id] !== 'absent')) return undefined;
+  return { ...build, tree: { ...tree, pointBudgetProvenance: 'controlled-level-only' } };
+}
+
+function isEmptyRecord(value: unknown): boolean {
+  return !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0;
+}
+
+function zeroWeaponSetBudgets(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return Object.keys(row).length === 3 && [1, 2, 3].every(set => row[String(set)] === 0);
+}
 
 // Editable starting points, never a recommendation. Resolve every item and skill in the pinned catalog.
 export const starts: Record<string, { weapon: string; gems: string[] }> = {
@@ -61,7 +117,7 @@ export function starterGrant(source: Poe2CharacterClass, gem: SkillGem, weapon: 
   return { definition, statSet, skillPart: definition.statSets.indexOf(statSet) + 1 };
 }
 
-export function startOptions(source: Poe2CharacterClass, gems: SkillGem[], items: ItemCatalogData) {
+export function startOptions(source: Poe2CharacterClass, gems: SkillGem[], items: Pick<ItemCatalogData, 'bases'>) {
   const start = starts[source.name];
   const candidate = items.bases.find(item => item.name === start?.weapon && item.allowedSlots.includes('main-hand'));
   const weapon = starterWeapon(source, candidate) ? candidate : undefined;
@@ -75,7 +131,8 @@ export function startOptions(source: Poe2CharacterClass, gems: SkillGem[], items
 export function newCharacter(source: Poe2CharacterClass, ascendancy: string, level: number,
   options: ReturnType<typeof startOptions>, skillId: string) {
   if (ascendancy && !source.ascendancies.some(row => row.name === ascendancy)) throw Error('Choose a valid ascendancy.');
-  const build: Build = { className: source.name, ascendancy, level, weaponSet: 1 };
+  const build: Build = { className: source.name, ascendancy, level, weaponSet: 1,
+    ...freshStartState(source, level, ascendancy) };
   if (!skillId) return validateBuild(build);
   const skill = options.skills.find(gem => gem.id === skillId);
   if (!skill || !options.weapon || !starterWeapon(source, options.weapon)) throw Error('This starting kit is unavailable in the local catalog.');

@@ -1,7 +1,11 @@
+import { CompareSlots } from './decisions/CompareSlots';
+import { replacementPatch, supportedSlots } from './decisions/compare';
+import { exactVaultItem } from './decisions/exact';
+import type { VaultEntry } from './item-vault/model';
 import { EquipmentSummary } from './EquipmentCard';
 import { useMemo, useState } from 'react';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { EQUIPMENT_SLOTS, equipmentPatch, getEquippedItem } from './character-model';
+import { EQUIPMENT_SLOTS, getEquippedItem } from './character-model';
 import { useLab } from './intelligence/lab';
 import { ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { ProposalPreview } from './ProposalPreview';
@@ -11,14 +15,16 @@ import { useCalculationData } from './Comparison';
 import { evaluateBuild } from './evaluation';
 import { legacyHandoffBlock } from './item-vault/legacy';
 
-export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) {
+export function ItemDestination({ snapshot, entry }: { snapshot: StoredItemSnapshot; entry?: VaultEntry }) {
   useItemDataDemand();
-  const { data } = useItems();
+  const { data, catalog } = useItems();
   const { data: calculationData } = useCalculationData();
-  const { build, entries, id } = useLab();
+  const { build, entries, id, encounter } = useLab();
   const [slot, choose] = useState('');
   const [target, select] = useState<number>();
-  const item = snapshot.item;
+  const exact = useMemo(() => data && catalog && exactVaultItem(snapshot, data, catalog), [snapshot, data, catalog]);
+  const item = exact ?? snapshot.item;
+  const incomplete = !exact && (item.clipboardText != null || item.pobReference != null);
   const special = item.special as Record<string, unknown> | undefined;
   const corruption = item.corruption as { enchantments?: unknown[] } | undefined;
   const modifierRows = Array.isArray(item.modifiers) ? item.modifiers as Array<Record<string, unknown>> : [];
@@ -41,19 +47,19 @@ export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) 
   const unique = data?.uniques?.find(u => u.id === item.itemId && u.baseId === item.baseId);
   const base = data?.catalog.bases.find(b => b.id === item.baseId &&
     (item.rarity === 'Unique' ? unique?.itemClass === item.itemClass : b.itemClass === item.itemClass));
-  const slots = EQUIPMENT_SLOTS.filter(s => base?.allowedSlots.includes(s.key) &&
-    (!unique || unique.allowedSlots.includes(s.key)) && (!Array.isArray(item.allowedSlots) || item.allowedSlots.includes(s.key)));
+  const destinations = calculationData && supportedSlots(build, item, calculationData);
+  const slots = EQUIPMENT_SLOTS.filter(s => destinations ? destinations.includes(s.key) : base?.allowedSlots.includes(s.key));
   const selected = slots.find(s => s.key === slot) ?? slots[0];
   const sets = weaponSetsFor(build);
   const active = sets.find(n => n === build.weaponSet) ?? 1;
   const set = selected?.weapon ? sets.find(n => n === target) ?? active : active;
   const requirement = useMemo(() => {
-    if (!selected) return {};
+    if (!selected || incomplete) return {};
     if (!calculationData) return { reason: 'Loading local calculation inputs; item requirements are not verified yet.' };
     try {
-      const changes = equipmentPatch(build, selected.key, set as 1 | 2 | 3, item);
+      const { changes } = replacementPatch(build, selected.key, set, item);
       const candidate = { ...build, ...(selected.weapon ? { weaponSet: set } : {}), ...changes };
-      const evaluation = evaluateBuild(candidate, calculationData);
+      const evaluation = evaluateBuild(candidate, calculationData, encounter.penalty, encounter.enemy, undefined, encounter);
       const sourceId = selected.weapon ? `weapon-set-${set}:${selected.key}` : `equipment:${selected.key}`;
       const row = evaluation.result.requirements.find(entry => entry.sourceId === sourceId);
       if (!row) return { reason: 'Item requirements are unavailable from the pinned local data.' };
@@ -71,10 +77,12 @@ export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) 
     } catch {
       return { reason: 'Item requirements could not be resolved from the local calculation inputs.' };
     }
-  }, [build, calculationData, item, selected?.key, selected?.weapon, set]);
+  }, [build, calculationData, encounter, incomplete, item, selected?.key, selected?.weapon, set]);
   if (!data) return <ItemLoading/>;
   if (blocked) return <section className="item-destination" aria-label="Build destination"><p role="alert">{blocked}</p></section>;
   if (!selected) return <p>No verified equipment destination for this reference.</p>;
+  if (incomplete) return <p role="status">Compare all slots · Need more information. Paste full item text or confirm the rolls in the Rare Editor.</p>;
+  const proposal = replacementPatch(build, selected.key, set, item);
   const before = getEquippedItem(build, selected.key, set);
   const other = selected.weapon && getEquippedItem(build, selected.key === 'main-hand' ? 'off-hand' : 'main-hand', set);
   const main = selected.key === 'main-hand' ? base : other &&
@@ -82,6 +90,8 @@ export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) 
   const reviewHands = other && main && (main.tags.includes('two_hand_weapon') || main.tags.includes('twohand'));
   return <section className="item-destination" aria-label="Build destination">
     <h3>{entries.find(e => e.id === id)?.name} · Set {set}</h3>
+    {exact ? <CompareSlots item={exact} entry={entry} destination={slot} onChoose={choose} canSave={false}/> :
+      <p>Compare all slots · Need more information. Paste full item text or confirm exact rolls in the Rare Editor.</p>}
     <div className="item-fields">
     <label>Destination slot<SpringSelect aria-label="Destination slot" value={selected.key} onChange={e => choose(e.target.value)}>
       {slots.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
@@ -91,11 +101,11 @@ export function ItemDestination({ snapshot }: { snapshot: StoredItemSnapshot }) 
     </SpringSelect></label>}
     </div>
     <div><small>Currently equipped{before ? '' : ' · Empty'}</small>{before && <EquipmentSummary item={before}/>}</div>
-    {other && <p role="note">Review hand compatibility with {other.name}. Two-handed and off-hand exceptions are unverified.</p>}
+    {proposal.removed ? <p role="note">This change also removes {proposal.removed} from the off hand.</p> : other && <p role="note">Review hand compatibility with {other.name}. Two-handed and off-hand exceptions are unverified.</p>}
     {requirement.reason && <p role="alert">{requirement.reason}</p>}
     <small>Partial model. Check attributes and unsupported effects before applying.</small>
-    {reviewHands && <p role="alert">Two-handed combination requires manual review. The comparison does not verify this pairing.</p>}
+    {!proposal.removed && reviewHands && <p role="alert">Two-handed combination requires manual review. The comparison does not verify this pairing.</p>}
     <ProposalPreview build={build} compareSet={set} label={item.name + ' · ' + selected.label + ' · set ' + set}
-      changes={equipmentPatch(build, selected.key, set, structuredClone(item))}/>
+      changes={proposal.changes}/>
   </section>;
 }

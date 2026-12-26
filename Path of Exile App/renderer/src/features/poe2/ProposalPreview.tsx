@@ -3,6 +3,7 @@ import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/u
 import {Button} from '@/components/ui/button'
 import {useLab} from './intelligence/lab'
 import {mergePoe2Build,validateBuild,type Build} from './platform'
+import { InteractionChecks } from './discovery/InteractionChecks'
 import {Comparison} from './Comparison'
 export function ProposalPreview({build,changes,label,compareSet,triggerLabel}:{build:Build,changes:Build,label:string,compareSet?:number,triggerLabel?:string}){
  const lab=useLab()
@@ -24,6 +25,7 @@ export function ProposalPreview({build,changes,label,compareSet,triggerLabel}:{b
  <Dialog open={!!preview} onOpenChange={open=>{if(!open)set(undefined)}}>
  <DialogContent className="experiment-dialog"><DialogTitle>{label}</DialogTitle>
  <DialogDescription>From {lab.entries.find(e=>e.id===lab.id)?.name}. Review the changed inputs below.</DialogDescription>
+ {preview&&!stale&&<InteractionChecks build={preview.next} buildId={lab.id}/>}
  {preview&&<Comparison before={compareSet?{...build,weaponSet:compareSet}:build} after={compareSet?{...preview.next,weaponSet:compareSet}:preview.next}/>}
  {stale&&<p role="alert">Inputs changed. Close and preview again.</p>}
  {error&&<p role="alert">{error}</p>}

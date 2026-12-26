@@ -29,6 +29,7 @@ export type Poe2EquipmentSlot =
   | 'amulet'
   | 'ring-one'
   | 'ring-two'
+  | 'ring-three'
   | 'main-hand'
   | 'off-hand';
 
@@ -58,9 +59,34 @@ export const EQUIPMENT_SLOTS: Array<{ key: Poe2EquipmentSlot; label: string; wea
   { key: 'amulet', label: 'Amulet', weapon: false },
   { key: 'ring-one', label: 'Ring 1', weapon: false },
   { key: 'ring-two', label: 'Ring 2', weapon: false },
+  { key: 'ring-three', label: 'Ring 3', weapon: false },
   { key: 'main-hand', label: 'Main Hand', weapon: true },
   { key: 'off-hand', label: 'Off Hand', weapon: true },
 ];
+
+/** Equipment positions unlocked by a known, allocated passive grant. */
+export function availableEquipmentSlots(build: Record<string, unknown>): Poe2EquipmentSlot[] {
+  const slots = EQUIPMENT_SLOTS.filter(slot => slot.key !== 'ring-three').map(slot => slot.key);
+  const tree = isRecord(build.tree) ? build.tree : undefined;
+  const allocated = Array.isArray(tree?.allocatedNodeIds) ? tree.allocatedNodeIds : [];
+  if (build.className === 'Huntress' && build.ascendancy === 'Ritualist' &&
+      (!tree?.className || tree.className === build.className) &&
+      (!tree?.ascendancy || ['Ritualist', 'Huntress3'].includes(String(tree.ascendancy))) &&
+      (!isRecord(tree?.nodeWeaponSets) || !tree.nodeWeaponSets['34785'] ||
+        (Array.isArray(tree.nodeWeaponSets['34785']) && !tree.nodeWeaponSets['34785'].length)) &&
+      allocated.includes('34785')) {
+    slots.splice(slots.indexOf('ring-two') + 1, 0, 'ring-three');
+  }
+  return slots;
+}
+
+/** Remove inactive equipment from every derived calculation, including indirect gem bonuses. */
+export function activeEquipmentBuild<T extends Record<string, unknown>>(build: T): T {
+  if (!isRecord(build.equipment) || !build.equipment['ring-three'] || availableEquipmentSlots(build).includes('ring-three'))
+    return build;
+  const { 'ring-three': inactive, ...equipment } = build.equipment;
+  return { ...build, equipment };
+}
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -126,7 +152,8 @@ export function characterIdentityChanges(
 }
 
 export function itemEligibleForSlot(item: Poe2ItemRecord, slot: Poe2EquipmentSlot): boolean {
-  return Array.isArray(item.allowedSlots) && item.allowedSlots.includes(slot);
+  return Array.isArray(item.allowedSlots) && (item.allowedSlots.includes(slot) ||
+    (slot === 'ring-three' && item.allowedSlots.some(value => value === 'ring-one' || value === 'ring-two')));
 }
 
 export function getEquippedItem(

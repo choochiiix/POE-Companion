@@ -30,6 +30,7 @@ export const destinations = {
   trial: ['theorycrafting', 'Theorycrafting experiment', 'Stage supports, unique equipment and passives together'],
   discover: ['theorycrafting', 'Discover build ideas', 'Find a mechanic, connect pieces and try a theorycrafting concept in isolation'],
   interactions: ['theorycrafting', 'Skill interaction map', 'Trace gear, passive and support connections'],
+  craftGoal: ['crafting', 'Draft a craft', 'Start a separate Workshop item for the saved comparison'],
   craft: ['crafting', 'Crafting Workshop', 'Work on your active item'],
   simulate: ['crafting', 'Simulation lab', 'Sample crafting results, odds and costs'],
   bench: ['crafting', 'Branch bench', 'Try independent crafts from a checkpoint'],

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -33,9 +33,10 @@ function PassiveDetails({ side, label }: { side?: PassiveSide; label: string }) 
   </div>;
 }
 
-export function TargetPassives({ current, target }: { current: Build; target: Build }) {
+export function TargetPassives({ current, target, focusPassiveId }: { current: Build; target: Build; focusPassiveId?: string }) {
+  const root = useRef<HTMLElement>(null);
   const { data, error } = useCalculationData();
-  const [scope, setScope] = useState<PassiveScope>('all');
+  const [scope, setScope] = useState<PassiveScope>(focusPassiveId ? 'active' : 'all');
   const [status, setStatus] = useState<PassiveStatus | 'changes' | 'all'>('changes');
   const [kind, setKind] = useState('important');
   const [region, setRegion] = useState('all');
@@ -54,10 +55,20 @@ export function TargetPassives({ current, target }: { current: Build; target: Bu
       row.id, row.name, row.kind,
       ...[row.current, row.target].flatMap(side => side ? [side.region, side.name, ...side.stats, ...side.choices.map(choice => choice.value)] : []),
     ].join(' ').toLowerCase().includes(word)))
-    .sort((a, b) => Number(b.important) - Number(a.important) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) ?? [];
+    .sort((a, b) => Number(b.id === focusPassiveId) - Number(a.id === focusPassiveId)
+      || Number(b.important) - Number(a.important) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) ?? [];
   const pathRows = comparison?.pathRows.filter(row => row.status === pathStatus && words.every(word => [...row.current ?? [], ...row.target ?? []].join(' ').toLowerCase().includes(word))) ?? [];
   const categories = [...new Set(comparison?.rows.map(row => row.kind) ?? [])].sort();
-  return <section className="target-passives" aria-label="Target passive comparison">
+  const ready = Boolean(comparison);
+  useEffect(() => {
+    if (!focusPassiveId || !ready) return;
+    const frame = requestAnimationFrame(() => {
+      const row = root.current?.querySelector<HTMLElement>('[data-passive-id="' + CSS.escape(focusPassiveId) + '"]');
+      row?.focus({ preventScroll: true }); row?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusPassiveId, ready]);
+  return <section ref={root} className="target-passives" aria-label="Target passive comparison">
     <header className="target-passives-header">
       <div><h3><SkillTreeIcon aria-hidden="true" /> Target passive progression</h3>
         <p>Compare saved allocations, their selected effects and connected source paths.</p></div>
@@ -131,7 +142,7 @@ export function TargetPassives({ current, target }: { current: Build; target: Bu
       </div>
       <div className="target-passive-result-count" role="status">{rows.length} matching records · {Math.min(rows.length, limit)} shown</div>
       <div className="target-passive-list">
-        {rows.slice(0, limit).map(row => <article className="target-passive-card" key={row.id} data-status={row.status}>
+        {rows.slice(0, limit).map(row => <article className="target-passive-card" key={row.id} data-status={row.status} data-passive-id={row.id} tabIndex={-1}>
           <header>
             <div><small>{row.kind}{row.ascendancy && ' · Ascendancy'}</small><h4>{row.name}</h4></div>
             <span>{statusLabels[row.status]}</span>

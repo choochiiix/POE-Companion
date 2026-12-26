@@ -33,6 +33,8 @@ function createTradeOverlay({ BrowserWindow, ipcMain, screen, shell },
   let error = '';
   let pending;
   let loaded = false;
+  let contextRequestId = 0;
+  const contextRequests = new Map();
   const settings = () => ({ ...prefs, enabled: !!capture, ...(error && { error }) });
 
   const trusted = (event, target) => {
@@ -152,7 +154,53 @@ function createTradeOverlay({ BrowserWindow, ipcMain, screen, shell },
   });
   ipcMain.on('companion-trade:dismiss', (event) => { if (trusted(event, overlay)) hide(); });
 
-  return { dispose: disable };
+  ipcMain.handle('companion-trade:context', (event) => {
+    if (!trusted(event, overlay)) throw Error('Invalid overlay request.');
+    const main = getMainWindow();
+    if (!main || main.isDestroyed()) return { available: false };
+    const requestId = ++contextRequestId;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        contextRequests.delete(requestId);
+        resolve({ available: false });
+      }, 3000);
+      contextRequests.set(requestId, (value) => { clearTimeout(timer); resolve(value); });
+      main.webContents.send('companion-trade:context-request', requestId);
+    });
+  });
+  ipcMain.on('companion-trade:context-reply', (event, requestId, value) => {
+    if (!trusted(event, getMainWindow()) || !Number.isSafeInteger(requestId)) return;
+    const resolve = contextRequests.get(requestId);
+    if (!resolve) return;
+    contextRequests.delete(requestId);
+    if (!value || typeof value.characterName !== 'string' || typeof value.revision !== 'string') {
+      resolve({ available: false });
+      return;
+    }
+    resolve({ available: true, characterName: value.characterName.slice(0, 120), revision: value.revision.slice(0, 160) });
+  });
+  ipcMain.on('companion-trade:compare-local', (event, value) => {
+    if (!trusted(event, overlay) || typeof value?.text !== 'string' || value.text.length > ITEM_LIMIT ||
+        typeof value.league !== 'string' || value.league.length > 100 ||
+        !value.context || typeof value.context.characterName !== 'string' || typeof value.context.revision !== 'string') return;
+    const main = getMainWindow();
+    if (main && !main.isDestroyed()) {
+      main.webContents.send('companion-trade:compare-local', {
+        text: value.text, league: value.league, context: {
+          characterName: value.context.characterName.slice(0, 120),
+          revision: value.context.revision.slice(0, 160),
+        },
+        ...(value.manualOffer && typeof value.manualOffer.amount === 'string' &&
+          value.manualOffer.amount.length <= 30 && typeof value.manualOffer.currency === 'string' &&
+          value.manualOffer.currency.length <= 60
+          ? { manualOffer: { amount: value.manualOffer.amount, currency: value.manualOffer.currency } } : {}),
+      });
+      main.show();
+      main.focus();
+    }
+  });
+
+  return { dispose() { for (const resolve of contextRequests.values()) resolve({ available: false }); contextRequests.clear(); disable(); } };
 }
 
 module.exports = { copiedTradeItem, createTradeOverlay, preferences };

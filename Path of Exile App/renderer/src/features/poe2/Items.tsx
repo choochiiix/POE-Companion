@@ -1,6 +1,9 @@
+import { MatchingItems } from './decisions/MatchingItems';
+import { useDecisionPlan } from './decisions/plan';
 import { CaptureItem, ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { useItemVault } from './item-vault/provider';
 import RareEditor from './item-editor/RareEditor';
+import { consumeVaultEntryFocus } from './target/navigation';
 import ItemVault from './item-vault/ItemVault';
 import { ItemDestination } from './ItemDestination';
 import {PasteItem} from './PasteItem'
@@ -54,13 +57,24 @@ function hasThirdWeaponSet(build: Record<string, unknown>): boolean {
 export default function Items({ build, patch, active }: Props) {
   useItemDataDemand(active);
   const { data, catalog, catalogError: loadError, retry: retryItems, mode, show, draft, start, revision, onDirty, updated } = useItems();
+  const decisionPlan = useDecisionPlan();
   const [scoutReveal, setScoutReveal] = useState(0);
   useTool('scout', () => {
     show('Library');
-    setScoutReveal(value => value + 1);
+    if (decisionPlan) {
+      setFilters({ ...initialItemFilters, mode: 'base', itemClass: String(decisionPlan.item.itemClass ?? '') });
+      setScout({ ...initialScoutFilters, source: 'pool', modifiers: Object.keys(decisionPlan.rolls).map(k => k + ' resistance').join(', ') });
+      setSelectedId(decisionPlan.baseId);
+      setTargetSlot(decisionPlan.slot);
+      focusSection('.decision-match');
+    } else setScoutReveal(value => value + 1);
   }, active && !!catalog);
+  const [vaultFocus, setVaultFocus] = useState<{ id: string }>();
   useTool('loadout', () => {
     show('Item Vault');
+    const requested = consumeVaultEntryFocus();
+    setVaultFocus(requested ? { id: requested } : undefined);
+    if (requested) return;
     requestAnimationFrame(() => {
       const closed = document.querySelector<HTMLButtonElement>('.poe2-page:not([hidden]) .loadout-studio button[aria-expanded="false"]');
       closed?.click();
@@ -373,11 +387,12 @@ export default function Items({ build, patch, active }: Props) {
         renderPreview={snapshot => <ItemDestination snapshot={snapshot}/>}/>
     </div>}
     {data && <div hidden={mode !== 'Item Vault'}>
-      <ItemVault data={data} onCreate={() => start({})}
+      <ItemVault data={data} focusRequest={vaultFocus} onCreate={() => start({})}
         onEdit={entry => start({ entry, snapshot: entry.snapshot, baseId: String(entry.snapshot.item.baseId) })}
-        renderPreview={entry => vault.status === 'conflict' ? <p>Reload to review changed entries before equipping.</p> : <ItemDestination key={entry.id} snapshot={entry.snapshot}/>}/>
+        renderPreview={entry => vault.status === 'conflict' ? <p>Reload to review changed entries before equipping.</p> : <ItemDestination key={entry.id} snapshot={entry.snapshot} entry={entry}/>}/>
     </div>}
     <div hidden={mode !== 'Library'}>
+    {decisionPlan && <MatchingItems/>}
     <h2 className="sr-only">Item library</h2>
     {!catalog ? <div className="poe2-items-load" role={loadError ? 'alert' : 'status'}>
       <p>{loadError || 'Loading the local PoE2 item catalog…'}</p>

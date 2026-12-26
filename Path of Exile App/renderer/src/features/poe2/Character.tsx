@@ -21,6 +21,7 @@ import { adaptPoe2Build, candidatePoe2Requirement, type Poe2CalculationData } fr
 import Calculations from './Calculations';
 import {
   equipmentItems,
+  availableEquipmentSlots,
   equipmentPatch,
   EQUIPMENT_SLOTS,
   getEquippedItem,
@@ -169,6 +170,7 @@ export default function Character({ build, patch, active }: Props) {
     ...(characterData ? { characters: characterData } : {}),
     items: { bases: catalog },
   }), [characterData, catalog]);
+  const availableSlots = useMemo(() => new Set(availableEquipmentSlots(build)), [build]);
   const calculationInput = useMemo<Poe2CalculationInput | undefined>(() => {
     try { return adaptPoe2Build(build, calculationData); } catch { return undefined; }
   }, [build, calculationData]);
@@ -430,11 +432,13 @@ export default function Character({ build, patch, active }: Props) {
         }}/> : <div className="poe2-equipment-grid" data-filled={EQUIPMENT_SLOTS.some(slot => getEquippedItem(build, slot.key, identity.weaponSet))}>
           {EQUIPMENT_SLOTS.map(slot => {
             const item = getEquippedItem(build, slot.key, identity.weaponSet);
-            const choose = () => { setSelectedSlot(slot.key); setItemQuery(''); };
+            if (!item && !availableSlots.has(slot.key)) return null;
+            const choose = () => { if (availableSlots.has(slot.key)) { setSelectedSlot(slot.key); setItemQuery(''); } };
             if (!item) return (
-              <button type="button" key={slot.key} className="poe2-empty-slot" disabled={!catalog.length}
+              <button type="button" key={slot.key} className="poe2-empty-slot" disabled={!catalog.length || !availableSlots.has(slot.key)}
                 aria-label={`Choose item for ${slot.label}`} onClick={choose}>
-                <Plus size={15} aria-hidden="true" />{slot.label}
+                {availableSlots.has(slot.key) ? <Plus size={15} aria-hidden="true" /> : null}{slot.label}
+                {!availableSlots.has(slot.key) && <small>Requires Unfurled Finger (34785)</small>}
                 {slot.weapon && <small>Set {identity.weaponSet}</small>}
               </button>
             );
@@ -442,6 +446,7 @@ export default function Character({ build, patch, active }: Props) {
               <article className="poe2-equipment-slot" key={slot.key}>
                 <div className="poe2-equipment-slot-heading">
                   <span>{slot.label}</span>
+                  {!availableSlots.has(slot.key) && <small>Inactive · requires Unfurled Finger (34785)</small>}
                   {slot.weapon && <small>Set {identity.weaponSet}</small>}
                 </div>
                 <EquipmentCard item={item} source="Equipped"/>
@@ -456,7 +461,7 @@ export default function Character({ build, patch, active }: Props) {
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={!catalog.length}
+                    disabled={!catalog.length || !availableSlots.has(slot.key)}
                     onClick={choose}
                   >
                     Change item

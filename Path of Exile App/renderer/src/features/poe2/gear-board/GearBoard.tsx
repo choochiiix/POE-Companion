@@ -19,7 +19,7 @@ type GearRow = ReturnType<typeof gearBoardRows>['rows'][number];
 
 const placeholderIcons = {
   helmet: Shield, 'body-armour': Shield, gloves: Layers, boots: Layers, belt: Layers, amulet: Gem,
-  'ring-one': CircleDot, 'ring-two': CircleDot, 'main-hand': Sword, 'off-hand': Shield,
+  'ring-one': CircleDot, 'ring-two': CircleDot, 'ring-three': CircleDot, 'main-hand': Sword, 'off-hand': Shield,
 };
 
 function validCharacterData(value: unknown): value is Poe2CharacterData {
@@ -64,6 +64,7 @@ function Slot({ row, set, inspected, onPick, onInspect, requirements, inspectorI
   return <article className="gear-board-slot" style={{ gridArea: row.key }} data-side={row.side}
     data-filled={Boolean(item)} data-weapon={row.weapon} data-inspected={inspected} data-item-rarity={rarity}>
     <button type="button" className="gear-board-pick" onClick={onPick}
+      disabled={!row.available}
       aria-label={item ? 'Change ' + row.label + ': ' + name : 'Choose item for ' + row.label}
       aria-description={requirements}
       title={item ? 'Change ' + name : 'Choose ' + row.label}>
@@ -75,7 +76,7 @@ function Slot({ row, set, inspected, onPick, onInspect, requirements, inspectorI
       <span className="gear-board-slot-copy">
         <span className="gear-board-slot-label">{row.label}{row.weapon ? ' · Set ' + set : ''}</span>
         <strong>{item ? name : 'Empty'}</strong>
-        <small>{item ? [rarity, typeof item.itemLevel === 'number' ? 'iLvl ' + item.itemLevel : item.itemClass]
+        <small>{!row.available ? 'Inactive · requires Unfurled Finger (34785)' : item ? [rarity, typeof item.itemLevel === 'number' ? 'iLvl ' + item.itemLevel : item.itemClass]
           .filter(Boolean).join(' · ') : 'Choose item'}</small>
         {requirements && <small className="gear-board-requirement">{requirements}</small>}
       </span>
@@ -117,7 +118,7 @@ export function GearBoard({ build, onPick }: Props) {
   return <section className="gear-board" aria-label="Equipment paper doll">
     <header className="gear-board-header">
       <div className="gear-board-count">
-        <strong>{count}<small>/10</small></strong>
+      <strong>{count}<small>/11</small></strong>
         <span>Equipped slots</span>
         <div className="gear-board-meter" aria-hidden="true">
           {board.rows.map(row => <span key={row.key} data-filled={Boolean(row.item)}/>)}

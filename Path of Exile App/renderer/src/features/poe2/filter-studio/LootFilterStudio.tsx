@@ -9,7 +9,7 @@ import { downloadText } from '../ForeignTransfer';
 import type { ItemCatalogData } from '../items-types';
 import {
   collapseBases, colors, compileRules, exportFilename, maxBases, maxRules, maxSets,
-  moveRule, parseSets, simulate, validateRules, type Border, type LootBase, type LootRule, type LootSet,
+  moveRule, parseSets, simulate, subscribeTemporaryGoals, validateRules, type Border, type LootBase, type LootRule, type LootSet,
 } from './model';
 import { DropPlayground } from './DropPlayground';
 import { FilterImportDialog } from './FilterImportDialog';
@@ -82,6 +82,15 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   const [sampleLimit, setSampleLimit] = useState(60);
   const [dragId, setDragId] = useState('');
   const dragRef = useRef('');
+
+  useEffect(() => {
+    if (!active) return;
+    return subscribeTemporaryGoals(temporaryGoal => {
+      setRules(rows => rows.some(rule => rule.id === temporaryGoal.id) ? rows : [...rows, temporaryGoal]);
+      setSelectedId(temporaryGoal.id);
+      setMessage('Temporary Workshop goal added to this draft for preview. Save only if you want to keep it, and retire it once the goal is filled.');
+    });
+  }, [active]);
 
   useEffect(() => {
     if (!active || catalog) return;

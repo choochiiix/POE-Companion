@@ -51,6 +51,34 @@ export function validateRules(value: unknown): LootRule[] {
   return value.map(rule => ({ ...rule, bases: [...rule.bases] }));
 }
 
+/** A preview-only base/item-level cue. It deliberately carries no affix claims. */
+export function temporaryGoalRule(baseName: string, itemLevel: number, goalLabel: string): LootRule {
+  if (!supportedBase(baseName) || !Number.isInteger(itemLevel) || itemLevel < 1 || itemLevel > 100 ||
+      !validLabel(goalLabel)) throw new Error('Choose a supported base, item level and goal label.');
+  return { id: 'temporary-' + crypto.randomUUID(), label: goalLabel.trim(), bases: [baseName], minLevel: itemLevel, border: 2, enabled: true };
+}
+
+let stagedGoal: LootRule | undefined;
+const goalListeners = new Set<() => void>();
+export function stageTemporaryGoal(rule: LootRule) {
+  stagedGoal = { ...rule, bases: [...rule.bases] };
+  goalListeners.forEach(listener => listener());
+}
+export function subscribeTemporaryGoals(receive: (rule: LootRule) => void) {
+  function consume() {
+    const rule = takeTemporaryGoal();
+    if (rule) receive(rule);
+  }
+  goalListeners.add(consume);
+  consume();
+  return () => { goalListeners.delete(consume); };
+}
+export function takeTemporaryGoal() {
+  const rule = stagedGoal;
+  stagedGoal = undefined;
+  return rule;
+}
+
 export function parseSets(raw: string | null): LootSet[] {
   const value: unknown = JSON.parse(raw ?? '[]');
   if (!Array.isArray(value) || value.length > maxSets ||

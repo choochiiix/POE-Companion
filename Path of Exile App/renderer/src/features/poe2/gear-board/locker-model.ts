@@ -1,4 +1,4 @@
-import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, itemStableId, type Poe2ItemRecord, type Poe2EquipmentSlot } from '../character-model.ts';
+import { availableEquipmentSlots, itemEligibleForSlot, EQUIPMENT_SLOTS, getEquippedItem, isRecord, itemStableId, type Poe2ItemRecord, type Poe2EquipmentSlot } from '../character-model.ts';
 import { validateBuild, validateEquipmentItem, type Build } from '../platform.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
 
@@ -14,13 +14,14 @@ export const sameGear = (a: Poe2ItemRecord | null, b: Poe2ItemRecord | null) => 
 
 export function captureGear(build: Build): GearPosition[] {
   validateBuild(build);
-  return EQUIPMENT_SLOTS.flatMap(slot => (slot.weapon ? weaponSetsFor(build) : [undefined]).map(set => ({
+  const enabled = new Set(availableEquipmentSlots(build));
+  return EQUIPMENT_SLOTS.filter(s => enabled.has(s.key) || getEquippedItem(build, s.key, 1)).flatMap(slot => (slot.weapon ? weaponSetsFor(build) : [undefined]).map(set => ({
     slot: slot.key, ...(set ? {set} : {}), item: structuredClone(getEquippedItem(build, slot.key, set ?? 1)),
   })));
 }
 
 function validatePositions(positions: GearPosition[]) {
-  if (!Array.isArray(positions) || positions.length < 12 || positions.length > 14) throw Error('Invalid gear set positions.');
+  if (!Array.isArray(positions) || positions.length < 12 || positions.length > 15) throw Error('Invalid gear set positions.');
   const ids = new Set<string>();
   for (const row of positions) {
     const slot = EQUIPMENT_SLOTS.find(slot => slot.key === row.slot);
@@ -29,7 +30,7 @@ function validatePositions(positions: GearPosition[]) {
     ids.add(positionKey(row));
   }
   const capturedSets = positions.some(row => row.set === 3) ? [1,2,3] : [1,2];
-  if (!EQUIPMENT_SLOTS.every(slot => slot.weapon ? capturedSets.every(set => ids.has(set+':'+slot.key)) : ids.has(slot.key))) throw Error('Incomplete outfit snapshot.');
+  if (!EQUIPMENT_SLOTS.every(slot => slot.weapon ? capturedSets.every(set => ids.has(set+':'+slot.key)) : slot.key === 'ring-three' || ids.has(slot.key))) throw Error('Incomplete outfit snapshot.');
 }
 
 export function applyGearSet(build: Build, saved: GearSet, selected: string[], catalog: Poe2ItemRecord[]) {
@@ -42,13 +43,14 @@ export function applyGearSet(build: Build, saved: GearSet, selected: string[], c
   for (const row of targets) {
     if (row.set && !allowedSets.includes(row.set)) throw Error('Weapon set '+row.set+' is not available on this character.');
     if (row.item) {
+      if (!availableEquipmentSlots(build).includes(row.slot)) throw Error('Ring 3 requires Unfurled Finger.');
       const item = row.item;
       const base = catalog.find(source => itemStableId(source) === item.baseId && source.rarity !== 'Unique');
       const unique = catalog.find(source => itemStableId(source) === itemStableId(item) && source.rarity === 'Unique');
-      const sourceValid = item.rarity === 'Unique' ? unique && (unique.baseId ?? unique.id) === item.baseId && unique.itemClass === item.itemClass && unique.allowedSlots?.includes(row.slot)
-        : base && base.itemClass === item.itemClass && base.allowedSlots?.includes(row.slot);
-      if (!sourceValid || (Array.isArray(item.allowedSlots) && !item.allowedSlots.includes(row.slot))) throw Error(String(item.name ?? itemStableId(item))+' has no verified eligibility for '+row.slot+'.');
-      if (base && !base.allowedSlots?.includes(row.slot)) throw Error('Base source conflicts with '+row.slot+'.');
+      const sourceValid = item.rarity === 'Unique' ? unique && (unique.baseId ?? unique.id) === item.baseId && unique.itemClass === item.itemClass && itemEligibleForSlot(unique, row.slot)
+        : base && base.itemClass === item.itemClass && itemEligibleForSlot(base, row.slot);
+      if (!sourceValid || (Array.isArray(item.allowedSlots) && !itemEligibleForSlot(item, row.slot))) throw Error(String(item.name ?? itemStableId(item))+' has no verified eligibility for '+row.slot+'.');
+      if (base && !itemEligibleForSlot(base, row.slot)) throw Error('Base source conflicts with '+row.slot+'.');
     }
     const item = structuredClone(row.item);
     if (row.set) {
@@ -60,6 +62,7 @@ export function applyGearSet(build: Build, saved: GearSet, selected: string[], c
     ...(targets.some(row => row.set) ? {weaponSets} : {}) });
 }
 
+export { parse as parseGearLocker };
 function parse(raw: string): GearSet[] {
   if (raw.length > 2_000_000) throw Error('Gear locker exceeds the local size limit.');
   const value = JSON.parse(raw);

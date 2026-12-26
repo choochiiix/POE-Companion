@@ -1,6 +1,7 @@
 import { itemStableId, normalizeItemInstance, type Poe2EquipmentSlot } from '../character-model.ts';
 import { eligibleSlots, type Outfit, type StagedPiece } from './loadouts.ts';
 import type { ItemData, VaultEntry } from './model.ts';
+import type { Build } from '../platform.ts';
 
 export type InventoryFilters = Record<string, string>;
 export type InventoryView = { id: string; name: string; query: string; filters: InventoryFilters; sort: string };
@@ -73,13 +74,13 @@ export function filterInventory(entries: VaultEntry[], filters: InventoryFilters
       sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt);
 }
 
-export function stageInventory(existing: Outfit, selected: StagedPiece[], entries: VaultEntry[], data: ItemData) {
+export function stageInventory(existing: Outfit, selected: StagedPiece[], entries: VaultEntry[], data: ItemData, build: Build = {}) {
   const pieces = { ...existing };
   const occupied = new Set(Object.keys(existing));
   const alreadyStaged = new Set(Object.values(existing).map(piece => piece?.id));
   const candidates = selected.flatMap(piece => {
     const entry = entries.find(entry => entry.id === piece.id && entry.updatedAt === piece.updatedAt);
-    return entry && !alreadyStaged.has(entry.id) ? [{ entry, slots: eligibleSlots(entry, data)
+    return entry && !alreadyStaged.has(entry.id) ? [{ entry, slots: eligibleSlots(entry, data, build)
       .map(slot => slot.key).filter(slot => !occupied.has(slot)) }] : [];
   });
   const allocation = new Map<Poe2EquipmentSlot, typeof candidates[number]>();

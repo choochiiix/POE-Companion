@@ -15,10 +15,17 @@ Review ambiguous lines and unlabelled implicit modifiers before searching.
 For the Windows desktop overlay, start Electron with port 4317 free so it can own its server.
 In **Market → Live trade**, set the overlay league, choose a shortcut and select **Enable overlay**.
 Hover over English equipment in the foreground PoE2 window and press and release **Ctrl+D**.
-Companion sends one Ctrl+C, which replaces the clipboard, checks for fresh item text and
-automatically searches with the recognized explicit modifiers as minimums. Use **Edit search
-filters** to broaden the search if the item has few matches. Close the overlay or press Escape
-while it has focus. Choose **Disable overlay** or quit the app to stop the helper.
+That manual press sends one Ctrl+C, replaces the clipboard, and checks for fresh item text. The
+captured text stays local by default. **Compare locally** asks the main window for its current
+character name and revision, then hands the full item text, league, context and optional manually
+entered offer to the main window. The comparison uses the current build and encounter.
+If either changes before review, select **Refresh comparison**. No price request is needed.
+**Copy criteria and item text** creates a clipboard note for a manual search or offer review.
+**Check live offers** is a separate, explicit action. It requests the public modifier list, parses
+the full pasted text, then sends recognized explicit-modifier minimums to the official trade
+website. Use **Edit search filters** to broaden a search if the item has few matches. Close the
+overlay or press Escape while it has focus. Choose **Disable overlay** or quit the app to stop the
+helper.
 
 Change the shortcut with **Save settings**. Combine Ctrl, Alt or Shift with a letter or digit.
 Ctrl+C is reserved. The league and shortcut are stored in `trade-overlay.json` in Electron user
@@ -27,12 +34,53 @@ The helper watches foreground window changes and registers the shortcut only for
 PoE2 clients. It sends no input when the foreground check fails. Avoid exclusive fullscreen
 and running the game at a higher privilege level than Companion.
 
-These user-triggered requests operate independently of the background Market sync switch and
-relay. Reading an item requests the public stat catalog. Loading leagues requests the league
-catalog. Search sends the league, base, rarity, optional unique name and selected modifier
-minimums directly to the official trade website. Clipboard text stays local. No account
-credentials are used. The website interface is undocumented and can change or reject requests.
-Identical searches share a 15-second in-memory cache. Catalogs are cached for ten minutes.
+The optional live path operates independently of the background Market sync switch and relay.
+Loading leagues requests the league catalog. Checking an item requests the public stat catalog,
+then sends the league, base, rarity, optional unique name and selected modifier minimums to the
+official trade website. **Compare locally** keeps the text inside the app. **Copy criteria
+and item text** writes the note to the system clipboard. No account credentials are used.
+Offer cards show the provider's indexed time when available. Missing ages stay unknown. The
+overlay separately labels its configured league and local snapshot version. Do not treat offer
+index time as a guaranteed current or executable quote. Identical searches share a 15-second
+in-memory cache. Catalogs are cached for ten minutes.
+
+### Main-window bridge contract
+
+The main workspace mounts `LocalTradeReview`, which connects `TradeMainWindowBridge` to the
+current Lab entry. It sends the character name and a short-lived revision token to the
+overlay. Switching builds or changing the name, build, goals or encounter changes the token.
+On a local comparison, the main window receives this payload.
+
+```ts
+{
+  text: string; // complete copied item text
+  league: string;
+  context: { characterName: string; revision: string };
+  manualOffer?: { amount: string; currency: string };
+}
+```
+
+The main window rejects stale context before it evaluates a candidate. Refreshing compares
+the same item against the newly displayed character. Saving a Vault copy or trying a
+separate build requires an explicit action. See `npm run poe2:decisions` for the offline
+test with a simulated desktop bridge and blocked live trade routes.
+
+### GGG policy review
+
+The [GGG Developer Docs](https://www.pathofexile.com/developer/docs) say clipboard reads for
+standalone apps must be visible to the user and may happen only once per manual key press. They
+also say apps must use documented resources and that reverse-engineering internal website APIs is
+against the Terms of Use. The docs currently say GGG cannot process new application registrations.
+The helper's one manual shortcut press and one Ctrl+C capture fit the stated frequency limit, but
+that does not establish authorization for the live trade integration. This app's trade-site
+interface is undocumented, so its use remains a policy and availability risk. Do not expand or
+ship that integration as newly authorized without an owner decision and a permitted documented
+resource. The docs also require a visible non-affiliation notice for public or widely available
+apps. Review that notice before any distribution.
+
+Source reviewed on 2026-12-26: [Path of Exile Developer Docs, policies and registration](https://www.pathofexile.com/developer/docs)
+and [GGG macro guidance](https://www.pathofexile.com/forum/view-thread/2077975). The forum guide
+is community-authored; the current Developer Docs are the primary policy source.
 
 The same-origin JSON POST routes `/api/market/trade/parse`, `/api/market/trade/leagues` and
 `/api/market/trade/search` require the same control header as sync. Run

@@ -25,6 +25,10 @@ import {
 import { cooperatively } from '../../../../../calculation-engine/poe2/discovery/work.ts';
 import { searchStates } from '../../../../../calculation-engine/poe2/discovery/search.ts';
 import { findIdeas } from '../../../../../calculation-engine/poe2/discovery/ideas.ts';
+import { useLab } from '../intelligence/lab';
+import { planPrefix } from '../decisions/plan';
+import { reviewRecords } from '../patch-review/model';
+import { protectedInteractionsKey, readProtectedInteractions } from './interaction-checks-model';
 import type {
   Clause,
   Concept,
@@ -224,6 +228,7 @@ function RecordDiff({ row, onInspect }: { row: CatalogChange; onInspect: Props['
 }
 
 export function CatalogChanges({ current, query, build, partial, onInspect }: Props) {
+  const lab = useLab();
   const [view, show] = useState<HistoryView>();
   const [checked, review] = useState<Checked>();
   const [busy, phase] = useState('');
@@ -365,6 +370,41 @@ export function CatalogChanges({ current, query, build, partial, onInspect }: Pr
     });
   }
   const rep = result?.build === build ? result.report : undefined;
+  const patchImpacts = useMemo(
+    () => reviewRecords([
+      ...lab.entries.map((entry) => ({ id: entry.id, name: entry.name, kind: 'build' as const, value: entry.build })),
+      ...lab.checkpointEntries.map(entry => ({ id: entry.id, name: entry.name, kind: 'build' as const, value: entry.build })),
+      ...lab.entries.flatMap(entry => {
+        try {
+          const plan = localStorage.getItem(planPrefix + entry.id);
+          const pins = localStorage.getItem('poe-companion.poe2.tree-pins.v1.' + entry.id);
+          return [
+            ...(plan ? [{ id: planPrefix + entry.id, name: entry.name, kind: 'item plan' as const,
+              value: { plan: JSON.parse(plan), allocation: entry.build.tree } }] : []),
+            ...(pins ? [{ id: 'pins:' + entry.id, name: entry.name, kind: 'route' as const, value: JSON.parse(pins) }] : []),
+          ];
+        } catch { return []; }
+      }),
+      ...saved.store.concepts.map((concept) => ({
+        id: concept.id,
+        name: concept.name,
+        kind: concept.pinnedIds.some((id) => /^(?:unique|base|affix|augment):/u.test(id)) ? 'item plan' as const : 'route' as const,
+        value: { ...concept.query, pinnedIds: concept.pinnedIds, variants: concept.variants },
+      })),
+      ...(() => {
+        try {
+          const store = readProtectedInteractions(globalThis.localStorage.getItem(protectedInteractionsKey));
+          return store.interactions.flatMap((interaction) => {
+            const entry = lab.entries.find((row) => row.id === interaction.buildId);
+            return entry ? [{ id: `${interaction.buildId}:${interaction.id}`, name: `${entry.name} · ${interaction.title}`, kind: 'protected interaction' as const, value: entry.build }] : [];
+          });
+        } catch {
+          return [];
+        }
+      })(),
+    ]),
+    [lab.entries, lab.checkpointEntries, saved.store.concepts],
+  );
   return (
     <section className="tc-changes" aria-label="Compare local catalogs">
       <article className="tc-archive">
@@ -453,6 +493,24 @@ export function CatalogChanges({ current, query, build, partial, onInspect }: Pr
         notice && <p role="status">{notice}</p>
       )}
       {comparison && <p role="status">{comparison.summary}</p>}
+      <article className="tc-replay" aria-label="Patch impact intersection">
+        <h3>Patch impact across saved builds and routes</h3>
+        <p>
+          Exact changed node IDs are checked across saved builds and Discover routes. This is a
+          reference scan; it does not prove a mechanic is active or recalculate a build.
+        </p>
+        {patchImpacts.length ? patchImpacts.map((record) => (
+          <details key={`${record.kind}:${record.id}`}>
+            <summary>{record.name} · {record.kind} · {record.impacts.length} change(s)</summary>
+            {record.impacts.map((impact) => (
+              <p key={impact.change.id}>
+                <strong>{impact.change.title}</strong> · {impact.change.summary}
+                <br /><small>Found at {impact.paths.join(', ')}{impact.unresolved ? ' · target mapping unresolved' : ''}</small>
+              </p>
+            ))}
+          </details>
+        )) : <p>No saved build or Discover route contains a listed changed node ID.</p>}
+      </article>
       {checked?.prior && comparison && (
         <>
           <article className="tc-replay">

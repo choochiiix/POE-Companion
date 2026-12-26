@@ -17,6 +17,12 @@ test('gear locker preserves exact alternate weapon snapshot and untouched build 
   const locker=new GearLockerStore(disk);
   const saved=locker.save('Alternate','Source',source);
   assert.equal(saved.positions.length,12);
+  const ritualist={className:'Huntress',ascendancy:'Ritualist',tree:{allocatedNodeIds:['34785']},
+    equipment:{'ring-three':makeItemInstance(raw.bases.find(row=>row.allowedSlots.includes('ring-one'))!)}};
+  const withGrant={...saved,positions:captureGear(ritualist)};
+  assert.equal(withGrant.positions.length,13);
+  assert.deepEqual(applyGearSet(ritualist,withGrant,['ring-three'],catalog).equipment,ritualist.equipment);
+  assert.throws(()=>applyGearSet(source,withGrant,['ring-three'],catalog),/Unfurled Finger/);
   assert.deepEqual(saved.positions.find(row=>row.slot==='main-hand'&&row.set===2)?.item,weapon);
   assert.deepEqual(new GearLockerStore(disk).sets[0],saved);
   const current={className:'Warrior',level:25,weaponSet:1,weaponSets:{1:{'main-hand':weapon}}};

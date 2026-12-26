@@ -45,6 +45,7 @@ import type {
   Report,
 } from '../../../../../calculation-engine/poe2/discovery/types.ts';
 import type { Build } from '../platform';
+import { useLab } from '../intelligence/lab';
 import type { Poe2ReferenceData } from '../theory-data';
 import { BoardTransfer } from './BoardTransfer';
 import { ConceptLibrary } from './ConceptLibrary';
@@ -523,7 +524,7 @@ function RecentConcepts({
   );
 }
 
-function Workspace({ index, ...props }: Props & { index: Index }) {
+function Workspace({ index, ...props }: Props & { index: Index; buildId: string }) {
   const { build, data, active, start } = props;
   const [state, setState] = useState<SavedQuery>(() => ({ ...emptyQuestion(), free: start.free }));
   const [history, remember] = useState<SavedQuery[]>([]);
@@ -1045,6 +1046,8 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
         <div className={'tc-layout' + (report.results.length === 1 ? ' is-single' : '')}>
           <Result
             key={c.id}
+            build={props.build}
+            buildId={props.buildId}
             index={index}
             data={data}
             query={query}
@@ -1234,6 +1237,7 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
 }
 
 export default function Explorer(props: Props) {
+  const lab = useLab();
   const value = useIndex(props.data);
   const refreshing = !!value && !same(props.data, value.data);
   if (value?.error && !refreshing)
@@ -1275,6 +1279,7 @@ export default function Explorer(props: Props) {
           data={value.data}
           active={props.active && !refreshing}
           index={value.index}
+          buildId={lab.id}
         />
       </div>
     </>

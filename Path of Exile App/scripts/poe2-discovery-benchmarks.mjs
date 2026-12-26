@@ -1,6 +1,7 @@
 // All scenario names in this file are assertions or player inputs. The runtime
 // builds its index from local catalogs alone and never imports this runner.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { normalizeCatalog } from '../calculation-engine/poe2/discovery/catalog.ts';
 import { buildIndex } from '../calculation-engine/poe2/discovery/index.ts';
 import { discover } from '../calculation-engine/poe2/discovery/search.ts';
@@ -1231,6 +1232,56 @@ stage(
 const totals = Object.values(report.scenarios);
 for (const key of ['retrieval', 'verification', 'rejections', 'trials'])
   report.counts[key] = totals.reduce((sum, s) => sum + s[key].length, 0);
+report.protectedInteractions = {
+  id: 'voltaxic-multi-ailment',
+  title: 'Voltaxic Rift · multiple ailment types',
+  seed: [noteSource(id(bow)), noteSource(id(quiver)), noteSource(id(yoke))],
+  evidence: [
+    cite(effect(bow, 'can:shock')),
+    cite(effect(quiver, 'can:freeze')),
+    cite(effect(quiver, 'can:electrocute')),
+    cite(effect(yoke, 'payoff:ailments')),
+  ],
+  alternatePath: {
+    source: noteSource(id(pyre)),
+    evidence: cite(effect(pyre, 'can:ignite')),
+  },
+  states: {
+    ruleStillPresent: 'The exact source and rule remain in the build proof.',
+    conditionUnconfirmed: 'The rule is available, but application, threshold and target overlap are unknown.',
+    sourceRemoved: 'Removing Beyond Reach loses this route’s Freeze and Electrocute buildup sources.',
+    conflict: 'Elemental Focus prevents ailments and conflicts with the protected ailment route.',
+  },
+  isolatedTrial: {
+    baseline: 'Voltaxic Rift + Beyond Reach + Yoke of Suffering',
+    remove: { source: noteSource(id(quiver)), loses: noQuiver.lost, conditional: noQuiver.lostPossible },
+    restore: 'Replaying the original sources restores their rules; target conditions remain unconfirmed.',
+    conflict: {
+      source: noteSource(id('Elemental Focus')),
+      evidence: 'Scenario A rejection: the legal support link prevents every elemental ailment.',
+    },
+    mutatesCharacter: false,
+    claimsDps: false,
+  },
+};
 report.counts.citedEffects = Object.keys(report.effects).length;
+if (process.argv.includes('--check')) {
+  const saved = JSON.parse(await readFile(new URL('../docs/theorycrafting-benchmarks.json', import.meta.url), 'utf8'));
+  const changes = [];
+  function compare(a, b, key = '$') {
+    if (JSON.stringify(a) === JSON.stringify(b)) return;
+    if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+      for (const child of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) compare(a[child], b[child], `${key}.${child}`);
+      return;
+    }
+    if (Array.isArray(a) && Array.isArray(b)) {
+      for (let i = 0; i < Math.max(a.length, b.length); i++) compare(a[i], b[i], `${key}[${i}]`);
+      return;
+    }
+    changes.push({ path: key, saved: a ?? '(missing)', generated: b ?? '(missing)' });
+  }
+  compare(saved, report);
+  if (changes.length) console.error('Benchmark snapshot differences:\n' + changes.map((x) => `${x.path}\n  saved: ${JSON.stringify(x.saved)}\n  generated: ${JSON.stringify(x.generated)}`).join('\n'));
+}
 await writeOrCheck('docs/theorycrafting-benchmarks.json', report);
 console.log(report.counts);

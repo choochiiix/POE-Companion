@@ -27,8 +27,8 @@ export function GearSwap({ build, slot, label }: Props) {
   const entry = vault.entries.find(item => item.id === selection?.id);
   const afterItem = entry?.snapshot.item;
   const candidates = useMemo(() => data ?
-    vault.entries.filter(entry => eligibleSlots(entry, data).some(option => option.key === slot)) : [],
-  [data, vault.entries, slot]);
+    vault.entries.filter(entry => eligibleSlots(entry, data, build).some(option => option.key === slot)) : [],
+  [data, vault.entries, slot, build]);
   const { data: calculations, error: calculationError } = useCalculationData(Boolean(selection));
   const validEncounter = Number.isFinite(lab.encounter.penalty) && lab.encounter.penalty >= -200 && lab.encounter.penalty <= 0 &&
     Number.isFinite(lab.encounter.enemy) && lab.encounter.enemy >= -100 && lab.encounter.enemy <= 100;

@@ -85,6 +85,8 @@ import { resolvePoe2EquipmentGrant } from '../../../../calculation-engine/poe2/g
 import { poe2DamageTypes } from '../../../../calculation-engine/poe2/model.ts';
 import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
 import {
+  availableEquipmentSlots,
+  activeEquipmentBuild,
   equipmentPatch,
   normalizeCharacterIdentity,
   type Poe2CharacterClass,
@@ -953,9 +955,10 @@ function requirementsForBuild(
   data: Poe2CalculationData | undefined,
   activeWeaponSet: number,
 ): Poe2ItemRequirementInput[] {
+  const activeSlots = new Set(availableEquipmentSlots(build));
   const equipment = Object.entries(record(build.equipment) ?? {})
     .map(([slot, value]) => [slot, record(value)] as const)
-    .filter((row): row is readonly [string, JsonRecord] => Boolean(row[1]));
+    .filter((row): row is readonly [string, JsonRecord] => Boolean(row[1]) && activeSlots.has(row[0] as Poe2EquipmentSlot));
   const selectedWeapons = selectedWeaponItems(build, activeWeaponSet);
   const all = [...equipment.filter(([slot]) => !['main-hand', 'off-hand'].includes(slot)), ...selectedWeapons];
   const gearRequirements = all.map(([slot, item]) => {
@@ -986,7 +989,7 @@ function requirementsForBuild(
     })) as Poe2ItemRequirementInput['requiredAttributes'];
     const weaponSet = selectedWeapons.some(([activeSlot, active]) => activeSlot === slot && active === item) ? activeWeaponSet : undefined;
     const itemClass = (stringValue(item.itemClass) ?? stringValue(base?.itemClass) ?? '').toLowerCase();
-    const classSlots = itemClass.includes('ring') ? ['ring-one', 'ring-two']
+    const classSlots = itemClass.includes('ring') ? ['ring-one', 'ring-two', 'ring-three']
       : itemClass.includes('amulet') ? ['amulet']
       : itemClass.includes('belt') ? ['belt']
       : itemClass.includes('helmet') || itemClass.includes('helm') ? ['helmet']
@@ -997,7 +1000,11 @@ function requirementsForBuild(
       : /two hand|bow|staff|crossbow|quarterstaff|spear/.test(itemClass) ? ['main-hand']
       : /one hand|wand|mace|sword|axe|flail/.test(itemClass) ? ['main-hand', 'off-hand']
       : undefined;
-    const allowed = Array.isArray(item.allowedSlots) ? item.allowedSlots.filter((value): value is string => typeof value === 'string')
+    const allowed = Array.isArray(item.allowedSlots) ? [
+      ...item.allowedSlots.filter((value): value is string => typeof value === 'string'),
+      ...(itemClass.includes('ring') && item.allowedSlots.some(value => value === 'ring-one' || value === 'ring-two')
+        ? ['ring-three'] : []),
+    ]
       : Array.isArray(base?.allowedSlots) ? base!.allowedSlots as string[] : classSlots;
     return {
       sourceId: weaponSet === undefined ? `equipment:${slot}` : `weapon-set-${weaponSet}:${slot}`,
@@ -1508,7 +1515,8 @@ function adaptTree(
     : weaponClasses.some(type => !type) ? undefined : false;
   let supportCounts: ReturnType<typeof socketedSupportCounts> | undefined;
   const activeItems = [
-    ...Object.entries(record(build.equipment) ?? {}).filter(([slot]) => !['main-hand', 'off-hand'].includes(slot))
+    ...Object.entries(record(build.equipment) ?? {}).filter(([slot]) => !['main-hand', 'off-hand'].includes(slot) &&
+      availableEquipmentSlots(build).includes(slot as Poe2EquipmentSlot))
       .map(([, item]) => item).filter(item => !!record(item)),
     ...selectedWeaponItems(build, weaponSet).map(([, item]) => item),
   ];
@@ -1535,6 +1543,10 @@ function adaptTree(
       continue;
     }
     if (pinnedPassiveSkillQuality(build, data, weaponSet, id)) continue;
+    // The pinned grant is consumed by the shared slot model. Keep changed text unresolved.
+    if (id === '34785' && node.sourceId === 'AscendancyHuntress3Notable2' &&
+        Array.isArray(node.stats) && node.stats.length === 1 && node.stats[0] === '+1 Ring Slot' &&
+        availableEquipmentSlots(build).includes('ring-three')) continue;
     // Advanced Thaumaturgy enables additional gem-quality stats globally.
     // Their per-skill effects are currently unmapped and may span domains.
     if (id === '14429') {
@@ -3350,7 +3362,7 @@ export function adaptPoe2Build(
   incomingHit?: { damage: Partial<Record<Poe2DamageType, number>> },
   context?: Phase33EvaluationContext,
 ): Poe2CalculationInput {
-  const build = rawBuild as Poe2CalculationBuild;
+  const build = activeEquipmentBuild(rawBuild as Poe2CalculationBuild);
   const requestedWeaponSet = build.weaponSet;
   const activeWeaponSet = (requestedWeaponSet === 2 || requestedWeaponSet === 3) &&
     weaponSetsFor(build as unknown as Build).includes(requestedWeaponSet) ? requestedWeaponSet : 1;
@@ -3358,6 +3370,8 @@ export function adaptPoe2Build(
   const warnings: string[] = [];
   const { pools: suppliedPools, baseResistances } = poolValues(build);
   const equipment = record(build.equipment) ?? {};
+  if (build !== rawBuild)
+    warnings.push('Ring 3 is inactive because Ritualist passive Unfurled Finger (34785) is not allocated. Its modifiers are not applied.');
   const activeWeapons = selectedWeaponItems(build, activeWeaponSet);
   const shieldItem = activeWeapons.find(([slot]) => slot === 'off-hand')?.[1];
   const shieldBaseId = shieldItem && (stringValue(shieldItem.baseId) ?? stringValue(shieldItem.itemId) ?? stringValue(shieldItem.id));

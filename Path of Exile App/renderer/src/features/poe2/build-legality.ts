@@ -1,3 +1,4 @@
+import { activeEquipmentBuild } from './character-model.ts';
 import { resolveSkillGroupDefinition, selectedSkillGroups, skillGroupApplies, skillGroupPersistent } from './selected-skill-group.ts';
 import type { Poe2CalculationResult, Poe2SkillInput } from '../../../../calculation-engine/poe2/model.ts';
 import type { Poe2Phase4LegalityDomain, Poe2Phase4LegalityState } from '../../../../calculation-engine/poe2/eligibility.ts';
@@ -303,6 +304,7 @@ export function derivePoe2BuildLegality(
   result: Poe2CalculationResult,
   adaptedSkill?: Poe2SkillInput,
 ): Legality {
+  build = activeEquipmentBuild(build);
   const skill = skillLegality(build, data, result, undefined, adaptedSkill);
   return {
     equipment: equipmentLegality(build, data, result, adaptedSkill),

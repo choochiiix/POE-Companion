@@ -39,10 +39,3 @@ export function sensitivity(evaluation:ReturnType<typeof evaluateBuild>){
  test('offence.averageHit','attackDamage','INC',10,'+10% increased attack damage · average hit',r=>r.offence?.averageHit??null),
  test('resistances.cold','coldResistance','BASE',10,'+10 cold resistance · effective pp',r=>r.resistances.cold.effective)]
 }
-export type Goal={stat:string,minimum:number}
-let pending:Goal|undefined
-export function sendGoal(element:string,minimum:number){
- pending={stat:'base_'+element+'_damage_resistance_%',minimum}
- location.hash='crafting'
-}
-export function takeGoal(){const goal=pending;pending=undefined;return goal}

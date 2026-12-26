@@ -15,7 +15,11 @@ export function isReadOnlyLegacySnapshot(snapshot: StoredItemSnapshot) {
   return readOnlyLegacy.has(snapshot);
 }
 
+export const redactedClipboardWarning =
+  'Original clipboard text was omitted from the backup. Paste the full item again before equipping it.';
+
 export function legacyHandoffBlock(snapshot: StoredItemSnapshot) {
+  if (snapshot.warnings.includes(redactedClipboardWarning)) return redactedClipboardWarning;
   return isReadOnlyLegacySnapshot(snapshot)
     ? 'Legacy Augment evidence is incomplete. This item is available as a read-only reference and cannot be equipped.'
     : null;

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { targetGemPlan } from './gems-model.ts';
 import type { SkillGem } from '../skills-types.ts';
 
@@ -14,6 +15,16 @@ function gem(id: string, kind: 'active' | 'support'): SkillGem {
 const gems = [gem('Fireball','active'), gem('Fast','support'), gem('Curse','active')];
 const group = (groupId: string, level: number, quality: number, weaponSet = 1, supports: string[] = []) =>
   ({ groupId, skillId: 'Fireball', level, quality, weaponSet, name: groupId, supports });
+
+test('a future gem uses its exact source level and leaves missing evidence unknown', () => {
+  const data = JSON.parse(readFileSync(new URL('../../../../public/poe2/studio/starter-data.json', import.meta.url), 'utf8'));
+  const skillId = 'Metadata/Items/Gems/SkillGemContagion';
+  const { rows } = targetGemPlan([], [
+    { ...group('A', 15, 0), skillId }, { ...group('B', 16, 0), skillId, statSetId: 'unmapped' },
+  ], data.skills.gems, []);
+  assert.equal(rows[0].target.requiredLevel, 64);
+  assert.equal(rows[1].target.requiredLevel, null);
+});
 
 test('target allocates each copy once, prefers exact placement and identifies additional support copies', () => {
   const current = [group('A', 10, 0, 1, ['Fast']), group('B', 20, 5, 2)];

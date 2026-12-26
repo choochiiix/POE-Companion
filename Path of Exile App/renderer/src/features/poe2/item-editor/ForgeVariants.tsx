@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { EQUIPMENT_SLOTS, equipmentPatch, type Poe2EquipmentSlot } from '../character-model';
+import { EQUIPMENT_SLOTS, availableEquipmentSlots, equipmentPatch, type Poe2EquipmentSlot } from '../character-model';
 import { validateBuild } from '../platform';
 import { weaponSetsFor } from '../weaponSets';
 import { useLab } from '../intelligence/lab';
@@ -67,7 +67,10 @@ function Studio({ raw, data, baseline, label, onSave }: Props) {
     sum + (row.locked ? 0 : row.stats.filter(stat => stat.min !== stat.max).length), 0);
   const set = weaponSetsFor(lab.build).find(set => set === lab.build.weaponSet) ?? 1;
   const base = data.catalog.bases.find(base => base.id === raw.baseId);
-  const slots = EQUIPMENT_SLOTS.filter(option => base?.allowedSlots.includes(option.key));
+  const available = new Set(availableEquipmentSlots(lab.build));
+  const slots = EQUIPMENT_SLOTS.filter(option => available.has(option.key) &&
+    (base?.allowedSlots.includes(option.key) || option.key === 'ring-three' &&
+      base?.allowedSlots.some(slot => slot === 'ring-one' || slot === 'ring-two')));
   const destination = slots.find(option => option.key === slot) ?? slots[0];
   const pair = useMemo(() => {
     if (!compare || !destination || !selected.snapshot) return;

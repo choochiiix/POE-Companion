@@ -1,4 +1,4 @@
-import { EQUIPMENT_SLOTS, equipmentPatch, isRecord, type Poe2EquipmentSlot } from '../character-model.ts';
+import { EQUIPMENT_SLOTS, availableEquipmentSlots, equipmentPatch, isRecord, type Poe2EquipmentSlot } from '../character-model.ts';
 import { validateBuild, type Build } from '../platform.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
 import { legacyHandoffBlock } from './legacy.ts';
@@ -10,7 +10,7 @@ export type Loadout = { id: string; name: string; pieces: Outfit };
 export const loadoutKey = 'poe-companion.poe2.vault-loadouts.v1';
 const limit = 30;
 
-export function eligibleSlots(entry: VaultEntry, data: ItemData) {
+export function eligibleSlots(entry: VaultEntry, data: ItemData, build: Build = {}) {
   const { item } = entry.snapshot;
   const special = item.special as Record<string, unknown> | undefined;
   if (legacyHandoffBlock(entry.snapshot) || special?.destroyed || special?.sanctified ||
@@ -18,9 +18,13 @@ export function eligibleSlots(entry: VaultEntry, data: ItemData) {
   const unique = data.uniques?.find(u => u.id === item.itemId && u.baseId === item.baseId);
   const base = data.catalog.bases.find(b => b.id === item.baseId &&
     (item.rarity === 'Unique' ? unique?.itemClass === item.itemClass : b.itemClass === item.itemClass));
-  return EQUIPMENT_SLOTS.filter(s => base?.allowedSlots.includes(s.key) &&
-    (!unique || unique.allowedSlots.includes(s.key)) &&
-    (!Array.isArray(item.allowedSlots) || item.allowedSlots.includes(s.key)));
+  const available = new Set(availableEquipmentSlots(build));
+  return EQUIPMENT_SLOTS.filter(s => available.has(s.key) &&
+    (base?.allowedSlots.includes(s.key) || s.key === 'ring-three' && base?.allowedSlots.some(slot => slot === 'ring-one' || slot === 'ring-two')) &&
+    (!unique || unique.allowedSlots.includes(s.key) ||
+      s.key === 'ring-three' && unique.allowedSlots.some(slot => slot === 'ring-one' || slot === 'ring-two')) &&
+    (!Array.isArray(item.allowedSlots) || item.allowedSlots.includes(s.key) ||
+      s.key === 'ring-three' && item.allowedSlots.some(slot => slot === 'ring-one' || slot === 'ring-two')));
 }
 
 export function activeSet(build: Build) {
@@ -48,13 +52,14 @@ export function outfitCandidate(build: Build, pieces: Outfit, entries: VaultEntr
     if (!entry || entry.updatedAt !== piece.updatedAt) throw Error(slot.label + ' changed or is missing. Choose the item again.');
     if (ids.has(entry.id)) throw Error('Use a different Vault copy for each slot.');
     ids.add(entry.id);
-    if (!eligibleSlots(entry, data).some(s => s.key === slot.key))
+    if (!eligibleSlots(entry, data, build).some(s => s.key === slot.key))
       throw Error(entry.label + ' has no verified destination in ' + slot.label + '.');
     next = { ...next, ...equipmentPatch(next, slot.key, set, structuredClone(entry.snapshot.item)) };
   }
   return validateBuild(next);
 }
 
+export { parse as parseLoadouts };
 function parse(raw: string): Loadout[] {
   if (raw.length > 100_000) throw Error('Loadouts exceed the local size limit.');
   const archive: unknown = JSON.parse(raw);

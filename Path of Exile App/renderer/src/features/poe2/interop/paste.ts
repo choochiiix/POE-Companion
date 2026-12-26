@@ -23,6 +23,9 @@ export function parseItem(raw:string,data:ItemCatalogData){
  const req=/^(Level|Str|Int|Dex): (\d{1,3})$/.exec(line)
  if(req){const k=({Level:'level',Str:'strength',Int:'intelligence',Dex:'dexterity'} as const)[req[1] as 'Level'];requirements[k]=Math.max(requirements[k],+req[2]);continue}
  const text=line.replace(/ \((implicit|fractured)\)$/,'')
+ const fixedImplicit=line.endsWith(' (implicit)')&&record.implicit.find(row=>row.text===text&&row.stats.length>0&&
+   row.stats.every(stat=>stat.min!==null&&stat.min===stat.max))
+ if(fixedImplicit&&!implicit.some(row=>row.id===fixedImplicit.id)){implicit.push(structuredClone(fixedImplicit));continue}
  const mods=parsePoe2StatLine(text,'paste')
  if(!mods.length||/damage|speed|armour|evasion|energy shield|critical/i.test(text)||mods.some(m=>Math.abs(m.value)>10000)){unknown.push(line);continue}
  const dest=line.endsWith('(implicit)')?implicit:explicit

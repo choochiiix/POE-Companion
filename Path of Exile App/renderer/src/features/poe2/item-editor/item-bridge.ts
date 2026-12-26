@@ -7,11 +7,11 @@ import { getAugmentSpecialRule } from '../../../../../crafting-engine/poe2/augme
 import { qualityBaseMultiplier, scaleQualityValues } from '../../../../../crafting-engine/poe2/quality.ts';
 import { formatEffectiveModifierText, formatRolledModifierText } from '../../../../../crafting-engine/poe2/roll-text.ts';
 import { handoffReason, minimumRoll, validateDesign, type ExactDraft } from '../../../../../crafting-engine/poe2/manual-item.ts';
-import type { ItemRecord } from '../items-types.ts';
+import type { ItemCatalogData, ItemRecord } from '../items-types.ts';
 import type { AugmentRecord } from '../augments.ts';
 
 export { minimumRoll, type ExactDraft };
-export type ItemData = { catalog: Catalog; uniques?: readonly ItemRecord[]; augments: readonly AugmentRecord[] };
+export type ItemData = { catalog: Catalog; sourceCatalog?: ItemCatalogData; uniques?: readonly ItemRecord[]; augments: readonly AugmentRecord[] };
 export type StoredItemSnapshot = {
   item: Record<string, unknown>;
   raw?: ExactDraft;
@@ -35,10 +35,15 @@ export function createDraft(data: ItemData, baseId: string, itemLevel: number): 
 
 /** Recover a foreign rare only when every saved affix has one exact local catalog match. */
 export function recoverPobRareDraft(data: ItemData, item: Record<string, unknown>): ExactDraft | undefined {
+  return item.rarity === 'Rare' ? recoverRollDraft(data, item) : undefined;
+}
+
+export function recoverRollDraft(data: ItemData, item: Record<string, unknown>): ExactDraft | undefined {
+  const rarity = item.rarity === 'Normal' ? 'normal' : item.rarity === 'Magic' ? 'magic' : item.rarity === 'Rare' ? 'rare' : undefined;
   const baseId = typeof item.baseId === 'string' ? item.baseId : '';
   const base = data.catalog.bases.find(row => row.id === baseId);
   const reference = item.pobReference as { properties?: unknown; implicit?: unknown; explicit?: unknown } | undefined;
-  if (!base || item.rarity !== 'Rare' || !reference || !Array.isArray(reference.properties) ||
+  if (!base || !rarity || !reference || !Array.isArray(reference.properties) ||
       !Array.isArray(reference.implicit) || !Array.isArray(reference.explicit) ||
       reference.properties.some(value => typeof value !== 'string' || !/^(?:Item Level: \d{1,3}|Quality: 0%?)$/.test(value)) ||
       (item.quality !== undefined && item.quality !== 0) || reference.explicit.some(value => typeof value !== 'string')) return undefined;
@@ -91,7 +96,7 @@ export function recoverPobRareDraft(data: ItemData, item: Record<string, unknown
     if (!values) return undefined;
     implicitRolls.push({ id: definition.id, values });
   }
-  const draft: ExactDraft = { baseId, itemLevel, rarity: 'rare', modifiers, implicitRolls, sockets: [], quality: 0, qualityType: '',
+  const draft: ExactDraft = { baseId, itemLevel, rarity, modifiers, implicitRolls, sockets: Array(nativeSockets(base)).fill(null), quality: 0, qualityType: '',
     ...(typeof item.name === 'string' && item.name.trim() ? { displayName: item.name } : {}) };
   try {
     const snapshot = structuredSnapshot(data, draft);

@@ -1,3 +1,4 @@
+import { controlledStarterEvaluationBuild } from './studio/model.ts';
 import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 import {adaptPoe2Build,type Poe2CalculationData} from './calculations-adapter.ts'
 import {evaluatePoe2} from '../../../../calculation-engine/poe2/provider.ts'
@@ -128,6 +129,7 @@ function isReconciledImportIssue(issue:MappingIssue,build:Build,data:Poe2Calcula
 }
 
 export function evaluateBuild(build:Build,data:Poe2CalculationData,penalty?:number,enemy?:number,incomingHit?:Parameters<typeof adaptPoe2Build>[2],enemyContext?:Pick<Poe2EnemyInput,'accuracy'|'evasion'|'distanceMeters'> & Phase33EvaluationContext){
+ build = controlledStarterEvaluationBuild(build) ?? build;
  const phase33Scenario=normalizePhase33Scenario(enemyContext)
  const adapted=adaptPoe2Build(build,data,incomingHit,{...phase33Scenario,
   ...(enemyContext?.distanceMeters!==undefined?{enemyDistanceMeters:enemyContext.distanceMeters}:{})})

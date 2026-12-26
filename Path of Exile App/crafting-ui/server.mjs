@@ -43,7 +43,7 @@ export function makeServer() {
       let file;
       // The PoE2 renderer may read only its curated public package.
       // PoE1 data, artwork, and engine endpoints have been retired.
-      if (/^\/poe2\/(?:tree|items|skills|character|crafting|currency|theory|augments)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:json|png|jpg|webp)$/.test(path)) {
+      if (path === '/poe2/studio/starter-data.json' || /^\/poe2\/(?:tree|items|skills|character|crafting|currency|theory|augments)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:json|png|jpg|webp)$/.test(path)) {
         file = new URL('../renderer/public/' + path.slice(1), root);
       }
       else { res.writeHead(404); res.end('Not found'); return; }

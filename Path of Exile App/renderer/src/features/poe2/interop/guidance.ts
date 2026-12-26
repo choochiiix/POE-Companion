@@ -1,5 +1,5 @@
 import {parsePob2Item} from './pob2-items.ts'
-import {equipmentPatch,type Poe2EquipmentSlot} from '../character-model.ts'
+import {availableEquipmentSlots,equipmentPatch,itemEligibleForSlot,type Poe2EquipmentSlot} from '../character-model.ts'
 import type {ItemCatalogData} from '../items-types.ts'
 import type {Build} from '../platform.ts'
 import type {SkillsSnapshot} from '../skills-types.ts'
@@ -253,7 +253,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(sourceSkillGroupIndex(message)>=0||/skill|gem|support/i.test(message))return 'skills'
   if(/configuration|encounter|target version/i.test(message))return 'encounter'
   if(/\b(?:passive|mastery|attribute|variant|tree|jewel)\b/i.test(message))return 'tree'
-  if(/^Unequipped item\b|^Item \S+ is shared|^(?:Weapon [12](?: Swap)?|Ring [12]|Helmet|Body Armour|Gloves|Boots|Belt|Amulet)\b/i.test(message))return 'equipment'
+  if(/^Unequipped item\b|^Item \S+ is shared|^(?:Weapon [12](?: Swap)?|Ring [123]|Helmet|Body Armour|Gloves|Boots|Belt|Amulet)\b/i.test(message))return 'equipment'
   return 'source'
  }
  const issueAffectsCalculation=(message:string,domain:string,groupId?:string)=>{
@@ -262,7 +262,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(domain==='skills')return sourceSkillIsActive(message,groupId)||/selected main skill group is invalid/i.test(message)
   if(domain==='equipment'){
    if(/^Unequipped item\b|^Item \S+ is shared/i.test(message))return false
-   const slot=/^(Weapon [12](?: Swap)?|Ring [12]|Helmet|Body Armour|Gloves|Boots|Belt|Amulet)\b/i.exec(message)?.[1]
+   const slot=/^(Weapon [12](?: Swap)?|Ring [123]|Helmet|Body Armour|Gloves|Boots|Belt|Amulet)\b/i.exec(message)?.[1]
    if(slot?.startsWith('Weapon'))return slot.endsWith('Swap')===(sourceWeaponSet===2)
    return Boolean(slot)
   }
@@ -315,7 +315,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const rawSet=(chosenItems??items)?.getAttribute('weaponSet')??'1'
  if(rawSet!=='1'&&rawSet!=='2')throw Error('Unsupported or invalid active weapon set.')
  const gear:Build={weaponSet:Number(rawSet)}
- const slots:Record<string,Poe2EquipmentSlot>={'Weapon 1':'main-hand','Weapon 2':'off-hand','Ring 1':'ring-one','Ring 2':'ring-two',Helmet:'helmet',Gloves:'gloves',Boots:'boots',Belt:'belt',Amulet:'amulet','Body Armour':'body-armour'}
+ const slots:Record<string,Poe2EquipmentSlot>={'Weapon 1':'main-hand','Weapon 2':'off-hand','Ring 1':'ring-one','Ring 2':'ring-two','Ring 3':'ring-three',Helmet:'helmet',Gloves:'gloves',Boots:'boots',Belt:'belt',Amulet:'amulet','Body Armour':'body-armour'}
  const inventory=new Map<string,Element>()
  for(const item of items?.querySelectorAll(':scope > Item')??[]){
    if(inventory.size>=500)throw Error('PoB inventory exceeds 500 item records.')
@@ -339,7 +339,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
    try{
      const raw=item.firstChild?.textContent?.trim()??''
      const parsed=parsePob2Item(raw,data.items as ItemCatalogData)
-     if(!parsed.slots.includes(slot))throw Error('Incompatible base')
+     if(!itemEligibleForSlot({allowedSlots: parsed.slots},slot))throw Error('Incompatible base')
      if(used.has(id))omissions.push('Item '+id+' is shared by source slots; separate copies were created.')
      Object.assign(gear,equipmentPatch(gear,slot,name.endsWith(' Swap')?2:1,{...parsed.instance,pobItemId:id}))
      mappedSlots++
@@ -384,6 +384,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(specs.length)omissions.push('Tree point budgets are unverified; displayed defaults are not evidence of legality.')
  if(unresolvedTree)omissions.push('Invalid tree allocations are retained in the original source and are not applied.')
  const tree=specs.length?{schemaVersion:1,className,ascendancy,allocationMode:0,savedStates:{},allocatedNodeIds:unresolvedTree?[]:allocated,nodeWeaponSets:unresolvedTree?{}:nodeWeaponSets,attributeSelections:unresolvedTree?{}:attributeSelections,variantSelections:unresolvedTree?{}:variantSelections,masterySelections:unresolvedTree?{}:masterySelections,pointBudgetProvenance:'unverified'}:undefined
+ if(usedSlots.has('Ring 3')&&!availableEquipmentSlots({className,ascendancy,tree}).includes('ring-three'))
+   omissions.push('Ring 3 is inactive until Ritualist has Unfurled Finger allocated.')
  const mappedGroups=new Set(rows.map(row=>String(row.groupId).replace(/-\d+$/,''))).size
  const counts={
   equipment:{mapped:mappedSlots,total:itemSlots},skills:{mapped:mappedGroups,total:group},passives:{mapped:unresolvedTree?0:allocated.length,total:passiveTotal},
