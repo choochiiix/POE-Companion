@@ -410,7 +410,8 @@ export default function Skills({ build, patch, active }: Props) {
           <span role="status">{matching.length} {matching.length === 1 ? 'gem' : 'gems'}</span>
         </header>
         <div className="poe2-skill-filters">
-          <label>Search gems<Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name, ID, tag or effect" /></label>
+          <label>Search gems<Input type="search" value={query} onChange={event => setQuery(event.target.value)}
+            placeholder="Name or tag" title="Search by name, ID, tag or effect" /></label>
           <label>Gem type<Select aria-label="Gem type" value={kind} onChange={event => setKind(event.target.value as KindFilter)}>
             <option value="main">Active + Spirit</option>
             <option value="active">Active</option>

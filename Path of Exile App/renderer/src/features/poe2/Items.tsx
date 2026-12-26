@@ -391,7 +391,7 @@ export default function Items({ build, patch, active }: Props) {
           <label className="catalog-query">
             <SearchIcon size={15} aria-hidden="true"/>
             <Input type="search" aria-label="Search names, bases, tags and modifiers" value={filters.search}
-              placeholder={'Search names and modifiers, or try slot:ring mod:"maximum life"'} maxLength={420}
+              placeholder="Name, base, tag or modifier" maxLength={420}
               aria-invalid={!!plan.error} aria-describedby={plan.error ? 'catalog-query-error' : undefined}
               onKeyDown={event => {
                 if (event.key !== 'ArrowDown' && event.key !== 'Enter') return;
