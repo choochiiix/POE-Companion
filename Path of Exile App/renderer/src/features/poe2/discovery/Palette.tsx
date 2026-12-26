@@ -136,6 +136,7 @@ export default function Palette({ close }: { close: () => void }) {
   const source = useRef(initialRaw);
   const searchInput = useRef<HTMLInputElement>(null);
   const [query, edit] = useState('');
+  const [mobilePanel, setMobilePanel] = useState<'results' | 'preview'>('results');
   const [startRoute] = useState(() => location.hash.slice(1));
   const deferredQuery = useDeferredValue(query);
   const [filter, setFilter] = useState<Filter>('All');
@@ -337,6 +338,7 @@ export default function Palette({ close }: { close: () => void }) {
     else if (querySpec.scope && value === 'Notes') edit(query.replace(/^\s*(note|task)\s*:\s*/i, 'note: '));
     setFilter(value);
     setSelectedKey('');
+    setMobilePanel('results');
     searchInput.current?.focus();
   }
 
@@ -344,6 +346,7 @@ export default function Palette({ close }: { close: () => void }) {
     edit('note: #' + tag);
     setFilter('Notes');
     setSelectedKey('');
+    setMobilePanel('results');
     searchInput.current?.focus();
   }
 
@@ -397,7 +400,13 @@ export default function Palette({ close }: { close: () => void }) {
       <Input ref={searchInput} autoFocus role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="discovery-command-results"
         aria-activedescendant={currentOption} type="search" maxLength={140} aria-label="Search offline catalog"
         placeholder="Jump to a tool, item, note or task…" value={query}
-        onChange={event => { edit(event.target.value); setSelectedKey(''); }} onKeyDown={navigateKeys} />
+        onChange={(event) => {
+          edit(event.target.value);
+          setSelectedKey('');
+          setMobilePanel('results');
+        }}
+        onKeyDown={navigateKeys}
+      />
       <kbd>Esc</kbd>
     </div>
 
@@ -411,7 +420,7 @@ export default function Palette({ close }: { close: () => void }) {
     {warning && <p role="alert" className="discovery-notice">{warning}</p>}
     {visibleFailures.length > 0 && <p role="status" className="discovery-notice">Unavailable: {visibleFailures.join(', ')} <Button variant="outline" size="sm" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
 
-    <div className="discovery-main">
+    <div className="discovery-main" data-mobile-panel={mobilePanel}>
       <section className="discovery-results-pane">
         <header><span>{effectiveFilter === 'All' && !query.trim() ? 'Jump to workspace' : notebookScoped ? 'Notebook search' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + ' results'}</small></header>
         <div role="listbox" id="discovery-command-results" aria-label="Command results" className="discovery-results">
@@ -421,7 +430,13 @@ export default function Palette({ close }: { close: () => void }) {
               const index = hits.indexOf(hit);
               return <button type="button" role="option" key={hit.key} id={'discovery-hit-' + index} className="discovery-hit"
                 data-tool={Boolean(hit.tool)} data-notebook={hit.notebook?.kind} data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
-                tabIndex={-1} onMouseDown={event => event.preventDefault()} onClick={() => { setSelectedKey(hit.key); searchInput.current?.focus(); }}
+                tabIndex={-1}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setSelectedKey(hit.key);
+                  setMobilePanel('preview');
+                  searchInput.current?.focus();
+                }}
                 onDoubleClick={() => open(hit)}>
                 <HitArtwork hit={hit} />
                 <span className="discovery-hit-copy"><strong>{hit.name}{!hit.tool && <small> · {hit.kind}</small>}</strong><span>{hit.tool ? destinations[hit.tool][2] : hit.info}</span></span>
@@ -437,6 +452,19 @@ export default function Palette({ close }: { close: () => void }) {
       <aside className="discovery-preview" aria-label="Selected result">
         {current ? <>
           <header className="discovery-preview-heading">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="discovery-mobile-back"
+              aria-label="Back to search results"
+              onClick={() => {
+                setMobilePanel('results');
+                searchInput.current?.focus({ preventScroll: true });
+              }}
+            >
+              <SearchIcon size={14} aria-hidden />
+              Results
+            </Button>
             <HitArtwork hit={current} />
             <div><small>{current.tool ? toolGroup(current.route ?? '') : current.kind}</small><h2>{current.name}</h2></div>
           </header>

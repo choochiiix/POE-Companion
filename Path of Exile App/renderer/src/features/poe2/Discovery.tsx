@@ -20,14 +20,23 @@ export function Discovery() {
   }, []);
 
   return <>
-    <Button className="utility-search" variant="ghost" aria-label="Search PoE2" onClick={() => setOpen(true)}>
+    <Button
+      className="utility-search"
+      variant="ghost"
+      aria-label="Search PoE2"
+      aria-keyshortcuts="Control+K Meta+K"
+      onClick={() => setOpen(true)}
+    >
       <SearchIcon size={15} aria-hidden /><span>Search builds, tools and gear</span><kbd>Ctrl K</kbd>
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="discovery-dialog">
         <DialogHeader>
           <DialogTitle>Search PoE2</DialogTitle>
-          <DialogDescription>Open workspace tools or inspect local game references.</DialogDescription>
+          <DialogDescription>
+            Browse workspaces, offline references, notes and tasks. Press Enter to open the
+            selected result.
+          </DialogDescription>
         </DialogHeader>
         <Suspense fallback={<p role="status">Opening search…</p>}><Palette close={() => setOpen(false)} /></Suspense>
       </DialogContent>
