@@ -1,3 +1,4 @@
+import { openTool } from './tools';
 import { resolveSelectedSkillGroup } from './selected-skill-group.ts';
 import { ActionWindow } from './ActionWindow.tsx';
 import { SelectedComponents } from './ComponentDetails';
@@ -81,10 +82,25 @@ function Diagnostics({ rows }: { rows: Evaluation['result']['diagnostics'] }) {
     </div>
     {count === 0 && <Button size="sm" variant="outline" onClick={() => setQuery('')}>Clear filter</Button>}
     <ul className="poe2-calc-diagnostics">
-      {[...groups].map(([source, effects]) => <li key={source}>
-        <strong>{source}</strong>
-        <ul>{effects.map((effect, index) => <li key={index}>{effect}</li>)}</ul>
-      </li>)}
+      {[...groups].map(([source, effects]) => {
+        const campaign = source === 'campaign:rewards';
+        const list = <ul>{effects.map((effect, index) => <li key={index}>{effect}</li>)}</ul>;
+        return <li key={source}>
+          {campaign ? <>
+            <div className="reward-diagnostics">
+              <strong>Campaign rewards</strong>
+              <Button size="sm" variant="outline" onClick={() => openTool('campaign')}>
+                Review rewards <ArrowRight size={14}/>
+              </Button>
+            </div>
+            <p>Unconfirmed rewards leave these stats at known subtotals.</p>
+            <details key={term ? 'search' : 'summary'} open={!!term}>
+              <summary>{effects.length} affected {effects.length === 1 ? 'stat' : 'stats'}</summary>
+              {list}
+            </details>
+          </> : <><strong>{source}</strong>{list}</>}
+        </li>;
+      })}
     </ul>
   </>;
 }

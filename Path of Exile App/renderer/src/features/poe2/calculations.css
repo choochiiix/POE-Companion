@@ -371,5 +371,9 @@
 .diagnostic-filter .ui-input { flex: 1 1 160px; font-size: var(--text-xs); }
 .calculation-diagnostics .poe2-calc-diagnostics { padding: 0; font-size: var(--text-xs); }
 .poe2-calc-diagnostics > li { padding: 8px; background: var(--bg); border-radius: var(--control-radius); }
-.poe2-calc-diagnostics > li > ul { padding-left: 16px; list-style: disc; }
-.poe2-calc-diagnostics > li > ul > li { margin-top: 4px; }
+.poe2-calc-diagnostics ul { padding-left: 16px; list-style: disc; }
+.poe2-calc-diagnostics ul > li { margin-top: 4px; }
+
+.reward-diagnostics { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.reward-diagnostics + p { margin: 6px 0; }
+.poe2-calc-diagnostics summary { color: var(--accent); padding-block: 4px; }
