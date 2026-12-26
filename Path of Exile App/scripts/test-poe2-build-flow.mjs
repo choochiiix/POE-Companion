@@ -98,6 +98,7 @@ try {
   console.log('PASS tiered Omen, essence, fracture, quality and currency search');
 
   await nav('Theorycrafting');
+  await page.getByRole('button', { name: 'Current build', exact: true }).click();
   const view = page.locator('#poe2TheorycraftingPanel');
   await view.getByRole('heading', { name: 'Fireball', exact: true }).waitFor();
   await view.getByRole('button', { name: 'Source picks', exact: true }).click();

@@ -65,6 +65,7 @@ try {
     await sockets.nth(3).getByText('Controlled Destruction').waitFor();
     const working = await read(key);
     await section('Theorycrafting').click();
+    await page.getByRole('button', { name: 'Current build', exact: true }).click();
     await page.getByRole('button', { name: 'Use in Skills', exact: true }).waitFor();
     await active.waitFor({ state: 'visible' });
     assert.equal((await active.innerText()).trim(), 'Fireball');
@@ -102,6 +103,7 @@ try {
     const positiveWorking = await read(key);
 
     await section('Theorycrafting').click();
+    await page.getByRole('button', { name: 'Current build', exact: true }).click();
     await sourcePicks.click();
     await page.getByRole('heading', { name: 'Supports listed by the skill source' }).waitFor();
     assert.equal(await sourcePicks.getAttribute('aria-pressed'), 'true');
@@ -138,6 +140,7 @@ try {
     assert.equal(await read(key), updatedWorking);
 
     await section('Theorycrafting').click();
+    await page.getByRole('button', { name: 'Current build', exact: true }).click();
     await page.getByRole('button', { name: 'Mechanic first', exact: true }).click();
     await page.getByRole('button', { name: 'Create experiment variant', exact: true }).click();
     const lab = JSON.parse(await read(labKey));
