@@ -43,6 +43,7 @@
 .market-fresh[data-state='syncing'] > i { background: var(--accent); }
 .market-fresh[data-state='paused'] > i { background: var(--warning); }
 .market-fresh[data-state='offline'] > i { background: var(--text-muted); }
+.market .market-fresh[data-stale='true'] > span { color: var(--warning); }
 .market .market-search-field { flex: 0 1 250px; }
 .market .market-search-field kbd {
   flex: 0 0 auto; padding: 1px 5px; border: 1px solid var(--market-divider);

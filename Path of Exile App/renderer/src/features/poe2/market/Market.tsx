@@ -134,7 +134,7 @@ function Workspace({ status: s, control, active }: { status: Status; control: Co
   });
   const loaded = categories.map((c) => feeds[c.type]).filter((f) => f?.success);
   const last = Math.max(0, ...loaded.map((f) => f.data || 0));
-  const stale = last && Date.now() - last > 7200000;
+  const stale = last > 0 && Date.now() - last > 7200000;
   const marketState = !s.online
     ? 'offline'
     : s.busy
@@ -144,15 +144,18 @@ function Workspace({ status: s, control, active }: { status: Status; control: Co
         : stale
           ? 'stale'
           : 'online';
-  const marketStateLabel = marketState === 'online'
-    ? 'Live'
-    : marketState[0].toUpperCase() + marketState.slice(1);
+  const marketStateLabel = marketState[0].toUpperCase() + marketState.slice(1);
+  const priceStatus = last
+    ? (stale && marketState !== 'stale' ? 'Stale · ' : 'Updated ') + stamp(last)
+    : 'No cached prices';
   useEffect(() => {
-    if (!active) return;
+    if (!active || !league) return;
     function handleMarketShortcut(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
       const target = event.target;
-      if (!(target instanceof HTMLElement)) return;
+      if (!(target instanceof HTMLElement) || target.closest('[role="dialog"], dialog, [role="listbox"]')) return;
+      const pane = searchRef.current?.closest('.poe2-page');
+      if (target.closest('.poe2-page') && !pane?.contains(target)) return;
       const isEditing = target.isContentEditable || target.matches(
         'input, textarea, select, [role="textbox"], [role="combobox"]',
       );
@@ -166,7 +169,7 @@ function Workspace({ status: s, control, active }: { status: Status; control: Co
     }
     window.addEventListener('keydown', handleMarketShortcut);
     return () => window.removeEventListener('keydown', handleMarketShortcut);
-  }, [active, search]);
+  }, [active, league, search]);
   function open(item: Item) {
     const main = document.getElementById('workspace-content');
     previous.current = {
@@ -270,17 +273,17 @@ function Workspace({ status: s, control, active }: { status: Status; control: Co
         <span
           className="market-fresh"
           data-state={marketState}
-          aria-label={'Market ' + marketStateLabel.toLowerCase() +
-            (last ? ', last price update ' + stamp(last) : ', no cached prices')}
+          data-stale={stale}
+          aria-label={'Market ' + marketStateLabel.toLowerCase() + ', ' + priceStatus}
         >
           <i aria-hidden="true" />
           <strong>{marketStateLabel}</strong>
-          <span>{last ? 'Updated ' + stamp(last) : 'No cached prices'}</span>
+          <span>{priceStatus}</span>
         </span>
         <Button
           size="sm"
           variant="outline"
-          aria-label={s.online ? 'Stop market updates and work offline' : 'Start market updates'}
+          title={s.online ? 'Stop market updates and work offline' : 'Start market updates'}
           onClick={() => {
             showSetup(true);
             control(s.online ? 'offline' : 'online');
