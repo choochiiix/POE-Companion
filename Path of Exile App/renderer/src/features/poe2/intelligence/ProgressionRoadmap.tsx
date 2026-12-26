@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { InteractionChecks } from '../discovery/InteractionChecks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -67,6 +68,7 @@ function StageDetails({ stage, previous, gems, onGemOpen, onStatus, onMove }: { 
           <span><strong>{task.title}</strong><small>{task.detail}</small></span>
         </label>)}
       </section>
+      <InteractionChecks build={milestone.build} buildId={lab.id}/>
       <section className="progression-loadout"><h5>Captured requirements</h5>
         <p className="progression-muted">Recorded item requirements and exact local gem level records. Attributes and legality require manual verification.</p>
         <details><summary>Gear · {requirements.length} slots</summary>

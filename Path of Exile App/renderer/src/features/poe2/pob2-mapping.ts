@@ -1,6 +1,6 @@
 import type { Build } from './platform.ts';
 import type { Poe2CalculationData } from './calculations-adapter.ts';
-import { EQUIPMENT_SLOTS, getEquippedItem, normalizeCharacterIdentity, type Poe2CharacterClass } from './character-model.ts';
+import { availableEquipmentSlots, EQUIPMENT_SLOTS, getEquippedItem, normalizeCharacterIdentity, type Poe2CharacterClass } from './character-model.ts';
 import { importPob } from './interop/guidance.ts';
 import { preserveInactiveSource } from './interop/source-merge.ts';
 import { ascendancyId, indexTree, rootsFor, validateTreeSnapshot } from './tree-model.ts';
@@ -162,6 +162,11 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   for (const slot of EQUIPMENT_SLOTS) for (const set of slot.weapon ? [1, 2] as const : [1] as const) {
     const item = getEquippedItem(build, slot.key, set);
     if (!item) continue;
+    if (slot.key === 'ring-three' && !availableEquipmentSlots(build).includes('ring-three')) {
+      omissions.push('Ring 3 is inactive and remains in the native build. Allocate Unfurled Finger to export this ring.');
+      continue;
+    }
+    if (slot.key === 'ring-three') omissions.push('Verify the Ring 3 destination and Unfurled Finger in the receiving planner.');
     const base = baseCatalog.get(item.baseId) ?? {};
     const baseName = item.baseType ?? base.baseType ?? base.name;
     if (typeof baseName !== 'string') { omissions.push(`${slot.label} has an unknown base.`); continue; }

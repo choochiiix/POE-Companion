@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { poe2Patch, exportBuild, importBuild, type Build } from './platform';
+import { SnapshotInspection } from './patch-review/SnapshotInspection';
+import { inspectBuildEnvelope, poe2SnapshotVersion, poe2Patch, exportBuild, importBuild, type Build } from './platform';
 import { useLab } from './intelligence/lab';
 import { ForeignTransfer, revealTransferResult } from './ForeignTransfer';
 import { ImportReview } from './interop/ImportReview';
 import { useCalculationData } from './Comparison';
+import { InteractionChecks } from './discovery/InteractionChecks';
+import { PatchReview } from './patch-review/PatchReview';
 import './character.css';
 
 export function BuildTransfer() {
@@ -15,10 +18,11 @@ export function BuildTransfer() {
   const [revision, track] = useState('');
   const request = useRef(0);
   const input = useRef<HTMLInputElement>(null);
+  const [original, inspect] = useState('');
   const [candidate, setCandidate] = useState<Build>();
   const [message, setMessage] = useState('');
   const [candidateName, setCandidateName] = useState('Imported build');
-  const { data } = useCalculationData(Boolean(candidate));
+  const { data } = useCalculationData(Boolean(candidate || original));
 
   function download() {
     try {
@@ -36,10 +40,19 @@ export function BuildTransfer() {
   async function preview(file: File) {
     const token = ++request.current;
     setCandidate(undefined);
+    inspect('');
     setMessage('');
     try {
       if (file.size > 1048576) throw new Error('Choose a build file up to 1 MiB.');
-      const next = importBuild(await file.text(), 'poe2');
+      const raw = await file.text();
+      if (token !== request.current) return;
+      const source = inspectBuildEnvelope(raw);
+      if (source.patch !== poe2Patch || source.snapshotVersion !== poe2SnapshotVersion) {
+        inspect(raw);
+        setCandidateName(file.name.replace(/\.json$/i, '').slice(0, 120) || 'Imported build');
+        return;
+      }
+      const next = importBuild(raw, 'poe2');
       if (token === request.current) {
         track(current);
         setCandidate(next);
@@ -86,6 +99,7 @@ export function BuildTransfer() {
                 setCandidate(undefined);
               } catch (error) { setMessage(String(error)); }
             }}>Create separate variant</Button>
+            <InteractionChecks build={candidate} buildId={id}/>
             <Button disabled={revision !== current} onClick={() => {
               try { replace(candidate); setMessage('PoE2 build imported.'); }
               catch (error) { setMessage(String(error)); return; }
@@ -94,7 +108,11 @@ export function BuildTransfer() {
           </div>
         </section>
       )}
+      {original && (data ? <SnapshotInspection key={request.current} raw={original} name={candidateName} data={data}
+        onClose={() => { inspect(''); setMessage('Reviewed copy created. Original file retained.'); }}/> :
+        <p role="status">Loading installed IDs for read-only review…</p>)}
       <ForeignTransfer/>
+      <PatchReview build={build} buildId={id} />
       <details className="poe2-transfer-sources">
         <summary>Source versions and credits</summary>
         <small>GGG tree 1.0.0 · RePoE 1.0.0.2.8 · PoB Community v0.26.0. Game data and artwork © Grinding Gear Games. This app is unaffiliated with Grinding Gear Games.</small>

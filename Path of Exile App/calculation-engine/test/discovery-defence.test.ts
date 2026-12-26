@@ -272,6 +272,20 @@ test('a prefix or suffix is incompatible with the Normal-only chest, but a roll 
   assert.deepEqual(other.conflicts, []);
 });
 
+test('ring three is a legal destination only with the proven Unfurled Finger passive fact', () => {
+  realCatalog ??= normalizeCatalog(realSources);
+  const ring: Entity = { ...entity('Ruby Ring', 'base', []), id: 'base:ring-fixture', slot: 'ring',
+    allowedSlots: ['ring-one', 'ring-two'], acquisition: 'equipment' };
+  const index = buildIndex({ ...realCatalog, entities: [ring] });
+  const withoutGrant = assess(index, [ring], { seeds: [ring.id], openSlots: ['ring-three'] });
+  assert.ok(withoutGrant.conflicts.some(message => message.includes('No open ring-one or ring-two slot')));
+  const withGrant = assess(index, [ring], {
+    seeds: [ring.id], facts: ['passive:34785'], openSlots: ['ring-three'],
+  });
+  assert.deepEqual(withGrant.conflicts, []);
+  assert.equal(withGrant.placements?.[ring.id], 'ring-three');
+});
+
 test('a granted skill page cannot make its conversions, recovery or charge rules global', () => {
   realCatalog ??= normalizeCatalog(realSources);
   const index = buildIndex(realCatalog);

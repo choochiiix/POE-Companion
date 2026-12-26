@@ -43,3 +43,19 @@ test('target weapon sets are compared separately and unavailable third set is ma
   assert.equal(plan.rows.find(row => row.key === '3:off-hand')?.lockedSet, true);
   assert.match(targetGearChecklist(plan.rows, false), /requires weapon set unlock/);
 });
+
+test('the conditional third ring is compared only when the target has its grant and preserves inactive evidence', () => {
+  const target = { className: 'Huntress', ascendancy: 'Ritualist', level: 82,
+    tree: { allocatedNodeIds: ['34785'] }, equipment: { 'ring-three': ring.item } };
+  const row = targetGearPlan({}, target, [], data).rows.find(candidate => candidate.slot === 'ring-three');
+  assert.ok(row);
+  assert.equal(row.targetSlotActive, true);
+  assert.equal(row.target?.name, ring.item.name);
+  assert.equal(row.currentSlotActive, false);
+
+  const refunded = { ...target, tree: { allocatedNodeIds: [] } };
+  const inactive = targetGearPlan({}, refunded, [], data).rows.find(candidate => candidate.slot === 'ring-three');
+  assert.ok(inactive);
+  assert.equal(inactive.targetSlotActive, false);
+  assert.equal(targetGearStatus(inactive, true), 'Inactive until Unfurled Finger is allocated');
+});

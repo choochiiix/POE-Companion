@@ -19,6 +19,7 @@ import { readItinerary, subscribeItinerary } from './itinerary-store';
 import { Combat } from './Combat';
 import { Loadout } from './Loadout';
 import { ExportGuide } from './ExportGuide';
+import { ShareGuideExport } from './ShareGuideExport';
 import type { GuideContext, GuideData, Section } from './types';
 import './guide.css';
 
@@ -71,6 +72,7 @@ export default function Guide({data}: {data:GuideData}) {
       <Button size="sm" variant="ghost" aria-pressed={focus} onClick={() => preview(!focus)}>
         {focus ? <><PanelLeft size={15}/>Edit outline</> : <><Eye size={15}/>Preview</>}</Button>
       {!!sources && visible.length > 0 && <ExportGuide target={target} title={title}/>}
+      <ShareGuideExport title={title} stages={chosenStages}/>
     </header>
     {!focus && <aside className="guide-controls">
       <nav aria-label="Guide content">

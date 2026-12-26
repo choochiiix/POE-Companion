@@ -57,6 +57,24 @@ defences withholds offensive comparisons on both sides.
 
 ## A · Why Chaos hits can matter to Yoke
 
+### Protecting this interaction
+
+The generated report records this chain as `protectedInteractions`. It cites the
+Voltaxic Shock rule, Beyond Reach Freeze and Electrocute rules, Yoke payoff, and
+Xoph's Pyre alternate Ignite support. Removing the quiver loses the two buildup
+permissions while Shock and the Pyre path remain. A legal Elemental Focus link is
+recorded as a conflict. Restoring the source restores its rules. Application, threshold
+and boss overlap remain unconfirmed. These checks do not claim a DPS gain.
+`InteractionChecks` evaluates the selected skill and active equipment in the workspace,
+build comparisons, imports, milestones and patch previews.
+
+Protected selections use `poe-companion.poe2.protected-interactions.v1` with this
+shape: `{ "version": 1, "interactions": [{ "id": "voltaxic-multi-ailment",
+"buildId": "<build id>", "title": "Voltaxic Rift · multiple ailment types",
+"protectedAt": 0 }] }`. The store is independent of concept, build and board saves.
+Malformed entries are ignored; if browser storage is denied, protection stays in
+session memory and the UI says so.
+
 Current Voltaxic Rift (`unique:345@variant-2`) converts 100% of Lightning damage
 to Chaos and allows Chaos hits to contribute to Shock chance. Beyond Reach (`unique:254`)
 adds Freeze and Electrocute buildup at the cost of the quiver slot and 10–15% reduced
@@ -100,6 +118,14 @@ Ignite magnitude. Eternal Flame I can amplify the newly possible Ignite. Each li
 lists a 120% cost multiplier. Two sockets, affordability and actual overlap still
 need checking. Esh's Radiance can add damage, but repeats Voltaxic's Shock permission.
 See [support evidence](THEORYCRAFTING-SUPPORT.md).
+
+The benchmark `--check` remains strict. On mismatch it prints each changed JSON
+path with its saved and regenerated values. The December 26 source review updates
+four numerical summaries: both Yoke variants now include their distinct 5–10% and
+15–20% ranges, and Stormbreaker and Harness the Elements state their source-defined
+20% per distinct ailment modifier. The regenerated report also cites the Shock
+keyword definition used by Voltaxic's rule. These are source summaries, not a
+whole-build damage calculation.
 
 ## B · How far can armour take Infernal Step?
 

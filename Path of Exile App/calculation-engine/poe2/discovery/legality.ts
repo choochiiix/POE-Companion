@@ -5,11 +5,17 @@ import { unique } from './index.ts';
 import { restrictionFit } from './weapons.ts';
 import { weaponName } from './labels.ts';
 
-function equipmentSlots(e: Entity) {
-  if (e.allowedSlots?.length) return e.allowedSlots;
-  if (e.weapon) return ['main-hand'];
+function equipmentSlots(e: Entity, q: Query) {
+  const grantedThirdRing = q.facts?.includes('passive:34785') ?? false;
+  const declared = e.allowedSlots?.length ? e.allowedSlots : undefined;
   const slot = weaponName(e.slot ?? '');
-  if (slot === 'ring') return ['ring-one', 'ring-two'];
+  const ring = slot === 'ring' || declared?.some(value => value === 'ring-one' || value === 'ring-two' || value === 'ring-three');
+  if (ring) {
+    const slots = declared?.filter(value => value !== 'ring-three') ?? ['ring-one', 'ring-two'];
+    return grantedThirdRing ? [...slots, 'ring-three'] : slots;
+  }
+  if (declared) return declared;
+  if (e.weapon) return ['main-hand'];
   if (['quiver', 'shield', 'focus', 'buckler'].includes(slot)) return ['off-hand'];
   return slot ? [slot] : [];
 }
@@ -108,8 +114,8 @@ export function assess(index: Index, pieces: Entity[], q: Query): Validation {
         conflicts.push(e.name + ' needs ' + value + ' ' + key + ' (available ' + available + ').');
     }
   }
-  for (const e of gear.sort((a, b) => equipmentSlots(a).length - equipmentSlots(b).length)) {
-    const slots = equipmentSlots(e);
+  for (const e of gear.sort((a, b) => equipmentSlots(a, q).length - equipmentSlots(b, q).length)) {
+    const slots = equipmentSlots(e, q);
     // A Jewel occupies a socket, outside the character's wearable slots.
     // Keep it in the hypothesis without promising an empty socket.
     if (slots.length === 1 && slots[0] === 'jewel') {

@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { craftTargets } from './craft-targets.ts';
+import { createEngine, parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
+import { createDraft, structuredSnapshot } from '../item-editor/item-bridge.ts';
+import { referenceSnapshot, reviewEntry } from '../paste-inbox/model.ts';
+import { compareAll, compareItem, requiredRolls, supportedSlots } from './compare.ts';
+import { exactVaultItem, resolveClipboard } from './exact.ts';
+import { validateGoals } from './goals.ts';
+
+const read = (name: string) => JSON.parse(readFileSync(new URL('../../../../public/poe2/' + name + '.json', import.meta.url), 'utf8'));
+const items = read('items/items');
+const catalog = parseCatalog(items);
+const itemData = { catalog, uniques: items.uniques, augments: read('augments/index').entries };
+const data = { items, tree: read('tree/tree'), characters: read('character/classes'), skills: read('skills/data') };
+const build = JSON.parse(readFileSync(new URL('../intelligence/doctor-supported-fixture.json', import.meta.url), 'utf8'));
+const base = catalog.bases.find(b => b.name === 'Iron Ring')!;
+const goals = { life: 3069, fire: 75, cold: 75, lightning: 75 };
+const original = JSON.stringify(build);
+
+function ring(cold = 31) {
+  const draft = createDraft(itemData, base.id, 82);
+  return structuredSnapshot(itemData, { ...draft, modifiers: [
+    { id: 'IncreasedLife8', values: { base_maximum_life: 120 } },
+    { id: 'Strength7', values: { additional_strength: 28 } },
+    { id: 'ColdResist6', values: { 'base_cold_damage_resistance_%': cold } },
+  ] });
+}
+function copied(cold = 31) {
+  return ['Item Class: Rings', 'Rarity: Rare', 'Winter Reach', 'Iron Ring', '--------',
+    'Item Level: 82', '--------', 'Adds 1 to 4 Physical Damage to Attacks (implicit)', '--------',
+    '+120 to maximum Life', '+28 to Strength', '+' + cold + '% to Cold Resistance'].join('\r\n');
+}
+
+test('Monk · all 40 explicit ring choices share one encounter and require all four verified goals', () => {
+  for (const penalty of [0, -10, -20, -30]) {
+    for (let cold = 31; cold <= 35; cold++) {
+      const row = reviewEntry({ id: 'paste', raw: copied(cold) }, items);
+      assert.deepEqual(row.parsed?.unknown, []);
+      const pasted = resolveClipboard(row, itemData);
+      assert.ok(pasted);
+      assert.deepEqual(pasted.raw!.modifiers, ring(cold).raw!.modifiers);
+      const vaulted = exactVaultItem(referenceSnapshot(row), itemData, items);
+      assert.deepEqual(vaulted, pasted.item);
+      const [left, right] = compareAll(build, vaulted!, data, { penalty, enemy: 0 }, goals);
+      assert.equal(left.slot, 'ring-one');
+      assert.equal(right.slot, 'ring-two');
+      for (const result of [left, right]) {
+        assert.deepEqual(result.checks.map(c => c.before), [3068, 75, 75, 75]);
+        assert.ok(result.checks.every(c => c.status !== 'unknown'));
+      }
+      assert.deepEqual(left.checks.map(c => c.value), [3074, 70 + penalty, 75, 70 + penalty]);
+      assert.deepEqual(right.checks.map(c => c.value), [3074, 75, Math.min(75, 70 + cold + penalty), 75]);
+      assert.equal(left.status, 'miss');
+      assert.equal(right.status, penalty === -30 && cold < 35 ? 'miss' : 'met');
+      if (penalty === -30) assert.deepEqual(requiredRolls(right), { cold: 35 });
+    }
+  }
+  assert.equal(JSON.stringify(build), original);
+});
+
+test('Workshop keeps +35 within the 31–35 tier, and a cold-only success can still fail fire', () => {
+  const plan = craftTargets(createEngine(catalog, base), 82, { cold: 35 });
+  assert.deepEqual(plan.unsupported, []);
+  assert.equal(plan.targets[0]?.minimum, 35);
+  assert.equal(plan.targets[0]?.modId, 'ColdResist6');
+  assert.deepEqual(craftTargets(createEngine(catalog, base), 1, { cold: 99 }).unsupported, ['cold']);
+  const result = compareItem(build, ring(35).item, 'ring-one', data, { penalty: -30, enemy: 0 }, goals);
+  assert.equal(result.checks.find(c => c.key === 'cold')?.status, 'met');
+  assert.equal(result.checks.find(c => c.key === 'fire')?.status, 'miss');
+  assert.equal(result.status, 'miss');
+});
+
+test('Partial listings, unresolved lines, unknown requirements and changed sets cannot pass', () => {
+  for (const raw of [copied().replace('Item Level: 82', ''), copied() + '\nUnresolved mechanic',
+    copied().replace('Adds 1 to 4 Physical Damage to Attacks (implicit)', ''), copied().replace('+120', '+12345')])
+    assert.equal(resolveClipboard(reviewEntry({ id: 'partial', raw }, items), itemData), undefined);
+  const item = ring().item;
+  const check = (changes: object) => compareItem(build, { ...item, ...changes }, 'ring-two', data, { penalty: 0, enemy: 0 }, goals);
+  assert.equal(check({ requirements: {} }).status, 'unknown');
+  assert.equal(check({ unresolvedLines: ['Unknown'] }).status, 'unknown');
+  assert.equal(check({ requirements: { ...base.requirements, strength: 999 } }).status, 'miss');
+  assert.equal(compareItem({ ...build, weaponSet: 3 }, item, 'ring-two', data, { penalty: 0, enemy: 0 }, goals).status, 'unknown');
+  assert.deepEqual(supportedSlots(build, { ...item, allowedSlots: ['helmet'] }, data), []);
+  assert.throws(() => validateGoals({ life: -1 }));
+  assert.throws(() => validateGoals({ cold: NaN }));
+  assert.throws(() => validateGoals({ dps: 1 }));
+});
+
+test('weapon properties must agree with the pinned base before promotion from the clipboard', () => {
+  const text = ['Item Class: Bows', 'Rarity: Normal', 'Crude Bow', '--------', 'Bow',
+    'Physical Damage: 6-9', 'Critical Hit Chance: 5.00%', 'Attacks per Second: 1.20',
+    '--------', 'Requirements:', 'Level: 1', '--------', 'Item Level: 82'].join('\n');
+  const readWeapon = (raw: string) => resolveClipboard(reviewEntry({ id: 'bow', raw }, items), itemData);
+  const bow = readWeapon(text);
+  assert.ok(bow);
+  assert.deepEqual(supportedSlots(build, bow.item, data), ['main-hand']);
+  assert.equal(readWeapon(text.replace('6-9', '6-19')), undefined);
+  assert.equal(readWeapon(text.replace('1.20', '1.20 (augmented)')), undefined);
+});
+
+test('Replacing a two-hand weapon previews the lost off hand and leaves other sets alone', () => {
+  const weapon = catalog.bases.find(b => b.itemClass === 'Two Hand Mace' && b.modPool.length && !b.implicit.length)!;
+  const draft = createDraft(itemData, weapon.id, 82);
+  const { item } = structuredSnapshot(itemData, { ...draft, rarity: 'normal' });
+  const equipped = structuredClone(build);
+  equipped.weaponSets[1]['off-hand'] = { ...equipped.weaponSets[1]['main-hand'], name: 'Old off hand' };
+  const result = compareItem(equipped, item, 'main-hand', data, { penalty: 0, enemy: 0 }, goals);
+  assert.equal(result.removed, 'Old off hand');
+  assert.equal((result.build as typeof build).weaponSets[1]['off-hand'], null);
+  assert.deepEqual((result.build as typeof build).weaponSets[2], build.weaponSets[2]);
+  assert.equal(equipped.weaponSets[1]['off-hand'].name, 'Old off hand');
+});

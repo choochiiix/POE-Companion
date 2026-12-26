@@ -38,18 +38,18 @@ export function LoadoutStudio({ data, request }: { data: ItemData; request?: { t
     expand(true);
     if (vault.status === 'conflict') report('Reload to review changed Vault entries.');
     else {
-      const result = stageInventory(pieces, request.entries, vault.entries, data);
+      const result = stageInventory(pieces, request.entries, vault.entries, data, lab.build);
       stage(result.pieces);
       report(result.staged + ' staged · ' + result.skipped + ' skipped (already staged, incompatible, or no free slot).');
     }
     requestAnimationFrame(() => studio.current?.scrollIntoView({ block: 'start' }));
-  }, [request, data, pieces, vault.entries, vault.status]);
+  }, [request, data, pieces, vault.entries, vault.status, lab.build]);
   const count = Object.keys(pieces).length;
   const set = activeSet(lab.build);
   const { data: calcData, error: dataError } = useCalculationData(count > 0);
   const options = useMemo(() => Object.fromEntries(EQUIPMENT_SLOTS.map(s => [
-    s.key, vault.entries.filter(e => eligibleSlots(e, data).some(slot => slot.key === s.key)),
-  ])), [vault.entries, data]);
+    s.key, vault.entries.filter(e => eligibleSlots(e, data, lab.build).some(slot => slot.key === s.key)),
+  ])), [vault.entries, data, lab.build]);
   const candidate = useMemo(() => {
     if (!count) return {};
     try {

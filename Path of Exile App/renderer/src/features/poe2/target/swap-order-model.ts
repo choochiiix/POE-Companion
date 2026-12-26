@@ -1,6 +1,7 @@
 import type { Poe2RequirementResult, Poe2ResistanceType } from '../../../../../calculation-engine/poe2/model.ts';
-import { equipmentPatch, getEquippedItem } from '../character-model.ts';
+import { availableEquipmentSlots, equipmentPatch, getEquippedItem } from '../character-model.ts';
 import type { Build } from '../platform.ts';
+import { resolveSelectedSkillGroup, skillGroupWeaponSet } from '../selected-skill-group.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
 import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation.ts';
 import { targetGearPlan, type TargetGearRow } from './gear-model.ts';
@@ -10,13 +11,30 @@ type Evaluation=ReturnType<typeof evaluateBuild>;
 export type RequirementChange={sourceId:string;itemId?:string;slot:string;before?:Poe2RequirementResult;after?:Poe2RequirementResult;change:'opened'|'resolved'|'changed'|'unverified'};
 export type ResistValue={effective:number;maximum:number;uncapped:number;verified:boolean;reasons:readonly string[]};
 export type ResistanceChange={type:Poe2ResistanceType;before:ResistValue;after:ResistValue;delta:number|null;cap:'opened'|'restored'|'below'|'capped'|'unverified';gapBefore:number|null;gapAfter:number|null};
-export type EvaluatedSwap={step:SwapStep;set:1|2|3;state:'applied'|'disabled'|'blocked';reason?:string;requirements:RequirementChange[];resistances:ResistanceChange[];unmet?:number;unknown?:number};
+export type StageDependency={kind:'equipment'|'gem'|'passive'|'Spirit'|'level';state:'ready'|'needs-prerequisite'|'check-in-game';reason:string;actual?:string};
+export type EvaluatedSwap={step:SwapStep;build?:Build;set:1|2|3;state:'applied'|'disabled'|'blocked';reason?:string;requirements:RequirementChange[];resistances:ResistanceChange[];dependencies?:StageDependency[];beforeUnmet?:number;unmet?:number;unknown?:number;breaksSequence?:boolean};
 const resistanceTypes=['fire','cold','lightning','chaos'] as const;
 const setFor=(build:Build)=>build.weaponSet===2||build.weaponSet===3?build.weaponSet:1;
 const sourceFor=(step:SwapStep)=>step.set?`weapon-set-${step.set}:${step.slot}`:`equipment:${step.slot}`;
 export function orderedSwapSteps(current:Build,target:Build){return targetGearPlan(current,target,[]).rows.filter(row=>!row.matched);}
 export function moveSwap(order:readonly string[],id:string,direction:-1|1){const index=order.indexOf(id),next=index+direction;if(index<0||next<0||next>=order.length)return [...order];const result=[...order];[result[index],result[next]]=[result[next],result[index]];return result;}
 const failure=(row:Poe2RequirementResult|undefined)=>row?.status==='unmet'||row?.status==='invalid';
+/** Replace only the selected link on the active set. Retain other reservations and the player's progress. */
+export function stageGuideSkill(draft: Build, target: Build) {
+  const set = setFor(draft);
+  const guide = resolveSelectedSkillGroup(target.poe2Skills, set);
+  const current = resolveSelectedSkillGroup(draft.poe2Skills, set);
+  if (!guide || typeof guide.skillId !== 'string' || !weaponSetsFor(draft).includes(set)) return;
+  const groups = Array.isArray(draft.poe2Skills) ? draft.poe2Skills as Record<string, unknown>[] : [];
+  if (!current && groups.some(group => group.selected === true && skillGroupWeaponSet(group) === set)) return;
+  const link = { ...structuredClone(guide), groupId: current?.groupId ?? guide.groupId };
+  if (link.groupId && groups.some(group => group !== current && group.groupId === link.groupId)) return;
+  const next = current ? groups.map(group => group === current ? link : group) : [...groups, link];
+  const build: Build = { ...draft, poe2Skills: next };
+  return { build, link: guide, set };
+}
+
+export const sequenceBreaks=(beforeUnmet:number,afterUnmet:number,openedRequirement=false)=>afterUnmet>beforeUnmet||openedRequirement;
 const sameDeficits=(a:Poe2RequirementResult,b:Poe2RequirementResult)=>['level','strength','dexterity','intelligence'].every(key=>a.deficits[key as keyof typeof a.deficits]===b.deficits[key as keyof typeof b.deficits]);
 
 export function requirementChanges(before:readonly Poe2RequirementResult[],after:readonly Poe2RequirementResult[],knownEmptyBefore:ReadonlySet<string>=new Set(),knownEmptyAfter:ReadonlySet<string>=new Set()):RequirementChange[]{
@@ -47,6 +65,35 @@ function resistanceEvidence(before:Evaluation,after:Evaluation,a:Build,b:Build){
  });
 }
 
+function legalityDependency(kind:StageDependency['kind'],state:Evaluation['legality'][keyof Evaluation['legality']],reason:string,actual?:string):StageDependency{
+ return {kind,state:state==='verified'?'ready':state==='illegal'?'needs-prerequisite':'check-in-game',reason,actual};
+}
+
+/** Surface the exact evaluated intermediate domains without turning unknown results into passes. */
+export function stageDependencyEvidence(evaluation:Evaluation,sourceId:string):StageDependency[]{
+ const requirement=evaluation.result.requirements.find(row=>row.sourceId===sourceId);
+ const level=requirement?.deficits.level??0;
+ const levelDependency:StageDependency=requirement
+  ? level>0&&requirement.status==='unmet'
+    ?{kind:'level',state:'needs-prerequisite',reason:'This exact equipment requirement is short by '+level+' character levels.',actual:requirement.status}
+    : requirement.status==='unknown'
+      ?{kind:'level',state:'check-in-game',reason:'The exact item level requirement is unknown.',actual:requirement.status}
+      :{kind:'level',state:'ready',reason:'The exact item level requirement is met or has no level deficit.',actual:requirement.status}
+  :{kind:'level',state:'check-in-game',reason:'No exact item requirement record was available for this stage.'};
+ const targetRequirement=requirement;
+ const equipment:StageDependency=targetRequirement
+  ?{kind:'equipment',state:targetRequirement.status==='met'?'ready':targetRequirement.status==='unmet'?'needs-prerequisite':'check-in-game',reason:targetRequirement.reasons.join(' ')||'Exact item requirement state.',actual:targetRequirement.status}
+  :legalityDependency('equipment',evaluation.legality.equipment,'Canonical equipment legality for this intermediate stage.');
+ const skillName=evaluation.result.skillIdentity?.skillId??'selected skill';
+ const skill=legalityDependency('gem',evaluation.legality.skill,'Canonical selected skill and gem legality.',skillName+' · '+evaluation.legality.skill);
+ const passives=legalityDependency('passive',evaluation.legality.passives,'Canonical passive allocation legality.',evaluation.legality.passives);
+ const reservation=evaluation.result.reservation;
+ const spirit=legalityDependency('Spirit',evaluation.legality.reservation,
+  reservation.overReserved===true?'Known Spirit reservation exceeds available capacity.':'Canonical Spirit reservation state for this intermediate stage.',
+  'Capacity '+String(reservation.capacity.value)+' · used '+String(reservation.used.value)+' · remaining '+String(reservation.remaining.value));
+ return [equipment,levelDependency,skill,passives,spirit];
+}
+
 /** Preview only. Invalid or unverified slot destinations are skipped; unmet level/attribute states may persist in the staged preview so a subsequent swap can expose or resolve them. */
 export function simulateSwapOrder(current:Build,steps:readonly SwapStep[],disabled:ReadonlySet<string>,evaluate:(build:Build,set:1|2|3)=>Evaluation|null){
  let draft=current;
@@ -58,6 +105,9 @@ export function simulateSwapOrder(current:Build,steps:readonly SwapStep[],disabl
    const base={step,set,requirements:[],resistances:[]} satisfies Omit<EvaluatedSwap,'state'>;
    if(disabled.has(step.key)){stages.push({...base,state:'disabled',reason:'Step excluded from the preview.'});continue;}
    if(step.lockedSet||!weaponSetsFor(draft).includes(set)){stages.push({...base,state:'blocked',reason:`Weapon set ${set} is unavailable on the current character.`});continue;}
+   if(step.target && (!step.targetSlotActive || !availableEquipmentSlots(draft).includes(step.slot))){
+     stages.push({...base,state:'blocked',reason:'Ring 3 requires Unfurled Finger on both the character and the selected guide stage.'});continue;
+   }
    const old=getEquippedItem(draft,step.slot,set), sourceId=sourceFor(step);
    const before=calc(draft,set);
    const candidate={...draft,...equipmentPatch(draft,step.slot,set,step.target)};
@@ -69,9 +119,11 @@ export function simulateSwapOrder(current:Build,steps:readonly SwapStep[],disabl
      if(!input?.allowedSlots?.length||!result){stages.push({...base,state:'blocked',reason:'Exact slot eligibility is unverified. The step was not applied.'});continue;}
      if(!input.allowedSlots.includes(step.slot)||result.status==='invalid'){stages.push({...base,state:'blocked',reason:result.reasons.join(' ')||'Target item is not eligible for this slot.'});continue;}
    }
+   const beforeUnmet=before.result.requirements.filter(failure).length;
+   const unmet=after.result.requirements.filter(failure).length;
    const requirements=requirementChanges(before.result.requirements,after.result.requirements,old?new Set():new Set([sourceId]),step.target?new Set():new Set([sourceId]));
    const resistances=resistanceEvidence(before,after,{...draft,weaponSet:set},{...candidate,weaponSet:set});
-   stages.push({...base,state:'applied',requirements,resistances,unmet:after.result.requirements.filter(failure).length,unknown:after.result.requirements.filter(row=>row.status==='unknown').length});
+   stages.push({...base,build:candidate,state:'applied',requirements,resistances,dependencies:stageDependencyEvidence(after,sourceId),beforeUnmet,unmet,unknown:after.result.requirements.filter(row=>row.status==='unknown').length,breaksSequence:sequenceBreaks(beforeUnmet,unmet,requirements.some(row=>row.change==='opened'))});
    draft=candidate;
  }
  return{stages,draft};

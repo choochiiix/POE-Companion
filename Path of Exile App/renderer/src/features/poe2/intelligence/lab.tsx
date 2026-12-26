@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { readBuildSnapshot,replaceBuild, useBuild, validateBuild, type Build } from '../platform';
+import { setTargetId } from '../target/model';
+import { readGoals, saveGoals } from '../decisions/goals';
 import { poe2SnapshotVersion } from '../platform';
 import { readEncounterPresets, validateEncounterPresets, writeEncounterPresets, type EncounterPreset, type EncounterPresetInput } from './encounter-presets.ts';
 import { normalizeSupportCombatContext, supportContextConditions, type Phase33EvaluationContext } from '../support-combat-context.ts';
@@ -14,7 +16,6 @@ type Variant = { id: string; name: string; build: Build; updatedAt: number; chec
 type Store = { schemaVersion: 1; variants: Variant[] };
 type Entry = { id: string; name: string; build: Build };
 type Encounter = {penalty:number, enemy:number, accuracy?:number, evasion?:number, distanceMeters?:number} & Phase33EvaluationContext
-type RingObjective = {life:number, cold:number, chaos:number, slot:'ring-one', baselineId:string, build:Build, encounter:Encounter}
 type LabApi = {
   encounter: Encounter
   setEncounter: (next:Encounter)=>void
@@ -22,11 +23,10 @@ type LabApi = {
   saveEncounterPreset: (name:string,referenceInputs?:EncounterPresetInput[])=>void
   applyEncounterPreset: (presetId:string)=>void
   removeEncounterPreset: (presetId:string)=>void
-  ring?: RingObjective
-  sendRing: (life:number,cold:number,chaos:number)=>void
-  clearRing: ()=>void
   build: Build; id: string; entries: Entry[];
-  create: (name: string, build: Build) => boolean;
+  create: (name: string, build: Build, copyGoals?: boolean) => boolean;
+  addGuide: (name: string, build: Build) => boolean;
+  reimport: (next: Build) => boolean;
   replace: (build: Build) => void;
   select: (id: string) => void;
   rename: (id: string, name: string) => void;
@@ -108,7 +108,6 @@ export function LabProvider({ children }: { children: ReactNode }) {
   }, [id]);
   const [encounter, changeEncounter] = useState<Encounter>({penalty:0,enemy:0})
   const [encounterPresets, changeEncounterPresets] = useState<EncounterPreset[]>(readEncounterPresets)
-  const [ring, setRing] = useState<RingObjective>()
   const [warning, setWarning] = useState('');
   useEffect(() => {
     const sync = (event: StorageEvent) => { if (event.key === storageKey || event.key===null) { if(sessionOnly.current){setWarning('Another tab changed the lab. Export this session before reloading.');return} try { const next = event.newValue ? parseStore(JSON.parse(event.newValue)) : empty; currentStore.current=next;setStore(next); setId(prev=>next.variants.some(v=>v.id===prev)?prev:'working'); savedRaw.current = event.newValue; } catch { setWarning('Another tab saved invalid lab data; current session retained.'); } } };
@@ -139,15 +138,16 @@ export function LabProvider({ children }: { children: ReactNode }) {
     }
     else commitStore({ ...store, variants: store.variants.map(v => v.id === id ? { ...v, build: checked, updatedAt: Date.now() } : v) });
   }, [id, store, commitStore,working]);
-  const create = useCallback((name: string, next: Build) => {
+  const create = useCallback((name: string, next: Build, copyGoals = false) => {
     if (store.variants.length >= maxVariants) throw new TypeError('Lab limit reached (30 variants).');
     const variant = { id: crypto.randomUUID(), name: cleanName(name), build: validateBuild(next), updatedAt: Date.now(), checkpoints: [], notes: '', milestones: [] };
     if (!commitStore({ ...store, variants: [...store.variants, variant] })) return false;
+    if (copyGoals) saveGoals(variant.id, readGoals(id));
     setId(variant.id);
     return true;
-  }, [store, commitStore]);
+  }, [store, commitStore, id]);
   const api = useMemo<LabApi>(() => ({
-    encounter, encounterPresets, ring, clearRing:()=>setRing(undefined),
+    encounter, encounterPresets,
     saveEncounterPreset: (name, referenceInputs) => {
       const clean = name.trim();
       if (!clean || clean.length > 100) throw new TypeError('Preset names must contain 1–100 characters.');
@@ -177,11 +177,30 @@ export function LabProvider({ children }: { children: ReactNode }) {
       );
       if(next.penalty>=-200 && next.penalty<=0 && next.enemy>=-100 && next.enemy<=100 && ratingsValid && distanceValid && scenarioValid && supportValid) changeEncounter(next)
     },
-    sendRing: (life,cold,chaos) => {
-      setRing({life,cold,chaos,slot:'ring-one',baselineId:id,build:structuredClone(build),encounter})
-      location.hash='crafting'
-    },
     build, id, entries: [{ id: 'working', name: 'Working Character', build: working }, ...store.variants.map(({ id: variantId, name, build: variantBuild }) => ({ id: variantId, name, build: variantBuild }))],
+    addGuide: (name, next) => {
+      if (store.variants.length >= maxVariants) throw Error('Lab limit reached (30 variants).');
+      const guide = { id: crypto.randomUUID(), name: cleanName(name), build: validateBuild(next),
+        updatedAt: Date.now(), checkpoints: [], notes: '', milestones: [] };
+      if (!commitStore({ ...store, variants: [...store.variants, guide] })) return false;
+      setTargetId(id, guide.id);
+      return true;
+    },
+    reimport: next => {
+      if (store.variants.length >= maxVariants) throw Error('Lab limit reached. Export the earlier build first.');
+      if (id === 'working' && readBuildSnapshot() !== working) throw Error('The working character changed. Review the import again.');
+      const checked = validateBuild(next);
+      const backup = { id: crypto.randomUUID(), name: (active?.name ?? 'Working Character').slice(0, 175) + ' · before re-import',
+        build: validateBuild(build), updatedAt: Date.now(), checkpoints: [], notes: '', milestones: [] };
+      const variants = store.variants.map(v => v.id === id ? { ...v, build: checked, updatedAt: Date.now() } : v);
+      if (!commitStore({ ...store, variants: [...variants, backup] })) return false;
+      saveGoals(backup.id, readGoals(id));
+      if (id === 'working') {
+        const issue = replaceBuild(checked, 'poe2');
+        if (issue) setWarning(issue);
+      }
+      return true;
+    },
     create, replace, select: next => setId(store.variants.some(v => v.id === next) ? next : 'working'),
     rename: (variantId, name) => commitStore({ ...store, variants: store.variants.map(v => v.id === variantId ? { ...v, name: cleanName(name), updatedAt: Date.now() } : v) }),
     remove: variantId => { const ok=commitStore({ ...store, variants: store.variants.filter(v => v.id !== variantId) }); if (ok&&id === variantId) setId('working'); },
@@ -208,7 +227,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
     previewArchive: raw => { if (raw.length > 5_000_000) throw new TypeError('Archive exceeds 5 MiB.'); const data = JSON.parse(raw) as Record<string, unknown>; if (data.format !== archiveFormat || data.version !== 1 || data.game !== 'poe2' || data.snapshotVersion !== poe2SnapshotVersion) throw new TypeError('Unsupported lab archive or data snapshot.'); const incoming = parseStore({ schemaVersion: 1, variants: data.variants }); if (incoming.variants.length + store.variants.length > maxVariants) throw new TypeError('Import exceeds the 30 variant limit.'); return { count: incoming.variants.length, names: incoming.variants.map(v => v.name) }; },
     importArchive: raw => { if (raw.length > 5_000_000) throw new TypeError('Archive exceeds 5 MiB.'); const data = JSON.parse(raw) as Record<string, unknown>; if (data.format !== archiveFormat || data.version !== 1 || data.game !== 'poe2' || data.snapshotVersion !== poe2SnapshotVersion) throw new TypeError('Unsupported lab archive or data snapshot.'); const incoming = parseStore({ schemaVersion: 1, variants: data.variants }); if (incoming.variants.length + store.variants.length > maxVariants) throw new TypeError('Import exceeds the 30 variant limit.'); if (commitStore({ schemaVersion: 1, variants: [...store.variants, ...incoming.variants.map(v => ({ ...v, id: crypto.randomUUID() }))] })) setId('working'); },
     warning,
-  }), [build, id, working, store, create, replace, commitStore, active, warning, encounter, encounterPresets, ring]);
+  }), [build, id, working, store, create, replace, commitStore, active, warning, encounter, encounterPresets]);
   return <Context.Provider value={api}>{children}</Context.Provider>;
 }
 export function useLab(): LabApi { const value = useContext(Context); if (!value) throw new Error('useLab must be used inside LabProvider.'); return value; }

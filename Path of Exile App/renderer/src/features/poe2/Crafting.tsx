@@ -1,4 +1,4 @@
-import { useTool } from './tools';
+import { openTool, useTool } from './tools';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
@@ -23,9 +23,9 @@ import {
   type SavedRecipe, type SimulationTarget,
 } from '../../../../crafting-engine/poe2/recipe.ts';
 import { orbName, type WorkshopSelection } from '../../../../crafting-engine/poe2/workshop.ts';
-import { equipmentPatch, getEquippedItem, EQUIPMENT_SLOTS, type Poe2EquipmentSlot } from './character-model';
-import { useLab } from './intelligence/lab';
-import { takeGoal, type Goal } from './intelligence/audit';
+import { availableEquipmentSlots, equipmentPatch, getEquippedItem, EQUIPMENT_SLOTS, type Poe2EquipmentSlot } from './character-model';
+import { useDecisionPlan } from './decisions/plan';
+import { craftTargets } from './decisions/craft-targets';
 import { buildItemInstance, resolveDraft } from './item-editor/item-bridge';
 import { useItemVault } from './item-vault/provider';
 import { CaptureItem, useItemDataDemand, useItems } from './ItemWorkspace';
@@ -50,6 +50,8 @@ import { resolveScoutExperiment, scoutReady, scoutMatches, type ScoutExperiment 
 import { RecipeDesigner } from './craft-lab/recipe-designer';
 import type { DesignResult } from './craft-lab/recipe-model';
 import { BranchBench } from './craft-lab/BranchBench';
+import { SpendingDecision } from './craft-lab/SpendingDecision';
+import { CompareSlots, describeRolls } from './decisions/CompareSlots';
 import { freezeCheckpoint, openCheckpointBranch, liveBranchCount, MAX_CHECKPOINTS, MAX_BENCH_BRANCHES, type BranchCheckpoint } from './craft-lab/branch-model';
 import './crafting.css';
 import './workshop-interface.css';
@@ -139,9 +141,8 @@ export default function Crafting({ build, patch, active }: Props) {
   const [batchStatus, setBatchStatus] = useState('');
   const [batchResult, setBatchResult] = useState<RecipeSimulation>();
   const [batchRunning, setBatchRunning] = useState(false);
-  const [goal,setGoal]=useState<Goal>()
-  useEffect(()=>{if(active){const g=takeGoal();if(g){setGoal(g);setTargetMinimum(String(g.minimum));setTargetModId('');setTargetStatId('')}}},[active])
-  const lab=useLab()
+  const decisionPlan = useDecisionPlan();
+  const [planSlots, setPlanSlots] = useState<Record<string, string>>({});
   const [recipeName,nameRecipe]=useState('Workshop experiment')
   const [anyTier,setAnyTier]=useState(true)
   const [anyTarget,setAnyTarget]=useState(false)
@@ -206,10 +207,54 @@ export default function Crafting({ build, patch, active }: Props) {
   const startUnique = rarity === 'unique' ? uniques.find(u => u.id === uniqueId) : undefined;
   const sessions = useMemo(() => storedSessions.map(row =>
     row.engine === row.session.engine ? row : { ...row, engine: row.session.engine }), [storedSessions, revision]);
+  const unsavedBranches = liveBranchCount(checkpoints, sessions);
+  useEffect(() => {
+    if (!unsavedBranches) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsavedBranches]);
   const currentSession = sessions.find(entry => entry.id === activeSessionId);
   useTool('recipes', () => setDrawer('Recipes'), active && !!currentSession);
   useTool('simulate', () => setDrawer('Simulation lab'), active && !!currentSession);
   useTool('bench', () => setDrawer('Branch bench'), active && !!currentSession);
+  useTool('craftGoal', () => {
+    if (!catalog || !decisionPlan || decisionPlan.stale) {
+      setStatus('Recheck the item on the selected character before drafting a craft.');
+      return;
+    }
+    const plan = decisionPlan;
+    try {
+      const base = catalog.bases.find(row => row.id === plan.baseId);
+      if (!base || !availableEquipmentSlots(build).includes(plan.slot) ||
+          !base.allowedSlots.includes(plan.slot === 'ring-three' ? 'ring-two' : plan.slot))
+        throw Error('The selected base or destination is unavailable.');
+      const engine = createEngine(catalog, base);
+      const { targets: next, unsupported } = craftTargets(engine, plan.itemLevel, plan.rolls);
+      const id = 's' + sessionCounter;
+      const label = EQUIPMENT_SLOTS.find(slot => slot.key === plan.slot)!.label + ' · ' + base.name;
+      append({ id, label, engine, session: startWorkshop(engine, plan.itemLevel, 42, 'normal'),
+        seed: 42, initialRarity: 'normal' });
+      setPlanSlots(rows => ({ ...rows, [id]: plan.slot }));
+      setEquipSlot(plan.slot);
+      setTargets(next);
+      setTargetDrafts(rows => ({ ...rows, [id]: next }));
+      const options = { modId: next[0]?.modId ?? '', statId: next[0]?.statId ?? '',
+        minimum: String(next[0]?.minimum ?? ''), priority: 'Required' as const, recipeName: label,
+        anyTier: true, anyTarget: false };
+      setOptionDrafts(rows => ({ ...rows, [id]: options }));
+      setTargetModId(options.modId);
+      setTargetStatId(options.statId);
+      setTargetMinimum(options.minimum);
+      nameRecipe(label);
+      setDrawer('Simulation lab');
+      notify(unsupported.length ? 'No supported tier on this base at this level for ' + unsupported.join(', ') + '.'
+        : label + ' · Separate draft at item level ' + plan.itemLevel + '.');
+    } catch (error) { setStatus(messageOf(error)); }
+  }, active && !!catalog && !!currentSession);
   const item = currentSession?.session.item;
   const pendingScout = useMemo(() => catalog && pendingScoutPlan ? resolveScoutExperiment(catalog, pendingScoutPlan) : undefined,
     [catalog, pendingScoutPlan]);
@@ -249,7 +294,7 @@ export default function Crafting({ build, patch, active }: Props) {
     setTargetModId(options?.modId ?? ''); setTargetStatId(options?.statId ?? '');
     setTargetMinimum(options?.minimum ?? ''); setTargetPriority(options?.priority ?? 'Required');
     nameRecipe(options?.recipeName ?? 'Workshop experiment'); setAnyTier(options?.anyTier ?? true); setAnyTarget(options?.anyTarget ?? false);
-    setActiveSessionId(row.id); setEquipSlot(defaultSlot(row.engine.base)); setDiscoveryCurrency('');
+    setActiveSessionId(row.id); setEquipSlot(planSlots[row.id] ?? defaultSlot(row.engine.base)); setDiscoveryCurrency('');
     setSelected(initialChoice(row)); setForkStep(''); setSocketIndex(0); setWell(false);
     showSetup(false); setPane('Item');
   }
@@ -430,9 +475,6 @@ export default function Crafting({ build, patch, active }: Props) {
       copyItem(recover(createEngine(catalog, base), raw));
     } catch (e) { setStatus(messageOf(e)); }
   }
-  function openReference() {
-    if (lab.ring) copyEquipped(getEquippedItem(lab.ring.build, 'ring-one', 1));
-  }
   function saveRecipe() {
     if (!currentSession || !catalog) return;
     try {
@@ -545,7 +587,7 @@ export default function Crafting({ build, patch, active }: Props) {
       setStatus('Open the PoE2 Crafting route before equipping an item.');
       return;
     }
-    if (!item.base.allowedSlots.includes(equipSlot)) {
+    if (!activeBuildSlot) {
       setStatus('That slot is not supported by this item base.');
       return;
     }
@@ -570,19 +612,12 @@ export default function Crafting({ build, patch, active }: Props) {
     setStatus(`Equipped ${nextItem.name} in ${equipSlot.replaceAll('-', ' ')}.`);
   }
 
-  const activeBuildSlot = item?.base.allowedSlots.includes(equipSlot) ?? false;
+  const equipSlots = availableEquipmentSlots(build).filter(slot =>
+    item?.base.allowedSlots.includes(slot === 'ring-three' ? 'ring-two' : slot));
+  const activeBuildSlot = equipSlots.some(slot => slot === equipSlot);
   function previewCraft(candidate:Item,label:string,triggerLabel?:string){
     const set=weaponSetsFor(build).find(s=>s===(build.weaponSet??1))
     if(!set||!engine||!currentSession||!activeBuildSlot)return null
-    if(lab.ring&&equipSlot==='ring-one'){
-      const reference=getEquippedItem(lab.ring.build,'ring-one',1)
-      const locked=Array.isArray(reference?.explicit)&&reference.explicit.some(row=>asRecord(row).fractured)
-      if((locked||/fractured/i.test(String(reference?.clipboardText??'')))&&!currentSession.reference?.fracturedId)
-        return <p>Resume the original fractured ring before testing this objective.</p>
-      if(lab.ring.baselineId!==lab.id||JSON.stringify(lab.ring.build)!==JSON.stringify(lab.build)||
-        lab.ring.encounter.enemy!==lab.encounter.enemy||lab.ring.encounter.penalty!==lab.encounter.penalty)
-        return <p>The baseline or encounter changed. Return to the original or draft a new objective.</p>
-    }
     const instance=buildItemInstance(candidate,engine,currentSession.id,revision+1)
     const changes=equipmentPatch(build,equipSlot as Poe2EquipmentSlot,set,instance)
     return <ProposalPreview build={build} changes={changes} triggerLabel={triggerLabel} label={label+' · '+equipSlot+' · set '+set}/>
@@ -720,24 +755,14 @@ export default function Crafting({ build, patch, active }: Props) {
       </Button>)}
     </nav>
     {discoveryCurrency && <p role="status">Currency reference · {discoveryCurrency}</p>}
-      {lab.ring&&<section className="experiment">
-        <h3>Ring 1 / {lab.entries.find(e=>e.id===lab.ring?.baselineId)?.name??'Captured baseline'}</h3>
-        <p>Life +{lab.ring.life}, Cold Resistance +{lab.ring.cold}%, Chaos Resistance +{lab.ring.chaos}%. Select a ring base and start a session.</p>
-        <Button disabled={!engine?.base.allowedSlots.includes('ring-one')} onClick={()=>{
-          if(!engine||!lab.ring)return
-          const {life,cold,chaos}=lab.ring
-          const rows=([['base_maximum_life',life],['base_cold_damage_resistance_%',cold],['base_chaos_damage_resistance_%',chaos]] as const).flatMap(([statId,minimum])=>{
-            const mod=engine.mods.find(m=>m.stats.some(s=>s.id===statId&&Math.max(s.max??0,s.min??0)>=minimum)&&(engine.requiredItemLevelById.get(m.id)??0)<=(item?.itemLevel??0))
-            return mod?[{id:statId,modId:mod.id,statId,minimum,priority:'Required' as const}]:[]
-          })
-          if(rows.length!==3){setStatus('This base and item level cannot verify all three tiers.');return}
-          setTargets(rows); setTargetDrafts(drafts => ({ ...drafts, [currentSession.id]: rows })); setAnyTier(true);setAnyTarget(false);setEquipSlot('ring-one')
-          setOptionDrafts(drafts => ({ ...drafts, [currentSession.id]: { modId: targetModId, statId: targetStatId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier: true, anyTarget: false } }));
-        }}>Use all three targets</Button>
-        <Button variant="outline" onClick={openReference}>Resume exact reference ring</Button>
-        <Button variant="outline" onClick={lab.clearRing}>Clear ring objective</Button>
+      {decisionPlan && <section className="decision-match" aria-label="Replacement goal">
+        <strong>{decisionPlan.name} · {EQUIPMENT_SLOTS.find(s => s.key === decisionPlan.slot)?.label}
+          {' · '}{describeRolls(decisionPlan.rolls) || 'Check pinned goals'}</strong>
+        <p>{decisionPlan.stale ? 'The character, encounter, goals or Vault copy changed. Review this item again.' :
+          'Set ' + decisionPlan.set + ' · ' + decisionPlan.encounter.penalty + '% campaign penalty · Check every goal before equipping.'}</p>
+        <Button size="sm" variant="outline" onClick={() => openTool('scout')}>Review saved plan</Button>
+        {!decisionPlan.stale && <Button size="sm" onClick={() => setDrawer('Simulation lab')}>Compare spending choices</Button>}
       </section>}
-      {goal&&<p role="status">Doctor target · {goal.stat} ≥ {goal.minimum}. Choose a base and matching tier. <Button variant="outline" onClick={()=>setGoal(undefined)}>Clear draft</Button></p>}
 
     <nav ref={navigation} className="ws-compact-nav" aria-label="Workshop views">
       {(['Item', 'Library', 'Action'] as const).map(name => <Button key={name} ref={name === 'Action' ? actionTab : undefined} size="sm"
@@ -757,12 +782,13 @@ export default function Crafting({ build, patch, active }: Props) {
             <div className="poe2-craft-equip">
               <label><span className="sr-only">Equip destination</span>
                 <SpringSelect key={item.base.id} aria-label="Equip destination" value={equipSlot} onChange={e => setEquipSlot(e.target.value)}>
-                  {item.base.allowedSlots.map(slot =>
+                  {equipSlots.map(slot =>
                     <option key={slot} value={slot}>{slot.replaceAll('-', ' ')}</option>)}
                 </SpringSelect>
               </label>
               <Button variant="outline" aria-label="Equip in PoE2 build" disabled={!activeBuildSlot || !active} onClick={equip}>Equip</Button>
             </div>
+            {!transferBlock && <CompareSlots canSave={false} item={buildItemInstance(item, engine, currentSession.id, revision + 1)} />}
             {previewCraft(item, 'Compare crafted item with build', 'Preview')}
           </>}
         </>}
@@ -801,6 +827,8 @@ export default function Crafting({ build, patch, active }: Props) {
       }}>
         <DialogTitle>{drawer}</DialogTitle>
         <DialogDescription>{currentSession.label} · item level {item.itemLevel} · seed {currentSession.seed} · step {session.step}</DialogDescription>
+        {drawer === 'Simulation lab' && item.base.itemClass !== 'Jewel' && <SpendingDecision
+          catalog={catalog} recipe={savedRecipe} crafted={buildItemInstance(item, engine, currentSession.id, revision + 1)}/>}
         {drawer === 'Simulation lab' && <CraftLab key={currentSession.id + selected.id + session.step + (acceptedScout?.targets.map(target => target.id).join('|') ?? '')} current={currentSession} selected={selected} library={library}
           pendingScout={pendingScout} acceptedScout={acceptedScout} onAcceptScout={() => adoptScout(false)} onCreateScout={() => adoptScout(true)}
           onDismissScout={() => { if (pendingScout) consumeScoutCraftPlan(pendingScout.plan); }}
@@ -882,7 +910,7 @@ export default function Crafting({ build, patch, active }: Props) {
         <Panel title="Targets and branches" description="Targets compare recorded modifier IDs and normalized stat values.">
           <div className="poe2-craft-setup">
             <label>Target modifier <SpringSelect aria-label="Target modifier" value={targetModId} onChange={(event) => { const modId = event.target.value; setTargetModId(modId); setTargetStatId(''); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId, statId: '', minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }}>
-              <option value="">Choose modifier</option>{[...engine.byId.values()].filter(m=>!goal||m.stats.some(s=>s.id===goal.stat)).map((mod) => <option key={mod.id} value={mod.id}>{(mod.name || mod.id) + ' · ' + mod.id}</option>)}
+              <option value="">Choose modifier</option>{[...engine.byId.values()].map((mod) => <option key={mod.id} value={mod.id}>{(mod.name || mod.id) + ' · ' + mod.id}</option>)}
             </SpringSelect></label>
             <label>Stat <SpringSelect aria-label="Target stat" value={targetStatId} onChange={(event) => { const statId = event.target.value; setTargetStatId(statId); if (currentSession) setOptionDrafts(rows => ({ ...rows, [currentSession.id]: { modId: targetModId, statId, minimum: targetMinimum, priority: targetPriority, recipeName, anyTier, anyTarget } })); }}>
               <option value="">Choose stat</option>{(engine.byId.get(targetModId)?.stats ?? []).map((stat) => <option key={stat.id} value={stat.id}>{stat.id + ' (' + (stat.min ?? '?') + '–' + (stat.max ?? '?') + ')'}</option>)}

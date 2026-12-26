@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Build } from './platform';
+import { poe2Patch, poe2SnapshotVersion, type Build } from './platform';
 import { fetchJson } from '@/adapters/api';
 import type { Poe2CalculationData } from './calculations-adapter';
 import { issues } from './intelligence/audit';
@@ -18,7 +18,7 @@ export function useCalculationData(enabled = true) {
         fetchJson('/poe2/' + path + '.json')),
       fetchJson('/poe2/augments/index.json').catch(() => undefined),
     ]).then(([tree, skills, items, characters, augments]) => {
-      if (live) set({ data: { tree, skills, items, characters, augments, snapshotId: 'poe2-1.0.0-hotfix9', patch: '1.0.0 Hotfix 9' } });
+      if (live) set({ data: { tree, skills, items, characters, augments, snapshotId: poe2SnapshotVersion, patch: poe2Patch } });
     }).catch(error => { if (live) set({ error: String(error) }); });
     return () => { live = false; };
   }, [enabled]);

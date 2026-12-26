@@ -1,9 +1,14 @@
+import type { SkillsSnapshot } from './skills-types';
+import { targetGearPlan } from './target/gear-model';
+import { targetGemPlan } from './target/gems-model';
+import { useTarget } from './target/useTarget';
+import { InteractionChecks } from './discovery/InteractionChecks';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { useCalculationData } from './Comparison';
 import { useLab } from './intelligence/lab';
-import { validateBuild, type Build } from './platform';
+import { importBuild, validateBuild, type Build } from './platform';
 import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2CharacterData } from './character-model';
 import { CaptureItem, ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { decodeCode, encodeCode, importPob, importPlan, exportPlan } from './interop/guidance';
@@ -27,30 +32,34 @@ export function revealTransferResult(section: HTMLElement | null) {
   section.scrollIntoView({ block: 'start' });
 }
 
-export function ForeignTransfer() {
-  const [visited, setVisited] = useState(false);
+type ImportPurpose = 'guide' | 'character';
+export function ForeignTransfer({ initiallyOpen = false, purpose }: { initiallyOpen?: boolean; purpose?: ImportPurpose } = {}) {
+  const [opened, setOpened] = useState(initiallyOpen);
+  const [visited, setVisited] = useState(initiallyOpen);
   return (
-    <details className="experiment poe2-foreign-transfer" onToggle={event => {
+    <details className="experiment poe2-foreign-transfer" open={opened} onToggle={event => {
       const panel = event.currentTarget;
+      setOpened(panel.open);
       if (!panel.open) return;
       setVisited(true);
       requestAnimationFrame(() => {
         if (panel.open) panel.scrollIntoView({ block: 'start' });
       });
     }}>
-      <summary>Other formats · GGG .build and PoB2</summary>
-      {visited && <Transfer/>}
+      <summary>Other formats · native build JSON, GGG .build and PoB2</summary>
+      {visited && <Transfer purpose={purpose}/>}
     </details>
   );
 }
 
-function Transfer() {
+function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const lab = useLab();
+  const { target } = useTarget();
   const { data, error } = useCalculationData();
   const [text, set] = useState('');
   const [cls, choose] = useState('');
   const [message, say] = useState('');
-  const [proposal, show] = useState<{
+  type PreparedImport = {
     name: string;
     build: Build;
     omissions: string[];
@@ -58,15 +67,20 @@ function Transfer() {
     unequippedItems?: Array<{ sourceId: string; item: Record<string, unknown> }>;
     configurations?: Array<{ id: string; title: string; encounter: ImportedEncounter }>;
     activeConfigId?: string;
-  }>();
+    source: 'Native build JSON' | 'PoB2' | 'GGG guidance';
+    baseRevision: string;
+  };
+  const [proposal, show] = useState<PreparedImport>();
   const [file, save] = useState<ReturnType<typeof exportPlan>>();
   const [pobExport, setPobExport] = useState<{ xml: string; code: string; omissions: string[] }>();
   const [unequippedSelection, selectUnequipped] = useState<string[]>([]);
   const [selectedConfig, setSelectedConfig] = useState('');
+  const [confirmReplace, setConfirmReplace] = useState(false);
   const vault = useItemVault();
   const { data: itemData } = useItems();
   useItemDataDemand(Boolean(proposal?.unequippedItems?.length));
   const token = useRef(0);
+
 
   function reset() {
     token.current++;
@@ -75,6 +89,7 @@ function Transfer() {
     setPobExport(undefined);
     selectUnequipped([]);
     setSelectedConfig('');
+    setConfirmReplace(false);
     say('');
   }
 
@@ -87,17 +102,37 @@ function Transfer() {
     }),
   );
 
+  function progress(build: Build, guide: Build) {
+    const gear = targetGearPlan(build, guide, []).rows.filter(row => row.target && row.targetSlotActive);
+    const skills = local.skills as SkillsSnapshot;
+    const gems = targetGemPlan(build.poe2Skills, guide.poe2Skills, skills.gems, skills.skillTypes ?? []).rows;
+    return gear.filter(row => row.matched).length + '/' + gear.length + ' equipped matches, ' +
+      gems.filter(row => row.action === 'ready').length + '/' + gems.length + ' ready gem assignments';
+  }
+
   async function preview() {
     reset();
     const current = token.current;
+    const baseRevision = JSON.stringify([lab.id, lab.build]);
+    say('Reading import and checking its saved data…');
     try {
       const raw = text.trim();
-      const imported = raw.startsWith('{')
-        ? importPlan(raw, local, cls)
-        : importPob(raw.startsWith('<') ? raw : await decodeCode(raw), local);
+      let imported: Omit<PreparedImport, 'source' | 'baseRevision'>;
+      let source: 'Native build JSON' | 'PoB2' | 'GGG guidance';
+      if (raw.startsWith('{')) {
+        try { imported = importPlan(raw, local, cls); source = 'GGG guidance'; }
+        catch {
+          try { imported = { name: 'Imported native build', build: importBuild(raw, 'poe2'), omissions: [] }; source = 'Native build JSON'; }
+          catch (nativeError) {
+            throw new Error('This JSON is not recognized as GGG guidance or a native build. ' +
+              (nativeError instanceof Error ? nativeError.message : String(nativeError)));
+          }
+        }
+      } else { imported = importPob(raw.startsWith('<') ? raw : await decodeCode(raw), local); source = 'PoB2'; }
       if (current === token.current) {
-        show({ ...imported, build: validateBuild(imported.build) });
-        setSelectedConfig('activeConfigId' in imported ? imported.activeConfigId ?? '' : '');
+        show({ ...imported, source, baseRevision, build: validateBuild(imported.build) });
+        say('Import checked. Review the changes and any missing data below.');
+        setSelectedConfig(typeof imported.activeConfigId === 'string' ? imported.activeConfigId : '');
       }
     } catch (cause) {
       if (current === token.current) say(String(cause));
@@ -136,8 +171,8 @@ function Transfer() {
             {(data.characters as Poe2CharacterData).classes.map(characterClass => <option key={characterClass.name}>{characterClass.name}</option>)}
           </SpringSelect>
         </label>}
-        <label className="poe2-foreign-file">Open local guidance or PoB2 file
-          <input type="file" aria-label="Local guidance or PoB2 file" accept=".build,.xml,.txt" onChange={async event => {
+        <label className="poe2-foreign-file">Open local build, guidance or PoB2 file
+          <input type="file" aria-label="Local build, guidance or PoB2 file" accept=".json,.build,.xml,.txt" onChange={async event => {
             const selected = event.target.files?.[0];
             if (!selected) return;
             reset();
@@ -153,10 +188,10 @@ function Transfer() {
             event.target.value = '';
           }}/>
         </label>
-        <label className="poe2-foreign-paste">Paste guidance JSON, PoB2 XML or code
+        <label className="poe2-foreign-paste">Paste build JSON, guidance JSON, PoB2 XML or code
           <textarea aria-label="Guidance JSON, XML or local code" maxLength={2097152} value={text}
             onChange={event => { reset(); set(event.target.value); }}
-            placeholder="Paste a local .build, XML or code string" />
+            placeholder="Paste native build JSON, a .build file, XML or PoB2 code" />
         </label>
       </div>
       <div className="experiment-actions poe2-foreign-actions">
@@ -170,11 +205,19 @@ function Transfer() {
       </div>
 
       {proposal && <section className="poe2-foreign-result poe2-foreign-proposal" ref={revealTransferResult} tabIndex={-1}>
-        <header><div><h4>Import review</h4><p>{proposal.name} · {proposal.build.pobSource ? 'PoB2' : 'GGG guidance'}</p></div>
+        {proposal && <InteractionChecks build={proposal.build} buildId={lab.id}/>}
+        <header><div><h4>Import review</h4><p>{proposal.name} · {proposal.source}</p></div>
           <span>{proposal.omissions.length ? `${proposal.omissions.length} omissions` : 'No omissions reported'}</span></header>
         <ImportReview candidate={proposal.build} current={lab.build} name={proposal.name}
           report={proposal.report} omissions={proposal.omissions} data={data}
-          source={proposal.build.pobSource ? 'PoB2' : 'Guidance'}/>
+          source={proposal.source === 'PoB2' ? 'PoB2' : proposal.source === 'Native build JSON' ? 'Native' : 'Guidance'}/>
+        {target && purpose !== 'guide' && proposal.source !== 'GGG guidance' &&
+          <section aria-label="Guide progress after import">
+            <h4>Guide progress · {target.name}</h4>
+            <p>Before · Level {String(lab.build.level ?? 'unknown')} · {progress(lab.build, target.build)}</p>
+            <p>After · Level {String(proposal.build.level ?? 'unknown')} · {progress(proposal.build, target.build)}</p>
+            <small>Matching gear and links still need requirement checks. The current encounter, notes and target stay in place on re-import.</small>
+          </section>}
         {proposal.configurations?.length ? <label>Source configuration
           <SpringSelect value={selectedConfig} onChange={event => setSelectedConfig(event.target.value)}>
             {proposal.configurations.map(config => <option key={config.id} value={config.id}>{config.title || 'Configuration ' + config.id}{config.id === proposal.activeConfigId ? ' · active in source' : ''}</option>)}
@@ -215,11 +258,40 @@ function Transfer() {
             try {
               const config = proposal.configurations?.find(row => row.id === selectedConfig);
               const next = config ? { ...proposal.build, importedEncounter: config.encounter } : proposal.build;
+              if (purpose === 'guide') {
+                if (JSON.stringify([lab.id, lab.build]) !== proposal.baseRevision) {
+                  say('The selected character changed. Review the stage again before pairing.'); return;
+                }
+                if (!lab.addGuide(proposal.name, next)) { say('Unable to save the guide stage.'); return; }
+                reset();
+                say('Guide stage saved and paired. Your character is still selected.');
+                return;
+              }
               if (!lab.create(proposal.name, next)) { say('Unable to save the imported variant.'); return; }
               reset();
               say('Imported variant selected.');
             } catch (cause) { say(String(cause)); }
-          }}>Create separate variant</Button>
+          }}>{purpose === 'guide' ? 'Save and pair guide stage' : 'Create separate variant'}</Button>
+          {purpose !== 'guide' && proposal.source !== 'GGG guidance' && (!confirmReplace ? <Button variant="outline" onClick={() => setConfirmReplace(true)}>
+            Re-import into current character…
+          </Button> : <div className="poe2-foreign-reimport" role="group" aria-label="Confirm re-import">
+            <p>This updates the selected character. A separate copy of its current build will be saved first. Its target pairing and private notes stay with the selected character.</p>
+            <Button variant="ghost" onClick={() => setConfirmReplace(false)}>Keep current plan</Button>
+            <Button onClick={() => {
+              try {
+                const active = lab.entries.find(entry => entry.id === lab.id);
+                if (JSON.stringify([lab.id, lab.build]) !== proposal.baseRevision) {
+                  say('The selected character changed after this preview. Review the import again before re-importing.'); return;
+                }
+                const config = proposal.configurations?.find(row => row.id === selectedConfig);
+                if (!active || !lab.reimport(config ? { ...proposal.build, importedEncounter: config.encounter } : proposal.build)) {
+                  say('Could not preserve the earlier build. Review the Lab warning before trying again.'); return;
+                }
+                reset();
+                say('Re-imported into the same character. The previous build is available as a separate variant.');
+              } catch (cause) { say(String(cause)); }
+            }}>Confirm re-import</Button>
+          </div>)}
         </div>
       </section>}
 

@@ -1,7 +1,8 @@
-import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, itemStableId } from '../character-model.ts';
+import { EQUIPMENT_SLOTS, availableEquipmentSlots, getEquippedItem, isRecord, itemStableId } from '../character-model.ts';
 import { resolveSelectedSkillGroup } from '../selected-skill-group.ts';
 import { gemRequirement, progressionPlan, type ProgressionMilestone } from '../intelligence/progression.ts';
 import { targetGearPlan } from '../target/gear-model.ts';
+import type { ItemData, VaultEntry } from '../item-vault/model.ts';
 import { targetGemPlan, configuration, placement } from '../target/gems-model.ts';
 import { compareTargetPassives, isPassiveTreeData } from '../target/passives-model.ts';
 import { agendaNote } from '../notes/agenda-model.ts';
@@ -15,6 +16,10 @@ export type SpotlightAction = {
   id: string; title: string; detail: string; tool: Tool; category: string;
   icon?: string | null; artKind?: 'item' | 'skill' | 'support' | 'portrait';
   noteId?: string;
+  targetView?: 'Equipment' | 'Gems' | 'Passives';
+  vaultEntryId?: string;
+  gemKey?: string;
+  passiveId?: string;
 };
 
 type Target = { name: string; build: Build };
@@ -34,9 +39,10 @@ function legacyHand(build: Build, set: number) {
 
 function installedAction(build: Build, data: GuideData): SpotlightAction | undefined {
   const set = setFor(build);
+  const available = new Set(availableEquipmentSlots(build));
   const level = validLevel(build.level) ? build.level : undefined;
   const items = [...data.items.bases, ...data.items.uniques];
-  const equipped = EQUIPMENT_SLOTS.flatMap(slot => {
+  const equipped = EQUIPMENT_SLOTS.filter(slot => available.has(slot.key)).flatMap(slot => {
     const value = getEquippedItem(build, slot.key, set) ?? (slot.key === 'main-hand' ? legacyHand(build, set) : undefined);
     return value ? [{ slot, value }] : [];
   });
@@ -85,7 +91,7 @@ function installedAction(build: Build, data: GuideData): SpotlightAction | undef
   }
 }
 
-function targetAction(build: Build, target: Target, data: GuideData): SpotlightAction | undefined {
+function targetAction(build: Build, target: Target, data: GuideData, vault: VaultEntry[], itemData?: ItemData): SpotlightAction | undefined {
   // Compare exact locally recorded allocations; never assume path or point feasibility.
   if (isPassiveTreeData(data.tree) && isRecord(build.tree) && isRecord(target.build.tree) &&
     Array.isArray(build.tree.allocatedNodeIds) && Array.isArray(target.build.tree.allocatedNodeIds) &&
@@ -95,28 +101,39 @@ function targetAction(build: Build, target: Target, data: GuideData): SpotlightA
     if (plan.sameIdentity && important.length) return {
       id: 'target-passives', title: 'Plan a route to ' + important[0].name,
       detail: important.length + ' target ' + (important.length === 1 ? 'notable / keystone is' : 'notables / keystones are') +
-        ' missing from the recorded active set. Goal: ' + target.name + '.', tool: 'targetTree', category: 'Target build', artKind: 'portrait',
+        ' missing from the recorded active set. Goal: ' + target.name + '.', tool: 'target', category: 'Target build', artKind: 'portrait',
+      targetView: 'Passives', passiveId: important[0].id,
     };
   }
   if (Array.isArray(target.build.poe2Skills) && target.build.poe2Skills.length) {
     const plan = targetGemPlan(build.poe2Skills, target.build.poe2Skills, data.skills.gems, data.skills.skillTypes ?? []);
     const missing = plan.rows.filter(row => row.target.active && (row.action === 'acquire' || row.action === 'upgrade'));
-    if (missing.length) return {
+    if (missing.length) {
+      const first = missing[0];
+      const requiredLevel = first.target.requiredLevel;
+      const levelHint = requiredLevel ? validLevel(build.level) && requiredLevel > build.level
+        ? ` Requires character level ${requiredLevel}; the current character is level ${build.level}.`
+        : ` Character level requirement: ${requiredLevel}.` : '';
+      return {
       id: 'target-gem', title: (missing[0].action === 'acquire' ? 'Prepare ' : 'Improve ') + missing[0].target.name,
       detail: configuration(missing[0].target) + ' · ' + placement(missing[0].target) +
-        (missing.length > 1 ? ' · ' + missing.length + ' target gem assignments outstanding.' : '.'),
+        (missing.length > 1 ? ' · ' + missing.length + ' target gem assignments outstanding.' : '.') + levelHint,
       category: 'Target build', tool: 'target', icon: missing[0].target.gem?.icon, artKind: missing[0].target.kind,
-    };
+      targetView: 'Gems', gemKey: missing[0].target.key,
+      };
+    }
   }
-  const gear = targetGearPlan(build, target.build, []).rows.find(row => !row.matched && !!row.target);
+  const gear = targetGearPlan(build, target.build, vault, itemData).rows.find(row => !row.matched && !!row.target);
   if (gear?.target) {
     const source = data.items.uniques.find(item => item.id === itemStableId(gear.target)) ??
       data.items.bases.find(item => item.id === (gear.target?.baseId ?? itemStableId(gear.target)));
     return {
       id: 'target-gear', title: 'Prepare target ' + gear.label.toLowerCase(),
       detail: String(gear.target.name ?? source?.name ?? 'Saved target item') + (gear.set ? ' · Set ' + gear.set : '') +
+        (gear.assigned ? ' · Exact Vault copy: ' + gear.assigned.label : ' · No exact Vault copy assigned') +
         ' differs from the current recorded equipment. Goal: ' + target.name + '.',
       tool: 'target', category: 'Target build', icon: source?.icon, artKind: 'item',
+      targetView: 'Equipment', vaultEntryId: gear.assigned?.id,
     };
   }
   if (validLevel(build.level) && validLevel(target.build.level) && build.level < target.build.level) return {
@@ -148,12 +165,12 @@ function checklistAction(build: Build, buildId: string, milestones: ProgressionM
 }
 
 export function spotlightActions(build: Build, buildId: string, data: GuideData, target: Target | undefined,
-  milestones: ProgressionMilestone[], notes: Note[]): SpotlightAction[] {
+  milestones: ProgressionMilestone[], notes: Note[], vault: VaultEntry[] = [], itemData?: ItemData): SpotlightAction[] {
   if (!Object.keys(build).length) return [];
   const installed = installedAction(build, data);
   let goal: SpotlightAction | undefined;
   if (target) {
-    try { goal = targetAction(build, target, data); }
+    try { goal = targetAction(build, target, data, vault, itemData); }
     catch { /* No recommendation when exact target data cannot be compared. */ }
   }
   const checklist = checklistAction(build, buildId, milestones, notes);

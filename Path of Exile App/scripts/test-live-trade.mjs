@@ -44,10 +44,14 @@ try {
   await checkLayout('narrow');
   const league = await page.locator('#live-trade-leagues').inputValue();
   await page.addInitScript((capture) => {
-    window.companionTrade = { onItem(callback) { callback(capture); return () => {}; } };
+    window.companionTrade = {
+      onItem(callback) { callback(capture); return () => {}; },
+      getActiveContext: async () => ({ available: false }), compareLocally() {},
+    };
   }, { text, league });
   await page.goto('about:blank');
   await page.goto(origin + '/#live-trade-overlay');
+  await page.getByRole('button', { name: 'Check live offers', exact: true }).click();
   await page.locator('.trade-overlay .live-trade-offers article').first().waitFor();
   assert.match(await offers.first().textContent(), /maximum Life/);
   await checkLayout('overlay');

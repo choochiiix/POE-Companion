@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Artwork } from '../Artwork';
 import { useCalculationData } from '../Comparison';
@@ -16,16 +16,21 @@ const actions: Array<{ id: GemAction; label: string }> = [
   { id: 'ready', label: 'Ready' },
 ];
 
-function GemTargetRow({ row, checked, onCheck }: { row: TargetGemRow; checked: boolean; onCheck: () => void }) {
+function GemTargetRow({ row, checked, onCheck, level }: { level: number; row: TargetGemRow; checked: boolean; onCheck: () => void }) {
   const target = row.target;
   const current = row.current;
   const actionLabel = actions.find(action => action.id === row.action)?.label;
-  return <article className="target-gem-row" data-action={row.action} data-checked={checked}>
+  return <article className="target-gem-row" data-action={row.action} data-checked={checked} data-target-gem-key={target.key} tabIndex={-1}>
     <input type="checkbox" aria-label={'Check ' + target.name + ', ' + placement(target)} checked={checked} onChange={onCheck} />
     <Artwork kind={target.kind} name={target.name} src={target.gem?.icon}/>
     <div className="target-gem-copy">
       <div><strong>{target.name}</strong><span className="target-gem-action">{actionLabel}</span></div>
       <small>{configuration(target)} · {placement(target)}{!target.active && ' · Inactive'}</small>
+      {target.role === 'main' && <small>{target.requiredLevel == null
+        ? 'Check in game · The saved gem has no confirmed level requirement.'
+        : !Number.isFinite(level) || level < target.requiredLevel
+          ? 'Needs a prerequisite · Reach character level ' + target.requiredLevel + ' before linking this gem.'
+          : 'Character level requirement met · Level ' + target.requiredLevel}</small>}
       {current && <small>Current {configuration(current)} · {placement(current)}{!current.active && ' · Inactive'}</small>}
       <small>{row.reason}{row.moves && row.action !== 'move' ? ' Reassign to target placement.' : ''}</small>
       {target.sourceStatus !== 'Saved' && target.sourceStatus !== 'Source types compatible' && <small className="target-gem-source-status">{target.sourceStatus}</small>}
@@ -33,7 +38,8 @@ function GemTargetRow({ row, checked, onCheck }: { row: TargetGemRow; checked: b
   </article>;
 }
 
-export function TargetSkills({ current, target }: { current: Build; target: Build }) {
+export function TargetSkills({ current, target, focusGemKey }: { current: Build; target: Build; focusGemKey?: string }) {
+  const root = useRef<HTMLDetailsElement>(null);
   const [open, setOpen] = useState(false);
   const [set, setSet] = useState<'all' | 1 | 2 | 3>('all');
   const [status, setStatus] = useState<'all' | GemAction>('all');
@@ -50,6 +56,16 @@ export function TargetSkills({ current, target }: { current: Build; target: Buil
   const completed = rows.filter(row => checked.has(row.target.key)).length;
   const setRows = (value: number) => groups.filter(group => group.set === value && (set === 'all' || set === value));
 
+  useEffect(() => { if (focusGemKey && root.current) root.current.open = true; }, [focusGemKey]);
+  useEffect(() => {
+    if (!focusGemKey || !plan) return;
+    const frame = requestAnimationFrame(() => {
+      const row = root.current?.querySelector<HTMLElement>('[data-target-gem-key="' + CSS.escape(focusGemKey) + '"]');
+      row?.focus({ preventScroll: true }); row?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusGemKey, plan]);
+
   function toggle(key: string) {
     setChecked(previous => {
       const next = new Set(previous);
@@ -64,7 +80,7 @@ export function TargetSkills({ current, target }: { current: Build; target: Buil
     catch { setCopyStatus('Clipboard unavailable. Select and copy the visible checklist.'); }
   }
 
-  return <details className="target-gems-panel" onToggle={event => setOpen(event.currentTarget.open)}>
+  return <details ref={root} className="target-gems-panel" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary><span>Gem shopping and upgrades</span><small>{plan ? rows.length + ' target assignments' : 'Compare skill and support assignments'}</small></summary>
     {open && <>
       {!plan ? <p role="status" className="target-gem-note">{error || 'Loading pinned gem data…'}</p> : <>
@@ -87,7 +103,7 @@ export function TargetSkills({ current, target }: { current: Build; target: Buil
           <section aria-label="Target shopping checklist" className="target-gem-pane">
             <header><h3>Assignment checklist</h3><small>{completed}/{rows.length} checked</small></header>
             <div className="target-gem-list">
-              {visible.map(row => <GemTargetRow key={row.target.key} row={row} checked={checked.has(row.target.key)} onCheck={() => toggle(row.target.key)}/>)}
+              {visible.map(row => <GemTargetRow level={Number(current.level)} key={row.target.key} row={row} checked={checked.has(row.target.key)} onCheck={() => toggle(row.target.key)}/>)}
               {!visible.length && <p className="target-gem-note">No target gem assignments in this selection.</p>}
             </div>
           </section>

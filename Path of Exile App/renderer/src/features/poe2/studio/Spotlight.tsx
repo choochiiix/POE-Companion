@@ -8,6 +8,9 @@ import { useLab } from '../intelligence/lab';
 import { readLiveNotebook, subscribeNotebook } from '../notes/bridge';
 import { openNote } from '../notes/open';
 import { useTarget } from '../target/useTarget';
+import { requestTargetFocus } from '../target/navigation';
+import { useItemVault } from '../item-vault/provider';
+import { useItemDataDemand, useItems } from '../ItemWorkspace';
 import { destinations, openTool } from '../tools';
 import { spotlightActions, type SpotlightAction } from './spotlight-model';
 import './spotlight.css';
@@ -25,10 +28,13 @@ function ActionArt({ action, portrait }: { action: SpotlightAction; portrait: Re
 export function Spotlight({ data }: { data: GuideData }) {
   const lab = useLab();
   const pairing = useTarget();
-  const notebook = useSyncExternalStore(subscribeNotebook, readLiveNotebook);
+  const vault = useItemVault();
   const target = pairing.target;
-  const actions = useMemo(() => spotlightActions(lab.build, lab.id, data, target, lab.milestones, notebook.notes),
-    [lab.build, lab.id, data, target, lab.milestones, notebook.notes]);
+  useItemDataDemand(Boolean(target));
+  const { data: itemData } = useItems();
+  const notebook = useSyncExternalStore(subscribeNotebook, readLiveNotebook);
+  const actions = useMemo(() => spotlightActions(lab.build, lab.id, data, target, lab.milestones, notebook.notes, vault.entries, itemData),
+    [lab.build, lab.id, data, target, lab.milestones, notebook.notes, vault.entries, itemData]);
   const source = data.characters.classes.find(row => row.name === lab.build.className);
   const portrait = characterPortrait(source, String(lab.build.ascendancy ?? ''));
   if (!actions.length) return null;
@@ -36,7 +42,17 @@ export function Spotlight({ data }: { data: GuideData }) {
     <header><h2><Compass size={19} aria-hidden /> Continue</h2><small>{actions.length} {actions.length === 1 ? 'next action' : 'next actions'}</small></header>
     <div className="studio-spotlight-cards" data-count={actions.length}>
       {actions.map(action => <button type="button" key={action.id} className="studio-spotlight-card"
-        onClick={() => action.noteId ? openNote(action.noteId) : openTool(action.tool)}>
+        onClick={() => {
+          if (action.noteId) openNote(action.noteId);
+          else {
+            if (action.targetView) requestTargetFocus(action.targetView, {
+              ...(action.vaultEntryId ? { vaultEntryId: action.vaultEntryId } : {}),
+              ...(action.gemKey ? { gemKey: action.gemKey } : {}),
+              ...(action.passiveId ? { passiveId: action.passiveId } : {}),
+            });
+            openTool(action.tool);
+          }
+        }}>
         <ActionArt action={action} portrait={portrait}/>
         <span className="studio-spotlight-copy">
           <small>{action.category}</small><strong>{action.title}</strong><span>{action.detail}</span>

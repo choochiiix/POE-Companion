@@ -41,6 +41,11 @@
     "poe2:workshop:check": "node --experimental-strip-types scripts/poe2-workshop-verify.mjs --check",
     "poe2:workshop:verify": "node --experimental-strip-types scripts/poe2-workshop-verify.mjs --strict",
     "poe2:check-independence": "node --experimental-strip-types scripts/test-poe2-independence.mjs",
+    "poe2:decisions": "node scripts/test-poe2-decision-flow.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "poe2:manifest": "node scripts/generate-poe2-version-manifest.mjs",
+    "poe2:starters": "node --experimental-strip-types scripts/generate-poe2-studio-starters.mjs",
+    "desktop:decisions": "node scripts/test-poe2-desktop-decisions.mjs",
     "verify:integration": "node scripts/verify-integration.mjs",
     "typecheck": "tsc --project crafting-engine/tsconfig.json && tsc --project calculation-engine/tsconfig.json"
   },

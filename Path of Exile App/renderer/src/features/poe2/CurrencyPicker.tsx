@@ -141,7 +141,7 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
         const image = library.get(groupIcons[g]) ?? entries.find(r => r.icon);
         const counts = count(entries) + ' usable of ' + entries.length;
         return <button type="button" key={g} onClick={() => openGroup(g)}
-          aria-label={`${g}, ${counts}`} aria-pressed={!recent && !term && g === group}
+          aria-label={g} aria-description={counts} aria-pressed={!recent && !term && g === group}
           title={g + ' · ' + counts}>
           <CraftArt entry={image} size={25}/><span>{g}</span>
         </button>;

@@ -2,6 +2,7 @@ import { Component, Fragment, type CSSProperties, type ErrorInfo, type ReactNode
 import { Popover } from 'radix-ui';
 import { Crest, RailShortcut } from './features/poe2/studio/Rail';
 import { Layouts } from './features/poe2/studio/Layouts.tsx';
+import { WorkspaceArchive } from './features/poe2/archive/WorkspaceArchive';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
 import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter, NotebookPen } from '@/components/ui/icons';
@@ -315,7 +316,7 @@ export function App() {
             <DialogTitle>Settings</DialogTitle>
             <DialogDescription className="sr-only">Appearance, display and build transfer</DialogDescription>
           </DialogHeader>
-          <SettingsPage><BuildTransfer/></SettingsPage>
+          <SettingsPage><BuildTransfer/><WorkspaceArchive/></SettingsPage>
         </DialogContent>
       </Dialog>
     </div></ItemWorkspace></BuildHistory></LabProvider>

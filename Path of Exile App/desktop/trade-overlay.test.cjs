@@ -51,6 +51,8 @@ test('overlay accepts only fresh items from the current configured capture sessi
     getSize() { return [420, 600]; }
     setPosition(x, y) { this.position = [x, y]; }
     hide() { this.visible = false; }
+    show() { this.visible = true; }
+    focus() { this.focused = true; }
     destroy() { this.destroyed = true; this.emit('closed'); }
   }
   const main = new FakeWindow({});
@@ -93,6 +95,22 @@ test('overlay accepts only fresh items from the current configured capture sessi
   assert.deepEqual(overlay.messages[0], ['companion-trade:item',
     { text: item.replace(/\r\n/g, '\n'), league: 'Standard' }]);
   const overlayEvent = { sender: overlay.webContents, senderFrame: overlay.webContents.mainFrame };
+  const contextPromise = handles.get('companion-trade:context')(overlayEvent);
+  const contextRequest = main.messages.at(-1);
+  assert.equal(contextRequest[0], 'companion-trade:context-request');
+  events.get('companion-trade:context-reply')({ sender: main.webContents, senderFrame: main.webContents.mainFrame }, contextRequest[1],
+    { characterName: 'Monk', revision: 'build-rev-7' });
+  assert.deepEqual(await contextPromise, { available: true, characterName: 'Monk', revision: 'build-rev-7' });
+  const fullText = 'Rarity: Rare\nExample\n--------\n+10 to Life';
+  events.get('companion-trade:compare-local')(overlayEvent, {
+    text: fullText, league: 'Standard', context: { characterName: 'Monk', revision: 'build-rev-7' },
+    manualOffer: { amount: '2', currency: 'Exalted Orb' },
+  });
+  assert.deepEqual(main.messages.at(-1), ['companion-trade:compare-local', {
+    text: fullText, league: 'Standard', context: { characterName: 'Monk', revision: 'build-rev-7' },
+    manualOffer: { amount: '2', currency: 'Exalted Orb' },
+  }]);
+  assert.equal(main.focused, true);
   await assert.rejects(enable(overlayEvent, { enabled: false }));
   assert.equal(settings(event).enabled, true);
   events.get('companion-trade:dismiss')(overlayEvent);

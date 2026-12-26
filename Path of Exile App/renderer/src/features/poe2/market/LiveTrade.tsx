@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { poe2SnapshotVersion } from '../platform';
+import type { TradeContextResult } from './trade-bridge';
 import './live-trade.css';
 
 type TradeMod = { id: string; text: string; min: number };
@@ -22,19 +24,6 @@ type Offer = {
 type SearchResult = { id: string; total: number; url: string; offers: Offer[] };
 type SelectedMod = TradeMod & { selected: boolean; minimum: string };
 type TradeSettings = { enabled: boolean; hotkey: string; league: string; error?: string };
-type Capture = { text: string; league: string; error?: string };
-
-declare global {
-  interface Window {
-    companionTrade?: {
-      getSettings(): Promise<TradeSettings>;
-      configure(settings: TradeSettings): Promise<TradeSettings>;
-      onItem(listener: (capture: Capture) => void): () => void;
-      onSettingsChanged?(listener: (settings: TradeSettings) => void): () => void;
-      dismiss(): void;
-    };
-  }
-}
 
 async function tradeRequest<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch('/api/market/trade/' + path, {
@@ -155,7 +144,7 @@ function OverlayControl({ league }: { league: string }) {
       <Button variant="outline" size="sm" disabled={loadingLeagues} onClick={() => void loadLeagues()}>
         {loadingLeagues ? 'Loading leagues…' : 'Load overlay leagues'}
       </Button>
-      <p className="live-trade-note">Use Ctrl, Alt or Shift with a letter or digit. The shortcut simulates Ctrl+C, replacing your clipboard, then automatically sends the parsed filters to the official trade site.</p>
+      <p className="live-trade-note">Use Ctrl, Alt or Shift with a letter or digit. Each manual press copies the hovered item once and replaces the clipboard. Searching offers is a separate action.</p>
       <div className="live-trade-actions">
         <Button disabled={saving} onClick={() => void save(true)}>{settings.enabled ? 'Save settings' : 'Enable overlay'}</Button>
         {settings.enabled && <Button variant="outline" disabled={saving} onClick={() => void save(false)}>Disable overlay</Button>}
@@ -209,6 +198,17 @@ export function LiveTrade({ league: initialLeague, capture, captureError }: {
   const [result, setResult] = useState<SearchResult>();
   const [parsed, setParsed] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [context, setContext] = useState<TradeContextResult>();
+  const [manualAmount, setManualAmount] = useState('');
+  const [manualCurrency, setManualCurrency] = useState('Exalted Orb');
+
+  useEffect(() => {
+    if (!overlay || !window.companionTrade) return;
+    let active = true;
+    void window.companionTrade.getActiveContext().then((value) => { if (active) setContext(value); })
+      .catch(() => { if (active) setContext({ available: false }); });
+    return () => { active = false; };
+  }, [overlay, capture]);
 
   function changed() {
     setResult(undefined);
@@ -223,38 +223,8 @@ export function LiveTrade({ league: initialLeague, capture, captureError }: {
     setParsed(true);
   }
   useEffect(() => {
-    if (!capture || captureError) return;
-    const controller = new AbortController();
-    setBusy('parse');
-    setError('');
-    setResult(undefined);
-    void (async () => {
-      try {
-        const item = await tradeRequest<ParsedItem>('parse', { text: capture }, controller.signal);
-        if (controller.signal.aborted) return;
-        applyItem(item);
-        if (!initialLeague.trim() || !item.base) {
-          setError('Set a league and base type before searching.');
-          setFiltersOpen(true);
-          return;
-        }
-        setBusy('search');
-        const data = await tradeRequest<SearchResult>('search', {
-          league: initialLeague.trim(), base: item.base, name: item.rarity === 'unique' ? item.name : '',
-          rarity: item.rarity || 'rare', mods: item.mods.map(({ id, min }) => ({ id, min })),
-        }, controller.signal);
-        if (!controller.signal.aborted) setResult(data);
-      } catch (e) {
-        if (!controller.signal.aborted) {
-          setError(e instanceof Error ? e.message : 'Unable to search live offers.');
-          setFiltersOpen(true);
-        }
-      } finally {
-        if (!controller.signal.aborted) setBusy(null);
-      }
-    })();
-    return () => controller.abort();
-  }, [capture, captureError, initialLeague]);
+    if (captureError) setError(captureError);
+  }, [captureError]);
 
   async function loadLeagues() {
     if (busy) return;
@@ -312,6 +282,57 @@ export function LiveTrade({ league: initialLeague, capture, captureError }: {
       setBusy(null);
     }
   }
+  async function searchCapturedItem() {
+    if (!capture || busy) return;
+    setBusy('parse');
+    changed();
+    try {
+      const item = await tradeRequest<ParsedItem>('parse', { text: capture });
+      applyItem(item);
+      if (!league.trim() || !item.base) {
+        setError('Set a league and base type before searching.');
+        setFiltersOpen(true);
+        return;
+      }
+      setBusy('search');
+      const data = await tradeRequest<SearchResult>('search', {
+        league: league.trim(), base: item.base, name: item.rarity === 'unique' ? item.name : '',
+        rarity: item.rarity || 'rare', mods: item.mods.map(({ id, min }) => ({ id, min })),
+      });
+      setResult(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to search live offers.');
+      setFiltersOpen(true);
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function compareLocally() {
+    if (!capture || !window.companionTrade) return;
+    const fresh = await window.companionTrade.getActiveContext().catch(() => ({ available: false as const }));
+    setContext(fresh);
+    if (!fresh.available) {
+      setError('Open the main window and select an active character before comparing locally.');
+      return;
+    }
+    window.companionTrade.compareLocally({
+      text: capture, league,
+      context: { characterName: fresh.characterName, revision: fresh.revision },
+      ...(manualAmount.trim() ? { manualOffer: { amount: manualAmount.trim(), currency: manualCurrency } } : {}),
+    });
+  }
+  async function copyCriteria() {
+    const value = `Path of Exile 2 · ${league}\nManual offer: ${manualAmount.trim() || '(not entered)'} ${manualAmount.trim() ? manualCurrency : ''}\n\n${capture || paste}`;
+    try { await navigator.clipboard.writeText(value); setError('Criteria copied.'); }
+    catch { setError('Clipboard access is unavailable. Select and copy the item text and offer manually.'); }
+  }
+  const quoteAge = result?.offers.map((offer) => Date.parse(offer.indexed)).filter(Number.isFinite)
+    .reduce<number | undefined>((latest, value) => Math.max(latest ?? 0, value), undefined);
+  const quoteAgeLabel = quoteAge === undefined ? 'not provided' : (() => {
+    const minutes = Math.max(0, Math.floor((Date.now() - quoteAge) / 60_000));
+    const age = minutes < 60 ? `${minutes} min ago` : `${Math.floor(minutes / 60)} hr ago`;
+    return `${age} · ${new Date(quoteAge).toLocaleString()}`;
+  })();
   const selectedCount = mods.filter((mod) => mod.selected).length;
   const criteria = <section className="live-trade-panel">
     <h3>Search criteria</h3>
@@ -373,6 +394,24 @@ export function LiveTrade({ league: initialLeague, capture, captureError }: {
     {overlay ? <>
       {busy && <p role="status">{busy === 'parse' ? 'Reading copied item…' : busy === 'search' ? 'Searching live offers…' : 'Loading leagues…'}</p>}
       {error && <p className="live-trade-error" role="alert">{error}</p>}
+      <p className="live-trade-note">League: {league || 'not set'} · Local data: {poe2SnapshotVersion} · {result ? `Live offer index age: ${quoteAgeLabel}` : 'No live quote requested'}</p>
+      <p className="live-trade-note">Active character: {context?.available ? `${context.characterName} · revision ${context.revision}` : 'unavailable; open the main window to refresh'}</p>
+      <div className="live-trade-fields">
+        <label>Manual asking price
+          <input value={manualAmount} inputMode="decimal" maxLength={30} placeholder="Optional" onChange={(event) => setManualAmount(event.target.value)} />
+        </label>
+        <label>Offer currency
+          <input value={manualCurrency} maxLength={60} onChange={(event) => setManualCurrency(event.target.value)} />
+        </label>
+      </div>
+      <div className="live-trade-actions">
+        <Button variant="outline" onClick={() => void compareLocally()} disabled={!capture}>Compare locally</Button>
+        <Button variant="outline" onClick={() => void copyCriteria()}>Copy criteria and item text</Button>
+        <Button onClick={() => void searchCapturedItem()} disabled={!capture || !!busy || !league.trim()}>
+          {busy === 'parse' || busy === 'search' ? 'Checking live offers…' : 'Check live offers'}
+        </Button>
+      </div>
+      <p className="live-trade-note"><strong>Live request data:</strong> selected league, base, rarity, optional unique name and selected explicit modifier minimums. Full copied item text remains in this app.</p>
       {parsed && <p className="live-trade-note">{league} · {rarity} · {selectedCount} required {selectedCount === 1 ? 'modifier' : 'modifiers'}
         {!!unknown.length && ` · ${unknown.length} unrecognized ${unknown.length === 1 ? 'line' : 'lines'}`}</p>}
       <details className="live-trade-edit" open={filtersOpen} onToggle={(event) => setFiltersOpen(event.currentTarget.open)}>

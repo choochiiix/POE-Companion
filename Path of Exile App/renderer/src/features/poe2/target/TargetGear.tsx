@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Copy } from '@/components/ui/icons';
 import { EquipmentSummary } from '../EquipmentCard';
@@ -8,11 +8,12 @@ import { openItem, openTool } from '../tools';
 import { itemStableId, type Poe2ItemRecord } from '../character-model';
 import type { Build } from '../platform';
 import { targetGearChecklist, targetGearPlan, targetGearStatus, type TargetGearRow } from './gear-model';
+import { requestVaultEntryFocus } from './navigation';
 import './gear.css';
 
-type Props = { current: Build; target: Build };
+type Props = { current: Build; target: Build; focusEntryId?: string };
 
-export function TargetGear({ current, target }: Props) {
+export function TargetGear({ current, target, focusEntryId }: Props) {
   useItemDataDemand();
   const { data } = useItems();
   const vault = useItemVault();
@@ -20,6 +21,7 @@ export function TargetGear({ current, target }: Props) {
   const [notice, report] = useState('');
   const [manualCopy, setManualCopy] = useState(false);
   const copyBox = useRef<HTMLTextAreaElement>(null);
+  const root = useRef<HTMLElement>(null);
   const vaultReady = Boolean(data && vault.status !== 'conflict' && vault.status !== 'loading');
   const plan = useMemo(() => targetGearPlan(current, target, vaultReady ? vault.entries : [], data),
     [current, target, vaultReady, vault.entries, data]);
@@ -31,6 +33,14 @@ export function TargetGear({ current, target }: Props) {
     label: 'Weapon set ' + set + (set === plan.targetSet ? ' · Target active' : '') + (set === plan.currentSet ? ' · Current active' : ''),
     rows: plan.rows.filter(row => row.set === set),
   }))];
+  useEffect(() => {
+    if (!focusEntryId) return;
+    const button = root.current?.querySelector<HTMLButtonElement>('[data-vault-entry="' + CSS.escape(focusEntryId) + '"]');
+    if (button) {
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: 'center' });
+    }
+  }, [focusEntryId, plan]);
 
   function itemWithArt(item: Poe2ItemRecord) {
     const source = data?.uniques?.find(row => row.id === item.itemId) ?? data?.catalog.bases.find(row => row.id === item.baseId);
@@ -74,8 +84,13 @@ export function TargetGear({ current, target }: Props) {
         {row.assigned && <small>{row.assigned.label} · {row.assigned.snapshot.status}</small>}
         {!row.assigned && row.related.length > 0 && <small>{row.related.length} related Vault {row.related.length === 1 ? 'copy' : 'copies'}</small>}
         {!row.matched && row.target && <Button size="sm" variant="outline"
-          onClick={() => row.assigned || row.exact.length || row.related.length ? openTool('loadout') : inspectSource(row)}>
-          {row.assigned || row.exact.length || row.related.length ? 'Open loadout studio' : 'Find item source'}
+          {...(row.assigned ? { 'data-vault-entry': row.assigned.id, 'aria-label': 'Open exact Vault copy ' + row.assigned.label + ' for ' + row.label } : {})}
+          onClick={() => {
+            if (row.assigned) { requestVaultEntryFocus(row.assigned.id); openTool('loadout'); }
+            else if (row.exact.length || row.related.length) openTool('loadout');
+            else inspectSource(row);
+          }}>
+          {row.assigned ? 'Open exact Vault copy' : row.exact.length || row.related.length ? 'Open loadout studio' : 'Find item source'}
         </Button>}
         {!row.target && !row.matched && <Button size="sm" variant="ghost" onClick={() => openTool('character')}>Open gear</Button>}
       </div>
@@ -98,7 +113,7 @@ export function TargetGear({ current, target }: Props) {
     </article>;
   }
 
-  return <section className="target-gear" aria-label="Target equipment checklist">
+  return <section ref={root} className="target-gear" aria-label="Target equipment checklist">
     <header className="target-gear-heading">
       <h3>Equipment checklist</h3>
       <div className="target-gear-tools">

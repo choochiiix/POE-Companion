@@ -1,0 +1,10 @@
+.target-pairing { display: grid; gap: 12px; margin: 0 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.target-pairing > header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.target-pairing h3, .target-pairing h4, .target-pairing p { margin: 0; }
+.target-pairing > header p, .target-pairing-import > p { margin-top: 4px; color: var(--muted); font-size: .86rem; }
+.target-pairing-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.target-pairing-selects label { display: grid; gap: 5px; min-width: 0; font-weight: 600; }
+.target-pairing-selects small { color: var(--muted); font-weight: 400; }
+.target-pairing-import { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.target-pairing-import .poe2-foreign-transfer { margin: 0; }
+@media (max-width: 620px) { .target-pairing-selects { grid-template-columns: 1fr; } }

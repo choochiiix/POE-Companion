@@ -1,0 +1,5 @@
+.temporary-goal-highlight { border: 1px solid var(--divider); border-radius: var(--panel-radius); padding: 10px; margin-top: 12px; background: var(--raised); }
+.temporary-goal-highlight h4, .temporary-goal-highlight p { margin: 0 0 7px; }
+.temporary-goal-highlight p, .temporary-goal-highlight small { color: var(--text-muted); font-size: var(--text-xs); }
+.temporary-goal-highlight pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--divider); border-radius: 6px; padding: 8px; background: var(--bg); font-size: 11px; }
+.temporary-goal-highlight > small { display: block; margin-top: 6px; }

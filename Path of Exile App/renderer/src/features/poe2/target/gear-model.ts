@@ -1,8 +1,9 @@
-import { EQUIPMENT_SLOTS, getEquippedItem, itemStableId, normalizeItemInstance, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model.ts';
+import { EQUIPMENT_SLOTS, availableEquipmentSlots, getEquippedItem, itemStableId, normalizeItemInstance, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
 import { eligibleSlots, activeSet } from '../item-vault/loadouts.ts';
 import type { ItemData, VaultEntry } from '../item-vault/model.ts';
 import type { Build } from '../platform.ts';
+import { exactVaultItem } from '../decisions/exact.ts';
 import { modifierDiff } from '../gear-board/swap-model.ts';
 
 function ordered(value: unknown) {
@@ -30,6 +31,7 @@ export function relatedBase(first: Poe2ItemRecord, second: Poe2ItemRecord) {
 
 export type TargetGearRow = {
   key: string; slot: Poe2EquipmentSlot; label: string; set?: 1 | 2 | 3; lockedSet: boolean;
+  currentSlotActive: boolean; targetSlotActive: boolean;
   current: Poe2ItemRecord | null; target: Poe2ItemRecord | null; matched: boolean;
   exact: VaultEntry[]; related: VaultEntry[]; assigned?: VaultEntry;
   diff: ReturnType<typeof modifierDiff>;
@@ -37,27 +39,33 @@ export type TargetGearRow = {
 
 export function targetGearPlan(current: Build, target: Build, entries: VaultEntry[], data?: ItemData) {
   const targetSet = activeSet(target);
+  const currentSlots = new Set(availableEquipmentSlots(current));
+  const targetSlots = new Set(availableEquipmentSlots(target));
   const sets = [...weaponSetsFor(target)].sort((a, b) => (a === targetSet ? -1 : 0) - (b === targetSet ? -1 : 0) || a - b);
   const currentSets = weaponSetsFor(current);
   const available = data ? entries.map(entry => ({
-    entry, signature: gearEvidence(entry.snapshot.item),
-    slots: eligibleSlots(entry, data).map(slot => slot.key),
+    entry, signature: gearEvidence((data.sourceCatalog &&
+      exactVaultItem(entry.snapshot, data, data.sourceCatalog)) ?? entry.snapshot.item),
+    slots: eligibleSlots(entry, data, target).map(slot => slot.key),
   })) : [];
   const rows: TargetGearRow[] = [];
   function row(slot: typeof EQUIPMENT_SLOTS[number], set?: 1 | 2 | 3) {
     const lockedSet = set !== undefined && !currentSets.includes(set);
+    const currentSlotActive = currentSlots.has(slot.key);
+    const targetSlotActive = targetSlots.has(slot.key);
     const before = lockedSet ? null : getEquippedItem(current, slot.key, set ?? 1);
     const after = getEquippedItem(target, slot.key, set ?? 1);
     const signature = gearEvidence(after);
-    const matched = gearEvidence(before) === signature;
-    const eligible = after ? available.filter(candidate => candidate.slots.includes(slot.key)) : [];
+    const matched = currentSlotActive === targetSlotActive && gearEvidence(before) === signature;
+    const eligible = after && targetSlotActive ? available.filter(candidate => candidate.slots.includes(slot.key)) : [];
     const exact = eligible.filter(candidate => candidate.signature === signature).map(candidate => candidate.entry);
-    const related = after ? eligible.filter(candidate => candidate.signature !== signature &&
+    const related = after && targetSlotActive ? eligible.filter(candidate => candidate.signature !== signature &&
       relatedBase(after, candidate.entry.snapshot.item)).map(candidate => candidate.entry) : [];
     rows.push({ key: set ? set + ':' + slot.key : slot.key, slot: slot.key, label: slot.label, set, lockedSet,
-      current: before, target: after, matched, exact, related, diff: modifierDiff(before, after ?? {}) });
+      current: before, target: after, matched, exact, related, currentSlotActive, targetSlotActive, diff: modifierDiff(before, after ?? {}) });
   }
-  EQUIPMENT_SLOTS.filter(slot => !slot.weapon).forEach(slot => row(slot));
+  EQUIPMENT_SLOTS.filter(slot => !slot.weapon && (slot.key !== 'ring-three' || currentSlots.has(slot.key) || targetSlots.has(slot.key) ||
+    !!getEquippedItem(current, slot.key, 1) || !!getEquippedItem(target, slot.key, 1))).forEach(slot => row(slot));
   for (const set of sets) EQUIPMENT_SLOTS.filter(slot => slot.weapon).forEach(slot => row(slot, set));
 
   // A single saved planning copy cannot fulfil two target positions at once.
@@ -82,6 +90,7 @@ export function targetGearPlan(current: Build, target: Build, entries: VaultEntr
 
 export function targetGearStatus(row: TargetGearRow, vaultReady: boolean) {
   if (row.matched) return row.target ? 'Matching equipped profile' : 'Empty as planned';
+  if (row.slot === 'ring-three' && row.target && !row.targetSlotActive) return 'Inactive until Unfurled Finger is allocated';
   if (!row.target) return 'Target slot empty';
   if (!vaultReady) return 'Vault availability unverified';
   if (row.assigned) return 'Exact Vault copy available';

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -22,7 +22,7 @@ import './inventory.css';
 let sessionViews: InventoryViewsStore | undefined;
 let sessionFolders: VaultFolders | undefined;
 
-type Props = { onCreate:()=>void; onEdit:(entry:VaultEntry)=>void;
+type Props = { focusRequest?: { id: string }; onCreate:()=>void; onEdit:(entry:VaultEntry)=>void;
   renderPreview:(entry:VaultEntry)=>ReactNode; data:ItemData };
 
 function Metadata({entry,act}:{entry:VaultEntry;act:(result:Outcome)=>void}) {
@@ -41,12 +41,13 @@ function Metadata({entry,act}:{entry:VaultEntry;act:(result:Outcome)=>void}) {
   </div>;
 }
 
-export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
+export default function ItemVault({focusRequest,onCreate,onEdit,renderPreview,data}:Props) {
   const vault=useItemVault();
   const [query,search]=useState('');
   const [sort,order]=useState('recent');
   const [filters,filter]=useState<Record<string,string>>({});
   const [id,select]=useState('');
+  const [focusEntryId,focusEntry]=useState<string>();
   const [selection,selectMany]=useState<string[]>([]);
   const [compare,setCompare]=useState(false);
   const [request,setRequest]=useState<{token:number;entries:StagedPiece[]}>();
@@ -64,7 +65,7 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
   const [preview,review]=useState<{raw:string;entries:VaultEntry[];collisions:number}>();
   const duplicates=useMemo(()=>duplicateGroups(vault.entries),[vault.entries]);
   const matches=useMemo(()=>equippedMatches(lab.build,vault.entries),[lab.build,vault.entries]);
-  const slots=useMemo(()=>new Map(vault.entries.map(entry=>[entry.id,eligibleSlots(entry,data).map(slot=>slot.key)])),[vault.entries,data]);
+  const slots=useMemo(()=>new Map(vault.entries.map(entry=>[entry.id,eligibleSlots(entry,data,lab.build).map(slot=>slot.key)])),[vault.entries,data,lab.build]);
   const folder=folders.folders.find(row=>row.id===folderId);
   const relevant=folder?vault.entries.filter(entry=>folder.items.includes(entry.id)):vault.entries;
   const entries=filterInventory(relevant,filters,query,sort,duplicates,matches,slots);
@@ -72,9 +73,25 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
     .filter(key=>Boolean(filters[key])).length;
   const selected=selection.flatMap(id=>{const found=vault.entries.find(entry=>entry.id===id);return found?[found]:[]});
   const visibleSelected=selected.filter(entry=>entries.some(row=>row.id===entry.id)).length;
-  const stageable=(items:VaultEntry[])=>vault.status!=='conflict'&&items.some(entry=>eligibleSlots(entry,data).length>0);
+  const stageable=(items:VaultEntry[])=>vault.status!=='conflict'&&items.some(entry=>eligibleSlots(entry,data,lab.build).length>0);
   const tags=[...new Set(vault.entries.flatMap(entry=>entry.tags))].sort((a,b)=>a.localeCompare(b));
   const entry=entries.find(e=>e.id===id)??entries[0];
+  useEffect(()=>{
+    const requested=focusRequest?.id;
+    if(!requested)return;
+    focusEntry(requested); select(requested); search(''); filter({}); chooseFolder(''); selectView('');
+  },[focusRequest]);
+  useEffect(()=>{
+    if(!focusEntryId||!vault.entries.some(row=>row.id===focusEntryId))return;
+    const frame=requestAnimationFrame(()=>{
+      const button=document.querySelector<HTMLButtonElement>('[data-vault-entry-id="'+CSS.escape(focusEntryId)+'"]');
+      if (!button) return;
+      button.focus({preventScroll:true});
+      button.scrollIntoView({block:'center'});
+      focusEntry(undefined);
+    });
+    return()=>cancelAnimationFrame(frame);
+  },[focusEntryId,entries]);
   const base=data.catalog.bases.find(b=>b.id===entry?.snapshot.item.baseId);
   function act(result:Outcome) {report(result.ok?'Vault updated.':result.error);}
   function stage(items:VaultEntry[]) {
@@ -184,7 +201,7 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
         const item=e.snapshot.item;
         return <div className="vault-inventory-row" key={e.id} data-selected={selection.includes(e.id)}>
           <input type="checkbox" aria-label={'Select '+e.label} checked={selection.includes(e.id)} onChange={event=>selectMany(old=>event.target.checked?[...old,e.id]:old.filter(id=>id!==e.id))}/>
-        <Button variant="ghost" aria-pressed={entry===e} onClick={()=>select(e.id)}>
+        <Button variant="ghost" aria-pressed={entry===e} data-vault-entry-id={e.id} onClick={()=>select(e.id)}>
           <EquipmentSummary item={item} label={(e.favorite?'★ ':'')+e.label}>
             {!!matches.get(e.id)?.length&&<small className="vault-equipped-mark">Equipped evidence · {matches.get(e.id)!.join(" / ")}</small>}
             {item.itemLevel!=null&&<small>Item level {String(item.itemLevel)}</small>}

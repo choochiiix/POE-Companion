@@ -65,6 +65,7 @@ const validSlots = new Set([
   'amulet',
   'ring-one',
   'ring-two',
+  'ring-three',
   'main-hand',
   'off-hand',
 ]);

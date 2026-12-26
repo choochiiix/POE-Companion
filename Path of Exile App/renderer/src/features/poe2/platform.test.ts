@@ -109,6 +109,12 @@ test('equipment and weapon-set imports enforce known slot and item shapes', () =
   assert.throws(() => platform.validateBuild({ equipment: { helmet: { ...validItem, implicit: [{ id: 'x', text: 'x', stats: [{ id: 'damage', min: 'bad', max: null }] }] } } }), /finite number or null/);
 });
 
+test('native build export preserves third-ring equipment without requiring its passive to be active', () => {
+  const build = { className: 'Huntress', ascendancy: 'Ritualist', equipment: { 'ring-three': validItem },
+    tree: { allocatedNodeIds: [] } };
+  assert.deepEqual(platform.importBuild(platform.exportBuild(build)), build);
+});
+
 test('tree imports enforce node, weapon-set, budget and saved-state bounds', () => {
   const tree = {
     schemaVersion: 1,

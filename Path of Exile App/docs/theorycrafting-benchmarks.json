@@ -8,7 +8,7 @@
     "verification": 23,
     "rejections": 24,
     "trials": 21,
-    "citedEffects": 90
+    "citedEffects": 91
   },
   "interpretation": "Position is one-based in the actual bounded search. A reference to a rule establishes its source and scope. A condition, manual budget or isolated setup is never proof of combat uptime or numerical benefit.",
   "trialFixture": {
@@ -5619,6 +5619,11 @@
       "artifact": "tree/tree.json",
       "rawId": "33570",
       "selectable": true
+    },
+    "term:keyword:Shock": {
+      "name": "Shock",
+      "artifact": "theory/index.json",
+      "rawId": "keyword:Shock"
     }
   },
   "effects": {
@@ -5893,7 +5898,7 @@
           "state:electrocute"
         ]
       },
-      "summary": "Yoke of Suffering makes the enemy take increased damage for each different elemental ailment you have on it."
+      "summary": "Enemies take (15-20)% increased damage per distinct elemental ailment you inflict."
     },
     "support:Metadata/Items/Gem/SupportGemXophsPyre|Metadata/Items/Gem/SupportGemXophsPyre:SupportXophsPyrePlayer:SupportXophsPyrePlayer:static:0|contributes|can:ignite|hit:chaos": {
       "source": "support:Metadata/Items/Gem/SupportGemXophsPyre",
@@ -5992,7 +5997,7 @@
           "state:electrocute"
         ]
       },
-      "summary": "Stormbreaker increases your damage per elemental ailment type on the enemy."
+      "summary": "20% increased damage per distinct elemental ailment on the enemy."
     },
     "passive:12611|12611:0|rewards|payoff:player-ailments": {
       "source": "passive:12611",
@@ -6024,7 +6029,7 @@
           "state:electrocute"
         ]
       },
-      "summary": "Harness the Elements increases your damage per elemental ailment type on the enemy."
+      "summary": "20% increased damage per distinct elemental ailment on the enemy."
     },
     "unique:unique:253@variant-2|pob:Hand of Wisdom and Action:shared:2|adds|hit:lightning|attribute:intelligence|hit:attack": {
       "source": "unique:unique:253@variant-2",
@@ -6161,7 +6166,7 @@
           "state:electrocute"
         ]
       },
-      "summary": "Yoke of Suffering makes the enemy take increased damage for each different elemental ailment you have on it."
+      "summary": "Enemies take (5-10)% increased damage per distinct elemental ailment you inflict."
     },
     "base:Metadata/Items/Armours/BodyArmours/FourBodyStr1|Metadata/Items/Armours/BodyArmours/FourBodyStr1:armour|enables|equipment:body-armour:normal": {
       "source": "base:Metadata/Items/Armours/BodyArmours/FourBodyStr1",
@@ -7935,6 +7940,80 @@
         "loss:mana"
       ],
       "summary": "Regenerate Mana equal to 6% of maximum Life per second. Compare this recovery rate with what you lose."
+    },
+    "unique:unique:345@variant-2|pob:Voltaxic Rift:2:0|adds|hit:lightning|weapon:bow|native:shock": {
+      "source": "unique:unique:345@variant-2",
+      "clauseOwner": "term:keyword:Shock",
+      "clause": "keyword:Shock:definition",
+      "refs": [
+        "Shock",
+        "keyword:Shock",
+        "pob:Voltaxic Rift:2:0"
+      ],
+      "text": "Shock is an [Ailments|Ailment] that causes targets to take 20% increased damage, and lasts 4 seconds on players or 8 seconds on non-players by default.\r\n\r\n[Lightning] damage from [Hit|Hits] [Contributes] to chance to Shock enemies. The higher the [Lightning] damage dealt, the higher the chance. By default a [Hit] has 1% chance to Shock for every 4% of the target's [AilmentThreshold|Ailment Threshold] dealt.",
+      "statIds": [],
+      "effect": "contributes",
+      "output": "can:shock",
+      "scope": {
+        "actor": "player",
+        "target": "same enemy",
+        "owner": "player",
+        "event": "hit",
+        "window": "overlap",
+        "damage": "lightning",
+        "stage": "effective"
+      },
+      "mapping": "reviewed",
+      "needs": [
+        "hit:lightning"
+      ],
+      "summary": "Lightning hits naturally contribute to Shock chance."
+    }
+  },
+  "protectedInteractions": {
+    "id": "voltaxic-multi-ailment",
+    "title": "Voltaxic Rift · multiple ailment types",
+    "seed": [
+      "unique:unique:345@variant-2",
+      "unique:unique:254@unversioned",
+      "unique:unique:270@variant-2"
+    ],
+    "evidence": [
+      "unique:unique:345@variant-2|pob:Voltaxic Rift:2:0|adds|hit:lightning|weapon:bow|native:shock",
+      "unique:unique:254@unversioned|pob:Beyond Reach:shared:4|contributes|can:freeze|hit:chaos",
+      "unique:unique:254@unversioned|pob:Beyond Reach:shared:5|contributes|can:electrocute|hit:chaos",
+      "unique:unique:270@variant-2|pob:Yoke of Suffering:2:4|rewards|payoff:ailments"
+    ],
+    "alternatePath": {
+      "source": "support:Metadata/Items/Gem/SupportGemXophsPyre",
+      "evidence": "support:Metadata/Items/Gem/SupportGemXophsPyre|Metadata/Items/Gem/SupportGemXophsPyre:SupportXophsPyrePlayer:SupportXophsPyrePlayer:static:0|contributes|can:ignite|hit:chaos"
+    },
+    "states": {
+      "ruleStillPresent": "The exact source and rule remain in the build proof.",
+      "conditionUnconfirmed": "The rule is available, but application, threshold and target overlap are unknown.",
+      "sourceRemoved": "Removing Beyond Reach loses this route’s Freeze and Electrocute buildup sources.",
+      "conflict": "Elemental Focus prevents ailments and conflicts with the protected ailment route."
+    },
+    "isolatedTrial": {
+      "baseline": "Voltaxic Rift + Beyond Reach + Yoke of Suffering",
+      "remove": {
+        "source": "unique:unique:254@unversioned",
+        "loses": [
+          "can:freeze",
+          "can:electrocute"
+        ],
+        "conditional": [
+          "state:freeze",
+          "state:electrocute"
+        ]
+      },
+      "restore": "Replaying the original sources restores their rules; target conditions remain unconfirmed.",
+      "conflict": {
+        "source": "support:Metadata/Items/Gems/SupportGemElementalFocus",
+        "evidence": "Scenario A rejection: the legal support link prevents every elemental ailment."
+      },
+      "mutatesCharacter": false,
+      "claimsDps": false
     }
   }
 }

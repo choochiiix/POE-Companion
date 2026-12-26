@@ -1,5 +1,5 @@
 import type { Build } from '../platform.ts';
-import { EQUIPMENT_SLOTS, getEquippedItem, itemStableId } from '../character-model.ts';
+import { availableEquipmentSlots, getEquippedItem, itemStableId } from '../character-model.ts';
 import type { Poe2ReferenceData } from '../theory-data.ts';
 import { analyzeSupports } from '../theory-lab/support-analysis.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
@@ -276,8 +276,9 @@ export function questionContext(
     if (n !== undefined) values['attribute:' + key] = n;
   }
   if (ascendancy && ascendancy !== 'None') facts.push('ascendancy:' + weaponName(ascendancy));
+  const slots = availableEquipmentSlots(state.free ? {} : base);
   if (!state.free) {
-    for (const { key } of EQUIPMENT_SLOTS) {
+    for (const key of slots) {
       const item = getEquippedItem(base, key, set);
       if (!item) continue;
       const raw = itemStableId(item);
@@ -341,6 +342,7 @@ export function questionContext(
         index.byId.get(id)?.allowedSlots?.includes('jewel'),
       );
       for (const raw of tree.allocatedNodeIds ?? []) {
+        if (raw === '34785' && !slots.includes('ring-three')) continue;
         const sets = tree.nodeWeaponSets?.[raw];
         if (sets?.length && !sets.includes(set)) continue;
         const effect = tree.variantSelections?.[raw];
@@ -412,7 +414,7 @@ export function questionContext(
     forbid: (o.forbid ?? '').split(',').filter(Boolean),
     encounter: o.encounter === 'boss' ? 'boss' : 'clear',
     fixedSlots,
-    openSlots: EQUIPMENT_SLOTS.map((row) => row.key).filter((key) => !closed.has(key)),
+    openSlots: slots.filter((key) => !closed.has(key)),
     set,
     preferWeapon: o.preferWeapon === 'yes',
     maxPieces: integer(o.maxPieces, 7) ?? defaultPieces(state),

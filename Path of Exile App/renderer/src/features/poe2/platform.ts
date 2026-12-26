@@ -1,5 +1,6 @@
 import { weaponSetsFor } from './weaponSets.ts';
 import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
+import { poe2VersionManifest } from './patch-review/manifest.generated.ts';
 import type { Poe2TreeBuildState } from './tree-types.ts';
 import { useSyncExternalStore } from 'react';
 
@@ -11,8 +12,8 @@ export const poe2BuildStorageKey = 'poe-companion.poe2.build.v1';
 export const buildEnvelopeFormat = 'poe-companion-build';
 export const buildEnvelopeVersion = 1;
 export const buildSchemaVersion = 1;
-export const poe2SnapshotVersion = 'poe2-1.0.0-hotfix9';
-export const poe2Patch = '1.0.0 Hotfix 9';
+export const poe2SnapshotVersion: string = poe2VersionManifest.active.snapshotVersion;
+export const poe2Patch: string = poe2VersionManifest.active.patch;
 
 export function cacheIdentity(game: Game, version: string, resource: string): string {
   if (game !== 'poe2') throw new TypeError('Only PoE2 resources are supported.');
@@ -237,7 +238,7 @@ function assertEquipmentSlice(value: JsonValue | undefined, key: 'equipment' | '
   if (!isRecord(value)) throw new TypeError(`Build field “${key}” must be an object.`);
 
   if (key === 'equipment') {
-    const validSlots = new Set(['helmet', 'body-armour', 'gloves', 'boots', 'belt', 'amulet', 'ring-one', 'ring-two']);
+    const validSlots = new Set(['helmet', 'body-armour', 'gloves', 'boots', 'belt', 'amulet', 'ring-one', 'ring-two', 'ring-three']);
     for (const [slot, item] of Object.entries(value)) {
       if (!validSlots.has(slot)) throw new TypeError(`Build equipment has an unknown nonweapon slot “${slot}”.`);
       if (item !== null) assertPoe2Item(item, `Build field “equipment.${slot}”`);
@@ -398,6 +399,8 @@ function validateKnownFields(build: Build): void {
   if (build.calculation !== undefined) {
     assertOptionalRecord(build, 'calculation');
     const calculation = build.calculation as Record<string, unknown>;
+    if (calculation.studioFreshStart !== undefined && typeof calculation.studioFreshStart !== 'boolean')
+      throw new TypeError('Fresh start evidence must be a boolean.');
     if (calculation.resistancePenalty !== undefined &&
         (typeof calculation.resistancePenalty !== 'number' || !Number.isFinite(calculation.resistancePenalty) || calculation.resistancePenalty < -200 || calculation.resistancePenalty > 0)) {
       throw new TypeError('Build field “calculation.resistancePenalty” must be from -200 to 0.');
@@ -515,7 +518,7 @@ export function mergePoe2Build(previous: Build, changes: Build): Build {
   const className = String(next.className ?? 'Warrior');
   const ascendancy = String(next.ascendancy ?? '');
   if (tree?.schemaVersion === 1 && !changes.tree &&
-      (tree.className !== className || tree.ascendancy !== ascendancy)) {
+      (tree.className !== className || (tree.ascendancy === 'None' ? '' : tree.ascendancy) !== ascendancy)) {
     const { savedStates, schemaVersion, allocationMode, ...snapshot } = tree;
     const saved = { ...savedStates, [tree.className + '|' + tree.ascendancy]: snapshot };
     const restored = saved[className + '|' + ascendancy] ?? {
@@ -547,6 +550,16 @@ export function validateBuildEnvelope(
   if (typeof expectedSnapshotVersion !== 'string' || expectedSnapshotVersion.length < 1 || expectedSnapshotVersion.length > 100) {
     throw new TypeError('Expected snapshot version must contain between 1 and 100 characters.');
   }
+  const safe = inspectBuildEnvelope(raw);
+  if (safe.snapshotVersion !== expectedSnapshotVersion) {
+    throw new TypeError(`This PoE 2 build targets ${String(safe.snapshotVersion ?? 'an unknown snapshot')}; the active snapshot is ${expectedSnapshotVersion}.`);
+  }
+  if (safe.patch !== poe2Patch) throw new TypeError(`This PoE 2 build targets ${String(safe.patch ?? 'an unknown patch')}; the active patch is ${poe2Patch}.`);
+  return safe;
+}
+
+/** Read-only inspection still enforces the native envelope, size, shape and save validation. */
+export function inspectBuildEnvelope(raw: string | unknown): BuildEnvelope {
   let parsed: unknown = raw;
   if (typeof raw === 'string') {
     if (raw.length > maximumDocumentLength) throw new TypeError('Build file is larger than the 1 MiB limit.');
@@ -564,14 +577,10 @@ export function validateBuildEnvelope(
   if (safe.formatVersion !== buildEnvelopeVersion) throw new TypeError('Unsupported build envelope version.');
   if (safe.game !== 'poe2') throw new TypeError('Only PoE2 build files are supported.');
   if (safe.schemaVersion !== buildSchemaVersion) throw new TypeError('Unsupported build schema version.');
-  if (safe.snapshotVersion !== expectedSnapshotVersion) {
-    throw new TypeError(`This PoE 2 build targets ${String(safe.snapshotVersion ?? 'an unknown snapshot')}; the active snapshot is ${expectedSnapshotVersion}.`);
-  }
-  if (safe.snapshotVersion !== undefined && (typeof safe.snapshotVersion !== 'string' || safe.snapshotVersion.length > 100)) {
+  if (typeof safe.snapshotVersion !== 'string' || !safe.snapshotVersion.trim() || safe.snapshotVersion.length > 100) {
     throw new TypeError('Build file has an invalid snapshot version.');
   }
-  if (safe.patch !== poe2Patch) throw new TypeError(`This PoE 2 build targets ${String(safe.patch ?? 'an unknown patch')}; the active patch is ${poe2Patch}.`);
-  if (safe.patch !== undefined && (typeof safe.patch !== 'string' || safe.patch.length > 100)) {
+  if (typeof safe.patch !== 'string' || !safe.patch.trim() || safe.patch.length > 100) {
     throw new TypeError('Build file has an invalid patch label.');
   }
 

@@ -17,6 +17,7 @@ function formatUnits(units: bigint) {
   const fraction=String(units%10000n).padStart(4,'0').replace(/0+$/,'');
   return whole+(fraction?'.'+fraction:'');
 }
+export { parse as parseSaleDrafts };
 function parse(raw: string): SaleDraft[] {
   if (raw.length>200_000) throw Error('Sale draft archive exceeds the local size limit.');
   const value=JSON.parse(raw);

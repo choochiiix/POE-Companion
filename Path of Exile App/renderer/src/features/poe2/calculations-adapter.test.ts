@@ -64,6 +64,27 @@ test('PoE2 character resources use the pinned level gains and class attributes',
   assert.equal(result.resources.mana.value, 84);
 });
 
+test('third-ring stats and requirements depend on allocated Unfurled Finger and report inactive gear', () => {
+  const item = { itemId: 'ring-c', baseId: 'ring-base', itemClass: 'Ring', rarity: 'Rare',
+    allowedSlots: ['ring-one', 'ring-two'], requirements: { level: 1 }, implicit: [], explicit: [],
+    modifiers: [], tags: [], baseStats: {} };
+  const base = { className: 'Huntress', ascendancy: 'Ritualist', level: 50,
+    equipment: { 'ring-three': item }, tree: { allocatedNodeIds: [] } };
+  const inactive = adaptPoe2Build(base, { characters: { classes: [{ name: 'Huntress', ascendancies: [],
+    baseStats: { life: 16, mana: 30, strength: 7, dexterity: 15, intelligence: 7 } }] } });
+  assert.equal(inactive.sources.some(source => source.id === 'equipment:ring-three'), false);
+  assert.equal(inactive.equipment?.some(row => row.slot === 'ring-three'), false);
+  assert.ok(inactive.sources.some(source => source.id === 'calculation:adapter' &&
+    source.unsupported?.some(issue => issue.includes('Unfurled Finger (34785)'))));
+
+  const active = adaptPoe2Build({ ...base, tree: { allocatedNodeIds: ['34785'] } }, {
+    characters: { classes: [{ name: 'Huntress', ascendancies: [],
+      baseStats: { life: 16, mana: 30, strength: 7, dexterity: 15, intelligence: 7 } }] },
+  });
+  assert.equal(active.sources.some(source => source.id === 'equipment:ring-three'), true);
+  assert.ok(active.equipment?.some(row => row.slot === 'ring-three' && row.sourceId === 'equipment:ring-three'));
+});
+
 test('explicit resource totals override character progression estimates', () => {
   const input = adaptPoe2Build({
     className: 'Warrior', level: 10, baseStats: { life: 777, mana: 555 },

@@ -20,6 +20,7 @@ export const equipmentSlotLabels: Record<string, string> = {
   amulet: 'Amulet',
   'ring-one': 'Ring one',
   'ring-two': 'Ring two',
+  'ring-three': 'Ring three',
   'main-hand': 'Main hand',
   'off-hand': 'Off hand',
 };

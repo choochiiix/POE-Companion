@@ -8,6 +8,7 @@ const key = 'poe-companion.poe2.vault-folders.v1';
 type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
 const validId = (id: unknown): id is string => typeof id === 'string' && /^[\w.-]{1,100}$/.test(id);
 
+export { parse as parseFolders };
 function parse(raw: string): Folder[] {
   if (raw.length > 500_000) throw Error('Folder preferences exceed the size limit.');
   const value = JSON.parse(raw);

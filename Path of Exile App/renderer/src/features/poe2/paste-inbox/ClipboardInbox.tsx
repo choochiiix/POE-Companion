@@ -22,7 +22,7 @@ function slots(row: ReviewedEntry) {
   return EQUIPMENT_SLOTS.filter(slot => row.parsed?.slots.includes(slot.key)).map(slot => slot.label).join(' / ');
 }
 
-export function ClipboardInbox() {
+export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
   useItemDataDemand();
   const { data, catalog } = useItems();
   const vault = useItemVault();
@@ -188,7 +188,7 @@ export function ClipboardInbox() {
           <div><small>Pinned base</small><strong>{current.parsed.record.baseType??current.parsed.record.name}</strong><small>{slots(current)}</small></div>
         </div>
         <Button variant="outline" disabled={current.saved||!canSave} onClick={()=>save([current])}>{current.saved?'Saved to vault':'Save to vault'}</Button>
-        <LootComparison key={current.id+current.raw} row={current}/>
+        <LootComparison key={current.id+current.raw} row={current} onNavigate={onNavigate}/>
         </>:<p role="alert">{current.error}</p>}
         <section className="clipboard-line-review">
           <div className="clipboard-review-heading"><h4>Source line review</h4><Button size="sm" variant="outline" onClick={()=>void copyFeedback([current])}>Copy feedback</Button></div>

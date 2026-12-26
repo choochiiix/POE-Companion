@@ -34,6 +34,8 @@ import {
   traceEntities,
 } from './presentation';
 import { Proof } from './Proof';
+import { InteractionChecks } from './InteractionChecks';
+import type { Build } from '../platform';
 
 export function ResultList({
   index,
@@ -115,6 +117,8 @@ export function ResultList({
 }
 
 export function Result({
+  build,
+  buildId,
   index,
   data,
   c,
@@ -131,6 +135,8 @@ export function Result({
   onRestore,
   canCompare,
 }: {
+  build: Build;
+  buildId: string;
   index: Index;
   data: Poe2ReferenceData;
   c: Concept;
@@ -292,6 +298,16 @@ export function Result({
           )}
         </div>
       </div>
+      {['unique:345@variant-2', 'unique:254', 'unique:270@variant-2'].every((source) =>
+        c.pieces.some((piece) => piece.includes(source)),
+      ) && (
+        <InteractionChecks
+          build={build}
+          buildId={buildId}
+          manage
+          onOpenSource={actions.onOpen}
+        />
+      )}
       <div className="tc-examine">
         {requirementCount || hasExtras ? (
           <details>

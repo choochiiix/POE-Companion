@@ -54,6 +54,8 @@ try {
     assert.equal(await disclosure.evaluate(el => el.parentElement.open), true, 'Keyboard opens milestone disclosure');
     const items = page.locator('.progression-timeline > li');
     const stage = page.locator('.progression-stage');
+    // Native details.open changes before React mounts the lazy roadmap in onToggle.
+    await items.first().waitFor({ state: 'visible' });
     assert.equal(await items.count(), 7);
     assert.match(await items.nth(0).innerText(), /90\s+First\s+Captured level 100/);
     assert.match(await items.nth(1).innerText(), /15\s+Same\s+Captured level 100/);

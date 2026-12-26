@@ -1,0 +1,193 @@
+import type { Poe2CalculationData } from '../calculations-adapter.ts';
+import type { Phase33EvaluationContext } from '../support-combat-context.ts';
+import {
+  availableEquipmentSlots, equipmentPatch, getEquippedItem, isRecord,
+  type Poe2EquipmentSlot, type Poe2ItemRecord,
+} from '../character-model.ts';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation.ts';
+import { poe2Patch, poe2SnapshotVersion, validateBuild, validateEquipmentItem, type Build } from '../platform.ts';
+import { requirementChanges, resistanceChange } from '../target/swap-order-model.ts';
+import { weaponSetsFor } from '../weaponSets.ts';
+import { goalKeys, goalLabels, isResistance, validateGoals, type GoalKey, type Goals } from './goals.ts';
+
+export type Encounter = Phase33EvaluationContext & {
+  penalty: number; enemy: number; accuracy?: number; evasion?: number; distanceMeters?: number;
+};
+type Evaluation = ReturnType<typeof evaluateBuild>;
+type Status = 'met' | 'miss' | 'unknown';
+export type Check = {
+  key: GoalKey; status: Status; goal: number; value: number | null; before: number | null;
+  reason?: string; maximum?: number; uncapped?: number; minimumRoll?: number;
+};
+export type Decision = {
+  status: Status; reasons: string[]; checks: Check[]; build?: Build; slot: Poe2EquipmentSlot;
+  baselineLife?: number | null; removed?: string; damage?: { before: number; after: number }; damageReason?: string;
+};
+
+export function metricFor(key: GoalKey) {
+  if (isResistance(key)) return 'resistances.' + key;
+  if (key === 'spirit') return 'reservation.remaining';
+  if (key === 'life' || key === 'energyShield') return 'resources.' + key;
+  return 'attributes.' + key;
+}
+function amount(e: Evaluation, key: GoalKey) {
+  if (isResistance(key)) return e.result.resistances[key].effective;
+  if (key === 'spirit') return e.result.reservation.remaining.value;
+  if (key === 'life' || key === 'energyShield') return e.result.resources[key].value;
+  return e.result.attributes[key].value;
+}
+export function supportedSlots(build: Build, item: Poe2ItemRecord, data: Poe2CalculationData) {
+  const catalog = isRecord(data.items) ? data.items : {};
+  const base = Array.isArray(catalog.bases) && catalog.bases.find(row => row.id === item.baseId);
+  if (!base || base.itemClass !== item.itemClass || !Array.isArray(base.allowedSlots)) return [];
+  const unique = item.rarity === 'Unique' && Array.isArray(catalog.uniques) &&
+    catalog.uniques.find(row => row.id === item.itemId && row.baseId === item.baseId);
+  if (item.rarity === 'Unique' && !unique) return [];
+  return availableEquipmentSlots(build).filter(slot => {
+    const position = slot === 'ring-three' ? 'ring-two' : slot;
+    return base.allowedSlots.includes(position) && (!unique || unique.allowedSlots.includes(position)) &&
+      (!item.allowedSlots || item.allowedSlots.includes(position));
+  });
+}
+
+export function evaluateSetup(build: Build, data: Poe2CalculationData, encounter: Encounter) {
+  if ((data.snapshotId && data.snapshotId !== poe2SnapshotVersion) || (data.patch && data.patch !== poe2Patch))
+    throw Error('Reload the installed data snapshot before comparing.');
+  if (!Number.isFinite(encounter.penalty) || encounter.penalty < -200 || encounter.penalty > 0 ||
+      !Number.isFinite(encounter.enemy) || encounter.enemy < -100 || encounter.enemy > 100)
+    throw Error('Check the campaign penalty and enemy resistance in Build Doctor.');
+  return evaluateBuild(build, data, encounter.penalty, encounter.enemy, undefined, encounter);
+}
+
+function requirementEvidence(before: Evaluation, after: Evaluation, source: string) {
+  const changes = requirementChanges(before.result.requirements, after.result.requirements, new Set([source]));
+  const reasons: string[] = [];
+  let failed = false;
+  if (!after.result.requirements.some(row => row.sourceId === source))
+    reasons.push('The replacement has no verified requirements. Paste its full item text.');
+  for (const row of after.result.requirements) {
+    if (row.status === 'met') continue;
+    if (row.status === 'invalid' || row.status === 'unmet') failed = true;
+    const change = changes.find(c => c.sourceId === row.sourceId);
+    const deficits = Object.entries(row.deficits).map(([key, value]) => key + ' short by ' + value);
+    const details = [...deficits, ...row.reasons].join(' ') || 'Check the item or gem level and attribute requirements.';
+    reasons.push([change?.change === 'opened' && 'New blocker', row.sourceId, details].filter(Boolean).join(' · '));
+  }
+  if (after.legality.equipment !== 'verified') {
+    failed ||= after.legality.equipment === 'illegal';
+    reasons.push(failed ? 'The resulting equipment combination is illegal.' :
+      'Equipment is unverified. Check both hands, granted skills and the item requirements.');
+  }
+  if (after.legality.skill === 'illegal' || after.result.reservation.overReserved === true) {
+    failed = true;
+    reasons.push(after.legality.skill === 'illegal' ? 'The active skill is no longer legal.' : 'Spirit is over-reserved.');
+  }
+  return { reasons, failed };
+}
+
+/** Compare only explicit destinations. Keep the same encounter, campaign, level and active set. */
+/** A hand change must produce the same proposed equipment in the columns and detail pane. */
+export function replacementPatch(build: Build, slot: Poe2EquipmentSlot, set: 1 | 2 | 3, item: Poe2ItemRecord) {
+  const changes = equipmentPatch(build, slot, set, item);
+  const off = getEquippedItem(build, 'off-hand', set);
+  if (slot === 'main-hand' && off &&
+      ((/^(Two Hand |Bow$|Crossbow$|Staff$|Warstaff$|Quarterstaff$)/i.test(item.itemClass ?? '') &&
+        !(item.itemClass === 'Bow' && off.itemClass === 'Quiver')) ||
+        (off.itemClass === 'Quiver' && item.itemClass !== 'Bow'))) {
+    return { changes: equipmentPatch({ ...build, ...changes }, 'off-hand', set, null),
+      removed: String(off.name ?? off.itemClass ?? 'Off hand') };
+  }
+  return { changes };
+}
+
+export function compareItem(
+  build: Build, item: Poe2ItemRecord, slot: Poe2EquipmentSlot, data: Poe2CalculationData,
+  encounter: Encounter, goals: Goals, baseline?: Evaluation,
+): Decision {
+  try {
+    validateEquipmentItem(item);
+    validateGoals(goals);
+    const set = weaponSetsFor(build).find(id => id === (build.weaponSet ?? 1));
+    if (!set) throw Error('Select an available weapon set before comparing.');
+    if (!supportedSlots(build, item, data).includes(slot)) throw Error('This base or destination is unavailable.');
+    if (item.pending || item.forgemark || item.clipboardText ||
+        (Array.isArray(item.unresolvedLines) && item.unresolvedLines.length) ||
+        !isRecord(item.requirements) || ['level', 'strength', 'dexterity', 'intelligence'].some(key =>
+          !Number.isSafeInteger(item.requirements?.[key])))
+      throw Error('Paste full item text with its level, requirements and all rolls, or finish the item in the Rare Editor.');
+    const hand = slot === 'main-hand' || slot === 'off-hand';
+    const source = hand ? 'weapon-set-' + set + ':' + slot : 'equipment:' + slot;
+    const before = baseline ?? evaluateSetup(build, data, encounter);
+    const { changes, removed } = replacementPatch(build, slot, set, item);
+    const next = validateBuild({ ...build, ...changes });
+    if (hand) {
+      const other = slot === 'main-hand' ? 'off-hand' : 'main-hand';
+      const active = isRecord(build.weaponSets) && build.weaponSets[set];
+      if (isRecord(build.equipment) && build.equipment[other] && (!isRecord(active) || !(other in active)))
+        throw Error('Resolve legacy hand equipment in Character before comparing.');
+    }
+    const after = evaluateSetup(next, data, encounter);
+    const gate = comparisonGate(build, next, before, after);
+    const { reasons, failed } = requirementEvidence(before, after, source);
+    const unresolved = reasons.length > 0;
+    const checks: Check[] = [];
+    for (const key of goalKeys) {
+      const goal = goals[key];
+      if (goal === undefined) continue;
+      const metric = metricFor(key);
+      const a = evaluateBuildMetricEligibility(before, metric);
+      const b = evaluateBuildMetricEligibility(after, metric);
+      const current = a.status === 'eligible' ? amount(before, key) : null;
+      const value = gate.canCompareMetric(metric) ? amount(after, key) : null;
+      const check: Check = { key, goal, before: current, value,
+        status: value === null ? 'unknown' : value < goal ? 'miss' : 'met' };
+      if (value === null) {
+        check.reason = [...new Set([...a.reasons, ...b.reasons])].join(' ') ||
+          gate.reason || 'This mechanic has no verified comparison in the installed engine.';
+      } else if (isResistance(key)) {
+        const initial = before.result.resistances[key], result = after.result.resistances[key];
+        const evidence = resistanceChange(key, { ...initial, verified: true, reasons: [] },
+          { ...result, verified: true, reasons: [] }, true);
+        check.maximum = evidence.after.maximum;
+        check.uncapped = evidence.after.uncapped;
+        if (goal > result.maximum) check.reason = 'Goal exceeds the maximum of ' + result.maximum + '%.';
+        else {
+          // Search hint only. Use the live uncapped total and exact incoming contribution.
+          const supplied = result.contributions.filter(c => c.sourceId === source &&
+            c.stat === key + 'Resistance' && c.kind === 'BASE').reduce((sum, c) => sum + c.value, 0);
+          check.minimumRoll = Math.max(0, Math.ceil(goal - result.uncapped + supplied));
+        }
+      }
+      if (check.status === 'miss') reasons.push(goalLabels[key] + ' short by ' + Math.ceil(goal - value!) +
+        (isResistance(key) ? ' points.' : '.'));
+      if (check.reason) reasons.push(goalLabels[key] + ' · ' + check.reason);
+      checks.push(check);
+    }
+    if (!checks.length) reasons.push('Pin at least one goal.');
+    const status = failed || checks.some(row => row.status === 'miss') ? 'miss' :
+      unresolved || !checks.length || checks.some(row => row.status === 'unknown') ? 'unknown' : 'met';
+    const left = before.result.offence?.dps, right = after.result.offence?.dps;
+    const damage = gate.canCompareOffence && left != null && right != null ? { before: left, after: right } : undefined;
+    const baselineLife = evaluateBuildMetricEligibility(before, 'resources.life').status === 'eligible'
+      ? before.result.resources.life.value : null;
+    return { slot, status, checks, reasons, build: next, removed, damage, baselineLife,
+      damageReason: damage ? undefined : gate.offenceReason ?? gate.reason ?? 'No eligible hit DPS comparison.' };
+  } catch (error) {
+    return { slot, status: 'unknown', checks: [], reasons: [error instanceof Error ? error.message : String(error)] };
+  }
+}
+
+export function compareAll(build: Build, item: Poe2ItemRecord, data: Poe2CalculationData, encounter: Encounter, goals: Goals) {
+  const slots = supportedSlots(build, item, data);
+  let before: Evaluation;
+  try { before = evaluateSetup(build, data, encounter); }
+  catch (error) {
+    return slots.map((slot): Decision => ({ slot, status: 'unknown', checks: [], reasons: [String(error)] }));
+  }
+  return slots.map(slot => compareItem(build, item, slot, data, encounter, goals, before));
+}
+
+export function requiredRolls(decision: Decision): Goals {
+  return Object.fromEntries(decision.checks.flatMap(c =>
+    c.minimumRoll && c.minimumRoll > 0 ? [[c.key, c.minimumRoll]] : []));
+}

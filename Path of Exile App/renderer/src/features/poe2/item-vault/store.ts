@@ -96,6 +96,7 @@ function ordered(value: unknown) {
     ? Object.fromEntries(Object.keys(v).sort().map(key => [key,v[key]])) : v);
 }
 
+export { parse as parseVaultArchive };
 function parse(raw: string, data: ItemData) {
   if (raw.length > maxArchiveBytes || new TextEncoder().encode(raw).length > maxArchiveBytes) throw Error('Vault exceeds 2 MiB.');
   const e = JSON.parse(raw);

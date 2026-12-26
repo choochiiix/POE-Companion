@@ -14,3 +14,7 @@
   font-size: 11px;
 }
 .guide-export-error { color: var(--danger); }
+.guide-share-export { display: grid; gap: 8px; min-width: 0; }
+.guide-share-export > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.guide-share-export p { margin: 0; max-width: 42rem; color: var(--muted); font-size: .82rem; }
+.guide-share-export pre { max-height: 20rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }

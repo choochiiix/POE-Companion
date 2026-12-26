@@ -21,3 +21,11 @@
 .swap-order-resist strong{text-transform:capitalize}
 .swap-order textarea{width:100%;min-height:180px}
 @media(max-width:960px){.swap-order-grid{grid-template-columns:1fr}}
+.swap-order-warning { padding: 9px 11px; border: 1px solid var(--danger); border-radius: 8px; color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, var(--panel)); }
+.swap-order-dependencies{margin-top:1rem;padding:.85rem;border:1px solid var(--border);border-radius:.75rem;background:var(--card)}
+.swap-order-dependencies>p{color:var(--muted-foreground);font-size:.86rem}
+.swap-order-dependencies article{display:grid;grid-template-columns:minmax(10rem,1fr) auto;gap:.25rem .75rem;padding:.65rem 0;border-top:1px solid var(--border)}
+.swap-order-dependencies article small{grid-column:1/-1;color:var(--muted-foreground)}
+.swap-order-dependencies article[data-state="ready"]>span{color:var(--chart-2)}
+.swap-order-dependencies article[data-state="needs-prerequisite"]>span{color:var(--destructive)}
+.swap-order-dependencies article[data-state="check-in-game"]>span{color:var(--chart-4)}

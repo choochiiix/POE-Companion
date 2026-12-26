@@ -40,6 +40,7 @@ try {
     return globalThis.activateOverlay();
   });
   const overlay = await opened;
+  await overlay.getByRole('button', { name: 'Check live offers', exact: true }).click();
   const offer = overlay.locator('.live-trade-offers article').first();
   await offer.waitFor({ timeout: 35000 });
   assert.match(await offer.textContent(), /maximum Life/);
@@ -57,7 +58,7 @@ try {
   await disable.click();
   await main.getByRole('button', { name: 'Enable overlay', exact: true }).waitFor();
   assert.equal(await app.evaluate(() => globalThis.activeShortcut), undefined);
-  console.log('PASS Electron automatic live offers, stale capture, shortcut rebind and cleanup');
+  console.log('PASS Electron explicit live offers, stale capture, shortcut rebind and cleanup');
 } finally {
   await app.close();
 }

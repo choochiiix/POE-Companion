@@ -74,7 +74,7 @@ export function ItemWorkspace({ children, enabled = true }: { children: ReactNod
   const [catalogBundle, setCatalogBundle] = useState<{ catalog: ItemCatalogData; parsed: ReturnType<typeof parseCatalog> }>();
   const [augments, setAugments] = useState<ItemData['augments']>();
   const data = useMemo<ItemData | undefined>(() => catalogBundle && augments
-    ? { catalog: catalogBundle.parsed, uniques: catalogBundle.catalog.uniques, augments } : undefined, [catalogBundle, augments]);
+    ? { catalog: catalogBundle.parsed, sourceCatalog: catalogBundle.catalog, uniques: catalogBundle.catalog.uniques, augments } : undefined, [catalogBundle, augments]);
   const [catalogError, failCatalog] = useState('');
   const [augmentError, failAugments] = useState('');
   const [attempt, retry] = useState(0);

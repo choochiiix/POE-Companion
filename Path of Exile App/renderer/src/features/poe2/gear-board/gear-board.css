@@ -58,6 +58,7 @@
     'body-armour portrait gloves'
     'main-hand portrait off-hand'
     'ring-one portrait ring-two'
+    'ring-three portrait .'
     'boots portrait belt';
   gap: 7px 14px;
   align-items: stretch;
@@ -300,6 +301,7 @@
       'body-armour gloves'
       'main-hand off-hand'
       'ring-one ring-two'
+      'ring-three ring-three'
       'boots belt';
     gap: 7px;
   }
@@ -538,6 +540,7 @@
       'body-armour gloves'
       'main-hand off-hand'
       'ring-one ring-two'
+      'ring-three ring-three'
       'boots belt';
     gap: 7px;
   }
