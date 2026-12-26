@@ -20,3 +20,13 @@
 .spring-dropdown-option[aria-selected=true] { color: var(--accent); }
 .spring-dropdown-highlight { position: absolute; left: 0; right: 0; background: var(--selected); border-radius: var(--control-radius); pointer-events: none; }
 @media(forced-colors:active) { .spring-dropdown-option[aria-selected=true] { outline: 1px solid Highlight; } .spring-dropdown-highlight { border: 1px solid Highlight; } }
+.spring-dropdown-menu > input {
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+}
+.spring-dropdown-menu > input:focus { border-color: var(--accent); outline-offset: -2px; }
+.spring-dropdown-empty { padding: 12px 8px; text-align: center; color: var(--text-muted); font-size: var(--text-xs); }
+.spring-dropdown select[aria-expanded=true] { border-color: var(--accent); }
+.spring-dropdown select[aria-expanded=true] ~ .spring-dropdown-chevron { color: var(--accent); }
