@@ -224,7 +224,7 @@ export function SessionBoard() {
         <div className="session-task-list">
           {visible.map(task => {
             const index = desk.tasks.indexOf(task);
-            return <article className="session-task" key={task.id} data-done={task.done}>
+            return <article className="session-task" key={task.id} data-done={task.done} data-next={task.id === nextTask?.id}>
               <input type="checkbox" checked={task.done} aria-label={'Complete ' + task.title} onChange={event => updateTask(task.id, { done: event.target.checked })}/>
               <div className="session-task-copy">
                 {editing === task.id ? <div className="session-task-edit">
@@ -243,7 +243,10 @@ export function SessionBoard() {
               </div>
             </article>;
           })}
-          {!visible.length && <div className="session-empty"><ListChecks size={30} aria-hidden /><h4>{desk.tasks.length ? 'No tasks in this view' : 'Your session is open'}</h4><p>{desk.tasks.length ? 'Change the completion filter to view other tasks.' : 'Capture a task above or select a suggestion from the active plan.'}</p></div>}
+          {!visible.length && <div className="session-empty"><ListChecks size={30} aria-hidden /><h4>{desk.tasks.length ? 'No tasks in this view' : 'Your session is open'}</h4><p>{desk.tasks.length ? 'Change the completion filter to view other tasks.' : 'Capture a task above or select a suggestion from the active plan.'}</p>
+            {!desk.tasks.length ? <Button type="button" size="sm" variant="outline" onClick={() => capture.current?.focus()}><Plus size={14} aria-hidden="true"/> Capture first task</Button>
+              : <Button type="button" size="sm" variant="ghost" onClick={() => setScope('all')}>Show all tasks</Button>}
+          </div>}
         </div>
       </section>
 

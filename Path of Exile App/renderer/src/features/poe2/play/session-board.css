@@ -33,6 +33,7 @@
 .session-task-controls .react-spring-select { min-width: 110px; }
 .session-task-list { display: grid; gap: 5px; max-height: min(61vh, 600px); overflow: auto; padding: 1px; overscroll-behavior: contain; }
 .session-task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; border: 1px solid var(--line); border-radius: var(--control-radius); padding: 8px; background: var(--raised, var(--surface)); overflow-wrap: anywhere; }
+.session-task[data-next='true'] { border-inline-start: 3px solid var(--accent); padding-inline-start: 6px; background: var(--selected, var(--selection-bg)); }
 .session-task input[type='checkbox'], .session-suggestion input { accent-color: var(--accent); margin-top: 3px; }
 .session-task-copy { display: grid; gap: 4px; min-width: 0; }
 .session-task-copy > strong { color: var(--text); font-size: 13px; line-height: 1.3; }
@@ -62,6 +63,7 @@
 .session-empty svg { color: var(--accent); }
 .session-empty h4 { margin: 0; color: var(--text); font-size: 14px; }
 .session-empty p { margin: 0; max-width: 34ch; color: var(--text-muted); line-height: 1.45; font-size: 12px; }
+.session-empty button { margin-top: 2px; gap: 5px; }
 @container session-board (max-width: 760px) {
   .session-board-grid { grid-template-columns: minmax(0, 1fr); }
   .session-board-progress { grid-template-columns: auto minmax(80px, 1fr); gap: 9px; }

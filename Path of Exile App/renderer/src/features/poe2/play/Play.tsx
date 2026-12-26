@@ -36,16 +36,22 @@ function MiniClock({ show }: { show: () => void }) {
     const timer = window.setInterval(() => tick(t => t + 1), 500);
     return () => window.clearInterval(timer);
   }, [run.status]);
-  if (run.status !== 'running' && run.status !== 'paused') return null;
-  return <div className="play-mini-clock">
-    <button onClick={show}><Clock3 size={15}/><strong>{formatClock(clockElapsed(run),false)}</strong>
-      {run.status === 'paused' && <small>Paused</small>} {run.labels[run.splits.length]}</button>
+  const active = run.status === 'running' || run.status === 'paused';
+  return <aside className="play-mini-clock" data-state={run.status} aria-label="Run status">
+    <button className="play-mini-clock-summary" type="button" onClick={show}>
+      <Clock3 size={15} aria-hidden="true"/>
+      <span className="play-mini-clock-copy"><small>Run clock</small><strong>{active
+        ? formatClock(clockElapsed(run),false)
+        : 'No active run'}</strong></span>
+      {active && <small className="play-mini-clock-stage">{run.status === 'paused' ? 'Paused · ' : 'Running · '}{run.labels[run.splits.length]}</small>}
+      {!active && <small className="play-mini-clock-start">Open the timer when your run begins</small>}
+    </button>
     {run.status === 'running' && <Button variant="outline" size="sm" onClick={() => {
       try { updateClock((value,time,now) => splitClock(value,time,now)); setIssue(''); }
       catch (error) { setIssue(String(error)); }
     }}><Milestone size={14}/> {run.splits.length + 1 === run.labels.length ? 'Finish run' : 'Split'}</Button>}
-    {(issue || warning) && <small role="status">{issue || warning}</small>}
-  </div>;
+    {(issue || warning) && <small className="play-mini-clock-notice" role="status">{issue || warning}</small>}
+  </aside>;
 }
 
 function Pane({ id, visible, pinned }: { id: Desk; visible: boolean; pinned: boolean }) {
@@ -74,7 +80,7 @@ export default function Play({active}: Props) {
     <header>
       <h1><Swords size={23}/>Play Mode</h1>
       {active && current !== 'play' && side !== 'play' && <MiniClock show={() => open('play')}/>}
-      <span>Shift-click a tool to pin it alongside</span>
+      <span className="play-desk-hint"><kbd>Shift</kbd> + select a desk to pin it alongside</span>
     </header>
     <nav aria-label="Session tools">{desks.map(([id, title, Icon]) => <div key={id} data-on={current === id} data-side={side === id}>
       <button aria-pressed={current === id} onClick={e => {
