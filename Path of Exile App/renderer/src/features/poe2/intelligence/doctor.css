@@ -32,3 +32,18 @@
 .doctor-resistances [data-element=lightning] h4 { color: var(--lightning); }
 .doctor-resistances [data-element=chaos] h4 { color: var(--chaos); }
 .doctor-resistances summary, .doctor-issues > summary { color: var(--warning); }
+.upgrade-limits { display: flex; gap: 6px; flex-wrap: wrap; }
+.upgrade-limits span {
+  padding: 3px 6px;
+  border-radius: var(--control-radius);
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 600;
+}
+.doctor-upgrades, .upgrade-result { font-size: var(--text-xs); color: var(--text-secondary); }
+.upgrade-result { border-top: 1px solid var(--divider); }
+.upgrade-result > summary { padding-block: 8px; }
+.upgrade-result > summary strong { color: var(--text); }
+.upgrade-result > summary > span { display: inline-block; margin-left: 10px; }
+.upgrade-result > summary:hover strong { color: var(--accent); }
+.upgrade-blocked { color: var(--warning); }
