@@ -350,3 +350,26 @@
 @container workspace (max-width: 900px) {
   .calculation-tools { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
+
+.poe2-calculations-header { flex-wrap: wrap; gap: 5px; }
+.poe2-calculations-header .poe2-calc-status { border-color: var(--line); flex-wrap: wrap; }
+.calculation-requirements { margin-top: 14px; font-size: var(--text-xs); color: var(--text-secondary); }
+.calculation-requirements h3 { color: var(--text); }
+.requirement-issue { display: grid; gap: 3px; padding: 8px 0; border-top: 1px solid var(--divider); }
+.requirement-issue > strong { color: var(--warning); }
+.requirement-issue > span:first-of-type { color: var(--text-muted); }
+.requirement-issue > p { margin: 0; }
+.diagnostic-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+  color: var(--warning);
+  font-size: var(--text-xs);
+}
+.diagnostic-filter .ui-input { flex: 1 1 160px; font-size: var(--text-xs); }
+.calculation-diagnostics .poe2-calc-diagnostics { padding: 0; font-size: var(--text-xs); }
+.poe2-calc-diagnostics > li { padding: 8px; background: var(--bg); border-radius: var(--control-radius); }
+.poe2-calc-diagnostics > li > ul { padding-left: 16px; list-style: disc; }
+.poe2-calc-diagnostics > li > ul > li { margin-top: 4px; }

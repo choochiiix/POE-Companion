@@ -16,6 +16,7 @@ import type { Poe2Breakdown, Poe2DamageType, Poe2Pool } from '../../../../calcul
 import './calculations.css';
 import { Combat } from './Combat';
 import { EncounterLab } from './encounter-lab/EncounterLab';
+import { humanize } from './encounter-lab/breakdown-model';
 import { SourceBreakdown } from './encounter-lab/SourceBreakdown';
 import { EffectWindow } from './EffectWindow';
 import { TargetCullingContext } from './TargetCullingContext';
@@ -58,6 +59,57 @@ async function loadFirst<T>(paths: readonly string[]): Promise<{ value?: T; erro
 }
 
 type Evaluation = ReturnType<typeof evaluateBuild>;
+
+function Diagnostics({ rows }: { rows: Evaluation['result']['diagnostics'] }) {
+  const [query, setQuery] = useState('');
+  const filterable = rows.length > 5;
+  const term = filterable ? query.trim().toLowerCase() : '';
+  const groups = new Map<string, string[]>();
+  let count = 0;
+  for (const { sourceId, effect } of rows) {
+    if (term && !(sourceId + ' ' + effect).toLowerCase().includes(term)) continue;
+    const effects = groups.get(sourceId) ?? [];
+    effects.push(effect);
+    groups.set(sourceId, effects);
+    count++;
+  }
+  return <>
+    <div className="diagnostic-filter">
+      <strong role="status">{term ? count + ' of ' : ''}{rows.length} unresolved {rows.length === 1 ? 'effect' : 'effects'}</strong>
+      {filterable && <Input type="search" value={query} aria-label="Filter unresolved effects"
+        onChange={event => setQuery(event.target.value)} placeholder="Filter by source or effect" />}
+    </div>
+    {count === 0 && <Button size="sm" variant="outline" onClick={() => setQuery('')}>Clear filter</Button>}
+    <ul className="poe2-calc-diagnostics">
+      {[...groups].map(([source, effects]) => <li key={source}>
+        <strong>{source}</strong>
+        <ul>{effects.map((effect, index) => <li key={index}>{effect}</li>)}</ul>
+      </li>)}
+    </ul>
+  </>;
+}
+
+function Requirements({ rows }: { rows: Evaluation['result']['requirements'] }) {
+  const met = rows.filter(row => row.status === 'met');
+  const pending = rows.filter(row => row.status !== 'met');
+  return <section className="calculation-requirements">
+    <h3>Equipment and gem requirements</h3>
+    {!rows.length && <p>No gear or gem requirements.</p>}
+    {pending.map(row => <div className="requirement-issue" key={row.sourceId}>
+      <strong>{humanize(row.slot)} · {row.status}</strong>
+      <span>{row.itemId ?? row.sourceId}</span>
+      {Object.entries(row.deficits).map(([key, value]) =>
+        <span key={key}>{humanize(key)} short by {format(value)}</span>)}
+      {row.reasons.map((reason, index) => <p key={index}>{reason}</p>)}
+    </div>)}
+    {met.length > 0 && <details className="poe2-calc-breakdown">
+      <summary>{met.length} of {rows.length} requirements met</summary>
+      {met.map(row => <p key={row.sourceId}>
+        {humanize(row.slot)} · {row.itemId ?? row.sourceId} {row.reasons.join(' ')}
+      </p>)}
+    </details>}
+  </section>;
+}
 
 function MetricDetails({ evaluation, id, label, reason, breakdown }: {
   evaluation?: Evaluation;
@@ -208,9 +260,15 @@ export default function Calculations({ build, active }: Props) {
   return <div className="poe2-calculations" aria-label="PoE 2 build calculations">
     <header className="poe2-calculations-header">
       <h2>Calculations</h2>
-      <span className={`poe2-calc-status ${isPartial ? 'is-partial' : 'is-subset'}`}>
-        {isPartial ? 'Partial results' : 'Supported subset'}
-      </span>
+      <Button size="sm" variant="ghost" onClick={event => {
+        const target = event.currentTarget.closest('.poe2-calculations')?.querySelector<HTMLElement>('.calculation-diagnostics');
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'center' });
+      }} aria-label="Review diagnostics and assumptions" className={`poe2-calc-status ${isPartial ? 'is-partial' : 'is-subset'}`}>
+        {failed ? 'Unavailable' : loading ? 'Loading…' : isPartial ? 'Partial results' : 'Supported subset'}
+        {diagnostics.length > 0 && <span>· {diagnostics.length} unresolved</span>}
+        <ArrowRight size={14}/>
+      </Button>
     </header>
 
     <div className="calculation-tools">
@@ -307,12 +365,7 @@ export default function Calculations({ build, active }: Props) {
           {metricNote(evaluated, 'reservation.remaining') && <small>{metricNote(evaluated, 'reservation.remaining')}</small>}
           {calculation?.reservation.used.reason && <small>{calculation.reservation.used.reason}</small>}
           {calculation?.reservation.groups.map(group => <p key={group.sourceId}>{group.name ?? group.skillId} · level {group.level} · {format(group.cost)} Spirit{group.reason ? ` · ${group.reason}` : ''}</p>)}
-          <h3>Equipment and gem requirements</h3>
-          {calculation?.requirements.length ? calculation.requirements.map(row => <p key={row.sourceId}>
-            {row.itemId ?? row.sourceId} · {row.slot} · {row.status}
-            {Object.keys(row.deficits).length ? ` · deficits ${Object.entries(row.deficits).map(([key, value]) => `${key} ${format(value)}`).join(', ')}` : ''}
-            {row.reasons.length ? ` · ${row.reasons.join(' ')}` : ''}
-          </p>) : <p>No gear or gem requirements.</p>}
+          {calculation && <Requirements rows={calculation.requirements} />}
         </div>
       </Panel>
 
@@ -390,15 +443,19 @@ export default function Calculations({ build, active }: Props) {
           {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}</dl>}
       </Panel>
 
-      <Panel title="Diagnostics and assumptions">
+      <Panel title="Diagnostics and assumptions" className="calculation-diagnostics" tabIndex={-1}>
         <p className="poe2-calc-assumption" role="status">
           Companion independent TypeScript engine · {provider ? provider.id + ' v' + provider.version : 'calculation unavailable'} · {data?.patch}
         </p>
         {loading && <p role="status">Loading pinned local PoE 2 calculation data…</p>}
         {sourceIssues.length > 0 && <div className="poe2-calc-source-issues" role="status"><strong>Some local sources could not be loaded.</strong><ul>{sourceIssues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
         {failed && <p className="poe2-calc-error" role="alert">Calculation unavailable: {evaluation.error}</p>}
-        {diagnostics.length > 0 ? <ul className="poe2-calc-diagnostics">{diagnostics.map(({ sourceId, effect }, index) => <li key={`${sourceId}:${index}`}><strong>{sourceId}</strong> · {effect}</li>)}</ul> : !loading && <p>No unresolved source effects were reported for the current inputs.</p>}
-        {calculation?.assumptions.map(assumption => <p className="poe2-calc-assumption" key={assumption}>{assumption}</p>)}
+        {diagnostics.length > 0 ? <Diagnostics rows={diagnostics} />
+          : calculation && !loading && <p>No unresolved effects reported for these inputs.</p>}
+        {!!calculation?.assumptions.length && <details className="poe2-calc-breakdown">
+          <summary>Assumptions · {calculation.assumptions.length}</summary>
+          {calculation.assumptions.map(assumption => <p className="poe2-calc-assumption" key={assumption}>{assumption}</p>)}
+        </details>}
       </Panel>
     </div>
   </div>;
