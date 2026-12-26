@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Plus } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -15,11 +15,14 @@ type Props = {
   group?: Record<string, unknown>;
   set: number;
   full: boolean;
+  searchForId?: string;
+  onSearchIntentHandled?: () => void;
   onChange: (links: Links) => void;
 };
 
-export function SupportSockets({ skill, gems, options, group, set, full, onChange }: Props) {
+export function SupportSockets({ skill, gems, options, group, set, full, searchForId, onSearchIntentHandled, onChange }: Props) {
   const search = useRef<HTMLInputElement>(null);
+  const searchIntent = useRef('');
   const [query, setQuery] = useState('');
   const [target, setTarget] = useState<number>();
   const [limit, setLimit] = useState(40);
@@ -35,6 +38,19 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
       [gem.name, gem.description, ...gem.tagLabels, ...effects].join(' ').toLowerCase().includes(term));
   const blocked = !skill.selectable || (!group && full);
 
+  useEffect(() => {
+    if (!searchForId) return;
+    const suggested = options.find(row => row.gem.id === searchForId)?.gem;
+    if (suggested && !blocked) {
+      searchIntent.current = suggested.name;
+      setTarget(undefined);
+      setQuery(suggested.name);
+      setLimit(40);
+      requestAnimationFrame(() => search.current?.focus());
+    }
+    onSearchIntentHandled?.();
+  }, [searchForId]);
+
   function link(id: string) {
     if (blocked || index < 0 || (id && !matches.some(row => row.gem.id === id))) return;
     const next = slots.slice();
@@ -48,12 +64,13 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
       else if (metadata?.[support]) supportMetadata[support] = metadata[support];
     }
     onChange({ supports, supportMetadata });
+    searchIntent.current = '';
     setQuery('');
     setTarget(undefined);
     setLimit(40);
   }
 
-  return <section className="socket-panel" aria-label="Support sockets">
+  return <section className="socket-panel" aria-label={`${skill.name} support sockets`}>
     <header className="skill-panel-heading">
       <h2>Support sockets</h2><span>{slots.filter(Boolean).length} / 5</span>
     </header>
@@ -61,11 +78,11 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
       {slots.map((id, i) => {
         const gem = gems.find(row => row.id === id);
         const name = gem?.name ?? 'Empty';
-        return <button type="button" key={i} aria-pressed={i === index}
+        return <button type="button" key={i} disabled={blocked} aria-pressed={i === index}
           aria-label={`Socket ${i + 1} · ${name}`} title={name}
           data-filled={!!gem} onClick={() => {
             setTarget(i);
-            setQuery('');
+            setQuery(searchIntent.current);
             setLimit(40);
             requestAnimationFrame(() => search.current?.focus());
           }}>
@@ -76,18 +93,18 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
     </div>
     <div className="socket-tools">
       {current ? <div className="socket-current">
-        <strong>Replace {current.name}</strong>
-        <Button variant="outline" onClick={() => link('')}>Remove</Button>
-      </div> : index < 0 ? <p>All five sockets are filled. Select a gem to replace or remove it.</p>
+        <strong>Replace {current.name} · socket {index + 1}</strong>
+        <Button variant="outline" disabled={blocked} onClick={() => link('')}>Remove</Button>
+      </div> : index < 0 ? <p>All five sockets are filled. Select one to replace a support.</p>
         : <strong>Socket {index + 1} · {skill.name}</strong>}
-      {ids.length > 5 && <p>{ids.length - 5} additional imported links retained in support settings.</p>}
+      {ids.length > 5 && <p>{ids.length - 5} imported links exceed the five-socket rack and stay in support settings.</p>}
       {blocked ? <p>{full ? 'Skill group limit reached.' : skill.selectabilityReason}</p>
-        : !group ? <p>Choosing a support adds {skill.name} to weapon set {set}.</p>
-        : group.selected !== true && <p>Changing a socket selects {String(group.name)} in set {set}.</p>}
+        : !group ? <p>Adding a support creates a {skill.name} group in Set {set}.</p>
+        : group.selected !== true && <p>Adding a support selects {String(group.name ?? skill.name)} in Set {set}.</p>}
       {index >= 0 && !blocked && <>
         <Input ref={search} type="search" aria-label="Search compatible supports"
-          placeholder="Search by support, tag or effect" value={query}
-          onChange={event => { setQuery(event.target.value); setLimit(40); }}/>
+          placeholder="Search support, tag or effect" value={query}
+          onChange={event => { searchIntent.current = ''; setQuery(event.target.value); setLimit(40); }}/>
         <span role="status">{matches.length} compatible {matches.length === 1 ? 'support' : 'supports'}</span>
       </>}
     </div>
@@ -96,13 +113,13 @@ export function SupportSockets({ skill, gems, options, group, set, full, onChang
         <Fragment key={gem.id}>
           {matches[row - 1]?.assessment.state !== assessment.state &&
             <h3>{assessment.state === 'recommended' ? 'Recommended' : 'Other compatible supports'}</h3>}
-          <button type="button" aria-label={`Socket ${gem.name}`} onClick={() => link(gem.id)}>
+          <button type="button" aria-label={`Add ${gem.name} to socket ${index + 1}`} onClick={() => link(gem.id)}>
             <Artwork kind="support" name={gem.name} src={gem.icon}/>
             <span><strong>{gem.name}</strong>
               {effects.length ? effects.map(line => <small key={line}>{line}</small>)
                 : <small>Direct modifier text unavailable in the source data.</small>}
             </span>
-            <Plus size={15}/>
+            <span className="socket-result-action"><Plus size={15}/><small>Socket {index + 1}</small></span>
           </button>
         </Fragment>)}
       {matches.length > limit && <Button variant="ghost" onClick={() => setLimit(limit + 40)}>Load more supports</Button>}

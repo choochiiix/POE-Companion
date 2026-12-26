@@ -183,6 +183,7 @@ export default function Skills({ build, patch, active }: Props) {
   const [status, setStatus] = useState('');
   const [linkDrafts, setLinkDrafts] = useState<Record<string, LinkDraft[]>>({});
   const [linkOpenTarget, setLinkOpenTarget] = useState<string>();
+  const [socketSearchRequest, setSocketSearchRequest] = useState<{ skillId: string; supportId: string }>();
 
   useEffect(() => {
     if (!active || catalog) return;
@@ -216,6 +217,12 @@ export default function Skills({ build, patch, active }: Props) {
   const selectedGroup = editingGroups.length === 1 ? editingGroups[0] : undefined;
   const selectedGem = gems.find(gem => gem.id === selectedId) ?? gems.find(gem => gem.id === selectedGroup?.skillId);
   const directGroups = selectedSkillGroups(Array.isArray(build.poe2Skills) ? build.poe2Skills as Array<Record<string, unknown>> : [], Number(build.weaponSet ?? 1));
+  const selectedSocketGroup = directGroups.length === 1 ? directGroups[0] : undefined;
+  const selectedSocketSkill = gems.find(gem => gem.id === selectedSocketGroup?.skillId && gem.kind === 'active' && gem.selectable);
+  const selectedSupportAlreadyLinked = selectedGem?.kind === 'support' && Array.isArray(selectedSocketGroup?.supports)
+    && (selectedSocketGroup.supports as string[]).includes(selectedGem.id);
+  const selectedSupportAssessment = selectedGem?.kind === 'support' && selectedSocketSkill
+    ? supportAssessment(selectedSocketSkill, selectedGem, catalog?.skillTypes ?? []) : undefined;
   const directTarget = gems.find(gem => gem.id === (directGroups[0]?.skillId ?? selectedGroup?.skillId) && gem.kind === 'active' && gem.selectable)
     ?? (selectedGem?.kind === 'active' && selectedGem.selectable ? selectedGem : undefined)
     ?? gems.find(gem => gem.kind === 'active' && gem.selectable);
@@ -335,6 +342,14 @@ export default function Skills({ build, patch, active }: Props) {
     updateSelected({ supportMetadata: { ...all, [id]: next } });
   }
 
+  function openSelectedSupportSockets() {
+    if (!selectedGem || selectedGem.kind !== 'support' || !selectedSocketSkill) return;
+    const canFilterToSupport = selectedSupportAssessment?.state === 'eligible' || selectedSupportAssessment?.state === 'recommended';
+    setSocketSearchRequest(canFilterToSupport && !selectedSupportAlreadyLinked
+      ? { skillId: selectedSocketSkill.id, supportId: selectedGem.id } : undefined);
+    setSelectedId(selectedSocketSkill.id);
+  }
+
   const editing = selectedGroup && selectedGroup.skillId === selectedGem?.id;
   const weaponSet = Number(build.weaponSet ?? 1);
   const socketGroup = editing ? selectedGroup : groups.find(group =>
@@ -409,7 +424,20 @@ export default function Skills({ build, patch, active }: Props) {
             onDraftsChange={drafts => setLinkDrafts(rows => ({ ...rows, [draftKey]: drafts }))}/>}
           <Button size="sm" variant="outline" onClick={()=>sendToNotes({kind:selectedGem.kind==='support'?'support':'skill',sourceId:selectedGem.id,title:selectedGem.name},
             (editing?'Selected group':'Gem preview')+' · Level '+level+' · Quality '+quality+'%')}><NotebookPen size={14}/> Add to Notes</Button>
-        </div>} controls={selectedGem.kind === 'active' && <div className="skills-quick-controls">
+        </div>} controls={selectedGem.kind === 'support' ? <div className="skills-support-route">
+          <div>
+            <strong>{selectedSocketSkill ? `Support sockets · ${selectedSocketSkill.name}` : 'Support sockets'}</strong>
+            <p>{!selectedSocketSkill ? 'Select one active skill group to manage its sockets.'
+              : selectedSupportAlreadyLinked ? `${selectedGem.name} is already linked in this group.`
+                : selectedSupportAssessment?.state === 'eligible' || selectedSupportAssessment?.state === 'recommended'
+                  ? `Check this support in ${selectedSocketSkill.name} sockets. Nothing saves until you choose it.`
+                  : `Compatibility with ${selectedSocketSkill.name} is not confirmed. It will not appear as an addable support.`}</p>
+          </div>
+          {selectedSocketSkill && <Button size="sm" variant="outline" disabled={!active}
+            aria-label={`${selectedSupportAlreadyLinked ? 'Review' : 'Open'} support sockets for ${selectedSocketSkill.name}`}
+            onClick={openSelectedSupportSockets}>{selectedSupportAlreadyLinked ? 'Review sockets' : 'Open sockets'}</Button>}
+          {!active && selectedSocketSkill && <small>Activate this pane to edit the build.</small>}
+        </div> : selectedGem.kind === 'active' && <div className="skills-quick-controls">
           <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))}/></label>
           {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))}/></label>}
           {selectedGem.selectable && !editing && <Button disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem)}>{groups.some(group => group.skillId === selectedGem.id && group.weaponSet === weaponSet) ? 'Select existing group' : 'Add to this set'}</Button>}
@@ -600,8 +628,11 @@ export default function Skills({ build, patch, active }: Props) {
         key={selectedGem.id + ':' + weaponSet + ':' + String(socketGroup?.groupId ?? '')}
         skill={selectedGem} gems={gems} options={supportOptions}
         group={socketGroup} set={weaponSet} full={groups.length >= 100}
+        searchForId={socketSearchRequest?.skillId === selectedGem.id ? socketSearchRequest.supportId : undefined}
+        onSearchIntentHandled={() => setSocketSearchRequest(undefined)}
         onChange={links => {
           if (!active) return;
+          setSocketSearchRequest(undefined);
           if (!socketGroup) return addGemAsGroup(selectedGem, true, links);
           saveGroups(groups.map(group => group === socketGroup
             ? { ...group, ...links, selected: true }

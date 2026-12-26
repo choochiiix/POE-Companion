@@ -95,6 +95,7 @@
 .poe2-skill-browser, .socket-panel { display: flex; flex-direction: column; max-height: max(540px,calc(100dvh - 134px)); position: sticky; top: 60px; overflow: hidden; }
 .socket-rack { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: 18px 8px 12px; background: linear-gradient(var(--line),var(--line)) center 40px / 80% 2px no-repeat var(--bg); }
 .socket-rack button { display: grid; justify-items: center; align-content: start; gap: 7px; background: transparent; color: var(--text-secondary); border: none; padding: 0 2px; cursor: pointer; }
+.socket-rack button:disabled { cursor: not-allowed; opacity: .58; }
 .socket-rack button > span { width: 46px; height: 46px; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--line); border-radius: 50%; box-shadow: inset 0 0 0 3px var(--bg); }
 .socket-rack button[data-filled=true] { color: var(--text); }
 .socket-rack button:is(:hover,[aria-pressed=true]) { color: var(--accent); }
@@ -108,6 +109,8 @@
 .socket-results button[aria-label] { display: flex; gap: 10px; width: 100%; text-align: left; align-items: center; padding: 10px 8px; background: transparent; color: var(--text); border: none; border-bottom: 1px solid var(--divider); cursor: pointer; }
 .socket-results button:hover { background: var(--selected); }
 .socket-results button > svg { margin-left: auto; flex-shrink: 0; color: var(--accent); }
+.socket-results button .socket-result-action { flex: none; display: grid; justify-items: center; gap: 1px; color: var(--accent); font-size: 10px; font-weight: 650; white-space: nowrap; }
+.socket-results button .socket-result-action small { margin: 0; color: inherit; font-size: 10px; }
 .socket-results h3 { margin: 0; padding: 7px 8px; font-size: var(--text-xs); color: var(--accent); }
 .socket-results small { display: block; font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-top: 3px; }
 .socket-panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -319,6 +322,11 @@
 .skills-quick-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; margin-block: 8px; }
 .skills-quick-controls label { display: grid; gap: 3px; min-width: 0; flex: 1 1 80px; color: var(--text-secondary); font-size: 12px; }
 .skills-quick-controls > button { flex: 1 1 auto; }
+.skills-support-route { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); background: var(--raised); }
+.skills-support-route > div { flex: 1 1 180px; min-width: 0; }
+.skills-support-route strong { display: block; font-size: 12px; }
+.skills-support-route p { margin: 2px 0 0; color: var(--text-secondary); font-size: 11px; line-height: 1.4; }
+.skills-support-route > small { color: var(--text-muted); font-size: 11px; }
 .poe2-skill-controls:empty { display: none; }
 
 @container workspace (min-width: 1000px) {
@@ -390,7 +398,7 @@
   .socket-panel .socket-tools p, .socket-tools [role='status'] { font-size: 11px; }
   .socket-panel .socket-results { min-height: 0; flex: 1 1 auto; padding: 4px 6px 6px; }
   .socket-results h3 { padding: 6px 5px 4px; font-size: 11px; color: var(--rare); }
-  .socket-results button[aria-label] { display: grid; grid-template-columns: 32px minmax(0,1fr) 15px; align-items: center; gap: 6px; padding: 6px; background: var(--bg); border: 1px solid var(--divider); margin-bottom: 4px; border-radius: var(--control-radius,4px); }
+  .socket-results button[aria-label] { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center; gap: 6px; padding: 6px; background: var(--bg); border: 1px solid var(--divider); margin-bottom: 4px; border-radius: var(--control-radius,4px); }
   .socket-results button[aria-label] > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
   .socket-results button[aria-label] strong { color: var(--text); font-size: 12px; }
   .socket-results small { margin-top: 2px; font-size: 11.5px; line-height: 1.35; }
