@@ -494,11 +494,10 @@ function Advice({
         </div>
       </details>
       {!!missing.length && <p className="ca-warn">Missing sources · {missing.join(', ')}</p>}
-      {data.issues.map((issue) => (
-        <p key={issue} className="ca-warn">
-          {issue}
-        </p>
-      ))}
+      {!!data.issues.length && <details className="ca-source-issues">
+        <summary>Catalog notes · {data.issues.length}</summary>
+        <ul>{data.issues.map(issue => <li key={issue}>{issue}</li>)}</ul>
+      </details>}
       {blockers.length > 0 && (
         <p className="ca-danger" role="status">
           {blockers.join(' ')}
@@ -572,6 +571,9 @@ function Advice({
           </button>
         ))}
       </div>
+      <p className="ca-result-count" role="status" aria-live="polite">
+        {tab === 'pairs' ? `${packages.length} checked pairs` : `${shown.length} results · ${counts[tab]} in this view`}
+      </p>
       {tab === 'pairs' ? (
         <div className="ca-rows">
           {packages.map((pack) => (
