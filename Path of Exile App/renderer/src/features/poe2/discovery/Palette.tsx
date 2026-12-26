@@ -1,8 +1,9 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { routes, type Route } from '@/App';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Archive, ArrowRight, BookMarked, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
+  Archive, ArrowRight, BookMarked, Swords, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
   ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
   LayoutDashboard, ListFilter, Star, CircleDot, Workflow, Dices, Target, Columns2, Gauge, Milestone, GitFork, ScanSearch, Shield, FlaskConical, GitCompareArrows, NotebookPen, ListChecks,
 } from '@/components/ui/icons';
@@ -43,7 +44,17 @@ function load() {
   catch { return null; }
 }
 
+const sectionHints: Partial<Record<Route, string>> = {
+  studio: 'Choose a class, open a build or compare variants',
+  play: 'Track your run, loot and session goals',
+  tree: 'Search and allocate passives',
+  theorycrafting: 'Explore interactions and test build ideas',
+  crafting: 'Craft an item or try a recipe',
+  market: 'Browse cached prices and item history',
+};
+
 function toolGroup(route: string) {
+  if (route === 'play') return 'Play Mode';
   if (route === 'notes') return 'Research and notes';
   if (route === 'canvas') return 'Ideas and canvas';
   if (route === 'studio' || route === 'character') return 'Character and builds';
@@ -56,6 +67,7 @@ function toolGroup(route: string) {
 function toolIcon(route?: string) {
   switch (route) {
     case 'studio': return LayoutDashboard;
+    case 'play': return Swords;
     case 'notes': return NotebookPen;
     case 'canvas': return Workflow;
     case 'character': return CharacterIcon;
@@ -128,7 +140,7 @@ function groupHits(rows: CommandHit[], group: (hit: CommandHit) => string) {
   return [...groups].map(([name, hits]) => ({ name, hits }));
 }
 
-export default function Palette({ close }: { close: () => void }) {
+export default function Palette({ close, startRoute }: { close: () => void; startRoute: Route }) {
   const lab = useLab();
   const notebook = useSyncExternalStore(subscribeNotebook, readLiveNotebook);
   const noteCache = useRef(new Map<string, NotebookIndex>());
@@ -137,7 +149,6 @@ export default function Palette({ close }: { close: () => void }) {
   const searchInput = useRef<HTMLInputElement>(null);
   const [query, edit] = useState('');
   const [mobilePanel, setMobilePanel] = useState<'results' | 'preview'>('results');
-  const [startRoute] = useState(() => location.hash.slice(1));
   const deferredQuery = useDeferredValue(query);
   const [filter, setFilter] = useState<Filter>('All');
   const querySpec = useMemo(() => parseNotebookQuery(query), [query]);
@@ -194,7 +205,11 @@ export default function Palette({ close }: { close: () => void }) {
   })), []);
   const builds = useMemo(() => lab.entries.map(build => entry('Build', build, undefined,
     build.id === lab.id ? 'Active build · character workspace' : 'Saved build · select as active')), [lab.entries, lab.id]);
-  const legacyMarket = useMemo(() => entry('Workspace', { id: 'market', name: 'Market' }, 'market', 'PoE2 market overview and item history'), []);
+  // Some rail labels point to a whole section, while their tools open a specific panel.
+  // Keep Workspace:market stable for bookmarks from previous versions.
+  const sections = useMemo(() => routes.flatMap(([id, name]) =>
+    tools.some(tool => tool.name === name) ? [] :
+      [entry('Workspace', { id, name }, id, sectionHints[id] ?? toolGroup(id))]), [tools]);
   const rows = useMemo(() => categories.flatMap(category => loaded[category] ?? []), [loaded]);
   const savedKeys = useMemo(() => new Set(saved.map(mark => mark.key)), [saved]);
   const notebookScoped = effectiveFilter === 'Notes' || effectiveFilter === 'Tasks';
@@ -214,7 +229,7 @@ export default function Palette({ close }: { close: () => void }) {
 
   const groups = useMemo(() => {
     if (effectiveFilter === 'Bookmarks') {
-      const pool = [...tools, ...builds, legacyMarket, ...rows].filter(hit => savedKeys.has(hit.key));
+      const pool = [...tools, ...builds, ...sections, ...rows].filter(hit => savedKeys.has(hit.key));
       const result = deferredQuery.trim() ? search(pool, deferredQuery, 50, 200) : pool;
       return groupHits(result, hit => hit.kind);
     }
@@ -231,7 +246,7 @@ export default function Palette({ close }: { close: () => void }) {
       (notebookResults.notes[0]?.rank === 0 || notebookResults.tasks[0]?.rank === 0);
     if (exactNotebook) addNotebook();
     if (effectiveFilter === 'All' || effectiveFilter === 'Tools') {
-      const matchingTools = query.trim() ? search(tools, query, 100, 100) : tools;
+      const matchingTools = query.trim() ? search<CommandHit>([...sections, ...tools], query, 100, 100) : tools;
       if (!query.trim()) {
         const recent = recentTools.flatMap(id => {
           const match = matchingTools.find(hit => hit.tool === id);
@@ -257,9 +272,13 @@ export default function Palette({ close }: { close: () => void }) {
       result.push(...groupHits(matches, hit => hit.kind === 'Base' ? 'Item bases' : hit.kind === 'Unique' ? 'Unique items' : hit.kind + ' records'));
     }
     return result;
-  }, [effectiveFilter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, legacyMarket, startRoute, notebookResults, recentNotes]);
+  }, [effectiveFilter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, sections, startRoute, notebookResults, recentNotes]);
   const hits = useMemo(() => groups.flatMap(group => group.hits), [groups]);
   const current = hits.find(hit => hit.key === selectedKey) ?? hits[0];
+  useEffect(() => {
+    document.getElementById('discovery-command-results')?.scrollTo(0, 0);
+  }, [effectiveFilter, query]);
+
   const mark = saved.find(value => value.key === current?.key);
   const activeBuildName = lab.entries.find(build => build.id === lab.id)?.name ?? 'Active character';
   const previewBuild = current?.kind === 'Build' ? lab.entries.find(build => build.id === current.id) : undefined;
@@ -309,7 +328,7 @@ export default function Palette({ close }: { close: () => void }) {
 
   function actionLabel(hit: CommandHit) {
     if (hit.notebook) return hit.notebook.task ? 'Open task note' : 'Open note';
-    if (hit.tool) return 'Open ' + hit.name;
+    if (hit.tool || hit.kind === 'Workspace') return 'Open ' + hit.name;
     if (hit.kind === 'Build') return 'Select build';
     if (hit.route) return 'Open ' + hit.kind;
     if (hit.kind === 'Glossary' || hit.kind === 'Mechanic') return 'Browse Compendium';
@@ -371,16 +390,31 @@ export default function Palette({ close }: { close: () => void }) {
     if (route) open(entry(kind, { id: link.sourceId, name: link.title }, route));
   }
 
+  function preview(hit: CommandHit) {
+    setSelectedKey(hit.key);
+    setMobilePanel('preview');
+    if (matchMedia('(max-width: 680px)').matches) {
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('.discovery-mobile-back')?.focus({ preventScroll: true });
+      });
+    } else searchInput.current?.focus();
+  }
+
   function navigateKeys(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter' && current) {
       event.preventDefault();
-      open(current);
+      if (actionLabel(current)) open(current);
+      else preview(current);
     }
     if (hits.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
       const index = (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+      setMobilePanel('results');
       setSelectedKey(hits[index].key);
-      document.getElementById('discovery-hit-' + index)?.scrollIntoView({ block: 'nearest' });
+      requestAnimationFrame(() => {
+        document.getElementById('discovery-hit-' + index)?.scrollIntoView({ block: 'nearest' });
+      });
     }
   }
 
@@ -420,26 +454,22 @@ export default function Palette({ close }: { close: () => void }) {
     {warning && <p role="alert" className="discovery-notice">{warning}</p>}
     {visibleFailures.length > 0 && <p role="status" className="discovery-notice">Unavailable: {visibleFailures.join(', ')} <Button variant="outline" size="sm" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
 
-    <div className="discovery-main" data-mobile-panel={mobilePanel}>
+    <div className="discovery-main" data-mobile-panel={current ? mobilePanel : 'results'}>
       <section className="discovery-results-pane">
-        <header><span>{effectiveFilter === 'All' && !query.trim() ? 'Jump to workspace' : notebookScoped ? 'Notebook search' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + ' results'}</small></header>
+        <header><span>{effectiveFilter === 'All' && !query.trim() ? 'Jump to workspace' : notebookScoped ? 'Notebook search' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + (hits.length === 1 ? ' result' : ' results')}</small></header>
         <div role="listbox" id="discovery-command-results" aria-label="Command results" className="discovery-results">
           {groups.map(group => <div role="group" aria-label={group.name} key={group.name} className="discovery-result-group" data-context={group.name === 'Current workspace' || group.name === 'Recently opened'}>
             <h3>{group.name}</h3>
             {group.hits.map(hit => {
               const index = hits.indexOf(hit);
               return <button type="button" role="option" key={hit.key} id={'discovery-hit-' + index} className="discovery-hit"
-                data-tool={Boolean(hit.tool)} data-notebook={hit.notebook?.kind} data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
+                data-tool={Boolean(hit.tool || hit.kind === 'Workspace')} data-notebook={hit.notebook?.kind} data-item-rarity={hit.equipment?.rarity} aria-selected={current?.key === hit.key}
                 tabIndex={-1}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  setSelectedKey(hit.key);
-                  setMobilePanel('preview');
-                  searchInput.current?.focus();
-                }}
+                onClick={() => preview(hit)}
                 onDoubleClick={() => open(hit)}>
                 <HitArtwork hit={hit} />
-                <span className="discovery-hit-copy"><strong>{hit.name}{!hit.tool && <small> · {hit.kind}</small>}</strong><span>{hit.tool ? destinations[hit.tool][2] : hit.info}</span></span>
+                <span className="discovery-hit-copy"><strong>{hit.name}{!hit.tool && hit.kind !== 'Workspace' && <small> · {hit.kind}</small>}</strong><span>{hit.tool ? destinations[hit.tool][2] : hit.info}</span></span>
                 {savedKeys.has(hit.key) && <Star size={14} className="discovery-star" aria-label="Bookmarked" />}
                 {actionLabel(hit) && <ArrowRight size={15} className="discovery-hit-arrow" aria-hidden />}
               </button>;
@@ -476,7 +506,7 @@ export default function Palette({ close }: { close: () => void }) {
               : current.equipment
                 ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
                 : <p className="discovery-info">{current.info || 'Source record does not contain a description.'}</p>}
-            {!current.tool && !current.notebook && <details className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
+            {!current.tool && !current.notebook && current.kind !== 'Workspace' && <details className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
             {current.kind === 'Modifier' && <details className="discovery-details">
               <summary>{linkedBases.length} linked bases · exact pool ID</summary>
               <p>Check level and conditions against the item source.</p>

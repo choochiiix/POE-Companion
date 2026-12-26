@@ -226,7 +226,7 @@ export function App() {
       </aside>
       <div className="workspace">
         <header className="utility-bar">
-          <Discovery />
+          <Discovery route={route} />
           <div className="utility-capture"><QuickCapture /></div>
           {wide && <Layouts left={route} right={split} ratio={ratio} onApply={(left, right, share) => {
             setRoute(left); pin(right); adjust(share); location.hash = left;
