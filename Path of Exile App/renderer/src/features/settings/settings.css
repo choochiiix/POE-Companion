@@ -1,13 +1,23 @@
 .settings-dialog.dialog-content {
-  width: min(760px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
   max-height: calc(100dvh - 40px);
-  overflow: auto;
+  overflow: hidden;
   scrollbar-color: var(--line) transparent;
 }
 
-.settings-dialog > .dialog-header {
-  margin-bottom: 16px;
+.settings-dialog > .dialog-header { margin-bottom: 0; }
+.settings-jump {
+  display: flex;
+  gap: 4px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
 }
+.settings-jump .ui-button { min-height: 32px; }
+.settings-jump .ui-button svg { color: var(--accent); }
+.settings-dialog .settings-panel :is(h2, button, select, input, textarea) { scroll-margin-block: 16px; }
+.settings-dialog .settings-panel h2:focus { color: var(--accent); outline: none; }
+.settings-dialog .settings-panel > .settings-card:focus-within { border-color: var(--control-border); }
 
 .settings-dialog .dialog-header h2 {
   margin-bottom: 7px;
@@ -27,7 +37,15 @@
 
 #settingsPanel.settings-panel {
   display: grid;
+  grid-auto-rows: max-content;
   gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 4px 4px;
+  margin-inline: -4px;
+  background: var(--bg);
+  scrollbar-color: var(--control-border) transparent;
 }
 
 .settings-card {
@@ -224,11 +242,14 @@
 }
 
 .settings-status {
-  min-height: 1.5em;
   margin: 0;
+  padding-top: 9px;
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
+
+.settings-status:empty { padding: 0; }
 
 .dialog-overlay:has(+ .settings-reset-dialog) {
   z-index: 52;
@@ -476,10 +497,25 @@
 .settings-studio-controls .settings-override-toggle { padding: 8px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--raised); }
 @media (max-width: 780px) {
   .settings-studio-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings-studio-controls { grid-row: 1; }
   .settings-dialog.dialog-content { width: min(640px, calc(100% - 20px)); }
 }
 @media (max-width: 440px) {
   .settings-demo-body { grid-template-columns: minmax(0, 1fr); }
   .settings-demo-nav { display: none; }
   .settings-studio-controls .settings-signature-palettes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 550px) {
+  .settings-dialog.dialog-content { padding: 12px; }
+  .settings-card { padding: 10px; gap: 10px; }
+  .settings-jump { display: grid; grid-template-columns: 1fr .8fr 1.1fr; gap: 2px; padding-bottom: 6px; }
+  .settings-jump .ui-button { padding-inline: 3px; gap: 4px; }
+  .settings-jump .ui-button svg { display: none; }
+  .settings-studio-controls .settings-signature-palettes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .settings-studio-controls .settings-palette-preview { grid-template-rows: auto; }
+  .settings-studio-controls .settings-swatch-window, .settings-swatch-caption small { display: none; }
+  .settings-studio-controls .settings-swatch-caption { grid-template-columns: 1fr; padding: 8px; }
+  .settings-swatch-colors { grid-area: auto; }
+  .settings-dialog .settings-studio-heading { align-items: center; }
 }
