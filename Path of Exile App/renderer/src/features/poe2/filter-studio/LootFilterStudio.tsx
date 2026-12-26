@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
+import { ChevronDown, ChevronUp, Move } from '@/components/ui/icons';
 import { fetchJson } from '@/adapters/api';
 import { Artwork } from '../Artwork';
 import { downloadText } from '../ForeignTransfer';
@@ -294,7 +295,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
 
   return <div id="poe2LootFilterStudio" className="loot-filter-studio">
     <header className="page-heading loot-heading">
-      <div><h1>Loot Filter Studio</h1><p>Exact base-name highlights, ordered by the first matching rule.</p></div>
+      <div><h1>Loot Filter Studio</h1><p>Build ordered highlights, then test and export the snippet.</p></div>
       <div className="loot-filter-header-actions">
         <LootRehearsal bases={bases} sources={rehearsalSources} initialLevel={sampleLevel} onEdit={editRehearsal}/>
         <FilterImportDialog bases={bases} available={available} ready={!!catalog} current={rules} level={sampleLevel} onOpenDraft={openImportedDraft}/>
@@ -313,7 +314,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
         <Button disabled={!name.trim() || (!loadedId && stored.sets.length >= maxSets)} onClick={() => save()}>{loadedId ? 'Save changes' : 'Save set'}</Button>
         {loadedId && <Button variant="outline" disabled={stored.sets.length >= maxSets} onClick={() => save(true)}>Save as new</Button>}
       </div>
-      <span className="loot-draft-status" role="status">{dirty ? 'Unsaved draft' : 'Saved'}</span>
+      <span className="loot-draft-status" data-dirty={dirty} role="status">{dirty ? 'Unsaved draft' : 'Saved'}</span>
     </section>
     {!!parked.length && <section className="loot-parked-drafts" aria-label="Session draft shelf">
       <label>Parked drafts · {parked.length}<SpringSelect value={parkedChoice} aria-label="Choose parked draft" onChange={event => setParkedChoice(event.target.value)}>
@@ -328,7 +329,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
 
     <div className="loot-studio-grid">
       <section className="loot-panel loot-rule-panel" aria-label="Ordered filter groups">
-        <header><div><h2>Rule order</h2><small>Top to bottom · first match wins</small></div><Button size="sm" onClick={() => addRule()} disabled={rules.length >= maxRules}>Add group</Button></header>
+        <header><div><h2><span className="loot-step-number" aria-hidden="true">01</span>Rule order</h2><small>Top to bottom · first match wins</small></div><Button size="sm" onClick={() => addRule()} disabled={rules.length >= maxRules}>{rules.length ? 'Add group' : 'Add first group'}</Button></header>
         <div className="loot-rule-list">
           {rules.map((rule, index) => {
             const counts = simulation.counts.get(rule.id);
@@ -337,31 +338,33 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
             return <article className="loot-rule-row" key={rule.id} data-selected={activeRule} data-enabled={rule.enabled} data-dragging={dragId === rule.id}
               onDragOver={event => { if (dragRef.current) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
               onDrop={event => { event.preventDefault(); if (dragRef.current) reorder(dragRef.current, rule.id); dragRef.current = ''; setDragId(''); }}>
-              <button className="loot-drag" draggable type="button" aria-label={'Drag ' + rule.label + ' or use arrow keys'}
+              <button className="loot-drag" draggable type="button" aria-label={'Move ' + rule.label + ' with arrow keys or drag'}
                 onKeyDown={event => { if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); step(rule.id, event.key === 'ArrowUp' ? -1 : 1); } }}
                 onDragStart={event => { dragRef.current = rule.id; setDragId(rule.id); event.dataTransfer.setData('text/plain', rule.id); event.dataTransfer.effectAllowed = 'move'; }}
-                onDragEnd={() => { dragRef.current = ''; setDragId(''); }}>⠿</button>
+                onDragEnd={() => { dragRef.current = ''; setDragId(''); }}><Move size={15} aria-hidden="true"/></button>
               <button type="button" className="loot-rule-select" aria-current={activeRule ? 'true' : undefined} onClick={() => setSelectedId(rule.id)}>
                 <span className="loot-rule-title"><i style={{ background: colorFor(rule) }} /><strong>{rule.label || 'Untitled group'}</strong></span>
                 <small>{rule.enabled ? rule.bases.length + ' bases · ilvl ≥ ' + rule.minLevel : 'Disabled'}</small>
-                {rule.enabled && <small>{counts?.winners ?? 0} winning · {(counts?.candidates ?? 0) - (counts?.winners ?? 0)} shadowed</small>}
+                {rule.enabled && <span className="loot-rule-metrics" aria-label={`${counts?.winners ?? 0} winning, ${(counts?.candidates ?? 0) - (counts?.winners ?? 0)} shadowed at item level ${sampleLevel}`}>
+                  <small data-state="winning">{counts?.winners ?? 0} winning</small><small data-state="shadowed">{(counts?.candidates ?? 0) - (counts?.winners ?? 0)} shadowed</small>
+                </span>}
                 {rule.enabled && diagnostic?.fullyShadowed && <small className="loot-proof-tag">Fully shadowed at all levels</small>}
                 {rule.enabled && diagnostic?.sameStyleRedundant && <small className="loot-proof-tag">Redundant highlight</small>}
                 {rule.enabled && !diagnostic?.fullyShadowed && !!diagnostic?.fullyShadowedBases.length && <small className="loot-proof-tag">{diagnostic.fullyShadowedBases.length} bases never win</small>}
               </button>
               <div className="loot-order-actions">
-                <Button size="sm" variant="ghost" aria-label={'Move ' + rule.label + ' up'} disabled={index === 0} onClick={() => step(rule.id, -1)}>↑</Button>
-                <Button size="sm" variant="ghost" aria-label={'Move ' + rule.label + ' down'} disabled={index === rules.length - 1} onClick={() => step(rule.id, 1)}>↓</Button>
+                <Button size="sm" variant="ghost" aria-label={'Move ' + rule.label + ' up'} disabled={index === 0} onClick={() => step(rule.id, -1)}><ChevronUp size={14} aria-hidden="true"/></Button>
+                <Button size="sm" variant="ghost" aria-label={'Move ' + rule.label + ' down'} disabled={index === rules.length - 1} onClick={() => step(rule.id, 1)}><ChevronDown size={14} aria-hidden="true"/></Button>
               </div>
             </article>;
           })}
-          {!rules.length && <p className="loot-empty">Add a group to begin.</p>}
+          {!rules.length && <div className="loot-empty-state"><p className="loot-empty">Create a group to choose exact base names and a highlight.</p></div>}
         </div>
         <footer><small>{rules.length} groups · {blockCount} Show blocks</small></footer>
       </section>
 
       <section className="loot-panel loot-edit-panel" aria-label="Selected group">
-        <header><div><h2>Group editor</h2><small>Any selected base may match this group.</small></div></header>
+        <header><div><h2><span className="loot-step-number" aria-hidden="true">02</span>Group editor</h2><small>Any selected base may match this group.</small></div></header>
         {selected ? <>
           <div className="loot-editor-fields">
             <label>Group name<Input maxLength={96} value={selected.label} onChange={event => editRule(selected.id, { label: event.target.value })} onBlur={() => { if (!selected.label.trim()) editRule(selected.id, { label: 'Untitled group' }); }} /></label>
@@ -412,11 +415,11 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
             {!catalogMatches.length && <p className="loot-empty">No matching base names.</p>}
           </div>
           {catalogMatches.length > catalogLimit && <Button variant="outline" size="sm" onClick={() => setCatalogLimit(n => n + 80)}>Show more bases</Button>}
-        </> : <p className="loot-empty">Add or select a group to edit its highlight.</p>}
+        </> : <div className="loot-empty-state"><p className="loot-empty">Add or select a group to edit its highlight.</p></div>}
       </section>
 
       <section className="loot-panel loot-simulation" aria-label="First-match simulation">
-        <header><div><h2>First-match simulator</h2><small>{catalog?.patch || 'Local catalog'} · hypothetical item level</small></div></header>
+        <header><div><h2><span className="loot-step-number" aria-hidden="true">03</span>First-match simulator</h2><small>{catalog?.patch || 'Local catalog'} · hypothetical item level</small></div></header>
         <div className="loot-simulation-tabs" role="group" aria-label="Simulator mode">
           <Button size="sm" variant={simulationMode === 'catalog' ? 'secondary' : 'ghost'} aria-pressed={simulationMode === 'catalog'} onClick={() => setSimulationMode('catalog')}>Catalog overview</Button>
           <Button size="sm" variant={simulationMode === 'drops' ? 'secondary' : 'ghost'} aria-pressed={simulationMode === 'drops'} onClick={() => setSimulationMode('drops')}>Drop playground</Button>
