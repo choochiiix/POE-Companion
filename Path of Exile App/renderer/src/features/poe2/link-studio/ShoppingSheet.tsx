@@ -37,7 +37,7 @@ export function ShoppingSheet({ saved, gems, skillTypes }: { saved: unknown; gem
     <DialogTrigger asChild><Button variant="outline" className="shopping-sheet-trigger"><ListChecks size={16}/> Gem shopping sheet</Button></DialogTrigger>
     <DialogContent className="experiment-dialog shopping-sheet-dialog">
       <DialogTitle>Gem shopping sheet</DialogTitle>
-      <DialogDescription>Saved gem assignments, source requirements and link checks for the current build. Quantities count each saved assignment; a shared identity across sets may be reusable.</DialogDescription>
+      <DialogDescription>Saved gems, source requirements and link checks. Quantities count assignments; identical gem setups are grouped.</DialogDescription>
       <div className="shopping-summary"><div><b>{assignments}</b><span>Assignments</span></div><div><b>{data?.lines.length ?? 0}</b><span>Gem configurations</span></div><div><b>{inactive}</b><span>Inactive assignments</span></div><div><b>{data?.conflicts.length ?? 0}</b><span>Source link conflicts</span></div></div>
       <div className="shopping-filters" role="group" aria-label="Shopping weapon set">
         <Button variant={weaponSet === undefined ? 'secondary' : 'outline'} aria-pressed={weaponSet === undefined} onClick={() => setWeaponSet(undefined)}>All sets</Button>
@@ -71,7 +71,7 @@ export function ShoppingSheet({ saved, gems, skillTypes }: { saved: unknown; gem
         {data?.conflicts.length ? <ul>{data.conflicts.map(issue => <li key={issue}>{issue}</li>)}</ul> : <p>No explicit source incompatibilities detected in the selected assignments.</p>}</details>
       <details className="shopping-issues"><summary>Unverified or missing source links · {data?.unresolved.length ?? 0}</summary>
         {data?.unresolved.length ? <ul>{data.unresolved.map(issue => <li key={issue}>{issue}</li>)}</ul> : <p>No unresolved active links.</p>}</details>
-      <p className="shopping-note" role="status">{status || 'Base source costs and individual support multipliers are shown separately. Duplicate identities across groups are counted as assignments; source compatibility checks apply to each group.'}</p>
+      <p className="shopping-note" role="status">{status || 'Base costs and support multipliers stay separate. Compatibility checks run per group.'}</p>
     </DialogContent>
   </Dialog>;
 }

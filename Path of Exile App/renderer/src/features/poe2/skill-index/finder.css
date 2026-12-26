@@ -4,6 +4,7 @@
 .skill-finder > summary span { margin-left:auto; color:var(--text-secondary); font-size:10.5px; }
 .skill-finder-body { max-height: min(40vh,330px); overflow:auto; padding:6px; display:grid; gap:6px; background:var(--panel); }
 .skill-finder-recipes { display:flex; flex-wrap:wrap; gap:3px; }
+.skill-finder-recipes > span { align-self:center; margin-right:3px; color:var(--text-muted); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
 .skill-finder-recipes > button { background:var(--bg); border:1px solid var(--line); border-radius:var(--control-radius,4px); color:var(--text-secondary); cursor:pointer; padding:4px 5px; font:inherit; font-size:10.5px; }
 .skill-finder-recipes > button:hover { border-color:var(--accent); color:var(--accent); }
 .skill-finder-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
@@ -15,4 +16,7 @@
 .skill-finder-viable { display:flex; align-items:center; gap:5px; color:var(--text); font-size:12px; }
 .skill-finder-viable input { accent-color:var(--accent); }
 .skill-finder-body p { margin:0; color:var(--text-secondary); font-size:11px; line-height:1.4; }
+.skill-finder-rules { border-top:1px solid var(--divider); padding-top:5px; }
+.skill-finder-rules summary { width:fit-content; cursor:pointer; color:var(--text-secondary); font-size:11px; font-weight:600; }
+.skill-finder-rules p { padding-top:3px; }
 .skill-finder summary:focus-visible,.skill-finder button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
