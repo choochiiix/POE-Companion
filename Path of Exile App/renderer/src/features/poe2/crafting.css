@@ -304,7 +304,7 @@
   .ws-setup[data-visible=false] { display: none; }
   .poe2-crafting .ws-compact-nav {
     display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
-    position: sticky; top: 0; z-index: 3; padding: 5px;
+    position: sticky; top: var(--rail-height, 0); z-index: 3; padding: 5px;
     border: 1px solid var(--ws-line); background: var(--ws-bg); border-radius: 9px;
   }
   .ws-compact-nav button { min-height: 38px; }

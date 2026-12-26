@@ -11,6 +11,22 @@ await once(server, 'listening');
 const base = 'http://127.0.0.1:' + server.address().port;
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 
+async function sectionScroll(page) {
+  const nav = page.getByRole('navigation', { name: 'App sections' });
+  await page.locator('.poe2-calculations').waitFor();
+  await page.evaluate(() => window.scrollTo(0, 650));
+  assert.ok(await page.evaluate(() => window.scrollY > 0));
+  assert.ok((await nav.boundingBox()).y >= 0);
+  await button(nav, 'Character').click();
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+  await button(nav, 'Item library').click();
+  await page.locator('.poe2-item-library-layout').waitFor();
+  await page.evaluate(() => window.scrollTo(0, 650));
+  await button(nav, 'Character').click();
+  await page.locator('.poe2-calculations').waitFor();
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+}
+
 async function layouts(page) {
   const popover = page.locator('.layouts-popover');
   const open = () => button(page, 'Workspace layouts').click();
@@ -94,6 +110,7 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(base + '/#character');
+    await sectionScroll(page);
     if (width > 1000) await layouts(page);
     else await phoneSearch(page);
     await button(page.getByRole('navigation', { name: 'App sections' }), 'Loot filters').click();

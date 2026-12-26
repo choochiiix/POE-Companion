@@ -122,7 +122,15 @@ export function App() {
   });
 
   const sections = useRef<HTMLElement>(null);
+  const previousRoute = useRef(route);
   useLayoutEffect(() => {
+    if (previousRoute.current !== route) {
+      previousRoute.current = route;
+      // Keep mounted editors, but don't carry the previous page's scroll offset into them.
+      // Tool handoffs can still reveal their own target after this layout pass.
+      document.dispatchEvent(new Event('workspace:change'));
+      window.scrollTo(0, 0);
+    }
     const nav = sections.current;
     if (!nav) return;
     const reveal = () => {
@@ -141,7 +149,10 @@ export function App() {
   function navigate(id: Route, shift = false) {
     if (id === 'settings') setSettingsOpen(true);
     else if (shift && wide && id !== route) pin(id === split ? null : id);
-    else {
+    else if (id === route) {
+      if (split) document.querySelector('[data-pane="left"]:not([hidden])')?.scrollTo(0, 0);
+      else window.scrollTo(0, 0);
+    } else {
       if (split === id && route !== 'settings') pin(route);
       location.hash = id;
     }
