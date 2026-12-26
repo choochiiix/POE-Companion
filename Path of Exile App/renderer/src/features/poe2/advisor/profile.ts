@@ -71,19 +71,20 @@ function attackWeaponComponents(skill: SkillRecord, group: SkillGroupSave, draft
   return components;
 }
 
-export function activeProfile(skill: SkillRecord, group: SkillGroupSave, draft: Build): Profile {
+export function activeProfile(skill: SkillRecord, group: SkillGroupSave, draft: Build, scope: 'character' | 'sandbox' = 'character'): Profile {
+  const checkCharacter = scope === 'character';
   const blocked: string[] = [];
   const unknown: string[] = [];
   if (skill.kind !== 'active' || !skill.selectable) blocked.push('The selected gem is not a selectable active skill.');
   if (group.skillId && group.skillId !== skill.id) blocked.push('The staged group refers to a different skill.');
   if (group.enabled === false) blocked.push('The selected skill group is disabled.');
   const set: 1 | 2 | 3 = draft.weaponSet === 2 || draft.weaponSet === 3 ? draft.weaponSet : 1;
-  if (draft.weaponSet !== undefined && ![1,2,3].includes(Number(draft.weaponSet))) blocked.push('The active weapon set is invalid.');
-  if (!weaponSetsFor(draft).includes(set)) blocked.push('The active character has no source grant for this weapon set.');
-  if (skillGroupWeaponSet(group) !== set) blocked.push('This skill group belongs to a different weapon set.');
+  if (checkCharacter && draft.weaponSet !== undefined && ![1,2,3].includes(Number(draft.weaponSet))) blocked.push('The active weapon set is invalid.');
+  if (checkCharacter && !weaponSetsFor(draft).includes(set)) blocked.push('The active character has no source grant for this weapon set.');
+  if (checkCharacter && skillGroupWeaponSet(group) !== set) blocked.push('This skill group belongs to a different weapon set.');
   const characterLevel = typeof draft.level === 'number' && Number.isInteger(draft.level) && draft.level >= 1 && draft.level <= 100 ? draft.level : undefined;
-  if (!characterLevel) unknown.push('The character level is missing or invalid.');
-  if (typeof draft.className !== 'string' || !draft.className.trim()) unknown.push('The character class is unspecified.');
+  if (checkCharacter && !characterLevel) unknown.push('The character level is missing or invalid.');
+  if (checkCharacter && (typeof draft.className !== 'string' || !draft.className.trim())) unknown.push('The character class is unspecified.');
   const resolved = resolveSkillGroupDefinition({ ...group, skillId: skill.id }, { gems: [skill] });
   const definition = resolved.definition as unknown as SkillDefinition | undefined;
   if (!definition) (group.skillDefinitionId ? blocked : unknown).push('The selected source skill definition is missing or ambiguous.');
@@ -119,7 +120,7 @@ export function activeProfile(skill: SkillRecord, group: SkillGroupSave, draft: 
   else if (quality !== undefined && (!Number.isSafeInteger(quality) || quality < 0 || quality > skill.maxQuality)) blocked.push('The skill gem quality lies outside the source range.');
   const row = statSet && level !== undefined ? statSet.levels.find(row => row.level === level) : undefined;
   if (statSet && level !== undefined && !row) blocked.push('The selected gem level has no row in the source stat set.');
-  if (row && typeof row.requiredLevel === 'number' && characterLevel !== undefined && row.requiredLevel > characterLevel) blocked.push(`The selected gem requires character level ${row.requiredLevel}.`);
+  if (checkCharacter && row && typeof row.requiredLevel === 'number' && characterLevel !== undefined && row.requiredLevel > characterLevel) blocked.push(`The selected gem requires character level ${row.requiredLevel}.`);
   const weapon = getEquippedItem(draft, 'main-hand', set);
   const savedSet = isRecord(draft.weaponSets) ? draft.weaponSets[String(set)] : undefined;
   const ambiguousWeapon = isRecord(savedSet) && !Object.hasOwn(savedSet, 'main-hand') && isRecord(draft.equipment) && isRecord(draft.equipment['main-hand']);
@@ -129,9 +130,9 @@ export function activeProfile(skill: SkillRecord, group: SkillGroupSave, draft: 
     : undefined;
   const weaponClass = ambiguousWeapon ? undefined : itemClass(weapon) ?? (weapon ? undefined : 'Unarmed');
   const offClass = itemClass(off);
-  if (ambiguousWeapon) unknown.push('The active weapon set has ambiguous legacy main-hand ownership.');
+  if (checkCharacter && ambiguousWeapon) unknown.push('The active weapon set has ambiguous legacy main-hand ownership.');
   const restrictions = [skill.card?.weapons?.split(',') ?? [], skill.weaponTypes, definition?.weaponRestrictions ?? []].filter(values => values.length > 0);
-  if (definition && restrictions.length) {
+  if (checkCharacter && definition && restrictions.length) {
     if (!weaponClass) unknown.push('The equipped main-hand weapon class is unavailable.');
     else for(const list of restrictions){
       const allowed = [...new Set(list.map(v=>v.trim()).filter(Boolean))];
@@ -154,6 +155,6 @@ export function activeProfile(skill: SkillRecord, group: SkillGroupSave, draft: 
   }
   const hit = !loading && (sourced.hit || types.has('Hit') && (!types.has('DamageOverTime') && !sourced.dot || attack && components.size > 0));
   const dot = sourced.dot || types.has('DamageOverTime') && !types.has('Hit');
-  if (row && (hit || dot) && !components.size) unknown.push('No positive damage component is established for this exact source part and equipped weapon.');
+  if (checkCharacter && row && (hit || dot) && !components.size) unknown.push('No positive damage component is established for this exact source part and equipped weapon.');
   return { skill, group, draft, definition, statSet, types, components, attack, spell, hit, dot, minion, manual, blocked: [...new Set(blocked)], unknown: [...new Set(unknown)] };
 }

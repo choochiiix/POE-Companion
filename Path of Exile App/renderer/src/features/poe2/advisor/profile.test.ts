@@ -52,3 +52,20 @@ test('explicit secondary triggered grant and invalid part do not inherit another
   assert.equal(invalid.components.size, 0);
   assert.ok(invalid.blocked.some(reason => /source skill part/i.test(reason)));
 });
+
+test('sandbox checks the gem itself without requiring a character or weapon', () => {
+  const skill = { ...gems.find(gem => gem.name === 'Rolling Slam' && gem.selectable)! };
+  const grant = skill.skillDefinitions.find(row => row.primary)!;
+  const group = {
+    skillId: skill.id, level: 15, quality: 0, selected: true, weaponSet: 1 as const,
+    skillDefinitionId: grant.id, statSetId: grant.statSets[0].id, skillPart: 1,
+  };
+  const character = activeProfile(skill, group, { level: 1, className: 'Warrior' });
+  assert.match(character.blocked.join(' '), /requires character level/);
+  assert.match(character.blocked.join(' '), /Mace/);
+  const sandbox = activeProfile(skill, group, {}, 'sandbox');
+  assert.deepEqual(sandbox.blocked, []);
+  assert.deepEqual(sandbox.unknown, []);
+  const invalid = activeProfile(skill, { ...group, skillPart: 999 }, {}, 'sandbox');
+  assert.ok(invalid.blocked.some(reason => /source skill part/i.test(reason)));
+});

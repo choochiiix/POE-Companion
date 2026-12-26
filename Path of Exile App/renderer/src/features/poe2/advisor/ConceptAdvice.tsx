@@ -41,6 +41,7 @@ type Props = {
   onGoalChange?: (goal: SupportGoal) => void;
   onContextChange?: () => void;
   encounter?: Encounter;
+  sandbox?: boolean;
 };
 const none: string[] = [];
 const empty: Constraints = {};
@@ -72,6 +73,7 @@ function skillContext(
   required: string[],
   supports: SkillRecord[],
   types: string[],
+  sandbox: boolean,
 ) {
   const groups = Array.isArray(build.poe2Skills) ? (build.poe2Skills as SkillGroupSave[]) : [];
   const set = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
@@ -97,7 +99,7 @@ function skillContext(
     });
   const draft: Build = { ...build, weaponSet: set, poe2Skills: prepared };
   const position = prepared.indexOf(group);
-  let profile = activeProfile(skill, group, draft);
+  let profile = activeProfile(skill, group, draft, sandbox ? 'sandbox' : 'character');
   const blocked: string[] = [];
   for (const id of required) {
     const support = supports.find((row) => row.id === id);
@@ -117,7 +119,7 @@ function skillContext(
     }
     group = check.next;
     prepared[position] = group;
-    profile = activeProfile(skill, group, draft);
+    profile = activeProfile(skill, group, draft, sandbox ? 'sandbox' : 'character');
   }
   if (blocked.length) profile = { ...profile, blocked: [...profile.blocked, ...blocked] };
   return { profile, matches, make };
@@ -230,6 +232,7 @@ function Advice({
   onGoalChange,
   onContextChange,
   encounter: captured,
+  sandbox = false,
   collapsed,
 }: Props) {
   const lab = useLab();
@@ -255,8 +258,8 @@ function Advice({
     () =>
       supplied
         ? { profile: supplied, make: false, matches: [] }
-        : skillContext(build, skill, part, groupId, required, supports, types),
-    [supplied, build, skill, part, groupId, required, supports, types],
+        : skillContext(build, skill, part, groupId, required, supports, types, sandbox),
+    [supplied, build, skill, part, groupId, required, supports, types, sandbox],
   );
   const { profile } = setup;
   const linked = profile?.group.supports ?? none;
@@ -365,14 +368,14 @@ function Advice({
           <p>
             {[
               weapon?.name ?? weapon?.itemClass,
-              'Set ' + set,
+              sandbox ? undefined : 'Set ' + set,
               (setup.make ? 'Preview level ' : 'Level ') + String(profile.group.level ?? '?'),
               profile.statSet?.label
                 ? shortLabel(profile.statSet.label)
                 : 'Part ' + String(profile.group.skillPart ?? '?'),
               context.profile.components.size
                 ? [...context.profile.components].join(' + ')
-                : 'Damage unresolved',
+                : sandbox ? undefined : 'Damage unresolved',
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -446,7 +449,7 @@ function Advice({
           <p>
             {profile.manual ? 'Self-used' : 'Manual use unresolved'} ·{' '}
             {profile.hit ? 'Hit' : profile.dot ? 'Damage over time' : 'Delivery unresolved'} · Enemy
-            resistance {String(encounter.enemy)}% · character penalty {encounter.penalty}%
+            resistance {String(encounter.enemy)}%{!sandbox && <> · character penalty {encounter.penalty}%</>}
           </p>
           {limits.encounter === 'boss' && (
             <p>
@@ -680,7 +683,7 @@ function Advice({
                         ? 'All five sockets are occupied. Choose an existing support to replace.'
                         : tab === 'conflicts'
                           ? 'No checked link breaks this concept. See All supports for incompatible grants.'
-                          : 'No matching contributions for this setup. Check the selected weapon, part, goal and socket limits.'}
+                          : sandbox ? 'No matches for this goal. Try All supports or change the skill part.' : 'No matching contributions for this setup. Check the selected weapon, part, goal and socket limits.'}
               </p>
             )}
           </div>
