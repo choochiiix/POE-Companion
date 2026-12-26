@@ -247,6 +247,8 @@ export async function discoveryJourney({
   await modal.locator('textarea').waitFor();
   assert.equal(await modal.locator('textarea').inputValue(), 'Test overlap · <b>plain text</b>');
   await dismiss();
+  // Radix returns focus after the dialog leaves the DOM.
+  await recentIdea.and(page.locator(':focus')).waitFor();
   assert.equal(await recentIdea.evaluate((el) => document.activeElement === el), true);
   await click('Saved concepts');
   await modal
