@@ -5,20 +5,21 @@ import { GitFork } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { useLab } from '../intelligence/lab';
 
-export function QuickFork() {
+export function QuickFork({ label }: { label?: string }) {
   const lab = useLab();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const source = lab.entries.find(item => item.id === lab.id)!;
   return <>
-    <Button size="sm" variant="outline" className="quick-fork" aria-label="Fork active build"
+    <Button size="sm" variant="outline" className={label ? undefined : 'quick-fork'}
+      aria-label={label ?? 'Fork active build'}
       title="Fork active build" onClick={() => {
         setName((lab.id === 'working' ? String(lab.build.ascendancy || lab.build.className || 'Warrior') : source.name)
           .slice(0, 180) + ' · Take ' + lab.entries.length);
         setOpen(true);
         setError('');
-      }}><GitFork size={15}/><span>Fork</span></Button>
+      }}><GitFork size={15}/><span>{label ?? 'Fork'}</span></Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
         <DialogHeader>

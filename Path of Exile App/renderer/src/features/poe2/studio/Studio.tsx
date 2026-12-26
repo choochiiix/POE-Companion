@@ -20,6 +20,7 @@ import type { ItemCatalogData } from '../items-types';
 import { Artwork } from '../Artwork';
 import { describeBuild, differentDomains, newCharacter, remixBuild, starts, starterGrant, startOptions, type Domain } from './model';
 import { useHistory } from './BuildHistory';
+import { QuickFork } from './QuickFork';
 import { Projection } from './Projection';
 import { ComparisonBoard } from './ComparisonBoard';
 import { BuildCard } from './BuildCard';
@@ -223,10 +224,10 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
         <details>
           <summary><span><strong>Checkpoints</strong><small>{lab.checkpoints.length} of 20 saved</small></span><ChevronDown size={17} aria-hidden="true"/></summary>
           <div className="studio-progress-body">
-            {lab.id === 'working' ? <><p>Save this character as a separate build before planning a variant.</p>
-              <Button variant="outline" size="sm" onClick={() => {
-                try { lab.create(info.title + ' · Level ' + info.level, build); } catch (reason) { fail(String(reason)); }
-              }}><GitFork size={15}/> Save as variant</Button></> :
+            {lab.id === 'working' ? <>
+              <p>Checkpoints belong to a saved variant.</p>
+              <QuickFork label="Save as variant" />
+            </> :
               <form onSubmit={event => {
                 event.preventDefault();
                 try { lab.checkpoint(checkpoint.trim() || 'Level ' + info.level + ' · ' + (lab.checkpoints.length + 1)); setCheckpoint(''); fail(''); }
@@ -358,8 +359,20 @@ export default function Studio({ active, build }: Props) {
       tab === 'Projection' ? <Projection/> :
       tab === 'Remix' ? <Remix key={lab.id} onCreated={() => change('Overview')}/> :
       <section className="studio-surface">
-        {lab.id === 'working' ? <><h2>Plan a leveling route</h2><p>Progression belongs to a saved variant. Fork the working character to get started.</p>
-          <Button onClick={() => change('Overview')}><CharacterIcon size={15}/> View builds</Button></> :
+        {lab.id === 'working' ? <>
+          <h2>Plan a leveling route</h2>
+          <p>Save a copy to track milestones without changing the working character.</p>
+          <div className="studio-progression-start">
+            <QuickFork label="Save as variant" />
+            {lab.entries.length > 1 &&
+              <SpringSelect aria-label="Choose a saved build for progression" value=""
+                onChange={event => { if (event.target.value) lab.select(event.target.value); }}>
+                <option value="" disabled>Open a saved build</option>
+                {lab.entries.filter(entry => entry.id !== 'working').map(entry =>
+                  <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </SpringSelect>}
+          </div>
+        </> :
           <ProgressionRoadmap expanded/>}
       </section>}
     {tab === 'Overview' && <section className="studio-workflows">

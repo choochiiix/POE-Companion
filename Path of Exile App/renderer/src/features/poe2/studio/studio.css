@@ -331,3 +331,5 @@
   .studio-classes .studio-portrait { width: 80%; left: -20%; }
   .studio-tabs { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
+.studio-progression-start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.studio-progression-start .react-spring-select { width: min(100%, 260px); min-width: 0; }
