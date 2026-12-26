@@ -23,7 +23,7 @@ export function QuickFork() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Fork this build</DialogTitle>
-          <DialogDescription>Copy {source.name} and switch to the copy here. Changes you make next stay separate from the original.</DialogDescription>
+          <DialogDescription>Switch to a copy of <strong>{source.name}</strong>. The original stays unchanged.</DialogDescription>
         </DialogHeader>
         <form onSubmit={event => {
           event.preventDefault();
