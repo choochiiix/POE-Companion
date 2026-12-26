@@ -59,7 +59,7 @@ This document tracks project milestones and readiness. Update it after significa
 | 3.4 | **In progress** | Shared calculation rules, component evidence, reproducible source checks and strict verification |
 | 4 | Planned | Constrained build optimization |
 | 5 | Planned | Character-aware crafting intelligence |
-| 6 | Planned | Mechanic interaction explorer |
+| 6 | In progress | Offline mechanic discovery, explained support choices and isolated trials. Numerical coverage remains bounded. |
 | 7 | Planned | Character progression planning |
 | 8 | Planned | Performance, accessibility and distribution |
 
@@ -157,7 +157,17 @@ The Phase 4 entry condition is the completed Phase 3 readiness contract. The ini
 
 Connect the crafting engine to character evaluation. Assess potential item upgrades, target modifiers, crafting strategies, outcome probabilities and expected resource costs in the context of the current character. Expand the Crafting Workshop, Rare Editor and Item Vault into a coherent item-upgrade workflow.
 
-## Phase 6 — Mechanic interaction explorer (planned)
+## Phase 6 — Mechanic interaction explorer (in progress)
+
+**December 26, 2026.** [Theorycrafting → Discover](Path%20of%20Exile%20App/docs/THEORYCRAFTING.md)
+now searches local rules forward and backward, proposes bridges and support
+packages, and explains conditional steps and rejected combinations. Players can
+save a concept, replay it across local catalog versions and try selected changes
+against an isolated character. The [four benchmarks](Path%20of%20Exile%20App/docs/THEORYCRAFTING-BENCHMARKS.md)
+and [verification record](Path%20of%20Exile%20App/docs/THEORYCRAFTING-QA.md)
+distinguish verified rules from missing source coverage and unavailable metrics.
+Broader numerical coverage still depends on the calculation roadmap. The Phase 4
+readiness boundary remains in place.
 
 Discover, explain and quantify interactions between skills, support gems, passives, ascendancies, unique items and conditional mechanics. Link each explanation and numerical estimate to supported calculation rules, source context and explicit assumptions. Expand mechanic coverage where needed to support meaningful interactions.
 

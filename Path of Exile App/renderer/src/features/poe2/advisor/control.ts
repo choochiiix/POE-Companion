@@ -31,7 +31,7 @@ function scoped(line: string, profile: Profile) {
 
 /** Only recognize complete, attributable prevention wording. Bare trigger subskill
  * lines are drawbacks, but are unsuitable as proof of a global support conflict. */
-function prevention(line: string): Effect[] {
+export function prevention(line: string): Effect[] {
   const match = /^supported (?:skills?|attacks?|spells?|minions?) cannot (?:cause |inflict )?(.+?)(?: buildup)?[.]?$/.exec(line);
   if (!match) return [];
   const text = match[1].replace(/ buildup$/, '');
@@ -41,7 +41,7 @@ function prevention(line: string): Effect[] {
   return text.split(/, | and | or /).map(value => aliases[value.trim()]).filter(Boolean);
 }
 
-function parse(line: string): Rule | undefined {
+export function controlRule(line: string): Rule | undefined {
   // Chance clauses distinguish direct probability from a multiplier on existing chance.
   const chance = new RegExp('^' + subject + magnitude + ' (?:(more|increased|less|reduced|surpassing) )?chance to (?:inflict )?(' + words + ')(?: on hit)?(?: against (.+))?$').exec(line);
   if (chance && Number(chance[1]) > 0) {
@@ -66,6 +66,8 @@ function parse(line: string): Rule | undefined {
   if (/^targets can be affected by \+[1-9]\d* poisons from supported skills at the same time$/.test(line)) return { effect: 'poison', kind: 'scale' };
 
   // Explicit contribution grants may qualify a non-default damage component.
+  if (/^lightning damage from supported skills contributes to electrocution buildup$/.test(line))
+    return { effect: 'electrocute', kind: 'conversion', component: 'Lightning' };
   const contribution = /^(cold|fire|lightning|chaos|physical) damage from hits(?: with supported skills)? also contributes to (freeze buildup|shock chance|flammability and ignite magnitudes)$/.exec(line);
   if (contribution) return {
     effect: contribution[2] === 'freeze buildup' ? 'freeze' : contribution[2] === 'shock chance' ? 'shock' : 'ignite',
@@ -162,12 +164,12 @@ export function controlFacts(input: Candidate): Finding {
   const parsed = input.lines.map(line => ({ line, normalized: clean(line) })).filter(row => scoped(row.normalized, profile));
   const linked = linkedLines(input).filter(row => scoped(row.line, profile));
   const inherited = [...sourceLines(profile), ...linked.map(row => row.line)];
-  const grants = new Set<Effect>();
+  const grants = new Set<Effect>(elemental.filter(effect => profile.permissions?.has(effect)));
 
   // A flat chance or explicit application may establish a prerequisite. A chance
   // multiplier, magnitude line, and a mere damage tag cannot establish it.
   for (const line of [...inherited, ...parsed.map(row => row.normalized)]) {
-    const rule = parse(line);
+    const rule = controlRule(line);
     if (!rule || rule.negative || rule.kind === 'scale' || rule.kind === 'trigger') continue;
     if (rule.component ? componentFor(profile, rule.component, rule.effect === 'hinder' ? 'dot' : 'hit')
       : applicable(rule.effect, profile, grants, true)) grants.add(rule.effect);
@@ -184,7 +186,7 @@ export function controlFacts(input: Candidate): Finding {
     if (/^hits with supported skills treat enemy monster elemental resistance values as inverted if empowered$/.test(row.normalized) && input.encounter.enemy < 0)
       tradeoffs.push(row.line + ' · Inversion can increase a negative enemy resistance while Empowered.');
 
-    const rule = parse(row.normalized);
+    const rule = controlRule(row.normalized);
     if (!rule) continue;
     if (rule.negative) { tradeoffs.push(row.line); continue; }
     const directlyInflicts = rule.kind === 'grant' || rule.kind === 'conversion';
@@ -224,7 +226,7 @@ export function controlFacts(input: Candidate): Finding {
   }
 
   for (const { support, line } of linked) {
-    const rule = parse(line);
+    const rule = controlRule(line);
     if (rule && !rule.negative && rule.kind !== 'trigger' && expands(rule.effect).every(effect => candidatePrevention.includes(effect))) {
       blocked.push('Prevents ' + rule.effect + ' required by linked ' + support.name + '.');
     }

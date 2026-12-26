@@ -240,7 +240,8 @@ export function damageFacts(input: Candidate): Finding {
     const gain = gainPattern.exec(text);
     if (gain && Number(gain[2]) > 0) {
       const scope = (gain[3] ?? '') + ' damage with hits';
-      const check = scopeCheck(input.profile, gain[1], scope.toLowerCase());
+      const source = input.profile.gainInputs ? { ...input.profile, components: input.profile.gainInputs } : input.profile;
+      const check = scopeCheck(source, gain[1], scope.toLowerCase());
       const target = gain[4] as DamageType;
       const scenario = stateForTail(input, gain[5].trim());
       if (check.failure || scenario.failure || negatives.some(drawback => suppresses(target + ' damage', drawback, input.profile))) {

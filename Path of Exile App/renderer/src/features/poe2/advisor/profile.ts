@@ -1,3 +1,4 @@
+import { handClass, restrictionFit } from '../../../../../calculation-engine/poe2/discovery/weapons.ts';
 import { getEquippedItem, isRecord } from '../character-model.ts';
 import { adaptPoe2Build, singleWeaponForProfile } from '../calculations-adapter.ts';
 import { resolveSkillGroupDefinition, skillGroupWeaponSet } from '../selected-skill-group.ts';
@@ -11,7 +12,6 @@ import type { DamageType, Profile } from './types.ts';
 const damageTypes = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos'] as const;
 const proxyTypes = ['Minion', 'CreatesMinion', 'Totem', 'Trap', 'Mine', 'Proxy', 'UsedByProxy'];
 const damageType = (value: string) => damageTypes.find(type => type.toLowerCase() === value.toLowerCase());
-const weaponCategory = (value: string) => value.trim() === 'Quarterstaff' ? 'Warstaff' : value.trim();
 const textOf = (line: SkillStatLine) => line.text.replace(/\[(?:[^\]|]+\|)?([^\]]+)\]/g, '$1').trim().replace(/\s+/g, ' ');
 
 function ranges(components: Set<DamageType>, source: unknown) {
@@ -123,12 +123,22 @@ export function activeProfile(skill: SkillRecord, group: SkillGroupSave, draft: 
   const weapon = getEquippedItem(draft, 'main-hand', set);
   const savedSet = isRecord(draft.weaponSets) ? draft.weaponSets[String(set)] : undefined;
   const ambiguousWeapon = isRecord(savedSet) && !Object.hasOwn(savedSet, 'main-hand') && isRecord(draft.equipment) && isRecord(draft.equipment['main-hand']);
-  const weaponClass = ambiguousWeapon ? undefined : typeof weapon?.itemClass === 'string' ? weaponCategory(weapon.itemClass) : weapon ? undefined : 'Unarmed';
+  const off = getEquippedItem(draft, 'off-hand', set);
+  const itemClass = (item: typeof weapon) => typeof item?.itemClass === 'string'
+    ? handClass(item.itemClass, [item.tags, item.sourceTags].flatMap(list => Array.isArray(list) ? list.filter((v):v is string=>typeof v==='string') : []))
+    : undefined;
+  const weaponClass = ambiguousWeapon ? undefined : itemClass(weapon) ?? (weapon ? undefined : 'Unarmed');
+  const offClass = itemClass(off);
   if (ambiguousWeapon) unknown.push('The active weapon set has ambiguous legacy main-hand ownership.');
   const restrictions = [skill.card?.weapons?.split(',') ?? [], skill.weaponTypes, definition?.weaponRestrictions ?? []].filter(values => values.length > 0);
   if (definition && restrictions.length) {
     if (!weaponClass) unknown.push('The equipped main-hand weapon class is unavailable.');
-    else if (restrictions.some(values => !values.some(value => weaponCategory(value) === weaponClass))) blocked.push(`The selected skill requires ${restrictions.flat().join(', ')}; the active main hand is ${weaponClass}.`);
+    else for(const list of restrictions){
+      const allowed = [...new Set(list.map(v=>v.trim()).filter(Boolean))];
+      const fit = restrictionFit(allowed,weaponClass,offClass,true);
+      if(fit==='no') blocked.push('The selected skill requires '+allowed.join(' or ')+'. The active set has '+weaponClass+(offClass?' and '+offClass:'')+'.');
+      if(fit==='unknown') unknown.push('Confirm the weapon restriction for this grant · '+allowed.join(' or ')+'.');
+    }
   }
   const selectedLines = statSet && row ? [...statSet.staticLines ?? [], ...row.statLines] : [];
   const sourced = sourceComponents(selectedLines);

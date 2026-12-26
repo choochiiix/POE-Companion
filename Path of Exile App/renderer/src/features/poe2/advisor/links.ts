@@ -47,6 +47,13 @@ function supportContext(gem: SkillRecord, level: unknown, quality: unknown, stat
   return { gem, grant, statSet, level: Number(level), quality: Number(quality) };
 }
 
+/** Existing enabled supports must have the same exact source context in
+ * the eligibility resolver, the contribution model and the explanation. */
+export function resolvedLink(gem:SkillRecord|undefined, saved:Metadata[string]|undefined) {
+  if(!gem||!saved||saved.enabled===false||saved.verified===false)return;
+  return supportContext(gem,saved.level,saved.quality,saved.statSetId);
+}
+
 /** A Roman tier label alone proves nothing. Require matching item and grant
  * stem identities, each normalized only by that tier's exact source suffix. */
 function tierFamily(context: SupportContext): string | undefined {
@@ -143,8 +150,7 @@ export function checkLink(
     const saved = metadata[id];
     if (saved?.enabled === false) continue;
     const gem = index.get(id);
-    const current = gem && saved && saved.verified !== false
-      ? supportContext(gem, saved.level, saved.quality, saved.statSetId) : undefined;
+    const current = resolvedLink(gem, saved);
     if (!current) return rejected('unverified', 'Exact enabled link metadata is unresolved for ' + (gem?.name ?? id) + '.');
     enabled.push(current);
     links.push({ instanceId: id, gem: current.gem, level: current.level, quality: current.quality });

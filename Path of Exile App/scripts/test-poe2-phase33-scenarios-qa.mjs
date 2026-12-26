@@ -64,6 +64,7 @@ try {
   assert.equal(await enabled.isChecked(), false);
   await enabled.check();
   await saved(0, { enabled: true });
+  await page.getByText('Support settings · 1 linked', { exact: true }).click();
   await page.getByText('Imported compatibility is unverified; effects are excluded.', { exact: true }).waitFor();
   await page.getByText('Pinpoint Critical', { exact: true }).locator('..').locator('..')
     .getByRole('button', { name: 'Remove', exact: true }).click();

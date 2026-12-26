@@ -87,17 +87,18 @@ async function assertSubstantiveContent(page, view, id) {
     const root = document.querySelector(pageSelector);
     if (!root) return false;
     if (root.querySelector('[role="alert"]')) return true;
-    if ([...root.querySelectorAll('[role="status"]')].some(node => /\bloading\b/i.test(node.textContent || ''))) return false;
+    if ([...root.querySelectorAll('[role="status"]')]
+      .some(node => !node.closest('details:not([open])') && /\bloading\b/i.test(node.textContent || ''))) return false;
     if (routeId === 'character') {
       return root.querySelectorAll('select[aria-label="PoE 2 character class"] option').length >= 2;
     }
     if (routeId === 'theorycrafting') {
-      return root.querySelectorAll('select[aria-label="Active skill gem"] option').length > 1;
+      return Boolean(root.querySelector('.theory-skill-banner h2') && root.querySelector('.theory-skill-chooser-trigger'));
     }
     if (routeId === 'compendium') return root.querySelectorAll('.poe2-compendium-row').length > 0;
     if (routeId === 'items') return root.querySelectorAll('.poe2-item-card').length > 0;
     const loading = [...root.querySelectorAll('[role="status"]')]
-      .some(node => /\bloading\b/i.test(node.textContent || ''));
+      .some(node => !node.closest('details:not([open])') && /\bloading\b/i.test(node.textContent || ''));
     const controls = root.querySelectorAll('input, select, textarea, canvas, [role="tablist"]').length;
     const records = root.querySelectorAll('article, [role="listitem"], [role="option"], .poe2-compendium-row').length;
     return !loading && (controls > 0 || records > 0);
@@ -106,9 +107,11 @@ async function assertSubstantiveContent(page, view, id) {
   const alerts = await view.locator('[role="alert"]').allTextContents();
   assert.deepEqual(alerts, [], `${id} shows a data or render error`);
   const summary = await view.evaluate(element => ({
-    controls: element.querySelectorAll('input, select, textarea, canvas, [role="tablist"]').length,
+    controls: element.querySelectorAll('input, select, textarea, canvas, [role="tablist"], .theory-skill-chooser-trigger').length,
     records: element.querySelectorAll('article, [role="listitem"], [role="option"], .poe2-compendium-row').length,
-    loading: [...element.querySelectorAll('[role="status"]')].map(node => node.textContent || ''),
+    loading: [...element.querySelectorAll('[role="status"]')]
+      .filter(node => !node.closest('details:not([open])'))
+      .map(node => node.textContent || ''),
   }));
   assert.ok(summary.controls > 0 || summary.records > 0, `${id} has no loaded controls or records`);
   assert.equal(summary.loading.some(text => /\bloading\b/i.test(text)), false,
@@ -118,8 +121,32 @@ async function assertSubstantiveContent(page, view, id) {
     const count = await view.locator('select[aria-label="PoE 2 character class"] option').count();
     assert.ok(count >= 2, `Character loaded only ${count} class choices`);
   } else if (id === 'theorycrafting') {
-    const count = await view.locator('select[aria-label="Active skill gem"] option').count();
+    const skillHeading = view.locator('.theory-skill-banner h2');
+    const initialSkillName = (await skillHeading.innerText()).trim();
+    assert.ok(initialSkillName, 'Theorycrafting did not show the selected active skill name');
+    await view.getByRole('button', { name: /^Change skill, current / }).click();
+    const chooser = page.getByRole('dialog', { name: 'Choose a skill' });
+    await chooser.waitFor({ state: 'visible' });
+    const tiles = chooser.locator('.theory-skill-tile');
+    const count = await tiles.count();
     assert.ok(count > 1, `Theorycrafting loaded only ${count} active skill choices`);
+    const alternateChoice = chooser.locator('.theory-skill-tile[aria-pressed="false"]').first();
+    const alternateCount = await chooser.locator('.theory-skill-tile[aria-pressed="false"]').count();
+    assert.ok(alternateCount > 0, 'Theorycrafting skill choices have no alternate selection');
+    const alternateName = (await alternateChoice.locator('strong').innerText()).trim();
+    assert.ok(alternateName && alternateName !== initialSkillName,
+      'Theorycrafting alternate skill choice did not have a distinct name');
+    await alternateChoice.click();
+    await page.waitForFunction(({ selector, expected }) =>
+      document.querySelector(selector)?.textContent?.trim() === expected,
+    { selector: `.poe2-page[data-page="${id}"] .theory-skill-banner h2`, expected: alternateName },
+    { timeout: 10_000 });
+    const sourcePicks = view.getByRole('navigation', { name: 'Skill research' })
+      .getByRole('button', { name: 'Source picks', exact: true });
+    await sourcePicks.click();
+    await view.getByRole('heading', { name: 'Supports listed by the skill source' }).waitFor();
+    assert.equal(await sourcePicks.getAttribute('aria-pressed'), 'true',
+      'Theorycrafting did not open the Source picks tab');
   } else if (id === 'compendium') {
     const count = await view.locator('.poe2-compendium-row').count();
     assert.ok(count > 0, 'Compendium loaded no reference records');

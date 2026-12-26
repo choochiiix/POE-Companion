@@ -19,6 +19,25 @@ changing an import, export or persistence boundary.
 
 [PoE2 Market](POE2-MARKET.md) owns the lazy renderer under `renderer/src/features/poe2/market/`, the loopback API and SQLite service under `crafting-ui/market/`, and the `scripts/*market*.mjs` checks. Keep Market databases outside the application tree.
 
+## Theorycrafting and mechanic discovery
+
+Paths in this table are relative to the app directory. In the renderer,
+`poe2/` means `renderer/src/features/poe2/`.
+
+| Responsibility | Files |
+| --- | --- |
+| Normalize source identities, map clauses, index facts, replay rules and bound searches | `calculation-engine/poe2/discovery/` and `calculation-engine/test/discovery-*.test.ts` |
+| Construct a local question from character, boards, selected source or player text | `poe2/Theorycrafting.tsx`, `poe2/theory-data.ts`, `poe2/discovery/Explorer.tsx` and `explorer-model.ts` |
+| Proof graph, ordered steps, alternatives and source inspection | `poe2/discovery/Result.tsx`, `Proof.tsx`, `graph-model.ts` and `SourceSheet.tsx` |
+| Saved ideas and local revision replay | `poe2/discovery/concept-store.ts`, `concept-transfer.ts`, `binding-model.ts`, `catalog-history.ts` and `CatalogChanges.tsx` |
+| Support compatibility, context, ranking and sequences | `poe2/skills-model.ts`, `poe2/advisor/`, `poe2/link-studio/` |
+| Candidate plans, routes, eligibility and undo | `poe2/discovery/plan-model.ts`, `candidate-model.ts`, `passive-route.ts`, `comparison.ts`, `TrialSheet.tsx`, `poe2/theory-lab/` and `poe2/tree-planner/` |
+| Generated reports and Edge coverage | `scripts/poe2-discovery-*.mjs`, `scripts/test-poe2-discovery.mjs`, `docs/theorycrafting-*.json` |
+
+See [the player guide](THEORYCRAFTING.md), [catalog contract](THEORYCRAFTING-CATALOG.md)
+and [verification record](THEORYCRAFTING-QA.md). Keep the existing palette, bookmarks,
+Canvas v1 and research boards independent from the new concept store.
+
 ## PoE2 tree skill previews
 
 After updating the pinned tree or local gem artwork, run `node scripts/poe2-tree-skill-previews.mjs` from the app folder. It builds `renderer/public/poe2/tree/skill-previews.json` from the official tree export and local skill icon paths. `TreeNodeDetails.tsx` loads this file on demand.

@@ -9,9 +9,15 @@ import { useLab } from '../intelligence/lab';
 import { type Encounter, type EncounterDraft, parseDraft, presetDraft, signature, toDraft } from './encounter-dial-model';
 import './encounter-dial.css';
 
-export function EncounterDial() {
+type TrialTarget = {
+  value: Encounter | undefined;
+  onChange: (value: Encounter | undefined) => void;
+};
+
+export function EncounterDial({ trial }: { trial?: TrialTarget }) {
   const lab = useLab();
-  const live = lab.encounter;
+  // An empty trial override follows the Lab. Edits in a trial never write shared state.
+  const live = trial?.value ?? lab.encounter;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(() => toDraft(live));
   const [selectedPreset, setSelectedPreset] = useState('');
@@ -38,18 +44,29 @@ export function EncounterDial() {
   function apply() {
     if (!parsed || staleLive || !changes) return;
     setPrevious(structuredClone(live));
-    lab.setEncounter(parsed);
+    if (trial) trial.onChange(parsed);
+    else lab.setEncounter(parsed);
     openedFrom.current = signature(parsed);
-    setNotice('Draft applied to the shared encounter.');
+    setNotice(trial ? 'Target applied to this trial only.' : 'Draft applied to the shared encounter.');
   }
   function restore() {
     if (!previous) return;
-    lab.setEncounter(previous);
+    if (trial) trial.onChange(previous);
+    else lab.setEncounter(previous);
     openedFrom.current = signature(previous);
     setDraft(toDraft(previous));
     setPrevious(undefined);
     setSelectedPreset('');
-    setNotice('Previous shared encounter restored.');
+    setNotice(trial ? 'Previous trial target restored.' : 'Previous shared encounter restored.');
+  }
+  function followLab() {
+    if (!trial) return;
+    trial.onChange(undefined);
+    openedFrom.current = signature(lab.encounter);
+    setDraft(toDraft(lab.encounter));
+    setPrevious(undefined);
+    setSelectedPreset('');
+    setNotice('Matching the current Lab encounter.');
   }
   return <Popover.Root open={open} onOpenChange={value => {
     if (value) refresh();
@@ -58,23 +75,25 @@ export function EncounterDial() {
     <Popover.Trigger asChild>
       <Button variant="outline" className="encounter-dial-trigger">
         <span className="encounter-dial-dot" aria-hidden="true"/>
-        <span>Encounter</span><small>{live.penalty}% penalty · {live.enemy}% enemy{knownConditions ? ' · ' + knownConditions + ' conditions' : ''}</small>
+        <span>{trial ? (trial.value ? 'Trial target' : 'Lab target') : 'Encounter'}</span><small>{live.penalty}% penalty · {live.enemy}% {trial ? 'enemy res.' : 'enemy'}{knownConditions ? ' · ' + knownConditions + ' conditions' : ''}</small>
       </Button>
     </Popover.Trigger>
     <Popover.Portal>
       <Popover.Content className="encounter-dial-popover" side="bottom" align="end" sideOffset={8} collisionPadding={12}
-        aria-label="Shared encounter settings" onEscapeKeyDown={event => {
+        aria-label={trial ? 'Trial encounter settings' : 'Shared encounter settings'} onEscapeKeyDown={event => {
           if (document.querySelector('.spring-dropdown select[aria-expanded="true"]')) event.preventDefault();
         }}>
         <header className="encounter-dial-header">
-          <div><h3>Encounter dial</h3><p>These settings are shared by Experiment, Character and other comparison tools.</p></div>
+          <div><h3>{trial ? 'Trial encounter' : 'Encounter dial'}</h3><p>{trial
+            ? 'Use this target for support advice and both sides of this comparison. Changes stay in the trial.'
+            : 'These settings are shared by Experiment, Character and other comparison tools.'}</p></div>
           <Popover.Close asChild><Button size="sm" variant="ghost" aria-label="Close encounter settings">Close</Button></Popover.Close>
         </header>
         <div className="encounter-dial-live">
-          <span><i aria-hidden="true"/> Live</span><strong>{live.penalty}% penalty · {live.enemy}% enemy resistance</strong>
+          <span><i aria-hidden="true"/> {trial ? (trial.value ? 'Trial only' : 'Following Lab') : 'Live'}</span><strong>{live.penalty}% penalty · {live.enemy}% enemy resistance</strong>
           <small>{knownConditions} explicit conditional inputs</small>
         </div>
-        <div className="encounter-dial-draft-heading"><h4>Draft settings</h4><span>{parsed ? changes ? 'Unapplied changes' : 'Matches live' : 'Invalid input'}</span></div>
+        <div className="encounter-dial-draft-heading"><h4>Draft settings</h4><span>{parsed ? changes ? 'Unapplied changes' : trial ? 'Matches trial' : 'Matches live' : 'Invalid input'}</span></div>
         <label className="encounter-dial-preset">Load saved encounter into draft
           <SpringSelect value={selectedPreset} onChange={event => {
             setSelectedPreset(event.target.value);
@@ -115,7 +134,8 @@ export function EncounterDial() {
           }}/>
         </div>
         <div className="encounter-dial-actions">
-          <Button disabled={!parsed || !changes || staleLive} onClick={apply}>Apply to shared encounter</Button>
+          <Button disabled={!parsed || !changes || staleLive} onClick={apply}>{trial ? 'Apply to trial' : 'Apply to shared encounter'}</Button>
+          {trial?.value && <Button variant="outline" onClick={followLab}>Follow Lab</Button>}
           <Button variant="outline" onClick={refresh}>Reset draft</Button>
           {previous && <Button variant="ghost" onClick={restore}>Restore previous</Button>}
         </div>

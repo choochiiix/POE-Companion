@@ -15,7 +15,7 @@ import './source-card.css';
 
 type Props = { node: BoardNode; data: Sources };
 let spritePromise: Promise<Poe2SpriteLookup> | undefined;
-function PassiveArt({ node }: { node: TreeNode }) {
+export function PassiveArt({ node }: { node: TreeNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {

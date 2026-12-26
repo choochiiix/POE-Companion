@@ -73,24 +73,35 @@ export function shortestPath(
   target: string,
   allowed: (node: IndexedTreeNode) => boolean,
 ): string[] | null {
+  return shortestPaths(nodes, roots, allowed)(target);
+}
+
+/** Resume a breadth-first search for another goal with the same starts and
+ * traversal rules. First discovery fixes the predecessor, including tie order. */
+export function shortestPaths(
+  nodes: Map<string, IndexedTreeNode>,
+  roots: string[],
+  allowed: (node: IndexedTreeNode) => boolean,
+) {
   const queue = [...roots];
   const previous = new Map<string, string | null>(queue.map(id => [id, null]));
-  for (let cursor = 0; cursor < queue.length; cursor++) {
-    const id = queue[cursor];
-    if (id === target) {
-      const path: string[] = [];
-      for (let at: string | null = id; at !== null; at = previous.get(at) ?? null) path.unshift(at);
-      return path;
-    }
-    for (const next of nodes.get(id)?.links ?? []) {
-      const node = nodes.get(next);
-      if (node && !previous.has(next) && allowed(node)) {
-        previous.set(next, id);
-        queue.push(next);
+  let cursor = 0;
+  return (target: string): string[] | null => {
+    while (cursor < queue.length && !previous.has(target)) {
+      const id = queue[cursor++];
+      for (const next of nodes.get(id)?.links ?? []) {
+        const node = nodes.get(next);
+        if (node && !previous.has(next) && allowed(node)) {
+          previous.set(next, id);
+          queue.push(next);
+        }
       }
     }
-  }
-  return null;
+    if (!previous.has(target)) return null;
+    const path: string[] = [];
+    for (let at: string | null = target; at !== null; at = previous.get(at) ?? null) path.push(at);
+    return path.reverse();
+  };
 }
 
 export function reachable(nodes: Map<string, IndexedTreeNode>, roots: string[], selected: Set<string>) {
@@ -195,6 +206,15 @@ export function allocationPath(
   return path?.filter(id => !selected.has(id)) ?? null;
 }
 
+/** Manifold Master is shared. Its directly linked, free Weapon Masteries
+ * are the one exception to shared ascendancy allocation. These are ordinary
+ * notable records in the pinned tree, distinct from mastery markers. */
+export function isWeaponMastery(node: IndexedTreeNode | undefined) {
+  return node?.isFree === true && node.type === 'notable' &&
+    node.ascendancyId === 'Duelist1' && node.links.has('50042') &&
+    node.name.startsWith('Weapon Mastery: ');
+}
+
 export function validateTreeSnapshot(
   snapshot: TreeSnapshot,
   nodes: Map<string, IndexedTreeNode>,
@@ -224,11 +244,25 @@ export function validateTreeSnapshot(
     }
   }
   if (snapshot.nodeWeaponSets['50042']?.length) errors.push('Ascendancy nodes cannot be weapon-set assigned');
+  const masteries = new Map<number, string>();
+  for (const id of selected) {
+    if (!isWeaponMastery(nodes.get(id))) continue;
+    if (!selected.has('50042')) errors.push('A free Weapon Mastery requires Manifold Master');
+    // A prior save without explicit assignment applies its choice to all sets.
+    const sets = snapshot.nodeWeaponSets[id];
+    for (const set of sets?.length ? sets : [1, 2, 3]) {
+      const other = masteries.get(set);
+      if (other && other !== id) {
+        errors.push(`Manifold Master allows one free Weapon Mastery on weapon set ${set}. ${nodes.get(other)?.name} conflicts with ${nodes.get(id)?.name}.`);
+      }
+      masteries.set(set, id);
+    }
+  }
   for (const [id, sets] of Object.entries(snapshot.nodeWeaponSets)) {
     const node = nodes.get(id);
     if (!selected.has(id)) errors.push(`Weapon-set assignment ${id} has no allocated node`);
     if (!node) errors.push(`Unknown weapon-set node ${id}`);
-    else if (node.ascendancyId || node.type === 'classStart') errors.push(`Node ${id} cannot be assigned to a weapon set`);
+    else if ((node.ascendancyId && !isWeaponMastery(node)) || node.type === 'classStart') errors.push(`Node ${id} cannot be assigned to a weapon set`);
     if (sets.includes(3) && !selected.has('50042')) errors.push('Weapon set 3 requires Manifold Master');
   }
   const totals = countPoints(nodes, roots, snapshot, 1);

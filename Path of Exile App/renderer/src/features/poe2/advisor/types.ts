@@ -3,6 +3,8 @@ import type { SkillDefinition, SkillStatSet } from '../skills-types';
 import type { SkillGroupSave } from '../theorycrafting-skill-handoff';
 import type { SkillRecord } from '../theory-data';
 import type { Phase33EvaluationContext } from '../support-combat-context';
+import type { ConceptEvidence } from './concept-sources.ts';
+import type { Constraints, SupportGoal } from './support-context.ts';
 
 export type Goal = 'damage' | 'clear' | 'speed' | 'resource' | 'control' | 'defence';
 export type DamageType = 'Physical' | 'Fire' | 'Cold' | 'Lightning' | 'Chaos';
@@ -13,6 +15,10 @@ export type Profile = {
   types: ReadonlySet<string>;
   /** Damage components actually evidenced by the chosen part and weapon. Never infer from tags. */
   components: ReadonlySet<DamageType>;
+  /** Hit components before global conversion/gain. Extra damage cannot feed its own stage. */
+  gainInputs?: ReadonlySet<DamageType>;
+  /** Permissions are not inflicted states. Only validated source effects enter this set. */
+  permissions?: ReadonlySet<string>;
   attack: boolean; spell: boolean; hit: boolean; dot: boolean; minion: boolean;
   /** Whether a normal player action can be established. */
   manual: boolean;
@@ -44,4 +50,11 @@ export type LinkCheck = {
   reasons: string[];
   /** Exact proposed group with support metadata, ready for dry-run only. */
   next?: SkillGroupSave;
+};
+
+/** Exact concept intent and assigned source evidence shared by Advisor and sequences. */
+export type AdvisorConceptContext = {
+  goal?: SupportGoal;
+  pieces?: ConceptEvidence[];
+  constraints?: Constraints;
 };

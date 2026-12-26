@@ -3,8 +3,12 @@ import { makeServer } from '../crafting-ui/server.mjs';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const artifactDir = resolve(process.env.POE_QA_ARTIFACT_DIR || '.validation');
+await mkdir(resolve(artifactDir, 'carbon-ink'), { recursive: true });
 const server = makeServer();
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
@@ -21,11 +25,12 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port;
   let attempts = 0;
   await page.route('**/poe2/character/classes.json', route =>
-    ++attempts === 1 ? route.fulfill({status:503,body:'test failure'}) : route.continue());
-  await page.goto(url);
-  await page.locator('.poe2-character-alert').getByText('Retry').click();
+    ++attempts <= 2 ? route.fulfill({status:503,body:'test failure'}) : route.continue());
+  // The retry belongs to Character, while the app opens in Build Studio.
+  await page.goto(url + '/#character');
+  await page.locator('.poe2-character-alert').getByRole('button', { name: 'Retry', exact: true }).click();
   await page.locator('.poe2-character select option').first().waitFor({state:'attached'});
-  assert.equal(attempts,2);
+  assert.equal(attempts,3);
   const level = page.getByRole('spinbutton',{name:'Character level'});
   await level.fill('82');
   await level.blur();
@@ -87,14 +92,19 @@ try {
     await picker.scrollIntoViewIfNeeded();
     await picker.locator('img').first().evaluate(img => img.decode());
     assert.ok(await picker.evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
-    await picker.screenshot({path:'.validation/carbon-ink/currencies-' + width + '.png'});
+    await picker.screenshot({path:resolve(artifactDir, 'carbon-ink', 'currencies-' + width + '.png')});
   }
   await page.setViewportSize({width:1440,height:1000});
   console.log('PASS tiered Omen, essence, fracture, quality and currency search');
 
   await nav('Theorycrafting');
   const view = page.locator('#poe2TheorycraftingPanel');
-  await view.getByRole('button',{name:'Add and inspect in Skills'}).filter({visible:true}).and(page.locator(':enabled')).first().click();
+  await view.getByRole('heading', { name: 'Fireball', exact: true }).waitFor();
+  await view.getByRole('button', { name: 'Source picks', exact: true }).click();
+  const handoff = view.getByRole('button', { name: /^Add and inspect in Skills · / })
+    .filter({ visible: true }).and(page.locator(':enabled')).first();
+  await handoff.waitFor();
+  await handoff.click();
   await page.locator('.poe2-skills').waitFor();
   const skill = (await build()).poe2Skills.find(g => g.selected);
   assert.match(skill.skillId,/Fireball/);
@@ -110,7 +120,8 @@ try {
   await reference.getByRole('heading', {name:'Fireball', exact:true}).waitFor();
   await reference.getByText(/^Conditional interactions/).click();
   await reference.getByRole('button', {name:/Doedre's Tenure/}).first().waitFor();
-  await reference.getByRole('button', {name:'Use in Theorycrafting'}).click();
+  await reference.getByRole('button', { name: 'Open Theorycrafting', exact: true }).click();
+  await view.getByRole('button', { name: 'All matches', exact: true }).click();
   await view.getByRole('group',{name:'Interaction type'}).getByRole('button',{name:/^Uniques/}).click();
   console.log('PASS duplicate group, exact Compendium result, conditional unique links and filtering');
   await view.locator('article').filter({hasText:"Doedre's Tenure"}).getByText('Inspect in Item library').first().click();

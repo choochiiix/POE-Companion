@@ -4,7 +4,8 @@ import type { SkillRecord } from '../theory-data';
 import type { SkillGroupSave } from '../theorycrafting-skill-handoff';
 import { prepareSkill } from '../advisor/setup';
 
-export type Step = { label: string; build: Build };
+import { appendTrialStep, type Step } from './trial-history';
+export type { Step } from './trial-history';
 type Pin = Step & { id: string };
 type Session = {
   base: Build; steps: Step[]; cursor: number; pins: Pin[]; reference: string; name: string;
@@ -34,12 +35,7 @@ export function useTrialSession(id: string, source: Build, skill: SkillRecord) {
   const draft = session.steps[session.cursor];
   const baseline = session.pins.find(row => row.id === session.reference) ?? session.steps[0];
   function append(step: Step) {
-    set(previous => {
-      if (JSON.stringify(step.build) === JSON.stringify(previous.steps[previous.cursor].build)) return previous;
-      const steps = [...previous.steps.slice(0, previous.cursor + 1), step];
-      if (steps.length > 30) steps.splice(1, 1);
-      return { ...previous, steps, cursor: steps.length - 1 };
-    });
+    set(previous => appendTrialStep(previous, step));
   }
   function pin() {
     if (session.pins.length >= 4) return;

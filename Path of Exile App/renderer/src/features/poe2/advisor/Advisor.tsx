@@ -16,7 +16,7 @@ import type { SupportAnalysisRow } from '../theory-lab/support-analysis';
 import { recommend, shortlist, type Suggestion, type Preference } from './recommend';
 import { checkProposal } from './preview';
 import { LinkSequence } from './LinkSequence';
-import type { Profile, Encounter } from './types';
+import type { AdvisorConceptContext, Profile, Encounter } from './types';
 import './advisor.css';
 
 const goals = [
@@ -30,6 +30,7 @@ const presets = [
 
 type Props = {
   profile: Profile; data: Poe2CalculationData; supports: SkillRecord[]; types: string[];
+  concept?:AdvisorConceptContext;
   rows: SupportAnalysisRow[]; onStage: (changes: Build, label: string) => void; onBrowse: () => void;
 };
 function Proposal({ profile, idea, data, encounter, onStage, replacement }: Pick<Props, 'profile' | 'data' | 'onStage'> & {
@@ -70,9 +71,9 @@ function Proposal({ profile, idea, data, encounter, onStage, replacement }: Pick
   </section>;
 }
 
-export function Advisor({ profile, supports, data, types, rows, onStage, onBrowse }: Props) {
+export function Advisor({ profile, supports, data, types, rows, concept, onStage, onBrowse }: Props) {
   const { encounter } = useLab();
-  const [preference, set] = useState<Preference>({ goal:'balanced', tier:5, includeSpecial:false });
+  const [preference, set] = useState<Preference>({ goal:'balanced', tier:5, includeSpecial:true });
   const [replace, swap] = useState('');
   const [limit, show] = useState(6);
   const [mode, choose] = useState<Suggestion['state']>();
@@ -84,8 +85,8 @@ export function Advisor({ profile, supports, data, types, rows, onStage, onBrows
   const replaceId = linked.includes(replace) ? replace : '';
   const replacement = supports.find(row => row.id === replaceId)?.name ?? replaceId;
   const full = linked.length >= 5 && !replaceId;
-  const result = useMemo(() => recommend(profile, supports, types, encounter, replaceId || undefined, rows),
-    [profile, supports, types, encounter, replaceId, rows]);
+  const result = useMemo(() => recommend(profile,supports,types,encounter,replaceId||undefined,rows,concept),
+    [profile,supports,types,encounter,replaceId,rows,concept]);
   const ideas = useMemo(() => shortlist(result.ideas, preference), [result.ideas, preference]);
   const comparing = useMemo(() => {
     if (!pins.length) return [];
@@ -109,12 +110,14 @@ export function Advisor({ profile, supports, data, types, rows, onStage, onBrows
     <header>
       <div><h3>Support recommendations</h3>
         <p>{skill.name} · Set {group.weaponSet ?? 1} · {linked.length}/5 linked
-          {profile.components.size > 0 && ' · ' + [...profile.components].join(' + ')}</p></div>
+          {profile.statSet && ' · Part ' + (profile.group.skillPart ?? profile.statSet.id)}
+          {result.context.profile.components.size > 0 && ' · ' + [...result.context.profile.components].join(' + ')}
+          {profile.hit && ' · hit'}{profile.dot && ' · damage over time'}{profile.manual && ' · manually used'}</p></div>
       <Button variant="outline" size="sm" onClick={onBrowse}>All supports <ArrowRight size={14}/></Button>
     </header>
     <Button variant="outline" size="sm" aria-expanded={sequence} onClick={() => plan(!sequence)}>
       <Workflow size={14}/>{sequence ? 'Back to single links' : 'Plan a package of two or three links'}</Button>
-    {sequence ? <LinkSequence profile={profile} data={data} supports={supports} types={types} encounter={encounter} onStage={onStage}/> : <>
+    {sequence ? <LinkSequence profile={profile} data={data} supports={supports} types={types} encounter={encounter} concept={concept} onStage={onStage}/> : <>
     <div className="advice-goals" role="group" aria-label="Recommendation goal">
       {goals.map(([id,label,Icon],index) => <button key={id} aria-pressed={preference.goal === id}
         title={goalCounts[index] + ' potential matches before requirement checks'}
@@ -176,8 +179,8 @@ export function Advisor({ profile, supports, data, types, rows, onStage, onBrows
     </>}
     <details className="advice-method">
       <summary>How these suggestions are chosen</summary>
-      <p>Each suggestion needs an applicable positive effect at level 1 and zero quality. The scan checks the selected skill part, weapon set and linked group. Open a row to check requirements against the trial.</p>
-      <p>Source picks appear first within each category, followed by fewer drawbacks, lower cost multipliers and lower tiers. Mix shows different effects and families before repeating tiers. The listed multiplier comes from the support. Use the preview to check total Mana cost when available.</p>
+      <p>The selected goal is explicit and can be changed above. Each suggestion needs an applicable positive effect at level 1 and zero quality. The scan checks the exact selected part, weapon set and linked group. Open a row to check requirements against the trial.</p>
+      <p>Source-listed status is shown as provenance and does not improve a support's rank. Suggestions are ordered by link state, conditions, trade-offs, source cost multiplier, tier and name. Mix shows different effects and families before repeating tiers. The listed multiplier comes from the support. Use the preview to check total Mana cost when available.</p>
       <p>{result.skipped.incompatible} type exclusions · {result.skipped.noBenefit} without a recognized applicable benefit · {result.skipped.missing} without an unambiguous source row · {result.skipped.occupied} occupied or already linked.</p>
     </details>
   </section>;

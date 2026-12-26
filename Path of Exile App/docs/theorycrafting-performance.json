@@ -1,0 +1,500 @@
+{
+  "generatedBy": "scripts/poe2-discovery-performance.mjs",
+  "measuredOn": "2026-12-26",
+  "machine": {
+    "node": "v24.24.0",
+    "os": "Windows_NT",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 7 7700X 8-Core Processor",
+    "logicalCPUs": 16,
+    "ramGiB": 31.2,
+    "explicitGC": true
+  },
+  "revision": "discovery-1.9.1@fnv1a64-f8c64abba5a162f4",
+  "counts": {
+    "bytes": 75384336,
+    "records": 19456,
+    "clauses": 58794,
+    "rules": 6929,
+    "effects": 350,
+    "prerequisites": 810,
+    "sources": 9228,
+    "conflicts": 18,
+    "scopes": 1307
+  },
+  "methodology": "Three fresh reads, JSON parses and builds in one process. Disk cache is not flushed. Heap values are approximate V8 deltas after explicit GC. Warm trials rebuild context, including exact link and route checks. Single seeds measure engine CPU plus context. Multi seeds include cooperative scheduling up to a complete first report. Cancellation includes delay in dispatching a 20 ms timer. See the isolated browser record for first paint and button-to-feedback timings.",
+  "cold": [
+    {
+      "readParseMs": 268.3,
+      "normalizeMs": 1361,
+      "indexMs": 490.3,
+      "searchTextMs": 94.7,
+      "cpuAndReadMs": 2214.3,
+      "sourceHeapMiB": 121.4,
+      "indexAndSearchMiB": 70.6
+    },
+    {
+      "readParseMs": 254,
+      "normalizeMs": 1340.8,
+      "indexMs": 462.5,
+      "searchTextMs": 90.4,
+      "cpuAndReadMs": 2147.7,
+      "indexAndSearchMiB": 68
+    },
+    {
+      "readParseMs": 284.2,
+      "normalizeMs": 1408.6,
+      "indexMs": 500.5,
+      "searchTextMs": 106,
+      "cpuAndReadMs": 2299.3,
+      "indexAndSearchMiB": 67.8
+    }
+  ],
+  "lookup": {
+    "runs": 102,
+    "medianMs": 5.3,
+    "p95Ms": 6.8,
+    "maxMs": 7.5
+  },
+  "single": {
+    "runs": 60,
+    "medianMs": 87.6,
+    "p95Ms": 137.6,
+    "maxMs": 191.7
+  },
+  "multi": {
+    "runs": 24,
+    "medianMs": 159.9,
+    "p95Ms": 231.3,
+    "maxMs": 246.5
+  },
+  "cancel": {
+    "runs": 6,
+    "medianMs": 11.1,
+    "p95Ms": 30.4,
+    "maxMs": 30.4
+  },
+  "afterAbort": {
+    "runs": 6,
+    "medianMs": 0.9,
+    "p95Ms": 17.2,
+    "maxMs": 17.2
+  },
+  "ideas": {
+    "elapsedMs": 639,
+    "visited": 1652,
+    "families": [
+      "payoff",
+      "trigger",
+      "defence",
+      "ailment",
+      "conversion",
+      "scaling",
+      "recovery"
+    ],
+    "results": 12,
+    "cutoffs": {
+      "breadth": 114433,
+      "beam": 898,
+      "equivalent": 121,
+      "depth": 73,
+      "state limit": 17,
+      "equivalent mechanism": 405,
+      "results": 440,
+      "conflicts": 243,
+      "resultCap": 1,
+      "starters": 2316
+    }
+  },
+  "queries": [
+    {
+      "names": [
+        "Voltaxic Rift"
+      ],
+      "mode": "forward",
+      "first": [
+        "unique:unique:254@unversioned",
+        "unique:unique:270@variant-2",
+        "unique:unique:345@variant-2"
+      ],
+      "target": "payoff:ailments",
+      "visited": 444,
+      "cuts": {
+        "breadth": 7770,
+        "conflicts": 153,
+        "equivalent": 69,
+        "beam": 108,
+        "depth": 83,
+        "equivalent mechanism": 55,
+        "results": 67
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 84.2,
+      "p95Ms": 92.8,
+      "maxMs": 92.8
+    },
+    {
+      "names": [
+        "Yoke of Suffering"
+      ],
+      "mode": "backward",
+      "goal": "payoff:ailments",
+      "first": [
+        "unique:unique:254@unversioned",
+        "unique:unique:270@variant-2",
+        "unique:unique:345@variant-2"
+      ],
+      "target": "payoff:ailments",
+      "visited": 460,
+      "cuts": {
+        "breadth": 13314,
+        "equivalent": 36,
+        "conflicts": 56,
+        "beam": 192,
+        "depth": 178,
+        "state limit": 1,
+        "equivalent mechanism": 54,
+        "results": 77
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 98.8,
+      "p95Ms": 104.1,
+      "maxMs": 104.1
+    },
+    {
+      "names": [
+        "Infernal Step"
+      ],
+      "mode": "solve",
+      "first": [
+        "base:Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+        "passive:372",
+        "skill:Metadata/Items/Gems/SkillGemInfernalStep"
+      ],
+      "target": "mitigation:fire:hit:armour",
+      "visited": 412,
+      "cuts": {
+        "breadth": 9759,
+        "equivalent": 117,
+        "beam": 139,
+        "depth": 238,
+        "conflicts": 2,
+        "equivalent mechanism": 51,
+        "results": 9
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 85.9,
+      "p95Ms": 91.1,
+      "maxMs": 91.1
+    },
+    {
+      "names": [
+        "Smith's Masterwork"
+      ],
+      "mode": "solve",
+      "first": [
+        "base:Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+        "passive:25438",
+        "passive:9988"
+      ],
+      "target": "prevention:ailment",
+      "visited": 395,
+      "cuts": {
+        "breadth": 14804,
+        "equivalent": 134,
+        "conflicts": 17,
+        "beam": 140,
+        "depth": 205,
+        "equivalent mechanism": 174,
+        "results": 20
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 93.3,
+      "p95Ms": 101.5,
+      "maxMs": 101.5
+    },
+    {
+      "names": [
+        "Cyclone"
+      ],
+      "mode": "trigger",
+      "goal": "trigger:fire",
+      "first": [
+        "passive:22541",
+        "skill:Metadata/Items/Gem/SkillGemAscendancyFireSpellOnHit",
+        "skill:Metadata/Items/Gem/SkillGemCyclone",
+        "skill:Metadata/Items/Gem/SkillGemFireball"
+      ],
+      "target": "trigger:fire",
+      "visited": 419,
+      "cuts": {
+        "breadth": 3624,
+        "conflicts": 94,
+        "equivalent": 94,
+        "beam": 107,
+        "depth": 184,
+        "equivalent mechanism": 46
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 68.8,
+      "p95Ms": 78,
+      "maxMs": 78
+    },
+    {
+      "names": [
+        "Ice Strike"
+      ],
+      "mode": "forward",
+      "first": [
+        "skill:Metadata/Items/Gems/SkillGemIceStrike",
+        "unique:unique:203@variant-2",
+        "unique:unique:270@variant-2"
+      ],
+      "target": "payoff:ailments",
+      "visited": 460,
+      "cuts": {
+        "breadth": 8713,
+        "conflicts": 62,
+        "equivalent": 53,
+        "beam": 166,
+        "depth": 199,
+        "equivalent mechanism": 382,
+        "results": 143
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 137.6,
+      "p95Ms": 191.7,
+      "maxMs": 191.7
+    },
+    {
+      "names": [
+        "Sand of the Dunes"
+      ],
+      "mode": "backward",
+      "first": [
+        "passive:30726@52303",
+        "skill:Metadata/Items/Gems/SkillGemAscendancySandOfTheSlums",
+        "skill:Metadata/Items/Gems/SkillGemBoneshatter"
+      ],
+      "target": "event:sand-disk-created",
+      "visited": 345,
+      "cuts": {
+        "breadth": 4772,
+        "equivalent": 21,
+        "conflicts": 62,
+        "beam": 69,
+        "depth": 175,
+        "equivalent mechanism": 60,
+        "results": 30
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 66.8,
+      "p95Ms": 71.4,
+      "maxMs": 71.4
+    },
+    {
+      "names": [
+        "Pillar of the Caged God"
+      ],
+      "mode": "scaling",
+      "first": [
+        "skill:Metadata/Items/Gem/SkillGemGatheringStorm",
+        "unique:unique:203@variant-2",
+        "unique:unique:253@variant-2"
+      ],
+      "target": "shared:attribute:intelligence",
+      "visited": 426,
+      "cuts": {
+        "breadth": 8571,
+        "equivalent": 103,
+        "conflicts": 146,
+        "beam": 107,
+        "depth": 140,
+        "equivalent mechanism": 9
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 99.3,
+      "p95Ms": 108.4,
+      "maxMs": 108.4
+    },
+    {
+      "names": [
+        "Combat Frenzy"
+      ],
+      "mode": "forward",
+      "first": [
+        "skill:Metadata/Items/Gem/SkillGemCombatFrenzy",
+        "skill:Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow"
+      ],
+      "target": "charge:payoff:spear-to-explode-at-the-end-of-its-flight",
+      "visited": 460,
+      "cuts": {
+        "breadth": 12974,
+        "equivalent": 13,
+        "conflicts": 54,
+        "beam": 205,
+        "depth": 126,
+        "state limit": 1,
+        "equivalent mechanism": 21,
+        "results": 7
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 87.6,
+      "p95Ms": 95.1,
+      "maxMs": 95.1
+    },
+    {
+      "names": [
+        "Sanguine Diviner"
+      ],
+      "mode": "forward",
+      "goal": "hit:physical",
+      "first": [
+        "skill:Metadata/Items/Gem/SkillGemBoneBlast",
+        "unique:unique:207@unversioned"
+      ],
+      "target": "hit:physical",
+      "visited": 418,
+      "cuts": {
+        "breadth": 8435,
+        "conflicts": 201,
+        "equivalent": 47,
+        "beam": 69,
+        "depth": 103
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 50.4,
+      "p95Ms": 51.2,
+      "maxMs": 51.2
+    },
+    {
+      "names": [
+        "Voltaxic Rift",
+        "Yoke of Suffering"
+      ],
+      "mode": "connect",
+      "first": [
+        "unique:unique:254@unversioned",
+        "unique:unique:270@variant-2",
+        "unique:unique:345@variant-2"
+      ],
+      "target": "payoff:ailments",
+      "visited": 435,
+      "cuts": {
+        "breadth": 8586,
+        "conflicts": 142,
+        "equivalent": 62,
+        "beam": 108,
+        "depth": 123,
+        "equivalent mechanism": 32,
+        "results": 40
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 167.2,
+      "p95Ms": 200.3,
+      "maxMs": 200.3
+    },
+    {
+      "names": [
+        "Infernal Step",
+        "Flowing Metal"
+      ],
+      "mode": "missing",
+      "first": [
+        "base:Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+        "passive:13772",
+        "passive:9988",
+        "skill:Metadata/Items/Gems/SkillGemInfernalStep"
+      ],
+      "target": "mitigation:elemental:hit",
+      "visited": 406,
+      "cuts": {
+        "breadth": 15420,
+        "equivalent": 123,
+        "conflicts": 26,
+        "beam": 136,
+        "depth": 211,
+        "equivalent mechanism": 10
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 187.5,
+      "p95Ms": 246.5,
+      "maxMs": 246.5
+    },
+    {
+      "names": [
+        "Ice Strike",
+        "Maraketh Artefacts"
+      ],
+      "mode": "connect",
+      "first": [
+        "passive:37",
+        "skill:Metadata/Items/Gems/SkillGemIceStrike",
+        "unique:unique:203@variant-2",
+        "unique:unique:270@variant-2"
+      ],
+      "target": "payoff:ailments",
+      "visited": 424,
+      "cuts": {
+        "breadth": 8493,
+        "conflicts": 92,
+        "equivalent": 41,
+        "beam": 104,
+        "depth": 199,
+        "equivalent mechanism": 37,
+        "results": 22
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 156.2,
+      "p95Ms": 185.4,
+      "maxMs": 185.4
+    },
+    {
+      "names": [
+        "Cyclone",
+        "Volcanic Eruption"
+      ],
+      "mode": "trigger",
+      "goal": "trigger:eruption",
+      "first": [
+        "skill:Metadata/Items/Gem/SkillGemCyclone",
+        "support:Metadata/Items/Gem/SupportGemVolcanicEruption",
+        "unique:unique:51@variant-2"
+      ],
+      "target": "trigger:eruption",
+      "visited": 446,
+      "cuts": {
+        "breadth": 4799,
+        "conflicts": 113,
+        "equivalent": 67,
+        "beam": 119,
+        "depth": 182,
+        "equivalent mechanism": 8
+      },
+      "truncated": true,
+      "runs": 6,
+      "medianMs": 115.1,
+      "p95Ms": 132.9,
+      "maxMs": 132.9
+    }
+  ],
+  "targets": {
+    "singleP95Under250ms": true,
+    "multiAllUnder1s": true,
+    "cancelAllUnder200ms": true
+  }
+}

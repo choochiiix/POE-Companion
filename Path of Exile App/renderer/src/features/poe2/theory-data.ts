@@ -1,5 +1,5 @@
 import type { SkillGem } from './skills-types';
-import { fetchJson } from '@/adapters/api';
+import { evictJsonIfSame, fetchJson } from '@/adapters/api';
 
 export type SourceInfo = {
   table?: string;
@@ -114,8 +114,40 @@ export type Poe2ReferenceData = {
   issues: string[];
 };
 
-async function optionalJson<T>(path: string): Promise<T | undefined> {
-  return fetchJson<T>(path).catch(() => undefined);
+const fields = {
+  '/poe2/skills/data.json': ['gems'],
+  '/poe2/items/items.json': ['bases', 'uniques'],
+  '/poe2/tree/tree.json': ['nodes'],
+  '/poe2/theory/index.json': ['terms'],
+  '/poe2/augments/index.json': ['entries'],
+  '/poe2/character/classes.json': ['classes'],
+} as const;
+
+// Keep the individual request handle only while its decoded snapshot is live.
+// A revision mismatch can invalidate an otherwise well-formed set of sources.
+const requests = new WeakMap<object, {path: string; request: Promise<unknown>}>();
+export function forgetReferenceSlice(value: unknown) {
+  if (!value || typeof value !== 'object') return;
+  const read = requests.get(value);
+  if (read) evictJsonIfSame(read.path, read.request);
+}
+
+export async function readReferenceSlice(path: keyof typeof fields) {
+  const request = fetchJson<Record<string, unknown>>(path);
+  const value = await request.catch(() => undefined);
+  const present = value && fields[path].every(key => {
+    const rows = value[key];
+    if (key === 'nodes' && rows && typeof rows === 'object' && !Array.isArray(rows))
+      return Object.keys(rows).length > 0;
+    return Array.isArray(rows) && rows.length > 0 && rows.every(row =>
+      row && typeof row === 'object' && (key === 'classes' ? !!row.name : !!row.id));
+  });
+  if (!present || !value) {
+    evictJsonIfSame(path, request);
+    return;
+  }
+  requests.set(value, {path, request});
+  return value;
 }
 
 /** Load only same-origin, versioned PoE2 snapshots. Missing slices remain visible to the caller. */
@@ -126,7 +158,7 @@ export async function loadPoe2ReferenceData(): Promise<Poe2ReferenceData> {
     '/poe2/tree/tree.json',
     '/poe2/theory/index.json',
   ] as const;
-  const [skills, catalog, tree, theory] = await Promise.all(paths.map(path => optionalJson<Record<string, unknown>>(path)));
+  const [skills, catalog, tree, theory] = await Promise.all(paths.map(readReferenceSlice));
   const issues = paths.flatMap((path, index) => {
     const values = [skills, catalog, tree, theory];
     return values[index] ? [] : [`${path} is unavailable`];

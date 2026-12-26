@@ -1,0 +1,45 @@
+.tc-change-field {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border, #393939);
+}
+
+.tc-change-field > ul,
+.tc-change-field > dl {
+  margin: 0;
+}
+
+.tc-change-field ul {
+  padding-left: 1.2rem;
+}
+
+.tc-change-field dl > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.35fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.tc-change-field dt {
+  color: var(--muted-foreground, #aaa);
+}
+
+.tc-change-field dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tc-change-field details > summary {
+  cursor: pointer;
+}
+
+@media (max-width: 40rem) {
+  .tc-change-field,
+  .tc-change-field dl > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}

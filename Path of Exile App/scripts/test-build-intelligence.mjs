@@ -28,7 +28,7 @@ try{
   tree:{allocatedNodeIds:['54447'],className:'Sorceress',ascendancy:'None',
    passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0},
    pointBudgetProvenance:'verified'}})
- await page.goto(origin)
+ await page.goto(origin+'/#character')
  await page.evaluate(v=>{localStorage.setItem('poe-companion.poe2.build.v1',v);localStorage.setItem('legacy-sentinel','safe')},native)
  await page.reload()
  await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
@@ -95,7 +95,8 @@ try{
  await select('Target modifier',{index:1})
  await select('Target stat',{index:1})
  await page.getByLabel('Target minimum').fill('1')
- await btn('Add target').click()
+ await page.locator('.poe2-craft-setup').filter({has:page.getByLabel('Target minimum')})
+  .getByRole('button',{name:'Add target',exact:true}).click()
  await btn('Save recipe').click()
  await page.getByText(/Portable recipe/).click()
  const recipeDownloadPromise = page.waitForEvent('download')
@@ -195,13 +196,17 @@ try{
  await area.fill(deflateSync(xml).toString('base64url'))
  await btn('Preview foreign build').click()
  await btn('Create separate variant').click()
- assert.equal(JSON.parse(await read('lab')).variants.at(-1).build.poe2Skills[0].name,'Fireball')
+ const imported=JSON.parse(await read('lab')).variants.at(-1)
+ assert.equal(imported.build.poe2Skills[0].name,'Fireball')
  await btn('Preview .build export').click()
  await btn('Download partial guidance').waitFor()
  assert.equal(await read('build'),native)
  await page.reload()
  await page.locator('select[aria-label="Select active build"]').waitFor({state:'attached'})
- assert.equal(await page.locator('select[aria-label="Select active build"]').inputValue(),'working')
+ // Reload restores the active variant in this tab. Other tabs start on the
+ // unchanged Working Character through the same shared storage.
+ assert.equal(await page.locator('select[aria-label="Select active build"]').inputValue(),imported.id)
+ assert.equal(await read('build'),native)
  assert.ok(await read('bookmarks'))
  assert.ok(await read('recipe'))
  assert.equal(await page.evaluate(()=>localStorage.getItem('legacy-sentinel')),'safe')
@@ -212,6 +217,7 @@ try{
  await btn(/Preview · Ruby Ring/).click()
  const second=await page.context().newPage()
  await second.goto(origin+'/#character')
+ assert.equal(await second.locator('select[aria-label="Select active build"]').inputValue(),'working')
  await second.locator('select[aria-label="Select active build"]').selectOption(v.id,{force:true})
  const secondLevel=second.getByRole('spinbutton',{name:'Character level'})
  await secondLevel.fill('79');await secondLevel.blur()
@@ -221,7 +227,7 @@ try{
  assert.equal(await read('build'),native)
  const denied=await browser.newPage()
  await denied.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Test quota','QuotaExceededError')}})
- await denied.goto(origin)
+ await denied.goto(origin+'/#character')
  await denied.getByRole('button', { name: 'Build Lab', exact: true }).click();
  await denied.getByLabel('New variant name').fill('Temporary')
  await denied.getByRole('button',{name:'Create from current'}).click()

@@ -1,0 +1,514 @@
+.concept-library,
+.concept-transfer {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius, 6px);
+  background: var(--panel, var(--bg-secondary));
+  color: var(--text);
+}
+.concept-library > header,
+.concept-transfer > header,
+.concept-library article > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.concept-library h3,
+.concept-transfer h3,
+.concept-library h4 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.concept-library > header p,
+.concept-transfer > header p {
+  max-width: 66ch;
+  margin: 3px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.concept-library-navigator {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+}
+.concept-library-save {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.concept-library-layout {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.72fr) minmax(0, 1.6fr);
+  gap: 10px;
+  min-width: 0;
+}
+.concept-library-navigator > ul {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  max-height: 380px;
+  overflow: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.concept-library-navigator > ul button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--raised, var(--surface));
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.concept-library-navigator > ul button:hover {
+  border-color: var(--accent);
+}
+.concept-library-navigator > ul button[aria-current='true'] {
+  border-color: var(--accent);
+  background: var(--selected, var(--selection-bg));
+  box-shadow: inset 2px 0 var(--accent);
+}
+.concept-library-navigator > ul small,
+.concept-library article header small {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.concept-library-layout article {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--raised, var(--surface));
+}
+.concept-library article > header > div:last-child,
+.concept-library article footer,
+.concept-library-import,
+.concept-transfer footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.concept-library article > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.concept-library article .concept-library-summary {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.concept-library-intent {
+  color: var(--text-muted) !important;
+  font-size: 11px !important;
+}
+.concept-library dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.concept-library dl > div {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel, var(--bg-secondary));
+}
+.concept-library dt,
+.concept-library dd {
+  display: inline;
+  margin: 0;
+  font-size: 10px;
+}
+.concept-library dt {
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+.concept-library dd {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.concept-library-references {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.concept-library-references > strong {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.concept-library-references ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.concept-library-references li {
+  --tc-art: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel, var(--bg-secondary));
+  color: var(--text-secondary);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.concept-library-references li span {
+  font-size: 12px;
+}
+.concept-library-import small {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.concept-library-layout article header h4 {
+  font-size: 16px;
+}
+.concept-library-layout article header small,
+.concept-library-navigator > ul small {
+  font-size: 12px;
+}
+.concept-library-layout article details > p {
+  font-size: 12px;
+  margin: 6px 0;
+}
+.concept-library :is(dt, dd),
+.concept-library-save label,
+.concept-library article .concept-library-intent,
+.concept-library-note-edit textarea {
+  font-size: 12px;
+}
+.concept-library-references li small {
+  color: var(--warning, #b87815);
+  font-size: 9px;
+}
+.concept-library-rebind {
+  display: grid;
+  gap: 7px;
+  padding: 8px;
+  border-left: 2px solid var(--accent);
+  background: var(--panel, var(--bg-secondary));
+}
+.concept-library-rebind > strong {
+  color: var(--text);
+  font-size: 11px;
+}
+.concept-library-rebind label {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.85fr) minmax(120px, 1.2fr) auto;
+  grid-template-areas: 'source search confirm' 'hint hint hint';
+  align-items: center;
+  gap: 4px 7px;
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.concept-library-rebind label > span {
+  grid-area: source;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.concept-library-rebind label > span strong {
+  color: var(--text);
+  font-size: 11px;
+}
+.concept-library-rebind label > span small {
+  color: var(--text-muted);
+  font-size: 9px;
+}
+.concept-library-rebind label > input {
+  grid-area: search;
+  min-width: 0;
+}
+.concept-library-rebind label > small {
+  grid-area: hint;
+  color: var(--text-muted);
+  font-size: 9px;
+}
+.concept-library-rebind label > button {
+  grid-area: confirm;
+}
+.concept-library-setting-rebind {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.85fr) minmax(150px, 1.2fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+.concept-library-setting-rebind > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.concept-library-setting-rebind > span strong {
+  color: var(--text);
+  font-size: 11px;
+}
+.concept-library-setting-rebind > span small,
+.concept-library-setting-rebind > small {
+  color: var(--text-muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+.concept-library-setting-rebind select {
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised, var(--surface));
+  color: var(--text);
+}
+.concept-library-setting-rebind > small,
+.concept-library-setting-rebind > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.concept-library-setting-rebind > p {
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.concept-library-setting-rebind > button {
+  justify-self: start;
+}
+.concept-library-revision,
+.concept-library-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel, var(--bg-secondary));
+}
+.concept-library-revision p,
+.concept-library-confirm p {
+  flex: 1 1 180px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.concept-library-confirm {
+  border-color: var(--warning, #b87815);
+}
+.concept-library-confirm strong {
+  color: var(--text);
+}
+.concept-library-note-edit {
+  display: grid;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.concept-library-note-edit textarea {
+  min-height: 70px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel, var(--bg-secondary));
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  resize: vertical;
+}
+.concept-library-warning,
+.concept-library-status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.concept-library-warning {
+  color: var(--warning, #b87815);
+}
+.concept-library-empty {
+  margin: 0;
+  padding: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.concept-transfer fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 5px;
+  max-height: min(45vh, 360px);
+  overflow: auto;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.concept-transfer legend {
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.concept-transfer fieldset label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--raised, var(--surface));
+}
+.concept-transfer fieldset label.is-unavailable {
+  border-style: dashed;
+}
+.concept-transfer fieldset input {
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+.concept-transfer fieldset label span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.concept-transfer fieldset strong {
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.concept-transfer fieldset small {
+  color: var(--text-muted);
+  font-size: 9px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.concept-transfer-source {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.concept-transfer-source .react-spring-select {
+  min-width: 0;
+}
+.concept-transfer-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.concept-transfer-pages span {
+  flex: 1;
+  min-width: 120px;
+}
+.concept-library button:focus-visible,
+.concept-transfer button:focus-visible,
+.concept-library select:focus-visible,
+.concept-library input:focus-visible,
+.concept-library textarea:focus-visible,
+.concept-transfer input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .concept-library,
+  .concept-transfer {
+    gap: 8px;
+    padding: 9px;
+  }
+  .concept-library > header,
+  .concept-transfer > header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .concept-library-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .concept-library-navigator > ul {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    max-height: 156px;
+  }
+  .concept-library-save {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .concept-library-rebind label {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'source' 'search' 'hint' 'confirm';
+  }
+  .concept-library-setting-rebind {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .concept-library-setting-rebind > small,
+  .concept-library-setting-rebind > p {
+    grid-column: auto;
+  }
+  .concept-library article > header {
+    flex-wrap: wrap;
+  }
+  .concept-library article > header > div:last-child {
+    justify-content: flex-start;
+  }
+  .concept-library article footer,
+  .concept-transfer footer,
+  .concept-library-import {
+    justify-content: stretch;
+  }
+  .concept-library article footer > button,
+  .concept-transfer footer > button,
+  .concept-library-import > button {
+    flex: 1 1 auto;
+  }
+  .concept-transfer-pages {
+    align-items: flex-start;
+  }
+  .concept-transfer-pages span {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .concept-library *,
+  .concept-transfer * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

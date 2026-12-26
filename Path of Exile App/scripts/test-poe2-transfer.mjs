@@ -28,7 +28,7 @@ try {
   });
   const button = name => page.getByRole('button', {name, exact: true});
   const build = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
-  await page.goto(origin);
+  await page.goto(origin + '/#character');
   const character = page.locator('.poe2-page[data-page=character]');
   const level = character.getByLabel('Character level', {exact: true});
   await character.locator('select[aria-label="PoE 2 character class"] option').first().waitFor({state: 'attached'});

@@ -47,7 +47,7 @@ try {
   await types.getByRole('button', { name: 'Bow', exact: true }).click();
   assert.ok(await page.locator('.poe2-item-card-select').count());
   assert.ok((await entries.locator('small').allInnerTexts()).every(text => /(?:^|· )Bow$/.test(text)));
-  const query = page.getByPlaceholder('Search the item catalog…');
+  const query = page.getByRole('searchbox', {name:'Search names, bases, tags and modifiers'});
   await query.fill('Quill Rain');
   assert.equal(await page.locator('.poe2-item-card-select').count(), 1);
   await query.clear();
@@ -94,7 +94,7 @@ try {
   await page.getByText(/Raw additional_all_attributes/).first().waitFor();
   await page.keyboard.press('Enter');
   await btn('Library').click();
-  const search=page.getByPlaceholder('Search the item catalog…');
+  const search=page.getByRole('searchbox', {name:'Search names, bases, tags and modifiers'});
   const library = page.locator('.poe2-item-details .item-tooltip');
   await search.fill('Astramentis');
   await library.getByRole('heading', {name: 'Astramentis'}).waitFor();
@@ -135,6 +135,7 @@ try {
   await ws.close();
   await btn('Equip in PoE2 build').click();
   await nav('Character');
+  await page.getByRole('group',{name:'Equipment display'}).getByRole('button',{name:'Cards',exact:true}).click();
   const equipped=page.locator('.poe2-equipment-slot .item-tooltip').first();
   await equipped.waitFor();
   assert.equal(await equipped.innerText(),liveText);

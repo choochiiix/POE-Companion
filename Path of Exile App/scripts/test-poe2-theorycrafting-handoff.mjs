@@ -27,6 +27,11 @@ const fire = {
   selected: true, weaponSet: 1, enabled: false, skillDefinitionId: 'fireball',
   skillPart: 2, statSetId: 'saved-part', skillInfusion: 'fire',
 };
+const validFire = {
+  groupId: 'valid-fire', skillId: fireball, name: 'Validated Fireball', level: 6, quality: 12,
+  supports: [], selected: true, weaponSet: 1, enabled: true,
+  skillDefinitionId: 'fireball', skillPart: 2, statSetId: 'FireballExplosionPlayer',
+};
 const other = {
   groupId: 'other-set', skillId: fireball, name: 'Other Fireball', level: 2,
   quality: 0, supports: [], selected: true, weaponSet: 2,
@@ -51,7 +56,7 @@ try {
     const read = name => page.evaluate(name => localStorage.getItem(name), name);
     const readGroups = async () => JSON.parse(await read(key)).poe2Skills;
     const sockets = page.getByRole('region', { name: 'Support sockets' }).locator('.socket-rack button');
-    const active = page.getByLabel('Active skill gem', { exact: true });
+    const active = page.locator('.poe2-page[data-page="theorycrafting"] .theory-skill-banner h2');
     await page.goto(origin + '/#skills');
     await page.evaluate(({ key, groups }) => localStorage.setItem(key, JSON.stringify({
       level: 60, className: 'Sorceress', weaponSet: 1, poe2Skills: groups,
@@ -61,38 +66,83 @@ try {
     const working = await read(key);
     await section('Theorycrafting').click();
     await page.getByRole('button', { name: 'Use in Skills', exact: true }).waitFor();
-    assert.equal(await active.inputValue(), fireball);
+    await active.waitFor({ state: 'visible' });
+    assert.equal((await active.innerText()).trim(), 'Fireball');
+    const sourcePicks = page.getByRole('navigation', { name: 'Skill research' })
+      .getByRole('button', { name: 'Source picks', exact: true });
+    await sourcePicks.click();
+    await page.getByRole('heading', { name: 'Supports listed by the skill source' }).waitFor();
+    assert.equal(await sourcePicks.getAttribute('aria-pressed'), 'true');
+    const supports = page.getByRole('region', { name: 'Supports listed by the skill source', exact: true });
+    await supports.getByText('Fire Attunement', { exact: true }).waitFor();
+    const unavailableAdd = supports.getByRole('button', {
+      name: 'Add and inspect in Skills · Fire Attunement', exact: true,
+    });
+    assert.equal(await unavailableAdd.isDisabled(), true,
+      'Theorycrafting accepted the fixture with an unavailable Fireball source stat set');
+    assert.ok((await supports.innerText()).includes('The selected grant or source stat set is unavailable.'),
+      'Theorycrafting did not explain the unavailable imported Fireball source stat set');
     await page.getByRole('button', { name: 'Use in Skills', exact: true }).click();
     await page.waitForURL('**/#skills');
+    assert.equal(await read(key), working);
     assert.deepEqual(await readGroups(), [fire, other, howl]);
     await sockets.nth(3).getByText('Controlled Destruction').waitFor();
-    await section('Theorycrafting').click();
-    const supports = page.getByRole('region', { name: 'Recommended supports', exact: true });
-    await supports.getByText('Fire Attunement', { exact: true }).waitFor();
-    await supports.getByRole('button', { name: 'Add and inspect in Skills · Fire Attunement', exact: true }).click();
-    await page.waitForURL('**/#skills');
-    const expected = {
-      ...fire, supports: [controlled, fireAttunement],
-      supportMetadata: { ...fire.supportMetadata, [fireAttunement]: { socket: 1 } },
-    };
-    assert.deepEqual(await readGroups(), [expected, other, howl]);
-    await sockets.nth(0).getByText('Fire Attunement').waitFor();
+
+    const positiveGroups = [{ ...fire, selected: false }, validFire, other, howl];
+    await page.evaluate(({ key, groups }) => localStorage.setItem(key, JSON.stringify({
+      level: 60, className: 'Sorceress', weaponSet: 1, poe2Skills: groups,
+    })), { key, groups: positiveGroups });
+    await page.reload();
+    await page.getByRole('button', { name: 'Custom Fireball', exact: true }).click();
     await sockets.nth(3).getByText('Controlled Destruction').waitFor();
+    const importedSelectedGroups = [{ ...fire, selected: true }, { ...validFire, selected: false }, other, howl];
+    assert.deepEqual(await readGroups(), importedSelectedGroups);
+    await page.getByRole('button', { name: 'Validated Fireball', exact: true }).click();
+    assert.deepEqual(await readGroups(), positiveGroups);
+    const positiveWorking = await read(key);
+
+    await section('Theorycrafting').click();
+    await sourcePicks.click();
+    await page.getByRole('heading', { name: 'Supports listed by the skill source' }).waitFor();
+    assert.equal(await sourcePicks.getAttribute('aria-pressed'), 'true');
+    await supports.getByText('Fire Attunement', { exact: true }).waitFor();
+    const fireAttunementButton = supports.getByRole('button', {
+      name: 'Add and inspect in Skills · Fire Attunement', exact: true,
+    });
+    assert.equal(await fireAttunementButton.isEnabled(), true,
+      'Valid Fireball part 2 should permit the source-listed Fire Attunement handoff');
+    await fireAttunementButton.click();
+    await page.waitForURL('**/#skills');
+    const expectedValidFire = {
+      ...validFire, supports: [fireAttunement],
+      supportMetadata: { [fireAttunement]: {
+        socket: 1, level: 1, quality: 0, statSetId: 'SupportAddedFireDamagePlayer',
+      } },
+    };
+    const expectedGroups = [{ ...fire, selected: false }, expectedValidFire, other, howl];
+    assert.deepEqual(await readGroups(), expectedGroups);
+    await sockets.nth(0).getByText('Fire Attunement').waitFor();
     const updatedWorking = await read(key);
     await page.reload();
     await sockets.nth(0).getByText('Fire Attunement').waitFor();
-    await sockets.nth(3).getByText('Controlled Destruction').waitFor();
     assert.equal(await read(key), updatedWorking);
     assert.notEqual(updatedWorking, working);
+    assert.notEqual(updatedWorking, positiveWorking);
+    await page.getByRole('button', { name: 'Custom Fireball', exact: true }).click();
+    await sockets.nth(3).getByText('Controlled Destruction').waitFor();
+    assert.deepEqual(await readGroups(), [
+      { ...fire, selected: true }, { ...expectedValidFire, selected: false }, other, howl,
+    ]);
+    await page.getByRole('button', { name: 'Validated Fireball', exact: true }).click();
+    await sockets.nth(0).getByText('Fire Attunement').waitFor();
+    assert.equal(await read(key), updatedWorking);
 
     await section('Theorycrafting').click();
     await page.getByRole('button', { name: 'Mechanic first', exact: true }).click();
-    await page.getByRole('button', { name: 'Seed variant with Arctic Howl', exact: true }).click();
+    await page.getByRole('button', { name: 'Create experiment variant', exact: true }).click();
     const lab = JSON.parse(await read(labKey));
     const variant = lab.variants.at(-1).build;
-    assert.deepEqual(variant.poe2Skills, [
-      { ...expected, selected: false }, other, { ...howl, selected: true },
-    ]);
+    assert.deepEqual(variant.poe2Skills, expectedGroups);
     assert.equal(variant.poe2MechanicDraft.id, 'freeze');
     assert.equal(await read(key), updatedWorking);
     // A new group at the archive limit must report a visible no-op, not throw.
@@ -103,10 +153,22 @@ try {
         level: 1, quality: 0, supports: [], selected: index === 0, weaponSet: 1,
       })),
     });
-    await page.evaluate(({ key, fullBuild }) => localStorage.setItem(key, fullBuild), { key, fullBuild });
+    await page.evaluate(({ key, fullBuild }) => {
+      localStorage.setItem(key, fullBuild);
+      sessionStorage.removeItem('poe-companion.active-variant.v1.poe2');
+    }, { key, fullBuild });
     await page.reload();
     await page.getByRole('button', { name: 'Use in Skills', exact: true }).waitFor();
-    await active.selectOption('Metadata/Items/Gems/SkillGemFrostbolt', { force: true });
+    await page.getByRole('button', { name: /^Change skill, current / }).click();
+    const chooser = page.getByRole('dialog', { name: 'Choose a skill' });
+    const search = chooser.getByRole('searchbox', { name: 'Search theorycrafting skills' });
+    await search.fill('Frostbolt');
+    const frostboltChoice = chooser.locator('.theory-skill-tile[aria-label^="Choose Frostbolt"]').first();
+    await frostboltChoice.waitFor({ state: 'visible' });
+    await frostboltChoice.click();
+    await page.waitForFunction(() => document.querySelector(
+      '.poe2-page[data-page="theorycrafting"] .theory-skill-banner h2',
+    )?.textContent?.trim() === 'Frostbolt');
     await page.getByRole('button', { name: 'Use in Skills', exact: true }).click();
     await page.getByRole('status').filter({ hasText: 'Skill group limit reached (100).' }).waitFor();
     assert.equal(await read(key), fullBuild);

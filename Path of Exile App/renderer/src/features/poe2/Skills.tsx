@@ -18,6 +18,7 @@ import { weaponSetsFor } from './weaponSets';
 import './skills.css';
 import { ProposalPreview } from './ProposalPreview';
 import { LinkStudio } from './link-studio/LinkStudio';
+import { useLab } from './intelligence/lab';
 import { GemProgression } from './link-studio/GemProgression';
 import { ShoppingSheet } from './link-studio/ShoppingSheet';
 import type { LinkDraft } from './link-studio/model';
@@ -159,6 +160,7 @@ function attributeRequirement(gem: SkillGem) {
 }
 
 export default function Skills({ build, patch, active }: Props) {
+  const {id:characterId} = useLab();
   const [catalog, setCatalog] = useState<SkillsSnapshot>();
   const [loadError, setLoadError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -335,9 +337,10 @@ export default function Skills({ build, patch, active }: Props) {
 
   const editing = selectedGroup && selectedGroup.skillId === selectedGem?.id;
   const weaponSet = Number(build.weaponSet ?? 1);
-  const draftKey = `${selectedGem?.id ?? ''}:${weaponSet}`;
   const socketGroup = editing ? selectedGroup : groups.find(group =>
     group.weaponSet === weaponSet && group.skillId === selectedGem?.id);
+  const draftKey = JSON.stringify([characterId,selectedGem?.id,weaponSet,socketGroup?.groupId,
+    socketGroup?.skillDefinitionId,socketGroup?.statSetId]);
   const level = editing ? Number(selectedGroup.level ?? 1) : preview.id === selectedId ? preview.level : 1;
   const quality = editing ? Number(selectedGroup.quality ?? 0) : preview.id === selectedId ? preview.quality : 0;
   function adjust(key: 'level' | 'quality', value: number) {

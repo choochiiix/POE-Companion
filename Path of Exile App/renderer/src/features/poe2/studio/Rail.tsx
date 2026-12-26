@@ -24,7 +24,9 @@ export function RailPortrait({ build }: { build: Build }) {
     }).catch(() => {});
     return () => { live = false; };
   }, []);
-  const row = data?.classes.find(row => row.name === (build.className || 'Warrior'));
+  const row = Array.isArray(data?.classes)
+    ? data.classes.find(row => row?.name === (build.className || 'Warrior'))
+    : undefined;
   const art = characterPortrait(row, String(build.ascendancy ?? ''));
   return <span className="rail-portrait" aria-hidden>
     {art ? <i style={{backgroundImage:'url("' + art.url + '")', backgroundSize:art.size, backgroundPosition:art.position}}/> : <Crest/>}

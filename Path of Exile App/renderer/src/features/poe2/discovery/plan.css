@@ -1,0 +1,561 @@
+.poe2-plan-preview {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel, var(--surface));
+  color: var(--text);
+}
+.poe2-plan-preview > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--divider);
+}
+.poe2-plan-preview h3,
+.poe2-plan-preview h4,
+.poe2-plan-preview p {
+  margin: 0;
+}
+.poe2-plan-preview h3 {
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+.poe2-plan-preview header p,
+.poe2-plan-costs p,
+.poe2-plan-baseline > p,
+.poe2-plan-note {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.poe2-plan-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.poe2-plan-preview .poe2-plan-piece {
+  display: grid;
+  grid-template-columns: 18px 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 5px 7px;
+  border: 1px solid var(--divider);
+  background: var(--bg);
+  cursor: pointer;
+  min-width: 0;
+}
+.poe2-plan-piece input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.poe2-plan-piece > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.poe2-plan-piece strong {
+  font-size: 11px;
+  line-height: 1.25;
+}
+.poe2-plan-piece small {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.poe2-plan-preview .poe2-plan-piece img,
+.poe2-plan-preview .poe2-plan-piece .board-source-symbol {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.poe2-plan-costs,
+.poe2-plan-rejected,
+.poe2-plan-baseline {
+  border-top: 1px solid var(--divider);
+  padding-top: 7px;
+}
+.poe2-plan-choice {
+  display: grid;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  min-width: 0;
+}
+.poe2-plan-choice select {
+  width: 100%;
+  min-height: 30px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  font: inherit;
+  padding: 4px 7px;
+}
+.poe2-plan-gem-controls,
+.poe2-plan-support-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  padding: 7px;
+  border: 1px solid var(--divider);
+  background: color-mix(in srgb, var(--panel) 75%, var(--bg));
+}
+.poe2-plan-gem-controls > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.poe2-plan-support-controls > strong {
+  grid-column: 1 / -1;
+  font-size: 11px;
+}
+.poe2-plan-replace {
+  display: flex;
+  align-items: start;
+  gap: 5px;
+  margin-top: 3px;
+  color: var(--warning);
+  font-size: 11px;
+}
+.poe2-plan-replace input {
+  accent-color: var(--accent);
+}
+.poe2-plan-costs ul,
+.poe2-plan-rejected ul,
+.poe2-plan-baseline ul {
+  margin: 5px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.poe2-plan-costs li,
+.poe2-plan-rejected li,
+.poe2-plan-baseline li {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.poe2-plan-rejected {
+  border-left: 2px solid var(--danger);
+  padding-left: 8px;
+}
+.poe2-plan-rejected h4 {
+  color: var(--danger);
+  font-size: 12px;
+}
+.poe2-plan-rejected strong {
+  color: var(--text);
+}
+.poe2-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.poe2-plan-notice {
+  color: var(--accent);
+  font-size: 12px;
+}
+.poe2-plan-warning {
+  border-left: 2px solid var(--warning);
+  padding: 6px 8px;
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.poe2-plan-baseline > strong {
+  font-size: 12px;
+}
+.poe2-plan-preview button:focus-visible,
+.poe2-plan-piece:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.poe2-plan-choice select:focus-visible,
+.poe2-plan-replace:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:root[data-interface='ink'] .poe2-plan-preview {
+  border-radius: 0;
+}
+@media (max-width: 600px) {
+  .poe2-plan-preview {
+    padding: 8px;
+  }
+  .poe2-plan-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poe2-plan-gem-controls,
+  .poe2-plan-support-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .poe2-plan-actions > button {
+    flex: 1 1 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poe2-plan-preview * {
+    transition-duration: 0.01ms;
+  }
+}
+
+.tc-weapon-pick,
+.tc-tree-setup {
+  padding: 11px 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+}
+.tc-weapon-pick > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tc-weapon-pick p,
+.tc-tree-setup p {
+  margin-top: 5px;
+}
+.tc-weapon-pick .tc-options button {
+  border: 1px solid var(--divider);
+  background: var(--panel);
+}
+.tc-weapon-pick .tc-options button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+}
+.tc-weapon-pick .tc-options button[aria-pressed='true'] strong {
+  color: var(--accent);
+}
+.tc-tree-setup form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+}
+.tc-tree-setup .tc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.tc-tree-setup .tc-triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tc-tree-setup label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.tc-tree-setup .tc-actions small {
+  color: var(--text-muted);
+}
+.poe2-plan-preview .poe2-plan-choice:empty {
+  display: none;
+}
+.poe2-plan-preview .poe2-plan-piece small {
+  display: block;
+  text-transform: none;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.poe2-plan-preview .poe2-plan-support-controls {
+  grid-template-columns: 1fr 2fr 1fr 1fr;
+}
+@media (max-width: 600px) {
+  .tc-tree-setup .tc-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poe2-plan-preview .poe2-plan-support-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.poe2-plan-preview .poe2-plan-piece strong {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.poe2-plan-preview .poe2-plan-piece:has(:checked) {
+  border-color: color-mix(in srgb, var(--accent) 21%, var(--divider));
+}
+.poe2-plan-preview .poe2-plan-piece:has(input:not(:checked)) {
+  background: var(--panel);
+}
+.poe2-plan-preview .poe2-plan-piece:has(input:not(:checked)) strong {
+  color: var(--text-muted);
+}
+.poe2-plan-preview .poe2-plan-choice,
+.poe2-plan-costs li,
+.poe2-plan-rejected li,
+.poe2-plan-baseline li {
+  font-size: 12px;
+}
+.poe2-plan-state {
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+  color: var(--accent);
+}
+.poe2-plan-gem-controls > small {
+  grid-column: 1/-1;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.poe2-plan-setup {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.poe2-plan-setup ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+.poe2-plan-step {
+  display: grid;
+  gap: 3px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  border-left: 2px solid var(--accent);
+  padding: 8px 10px;
+  scroll-margin-block: 18px;
+}
+.poe2-plan-step strong {
+  color: var(--accent);
+}
+.poe2-plan-step small {
+  color: var(--warning);
+  font-size: 12px;
+}
+.poe2-plan-step:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+.poe2-plan-actions {
+  padding-top: 2px;
+}
+.poe2-plan-costs > summary,
+.poe2-plan-warning > summary {
+  font-size: 12px;
+}
+@media (min-width: 601px) {
+  .poe2-plan-gem-controls > button {
+    grid-column: 3;
+    justify-self: stretch;
+    height: 31px;
+  }
+  .poe2-plan-gem-controls {
+    grid-template-columns: 1fr 1fr minmax(185px, 1fr);
+  }
+}
+
+.poe2-plan-actions .tc-review-setup {
+  display: none;
+}
+@container tc-sheet (max-width:600px) {
+  .poe2-plan-actions[data-first='true'] {
+    position: sticky;
+    bottom: -12px;
+    z-index: 3;
+    margin: 0 -9px -9px;
+    padding: 9px;
+    border-top: 1px solid var(--tc-rule);
+    background: var(--panel);
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+    box-shadow: 0 -10px 12px -14px #000b;
+  }
+  .poe2-plan-actions[data-first='true'] .tc-review-setup {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+  }
+  .poe2-plan-actions[data-first='true'] span.tc-review-setup {
+    color: var(--text-secondary);
+  }
+  .poe2-plan-actions[data-first='true'] .ui-button {
+    padding-inline: 8px;
+    white-space: normal;
+    line-height: 1.25;
+    min-height: 36px;
+    height: auto;
+    flex: 1 1 115px;
+  }
+  .poe2-plan-actions[data-first='true'] .ui-button:last-child {
+    flex-basis: 160px;
+  }
+  .poe2-plan-preview :is(input, select, button, summary, [tabindex]) {
+    scroll-margin-bottom: 80px;
+  }
+}
+
+.tc-trigger-setup,
+.tc-trigger-summary {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--divider);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.tc-trigger-setup .poe2-plan-piece {
+  background: var(--panel);
+}
+.tc-trigger-fields {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr 1fr;
+  gap: 8px;
+}
+.tc-trigger-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.tc-trigger-setup small,
+.tc-trigger-summary small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.tc-trigger-summary {
+  border-left: 2px solid var(--accent);
+}
+.tc-trigger-summary strong {
+  color: var(--text);
+}
+.tc-trigger-summary ul {
+  padding: 6px 0 0 16px;
+  list-style: disc;
+}
+.tc-trigger-summary li + li {
+  margin-top: 3px;
+}
+@media (max-width: 580px) {
+  .tc-trigger-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tc-trigger-fields label:nth-child(3n + 1) {
+    grid-column: 1/-1;
+  }
+}
+
+.tc-passive-plan,
+.tc-trial-metrics {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.tc-passive-plan {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 10px;
+}
+.tc-passive-plan header,
+.tc-metric-list span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.tc-passive-plan strong,
+.tc-metric-list strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.tc-choice-strip,
+.tc-passive-plan ol {
+  display: grid;
+  gap: 6px;
+}
+.tc-choice-strip {
+  grid-template-columns: minmax(160px, 0.85fr) 1fr;
+  align-items: end;
+}
+.tc-choice-strip label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.tc-passive-plan ol {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tc-passive-plan li {
+  display: grid;
+  gap: 7px;
+  align-items: center;
+  grid-template-columns: 20px 32px 1fr minmax(130px, 0.7fr);
+  border-top: 1px solid var(--divider);
+  padding-top: 6px;
+}
+.tc-passive-plan li > span:first-child {
+  font-variant-numeric: tabular-nums;
+}
+.tc-passive-plan li div {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tc-passive-plan small {
+  font-size: 11px;
+}
+.tc-trial-metrics {
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.tc-metric-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.tc-metric-list > div {
+  background: var(--bg);
+  padding: 9px;
+  border: 1px solid var(--divider);
+}
+.tc-metric-list b {
+  font-weight: 500;
+  color: var(--warning);
+  font-size: 11px;
+}
+.tc-metric-list [data-eligible='true'] b {
+  color: var(--accent);
+}
+.tc-metric-list p {
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.tc-trial-metrics li strong {
+  color: var(--text);
+}
+@media (max-width: 580px) {
+  .tc-metric-list,
+  .tc-choice-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tc-passive-plan li {
+    grid-template-columns: 18px 32px minmax(0, 1fr);
+  }
+  .tc-passive-plan li > :nth-child(4) {
+    grid-column: 2/-1;
+  }
+}
