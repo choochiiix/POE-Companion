@@ -300,13 +300,14 @@ export default function Skills({ build, patch, active }: Props) {
   }
 
   function addGemAsGroup(gem: SkillGem, separate = false, links?: Pick<PoE2SkillGroup, 'supports' | 'supportMetadata'>) {
-    if (!active || !gem.selectable || gem.kind !== 'active' || groups.length >= 100) return;
+    if (!active || !gem.selectable || gem.kind !== 'active') return;
     const weaponSet = Number(build.weaponSet ?? 1);
     const matchingIndex = separate ? -1 : groups.findIndex(group => group.skillId === gem.id && group.weaponSet === weaponSet);
     if (matchingIndex >= 0) {
       activateGroup(groups[matchingIndex]);
       return;
     }
+    if (groups.length >= 100) return;
     let suffix = 1;
     let groupId = `skill-${gem.id}`;
     while (groups.some(group => group.groupId === groupId)) groupId = `skill-${gem.id}-${suffix++}`;
@@ -480,7 +481,10 @@ export default function Skills({ build, patch, active }: Props) {
         </div> : selectedGem.kind === 'active' && <div className="skills-quick-controls">
           <label>{editing ? 'Skill level' : 'Preview level'}<Input type="number" min="1" max={selectedGem.maxLevel ?? 40} value={level} onChange={event => adjust('level', Number(event.target.value))}/></label>
           {selectedGem.qualityApplicable && <label>Quality (%)<Input type="number" min="0" max={selectedGem.maxQuality} value={quality} onChange={event => adjust('quality', Number(event.target.value))}/></label>}
-          {selectedGem.selectable && !editing && <Button disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem)}>{groups.some(group => group.skillId === selectedGem.id && group.weaponSet === weaponSet) ? 'Select existing group' : 'Add to this set'}</Button>}
+          {selectedGem.selectable && !editing && <Button disabled={!socketGroup && groups.length >= 100}
+            onClick={() => addGemAsGroup(selectedGem)}>
+            {socketGroup ? 'Select existing group' : 'Add to this set'}
+          </Button>}
         </div>}>
           {socketGroup && <LinkedEffects group={socketGroup} gems={gems} options={supportOptions}/>}
         </GemCardView>
@@ -606,8 +610,11 @@ export default function Skills({ build, patch, active }: Props) {
           </Select></label>}
           {editing && <label>Calculated part (PoB index)<Input type="number" min="1" max="100" value={Number(selectedGroup.skillPart ?? 1)} onChange={event => updateSelected({ skillPart: Math.max(1, Math.min(100, Math.trunc(Number(event.target.value)) || 1)) })} /></label>}
         </div>}
-        {selectedGem.kind === 'active' && selectedGem.selectable && <div className="poe2-skill-group-tools">
-            <Button variant="outline" disabled={groups.length >= 100} onClick={() => addGemAsGroup(selectedGem, true)}>Add as new group</Button>
+        {selectedGem.kind === 'active' && selectedGem.selectable && (socketGroup || groups.length >= 100) &&
+          <div className="poe2-skill-group-tools">
+            {groups.length >= 100
+              ? <span role="status">100 groups saved. Remove a group to add another.</span>
+              : <Button variant="outline" onClick={() => addGemAsGroup(selectedGem, true)}>Add as new group</Button>}
           </div>}
         <details className="poe2-skill-source-details"><summary>Gem details</summary>
           <code>{selectedGem.id}</code>
