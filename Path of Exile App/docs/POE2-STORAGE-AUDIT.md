@@ -4,6 +4,31 @@ The December 16 [Build Intelligence addendum](BUILD-INTELLIGENCE.md) lists separ
 
 Keep the established http://127.0.0.1:4317/ origin. All old workspace keys, including the game preference, are ignored and left intact. No migration runs on launch.
 
+## December 26, 2026 · Theorycrafting
+
+| Store | Contents and limits | Owner under `renderer/src/features/poe2/discovery/` |
+| --- | --- | --- |
+| localStorage `poe-companion.poe2.concepts.v1` | Version 1 library, at most 100 concepts and 1 MiB encoded. One concept per `poe-companion-poe2-concepts` export, at most 1 MiB UTF-8 on import. | `concept-store.ts`, `binding-model.ts`, `ConceptLibrary.tsx` |
+| IndexedDB `poe-companion.poe2.discovery-history.v1` | One optional local catalog in `catalogs` under `baseline`. Versioned manifest and normalized records, at most 60,000 records and 160 MiB of payload. | `catalog-history.ts`, `CatalogChanges.tsx` |
+| In memory | Isolated trial, undo and redo history, pending board selection, explicit trigger payload setup and latest proof. Refresh discards them. | `TrialSheet.tsx`, `trigger-plan.ts`, `BoardTransfer.tsx`, `Explorer.tsx` |
+
+Concepts retain the question, selected source identities, intent, variants, pins,
+exclusions, assumptions, notes and revision. The importer reconstructs allowed fields,
+validates limits, rejects duplicate identities and treats annotations as plain text.
+Reopening checks the installed sources and recomputes results. Stale, missing and
+ambiguous bindings require deliberate review. Export session-only changes before
+refreshing. Invalid prior bytes and external writes are preserved.
+
+Catalog history is opt-in. A saved baseline contains source data only. Both replays
+run with the installed rules. The app checks for replacement conflicts inside the
+IndexedDB transaction and validates the stored archive before replacement. Denied
+storage or exhausted quota uses an explicitly labeled session copy.
+
+No native build, Canvas v1 or research-board format changes. Transfers use existing
+staging actions with explicit subset selection. An isolated preview does not dispatch
+a build edit. The existing save and Skills handoff paths retain their validation and
+`poe-companion:build-change` behavior. See [trial boundaries](THEORYCRAFTING-TRIALS.md).
+
 ## Appearance
 
 | Key | Payload | Owner |

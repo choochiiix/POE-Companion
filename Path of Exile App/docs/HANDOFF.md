@@ -4,6 +4,21 @@ The current product is PoE2-only. Earlier dated entries retain evidence from pri
 they are not current feature descriptions or instructions. Use the app README, PoE2 guide and
 current source when a historical entry conflicts with the checked-out implementation.
 
+## December 26, 2026 · Theorycrafting
+
+Open **Theorycrafting → Discover**. A question can start with a source,
+mechanic, board, build or an empty **Find ideas** scan. Follow the same proof
+through the graph, ordered steps, sources, conditions and support alternatives.
+An isolated trial captures a baseline and checks each change. Concept storage
+and opt-in catalog history are independent of character and board saves.
+
+Read [the guide](THEORYCRAFTING.md), [source coverage](THEORYCRAFTING-CATALOG.md),
+[benchmark outcomes](THEORYCRAFTING-BENCHMARKS.md) and
+[production checks](THEORYCRAFTING-QA.md). Use the app's `poe2:discovery:*`
+commands for focused runs. Keep generated evidence reproducible. No calculation
+readiness gate has been relaxed. A verified rule can still lack the event,
+cost, timing or complete delivery needed for a numerical comparison.
+
 ## December 23, 2026 · Desktop review
 
 The [innovation branch](https://github.com/choochiiix/POE-Companion/pull/29) includes the tracked

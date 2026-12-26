@@ -13,6 +13,20 @@ The React 19 / TypeScript app is the normal frontend. The regular launcher serve
 from `renderer/dist` at `http://127.0.0.1:4317/`, keeping the established browser origin and
 saved data. The local server provides offline data, artwork and the Market API.
 
+## Theorycrafting
+
+The Discover tab loads on the existing Theorycrafting route. The original skill,
+unique and mechanic tabs, command palette and Canvas retain their entry points.
+See [ownership](../docs/FILE-ORGANIZATION.md#theorycrafting-and-mechanic-discovery)
+and [the walkthrough](../docs/THEORYCRAFTING.md). Keep source hydration in the
+local adapters and causal rules in `calculation-engine/poe2/discovery/`.
+
+After rebuilding, run `node scripts/test-poe2-discovery.mjs` from the app directory
+for Carbon and Ink at 1440, 1366, 768 and 390 CSS pixels. `--smoke` runs two
+layouts. The graph and ordered list share one proof. Test keyboard focus, reduced
+motion, resize, labels and both comparison views together. See the
+[dated checks](../docs/THEORYCRAFTING-QA.md).
+
 ## Build
 
 From this directory, run:

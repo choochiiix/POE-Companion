@@ -2,15 +2,17 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { makeServer } from '../crafting-ui/server.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const artifactDir = resolve(process.env.POE_QA_ARTIFACT_DIR || '.validation');
 const server = makeServer();
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 let browser;
 try {
-  await mkdir('.validation', { recursive: true });
+  await mkdir(artifactDir, { recursive: true });
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   for (const width of [1679, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 947 }, reducedMotion: 'reduce' });
@@ -34,7 +36,7 @@ try {
     const tiers = (await rows.locator('.skill-tier').allTextContents()).map(t => Number(t.slice(1)));
     assert.ok(tiers.length > 1);
     assert.deepEqual(tiers, [...tiers].sort((a, b) => a - b));
-    await page.screenshot({ path: '.validation/classes-' + width + '.png' });
+    await page.screenshot({ path: resolve(artifactDir, 'classes-' + width + '.png') });
     await page.getByLabel('Search gems').fill('Fireball');
     assert.equal(await rows.count(), 0);
     await chooseClass('Elemental');
@@ -59,7 +61,7 @@ try {
     assert.match(await linked.innerText(), /30% more Hit Damage/);
     assert.match(await linked.innerText(), /cannot deal Critical Hits/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    await page.screenshot({ path: '.validation/skills-' + width + '.png' });
+    await page.screenshot({ path: resolve(artifactDir, 'skills-' + width + '.png') });
     await slots.nth(3).click();
     await results.first().click();
     assert.equal(await controlled.count(), 0);
@@ -101,7 +103,7 @@ try {
     assert.match(await linked.innerText(), /40% less Cost/);
     assert.match(await linked.innerText(), /50% less Cold and Lightning Damage/);
     assert.match(await linked.innerText(), /25% of Damage as Extra Fire Damage/);
-    await page.locator('.gem-card').screenshot({ path: '.validation/flame-' + width + '.png' });
+    await page.locator('.gem-card').screenshot({ path: resolve(artifactDir, 'flame-' + width + '.png') });
     for (const [name, count] of [['Trinity', 5], ['Abiding Hex', 0]]) {
       await page.getByLabel('Search gems').fill(name);
       if (name === 'Abiding Hex') {

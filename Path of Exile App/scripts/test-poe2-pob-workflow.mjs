@@ -16,7 +16,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
   const readBuild = () => page.evaluate(() => JSON.parse(localStorage.getItem('poe-companion.poe2.build.v1')));
-  await page.goto('http://127.0.0.1:' + server.address().port);
+  await page.goto('http://127.0.0.1:' + server.address().port + '/#character');
   await page.getByRole('spinbutton',{name:'Character level'}).fill('72')
   await page.getByRole('spinbutton',{name:'Character level'}).blur()
   const working = await readBuild()
@@ -32,8 +32,12 @@ Implicits: 0
   const input = page.getByRole('textbox', { name: 'Guidance JSON, XML or local code' });
   await input.fill(xml);
   await button('Preview foreign build').click();
-  await page.getByText(/Passive 999999/).waitFor();
-  const preview = await page.locator('pre').last().innerText();
+  const review = page.getByRole('region', { name: 'Review imported build' });
+  await review.getByRole('button', { name: 'Source details', exact: true }).click();
+  await review.getByText(/Passive 999999/).first().waitFor();
+  await review.getByText('Inspect validated build JSON', { exact: true }).click();
+  const preview = await review.locator('.import-review-source pre').innerText();
+  assert.ok(!JSON.parse(preview).tree.allocatedNodeIds.includes('999999'));
   assert.match(preview, /ring-one/)
   assert.match(preview, /60 to maximum Life/)
   assert.match(preview, /"weaponSet": 2/)

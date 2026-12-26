@@ -18,10 +18,13 @@ let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   const overview = await browser.newPage({ reducedMotion: 'reduce' });
-  await overview.goto(origin);
+  await overview.goto(origin + '/#character');
   const lab = overview.getByRole('button', { name: 'Build Lab', exact: true });
   await lab.waitFor();
   assert.equal(await lab.getAttribute('aria-expanded'), 'false');
+  const cards = (page) => page.getByRole('group', { name: 'Equipment display' })
+    .getByRole('button', { name: 'Cards', exact: true }).click();
+  await cards(overview);
   const helmet = overview.getByRole('button', { name: 'Choose item for Helmet' });
   await overview.locator('.poe2-empty-slot:enabled').first().waitFor();
   for (const width of [1440, 390]) {
@@ -46,7 +49,12 @@ try {
     ['Gemling Legionnaire', '100% 100%'], ['Not selected', '0% 0%'],
   ]) {
     await choose('ascendancy', label);
-    await overview.getByRole('img', { name: (label === 'Not selected' ? 'Mercenary' : label) + ' portrait' }).waitFor();
+    const name = (label === 'Not selected' ? 'Mercenary' : label) + ' portrait';
+    await portrait.and(overview.getByRole('img', { name, exact: true })).waitFor();
+    await overview.waitForFunction(({ name, position }) => {
+      const node = document.querySelector('.poe2-character-portrait');
+      return node?.getAttribute('aria-label') === name && getComputedStyle(node).backgroundPosition === position;
+    }, { name, position }, { timeout: 5000 });
     assert.equal(await portrait.evaluate(el => getComputedStyle(el).backgroundPosition), position);
     if (label === 'Witchhunter') await portrait.screenshot({ path: '.validation/witchhunter.png' });
   }
@@ -68,6 +76,7 @@ try {
     });
     await page.reload();
     await page.getByRole('button', { name: 'Character', exact: true }).click();
+    await cards(page);
     if (run === 0) {
       await requested;
       await page.getByText(/Loading item data/).first().waitFor();

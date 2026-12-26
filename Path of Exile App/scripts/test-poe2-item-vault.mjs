@@ -108,8 +108,16 @@ try {
   assert.equal((await vault()).length,2);
   console.log('PASS raw rolls, quality, lock, metadata, reload, variant isolation, delete and atomic archive');
   await nav('Character');
+  await page.getByRole('group',{name:'Equipment display'}).getByRole('button',{name:'Cards'}).click();
+  await page.getByRole('button',{name:'Choose item for Ring 2'}).click();
+  await page.getByLabel('Search items').fill('Iron Ring');
+  const ironRing=page.locator('.poe2-item-result').filter({hasText:'Iron Ring'}).first();
+  await ironRing.waitFor();
+  await ironRing.click();
   await btn('Save to vault').first().click();
   assert.equal((await vault()).at(-1).source,'equipped');
+  await btn('Remove Ring 2').click();
+  assert.deepEqual(await read('build'),before);
   await nav('Crafting');
   const ws = workshopControls(page);
   await ws.start();
@@ -164,8 +172,8 @@ try {
   const other=await context.newPage();
   await other.goto(origin);
   await other.evaluate(()=>localStorage.setItem('poe-companion.poe2.item-vault.v1','invalid external data'));
-  await page.locator('#poe2ItemsPanel > .poe2-items-toolbar').getByText(/Vault changed elsewhere/).waitFor();
   await btn('Duplicate').click();
+  await page.getByLabel('Item vault').getByRole('status').filter({hasText:/Vault changed elsewhere/}).waitFor();
   assert.equal(await other.evaluate(()=>localStorage.getItem('poe-companion.poe2.item-vault.v1')),'invalid external data');
   await other.close();
   const quota=await browser.newPage();
@@ -180,7 +188,7 @@ try {
   await quota.getByRole('navigation',{name:'App sections'}).getByRole('button',{name:'Item library'}).click();
   await quota.getByRole('button',{name:'Save to vault'}).click();
   await quota.getByRole('button',{name:'Item Vault',exact:true}).click();
-  await quota.locator('#poe2ItemsPanel > .poe2-items-toolbar').getByText(/Export session-only/).waitFor();
+  await quota.getByRole('group',{name:'Item views'}).getByRole('status').filter({hasText:/Export session-only/}).waitFor();
   await quota.getByRole('heading',{name:/Item Vault · 1\/100/}).waitFor();
   await quota.close();
   assert.deepEqual(errors,[]);

@@ -87,12 +87,14 @@ try {
     if (/\/api\/poe2\/(?:status|calculate)/.test(request.url())) nativeRequests.push(request.url());
   });
   page.on('pageerror', error => errors.push(String(error)));
-  await page.goto(normalOrigin);
+  // Build Studio is the landing page. Exercise the live Character panel directly.
+  await page.goto(normalOrigin + '/#character');
   const calculations = page.locator('[aria-label="PoE 2 build calculations"]');
   await calculations.waitFor();
   await calculations.getByText(/Companion independent TypeScript engine/).waitFor();
 
   const life = calculations.locator('.poe2-calc-metric').filter({ has: page.getByText('Life', { exact: true }) }).locator('strong').first();
+  await life.filter({ hasText: /\d/ }).waitFor();
   const initialLife = await life.innerText();
   const level = page.getByRole('spinbutton', { name: 'Character level' });
   await level.fill('80');
@@ -101,7 +103,8 @@ try {
     const root = document.querySelector('[aria-label="PoE 2 build calculations"]');
     const metric = [...(root?.querySelectorAll('.poe2-calc-metric') ?? [])]
       .find(row => row.querySelector('span')?.textContent === 'Life');
-    return metric?.querySelector('strong')?.textContent !== previous;
+    const value = metric?.querySelector('strong')?.textContent;
+    return !!value && /\d/.test(value) && value !== previous;
   }, initialLife);
   assert.notEqual(await life.innerText(), initialLife, 'supported level change updates local Life');
 
@@ -125,7 +128,7 @@ try {
     if (/\/api\/poe2\/(?:status|calculate)/.test(request.url())) presentCalculationRequests.push(request.url());
   });
   presentPage.on('pageerror', error => errors.push(String(error)));
-  await presentPage.goto(previewOrigin);
+  await presentPage.goto(previewOrigin + '/#character');
   const previewCalculations = presentPage.locator('[aria-label="PoE 2 build calculations"]');
   await previewCalculations.getByText(/Companion independent TypeScript engine/).waitFor();
   await presentPage.close();

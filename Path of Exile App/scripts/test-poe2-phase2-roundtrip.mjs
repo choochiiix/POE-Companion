@@ -51,8 +51,11 @@ try {
   const input = page.getByRole('textbox', { name: 'Guidance JSON, XML or local code' });
   await input.fill(xml);
   await button('Preview foreign build').click();
+  await button('Review source').click();
+  await page.getByText(/Retained source details/).click();
   await page.getByText(/Configuration mystery retained/).first().waitFor();
-  const preview = await page.locator('pre').last().innerText();
+  await page.getByText('Inspect validated build JSON').click();
+  const preview = await page.locator('.import-review-source details.import-review-raw pre').innerText();
   const firstImport = JSON.parse(preview);
   assert.ok(preview.includes('+50 to maximum Life'), 'Imported equipment text should be retained');
   assert.ok(preview.includes('"pointBudgetProvenance": "unverified"'), 'Imported budget should stay unverified');
@@ -77,6 +80,8 @@ try {
   await page.getByRole('status').filter({ hasText: /duplicate item ID/i }).waitFor();
   await input.fill(xml);
   await button('Preview foreign build').click();
+  await button('Review source').click();
+  await page.getByText(/Retained source details/).click();
   await page.getByText(/Configuration mystery retained/).first().waitFor();
   await page.getByLabel('Source configuration to carry into the variant', { exact: true }).selectOption('9');
   await button('Create separate variant').click();
@@ -131,13 +136,16 @@ try {
   const code = await readFile(await codeDownload.path(), 'utf8');
   await input.fill(code);
   await button('Preview foreign build').click();
+  await button('Review source').click();
   await page.getByText('Mapping coverage').waitFor();
   await page.waitForFunction(() => Array.from(document.querySelectorAll('pre')).some(pre => pre.textContent?.includes('+50 to maximum Life')));
   await input.fill(exported);
   await button('Preview foreign build').click();
+  await button('Review source').click();
   await page.getByText('Mapping coverage').waitFor();
   await page.waitForFunction(() => Array.from(document.querySelectorAll('pre')).some(pre => pre.textContent?.includes('+50 to maximum Life')));
   await page.keyboard.press('Escape');
+  await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Character', exact: true }).click();
   await page.getByRole('heading', { name: 'Calculations' }).waitFor();
   await page.getByText(/Saved encounter presets/).click();
   await page.getByLabel('Encounter preset name').fill('Roundtrip encounter');
@@ -150,6 +158,7 @@ try {
   await button('Set 2').click();
   await page.locator('.poe2-weapon-summary').getByText('Iron Crusher', { exact: true }).waitFor();
   await button('Set 1').click();
+  await page.getByRole('group', { name: 'Equipment display' }).getByRole('button', { name: 'Cards' }).click();
   const mainHand = page.locator('.poe2-equipment-slot').filter({ hasText: 'Main Hand' });
   await mainHand.getByRole('button', { name: 'Change item' }).click();
   await page.getByRole('searchbox', { name: 'Search items' }).fill('Smithing Hammer');
@@ -161,6 +170,7 @@ try {
   await button('Remove Ring 1').click();
   await button('Skills').click();
   await page.getByRole('spinbutton', { name: 'Calculated part (PoB index)' }).fill('2');
+  await page.getByText(/Support settings ·/).click();
   await page.locator('li').filter({ hasText: 'Brutality I' }).getByRole('spinbutton', { name: 'Quality' }).fill('9');
   await button('Settings').click();
   await page.getByText('GGG .build guidance and PoB2 import').click();
@@ -172,10 +182,10 @@ try {
   assert.match(edited, /SupportGemBrutality[^>]*quality="9"/);
   await input.fill(edited);
   await button('Preview foreign build').click();
+  await button('Review source').click();
   await page.getByText('Mapping coverage').waitFor();
-  await page.waitForFunction(() => Array.from(document.querySelectorAll('details.experiment > pre')).some(pre =>
-    pre.textContent?.includes('"allocatedNodeIds"')));
-  const reimportedPreview = await page.locator('details.experiment > pre').last().innerText();
+  await page.getByText('Inspect validated build JSON').click();
+  const reimportedPreview = await page.locator('.import-review-source details.import-review-raw pre').innerText();
   const jsonStart = reimportedPreview.indexOf('{');
   const jsonEnd = reimportedPreview.lastIndexOf('}');
   assert.ok(jsonStart >= 0 && jsonEnd > jsonStart, 'Edited import preview should contain a build object');

@@ -27,6 +27,10 @@ top bar. On narrow screens, the navigation icons sit in a single row above it.
 - **Character → Calculations** shows values and status together. Expand a status or
   **Breakdown** to inspect limits and modifier contributions. Use **Diagnostics and
   assumptions** for engine and patch information.
+- **[Theorycrafting → Discover](docs/THEORYCRAFTING.md)** starts from an item, a skill
+  or an outcome. Try Voltaxic Rift to see how a quiver can let Chaos hits build Freeze
+  and Electrocute. Check the supporting clauses and missing conditions before trying
+  a change. Save the concept separately from the character.
 - **Theorycrafting → Experiment** separates source fit, assumptions, conflicts and
   tradeoffs. Compare a support or try a sequence in the trial before saving a variant.
 - **Play Mode** pairs run tools, loot and observation logs with a manual debrief.
@@ -65,6 +69,10 @@ Install dependencies with `pnpm install --frozen-lockfile` in this directory and
 | App | `npm test` | Run the app Node regression suite |
 | App | `npm run test:calculations` | Run calculation engine tests |
 | App | `npm run verify:integration` | Types, fresh production build, regressions and isolated browser smoke |
+| App | `npm run poe2:discovery:audit -- --check` | Verify catalog coverage, provenance and rule drift |
+| App | `npm run poe2:discovery:benchmarks -- --check` | Replay retrieval, rejected routes and isolated plans |
+| App | `npm run poe2:discovery:performance` | Measure cold indexing, warm searches and cancellation |
+| App | `npm run poe2:discovery:qa` | Run the full isolated Edge workflow on the built renderer |
 | App | `npm run poe2:compare-reference` | Compare with captured PoB2 values |
 | App | `npm run poe2:check-independence` | Check production paths and removed endpoints |
 | App | `node renderer/server.mjs` | Built preview plus data/artwork on port 4321 |
@@ -85,6 +93,12 @@ under ignored `.validation/` or the fixture test's own temporary directory; no l
 or installer builds are requested. This is a local preflight, not a substitute for strict
 calculation coverage or release checks. See
 [the integration record](docs/INTEGRATION-2026-12-23.md).
+
+Integration also checks the [catalog](docs/THEORYCRAFTING-CATALOG.md),
+[benchmarks](docs/THEORYCRAFTING-BENCHMARKS.md) and a two-layout Discover smoke
+test. Run the full discovery QA command for the eight theme and viewport
+combinations, recovery, advice, catalog replay and the longer player journey.
+See [dated evidence and limits](docs/THEORYCRAFTING-QA.md).
 
 ## Current evidence and limits
 

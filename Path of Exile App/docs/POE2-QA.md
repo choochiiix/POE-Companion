@@ -4,6 +4,13 @@ Entries below are dated evidence from earlier PoE2 releases. Some checks ran whi
 contained PoE1 routes; those checks are historical and do not describe current product scope.
 Use the current code and scripts for fresh verification after the PoE2-only cleanup.
 
+## December 26, 2026 · Theorycrafting and consumer workflows
+
+See [the discovery verification record](THEORYCRAFTING-QA.md) for the exact
+commands, browser matrix, performance, baseline failures and remaining engine
+limits. The [benchmark report](THEORYCRAFTING-BENCHMARKS.md) separates ranked
+retrieval from mechanical verification and isolated trial outcomes.
+
 ## December 23, 2026 · Desktop workspace preview
 
 Scope is [PR #29](https://github.com/choochiiix/POE-Companion/pull/29) and the

@@ -9,7 +9,19 @@ const b=structuredClone(build),c=structuredClone(build); b.level=75;c.level=42;c
 const milestone=(id,level,snapshot)=>({id,name:id,level,notes:`notes ${id}`,done:id==='B'?['Reviewed']:[],build:snapshot});
 const original={schemaVersion:1,variants:[{id:'order-qa',name:'Order QA',build,updatedAt:123,notes:'variant note',checkpoints:[{id:'cp',name:'Checkpoint',createdAt:456,build}],milestones:[milestone('A',90,build),milestone('B',10,b),milestone('C',70,c)]},{id:'other',name:'Other',build:b,updatedAt:789,notes:'untouched',checkpoints:[],milestones:[]}]};
 const key='poe-companion.poe2.lab.v1';const server=makeServer();server.listen(0,'127.0.0.1');await once(server,'listening');const origin=`http://127.0.0.1:${server.address().port}`;const browser=await chromium.launch({channel:'msedge',headless:true});
-async function open(page){await page.getByRole('button',{name:'Character',exact:true}).click();await page.getByLabel('Select active build',{exact:true}).click();await page.getByRole('listbox',{name:'Select active build options'}).getByRole('option',{name:'Order QA',exact:true}).click();await page.getByRole('button',{name:'Build Lab',exact:true}).click();await page.getByText('Notes and progression milestones',{exact:true}).click()}
+async function open(page) {
+  await page.getByRole('button', { name: 'Character', exact: true }).click();
+  await page.getByLabel('Select active build', { exact: true }).click();
+  await page.getByRole('listbox', { name: 'Select active build options' })
+    .getByRole('option', { name: 'Order QA', exact: true }).click();
+  // Keyboard focus scrolls the narrow viewport over the character's lazy weapon art.
+  // Decode the fixture image before measuring requests made by a closed milestone move.
+  const weapon = page.locator('.poe2-weapon-summary-slot[data-filled="true"] img').first();
+  await weapon.scrollIntoViewIfNeeded();
+  await weapon.evaluate(image => image.decode());
+  await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
+  await page.getByText('Notes and progression milestones', { exact: true }).click();
+}
 const rows=page=>page.locator('.progression-timeline > li');
 const stage=page=>page.locator('.progression-stage');
 const selectStage=async(page,index)=>rows(page).nth(index).getByRole('button').click();

@@ -10,6 +10,13 @@ item or note. In **Notes**, type `@` for a game reference, `[[` for another note
 a tag. The [desktop walkthrough](docs/INNOVATION-LAB.md) covers support trials, target plans,
 saved layouts, Play Mode and exporting a guide.
 
+To explore an idea before making a build, open **Theorycrafting → Discover**.
+Pick **Voltaxic Rift** and follow the branches to **Beyond Reach** and **Yoke of
+Suffering**. Open **Steps** for the exact rules and conditions. **Try this idea**
+opens a private trial. **Save** keeps a question in your concept library.
+**Find ideas** can start with nothing selected. See the
+[walkthrough](docs/THEORYCRAFTING.md) for reverse search, supports and boards.
+
 Open **PoE2 → Market** and choose **Go online** to populate cached rates. Local development
 uses the project's GitHub URL as the provider contact. Packaged builds need a
 [shared relay](docs/MARKET-RELAY.md). Market league selection is independent of the active build.
