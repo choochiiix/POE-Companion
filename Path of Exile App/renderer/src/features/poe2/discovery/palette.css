@@ -125,10 +125,6 @@
 .discovery-related-tools button strong { color: var(--text); font-size: 12px; }
 .discovery-related-tools button small { color: var(--text-muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .discovery-related-tools button > svg { color: var(--accent); flex: 0 0 auto; }
-.discovery-tool-context { display: flex; gap: 8px; align-items: center; padding: 8px; background: var(--raised, var(--surface)); border-radius: var(--control-radius); color: var(--accent); }
-.discovery-tool-context span { display: grid; gap: 3px; }
-.discovery-tool-context strong { color: var(--text); font-size: 12px; }
-.discovery-tool-context small { color: var(--text-muted); font-size: 11px; }
 .discovery-mobile-back { display: none; }
 .discovery-preview-actions { padding-top: 8px; border-top: 1px solid var(--line); }
 .discovery-keyboard-hint { color: var(--text-muted); font-size: 10px; }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { CharacterIcon, ChevronRight, ExternalLink, SkillTreeIcon } from '@/components/ui/icons';
+import { CharacterIcon, ChevronRight, ExternalLink } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
 import { fetchJson } from '@/adapters/api';
-import { characterPortrait, type Poe2CharacterData } from '../character-model';
+import { characterPortrait, normalizeCharacterIdentity, type Poe2CharacterData } from '../character-model';
 import type { Build } from '../platform';
 import { resolveSelectedSkillGroup } from '../selected-skill-group';
 import { destinations, type Tool } from '../tools';
@@ -55,8 +55,7 @@ const relatedByRoute: Record<string, Tool[]> = {
   settings: ['overview', 'compendium', 'canvas'],
 };
 
-function relatedTools(tool: Tool) {
-  const route = destinations[tool][0];
+function relatedTools(route: string, tool?: Tool) {
   return [...new Set([...(relatedByRoute[route] ?? []),
     ...(Object.keys(destinations) as Tool[]).filter(candidate => destinations[candidate][0] === route)])]
     .filter(candidate => candidate !== tool && !!destinations[candidate]).slice(0, 3);
@@ -73,11 +72,13 @@ export function ActiveBuildPreview({ build, name, active = true }: { build: Buil
     fetchJson<Poe2CharacterData>('/poe2/character/classes.json').then(data => { if (mounted) setClasses(data); }).catch(() => undefined);
     return () => { mounted = false; };
   }, []);
-  const className = string(build.className);
-  const ascendancy = string(build.ascendancy);
-  const source = classes?.classes.find(value => value.name === className);
+  const options = Array.isArray(classes?.classes) ? classes.classes : [];
+  const identity = normalizeCharacterIdentity(build, options);
+  const { level, weaponSet } = identity;
+  const className = options.length ? identity.className : string(build.className);
+  const ascendancy = options.length ? identity.ascendancy : string(build.ascendancy);
+  const source = options.find(value => value.name === className);
   const portrait = characterPortrait(source, ascendancy);
-  const weaponSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
   const selected = resolveSelectedSkillGroup(build.poe2Skills, weaponSet);
   const skillName = string(selected?.name);
   const knownSkill = Object.values(examples).find(example => example.kind === 'Gem' && example.id === selected?.skillId);
@@ -89,32 +90,36 @@ export function ActiveBuildPreview({ build, name, active = true }: { build: Buil
     <div className="discovery-build-overview">
       <small>{active ? 'Active build' : 'Saved Lab build'}</small>
       <strong>{name}</strong>
-      <p>{[className, ascendancy, typeof build.level === 'number' ? 'Level ' + build.level : ''].filter(Boolean).join(' · ') || 'Character details unavailable'}</p>
+      <p>{[className, ascendancy, 'Level ' + level].filter(Boolean).join(' · ')}</p>
       <div className="discovery-build-quickstats">
         <span>{knownSkill && <Artwork name={knownSkill.name} src={knownSkill.icon} kind="skill"/>}{skillName || 'No selected skill'}</span>
-        <span>Set {weaponSet}</span><span>{groups} groups</span>
+        <span>Set {weaponSet}</span>{groups > 0 && <span>{groups} {groups === 1 ? 'group' : 'groups'}</span>}
       </div>
     </div>
   </div>;
 }
 
-export function ToolPreview({ tool, build, buildName, onTool, onReference }: {
-  tool: Tool;
+export function ToolPreview({ tool, route, build, buildName, onTool, onReference }: {
+  tool?: Tool;
+  route: string;
   build: Build;
   buildName: string;
   onTool: (tool: Tool) => void;
   onReference: (hit: Hit) => void;
 }) {
-  const route = destinations[tool][0];
   const sample = routeExamples[route] ?? [];
   const routeLabel = route === 'market' || route === 'crafting' ? 'Currency and crafting references' :
     route === 'skills' || route === 'theorycrafting' ? 'Gem references' :
     route === 'canvas' ? 'Example source cards' : 'Catalog references';
   return <div className="discovery-tool-preview">
-    <ActiveBuildPreview build={build} name={buildName} />
-    {(route === 'studio' || route === 'character' || route === 'tree') && <section className="discovery-tool-context">
-      <SkillTreeIcon size={18} aria-hidden /><span><strong>Build-specific workspace</strong><small>Open this tool using the selected build.</small></span>
-    </section>}
+    {['studio', 'character', 'tree', 'skills', 'items', 'theorycrafting'].includes(route) &&
+      <ActiveBuildPreview build={build} name={buildName} />}
+    <section className="discovery-related-tools">
+      <h3>Related tools</h3>
+      {relatedTools(route, tool).map(related => <button key={related} type="button" onClick={() => onTool(related)}>
+        <span><strong>{destinations[related][1]}</strong><small>{destinations[related][2]}</small></span><ChevronRight size={16} aria-hidden />
+      </button>)}
+    </section>
     {sample.length > 0 && <section className="discovery-preview-samples">
       <h3>{routeLabel}</h3>
       <div>
@@ -130,11 +135,5 @@ export function ToolPreview({ tool, build, buildName, onTool, onReference }: {
         })}
       </div>
     </section>}
-    <section className="discovery-related-tools">
-      <h3>Related tools</h3>
-      {relatedTools(tool).map(related => <button key={related} type="button" onClick={() => onTool(related)}>
-        <span><strong>{destinations[related][1]}</strong><small>{destinations[related][2]}</small></span><ChevronRight size={16} aria-hidden />
-      </button>)}
-    </section>
   </div>;
 }

@@ -499,9 +499,9 @@ export default function Palette({ close, startRoute }: { close: () => void; star
             <div><small>{current.tool ? toolGroup(current.route ?? '') : current.kind}</small><h2>{current.name}</h2></div>
           </header>
           <div className="discovery-preview-body" aria-live="polite">
-            {current.notebook ? <NotebookPreview hit={current.notebook} onTag={tagSearch} onSource={openSource} sourceAvailable={sourceAvailable} /> : current.tool ? <>
-              <p className="discovery-info discovery-tool-description">{destinations[current.tool][2]}</p>
-              <ToolPreview tool={current.tool} build={lab.build} buildName={activeBuildName} onTool={openCommand} onReference={open} />
+            {current.notebook ? <NotebookPreview hit={current.notebook} onTag={tagSearch} onSource={openSource} sourceAvailable={sourceAvailable} /> : current.tool || current.kind === 'Workspace' ? <>
+              <p className="discovery-info discovery-tool-description">{current.tool ? destinations[current.tool][2] : current.info}</p>
+              <ToolPreview route={current.route ?? ''} tool={current.tool} build={lab.build} buildName={activeBuildName} onTool={openCommand} onReference={open} />
             </> : previewBuild ? <ActiveBuildPreview build={previewBuild.build} name={previewBuild.name} active={previewBuild.id === lab.id} />
               : current.equipment
                 ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
