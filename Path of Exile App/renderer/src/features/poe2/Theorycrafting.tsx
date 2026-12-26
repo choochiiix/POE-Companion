@@ -246,12 +246,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   return (
     <div id="poe2TheorycraftingPanel" className="poe2-theory">
       <header className="page-heading poe2-theory-heading">
-        <div>
-          <h1>Theorycrafting</h1>
-          <p className="poe2-theory-intro">
-            Explore source-backed interactions before deciding what to change.
-          </p>
-        </div>
+        <h1>Theorycrafting</h1>
         <div className="poe2-theory-modes" role="group" aria-label="Start from">
           <Button variant={mode === 'discover' ? 'secondary' : 'ghost'} aria-pressed={mode === 'discover'} className="theory-start-discovery" onClick={() => explore()}><Compass size={16}/>Discover</Button>
           <Button variant={mode === 'skill' ? 'secondary' : 'ghost'} aria-pressed={mode === 'skill'} aria-label="Skill first" onClick={() => setMode('skill')}><span>Skill<span className="theory-first"> first</span></span></Button>
