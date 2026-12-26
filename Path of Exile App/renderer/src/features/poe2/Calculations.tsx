@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { fetchJson } from '@/adapters/api';
 import { Input } from '@/components/ui/input';
+import { ArrowRight, SkillsIcon } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -212,8 +213,10 @@ export default function Calculations({ build, active }: Props) {
       </span>
     </header>
 
-    <EncounterLab data={data} />
-    <SourceBreakdown evaluation={evaluated} data={data} />
+    <div className="calculation-tools">
+      <EncounterLab data={data} />
+      <SourceBreakdown evaluation={evaluated} data={data} />
+    </div>
     <div className="poe2-calculation-grid">
       <Panel title="Resources and defences">
         <div className="poe2-calc-metrics">
@@ -229,11 +232,11 @@ export default function Calculations({ build, active }: Props) {
         </div>
         <div className="poe2-calc-resistances">
           <h3>Resistances</h3>
-          <label className="poe2-calc-inline-control">Campaign resistance penalty
+          <label className="poe2-calc-inline-control">Campaign resistance penalty (%)
             <Input type="number" min="-200" max="0" step="1" value={resistancePenalty} aria-invalid={!validPenalty} onChange={event => setResistancePenalty(event.target.value)} />
           </label>
           <details className="poe2-calc-breakdown"><summary>Saved encounter presets · {lab.encounterPresets.length}/20</summary>
-            <p>Saving stores the verified campaign penalty and enemy resistance. Imported fields are kept as inert references. Applying a preset updates only the two supported Lab inputs.</p>
+            <p>Presets apply only the campaign penalty and enemy resistance. Imported fields stay inactive.</p>
             <label>Preset name<Input aria-label="Encounter preset name" maxLength={100} value={presetName} onChange={event=>setPresetName(event.target.value)} /></label>
             <Button size="sm" variant="outline" disabled={!presetName.trim()||lab.encounterPresets.length>=20} onClick={()=>{
               try {
@@ -250,10 +253,10 @@ export default function Calculations({ build, active }: Props) {
             </div>)}
             {presetStatus&&<p role="status">{presetStatus}</p>}
           </details>
-        <p className="poe2-calc-assumption">Enter your campaign penalty manually. The default is 0%.</p>
+
         {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
-          <div className="poe2-calc-resistance-grid">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
-            <div key={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small>
+          <div className="poe2-calc-resistance-grid resistance-values">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
+            <div key={type} data-element={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small>
               <MetricDetails evaluation={evaluated} id={'resistances.' + type} label={type} />
             </div>,
           )}</div>
@@ -266,7 +269,7 @@ export default function Calculations({ build, active }: Props) {
             </div>
           </details>
           <details className="poe2-calc-breakdown"><summary>Target prerequisites</summary>
-            <p>Specify the target state for this calculation. Unknown conditions remain unresolved. These settings apply to the current session.</p>
+            <p>Session only. Unknown conditions stay unresolved.</p>
             <div className="poe2-calc-scenario">
               <TargetCullingContext value={encounter.targetInCullingRange}
                 onChange={targetInCullingRange=>setEncounter({...encounter,targetInCullingRange})}
@@ -314,6 +317,24 @@ export default function Calculations({ build, active }: Props) {
       </Panel>
 
       <Panel title="Offence" description={selectedSkill ? "DPS excludes unresolved components." : undefined}>
+        {missingState && <p className="poe2-calc-assumption">{metricNote(evaluated, 'offence.averageHit')}</p>}
+        {offence ? <>
+          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {offenceEligible ? 'verified hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
+            <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
+              <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
+              <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div>
+              <div><dt>Upfront Mana cost</dt><dd>{calculation?.skillManaCost.value == null ? 'Unavailable' : format(calculation.skillManaCost.value)}</dd></div></dl>
+          </div>
+          {!offenceEligible && <p className="poe2-calc-assumption">Provisional DPS is excluded from comparisons and recommendations. {metricNote(evaluated, 'offence.dps')}</p>}
+          {offence.chanceToHit === null && <p className="poe2-calc-assumption">Hit chance unavailable. DPS excludes misses and cannot verify a gain.</p>}
+          <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
+            <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,
+          )}</div>
+        </> : !missingState && <div className="poe2-calc-empty">
+          <SkillsIcon size={18} aria-hidden />
+          <span>{selectedSkill ? `Missing base damage or timing for ${skillName} in local data.` : 'Choose a skill group to see damage.'}</span>
+          <Button asChild size="sm" variant="outline"><a href="#skills">Skills <ArrowRight size={14}/></a></Button>
+        </div>}
         {armourBreak && <details className="poe2-calc-breakdown" style={{overflowWrap:'anywhere'}}>
           <summary>Armour break per landed hit · {format(armourBreak.unrounded)} before rounding</summary>
           <p>{armourBreak.id} · level {armourBreak.level} · base {armourBreak.base} from apply_X_armour_break_on_hit</p>
@@ -356,20 +377,6 @@ export default function Calculations({ build, active }: Props) {
             ? 'Choose Yes or No in encounter conditions to calculate the hit.'
             : `Applied multiplier ${format(trace.state === true ? 1 + trace.percent / 100 : 1)}×`}</p>
         </details>)}
-        {missingState && <p className="poe2-calc-assumption">{metricNote(evaluated, 'offence.averageHit')}</p>}
-        {offence ? <>
-          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {offenceEligible ? 'verified hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
-            <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
-              <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
-              <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div>
-              <div><dt>Upfront Mana cost</dt><dd>{calculation?.skillManaCost.value == null ? 'Unavailable' : format(calculation.skillManaCost.value)}</dd></div></dl>
-          </div>
-          {!offenceEligible && <p className="poe2-calc-assumption">DPS is provisional and cannot be used for deltas or recommendations. {metricNote(evaluated, 'offence.dps')}</p>}
-          {offence.chanceToHit === null && <p className="poe2-calc-assumption">Hit chance is unavailable. This hit DPS is not adjusted for misses and cannot verify a DPS gain.</p>}
-          <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
-            <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,
-          )}</div>
-        </> : !missingState && <p className="poe2-calc-empty">{selectedSkill ? `Base damage or action time for ${skillName} is not available in the pinned snapshot.` : 'Select a skill group in Skills to calculate offence.'}</p>}
       </Panel>
 
       <Panel title="Incoming hit" description="Preview only. Your build stays unchanged.">

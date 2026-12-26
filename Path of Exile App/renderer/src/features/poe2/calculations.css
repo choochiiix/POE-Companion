@@ -312,3 +312,41 @@
     font-size: 10px;
   }
 }
+
+/* Keep the specialist tools in one row until a comparison needs the full pane. */
+.calculation-tools {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: var(--panel-gap);
+}
+.calculation-tools > .ui-panel { padding-block: 8px; }
+.calculation-tools:has(> section > details[open]) { grid-template-columns: minmax(0, 1fr); }
+.calculation-tools .encounter-lab:not(:has(> details[open])) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.calculation-tools .encounter-lab:not(:has(> details[open])) .defensive-compare {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.calculation-tools > section > details > summary {
+  padding: 6px 0;
+  font-size: var(--text-xs);
+}
+.poe2-calc-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: var(--text-xs); }
+.poe2-calc-empty > span { flex: 1 1 120px; }
+.poe2-calc-empty > svg { color: var(--accent); }
+.poe2-calc-empty > a { color: var(--text); }
+.resistance-values [data-element=fire] { --element: var(--fire); }
+.resistance-values [data-element=cold] { --element: var(--cold); }
+.resistance-values [data-element=lightning] { --element: var(--lightning); }
+.resistance-values [data-element=chaos] { --element: var(--chaos); }
+.resistance-values [data-element] > span { color: var(--element); font-weight: 600; }
+.poe2-calculations .poe2-calc-breakdown > summary { padding-block: 5px; font-size: var(--text-xs); }
+.poe2-calculations .poe2-calc-breakdown > summary:hover { color: var(--accent); }
+@container workspace (max-width: 900px) {
+  .calculation-tools { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
