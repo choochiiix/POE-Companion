@@ -67,6 +67,18 @@ export function extraFrom(line: string) {
     };
 }
 
+function suppressDamage(components: Set<DamageType>, line: string) {
+  const no =
+    /^Supported Skills deal no (Elemental|Physical|Fire|Cold|Lightning|Chaos) Damage$/i.exec(line);
+  if (no)
+    for (const component of components)
+      if (
+        type(no[1]!) === component ||
+        (cap(no[1]!) === 'Elemental' && elemental.includes(component))
+      )
+        components.delete(component);
+}
+
 /** A qualitative projection, never a numeric replacement for the engine. The skill
  * profile already resolved intrinsic splits. All global gains read the same inputs. */
 export function supportContext(
@@ -174,14 +186,7 @@ export function supportContext(
   }
   for (const to of gains) components.add(to);
   for (const { piece, line } of lines) {
-    const no =
-      /^Supported Skills deal no (Elemental|Physical|Fire|Cold|Lightning|Chaos) Damage$/i.exec(
-        line,
-      );
-    if (no)
-      for (const component of components)
-        if (no[1] === component || (no[1] === 'Elemental' && elemental.includes(component)))
-          components.delete(component);
+    suppressDamage(components, line);
     for (const state of prevention(line.toLowerCase())) bans.set(state, piece.name);
   }
   for (const key of limits.forbid ?? [])
@@ -283,28 +288,36 @@ export function supportMechanisms(support: SkillRecord, context: SupportContext)
   const rows = supportRows(support);
   const available = new Set(profile.components);
   const inputs = profile.gainInputs ?? available;
+  for (const row of rows) {
+    const gain = extraFrom(clean(row.text));
+    if (gain && context.playerHit && (!gain.attack || profile.attack)) {
+      if (gain.input && !inputs.has(gain.input))
+        inactive.push(
+          'Requires ' + gain.input + ' damage before global conversion. ' + clean(row.text),
+        );
+      else if (inputs.size && !available.has(gain.output)) {
+        available.add(gain.output);
+      }
+    }
+  }
+  // Apply the same post-gain restrictions as a linked support.
+  for (const row of rows) suppressDamage(available, clean(row.text));
+  for (const damage of available)
+    if (!profile.components.has(damage)) supplies.push('hit:' + damage);
+  const surviving = new Map<string, string>();
+  for (const [input, states] of context.byInput)
+    if (available.has(input) && (goal !== 'chaos-ailments' || input === 'Chaos'))
+      for (const [state, source] of states) surviving.set(state, source);
   if (limits.exclude?.includes('support:' + support.id))
     conflicts.push('Excluded from this concept.');
   for (const row of rows) {
     const line = clean(row.text);
-    const gain = extraFrom(line);
-    if (gain && context.playerHit && (!gain.attack || profile.attack)) {
-      if (gain.input && !inputs.has(gain.input))
-        inactive.push('Requires ' + gain.input + ' damage before global conversion. ' + line);
-      else if (inputs.size && !available.has(gain.output)) {
-        available.add(gain.output);
-        supplies.push('hit:' + gain.output);
-      }
-    }
     const prevented = prevention(line.toLowerCase()).filter((e) =>
       elements.some((state) => state === e),
     );
     if (multi && prevented.length) {
-      const lost = prevented.filter((effect) => permission.has(effect));
-      if (
-        prevented.length === elements.length ||
-        (lost.length && permission.size - lost.length < 2)
-      )
+      const lost = prevented.filter((effect) => surviving.has(effect));
+      if (prevented.length === elements.length || (lost.length && surviving.size - lost.length < 2))
         conflicts.push('Breaks this ailment route. ' + line);
       else if (lost.length)
         conditions.push('Loses ' + lost.map(cap).join(' and ') + '. Check the remaining overlap.');
@@ -336,11 +349,11 @@ export function supportMechanisms(support: SkillRecord, context: SupportContext)
         inactive.push(cap(state) + ' requires a ' + input + ' hit.');
         continue;
       }
-      if (permission.has(state)) {
+      if (surviving.has(state)) {
         inactive.push(
           cap(state) +
             ' is already supplied by ' +
-            permission.get(state) +
+            surviving.get(state) +
             '. It cannot count twice.',
         );
         continue;
@@ -358,10 +371,12 @@ export function supportMechanisms(support: SkillRecord, context: SupportContext)
     ) {
       if (bans.has(effect.effect))
         inactive.push(cap(effect.effect) + ' is blocked by ' + bans.get(effect.effect) + '.');
-      else if (permission.has(effect.effect)) scales.push(effect.effect);
+      else if (surviving.has(effect.effect)) scales.push(effect.effect);
       else needs.push('can:' + effect.effect);
     }
   }
+  if (goal === 'ailments' && permission.size && !surviving.size && !grants.length)
+    conflicts.push('Removes every damage component that can inflict an ailment for this goal.');
   return {
     grants,
     unlocks,

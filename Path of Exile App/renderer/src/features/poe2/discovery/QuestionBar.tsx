@@ -44,6 +44,7 @@ type Props = {
   swapping?: Entity;
   onCancelSwap: () => void;
   scanning: boolean;
+  restart: boolean;
 };
 export function QuestionBar(props: Props) {
   const { index, state, query, onChange, swapping } = props;
@@ -280,7 +281,7 @@ export function QuestionBar(props: Props) {
           }}
         >
           <Sparkles size={15} />
-          Find ideas
+          {props.restart ? 'Start over' : 'Find ideas'}
         </Button>
         <Button
           variant="ghost"

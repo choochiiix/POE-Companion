@@ -268,6 +268,20 @@
 .tc-jump button {
   cursor: pointer;
 }
+.tc-step-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 8px;
+}
+.tc-step-row strong {
+  color: var(--text-secondary);
+}
+@media (max-width: 600px) {
+  .tc-step-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
 .tc-step blockquote {
   margin: 0;
   padding: 7px 12px;

@@ -766,6 +766,13 @@ span.tc-chip {
   color: var(--text-secondary);
   font-size: 12px;
 }
+.tc-cost-grid > div:empty {
+  display: none;
+}
+.tc-cost-grid > div:has(+ div:empty),
+.tc-cost-grid > div:empty + div {
+  grid-column: 1 / -1;
+}
 .tc-cost-grid h4 {
   color: var(--text);
   font-size: 13px;

@@ -468,8 +468,10 @@ export function Proof({
           <span data-state={step.state}>{stateLabel[step.state]}</span> · {name} ·{' '}
           {dependency(step, steps)}
         </div>
-        <p>{rule.summary}</p>
-        <blockquote>{rule.clause.text}</blockquote>
+        <p className="tc-step-row">
+          <strong>Effect</strong>
+          <span>{rule.summary}</span>
+        </p>
         {dependencies.length > 0 && (
           <ul className="tc-requirements">
             {dependencies.map((fact) => (
@@ -496,9 +498,11 @@ export function Proof({
         )}
         {rule.any && <p>One of {rule.any.map(factName).join(' or ')}</p>}
         {rule.count && (
-          <p>
-            This route seeks at least {rule.count.min} distinct types among{' '}
-            {rule.count.facts.map(shortFact).join(', ')}.
+          <p className="tc-step-row">
+            <strong>Route goal</strong>
+            <span>
+              Overlap at least {rule.count.min} different elemental ailments on one enemy.
+            </span>
           </p>
         )}
         {rule.threshold && (
@@ -508,15 +512,20 @@ export function Proof({
         )}
         {rule.forbids?.length ? <p>Excludes {rule.forbids.map(factName).join(', ')}</p> : null}
         {rule.costs?.map((cost) => (
-          <p key={cost}>{cost}</p>
+          <p className="tc-step-row" key={cost}>
+            <strong>Tradeoff</strong>
+            <span>{cost}</span>
+          </p>
         ))}
         {rule.gaps?.map((gap) => (
           <p className="tc-help" key={gap}>
-            {gap}
+            {rule.count ? gap.replace('The ailments must overlap on the same enemy. ', '') : gap}
           </p>
         ))}
         <details className="tc-provenance">
           <summary>Evidence and scope</summary>
+          <blockquote>{rule.clause.text}</blockquote>
+          {rule.count && <p>Eligible ailments · {rule.count.facts.map(shortFact).join(', ')}</p>}
           <p>
             {rule.mapping} · {rule.reason}
           </p>

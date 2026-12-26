@@ -30,7 +30,7 @@ import {
 } from '../../../../../calculation-engine/poe2/discovery/index.ts';
 import { cooperatively } from '../../../../../calculation-engine/poe2/discovery/work.ts';
 import { searchStates } from '../../../../../calculation-engine/poe2/discovery/search.ts';
-import { findIdeas } from '../../../../../calculation-engine/poe2/discovery/ideas.ts';
+import { findIdeaPool } from '../../../../../calculation-engine/poe2/discovery/ideas.ts';
 import { Coverage } from './Coverage';
 import { CatalogChanges } from './CatalogChanges';
 import {
@@ -81,14 +81,7 @@ type Props = {
   onNode: (id: string) => void;
 };
 type Sheet =
-  | 'options'
-  | 'trial'
-  | 'advice'
-  | 'compare'
-  | 'library'
-  | 'boards'
-  | 'reference'
-  | 'changes';
+  'options' | 'trial' | 'advice' | 'compare' | 'library' | 'boards' | 'reference' | 'changes';
 const titles: Record<Sheet, string> = {
   options: 'Goals & limits',
   trial: 'Isolated experiment',
@@ -334,7 +327,7 @@ function Examples({
           Discover
         </div>
         <h2>What could I build around this?</h2>
-        <p>Start from one modifier, or pin a few pieces to see what connects them.</p>
+        <p>Pin items or modifiers to find connections.</p>
         <div className="tc-outcome-chooser">
           <Select
             aria-label="Start with an outcome"
@@ -452,10 +445,7 @@ function Boundary({
         <p>
           {index.entities.length.toLocaleString('en')} records · {index.revision}
         </p>
-        <p>
-          Mapped rules support these paths. Unmapped wording stays available for research. A rule
-          can establish a capability while damage, uptime and costs remain unknown.
-        </p>
+        <p>Only mapped rules count. Damage, uptime and costs may still be unknown.</p>
         <Coverage key={index.revision} index={index} onInspect={onInspect} />
         <details>
           <summary>Source revisions</summary>
@@ -549,10 +539,11 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
   }>();
   const [reference, inspect] = useState<Entity>();
   const [swap, replace] = useState<Entity>();
-  const [position, select] = useState(0);
+  const focusSwapOnClose = useRef(false);
+  const [selection, select] = useState(0);
   const [notice, inform] = useState('');
   const [choice, choose] = useState<string>();
-  const [report, setReport] = useState<Report>();
+  const [pool, setReport] = useState<Report>();
   const [busy, loading] = useState(false);
   const [count, progress] = useState(0);
   const controller = useRef<AbortController | null>(null);
@@ -580,6 +571,13 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
       state.skillId ||
       (!state.free && query.locked?.length)
     );
+  // Keep absolute selection for saved routes, but compare and navigate within a batch.
+  const batchSize = 5;
+  const offset = scanning ? Math.floor(selection / batchSize) * batchSize : 0;
+  const position = selection - offset;
+  const report =
+    scanning && pool ? { ...pool, results: pool.results.slice(offset, offset + batchSize) } : pool;
+  const lastBatch = scanning && !!pool?.results.length && offset + batchSize >= pool.results.length;
   const c = report?.results[position];
   const saved = useMemo(() => saveSelection(state, c, choice), [state, c, choice]);
   const close = () => {
@@ -734,7 +732,7 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
       try {
         if (task.signal.aborted) return;
         const report = scanning
-          ? await findIdeas(contextIndex, query, task.signal, (n) => {
+          ? await findIdeaPool(contextIndex, query, task.signal, (n) => {
               if (!task.signal.aborted) progress(n);
             })
           : await cooperatively(searchStates(contextIndex, query), task.signal);
@@ -866,6 +864,7 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
       );
     },
     onSwap: (id) => {
+      focusSwapOnClose.current = !!sheet;
       close();
       replace(index.byId.get(id));
       requestAnimationFrame(() => document.getElementById('tc-question')?.focus());
@@ -916,11 +915,12 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
   const allPieces = c?.pieces ?? state.seeds;
   const directConflict =
     report?.visited === 1 && report.rejected.length > 0 && report.results.length === 0;
-  const chooseResult = (i: number) => {
+  const chooseAbsolute = (i: number) => {
     select(i);
     choose(undefined);
     close();
   };
+  const chooseResult = (i: number) => chooseAbsolute(offset + i);
   return (
     <section className="tc" aria-label="Build discovery">
       <QuestionBar
@@ -934,14 +934,20 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
         onCancelSwap={() => replace(undefined)}
         scanning={busy && scanning}
         onInspect={source}
-        onScan={() =>
+        restart={lastBatch}
+        onScan={() => {
+          if (scanning && pool?.results.length) {
+            chooseAbsolute(lastBatch ? 0 : offset + batchSize);
+            inform('');
+            return;
+          }
           update(
             modifyOptions(
               { ...state, question: '', seeds: [], mode: 'forward', assume: [] },
               { scan: 'yes', clause: undefined, remove: undefined },
             ),
-          )
-        }
+          );
+        }}
         onLibrary={() => library()}
         onBoard={() => open('boards')}
         onOptions={() => open('options')}
@@ -1019,6 +1025,13 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
           <Examples index={index} question={state} select={pick} goal={update} />
           <RecentConcepts index={index} visible={!sheet && active} review={library} />
         </>
+      )}
+      {scanning && pool && c && !busy && (
+        <p className="tc-help" role="status">
+          Ideas {offset + 1}–{Math.min(offset + batchSize, pool.results.length)} of{' '}
+          {pool.results.length}
+          {lastBatch && ' · End of this search'}
+        </p>
       )}
       {report && c && !busy && (
         <div className={'tc-layout' + (report.results.length === 1 ? ' is-single' : '')}>
@@ -1104,7 +1117,14 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
           <DialogContent
             className={'tc-dialog tc-' + sheet + '-dialog'}
             aria-describedby={undefined}
-            onCloseAutoFocus={() => {
+            onCloseAutoFocus={(event) => {
+              // Restoring focus to the source would close the replacement suggestions.
+              if (focusSwapOnClose.current) {
+                focusSwapOnClose.current = false;
+                event.preventDefault();
+                document.getElementById('tc-question')?.focus();
+                return;
+              }
               // On an edit the opening result may no longer exist. Preserve normal
               // trigger restoration for all other cases, including a nested select.
               requestAnimationFrame(() => {

@@ -347,8 +347,9 @@ function ailments(entity: Entity, c: Clause, emit: Emit) {
     });
     return;
   }
-  const enemy = taken.test(t);
-  if ((enemy || dealt.test(t)) && ['passive', 'unique'].includes(entity.kind)) {
+  const enemy = taken.exec(t);
+  const bonus = enemy ?? dealt.exec(t);
+  if (bonus && ['passive', 'unique'].includes(entity.kind)) {
     const cost = entity.clauses.filter((line) =>
       /^\(\d+-\d+\)% reduced Duration of Ignite, Shock and Chill on Enemies$/.test(line.text),
     );
@@ -364,11 +365,9 @@ function ailments(entity: Entity, c: Clause, emit: Emit) {
           owner: enemy ? 'player' : 'any',
           stage: enemy ? 'enemy damage taken' : 'player increased damage',
         },
-        summary:
-          entity.name +
-          (enemy
-            ? ' makes the enemy take increased damage for each different elemental ailment you have on it.'
-            : ' increases your damage per elemental ailment type on the enemy.'),
+        summary: enemy
+          ? `Enemies take ${bonus[1]}% increased damage per distinct elemental ailment you inflict.`
+          : `${bonus[1]}% increased damage per distinct elemental ailment on the enemy.`,
         reason:
           'Two distinct types are the multi-ailment goal. One still pays once. Flammability is a debuff and never a sixth type.',
         costs: cost.map((x) => x.text),

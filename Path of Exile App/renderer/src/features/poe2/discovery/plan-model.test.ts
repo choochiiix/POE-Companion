@@ -160,6 +160,40 @@ describe('discovery candidate plan materialization', () => {
     assert.deepEqual((result.candidate?.tree as { allocatedNodeIds: string[] }).allocatedNodeIds, [
       'node-a',
     ]);
+    assert.deepEqual(
+      {
+        schemaVersion: (result.candidate?.tree as { schemaVersion: number }).schemaVersion,
+        allocationMode: (result.candidate?.tree as { allocationMode: number }).allocationMode,
+        savedStates: (result.candidate?.tree as { savedStates: object }).savedStates,
+      },
+      { schemaVersion: 1, allocationMode: 0, savedStates: {} },
+    );
+  });
+
+  it('preserves the passive tree envelope when applying a trial allocation', () => {
+    const savedStates = {
+      'Warrior|': {
+        className: 'Warrior',
+        ascendancy: '',
+        allocatedNodeIds: ['saved-node'],
+        nodeWeaponSets: {},
+        attributeSelections: {},
+        variantSelections: {},
+        masterySelections: {},
+        passivePointBudget: 10,
+        ascendancyPointBudget: 8,
+        weaponSetPointBudgets: { '1': 2, '2': 2, '3': 2 },
+      },
+    };
+    const build = {
+      ...base,
+      tree: { ...base.tree, schemaVersion: 1 as const, allocationMode: 2 as const, savedStates },
+    };
+    const result = materializePlan(build, { ...data, tree: routeTree }, ['node-a']);
+    assert.equal(result.complete, true, JSON.stringify(result.rejected));
+    assert.equal((result.candidate?.tree as { schemaVersion: number }).schemaVersion, 1);
+    assert.equal((result.candidate?.tree as { allocationMode: number }).allocationMode, 2);
+    assert.deepEqual((result.candidate?.tree as { savedStates: object }).savedStates, savedStates);
   });
 
   it('keeps unchecked proposals visible without allocating them', () => {

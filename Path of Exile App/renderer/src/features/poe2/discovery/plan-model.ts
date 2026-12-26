@@ -12,7 +12,12 @@ import { validateBuild, type Build } from '../platform.ts';
 import type { Poe2ReferenceData, ItemRecord, SkillRecord } from '../theory-data.ts';
 import { grantOptions, materializeSkills } from '../canvas/materialize-model.ts';
 import { hasTravellersWisdom } from '../../../../../calculation-engine/poe2/attribute-alternatives.ts';
-import type { Poe2TreeData, TreeSnapshot, AttributeChoice } from '../tree-types.ts';
+import type {
+  Poe2TreeBuildState,
+  Poe2TreeData,
+  TreeSnapshot,
+  AttributeChoice,
+} from '../tree-types.ts';
 import { indexTree, ascendancyId, validateTreeSnapshot, countPoints } from '../tree-model.ts';
 import { activeRoots, planPassiveRoute, alternateAccessNode } from './passive-route.ts';
 import { analyzeSupports } from '../theory-lab/support-analysis.ts';
@@ -558,7 +563,7 @@ export function materializePlan(
     } else {
       const rawTree =
         base.tree && typeof base.tree === 'object' && !Array.isArray(base.tree)
-          ? (base.tree as Partial<TreeSnapshot>)
+          ? (base.tree as Partial<Poe2TreeBuildState>)
           : {};
       const hasExplicitBudgets =
         typeof rawTree.passivePointBudget === 'number' &&
@@ -739,7 +744,21 @@ export function materializePlan(
               ...candidate,
               className,
               ascendancy,
-              tree: { ...planned.next, pointBudgetProvenance: snapshot.pointBudgetProvenance },
+              tree: {
+                ...planned.next,
+                pointBudgetProvenance: snapshot.pointBudgetProvenance,
+                schemaVersion: 1,
+                allocationMode:
+                  rawTree.allocationMode === 1 ||
+                  rawTree.allocationMode === 2 ||
+                  rawTree.allocationMode === 3
+                    ? rawTree.allocationMode
+                    : 0,
+                savedStates:
+                  rawTree.savedStates && typeof rawTree.savedStates === 'object'
+                    ? rawTree.savedStates
+                    : {},
+              },
             });
             const after = countPoints(nodes, routeRoots, planned.next, 1);
             const before = countPoints(nodes, routeRoots, snapshot, 1);

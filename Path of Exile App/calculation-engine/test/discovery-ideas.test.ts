@@ -8,7 +8,7 @@ import {
   comparingCatalogs,
   replaySavedConcepts,
 } from '../poe2/discovery/changes.ts';
-import { findIdeas } from '../poe2/discovery/ideas.ts';
+import { findIdeaPool, findIdeas } from '../poe2/discovery/ideas.ts';
 import { normalizeCatalog } from '../poe2/discovery/catalog.ts';
 import { discover } from '../poe2/discovery/search.ts';
 import { parseQuestion } from '../poe2/discovery/phrasing.ts';
@@ -526,6 +526,13 @@ test('proactive scan runs against pinned catalog records and returns only indexe
   const normalized = normalizeCatalog(sources);
   const index = buildIndex(normalized);
   const initial = await findIdeas(index, { seeds: [] }, new AbortController().signal);
+  const pool = await findIdeaPool(index, { seeds: [] }, new AbortController().signal);
+  assert.ok(pool.results.length > initial.results.length);
+  assert.deepEqual(pool.results.slice(0, initial.results.length), initial.results);
+  assert.equal(
+    new Set(pool.results.map((row) => JSON.stringify([...row.pieces].sort()))).size,
+    pool.results.length,
+  );
   assert.ok(initial.results.length >= 8);
   assert.ok(initial.results.every((row) => row.family !== 'drawback'));
   assert.equal(

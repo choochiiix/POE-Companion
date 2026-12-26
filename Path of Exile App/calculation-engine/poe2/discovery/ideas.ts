@@ -11,7 +11,22 @@ export async function findIdeas(
   signal: AbortSignal,
   onProgress?: (count: number) => void,
 ): Promise<Report> {
-  const limit = Math.max(1, Math.min(query.limit ?? 12, 50));
+  const pool = await findIdeaPool(index, query, signal, onProgress);
+  return { ...pool, results: pool.results.slice(0, ideaLimit(query)) };
+}
+
+function ideaLimit(query: Query) {
+  return Math.max(1, Math.min(query.limit ?? 12, 50));
+}
+
+// Keep the full, deduplicated ranking from the bounded scan for interactive paging.
+export async function findIdeaPool(
+  index: Index,
+  query: Query,
+  signal: AbortSignal,
+  onProgress?: (count: number) => void,
+): Promise<Report> {
+  const limit = ideaLimit(query);
   const candidates = index.entities
     .filter(
       (e) =>
@@ -96,7 +111,7 @@ export async function findIdeas(
     // Yield after every seed so callers can cancel even when individual searches are cheap.
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
-  const results = diversify([...(concepts.size ? concepts : standalone).values()], limit);
+  const results = diversify([...(concepts.size ? concepts : standalone).values()]);
   if (candidates.length > starters.length) cuts.starters = candidates.length - starters.length;
   if (Object.keys(cuts).length) truncated = true;
   return {
@@ -228,7 +243,7 @@ function compareIdea(a: Concept, b: Concept) {
   return b.rank - a.rank || compareId(a, b);
 }
 
-function diversify(concepts: Concept[], limit: number): Concept[] {
+function diversify(concepts: Concept[]): Concept[] {
   const output: Concept[] = [];
   const combinations = new Set<string>();
   // A conversion and its resulting hit may share the exact same loadout.
@@ -241,7 +256,7 @@ function diversify(concepts: Concept[], limit: number): Concept[] {
   });
   const familyCounts = new Map<string, number>();
   const outcomes = new Set<string>();
-  while (remaining.length && output.length < limit) {
+  while (remaining.length) {
     let index = remaining.findIndex((row) => !familyCounts.has(row.family));
     if (index < 0)
       index = remaining.findIndex(

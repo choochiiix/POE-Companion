@@ -150,6 +150,9 @@ export function Result({
   const needed = unique(c.missing);
   const gaps = groupCaveats(c.gaps.filter((g) => !needed.some((f) => factName(f) === g)));
   const recipes = entities.filter((e) => e.instillation);
+  const requirementCount = needed.length + gaps.length + c.costs.length;
+  const hasExtras =
+    recipes.length || c.consequences?.length || c.redundant?.length || c.alternatives.length;
   const [proof, setProof] = useState(true);
   const pathway = entities.filter(
     (e) =>
@@ -284,123 +287,132 @@ export function Result({
         </div>
       </div>
       <div className="tc-examine">
-        <details>
-          <summary>
-            Requirements and tradeoffs <span>{needed.length + gaps.length + c.costs.length}</span>
-          </summary>
-          <div className="tc-cost-grid">
-            <div>
-              <h4>Still needed</h4>
-              {needed.length ? (
-                <ul className="tc-needed">
-                  {needed.map((f) => (
-                    <li key={f}>
-                      <span>{factName(f)}</span>
-                      {canAssumeFor(f, query, index) && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          aria-label={'Assume · ' + factName(f)}
-                          onClick={() => actions.onAssume(f)}
-                        >
-                          Assume
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+        {requirementCount || hasExtras ? (
+          <details>
+            <summary>
+              {requirementCount ? (
+                <>
+                  Requirements and tradeoffs <span>{requirementCount}</span>
+                </>
               ) : (
-                <p>No additional conditions in this proof.</p>
+                'Route details'
               )}
-              {!!gaps.length && (
-                <>
-                  <h4>What remains uncertain</h4>
-                  <ul>
-                    {gaps.map((gap) => (
-                      <li key={gap}>{gap}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-            <div>
-              <h4>Costs and tradeoffs</h4>
-              {c.costs.length ? (
-                <ul>
-                  {c.costs.map((cost) => (
-                    <li key={cost}>{cost}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>No additional costs mapped.</p>
-              )}
-              {!!recipes.length && (
-                <>
-                  <h4>Amulet alternatives</h4>
-                  <p>Inspect the ordered recipe before changing a passive route.</p>
-                  {recipes.map((e) => (
-                    <Button
-                      key={e.id}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => actions.onOpen(e.id)}
-                    >
-                      {e.name} <ArrowRight size={13} />
-                    </Button>
-                  ))}
-                </>
-              )}
-              {!!c.consequences?.length && (
-                <>
-                  <h4>Other effects on this route</h4>
-                  <ul>
-                    {c.consequences.map((s) => (
-                      <li key={s.rule.id}>
-                        {s.rule.summary}
-                        <Button
-                          size="xs"
-                          variant="ghost"
-                          onClick={() => actions.onOpen(s.rule.entity)}
-                        >
-                          {index.byId.get(s.rule.entity)?.name} <ArrowRight size={12} />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {!!c.redundant?.length && (
-                <p>
-                  Outside this proof ·{' '}
-                  {c.redundant.map((id) => index.byId.get(id)?.name).join(', ')}
-                </p>
-              )}
-              {c.alternatives.length > 0 && (
-                <>
-                  <h4>Other sources to check</h4>
-                  <div className="tc-actions">
-                    {c.alternatives.map((id) => (
+            </summary>
+            <div className="tc-cost-grid">
+              <div>
+                {!!needed.length && (
+                  <>
+                    <h4>Still needed</h4>
+                    <ul className="tc-needed">
+                      {needed.map((f) => (
+                        <li key={f}>
+                          <span>{factName(f)}</span>
+                          {canAssumeFor(f, query, index) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              aria-label={'Assume · ' + factName(f)}
+                              onClick={() => actions.onAssume(f)}
+                            >
+                              Assume
+                            </Button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {!!gaps.length && (
+                  <>
+                    <h4>Unverified</h4>
+                    <ul>
+                      {gaps.map((gap) => (
+                        <li key={gap}>{gap}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+              <div>
+                {!!c.costs.length && (
+                  <>
+                    <h4>Tradeoffs</h4>
+                    <ul>
+                      {c.costs.map((cost) => (
+                        <li key={cost}>{cost}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {!!recipes.length && (
+                  <>
+                    <h4>Amulet alternatives</h4>
+                    <p>Check recipe order before changing passives.</p>
+                    {recipes.map((e) => (
                       <Button
-                        size="xs"
+                        key={e.id}
+                        size="sm"
                         variant="outline"
-                        key={id}
-                        onClick={() => actions.onOpen(id)}
+                        onClick={() => actions.onOpen(e.id)}
                       >
-                        {index.byId.get(id)?.name}
+                        {e.name} <ArrowRight size={13} />
                       </Button>
                     ))}
-                  </div>
-                </>
-              )}
+                  </>
+                )}
+                {!!c.consequences?.length && (
+                  <>
+                    <h4>Other effects</h4>
+                    <ul>
+                      {c.consequences.map((s) => (
+                        <li key={s.rule.id}>
+                          {s.rule.summary}
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            onClick={() => actions.onOpen(s.rule.entity)}
+                          >
+                            {index.byId.get(s.rule.entity)?.name} <ArrowRight size={12} />
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {!!c.redundant?.length && (
+                  <p>
+                    Outside this proof ·{' '}
+                    {c.redundant.map((id) => index.byId.get(id)?.name).join(', ')}
+                  </p>
+                )}
+                {c.alternatives.length > 0 && (
+                  <>
+                    <h4>Other sources</h4>
+                    <div className="tc-actions">
+                      {c.alternatives.map((id) => (
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          key={id}
+                          onClick={() => actions.onOpen(id)}
+                        >
+                          {index.byId.get(id)?.name}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        </details>
+          </details>
+        ) : (
+          <p className="tc-help">No mapped requirements or tradeoffs.</p>
+        )}
         {!removal && (
           <details>
             <summary>Why it ranked here</summary>
             <p>
-              These weights explain the order for {query.intent}. Different routes appear before
-              close variations. They do not predict damage.
+              Ranked for {query.intent}. Distinct routes come first. Scores do not predict damage.
             </p>
             <dl className="tc-scores">
               {Object.entries(c.score)

@@ -34,9 +34,7 @@ export function WeaponPicker({
           </Button>
         )}
       </div>
-      <p className="tc-help">
-        Normal bases from the item library. These examples check delivery and equipment cost.
-      </p>
+      <p className="tc-help">Normal weapon bases for checking delivery and equipment cost.</p>
       <div className="tc-options">
         {options.map((row) => (
           <button

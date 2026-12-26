@@ -11,7 +11,7 @@ weapon set. The question and the results stay local.
    into Shock, Freeze and Electrocute. Select **Beyond Reach** to inspect the exact
    buildup clauses and reduced attack speed. **Open reference** leads to the
    corresponding source. Return to the same question to keep exploring.
-2. Select **Steps** or choose a node on the graph. The Shock step still needs a
+2. Select **Steps** or choose a node on the graph. Expand **Evidence and scope** for the original modifier. The Shock step still needs a
    successful check on that enemy. **Assume for this search** lets you explore a
    condition without declaring it measured. Open **Requirements and tradeoffs**
    to see the other thresholds, occupied slots and duration costs.
@@ -57,7 +57,7 @@ establishes a game rule.
 | Where can one investment help twice? | **Find shared scaling** compares independent effects and the next threshold. |
 | Will a spell fire? | **Explore triggers** distinguishes previous target state, event ownership, energy, cooldowns and legal payloads. |
 | What if I give up a piece? | Remove it from the proof to see lost, remaining and newly unmet effects. Restore or undo to return. |
-| What have I overlooked? | **Find ideas** starts a bounded, cancellable scan. Apply limits or exclusions to narrow it. |
+| What have I overlooked? | **Find ideas** scans with your limits and exclusions. Click again for the next five ideas. **Start over** returns to the first batch after the last result. |
 
 The direction determines what you ask. Intent changes how candidates are ordered.
 **Discover** favors useful new mechanisms, **Complete** favors closing gaps and

@@ -315,16 +315,13 @@ export function Limits({ state, data, index, build, onChange }: Props) {
             number('itemLevel', 'Base item level', 100, 1)}
         </div>
         {draft.free && (
-          <p className="tc-help">
-            For a tree trial, set a class and all three point budgets. Blank values stay unknown.
-          </p>
+          <p className="tc-help">Tree trials need a class and all three point budgets.</p>
         )}
       </details>
       <details>
         <summary>Charges, Spirit and trigger setup</summary>
         <p className="tc-help">
-          Set what you have for one event. Unspecified values stay unknown. A charge count gives no
-          guarantee of another use.
+          Values apply to one event. Blank means unknown. Charges may run out.
         </p>
         <div className="tc-form-grid tc-triple">
           {number('frenzy', 'Frenzy charges', 100)}
@@ -341,10 +338,7 @@ export function Limits({ state, data, index, build, onChange }: Props) {
             {number('metaSockets', 'Free spell sockets', 5)}
           </div>
         </fieldset>
-        <p className="tc-help">
-          A positive Energy amount alone cannot prove that the spell is ready. Check the maximum for
-          your socketed spells.
-        </p>
+        <p className="tc-help">Check stored Energy against the maximum for your socketed spells.</p>
       </details>
       <details>
         <summary>Open equipment slots and excluded ailments</summary>

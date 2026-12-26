@@ -125,6 +125,25 @@ test('same eligible Lightning Arrow projectile changes from Lightning to Chaos m
   assert.equal(advisory[0]!.state, 'conditional');
 });
 
+test('Pure Brutality is blocked when its remaining physical hit cannot inflict the inferred ailments', () => {
+  const base = setup([otherBow.id, yoke.id]);
+  const report = rank(base);
+  const candidate = row(report, 'Pure Brutality');
+  assert.equal(candidate.role, 'conflict');
+  assert.match(
+    candidate.conflicts.join(' '),
+    /Removes every damage component that can inflict an ailment/,
+  );
+  assert.ok(!report.actionable.includes(candidate));
+
+  const linked = rank(add(base, 'Pure Brutality'));
+  assert.equal(linked.context.goal, 'ailments');
+  assert.deepEqual([...linked.context.profile.components], ['Physical']);
+  assert.equal(linked.context.permission.size, 0);
+  assert.equal(linked.context.route.size, 0);
+  assert.ok(!linked.actionable.includes(row(linked, 'Pure Brutality')));
+});
+
 test('bounded joint packages activate an otherwise inactive amplifier and replay costs and requirements', () => {
   const r = rank(setup(), { limits: { encounter: 'boss' } });
   assert.equal(row(r, 'Eternal Flame I').role, 'other');

@@ -52,6 +52,14 @@ export async function discoveryJourney({
   await focus(source);
   await verify('native tooltip, evidence and focus restoration');
 
+  const step = ui.locator('.tc-step');
+  await has(step.locator('.tc-step-row'), /15.*20.*increased damage/i);
+  await has(step.locator('.tc-step-row'), /Overlap at least 2/i);
+  await has(step.locator('.tc-step-row'), /Tradeoff.*reduced Duration/i);
+  assert.equal(await step.locator('blockquote').isVisible(), false);
+  await step.locator('.tc-provenance summary').click();
+  await has(step.locator('blockquote'), /Enemies take .* increased Damage/);
+  await step.locator('.tc-provenance summary').click();
   const node = ui.locator('.tc-node').first();
   const position = () => node.evaluate((n) => n.style.left);
   const x = await position();
@@ -303,6 +311,22 @@ export async function discoveryJourney({
   await heading.waitFor();
   assert.ok((await ui.locator('.tc-branch').count()) >= 3);
   await capture('ideas');
+  const batches = new Set();
+  const firstIdea = await heading.innerText();
+  const progress = ui.locator('.tc-help[role=status]').filter({ hasText: /^Ideas / });
+  const total = Number((await progress.innerText()).match(/of (\d+)/)?.[1]);
+  assert.ok(total > 5);
+  for (let start = 1; start <= total; start += 5) {
+    if (start > 1) await click('Find ideas');
+    await has(progress, new RegExp('Ideas ' + start + '–'));
+    const pieces = await summary.locator('.tc-piece-line strong').allTextContents();
+    const key = pieces.sort().join('|');
+    assert.ok(!batches.has(key), 'Each batch should open with a new combination');
+    batches.add(key);
+  }
+  await has(progress, /End of this search/);
+  await click('Start over');
+  assert.equal(await heading.innerText(), firstIdea);
   await search.fill(
     'I want melee hits to trigger Fire spells without manual casting, preferably with a unique weapon',
   );
