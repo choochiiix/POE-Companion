@@ -94,9 +94,10 @@ function RoadmapContent() {
   const [playing, setPlaying] = useState(false);
   const timelineRef = useRef<HTMLOListElement>(null);
   const targetId = useSyncExternalStore(subscribeTarget, () => getTargetId(lab.id));
+  const [adding, setAdding] = useState(false);
   const [milestoneName, setMilestoneName] = useState('');
   const [sourceId, setSourceId] = useState(lab.id);
-  const [milestoneLevel, setMilestoneLevel] = useState(String(lab.build.level ?? ''));
+  const [milestoneLevel, setMilestoneLevel] = useState(String(lab.build.level ?? 1));
   const [milestoneNotes, setMilestoneNotes] = useState('');
   const [status, setStatus] = useState('');
   const [wantGemData, setWantGemData] = useState(false);
@@ -114,29 +115,47 @@ function RoadmapContent() {
   const source = sources.find(entry => entry.id === sourceId);
   const chosenTarget = sources.find(entry => entry.id === targetId && entry.id !== lab.id);
   return <div className="progression-roadmap">
-    <label className="progression-variant-notes">Variant notes<textarea maxLength={4000} value={lab.notes} onChange={event => lab.setNotes(event.target.value)} rows={2}/></label>
     <div className="progression-overview">
-      <div><h3>Level roadmap</h3><p>Capture builds at planned milestones and track each change through the campaign.</p></div>
-      <div className="progression-overview-progress"><strong>{completedStages} / {plan.length} stages complete</strong><progress aria-label="Roadmap checklist completion" max={Math.max(1, totalTasks)} value={completed}/><small>{completed} of {totalTasks} checklist steps</small></div>
+      <div>
+        <h3>Level roadmap</h3>
+        {!plan.length && <p>Save your first milestone. Later snapshots show what changed.</p>}
+      </div>
+      {plan.length > 0 && <div className="progression-overview-progress"><strong>{completedStages} / {plan.length} stages complete</strong><progress aria-label="Roadmap checklist completion" max={Math.max(1, totalTasks)} value={completed}/><small>{completed} of {totalTasks} checklist steps</small></div>}
     </div>
     {plan.length > 0 && <ProgressionGuideExport plan={plan} selectedIndex={active ? plan.indexOf(active) : -1}/>}
     {plan.length > 0 && <div className="progression-next">
       {next ? <><div><span className="progression-kicker">Next action · Level {next.milestone.level}</span><strong>{next.task.title}</strong><span>{next.milestone.name}</span></div><Button size="sm" type="button" onClick={() => { const stage = plan.find(row => row.milestone === next.milestone); if (stage) selectIndex(plan.indexOf(stage)); }}>Open next stage</Button></> : <strong>All roadmap steps are checked off.</strong>}
     </div>}
-    {chosenTarget && <div className="progression-target-capture"><div><span className="progression-kicker">Chosen target</span><strong>{chosenTarget.name} · Captured level {String(chosenTarget.build.level ?? 'unknown')}</strong><p className="progression-muted">Use its saved build as the source for your next milestone.</p></div><Button type="button" size="sm" variant="outline" onClick={() => { setPlaying(false); setSourceId(chosenTarget.id); setMilestoneLevel(String(chosenTarget.build.level ?? '')); if (!milestoneName.trim()) setMilestoneName(`${chosenTarget.name} milestone`.slice(0, 200)); setStatus('Target selected as the snapshot source. Add the milestone to save it.'); }}>Use target for next milestone</Button></div>}
-    <form className="progression-form" onFocusCapture={() => setPlaying(false)} onSubmit={event => { event.preventDefault(); try { if (!source) throw new TypeError('Select an available snapshot source.'); const newId = lab.addMilestone(milestoneName, Number(milestoneLevel), milestoneNotes, source.build); if (newId) { setPlaying(false); setSelectedId(newId); setMilestoneName(''); setMilestoneNotes(''); setStatus('Milestone snapshot captured.'); } } catch (error) { setStatus(error instanceof Error ? error.message : 'Could not add milestone.'); } }}>
-      <label>Snapshot source<SpringSelect aria-label="Milestone snapshot source" value={source?.id ?? ''} onChange={event => { setPlaying(false); setSourceId(event.target.value); const entry = sources.find(item => item.id === event.target.value); setMilestoneLevel(String(entry?.build.level ?? '')); }}>{!source && <option value="" disabled>Source unavailable</option>}{sources.map(entry => <option value={entry.id} key={entry.id}>{entry.name}{entry.id === lab.id ? ' · active' : entry.id === chosenTarget?.id ? ' · chosen target' : ''}</option>)}</SpringSelect></label>
-      <label>Milestone name<Input required value={milestoneName} maxLength={200} onChange={event => setMilestoneName(event.target.value)} placeholder="e.g. First ascendancy"/></label>
-      <label>Target level<Input required type="number" min={1} max={100} value={milestoneLevel} onChange={event => setMilestoneLevel(event.target.value)}/></label>
-      <label>Notes / goals<Input value={milestoneNotes} maxLength={4000} onChange={event => setMilestoneNotes(event.target.value)} placeholder="Optional"/></label>
-      <Button size="sm" type="submit" disabled={plan.length >= 30 || !source}>Add milestone snapshot</Button>
-    </form>
+    {plan.length > 0 && <div className="progression-add">
+      <Button size="sm" variant="outline" type="button" disabled={plan.length >= 30}
+        aria-expanded={adding} onClick={() => { setPlaying(false); setAdding(!adding); }}>
+        {adding ? 'Close form' : 'Add milestone'}
+      </Button>
+      <small>{plan.length} / 30 saved</small>
+    </div>}
+    {(adding || !plan.length) && <>
+      {chosenTarget && <div className="progression-target-capture"><div><span className="progression-kicker">Chosen target</span><strong>{chosenTarget.name} · Captured level {String(chosenTarget.build.level ?? 'unknown')}</strong><p className="progression-muted">Use its saved build as the source for your next milestone.</p></div><Button type="button" size="sm" variant="outline" onClick={() => { setPlaying(false); setSourceId(chosenTarget.id); setMilestoneLevel(String(chosenTarget.build.level ?? 1)); if (!milestoneName.trim()) setMilestoneName(`${chosenTarget.name} milestone`.slice(0, 200)); setStatus('Target selected as the snapshot source. Add the milestone to save it.'); }}>Use target for next milestone</Button></div>}
+      <form className="progression-form" onFocusCapture={() => setPlaying(false)} onSubmit={event => { event.preventDefault(); try { if (!source) throw new TypeError('Select an available snapshot source.'); const newId = lab.addMilestone(milestoneName, Number(milestoneLevel), milestoneNotes, source.build); if (newId) { setPlaying(false); setSelectedId(newId); setAdding(false); setMilestoneName(''); setMilestoneNotes(''); setStatus('Milestone snapshot captured.'); } } catch (error) { setStatus(error instanceof Error ? error.message : 'Could not add milestone.'); } }}>
+        <label>Snapshot source<SpringSelect aria-label="Milestone snapshot source" value={source?.id ?? ''} onChange={event => { setPlaying(false); setSourceId(event.target.value); const entry = sources.find(item => item.id === event.target.value); setMilestoneLevel(String(entry?.build.level ?? 1)); }}>{!source && <option value="" disabled>Source unavailable</option>}{sources.map(entry => <option value={entry.id} key={entry.id}>{entry.name}{entry.id === lab.id ? ' · active' : entry.id === chosenTarget?.id ? ' · chosen target' : ''}</option>)}</SpringSelect></label>
+        <label>Milestone name<Input required value={milestoneName} maxLength={200} onChange={event => setMilestoneName(event.target.value)} placeholder="e.g. First ascendancy"/></label>
+        <label>Target level<Input required type="number" min={1} max={100} value={milestoneLevel} onChange={event => setMilestoneLevel(event.target.value)}/></label>
+        <label>Notes / goals<Input value={milestoneNotes} maxLength={4000} onChange={event => setMilestoneNotes(event.target.value)} placeholder="Optional"/></label>
+        <Button size="sm" type="submit" disabled={plan.length >= 30 || !source}>Add milestone snapshot</Button>
+      </form>
+    </>}
     <p role="status" aria-live="polite" className="progression-status">{status}</p>
-    {plan.length ? <>
+    {plan.length > 0 && <>
       <ProgressionJourney plan={plan} activeIndex={active ? plan.indexOf(active) : -1} stageKey={stageKey} playing={playing} setPlaying={setPlaying} selectIndex={selectIndex} timelineRef={timelineRef}/>
       {active && <div className="progression-stage-container" onPointerDownCapture={() => setPlaying(false)} onFocusCapture={() => setPlaying(false)}><StageDetails key={stageKey(active)} stage={active} previous={lab.milestones[lab.milestones.indexOf(active.milestone) - 1]} gems={gems} onGemOpen={() => setWantGemData(true)} onStatus={setStatus} onMove={() => { setPlaying(false); setSelectedId(stageKey(active)); requestAnimationFrame(() => timelineRef.current?.querySelector<HTMLElement>('.progression-station[aria-pressed="true"]')?.parentElement?.focus()); }}/></div>}
-    </> : <div className="progression-empty"><strong>Start with your current build.</strong><p>Add a first snapshot at its current level. When you have made upgrades, capture another milestone to generate a transition.</p></div>}
-    <p className="progression-muted">Milestones are saved snapshots. Target levels and checklist progress do not change the source build.</p>
+    </>}
+    <p className="progression-muted">Targets and checklist changes leave the source build unchanged.</p>
+    <details className="progression-notes">
+      <summary>Variant notes{lab.notes.trim() && <span>{lab.notes.trim().split('\n')[0]}</span>}</summary>
+      <label className="progression-variant-notes">
+        <textarea aria-label="Variant notes" maxLength={4000} value={lab.notes}
+          onChange={event => lab.setNotes(event.target.value)} rows={3}/>
+      </label>
+    </details>
   </div>;
 }
 
