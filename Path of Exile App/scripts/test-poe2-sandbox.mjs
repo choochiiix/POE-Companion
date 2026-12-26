@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fitTree } from '../renderer/src/features/poe2/tree-canvas.ts';
 import { makeServer } from '../crafting-ui/server.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -94,16 +95,67 @@ try {
     await input('Links').click();
     await sandbox.locator('button[aria-label^="Link support "]:enabled').first().click();
     assert.match(await sandbox.locator('.trial-set').innerText(), /1 \/ 5/);
-    for (const name of ['Passives', 'Uniques']) {
-      await input(name).click();
-      const rows = sandbox.locator('.sandbox-ideas');
-      assert.match(await rows.innerText(), /Matches · [1-9]/);
-      await rows
-        .getByRole('button', { name: /^Shortlist / })
-        .first()
-        .click();
-      await check();
-    }
+    await input('Passives').click();
+    const map = page.locator('.passive-map');
+    const canvas = map.locator('canvas');
+    const title = map.locator('.passive-detail h3');
+    const count = async () => parseInt(await map.locator('.passive-key').first().innerText(), 10);
+    await canvas.waitFor();
+    const matches = await count();
+    assert.ok(matches > 100, 'small matching passives missing');
+    const first = await title.innerText();
+    await canvas.press('ArrowRight');
+    assert.notEqual(await title.innerText(), first);
+    await button('Previous passive').click();
+    assert.equal(await title.innerText(), first);
+    await button('Fit passive tree').click();
+    const filter = map.locator('select[aria-label="Passive highlights"]');
+    // Pick a second match at its actual position on the main tree.
+    await filter.selectOption('main', { force: true });
+    const { nodes } = await (await page.request.get(origin + '/poe2/tree/tree.json')).json();
+    const main = Object.values(nodes).filter((node) => !node.ascendancyId);
+    const target = main.find((node) => node.name === 'Agile Succession');
+    const size = await canvas.evaluate((el) => ({
+      clientWidth: el.clientWidth,
+      clientHeight: el.clientHeight,
+    }));
+    const camera = fitTree(size, main);
+    await canvas.click({
+      position: { x: target.x * camera.scale + camera.x, y: target.y * camera.scale + camera.y },
+    });
+    assert.equal(await title.innerText(), target.name);
+    await filter.selectOption('ascendancy', { force: true });
+    assert.ok((await count()) > 0 && (await count()) < matches);
+    await filter.selectOption('matches', { force: true });
+    const search = map.getByRole('searchbox');
+    await search.fill('no matching passive xyz');
+    await map.getByText('No matching passives').waitFor();
+    await search.fill(first);
+    assert.equal(await count(), 1);
+    await canvas.click();
+    await search.clear();
+    assert.equal(await count(), matches);
+    await button('Expand passive tree').click();
+    await page
+      .getByRole('dialog', { name: /Rolling Slam/ })
+      .locator('canvas')
+      .waitFor();
+    await button('Next passive').click();
+    const highlighted = await title.innerText();
+    await map.getByRole('button', { name: /^Shortlist / }).click();
+    await map.getByText('1 shortlisted').waitFor();
+    await page.keyboard.press('Escape');
+    await sandbox.locator('.passive-map canvas').waitFor();
+    assert.equal(await title.innerText(), highlighted);
+    await check();
+    await input('Uniques').click();
+    const rows = sandbox.locator('.sandbox-ideas');
+    assert.match(await rows.innerText(), /Matches · [1-9]/);
+    await rows
+      .getByRole('button', { name: /^Shortlist / })
+      .first()
+      .click();
+    await check();
     const plan = await sandbox.locator('.sandbox-plan').innerText();
     assert.match(plan, /Shortlist · 2 \/ 24/);
     assert.match(plan, /Gem level 15/);
@@ -122,6 +174,11 @@ try {
       .getByText(/active set has Unarmed/i)
       .first()
       .waitFor({ state: 'attached' });
+    await page.locator('.trial-options nav').getByText('Passives', { exact: true }).click();
+    await canvas.waitFor();
+    assert.equal(await count(), matches);
+    await button('Next passive').click();
+    await page.locator('.poe2-passive-trial-detail').waitFor();
     await button('Discover').click();
     const scope = page.locator('select[aria-label="Starting character"]');
     assert.equal(await scope.inputValue(), 'current');

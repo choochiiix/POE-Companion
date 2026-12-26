@@ -7,9 +7,14 @@ limits still matter.
 
 - **Skill first** opens a fresh plan. Try supports in **Advisor** or browse **Links**.
   Set the gem level in **Skill context and conditions**.
-- **Passives** and **Uniques** show modifier matches. Select **All** to search beyond
-  those matches. Shortlist an idea without allocating or equipping it. In **Advisor**,
-  **Consider for advice** lets you include one resolved source from that list.
+- **Passives** maps skill matches on the tree. Gold markers include small nodes.
+  Select a node to see its effects and **Why it matches**. Drag to pan, scroll or
+  use **+** and **−** to zoom, and use the arrow keys to step through matches.
+  Expand the map to inspect clusters. **All nodes** also lets you search beyond
+  the skill matches. Highlights identify matching modifiers. Damage depends on the rest of the build.
+- **Shortlist** a passive or unique without allocating or equipping it. Squares
+  mark shortlisted passives. In **Advisor**, **Consider for advice** lets you
+  include one resolved source from that list.
 - **Unique first** lets you follow a matching skill or choose any skill. The item goes
   onto that skill’s shortlist. A weapon conflict describes the pairing itself.
 - **Open plan in Canvas** saves a reference map of the skill, links and shortlist.
