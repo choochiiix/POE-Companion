@@ -1,9 +1,10 @@
 .run-clock { container-type:inline-size; min-width:0; display:grid; gap:var(--space-2); padding:var(--panel-padding); background:var(--panel); border:1px solid var(--line); border-radius:var(--panel-radius); }
 .run-clock :is(h2,h3,p) { margin:0; }
 .run-clock-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:7px; }
-.run-clock-header > div { display:grid; gap:3px; min-width:0; }
+.run-clock-header h2 { display:flex; align-items:center; gap:7px; }
 .run-clock-kicker { display:flex; align-items:center; gap:5px; color:var(--accent); font-size:var(--text-xs); font-weight:650; }
 .run-clock-kicker svg { width:15px; height:15px; }
+.run-clock-header h2 svg { width:18px; height:18px; color:var(--accent); }
 .run-clock h2 { color:var(--text); font-size:clamp(1.35rem,3.5cqw,1.85rem); line-height:1.15; }
 .run-clock header p,.run-clock-note { color:var(--text-muted); font-size:var(--text-xs); }
 .run-clock-state { display:flex; align-items:center; gap:5px; padding:4px 8px; border:1px solid var(--line); border-radius:var(--control-radius); background:var(--bg); color:var(--text-secondary); font-size:var(--text-xs); }
@@ -12,6 +13,7 @@
 .run-clock-state[data-state='running'] i,.run-clock-state[data-state='finished'] i { background:currentColor; }
 .run-clock-state[data-state='paused'] { color:var(--warning); }
 .run-clock-board { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:12px; align-items:center; padding:clamp(12px,2.8cqw,20px); background:radial-gradient(ellipse at 0 0,var(--selected),var(--bg) 65%); border:1px solid var(--line); border-top:2px solid var(--accent); border-radius:var(--panel-radius); }
+.run-clock-time:not(:has(+ .run-clock-comparison)) { grid-column: 1 / -1; }
 .run-clock-time { display:grid; gap:2px; min-width:0; }
 .run-clock-time > small,.run-clock-comparison small,.run-clock-stage span { color:var(--text-muted); font-size:var(--text-xs); font-weight:550; }
 .run-clock-time > strong { color:var(--text); font:650 clamp(2rem,7.4cqw,4.2rem)/1.13 var(--numeric-font); font-variant-numeric:tabular-nums; letter-spacing:-.055em; white-space:nowrap; }
