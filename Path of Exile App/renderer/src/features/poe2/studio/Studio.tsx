@@ -5,7 +5,7 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
   Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon, ChevronDown,
-  TheorycraftingIcon, History, Archive, CharacterIcon, BookOpenText,
+  TheorycraftingIcon, History, Archive, BookOpenText,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
 import { characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
@@ -61,6 +61,8 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
   const suggested = [ascendancy || source.name, gem?.name].filter(Boolean).join(' · ');
   const availableClasses = Object.keys(starts).flatMap(key => classes.filter(row => row.name === key));
   const part = grant?.statSet.label?.split(' · ').at(-1);
+  const showPart = grant && grant.definition.statSets.length > 1 && part && part !== 'Base';
+  const heavyStun = grant?.statSet.id === 'BoneshatterShockwavePlayer';
   return <section className="studio-start">
     <div className="studio-start-art">
       <Portrait source={source} ascendancy={ascendancy}/>
@@ -97,8 +99,8 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
               <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
             <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
           </div>
-          {grant && (grant.statSet.id === 'BoneshatterShockwavePlayer' || (grant.definition.statSets.length > 1 && part)) &&
-            <p className="studio-dim">{[part, grant.statSet.id === 'BoneshatterShockwavePlayer' && 'Requires a Heavy Stun.'].filter(Boolean).join(' · ')}</p>}
+          {(showPart || heavyStun) &&
+            <p className="studio-dim">{[showPart && 'Skill part · ' + part, heavyStun && 'Requires a Heavy Stun.'].filter(Boolean).join(' · ')}</p>}
       </div>}
       <details className="studio-start-customize">
         <summary>
@@ -168,6 +170,7 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
   const source = data.characters.classes.find(row => row.name === info.className);
   const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
   const skill = data.skills.gems.find(row => row.id === group?.skillId);
+  const needsPassives = skill && info.level > 1 && info.nodes === 0;
   const history = useHistory();
   const [checkpoint, setCheckpoint] = useState('');
   const [error, fail] = useState('');
@@ -179,12 +182,14 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
         <span className="studio-kicker">Active build · level {info.level}</span>
         <h2>{activeName}</h2>
         <div className="studio-build-meta"><span>{info.title}</span><span>Weapon set {info.set}</span></div>
-        {skill ? <a href="#skills" className="studio-skill">
+        {skill && <a href="#skills" className="studio-skill">
           <Artwork kind="skill" name={skill.name} src={skill.icon}/>
           <span>{skill.name}<small>Level {String(group?.level ?? '—')}</small></span><ArrowUpRight size={15}/>
-        </a> : <a href="#skills" className="studio-skill"><Plus size={15}/> Choose a main skill</a>}
+        </a>}
         <div className="studio-hero-actions">
-          <Button onClick={() => openTool('skills')}>{skill ? 'Review skills' : 'Choose a skill'} <ArrowRight size={15}/></Button>
+          <Button onClick={() => openTool(needsPassives ? 'tree' : 'skills')}>
+            {needsPassives ? 'Plan passives' : skill ? 'Review skills' : 'Choose a skill'} <ArrowRight size={15}/>
+          </Button>
           <Button variant="outline" onClick={() => openTool('character')}>Edit character</Button>
           <Button variant="ghost" onClick={() => change('New build')}><Plus size={15}/> New build</Button>
         </div>
@@ -205,6 +210,7 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
           <a href="#skills"><SkillsIcon size={16}/> Groups <b>{info.groups.length}</b></a>
         </div>
       </section>
+      <RecentNotes />
     </div>
     <div className="studio-right">
       <Spotlight data={data}/>
@@ -246,8 +252,10 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
         <button className="studio-next" onClick={() => change('Progression')}><Milestone size={16}/>
           {lab.milestones.length ? lab.milestones.length + ' milestones' : 'Plan progression'} <ArrowRight size={15}/></button>
       </section>
-      <div className="studio-recent"><History size={15}/>{history.revisions[history.cursor]?.label}
-        <span>{history.cursor} edits</span></div>
+      {history.cursor > 0 && <div className="studio-recent">
+        <History size={15}/>{history.revisions[history.cursor]?.label}
+        <span>{history.cursor} {history.cursor === 1 ? 'edit' : 'edits'}</span>
+      </div>}
     </div>
   </div>;
 }
@@ -352,7 +360,7 @@ export default function Studio({ active, build }: Props) {
     </header>
     {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
       tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
-      tab === 'Overview' ? <><Overview data={catalogs} change={change}/><RecentNotes/></> :
+      tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
       tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
       tab === 'Compare' ? <ComparisonBoard/> :
       tab === 'Guide' ? <Suspense fallback={<p role="status">Preparing your guide…</p>}><Guide key={lab.id} data={catalogs}/></Suspense> :

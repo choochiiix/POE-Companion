@@ -77,7 +77,6 @@
 .studio-workflows small, .studio-list small, .studio-mix-choices small { display: block; font-size: var(--text-xs); color: var(--text-muted); margin-top: 3px; }
 .studio-overview { display: grid; grid-template-columns: minmax(0,2fr) minmax(285px,1fr); gap: 16px; }
 .studio-left, .studio-right { display: grid; align-content: start; gap: 14px; min-width: 0; }
-.studio-overview + .studio-recent-notes { margin-top: 16px; }
 .studio-right .studio-spotlight-cards[data-count] { grid-template-columns: minmax(0,1fr); }
 .studio-right .studio-spotlight-card { grid-template-columns: 40px minmax(0,1fr); padding: 8px; gap: 10px; }
 .studio-right .studio-spotlight-card .poe2-artwork { --art-size: 40px; }

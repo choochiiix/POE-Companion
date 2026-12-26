@@ -1,4 +1,4 @@
-.studio-recent-notes { min-width: 0; border: 1px solid var(--line); border-radius: var(--panel-radius); padding: var(--studio-inset, 14px); background: var(--panel); }
+.studio-recent-notes { container: journal / inline-size; min-width: 0; border: 1px solid var(--line); border-radius: var(--panel-radius); padding: var(--studio-inset, 14px); background: var(--panel); }
 .studio-recent-notes-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .studio-recent-notes-heading > div:first-child { min-width: 0; }
 .studio-recent-notes-heading h2 { display: flex; gap: 7px; align-items: center; font-size: 1.16rem; letter-spacing: -.02em; color: var(--text); margin: 0 0 4px; }
@@ -28,15 +28,11 @@
 .studio-recent-note-progress small { color: var(--text-muted); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .studio-recent-note-progress i { display: block; flex: 1; min-width: 20px; height: 4px; border-radius: 2px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
 .studio-recent-note-progress b { display: block; height: 100%; background: var(--accent); }
-.studio-recent-notes-empty { display: flex; align-items: center; gap: 11px; padding: 12px; color: var(--text-secondary); border: 1px dashed var(--line); border-radius: var(--control-radius); background: var(--raised,var(--surface)); }
-.studio-recent-notes-empty > svg { color: var(--accent); flex: 0 0 auto; }
-.studio-recent-notes-empty > div { flex: 1; min-width: 0; }
-.studio-recent-notes-empty strong { color: var(--text); font-size: 14px; }
-.studio-recent-notes-empty p { margin: 4px 0; color: var(--text-muted); font-size: 12px; line-height: 1.4; }
-@container studio (max-width: 850px) {
+.studio-recent-notes-heading:only-child { margin-bottom: 0; }
+@container journal (max-width: 640px) {
   .studio-recent-note-cards { grid-template-columns: none; grid-auto-columns: minmax(185px, .75fr); grid-auto-flow: column; overflow-x: auto; padding-bottom: 4px; scrollbar-color: var(--line) transparent; }
 }
-@container studio (max-width: 520px) {
+@container journal (max-width: 440px) {
   .studio-recent-notes-heading { align-items: flex-start; flex-wrap: wrap; }
   .studio-recent-notes-heading > div:last-child { justify-content: flex-start; }
 }
