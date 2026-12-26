@@ -250,12 +250,28 @@ export default function Tree({ build, patch, active }: Props) {
   const inspectedId = currentId || hoveredId;
   const selected = viewGraph.get(inspectedId);
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim().toLocaleLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
     const views = new Set(cls?.ascendancies.map(row => row.id) ?? []);
     const eligible = (node: IndexedTreeNode) => (!node.ascendancyId || views.has(node.ascendancyId)) &&
-      (!q || node.search.includes(q));
+      terms.every(term => node.search.includes(term));
     if (launcherMode === 'pins') return [];
-    if (launcherMode === 'search') return q ? [...nodes.values()].filter(eligible) : [];
+    if (launcherMode === 'search') {
+      if (!q) return [];
+      const rank = (node: IndexedTreeNode) => {
+        const name = node.name.toLocaleLowerCase();
+        const effects = [...node.stats, ...(node.variantEffects ?? []).flatMap(effect => effect.stats)]
+          .join(' ').toLocaleLowerCase();
+        if (name === q) return 0;
+        if (name.startsWith(q)) return 1;
+        if (name.includes(q)) return 2;
+        if (terms.every(term => name.includes(term))) return 3;
+        if (effects.includes(q)) return 4;
+        return 5;
+      };
+      return [...nodes.values()].filter(eligible)
+        .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+    }
     if (launcherMode === 'favorite' || launcherMode === 'recent') {
       return (launcherMode === 'favorite' ? bookmarks.favorites : bookmarks.recent)
         .flatMap(id => { const node = nodes.get(id); return node && eligible(node) ? [node] : []; });
