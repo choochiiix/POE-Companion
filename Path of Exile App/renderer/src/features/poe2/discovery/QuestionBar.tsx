@@ -23,7 +23,7 @@ import {
   lookup,
   parseQuestion,
 } from '../../../../../calculation-engine/poe2/discovery/phrasing.ts';
-import { factName, goals, modes, modifyOptions } from './explorer-model';
+import { changeScope, factName, goals, modes, modifyOptions } from './explorer-model';
 import type { SavedQuery } from './concept-store';
 import { PieceArt, kindLabel } from './SourceSheet';
 
@@ -337,39 +337,7 @@ export function QuestionBar(props: Props) {
         <Select
           aria-label="Starting character"
           value={state.free ? 'free' : 'current'}
-          onChange={(e) =>
-            onChange(
-              modifyOptions(
-                { ...state, free: e.target.value === 'free', skillId: undefined },
-                {
-                  set: undefined,
-                  part: undefined,
-                  definition: undefined,
-                  skillLevel: undefined,
-                  className: undefined,
-                  ascendancy: undefined,
-                  points: undefined,
-                  level: undefined,
-                  ascPoints: undefined,
-                  weaponPoints: undefined,
-                  strength: undefined,
-                  dexterity: undefined,
-                  intelligence: undefined,
-                  sockets: undefined,
-                  energy: undefined,
-                  metaSockets: undefined,
-                  augmentSockets: undefined,
-                  power: undefined,
-                  endurance: undefined,
-                  frenzy: undefined,
-                  spirit: undefined,
-                  keep: undefined,
-                  normalChest: undefined,
-                  closedSlots: undefined,
-                },
-              ),
-            )
-          }
+          onChange={(e) => onChange(changeScope(state, e.target.value === 'free'))}
         >
           <option value="free">Explore freely</option>
           <option value="current">Use current build</option>

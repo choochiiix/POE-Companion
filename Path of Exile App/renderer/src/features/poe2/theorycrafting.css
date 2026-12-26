@@ -159,3 +159,22 @@ strong.poe2-support-limit { text-transform: capitalize; }
   .theory-skill-banner nav button { padding-inline:4px; }
   .theory-skill-banner nav button:first-child { grid-column:1/-1; color:var(--accent); }
 }
+
+.theory-scope {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  margin-right: auto;
+}
+.theory-scope button[aria-pressed=true] {
+  color: var(--accent);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+@container poe2-theory (max-width: 460px) {
+  .theory-scope { flex: 1 0 auto; }
+  .theory-scope button { flex: 1; padding-inline: 6px; }
+}

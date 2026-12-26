@@ -1,0 +1,113 @@
+.sandbox-ideas,
+.sandbox-ideas article {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.sandbox-filters {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.sandbox-filters input {
+  flex: 1 1 160px;
+}
+.sandbox-ideas article {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  overflow-wrap: anywhere;
+}
+.sandbox-ideas .poe2-artwork {
+  --art-size: 42px;
+}
+.sandbox-ideas :is(small, p),
+.sandbox-plan p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sandbox-ideas :is(p, details) {
+  margin-top: 5px;
+}
+.sandbox-ideas summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 12px;
+}
+.sandbox-ideas [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--selected);
+}
+.sandbox-plan {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100dvh - 128px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.sandbox-plan h3 {
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
+.sandbox-plan > button:not(.ui-button) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 8px;
+  gap: 8px;
+  text-align: left;
+  background: var(--raised);
+  color: var(--text);
+  border-radius: var(--control-radius);
+}
+.sandbox-plan > button:not(.ui-button):hover {
+  background: var(--selected);
+}
+.sandbox button.trial-socket:hover {
+  border-color: var(--accent);
+}
+.sandbox .sandbox-jump {
+  display: none;
+}
+@container poe2-theory (max-width: 890px) {
+  .sandbox .sandbox-jump {
+    display: inline-flex;
+  }
+  .sandbox-plan {
+    scroll-margin-top: 112px;
+  }
+  .sandbox-plan {
+    position: static;
+    max-height: none;
+  }
+}
+@container poe2-theory (max-width: 540px) {
+  .sandbox-ideas article {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .sandbox-ideas article > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .sandbox .trial-options nav button {
+    padding-inline: 6px;
+  }
+}
+
+.sandbox-focus {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.sandbox-focus > * {
+  flex: 1 1 160px;
+  min-width: 0;
+}

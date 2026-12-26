@@ -85,6 +85,39 @@ export function modifyOptions(
   }
   return { ...state, options };
 }
+
+export function changeScope(state: SavedQuery, free: boolean): SavedQuery {
+  return modifyOptions(
+    { ...state, free, skillId: undefined },
+    {
+      set: undefined,
+      part: undefined,
+      definition: undefined,
+      skillLevel: undefined,
+      className: undefined,
+      ascendancy: undefined,
+      points: undefined,
+      level: undefined,
+      ascPoints: undefined,
+      weaponPoints: undefined,
+      strength: undefined,
+      dexterity: undefined,
+      intelligence: undefined,
+      sockets: undefined,
+      energy: undefined,
+      metaSockets: undefined,
+      augmentSockets: undefined,
+      power: undefined,
+      endurance: undefined,
+      frenzy: undefined,
+      spirit: undefined,
+      keep: undefined,
+      normalChest: undefined,
+      closedSlots: undefined,
+    },
+  );
+}
+
 export function withoutSelection(state: SavedQuery) {
   const options = Object.fromEntries(
     Object.entries(state.options ?? {}).filter(

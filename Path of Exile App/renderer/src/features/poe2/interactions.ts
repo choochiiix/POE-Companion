@@ -1,3 +1,4 @@
+import { handClass, restrictionFit } from '../../../../calculation-engine/poe2/discovery/weapons.ts';
 import type { ItemRecord, SkillRecord, TheoryRelation, TreeNode } from './theory-data.ts';
 
 // Relationships are evidence for investigation. A tag is not a damage component,
@@ -96,6 +97,22 @@ const conditions: Record<string, string> = {
   penetration: 'Requires a hit dealing the named element and an applicable enemy resistance.',
   weapon: 'Requires the matching equipped weapon and a compatible attack.',
 };
+
+// Only flag a definite conflict between two sources. Leave unspecified gear open.
+export function pairingConflict(gem: SkillRecord, item: ItemRecord) {
+  const slots = Array.isArray(item.allowedSlots) ? item.allowedSlots : [];
+  if (!item.itemClass || !slots.length) return;
+  const type = handClass(item.itemClass, item.tags);
+  const restrictions = [gem.card?.weapons?.split(',') ?? [], gem.weaponTypes];
+  for (const list of restrictions) {
+    const allowed = list.map(value => value.trim()).filter(Boolean);
+    if (allowed.length && slots.every(slot => {
+      if (slot === 'main-hand') return restrictionFit(allowed, type) === 'no';
+      if (slot === 'off-hand') return restrictionFit(allowed, type === 'Quiver' ? 'Bow' : undefined, type) === 'no';
+      return false;
+    })) return gem.name + ' requires ' + allowed.join(' or ') + '.';
+  }
+}
 
 export function interactions(gems: SkillRecord[], items: ItemRecord[], nodes: TreeNode[], skillId?: string, itemId?: string) {
   const results: TheoryRelation[] = [];
