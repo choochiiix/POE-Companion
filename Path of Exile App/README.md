@@ -21,8 +21,14 @@ pane. Build exports, notebooks, boards and Vault archives have separate transfer
 
 ### Finding details in the workspace
 
-Use **Search** or **Ctrl+K** to jump between tools. The active build selector stays in the
-top bar. On narrow screens, the navigation icons sit in a single row above it.
+Use **Search** or **Ctrl+K** (**⌘K** on Mac) to find a tool, build or game record. Use the
+arrow keys to review results and **Enter** to open one. The active build stays in the top bar.
+On phones, swipe the section row or open **All sections**. Tap the current section to return
+to the top.
+
+On wider screens, **Split** opens a related tool. Pick a different tool in either pane, swap
+the panes, or click the ratio to restore equal widths. **Workspace layouts** saves the pairing
+and divider position.
 
 - **Character → Calculations** shows values and status together. Expand a status or
   **Breakdown** to inspect limits and modifier contributions. Use **Diagnostics and
@@ -36,7 +42,10 @@ top bar. On narrow screens, the navigation icons sit in a single row above it.
 - **Play Mode** pairs run tools, loot and observation logs with a manual debrief.
 - **Crafting Workshop** keeps the compact modifier list beside the action inspector on
   desktop. **Full item card** opens the detailed game view.
-- **Market** keeps ranking criteria under **Ranking method** when supplied by the feed.
+- **Loot filters** parks edited drafts when you open a saved set or start a new draft.
+  **Return to draft** restores one. Save your changes before reloading.
+- **Market** starts offline. Choose **Go online** to fetch prices. Cached quotes show their
+  age, and the mapping log works without a price history.
 
 ### PoE2 calculations
 

@@ -5,8 +5,9 @@ Run the app with **Start Crafting.cmd** or `npm start`, then use
 port 4321 has separate browser storage. Crafting history is session-only and clears on refresh.
 
 Start in **Build Studio**. Open **New build** to choose a class and starter skill, or select
-a saved character. Capture a checkpoint before experimenting. Press **Ctrl+K** to find a tool,
-item or note. In **Notes**, type `@` for a game reference, `[[` for another note and `#` for
+a saved character. Capture a checkpoint before experimenting or use **Fork** to try a variant.
+Press **Ctrl+K** to find a tool, item or note. On phones, open **All sections** from the grid
+button at the top left. In **Notes**, type `@` for a game reference, `[[` for another note and `#` for
 a tag. The [desktop walkthrough](docs/INNOVATION-LAB.md) covers support trials, target plans,
 saved layouts, Play Mode and exporting a guide.
 
