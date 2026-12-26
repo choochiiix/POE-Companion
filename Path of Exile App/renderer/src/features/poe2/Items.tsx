@@ -163,6 +163,22 @@ export default function Items({ build, patch, active }: Props) {
   const shortlisted = !!shortlistCandidate && scoutSave.candidates.some(candidate => candidateKey(candidate) === candidateKey(shortlistCandidate));
   const availableSlots = item?.allowedSlots ?? [];
   const selectedSlot = availableSlots.includes(targetSlot) ? targetSlot : availableSlots[0] ?? '';
+  const equippedAtDestination = data && selectedSlot
+    ? getEquippedItem(build, selectedSlot as Poe2EquipmentSlot, Number(weaponSetTarget) as 1 | 2 | 3)
+    : null;
+  const equippedVariant = typeof equippedAtDestination?.variantId === 'string' ? equippedAtDestination.variantId : '';
+  const alreadyAtDestination = !!item && !!equippedAtDestination &&
+    itemStableId(equippedAtDestination) === item.id && equippedVariant === itemVariantId;
+  const destinationName = typeof equippedAtDestination?.name === 'string'
+    ? equippedAtDestination.name
+    : typeof equippedAtDestination?.baseType === 'string' ? equippedAtDestination.baseType : 'equipped item';
+  const activeRefinements = [
+    filters.category && { label: `Type · ${filters.category}`, clear: () => updateFilters({ ...filters, category: '' }) },
+    filters.attribute && { label: `Attribute · ${filters.attribute}`, clear: () => updateFilters({ ...filters, attribute: '' }) },
+    filters.tag && { label: `Tag · ${filters.tag}`, clear: () => updateFilters({ ...filters, tag: '' }) },
+    filters.maxLevel && { label: `Level ≤ ${filters.maxLevel}`, clear: () => updateFilters({ ...filters, maxLevel: '' }) },
+    filters.rarity && { label: `Rarity · ${filters.rarity}`, clear: () => updateFilters({ ...filters, rarity: '' }) },
+  ].filter((entry): entry is { label: string; clear: () => void } => Boolean(entry));
 
   function updateScout(next: ScoutFilters) {
     setScout(next);
@@ -294,9 +310,12 @@ export default function Items({ build, patch, active }: Props) {
           {hasThirdWeaponSet(build) && <option value="3">Set 3 · unlocked</option>}
         </Select>
       </label>}
-      </div><div className="item-equip-actions"><ProposalPreview build={build} label={item.name+' · '+selectedSlot} changes={equipmentPatch(build,selectedSlot as Poe2EquipmentSlot,Number(weaponSetTarget) as 1|2|3,makeItemInstance(item,variant))}/>
-      <Button disabled={!active} onClick={() => equipItem(item, selectedSlot, variant)}>
-        Add to build
+      </div><p className="item-equip-context" data-replacing={!!equippedAtDestination && !alreadyAtDestination}>
+        {alreadyAtDestination ? 'Already equipped in this destination.' : equippedAtDestination
+          ? `Replaces ${destinationName}.` : 'Empty slot · nothing to replace.'}
+      </p><div className="item-equip-actions"><ProposalPreview build={build} label={item.name+' · '+selectedSlot} changes={equipmentPatch(build,selectedSlot as Poe2EquipmentSlot,Number(weaponSetTarget) as 1|2|3,makeItemInstance(item,variant))}/>
+      <Button disabled={!active || alreadyAtDestination} onClick={() => equipItem(item, selectedSlot, variant)}>
+        {alreadyAtDestination ? 'Equipped here' : equippedAtDestination ? 'Replace equipped item' : 'Add to build'}
       </Button></div>
     </section>}
     {item.modPool.length > 0 && <details className="poe2-item-section-details poe2-item-mod-pool">
@@ -385,7 +404,7 @@ export default function Items({ build, patch, active }: Props) {
             onClick={() => setHelp(open => !open)}><Brackets/>Query</Button>
           <Button variant="outline" aria-expanded={advanced} aria-controls="catalog-refinements"
             onClick={() => setAdvanced(value => !value)}><ListFilter/>Item filters
-            {(filters.tag || filters.maxLevel || filters.attribute || filters.rarity) && ' •'}
+            {activeRefinements.length > 0 && <span className="catalog-filter-count">{activeRefinements.length}</span>}
           </Button>
         </div>
         {plan.error && <p className="catalog-query-error" role="status" id="catalog-query-error">{plan.error}</p>}
@@ -462,6 +481,16 @@ export default function Items({ build, patch, active }: Props) {
             <Button size="xs" variant={display === 'art' ? 'default' : 'outline'} aria-pressed={display === 'art'} onClick={() => setDisplay('art')}><Columns2 size={14} aria-hidden="true"/>Gallery</Button>
             <Button size="xs" variant={display === 'list' ? 'default' : 'outline'} aria-pressed={display === 'list'} onClick={() => setDisplay('list')}><ListChecks size={14} aria-hidden="true"/>List</Button>
           </div></div>
+          {!!activeRefinements.length && <div className="catalog-active-filters" aria-label="Active item filters">
+            <span>Filtered by</span>
+            {activeRefinements.map(refinement => <button className="catalog-filter-chip" key={refinement.label} type="button"
+              aria-label={`Remove ${refinement.label} filter`} onClick={refinement.clear}>
+              {refinement.label}<span aria-hidden="true">×</span>
+            </button>)}
+            <Button size="xs" variant="ghost" onClick={() => updateFilters({ ...initialItemFilters, mode: filters.mode })}>
+              Clear filters
+            </Button>
+          </div>}
           {filtered.length ? <div className="poe2-item-grid" data-display={display} key={JSON.stringify(filters)}>
             {pageItems.map((record, index) => {
               const pinned = scoutSave.candidates.some(row => row.id === record.id && row.variantId === resultVariant(record));
