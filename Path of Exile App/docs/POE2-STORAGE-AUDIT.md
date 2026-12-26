@@ -4,6 +4,20 @@ The December 16 [Build Intelligence addendum](BUILD-INTELLIGENCE.md) lists separ
 
 Keep the established http://127.0.0.1:4317/ origin. All old workspace keys, including the game preference, are ignored and left intact. No migration runs on launch.
 
+## December 26, 2026 · Decisions and private transfer
+
+| Durable record | Contents and behavior |
+| --- | --- |
+| `poe-companion.poe2.goals.v1:<buildId>` | Validated integer floors by metric. Unpinned builds start with three 75% elemental floors. |
+| `poe-companion.poe2.item-plan.v1:<buildId>` | One selected replacement per build, with exact item, slot, roll targets, goals, encounter, set, snapshot and optional Vault revision. Reload requires a new comparison before spending. |
+| `poe-companion.poe2.protected-interactions.v1` | Build-scoped interaction ID, name and save time. Private archive inclusion requires opt-in. |
+| `poe-companion.targets.v1.poe2` | Existing build and checkpoint pairings. Importing a guide adds a Lab variant and records its target ID. |
+| Existing build and Lab records | Fresh starts may record an empty allocation, explicit absent rewards and a starter marker. Controlled evaluator provenance stays in memory. An inactive third ring stays saved. |
+
+The [private workspace archive](WORKSPACE-ARCHIVE.md) is a versioned download. Restore remaps
+copies and checks the destination again before writing. Existing save keys stay in place.
+The separate [shareable guide](PLAYER-DECISIONS.md) includes selected public stage summaries.
+
 ## December 26, 2026 · Theorycrafting
 
 | Store | Contents and limits | Owner under `renderer/src/features/poe2/discovery/` |

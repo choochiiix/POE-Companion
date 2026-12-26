@@ -45,6 +45,17 @@ The production app is the React renderer. Read the project [README](README.md),
 sequence are tracked in the roadmap. Follow the owner's current task request before starting
 implementation.
 
+## Try a player decision
+
+Open **Build Studio → Start fresh**, then expand **Build readiness** to see which values have
+enough evidence for comparisons. For a saved character, use **Build Studio → Target** to
+pair a guide or **Items → Paste item** to check an exact swap. The [walkthrough](docs/PLAYER-DECISIONS.md)
+includes the two-ring example and explains when a comparison stays unknown.
+
+Use [Workspace archive](docs/WORKSPACE-ARCHIVE.md) for a private backup. Check the contents
+before transferring it to another profile. The **Share guide** preview provides a smaller
+checklist for other players.
+
 ## Project map
 
 - `renderer/src/`: React screens, shared UI components and visual system.
