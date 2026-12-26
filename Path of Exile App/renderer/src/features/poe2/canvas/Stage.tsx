@@ -1,9 +1,9 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
-import { Link2, Maximize, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
+import { CloseIcon, Link2, Maximize, Plus, StickyNote, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
 import { cardHeight, cardWidth, type Board, type BoardEdge, type BoardNode, type Sources, type Viewport } from './types';
 import { center, fit, toWorld, wire, zoomAt, type Point, type Size } from './geometry';
-import { groupMove, gridStep, marqueeIds, selectedEdge, selectionIds, selectCards, toggleCard, type Positions, type Selection } from './selection-layout';
+import { groupMove, gridStep, marqueeIds, selectedEdge, selectionIds, selectCards, toggleCard, type Alignment, type Positions, type Selection } from './selection-layout';
 import { SourceCard } from './SourceCard';
 import { MiniMap } from './MiniMap';
 
@@ -14,6 +14,8 @@ type Props = {
   marqueeMode: boolean; snapEnabled: boolean;
   onMove: (positions: Positions) => void; onSelect: (next: Selection) => void;
   onLink: (id: string) => void;
+  onSelectionAction: (action: Alignment) => void; onClearSelection: () => void;
+  onEmptyAddNote: () => void; onEmptyMapBuild: () => void; onEmptyDraft: () => void;
 };
 type Drag = {
   start: Point; view: Viewport; pointer: number; anchor?: BoardNode; cards: BoardNode[];
@@ -22,7 +24,8 @@ type Drag = {
 type Marquee = { x: number; y: number; width: number; height: number };
 const idFor = (edge: BoardEdge) => JSON.stringify([edge.from, edge.to]);
 
-export function Stage({ board, data, selection, linking, marqueeMode, snapEnabled, onMove, onLink, onSelect, ref }: Props) {
+export function Stage({ board, data, selection, linking, marqueeMode, snapEnabled, onMove, onLink, onSelect,
+  onSelectionAction, onClearSelection, onEmptyAddNote, onEmptyMapBuild, onEmptyDraft, ref }: Props) {
   const surface = useRef<HTMLDivElement>(null);
   const [size, resize] = useState<Size>({ width: 0, height: 0 });
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, zoom: 1 });
@@ -200,8 +203,21 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
       </div>)}
     </div>
     {marquee && <div className="canvas-marquee" aria-hidden="true" style={{ left: marquee.x, top: marquee.y, width: marquee.width, height: marquee.height }} />}
-    {!nodes.length && <div className="canvas-empty"><Workflow size={31}/><h2>Start with a single idea</h2>
-      <p>Add a card, map a build or deal a Wild Draft. Use the link on a card to connect it to another.</p></div>}
+    {ids.length > 1 && <div className="canvas-selection-toolbar" role="toolbar" aria-label="Selection actions" data-no-pan>
+      <span role="status">{ids.length} selected</span>
+      <Button size="sm" variant="ghost" title="Align horizontal centers" onClick={() => onSelectionAction('center-x')}>Center</Button>
+      <Button size="sm" variant="ghost" title="Space cards horizontally" disabled={ids.length < 3} onClick={() => onSelectionAction('distribute-x')}>Space</Button>
+      <Button size="icon-sm" variant="ghost" aria-label="Clear selection" title="Clear selection" onClick={onClearSelection}><CloseIcon size={14}/></Button>
+    </div>}
+    {!nodes.length && <div className="canvas-empty" data-no-pan role="region" aria-label="Start a board">
+      <Workflow size={28} aria-hidden="true"/><h2>Start with a card</h2>
+      <p>Capture an idea, map your build, or start with a prompt.</p>
+      <div className="canvas-empty-actions">
+        <Button size="sm" onClick={onEmptyAddNote}><StickyNote size={14}/>Add a note</Button>
+        <Button size="sm" variant="outline" onClick={onEmptyMapBuild}><Plus size={14}/>Map active build</Button>
+        <Button size="sm" variant="ghost" onClick={onEmptyDraft}>Wild Draft</Button>
+      </div>
+    </div>}
     <div className="canvas-scale" data-no-pan>
       <Button size="icon-sm" variant="ghost" aria-label="Zoom out" onClick={() => scale(.8)}><ZoomOut size={16}/></Button>
       <button title="Reset zoom" onClick={() => scale(1 / view.zoom)}>{Math.round(view.zoom * 100)}%</button>
