@@ -114,6 +114,19 @@ function CampaignPlannerContent() {
       <div className="campaign-planner-heading"><RouteIcon aria-hidden="true"/><div><h3>Campaign reward route</h3><p>Manual checklist for {sourceName} · permanent rewards only.</p></div></div>
       <div className="campaign-route-overview"><div className="campaign-header-progress"><strong>{checkedTotals.checked}/{checkedTotals.total} reviewed in game</strong><progress aria-label="Campaign checklist review progress" max={checkedTotals.total} value={checkedTotals.checked}/><span>Checks are independent of saved rewards.</span></div><div className="campaign-header-progress"><strong>{totals.present}/{totals.total} acquired in plan</strong><ProgressBar label="Campaign reward progress" progress={totals}/><span>{totals.absent} absent · {totals.unknown} unknown</span></div></div>
     </header>
+    {stale && dirty && <div className="campaign-stale" role="alert"><CircleAlert aria-hidden="true"/><span>The active build changed from {sourceName} to {currentName}, or its data was updated. Reload the plan before applying these rewards.</span></div>}
+    <section className="campaign-route-priority" aria-label="Suggested next campaign actions">
+      <div className="campaign-priority-item" data-kind="reward-state">
+        <div><small>Reward state</small><strong>{next ? next.title : 'No unresolved reward states'}</strong>
+          <span>{next ? campaignActs.find(act => act.id === next.act)?.title : 'Every permanent reward has a recorded state.'}</span></div>
+        {next && <Button size="sm" variant="outline" type="button" disabled={stale} aria-label={`Review unresolved reward state: ${next.title}`} onClick={() => focusReward(next,'unresolved')}>Review</Button>}
+      </div>
+      <div className="campaign-priority-item" data-kind="game-checklist">
+        <div><small>In-game checklist</small><strong>{nextUnchecked ? nextUnchecked.title : 'All rewards marked reviewed'}</strong>
+          <span>{nextUnchecked ? campaignActs.find(act => act.id === nextUnchecked.act)?.title : 'Review checks are saved separately from reward states.'}</span></div>
+        {nextUnchecked && <Button size="sm" variant="outline" type="button" disabled={stale} aria-label={`Review next unchecked campaign reward: ${nextUnchecked.title}`} onClick={() => focusReward(nextUnchecked,'unchecked')}>Review</Button>}
+      </div>
+    </section>
     <div className="campaign-route" role="group" aria-label="Select campaign act">{campaignActs.map(act => {
       const progress = rewardProgress(plan.rewards, campaignRewards.filter(row => row.act === act.id));
       const checked=routeProgress(route,campaignRewards.filter(row=>row.act===act.id));
@@ -122,13 +135,12 @@ function CampaignPlannerContent() {
       </button>;
     })}</div>
     <div className="campaign-reward-panel" ref={panelRef}>
-      <header><div><h4>{selected.title} reward checklist</h4><p>{checkedAct.checked}/{checkedAct.total} reviewed · {selectedTotals.present} acquired · {selectedTotals.unknown} unresolved</p></div><div className="campaign-route-next">{nextUnchecked && nextUnchecked!==next && <Button size="sm" type="button" disabled={stale} onClick={()=>focusReward(nextUnchecked,'unchecked')}>Next unchecked · {nextUnchecked.title}</Button>}{next && <Button variant="outline" size="sm" type="button" disabled={stale} onClick={() => focusReward(next,'unresolved')}>Next unresolved · {next.title}</Button>}</div></header>
+      <header><div><h4>{selected.title} reward checklist</h4><p>{checkedAct.checked}/{checkedAct.total} reviewed · {selectedTotals.present} acquired · {selectedTotals.unknown} unresolved</p></div></header>
       <div className="campaign-route-filters" role="group" aria-label="Reward checklist filters">{([['all','All rewards'],['unchecked','Unchecked'],['unresolved','Unresolved state']] as const).map(([id,label])=><Button key={id} size="xs" type="button" variant={route.filter===id?'default':'outline'} aria-pressed={route.filter===id} disabled={stale} onClick={()=>updateRoute(current=>({...current,filter:id}))}>{label}</Button>)}<span>Check after reviewing a reward. Only Apply changes the build.</span></div>
-      {rows.length ? rows.map(row => <RewardRow key={row.title} row={row} draft={plan.rewards} saved={saved} update={update} disabled={stale} checked={route.checked.includes(campaignRewardKey(row))} onCheck={checked=>updateRoute(current=>markReward(current,row,checked))}/>) : <p className="campaign-route-empty">No rewards match this filter in {selected.title}.</p>}
+      {rows.length ? rows.map(row => <RewardRow key={row.title} row={row} draft={plan.rewards} saved={saved} update={update} disabled={stale} checked={route.checked.includes(campaignRewardKey(row))} onCheck={checked=>updateRoute(current=>markReward(current,row,checked))}/>) : <div className="campaign-route-empty"><p>No rewards match this filter in {selected.title}.</p>{route.filter !== 'all' && <Button size="sm" variant="outline" type="button" disabled={stale} onClick={() => updateRoute(current=>({...current,filter:'all'}))}>Show all rewards</Button>}</div>}
       {routeWarning&&<p role="status" className="campaign-route-empty campaign-route-warning">{routeWarning}</p>}
     </div>
     <div className="campaign-planner-actions">
-      {stale && dirty && <div className="campaign-stale" role="alert"><CircleAlert aria-hidden="true"/><span>The active build changed from {sourceName} to {currentName}, or its data was updated. Reload the plan before applying these rewards.</span></div>}
       <div className="campaign-action-header"><div><strong>{dirty ? `${changed.length} staged reward ${changed.length === 1 ? 'record' : 'records'}` : 'No staged changes'}</strong><p>Unknown rewards stay unresolved in the calculation engine. Absent confirms the reward has no contribution.</p></div><Button size="sm" type="button" variant="outline" onClick={reset} disabled={!dirty && !stale}>{stale ? 'Reload active build' : 'Reset staged changes'}</Button></div>
       {dirty&&<div className="campaign-staged-effects"><h4>Staged reward effects</h4>{changed.map(id=><div key={id}><strong>{rewardEffect(id)}</strong><span>{stateLabels[saved[id]??'unknown']} → {stateLabels[plan.rewards[id]??'unknown']}</span></div>)}</div>}
       <Button type="button" size="sm" variant="outline" aria-expanded={preview && dirty && !stale} disabled={!dirty || stale} onClick={() => setPreview(open => !open)}><GitCompareArrows aria-hidden="true"/> {preview ? 'Hide impact preview' : 'Preview modeled impact'}</Button>
