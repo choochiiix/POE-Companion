@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Gem, ListChecks, Redo2, Undo2 } from '@/components/ui/icons';
+import { Check, Gem, ListChecks, Redo2, Undo2 } from '@/components/ui/icons';
 import type { Sources } from '../canvas/types';
 import { InlineRef } from './InlineRef';
 import { Picker } from './Picker';
@@ -17,6 +17,7 @@ type Props = {
   notes?: Note[];
   onChange: (note: Note) => void;
   onSelect: (link: NoteLink) => void;
+  onDone: () => void;
 };
 const historyLimit = 60;
 const contentOf = (note: Note): InkContent => ({ body: note.body, links: note.links });
@@ -24,7 +25,7 @@ const atEnd = (body: string): InkSelection => ({ start: body.length, end: body.l
 
 /** The DOM shows atomic references, while all ordinary edits operate on the raw
  * UTF-16 Markdown source. Browser HTML never becomes saved note content. */
-export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Props) {
+export function InkEditor({ note, data, notes = [note], onChange, onSelect, onDone }: Props) {
   const hintId = useId();
   const [content, setContent] = useState<InkContent>(() => contentOf(note));
   const contentRef = useRef(content);
@@ -316,6 +317,8 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
       const key = event.key.toLowerCase();
       if (key === 'z' || key === 'y') {
         event.preventDefault(); history(key === 'y' || event.shiftKey ? 'redo' : 'undo');
+      } else if (key === 'enter') {
+        event.preventDefault(); closePicker(); onDone();
       } else if (key === 'b' || key === 'i' || key === 'u') event.preventDefault();
     }
     if (event.key === 'Escape') closePicker();
@@ -337,6 +340,7 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
       <span className="notes-ink-toolbar-spacer"/>
       <Button size="sm" variant="ghost" aria-label="Undo Ink edit" disabled={!undo.current.length || composing} onMouseDown={keepFocus} onClick={() => history('undo')}><Undo2 size={15} aria-hidden="true"/></Button>
       <Button size="sm" variant="ghost" aria-label="Redo Ink edit" disabled={!redo.current.length || composing} onMouseDown={keepFocus} onClick={() => history('redo')}><Redo2 size={15} aria-hidden="true"/></Button>
+      <Button size="sm" variant="secondary" onMouseDown={keepFocus} onClick={() => { closePicker(); onDone(); }}><Check size={14} aria-hidden="true"/>Preview</Button>
     </div>
     <div className="notes-ink-editor" ref={editor} contentEditable suppressContentEditableWarning
       role="textbox" aria-multiline="true" aria-label="Ink note body" aria-describedby={hintId}
@@ -359,7 +363,8 @@ export function InkEditor({ note, data, notes = [note], onChange, onSelect }: Pr
     </div>
     {picker && !composing && <div className="notes-ink-picker" data-above={pickerAnchor.above} style={{left:pickerAnchor.left,top:pickerAnchor.top}}><Picker data={data} notes={notes} query={picker.query} tagsOnly={picker.tagsOnly} notesOnly={contentRef.current.body.slice(picker.start,picker.start+2) === '[['}
       onChoose={choose} onClose={closePicker}/></div>}
-    <footer className="notes-ink-footer"><small id={hintId}>Markdown stays in the note source. Write [[ to link a note, @ for a game reference, # for a tag.</small>
+    <footer className="notes-ink-footer"><small id={hintId}>Markdown stays in the note source. Type [[, @, or # to add links.</small>
+      <small>Ctrl/⌘+Enter to preview</small>
       <small>{content.body.length.toLocaleString()} characters</small></footer>
     {message && <p className="notes-ink-message" role="status">{message}</p>}
   </section>;
