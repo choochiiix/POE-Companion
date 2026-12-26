@@ -62,8 +62,12 @@
 .revision-dialog strong { min-width: 0; overflow-wrap: anywhere; }
 .split-toggle[aria-pressed=true] { color: var(--accent); background: var(--selected); }
 .split-tools { background: var(--panel); color: var(--text-secondary); border-bottom: 1px solid var(--line); height: 41px; gap: 10px; padding-inline: var(--page-inset); }
-.split-tools > span { width: calc(var(--left-size) - 25px); font-weight: 600; }
-.split-tools .spring-dropdown { width: 200px; margin-right: auto; }
+.split-tools { display: grid; grid-template-columns: minmax(0, calc(var(--left-size) - 100px)) auto auto minmax(0, 1fr) auto; }
+.split-tools .react-spring-select { max-width: 210px; }
+.split-tools .split-ratio { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.split-tools .split-ratio:hover { color: var(--accent); }
+.split-tools .spring-dropdown select { background: var(--panel); border-color: transparent; }
+.split-tools .spring-dropdown select:hover { background: var(--raised); border-color: var(--line); }
 .app-shell[data-split=true] .workspace-content { padding: 0; display: flex; flex-direction: column; height: calc(100dvh - var(--utility-height) - 41px); }
 [data-split=true] .workspace-content { position: relative; }
 [data-split=true] .poe2-workspace { display: grid; grid-template-columns: minmax(0,var(--left-size)) minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); min-height: 0; flex: 1; }

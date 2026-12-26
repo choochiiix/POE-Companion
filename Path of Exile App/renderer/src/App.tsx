@@ -37,6 +37,13 @@ export const routes = [
   ['settings', 'Settings', SettingsIcon],
 ] as const;
 export type Route = typeof routes[number][0];
+type WorkspaceRoute = Exclude<Route, 'settings'>;
+const companionPane: Record<WorkspaceRoute, WorkspaceRoute> = {
+  studio: 'skills', play: 'notes', character: 'tree', skills: 'character',
+  tree: 'character', theorycrafting: 'canvas', canvas: 'theorycrafting', notes: 'compendium',
+  compendium: 'notes', crafting: 'items', items: 'crafting', filters: 'items', market: 'items',
+};
+
 const headings: Partial<Record<Route,string>> = { studio: 'Build', theorycrafting: 'Research', crafting: 'Equipment' };
 
 function SectionPicker({ route, onSelect }: { route: Route; onSelect: (id: Route) => void }) {
@@ -100,6 +107,8 @@ export function App() {
   const [ratio, setRatio] = useState(50);
   const adjust = (value: number) => setRatio(Math.max(30, Math.min(70, Math.round(value))));
   const [wide, setWide] = useState(() => matchMedia('(min-width: 1060px)').matches);
+  const pairedRoute = companionPane[route === 'settings' ? 'studio' : route];
+  const pairedLabel = routes.find(([id]) => id === pairedRoute)?.[1];
   const split = wide && pinned && pinned !== route ? pinned : null;
   useEffect(() => {
     const query = matchMedia('(min-width: 1060px)');
@@ -224,16 +233,23 @@ export function App() {
             setRoute(left); pin(right); adjust(share); location.hash = left;
           }}/>}
           {wide && <Button variant="ghost" size="sm" className="split-toggle" aria-label="Split view"
-            aria-pressed={Boolean(split)} title="Split view · Shift-click a section to pin it"
-            onClick={() => pin(split ? null : route === 'tree' ? 'character' : 'tree')}>
+            aria-pressed={Boolean(split)}
+            title={split ? 'Close split view' : 'Open ' + pairedLabel + ' alongside · Shift-click any section to pin it'}
+            onClick={() => pin(split ? null : pairedRoute)}>
             <Columns2 size={16}/> Split</Button>}
           <QuickFork />
           <ActiveBuild />
         </header>
         {split && <div className="split-tools">
-          <span>{routes.find(([id]) => id === route)?.[1]}</span>
+          <SpringSelect value={route} aria-label="Left pane" onChange={event => { location.hash = event.target.value; }}>
+            {routes.filter(([id]) => id !== split && id !== 'settings').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </SpringSelect>
+          <Button variant="ghost" size="sm" className="split-ratio" title="Reset to equal widths"
+            aria-label="Reset to equal widths" onClick={() => adjust(50)}>
+            {ratio} / {100 - ratio}
+          </Button>
           <Button variant="ghost" size="icon-sm" title="Swap panes" aria-label="Swap panes"
-            onClick={() => { if (route !== 'settings') pin(route); location.hash = split; }}>
+            onClick={() => { if (route !== 'settings') pin(route); adjust(100 - ratio); location.hash = split; }}>
             <ArrowLeftRight size={15}/></Button>
           <SpringSelect value={split} aria-label="Right pane" onChange={event => pin(event.target.value as typeof split)}>
             {routes.filter(([id]) => id !== route && id !== 'settings').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -245,7 +261,7 @@ export function App() {
           {saveWarning && <p className="save-warning" role="status">{saveWarning}</p>}
           <Poe2Workspace route={route} split={split} Boundary={FeatureBoundary}/>
           {split && <div className="pane-resizer" role="separator" tabIndex={0} aria-label="Resize split view"
-            aria-orientation="vertical" aria-valuemin={30} aria-valuemax={70} aria-valuenow={ratio}
+            aria-orientation="vertical" aria-valuemin={30} aria-valuemax={70} aria-valuenow={ratio} aria-valuetext={ratio + '% left, ' + (100 - ratio) + '% right'}
             title="Drag to resize · Double-click to reset" onDoubleClick={() => adjust(50)}
             onPointerDown={e => { if (e.button === 0) e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerMove={e => {
