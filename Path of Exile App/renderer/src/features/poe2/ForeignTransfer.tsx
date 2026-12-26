@@ -21,12 +21,25 @@ export function downloadText(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
 }
 
+export function revealTransferResult(section: HTMLElement | null) {
+  if (!section?.getClientRects().length) return;
+  section.focus({ preventScroll: true });
+  section.scrollIntoView({ block: 'start' });
+}
+
 export function ForeignTransfer() {
-  const [open, toggle] = useState(false);
+  const [visited, setVisited] = useState(false);
   return (
-    <details className="experiment poe2-foreign-transfer" onToggle={event => toggle(event.currentTarget.open)}>
-      <summary>Other formats · GGG guidance and PoB2</summary>
-      {open && <Transfer/>}
+    <details className="experiment poe2-foreign-transfer" onToggle={event => {
+      const panel = event.currentTarget;
+      if (!panel.open) return;
+      setVisited(true);
+      requestAnimationFrame(() => {
+        if (panel.open) panel.scrollIntoView({ block: 'start' });
+      });
+    }}>
+      <summary>Other formats · GGG .build and PoB2</summary>
+      {visited && <Transfer/>}
     </details>
   );
 }
@@ -110,7 +123,6 @@ function Transfer() {
   return (
     <section className="poe2-foreign-content" aria-label="Foreign build formats">
       <div className="poe2-foreign-intro">
-        <p>Review a GGG guidance or PoB2 file, or prepare an export from the active build.</p>
         <details>
           <summary>What transfers</summary>
           <p>GGG guidance stays in variant metadata. It does not equip passives or inventory hints. PoB2 maps the active tree, recognized equipment and eligible skill groups for both sets. Review omissions and keep encounter values in the Lab. Imported source XML stays with its variant.</p>
@@ -118,12 +130,12 @@ function Transfer() {
       </div>
 
       <div className="poe2-foreign-inputs">
-        <label>Class for guidance without ascendancy
+        {(!text.trim() || text.trimStart().startsWith('{')) && <label>Class for guidance without ascendancy
           <SpringSelect value={cls} onChange={event => { reset(); choose(event.target.value); }}>
             <option value="">Choose a class</option>
             {(data.characters as Poe2CharacterData).classes.map(characterClass => <option key={characterClass.name}>{characterClass.name}</option>)}
           </SpringSelect>
-        </label>
+        </label>}
         <label className="poe2-foreign-file">Open local guidance or PoB2 file
           <input type="file" aria-label="Local guidance or PoB2 file" accept=".build,.xml,.txt" onChange={async event => {
             const selected = event.target.files?.[0];
@@ -148,7 +160,7 @@ function Transfer() {
         </label>
       </div>
       <div className="experiment-actions poe2-foreign-actions">
-        <Button variant="outline" onClick={preview}>Review import</Button>
+        <Button disabled={!text.trim()} onClick={preview}>Review import</Button>
         <Button variant="outline" onClick={() => {
           reset();
           try { save(exportPlan(lab.entries.find(entry => entry.id === lab.id)!.name, lab.build, local)); }
@@ -157,7 +169,7 @@ function Transfer() {
         <Button variant="outline" onClick={previewPobExport}>Prepare PoB2 export</Button>
       </div>
 
-      {proposal && <section className="poe2-foreign-result poe2-foreign-proposal">
+      {proposal && <section className="poe2-foreign-result poe2-foreign-proposal" ref={revealTransferResult} tabIndex={-1}>
         <header><div><h4>Import review</h4><p>{proposal.name} · {proposal.build.pobSource ? 'PoB2' : 'GGG guidance'}</p></div>
           <span>{proposal.omissions.length ? `${proposal.omissions.length} omissions` : 'No omissions reported'}</span></header>
         <ImportReview candidate={proposal.build} current={lab.build} name={proposal.name}
@@ -211,14 +223,14 @@ function Transfer() {
         </div>
       </section>}
 
-      {file && <section className="poe2-foreign-result">
+      {file && <section className="poe2-foreign-result" ref={revealTransferResult} tabIndex={-1}>
         <header><div><h4>GGG guidance export</h4><p>Review the partial export before downloading.</p></div><span>{file.omissions.length} omissions</span></header>
         {file.omissions.length > 0 && <ul>{file.omissions.map((omission, index) => <li key={index}>{omission}</li>)}</ul>}
         <details><summary>Export contents</summary><pre>{file.json}</pre></details>
         <Button onClick={() => downloadText('Guidance.build', file.json)}>Download .build</Button>
       </section>}
 
-      {pobExport && <section className="poe2-foreign-result">
+      {pobExport && <section className="poe2-foreign-result" ref={revealTransferResult} tabIndex={-1}>
         <header><div><h4>PoB2 export</h4><p>Partial mapping · review all omissions before use.</p></div><span>{pobExport.omissions.length} omissions</span></header>
         {pobExport.omissions.length > 0 && <ul>{pobExport.omissions.map((omission, index) => <li key={index}>{omission}</li>)}</ul>}
         <div className="experiment-actions">

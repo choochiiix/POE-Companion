@@ -808,9 +808,8 @@
 .poe2-foreign-result > header p { margin: 2px 0 0; color: var(--text-secondary); font-size: 11px; }
 .poe2-transfer-active,
 .poe2-foreign-result > header > span { flex: 0 1 auto; color: var(--text-secondary); font-size: 11px; text-align: right; }
-.poe2-transfer-intro,
-.poe2-transfer-session-note { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
-.poe2-transfer-session-note { font-size: 10px; }
+.poe2-transfer-session-note { margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.45; }
+.poe2-transfer-review, .poe2-foreign-result { scroll-margin-block-start: 8px; }
 .poe2-transfer-review {
   display: grid;
   gap: 10px;
@@ -841,13 +840,13 @@
 .poe2-foreign-content small { display: block; margin-top: 6px; color: var(--text-secondary); font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
 .poe2-foreign-content { display: grid; gap: 10px; min-width: 0; margin-top: 10px; }
 .poe2-foreign-intro { display: grid; gap: 5px; }
-.poe2-foreign-intro > p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
 .poe2-foreign-intro details { color: var(--text-secondary); font-size: 11px; }
 .poe2-foreign-intro summary { color: var(--text); cursor: pointer; font-weight: 600; }
 .poe2-foreign-intro details p { margin: 5px 0 0; max-width: 82ch; line-height: 1.45; }
 .poe2-foreign-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
 .poe2-foreign-inputs > label { display: grid; align-content: start; gap: 4px; min-width: 0; color: var(--text-secondary); font-size: 11px; }
-.poe2-foreign-inputs .poe2-foreign-paste { grid-column: 1 / -1; }
+.poe2-foreign-inputs .poe2-foreign-paste,
+.poe2-foreign-inputs .poe2-foreign-file:first-child { grid-column: 1 / -1; }
 .poe2-foreign-file input { max-width: 100%; min-height: 32px; color: var(--text-secondary); font-size: 11px; }
 .poe2-foreign-paste textarea { min-height: 108px; max-height: 260px; resize: vertical; font: 12px/1.45 var(--font-mono, ui-monospace, monospace); }
 .poe2-foreign-actions { display: flex; flex-wrap: wrap; gap: 6px; }

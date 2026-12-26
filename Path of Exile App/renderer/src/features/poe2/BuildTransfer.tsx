@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { poe2Patch, exportBuild, importBuild, type Build } from './platform';
 import { useLab } from './intelligence/lab';
-import { ForeignTransfer } from './ForeignTransfer';
+import { ForeignTransfer, revealTransferResult } from './ForeignTransfer';
 import { ImportReview } from './interop/ImportReview';
 import { useCalculationData } from './Comparison';
 import './character.css';
@@ -59,7 +59,6 @@ export function BuildTransfer() {
         </div>
         <span className="poe2-transfer-active">Active · {currentName}</span>
       </header>
-      <p className="poe2-transfer-intro">Export a complete build or review an import before saving it.</p>
       <div className="settings-actions poe2-transfer-actions">
         <Button variant="outline" onClick={download}>Export build JSON</Button>
         <Button variant="outline" onClick={() => input.current?.click()}>Import build JSON</Button>
@@ -69,8 +68,9 @@ export function BuildTransfer() {
           if (file) void preview(file);
         }}/>
       </div>
+      {message && <p className="poe2-transfer-message" role="status" aria-live="polite">{message}</p>}
       {candidate && (
-        <section className="poe2-transfer-review" aria-label="Imported build review">
+        <section className="poe2-transfer-review" aria-label="Imported build review" ref={revealTransferResult} tabIndex={-1}>
           <header>
             <div><h3>Review import</h3><p>Choose how to save this build.</p></div>
             <label>Variant name<Input value={candidateName} maxLength={120} onChange={event => setCandidateName(event.target.value)} /></label>
@@ -100,7 +100,6 @@ export function BuildTransfer() {
         <small>GGG tree 1.0.0 · RePoE 1.0.0.2.8 · PoB Community v0.26.0. Game data and artwork © Grinding Gear Games. This app is unaffiliated with Grinding Gear Games.</small>
       </details>
       <p className="poe2-transfer-session-note">Crafting history stays in memory and clears on reload.</p>
-      {message && <p className="poe2-transfer-message" role="status" aria-live="polite">{message}</p>}
     </section>
   );
 }
