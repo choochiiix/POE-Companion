@@ -8,8 +8,10 @@ import { passiveContext, stagePassiveBudget, stagePassiveTrial } from './passive
 import type { PassiveContext } from './passive-context';
 import type { TreeSnapshot } from '../tree-types';
 import type { Profile } from '../advisor/types';
+import { clean } from '../advisor/concept-sources';
 import { passiveFit } from '../advisor/passive-fit';
 import { openTool } from '../tools';
+import { PassiveMap } from './PassiveMap';
 import './passive-trial.css';
 
 interface Props {
@@ -44,14 +46,11 @@ function costLabel(context?: PassiveContext, fit?: { cost?: number }) {
   return pieces.join(' + ') || '0 new points';
 }
 
-const pageSize = 12;
-
 export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }: Props) {
   const [query, setQuery] = useState('');
   const [access, setAccess] = useState('all');
   const [pointLimit, setPointLimit] = useState('all');
   const [selectedId, setSelectedId] = useState('');
-  const [page, setPage] = useState(0);
   const [feedback, setFeedback] = useState('');
   const rawBudget = build.tree as Partial<TreeSnapshot> | undefined;
   const fallbackPassive = typeof build.level === 'number' && Number.isFinite(build.level) ? Math.max(0, Math.floor(build.level) - 1) : 0;
@@ -68,7 +67,7 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
   }, [savedPassive, savedAscendancy, build.className, build.ascendancy]);
   const fits = useMemo(() => profile ? passiveFit({ ...profile, draft: build }, tree, relations, nodes) : null, [profile, build, tree, relations, nodes]);
   const fitMap = useMemo(() => new Map((fits ?? []).map(row => [row.id,row])), [fits]);
-  useEffect(() => { setAccess('all'); setPage(0); setSelectedId(''); }, [Boolean(profile)]);
+  useEffect(() => { setAccess('all'); setSelectedId(''); }, [Boolean(profile)]);
   const accessLabels = profile ? fitStatuses : statuses;
   const nodeMap = useMemo(() => new Map(nodes.map(node => [node.id, node])), [nodes]);
   const targets = useMemo(() => {
@@ -97,10 +96,8 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
       return matchingText && matchingAccess && matchingPoints;
     });
   }, [rows, query, access, pointLimit]);
-  const maxPage = Math.max(0, Math.ceil(shown.length / pageSize) - 1);
-  const currentPage = Math.min(page, maxPage);
-  const visible = shown.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
-  const selected = visible.find(row => row.id === selectedId) ?? visible[0];
+  const ids = useMemo(() => shown.map(row => row.id), [shown]);
+  const selected = shown.find(row => row.id === selectedId) ?? shown[0];
   const ready = rows.filter(row => row.fit ? row.fit.status === 'nearby' : row.context?.status === 'reachable').length;
   const already = rows.filter(row => row.fit ? row.fit.status === 'allocated' : row.context?.status === 'allocated' || row.context?.status === 'weapon-set').length;
   const stage = () => {
@@ -110,7 +107,7 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
     onStage(changes);
     setFeedback('Connected route for ' + selected.name + ' sent to the trial proposal.');
   };
-  const resetPage = () => { setPage(0); setSelectedId(''); setFeedback(''); };
+  const clearSelection = () => { setSelectedId(''); setFeedback(''); };
   const budgetValid = passiveBudget.trim() !== '' && ascendancyBudget.trim() !== '' &&
     Number.isInteger(Number(passiveBudget)) && Number(passiveBudget) >= 0 && Number(passiveBudget) <= 500 &&
     Number.isInteger(Number(ascendancyBudget)) && Number(ascendancyBudget) >= 0 && Number(ascendancyBudget) <= 8;
@@ -120,7 +117,7 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
     if (!response.changes) { setBudgetFeedback(response.error ?? 'The draft point budget could not be staged.'); return; }
     onStage(response.changes);
     if (access === 'unverified') setAccess('all');
-    resetPage();
+    clearSelection();
     setBudgetFeedback('Manual planning budget sent to the trial proposal. Point rewards remain user supplied.');
   };
 
@@ -137,6 +134,8 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
       </div>
     </header>
     {rows.length === 0 ? <p className="poe2-passive-trial-empty">No passive or ascendancy relations are available for this selection.</p> : <>
+      <details className="trial-budget-editor">
+        <summary>Point budget · {savedPassive} passive · {savedAscendancy} ascendancy</summary>
       <div className="poe2-passive-trial-budget">
         <div>
           <strong>Trial point budget</strong>
@@ -152,37 +151,21 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
         <Button size="sm" variant="outline" disabled={!budgetValid} onClick={stageBudget}>Set manual trial budget</Button>
         {budgetFeedback && <p className="poe2-passive-trial-budget-feedback" role="status">{budgetFeedback}</p>}
       </div>
-      <div className="poe2-passive-trial-controls">
+      </details>
+      <PassiveMap skill={profile?.skill.name ?? 'Trial'} tree={tree} ids={ids} selected={selected?.id}
+        allocated={rawBudget?.allocatedNodeIds} onSelect={(id) => { setSelectedId(id); setFeedback(''); }}
+        controls={<div className="poe2-passive-trial-controls">
         <label>Search nodes<Input type="search" placeholder="Name, stat or evidence" value={query}
-          onChange={event => { setQuery(event.target.value); resetPage(); }}/></label>
-        <label>Tree access<Select value={access} onChange={event => { setAccess(event.target.value); resetPage(); }}>
+          onChange={event => { setQuery(event.target.value); clearSelection(); }}/></label>
+        <label>Tree access<Select value={access} onChange={event => { setAccess(event.target.value); clearSelection(); }}>
           <option value="all">All access states</option>
           {Object.entries(accessLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </Select></label>
-        <label>Point limit<Select value={pointLimit} onChange={event => { setPointLimit(event.target.value); resetPage(); }}>
+        <label>Point limit<Select value={pointLimit} onChange={event => { setPointLimit(event.target.value); clearSelection(); }}>
           <option value="all">Any cost</option>
           {[1, 3, 5, 10, 20].map(limit => <option key={limit} value={limit}>Up to {limit}</option>)}
         </Select></label>
-      </div>
-      {shown.length === 0 ? <p className="poe2-passive-trial-empty" role="status">No passive candidates match these filters.</p> :
-        <div className="poe2-passive-trial-body">
-          <div className="poe2-passive-trial-results">
-            <div className="poe2-passive-trial-list-summary" role="status">{shown.length} matching node{shown.length === 1 ? '' : 's'}</div>
-            <ul className="poe2-passive-trial-list">
-              {visible.map(row => <li key={row.id}>
-                <button type="button" aria-pressed={selected?.id === row.id} onClick={() => { setSelectedId(row.id); setFeedback(''); }}>
-                  <strong>{row.name}</strong>
-                  <span className="poe2-passive-trial-access" data-status={row.fit?.status ?? row.context?.status}>{accessLabels[row.fit?.status ?? row.context?.status ?? 'unavailable']}</span>
-                  <span className="poe2-passive-trial-cost">{costLabel(row.context,row.fit)}</span>
-                </button>
-              </li>)}
-            </ul>
-            {maxPage > 0 && <div className="poe2-passive-trial-pages">
-              <Button variant="outline" size="sm" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</Button>
-              <span>Page {currentPage + 1} of {maxPage + 1}</span>
-              <Button variant="outline" size="sm" disabled={currentPage === maxPage} onClick={() => setPage(currentPage + 1)}>Next</Button>
-            </div>}
-          </div>
+      </div>}>
           {selected && <article className="poe2-passive-trial-detail" aria-label={'Path to ' + selected.name}>
             <header>
               <div><small>{selected.node?.type === 'keystone' ? 'Keystone' : selected.node?.ascendancy ? 'Ascendancy' : 'Passive node'}</small><h3>{selected.name}</h3></div>
@@ -193,7 +176,7 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
             </ul>}
             <div className="poe2-passive-trial-path">
               <div className="poe2-passive-trial-path-heading"><strong>{selected.fit ? 'Passive fit and effects' : 'Connected route'}</strong><span>{costLabel(selected.context,selected.fit)}</span></div>
-              <p>{selected.fit?.explanation ?? selected.context?.reason ?? 'No path context available.'}</p>
+              <p>{clean(selected.fit?.explanation ?? selected.context?.reason ?? 'No path context available.')}</p>
               {!!selected.context?.path?.length && selected.context?.status === 'reachable' && <ol>
                 <li className="poe2-passive-trial-start">Current shared tree</li>
                 {selected.context.path.map(id => <li key={id}>{nodeMap.get(id)?.name || id}</li>)}
@@ -212,7 +195,7 @@ export function PassiveTrial({ build, tree, relations, nodes, onStage, profile }
             {selected.context?.status === 'reachable' && <p>New generic attributes use Strength and new variants use their first effect. Review those choices in the proposal.</p>}
             {feedback && <p role="status" className="poe2-passive-trial-feedback">{feedback}</p>}
           </article>}
-        </div>}
+      </PassiveMap>
     </>}
   </section>;
 }
