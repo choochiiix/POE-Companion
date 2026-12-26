@@ -227,8 +227,7 @@ export function App() {
       <div className="workspace">
         <header className="utility-bar">
           <Discovery />
-          <QuickCapture />
-          <HistoryControls />
+          <div className="utility-capture"><QuickCapture /></div>
           {wide && <Layouts left={route} right={split} ratio={ratio} onApply={(left, right, share) => {
             setRoute(left); pin(right); adjust(share); location.hash = left;
           }}/>}
@@ -237,6 +236,7 @@ export function App() {
             title={split ? 'Close split view' : 'Open ' + pairedLabel + ' alongside · Shift-click any section to pin it'}
             onClick={() => pin(split ? null : pairedRoute)}>
             <Columns2 size={16}/> Split</Button>}
+          <HistoryControls />
           <QuickFork />
           <ActiveBuild />
         </header>

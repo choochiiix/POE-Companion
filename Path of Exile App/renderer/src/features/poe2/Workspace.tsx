@@ -43,7 +43,7 @@ export function ActiveBuild() {
   const { id, entries, select, build } = useLab();
   return (
     <div className="utility-build poe2-active-build" aria-label="Active PoE2 build">
-      <RailPortrait build={build}/>
+      <RailPortrait build={build} showIdentity/>
       <SpringSelect value={id} onChange={event => select(event.target.value)}
         title={entries.find(entry => entry.id === id)?.name} aria-label="Select active build">
         {entries.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}

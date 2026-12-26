@@ -54,12 +54,14 @@ export function HistoryControls() {
   const lab = useLab();
   const name = lab.entries.find(entry => entry.id === lab.id)?.name;
   return <div className="build-history" role="group" aria-label="Build history">
+    {revisions.length > 1 && <>
     <Button variant="ghost" size="icon-sm" aria-label="Undo build edit" disabled={!cursor}
       title={cursor ? 'Undo ' + revisions[cursor].label : 'No build edits yet'} onClick={() => go(cursor - 1)}>
       <Undo2 size={16}/>
     </Button>
     <Button variant="ghost" size="icon-sm" aria-label="Redo build edit" disabled={cursor === revisions.length - 1}
-      title="Redo build edit" onClick={() => go(cursor + 1)}><Redo2 size={16}/></Button>
+      title={cursor < revisions.length - 1 ? 'Redo ' + revisions[cursor + 1].label : 'No edits to redo'} onClick={() => go(cursor + 1)}><Redo2 size={16}/></Button>
+    </>}
     <Button variant="ghost" size="icon-sm" aria-label="Open build history" title="Build history"
       onClick={() => { setError(''); setOpen(true); }}><History size={16}/></Button>
     <Dialog open={open} onOpenChange={setOpen}>
