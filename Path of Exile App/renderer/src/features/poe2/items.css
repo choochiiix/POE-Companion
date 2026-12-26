@@ -855,8 +855,9 @@
 .poe2-items-title h1 {
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-display, inherit);
-  font-size: clamp(1.6rem, 2vw, 2.05rem);
+  font-family: var(--font-ui);
+  font-size: clamp(20px, 2.2cqw, 24px);
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -.025em;
 }

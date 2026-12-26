@@ -4,7 +4,7 @@
   --market-accent: var(--accent);
   --market-panel: color-mix(in srgb, var(--panel) 96%, var(--raised));
   --market-kpi: color-mix(in srgb, var(--panel) 81%, var(--bg));
-  padding: 14px var(--page-inset) 28px;
+  padding: 0 0 12px;
   font-variant-numeric: tabular-nums lining-nums;
   line-height: 1.38;
 }
@@ -16,9 +16,9 @@
 }
 .market .market-tools h1 {
   align-self: center;
-  font-family: var(--font-display);
-  font-size: clamp(23px, 2vw, 28px);
-  font-weight: 500;
+  font-family: var(--font-ui);
+  font-size: clamp(20px, 2.2cqw, 24px);
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -.025em;
   color: var(--market-text);
@@ -87,6 +87,7 @@
   background: linear-gradient(152deg, color-mix(in srgb, var(--market-panel) 92%, var(--raised)), var(--market-panel) 72%);
   gap: 5px; padding: 10px; min-width: 0;
 }
+.market .cockpit-coverage-metric b { white-space: nowrap; }
 .market .cockpit-card header h2 { color: var(--market-secondary); font-size: 12px; font-weight: 650; }
 .market .cockpit-card header .ui-button { color: var(--market-accent); }
 .market .cockpit-card > strong { font-size: 16px; letter-spacing: -.01em; }
@@ -270,10 +271,9 @@
   .market .market-benchmark-spark svg { max-width: 32px; }
 }
 @container workspace (max-width: 820px) {
-  .market { padding: 10px 12px 22px; }
   .market .market-tools h1 { width: auto; margin: 0 4px 0 0; }
-  .market .market-context-field { width: min(38%, 180px); }
-  .market .market-fresh { margin-left: 0; flex-basis: 100%; justify-content: flex-start; border-radius: var(--market-control-radius); }
+  .market .market-context-field { flex: 1 1 130px; min-width: 0; }
+  .market .market-fresh { margin-left: 0; flex: 1 1 170px; justify-content: flex-start; border-radius: var(--market-control-radius); }
   .market .market-tabs label { width: 100%; flex: 1 1 210px; margin-left: 0; }
   .market .market-nav-group + .market-nav-group { border-left: 0; padding-left: 0; }
   .market .cockpit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -309,6 +309,17 @@
 .market-start-art img { width: clamp(40px, 6cqw, 78px); aspect-ratio: 1; object-fit: contain; }
 .market-start-art img:nth-child(2) { width: clamp(56px, 8cqw, 96px); }
 @container workspace (max-width: 560px) {
+  .market .market-tools[data-cached=true] h1 { flex-basis: 100%; }
+  .market .market-fresh { min-width: 0; flex-basis: 125px; }
+  .market .market-tools[data-cached=false] .market-fresh { flex: 0 1 auto; }
+  .market .cockpit-grid, .market .cockpit-workflows { grid-template-columns: minmax(0, 1fr); }
+  .market .cockpit-card header { flex-wrap: wrap; }
+  .market .cockpit-card dl div { flex-wrap: wrap; }
+  .market .cockpit-card dd { margin-left: auto; }
+  .market .market-tabs .market-nav-group { flex: 1 1 100%; margin-inline: 0; padding: 0; }
+  .market .market-nav-group > small { display: none; }
+  .market .market-tabs .market-nav-group > button { flex: 1 1 auto; }
+  .market .market-tabs label { flex-basis: 100%; }
   .market .market-start { align-items: flex-start; flex-direction: column-reverse; gap: 8px; }
   .market-start-art { margin-inline: 0; }
 }
