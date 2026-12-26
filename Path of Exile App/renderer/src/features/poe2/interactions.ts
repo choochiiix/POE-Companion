@@ -114,7 +114,7 @@ export function pairingConflict(gem: SkillRecord, item: ItemRecord) {
   }
 }
 
-export function interactions(gems: SkillRecord[], items: ItemRecord[], nodes: TreeNode[], skillId?: string, itemId?: string) {
+export function interactions(gems: SkillRecord[], items: ItemRecord[], nodes: TreeNode[], skillId?: string, itemId?: string, scope: 'summary' | 'tree' = 'summary') {
   const results: TheoryRelation[] = [];
   const profiles = gems.filter(gem => itemId || gem.id === skillId).map(gem => ({gem, keys: scopes(gem)}));
   function consider(target: TreeNode | ItemRecord, lines: string[], kind: TheoryRelation['kind']) {
@@ -151,7 +151,8 @@ export function interactions(gems: SkillRecord[], items: ItemRecord[], nodes: Tr
     consider(item, [...(item.implicit ?? []), ...(item.explicit ?? [])].map(mod => mod.text ?? ''), itemId ? 'item-skill' : 'skill-item');
   }
   if (!itemId) for (const node of nodes) {
-    if (!node.isNotable && !node.isKeystone && !node.ascendancyId) continue;
+    if (node.type === 'masteryMarker') continue;
+    if (scope === 'summary' && !node.isNotable && !node.isKeystone && !node.ascendancyId) continue;
     consider(node, node.stats ?? [], node.ascendancyId ? 'skill-ascendancy' : 'skill-passive');
   }
   return results;

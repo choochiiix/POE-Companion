@@ -162,7 +162,8 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   const selectedRelations = useMemo(() => mode === 'discover' ? [] : interactions(
     activeSkills, items, nodes, mode === 'skill' ? skillId : undefined,
     mode === 'unique' ? uniqueId : undefined,
-  ), [activeSkills, items, nodes, mode, skillId, uniqueId]);
+    mode === 'skill' && view === 'Trial' ? 'tree' : 'summary',
+  ), [activeSkills, items, nodes, mode, skillId, uniqueId, view]);
   const [interactionType, setInteractionType] = useState('all');
   const filteredRelations = selectedRelations.filter(row =>
     mode === 'unique' || interactionType === 'all' || row.kind === interactionType);
