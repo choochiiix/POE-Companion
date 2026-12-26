@@ -52,6 +52,11 @@ export async function discoveryJourney({
   await focus(source);
   await verify('native tooltip, evidence and focus restoration');
 
+  const proof = ui.getByRole('button', { name: /^Show proof/ });
+  assert.equal(await proof.getAttribute('aria-expanded'), 'false');
+  assert.equal(await ui.locator('.tc-step').count(), 0);
+  await proof.click();
+  await ui.getByRole('button', { name: 'Hide proof' }).waitFor();
   const step = ui.locator('.tc-step');
   await has(step.locator('.tc-step-row'), /15.*20.*increased damage/i);
   await has(step.locator('.tc-step-row'), /Overlap at least 2/i);
