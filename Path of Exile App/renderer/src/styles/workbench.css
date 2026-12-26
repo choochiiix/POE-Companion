@@ -25,7 +25,9 @@
 .rail-feature small { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; font-size: 11px; color: var(--text-secondary); }
 .rail-feature > svg { color: var(--text-muted); flex: none; }
 .app-shell[data-sidebar-collapsed=true] .app-sidebar :is(.nav-group-label,.rail-feature) { display: none; }
-.app-shell[data-sidebar-collapsed=true] .app-sidebar .nav-group-label + .nav-item:not([data-section=studio]) { margin-top: 11px; }
+@media (min-width:761px) {
+  .app-shell[data-sidebar-collapsed=true] .app-sidebar .nav-group-label + .nav-item:not([data-section=studio]) { margin-top: 11px; }
+}
 @media (min-height:805px) and (min-width:761px) {
   [data-sidebar-collapsed=false] .rail-feature + [data-section=settings] { margin-top: 0; }
 }
@@ -80,6 +82,33 @@
   .app-shell { --rail: 164px; }
   .app-sidebar .nav-item { gap: 8px; }
 }
+.app-sidebar .section-picker { display: none; }
+.section-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  width: min(360px, calc(100vw - 12px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--control-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow-overlay);
+  z-index: 48;
+}
+.section-menu h2 {
+  grid-column: 1 / -1;
+  margin: 5px 7px 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+}
+.section-menu .ui-button { min-height: 40px; justify-content: start; padding: 6px; overflow-wrap: anywhere; }
+.section-menu [aria-current] { color: var(--accent); background: var(--selected); }
+.section-menu button:last-child { grid-column: 1 / -1; border-top: 1px solid var(--line); }
 /* Match App's wide layout on the first resized frame, before matchMedia's
    change event can unmount the desktop layout and split controls. */
 @media (width < 1060px) {
@@ -92,7 +121,11 @@
 }
 @media (max-width:760px) {
   .app-shell { --utility-height: 42px; }
-  .app-sidebar nav { grid-template-columns: repeat(14,minmax(0,1fr)); gap: 1px; margin: 0; }
+  .app-sidebar nav { gap: 2px; margin: 0; }
+  .app-sidebar .nav-item { font-size: var(--text-xs); gap: 6px; }
+  .app-sidebar .section-picker { display: inline-flex; flex: none; width: 38px; color: var(--text); }
+  .app-sidebar .section-picker[data-state=open] { background: var(--selected); color: var(--accent); }
+  .app-sidebar nav { border-left: 1px solid var(--line); padding-left: 4px; margin-left: 4px; }
   .app-sidebar .nav-group-label { display: none; }
   .app-sidebar .nav-item[aria-current=page]::after { left: 25%; right: 25%; top: auto; width: auto; bottom: 0; height: 2px; }
   .utility-bar .utility-search { padding-inline: 6px; }

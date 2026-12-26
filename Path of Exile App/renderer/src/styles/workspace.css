@@ -75,13 +75,13 @@
 }
 @media(max-width:760px) {
   .app-shell { display: block; }
-  .app-sidebar { position: static; height: auto; border: 0; border-bottom: 1px solid var(--divider); padding: 4px; }
+  .app-sidebar { position: static; flex-direction: row; align-items: center; height: auto; border: 0; border-bottom: 1px solid var(--divider); padding: 4px; }
   .app-sidebar header, .app-sidebar .sidebar-toggle, .nav-item[data-section=theorycrafting]::before { display: none; }
-  .app-sidebar nav { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin: 0; }
-  .app-sidebar .nav-item { margin: 0; padding: 0; height: 38px; justify-content: center; min-width: 0; }
+  .app-sidebar nav { flex-direction: row; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0; }
+  .app-sidebar .nav-item { margin: 0; flex: none; padding: 0 10px; height: 38px; white-space: nowrap; }
   .app-sidebar .nav-item[aria-current=page] { box-shadow: inset 0 -2px var(--accent); }
   .app-sidebar .nav-item:focus-visible { outline-offset: -2px; }
-  .app-sidebar .nav-label, .utility-search kbd { display: none; }
+  .utility-search kbd { display: none; }
   .workspace-content { padding-block: 12px; }
   .utility-build { padding-left: 8px; max-width: 65%; }
   .utility-bar { gap: 4px; }

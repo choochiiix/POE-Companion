@@ -1,9 +1,10 @@
-import { Component, Fragment, type CSSProperties, type ErrorInfo, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
+import { Component, Fragment, type CSSProperties, type ErrorInfo, type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Popover } from 'radix-ui';
 import { Crest, RailShortcut } from './features/poe2/studio/Rail';
 import { Layouts } from './features/poe2/studio/Layouts.tsx';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
-import { LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter, NotebookPen, Swords } from '@/components/ui/icons';
+import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter, NotebookPen, Swords } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import { QuickCapture } from './features/poe2/notes/QuickCapture';
@@ -37,6 +38,32 @@ export const routes = [
 ] as const;
 export type Route = typeof routes[number][0];
 const headings: Partial<Record<Route,string>> = { studio: 'Build', theorycrafting: 'Research', crafting: 'Equipment' };
+
+function SectionPicker({ route, onSelect }: { route: Route; onSelect: (id: Route) => void }) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <Button className="section-picker" variant="ghost" size="icon" aria-label="All sections">
+          <LayoutGrid size={18} />
+        </Button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content className="section-menu" aria-label="All sections" align="start"
+          sideOffset={6} collisionPadding={6}>
+          {routes.map(([id, label, Icon]) => <Fragment key={id}>
+            {headings[id] && <h2>{headings[id]}</h2>}
+            <Popover.Close asChild>
+              <Button variant="ghost" aria-current={route === id ? 'page' : undefined}
+                onClick={() => onSelect(id)}>
+                <Icon size={16} />{label}
+              </Button>
+            </Popover.Close>
+          </Fragment>)}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
 
 const readRoute = (): Route => {
   const requested = location.hash.slice(1) || new URLSearchParams(location.search).get('screen');
@@ -84,6 +111,32 @@ export function App() {
     try { return localStorage.getItem('poe-companion-sidebar-collapsed') === 'true'; }
     catch { return false; }
   });
+
+  const sections = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const nav = sections.current;
+    if (!nav) return;
+    const reveal = () => {
+      const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!current || nav.scrollWidth <= nav.clientWidth) return;
+      const item = current.getBoundingClientRect();
+      const rail = nav.getBoundingClientRect();
+      nav.scrollLeft += item.left - rail.left + (item.width - rail.width) / 2;
+    };
+    const observer = new ResizeObserver(reveal);
+    observer.observe(nav);
+    reveal();
+    return () => observer.disconnect();
+  }, [route]);
+
+  function navigate(id: Route, shift = false) {
+    if (id === 'settings') setSettingsOpen(true);
+    else if (shift && wide && id !== route) pin(id === split ? null : id);
+    else {
+      if (split === id && route !== 'settings') pin(route);
+      location.hash = id;
+    }
+  }
 
   const appearanceWarning = useSyncExternalStore(subscribeAppearance, getAppearanceStatus);
 
@@ -133,20 +186,28 @@ export function App() {
             {sidebarCollapsed ? <SidebarExpandIcon size={18}/> : <SidebarCollapseIcon size={18}/>}
           </span>
         </Button>
-        <nav aria-label="App sections">
+        <SectionPicker route={route} onSelect={navigate} />
+        <nav aria-label="App sections" ref={sections} onKeyDown={event => {
+          if (event.altKey || event.metaKey || event.ctrlKey) return;
+          const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('.nav-item')];
+          const index = items.indexOf(event.target as HTMLButtonElement);
+          if (index < 0) return;
+          const moves: Record<string, number> = {
+            ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1,
+            Home: 0, End: items.length - 1,
+          };
+          const next = moves[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          items[(next + items.length) % items.length].focus();
+        }}>
           {routes.map(([id, label, Icon]) => <Fragment key={id}>
             {headings[id] && <span className="nav-group-label" aria-hidden>{headings[id]}</span>}
             {id === 'settings' && <RailShortcut/>}
-            <Button variant="ghost" className="nav-item" title={wide && id !== 'settings' ? label + ' · Shift-click to pin' : label} data-section={id}
+            <Button variant="ghost" className="nav-item" title={wide && id !== 'settings' && id !== route
+              ? label + (id === split ? ' · Shift-click to unpin' : ' · Shift-click to pin') : label} data-section={id}
               aria-label={label} aria-current={route === id ? 'page' : undefined} data-pinned={split === id}
-              onClick={event => {
-                if (id === 'settings') setSettingsOpen(true);
-                else if (event.shiftKey && wide && id !== route) pin(id);
-                else {
-                  if (split === id && route !== 'settings') pin(route);
-                  location.hash = id;
-                }
-              }}>
+              onClick={event => navigate(id, event.shiftKey)}>
               <span aria-hidden="true"><Icon size={17} strokeWidth={1.75}/></span>
               <span className="nav-label">{label}</span>
             </Button>
