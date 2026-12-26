@@ -169,3 +169,37 @@ test('preview reports store collisions and missing links; collection merge retai
   assert.deepEqual(merged.notes.map(row => row.id), ['old', 'copy']);
   assert.equal(merged.activeId, 'copy');
 });
+
+test('layout copies survive a same-profile restore and the merged layout limit is enforced', () => {
+  const key = 'poe-companion.workspace-layouts.v1.poe2';
+  const layout = { id: 'layout-a', name: 'Field journal', left: 'theorycrafting', right: 'notes', ratio: 58 };
+  const value = { version: 1, layouts: [layout] };
+  const archive = fixedArchive([{ key, value }]);
+  const port = { getItem: () => JSON.stringify(value), setItem: () => {}, removeItem: () => {} };
+  const writes = prepareArchiveWrites(archive, port, () => 'copied-layout');
+  assert.deepEqual(JSON.parse(writes[0]!.value), { version: 1, layouts: [
+    layout, { ...layout, id: 'copied-layout', name: 'Field journal · copy 1' },
+  ] });
+  const full = Array.from({ length: 16 }, (_, i) => ({ ...layout, id: 'layout-' + i, name: 'Layout ' + i }));
+  const fullPort = { ...port, getItem: () => JSON.stringify({ version: 1, layouts: full }) };
+  assert.throws(() => prepareArchiveWrites(archive, fullPort, () => 'copy'), /Invalid workspace layouts/);
+});
+
+test('research collections merge and stay linked to the copied Lab variant', () => {
+  const researchKey = 'poe-companion.poe2.research-notebooks.v1';
+  const collection = { id: 'collection-a', buildId: 'variant-a', buildName: 'Monk', name: 'Voltaxic', notes: '', references: [] };
+  const archive = fixedArchive([
+    { key: researchKey, value: { schemaVersion: 1, collections: [collection] } },
+    { key: labKey, value: { schemaVersion: 1, variants: [{ id: 'variant-a', name: 'Monk', build: monk, updatedAt: 1, checkpoints: [], notes: '', milestones: [] }] } },
+  ]);
+  const local = { ...collection, id: 'local-collection', buildId: 'local-variant', name: 'Local' };
+  const existing = JSON.stringify({ schemaVersion: 1, collections: [local] });
+  const port = { getItem: (key: string) => key === researchKey ? existing : null, setItem: () => {}, removeItem: () => {} };
+  let n = 0;
+  const writes = prepareArchiveWrites(archive, port, () => 'copy-' + ++n);
+  const restored = JSON.parse(writes.find(row => row.key === labKey)!.value).variants[0];
+  const notebooks = JSON.parse(writes.find(row => row.key === researchKey)!.value).collections;
+  assert.notEqual(restored.id, collection.buildId);
+  assert.notEqual(notebooks[1].id, collection.id);
+  assert.deepEqual(notebooks, [local, { ...collection, id: notebooks[1].id, buildId: restored.id }]);
+});

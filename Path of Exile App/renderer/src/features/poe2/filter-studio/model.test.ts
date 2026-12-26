@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { collapseBases, compileRules, exportFilename, moveRule, parseSets, simulate, stageTemporaryGoal, takeTemporaryGoal, temporaryGoalRule, type LootRule } from './model.ts';
+import { collapseBases, compileRules, exportFilename, moveRule, parseSets, simulate, stageTemporaryGoal, subscribeTemporaryGoals, takeTemporaryGoal, temporaryGoalRule, type LootRule } from './model.ts';
 
 const bases = collapseBases([
   { name: 'Ruby', itemClass: 'Jewel', icon: 'ruby.webp', dropLevel: 20 },
@@ -61,4 +61,20 @@ test('temporary goal cue is constrained to a supported base and item level', () 
   stageTemporaryGoal(rule);
   assert.deepEqual(takeTemporaryGoal(), rule);
   assert.equal(takeTemporaryGoal(), undefined);
+});
+
+test('Workshop previews reach active filters and drain once when filters reopen', () => {
+  const received: LootRule[] = [];
+  const receive = (rule: LootRule) => received.push(rule);
+  const first = temporaryGoalRule('Gold Ring', 72, 'First');
+  const second = temporaryGoalRule('Iron Ring', 80, 'Second');
+  const stop = subscribeTemporaryGoals(receive);
+  stageTemporaryGoal(first);
+  assert.deepEqual(received, [first]);
+  stop();
+  stageTemporaryGoal(second);
+  assert.deepEqual(received, [first]);
+  subscribeTemporaryGoals(receive)();
+  subscribeTemporaryGoals(receive)();
+  assert.deepEqual(received, [first, second]);
 });

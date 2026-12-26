@@ -59,7 +59,20 @@ export function temporaryGoalRule(baseName: string, itemLevel: number, goalLabel
 }
 
 let stagedGoal: LootRule | undefined;
-export function stageTemporaryGoal(rule: LootRule) { stagedGoal = { ...rule, bases: [...rule.bases] }; }
+const goalListeners = new Set<() => void>();
+export function stageTemporaryGoal(rule: LootRule) {
+  stagedGoal = { ...rule, bases: [...rule.bases] };
+  goalListeners.forEach(listener => listener());
+}
+export function subscribeTemporaryGoals(receive: (rule: LootRule) => void) {
+  function consume() {
+    const rule = takeTemporaryGoal();
+    if (rule) receive(rule);
+  }
+  goalListeners.add(consume);
+  consume();
+  return () => { goalListeners.delete(consume); };
+}
 export function takeTemporaryGoal() {
   const rule = stagedGoal;
   stagedGoal = undefined;

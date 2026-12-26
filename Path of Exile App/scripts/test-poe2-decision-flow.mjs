@@ -77,8 +77,10 @@ try {
       localStorage.setItem(key, JSON.stringify(build));
       sessionStorage.setItem('poe-companion.active-variant.v1.poe2', 'working');
     }, { key: buildKey, build: fixture });
-    await page.goto(url + '/#items');
+    await page.goto(url + '/#filters');
     await page.reload();
+    await page.getByRole('region', { name: 'Ordered filter groups' }).waitFor();
+    await page.goto(url + '/#items');
     const items = page.locator('[data-page="items"]');
     await btn(items, 'Paste item').click();
     const inbox = page.getByRole('region', { name: 'Clipboard inbox' });
@@ -110,12 +112,17 @@ try {
     assert.equal(plan.goals.life, 3069);
     assert.equal(plan.rolls.cold, 35);
     assert.equal(plan.encounter.penalty, -30);
+    await btn(spending, 'Preview in Loot Filters').click();
+    const selected = page.getByRole('region', { name: 'Selected group' });
+    await btn(selected, 'Remove Iron Ring').waitFor();
+    assert.equal(await page.locator('.loot-rule-title').count(), 2);
     assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), buildKey), fixture);
     console.log('PASS Paste → Ring 2 at −30 → +35 plan → Workshop', width);
     const copyId = await page.evaluate(({ labKey, buildKey, vaultKey, plan }) => {
       const lab = JSON.parse(localStorage.getItem(labKey));
       const target = JSON.parse(localStorage.getItem(buildKey));
       target.equipment['ring-two'] = plan.item;
+      target.tree.allocatedNodeIds.push('55'); // Fast Acting Toxins in the pinned tree.
       lab.variants.push({ id: 'qa-guide', updatedAt: 1, name: 'Owned ring stage', build: target, notes: '', milestones: [], checkpoints: [] });
       localStorage.setItem(labKey, JSON.stringify(lab));
       localStorage.setItem('poe-companion.targets.v1.poe2', JSON.stringify([['working', 'qa-guide']]));
@@ -123,6 +130,32 @@ try {
     }, { labKey, buildKey, vaultKey, plan });
     await page.goto(url + '/#studio');
     await page.reload();
+    await btn(studio, 'Overview').click();
+    await studio.getByRole('button', { name: /Plan a route to Fast Acting Toxins/ }).click();
+    await studio.locator('[data-passive-id="55"]:focus').waitFor();
+    console.log('PASS Continue focuses the requested target passive', width);
+    await btn(studio, 'Guide').click();
+    const share = studio.locator('.guide-share-export');
+    await share.locator('summary').click();
+    await btn(share, 'Preview shared contents').click();
+    const preview = share.locator('pre');
+    await preview.waitFor();
+    const goalKey = 'poe-companion.poe2.goals.v1:working';
+    const previousGoals = await page.evaluate(key => {
+      const previous = localStorage.getItem(key);
+      localStorage.setItem(key, JSON.stringify({ life: 3141 }));
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+      return previous;
+    }, goalKey);
+    await preview.filter({ hasText: '"life": 3141' }).waitFor();
+    const [download] = await Promise.all([page.waitForEvent('download'), btn(share, 'Download JSON').click()]);
+    assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')).goals, { life: 3141 });
+    await page.evaluate(({ key, previous }) => {
+      if (previous === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, previous);
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    }, { key: goalKey, previous: previousGoals });
+    console.log('PASS open guide preview and download follow goal changes', width);
     await btn(studio, 'Target').click();
     await btn(studio, 'Equipment').click();
     const exact = studio.getByRole('button', { name: /Open exact Vault copy Winter Reach for Ring 2/ });

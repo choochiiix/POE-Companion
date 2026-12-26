@@ -36,7 +36,7 @@ function PassiveDetails({ side, label }: { side?: PassiveSide; label: string }) 
 export function TargetPassives({ current, target, focusPassiveId }: { current: Build; target: Build; focusPassiveId?: string }) {
   const root = useRef<HTMLElement>(null);
   const { data, error } = useCalculationData();
-  const [scope, setScope] = useState<PassiveScope>('all');
+  const [scope, setScope] = useState<PassiveScope>(focusPassiveId ? 'active' : 'all');
   const [status, setStatus] = useState<PassiveStatus | 'changes' | 'all'>('changes');
   const [kind, setKind] = useState('important');
   const [region, setRegion] = useState('all');
@@ -55,18 +55,20 @@ export function TargetPassives({ current, target, focusPassiveId }: { current: B
       row.id, row.name, row.kind,
       ...[row.current, row.target].flatMap(side => side ? [side.region, side.name, ...side.stats, ...side.choices.map(choice => choice.value)] : []),
     ].join(' ').toLowerCase().includes(word)))
-    .sort((a, b) => Number(b.important) - Number(a.important) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) ?? [];
+    .sort((a, b) => Number(b.id === focusPassiveId) - Number(a.id === focusPassiveId)
+      || Number(b.important) - Number(a.important) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) ?? [];
   const pathRows = comparison?.pathRows.filter(row => row.status === pathStatus && words.every(word => [...row.current ?? [], ...row.target ?? []].join(' ').toLowerCase().includes(word))) ?? [];
   const categories = [...new Set(comparison?.rows.map(row => row.kind) ?? [])].sort();
+  const ready = Boolean(comparison);
   useEffect(() => {
-    if (!focusPassiveId || !comparison) return;
+    if (!focusPassiveId || !ready) return;
     const frame = requestAnimationFrame(() => {
       const row = root.current?.querySelector<HTMLElement>('[data-passive-id="' + CSS.escape(focusPassiveId) + '"]');
       row?.focus({ preventScroll: true }); row?.scrollIntoView({ block: 'center' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [focusPassiveId, comparison, rows]);
-  return <section className="target-passives" aria-label="Target passive comparison">
+  }, [focusPassiveId, ready]);
+  return <section ref={root} className="target-passives" aria-label="Target passive comparison">
     <header className="target-passives-header">
       <div><h3><SkillTreeIcon aria-hidden="true" /> Target passive progression</h3>
         <p>Compare saved allocations, their selected effects and connected source paths.</p></div>

@@ -16,6 +16,8 @@ import { validateBoards } from '../canvas/storage.ts';
 import { validateBuild, validateEquipmentItem, poe2Patch, poe2SnapshotVersion } from '../platform.ts';
 import { validateGoals } from '../decisions/goals.ts';
 import { parseRecipe } from '../../../../../crafting-engine/poe2/recipe.ts';
+import { parseNotebook } from '../research/notebook-model.ts';
+import { parseLayouts, type LayoutRoute, type NamedLayout } from '../studio/layouts.ts';
 
 export const archiveFormat = 'poe-companion-private-workspace';
 export const archiveVersion = 1;
@@ -117,7 +119,8 @@ function perBuildId(key: string): string | undefined {
 type IdMap = Map<string, string>;
 const recordArrays: Record<string, string[]> = {
   'poe-companion.poe2.lab.v1': ['variants'], 'poe-companion.poe2.notes.v1': ['notes'],
-  'poe-companion.poe2.canvas.v1': ['boards'], 'poe-companion.poe2.research-notebooks.v1': ['notebooks'],
+  'poe-companion.workspace-layouts.v1.poe2': ['layouts'],
+  'poe-companion.poe2.canvas.v1': ['boards'], 'poe-companion.poe2.research-notebooks.v1': ['collections'],
   'poe2.research-boards.v1': ['boards'],
   'poe-companion.poe2.link-presets.v1': ['presets'], 'poe-companion.poe2.gear-locker.v1': ['sets'],
   'poe-companion.poe2.item-vault.v1': ['entries'], 'poe-companion.poe2.vault-loadouts.v1': ['loadouts'],
@@ -125,6 +128,10 @@ const recordArrays: Record<string, string[]> = {
   'poe-companion.poe2.concepts.v1': ['concepts'],
   'poe-companion.poe2.encounter-presets.v1': ['presets'],
 };
+const workspaceLayoutRoutes: readonly LayoutRoute[] = [
+  'studio', 'character', 'skills', 'tree', 'theorycrafting', 'canvas', 'notes', 'compendium',
+  'crafting', 'items', 'filters', 'market',
+];
 function recordIds(entry: ArchiveEntry): string[] {
   if (entry.key === 'poe-companion.poe2.build.v1') return ['working'];
   if (entry.key === 'poe-companion.poe2.lab.v1' && entry.value && typeof entry.value === 'object') {
@@ -304,6 +311,8 @@ export function validateStoreEntry(entry: ArchiveEntry): void {
   if (entry.key === 'poe-companion.poe2.vault-folders.v1') parseFolders(raw);
   if (entry.key === 'poe-companion.poe2.vault-sale-drafts.v1') parseSaleDrafts(raw);
   if (entry.key === 'poe-companion.poe2.encounter-presets.v1') validateEncounterPresets(entry.value);
+  if (entry.key === 'poe-companion.workspace-layouts.v1.poe2') parseLayouts(raw, workspaceLayoutRoutes);
+  if (entry.key === 'poe-companion.poe2.research-notebooks.v1') parseNotebook(raw);
   if (entry.key.startsWith('poe-companion.poe2.tree-pins.v1.')) parsePins(raw);
   if (raw === undefined || byteLength(raw) > 5 * 1024 * 1024) throw new Error(`Storage entry ${entry.key} is too large or not JSON.`);
   if (entry.key === 'poe-companion.poe2.item-vault.v1') {
@@ -386,7 +395,7 @@ const copyCollections: Record<string, string> = {
   'poe-companion.workspace-layouts.v1.poe2': 'layouts',
   'poe-companion.poe2.notes.v1': 'notes',
   'poe-companion.poe2.canvas.v1': 'boards',
-  'poe-companion.poe2.research-notebooks.v1': 'notebooks',
+  'poe-companion.poe2.research-notebooks.v1': 'collections',
   'poe2.research-boards.v1': 'boards',
   'poe-companion.poe2.bookmarks.v1': 'bookmarks',
   'poe-companion.poe2.tree-bookmarks.v1': '$root',
@@ -419,6 +428,23 @@ export function mergeArchiveCopy(current: unknown, imported: unknown, key?: stri
       return { ...row, name };
     });
     return [...existing, ...copies];
+  }
+  if (key === 'poe-companion.workspace-layouts.v1.poe2') {
+    const existing = parseLayouts(JSON.stringify(current), workspaceLayoutRoutes);
+    const copies = parseLayouts(JSON.stringify(imported), workspaceLayoutRoutes);
+    const names = new Set(existing.map(row => row.name.toLocaleLowerCase()));
+    const merged: NamedLayout[] = [...existing];
+    for (const row of copies) {
+      let name = row.name;
+      let suffix = 1;
+      while (names.has(name.toLocaleLowerCase())) {
+        const tail = ` · copy ${suffix++}`;
+        name = row.name.slice(0, 60 - tail.length) + tail;
+      }
+      names.add(name.toLocaleLowerCase());
+      merged.push({ ...row, name });
+    }
+    return { version: 1, layouts: merged };
   }
   if (field === '$root' && Array.isArray(current) && Array.isArray(imported)) return [...current, ...imported];
   if (current && imported && typeof current === 'object' && typeof imported === 'object' && !Array.isArray(current) && !Array.isArray(imported)) {

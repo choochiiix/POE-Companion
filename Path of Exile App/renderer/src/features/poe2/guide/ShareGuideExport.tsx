@@ -3,14 +3,15 @@ import { Button } from '@/components/ui/button';
 import { Download } from '@/components/ui/icons';
 import { useLab } from '../intelligence/lab';
 import { downloadText } from '../ForeignTransfer';
-import { readGoals } from '../decisions/goals.ts';
+import { useGoals } from '../decisions/goals.ts';
 import { shareableGuide, type ShareStage } from './share-model';
 
 export function ShareGuideExport({ title, stages }: { title: string; stages: ShareStage[] }) {
   const lab = useLab();
   const [preview, setPreview] = useState(false);
-  const payload = useMemo(() => shareableGuide(title, lab.build, stages, readGoals(lab.id)),
-    [title, lab.build, lab.id, stages]);
+  const { goals } = useGoals(lab.id);
+  const payload = useMemo(() => shareableGuide(title, lab.build, stages, goals),
+    [title, lab.build, stages, goals]);
   const json = useMemo(() => JSON.stringify(payload, null, 2), [payload]);
   return <details className="guide-share-export">
     <summary>Share guide</summary>
