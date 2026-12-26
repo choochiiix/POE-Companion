@@ -48,9 +48,9 @@ try {
     await rows.getByText('Abyssal Apparition', { exact: true }).waitFor();
     await slots.nth(3).click();
     await search.fill('30% more Hit Damage');
-    await page.getByRole('button', { name: 'Socket Controlled Destruction', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Add Controlled Destruction to socket 4', exact: true }).waitFor();
     await search.fill('Controlled Destruction');
-    await page.getByRole('button', { name: 'Socket Controlled Destruction', exact: true }).click();
+    await page.getByRole('button', { name: 'Add Controlled Destruction to socket 4', exact: true }).click();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
     await page.reload();
     await open();
@@ -83,9 +83,9 @@ try {
     assert.ok(await effects.first().locator('li').count() >= 9);
     assert.match(await effects.nth(1).innerText(), /Rage cost/);
     assert.equal(await linked.count(), 0);
-    for (const name of ['Defy II', 'Efficiency II', 'Elemental Penetration', 'Fiery Death', 'Fire Attunement']) {
+    for (const [index, name] of ['Defy II', 'Efficiency II', 'Elemental Penetration', 'Fiery Death', 'Fire Attunement'].entries()) {
       await search.fill(name);
-      await page.getByRole('button', { name: 'Socket ' + name, exact: true }).first().click();
+      await page.getByRole('button', { name: 'Add ' + name + ' to socket ' + (index + 1), exact: true }).first().click();
     }
     assert.equal(await linked.getByRole('group').count(), 5);
     assert.equal(await linked.locator('img, h5').count(), 0);
@@ -107,7 +107,8 @@ try {
     for (const [name, count] of [['Trinity', 5], ['Abiding Hex', 0]]) {
       await page.getByLabel('Search gems').fill(name);
       if (name === 'Abiding Hex') {
-        await page.getByText('No gems match this search.', { exact: true }).waitFor();
+        await page.locator('.skill-empty').filter({ hasText: 'No gems match these filters.' }).waitFor();
+        await page.getByRole('button', { name: 'Reset filters', exact: true }).waitFor();
         await page.getByLabel('Gem type', { exact: true }).click();
         await page.getByRole('listbox', { name: 'Gem type options' })
           .getByRole('option', { name: 'Support', exact: true }).click();
