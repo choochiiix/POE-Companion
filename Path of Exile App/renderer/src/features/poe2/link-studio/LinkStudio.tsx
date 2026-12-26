@@ -10,10 +10,14 @@ import { ProposalPreview } from '../ProposalPreview';
 import { supportSockets } from '../skills-model';
 import type { SkillGem } from '../skills-types';
 import type { Build } from '../platform';
-import { buildWithLinks, editLink, linkChanges, readLinks, type LinkDraft, type Links } from './model';
+import { adviceBaseline, buildWithLinks, editLink, linkChanges, readLinks, type LinkDraft, type Links } from './model';
 import { LinkComparison } from './LinkComparison';
 import { PresetLibrary } from './PresetLibrary';
 import { precisePresetCheck, sourcePresetCanReplace, type LinkPreset } from './preset-model';
+import { ConceptAdvice } from '../advisor/ConceptAdvice';
+import { activeProfile } from '../advisor/profile';
+import type { SkillGroupSave } from '../theorycrafting-skill-handoff';
+import { loadPoe2ReferenceData, type Poe2ReferenceData, type SkillRecord } from '../theory-data';
 
 type SupportOption = { gem: SkillGem; assessment: { state: string } };
 type StudioProps = {
@@ -90,8 +94,20 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('');
   const [pinned, setPinned] = useState<{ links: Links; name: string }>();
+  const [conceptData, setConceptData] = useState<Poe2ReferenceData>();
+  const [adviceSource, chooseAdviceSource] = useState('current');
   const current = useMemo(() => readLinks(group), [group]);
   const reference = pinned?.links ?? current;
+  const adviceDraft = drafts.find(row=>'draft-'+row.id===adviceSource);
+  const chosenSource = adviceDraft||adviceSource==='pinned'&&pinned ? adviceSource : 'current';
+  const adviceLinks = adviceDraft ?? (chosenSource==='pinned'?reference:current);
+  const advice = useMemo(()=>{
+    if (!open||!conceptData) return;
+    const view=adviceBaseline(groups,group,skill.id,set,adviceLinks,level,quality);
+    if(!view)return;
+    const draft={...build,weaponSet:set,poe2Skills:view.draft};
+    return activeProfile(skill as SkillRecord,view.chosen as SkillGroupSave,draft);
+  },[open,conceptData,groups,group,skill,set,adviceLinks,level,quality,build]);
   const knownTypes = useMemo(() => [...new Set([...skillTypes, ...gems.flatMap(gem => gem.skillDefinitions.flatMap(row => row.supportRules?.addedTypes ?? []))])], [skillTypes, gems]);
   const full = groups.length >= 100;
   const rawGroups = Array.isArray(build.poe2Skills) && build.poe2Skills.every(row => row && typeof row === 'object' && !Array.isArray(row))
@@ -125,6 +141,12 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
     setOpen(true);
     onOpenRequestHandled?.();
   }, [openRequested]);
+  useEffect(() => {
+    if (!open || conceptData) return;
+    let current = true;
+    loadPoe2ReferenceData().then(value => { if (current) setConceptData(value); });
+    return () => { current = false; };
+  }, [open, conceptData]);
   return <Dialog open={open} onOpenChange={value => {
     if (value && !drafts.length) addDraft(current);
     setOpen(value);
@@ -144,6 +166,19 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
       </div>
       <PresetLibrary current={presetCurrent} drafts={drafts} skill={skill} gems={gems} group={presetTarget??group}
         build={build} knownTypes={knownTypes} active={active} full={full} targetSaved={!!presetTarget} onApply={applyPreset}/>
+      <div className="link-studio-advice">
+        <label>Advise from<Select aria-label="Advise from" value={chosenSource} onChange={event=>chooseAdviceSource(event.target.value)}>
+          <option value="current">{group?'Live links':'Unlinked preview'}</option>
+          {pinned&&<option value="pinned">A · {pinned.name}</option>}
+          {drafts.map(d=><option key={d.id} value={'draft-'+d.id}>{d.name.trim()||'Variant '+d.id}</option>)}
+        </Select></label>
+        {!conceptData?<p className="link-studio-note" role="status">Loading local concept references…</p>:advice?
+          <ConceptAdvice key={String(group?.groupId??skill.id)+':'+set+':'+chosenSource} collapsed
+            build={advice.draft} profile={advice} data={conceptData} skill={skill as SkillRecord}
+            onTry={drafts.length>=4?undefined:(_ids,next)=>{addDraft(readLinks(next),'Concept '+(drafts.length+1));setStatus('Added a session draft for comparison.');}}/>
+          :<p role="status">Select an enabled, unambiguous group for this skill and weapon set to check support advice.</p>}
+        {drafts.length>=4&&<p className="link-studio-note">Discard a draft to make room for a new comparison.</p>}
+      </div>
       <div className="link-studio-grid">
         <section className="link-studio-column link-studio-current" aria-label="Reference links">
           <div className="link-studio-column-heading"><h3>A · {pinned ? `Pinned ${pinned.name}` : 'Live current'}</h3><span>{reference.supports.length} linked</span></div>
@@ -151,7 +186,10 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
         </section>
         {drafts.map(draft => <section key={draft.id} className="link-studio-column" aria-label={draft.name || 'Link variant'}>
           <div className="link-studio-column-heading"><Input aria-label={`Name variant ${draft.id}`} maxLength={80} value={draft.name} onChange={event => updateDraft(draft.id, { name: event.target.value })}/>
-            <Button variant="ghost" aria-label={`Discard ${draft.name || 'variant'}`} onClick={() => onDraftsChange(drafts.filter(row => row.id !== draft.id))}>Remove</Button></div>
+            <Button variant="ghost" aria-label={`Discard ${draft.name || 'variant'}`} onClick={() => {
+              if (adviceDraft===draft) chooseAdviceSource('current');
+              onDraftsChange(drafts.filter(row => row.id !== draft.id));
+            }}>Remove</Button></div>
           <LinkColumn links={draft} current={reference} gems={gems} options={options} draft={draft} onEdit={(slot, id) => updateDraft(draft.id, editLink(draft, slot, id))}/>
           <LinkComparison reference={reference} candidate={draft} skill={skill} gems={gems} knownTypes={knownTypes} group={group}/>
           <div className="link-studio-actions">

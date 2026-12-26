@@ -97,10 +97,11 @@ details > summary:hover { color: var(--accent); }
   .two-columns { grid-template-columns: 1fr; }
   .dialog-content { padding: 14px; }
 }
+/* Nonzero global durations also animate layout on elements with the default transition-property. */
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  *,*::before,*::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
 }
-[data-motion=reduced] *, [data-motion=reduced] *::before, [data-motion=reduced] *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+[data-motion=reduced] *, [data-motion=reduced] *::before, [data-motion=reduced] *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
 
 .ui-button {
   display: inline-flex;

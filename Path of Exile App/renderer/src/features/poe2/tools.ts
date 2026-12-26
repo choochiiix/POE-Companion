@@ -35,6 +35,7 @@ export const destinations = {
   skills: ['skills', 'Skills', 'Browse active gems and support sockets'],
   links: ['skills', 'Link studio', 'Experiment with support combinations'],
   trial: ['theorycrafting', 'Theorycrafting experiment', 'Stage supports, unique equipment and passives together'],
+  discover: ['theorycrafting', 'Discover build ideas', 'Find a mechanic, connect pieces and try a theorycrafting concept in isolation'],
   interactions: ['theorycrafting', 'Skill interaction map', 'Trace gear, passive and support connections'],
   craft: ['crafting', 'Crafting Workshop', 'Work on your active item'],
   simulate: ['crafting', 'Simulation lab', 'Sample crafting results, odds and costs'],

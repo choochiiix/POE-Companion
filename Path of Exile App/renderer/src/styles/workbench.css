@@ -44,7 +44,8 @@
 .app-sidebar .nav-item[aria-current=page]::after { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 3px; background: var(--accent); border-radius: var(--control-radius); }
 .app-shell .utility-bar { background: var(--nav); gap: 8px; }
 .utility-bar .utility-search { border: 1px solid var(--line); color: var(--text-secondary); background: var(--bg); padding-inline: 10px 5px; width: min(26vw, 340px); justify-content: flex-start; border-radius: var(--panel-radius); }
-.utility-bar .utility-search kbd { margin-left: auto; color: var(--text-muted); }
+.utility-bar .utility-search span { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.utility-bar .utility-search kbd { flex: none; white-space: nowrap; margin-left: auto; color: var(--text-muted); }
 .utility-bar .utility-search:hover { border-color: var(--text-muted); }
 .utility-bar .utility-build { width: min(19vw, 244px); margin-left: 4px; padding-left: 12px; }
 .utility-bar .utility-build select { background: var(--nav); }
@@ -78,6 +79,11 @@
 @media (max-width:1366px) {
   .app-shell { --rail: 164px; }
   .app-sidebar .nav-item { gap: 8px; }
+}
+/* Match App's wide layout on the first resized frame, before matchMedia's
+   change event can unmount the desktop layout and split controls. */
+@media (width < 1060px) {
+  .utility-bar :is(.layouts-trigger, .split-toggle) { display: none; }
 }
 @media (max-width:950px) {
   .app-shell .utility-bar { gap: 4px; }

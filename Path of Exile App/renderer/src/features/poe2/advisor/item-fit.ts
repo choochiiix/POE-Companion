@@ -1,5 +1,6 @@
 import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, itemStableId, type Poe2EquipmentSlot } from '../character-model.ts';
 import type { ItemRecord, TheoryRelation } from '../theory-data.ts';
+import { handClass, restrictionFit } from '../../../../../calculation-engine/poe2/discovery/weapons.ts';
 import type { DamageType, Profile } from './types.ts';
 
 type Status = 'candidate' | 'review' | 'equipped' | 'blocked';
@@ -32,38 +33,7 @@ function weaponClass(item: Record<string, unknown> | null, byId: Map<string, Ite
   const base = typeof item.baseId === 'string' ? byId.get(item.baseId) : undefined;
   const raw = base?.itemClass ?? (typeof item.itemClass === 'string' ? item.itemClass : undefined);
   if (!raw) return undefined;
-  if (raw === 'Quarterstaff') return 'Warstaff';
-  const tags = [...strings(base?.tags), ...strings(item.tags), ...strings(item.sourceTags)];
-  if (['Mace','Sword','Axe'].includes(raw)) {
-    if (tags.includes('one_hand_weapon') || tags.includes('onehand')) return 'One Hand ' + raw;
-    if (tags.includes('two_hand_weapon') || tags.includes('twohand')) return 'Two Hand ' + raw;
-  }
-  return raw;
-}
-
-function restrictionFit(restrictions: string[], main?: string, off?: string): 'yes' | 'no' | 'unknown' {
-  if (!restrictions.length) return 'yes';
-  const exact = restrictions.map(value => value === 'Quarterstaff' ? 'Warstaff' : value);
-  const checks = exact.map(value => {
-    if (classes.has(value)) return main ? (main === value ? 'yes' : classes.has(main) ? 'no' : 'unknown') : 'unknown';
-    if (value === 'Dual Swords' || value === 'Dual Daggers') {
-      const expected = value === 'Dual Swords' ? 'One Hand Sword' : 'Dagger';
-      return main && off && classes.has(main) && classes.has(off) ? (main === expected && off === expected ? 'yes' : 'no') : 'unknown';
-    }
-    if (value === 'Armoured Shield') {
-      if (!off) return 'unknown';
-      if (['TowerShield','Targe','CrestShield'].includes(off)) return 'yes';
-      return classes.has(off) ? 'no' : 'unknown';
-    }
-    if (value === 'Any Shield') {
-      if (!off) return 'unknown';
-      if (['Shield','TowerShield','Targe','CrestShield','Buckler'].includes(off)) return 'yes';
-      return classes.has(off) ? 'no' : 'unknown';
-    }
-    // Broad weapon classes and source-specific conditions need the exact selected grant.
-    return 'unknown';
-  });
-  return checks.includes('yes') ? 'yes' : checks.every(check => check === 'no') ? 'no' : 'unknown';
+  return handClass(raw, [...strings(base?.tags), ...strings(item.tags), ...strings(item.sourceTags)]);
 }
 
 function slotFit(profile: Profile, item: ItemRecord, slot: Poe2EquipmentSlot, byId: Map<string, ItemRecord>) {

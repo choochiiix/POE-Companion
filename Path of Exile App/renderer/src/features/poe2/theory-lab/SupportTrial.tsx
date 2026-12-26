@@ -39,7 +39,7 @@ function TrialCard({ row, onToggle }: { row: SupportAnalysisRow; onToggle: (id: 
       <Artwork name={gem.name} src={gem.icon} kind="support"/>
       <div className="support-trial-card-name"><h4>{gem.name}</h4>
         <div className="support-trial-labels"><span className="support-trial-state" data-state={row.state}>{row.linked && <Check size={12}/>} {badge}</span>
-          {row.recommended && <span className="support-trial-recommended">Source recommended</span>}
+          {row.recommended && <span className="support-trial-recommended">Source-listed</span>}
           {row.costMultiplier !== undefined && row.costMultiplier !== 100 && <span>Cost {row.costMultiplier}%</span>}
         </div>
       </div>
@@ -79,7 +79,7 @@ export function SupportTrial({ rows, onToggle }: { rows: SupportAnalysisRow[]; o
   const searchable = useMemo(() => rows.filter(row => !term || [row.support.name, row.support.description, ...row.support.tagLabels,
     ...row.goals, ...row.reasons, ...row.evidence].join(' ').toLowerCase().includes(term)), [rows, term]);
   const filtered = useMemo(() => searchable.filter(row => matchesState(row, state) && (!goal || row.goals.includes(goal)))
-    .sort((a, b) => Number(b.linked) - Number(a.linked) || Number(b.recommended) - Number(a.recommended) || a.support.name.localeCompare(b.support.name)), [searchable, state, goal]);
+    .sort((a, b) => Number(b.linked) - Number(a.linked) || a.support.name.localeCompare(b.support.name)), [searchable, state, goal]);
   const stateMatches = searchable.filter(row => matchesState(row, state));
   const linked = rows.filter(row => row.linked).length;
 

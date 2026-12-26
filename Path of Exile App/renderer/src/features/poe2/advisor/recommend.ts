@@ -7,8 +7,11 @@ import { controlFacts } from './control.ts';
 import { resourceFacts } from './resources.ts';
 import { conditionFor } from './conditions.ts';
 import { synergyDetails } from './synergies.ts';
+import { controlRule } from './control.ts';
+import { cap, supportContext, supportMechanisms, type SupportContext } from './support-context.ts';
+import { contributionOf } from '../../../../../calculation-engine/poe2/discovery/damage.ts';
 import { checkLink } from './links.ts';
-import type { Candidate, Encounter, Fact, Goal, LinkCheck, Profile } from './types.ts';
+import type { AdvisorConceptContext, Candidate, Encounter, Fact, Goal, LinkCheck, Profile } from './types.ts';
 
 export const priorities: Goal[] = ['damage', 'clear', 'speed', 'resource', 'control', 'defence'];
 export type Preference = {
@@ -16,12 +19,13 @@ export type Preference = {
 };
 export type Advice = {
   support: SkillRecord; sourcePick: boolean; lines: string[]; multiplier?: number; link: LinkCheck;
-  benefits: Fact[]; reasons: string[]; tradeoffs: string[]; uncertain: string[]; blocked: string[];
+  relevance?: number; benefits: Fact[]; reasons: string[]; tradeoffs: string[]; uncertain: string[]; blocked: string[];
 };
 const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 const clean = (value: string) => value.replace(/\[(?:[^\]|]+\|)?([^\]]+)\]/g, '$1').replace(/\s+/g, ' ').trim();
 
-function inspect(profile: Profile, support: SkillRecord, linked: SkillRecord[], encounter: Encounter) {
+export function inspectSupport(support: SkillRecord, context: SupportContext) {
+  const {profile,linked,encounter}=context;
   const grants = support.skillDefinitions.filter(def => def.supportRules);
   const grant = grants.length === 1 ? grants[0] : undefined;
   const set = grant?.statSets.length === 1 ? grant.statSets[0] : undefined;
@@ -32,10 +36,14 @@ function inspect(profile: Profile, support: SkillRecord, linked: SkillRecord[], 
   const costMultiplier = grant.supportRules?.costMultiplier;
   const input: Candidate = { profile, support, linked, lines, costMultiplier, encounter };
   const findings = [damageFacts(input), deliveryFacts(input), controlFacts(input), resourceFacts(input)];
-  const benefits: Fact[] = [];
+  const mechanism=supportMechanisms(support,context);
+  const benefits: Fact[] = mechanism.grants.map(({line,state,input})=>({
+    goal:'control',line,why:'Adds '+cap(state)+' as a possible outcome of this '+input+' hit.',
+    condition:'Check the target threshold and actual '+cap(state)+' application. Uptime is unknown.',
+  }));
   const inactive: string[] = [];
   for (const fact of findings.flatMap(finding => finding.benefits)) {
-    if (!fact.line || benefits.some(row => row.goal === fact.goal && row.line === fact.line)) continue;
+    if (contributionOf(fact.line,true)||!fact.line || benefits.some(row => row.goal === fact.goal && row.line === fact.line)) continue;
     const condition = conditionFor(fact.line, input);
     if (condition.state === 'inactive') {
       inactive.push(condition.reason ?? 'This condition is inactive in the selected encounter.');
@@ -45,7 +53,12 @@ function inspect(profile: Profile, support: SkillRecord, linked: SkillRecord[], 
     benefits.push({ ...fact, condition: unique([fact.condition ?? '', assumption]).join(' ') || undefined });
   }
   const synergy = synergyDetails(input);
+  // A disabled component on one independent clause cannot void a different
+  // effect of the same support. Keep the inactive clause in the evidence.
+  const localMiss=benefits.length>0?findings[0]!.blocked.filter(text=>
+    /selected damage components do not contain|No matching player hit damage component|contributing base hit component/.test(text)):[];
   const costs = unique([
+    ...localMiss,...mechanism.inactive,
     ...synergy.tradeoffs,
     ...findings.flatMap(finding => finding.tradeoffs), ...inactive,
     ...lines.filter(line => !benefits.some(fact => fact.line === line) &&
@@ -54,16 +67,22 @@ function inspect(profile: Profile, support: SkillRecord, linked: SkillRecord[], 
   // A less-cost line is a resource benefit. Preserve the most informative explanation of each drawback.
   const tradeoffs = costs.filter(text => !benefits.some(fact => text === fact.line || text.startsWith(fact.line + ' · '))
     && !costs.some(other => other.startsWith(text + ' · ')));
-  return { lines, multiplier: costMultiplier, benefits, tradeoffs, reasons: synergy.reasons,
-    prerequisites: synergy.conditions, blocked: unique([...synergy.blocked, ...findings.flatMap(row => row.blocked)]) };
+  const relevance=context.multi ? mechanism.unlocks.length?4:mechanism.scales.length||context.missingInput&&mechanism.supplies.includes('hit:Chaos')?3:
+    context.goal==='chaos-ailments'?0:
+    benefits.some(row=>row.goal==='control'&&['shock','ignite','freeze','ailments','chill','electrocute'].includes(controlRule(row.line.toLowerCase())?.effect??''))?1:0 :
+    context.goal==='direct-lightning'&&benefits.some(row=>row.goal==='damage'&&/\b(?:Lightning|Elemental) Damage\b/i.test(row.line)&&!/^Supported Skills Gain .* as extra (?!Lightning)/i.test(row.line))?3:0;
+  return { lines, multiplier: costMultiplier, benefits, tradeoffs, reasons: synergy.reasons, relevance,mechanism,
+    prerequisites: unique([...synergy.conditions,...mechanism.conditions]), blocked: unique([...synergy.blocked,
+      ...context.blocked,...mechanism.conflicts, ...findings.flatMap(row => row.blocked).filter(text=>!localMiss.includes(text))]) };
 }
 
 /** Index relevant source facts once per skill/slot/encounter. No simulations or build optimization. */
 export function recommend(profile: Profile, supports: SkillRecord[], types: string[], encounter: Encounter,
-  replaceId?: string, current?: SupportAnalysisRow[]) {
+  replaceId?: string, current?: SupportAnalysisRow[], concept?:AdvisorConceptContext) {
   const { skill, group } = profile;
   const ids = (group.supports ?? []).filter(id => id !== replaceId);
   const linked = supports.filter(row => ids.includes(row.id) && group.supportMetadata?.[row.id]?.enabled !== false);
+  const context=supportContext(profile,linked,encounter,concept?.goal??'infer',concept?.pieces,concept?.constraints);
   const analyses = !replaceId && current ? current : analyzeSupports(skill, supports, types, ids, group as PoE2SkillGroup);
   const sourceIds = new Set(skill.recommendedSupportIds);
   const ideas: Advice[] = [];
@@ -72,17 +91,21 @@ export function recommend(profile: Profile, supports: SkillRecord[], types: stri
     const support = row.support;
     if (!support.selectable || support.kind !== 'support' || row.state === 'ineligible') { skipped.incompatible++; continue; }
     if (!row.socketAvailable || row.linked || support.id === replaceId) { skipped.occupied++; continue; }
-    const facts = inspect(profile, support, linked, encounter);
+    const facts = inspectSupport(support,context);
     if (!facts) { skipped.missing++; continue; }
-    if (!facts.benefits.length) { skipped.noBenefit++; continue; }
-    const link = checkLink(profile, support, supports, types, replaceId);
+    if (!facts.benefits.length&&!facts.blocked.length) { skipped.noBenefit++; continue; }
+    let link = checkLink(profile, support, supports, types, replaceId);
+    if (!replaceId && link.state==='eligible'&&concept?.constraints?.sockets!==undefined&&concept.constraints.sockets<=0)
+      link={state:'ineligible',reasons:['The selected concept has no support sockets available.']};
+    if(link.state==='eligible'&&concept?.constraints?.exclude?.includes('support:'+support.id))
+      link={state:'ineligible',reasons:['Excluded from this concept.']};
     const blocked = unique([...profile.blocked, ...facts.blocked, ...(link.state === 'ineligible' ? link.reasons : [])]);
     const uncertain = unique([...profile.unknown, ...facts.prerequisites, ...(row.state === 'unverified' ? row.reasons : []),
       ...(link.state === 'unverified' ? link.reasons : [])]);
     if (blocked.length || link.state === 'ineligible') skipped.conflicts++;
     ideas.push({ support, ...facts, sourcePick: sourceIds.has(support.id), link, blocked, uncertain });
   }
-  return { ideas, skipped };
+  return { ideas, skipped, context };
 }
 
 export type Suggestion = Advice & { focus: Fact; conditions: string[]; state: 'fit' | 'conditional' | 'conflict' };
@@ -95,7 +118,9 @@ export function shortlist(ideas: Advice[], preference: Preference): Suggestion[]
     if (preference.maxCost !== undefined && (idea.multiplier === undefined || idea.multiplier > preference.maxCost)) continue;
     if (term && ![idea.support.name, ...idea.lines].join(' ').toLowerCase().includes(term)) continue;
     const matching = idea.benefits.filter(fact => preference.goal === 'balanced' || fact.goal === preference.goal);
-    const focus = matching.find(row => !row.condition) ?? matching[0];
+    const focus = ((idea.relevance??0)>=4 ? matching[0] : matching.find(row => !row.condition) ?? matching[0])??
+      (idea.blocked.length?{goal:preference.goal==='balanced'?'control':preference.goal,line:idea.blocked[0]!,
+        why:'This otherwise supported option conflicts with the selected context.'}:undefined);
     if (!focus) continue;
     const conditions = unique([...idea.uncertain, focus.condition ?? '']);
     const state = idea.blocked.length || idea.link.state === 'ineligible' ? 'conflict'
@@ -105,7 +130,7 @@ export function shortlist(ideas: Advice[], preference: Preference): Suggestion[]
   // This is an evidence order. It has no character score or predicted damage.
   const certainty = { fit: 0, conditional: 1, conflict: 2 };
   results.sort((a, b) => certainty[a.state] - certainty[b.state] ||
-    Number(b.sourcePick) - Number(a.sourcePick) ||
+    (b.relevance??0)-(a.relevance??0) ||
     Number(!!a.focus.condition) - Number(!!b.focus.condition) ||
     a.tradeoffs.length - b.tradeoffs.length ||
     (a.multiplier ?? 999) - (b.multiplier ?? 999) ||

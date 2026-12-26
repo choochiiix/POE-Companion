@@ -58,3 +58,21 @@ export function buildWithLinks({ groups, group, draft, skillId, level, quality, 
   };
   return [...groups.map(row => Number(row.weaponSet) === weaponSet ? { ...row, selected: false } : row), next];
 }
+
+/** Build a read-only view of the chosen A or B column. Never select a
+ * different copy of the same skill to resolve an ambiguous group. */
+export function adviceBaseline(groups:Record<string,unknown>[], target:Record<string,unknown>|undefined,
+  skillId:string, set:number, links:Links, level:number, quality:number) {
+  if (set!==1&&set!==2&&set!==3) return;
+  const sameSkill = (row:Record<string,unknown>)=>row.skillId===skillId&&(row.weaponSet??1)===set;
+  const matches = groups.filter(sameSkill);
+  if (target && (!sameSkill(target)||!groups.includes(target)||target.enabled===false||
+      matches.some(row=>row!==target&&row.groupId===target.groupId))) return;
+  if (!target && (matches.length||groups.length>=100)) return;
+  const chosen = { ...(target??{}), skillId, weaponSet:set, selected:true,
+    level:typeof target?.level==='number'?target.level:level,
+    quality:typeof target?.quality==='number'?target.quality:quality, ...readLinks(links) };
+  const draft = groups.map(row=>row===target?chosen:(row.weaponSet??1)===set?{...row,selected:false}:row);
+  if(!target)draft.push(chosen);
+  return {draft, chosen};
+}

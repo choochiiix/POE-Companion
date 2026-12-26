@@ -7,6 +7,9 @@ import { Isolate } from './Isolate';
 import { activeProfile } from '../advisor/profile';
 import { checkLink } from '../advisor/links';
 import { Advisor } from '../advisor/Advisor';
+import { ConceptAdvice } from '../advisor/ConceptAdvice';
+import { conceptPieces, type SupportGoal } from '../advisor/concept-advice-model';
+import type { AdvisorConceptContext } from '../advisor/types';
 import { PowerCurve } from './PowerCurve';
 import { ScanSearch, ChartNoAxesCombined, Sparkles } from '@/components/ui/icons';
 import { useTrialSession } from './session';
@@ -20,7 +23,7 @@ import { mergePoe2Build, validateBuild, type Build } from '../platform';
 import { supportSockets } from '../skills-model';
 import type { PoE2SkillGroup } from '../skills-types';
 import type { SkillGroupSave } from '../theorycrafting-skill-handoff';
-import type { ItemRecord, SkillRecord, TheoryRelation, TreeNode } from '../theory-data';
+import type { ItemRecord, Poe2ReferenceData, SkillRecord, TheoryRelation, TreeNode } from '../theory-data';
 import { analyzeSupports } from './support-analysis';
 import { SupportTrial } from './SupportTrial';
 import { UniqueTrialBrowser } from './UniqueTrialBrowser';
@@ -46,6 +49,17 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
   const rows = useMemo(() => analyzeSupports(skill, supports, types, group?.supports ?? [], group as PoE2SkillGroup),
     [skill, supports, types, group]);
   const profile = useMemo(() => group ? activeProfile(skill, group, draft) : undefined, [skill, group, draft]);
+  const conceptData = useMemo<Poe2ReferenceData>(() => ({
+    skills: { gems: [skill, ...supports], skillTypes: types } as Poe2ReferenceData['skills'],
+    catalog: { uniques: items } as Poe2ReferenceData['catalog'],
+    tree: { nodes } as Poe2ReferenceData['tree'], issues: [],
+  }), [skill, supports, types, items, nodes]);
+  const scope = JSON.stringify([lab.id, set, skill.id, group?.groupId, group?.skillDefinitionId, group?.statSetId]);
+  const [chosen, setChosen] = useState<{ scope: string; goal: SupportGoal }>();
+  const goal = chosen?.scope === scope ? chosen.goal : 'infer';
+  const concept = useMemo<AdvisorConceptContext>(() => ({
+    goal, pieces: conceptPieces(draft, conceptData),
+  }), [goal, draft, conceptData]);
   const slots = supportSockets(linked, group?.supportMetadata);
   const stale = lab.build !== base && JSON.stringify(base) !== JSON.stringify(lab.build);
   const enabledCount = rows.filter(row => row.state === 'eligible').length;
@@ -124,8 +138,12 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
           <Button key={label} size="sm" variant="ghost" aria-pressed={tab === label} onClick={() => update({ tab: label })}><Icon size={15}/>{label}</Button>)}
         </nav>
         {tab === 'Links' ? <SupportTrial rows={rows} onToggle={toggle}/> : !data ? <p>{error || 'Opening local sources…'}</p> :
-          tab === 'Advisor' ? <Advisor profile={profile} supports={supports} data={data} types={types} rows={rows}
-            onStage={stage} onBrowse={() => update({ tab:'Links' })}/> :
+          tab === 'Advisor' ? <><ConceptAdvice key={scope} build={draft} data={conceptData} skill={skill} profile={profile} collapsed
+            goal={goal} onGoalChange={value=>setChosen({scope,goal:value})}
+            onTry={stale ? undefined : (ids,next)=>stage({poe2Skills:groups(draft).map(row=>row===group?next:row)},
+              'Trying '+ids.map(id=>supports.find(s=>s.id===id)?.name??id).join(' + '))}/>
+            <Advisor profile={profile} supports={supports} data={data} types={types} rows={rows} concept={concept}
+              onStage={stage} onBrowse={() => update({ tab:'Links' })}/></> :
           tab === 'Curve' ? <PowerCurve skill={skill} draft={draft} group={group} onStage={stage}/> :
           tab === 'Isolate' ? <Isolate draft={draft} onStage={stage}/> :
           tab === 'Passives' ? <PassiveTrial profile={profile} build={draft} tree={data.tree} relations={relations} nodes={nodes}

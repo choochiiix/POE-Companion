@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { buildWithLinks, editLink, linkChanges, readLinks } from './model.ts';
+import { adviceBaseline, buildWithLinks, editLink, linkChanges, readLinks } from './model.ts';
 
 test('slot edits preserve metadata, leave source unchanged and reject duplicates', () => {
   const current = { supports: ['a', 'b'], supportMetadata: { a: { socket: 2, level: 3 }, b: { socket: 5, enabled: false } } };
@@ -40,4 +40,27 @@ test('saving as group preserves the original and creates an independently reusab
   assert.equal(group.selected, true);
   const full = Array.from({ length: 100 }, (_, index) => ({ groupId: String(index), weaponSet: 1 }));
   assert.equal(buildWithLinks({ groups: full, draft, skillId: 'skill', level: 1, quality: 0, weaponSet: 1, copy: true }), full);
+});
+
+test('advice uses just the selected draft on its exact group, part and set',()=>{
+  const current={skillId:'a',groupId:'target',weaponSet:2,level:9,quality:10,skillDefinitionId:'spell',statSetId:'explosion',
+    supports:['old'],selected:false};
+  const other={...current,groupId:'other',selected:true};
+  const first={...other,weaponSet:1};
+  const links={supports:['new'],supportMetadata:{new:{level:4,quality:6,socket:4,enabled:false}}};
+  const groups=[other,current,first];
+  const draft=adviceBaseline(groups,current,'a',2,links,1,0)!;
+  assert.deepEqual(draft.chosen,{...current,...links,selected:true});
+  assert.equal(draft.draft[0]!.selected,false);
+  assert.equal(draft.draft[2],first);
+  assert.equal(other.selected,true);
+  assert.deepEqual(current.supports,['old']);
+  links.supportMetadata.new.socket=5;
+  assert.equal(draft.chosen.supportMetadata?.new?.socket,4);
+  assert.equal(adviceBaseline(groups,current,'a',1,links,1,0),undefined);
+  assert.equal(adviceBaseline(groups,undefined,'a',2,links,1,0),undefined);
+  assert.equal(adviceBaseline([...groups,{...current}],current,'a',2,links,1,0),undefined);
+  const disabled={...current,enabled:false};
+  assert.equal(adviceBaseline([disabled],disabled,'a',2,links,1,0),undefined);
+  assert.equal(adviceBaseline([],undefined,'a',2,links,11,5)?.chosen.level,11);
 });

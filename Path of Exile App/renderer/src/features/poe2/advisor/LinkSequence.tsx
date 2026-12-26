@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
+import { SpringSelect } from '@/components/ui/spring-select';
 import { ArrowRight, Check, ChevronDown, Layers3, RotateCcw } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
 import type { Poe2CalculationData } from '../calculations-adapter';
 import type { Build } from '../platform';
 import type { SkillRecord } from '../theory-data';
-import type { Encounter, Profile } from './types';
+import type { AdvisorConceptContext, Encounter, Profile } from './types';
 import type { Preference, Suggestion } from './recommend';
-import { finalSequenceCheck, inspectSequenceChoice, replaySequence, sequenceSuggestions, type SequencePick } from './sequence-model';
+import { finalSequenceCheck, inspectSequenceChoice, replaySequence, sequenceBaseline, sequenceSuggestions, type SequencePick } from './sequence-model';
 import './sequence.css';
 
 const goals = [ ['balanced','Mix'], ['damage','Damage'], ['clear','Clear'], ['speed','Speed'], ['resource','Resources'], ['control','Control'], ['defence','Defence'] ] as const;
 const modes = [['fit','Fits'], ['conditional','Conditional'], ['conflict','Conflicts']] as const;
-const basePreference: Preference = { goal: 'balanced', tier: 5, includeSpecial: false };
+const basePreference: Preference = { goal: 'balanced', tier: 5, includeSpecial: true };
 
 function AdviceEvidence({ idea, checked }: { idea: Suggestion; checked?: ReturnType<typeof inspectSequenceChoice> }) {
   return <div className="sequence-choice-evidence">
@@ -26,11 +26,12 @@ function AdviceEvidence({ idea, checked }: { idea: Suggestion; checked?: ReturnT
   </div>;
 }
 
-export function LinkSequence({ profile, data, supports, types, encounter, onStage }: {
+export function LinkSequence({ profile, data, supports, types, encounter, concept, onStage }: {
   profile: Profile; data: Poe2CalculationData; supports: SkillRecord[]; types: string[]; encounter: Encounter;
+  concept?:AdvisorConceptContext;
   onStage: (changes: Build, label: string) => void;
 }) {
-  const baseline = useMemo(() => JSON.stringify([profile.skill.id, profile.draft]), [profile.skill.id, profile.draft]);
+  const baseline = useMemo(() => sequenceBaseline(profile,concept,encounter),[profile,concept,encounter]);
   const [session, setSession] = useState<{ baseline: string; picks: SequencePick[] }>({ baseline, picks: [] });
   const [size, setSize] = useState(2);
   const [preference, setPreference] = useState<Preference>(basePreference);
@@ -41,16 +42,23 @@ export function LinkSequence({ profile, data, supports, types, encounter, onStag
   const [feedback, setFeedback] = useState('');
   const stale = session.picks.length > 0 && session.baseline !== baseline;
   const picks = stale ? [] : session.picks;
-  const sequence = useMemo(() => replaySequence(profile, picks, data, supports, types, encounter), [profile, picks, data, supports, types, encounter]);
+  const sequence = useMemo(() => replaySequence(profile,picks,data,supports,types,encounter,concept),
+    [profile,picks,data,supports,types,encounter,concept]);
   const current = sequence.profile;
   const protectedIds = new Set(picks.map(pick => pick.supportId));
   const linked = current.group.supports ?? [];
   const replaceId = linked.includes(replace) && !protectedIds.has(replace) ? replace : '';
-  const full = linked.length >= 5 && !replaceId;
+  const atCapacity = linked.length >= 5;
   const complete = !stale && sequence.steps.length === size;
   const failed = sequence.blocked.length > 0 || sequence.unknown.length > 0;
-  const ideas = useMemo(() => stale || complete || failed || full ? [] : sequenceSuggestions(current, supports, types, encounter, preference, replaceId || undefined),
-    [current, supports, types, encounter, preference, replaceId, stale, complete, failed, full]);
+  const usedSockets=sequence.steps.filter(step=>!step.pick.replaceId).length;
+  const currentConcept=concept?.constraints?.sockets===undefined?concept:{...concept,
+    constraints:{...concept.constraints,sockets:Math.max(0,concept.constraints.sockets-usedSockets)}};
+  const full = !replaceId && (atCapacity || currentConcept?.constraints?.sockets === 0);
+  const canReplace = linked.some(id => !protectedIds.has(id));
+  const ideas = useMemo(() => stale || complete || failed || full ? [] : sequenceSuggestions(current,supports,types,encounter,preference,
+    replaceId||undefined,currentConcept),
+    [current,supports,types,encounter,preference,replaceId,stale,complete,failed,full,currentConcept]);
   const selectedIdea = ideas.find(idea => idea.support.id === inspected);
   const checked = useMemo(() => selectedIdea ? inspectSequenceChoice(current, selectedIdea, data, encounter) : undefined, [current, selectedIdea, data, encounter]);
   const final = useMemo(() => complete ? finalSequenceCheck(profile, sequence, size, data, encounter) : undefined, [profile, sequence, size, data, encounter, complete]);
@@ -80,13 +88,15 @@ export function LinkSequence({ profile, data, supports, types, encounter, onStag
     {!stale && !complete && !failed && <>
       <h4>Step {sequence.steps.length + 1} · choose a goal and socket</h4>
       <div className="sequence-goals" role="group" aria-label="Package link goal">{goals.map(([id,label]) => <button type="button" key={id} aria-pressed={preference.goal === id} onClick={() => {setPreference(value=>({...value,goal:id}));setInspected('');setMode('fit');setLimit(6);}}>{label}</button>)}</div>
-      <div className="sequence-controls"><label>Support socket<Select aria-label="Package socket" value={replaceId} onChange={event=>{setReplace(event.target.value);setInspected('');setMode('fit');setLimit(6);}}><option value="">{linked.length < 5 ? 'Free socket' : 'Choose replacement'}</option>{linked.filter(id=>!protectedIds.has(id)).map(id=><option value={id} key={id}>Replace {nameOf(id)}</option>)}</Select></label>
-        <label>Maximum tier<Select value={String(preference.tier)} onChange={event=>{setPreference(value=>({...value,tier:Number(event.target.value)}));setInspected('');setLimit(6);}}>{[1,2,3,4,5].map(tier=><option key={tier} value={String(tier)}>Tier {tier}</option>)}</Select></label></div>
-      {full ? <p className="sequence-warning">Choose an occupied source socket to replace. Previous package choices are kept.</p> : <>
+      <div className="sequence-controls"><label>Support socket<SpringSelect aria-label="Package socket" value={replaceId} onChange={event=>{setReplace(event.target.value);setInspected('');setMode('fit');setLimit(6);}}><option value="">{full ? 'Choose replacement' : 'Free socket'}</option>{linked.filter(id=>!protectedIds.has(id)).map(id=><option value={id} key={id}>Replace {nameOf(id)}</option>)}</SpringSelect></label>
+        <label>Maximum tier<SpringSelect aria-label="Maximum package tier" value={String(preference.tier)} onChange={event=>{setPreference(value=>({...value,tier:Number(event.target.value)}));setInspected('');setLimit(6);}}>{[1,2,3,4,5].map(tier=><option key={tier} value={String(tier)}>Tier {tier}</option>)}</SpringSelect></label>
+        <label className="sequence-special"><input type="checkbox" checked={preference.includeSpecial} onChange={event=>{setPreference({...preference,includeSpecial:event.target.checked});setInspected('');setLimit(6);}}/> Include untiered supports</label></div>
+      {full ? <p className="sequence-warning">{atCapacity ? 'All sockets are occupied.' : 'Your limit allows no more sockets.'} {canReplace ? 'Choose a link to replace. Your earlier choices stay in place.' : 'Adjust the socket limit or remove an earlier choice.'}</p> : <>
         <div className="sequence-modes" role="group" aria-label="Package suggestion state">{modes.map(([id,label])=><button type="button" key={id} aria-pressed={mode===id} onClick={()=>{setMode(id);setInspected('');setLimit(6);}}>{label} · {ideas.filter(idea=>idea.state===id).length}</button>)}</div>
+        {mode==='fit' && visible.length>0 && <p>These effects fit the skill. Open a link to check its cost and character requirements.</p>}
         {!visible.length && <p>No {mode} suggestions for this goal and current linked setup. Try another goal or inspect the conditional evidence.</p>}
-        {visible.slice(0,limit).map(idea=><article className="sequence-choice" key={idea.support.id} data-state={idea.state}><button type="button" className="sequence-choice-summary" aria-expanded={inspected===idea.support.id} onClick={()=>setInspected(inspected===idea.support.id?'':idea.support.id)}><Artwork name={idea.support.name} src={idea.support.icon} kind="support"/><span><strong>{idea.support.name}</strong><small>{idea.focus.line}</small></span><span>{idea.multiplier === undefined ? '—' : `${idea.multiplier}%`}</span><ChevronDown size={14}/></button>
-          {inspected===idea.support.id && <><AdviceEvidence idea={idea} checked={checked}/><div className="sequence-choice-actions"><Button size="sm" disabled={!checked?.proposal} onClick={()=>choose(idea)}>Choose this link <ArrowRight size={13}/></Button>{!checked?.proposal && <small>Requires a verified source link and proposal.</small>}</div></>}
+        {visible.slice(0,limit).map(idea=><article className="sequence-choice" key={idea.support.id} data-state={idea.state}><button type="button" className="sequence-choice-summary" aria-expanded={inspected===idea.support.id} onClick={()=>setInspected(inspected===idea.support.id?'':idea.support.id)}><Artwork name={idea.support.name} src={idea.support.icon} kind="support"/><span><strong>{idea.support.name}{!idea.support.craftingLevel && ' · Untiered'}</strong><small>{idea.focus.line}</small></span><span>{idea.multiplier === undefined ? '—' : `${idea.multiplier}%`}</span><ChevronDown size={14}/></button>
+          {inspected===idea.support.id && <><AdviceEvidence idea={idea} checked={checked}/><div className="sequence-choice-actions"><Button size="sm" disabled={!checked?.proposal} onClick={()=>choose(idea)}>Choose this link <ArrowRight size={13}/></Button>{!checked?.proposal && <small>Resolve the checks above before choosing this link.</small>}</div></>}
         </article>)}
         {visible.length > limit && <Button variant="ghost" size="sm" onClick={()=>setLimit(value=>value+6)}>Show more ideas</Button>}
       </>}

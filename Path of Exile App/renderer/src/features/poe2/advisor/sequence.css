@@ -24,6 +24,8 @@
 .sequence-goals button,.sequence-modes button { flex: 1 1 auto; min-height: 26px; }
 .sequence-controls { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 5px; }
 .sequence-controls label { min-width: 0; display: grid; gap: 3px; color: var(--text-secondary); font-size: 11px; }
+.sequence-controls .sequence-special { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.sequence-special input { margin: 0; accent-color: var(--accent); }
 .sequence-choice { min-width: 0; border: 1px solid var(--divider); border-radius: var(--control-radius,4px); background: var(--bg); }
 .sequence-choice-summary { width: 100%; display: grid; grid-template-columns: 30px minmax(0,1fr) auto 14px; gap: 6px; align-items: center; padding: 6px; background: transparent; color: var(--text); cursor: pointer; font: inherit; border: 0; text-align: left; }
 .sequence-choice-summary:hover { background: var(--raised); }

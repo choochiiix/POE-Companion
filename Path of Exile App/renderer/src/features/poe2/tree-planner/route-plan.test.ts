@@ -52,3 +52,29 @@ test('shared routes cannot depend on weapon-set-only nodes', () => {
   assert.equal(result.canApply, false);
   assert.match(result.rows[0].error ?? '', /shared path/);
 });
+
+test('cached routes preserve path order, restrictions and individual budgets', () => {
+  const frontiers = new Map();
+  const locked: TreeSnapshot = {
+    ...snapshot, allocatedNodeIds: ['a'], nodeWeaponSets: { a: [1] },
+    weaponSetPointBudgets: { '1': 1, '2': 0, '3': 0 },
+  };
+  const query = (goals: string[], initial = snapshot, avoided: string[] = [], asc = '') => {
+    const start = ['start'];
+    const args = [graph, start, initial, 0, asc, goals, new Set(avoided)] as const;
+    const result = planRoute(...args, frontiers);
+    assert.deepEqual(result, planRoute(...args));
+    return result;
+  };
+  assert.deepEqual(query(['a']).routes, [['start', 'a']]);
+  assert.deepEqual(query(['c']).routes, [['start', 'a', 'c']]);
+  assert.equal(frontiers.size, 1);
+  assert.deepEqual(query(['b', 'c']).routes, [['start', 'a', 'b'], ['a', 'c']]);
+  assert.equal(query(['b'], locked).canApply, false);
+  assert.equal(query(['b'], snapshot, ['a']).canApply, false);
+  assert.equal(query(['c'], { ...snapshot, passivePointBudget: 1 }).canApply, false);
+  assert.deepEqual(query(['foreign'], snapshot, [], 'other').routes, [['start', 'a', 'c', 'foreign']]);
+  assert.equal(query(['foreign']).canApply, false);
+  for (let i = 0; i < 30; i++) query(['b'], snapshot, ['exclude-' + i]);
+  assert.ok(frontiers.size <= 16);
+});

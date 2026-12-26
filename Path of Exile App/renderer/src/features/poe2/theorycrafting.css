@@ -5,6 +5,16 @@
 .poe2-data-version { flex: 0 0 auto; color: var(--text-muted); font-size: 11px; }
 .poe2-theory-modes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 .poe2-theory-modes button[aria-pressed='true'] { color: var(--accent); background: var(--selected); }
+.poe2-theory-modes button.theory-start-discovery { color: var(--accent); }
+.theory-unique-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+@container poe2-theory (max-width: 460px) {
+  .poe2-theory-heading .poe2-theory-modes { width: 100%; display: grid; grid-template-columns: 1.25fr .78fr .9fr 1.07fr; gap: 2px; }
+  .poe2-theory-heading .poe2-theory-modes .ui-button { padding-inline: 2px; min-width: 0; }
+  .poe2-theory-heading .theory-first { display: none; }
+}
+@container poe2-theory (max-width: 326px) {
+  .poe2-theory-heading .theory-start-discovery svg { display: none; }
+}
 .poe2-theory-controls { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 1fr) auto; gap: 8px; align-items: end; }
 .poe2-theory-controls label { min-width: 0; }
 .poe2-theory .source-note { margin-top: 6px; color: var(--text-muted); font-size: 11px; line-height: 1.4; }
@@ -45,7 +55,17 @@
 .poe2-theory-support summary::marker { color: var(--text-muted); }
 .poe2-theory-support summary:hover { color: var(--accent); }
 .poe2-theory-support p { color: var(--text-muted); font-size: var(--text-xs); margin: 4px 0 0; }
-.poe2-support-limit { color: var(--rare); text-transform: capitalize; }
+.poe2-theory-support .poe2-support-limit { color: var(--rare); }
+strong.poe2-support-limit { text-transform: capitalize; }
+.theory-pick-comparison { display: grid; align-items: start; grid-template-columns: minmax(0,1fr); gap: 12px; }
+.theory-pick-heading { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; grid-column: 1 / -1; }
+.theory-pick-advice { min-width: 0; }
+@container poe2-theory (min-width: 930px) {
+  .theory-pick-comparison[data-compare=true] { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 14px 20px; }
+  .theory-pick-comparison[data-compare=true] .poe2-theory-supports { grid-template-columns: minmax(0,1fr); }
+  .theory-pick-comparison[data-compare=true] .poe2-theory-section { grid-area: 2 / 1; }
+  .theory-pick-advice { grid-area: 2 / 2; padding-left: 20px; border-left: 1px solid var(--divider); }
+}
 .poe2-theory-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 7px; }
 .poe2-theory-card { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); background: var(--panel); }
 .poe2-theory-card-title { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
@@ -122,4 +142,5 @@
   .theory-choose { grid-column:1/-1; }
   .theory-skill-banner nav { display:grid; grid-template-columns:1fr 1fr; }
   .theory-skill-banner nav button { padding-inline:4px; }
+  .theory-skill-banner nav button:first-child { grid-column:1/-1; color:var(--accent); }
 }
