@@ -1,3 +1,5 @@
+import { drawBranches, type WheelArt } from './tree-portraits.ts';
+import { branchOverview } from './tree-layout.ts';
 import type { IndexedTreeNode } from './tree-model';
 import type { TreeDiff, TreeDiffStatus } from './tree-planner/tree-diff';
 import type { StatHeatmap } from './tree-planner/stat-heatmap';
@@ -100,6 +102,7 @@ export function drawPoe2Tree(
   goals: readonly string[] = [],
   diff?: TreeDiff,
   heatmap?: StatHeatmap,
+  wheel?: WheelArt,
 ) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -145,8 +148,9 @@ export function drawPoe2Tree(
   const radius = 1350 * unit;
   if (portrait && camera.x > -radius && camera.y > -radius &&
       camera.x < width + radius && camera.y < height + radius) {
-    drawPortrait(ctx, camera, portrait, nodes.some(n => n.ascendancyId));
+    drawPortrait(ctx, camera, portrait, !wheel && nodes.some(n => n.ascendancyId));
   }
+  if (wheel) drawBranches(ctx, camera, wheel, width, height, accent, rare);
   if (heatmap?.clusters.length) {
     ctx.save();
     ctx.fillStyle = heatColor;
@@ -166,6 +170,8 @@ export function drawPoe2Tree(
     return x > -40 && x < width + 40 && y > -40 && y < height + 40;
   };
   function traceLink(path: CanvasRenderingContext2D | Path2D, node: IndexedTreeNode, other: IndexedTreeNode) {
+    // Class starts and ascendancy starts are logically linked, never a travel line.
+    if (node.ascendancyId !== other.ascendancyId) return;
     path.moveTo(node.x * unit + camera.x, node.y * unit + camera.y);
     const arc = node.arcCenters?.get(other.id);
     if (!arc) {
@@ -178,7 +184,7 @@ export function drawPoe2Tree(
     path.arc(cx * unit + camera.x, cy * unit + camera.y,
       Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
   }
-  const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && visible(node));
+  const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && (!wheel || unit >= branchOverview || !node.ascendancyId) && visible(node));
   const visibleIds = new Set(visibleNodes.map(node => node.id));
   for (const node of visibleNodes) {
     for (const id of node.links) {
@@ -211,7 +217,7 @@ export function drawPoe2Tree(
     for (let i = 1; i < route.length; i++) {
       const from = nodeMap.get(route[i - 1]);
       const to = nodeMap.get(route[i]);
-      if (from && to && from.links.has(to.id)) traceLink(path, from, to);
+      if (from && to && (!wheel || unit >= branchOverview || !from.ascendancyId) && from.links.has(to.id)) traceLink(path, from, to);
     }
     const weight = Math.max(2.5, unit * 14 + 2);
     ctx.save();
@@ -375,10 +381,13 @@ export function drawTreeMatches(
   if (overview && matches.length) {
     ctx.fillStyle = bg;
     ctx.globalAlpha = .4;
-    ctx.fillRect(0, 0, width, height);
+    ctx.beginPath();
+    ctx.arc(camera.x, camera.y, 13300 * camera.scale, 0, 2*Math.PI);
+    ctx.fill();
     ctx.globalAlpha = 1;
   }
   const mark = (node: IndexedTreeNode, tone: string, kind: 'match' | 'pin' | 'focus') => {
+    if (node.ascendancyId && camera.scale < branchOverview) return;
     const x = node.x * camera.scale + camera.x, y = node.y * camera.scale + camera.y;
     if (x < -65 || y < -65 || x > width + 65 || y > height + 65) return;
     const size = treeNodeSize(node, camera.scale);
