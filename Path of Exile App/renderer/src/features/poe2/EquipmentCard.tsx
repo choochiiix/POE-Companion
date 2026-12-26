@@ -43,7 +43,8 @@ export function EquipmentSummary({ item, label, children }: {
   const rarity = String(item.rarity ?? 'Normal');
   const description = [rarity, item.baseType !== name && item.baseType, item.itemClass]
     .filter(Boolean).join(' · ');
-  return <span className="equipment-summary" data-item-rarity={rarity}>
+  return <span className="equipment-summary" role="group" data-item-rarity={rarity}
+    aria-label={`${label ?? name} · ${description}`} title={`${label ?? name} · ${description}`}>
     <Artwork kind="item" name={name} src={icon}/>
     <span className="equipment-summary-copy">
       <strong>{label ?? name}</strong>

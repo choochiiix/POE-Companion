@@ -78,9 +78,12 @@ export function GearSwap({ build, slot, label }: Props) {
   }
 
   return <section className="gear-swap" aria-label="Compare with Vault equipment">
-    <h3>Try a Vault swap</h3>
+    <header className="gear-swap-heading">
+      <div><h3>Try a Vault swap</h3><small>Review a separate build variant</small></div>
+      {selection && <span className="gear-swap-state" data-ready={permitted}>{permitted ? 'Ready to try' : 'Review required'}</span>}
+    </header>
     {!data ? <ItemLoading/> : <>
-      <label>Verified slot destinations · {candidates.length} Vault copies
+      <label>Vault item · {candidates.length} compatible
         <SpringSelect aria-label={'Compare Vault item for ' + label} value={selection?.id ?? ''} onChange={e => choose(e.target.value)}>
           <option value="">Choose a Vault item</option>
           {selection && !candidates.some(entry => entry.id === selection.id) && <option value={selection.id}>Unavailable Vault item</option>}
@@ -107,8 +110,8 @@ export function GearSwap({ build, slot, label }: Props) {
     </table></div>}
     {differences && <div className="gear-swap-mods">
       {(['removed', 'added', 'unchanged'] as const).map(kind =>
-        <details key={kind} open={kind !== 'unchanged'}>
-          <summary>{kind[0].toUpperCase() + kind.slice(1)} · {differences[kind].length} source lines</summary>
+        <details key={kind}>
+          <summary>{kind[0].toUpperCase() + kind.slice(1)} source lines · {differences[kind].length}</summary>
           <ul>{differences[kind].map((line, index) => <li key={index}><small>{line.band}</small>{' ' + line.text}</li>)}</ul>
         </details>)}
       {entry?.snapshot.warnings.length ? <details><summary>Source evidence · {entry.snapshot.warnings.length} notes</summary>
@@ -137,8 +140,8 @@ export function GearSwap({ build, slot, label }: Props) {
         'Resulting equipment combination is illegal. Review hand and item requirements.' :
         'Resulting equipment combination remains unverified. Trial creation is blocked.'}</p>}
       {stale && <p role="alert">Active build changed. Review the swap again.</p>}
-      <Button disabled={!permitted} onClick={tryOn}>Try on in new build variant</Button>
-      <small>Only the separate trial build is selected after creation.</small>
+      <Button disabled={!permitted} onClick={tryOn}>Create separate variant</Button>
+      <small>Only the new trial build is selected after creation.</small>
     </div>}
     {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
     {vault.warning && <p role="alert">{vault.warning}</p>}
