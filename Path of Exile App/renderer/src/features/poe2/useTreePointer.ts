@@ -10,6 +10,7 @@ export function useTreePointer(
   pin: (id: string) => void,
   redraw: () => void,
   active: boolean,
+  minimumZoom = .012,
 ) {
   const [hovered, hover] = useState('');
   useEffect(() => {
@@ -73,7 +74,7 @@ export function useTreePointer(
       const rect = el.getBoundingClientRect();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1;
       camera.current = zoomTree(camera.current, Math.exp(-e.deltaY * unit * .001),
-        e.clientX - rect.left, e.clientY - rect.top);
+        e.clientX - rect.left, e.clientY - rect.top, minimumZoom);
       point(hit(e.clientX, e.clientY));
       redraw();
     };
@@ -85,7 +86,7 @@ export function useTreePointer(
       searchReveal.current = '';
       point('');
       camera.current = zoomTree(camera.current, e.key === '-' ? 1 / 1.2 : 1.2,
-        el.clientWidth / 2, el.clientHeight / 2);
+        el.clientWidth / 2, el.clientHeight / 2, minimumZoom);
       redraw();
     };
     const controller = new AbortController();
@@ -102,6 +103,6 @@ export function useTreePointer(
       controller.abort();
       point('');
     };
-  }, [active, canvas, camera, nodes, searchReveal, pin, redraw]);
+  }, [active, canvas, camera, nodes, searchReveal, pin, redraw, minimumZoom]);
   return hovered;
 }

@@ -21,3 +21,11 @@ test('close nodes use the nearest center while empty space stays draggable', () 
   assert.equal(hitTreeNode([other, notable], 251, 300, overview), notable);
   assert.equal(hitTreeNode([notable, other], 250, 308, overview), undefined);
 });
+
+test('a compact map can zoom out past the full workspace minimum', () => {
+  const small = { x: 155, y: 150, scale: 0.007 };
+  const smaller = zoomTree(small, 0.8, 155, 150, 0.004);
+  assert.ok(smaller.scale < small.scale);
+  assert.equal(zoomTree(small, 0.2, 155, 150, 0.004).scale, 0.004);
+  assert.equal(zoomTree(small, 0.2, 155, 150).scale, 0.012);
+});

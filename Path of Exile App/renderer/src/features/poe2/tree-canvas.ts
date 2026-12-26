@@ -15,8 +15,8 @@ export function fitTree(canvas: HTMLCanvasElement, nodes: IndexedTreeNode[]): Ca
   return { scale, x: width / 2 - (minX + maxX) / 2 * scale, y: height / 2 - (minY + maxY) / 2 * scale };
 }
 
-export function zoomTree(camera: Camera, factor: number, x: number, y: number): Camera {
-  const scale = Math.max(.012, Math.min(.45, camera.scale * factor));
+export function zoomTree(camera: Camera, factor: number, x: number, y: number, minimum = .012): Camera {
+  const scale = Math.max(minimum, Math.min(.45, camera.scale * factor));
   return { scale, x: x - (x - camera.x) * scale / camera.scale, y: y - (y - camera.y) * scale / camera.scale };
 }
 
@@ -352,4 +352,56 @@ export function drawPoe2Tree(
     ctx.lineWidth = 2;
     ctx.stroke();
   }
+}
+
+// At overview scale the normal search rings are smaller than a pointer target.
+// Paint the match layer last so neighbouring nodes cannot obscure the markers.
+export function drawTreeMatches(
+  canvas: HTMLCanvasElement, camera: Camera, matches: IndexedTreeNode[],
+  pins: IndexedTreeNode[], selected?: IndexedTreeNode, hovered?: IndexedTreeNode,
+) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const style = getComputedStyle(canvas);
+  const color = (name: string) => style.getPropertyValue(name).trim();
+  const gold = color('--rare') || '#e1bb7b';
+  const mint = color('--accent') || '#79d4be';
+  const foreground = color('--text') || '#ededec';
+  const bg = color('--bg') || '#111314';
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  ctx.save();
+  ctx.setTransform(dpr(), 0, 0, dpr(), 0, 0);
+  const overview = camera.scale <= .065;
+  if (overview && matches.length) {
+    ctx.fillStyle = bg;
+    ctx.globalAlpha = .4;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = 1;
+  }
+  const mark = (node: IndexedTreeNode, tone: string, kind: 'match' | 'pin' | 'focus') => {
+    const x = node.x * camera.scale + camera.x, y = node.y * camera.scale + camera.y;
+    if (x < -65 || y < -65 || x > width + 65 || y > height + 65) return;
+    const size = treeNodeSize(node, camera.scale);
+    const major = node.isNotable || node.isKeystone;
+    const radius = overview ? Math.max(major ? 3.6 : 1.6, size / 2 + (major ? 1 : 0)) : size / 2 + 3;
+    const outer = radius + (kind === 'focus' ? 6 : kind === 'pin' ? 2 : 0);
+    ctx.beginPath();
+    if (kind === 'pin') ctx.rect(x - outer, y - outer, outer * 2, outer * 2);
+    else ctx.arc(x, y, outer, 0, 2 * Math.PI);
+    ctx.strokeStyle = bg;
+    ctx.lineWidth = overview && !major ? 2 : 3.5;
+    ctx.stroke();
+    if (overview && kind !== 'focus') {
+      ctx.fillStyle = tone;
+      ctx.fill();
+    }
+    ctx.strokeStyle = tone;
+    ctx.lineWidth = overview && kind !== 'focus' ? 1 : 2;
+    ctx.stroke();
+  };
+  for (const node of matches) mark(node, gold, 'match');
+  for (const node of pins) mark(node, mint, 'pin');
+  if (selected) mark(selected, foreground, 'focus');
+  if (hovered && hovered !== selected) mark(hovered, mint, 'focus');
+  ctx.restore();
 }
