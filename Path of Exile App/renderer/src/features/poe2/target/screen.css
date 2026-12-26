@@ -35,3 +35,17 @@
   .build-target > nav button { padding:8px; }
   .target-controls > .react-spring-select { max-width:none; }
 }
+.target-intro .ui-button { justify-self: start; }
+.target-filter { display: flex; gap: 10px; align-items: center; color: var(--text-secondary); }
+.target-filter .ui-input { max-width: 380px; }
+.target-filter small { flex: none; font-size: var(--text-xs); }
+.target-candidates:empty { display: none; }
+.target-candidates button:focus-visible { border-color: var(--accent); }
+.target-candidates button > svg { flex: none; }
+@container studio (max-width: 540px) {
+  .build-target > nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .build-target > nav button { gap: 5px; font-size: var(--text-xs); }
+  .target-journey { gap: 6px; }
+  .target-hero { padding: 14px; min-height: 105px; }
+  .target-hero h2 { font-size: 1.45rem; }
+}
