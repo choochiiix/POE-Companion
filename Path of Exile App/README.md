@@ -37,8 +37,9 @@ and divider position.
   or an outcome. Try Voltaxic Rift to see how a quiver can let Chaos hits build Freeze
   and Electrocute. Check the supporting clauses and missing conditions before trying
   a change. Save the concept separately from the character.
-- **Theorycrafting → Experiment** separates source fit, assumptions, conflicts and
-  tradeoffs. Compare a support or try a sequence in the trial before saving a variant.
+- **Theorycrafting → Sandbox** opens by default. Start with any skill or unique,
+  try links and shortlist passives without a character. Switch to **Current build**
+  to check equipment, level and passive routes before saving a variant.
 - **Play Mode** pairs run tools, loot and observation logs with a manual debrief.
 - **Crafting Workshop** keeps the compact modifier list beside the action inspector on
   desktop. **Full item card** opens the detailed game view.
