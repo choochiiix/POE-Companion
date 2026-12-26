@@ -1,4 +1,4 @@
-import { Axe, BowArrow, Crosshair, Flame, Hammer, Leaf, NotebookPen, Skull, Sword, Wand } from '@/components/ui/icons';
+import { Axe, BowArrow, CloseIcon, Crosshair, Flame, Hammer, Leaf, NotebookPen, Skull, Sword, Wand } from '@/components/ui/icons';
 import { SupportSockets } from './SupportSockets';
 import { resolveSelectedSkillGroup, selectedSkillGroups } from './selected-skill-group.ts';
 import { hasHexblastScenario } from './skills-model';
@@ -24,6 +24,7 @@ import { ShoppingSheet } from './link-studio/ShoppingSheet';
 import type { LinkDraft } from './link-studio/model';
 import { useTool } from './tools';
 import { SkillFinder, useSkillFinder } from './skill-index/SkillFinder';
+import { emptyCriteria } from './skill-index/finder-model';
 import { sendToNotes } from './notes/send';
 
 const skillClasses = [
@@ -210,7 +211,13 @@ export default function Skills({ build, patch, active }: Props) {
   }, [build.poe2Skills, build.weaponSet]);
 
   const gems = useMemo(() => catalog?.gems.filter(gem => gem.name !== 'Coming Soon') ?? [], [catalog]);
-  const finder=useSkillFinder(gems,build,active);
+  const finder = useSkillFinder(gems, build, active);
+  function clearFilters() {
+    setQuery('');
+    setKind('main');
+    setSkillClass('');
+    finder.setCriteria(emptyCriteria);
+  }
   // The editor must retain access to a disabled group's controls so it can be
   // enabled again. Calculation requires an enabled, unambiguous selection.
   const editingGroups = selectedSkillGroups(groups, Number(build.weaponSet ?? 1));
@@ -375,7 +382,14 @@ export default function Skills({ build, patch, active }: Props) {
     {!catalog && !loadError && <p role="status">Loading the offline PoE2 gem catalog…</p>}
     {catalog && <div className={`poe2-skills-layout${selectedGem?.kind === 'active' ? ' has-sockets' : ''}`}>
       <section className="poe2-skill-browser" aria-label="PoE2 gem catalog">
-        <header className="skill-panel-heading"><h2>Gem library</h2><span>{matching.length} gems</span></header>
+        <header className="skill-panel-heading">
+          <h2>Gem library</h2>
+          {skillClass && <Button variant="ghost" size="xs" className="skill-filter-active"
+            aria-label={'Clear ' + skillClass + ' class'} onClick={() => setSkillClass('')}>
+            {skillClass} <CloseIcon size={12} aria-hidden />
+          </Button>}
+          <span role="status">{matching.length} {matching.length === 1 ? 'gem' : 'gems'}</span>
+        </header>
         <div className="poe2-skill-filters">
           <label>Search gems<Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name, ID, tag or effect" /></label>
           <label>Gem type<Select aria-label="Gem type" value={kind} onChange={event => setKind(event.target.value as KindFilter)}>
@@ -397,14 +411,15 @@ export default function Skills({ build, patch, active }: Props) {
             {name === 'Dagger & Trap' ? 'Dagger' : name}
           </button>)}
         </div>
-        <div key={JSON.stringify([skillClass, kind, query])} className="poe2-skill-results" role="list" aria-label={`${matching.length} gems`}>
+        <div key={JSON.stringify([skillClass, kind, query, finder.criteria])} className="poe2-skill-results" role="list" aria-label={`${matching.length} gems`}>
           {matching.slice(0, visibleLimit).map(gem => <button type="button" role="listitem" className={`poe2-skill-result${selectedGem?.id === gem.id ? ' is-selected' : ''}`} key={gem.id} data-gem-role={gem.gemType} aria-current={selectedGem?.id === gem.id ? 'true' : undefined} title={gem.name} onClick={() => setSelectedId(gem.id)}>
             {skillClass && gem.craftingLevel && <small className="skill-tier">T{gem.craftingLevel}</small>}
             <GemIcon gem={gem} /><span className="skill-gallery-info"><strong>{gem.name}</strong><small className="skill-gallery-role">{gem.gemType === 'spirit' ? 'Spirit gem' : gem.gemType === 'support' ? 'Support gem' : 'Active skill'}{!gem.selectable ? ' · granted/internal' : ''}</small></span>
           </button>)}
-          {!matching.length && <p>{comingSoon
-            ? skillClass + ' skills are coming soon. Choose another class or browse support gems.'
-            : 'No gems match this search.'}</p>}
+          {!matching.length && <p className="skill-empty">
+            {comingSoon ? skillClass + ' skills are coming soon.' : 'No gems match these filters.'}
+            <Button variant="outline" size="sm" onClick={clearFilters}>Reset filters</Button>
+          </p>}
           {matching.length > visibleLimit && <Button variant="ghost" onClick={() => setVisibleLimit(value => Math.min(matching.length, value + 180))}>Load more gems ({matching.length - visibleLimit} remaining)</Button>}
         </div>
       </section>
