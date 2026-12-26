@@ -37,7 +37,7 @@
 .loot-order-actions { display: grid; gap: 0; }
 .loot-order-actions button { min-width: 24px; min-height: 23px; height: auto; padding: 0; }
 .loot-editor-fields { display: grid; grid-template-columns: minmax(0, 1fr) 105px; gap: 8px; align-items: end; }
-.loot-editor-fields .loot-enabled { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; color: var(--text-secondary); }
+.loot-filter-studio .loot-editor-fields .loot-enabled { grid-column: 1 / -1; display: flex; flex-direction: row; justify-self: start; gap: 6px; align-items: center; color: var(--text-secondary); }
 .loot-enabled input { accent-color: var(--accent); }
 .loot-border-options { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 10px 0; }
 .loot-border-options > span { color: var(--text-muted); font-size: 12px; margin-right: 4px; }
@@ -244,4 +244,16 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .loot-ground-label { transition: none; }
+}
+
+.loot-rule-row .loot-rule-select:only-child { grid-column: 1 / -1; }
+.loot-rule-panel > header .ui-button { flex-shrink: 0; }
+.loot-edit-panel > .loot-group-head + .loot-catalog-controls .ui-input { min-width: 0; }
+@container loot-studio (min-width: 901px) {
+  .loot-set-bar[data-has-saves=false] { grid-template-columns: minmax(190px, 1fr) auto auto; }
+}
+@container loot-studio (max-width: 600px) {
+  .loot-set-bar[data-has-saves=false] { grid-template-columns: minmax(0, 1fr) auto; }
+  .loot-set-bar[data-has-saves=false] .loot-draft-status { grid-column: 1 / -1; }
+  .loot-set-bar[data-has-saves=false] .loot-set-actions { max-width: 104px; }
 }

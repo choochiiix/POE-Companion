@@ -108,6 +108,9 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
     return bases.filter(base => (itemClass === 'all' || base.itemClass === itemClass) &&
       words.every(word => (base.name + ' ' + base.itemClass).toLocaleLowerCase().includes(word)));
   }, [bases, query, itemClass]);
+  const displayed = catalogMatches.slice(0, catalogLimit);
+  const additions = displayed.filter(base => !selectedBases.has(base.name));
+  const tooMany = additions.length > maxBases - selectedBases.size;
   const simulation = useMemo(() => simulate(rules, bases, sampleLevel), [rules, bases, sampleLevel]);
   const ruleById = useMemo(() => new Map(rules.map(rule => [rule.id, rule])), [rules]);
   const preview = useMemo(() => {
@@ -210,11 +213,8 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   }
 
   function addVisible() {
-    if (!selected) return;
-    const names = catalogMatches.slice(0, catalogLimit).map(base => base.name);
-    const next = [...new Set([...selected.bases, ...names])];
-    if (next.length <= maxBases) editRule(selected.id, { bases: next });
-    else setMessage('This group can hold up to ' + maxBases + ' base names.');
+    if (!selected || !additions.length || tooMany) return;
+    editRule(selected.id, { bases: [...selected.bases, ...additions.map(base => base.name)] });
   }
 
   function openSaved(id: string) {
@@ -300,28 +300,30 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   }
   const blockCount = rules.filter(rule => rule.enabled).reduce((count, rule) => count + rule.bases.length, 0);
 
+  const blockLabel = blockCount + (blockCount === 1 ? ' Show block' : ' Show blocks');
   return <div id="poe2LootFilterStudio" className="loot-filter-studio">
     <header className="page-heading loot-heading">
-      <div><h1>Loot Filter Studio</h1><p>Build ordered highlights, then test and export the snippet.</p></div>
+      <h1>Loot Filter Studio</h1>
       <div className="loot-filter-header-actions">
         <LootRehearsal bases={bases} sources={rehearsalSources} initialLevel={sampleLevel} onEdit={editRehearsal}/>
         <FilterImportDialog bases={bases} available={available} ready={!!catalog} current={rules} level={sampleLevel} onOpenDraft={openImportedDraft}/>
-        <Button disabled={!compiled.text || !!compiled.error} onClick={() => downloadText(exportFilename(name), compiled.text + '\n')}>Download .filter snippet</Button>
+        {compiled.text && !compiled.error && <Button onClick={() => downloadText(exportFilename(name), compiled.text + '\n')}>Download .filter snippet</Button>}
       </div>
     </header>
 
-    <section className="loot-set-bar" aria-label="Filter set">
+    <section className="loot-set-bar" data-has-saves={stored.sets.length > 0} aria-label="Filter set">
       <label>Filter name<Input maxLength={96} value={name} onChange={event => setName(event.target.value)} /></label>
-      <label>Saved filters<SpringSelect aria-label="Saved filters" value={savedChoice} onChange={event => setSavedChoice(event.target.value)}>
+      {stored.sets.length > 0 && <label>Saved filters<SpringSelect aria-label="Saved filters" value={savedChoice} onChange={event => setSavedChoice(event.target.value)}>
         <option value="">Choose a saved set</option>{stored.sets.map(set => <option value={set.id} key={set.id}>{set.name}</option>)}
-      </SpringSelect></label>
+      </SpringSelect></label>}
       <div className="loot-set-actions">
-        <Button variant="outline" disabled={!savedChoice} onClick={() => openSaved(savedChoice)}>Open set</Button>
-        <Button variant="outline" disabled={untouched} onClick={fresh}>New draft</Button>
+        {stored.sets.length > 0 && <Button variant="outline" disabled={!savedChoice || (savedChoice === loadedId && !dirty)}
+          onClick={() => openSaved(savedChoice)}>Open set</Button>}
+        {!untouched && <Button variant="outline" onClick={fresh}>New draft</Button>
         <Button disabled={!name.trim() || (!loadedId && stored.sets.length >= maxSets)} onClick={() => save()}>{loadedId ? 'Save changes' : 'Save set'}</Button>
         {loadedId && <Button variant="outline" disabled={stored.sets.length >= maxSets} onClick={() => save(true)}>Save as new</Button>}
       </div>
-      <span className="loot-draft-status" data-dirty={dirty} role="status">{dirty ? 'Unsaved draft' : 'Saved'}</span>
+      <span className="loot-draft-status" data-dirty={dirty} role="status">{untouched ? 'New draft' : dirty ? 'Unsaved changes' : 'Saved'}</span>
     </section>
     {!!parked.length && <section className="loot-parked-drafts" aria-label="Session draft shelf">
       <label>Parked drafts · {parked.length}<SpringSelect value={parkedChoice} aria-label="Choose parked draft" onChange={event => setParkedChoice(event.target.value)}>
@@ -345,29 +347,30 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
             return <article className="loot-rule-row" key={rule.id} data-selected={activeRule} data-enabled={rule.enabled} data-dragging={dragId === rule.id}
               onDragOver={event => { if (dragRef.current) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
               onDrop={event => { event.preventDefault(); if (dragRef.current) reorder(dragRef.current, rule.id); dragRef.current = ''; setDragId(''); }}>
-              <button className="loot-drag" draggable type="button" aria-label={'Move ' + rule.label + ' with arrow keys or drag'}
+              {rules.length > 1 && <button className="loot-drag" draggable type="button" aria-label={'Move ' + rule.label + ' with arrow keys or drag'}
                 onKeyDown={event => { if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); step(rule.id, event.key === 'ArrowUp' ? -1 : 1); } }}
                 onDragStart={event => { dragRef.current = rule.id; setDragId(rule.id); event.dataTransfer.setData('text/plain', rule.id); event.dataTransfer.effectAllowed = 'move'; }}
-                onDragEnd={() => { dragRef.current = ''; setDragId(''); }}><Move size={15} aria-hidden="true"/></button>
+                onDragEnd={() => { dragRef.current = ''; setDragId(''); }}><Move size={15} aria-hidden="true"/></button>}
               <button type="button" className="loot-rule-select" aria-current={activeRule ? 'true' : undefined} onClick={() => setSelectedId(rule.id)}>
                 <span className="loot-rule-title"><i style={{ background: colorFor(rule) }} /><strong>{rule.label || 'Untitled group'}</strong></span>
-                <small>{rule.enabled ? rule.bases.length + ' bases · ilvl ≥ ' + rule.minLevel : 'Disabled'}</small>
-                {rule.enabled && <span className="loot-rule-metrics" aria-label={`${counts?.winners ?? 0} winning, ${(counts?.candidates ?? 0) - (counts?.winners ?? 0)} shadowed at item level ${sampleLevel}`}>
+                <small>{!rule.enabled ? 'Disabled' : !rule.bases.length ? 'Choose bases to highlight'
+                  : rule.bases.length + (rule.bases.length === 1 ? ' base' : ' bases') + ' · ilvl ≥ ' + rule.minLevel}</small>
+                {rule.enabled && rule.bases.length > 0 && <span className="loot-rule-metrics" aria-label={`${counts?.winners ?? 0} winning, ${(counts?.candidates ?? 0) - (counts?.winners ?? 0)} shadowed at item level ${sampleLevel}`}>
                   <small data-state="winning">{counts?.winners ?? 0} winning</small><small data-state="shadowed">{(counts?.candidates ?? 0) - (counts?.winners ?? 0)} shadowed</small>
                 </span>}
                 {rule.enabled && diagnostic?.fullyShadowed && <small className="loot-proof-tag">Fully shadowed at all levels</small>}
                 {rule.enabled && diagnostic?.sameStyleRedundant && <small className="loot-proof-tag">Redundant highlight</small>}
                 {rule.enabled && !diagnostic?.fullyShadowed && !!diagnostic?.fullyShadowedBases.length && <small className="loot-proof-tag">{diagnostic.fullyShadowedBases.length} bases never win</small>}
               </button>
-              <div className="loot-order-actions">
+              {rules.length > 1 && <div className="loot-order-actions">
                 <Button size="sm" variant="ghost" aria-label={'Move ' + rule.label + ' up'} disabled={index === 0} onClick={() => step(rule.id, -1)}><ChevronUp size={14} aria-hidden="true"/></Button>
                 <Button size="sm" variant="ghost" aria-label={'Move ' + rule.label + ' down'} disabled={index === rules.length - 1} onClick={() => step(rule.id, 1)}><ChevronDown size={14} aria-hidden="true"/></Button>
-              </div>
+              </div>}
             </article>;
           })}
           {!rules.length && <div className="loot-empty-state"><p className="loot-empty">Create a group to choose exact base names and a highlight.</p></div>}
         </div>
-        <footer><small>{rules.length} groups · {blockCount} Show blocks</small></footer>
+        {blockCount > 0 && <footer><small>{rules.length} {rules.length === 1 ? 'group' : 'groups'} · {blockLabel}</small></footer>}
       </section>
 
       <section className="loot-panel loot-edit-panel" aria-label="Selected group">
@@ -398,28 +401,34 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
               {selectedDiagnostic.fullyShadowedBases.length > 0 && <p>Never wins for {selectedDiagnostic.fullyShadowedBases.join(', ')}.</p>}
               {selectedDiagnostic.missingBases.length > 0 && <p>Missing catalog names: {selectedDiagnostic.missingBases.join(', ')}.</p>}
             </details>}
-          <div className="loot-group-head"><h3>Selected bases <small>{selected.bases.length}</small></h3><Button variant="ghost" size="sm" onClick={() => editRule(selected.id, { bases: [] })} disabled={!selected.bases.length}>Clear</Button></div>
+          {selected.bases.length > 0 && <>
+          <div className="loot-group-head"><h3>Selected bases <small>{selected.bases.length}</small></h3><Button variant="ghost" size="sm" onClick={() => editRule(selected.id, { bases: [] })}>Clear</Button></div>
           <div className="loot-base-chips">
             {selected.bases.map(base => <Button key={base} size="sm" variant="outline" aria-label={'Remove ' + base} onClick={() => editRule(selected.id, { bases: selected.bases.filter(name => name !== base) })}>
               {base}{!available.has(base) && catalog ? ' (missing)' : ''} <span aria-hidden="true">×</span>
             </Button>)}
-            {!selected.bases.length && <p className="loot-empty">Choose bases from the catalog below.</p>}
           </div>
-          <div className="loot-group-head"><h3>Local base catalog</h3><small>{catalogMatches.length} names</small></div>
+          </>}
+          <div className="loot-group-head"><h3>Local base catalog</h3><small>{catalogMatches.length.toLocaleString()} {catalogMatches.length === 1 ? 'match' : 'matches'}</small></div>
           <div className="loot-catalog-controls">
             <Input type="search" aria-label="Search local base names" placeholder="Search base names or classes" value={query} onChange={event => { setQuery(event.target.value); setCatalogLimit(80); }} />
             <SpringSelect aria-label="Filter item class" value={itemClass} onChange={event => { setItemClass(event.target.value); setCatalogLimit(80); }}>
               <option value="all">All item classes</option>{classes.map(value => <option key={value} value={value}>{value}</option>)}
             </SpringSelect>
           </div>
-          <Button size="sm" variant="outline" onClick={addVisible} disabled={!catalogMatches.length || selected.bases.length >= maxBases}>Add displayed bases</Button>
+          {tooMany ? <p className="loot-empty">Narrow the search to add up to {maxBases - selectedBases.size} more bases.</p>
+            : additions.length > 0 && <Button size="sm" variant="outline" onClick={addVisible}>
+              Add {additions.length} displayed {additions.length === 1 ? 'base' : 'bases'}
+            </Button>}
           <div className="loot-catalog-list">
-            {catalogMatches.slice(0, catalogLimit).map(base => <button key={base.name} type="button"
+            {displayed.map(base => <button key={base.name} type="button"
               aria-pressed={selectedBases.has(base.name)} className="loot-catalog-row" onClick={() => toggleBase(base.name)}
               disabled={!selectedBases.has(base.name) && selected.bases.length >= maxBases}>
               <BaseRow base={base}><b className="loot-base-check">{selectedBases.has(base.name) ? '✓' : '+'}</b></BaseRow>
             </button>)}
-            {!catalogMatches.length && <p className="loot-empty">No matching base names.</p>}
+            {!catalogMatches.length && catalog && <p className="loot-empty">No matching bases. <Button variant="ghost" size="sm" onClick={() => {
+              setQuery(''); setItemClass('all'); setCatalogLimit(80);
+            }}>Reset search</Button></p>}
           </div>
           {catalogMatches.length > catalogLimit && <Button variant="outline" size="sm" onClick={() => setCatalogLimit(n => n + 80)}>Show more bases</Button>}
         </> : <div className="loot-empty-state"><p className="loot-empty">Add or select a group to edit its highlight.</p></div>}
@@ -474,10 +483,10 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
     </div>
 
     <section className="loot-panel loot-output" aria-label="Generated loot filter">
-      <header><div><h2>Filter output</h2><small>{blockCount} exact-name Show blocks · ordered by group</small></div>
+      <header><div><h2>Filter output</h2><small>{blockLabel} · ordered by group</small></div>
         <Button variant="outline" disabled={!compiled.text || !!compiled.error} onClick={() => downloadText(exportFilename(name), compiled.text + '\n')}>Export .filter</Button>
       </header>
-      <p>Insert these exact-name Show blocks above broader rules in a copy of your game filter; unmatched items continue through the remaining rules.</p>
+      <p>Add these blocks above broader rules in a copy of your filter. Unmatched items continue to later rules.</p>
       {compiled.error && <p role="alert" className="loot-notice">{compiled.error}</p>}
       <textarea readOnly value={compiled.text} aria-label="Generated filter text" placeholder="Add enabled groups with local base names to generate a snippet." rows={6} />
     </section>
