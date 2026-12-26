@@ -66,16 +66,21 @@ colors is a separate explicit action. Font, density and text size remain indepen
 denial keeps changes in memory for this session and raises a warning.
 
 Maintain shared roles in `crafting-ui/styles/tokens.css`, shell geometry in
-`renderer/src/styles/workspace.css` and feature grids with their routes. Use opaque panels,
-dialogs and top-layer menus. Inherit root tokens through portals.
+`renderer/src/styles/workspace.css` and `renderer/src/styles/workbench.css`, and feature grids
+with their routes. Use opaque panels, dialogs and top-layer menus. Inherit root tokens through
+portals.
 
-At 1440 × 900 allow a 184px navigation rail, compact utility row, 30–32px standard controls and
-independent scrolling in long lists. Tighten the rail and insets at 1280px. Wrap tools and use pane
+At 1440 × 900 allow a 190px navigation rail, compact utility row, 30–32px standard controls and
+independent scrolling in long lists. Tighten the rail and insets at 1366px. Wrap tools and use pane
 selection when content cannot fit. Test focus, final-row visibility and preserved selection at
 short heights, 768px, 390px and enlarged text. Keep the tree canvas flexible and tables scrollable
 within their section.
 
 Run the [browser design checks](../docs/REACT-QA.md) from the app directory after rebuilding.
+For a quick check of navigation, saved split layouts, phone search and filter draft recovery,
+run `node scripts/test-poe2-ui-flows.mjs` there. The script uses temporary browser storage and
+an isolated loopback port. It expects Edge and a resolvable Playwright module. Set
+`PLAYWRIGHT_MODULE` to the installed module path when needed.
 
 ## UI icon standard
 
