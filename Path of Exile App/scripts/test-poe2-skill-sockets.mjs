@@ -27,6 +27,10 @@ try {
     const results = page.locator('.socket-results button[aria-label]');
     await slots.first().waitFor();
     assert.equal(await slots.count(), 5);
+    const addToSet = page.getByRole('button', { name: 'Add to this set', exact: true });
+    const addGroup = page.getByRole('button', { name: 'Add as new group', exact: true });
+    assert.equal(await addToSet.count(), 1);
+    assert.equal(await addGroup.count(), 0);
     const classes = page.getByRole('group', { name: 'Skill class' });
     const chooseClass = name => classes.getByRole('button', { name, exact: true }).click();
     const rows = page.locator('.poe2-skill-result');
@@ -52,6 +56,8 @@ try {
     await search.fill('Controlled Destruction');
     await page.getByRole('button', { name: 'Add Controlled Destruction to socket 4', exact: true }).click();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
+    await addGroup.waitFor();
+    assert.equal(await addToSet.count(), 0);
     await page.reload();
     await open();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
