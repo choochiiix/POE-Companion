@@ -73,11 +73,14 @@ export function LootComparison({ row }: { row: ReviewedEntry }) {
       <tbody>{requirements.map(key=><tr key={key}><th>{key}</th><td>{amount(before,key)}</td><td>{amount(parsed.instance,key)}</td></tr>)}</tbody>
     </table></div>}
     {destination && <div className="clipboard-source-diff">
-      <details open><summary>Added · {comparison.added.length} source lines</summary>
+      <p className="clipboard-diff-summary"><strong>{comparison.added.length} added</strong>
+        <span>{comparison.removed.length} removed</span><span>{comparison.unchanged.length} retained</span>
+      </p>
+      <details><summary>Added modifiers · {comparison.added.length}</summary>
         {comparison.added.length ? <ul>{comparison.added.map((line,index)=><li key={index}>{line.band} · {line.text}</li>)}</ul> : <p>None added.</p>}</details>
-      <details open><summary>Replaced · {comparison.removed.length} source lines</summary>
+      <details><summary>Removed modifiers · {comparison.removed.length}</summary>
         {comparison.removed.length ? <ul>{comparison.removed.map((line,index)=><li key={index}>{line.band} · {line.text}</li>)}</ul> : <p>None replaced.</p>}</details>
-      <details><summary>Retained · {comparison.unchanged.length} source lines</summary>
+      <details><summary>Retained modifiers · {comparison.unchanged.length}</summary>
         <ul>{comparison.unchanged.map((line,index)=><li key={index}>{line.text}</li>)}</ul></details>
     </div>}
     {candidate.error && <p role="alert">{candidate.error}</p>}
