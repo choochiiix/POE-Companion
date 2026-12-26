@@ -175,11 +175,12 @@
 .poe2-guide-nav button[aria-pressed='true'] small { color: var(--accent); }
 .poe2-compendium-tools { border: 1px solid var(--line); border-radius: var(--panel-radius); padding: 9px; background: var(--panel); }
 .poe2-compendium-search { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
-.poe2-guide-search-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px; padding: 3px 9px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--bg); }
+.poe2-guide-search-field { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 3px 9px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--bg); }
 .poe2-guide-search-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .poe2-guide-search-field > svg { color: var(--accent); }
 .poe2-guide-search-field .ui-input { border: 0; background: transparent; padding: 4px 0; height: 34px; font-size: 14px; outline: none; box-shadow: none; }
 .poe2-guide-search-field .ui-input:focus-visible { outline: none; box-shadow: none; }
+.poe2-guide-search-field kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--raised, var(--surface)); color: var(--text-muted); font: inherit; font-size: 10px; line-height: 1.4; }
 .poe2-compendium-count { padding: 0 2px; color: var(--text-muted); font-size: 11px; }
 .poe2-compendium-filters { margin-top: 8px; gap: 3px; }
 .poe2-compendium-filters button { gap: 5px; font-size: 12px; padding-inline: 8px; }

@@ -1,7 +1,7 @@
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { Artwork } from './Artwork';
 import { exploreSkill, interactions } from './interactions';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Props } from './platform';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -223,6 +223,7 @@ export default function Compendium({ build, patch, active }: Props) {
   const [retry, setRetry] = useState(0);
   const [filter, setFilter] = useState<'all' | Kind>('all');
   const [search, setSearch] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
   const [limit, setLimit] = useState(60);
   const [selectedId, setSelectedId] = useState('');
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
@@ -232,6 +233,29 @@ export default function Compendium({ build, patch, active }: Props) {
   const [history, setHistory] = useState<string[]>([]);
   const [citationKind, setCitationKind] = useState<'all' | Kind>('all');
   const [citationLimit, setCitationLimit] = useState(12);
+  const deferredSearch = useDeferredValue(search.trim().toLowerCase());
+  const searchPending = search.trim().toLowerCase() !== deferredSearch;
+
+  useEffect(() => {
+    if (!active || view !== 'browse') return;
+    function handleSearchShortcut(event: globalThis.KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const isEditing = target.isContentEditable || target.matches(
+        'input, textarea, select, [role="textbox"], [role="combobox"]',
+      );
+      if (event.key === '/' && !isEditing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      } else if (event.key === 'Escape' && target === searchRef.current && search) {
+        updateSearch('');
+      }
+    }
+    window.addEventListener('keydown', handleSearchShortcut);
+    return () => window.removeEventListener('keydown', handleSearchShortcut);
+  }, [active, view, search]);
 
   useEffect(() => {
     if (!active) return;
@@ -244,7 +268,7 @@ export default function Compendium({ build, patch, active }: Props) {
   }, [active, retry]);
 
   const allEntries = useMemo(() => data ? buildEntries(data) : [], [data]);
-  const normalizedSearch = search.trim().toLowerCase();
+  const normalizedSearch = deferredSearch;
   const index = useMemo(() => allEntries.map(entry => ({
     entry,
     name: entry.name.toLowerCase(),
@@ -296,7 +320,7 @@ export default function Compendium({ build, patch, active }: Props) {
     if (next === 'notebook') notebook.setOpened(true);
   }
 
-  function navigateResults(event: KeyboardEvent<HTMLInputElement>) {
+  function navigateResults(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (!matches.length || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
     event.preventDefault();
     const shown = matches.slice(0, limit);
@@ -398,8 +422,23 @@ export default function Compendium({ build, patch, active }: Props) {
       </nav>
       <div hidden={view !== 'browse'} className="poe2-compendium-tools">
         <div className="poe2-compendium-search">
-          <label className="poe2-guide-search-field"><SearchIcon size={20} aria-hidden /><Input aria-label="Search the PoE2 reference" type="search" value={search} onChange={event => updateSearch(event.target.value)} onKeyDown={navigateResults} placeholder="Search names, effects, tags or IDs" /></label>
-          <span className="poe2-compendium-count" role="status">{data ? matches.length.toLocaleString() + ' results' : 'Loading local references…'}</span>
+          <label className="poe2-guide-search-field">
+            <SearchIcon size={20} aria-hidden />
+            <Input
+              ref={searchRef}
+              aria-label="Search the PoE2 reference"
+              aria-keyshortcuts="/ ArrowUp ArrowDown Escape"
+              type="search"
+              value={search}
+              onChange={event => updateSearch(event.target.value)}
+              onKeyDown={navigateResults}
+              placeholder="Find by name, effect, tag or ID"
+            />
+            {!search && <kbd aria-hidden="true">/</kbd>}
+          </label>
+          <span className="poe2-compendium-count" role="status">
+            {!data ? 'Loading local references…' : searchPending ? 'Updating matches…' : matches.length.toLocaleString() + ' results'}
+          </span>
           {search && <Button variant="ghost" size="sm" onClick={() => updateSearch('')}>Clear</Button>}
         </div>
         <div className="poe2-compendium-filters" role="group" aria-label="Filter Compendium records">
@@ -454,9 +493,11 @@ export default function Compendium({ build, patch, active }: Props) {
       </div>
 
       <div hidden={view !== 'browse'} className="poe2-compendium-layout">
-        <section className="poe2-compendium-list" aria-label="Search results">
+        <section className="poe2-compendium-list" aria-label="Search results" aria-busy={(!data && !error) || searchPending}>
           <header className="poe2-guide-list-heading"><span>{filters.find(option => option.id === filter)?.label}</span><small>{Math.min(limit, matches.length).toLocaleString()} / {matches.length.toLocaleString()}</small></header>
           <div className="poe2-guide-results">
+          {!data && !error && <div className="poe2-guide-empty" role="status"><CompendiumIcon size={25} aria-hidden /><h3>Loading local references</h3><p>Preparing the bundled PoE2 library for search.</p></div>}
+          {!data && error && <div className="poe2-guide-empty"><CompendiumIcon size={25} aria-hidden /><h3>Local references unavailable</h3><p>Retry the snapshot load above to reopen the library.</p></div>}
           {matches.slice(0, limit).map((entry, resultIndex) => <button id={'compendium-result-' + resultIndex} type="button" key={entry.id} className="poe2-compendium-row" title={entry.id} aria-current={entry.id === selected?.id ? 'true' : undefined} onClick={() => openInReader(entry.id)}>
             {entry.equipment ? <EquipmentSummary item={entry.equipment}/> : <>
             <ReferenceArtwork entry={entry}/>
