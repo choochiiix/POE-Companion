@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { ChevronRight, Target, Zap } from '@/components/ui/icons';
-import { characterPortrait, type Poe2CharacterData } from '../character-model';
+import { characterPortrait, normalizeCharacterIdentity, type Poe2CharacterData } from '../character-model';
 import { useTarget } from '../target/useTarget';
 import { openTool } from '../tools';
 import type { Build } from '../platform';
@@ -15,7 +15,7 @@ export function Crest() {
     <path d="m4 11 9 5-7 8L2 11Zm24 0-9 5 7 8 4-13Z" fill="currentColor" fillOpacity=".38"/>
   </svg>;
 }
-export function RailPortrait({ build }: { build: Build }) {
+export function RailPortrait({ build, showIdentity }: { build: Build; showIdentity?: boolean }) {
   const [data, show] = useState<Poe2CharacterData>();
   useEffect(() => {
     let live = true;
@@ -24,13 +24,18 @@ export function RailPortrait({ build }: { build: Build }) {
     }).catch(() => {});
     return () => { live = false; };
   }, []);
-  const row = Array.isArray(data?.classes)
-    ? data.classes.find(row => row?.name === (build.className || 'Warrior'))
-    : undefined;
-  const art = characterPortrait(row, String(build.ascendancy ?? ''));
-  return <span className="rail-portrait" aria-hidden>
-    {art ? <i style={{backgroundImage:'url("' + art.url + '")', backgroundSize:art.size, backgroundPosition:art.position}}/> : <Crest/>}
-  </span>;
+  const classes = Array.isArray(data?.classes) ? data.classes : [];
+  const identity = normalizeCharacterIdentity(build, classes);
+  const row = classes.find(row => row.name === identity.className);
+  const art = characterPortrait(row, identity.ascendancy);
+  return <>
+    <span className="rail-portrait" aria-hidden>
+      {art ? <i style={{backgroundImage:'url("' + art.url + '")', backgroundSize:art.size, backgroundPosition:art.position}}/> : <Crest/>}
+    </span>
+    {showIdentity && row && <small className="active-identity">
+      Level {identity.level} · {identity.ascendancy || identity.className}
+    </small>}
+  </>;
 }
 export function RailShortcut() {
   const { target } = useTarget();

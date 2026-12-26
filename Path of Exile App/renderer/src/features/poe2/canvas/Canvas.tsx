@@ -23,7 +23,7 @@ import { Walkthrough } from './Walkthrough';
 import { Expand } from './Expand';
 import { Draft } from './Draft.tsx';
 import { Stage, type Selection, type StageApi } from './Stage';
-import { applyPositions, selectedEdge, selectionIds, selectCards, type Positions } from './selection-layout';
+import { applyPositions, layoutSelection, selectedEdge, selectionIds, selectCards, type Positions } from './selection-layout';
 import { CanvasControlsHelp, SelectionTools } from './SelectionTools';
 import { maxCards, maxEdges, type Board, type CardRef, type Diagram, type Sources } from './types';
 import './canvas.css';
@@ -145,6 +145,11 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
     link(''); tell('');
     if (forward) shelf.redo(); else shelf.undo();
   }
+  function mapActiveBuild() {
+    if (!create(arrange(diagramFromBuild(current, data)), current.name + ' · Map'))
+      tell('Cannot create the map. Check the board limit.');
+  }
+  function startDraft() { clear(); setDraft(true); }
   useTool('draft', () => { setDraft(true); clear(); }, active);
   useTool('canvas', () => {
     setDraft(false);
@@ -179,8 +184,8 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
         <Button size="sm" variant="ghost" onClick={() => create(blank(), 'Board ' + (shelf.boards.length + 1))}><Plus size={15}/> New board</Button>
         <span className="canvas-grow"/>
         <Button size="sm" variant="outline" title={'Create a board from ' + current.name}
-          onClick={() => create(arrange(diagramFromBuild(current, data)), current.name + ' · Map')}><Workflow size={15}/> Map active build</Button>
-        <Button size="sm" className="canvas-wild" onClick={() => { clear(); setDraft(true); }}><Dices size={16}/> Wild Draft</Button>
+          onClick={mapActiveBuild}><Workflow size={15}/> Map active build</Button>
+        <Button size="sm" className="canvas-wild" onClick={startDraft}><Dices size={16}/> Wild Draft</Button>
       </>}
     </header>
     {(shelf.warning || data.issues.length > 0) && <p role="alert">{shelf.warning} {data.issues.join(' ')}</p>}
@@ -209,7 +214,11 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
         </div>
         <div className="canvas-room">
           <Stage ref={api} key={board.id} board={board} data={data} selection={selection} linking={linking} onLink={startLink}
-            marqueeMode={marqueeMode} snapEnabled={snapEnabled} onMove={commitPositions} onSelect={pick}/>
+            marqueeMode={marqueeMode} snapEnabled={snapEnabled} onMove={commitPositions} onSelect={pick}
+            onSelectionAction={action => commitPositions(layoutSelection(board.nodes, selectedIds, action))}
+            onClearSelection={clear}
+            onEmptyAddNote={() => add([{ kind:'note', sourceId:'', title:'New note' }])}
+            onEmptyMapBuild={mapActiveBuild} onEmptyDraft={startDraft}/>
           {multiple && <aside className="canvas-rail"><SelectionTools board={board} ids={selectedIds} onApply={commitPositions} onClear={clear}/></aside>}
           {(selected || edge) && <aside className="canvas-rail">
             {selected && <Expand node={selected} data={data} board={board} onAdd={cards => add(cards, selected.id)}/>}

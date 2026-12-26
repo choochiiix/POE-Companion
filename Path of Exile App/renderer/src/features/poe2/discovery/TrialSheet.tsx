@@ -298,7 +298,7 @@ export function TrialSheet({
             <div hidden={tab !== 'advice'}>
               {!skill ? (
                 <p>Choose a compatible active skill above to assess its support packages.</p>
-              ) : gear?.rejected.length ? (
+              ) : !free && gear?.rejected.length ? (
                 <div className="tc-warning">
                   <strong>Resolve the equipment for this proposal first</strong>
                   <ul>
@@ -309,6 +309,7 @@ export function TrialSheet({
                 </div>
               ) : (
                 <ConceptAdvice
+                  sandbox={free}
                   key={skill.id + '|' + weapon}
                   encounter={encounter}
                   onContextChange={() => setProposal(undefined)}

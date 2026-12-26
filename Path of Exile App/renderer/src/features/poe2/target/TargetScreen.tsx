@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { ArrowRight, ArrowLeftRight, GitFork, Milestone, Gauge, SkillTreeIcon, SkillsIcon, ItemLibraryIcon, Target, Plus } from '@/components/ui/icons';
+import { Archive, ArrowRight, ArrowLeftRight, GitFork, Milestone, Gauge, SkillTreeIcon, SkillsIcon, ItemLibraryIcon, Target, Plus } from '@/components/ui/icons';
 import { characterPortrait, type Poe2CharacterData } from '../character-model';
 import type { Build } from '../platform';
 import { describeBuild } from '../studio/model';
@@ -42,17 +43,31 @@ function Hero({ entry, characters, goal }: {
 export default function TargetScreen({ characters }: { characters: Poe2CharacterData }) {
   const { choices, target, current, preferred, temporary, choose } = useTarget();
   const [view, change] = useState<typeof views[number][0]>('Progression');
+  const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(8);
+  const builds = choices.filter(row => !row.id.startsWith('checkpoint:'));
+  const checkpoints = choices.filter(row => row.id.startsWith('checkpoint:'));
+  const search = choices.length > 8 && !target ? query.trim().toLowerCase() : '';
+  const matches = search ? choices.filter(row => {
+    const info = describeBuild(row.build);
+    return [row.name, info.title, info.className].join(' ').toLowerCase().includes(search);
+  }) : choices;
   const Panel = views.find(([name]) => name === view)![2];
   return <div className="build-target">
     <div className="target-controls">
       <h2><Target size={18}/> Target build</h2>
-      <SpringSelect value={target?.id ?? ''} aria-label="Choose a target build" onChange={event => choose(event.target.value)}>
+      {choices.length > 0 && <SpringSelect value={target?.id ?? ''} aria-label="Choose a target build" onChange={event => choose(event.target.value)}>
         <option value="">Choose a build or checkpoint</option>
-        {choices.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-      </SpringSelect>
+        {builds.length > 0 && <optgroup label="Builds">
+          {builds.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+        </optgroup>}
+        {checkpoints.length > 0 && <optgroup label="Checkpoints">
+          {checkpoints.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+        </optgroup>}
+      </SpringSelect>}
       {target ? <>
-        <Button size="sm" variant="outline" onClick={() => openTool('remix')}><GitFork size={14}/> Try parts of target</Button>
-        <Button size="sm" variant="ghost" onClick={() => choose('')}>Clear target</Button>
+        <Button size="sm" variant="outline" onClick={() => openTool('remix')}><GitFork size={14}/> Remix with target</Button>
+        <Button size="sm" variant="ghost" onClick={() => { choose(''); setQuery(''); setLimit(8); }}>Clear target</Button>
       </> : <Button size="sm" variant="outline" onClick={() => openTool('new')}><Plus size={14}/> New build</Button>}
     </div>
     {temporary && <p role="status">Storage unavailable. This pairing will last until refresh.</p>}
@@ -75,17 +90,36 @@ export default function TargetScreen({ characters }: { characters: Poe2Character
       <div className="target-journey">
         <Hero entry={current} characters={characters}/>
         <span aria-hidden><ArrowRight size={20}/></span>
-        <div className="target-intro"><h2>What are you building toward?</h2>
-          <p>Pick a destination to see which rewards, gems, equipment and passive paths separate you from it. Changes to either build update the plan.</p>
-          <p>A checkpoint keeps the destination fixed.</p>
+        <div className="target-intro">
+          <h2>{choices.length ? 'Choose a target' : 'Add a build to compare'}</h2>
+          <p>{choices.length ? 'Follow a live build or pick a fixed checkpoint.' : 'Compare gear, gems, passives and campaign rewards.'}</p>
+          {!choices.length && <Button variant="outline" onClick={() => openTool('settings')}>
+            <Archive size={15}/> Import from Settings
+          </Button>}
         </div>
       </div>
-      {choices.length > 0 ? <div className="target-candidates">{choices.slice(0, 12).map(row => {
+      {choices.length > 8 && <div className="target-filter">
+        <Input type="search" aria-label="Filter targets" value={query} placeholder="Find a build, class or checkpoint"
+          onChange={event => { setQuery(event.target.value); setLimit(8); }}/>
+        <small role="status">{matches.length} of {choices.length}</small>
+      </div>}
+      <div className="target-candidates">{matches.slice(0, limit).map(row => {
         const info = describeBuild(row.build);
+        const checkpoint = row.id.startsWith('checkpoint:');
+        const Icon = checkpoint ? Archive : Target;
         return <button key={row.id} onClick={() => choose(row.id)}>
-          <Target size={17}/><span><strong>{row.name}</strong><small>Level {info.level} {info.title} · {info.nodes} passives</small></span><ArrowRight size={15}/>
+          <Icon size={17}/><span><strong>{row.name}</strong>
+            <small>{checkpoint ? 'Checkpoint' : 'Build'} · Level {info.level} {info.title} · {info.nodes} passives</small>
+          </span><ArrowRight size={15}/>
         </button>;
-      })}</div> : <p>Create a second build or import one through Settings to compare it with this character.</p>}
+      })}</div>
+      {choices.length > 0 && !matches.length && <div className="target-filter">
+        <span>No matching targets.</span>
+        <Button variant="outline" size="sm" onClick={() => setQuery('')}>Clear search</Button>
+      </div>}
+      {matches.length > limit && <Button variant="outline" onClick={() => setLimit(limit + 8)}>
+        Show {Math.min(8, matches.length - limit)} more
+      </Button>}
     </div>}
   </div>;
 }

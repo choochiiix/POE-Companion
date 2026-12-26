@@ -4,8 +4,8 @@ import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
-  Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon,
-  TheorycraftingIcon, History, Archive, CharacterIcon, BookOpenText,
+  Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon, ChevronDown,
+  TheorycraftingIcon, History, Archive, BookOpenText,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
 import { characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
@@ -20,6 +20,7 @@ import type { ItemCatalogData } from '../items-types';
 import { Artwork } from '../Artwork';
 import { describeBuild, differentDomains, newCharacter, remixBuild, starts, starterGrant, startOptions, type Domain } from './model';
 import { useHistory } from './BuildHistory';
+import { QuickFork } from './QuickFork';
 import { Projection } from './Projection';
 import { ComparisonBoard } from './ComparisonBoard';
 import { BuildCard } from './BuildCard';
@@ -58,12 +59,17 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
   const gem = gemId === undefined ? options.skills[0] : options.skills.find(row => row.id === gemId);
   const grant = gem && options.weapon ? starterGrant(source,gem,options.weapon) : undefined;
   const suggested = [ascendancy || source.name, gem?.name].filter(Boolean).join(' · ');
-  return <div className="studio-start">
+  const availableClasses = Object.keys(starts).flatMap(key => classes.filter(row => row.name === key));
+  const part = grant?.statSet.label?.split(' · ').at(-1);
+  const showPart = grant && grant.definition.statSets.length > 1 && part && part !== 'Base';
+  const heavyStun = grant?.statSet.id === 'BoneshatterShockwavePlayer';
+  return <section className="studio-start">
     <div className="studio-start-art">
       <Portrait source={source} ascendancy={ascendancy}/>
       <div className="studio-start-story">
-        <span className="studio-kicker">Level {level} {ascendancy && ' · ' + source.name}</span>
-        <h2>{ascendancy || source.name}</h2>
+        <span className="studio-kicker">Level {level || 1} · New character</span>
+        <h2>{source.name}</h2>
+        {ascendancy && <span className="studio-start-ascendancy">{ascendancy}</span>}
         <div className="studio-attributes">{['strength','dexterity','intelligence'].map(key =>
           <span key={key}>{key.slice(0, 3)} <b>{String(source.baseStats?.[key] ?? '—')}</b></span>)}</div>
         <p>{source.description}</p>
@@ -76,37 +82,53 @@ function StartBuild({ data, onCreated }: { data: Catalogs; onCreated: () => void
         if (lab.create(name.trim() || suggested, build)) onCreated();
       } catch (reason) { fail(String(reason)); }
     }}>
-      <div className="studio-section-title"><h2>Choose your class</h2><span>{classes.length} classes</span></div>
+      <div className="studio-start-intro">
+        <h2>Choose your class</h2>
+        <small>{availableClasses.length} classes</small>
+      </div>
       <div className="studio-classes" role="group" aria-label="Starting class">
-        {Object.keys(starts).flatMap(key => classes.filter(row => row.name === key)).map(row =>
+        {availableClasses.map(row =>
           <button type="button" key={row.name} aria-pressed={source === row} onClick={() => {
             select(row.name); ascend(''); choose(undefined); fail('');
           }}><Portrait source={row}/><span>{row.name}</span></button>)}
       </div>
-      <div className="studio-start-fields">
-        <label>Ascendancy<SpringSelect value={ascendancy} onChange={event => ascend(event.target.value)}>
-          <option value="">Base class</option>
-          {source.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}
-        </SpringSelect></label>
-        <label>Character level<Input type="number" required min="1" max="100" value={level || ''}
-          onChange={event => setLevel(Number(event.target.value))}/></label>
-      </div>
-      <div className="studio-section-title"><h2>Starting skill</h2><span>{gem ? options.weapon?.name : 'No gear'}</span></div>
-      <div className="studio-kits" role="group" aria-label="Starting skill">
-        {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
-          <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
-        <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
-      </div>
-      <p className="studio-dim">{grant ? <>Level 1 {gem?.name} · {options.weapon?.name}
-        {grant.definition.statSets.length > 1 && <> · Selected part: {grant.statSet.label || grant.statSet.id}</>}
-        {grant.statSet.id === 'BoneshatterShockwavePlayer' && ' · Requires a Heavy Stun.'}</> : 'Start with empty equipment and skill groups.'}</p>
+      {options.skills.length > 0 && <div className="studio-starter">
+          <div className="studio-section-title"><h3>Starter skill</h3><span>{gem ? options.weapon?.name : 'No equipment'}</span></div>
+          <div className="studio-kits" role="group" aria-label="Starting skill">
+            {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
+              <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
+            <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
+          </div>
+          {(showPart || heavyStun) &&
+            <p className="studio-dim">{[showPart && 'Skill part · ' + part, heavyStun && 'Requires a Heavy Stun.'].filter(Boolean).join(' · ')}</p>}
+      </div>}
+      <details className="studio-start-customize">
+        <summary>
+          <strong>Level and ascendancy</strong>
+          <small>Level {level || 1} · {ascendancy || 'Base class'}</small>
+          <ChevronDown size={17} aria-hidden="true"/>
+        </summary>
+        <div className="studio-customize-body">
+          <div className="studio-start-fields">
+            <label>Ascendancy<SpringSelect value={ascendancy} onChange={event => ascend(event.target.value)}>
+              <option value="">Base class</option>
+              {source.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}
+            </SpringSelect></label>
+            <label>Level<Input type="number" required min="1" max="100" onInvalid={event => {
+                const details = event.currentTarget.closest('details');
+                if (details) details.open = true;
+              }} value={level || ''}
+              onChange={event => setLevel(Number(event.target.value))}/></label>
+          </div>
+        </div>
+      </details>
       <div className="studio-create">
         <label>Build name<Input maxLength={200} placeholder={suggested} value={name} onChange={event => setName(event.target.value)}/></label>
         <Button type="submit">Create build <ArrowRight size={16}/></Button>
       </div>
       {error && <p role="alert">{error}</p>}
     </form>
-  </div>;
+  </section>;
 }
 
 function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
@@ -148,27 +170,37 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
   const source = data.characters.classes.find(row => row.name === info.className);
   const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
   const skill = data.skills.gems.find(row => row.id === group?.skillId);
+  const needsPassives = skill && info.level > 1 && info.nodes === 0;
   const history = useHistory();
   const [checkpoint, setCheckpoint] = useState('');
   const [error, fail] = useState('');
+  const activeName = lab.entries.find(entry => entry.id === lab.id)?.name ?? info.title;
   return <div className="studio-overview">
-    <div className="studio-left">
-      <div className="studio-hero">
-        <Portrait source={source} ascendancy={String(build.ascendancy || '')}/>
-        <div>
-          <span className="studio-kicker">Level {info.level} · Weapon set {info.set}</span>
-          <h2>{info.title}</h2>
-          {skill ? <a href="#skills" className="studio-skill">
-            <Artwork kind="skill" name={skill.name} src={skill.icon}/>
-            {skill.name} · Lv. {String(group?.level ?? '—')} <ArrowUpRight size={14}/>
-          </a> : <a href="#skills" className="studio-skill"><Plus size={15}/> Select a main skill</a>}
-          <div className="studio-hero-actions">
-            <Button onClick={() => { location.hash = 'character'; }}>Edit character <ArrowRight size={15}/></Button>
-            <Button variant="outline" onClick={() => change('Remix')}><GitCompareArrows size={15}/> Remix</Button>
-            <BuildCard build={build} name={lab.entries.find(entry => entry.id === lab.id)?.name ?? info.title} data={data}/>
-          </div>
+    <div className="studio-hero">
+      <Portrait source={source} ascendancy={String(build.ascendancy || '')}/>
+      <div className="studio-hero-content">
+        <span className="studio-kicker">Active build · level {info.level}</span>
+        <h2>{activeName}</h2>
+        <div className="studio-build-meta"><span>{info.title}</span><span>Weapon set {info.set}</span></div>
+        {skill && <a href="#skills" className="studio-skill">
+          <Artwork kind="skill" name={skill.name} src={skill.icon}/>
+          <span>{skill.name}<small>Level {String(group?.level ?? '—')}</small></span><ArrowUpRight size={15}/>
+        </a>}
+        <div className="studio-hero-actions">
+          <Button onClick={() => openTool(needsPassives ? 'tree' : 'skills')}>
+            {needsPassives ? 'Plan passives' : skill ? 'Review skills' : 'Choose a skill'} <ArrowRight size={15}/>
+          </Button>
+          <Button variant="outline" onClick={() => openTool('character')}>Edit character</Button>
+          <Button variant="ghost" onClick={() => change('New build')}><Plus size={15}/> New build</Button>
         </div>
+        <details className="studio-hero-more">
+          <summary>Share or remix this build <ChevronDown size={15} aria-hidden="true"/></summary>
+          <div><Button variant="outline" size="sm" onClick={() => change('Remix')}><GitCompareArrows size={14}/> Remix</Button>
+            <BuildCard build={build} name={activeName} data={data}/></div>
+        </details>
       </div>
+    </div>
+    <div className="studio-left">
       <section className="studio-surface">
         <div className="studio-section-title"><h2>Build snapshot</h2><a href="#character" onClick={event => { event.preventDefault(); openTool('stats'); }}>Calculations <ArrowUpRight size={14}/></a></div>
         <VitalStats data={data} build={build}/>
@@ -178,8 +210,10 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
           <a href="#skills"><SkillsIcon size={16}/> Groups <b>{info.groups.length}</b></a>
         </div>
       </section>
+      <RecentNotes />
     </div>
     <div className="studio-right">
+      <Spotlight data={data}/>
       <section className="studio-surface studio-library">
         <div className="studio-section-title"><h2>My builds</h2><Button size="sm" variant="ghost" onClick={() => change('New build')}><Plus size={14}/> New</Button></div>
         <div className="studio-list">{lab.entries.map(entry => {
@@ -193,30 +227,35 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
         })}</div>
       </section>
       <section className="studio-surface studio-progress">
-        <div className="studio-section-title"><h2>Checkpoints</h2><span>{lab.checkpoints.length} / 20</span></div>
-        {lab.id === 'working' ? <><p>Keep a snapshot of this character as a separate build.</p>
-          <Button variant="outline" size="sm" onClick={() => {
-            try { lab.create(info.title + ' · Level ' + info.level, build); } catch (reason) { fail(String(reason)); }
-          }}><GitFork size={15}/> Save as variant</Button></> :
-          <form onSubmit={event => {
-            event.preventDefault();
-            try { lab.checkpoint(checkpoint.trim() || 'Level ' + info.level + ' · ' + (lab.checkpoints.length + 1)); setCheckpoint(''); fail(''); }
-            catch (reason) { fail(String(reason)); }
-          }}>
-            <Input aria-label="New checkpoint" placeholder="Before a gear swap…" maxLength={200} value={checkpoint} onChange={event => setCheckpoint(event.target.value)}/>
-            <Button type="submit" size="sm" variant="outline"><Archive size={14}/> Capture</Button>
-          </form>}
-        {error && <p role="alert">{error}</p>}
-        {lab.checkpoints.length > 0 && <ul>{lab.checkpoints.slice().reverse().map(cp =>
-          <li key={cp.id}><span>{cp.name}</span><Button size="xs" variant="ghost" onClick={() => {
-            try { lab.restoreCheckpoint(lab.id, cp.id); } catch (reason) { fail(String(reason)); }
-          }}>Fork <GitFork size={13}/></Button></li>)}</ul>}
+        <details>
+          <summary><span><strong>Checkpoints</strong><small>{lab.checkpoints.length} of 20 saved</small></span><ChevronDown size={17} aria-hidden="true"/></summary>
+          <div className="studio-progress-body">
+            {lab.id === 'working' ? <>
+              <p>Checkpoints belong to a saved variant.</p>
+              <QuickFork label="Save as variant" />
+            </> :
+              <form onSubmit={event => {
+                event.preventDefault();
+                try { lab.checkpoint(checkpoint.trim() || 'Level ' + info.level + ' · ' + (lab.checkpoints.length + 1)); setCheckpoint(''); fail(''); }
+                catch (reason) { fail(String(reason)); }
+              }}>
+                <Input aria-label="Checkpoint name" placeholder="Before a gear swap…" maxLength={200} value={checkpoint} onChange={event => setCheckpoint(event.target.value)}/>
+                <Button type="submit" size="sm" variant="outline"><Archive size={14}/> Capture</Button>
+              </form>}
+            {error && <p role="alert">{error}</p>}
+            {lab.checkpoints.length > 0 && <ul>{lab.checkpoints.slice().reverse().map(cp =>
+              <li key={cp.id}><span>{cp.name}</span><Button size="xs" variant="ghost" onClick={() => {
+                try { lab.restoreCheckpoint(lab.id, cp.id); } catch (reason) { fail(String(reason)); }
+              }}>Fork <GitFork size={13}/></Button></li>)}</ul>}
+          </div>
+        </details>
         <button className="studio-next" onClick={() => change('Progression')}><Milestone size={16}/>
           {lab.milestones.length ? lab.milestones.length + ' milestones' : 'Plan progression'} <ArrowRight size={15}/></button>
       </section>
-      <Spotlight data={data}/>
-      <div className="studio-recent"><History size={15}/>{history.revisions[history.cursor]?.label}
-        <span>{history.cursor} edits</span></div>
+      {history.cursor > 0 && <div className="studio-recent">
+        <History size={15}/>{history.revisions[history.cursor]?.label}
+        <span>{history.cursor} {history.cursor === 1 ? 'edit' : 'edits'}</span>
+      </div>}
     </div>
   </div>;
 }
@@ -270,23 +309,31 @@ function Remix({ onCreated }: { onCreated: () => void }) {
   </section>;
 }
 
-const tools = [
-  ['draft', Dices, 'Wild Draft', 'Deal an unexpected build'],
-  ['canvas', Workflow, 'Open Canvas', 'Connect skills and gear'],
-  ['trial', FlaskConical, 'Run a trial', 'Mix links, uniques and paths'],
-  ['target', Target, 'Track a target', 'Build toward another setup'],
-  ['tree', SkillTreeIcon, 'Plan a route', 'Queue passive goals'],
-  ['simulate', CraftingIcon, 'Simulate a craft', 'Test up to 5,000 rolls'],
-  ['interactions', TheorycraftingIcon, 'Trace a skill', 'Map its interactions'],
-  ['links', SkillsIcon, 'Try new links', 'Compare support sets'],
-  ['scout', ItemLibraryIcon, 'Scout gear', 'Compare a shortlist'],
-  ['stress', Shield, 'Stress test', 'Explore incoming hits'],
-  ['compendium', CompendiumIcon, 'Research a mechanic', 'Follow source links'],
-  ['portfolio', MarketIcon, 'Track holdings', 'View your portfolio'],
-  ['bench', GitFork, 'Branch a craft', 'Compare alternate rolls'],
-  ['loadout', Archive, 'Stage a loadout', 'Test a full outfit'],
-  ['campaign', Milestone, 'Plan rewards', 'Review campaign choices'],
-  ['mapping', History, 'Log a run', 'Track costs and profit'],
+const toolGroups = [
+  { label: 'Build and plan', tools: [
+    ['draft', Dices, 'Wild draft', 'Deal an unexpected build'],
+    ['canvas', Workflow, 'Canvas', 'Connect skills and gear'],
+    ['target', Target, 'Target build', 'Track another setup'],
+    ['tree', SkillTreeIcon, 'Passive route', 'Queue tree goals'],
+    ['campaign', Milestone, 'Campaign rewards', 'Review act choices'],
+  ] },
+  { label: 'Experiment and research', tools: [
+    ['trial', FlaskConical, 'Trial', 'Mix links, uniques and paths'],
+    ['interactions', TheorycraftingIcon, 'Skill map', 'Trace build interactions'],
+    ['links', SkillsIcon, 'Link studio', 'Compare support sets'],
+    ['stress', Shield, 'Defence test', 'Explore incoming hits'],
+    ['compendium', CompendiumIcon, 'Compendium', 'Follow source links'],
+  ] },
+  { label: 'Gear and crafting', tools: [
+    ['simulate', CraftingIcon, 'Craft simulation', 'Test up to 5,000 rolls'],
+    ['scout', ItemLibraryIcon, 'Item scout', 'Compare a shortlist'],
+    ['bench', GitFork, 'Craft branch', 'Compare alternate rolls'],
+    ['loadout', Archive, 'Loadout', 'Stage a full outfit'],
+  ] },
+  { label: 'Tracking', tools: [
+    ['portfolio', MarketIcon, 'Portfolio', 'View your holdings'],
+    ['mapping', History, 'Mapping log', 'Track costs and profit'],
+  ] },
 ] as const;
 
 export default function Studio({ active, build }: Props) {
@@ -313,20 +360,38 @@ export default function Studio({ active, build }: Props) {
     </header>
     {error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading local builds…</p> :
       tab === 'New build' ? <StartBuild data={catalogs} onCreated={() => change('Overview')}/> :
-      tab === 'Overview' ? <><Overview data={catalogs} change={change}/><RecentNotes/></> :
+      tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
       tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
       tab === 'Compare' ? <ComparisonBoard/> :
       tab === 'Guide' ? <Suspense fallback={<p role="status">Preparing your guide…</p>}><Guide key={lab.id} data={catalogs}/></Suspense> :
       tab === 'Projection' ? <Projection/> :
       tab === 'Remix' ? <Remix key={lab.id} onCreated={() => change('Overview')}/> :
       <section className="studio-surface">
-        {lab.id === 'working' ? <><h2>Plan a leveling route</h2><p>Progression belongs to a saved variant. Fork the working character to get started.</p>
-          <Button onClick={() => change('Overview')}><CharacterIcon size={15}/> View builds</Button></> :
+        {lab.id === 'working' ? <>
+          <h2>Plan a leveling route</h2>
+          <p>Save a copy to track milestones without changing the working character.</p>
+          <div className="studio-progression-start">
+            <QuickFork label="Save as variant" />
+            {lab.entries.length > 1 &&
+              <SpringSelect aria-label="Choose a saved build for progression" value=""
+                onChange={event => { if (event.target.value) lab.select(event.target.value); }}>
+                <option value="" disabled>Open a saved build</option>
+                {lab.entries.filter(entry => entry.id !== 'working').map(entry =>
+                  <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </SpringSelect>}
+          </div>
+        </> :
           <ProgressionRoadmap expanded/>}
       </section>}
-    {tab !== 'Guide' && <section className="studio-workflows"><div className="studio-section-title"><h2>Experiments</h2><span>Active build · {lab.entries.find(entry => entry.id === lab.id)?.name}</span></div>
-      <div>{tools.map(([route, Icon, title, hint]) =>
-        <button type="button" key={route} onClick={() => openTool(route)}><Icon size={19}/><span><strong>{title}</strong><small>{hint}</small></span><ArrowUpRight size={14}/></button>)}</div>
+    {tab === 'Overview' && <section className="studio-workflows">
+      <details>
+        <summary><span><strong>More tools</strong><small>Planning, experiments, crafting and tracking</small></span><ChevronDown size={18} aria-hidden="true"/></summary>
+        <div className="studio-workflow-groups">{toolGroups.map(group => <section key={group.label}>
+          <h3>{group.label}</h3>
+          <div>{group.tools.map(([route, Icon, title, hint]) =>
+            <button type="button" key={route} onClick={() => openTool(route)}><Icon size={18}/><span><strong>{title}</strong><small>{hint}</small></span><ArrowUpRight size={14}/></button>)}</div>
+        </section>)}</div>
+      </details>
     </section>}
   </section>;
 }

@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
-import { CharacterIcon, Check, Gem, ItemLibraryIcon, SearchIcon, Shield, Sparkles, Sword } from '@/components/ui/icons';
+import { ArrowLeftRight, CharacterIcon, Check, Gem, SlidersHorizontal, ItemLibraryIcon, SearchIcon, Shield, Sparkles, Sword } from '@/components/ui/icons';
 import {
   Dialog,
   DialogClose,
@@ -79,7 +79,7 @@ function LiveAppearance({ interfaceName, paletteName, source, fontName }: {
 }) {
   return <section className="settings-live-appearance" aria-label="Live appearance preview and typography">
     <div className="settings-live-heading">
-      <div><h3>Live workspace preview</h3><small>{interfaceName} · {paletteName}</small></div>
+      <div><h3>Live preview</h3><small>{paletteName}</small></div>
       <span className="settings-live-current"><Check size={13} aria-hidden="true"/>Current</span>
     </div>
     <div className="settings-demo-window" aria-label="Example workspace using current appearance">
@@ -112,13 +112,21 @@ function LiveAppearance({ interfaceName, paletteName, source, fontName }: {
       <div><small>Numeric</small><span>012,345.67</span></div>
     </div>
     <dl className="settings-source-facts">
-      <div><dt>Current interface</dt><dd>{interfaceName}</dd></div>
+      <div><dt>Interface</dt><dd>{interfaceName}</dd></div>
       <div><dt>Palette source</dt><dd>{source}</dd></div>
       <div><dt>Font style</dt><dd>{fontName}</dd></div>
     </dl>
   </section>;
 }
 export default function SettingsPage({ children }: { children?: React.ReactNode }) {
+  const scrollArea = useRef<HTMLDivElement>(null);
+  function jumpTo(section: string) {
+    const target = scrollArea.current?.querySelector<HTMLElement>(section);
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+  }
   const [controller] = useState(getAppearanceController);
   const [initial] = useState(() => {
     let error = '';
@@ -206,10 +214,22 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
   }
 
   return (
-    <div id="settingsPanel" className="settings-panel">
+    <>
+      <nav className="settings-jump" aria-label="Settings sections">
+        <Button variant="ghost" size="sm" onClick={() => jumpTo('#settings-appearance-title')}>
+          <Sparkles size={15}/> Appearance
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => jumpTo('#settings-display-title')}>
+          <SlidersHorizontal size={15}/> Display
+        </Button>
+        {children && <Button variant="ghost" size="sm" onClick={() => jumpTo('#poe2-transfer-heading')}>
+          <ArrowLeftRight size={15}/> Build transfer
+        </Button>}
+      </nav>
+      <div id="settingsPanel" className="settings-panel" ref={scrollArea}>
       <section className="settings-card" aria-labelledby="settings-appearance-title">
         <div className="settings-studio-heading">
-          <div><h2 id="settings-appearance-title">Appearance</h2><p>Interface style, palette and typography</p></div>
+          <h2 id="settings-appearance-title">Appearance</h2>
           <span className="settings-studio-source">{interfaceLabel(interfaceChoice)} · {activePalette}</span>
         </div>
         <div className="settings-studio-grid">
@@ -242,7 +262,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
         </div>
         <div className="settings-palette-heading">
           <h3>Companion palettes</h3>
-          <small>{interfaceLabel(interfaceChoice)} interface · {overridesEnabled ? 'Palette overrides active' : 'Base colors active'}</small>
+          <small>{overridesEnabled ? 'Overrides on' : 'Base colors'}</small>
         </div>
         <div className="settings-signature-palettes" role="group" aria-label="Companion color palettes">
           {signaturePalettes.map(preset => <PalettePreview key={preset.id} preset={preset}
@@ -250,7 +270,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             onChoose={() => saveTheme(choosePreset(preset.id, 'custom', theme), true)}/>)}
         </div>
         <details className="settings-palette-library">
-          <summary>More palettes <small>{sourcedPalettes.length} sourced options</small></summary>
+          <summary>More palettes <small>{sourcedPalettes.length} options</small></summary>
           <div className="settings-sourced-palettes">
             {sourcedPalettes.map(preset => <PalettePreview key={preset.id} preset={preset}
               active={palette === preset.id && overridesEnabled} saved={palette === preset.id && !overridesEnabled}
@@ -304,7 +324,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
               aria-describedby="palette-overrides-hint"
             />
             Use saved palette overrides
-            <small id="palette-overrides-hint">Turn off to use the theme defaults without deleting saved colors.</small>
+            <small id="palette-overrides-hint">Turn off to pause your colors.</small>
           </label>
           <div className="settings-actions">
             <Button
@@ -374,7 +394,8 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
         </Dialog>
       </section>
       {children}
+      </div>
       <p className="settings-status" role="status">{status}</p>
-    </div>
+    </>
   );
 }

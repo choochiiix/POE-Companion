@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendLayout, normalizeArrangement, parseLayouts, readLayoutSnapshot, removeLayout, sameArrangement, saveLayout, workflowLayouts, type LayoutRoute } from './layouts.ts';
+import { appendLayout, normalizeArrangement, parseLayouts, readLayoutSnapshot, removeLayout, sameArrangement, saveLayout, suggestedLayouts, workflowLayouts, type LayoutRoute } from './layouts.ts';
 
 const allowed: LayoutRoute[] = ['studio','play','character','crafting','tree','skills','theorycrafting','canvas','notes','items','filters','compendium','market'];
 const arrangement = { left: 'character' as const, right: 'tree' as const, ratio: 40 };
@@ -33,4 +33,18 @@ test('layout storage denial keeps independent session layouts usable and reports
     removeLayout(saved.layouts[0]!.id, allowed);
     assert.deepEqual(readLayoutSnapshot(allowed).layouts, []);
   } finally { if (previous) Object.defineProperty(globalThis, 'localStorage', previous); else Reflect.deleteProperty(globalThis, 'localStorage'); }
+});
+
+test('layout suggestions favor the current tools without changing template order', () => {
+  const ids = workflowLayouts.map(layout => layout.id);
+  const list = suggestedLayouts({ left: 'skills', right: 'character', ratio: 50 }, allowed);
+  assert.equal(list[0]?.id, 'character-skills');
+  assert.equal(list[1]?.id, 'studio-skills');
+  assert.equal(suggestedLayouts(arrangement, allowed)[0]?.id, 'character-tree');
+  assert.equal(suggestedLayouts(null, ['play', 'notes']).length, 1);
+  assert.deepEqual(workflowLayouts.map(layout => layout.id), ids);
+  for (const left of allowed) {
+    const first = suggestedLayouts({ left, right: null, ratio: 50 }, allowed)[0];
+    assert.ok(first && [first.left, first.right].includes(left), left + ' has a matching layout');
+  }
 });

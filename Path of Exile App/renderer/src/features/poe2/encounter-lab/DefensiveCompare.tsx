@@ -53,7 +53,7 @@ export function DefensiveCompare({ data }: { data?: Poe2CalculationData }) {
   const add = () => setDrafts(previous => [...previous, { id: crypto.randomUUID(), name: 'Scenario ' + (previous.length + 1), raw: { ...empty } }]);
   const update = (id: string, patch: Partial<DraftScenario>) => setDrafts(previous => previous.map(row => row.id === id ? { ...row, ...patch } : row));
   return <details className="defensive-compare">
-    <summary>Compare saved defensive setups</summary>
+    <summary>Compare defences</summary>
     <div className="defensive-compare-body">
       <div className="defensive-compare-header"><h3>Defensive scenario grid</h3><p>Compare independent landed-hit results under the same explicit conditions.</p></div>
       <div className="defensive-compare-entry-control">

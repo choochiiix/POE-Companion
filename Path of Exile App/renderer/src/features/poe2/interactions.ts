@@ -1,3 +1,4 @@
+import { handClass, restrictionFit } from '../../../../calculation-engine/poe2/discovery/weapons.ts';
 import type { ItemRecord, SkillRecord, TheoryRelation, TreeNode } from './theory-data.ts';
 
 // Relationships are evidence for investigation. A tag is not a damage component,
@@ -97,7 +98,23 @@ const conditions: Record<string, string> = {
   weapon: 'Requires the matching equipped weapon and a compatible attack.',
 };
 
-export function interactions(gems: SkillRecord[], items: ItemRecord[], nodes: TreeNode[], skillId?: string, itemId?: string) {
+// Only flag a definite conflict between two sources. Leave unspecified gear open.
+export function pairingConflict(gem: SkillRecord, item: ItemRecord) {
+  const slots = Array.isArray(item.allowedSlots) ? item.allowedSlots : [];
+  if (!item.itemClass || !slots.length) return;
+  const type = handClass(item.itemClass, item.tags);
+  const restrictions = [gem.card?.weapons?.split(',') ?? [], gem.weaponTypes];
+  for (const list of restrictions) {
+    const allowed = list.map(value => value.trim()).filter(Boolean);
+    if (allowed.length && slots.every(slot => {
+      if (slot === 'main-hand') return restrictionFit(allowed, type) === 'no';
+      if (slot === 'off-hand') return restrictionFit(allowed, type === 'Quiver' ? 'Bow' : undefined, type) === 'no';
+      return false;
+    })) return gem.name + ' requires ' + allowed.join(' or ') + '.';
+  }
+}
+
+export function interactions(gems: SkillRecord[], items: ItemRecord[], nodes: TreeNode[], skillId?: string, itemId?: string, scope: 'summary' | 'tree' = 'summary') {
   const results: TheoryRelation[] = [];
   const profiles = gems.filter(gem => itemId || gem.id === skillId).map(gem => ({gem, keys: scopes(gem)}));
   function consider(target: TreeNode | ItemRecord, lines: string[], kind: TheoryRelation['kind']) {
@@ -134,7 +151,8 @@ export function interactions(gems: SkillRecord[], items: ItemRecord[], nodes: Tr
     consider(item, [...(item.implicit ?? []), ...(item.explicit ?? [])].map(mod => mod.text ?? ''), itemId ? 'item-skill' : 'skill-item');
   }
   if (!itemId) for (const node of nodes) {
-    if (!node.isNotable && !node.isKeystone && !node.ascendancyId) continue;
+    if (node.type === 'masteryMarker') continue;
+    if (scope === 'summary' && !node.isNotable && !node.isKeystone && !node.ascendancyId) continue;
     consider(node, node.stats ?? [], node.ascendancyId ? 'skill-ascendancy' : 'skill-passive');
   }
   return results;

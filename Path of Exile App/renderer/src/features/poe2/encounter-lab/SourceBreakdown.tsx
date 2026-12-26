@@ -28,9 +28,9 @@ export function SourceBreakdown({ evaluation, data }: { evaluation?: Evaluation;
   const rows = (metric?.contributions ?? []).filter(row => (filter === 'all' || row.kind === filter) &&
     contributionMatches(row, sources.get(row.sourceId)?.label ?? row.sourceId, query));
   const changes = pinned && metric && pinned.id === metric.id ? contributionChanges(pinned.contributions, metric.contributions) : [];
-  return <Panel title="Source breakdown explorer" description="Follow the engine’s recorded inputs, modifiers and final values." className="source-breakdown">
+  return <Panel aria-label="Source breakdown explorer" className="source-breakdown">
     <details>
-      <summary>Inspect a metric and its contributing sources
+      <summary>Source breakdown
         {metric && <span className="source-breakdown-summary-value">{metric.label} · {format(metric.value, metric.unit)} · {eligibility?.status === 'eligible' ? 'Verified' : validity?.status === 'verified' ? 'Preview only' : validity?.status ?? 'Unavailable'}</span>}
       </summary>
       {!metric || !evaluation ? <p>Calculation data is unavailable.</p> : <>

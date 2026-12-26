@@ -1,6 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { hitTreeNode, zoomTree, type Camera } from './tree-canvas';
+import { branchAt, focusBranch, type Branch } from './tree-layout';
 import type { IndexedTreeNode } from './tree-model';
+
+const noBranches: Branch[] = [];
 
 export function useTreePointer(
   canvas: RefObject<HTMLCanvasElement | null>,
@@ -10,6 +13,9 @@ export function useTreePointer(
   pin: (id: string) => void,
   redraw: () => void,
   active: boolean,
+  minimumZoom = .012,
+  branches: Branch[] = noBranches,
+  inspectBranch?: (id: string) => void,
 ) {
   const [hovered, hover] = useState('');
   useEffect(() => {
@@ -19,12 +25,14 @@ export function useTreePointer(
     let last = '';
     const hit = (x: number, y: number) => {
       const rect = el.getBoundingClientRect();
+      const branch = branchAt(branches, camera.current, x - rect.left, y - rect.top);
+      if (branch) return '@' + branch.id;
       return hitTreeNode(nodes, x - rect.left, y - rect.top, camera.current)?.id ?? '';
     };
     const point = (id: string) => {
       if (last !== id) hover(id);
       last = id;
-      el.style.cursor = id ? 'pointer' : 'grab';
+      el.style.cursor = id.startsWith('@') ? 'zoom-in' : id ? 'pointer' : 'grab';
     };
     const leave = () => { if (!drag) point(''); };
     const down = (e: PointerEvent) => {
@@ -56,7 +64,14 @@ export function useTreePointer(
       move(e);
       if (!drag.moved) {
         searchReveal.current = '';
-        pin(drag.target);
+        const target = drag.target;
+        const branch = target.startsWith('@') && branches.find(row => row.id === target.slice(1));
+        if (branch) {
+          if (inspectBranch) inspectBranch(branch.id);
+          else pin('');
+          camera.current = focusBranch(el, branch);
+          redraw();
+        } else pin(target);
       }
       drag = undefined;
       point(e.pointerType === 'touch' || !el.matches(':hover') ? '' : hit(e.clientX, e.clientY));
@@ -73,7 +88,7 @@ export function useTreePointer(
       const rect = el.getBoundingClientRect();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1;
       camera.current = zoomTree(camera.current, Math.exp(-e.deltaY * unit * .001),
-        e.clientX - rect.left, e.clientY - rect.top);
+        e.clientX - rect.left, e.clientY - rect.top, minimumZoom);
       point(hit(e.clientX, e.clientY));
       redraw();
     };
@@ -85,7 +100,7 @@ export function useTreePointer(
       searchReveal.current = '';
       point('');
       camera.current = zoomTree(camera.current, e.key === '-' ? 1 / 1.2 : 1.2,
-        el.clientWidth / 2, el.clientHeight / 2);
+        el.clientWidth / 2, el.clientHeight / 2, minimumZoom);
       redraw();
     };
     const controller = new AbortController();
@@ -102,6 +117,6 @@ export function useTreePointer(
       controller.abort();
       point('');
     };
-  }, [active, canvas, camera, nodes, searchReveal, pin, redraw]);
-  return hovered;
+  }, [active, canvas, camera, nodes, searchReveal, pin, redraw, minimumZoom, branches, inspectBranch]);
+  return hovered.startsWith('@') ? { hovered: '', branch: hovered.slice(1) } : { hovered, branch: '' };
 }

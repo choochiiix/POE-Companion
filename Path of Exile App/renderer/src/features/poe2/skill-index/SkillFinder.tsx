@@ -66,8 +66,8 @@ export function SkillFinder({state}:{state:ReturnType<typeof useSkillFinder>}){
   const update=(changes:Partial<FinderCriteria>)=>setCriteria(previous=>({...previous,...changes}));
   const count=criteria.includeTags.length+criteria.excludeTags.length+criteria.includeTypes.length+criteria.excludeTypes.length+Number(criteria.grant!=='any')+Number(!!criteria.weapon)+Number(!!criteria.alignment)+Number(criteria.socket!=='any')+Number(criteria.maxLevel!==undefined)+Number(criteria.maxAttribute!==undefined)+Number(criteria.viable);
   const types=options.types.map(value=>[value,value] as [string,string]);
-  return <details className="skill-finder"><summary><ListFilter size={14}/><strong>Exact skill finder</strong><span>{count?`${count} filters`:'Tags & requirements'}</span></summary>
-    <div className="skill-finder-body"><div className="skill-finder-recipes" role="group" aria-label="Quick exact filter recipes">{recipes.map(recipe=><button type="button" key={recipe.name} onClick={()=>setCriteria({...emptyCriteria,...recipe.criteria})}>{recipe.name}</button>)}<Button variant="ghost" size="sm" onClick={()=>setCriteria(emptyCriteria)}>Clear filters</Button></div>
+  return <details className="skill-finder"><summary><ListFilter size={14}/><strong>Skill filters</strong><span>{count?`${count} active`:'Tags & requirements'}</span></summary>
+    <div className="skill-finder-body"><div className="skill-finder-recipes" role="group" aria-label="Quick skill filters"><span>Quick filters</span>{recipes.map(recipe=><button type="button" key={recipe.name} onClick={()=>setCriteria({...emptyCriteria,...recipe.criteria})}>{recipe.name}</button>)}{count>0&&<Button variant="ghost" size="sm" onClick={()=>setCriteria(emptyCriteria)}>Clear filters</Button>}</div>
       <div className="skill-finder-grid">
         <Tokens label="Require gem tag" items={options.tags} values={criteria.includeTags} onChange={values=>update({includeTags:values,excludeTags:criteria.excludeTags.filter(id=>!values.includes(id))})}/>
         <Tokens label="Exclude gem tag" items={options.tags} values={criteria.excludeTags} excluded onChange={values=>update({excludeTags:values,includeTags:criteria.includeTags.filter(id=>!values.includes(id))})}/>
@@ -83,7 +83,7 @@ export function SkillFinder({state}:{state:ReturnType<typeof useSkillFinder>}){
       </div>
       <label className="skill-finder-viable"><input type="checkbox" checked={criteria.viable} onChange={event=>update({viable:event.target.checked})}/> Verified build requirements only</label>
       {criteria.viable&&<p role="status">{loading?'Loading canonical build evidence…':error||(!context?'Build evidence unavailable.':`Character level ${context.level??'unknown'} · ${Object.keys(context.attributes).length}/3 attributes verified · ${context.weapon??'weapon unknown'}. Unknown requirements, granted sources and unresolved reservation contexts are excluded.`)}</p>}
-      <p>All required and excluded grant types are checked against the same source grant. Requirements use the selected gem level and must agree across its source parts.</p>
+      <details className="skill-finder-rules"><summary>Matching rules</summary><p>Required and excluded grant types must match the same source grant. Requirements use the selected gem level and must agree across source parts.</p></details>
     </div>
   </details>;
 }

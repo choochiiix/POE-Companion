@@ -100,7 +100,8 @@ export function SkillContext({ skill, group, build, onStage }: {
 
   return <details className="theory-skill-context">
     <summary><SlidersHorizontal size={16} aria-hidden="true"/><strong>Skill context and conditions</strong><span>{pending ? `${pending} pending` :
-      parts.length === 1 ? 'Primary effect' : resolvedPart?.label?.replace(/^Base · /,'') || resolvedPart?.id || 'Select a part'}</span></summary>
+      parts.length === 1 ? 'Primary effect' : resolvedPart ?
+        [...new Set(resolvedPart.label?.split(' · ').filter(word => word !== 'Base'))].join(' · ') || 'Part ' + (parts.indexOf(resolvedPart) + 1) : 'Select a part'}</span></summary>
     <div className="theory-skill-context-body">
       <div className="theory-skill-context-grid">
         <IntegerCondition label="Skill level" value={effective.level} min={1} max={maxLevel} optional={false} onChange={value => update({ level: value })}/>

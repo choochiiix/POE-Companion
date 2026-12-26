@@ -30,6 +30,7 @@ type Props = {
   version: string;
   initialFocus?: MapFocus;
   onExploreSkill: (focus: MapFocus) => void;
+  sandbox?: boolean;
   onSkill: (skill: SkillRecord, supportId?: string) => void;
   onItem: (item: ItemRecord) => void;
   onNode: (node: TreeNode) => void;
@@ -84,7 +85,7 @@ function NetworkLines({ selected }: { selected?: Branch }) {
     {Object.entries(paths).map(([branch, d]) => <path key={branch} d={d} data-branch={branch} data-active={branch === selected} vectorEffect="non-scaling-stroke" />)}
   </svg>;
 }
-function EvidenceDetails({ connection, skill, linkedIds, onSkill, onItem, onNode, sprites, version, research }: Pick<Props, 'skill' | 'linkedIds' | 'onSkill' | 'onItem' | 'onNode' | 'version'> & { connection: MapConnection; sprites?: Poe2SpriteLookup; research: ReturnType<typeof useResearchBoards> }) {
+function EvidenceDetails({ connection, sandbox, skill, linkedIds, onSkill, onItem, onNode, sprites, version, research }: Pick<Props, 'sandbox' | 'skill' | 'linkedIds' | 'onSkill' | 'onItem' | 'onNode' | 'version'> & { connection: MapConnection; sprites?: Poe2SpriteLookup; research: ReturnType<typeof useResearchBoards> }) {
   const support = connection.branch === 'support';
   const branch = branches.find(row => row.id === connection.branch)!;
   const canAdd = support && connection.status === 'recommended' && !connection.linked && linkedIds.size < 5;
@@ -117,9 +118,9 @@ function EvidenceDetails({ connection, skill, linkedIds, onSkill, onItem, onNode
       <div className="interaction-map-actions">
         <ResearchPinButton {...{ research, version, skill, connection }} />
         {support ? <Button variant="outline" disabled={!canAdd}
-          aria-label={canAdd ? 'Add and inspect in Skills · ' + connection.name : 'Support ' + connection.name + ' unavailable to add'}
+          aria-label={canAdd ? (sandbox ? 'Add to sandbox · ' : 'Add and inspect in Skills · ') + connection.name : 'Support ' + connection.name + ' unavailable to add'}
           onClick={() => onSkill(skill, connection.target.id)}>
-          {connection.linked ? 'Already linked' : linkedIds.size >= 5 ? 'Group full' : canAdd ? 'Add and inspect in Skills' : 'Eligibility needs review'}
+          {connection.linked ? 'Already linked' : linkedIds.size >= 5 ? 'Group full' : canAdd ? (sandbox ? 'Add to sandbox' : 'Add and inspect in Skills') : 'Eligibility needs review'}
         </Button> : connection.branch === 'item' ?
           <Button variant="outline" onClick={() => onItem(connection.target as ItemRecord)}>Inspect in Item library <ArrowRight aria-hidden="true" /></Button> :
           <Button variant="outline" onClick={() => onNode(connection.target as TreeNode)}>Inspect on Skill tree <ArrowRight aria-hidden="true" /></Button>}

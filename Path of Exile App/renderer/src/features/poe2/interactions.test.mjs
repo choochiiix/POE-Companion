@@ -41,3 +41,15 @@ test('set three requires the matching Duelist ascendancy and allocated Manifold 
   assert.deepEqual(weaponSetsFor({...build, className:'Warrior'}), [1,2]);
   assert.deepEqual(weaponSetsFor({...build, tree:{}}), [1,2]);
 });
+
+test('passive map adds exact small-node matches without changing the summary', () => {
+  const summary = interactions([fireball], [], nodes, fireball.id);
+  const tree = interactions([fireball], [], nodes, fireball.id, undefined, 'tree');
+  const ids = new Set(tree.map(row => row.targetId));
+  assert.ok(summary.every(row => ids.has(row.targetId)));
+  assert.ok(tree.some(row => row.kind === 'skill-ascendancy'));
+  const extra = tree.filter(row => !summary.some(other => other.id === row.id));
+  assert.ok(extra.some(row => row.explanation.includes('increased Fire Damage')));
+  assert.ok(extra.every(row => nodes.find(node => node.id === row.targetId)?.type === 'small'));
+  assert.ok(!tree.some(row => row.explanation.includes('increased Melee Damage')));
+});

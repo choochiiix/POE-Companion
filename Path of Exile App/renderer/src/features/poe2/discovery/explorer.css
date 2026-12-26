@@ -120,8 +120,11 @@
   color: var(--text-secondary);
 }
 .tc-progress {
-  min-height: 90px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 32ch) auto;
+  min-height: 72px;
   justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 .tc-progress svg {
   color: var(--accent);
@@ -601,6 +604,24 @@ span.tc-chip {
 }
 .tc-branch[aria-current='true'] small {
   color: var(--text-secondary);
+}
+.tc-branch .tc-branch-status {
+  width: fit-content;
+  margin-top: 5px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
+  background: var(--panel);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.tc-branch .tc-branch-status[data-verified='true'] {
+  border-color: color-mix(in srgb, var(--success) 55%, var(--line));
+  color: var(--success);
+}
+.tc-branch[aria-current='true'] .tc-branch-status {
+  color: var(--accent);
 }
 .tc-branch > svg {
   color: var(--text-muted);

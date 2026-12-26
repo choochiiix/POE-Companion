@@ -1,5 +1,6 @@
 import type { KeyboardEvent, RefObject, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { nodeText } from '../TreeNodeDetails';
 import type { IndexedTreeNode } from '../tree-model';
 import type { Poe2SpriteLookup } from '../tree-assets';
 import { favoriteLimit } from './node-bookmarks';
@@ -41,6 +42,25 @@ function NodeArt({ node, sprites }: { node: IndexedTreeNode; sprites?: Poe2Sprit
   </svg> : <span className="poe2-launcher-art-fallback" aria-hidden="true">{node.name?.[0] || '•'}</span>;
 }
 
+function searchEffect(node: IndexedTreeNode, query: string) {
+  const lines = [...node.stats, ...(node.variantEffects ?? []).flatMap(effect => effect.stats)]
+    .map(nodeText).filter(Boolean);
+  if (!lines.length) return '';
+  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  return lines.find(line => terms.length && terms.every(term => line.toLocaleLowerCase().includes(term)))
+    ?? lines.find(line => terms.some(term => line.toLocaleLowerCase().includes(term)))
+    ?? lines[0]!;
+}
+
+function SearchHighlight({ text, query }: { text: string; query: string }) {
+  const terms = query.trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!terms.length) return text;
+  const escaped = terms.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const matcher = new RegExp('(' + escaped.join('|') + ')', 'ig');
+  return text.split(matcher).map((part, index) => terms.some(term => part.toLocaleLowerCase() === term.toLocaleLowerCase())
+    ? <mark key={index}>{part}</mark> : part);
+}
+
 export function NodeLauncher({ mode, onMode, query, matches, page, activeId, listRef, onSelect, onPage,
   onClose, sprites, favorites, onFavorite, temporary, distance, selectedName, pinsPanel, pinCount }: Props) {
   const maxPage = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
@@ -78,7 +98,11 @@ export function NodeLauncher({ mode, onMode, query, matches, page, activeId, lis
         return <li key={node.id}>
           <button type="button" className="poe2-launcher-select" aria-pressed={activeId === node.id} onClick={() => onSelect(currentPage * pageSize + offset)}>
             <NodeArt node={node} sprites={sprites}/>
-            <span><strong>{node.name || 'Starting point'}</strong><small>{node.ascendancyName || 'Passive tree'} · Node {node.id}</small></span>
+            <span>
+              <strong>{node.name || 'Starting point'}</strong>
+              <small>{node.isKeystone ? 'Keystone' : node.isNotable ? 'Notable' : node.ascendancyName ? 'Ascendancy' : 'Passive'} · {node.ascendancyName || 'Passive tree'}</small>
+              <span className="poe2-launcher-effect"><SearchHighlight text={searchEffect(node, query)} query={query}/></span>
+            </span>
           </button>
           <label className="poe2-launcher-favorite">
             <input type="checkbox" aria-label={(saved ? 'Remove ' : 'Save ') + (node.name || node.id) + ' favorite'}

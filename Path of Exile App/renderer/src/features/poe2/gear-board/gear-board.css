@@ -3,6 +3,7 @@
   gap: 12px;
   min-width: 0;
 }
+
 .gear-board-header {
   display: flex;
   justify-content: space-between;
@@ -546,4 +547,87 @@
   .gear-board-slot[data-side=left] .gear-board-info { grid-column: 2; }
   .gear-board-portrait-frame { width:min(100%,260px); }
 }
+}
+
+/* Focus and compact inspector polish. */
+.gear-board-header {
+  padding-inline: 0;
+}
+
+.gear-board-count > span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.gear-board-slot {
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.gear-board-slot[data-filled=true] .gear-board-slot-copy strong {
+  text-wrap: pretty;
+}
+
+.gear-board-pick {
+  min-height: max(68px, 44px);
+}
+
+.gear-board-info {
+  min-width: 34px;
+}
+
+.gear-board-info:focus-visible,
+.gear-board-pick:focus-visible {
+  outline-offset: -3px;
+}
+
+.gear-board-inspector {
+  scroll-margin-top: 64px;
+}
+
+.gear-board-inspector > .equipment-summary {
+  align-self: start;
+}
+
+.gear-board-inspector-actions > p {
+  max-width: 66ch;
+  line-height: 1.45;
+}
+
+.gear-swap-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gear-swap-heading > div { display: grid; gap: 2px; }
+.gear-swap-heading h3 { margin: 0; color: var(--text); font-size: 14px; }
+.gear-swap-heading small { color: var(--text-secondary); font-size: 11px; }
+.gear-swap-state { color: var(--warning); font-size: 11px; font-weight: 600; }
+.gear-swap-state[data-ready=true] { color: var(--success); }
+.gear-swap label { color: var(--text-secondary); font-size: 11px; }
+.gear-swap-pair > div { display: grid; align-content: start; gap: 4px; }
+.gear-swap-pair > div > small { color: var(--text-secondary); font-size: 10px; }
+.gear-swap-mods details { padding: 7px 8px; }
+.gear-swap-mods summary { font-size: 11px; font-weight: 600; }
+.gear-swap-mods details[open] summary { margin-bottom: 5px; }
+.gear-swap-table th,
+.gear-swap-table td { font-size: 11px; }
+.gear-swap-evidence > p { margin: 0; line-height: 1.45; }
+.gear-swap-evidence > small { color: var(--text-secondary); line-height: 1.4; }
+
+:root[data-interface='ink'] .gear-swap-pair > div,
+:root[data-interface='ink'] .gear-swap-mods details,
+:root[data-interface='ink'] .gear-swap-evidence { border-radius: 0; }
+
+@container gear-sheet (max-width: 540px) {
+  .gear-board-header { justify-content: flex-start; }
+  .gear-board-set { margin-left: auto; }
+  .gear-board-slot-copy strong { font-size: 12px; }
+  .gear-board-inspector { gap: 8px; padding: 9px; }
+  .gear-swap-heading { align-items: start; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-board-slot { transition: none; }
 }

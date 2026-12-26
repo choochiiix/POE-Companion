@@ -149,8 +149,12 @@ export default function RareEditor(p: Props) {
     return target?.effects.length && [row.name,...target.effects].join(' ').toLowerCase().includes(augmentQuery.toLowerCase())
       ? [{row,target}]:[];
   }):[];
+  const basePageCount = Math.max(1, Math.ceil(matches.length / 60));
   return <section className="item-design" aria-label="Rare item editor">
     <div className="item-actions"><h2>Rare Editor</h2>
+      <span className="item-editor-state" data-dirty={dirty} role="status">
+        {dirty ? 'Unsaved changes' : raw ? 'Draft ready' : 'Choose a base'}
+      </span>
       <Button variant="outline" onClick={()=>dirty?confirm('new'):reset('new')}>New draft</Button>
       <Button variant="outline" onClick={()=>dirty?confirm(''):reset('')}>Reset draft</Button>
       <Button variant="outline" disabled={!history.undo.length} onClick={()=>restoreStep('undo')}>Undo draft edit</Button>
@@ -166,6 +170,10 @@ export default function RareEditor(p: Props) {
             <option value="">All classes</option>
             {[...new Set(bases.map(b=>b.itemClass))].sort().map(c=><option key={c} value={c}>{c}</option>)}
           </SpringSelect>
+        </div>
+        <div className="item-editor-base-count" role="status">
+          <span>{matches.length.toLocaleString()} matching bases</span>
+          <span>Page {Math.min(basePage + 1, basePageCount)} of {basePageCount}</span>
         </div>
         <div className="item-results">{matches.slice(basePage*60,basePage*60+60).map(b=>
           <Button key={b.id} data-item-rarity="Normal" variant="ghost" aria-pressed={raw?.baseId===b.id}

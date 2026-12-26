@@ -2,12 +2,11 @@ import type { Profile } from './types.ts';
 import type { TheoryRelation, TreeNode } from '../theory-data.ts';
 import type { Build } from '../platform.ts';
 import type { Poe2TreeData, TreeSnapshot, WeaponSetId } from '../tree-types.ts';
-import { allowedForBuild, allocationPath, ascendancyId, countPoints, indexTree, reachable, rootsFor, selectedForSet, validateTreeSnapshot, type IndexedTreeNode } from '../tree-model.ts';
+import { allowedForBuild, shortestPaths, ascendancyId, countPoints, indexTree, reachable, rootsFor, selectedForSet, validateTreeSnapshot, type IndexedTreeNode } from '../tree-model.ts';
 import { passiveContext } from '../theory-lab/passive-context.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
 
 export type PassiveFit = { id: string; name: string; cost?: number; explanation: string; conditions: string[]; status: 'nearby' | 'review' | 'allocated' | 'unreachable' };
-const cap = 96;
 const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const text = (value: unknown) => typeof value === 'string' ? value : '';
@@ -45,23 +44,18 @@ function graphContext(build: Build, tree: unknown, set: WeaponSetId) {
   const permitted = (node: IndexedTreeNode) => allowedForBuild(node, cls.treeIndex, ascId) && node.type !== 'masteryMarker' && !node.unlockConstraint &&
     (!snapshot.nodeWeaponSets[node.id]?.length || snapshot.nodeWeaponSets[node.id].includes(set)) &&
     !(node.type === 'choiceOption' && node.multipleChoiceParent && choices.has(node.multipleChoiceParent) && choices.get(node.multipleChoiceParent) !== node.id);
-  // Multi-source distance only bounds the candidates examined. Actual routes and budgets are validated below.
-  const distance = new Map([...start].map(id => [id, 0]));
-  const queue = [...start];
-  for (let cursor = 0; cursor < queue.length; cursor++) for (const id of nodes.get(queue[cursor])?.links ?? []) {
-    const node = nodes.get(id);
-    if (!node || distance.has(id) || !permitted(node)) continue;
-    distance.set(id, (distance.get(queue[cursor]) ?? 0) + 1); queue.push(id);
-  }
+  // All targets share the same starting allocation. Resume the same breadth-first
+  // traversal, but still validate each proposed path and its point costs separately.
+  const routeTo = shortestPaths(nodes, [...start], permitted);
   const before = countPoints(nodes, roots, snapshot, set);
-  return { nodes, roots, cls, ascId, snapshot, allocated, active, start, permitted, structural, known, weaponKnown, before, distance, set };
+  return { nodes, roots, cls, ascId, snapshot, allocated, active, routeTo, permitted, structural, known, weaponKnown, before, set };
 }
 
 function weaponRoute(context: NonNullable<ReturnType<typeof graphContext>>, id: string) {
-  const { nodes, roots, cls, ascId, snapshot, start, permitted, set, structural, known, weaponKnown, before } = context;
+  const { nodes, roots, cls, ascId, snapshot, routeTo, permitted, set, structural, known, weaponKnown, before } = context;
   const node = nodes.get(id);
   if (structural || !node || node.ascendancyId || !permitted(node) || context.allocated.has(id)) return null;
-  const path = allocationPath(nodes, roots, start, id, permitted);
+  const path = routeTo(id);
   if (!path?.length) return null;
   const additions = path.filter(next => !context.allocated.has(next) && !roots.includes(next));
   if (!additions.includes(id)) return null;
@@ -97,7 +91,7 @@ export function passiveFit(profile: Profile, tree: unknown, relations: TheoryRel
     matching.set(row.targetId, [...(matching.get(row.targetId) ?? []), row]);
   }
   const name = (id: string) => context?.nodes.get(id)?.name || references.get(id)?.name || id;
-  const ids = [...matching.keys()].sort((a,b) => Number(context?.active.has(b)) - Number(context?.active.has(a)) || (context?.distance.get(a) ?? Infinity) - (context?.distance.get(b) ?? Infinity) || name(a).localeCompare(name(b)) || a.localeCompare(b)).slice(0, cap);
+  const ids = [...matching.keys()];
   let shared: ReturnType<typeof passiveContext>;
   try { shared = passiveContext(build, tree, ids); } catch { shared = new Map(); }
   const availableSet = weaponSetsFor(build).includes(set) && groupSet === set;

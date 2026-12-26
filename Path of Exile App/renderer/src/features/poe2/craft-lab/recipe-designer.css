@@ -102,3 +102,29 @@
   .rd-actions, .rd-run, .rd-result-head { align-items: stretch; flex-direction: column; }
   .rd-steps { max-height: 230px; }
 }
+.recipe-designer { container-type: inline-size; }
+.recipe-designer :is(button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible) {
+  outline: 2px solid var(--accent, #79d4be);
+  outline-offset: 2px;
+}
+.recipe-designer .rd-box { background: color-mix(in srgb, var(--raised, #212529) 88%, var(--bg, #111314)); }
+.recipe-designer .rd-steps li:focus-within { background: var(--selected, #1d3532); }
+.recipe-designer .rd-run > button { min-height: 38px; }
+@container (max-width: 680px) {
+  .recipe-designer .rd-plan, .recipe-designer .rd-result-grid { grid-template-columns: minmax(0, 1fr); }
+  .recipe-designer .rd-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recipe-designer .rd-fields .rd-actions { grid-column: 1 / -1; }
+}
+@container (max-width: 440px) {
+  .recipe-designer { padding: 9px; }
+  .recipe-designer .rd-start, .recipe-designer .rd-fields, .recipe-designer .rd-targets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recipe-designer .rd-fields .rd-actions { grid-column: auto; }
+  .recipe-designer .rd-actions, .recipe-designer .rd-run, .recipe-designer .rd-result-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .recipe-designer .rd-steps li { grid-template-columns: auto auto minmax(0, 1fr); }
+  .recipe-designer .rd-step-buttons { grid-column: 1 / -1; justify-content: flex-end; }
+}

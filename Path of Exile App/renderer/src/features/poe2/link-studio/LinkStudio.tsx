@@ -155,14 +155,14 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
     <DialogContent className="experiment-dialog link-studio-dialog">
       <header className="link-studio-heading">
         <Artwork name={skill.name} src={skill.icon} kind="skill"/>
-        <div><DialogTitle>Link studio · {skill.name}</DialogTitle><DialogDescription>Weapon set {set} · {group ? String(group.name ?? skill.name) : 'Unlinked skill preview'}. Explore support combinations in session drafts.</DialogDescription></div>
+        <div><DialogTitle>Link studio · {skill.name}</DialogTitle><DialogDescription>Set {set} · {group ? String(group.name ?? skill.name) : 'Unlinked preview'}. Drafts stay temporary until saved.</DialogDescription></div>
       </header>
       <div className="link-studio-toolbar">
-        <Button variant="outline" disabled={drafts.length >= 4} onClick={() => addDraft(current)}>Copy current</Button>
-        <Button variant="outline" disabled={drafts.length >= 4} onClick={() => addDraft({ supports: [] })}>Start empty</Button>
-        <Button variant="outline" onClick={() => setPinned({ links: readLinks(current), name: 'Current links' })}>Pin current as A</Button>
+        <Button variant="outline" disabled={drafts.length >= 4} onClick={() => addDraft(current)}>New from live</Button>
+        <Button variant="outline" disabled={drafts.length >= 4} onClick={() => addDraft({ supports: [] })}>Empty draft</Button>
+        <Button variant="outline" onClick={() => setPinned({ links: readLinks(current), name: 'Current links' })}>Use live as A</Button>
         {pinned && <Button variant="ghost" onClick={() => setPinned(undefined)}>Return to live A</Button>}
-        <span>Pin the live or a planned combination as reference A. Changes to draft B update its source comparison instantly.</span>
+        <span>A is the reference. Each draft compares against it.</span>
       </div>
       <PresetLibrary current={presetCurrent} drafts={drafts} skill={skill} gems={gems} group={presetTarget??group}
         build={build} knownTypes={knownTypes} active={active} full={full} targetSaved={!!presetTarget} onApply={applyPreset}/>
@@ -206,7 +206,7 @@ export function LinkStudio({ skill, gems, options, group, groups, set, level, qu
           </footer>
         </section>)}
       </div>
-      <p className="link-studio-note" role="status">{status || 'Save as group keeps a named combination available in your skill groups. Preview & apply uses the current build calculation and offers a separate build variant.'}</p>
+      <p className="link-studio-note" role="status">{status || 'Preview & apply checks this draft on the current build. Save as group adds it to Set ' + set + '.'}</p>
     </DialogContent>
   </Dialog>;
 }

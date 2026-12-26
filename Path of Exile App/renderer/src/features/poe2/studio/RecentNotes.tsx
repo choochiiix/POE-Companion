@@ -36,13 +36,14 @@ export function RecentNotes() {
 
   return <section className="studio-recent-notes" aria-label="Recent build notes">
     <header className="studio-recent-notes-heading">
-      <div><h2><BookMarked size={18} aria-hidden /> Build journal</h2><small>{relevant ? buildName + ' · ' + relevant + (relevant === 1 ? ' note' : ' notes') : 'Recent notes across your library'}</small></div>
+      <div><h2><BookMarked size={18} aria-hidden /> Build journal</h2><small>{relevant ? buildName + ' · ' + relevant + (relevant === 1 ? ' note' : ' notes')
+        : entries.length ? 'Recent notes across your library' : buildName}</small></div>
       <div>
-        <Button size="sm" variant="secondary" onClick={() => openTool('newNote')}><Plus size={15} aria-hidden /> New journal note</Button>
+        <Button size="sm" variant="secondary" onClick={() => openTool('newNote')}><Plus size={15} aria-hidden /> New note</Button>
         <Button size="sm" variant="ghost" onClick={() => openTool('notes')}>All notes <ArrowRight size={14} aria-hidden /></Button>
       </div>
     </header>
-    {entries.length ? <div className="studio-recent-note-cards">
+    {entries.length > 0 && <div className="studio-recent-note-cards">
       {entries.map(({ note, excerpt, links, tags, done, total }) => <button type="button" key={note.id} className="studio-recent-note-card"
         onClick={() => openNote(note.id)} aria-label={'Open note ' + note.title}>
         <div className="studio-recent-note-meta">
@@ -66,6 +67,6 @@ export function RecentNotes() {
           <ArrowRight size={14} className="studio-recent-open-arrow" aria-hidden />
         </footer>
       </button>)}
-    </div> : <div className="studio-recent-notes-empty"><NotebookPen size={32} aria-hidden /><div><strong>Start this build's journal</strong><p>Capture decisions, source references and tasks as you develop {buildName}.</p></div><Button size="sm" onClick={() => openTool('newNote')}>Write a note</Button></div>}
+    </div>}
   </section>;
 }

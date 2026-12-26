@@ -60,13 +60,20 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
   const partB = afterEvaluation.context.skillPart ?? 1;
   const gate = comparisonGate(before, after, beforeEvaluation, afterEvaluation, validEncounter);
   const showOffence = gate.sameSet && gate.sameSkill && gate.samePart && Boolean(a.offence && b.offence);
+  const notes = [
+    ...issues(before, a).map(row => ({ side: 'Before', ...row })),
+    ...issues(after, b).map(row => ({ side: 'After', ...row })),
+  ];
+  const changedInputs = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]))
+    .filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
 
   function row(name: string, x: number | null, y: number | null, percentagePoints: boolean, eligible: boolean, metricId: string, blockedReason?: string) {
     const difference = eligible ? shift(x, y, percentagePoints) : null;
     const value = (amount: number | null, evaluation: typeof beforeEvaluation) =>
       evaluateBuildMetricEligibility(evaluation, metricId).status === 'eligible' ? fmt(amount)
         : amount === null ? '—' : `${fmt(amount)} (provisional)`;
-    return <tr key={name}><th>{name}</th><td>{value(x, beforeEvaluation)}</td><td>{value(y, afterEvaluation)}</td>
+    return <tr key={name} data-comparable={eligible}>
+      <th scope="row">{name}</th><td>{value(x, beforeEvaluation)}</td><td>{value(y, afterEvaluation)}</td>
       <td title={eligible ? undefined : 'This metric is provisional or unavailable for one or both builds.'}>
         {eligible ? `${difference && difference.delta > 0 ? '+' : ''}${fmt(difference?.delta)}${difference && percentagePoints ? ' pp' : ''}` : blockedReason ? `Blocked: ${blockedReason}` : 'Blocked'}
       </td>
@@ -76,42 +83,49 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
   const warning = gate.reason ?? gate.offenceReason;
   const critReason = [...new Set([beforeEvaluation, afterEvaluation].flatMap(value => evaluateBuildMetricEligibility(value, 'offence.criticalChance').reasons))].join(' ') || gate.reason || 'Critical chance comparison inputs are unavailable.';
 
-  return <section className="experiment">
-    <p>Companion independent TypeScript engine · {beforeEvaluation.provider.id} v{beforeEvaluation.provider.version} · partial mechanical coverage / Hotfix 9 · penalty {penalty}% · enemy resistances {enemy}%. Check requirements and diagnostics before applying.</p>
-    <p>Skill part {partA} to {partB}. Spirit reserved / headroom {reserved.map((result, index) =>
-      result.used.value === null ? 'Unknown: ' + (result.used.reason ?? 'reservation incomplete')
-        : fmt(result.used.value) + ' / ' + (result.remaining.value === null
-          ? 'unknown' : fmt(result.remaining.value)) +
-          (evaluateBuildMetricEligibility(pair[index], 'reservation.remaining').status === 'eligible' ? '' : ' (provisional)'),
-    ).join(' to ')}</p>
-    <p>{pair.map(evaluation => 'Set ' + evaluation.input.weaponSet + ' / ' +
-      (evaluation.result.offence?.skillName ?? evaluation.result.offence?.skillId ?? 'No modeled skill')).join(' → ')}</p>
-    {warning && <p role="status">{warning}</p>}
-    {issues(before,a).map((row, issueIndex) =>
-      <p key={'before:' + issueIndex}>Before · {row.label} · {row.text}</p>,
-    )}
-    {issues(after,b).map((row, issueIndex) =>
-      <p key={'after:' + issueIndex}>After · {row.label} · {row.text}</p>,
-    )}
-    <div className="experiment-scroll"><table><thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Change</th><th>Relative</th></tr></thead><tbody>
+  return <section className="experiment poe2-build-comparison" aria-label="Build comparison">
+    <header className="poe2-comparison-heading">
+      <div><h3>Build comparison</h3><p>Before → after · shared encounter inputs</p></div>
+      <span className="poe2-comparison-engine">Independent engine · partial coverage</span>
+    </header>
+    <div className="poe2-comparison-context" aria-label="Comparison context">
+      <span><small>Weapon set</small><strong>{beforeEvaluation.input.weaponSet}{beforeEvaluation.input.weaponSet === afterEvaluation.input.weaponSet ? '' : ` → ${afterEvaluation.input.weaponSet}`}</strong></span>
+      <span><small>Skill</small><strong>{a.offence?.skillName ?? a.offence?.skillId ?? 'No modeled skill'}{!gate.sameSkill && ` → ${b.offence?.skillName ?? b.offence?.skillId ?? 'No modeled skill'}`}</strong></span>
+      <span><small>Skill part</small><strong>{partA}{partA === partB ? '' : ` → ${partB}`}</strong></span>
+      <span><small>Spirit · used / headroom</small><strong>{reserved.map((result, index) =>
+        result.used.value === null ? 'Unknown' : `${fmt(result.used.value)} / ${result.remaining.value === null
+          ? 'unknown' : fmt(result.remaining.value)}${evaluateBuildMetricEligibility(pair[index], 'reservation.remaining').status === 'eligible' ? '' : ' · provisional'}`,
+      ).join(' → ')}</strong></span>
+      <span><small>Encounter</small><strong>{penalty}% penalty · {enemy}% enemy resist</strong></span>
+    </div>
+    {warning && <p className="poe2-comparison-warning" role="status">{warning}</p>}
+    {notes.length > 0 && <details className="poe2-comparison-notes">
+      <summary>Review notes · {notes.length}</summary>
+      <ul>{notes.map((row, index) => <li key={`${row.side}:${row.label}:${index}`}><b>{row.side} · {row.label}</b> {row.text}</li>)}</ul>
+    </details>}
+    <div className="experiment-scroll poe2-comparison-table"><table><thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th><th scope="col">Relative</th></tr></thead><tbody>
       {showOffence && row('Average hit', a.offence!.averageHit, b.offence!.averageHit, false, gate.canCompareMetric('offence.averageHit'), 'offence.averageHit')}
       {showOffence && row('Hits model · DPS', a.offence!.dps, b.offence!.dps, false, gate.canCompareOffence, 'offence.dps')}
       {showOffence && row('Critical chance', a.offence!.criticalChance, b.offence!.criticalChance, true, gate.canCompareMetric('offence.criticalChance'), 'offence.criticalChance', critReason)}
-      {Object.entries(a.resources).map(([key, value]) => row(key, value.value,
+      {Object.entries(a.resources).map(([key, value]) => row(key[0]!.toUpperCase() + key.slice(1), value.value,
         b.resources[key as keyof typeof b.resources].value, false, gate.canCompareMetric(`resources.${key}`), `resources.${key}`))}
-      {Object.entries(a.resistances).map(([key, value]) => row(key + ' resistance', value.effective,
+      {Object.entries(a.resistances).map(([key, value]) => row(key[0]!.toUpperCase() + key.slice(1) + ' resistance', value.effective,
         b.resistances[key as keyof typeof b.resistances].effective, true, gate.canCompareMetric(`resistances.${key}`), `resistances.${key}`))}
     </tbody></table></div>
-    {[a, b].map((result, index) => <details key={index}>
-      <summary>{index ? 'After' : 'Before'} · {result.diagnostics.length} diagnostics</summary>
-      {result.diagnostics.map((diagnostic, diagnosticIndex) =>
-        <p key={diagnosticIndex}>{diagnostic.sourceId} · {diagnostic.effect}</p>,
-      )}
-    </details>)}
-    {Array.from(new Set([...Object.keys(before), ...Object.keys(after)]))
-      .filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-      .map(key => <details key={key}><summary>Changed input · {key}</summary>
+    <details className="poe2-comparison-diagnostics">
+      <summary>Engine diagnostics · {a.diagnostics.length + b.diagnostics.length}</summary>
+      {[a, b].map((result, index) => <section key={index}>
+        <h4>{index ? 'After' : 'Before'} · {result.diagnostics.length}</h4>
+        {result.diagnostics.length ? result.diagnostics.map((diagnostic, diagnosticIndex) =>
+          <p key={diagnosticIndex}><code>{diagnostic.sourceId}</code> · {diagnostic.effect}</p>,
+        ) : <small>No diagnostics reported.</small>}
+      </section>)}
+    </details>
+    {changedInputs.length > 0 && <details className="poe2-comparison-changes">
+      <summary>Changed inputs · {changedInputs.length}</summary>
+      {changedInputs.map(key => <details key={key}><summary>{key}</summary>
         <pre>{JSON.stringify(before[key], null, 2) ?? 'Unset'}{'\n→\n'}{JSON.stringify(after[key], null, 2) ?? 'Unset'}</pre>
       </details>)}
+    </details>}
   </section>;
 }

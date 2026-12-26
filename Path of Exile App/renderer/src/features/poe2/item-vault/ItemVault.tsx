@@ -68,6 +68,8 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
   const folder=folders.folders.find(row=>row.id===folderId);
   const relevant=folder?vault.entries.filter(entry=>folder.items.includes(entry.id)):vault.entries;
   const entries=filterInventory(relevant,filters,query,sort,duplicates,matches,slots);
+  const advancedFilterCount=['rarity','source','itemClass','status','tag','favorite','duplicates']
+    .filter(key=>Boolean(filters[key])).length;
   const selected=selection.flatMap(id=>{const found=vault.entries.find(entry=>entry.id===id);return found?[found]:[]});
   const visibleSelected=selected.filter(entry=>entries.some(row=>row.id===entry.id)).length;
   const stageable=(items:VaultEntry[])=>vault.status!=='conflict'&&items.some(entry=>eligibleSlots(entry,data).length>0);
@@ -129,6 +131,13 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
       <div className="item-fields">
         <SpringSelect aria-label="Eligible equipment slot" value={filters.slot??""} onChange={e=>setFilter("slot",e.target.value)}><option value="">Any eligible slot</option>{EQUIPMENT_SLOTS.map(slot=><option key={slot.key} value={slot.key}>{slot.label}</option>)}</SpringSelect>
         <SpringSelect aria-label="Current character equipment" value={filters.equipped??""} onChange={e=>setFilter("equipped",e.target.value)}><option value="">Any character usage</option><option value="yes">Matches this character</option><option value="no">No matching equipped evidence</option></SpringSelect>
+        <SpringSelect aria-label="Sort vault" value={sort} onChange={e=>{order(e.target.value);selectView('')}}>
+          <option value="recent">Recently updated</option><option value="name">Name</option><option value="level">Highest item level</option><option value="created">Newest acquired</option>
+        </SpringSelect>
+      </div>
+      <details className="vault-inventory-views vault-filter-details">
+        <summary>More filters{advancedFilterCount ? ` · ${advancedFilterCount} active` : ''}</summary>
+        <div className="item-fields">
         {['rarity','source','itemClass','status'].map(k=><SpringSelect key={k} aria-label={'Filter '+k} value={filters[k]??''} onChange={e=>setFilter(k,e.target.value)}>
           <option value="">{k==='itemClass'?'All classes':'Any '+k}</option>
           {[...new Set(vault.entries.map(e=>inventoryField(e,k)))].sort().map(v=><option key={v} value={v}>{v}</option>)}
@@ -142,10 +151,8 @@ export default function ItemVault({onCreate,onEdit,renderPreview,data}:Props) {
         <SpringSelect aria-label="Duplicate filter" value={filters.duplicates??''} onChange={e=>setFilter('duplicates',e.target.value)}>
           <option value="">All profiles</option><option value="exact">Identical evidence ({duplicates.exactIds.size})</option><option value="related">Related identity ({duplicates.relatedIds.size})</option>
         </SpringSelect>
-        <SpringSelect aria-label="Sort vault" value={sort} onChange={e=>{order(e.target.value);selectView('')}}>
-          <option value="recent">Recently updated</option><option value="name">Name</option><option value="level">Highest item level</option><option value="created">Newest acquired</option>
-        </SpringSelect>
-      </div>
+        </div>
+      </details>
       <details className="vault-inventory-views"><summary>Saved inventory views · {views.rows.length}/24</summary>
         <SpringSelect aria-label="Saved inventory view" value={savedView} onChange={e=>loadView(e.target.value)}>
           <option value="">Custom filters</option>{views.rows.map(view=><option key={view.id} value={view.id}>{view.name}</option>)}

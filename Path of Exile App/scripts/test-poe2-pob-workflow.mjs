@@ -22,7 +22,8 @@ try {
   const working = await readBuild()
   const gem = (await (await page.request.get('http://127.0.0.1:'+server.address().port+'/poe2/skills/data.json')).json()).gems.find(g=>g.selectable&&g.kind==='active'&&!g.tags.includes('meta'))
   await button('Settings').click();
-  await page.getByText('GGG .build guidance and PoB2 import').click();
+  const formats = page.getByText('Other formats · GGG .build and PoB2');
+  await formats.click();
   const xml = `<PathOfBuilding2><Build className="Warrior" ascendClassName="None" level="80"/><Tree activeSpec="1"><Spec title="Main" classInternalId="1" ascendancyInternalId="" nodes="3936,999999"><WeaponSet1 nodes="3936"/><WeaponSet2 nodes="999998"/></Spec></Tree><Skills><Skill set1="true" set2="true"><Gem gemId="${gem.id}" level="1" quality="0"/></Skill></Skills><Items><Item id="1">Rarity: RARE
 Test Band
 Iron Ring
@@ -30,9 +31,17 @@ Item Level: 80
 Implicits: 0
 +60 to maximum Life</Item><ItemSet id="1"><Slot name="Ring 1" itemId="1"/></ItemSet></Items><Config><Input name="enemyLevel" value="83"/></Config></PathOfBuilding2>`;
   const input = page.getByRole('textbox', { name: 'Guidance JSON, XML or local code' });
+  await button('Review import').waitFor();
+  assert.equal(await button('Review import').isDisabled(), true);
   await input.fill(xml);
-  await button('Preview foreign build').click();
+  await formats.click();
+  await input.waitFor({ state: 'hidden' });
+  await formats.click();
+  assert.equal(await input.inputValue(), xml);
+  await button('Review import').click();
   const review = page.getByRole('region', { name: 'Review imported build' });
+  await review.waitFor();
+  assert.ok(await review.evaluate(el => document.activeElement === el.closest('.poe2-foreign-proposal')));
   await review.getByRole('button', { name: 'Source details', exact: true }).click();
   await review.getByText(/Passive 999999/).first().waitFor();
   await review.getByText('Inspect validated build JSON', { exact: true }).click();
@@ -48,7 +57,7 @@ Implicits: 0
   console.log('PASS PoB2 preview, passive omission, separate variant and working build preservation');
 
   await input.fill('<PathOfBuilding><Build/></PathOfBuilding>');
-  await button('Preview foreign build').click();
+  await button('Review import').click();
   await page.getByText(/Expected a PoB2 build document/).waitFor();
   assert.deepEqual(errors, []);
   console.log('PASS invalid legacy root rejection');

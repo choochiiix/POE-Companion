@@ -33,9 +33,11 @@ port 4321 provides a clean place to experiment.
 
 | Control | Result |
 | --- | --- |
-| **Ctrl+K** | Search tools, source records, builds, notes and checklist entries. |
+| **Ctrl+K** or **⌘K** | Search tools, source records, builds, notes and checklist entries. Use the arrow keys to preview and **Enter** to open. |
 | **Ctrl+Shift+J** | Capture a thought from the active screen. **Ctrl+Enter** saves from the capture editor. |
-| **Shift+click** a section in the rail | Pin it alongside the current screen. Drag the divider, or focus it and use the arrow keys. **Enter** restores equal widths. Save a layout to reuse the pairing. |
+| **Split** or **Shift+click** a section | Open a related tool or pin a specific section alongside the current one. Change either pane with its selector. Swapping panes keeps each tool's width. |
+| Divider | Drag or focus and press **←** or **→**. **Home** and **End** move to the limits. Press **Enter**, double-click the divider or click the ratio for equal widths. |
+| **Workspace layouts** | Choose a template, or name and save your current pairing and widths. Split controls appear from 1060 px. |
 | **Fork** | Start a separate build from the current one. The history controls operate on supported build edits. |
 | **Settings → Appearance** | Choose Carbon or Ink and adjust the available appearance options. |
 | **Item library** | Press **Enter** or **↓** in search to focus the first result. Use arrows, **Home** and **End** to inspect loaded results, and **S** to toggle the displayed version on the shortlist. |

@@ -32,6 +32,10 @@
 .catalog-examples > div button:hover { border-color: var(--accent); background: var(--selected); }
 .catalog-examples p, .catalog-reference p { margin: 0; line-height: 1.5; }
 .catalog-reference { display: grid; gap: 7px; padding-left: 20px; border-left: 1px solid var(--divider); }
+.catalog-reference > summary { width: fit-content; color: var(--text-primary); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.catalog-reference > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.catalog-reference[open] > summary { margin-bottom: 2px; }
+.catalog-reference > div { display: grid; gap: 7px; }
 .catalog-reference p b { min-width: 64px; font-weight: 550; color: var(--text-primary); }
 .catalog-reference code { background: var(--bg); border: 1px solid var(--divider); border-radius: 3px; color: var(--accent); padding: 1px 5px; }
 .catalog-query-error { margin: 8px 4px 0; color: var(--warning); font-size: var(--text-sm); }

@@ -167,6 +167,7 @@ export function SessionBoard() {
     const task: SessionTask = { id: crypto.randomUUID(), title: taskTitle.trim(), detail: '', done: false, tool: taskTool };
     if (changeDesk(current => ({ ...current, tasks: [...current.tasks, task] }))) {
       setTaskTitle('');
+      if (scope === 'done') setScope('all');
       setMessage('Task added.');
       capture.current?.focus();
     }
@@ -180,7 +181,8 @@ export function SessionBoard() {
     }
     if (changeDesk(current => ({ ...current, tasks: addSuggestions(current.tasks, selected, () => crypto.randomUUID()) }))) {
       setChosen(new Set());
-      setMessage(selected.length + ' suggested tasks added.');
+      if (scope === 'done') setScope('all');
+      setMessage(selected.length === 1 ? 'Suggested task added.' : selected.length + ' suggested tasks added.');
     }
   }
 
@@ -192,27 +194,27 @@ export function SessionBoard() {
 
   return <section className="play-session-board" ref={root} aria-label="Play session desk">
     <header className="session-board-heading">
-      <div><span>Active build</span><h2>{buildName}</h2><p>{sourceName === 'Current build' ? 'Live session checklist' : 'Planning toward ' + sourceName}</p></div>
+      <div><span>Active build</span><h2>{buildName}</h2>{sourceName !== 'Current build' && <p>Planning toward {sourceName}</p>}</div>
       <Button size="sm" variant="outline" onClick={copy}><Copy size={15} aria-hidden /> Copy session</Button>
     </header>
-    <section className="session-board-progress" aria-label="Session progress">
+    {desk.tasks.length > 0 && <section className="session-board-progress" aria-label="Session progress">
       <div className="session-progress-main"><strong>{percent}%</strong><span>{done} of {desk.tasks.length} complete</span></div>
       <div className="session-progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Completed tasks"><i style={{ width: percent + '%' }}/></div>
-      <div className="session-progress-next"><small>{open ? 'Next task' : 'Session status'}</small><strong>{nextTask?.title ?? (desk.tasks.length ? 'All tasks checked' : 'Add your first task')}</strong></div>
+      <div className="session-progress-next"><small>{open ? 'Next task' : 'Session status'}</small><strong>{nextTask?.title ?? 'All tasks checked'}</strong></div>
       {nextTask?.tool && <Button size="sm" variant="secondary" onClick={() => openTool(nextTask.tool!)}>Open {destinations[nextTask.tool][1]} <ArrowRight size={14} aria-hidden /></Button>}
-    </section>
+    </section>}
     {(storage.warning || message) && <p className="session-board-notice" role="status">{[storage.warning, message].filter(Boolean).join(' · ')}</p>}
     {copyPreview && <textarea className="session-copy-preview" rows={4} readOnly value={copyPreview} aria-label="Copy session checklist text"/>}
 
     <div className="session-board-grid">
       <section className="session-task-pane" aria-label="Session checklist">
-        <header><h3><ListChecks size={17} aria-hidden /> Checklist</h3><small>{open} open · {done} done</small></header>
+        <header><h3><ListChecks size={17} aria-hidden /> Checklist</h3>{desk.tasks.length > 0 && <small>{open} open · {done} done</small>}</header>
         <form className="session-capture" onSubmit={event => { event.preventDefault(); addTask(); }}>
           <label className="session-capture-input"><Input ref={capture} aria-label="Quick capture task" placeholder="Capture a task…" maxLength={300} value={taskTitle} onChange={event => setTaskTitle(event.target.value)} /><kbd>Alt N</kbd></label>
           <ToolPicker label="Optional task destination" value={taskTool ?? ''} change={setTaskTool} />
           <Button type="submit" disabled={!taskTitle.trim() || desk.tasks.length >= maxTasks}><Plus size={15} aria-hidden /> Add</Button>
         </form>
-        <div className="session-task-controls">
+        {desk.tasks.length > 0 && <div className="session-task-controls">
           <div role="group" aria-label="Task completion filter">
             {(['all','open','done'] as const).map(value => <Button key={value} size="sm" variant={scope === value ? 'secondary' : 'ghost'}
               aria-pressed={scope === value} onClick={() => setScope(value)}>{value === 'all' ? 'All' : value === 'open' ? 'Open' : 'Completed'}</Button>)}
@@ -220,11 +222,11 @@ export function SessionBoard() {
           <SpringSelect aria-label="Task sort order" value={sort} onChange={event => setSort(event.target.value as typeof sort)}>
             <option value="manual">Manual order</option><option value="open">Open first</option><option value="done">Completed first</option>
           </SpringSelect>
-        </div>
-        <div className="session-task-list">
+        </div>}
+        {desk.tasks.length > 0 && <div className="session-task-list">
           {visible.map(task => {
             const index = desk.tasks.indexOf(task);
-            return <article className="session-task" key={task.id} data-done={task.done}>
+            return <article className="session-task" key={task.id} data-done={task.done} data-next={task.id === nextTask?.id}>
               <input type="checkbox" checked={task.done} aria-label={'Complete ' + task.title} onChange={event => updateTask(task.id, { done: event.target.checked })}/>
               <div className="session-task-copy">
                 {editing === task.id ? <div className="session-task-edit">
@@ -243,8 +245,11 @@ export function SessionBoard() {
               </div>
             </article>;
           })}
-          {!visible.length && <div className="session-empty"><ListChecks size={30} aria-hidden /><h4>{desk.tasks.length ? 'No tasks in this view' : 'Your session is open'}</h4><p>{desk.tasks.length ? 'Change the completion filter to view other tasks.' : 'Capture a task above or select a suggestion from the active plan.'}</p></div>}
-        </div>
+          {!visible.length && <div className="session-empty">
+            <h4>No tasks in this view</h4>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setScope('all')}>Show all tasks</Button>
+          </div>}
+        </div>}
       </section>
 
       <div className="session-side">

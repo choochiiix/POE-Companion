@@ -108,6 +108,7 @@ export default function Character({ build, patch, active }: Props) {
   const [selectedSlot, setSelectedSlot] = useState<Poe2EquipmentSlot | null>(null);
   const [itemQuery, setItemQuery] = useState('');
   const [levelDraft, setLevelDraft] = useState<string>();
+  const labEntryName = lab.entries.find(entry => entry.id === lab.id)?.name ?? 'Working Character';
 
   useEffect(() => {
     if (!active) return;
@@ -238,10 +239,10 @@ export default function Character({ build, patch, active }: Props) {
       <header className="poe2-character-heading">
         <h1>Character</h1>
         <nav className="poe2-character-nav" aria-label="Character sections">
-          <Button size="sm" variant="ghost" onClick={()=>focusSection('#character-profile')}>Profile</Button>
-          <Button size="sm" variant="ghost" onClick={()=>focusSection('.character-gear')}>Equipment</Button>
-          <Button size="sm" variant="ghost" onClick={()=>focusSection('.campaign-planner',true)}>Campaign</Button>
-          <Button size="sm" variant="ghost" onClick={()=>focusSection('.poe2-calculations')}>Calculations</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => focusSection('#character-profile')}>Profile</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => focusSection('.character-gear')}>Equipment</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => focusSection('.campaign-planner', true)}>Campaign</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => focusSection('.poe2-calculations')}>Calculations</Button>
         </nav>
         <div className="poe2-character-tools">
           <PasteItem build={build} />
@@ -251,26 +252,41 @@ export default function Character({ build, patch, active }: Props) {
       </header>
 
       <Panel id="character-lab" hidden={!labOpen} title="Build Lab">
-        <div className="poe2-build-lab-actions experiment-actions">
+        <div className="poe2-lab-create">
+          <div><strong>{labEntryName}</strong><small>{lab.entries.length} saved variants · edits stay in this workspace</small></div>
           <label>New variant name<Input value={variantName} maxLength={200} onChange={event => setVariantName(event.target.value)} placeholder="e.g. Resistance upgrade" /></label>
-          <Button type="button" size="sm" onClick={() => { try { lab.create(variantName, build); setVariantName(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not create variant.'); } }}>Create from current</Button>
-          {lab.id !== 'working' && <>
-            <label>Checkpoint name<Input value={checkpointName} maxLength={200} onChange={event => setCheckpointName(event.target.value)} placeholder="Before changes" /></label>
-            <Button type="button" size="sm" variant="outline" onClick={() => { try { lab.checkpoint(checkpointName); setCheckpointName(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not checkpoint.'); } }}>Checkpoint</Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => { const name = window.prompt('Rename this variant', lab.entries.find(entry => entry.id === lab.id)?.name); if (name !== null && name !== undefined) try { lab.rename(lab.id, name); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not rename.'); } }}>Rename</Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => { if (window.confirm('Delete this variant? The Working Character is not affected.')) lab.remove(lab.id); }}>Delete variant</Button>
-            {lab.checkpoints.map(checkpoint => <Button key={checkpoint.id} type="button" size="sm" variant="outline" onClick={() => { try { lab.restoreCheckpoint(lab.id, checkpoint.id); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not restore checkpoint.'); } }}>Copy checkpoint: {checkpoint.name}</Button>)}
-          </>}
-          <Button type="button" size="sm" variant="outline" onClick={() => { const blob = new Blob([lab.archive()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'poe2-build-lab.json'; anchor.click(); URL.revokeObjectURL(url); }}>Export lab archive</Button>
-          <label>Import lab archive<Input type="file" accept="application/json,.json" onChange={async event => { const file = event.target.files?.[0]; if (!file) return; const input=event.currentTarget;setArchiveDraft(undefined);try { if(file.size>5_000_000)throw Error('Archive exceeds 5 MB.');const raw = await file.text(); setArchiveDraft({ raw, names: lab.previewArchive(raw).names }); } catch (error) { window.alert(error instanceof Error ? error.message : 'Invalid archive.'); } input.value = ''; }} /></label>
+          <Button type="button" size="sm" onClick={() => { try { lab.create(variantName, build); setVariantName(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not create variant.'); } }}>Create variant</Button>
         </div>
-        {archiveDraft && <div role="group" aria-label="Archive import preview"><p>Ready to import {archiveDraft.names.length} variants: {archiveDraft.names.join(', ') || 'none'}.</p><Button type="button" size="sm" onClick={() => { try { lab.importArchive(archiveDraft.raw); setArchiveDraft(undefined); } catch (error) { window.alert(error instanceof Error ? error.message : 'Import failed.'); } }}>Confirm import as separate variants</Button><Button type="button" size="sm" variant="outline" onClick={() => setArchiveDraft(undefined)}>Cancel import</Button></div>}
-        <details><summary>Compare builds</summary>
-          <label>Compare active build with <SpringSelect aria-label="Comparison baseline" value={compareId} onChange={event => setCompareId(event.target.value)}><option value="">Select a baseline</option>{[...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries].map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</SpringSelect></label>
+        {lab.id !== 'working' && <section className="poe2-lab-current">
+          <div><strong>Selected variant</strong><small>Checkpoint or rename this build before experimenting.</small></div>
+          <label>Checkpoint name<Input value={checkpointName} maxLength={200} onChange={event => setCheckpointName(event.target.value)} placeholder="Before changes" /></label>
+          <Button type="button" size="sm" variant="outline" onClick={() => { try { lab.checkpoint(checkpointName); setCheckpointName(''); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not checkpoint.'); } }}>Save checkpoint</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => { const name = window.prompt('Rename this variant', labEntryName); if (name !== null && name !== undefined) try { lab.rename(lab.id, name); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not rename.'); } }}>Rename</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => { if (window.confirm('Delete this variant? The Working Character is not affected.')) lab.remove(lab.id); }}>Delete</Button>
+        </section>}
+        {lab.id !== 'working' && lab.checkpoints.length > 0 && <details className="poe2-lab-checkpoints">
+          <summary>Saved checkpoints · {lab.checkpoints.length}</summary>
+          <div>{lab.checkpoints.map(checkpoint => <Button key={checkpoint.id} type="button" size="sm" variant="outline" onClick={() => { try { lab.restoreCheckpoint(lab.id, checkpoint.id); } catch (error) { window.alert(error instanceof Error ? error.message : 'Could not restore checkpoint.'); } }}>Copy {checkpoint.name}</Button>)}</div>
+        </details>}
+        <details className="poe2-lab-archive">
+          <summary>Import or export Lab archive</summary>
+          <div>
+            <Button type="button" size="sm" variant="outline" onClick={() => { const blob = new Blob([lab.archive()], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'poe2-build-lab.json'; anchor.click(); URL.revokeObjectURL(url); }}>Export archive</Button>
+            <label>Import archive<Input type="file" accept="application/json,.json" onChange={async event => { const file = event.target.files?.[0]; if (!file) return; const input = event.currentTarget; setArchiveDraft(undefined); try { if (file.size > 5_000_000) throw Error('Archive exceeds 5 MB.'); const raw = await file.text(); setArchiveDraft({ raw, names: lab.previewArchive(raw).names }); } catch (error) { window.alert(error instanceof Error ? error.message : 'Invalid archive.'); } input.value = ''; }} /></label>
+          </div>
+        </details>
+        {archiveDraft && <div className="poe2-lab-import-preview" role="status">
+          <p>Ready to import {archiveDraft.names.length} variants: {archiveDraft.names.join(', ') || 'none'}.</p>
+          <Button type="button" size="sm" onClick={() => { try { lab.importArchive(archiveDraft.raw); setArchiveDraft(undefined); } catch (error) { window.alert(error instanceof Error ? error.message : 'Import failed.'); } }}>Import as separate variants</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => setArchiveDraft(undefined)}>Cancel</Button>
+        </div>}
+        <details className="poe2-lab-compare">
+          <summary>Compare builds</summary>
+          <label>Baseline<SpringSelect aria-label="Comparison baseline" value={compareId} onChange={event => setCompareId(event.target.value)}><option value="">Select a baseline</option>{[...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries].map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</SpringSelect></label>
           {[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId) && <Comparison before={[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId)!.build} after={build}/>}
         </details>
         <ProgressionRoadmap/>
-        <details><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>
+        <details className="poe2-lab-doctor"><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>
       </Panel>
 
       {loadState.character && loadState.character !== 'loading' && (
@@ -484,6 +500,9 @@ export default function Character({ build, patch, active }: Props) {
               autoFocus
             />
           </label>
+          <p className="poe2-item-result-count" aria-live="polite">
+            {itemQuery.trim() ? `${filteredItems.length} of ${eligibleItems.length} eligible items` : `${eligibleItems.length} eligible items`}
+          </p>
           <div className="poe2-item-results" aria-label="Eligible items">
             {filteredItems.map(item => {
               const id = itemStableId(item);
@@ -507,6 +526,9 @@ export default function Character({ build, patch, active }: Props) {
                     <EquipmentSummary item={item} />
                     {requiredLevel > 0 && <small>Requires level {requiredLevel}</small>}
                     {statLines.map((line, index) => <small className="poe2-item-stat" key={`${index}:${line}`}>{line}</small>)}
+                    {requirementsUnmet && candidateRequirementWarnings.map((reason, index) => (
+                      <small className="poe2-item-warning" key={`${index}:${reason}`}>{reason}</small>
+                    ))}
                   </span>
                   <span className="poe2-item-result-action">
                     {requirementsUnmet ? 'Requirements unmet' : equipped?.id === item.id ? 'Equipped' : 'Equip'}

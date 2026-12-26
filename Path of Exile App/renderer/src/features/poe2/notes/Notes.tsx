@@ -242,18 +242,25 @@ export default function Notes({ active }: Props) {
             }}/>
           <div key={note.id} className="journal-paper" data-view={current}>
             {current === 'graph' ? <div className="journal-other"><Constellation note={note} notes={notes} data={data} onOpen={id => open(id)} onSelect={select}/></div> : <>
-              {current === 'edit' && <InkEditor note={note} notes={notes} data={data} onChange={edit} onSelect={select}/>}
+              {current === 'edit' && <InkEditor note={note} notes={notes} data={data} onChange={edit} onSelect={select} onDone={() => choose('read')}/>}
               {current === 'split' && <SourceEditor note={note} notes={notes} data={data} active={active} onChange={edit}/>}
               {(current === 'read' || current === 'split') && <div className="journal-reading">
                 {note.body ? <Reader note={note} data={data} onSelect={select} onTag={tag} onBody={body => edit({...note,body})}/>
-                  : <button className="journal-blank" onClick={() => choose('edit')}><Pencil size={20}/>Start writing</button>}
+                  : <div className="journal-empty-state journal-empty-state-note">
+                    <FileText size={27} aria-hidden="true"/><h2>This note is empty</h2>
+                    <p>Add a build idea, a question, or a short run log.</p>
+                    <Button size="sm" onClick={() => choose('edit')}><Pencil size={14}/>Write note</Button>
+                  </div>}
               </div>}
             </>}
           </div>
-          <footer className="journal-foot"><span>{note.body.trim() ? note.body.trim().split(/\s+/).length : 0} words</span>
-            <span>{note.links.length} references</span><span>[[ Note &nbsp; @ Reference &nbsp; # Tag</span>
-            <span>Quick capture &nbsp; Ctrl Shift J</span></footer>
-        </> : <button className="journal-blank" onClick={() => create()}><FileText size={32}/>Create a new note</button>}
+          <footer className="journal-foot"><span>{note.body.trim() ? note.body.trim().split(/\s+/).length : 0} words · {note.links.length} refs</span>
+            <span>Type [[ note · @ reference · # tag</span><span>Ctrl+Shift+J capture</span></footer>
+        </> : <div className="journal-empty-state journal-empty-state-library">
+          <FileText size={30} aria-hidden="true"/><h2>A space for your next idea</h2>
+          <p>Keep build notes, questions, and run takeaways together.</p>
+          <Button onClick={() => create()}><Plus size={15}/>Create a note</Button>
+        </div>}
       </div>
       {details && note && <References key={note.id} data={data} note={note} notes={notes} selected={selected}
         onOpen={id => open(id)} onSelect={select} onTag={tag} onAppend={link => append(link)} onChange={edit}/>}

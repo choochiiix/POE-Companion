@@ -47,7 +47,8 @@ export function ItemScout({ catalog, craftingData, reveal, selected, library, fi
   const baseKeys = [...new Set(candidates.flatMap(({ item }) => Object.keys(item.baseStats)))].sort();
   const remove = (candidate: Candidate) => onSave({ ...saved, candidates: saved.candidates.filter(other => candidateKey(other) !== candidateKey(candidate)) });
   const selectedPreset = saved.searches[Number(preset)];
-  const filterActive = filters.modifiers || Object.values(filters.limits).some(Boolean) || filters.source === 'pool';
+  const activeFilterCount = Number(Boolean(filters.modifiers.trim())) +
+    Object.values(filters.limits).filter(Boolean).length + Number(filters.source === 'pool');
   const row = (label: string, values: ReactNode[], identities?: string[]) => {
     const comparable = identities ?? values.map(value => String(value));
     if (differenceOnly && candidates.length > 1 && comparable.every(value => value === comparable[0])) return null;
@@ -58,7 +59,10 @@ export function ItemScout({ catalog, craftingData, reveal, selected, library, fi
     <div className="item-scout-heading">
       <h2>Item scout</h2>
       <div className="item-scout-actions">
-        <Button variant="outline" aria-expanded={open} onClick={() => setPanel(open ? undefined : 'filters')}>Scout filters{filterActive ? ' •' : ''}</Button>
+        <Button variant="outline" aria-label={`Scout filters${activeFilterCount ? `, ${activeFilterCount} active` : ''}`}
+          aria-expanded={open} onClick={() => setPanel(open ? undefined : 'filters')}>
+          Scout filters{activeFilterCount > 0 && <span className="item-scout-filter-count">{activeFilterCount}</span>}
+        </Button>
         <Button variant={atlas ? 'default' : 'outline'} aria-expanded={atlas} onClick={() => setPanel(atlas ? undefined : 'atlas')}>Affix atlas</Button>
         <Button variant={comparison ? 'default' : 'outline'} aria-expanded={comparison} onClick={() => setPanel(comparison ? undefined : 'shortlist')}>Shortlist · {saved.candidates.length}/8</Button>
       </div>

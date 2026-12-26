@@ -59,6 +59,7 @@ import {
   canAssumeFor,
   contextualIndex,
   currentEntity,
+  changeScope,
   emptyQuestion,
   goals,
   intents,
@@ -75,7 +76,8 @@ type Props = {
   data: Poe2ReferenceData;
   build: Build;
   active: boolean;
-  start: { id?: string };
+  start: { id?: string; free: boolean };
+  onScope: (free: boolean) => void;
   onRetry: () => void;
   onSkill: (id: string) => void;
   onNode: (id: string) => void;
@@ -523,7 +525,7 @@ function RecentConcepts({
 
 function Workspace({ index, ...props }: Props & { index: Index }) {
   const { build, data, active, start } = props;
-  const [state, setState] = useState<SavedQuery>(emptyQuestion);
+  const [state, setState] = useState<SavedQuery>(() => ({ ...emptyQuestion(), free: start.free }));
   const [history, remember] = useState<SavedQuery[]>([]);
   const [sheet, open] = useState<Sheet>();
   const [reviewId, setReviewId] = useState('');
@@ -596,6 +598,7 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
     setReport(undefined);
     select(0);
     choose(restore ? next.options?.chosenDelivery : undefined);
+    if (next.free !== state.free) props.onScope(next.free);
     setState(restore ? next : withoutSelection(next));
     inform(message);
     replace(undefined);
@@ -640,24 +643,25 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
         : '',
     );
   }
-  function ask(text: string) {
+  function ask(text: string, question = state) {
     const parsed = parseQuestion(text, index);
     const p = parsed.query;
-    const seeds = unique([...state.seeds, ...p.seeds]);
+    const seeds = unique([...question.seeds, ...p.seeds]);
     if (!seeds.length && !p.goal && p.mode === 'solve') {
       update(
         modifyOptions(
-          { ...state, question: text, seeds, mode: 'solve', intent: 'Solve', goal: '' },
+          { ...question, question: text, seeds, mode: 'solve', intent: 'Solve', goal: '' },
           { scan: undefined, clause: undefined, remove: undefined },
         ),
         parsed.unresolved.length ? 'Unresolved words · ' + parsed.unresolved.join(', ') : '',
       );
       return;
     }
-    if (!seeds.length && !p.goal && !state.goal) {
+    if (!seeds.length && !p.goal && !question.goal) {
       const hit = lookup(index, text, 1)[0];
       if (hit) {
-        pick(hit);
+        if (question === state) pick(hit);
+        else update(onRecord(index, question, hit));
         return;
       }
       inform(
@@ -667,10 +671,10 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
       );
       return;
     }
-    const mode = seeds.length > 1 ? 'connect' : (p.mode ?? state.mode);
+    const mode = seeds.length > 1 ? 'connect' : (p.mode ?? question.mode);
     update(
       modifyOptions(
-        { ...state, question: text, seeds, mode, goal: p.goal ?? state.goal },
+        { ...question, question: text, seeds, mode, goal: p.goal ?? question.goal },
         { scan: undefined, clause: undefined, preferWeapon: p.preferWeapon ? 'yes' : undefined },
       ),
       parsed.unresolved.length ? 'Unresolved words · ' + parsed.unresolved.join(', ') : '',
@@ -685,8 +689,11 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
     lastStart.current = start;
     if (start.id) {
       const record = currentEntity(index, start.id);
-      if (record) update(onRecord(index, emptyQuestion(), record));
-      else ask(start.id);
+      const question = { ...emptyQuestion(), free: start.free };
+      if (record) update(onRecord(index, question, record));
+      else ask(start.id, question);
+    } else if (start.free !== state.free) {
+      update(changeScope(state, start.free));
     }
     const frame = requestAnimationFrame(() =>
       document.getElementById('tc-question')?.focus({ preventScroll: true }),
@@ -951,13 +958,14 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
         onLibrary={() => library()}
         onBoard={() => open('boards')}
         onOptions={() => open('options')}
-        onReset={() => update(emptyQuestion())}
+        onReset={() => update({ ...emptyQuestion(), free: state.free })}
         onUndo={
           !history.length
             ? undefined
             : () => {
                 const prev = history.at(-1)!;
                 remember(history.slice(0, -1));
+                props.onScope(prev.free);
                 setState(prev);
                 setReport(undefined);
                 select(0);
@@ -1017,7 +1025,7 @@ function Workspace({ index, ...props }: Props & { index: Index }) {
           index={index}
           question={state}
           select={pick}
-          clear={() => update(emptyQuestion())}
+          clear={() => update({ ...emptyQuestion(), free: state.free })}
         />
       )}
       {!hasQuery && !busy && !needsCause && (

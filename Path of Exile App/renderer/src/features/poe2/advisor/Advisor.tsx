@@ -44,16 +44,27 @@ function Proposal({ profile, idea, data, encounter, onStage, replacement }: Pick
   const allowed = idea.link.state === 'eligible' && check?.proposal && !blockers.length;
   const label = replacement ? 'Replace ' + replacement + ' with ' + idea.support.name : 'Link ' + idea.support.name;
   return <section className="advice-details">
-    <strong>{idea.state === 'conflict' ? 'Effect under review' : 'Why it fits'}</strong>
-    {idea.reasons.map(text => <p key={text}>{text}</p>)}
-    {idea.benefits.map(fact => <p key={fact.goal + fact.line}>{fact.why}{fact.condition && ' ' + fact.condition}</p>)}
-    {idea.tradeoffs.length > 0 && <div className="advice-costs"><strong>Trade-offs</strong>
-      {idea.tradeoffs.map(text => <p key={text}>{text}</p>)}</div>}
-    {check?.costs.map(text => <p key={text}>{text}</p>)}
-    {blockers.map(text => <p className="advice-alert" key={text}>{text}</p>)}
-    {warnings.map(text => <p className="advice-warning" key={text}>{text}</p>)}
+    <div className="advice-proof">
+      <small>{idea.state === 'conflict' ? 'Effect under review' : 'Focus'}</small>
+      <strong>{idea.focus.line}</strong>
+      <p>{idea.focus.why}</p>
+    </div>
+    {!!blockers.length && <div className="advice-message advice-message-blocked" role="alert">
+      <strong>Blocked</strong><ul>{blockers.map(text => <li key={text}>{text}</li>)}</ul>
+    </div>}
+    {!!warnings.length && <div className="advice-message advice-message-warning" role="status">
+      <strong>Check before staging</strong><ul>{warnings.map(text => <li key={text}>{text}</li>)}</ul>
+    </div>}
+    {!!idea.tradeoffs.length && <details className="advice-tradeoffs">
+      <summary>Trade-offs · {idea.tradeoffs.length}</summary>
+      <ul>{idea.tradeoffs.map(text => <li key={text}>{text}</li>)}</ul>
+    </details>}
+    {!!(idea.reasons.length || idea.benefits.length || check?.costs.length) && <details>
+      <summary>Supporting effects and costs</summary>
+      <ul>{[...idea.reasons, ...idea.benefits.map(fact => `${fact.why}${fact.condition ? ' ' + fact.condition : ''}`), ...(check?.costs ?? [])].map((text, index) => <li key={`${index}:${text}`}>{text}</li>)}</ul>
+    </details>}
     <details>
-      <summary>All source effects and link checks</summary>
+      <summary>Source lines and link checks</summary>
       <ul>{[...new Set([...idea.lines, ...idea.link.reasons])].map(line => <li key={line}>{line}</li>)}</ul>
       <small>{idea.support.id} · Level 1 · 0% quality</small>
     </details>
@@ -128,16 +139,25 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
         <option value="">{linked.length >= 5 ? 'Choose a replacement' : 'Use a free socket'}</option>
         {linked.map(id => <option key={id} value={id}>{'Replace ' + (supports.find(row => row.id === id)?.name ?? id)}</option>)}
       </SpringSelect></label>
-      <label>Highest tier<SpringSelect aria-label="Highest support tier" value={preference.tier} onChange={e => adjust({tier:Number(e.target.value)})}>
-        {[1,2,3,4,5].map(n => <option key={n} value={n}>{'Tier ' + n}</option>)}
-      </SpringSelect></label>
-      <label>Cost multiplier<SpringSelect aria-label="Maximum support multiplier" value={preference.maxCost ?? ''} onChange={e => adjust({maxCost:e.target.value ? Number(e.target.value) : undefined})}>
-        <option value="">Any cost</option>{[100,110,120,130,150].map(n => <option key={n} value={n}>{'≤ ' + n + '%'}</option>)}
-      </SpringSelect></label>
-      <label><input type="checkbox" checked={preference.includeSpecial} onChange={e => adjust({includeSpecial:e.target.checked})}/> Include untiered</label>
+      <details className="advice-refinements">
+        <summary>Refine · Tier {preference.tier} · {preference.maxCost ? `≤ ${preference.maxCost}% cost` : 'any cost'}</summary>
+        <div className="advice-refinement-fields">
+          <label>Highest tier<SpringSelect aria-label="Highest support tier" value={preference.tier} onChange={e => adjust({tier:Number(e.target.value)})}>
+            {[1,2,3,4,5].map(n => <option key={n} value={n}>{'Tier ' + n}</option>)}
+          </SpringSelect></label>
+          <label>Cost multiplier<SpringSelect aria-label="Maximum support multiplier" value={preference.maxCost ?? ''} onChange={e => adjust({maxCost:e.target.value ? Number(e.target.value) : undefined})}>
+            <option value="">Any cost</option>{[100,110,120,130,150].map(n => <option key={n} value={n}>{'≤ ' + n + '%'}</option>)}
+          </SpringSelect></label>
+          <label><input type="checkbox" checked={preference.includeSpecial} onChange={e => adjust({includeSpecial:e.target.checked})}/> Include untiered</label>
+        </div>
+      </details>
     </div>
     {!!profile.blocked.length && <p role="status" className="advice-alert">{profile.blocked.join(' ')}</p>}
     {full ? <p className="advice-warning">Every socket is occupied. Choose a link to replace to check this combination.</p> : <>
+      <p className="advice-result-count" aria-live="polite">
+        {matches.length ? `${matches.length} ${current === 'fit' ? 'compatible' : current} suggestions` : `No ${current === 'fit' ? 'compatible' : current} suggestions`}
+        {matches.length > limit ? ` · showing ${limit}` : ''}
+      </p>
       <div className="advice-filter">
         {presets.map(([key,label]) => <button key={key} aria-pressed={current === key}
           onClick={() => { choose(key); show(6); inspect(''); }}>{label} <span>{ideas.filter(row => row.state === key).length}</span></button>)}

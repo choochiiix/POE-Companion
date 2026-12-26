@@ -36,18 +36,25 @@ separate explicit action. Font, density and text size remain independent. Storag
 changes in memory for this session and raises a warning.
 
 Maintain shared roles in `crafting-ui/styles/tokens.css`, shell geometry in
-`renderer/src/styles/workspace.css` and feature grids with their routes. Use opaque panels,
-dialogs and top-layer menus. Inherit root tokens through portals.
+`renderer/src/styles/workspace.css` and `renderer/src/styles/workbench.css`, and feature grids
+with their routes. Use opaque panels, dialogs and top-layer menus. Inherit root tokens through
+portals.
 
-At 1440 × 900 allow a 184px navigation rail, compact utility row, 30–32px standard controls and
-independent scrolling in long lists. Tighten the rail and insets at 1280px. Wrap tools and use pane
+At 1440 × 900 allow a 190px navigation rail, compact utility row, 30–32px standard controls and
+independent scrolling in long lists. Tighten the rail and insets at 1366px. Wrap tools and use pane
 selection when the content cannot fit. Test focus, final-row visibility and preserved selection at
 short heights, 768px, 390px and enlarged text. Keep the tree canvas flexible and tables scrollable
 within their section.
 
 Keep Search and the active build in the utility bar. The page heading identifies the current
-tool. At 760px and below, use a single row of navigation icons with accessible names, a visible
-active state and keyboard focus. Keep storage and data warnings visible at every width.
+tool. At 760px and below, keep **All sections** and the scrolling row of named sections
+reachable. Keep the active section and keyboard focus visible. Offset sticky toolbars by
+`--rail-height` on phones. Keep storage and data warnings visible at every width.
+
+Use the `workspace` container for feature layout. A desktop split can give a tool less room
+than a phone. Check a 30% pane as well as the full window. Keep the primary action visible
+and move optional evidence behind clearly named controls. Show unsupported states, stale
+sources and unsaved edits next to the decisions they affect.
 
 Show each calculation value alongside its status. Put reasons and contributions in a native
 disclosure that includes the metric name in its accessible label. Enter and Space must toggle

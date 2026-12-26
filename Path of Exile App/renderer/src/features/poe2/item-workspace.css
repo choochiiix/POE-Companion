@@ -79,6 +79,23 @@
 }
 .item-design .item-actions { gap: 6px; }
 .item-design .item-actions h2 { color: var(--text); font-size: 16px; }
+.item-design .item-actions .item-editor-state {
+  flex-basis: 100%;
+  margin: -2px 0 2px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.item-design .item-actions .item-editor-state[data-dirty=true] { color: var(--warning); }
+.item-editor-base-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
 .item-design .item-box {
   gap: 8px;
   padding: 12px;

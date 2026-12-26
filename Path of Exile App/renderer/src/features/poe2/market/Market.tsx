@@ -75,14 +75,22 @@ export default function Market({ active }: Props) {
             status.categories.map((c) => status.feeds[c.type]?.success),
           ])}
         >
-          <Workspace key={status.league} status={status} control={update} />
+          <Workspace key={status.league} status={status} control={update} active={active} />
         </Revision.Provider>
       )}
     </div>
   );
 }
 
-function Workspace({ status: s, control }: { status: Status; control: Control }) {
+function Workspace({
+  status: s,
+  control,
+  active,
+}: {
+  status: Status;
+  control: Control;
+  active: boolean;
+}) {
   const { league, categories, feeds } = s;
   const { data: currencies = [], error } = useMarket<Item[]>('rates', { league });
   const [setup, showSetup] = useState(false);
@@ -97,6 +105,18 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     primary ||
     '';
   const [tab, show] = useState('Overview');
+  const needsLeague = !league && tab !== 'Mapping log' && tab !== 'Live trade';
+  const navigation = league
+    ? [
+        { label: 'Browse', tabs: ['Overview', 'Explorer', 'Compare', 'Converter', 'Live trade'] },
+        { label: 'Plan & track', tabs: ['Portfolio', 'Shopping', 'Mapping log'] },
+      ]
+    : [{ label: 'Market tools', tabs: ['Overview', 'Mapping log', 'Live trade'] }];
+
+  function toggleUpdates() {
+    showSetup(true);
+    control(s.online ? 'offline' : 'online');
+  }
   const [visited, setVisited] = useState<string[]>(['Overview']);
   const [portfolioItem, setPortfolioItem] = useState<Item>();
   const [shoppingItem, setShoppingItem] = useState<Item>();
@@ -108,11 +128,21 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   const [comparePins, setComparePins] = useState(() => readSave(compareStorageKey, validatePins));
   const [compareNotice, setCompareNotice] = useState('');
   const [search, setSearch] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
   const [direction, filter] = useState('');
   const [selected, select] = useState<Item>();
-  useTool('portfolio', () => { select(undefined); show('Portfolio'); });
-  useTool('marketCompare', () => { select(undefined); show('Compare'); });
-  useTool('mapping', () => { select(undefined); show('Mapping log'); });
+  useTool('portfolio', () => {
+    select(undefined);
+    show('Portfolio');
+  });
+  useTool('marketCompare', () => {
+    select(undefined);
+    show('Compare');
+  });
+  useTool('mapping', () => {
+    select(undefined);
+    show('Mapping log');
+  });
   useEffect(() => {
     if (!noteBasket || location.hash !== '#market' || noteBasket.league !== league) return;
     dismissNoteBasketHandoff(noteBasket);
@@ -133,7 +163,53 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   });
   const loaded = categories.map((c) => feeds[c.type]).filter((f) => f?.success);
   const last = Math.max(0, ...loaded.map((f) => f.data || 0));
-  const stale = last && Date.now() - last > 7200000;
+  const stale = last > 0 && Date.now() - last > 7200000;
+  const marketState = !s.online
+    ? 'offline'
+    : s.busy
+      ? 'syncing'
+      : s.paused
+        ? 'paused'
+        : stale
+          ? 'stale'
+          : 'online';
+  const marketStateLabel = marketState[0].toUpperCase() + marketState.slice(1);
+  const priceStatus = last
+    ? (stale && marketState !== 'stale' ? 'Stale · ' : 'Updated ') + stamp(last)
+    : 'No cached prices';
+  useEffect(() => {
+    if (!active || !league) return;
+    function handleMarketShortcut(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.isComposing
+      )
+        return;
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        target.closest('[role="dialog"], dialog, [role="listbox"]')
+      )
+        return;
+      const pane = searchRef.current?.closest('.poe2-page');
+      if (target.closest('.poe2-page') && !pane?.contains(target)) return;
+      const isEditing =
+        target.isContentEditable ||
+        target.matches('input, textarea, select, [role="textbox"], [role="combobox"]');
+      if (event.key === '/' && !isEditing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      } else if (event.key === 'Escape' && target === searchRef.current && search) {
+        setSearch('');
+      }
+    }
+    window.addEventListener('keydown', handleMarketShortcut);
+    return () => window.removeEventListener('keydown', handleMarketShortcut);
+  }, [active, league, search]);
   function open(item: Item) {
     const main = document.getElementById('workspace-content');
     previous.current = {
@@ -177,13 +253,15 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
     navigate('Journal');
   }
   function navigate(next: string) {
-    setVisited((previous) => previous.includes(next) ? previous : [...previous, next]);
+    setVisited((previous) => (previous.includes(next) ? previous : [...previous, next]));
     show(next);
     select(undefined);
     filter('');
   }
   function explore(value: string) {
-    setVisited((previous) => previous.includes('Explorer') ? previous : [...previous, 'Explorer']);
+    setVisited((previous) =>
+      previous.includes('Explorer') ? previous : [...previous, 'Explorer'],
+    );
     filter(value);
     show('Explorer');
     select(undefined);
@@ -203,89 +281,134 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
   };
   return (
     <>
-      <header className="market-tools">
+      <header className="market-tools" data-cached={Boolean(league)}>
         <h1>Market</h1>
-        <div className="market-context-field"><span>League</span>
-        <SpringSelect
-          aria-label="League"
-          value={league}
-          disabled={!s.leagues.length}
-          onChange={(e) => control('select', e.target.value)}
+        {s.leagues.length > 0 && (
+          <div className="market-context-field">
+            <span>League</span>
+            <SpringSelect
+              aria-label="League"
+              value={league}
+              disabled={!s.leagues.length}
+              onChange={(e) => control('select', e.target.value)}
+            >
+              {!league && <option value="">No leagues cached</option>}
+              {s.leagues.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.id + (l.archived ? ' · Archived' : '')}
+                </option>
+              ))}
+            </SpringSelect>
+          </div>
+        )}
+        {league && (
+          <div className="market-context-field">
+            <span>Quote currency</span>
+            <SpringSelect
+              aria-label="Denomination"
+              value={quote}
+              disabled={!quote}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {!units.some((i) => i.id === primary) && (
+                <option value={primary || ''}>{primary || 'No rates'}</option>
+              )}
+              {units.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.name}
+                </option>
+              ))}
+            </SpringSelect>
+          </div>
+        )}
+        <span
+          className="market-fresh"
+          data-state={marketState}
+          data-stale={stale}
+          aria-label={'Market ' + marketStateLabel.toLowerCase() + ', ' + priceStatus}
         >
-          {!league && <option value="">No leagues cached</option>}
-          {s.leagues.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.id + (l.archived ? ' · Archived' : '')}
-            </option>
-          ))}
-        </SpringSelect>
-        </div><div className="market-context-field"><span>Quote currency</span><SpringSelect aria-label="Denomination"
-          value={quote}
-          disabled={!quote}
-          onChange={(e) => choose(e.target.value)}
-        >
-          {!units.some((i) => i.id === primary) && (
-            <option value={primary || ''}>{primary || 'No rates'}</option>
-          )}
-          {units.map((i) => (
-            <option key={i.id} value={i.id}>
-              {i.name}
-            </option>
-          ))}
-        </SpringSelect>
-        </div><span className="market-fresh" data-state={s.online && !s.paused ? (stale ? 'stale' : 'online') : 'offline'}><i aria-hidden="true" />
-          {s.busy ? 'Syncing · ' : ''}
-          {stale ? 'Stale · ' : ''}
-          {last ? 'Updated ' + stamp(last) : 'No cached prices'}
+          <i aria-hidden="true" />
+          <strong>{marketStateLabel}</strong>
+          <span>{priceStatus}</span>
         </span>
-        <Button
-          size="sm"
-          variant="outline"
-          aria-pressed={s.online}
-          onClick={() => {
-            showSetup(true);
-            control(s.online ? 'offline' : 'online');
-          }}
-        >
-          {s.online ? 'Go offline' : 'Go online'}
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="outline"
-          disabled={!s.online || s.paused}
-          aria-label="Refresh market"
-          title="Refresh due feeds"
-          onClick={() => control('refresh')}
-        >
-          <RotateCcw />
-        </Button>
+        {(!needsLeague || s.online) && (
+          <Button
+            size="sm"
+            variant="outline"
+            title={s.online ? 'Stop market updates and work offline' : 'Start market updates'}
+            onClick={toggleUpdates}
+          >
+            {s.online ? 'Go offline' : 'Go online'}
+          </Button>
+        )}
+        {s.online && (
+          <Button
+            size="icon-sm"
+            variant="outline"
+            disabled={!s.online || s.paused}
+            aria-label="Refresh market"
+            title="Refresh due feeds"
+            onClick={() => control('refresh')}
+          >
+            <RotateCcw />
+          </Button>
+        )}
       </header>
       <div className="market-tabs">
-        {[
-          { label: 'Browse', tabs: ['Overview', 'Explorer', 'Compare', 'Converter', 'Live trade'] },
-          { label: 'Plan & track', tabs: ['Portfolio', 'Shopping', 'Mapping log'] },
-        ].map((group) => (
+        {navigation.map((group) => (
           <nav className="market-nav-group" key={group.label} aria-label={group.label}>
-            <small>{group.label}</small>
+            {league && <small>{group.label}</small>}
             {group.tabs.map((t) => (
-              <Button key={t} variant="ghost" size="sm" aria-pressed={(tab === t || (t === 'Portfolio' && tab === 'Journal')) && !selected}
-                onClick={() => navigate(t)}>{t}</Button>
+              <Button
+                key={t}
+                variant="ghost"
+                size="sm"
+                aria-pressed={
+                  ((needsLeague && t === 'Overview') ||
+                    tab === t ||
+                    (t === 'Portfolio' && tab === 'Journal')) &&
+                  !selected
+                }
+                onClick={() => navigate(t)}
+              >
+                {t}
+              </Button>
             ))}
           </nav>
         ))}
-        <label>
-          <SearchIcon size={16} />
-          <input
-            type="search"
-            aria-label="Search market"
-            placeholder="Search market"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              explore('search');
-            }}
-          />
-        </label>
+        {league && (
+          <label className="market-search-field">
+            <SearchIcon size={16} />
+            <input
+              ref={searchRef}
+              type="search"
+              aria-label="Search market"
+              aria-keyshortcuts="/"
+              placeholder="Search currency or item"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                explore('search');
+              }}
+            />
+            {search ? (
+              <button
+                type="button"
+                className="market-search-clear"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setSearch('');
+                  searchRef.current?.focus();
+                }}
+                aria-label="Clear market search"
+              >
+                Clear
+              </button>
+            ) : (
+              <kbd aria-hidden="true">/</kbd>
+            )}
+          </label>
+        )}
       </div>
       <details className="market-sources">
         <summary>
@@ -331,41 +454,71 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
           ))}
         </div>
       </details>
-      {tab !== 'Live trade' && (error || (s.message && s.message !== 'Offline' && (setup || s.online || !league))) && (
-        <p className="market-info" role="status">
-          {error || s.message}
-        </p>
-      )}
-      {tab === 'Overview' && (
-        <div hidden={!!selected}><Cockpit status={s} quote={quote} pins={comparePins} open={open} navigate={navigate} /></div>
+      {tab !== 'Live trade' &&
+        (error || (s.message && s.message !== 'Offline' && (setup || s.online || !league))) && (
+          <p className="market-info" role="status">
+            {error || s.message}
+          </p>
+        )}
+      {league && tab === 'Overview' && (
+        <div hidden={!!selected}>
+          <Cockpit status={s} quote={quote} pins={comparePins} open={open} navigate={navigate} />
+        </div>
       )}
       {noteBasket && noteBasket.league !== league && (
         <p className="market-info" role="status">
-          Shopping basket “{noteBasket.name}” is saved in {noteBasket.league}. Choose that league to open it.
-          {' '}<Button variant="ghost" size="xs" onClick={() => dismissNoteBasketHandoff(noteBasket)}>Dismiss</Button>
+          Shopping basket “{noteBasket.name}” is saved in {noteBasket.league}. Choose that league to
+          open it.{' '}
+          <Button variant="ghost" size="xs" onClick={() => dismissNoteBasketHandoff(noteBasket)}>
+            Dismiss
+          </Button>
         </p>
       )}
       {tab === 'Mapping log' && !selected && <MappingLog league={league} quote={quote} />}
       {tab === 'Live trade' && !selected && <LiveTrade league={league} />}
       {tab === 'Live trade' ? null : !league ? (
-        <section className="market-start" hidden={tab === 'Mapping log'}>
-          <h2>{s.online ? 'Discovering leagues…' : 'No market history yet'}</h2>
-          <p>
-            Go online to discover PoE2 leagues and collect hourly estimates. Cached prices and
-            charts remain available offline.
-          </p>
-          <p>
-            Cached searches stay local. Live trade sends your chosen filters to the official site
-            when you search.
-          </p>
-        </section>
+        needsLeague && (
+          <>
+            <section className="market-start">
+              <div>
+                <h2>
+                  {s.online
+                    ? s.paused
+                      ? 'Market updates paused'
+                      : 'Discovering leagues…'
+                    : tab === 'Overview'
+                      ? 'Get league prices'
+                      : tab + ' needs a league'}
+                </h2>
+                <p>
+                  Going online fetches leagues and hourly price estimates. Cached prices and charts
+                  work offline.
+                </p>
+                {!s.online && <Button onClick={toggleUpdates}>Go online</Button>}
+                {s.online && s.paused && (
+                  <Button onClick={() => control('resume')}>Resume sync</Button>
+                )}
+              </div>
+              <div className="market-start-art" aria-hidden="true">
+                {['chaos', 'divine', 'exalted'].map((orb) => (
+                  <img key={orb} src={'/poe2/crafting/currency/' + orb + '.webp'} alt="" />
+                ))}
+              </div>
+            </section>
+            <p className="market-start-note">
+              Mapping log works offline. Live trade sends your search filters to the official site.
+            </p>
+          </>
+        )
       ) : (
         <>
           <div hidden={!!selected || tab !== 'Overview'}>
             <Overview {...props} />
           </div>
           {visited.includes('Explorer') && (
-            <div hidden={!!selected || tab !== 'Explorer'}><Explorer {...props} active={tab === 'Explorer'} onShop={shop} /></div>
+            <div hidden={!!selected || tab !== 'Explorer'}>
+              <Explorer {...props} active={tab === 'Explorer'} online={s.online} onShop={shop} />
+            </div>
           )}
           <div hidden={!!selected || tab !== 'Converter'}>
             {currencies.length ? (
@@ -375,18 +528,37 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
             )}
           </div>
           {tab === 'Shopping' && !selected && (
-            <Shopping key={shoppingRevision} league={league} quote={quote} fromDetail={shoppingItem}
-              requestedBasketId={shoppingRequestId} onConsumeBasket={() => setShoppingRequestId(undefined)}
-              onConsumeDetail={() => setShoppingItem(undefined)} />
+            <Shopping
+              key={shoppingRevision}
+              league={league}
+              quote={quote}
+              fromDetail={shoppingItem}
+              requestedBasketId={shoppingRequestId}
+              onConsumeBasket={() => setShoppingRequestId(undefined)}
+              onConsumeDetail={() => setShoppingItem(undefined)}
+            />
           )}
           {tab === 'Compare' && !selected && (
-            <Compare league={league} quote={quote} pins={comparePins} add={pinComparison}
-              remove={(pin) => storePins(comparePins.filter((entry) => compareKey(entry) !== compareKey(pin)))}
-              notice={compareNotice} />
+            <Compare
+              league={league}
+              quote={quote}
+              pins={comparePins}
+              add={pinComparison}
+              remove={(pin) =>
+                storePins(comparePins.filter((entry) => compareKey(entry) !== compareKey(pin)))
+              }
+              notice={compareNotice}
+            />
           )}
           {tab === 'Journal' && !selected && (
-            <TradeJournal key={league} league={league} quote={quote} fromDetail={tradeItem}
-              onConsumeDetail={() => setTradeItem(undefined)} onBack={() => navigate('Portfolio')} />
+            <TradeJournal
+              key={league}
+              league={league}
+              quote={quote}
+              fromDetail={tradeItem}
+              onConsumeDetail={() => setTradeItem(undefined)}
+              onBack={() => navigate('Portfolio')}
+            />
           )}
           {tab === 'Portfolio' && (
             <div hidden={!!selected}>
@@ -413,7 +585,9 @@ function Workspace({ status: s, control }: { status: Status; control: Control })
                 show('Compare');
                 select(undefined);
                 requestAnimationFrame(() => {
-                  document.querySelector<HTMLInputElement>('[aria-label="Find items to compare"]')?.focus();
+                  document
+                    .querySelector<HTMLInputElement>('[aria-label="Find items to compare"]')
+                    ?.focus();
                 });
               }}
               onTrack={(item) => {

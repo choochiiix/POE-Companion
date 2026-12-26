@@ -53,9 +53,9 @@ function useGearSources() {
   return { characters, catalog, catalogReady, error, retry: () => retry(n => n + 1) };
 }
 
-function Slot({ row, set, inspected, onPick, onInspect, requirements }: {
+function Slot({ row, set, inspected, onPick, onInspect, requirements, inspectorId }: {
   row: GearRow; set: number; inspected: boolean;
-  onPick: () => void; onInspect: () => void; requirements?: string;
+  onPick: () => void; onInspect: () => void; requirements?: string; inspectorId: string;
 }) {
   const { item } = row;
   const name = String(item?.name ?? item?.baseType ?? 'Empty');
@@ -65,6 +65,7 @@ function Slot({ row, set, inspected, onPick, onInspect, requirements }: {
     data-filled={Boolean(item)} data-weapon={row.weapon} data-inspected={inspected} data-item-rarity={rarity}>
     <button type="button" className="gear-board-pick" onClick={onPick}
       aria-label={item ? 'Change ' + row.label + ': ' + name : 'Choose item for ' + row.label}
+      aria-description={requirements}
       title={item ? 'Change ' + name : 'Choose ' + row.label}>
       <span className="gear-board-tile">
         {row.icon || item ? <Artwork src={row.icon} name={item ? name : row.label} kind="item"/> :
@@ -80,7 +81,7 @@ function Slot({ row, set, inspected, onPick, onInspect, requirements }: {
       </span>
     </button>
     {item && <button type="button" className="gear-board-info" aria-label={'Inspect ' + name + ' (' + row.label + ')'}
-      title={'Inspect ' + name} aria-expanded={inspected} onClick={onInspect}>
+      title={'Inspect ' + name} aria-expanded={inspected} aria-controls={inspected ? inspectorId : undefined} onClick={onInspect}>
       <InfoIcon size={15} aria-hidden="true"/>
     </button>}
   </article>;
@@ -90,6 +91,7 @@ export function GearBoard({ build, onPick }: Props) {
   const { characters, catalog, catalogReady, error, retry } = useGearSources();
   const [inspected, inspect] = useState<Poe2EquipmentSlot>();
   const heading = useId();
+  const inspectorId = useId();
   const board = useMemo(() => gearBoardRows(build, catalog), [build, catalog]);
   const identity = normalizeCharacterIdentity(build, characters?.classes ?? []);
   const className = characters ? identity.className : typeof build.className === 'string' && build.className ? build.className : identity.className;
@@ -125,7 +127,7 @@ export function GearBoard({ build, onPick }: Props) {
       <span className="gear-board-set"><Sword size={15} aria-hidden="true"/> Active weapon set {board.set}</span>
     </header>
     {error && <p className="gear-board-warning" role="status">Artwork source could not load. <Button variant="outline" size="sm" onClick={retry}>Retry</Button></p>}
-    <div className="gear-board-stage">
+      <div className="gear-board-stage" role="group" aria-label={`Equipped items · active weapon set ${board.set}`}>
       <div className="gear-board-portrait">
         <div className="gear-board-portrait-frame">
           {portrait ? <span className="gear-board-portrait-art" role="img"
@@ -145,10 +147,11 @@ export function GearBoard({ build, onPick }: Props) {
           requirement.status === 'unmet' ? 'Requirements unmet' : 'Requirements ' + requirement.status :
           row.item && characters && catalogReady && !requirement ? 'Requirements unavailable' : undefined;
         return <Slot key={row.key} row={row} set={board.set} inspected={current?.key === row.key}
-          requirements={warning} onPick={() => onPick(row.key)} onInspect={() => inspect(old => old === row.key ? undefined : row.key)}/>;
+          requirements={warning} inspectorId={inspectorId} onPick={() => onPick(row.key)}
+          onInspect={() => inspect(old => old === row.key ? undefined : row.key)}/>;
       })}
     </div>
-    {current?.item && <section className="gear-board-inspector" aria-labelledby={heading}>
+    {current?.item && <section id={inspectorId} className="gear-board-inspector" aria-labelledby={heading}>
       <header><h3 id={heading}>{current.label} details</h3><Button variant="ghost" size="sm" onClick={() => inspect(undefined)}>Close details</Button></header>
       <EquipmentCard item={current.item} source="Equipped"/>
       <div className="gear-board-inspector-actions">

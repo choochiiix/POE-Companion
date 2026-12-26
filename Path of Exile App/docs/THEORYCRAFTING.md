@@ -1,8 +1,38 @@
-# Theorycrafting · Discover
+# Theorycrafting
+
+**Sandbox** is the default. Each skill gets its own links, gem settings, shortlist
+and undo history. The active character’s level, equipment, attributes and passive
+points don’t restrict suggestions. Gem compatibility, source parts and socket
+limits still matter.
+
+- **Skill first** opens a fresh plan. Try supports in **Advisor** or browse **Links**.
+  Set the gem level in **Skill context and conditions**.
+- **Passives** maps skill matches on the tree. Gold markers include small nodes.
+  Select a node to see its effects and **Why it matches**. Drag to pan, scroll or
+  use **+** and **−** to zoom, and use the arrow keys to step through matches.
+  Expand the map to inspect clusters. **All nodes** also lets you search beyond
+  the skill matches. Damage depends on the rest of the build.
+- **Ascendancies** appear around the wheel as portraits. The badge counts the
+  highlighted nodes in that branch. Select a portrait to zoom in and inspect
+  the first match. **Fit passive tree** returns to the current search results.
+- **Shortlist** a passive or unique without allocating or equipping it. Squares
+  mark shortlisted passives. In **Advisor**, **Consider for advice** lets you
+  include one resolved source from that list.
+- **Unique first** lets you follow a matching skill or choose any skill. The item goes
+  onto that skill’s shortlist. A weapon conflict describes the pairing itself.
+- **Open plan in Canvas** saves a reference map of the skill, links and shortlist.
+  Sandbox history lasts until reload. **Use in Skills** opens or adds the skill
+  in the active build without copying sandbox links.
+
+Switch to **Current build** to check the same skill against your character or load
+the active skill. The character trial has its own settings, route checks, previews
+and variant saving. Switch back to resume the sandbox plan.
+
+## Discover
 
 Open **Theorycrafting → Discover** on the [local workspace](http://127.0.0.1:4317/#theorycrafting).
 For a direct shortcut, press **Ctrl+K** and choose **Discover build ideas**.
-Use **Explore freely** to start without a character. **Use current build** brings in the active character and selected
+Discover follows the chosen context. Use **Explore freely** to start without a character. **Use current build** brings in the active character and selected
 weapon set. The question and the results stay local.
 
 ## A two-minute experiment

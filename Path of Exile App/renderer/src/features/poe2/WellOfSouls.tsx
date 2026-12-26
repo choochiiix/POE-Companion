@@ -16,7 +16,12 @@ export function WellOfSouls({ open, setOpen, current, library, act }: {
   const [choice, select] = useState('');
   const [announcement, announce] = useState('');
   const firstOffer = useRef<HTMLInputElement>(null);
-  useEffect(() => select(''), [pending?.offerId, pending?.rerollsUsed, open]);
+  useEffect(() => {
+    select('');
+    if (!open) return;
+    const frame = requestAnimationFrame(() => firstOffer.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [pending?.offerId, pending?.rerollsUsed, open]);
   if (!pending?.options.length) return null;
   const valid = pending.options.some(o => o.id === choice);
   return <Dialog open={open} onOpenChange={setOpen}>
@@ -52,8 +57,10 @@ export function WellOfSouls({ open, setOpen, current, library, act }: {
       <div className="ws-actions">
         {pending.echoes && (pending.rerollsUsed ? <span>Echoes used · no rerolls left</span> :
           <Button variant="outline" aria-label="Reroll once" onClick={() => {
-            if (act(reroll)) { select(''); announce('Offers refreshed. Abyssal Echoes reroll spent. Choose a new offer.');
-              requestAnimationFrame(() => firstOffer.current?.focus()); }
+            if (act(reroll)) {
+              select('');
+              announce('Offers refreshed. Abyssal Echoes reroll spent. Choose a new offer.');
+            }
           }}>
             <CraftArt entry={library.get('Omen of Abyssal Echoes')} size={26}/>
             <RotateCcw/>Reroll once

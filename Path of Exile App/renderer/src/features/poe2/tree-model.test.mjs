@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { branchAt, branchRadius, fitWheel, focusBranch, layoutTree } from './tree-layout.ts';
 import { allocationPath, centerAscendancy, countPoints, rootsFor, indexTree, pruneDisconnected, reachable, validateTreeSnapshot } from './tree-model.ts';
 
 const tree = JSON.parse(readFileSync(new URL('../../../public/poe2/tree/tree.json', import.meta.url), 'utf8'));
@@ -110,4 +111,36 @@ test('all 27 ascendancies retain their official geometry inside the passive tree
     checked++;
   }
   assert.equal(checked, 27);
+});
+
+test('portrait rows keep separate circles, aligned hit targets and the original graph', () => {
+  const source = indexTree(tree, 'Warrior');
+  const {nodes, branches} = layoutTree(source, tree.ascendancies);
+  assert.equal(branches.length, 26);
+  for (const branch of branches) {
+    for (const other of branches) {
+      if (branch !== other) assert.ok(Math.hypot(branch.x-other.x, branch.y-other.y) > 2*branchRadius);
+    }
+    assert.ok(Math.hypot(branch.x, branch.y) > 13000 + branchRadius);
+    const members = [...nodes.values()].filter(n => n.ascendancyId === branch.id);
+    assert.ok(members.length);
+    for (const member of members) {
+      assert.ok(Math.hypot(member.x-branch.x, member.y-branch.y) < branchRadius);
+      assert.deepEqual(member.links, source.get(member.id).links);
+    }
+    for (const view of [{clientWidth: 345,clientHeight: 320}, {clientWidth: 1200,clientHeight: 720}]) {
+      const overview = fitWheel(view);
+      const x = overview.x + branch.x*overview.scale, y = overview.y + branch.y*overview.scale;
+      const r = branchRadius*overview.scale;
+      assert.ok(x > r && x + r < view.clientWidth && y > r && y + r < view.clientHeight);
+      assert.equal(branchAt(branches, overview, x, y), branch);
+      const focus = focusBranch(view, branch);
+      assert.ok(Math.abs(focus.x + branch.x * focus.scale - view.clientWidth/2) < .01);
+      assert.ok(Math.abs(focus.y + branch.y * focus.scale - view.clientHeight/2) < .01);
+      assert.equal(branchAt(branches, focus, view.clientWidth/2, view.clientHeight/2), undefined);
+    }
+  }
+  const restricted = layoutTree(source, tree.ascendancies, new Set(['Warrior1','Monk3']));
+  assert.deepEqual(restricted.branches.map(b => b.id).sort(), ['Monk3','Warrior1']);
+  for (const node of source.values()) if (!node.ascendancyId) assert.equal(nodes.get(node.id), node);
 });

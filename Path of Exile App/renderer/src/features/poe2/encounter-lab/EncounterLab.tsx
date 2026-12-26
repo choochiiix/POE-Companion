@@ -50,9 +50,9 @@ export function EncounterLab({ data }: { data?: Poe2CalculationData }) {
       setError(error instanceof Error ? error.message : String(error));
     }
   }
-  return <Panel title="Encounter stress lab" description="Test landed hits and compare saved defensive setups." className="encounter-lab">
+  return <Panel aria-label="Encounter stress lab" className="encounter-lab">
     <details>
-      <summary>Open hit matrix and damage thresholds</summary>
+      <summary>Hit matrix and thresholds</summary>
       <p className="encounter-note">All samples use the active build and independent calculation engine. Change campaign penalty or movement locally to see their effects. Nothing is saved to your build.</p>
       <div className="encounter-settings">
         <fieldset>
