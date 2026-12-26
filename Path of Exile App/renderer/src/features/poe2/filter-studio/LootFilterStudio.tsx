@@ -21,6 +21,7 @@ const storageKey = 'poe-companion.poe2.loot-filter-sets.v1';
 let sessionSets: LootSet[] | undefined;
 type ParkedDraft = { id: string; name: string; rules: LootRule[]; loadedId: string; savedChoice: string; selectedId: string };
 const maxParkedDrafts = 8;
+const draftName = 'My loot filter';
 
 function readSaved() {
   let raw: string | null;
@@ -64,7 +65,8 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   const [attempt, setAttempt] = useState(0);
   const [rules, setRules] = useState<LootRule[]>(() => [newRule('Wanted bases')]);
   const [selectedId, setSelectedId] = useState('');
-  const [name, setName] = useState('My loot filter');
+  const blankRules = useRef(rules);
+  const [name, setName] = useState(draftName);
   const [loadedId, setLoadedId] = useState('');
   const [savedChoice, setSavedChoice] = useState('');
   const [parked, setParked] = useState<ParkedDraft[]>([]);
@@ -124,28 +126,35 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
   const loaded = stored.sets.find(set => set.id === loadedId);
   const dirty = loaded ? loaded.name !== name || JSON.stringify(loaded.rules) !== JSON.stringify(rules) : true;
 
+  const untouched = !loadedId && name === draftName && rules === blankRules.current;
+  const needsParking = dirty && !untouched;
+
   function currentDraft(): ParkedDraft {
     return { id: crypto.randomUUID(), name, rules: rules.map(rule => ({ ...rule, bases: [...rule.bases] })), loadedId, savedChoice, selectedId };
   }
 
-  function openImportedDraft(nextName: string, nextRules: LootRule[]) {
-    if (dirty && parked.length >= maxParkedDrafts) {
-      setMessage('The parked draft shelf is full. Save the current draft and switch to a parked draft before importing again.');
+  function parkCurrentDraft() {
+    if (!needsParking) return true;
+    if (parked.length >= maxParkedDrafts) {
+      setMessage('The draft shelf is full. Save this draft or return to a parked one.');
       return false;
     }
+    const previous = currentDraft();
+    setParked(drafts => [...drafts, previous]);
+    setParkedChoice(previous.id);
+    return true;
+  }
+
+  function openImportedDraft(nextName: string, nextRules: LootRule[]) {
     try {
       const checked = validateRules(nextRules);
-      if (dirty) {
-        const previous = currentDraft();
-        setParked(drafts => [...drafts, previous]);
-        setParkedChoice(previous.id);
-      }
+      if (!parkCurrentDraft()) return false;
       setRules(checked);
       setName(nextName);
       setLoadedId('');
       setSavedChoice('');
       setSelectedId('');
-      setMessage('Opened ' + nextName + ' as a new imported draft.' + (dirty ? ' The prior draft is parked for this session.' : ''));
+      setMessage('Opened ' + nextName + '.' + (needsParking ? ' Previous draft parked.' : ''));
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Unable to open imported draft.');
@@ -157,7 +166,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
     const target = parked.find(draft => draft.id === targetId);
     if (!target) return;
     const remaining = parked.filter(draft => draft.id !== target.id);
-    if (dirty) remaining.push(currentDraft());
+    if (needsParking) remaining.push(currentDraft());
     setParked(remaining);
     setParkedChoice(remaining.at(-1)?.id ?? '');
     setRules(target.rules.map(rule => ({ ...rule, bases: [...rule.bases] })));
@@ -210,22 +219,26 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
 
   function openSaved(id: string) {
     const set = stored.sets.find(value => value.id === id);
-    if (!set) return;
+    if (!set || !parkCurrentDraft()) return false;
     setRules(set.rules.map(rule => ({ ...rule, bases: [...rule.bases] })));
     setName(set.name);
     setLoadedId(set.id);
     setSavedChoice(set.id);
     setSelectedId('');
-    setMessage('Opened ' + set.name + '.');
+    setMessage('Opened ' + set.name + '.' + (needsParking ? ' Previous draft parked.' : ''));
+    return true;
   }
 
   function fresh() {
-    setName('My loot filter');
-    setRules([newRule('Wanted bases')]);
+    if (untouched || !parkCurrentDraft()) return;
+    const empty = [newRule('Wanted bases')];
+    blankRules.current = empty;
+    setName(draftName);
+    setRules(empty);
     setSelectedId('');
     setLoadedId('');
     setSavedChoice('');
-    setMessage('New draft opened.');
+    setMessage(needsParking ? 'Previous draft parked.' : 'New draft opened.');
   }
 
   function persist(next: LootSet[]) {
@@ -277,18 +290,12 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
 
   function editRehearsal(source: RehearsalSource, rule: LootRule) {
     if (source.key.startsWith('saved:')) {
-      if (dirty && parked.length >= maxParkedDrafts) return false;
-      if (dirty) {
-        const previous = currentDraft();
-        setParked(drafts => [...drafts, previous]);
-        setParkedChoice(previous.id);
-      }
-      openSaved(source.key.slice(6));
+      if (!openSaved(source.key.slice(6))) return false;
     } else if (source.key.startsWith('parked:')) {
       switchParked(source.key.slice(7));
     }
     setSelectedId(rule.id);
-    setTimeout(() => document.querySelector('.loot-edit-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0);
+    setTimeout(() => document.querySelector('.loot-edit-panel')?.scrollIntoView({ block: 'nearest' }), 0);
     return true;
   }
   const blockCount = rules.filter(rule => rule.enabled).reduce((count, rule) => count + rule.bases.length, 0);
@@ -310,7 +317,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
       </SpringSelect></label>
       <div className="loot-set-actions">
         <Button variant="outline" disabled={!savedChoice} onClick={() => openSaved(savedChoice)}>Open set</Button>
-        <Button variant="outline" onClick={fresh}>New draft</Button>
+        <Button variant="outline" disabled={untouched} onClick={fresh}>New draft</Button>
         <Button disabled={!name.trim() || (!loadedId && stored.sets.length >= maxSets)} onClick={() => save()}>{loadedId ? 'Save changes' : 'Save set'}</Button>
         {loadedId && <Button variant="outline" disabled={stored.sets.length >= maxSets} onClick={() => save(true)}>Save as new</Button>}
       </div>
@@ -322,7 +329,7 @@ export default function LootFilterStudio({ active = true }: { active?: boolean }
         {parked.map(draft => <option key={draft.id} value={draft.id}>{draft.name}</option>)}
       </SpringSelect></label>
       <Button variant="outline" size="sm" disabled={!parkedChoice} onClick={() => switchParked()}>Return to draft</Button>
-      <small>Unsaved drafts retained for this session when importing or switching.</small>
+      <small>Parked until you reload.</small>
     </section>}
     {(stored.warning || message) && <p className="loot-notice" role="status">{[stored.warning, message].filter(Boolean).join(' · ')}</p>}
     {loadError ? <p className="loot-notice" role="alert">{loadError} <Button variant="outline" onClick={() => setAttempt(n => n + 1)}>Retry local catalog</Button></p> : !catalog && <p role="status" className="loot-notice">Loading the local item catalog…</p>}
