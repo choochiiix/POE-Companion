@@ -163,11 +163,35 @@
 }
 @media (max-width:760px) {
   .app-shell { --utility-height: 42px; }
-  .app-sidebar nav { gap: 2px; margin: 0; }
-  .app-sidebar .nav-item { font-size: var(--text-xs); gap: 6px; }
-  .app-sidebar .section-picker { display: inline-flex; flex: none; width: 38px; color: var(--text); }
+  .app-sidebar nav {
+    --visible-sections: 4;
+    gap: 2px;
+    margin: 0 0 0 4px;
+    border-left: 1px solid var(--line);
+    padding-left: 4px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 4px;
+  }
+  .app-sidebar .nav-item {
+    flex: 0 0 calc((100% + 2px) / var(--visible-sections) - 2px);
+    min-width: 0;
+    height: 46px;
+    gap: 4px;
+    padding: 3px 1px;
+    flex-direction: column;
+    justify-content: center;
+    scroll-snap-align: start;
+  }
+  .app-sidebar .nav-label {
+    max-width: 100%;
+    font-size: 11px;
+    letter-spacing: -.024em;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-sidebar .section-picker { display: inline-flex; flex: none; width: 38px; height: 46px; color: var(--text); }
   .app-sidebar .section-picker[data-state=open] { background: var(--selected); color: var(--accent); }
-  .app-sidebar nav { border-left: 1px solid var(--line); padding-left: 4px; margin-left: 4px; }
   .app-sidebar .nav-group-label { display: none; }
   .app-sidebar .nav-item[aria-current=page]::after { left: 25%; right: 25%; top: auto; width: auto; bottom: 0; height: 2px; }
   .utility-bar .utility-search { padding-inline: 6px; }
@@ -186,4 +210,17 @@
   .app-shell .utility-bar { padding-inline: 6px; }
   .utility-bar .utility-build { margin: 0; padding: 0; border: 0; }
   .build-history .ui-button { width: 28px; padding: 0; }
+}
+
+@media (max-width: 387px) {
+  .app-sidebar nav { --visible-sections: 3; }
+}
+@media (min-width: 498px) and (max-width: 760px) {
+  .app-sidebar nav { --visible-sections: 5; }
+}
+@media (min-width: 587px) and (max-width: 760px) {
+  .app-sidebar nav { --visible-sections: 6; }
+}
+@media (min-width: 681px) and (max-width: 760px) {
+  .app-sidebar nav { --visible-sections: 7; }
 }
