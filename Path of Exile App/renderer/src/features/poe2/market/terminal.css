@@ -291,3 +291,24 @@
 }
 
 @container workspace (max-width: 820px) { .market .market-axis-label { font-size: 15px; } }
+
+.market .market-tools[data-cached=false] { align-items: center; }
+.market .market-tools[data-cached=false] .market-fresh { margin-left: auto; flex-basis: auto; }
+.market .market-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(18px, 4cqw, 44px);
+  background: linear-gradient(105deg, var(--market-panel) 35%, color-mix(in srgb, var(--rare) 6%, var(--market-panel)));
+}
+.market-start h2 { font-size: clamp(20px, 3cqw, 26px); letter-spacing: -.03em; }
+.market-start p { max-width: 50ch; margin-block: 6px 16px; line-height: 1.55; }
+.market-start-note { margin: 10px 0; color: var(--market-muted); font-size: var(--text-xs); }
+.market-start-art { display: flex; align-items: center; gap: 6px; margin-inline: 4%; }
+.market-start-art img { width: clamp(40px, 6cqw, 78px); aspect-ratio: 1; object-fit: contain; }
+.market-start-art img:nth-child(2) { width: clamp(56px, 8cqw, 96px); }
+@container workspace (max-width: 560px) {
+  .market .market-start { align-items: flex-start; flex-direction: column-reverse; gap: 8px; }
+  .market-start-art { margin-inline: 0; }
+}
