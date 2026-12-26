@@ -37,18 +37,18 @@ try {
   assert.equal((await build()).level, 48);
   await button('Settings').click();
   const download = page.waitForEvent('download');
-  await button('Export build').click();
+  await button('Export build JSON').click();
   const original = JSON.parse(await readFile(await (await download).path(), 'utf8'));
   assert.equal(original.game, 'poe2');
   assert.equal(original.build.level, 48);
-  const upload = data => page.locator('.settings-card input[type=file]').setInputFiles({
+  const upload = data => page.getByLabel('Choose a PoE2 build JSON file').setInputFiles({
     name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
   });
   await upload({...original, game: 'poe1'});
   await page.getByText(/Only PoE2 build files are supported/i).waitFor();
   assert.equal((await build()).level, 48);
   await upload({...original, build: {...original.build, level: 56}});
-  await button('Replace PoE2 build').click();
+  await button('Replace active build').click();
   await page.keyboard.press('Escape');
   assert.equal((await build()).level, 56);
   await page.reload();
