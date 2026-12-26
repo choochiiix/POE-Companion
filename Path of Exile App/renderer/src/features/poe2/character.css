@@ -773,13 +773,18 @@
 
 @container workspace (max-width: 620px) {
   .poe2-character-heading { align-items: center; }
-  .poe2-character-nav { order: 3; flex-basis: 100%; }
+  .poe2-character-nav { order: 3; flex-basis: 100%; gap: 1px; }
+  .poe2-character-nav button { flex: 1 0 auto; padding-inline: 4px; font-size: 12px; }
   .poe2-lab-create,
   .poe2-lab-current { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .poe2-lab-create > div,
   .poe2-lab-current > div { grid-row: auto; }
   .poe2-comparison-heading { align-items: start; flex-direction: column; }
   .poe2-comparison-engine { white-space: normal; }
+}
+
+@container workspace (max-width: 320px) {
+  .poe2-character-nav button { padding-inline: 1px; font-size: 11px; }
 }
 
 :root[data-interface='ink'] .poe2-lab-create,
