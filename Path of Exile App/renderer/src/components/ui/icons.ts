@@ -65,6 +65,7 @@ export {
   Undo2,
   Redo2,
   GitFork,
+  RefreshCw,
   RotateCcw,
   BookMarked,
   LockKeyhole,

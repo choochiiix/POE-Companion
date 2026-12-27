@@ -9,6 +9,7 @@ import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRi
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import { QuickCapture } from './features/poe2/notes/QuickCapture';
+import { DeveloperPanel } from './features/poe2/DeveloperPanel';
 import { OnlineControl } from './features/poe2/market/MarketConnection';
 import './styles/workbench.css';
 import { ItemWorkspace } from './features/poe2/ItemWorkspace';
@@ -256,7 +257,7 @@ export function App() {
       <div className="workspace" ref={workspace}>
         <header className="utility-bar">
           <Discovery route={route} />
-          <div className="utility-capture"><QuickCapture /></div>
+          <div className="utility-capture"><QuickCapture /><DeveloperPanel /></div>
           <OnlineControl />
           {wide && <Layouts left={route} right={split} ratio={ratio} onApply={(left, right, share) => {
             setRoute(left); pin(right); setPreferredRatio(share); location.hash = left;
