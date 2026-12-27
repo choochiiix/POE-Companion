@@ -91,11 +91,21 @@ live results, failed copies and shortcut changes. Both use isolated profiles and
 
 ## First use and network access for cached estimates
 
-Every server starts offline. Opening Market loads its local database. A new database contains no prices. Local development uses the [project repository](https://github.com/choochiiix/POE-Companion) as the provider contact by default. Set `POE_MARKET_CONTACT` before launch only to override it.
+Every server starts offline. The app reads its connection state from the local server. A new database contains no prices. Local development uses the [project repository](https://github.com/choochiiix/POE-Companion) as the provider contact by default. Set `POE_MARKET_CONTACT` before launch only to override it.
 
-Choose **Go online** to discover leagues and start collecting. The first listed league is the default. An explicit league choice persists, including when the league becomes archived. Select an active league to resume collecting estimates. **Sources** shows coverage, individual errors, trade history bounds and a pause control. **Go offline** cancels the server's pending external work for all local windows. Closing a tab does not terminate a running server. Manual refresh only requests due feeds.
+Choose **Go online** in the top toolbar on any screen to discover leagues and start automatic updates for the Item library, Market, crafting costs and note price checks. The first league is the default. Choose a different league in **Market**. That choice persists even if the league becomes archived. Select an active league to resume collecting estimates. **Sources** shows coverage, individual errors and trade history bounds. **Go offline** stops background requests for all windows using this server. Closing a tab leaves the server running. Manual refresh only requests due feeds. Live trade searches and the desktop shortcut still require a separate user action.
 
 Background sync requests public league, category and trade digest data. Cached Explorer searches, builds and quantities stay local. It uses local artwork first. Personal direct mode can also cache selected raster icons from approved provider hosts. Shared or packaged clients use local and cached art with an initial fallback. Packaged clients require the [shared relay](MARKET-RELAY.md) for background data. No relay is deployed by this project.
+
+## Prices in the Item library
+
+Select a card in **Item library → Uniques** to see the league, poe.ninja estimate, listing count and observation age. Browsing prioritizes the selected equipment category in the existing queue. Item names stay local. The first sync may take a few seconds. Prices are estimates from periodic snapshots, so individual offers and rolls may differ.
+
+The inspector matches the unique name and base type. Expand **Other bases and variants** for alternate versions. If the catalog lacks a distinct base, compare the labelled provider rows. Historical catalog versions do not have separate market estimates.
+
+For prices below one Divine Orb, the inspector uses the most valuable Chaos or Exalted unit that fits at least once, or a fraction of the cheaper unit. Rates must share the league and reference currency and be within one hour of the item observation. If no rate qualifies, the inspector shows **<1 Divine Orb** and flags the missing rate. Cached prices remain visible offline.
+
+After rebuilding the renderer, run `node scripts/test-poe2-unique-prices.mjs` from the app folder for an isolated Edge check with a local fixture relay.
 
 ## Reading prices
 

@@ -4,7 +4,8 @@ import type { Props } from '../platform';
 import { Button } from '@/components/ui/button';
 import { RotateCcw, SearchIcon } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { read, Revision, useMarket } from './shared';
+import { Revision, useMarket } from './shared';
+import { useMarketStatus } from './MarketConnection';
 import { Explorer } from './Explorer';
 import { Overview } from './Overview';
 import { Converter } from './Converter';
@@ -28,37 +29,7 @@ const stamp = (time?: number) => (time ? new Date(time).toLocaleString() : 'No o
 type Control = (action: string, league?: string, type?: string) => void;
 
 export default function Market({ active }: Props) {
-  const [status, set] = useState<Status>();
-  const [error, fail] = useState('');
-  const request = useRef(0);
-  const pending = useRef(false);
-  async function update(action = '', league = '', type = '') {
-    if (!action && pending.current) return;
-    const seq = ++request.current;
-    pending.current = true;
-    try {
-      const next = action
-        ? await read<Status>('sync?' + new URLSearchParams({ action, league, type }), {
-            method: 'POST',
-            headers: { 'X-Market-Control': '1' },
-          })
-        : await read<Status>('status', {});
-      if (seq === request.current) {
-        set(next);
-        fail('');
-      }
-    } catch (e) {
-      if (seq === request.current) fail((e as Error).message);
-    } finally {
-      if (seq === request.current) pending.current = false;
-    }
-  }
-  useEffect(() => {
-    if (!active) return;
-    void update();
-    const timer = window.setInterval(() => void update(), status?.online ? 2500 : 15000);
-    return () => clearInterval(timer);
-  }, [active, status?.online]);
+  const { status, error, update } = useMarketStatus();
   return (
     <div className="market">
       {error && (
@@ -93,7 +64,6 @@ function Workspace({
 }) {
   const { league, categories, feeds } = s;
   const { data: currencies = [], error } = useMarket<Item[]>('rates', { league });
-  const [setup, showSetup] = useState(false);
   const [selection, choose] = useState('');
   const primary = currencies[0]?.primary;
   const units = currencies.filter(
@@ -113,10 +83,6 @@ function Workspace({
       ]
     : [{ label: 'Market tools', tabs: ['Overview', 'Mapping log', 'Live trade'] }];
 
-  function toggleUpdates() {
-    showSetup(true);
-    control(s.online ? 'offline' : 'online');
-  }
   const [visited, setVisited] = useState<string[]>(['Overview']);
   const [portfolioItem, setPortfolioItem] = useState<Item>();
   const [shoppingItem, setShoppingItem] = useState<Item>();
@@ -331,16 +297,6 @@ function Workspace({
           <strong>{marketStateLabel}</strong>
           <span>{priceStatus}</span>
         </span>
-        {(!needsLeague || s.online) && (
-          <Button
-            size="sm"
-            variant="outline"
-            title={s.online ? 'Stop market updates and work offline' : 'Start market updates'}
-            onClick={toggleUpdates}
-          >
-            {s.online ? 'Go offline' : 'Go online'}
-          </Button>
-        )}
         {s.online && (
           <Button
             size="icon-sm"
@@ -433,15 +389,6 @@ function Workspace({
         {feeds.ggg?.error && <p>{feeds.ggg.error}</p>}
         <p>
           Trade history · {stamp(s.first)} {s.last ? ' – ' + stamp(s.last) : ''}{' '}
-          {s.online && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => control(s.paused ? 'resume' : 'pause')}
-            >
-              {s.paused ? 'Resume sync' : 'Pause sync'}
-            </Button>
-          )}
         </p>
         <div>
           {categories.map((c) => (
@@ -455,7 +402,7 @@ function Workspace({
         </div>
       </details>
       {tab !== 'Live trade' &&
-        (error || (s.message && s.message !== 'Offline' && (setup || s.online || !league))) && (
+        (error || (s.message && s.message !== 'Offline')) && (
           <p className="market-info" role="status">
             {error || s.message}
           </p>
@@ -491,13 +438,9 @@ function Workspace({
                       : tab + ' needs a league'}
                 </h2>
                 <p>
-                  Going online fetches leagues and hourly price estimates. Cached prices and charts
+                  Use the top toolbar to start league and price updates. Cached prices and charts
                   work offline.
                 </p>
-                {!s.online && <Button onClick={toggleUpdates}>Go online</Button>}
-                {s.online && s.paused && (
-                  <Button onClick={() => control('resume')}>Resume sync</Button>
-                )}
               </div>
               <div className="market-start-art" aria-hidden="true">
                 {['chaos', 'divine', 'exalted'].map((orb) => (

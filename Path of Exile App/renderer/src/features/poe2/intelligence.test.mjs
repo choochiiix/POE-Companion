@@ -6,7 +6,7 @@ import {shift,sweep,evaluateBuild,comparisonGate} from './evaluation.ts'
 import {sensitivity,issues} from './intelligence/audit.ts'
 import {decodeCode,readPlan,importPlan,exportPlan} from './interop/guidance.ts'
 import {parseItem} from './interop/paste.ts'
-import {marks,search,filterSnippet} from './discovery/search.ts'
+import {marks,search} from './discovery/search.ts'
 import {data as referenceData} from '../../../../scripts/pob2-fixture-inputs.mjs'
 const require=createRequire(import.meta.url)
 const data={skills:require('../../../public/poe2/skills/data.json'),tree:require('../../../public/poe2/tree/tree.json'),characters:require('../../../public/poe2/character/classes.json')}
@@ -97,11 +97,8 @@ test('real ring preserves unknown and fractured lines without simulating local d
  assert.ok(issues(b,result).some(r=>r.text.includes('Mystery')))
  assert.throws(()=>parseItem(raw,{...items,bases:[p.record,p.record]}))
 })
-test('search prioritizes IDs and watch filters cannot inject commands',()=>{
+test('search prioritizes IDs and malformed bookmarks are rejected',()=>{
  const rows=['Fireball 2','Fireball'].map((name,i)=>({name,key:name,kind:'Gem',index:name.toLowerCase(),id:String(i)}))
  assert.equal(search(rows,'fireball')[0].name,'Fireball')
- const row={name:'Ruby Ring',level:60,priority:1}
- assert.match(filterSnippet([row]),/^Show\n    BaseType == "Ruby Ring"/)
- assert.throws(()=>filterSnippet([{...row,name:'Ring"\nHide'}]))
  assert.throws(()=>marks('[{"key":"item"}]'))
 })

@@ -114,14 +114,14 @@ The [innovation lab record](INNOVATION-LAB.md) describes feature scope. The rend
 | `poe-companion.poe2.canvas.v1` | Board diagrams, saved source IDs, cards and edges. | canvas/storage |
 | `poe-companion.poe2.research-notebooks.v1` | Named Compendium collections, pinned source references, annotations and associated build IDs. | research/use-notebook |
 | `poe2.research-boards.v1` | Saved interaction research boards. | interaction-map/research-model |
-| `poe-companion.poe2.bookmarks.v1` | Catalog bookmarks, notes and filter snippet parameters. | discovery/Palette |
+| `poe-companion.poe2.bookmarks.v1` | Catalog bookmarks, notes, item levels and priorities. | discovery/Palette |
 | `poe-companion.poe2.tree-bookmarks.v1` and `poe-companion.poe2.tree-pins.v1.<buildId>` | Tree bookmarks and per-build map pins. | tree-planner |
 | `poe-companion.poe2.link-presets.v1` | Named reusable skill/support presets. | link-studio |
 | `poe-companion.poe2.gear-locker.v1` | Equipment reference locker. | gear-board |
 | `poe-companion.poe2.item-vault.v1`, `poe-companion.poe2.vault-loadouts.v1`, `poe-companion.poe2.vault-folders.v1`, `poe-companion.poe2.vault-views.v1`, `poe-companion.poe2.vault-sale-drafts.v1` | Vault snapshots, loadouts, organization, saved views and manual sale drafts. | item-vault |
 | `poe-companion.affix-targets.v1`, `poe-companion.item-scout.v1` | Item target plans and scouting preferences. | item-scout, Items |
 | `poe-companion.poe2.crafting-design.v1`, `poe-companion.poe2.recipe.v1` | Recipe design and crafting recipe, separate from the live crafting history. | craft-lab, Crafting |
-| `poe-companion.poe2.loot-filter-sets.v1` | Named offline loot filter sets and rule configuration. | filter-studio |
+| `poe-companion.poe2.loot-filter-sets.v1` | Legacy named sets and rules retained for backup compatibility. | archive/legacy-filter-sets |
 | `poe-companion.poe2.encounter-presets.v1`, `poe-companion.poe2.scenario.v1` | Named encounter presets and combat scenario preset. | intelligence, Combat |
 | `poe-companion.campaign-checklist.v1.poe2:<buildId>` | Per-build campaign route checks. | campaign |
 | `poe-companion.poe2.guide-outline.v1`, `poe-companion.poe2.guide-itinerary.v1:<buildId>` | Guide ordering, visibility, prose overrides and per-build itinerary. | guide |
@@ -145,5 +145,5 @@ a one-shot tree handoff removed after consumption. These are independent of dura
 
 - Native build import/export remains the versioned validated build envelope. The review now offers a separate variant or an explicitly confirmed replacement. PoB2/GGG guidance retains source metadata and the mapping report within the imported build; encounter inputs remain subject to explicit application.
 - Notes have their own notebook JSON and Markdown transfer. Imported notebook copies receive new IDs and remap internal note links while preserving external IDs. Canvas board JSON and selected Compendium collection JSON/Markdown are separate transfers.
-- Loot Filter Studio exports compiled `.filter` text for the supported rule subset, rather than the full workspace save. Build Guide output uses the guide's presentation/export controls.
+- Build Guide output uses the guide's presentation/export controls.
 - Vault, crafting, market, research and guide records are independent from the native build envelope even where a feature supports its own transfer. Exporting a build is not a full profile backup.

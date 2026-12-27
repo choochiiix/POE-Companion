@@ -5,10 +5,11 @@ import { Layouts } from './features/poe2/studio/Layouts.tsx';
 import { WorkspaceArchive } from './features/poe2/archive/WorkspaceArchive';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
-import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, ListFilter, NotebookPen } from '@/components/ui/icons';
+import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, NotebookPen } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import { QuickCapture } from './features/poe2/notes/QuickCapture';
+import { OnlineControl } from './features/poe2/market/MarketConnection';
 import './styles/workbench.css';
 import { ItemWorkspace } from './features/poe2/ItemWorkspace';
 import { Discovery } from './features/poe2/Discovery';
@@ -32,7 +33,6 @@ export const routes = [
   ['compendium', 'Compendium', CompendiumIcon],
   ['crafting', 'Crafting', CraftingIcon],
   ['items', 'Item library', ItemLibraryIcon],
-  ['filters', 'Loot filters', ListFilter],
   ['market', 'Market', MarketIcon],
   ['settings', 'Settings', SettingsIcon],
 ] as const;
@@ -41,7 +41,7 @@ type WorkspaceRoute = Exclude<Route, 'settings'>;
 const companionPane: Record<WorkspaceRoute, WorkspaceRoute> = {
   studio: 'skills', character: 'tree', skills: 'character',
   tree: 'character', theorycrafting: 'canvas', canvas: 'theorycrafting', notes: 'compendium',
-  compendium: 'notes', crafting: 'items', items: 'crafting', filters: 'items', market: 'items',
+  compendium: 'notes', crafting: 'items', items: 'crafting', market: 'items',
 };
 
 const headings: Partial<Record<Route,string>> = { studio: 'Build', theorycrafting: 'Research', crafting: 'Equipment' };
@@ -257,6 +257,7 @@ export function App() {
         <header className="utility-bar">
           <Discovery route={route} />
           <div className="utility-capture"><QuickCapture /></div>
+          <OnlineControl />
           {wide && <Layouts left={route} right={split} ratio={ratio} onApply={(left, right, share) => {
             setRoute(left); pin(right); setPreferredRatio(share); location.hash = left;
           }}/>}

@@ -34,6 +34,7 @@ async function layouts(page) {
   await open();
   assert.match(await popover.locator('.layouts-card').first().innerText(), /Character planner/);
   assert.equal(await button(popover, /Map journal/).count(), 0);
+  assert.equal(await button(popover, /Filter testing/).count(), 0);
   await button(popover, /Character planner/).click();
   assert.equal(await divider.getAttribute('aria-valuenow'), '40');
   await divider.press('ArrowRight');
@@ -71,12 +72,15 @@ async function layouts(page) {
 async function phoneSearch(page) {
   await button(page, 'All sections').click();
   assert.equal(await button(page.locator('.section-menu'), 'Play Mode').count(), 0);
+  assert.equal(await button(page.locator('.section-menu'), 'Loot filters').count(), 0);
   await button(page.locator('.section-menu'), 'Build Studio').click();
   await page.locator('.section-menu').waitFor({ state: 'hidden' });
   await page.waitForURL('**/#studio');
   await page.keyboard.press('Control+k');
   const search = page.getByRole('combobox', { name: 'Search offline catalog' });
   await button(page.locator('.discovery-filters'), 'Tools').click();
+  await search.fill('Loot filters');
+  await page.getByText('No matching tools or records.', { exact: true }).waitFor();
   await search.fill('Play Mode');
   await page.getByText('No matching tools or records.', { exact: true }).waitFor();
   await search.fill('Notes');
@@ -91,30 +95,6 @@ async function phoneSearch(page) {
   await search.press('Enter');
   await page.waitForURL('**/#notes');
   await button(page, 'Show notes list').waitFor();
-}
-
-async function drafts(page) {
-  const setName = page.getByLabel('Filter name', { exact: true });
-  const filterText = page.getByLabel('Generated filter text');
-  const shelf = page.getByRole('region', { name: 'Session draft shelf' });
-  await page.getByLabel('Search local base names').fill('Ruby Ring');
-  await page.locator('.loot-catalog-row').getByText('Ruby Ring', { exact: true }).click();
-  const snippet = await filterText.inputValue();
-  assert.match(snippet, /BaseType == "Ruby Ring"/);
-  await setName.fill('Rings');
-  await button(page, 'Save set').click();
-  await button(page, 'Save changes').waitFor();
-  await setName.fill('Unsaved version');
-  await button(page, 'New draft').click();
-  assert.equal(await filterText.inputValue(), '');
-  await button(shelf, 'Return to draft').click();
-  assert.equal(await setName.inputValue(), 'Unsaved version');
-  assert.equal(await filterText.inputValue(), snippet);
-  await button(page, 'Open set').click();
-  assert.equal(await setName.inputValue(), 'Rings');
-  await button(shelf, 'Return to draft').click();
-  assert.equal(await setName.inputValue(), 'Unsaved version');
-  assert.equal(await filterText.inputValue(), snippet);
 }
 
 let browser;
@@ -134,12 +114,13 @@ try {
     await sectionScroll(page);
     if (width > 1000) await layouts(page);
     else await phoneSearch(page);
-    await button(page.getByRole('navigation', { name: 'App sections' }), 'Loot filters').click();
-    await drafts(page);
+    await page.goto(base + '/#filters');
+    await page.locator('.app-shell[data-route="character"]').waitFor();
+    assert.equal(await button(page.getByRole('navigation', { name: 'App sections' }), 'Loot filters').count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log('PASS', width, 'px navigation and draft recovery');
+    console.log('PASS', width, 'px navigation and retired routes');
   }
 } finally {
   await browser?.close();

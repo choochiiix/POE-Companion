@@ -194,7 +194,8 @@ export function createSync(
     if (!enabled()) {
       clearTimeout(timer);
       controller?.abort();
-    } else if (!controller) {
+    } else if (!controller && action !== 'prioritize') {
+      // Browsing changes the next job, never the delay between provider requests.
       clearTimeout(timer);
       void run();
     }

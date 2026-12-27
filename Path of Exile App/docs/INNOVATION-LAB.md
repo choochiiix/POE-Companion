@@ -123,15 +123,11 @@ category crest denotes a record with unavailable art.
   Bench. Review exact material use and hypothetical item changes. Replaying a sample cannot
   establish an exhaustive probability distribution. Save valuable copies before reloading,
   since live Workshop history is session-only. See the [Workshop guide](POE2-CRAFTING.md).
-- **Loot filters** previews the first matching supported rule. **Import .filter** accepts a
-  strict subset with Show, exact BaseType, ItemLevel and supported RGB styling. Review the
-  reported lines for unsupported blocks. An accepted import opens as a fresh draft. Compare
-  two saved or staged designs in Loot rehearsal using the same seeded catalog sample.
-  The sample demonstrates styling and overlap, without predicting drop rates.
 
 ## Market
 
-**Market** starts offline. Select the league explicitly and check observation times and units.
+Choose **Go online** in the top toolbar. Select a league in **Market**, then click a unique in
+**Item library** to check its price, observation time and listing count.
 Use saved baskets, portfolios, a mapping log or a manual trade journal. Recorded purchase lots
 are consumed first in, first out within the same scope. Missing purchases remain unmatched.
 Prices in different currencies stay separate unless a conversion is explicitly supported.

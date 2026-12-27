@@ -15,6 +15,7 @@ import { QueryTools, moveInGallery } from './catalog/QueryTools';
 import { Artwork } from './Artwork';
 import { CatalogEmblem } from './CatalogEmblem';
 import { EquipmentCard } from './EquipmentCard';
+import { UniquePrice } from './market/UniquePrice';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -277,6 +278,8 @@ export default function Items({ build, patch, active }: Props) {
       <Star size={14} aria-hidden="true"/>{shortlisted ? 'Shortlisted' : 'Shortlist'}
     </Button>
     </div>
+    {active && mode === 'Library' && filters.mode === 'unique' && catalog &&
+      <UniquePrice item={item} catalog={catalog.uniques} variant={variant?.label}/>}
     <EquipmentCard item={{ ...makeItemInstance(item, variant), icon: item.icon, flavorText: item.flavorText }} source="Item library"/>
     <div className="poe2-item-meta">
       <span>{item.category || item.itemClass}</span>

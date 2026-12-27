@@ -53,6 +53,19 @@
 .utility-bar .utility-build select { background: var(--nav); }
 .build-history, .split-tools { display: flex; align-items: center; }
 .utility-capture { display: flex; flex: none; margin-right: auto; }
+.utility-online { display: flex; flex: none; position: relative; }
+.utility-online [data-online=true] { color: var(--accent); border-color: var(--accent); }
+.utility-online > [role=status] {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 10;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--panel-radius); padding: 8px; width: min(270px, 70vw);
+  font-size: var(--text-xs); overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .utility-online > button { padding-inline: 7px; }
+  .utility-online > button svg { display: none; }
+  .utility-online > [role=status] { right: auto; left: -50px; }
+}
 .utility-bar .utility-search { margin-right: 0; }
 .active-identity { display: none; }
 @media (min-width: 761px) {
