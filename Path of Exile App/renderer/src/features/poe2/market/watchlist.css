@@ -124,23 +124,6 @@
 .watch-row > td:last-child svg { margin-left: auto; }
 .watch-row[data-expanded='true'] > td:last-child svg { transform: rotate(180deg); }
 .watch-history > td { padding-block: 8px; }
-.market-rankings {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 12px;
-  padding-inline: 4px;
-}
-.market-rankings > details > summary {
-  padding-block: 10px;
-  cursor: pointer;
-  color: var(--market-secondary);
-  font-weight: 600;
-}
-.market-rankings > details > summary:hover { color: var(--market-accent); }
-@container workspace (max-width: 1100px) {
-  .market-rankings { grid-template-columns: minmax(0, 1fr); gap: 0; }
-}
 @container watchlist (max-width: 580px) {
   .watch-table { font-size: 12px; }
   .watch-table > thead > tr > th, .watch-row > :is(th, td) { padding-inline: 2px; }

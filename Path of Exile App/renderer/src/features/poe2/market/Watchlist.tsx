@@ -4,14 +4,13 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Pin } from '@/components/
 import { Chart, WatchTrend } from './Chart';
 import type { ComparePin } from './compare-model';
 import { usePortfolioQuotes } from './Portfolio';
-import { Art, format, unitName } from './shared';
+import { Art, format, unitName, useMarket } from './shared';
 import { watchlistRows, type WatchPeriod, type WatchSort } from './watchlist-model';
 import './watchlist.css';
 
 type Props = {
   league: string;
   quote: string;
-  dashboard?: Dashboard;
   pins: ComparePin[];
   open: (item: Item) => void;
 };
@@ -22,20 +21,27 @@ const columns = [
   ['change', 'Change'],
 ] as const;
 
-export function Watchlist({ league, quote, dashboard, pins, open }: Props) {
+export function Watchlist({ league, quote, pins, open }: Props) {
   const [period, setPeriod] = useState<WatchPeriod>(7);
   const [sort, setSort] = useState<WatchSort>({ column: 'name', ascending: true });
   const [expanded, setExpanded] = useState('');
+  const { data: dashboard, loading, error } = useMarket<Dashboard>('dashboard', { league, quote });
   const favorites = usePortfolioQuotes(league, quote, pins);
   const rows = watchlistRows(quote ? dashboard : undefined, pins, favorites.items, period, sort);
   const unit = quote ? unitName(quote) + ' per item' : 'No quote currency';
 
-  if (!rows.length)
-    return dashboard ? (
+  const notice = error ? (
+    <p className="market-notice" role="status">Market data could not be loaded: {error}</p>
+  ) : loading ? (
+    <p className="market-loading" role="status">Loading cached market data…</p>
+  ) : null;
+  if (!rows.length) {
+    return notice ?? (
       <p className="market-empty-card">
         No cached prices for {league}. Choose another league or check again after sync.
       </p>
-    ) : null;
+    );
+  }
 
   return (
     <section className="market-watchlist" aria-label="Watchlist">
@@ -57,6 +63,7 @@ export function Watchlist({ league, quote, dashboard, pins, open }: Props) {
           ))}
         </div>
       </header>
+      {notice}
       {favorites.errors > 0 && <p role="status">Some pinned prices could not be loaded.</p>}
       <table className="watch-table" aria-label="Market watchlist">
         <thead>

@@ -82,31 +82,7 @@
 .market .market-muted { color: var(--market-muted); }
 .market .market-spark path { stroke-width: 1.6; }
 .market .market-chart { padding: 10px; border-color: var(--market-line); background: var(--market-panel); }
-.market .market-panel-heading { margin-bottom: 6px; min-height: 28px; }
 .market .market-eyebrow { font-size: 10px; letter-spacing: .045em; font-weight: 600; }
-.market .market-movers-columns { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.market .market-movers-columns h4 {
-  display: flex; justify-content: space-between; align-items: center; margin: 3px 0 4px;
-  text-transform: none; letter-spacing: 0; font-size: 12px;
-}
-.market .market-movers-columns h4.market-positive { color: var(--gain); }
-.market .market-movers-columns h4.market-negative { color: var(--loss); }
-.market .market-list-row {
-  grid-template-columns: 28px minmax(60px, 1fr) 42px minmax(55px, auto) minmax(48px, auto);
-  min-height: 38px; gap: 6px; padding: 4px 3px;
-  border-color: var(--market-divider);
-}
-.market .market-list-row img, .market .market-list-row .market-missing { max-width: 28px; max-height: 28px; }
-.market .market-row-name strong { color: var(--market-text); font-weight: 600; }
-.market .market-row-name small, .market .market-row-price small { font-size: 10px; }
-.market .market-row-price, .market .market-row-change { text-align: right; font-size: 12px; font-weight: 600; }
-.market .market-row-spark { width: 42px; height: 17px; }
-.market .market-active-list .market-list-row {
-  grid-template-columns: 28px minmax(70px, 1fr) 48px minmax(58px, auto) 54px minmax(66px, auto);
-}
-.market .market-row-volume { font-size: 11px; }
-.market .market-row-volume small { font-size: 10px; }
-.market .market-ranking-note { margin: 8px 2px 2px; font-size: 11px; }
 .market .market-chart { align-content: start; gap: 8px; min-width: 0; }
 .market .market-chart-head { display: flex; align-items: flex-start; gap: 8px; flex-flow: row wrap; }
 .market .market-chart-head > div:first-child { min-width: 0; flex: 1; }
@@ -144,7 +120,7 @@
 .market .market-chart-tooltip { border-color: var(--market-line); background: var(--market-bg); font-size: 11px; padding: 5px 8px; }
 .market .market-explorer { gap: 10px; }
 .market .market-explorer-sidebar { padding: 8px; background: var(--market-panel); }
-.market .market-explorer-sidebar nav button.is-active { box-shadow: inset 2px 0 var(--market-accent); border-color: var(--market-divider); }
+.market .market-explorer-sidebar nav button[aria-current="page"] { box-shadow: inset 2px 0 var(--market-accent); border-color: var(--market-divider); }
 .market .market-explorer-heading { margin-bottom: 8px; }
 .market .market-explorer-heading h2 { font-size: 20px; letter-spacing: -.018em; }
 .market .market-filter-bar { gap: 6px; padding: 8px; }
@@ -202,7 +178,6 @@
 @container workspace (max-width: 1100px) {
   .market .market-tools { gap: 7px; }
   .market .market-tabs label { margin-left: auto; width: min(100%, 220px); }
-  .market .market-movers-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container workspace (max-width: 820px) {
   .market .market-tools h1 { width: auto; margin: 0 4px 0 0; }
@@ -212,13 +187,8 @@
   .market .market-nav-group + .market-nav-group { border-left: 0; padding-left: 0; }
   .market .market-chart-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .market .market-chart-head h2 { font-size: 17px; }
-  .market .market-movers-columns { grid-template-columns: minmax(0, 1fr); }
   .market .portfolio-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .market .portfolio-workbench { grid-template-columns: minmax(0, 1fr); }
-  .market .market-row-spark { display: block; }
-  .market .market-active-list .market-list-row { grid-template-columns: 28px minmax(0, 1fr) 57px 52px; }
-  .market .market-active-list .market-row-spark { display: none; }
-  .market .market-active-list .market-row-volume { grid-column: 2 / -1; justify-self: end; }
 }
 
 @container workspace (max-width: 820px) { .market .market-axis-label { font-size: 15px; } }

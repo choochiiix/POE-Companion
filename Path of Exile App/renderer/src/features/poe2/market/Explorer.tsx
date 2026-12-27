@@ -3,6 +3,8 @@ import type { Category, Item, Results } from '@legacy/market/model.ts';
 import { Button } from '@/components/ui/button';
 import { useMarket, Art, format, unitName } from './shared';
 import { Spark } from './Chart';
+import type { ComparePin } from './compare-model';
+import { Watchlist } from './Watchlist';
 import './lists.css';
 
 type Props = {
@@ -12,8 +14,7 @@ type Props = {
   search: string;
   setSearch: (q: string) => void;
   open: (item: Item) => void;
-  explore: (direction: string) => void;
-  direction: string;
+  pins: ComparePin[];
   onCategory?: (type: string) => void;
   active?: boolean;
   online?: boolean;
@@ -27,17 +28,14 @@ export function Explorer({
   search,
   setSearch,
   open,
-  direction,
+  pins,
   onCategory,
   active = true,
   online = false,
   onShop,
 }: Props) {
-  const [type, setType] = useState(
-    direction && direction !== 'search' && direction !== 'active' && direction !== 'movers'
-      ? direction
-      : categories[0]?.type || 'Currency',
-  );
+  // An empty type searches all categories. The watchlist has no feed type.
+  const [type, setType] = useState<string | null>(categories[0]?.type || 'Currency');
   const [sort, setSort] = useState('volume');
   const [dir, setDir] = useState('desc');
   const [rarity, setRarity] = useState('');
@@ -52,23 +50,13 @@ export function Explorer({
   useEffect(() => {
     setOffset(0);
   }, [search, sort, dir, min, max, activity, changeDirection, baseType, rarity, corrupted]);
-  useEffect(() => {
-    if (categories.some((c) => c.type === direction)) {
-      setType(direction);
-      setSearch('');
-    }
-    if (direction === 'movers' || direction === 'active') {
-      setType('');
-      setSort(direction === 'movers' ? 'change' : 'volume');
-      setSearch('');
-    }
-  }, [direction]);
-  const effectiveType = direction === 'search' && search ? '' : type;
+  const effectiveType = search ? '' : type;
+  const watching = effectiveType === null;
   const params = useMemo(
     () => ({
       league,
       quote,
-      type: effectiveType,
+      type: effectiveType ?? '',
       q: search,
       sort,
       dir,
@@ -99,7 +87,7 @@ export function Explorer({
       offset,
     ],
   );
-  const { data, error, loading } = useMarket<Results>(active ? 'overview' : '', params);
+  const { data, error, loading } = useMarket<Results>(active && !watching ? 'overview' : '', params);
   const items = data?.items ?? [];
   const selectedCategory = categories.find((c) => c.type === effectiveType);
   const activeFilterCount = [min, max, activity, changeDirection, baseType, rarity, corrupted]
@@ -117,11 +105,11 @@ export function Explorer({
     setDir('desc');
     setOffset(0);
   };
-  const updateType = (next: string) => {
+  const updateType = (next: string | null) => {
     setType(next);
     setSearch('');
     setOffset(0);
-    onCategory?.(next);
+    if (next) onCategory?.(next);
   };
   return (
     <section className="market-explorer" aria-label="Market explorer">
@@ -138,16 +126,20 @@ export function Explorer({
           onChange={(e) => setCategoryQuery(e.target.value)}
         />
         <nav aria-label="Market categories">
-          <button onClick={() => updateType('')}>All categories</button>
+          <button aria-current={effectiveType === '' ? 'page' : undefined} onClick={() => updateType('')}>
+            All categories
+          </button>
+          <button aria-current={watching ? 'page' : undefined} onClick={() => updateType(null)}>
+            Watchlist
+          </button>
           {categories
             .filter((c) => c.label.toLowerCase().includes(categoryQuery.toLowerCase()))
             .map((category) => (
               <button
                 key={category.type}
                 type="button"
-                className={category.type === type ? 'is-active' : ''}
                 onClick={() => updateType(category.type)}
-                aria-current={category.type === type ? 'page' : undefined}
+                aria-current={category.type === effectiveType ? 'page' : undefined}
               >
                 <span>{category.label}</span>
                 <small>{category.feed === 'exchange' ? 'Exchange' : 'Stash'}</small>
@@ -155,16 +147,15 @@ export function Explorer({
             ))}
         </nav>
       </aside>
-      <div className="market-explorer-content">
+      {watching && <Watchlist league={league} quote={quote} pins={pins} open={open} />}
+      <div className="market-explorer-content" hidden={watching}>
         <header className="market-explorer-heading">
           <div>
             <span className="market-eyebrow">
               {league} · {unitName(quote)}
             </span>
             <h2>
-              {direction === 'search' && search
-                ? 'Search results'
-                : selectedCategory?.label || 'Market items'}
+              {search ? 'Search results' : selectedCategory?.label || 'Market items'}
             </h2>
           </div>
         </header>

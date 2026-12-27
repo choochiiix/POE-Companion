@@ -83,6 +83,9 @@ try {
   const offline = toolbar.getByRole('button', { name: 'Go offline' });
   await page.goto(origin + '/#market');
   await page.getByRole('heading', { name: 'Get league prices' }).waitFor();
+  const tools = page.getByRole('navigation', { name: 'Market tools' });
+  assert.equal(await tools.getByRole('button', { pressed: true }).innerText(), 'Explorer');
+  assert.equal(await tools.getByRole('button', { name: 'Overview' }).count(), 0);
   assert.equal(await page.getByRole('button', { name: 'Go online' }).count(), 1);
   await page.goto(origin + '/#items');
   await showArmour();
@@ -97,6 +100,7 @@ try {
   await page
     .locator('.market-fresh[data-state="online"], .market-fresh[data-state="syncing"]')
     .waitFor();
+  await page.getByRole('region', { name: 'Market explorer' }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Go offline' }).count(), 1);
   await offline.click();
   await online.waitFor();

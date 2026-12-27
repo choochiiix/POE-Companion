@@ -283,7 +283,7 @@ async function inspect(page, label) {
       activeRoute: document.querySelector('.app-shell')?.dataset.route || null,
       bodyBackground: getComputedStyle(document.body).backgroundColor,
       surfaceBackground: (() => {
-        const surface = [...document.querySelectorAll('.app-sidebar,.workspace-content,.panel,.Panel,.ws-board,.market-overview,.poe2-craft-item')].find(visible);
+        const surface = [...document.querySelectorAll('.app-sidebar,.workspace-content,.panel,.Panel,.ws-board,.market-explorer,.poe2-craft-item')].find(visible);
         return surface ? getComputedStyle(surface).backgroundColor : null;
       })(),
       visibleControlCount: controls.length,
@@ -400,14 +400,13 @@ try {
           await views.getByRole('button', { name: 'Item', exact: true }).click();
         }
         if (route.id === 'market') {
-          for (const tabName of ['Overview', 'Explorer', 'Converter']) {
-            const tab = page.getByRole('button', { name: tabName, exact: true });
-            await tab.waitFor();
-            await tab.click();
-            for (const width of widths) await captureCurrent(page, game, theme, `Market-${tabName}`, width);
+          await page.getByRole('region', { name: 'Market explorer' }).waitFor();
+          for (const view of ['Watchlist', 'Converter']) {
+            await page.getByRole('button', { name: view, exact: true }).click();
+            for (const width of widths) await captureCurrent(page, game, theme, `Market-${view}`, width);
           }
-          await page.getByRole('button', { name: 'Overview', exact: true }).click();
           await page.getByLabel('League', { exact: true }).selectOption({ value: 'Archived QA' });
+          await page.getByText('No cached results', { exact: true }).waitFor();
           for (const width of widths) await captureCurrent(page, game, theme, 'Market-Archived-empty', width);
           for (const width of criticalWidths) if (!widths.includes(width)) await captureCurrent(page, game, theme, 'Market-Archived-empty', width);
           await page.getByLabel('League', { exact: true }).selectOption({ value: 'Design QA' });

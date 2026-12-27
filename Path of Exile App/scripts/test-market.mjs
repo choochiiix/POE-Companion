@@ -236,8 +236,10 @@ try {
   const errors = [];
   const externalRequests = [];
   let marketRequests = 0;
+  let dashboardRequests = 0;
   page.on('request', (r) => {
     if (r.url().includes('/api/market/')) marketRequests++;
+    if (r.url().includes('/api/market/dashboard')) dashboardRequests++;
   });
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
@@ -269,7 +271,20 @@ try {
     await page.locator('.market-sources summary').innerText(),
     /Offline.*24\/24 categories/,
   );
-  const watchlist = page.getByRole('table', { name: 'Market watchlist' });
+  const explorer = page.getByRole('region', { name: 'Market explorer' });
+  const browse = page.getByRole('navigation', { name: 'Browse', exact: true });
+  const watchButton = explorer.getByRole('button', { name: 'Watchlist', exact: true });
+  const watchlist = explorer.getByRole('table', { name: 'Market watchlist' });
+  async function checkLanding() {
+    await explorer.getByRole('row', { name: 'Open Divine Orb' }).waitFor({ timeout: 10_000 });
+    assert.equal(await browse.getByRole('button').first().innerText(), 'Explorer');
+    assert.equal(await browse.getByRole('button', { pressed: true }).innerText(), 'Explorer');
+    assert.equal(await page.locator('.market-tabs').getByText('Overview').count(), 0);
+    assert.equal(await watchlist.count(), 0);
+  }
+  await checkLanding();
+  assert.equal(dashboardRequests, 0, 'landing on Explorer skips the dashboard request');
+  await watchButton.click();
   await watchlist.waitFor({ timeout: 10_000 });
   assert.equal(await page.getByRole('heading', { name: 'League snapshot' }).count(), 0);
   assert.equal(await watchlist.locator('.watch-row').count(), 5);
@@ -296,18 +311,20 @@ try {
   await ranges.getByRole('button', { name: '30D' }).click();
   assert.equal(await divine.locator('td').nth(1).innerText(), '—', 'no monthly baseline');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await checkLanding();
+  await watchButton.click();
   await watchlist.locator('.watch-trend').first().waitFor({ timeout: 10_000 });
 
   for (const width of [1440, 1100, 900, 768, 390]) {
     await page.setViewportSize({ width, height: 960 });
-    await page.screenshot({ path: join(shots, `market-overview-${width}.png`), fullPage: true });
+    await page.screenshot({ path: join(shots, `market-watchlist-${width}.png`), fullPage: true });
     assert.ok(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       `Market overflows at ${width}px`,
     );
     assert.ok(await watchlist.evaluate((table) => table.scrollWidth <= table.clientWidth + 1));
   }
-  console.log(`Overview screenshots: ${shots}`);
+  console.log(`Watchlist screenshots: ${shots}`);
 
   const categoryCount = categories.length;
   const search = page.getByRole('searchbox', { name: 'Search market', exact: true });
@@ -317,6 +334,8 @@ try {
   await page.getByRole('button', { name: 'Pin to comparison' }).click();
   await page.getByRole('button', { name: 'Remove Divine Orb' }).waitFor();
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await checkLanding();
+  await watchButton.click();
   const pinned = watchlist.getByRole('button', { name: 'Divine Orb, pinned', exact: true });
   await pinned.waitFor();
   await divine.locator('.watch-trend').waitFor();
@@ -329,13 +348,6 @@ try {
   );
   await page.getByLabel('Denomination', { exact: true }).selectOption('exalted-orb');
   await watchlist.getByRole('img', { name: /observations in Exalted Orb/ }).first().waitFor();
-  for (const label of ['Market movers', 'Most active']) {
-    const toggle = page.locator('.market-rankings > details > summary').filter({ hasText: label });
-    await toggle.click();
-    await page.locator('.market-rankings .market-list-row:visible').first().waitFor();
-    await toggle.click();
-  }
-  await page.getByRole('button', { name: 'Overview', exact: true }).click();
   const searchStart = performance.now();
   await search.fill('QA Item');
   await page
@@ -346,8 +358,21 @@ try {
     'Cross-category search to rendered results, ms',
     Math.round(performance.now() - searchStart),
   );
-  await page.getByRole('button', { name: 'Explorer', exact: true }).click();
+  assert.equal(await watchlist.count(), 0);
   await search.fill('');
+  await pinned.waitFor();
+  await explorer.getByRole('button', { name: 'All categories' }).click();
+  await explorer.getByLabel('Sort by').selectOption('change');
+  await explorer.getByText('More filters').click();
+  const direction = explorer.getByRole('combobox', { name: 'Change', exact: true });
+  await direction.selectOption('up');
+  await explorer.getByRole('row', { name: 'Open Divine Orb' }).waitFor();
+  assert.equal(await explorer.getByRole('row', { name: 'Open Chaos Orb' }).count(), 0);
+  await direction.selectOption('down');
+  await explorer.getByRole('row', { name: 'Open Chaos Orb' }).waitFor();
+  assert.equal(await explorer.getByRole('row', { name: 'Open Divine Orb' }).count(), 0);
+  await explorer.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  await explorer.getByText('More filters').click();
   for (const category of categories) {
     const categoryButton = page
       .getByRole('navigation', { name: 'Market categories' })
@@ -435,6 +460,8 @@ try {
     await page.reload();
   };
   await chooseLeague('Archived');
+  await explorer.getByText('No cached results').waitFor({ timeout: 8000 });
+  await watchButton.click();
   await page.locator('.market-empty-card').waitFor({ timeout: 8000 });
   await page.locator('.market-sources summary').click();
   await page
@@ -442,6 +469,8 @@ try {
     .first()
     .waitFor({ timeout: 4000 });
   await chooseLeague('Test');
+  await checkLanding();
+  await watchButton.click();
   await watchlist.waitFor({ timeout: 8000 });
   await page.addInitScript(() => {
     for (const name of ['localStorage', 'sessionStorage'])
@@ -452,6 +481,8 @@ try {
       });
   });
   await page.reload();
+  await checkLanding();
+  await watchButton.click();
   await watchlist.waitFor({ timeout: 8000 });
   console.log(
     'Loopback market requests',

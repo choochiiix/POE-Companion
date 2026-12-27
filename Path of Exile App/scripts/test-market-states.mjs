@@ -123,6 +123,12 @@ try {
       .click();
   }
   await page.getByRole('heading', { name: 'Market', exact: true }).waitFor({ timeout: 12_000 });
+  const explorer = page.getByRole('region', { name: 'Market explorer' });
+  const watchButton = explorer.getByRole('button', { name: 'Watchlist', exact: true });
+  const row = explorer.getByRole('row', { name: 'Open Divine Orb' });
+  await row.waitFor({ timeout: 8000 });
+  await capture('explorer');
+  await watchButton.press('Enter');
   const watch = page.getByRole('region', { name: 'Watchlist' });
   const ranges = watch.getByRole('group', { name: 'Watchlist time range' });
   const chaos = watch.getByRole('button', { name: 'Chaos Orb', exact: true });
@@ -186,8 +192,7 @@ try {
     document.activeElement.textContent.includes('Item details'));
   await chaos.press('Space');
   assert.equal(await chaos.getAttribute('aria-expanded'), 'false');
-  await page.getByRole('button', { name: 'Explorer', exact: true }).click();
-  const row = page.getByRole('row', { name: /Divine Orb/i }).first();
+  await explorer.getByRole('button', { name: 'All categories' }).click();
   await row.waitFor({ timeout: 5000 });
   await row.focus();
   await row.press('Enter');
@@ -208,18 +213,22 @@ try {
     await page.getByRole('heading', { name: 'Market', exact: true }).waitFor();
   };
   await chooseLeague('Archived');
+  await explorer.getByText('No cached results').waitFor({ timeout: 8000 });
+  await capture('market-empty');
+  await watchButton.click();
   await page.locator('.market-empty-card').waitFor({ timeout: 8000 });
   assert.match(await page.locator('.market-empty-card').innerText(), /No cached prices/i);
 
-  await capture('market-empty');
+  await capture('watchlist-empty');
   await chooseLeague('Test');
-  await chaos.waitFor({ timeout: 8000 });
+  await row.waitFor({ timeout: 8000 });
   expectedDashboardFailure = true;
   await page.route('**/api/market/dashboard*', (route) =>
     route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"fixture"}' }),
   );
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: 'Market', exact: true }).waitFor();
+  await row.waitFor({ timeout: 8000 });
+  await watchButton.click();
   await page
     .getByText(/Market data could not be loaded/i)
     .waitFor({ timeout: 8000 });
