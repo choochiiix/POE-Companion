@@ -120,7 +120,16 @@ After rebuilding the renderer, run `node scripts/test-poe2-unique-prices.mjs` fr
 
 ## Workspace and personal planning
 
-Market's **Overview** combines league coverage, observation freshness, tracked positions, pinned comparisons and shortcuts to the planning tools. **Explorer** opens individual cached market lines. Pin comparable lines from detail views into **Compare** and review their prices, activity and observed history under the chosen league and quote currency. Use **Converter** for compatible cached currency rates.
+Market's **Overview** opens with a watchlist of your **Compare** pins and benchmark currencies.
+Short lists include other active items until there are five rows. Only items you pin are saved.
+Sort by **Item**, **Price** or **Change**. Choose **1D**, **7D** or **30D** to change both the
+percentage and the trend line. Each range ends at the item's latest cached observation. A dash
+means there is too little comparable history, and breaks in the line mark gaps in observations.
+
+Select a row to expand its chart, then choose **Item details** to pin it or track it in
+**Portfolio**. Expand **Market movers** or **Most active** below the watchlist for rankings.
+**Sources** shows category coverage and freshness. **Explorer** searches individual cached
+market lines, and **Converter** uses compatible cached currency rates.
 
 - **Portfolio** records user-entered holdings and thresholds, highlights observed prices and estimated exposure, and supports local export. Its **Portfolio P&L** journal records manual buys and sells, tracks FIFO costs, and distinguishes realized values and open positions. Enter price, denomination and quantity explicitly. These entries are your private accounting inputs.
 - **Shopping** creates named purchase baskets. Add cached items, set quantities, fill progress, budget, target prices and priority. The planner distinguishes estimated costs, unavailable legs and tracked shortlist values. It can copy a remaining shopping list for manual use.

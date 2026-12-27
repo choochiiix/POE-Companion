@@ -17,7 +17,6 @@ import { MappingLog } from './MappingLog';
 import { Compare } from './Compare';
 import { Shopping } from './Shopping';
 import { dismissNoteBasketHandoff, useNoteBasketHandoff } from './notes-basket';
-import { Cockpit } from './Cockpit';
 import { LiveTrade } from './LiveTrade';
 import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-model';
 import type { ComparePin } from './compare-model';
@@ -407,11 +406,6 @@ function Workspace({
             {error || s.message}
           </p>
         )}
-      {league && tab === 'Overview' && (
-        <div hidden={!!selected}>
-          <Cockpit status={s} quote={quote} pins={comparePins} open={open} navigate={navigate} />
-        </div>
-      )}
       {noteBasket && noteBasket.league !== league && (
         <p className="market-info" role="status">
           Shopping basket “{noteBasket.name}” is saved in {noteBasket.league}. Choose that league to
@@ -456,7 +450,7 @@ function Workspace({
       ) : (
         <>
           <div hidden={!!selected || tab !== 'Overview'}>
-            <Overview {...props} />
+            <Overview {...props} pins={comparePins} />
           </div>
           {visited.includes('Explorer') && (
             <div hidden={!!selected || tab !== 'Explorer'}>

@@ -1,18 +1,17 @@
-import { useMemo, useState } from 'react';
 import type { Category, Dashboard, Item } from '@legacy/market/model.ts';
 import { useMarket, Art, format, unitName } from './shared';
-import { Chart, Spark } from './Chart';
+import { Spark } from './Chart';
+import { Watchlist } from './Watchlist';
+import type { ComparePin } from './compare-model';
 import './lists.css';
 
 type Props = {
   league: string;
   quote: string;
   categories: Category[];
-  search: string;
-  setSearch: (q: string) => void;
+  pins: ComparePin[];
   open: (item: Item) => void;
   explore: (direction: string) => void;
-  direction: string;
   onCategory?: (type: string) => void;
 };
 
@@ -65,14 +64,8 @@ function ItemLine({
   );
 }
 
-export function Overview({ league, quote, categories, open, explore, onCategory }: Props) {
+export function Overview({ league, quote, categories, pins, open, explore, onCategory }: Props) {
   const { data, error, loading } = useMarket<Dashboard>('dashboard', { league, quote });
-  const [selected, setSelected] = useState<Item | undefined>();
-  const cards = data?.cards ?? [];
-  const current = useMemo(
-    () => cards.find((i) => i.id === selected?.id) || cards[0],
-    [cards, selected],
-  );
   const period = '7';
   const categoryCount = categories.length;
   return (
@@ -87,144 +80,112 @@ export function Overview({ league, quote, categories, open, explore, onCategory 
           Loading cached market data…
         </p>
       )}
-      <div className="market-benchmark-grid">
-        {cards.slice(0, 3).map((item) => (
-          <button
-            type="button"
-            className={`market-benchmark ${current?.id === item.id ? 'is-selected' : ''}`}
-            key={item.type + ':' + item.id}
-            onClick={() => setSelected(item)}
-            aria-pressed={current?.id === item.id}
-          >
-            <Art item={item} size={46} />
-            <span className="market-benchmark-copy">
-              <strong>{item.name}</strong>
-              <small>
-                {item.benchmarkLabel ? 'Alternative · ' : ''}Price in {unitName(item.primary)}
-              </small>
-              <b>{format(item.price)}</b>
-            </span>
-            <span className="market-benchmark-change">
-              {signed(item.changes?.[period], '7 days')}
-              <small>7 days</small>
-            </span>
-            <span className="market-benchmark-spark">
-              <Spark item={item} />
-            </span>
-          </button>
-        ))}
-        {!cards.length && !loading && (
-          <div className="market-empty-card">
-            No benchmark quotes are available for {league}. Choose another league or check again
-            after sync.
-          </div>
-        )}
-      </div>
-      <div className="market-overview-main">
-        {current ? (
-          <Chart item={current} league={league} onDetails={() => open(current)} />
-        ) : (
-          <section className="market-panel market-chart-panel">
-            <header className="market-panel-heading"><h3>Price history</h3></header>
-            <div className="market-chart-empty">
-              Select a priced market to see available historical observations.
-            </div>
-          </section>
-        )}
-        <section className="market-panel market-movers-panel">
-          <header className="market-panel-heading">
-            <div>
-              <span className="market-eyebrow">7 DAY CHANGE</span>
-              <h3>Market movers</h3>
-            </div>
-            <button type="button" className="market-link-button" onClick={() => explore('movers')}>
-              All markets →
-            </button>
-          </header>
-          <div className="market-movers-columns">
-            <div>
-              <h4 className="market-positive">Gainers <span>↑</span></h4>
-              {(data?.gainers ?? []).slice(0, 4).map((item) => (
-                <ItemLine
-                  key={item.type + ':' + item.id}
-                  item={item}
-                  period={period}
-                  onOpen={() => open(item)}
-                />
-              ))}
-              {!data?.gainers?.length && (
-                <p className="market-muted">No comparable gainers loaded.</p>
-              )}
-            </div>
-            <div>
-              <h4 className="market-negative">Losers <span>↓</span></h4>
-              {(data?.losers ?? []).slice(0, 4).map((item) => (
-                <ItemLine
-                  key={item.type + ':' + item.id}
-                  item={item}
-                  period={period}
-                  onOpen={() => open(item)}
-                />
-              ))}
-              {!data?.losers?.length && (
-                <p className="market-muted">No comparable losers loaded.</p>
-              )}
-            </div>
-          </div>
-          {data?.eligibility && (
-            <details className="market-ranking-note">
-              <summary>Ranking method</summary>
-              <p>{data.eligibility}</p>
-            </details>
-          )}
-        </section>
-      </div>
-      <section className="market-panel market-active-panel">
-        <header className="market-panel-heading">
-          <div>
-            <span className="market-eyebrow">
-              7 DAY CHANGE · EXCHANGE VOLUME ·{' '}
-              {unitName(data?.volumeUnit || 'reported primary value')}
-            </span>
-            <h3>Most active</h3>
-          </div>
-          <button type="button" className="market-link-button" onClick={() => explore('active')}>
-            Browse {categoryCount} categories →
-          </button>
-        </header>
-        <div className="market-active-list">
-          {(data?.active ?? []).slice(0, 6).map((item) => (
-            <ItemLine
-              key={item.type + ':' + item.id}
-              item={item}
-              period={period}
-              showVolume
-              onOpen={() => open(item)}
-            />
-          ))}
-          {!data?.active?.length && (
-            <p className="market-muted">
-              Activity rankings appear when exchange volume data is available.
-            </p>
-          )}
-        </div>
-        {categories.length > 0 && (
-          <nav className="market-category-shortcuts" aria-label="Browse market categories">
-            {categories.slice(0, 6).map((category) => (
+      <Watchlist league={league} quote={quote} dashboard={data} pins={pins} open={open} />
+      {data && (data.active.length > 0 || data.cards.length > 0) && (
+        <div className="market-rankings">
+          <details className="market-movers-panel">
+            <summary>Market movers</summary>
+            <header className="market-panel-heading">
+              <span className="market-eyebrow">7 day change</span>
               <button
-                key={category.type}
                 type="button"
-                onClick={() => {
-                  onCategory?.(category.type);
-                  explore(category.type);
-                }}
+                className="market-link-button"
+                onClick={() => explore('movers')}
               >
-                {category.label}
+                All markets →
               </button>
-            ))}
-          </nav>
-        )}
-      </section>
+            </header>
+            <div className="market-movers-columns">
+              <div>
+                <h4 className="market-positive">
+                  Gainers <span>↑</span>
+                </h4>
+                {data.gainers.slice(0, 4).map((item) => (
+                  <ItemLine
+                    key={item.type + ':' + item.id}
+                    item={item}
+                    period={period}
+                    onOpen={() => open(item)}
+                  />
+                ))}
+                {!data.gainers.length && (
+                  <p className="market-muted">No comparable gainers loaded.</p>
+                )}
+              </div>
+              <div>
+                <h4 className="market-negative">
+                  Losers <span>↓</span>
+                </h4>
+                {data.losers.slice(0, 4).map((item) => (
+                  <ItemLine
+                    key={item.type + ':' + item.id}
+                    item={item}
+                    period={period}
+                    onOpen={() => open(item)}
+                  />
+                ))}
+                {!data.losers.length && (
+                  <p className="market-muted">No comparable losers loaded.</p>
+                )}
+              </div>
+            </div>
+            {data.eligibility && (
+              <details className="market-ranking-note">
+                <summary>Ranking method</summary>
+                <p>{data.eligibility}</p>
+              </details>
+            )}
+          </details>
+          <details className="market-active-panel">
+            <summary>Most active</summary>
+            <header className="market-panel-heading">
+              <span className="market-eyebrow">
+                7 DAY CHANGE · EXCHANGE VOLUME ·{' '}
+                {unitName(data.volumeUnit || 'reported primary value')}
+              </span>
+              <button
+                type="button"
+                className="market-link-button"
+                onClick={() => explore('active')}
+              >
+                Browse {categoryCount} categories →
+              </button>
+            </header>
+            <div className="market-active-list">
+              {data.active.slice(0, 6).map((item) => (
+                <ItemLine
+                  key={item.type + ':' + item.id}
+                  item={item}
+                  period={period}
+                  showVolume
+                  onOpen={() => open(item)}
+                />
+              ))}
+              {!data.active.length && (
+                <p className="market-muted">
+                  Activity rankings appear when exchange volume data is available.
+                </p>
+              )}
+            </div>
+            {categories.length > 0 && (
+              <nav className="market-category-shortcuts" aria-label="Browse market categories">
+                {categories.slice(0, 6).map((category) => (
+                  <button
+                    key={category.type}
+                    type="button"
+                    onClick={() => {
+                      onCategory?.(category.type);
+                      explore(category.type);
+                    }}
+                  >
+                    {category.label}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </details>
+        </div>
+      )}
     </section>
   );
 }

@@ -116,18 +116,29 @@ for (const category of categories) {
     });
   const anchor = now - 7 * 86_400_000;
   const hourly = 3_600_000;
+  const priceAt = (item, index, hour) => {
+    if (category.type !== 'Currency') return item.price * (hour ? 0.52 + hour / 60 : 0.5);
+    const slope = [0.04, -0.03, 0.02, 0][index];
+    const movement = Math.sin(hour / 7 + index) * 0.008 + Math.sin(hour / 2) * 0.003;
+    return item.price * (1 - slope * (1 - hour / 168) + movement);
+  };
   store.save('Test', category.type, {
-    items: items.map((item) => ({ ...item, price: item.price / 2, time: anchor, fetched: anchor })),
+    items: items.map((item, index) => ({
+      ...item, price: priceAt(item, index, 0), time: anchor, fetched: anchor,
+    })),
     primary: 'exalted-orb',
     rates: fixtureRates,
     time: anchor,
     fetched: anchor,
   });
-  for (let hour = 1; hour <= 24; hour++) {
+  // Give the watchlist a full week of currency observations, with both gains and losses.
+  // Other categories retain a large gap so the trend cannot interpolate through it.
+  const lastHour = category.type === 'Currency' ? 167 : 24;
+  for (let hour = 1; hour <= lastHour; hour++) {
     const time = anchor + hour * hourly;
-    const points = items.map((item) => ({
+    const points = items.map((item, index) => ({
       ...item,
-      price: item.price * (0.52 + hour / 60),
+      price: priceAt(item, index, hour),
       time,
       fetched: time,
     }));
@@ -258,14 +269,34 @@ try {
     await page.locator('.market-sources summary').innerText(),
     /Offline.*24\/24 categories/,
   );
-  await page.locator('.market-benchmark').first().waitFor({ timeout: 10_000 });
-  assert.equal(
-    await page.locator('.market-benchmark').count(),
-    3,
-    'all three benchmark cards render from the synthetic currency fixture',
-  );
+  const watchlist = page.getByRole('table', { name: 'Market watchlist' });
+  await watchlist.waitFor({ timeout: 10_000 });
+  assert.equal(await page.getByRole('heading', { name: 'League snapshot' }).count(), 0);
+  assert.equal(await watchlist.locator('.watch-row').count(), 5);
+  for (const name of ['Chaos Orb', 'Divine Orb', 'Mirror of Kalandra']) {
+    await watchlist.getByRole('button', { name, exact: true }).waitFor();
+  }
+  await watchlist.getByRole('button', { name: 'Price', exact: true }).click();
+  assert.match(await watchlist.locator('.watch-row').first().innerText(), /Mirror of Kalandra/);
+  await watchlist.getByRole('button', { name: 'Price', exact: true }).click();
+  assert.match(await watchlist.locator('.watch-row').first().innerText(), /Chaos Orb/);
+  await watchlist.getByRole('button', { name: 'Item', exact: true }).click();
+  assert.equal(await watchlist.locator('[aria-sort="ascending"]').innerText(), 'Item');
+  const divine = watchlist.getByRole('row', { name: /Divine Orb/ });
+  await divine.getByRole('img', { name: /7D price trend · 169 observations/ }).waitFor();
+  assert.match(await divine.locator('td').nth(1).innerText(), /^\+/);
+  const chaos = watchlist.getByRole('row', { name: /Chaos Orb/ });
+  assert.match(await chaos.locator('td').nth(1).innerText(), /^-/);
+  const sparse = watchlist.getByRole('row', { name: /QA Item/ }).first();
+  assert.match(await sparse.locator('.watch-trend path').getAttribute('d'), / M /);
+  const ranges = page.getByRole('group', { name: 'Watchlist time range' });
+  await ranges.getByRole('button', { name: '1D' }).click();
+  await divine.getByRole('img', { name: /1D price trend · 25 observations/ }).waitFor();
+  assert.equal(await sparse.locator('.watch-trend').count(), 0, 'one observation cannot form a trend');
+  await ranges.getByRole('button', { name: '30D' }).click();
+  assert.equal(await divine.locator('td').nth(1).innerText(), '—', 'no monthly baseline');
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('.market-benchmark').first().waitFor({ timeout: 10_000 });
+  await watchlist.locator('.watch-trend').first().waitFor({ timeout: 10_000 });
 
   for (const width of [1440, 1100, 900, 768, 390]) {
     await page.setViewportSize({ width, height: 960 });
@@ -274,12 +305,36 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       `Market overflows at ${width}px`,
     );
+    assert.ok(await watchlist.evaluate((table) => table.scrollWidth <= table.clientWidth + 1));
   }
   console.log(`Overview screenshots: ${shots}`);
 
   const categoryCount = categories.length;
   const search = page.getByRole('searchbox', { name: 'Search market', exact: true });
   await page.setViewportSize({ width: 1440, height: 960 });
+  await divine.getByRole('button', { name: 'Divine Orb', exact: true }).click();
+  await watchlist.getByRole('button', { name: /Item details/ }).click();
+  await page.getByRole('button', { name: 'Pin to comparison' }).click();
+  await page.getByRole('button', { name: 'Remove Divine Orb' }).waitFor();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const pinned = watchlist.getByRole('button', { name: 'Divine Orb, pinned', exact: true });
+  await pinned.waitFor();
+  await divine.locator('.watch-trend').waitFor();
+  assert.equal(await divine.count(), 1, 'a pinned benchmark appears once after reload');
+  await page.getByLabel('Denomination', { exact: true }).selectOption('divine-orb');
+  await watchlist.getByRole('img', { name: /observations in Divine Orb/ }).first().waitFor();
+  assert.equal(
+    await chaos.locator('td').first().innerText(),
+    new Intl.NumberFormat(undefined, { maximumSignificantDigits: 6 }).format(4 / 120),
+  );
+  await page.getByLabel('Denomination', { exact: true }).selectOption('exalted-orb');
+  await watchlist.getByRole('img', { name: /observations in Exalted Orb/ }).first().waitFor();
+  for (const label of ['Market movers', 'Most active']) {
+    const toggle = page.locator('.market-rankings > details > summary').filter({ hasText: label });
+    await toggle.click();
+    await page.locator('.market-rankings .market-list-row:visible').first().waitFor();
+    await toggle.click();
+  }
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   const searchStart = performance.now();
   await search.fill('QA Item');
@@ -387,7 +442,7 @@ try {
     .first()
     .waitFor({ timeout: 4000 });
   await chooseLeague('Test');
-  await page.locator('.market-benchmark').first().waitFor({ timeout: 8000 });
+  await watchlist.waitFor({ timeout: 8000 });
   await page.addInitScript(() => {
     for (const name of ['localStorage', 'sessionStorage'])
       Object.defineProperty(window, name, {
@@ -397,7 +452,7 @@ try {
       });
   });
   await page.reload();
-  await page.locator('.market-benchmark').first().waitFor({ timeout: 8000 });
+  await watchlist.waitFor({ timeout: 8000 });
   console.log(
     'Loopback market requests',
     marketRequests,
