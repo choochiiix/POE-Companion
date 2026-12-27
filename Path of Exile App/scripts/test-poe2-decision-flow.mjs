@@ -77,10 +77,8 @@ try {
       localStorage.setItem(key, JSON.stringify(build));
       sessionStorage.setItem('poe-companion.active-variant.v1.poe2', 'working');
     }, { key: buildKey, build: fixture });
-    await page.goto(url + '/#filters');
-    await page.reload();
-    await page.getByRole('region', { name: 'Ordered filter groups' }).waitFor();
     await page.goto(url + '/#items');
+    await page.reload();
     const items = page.locator('[data-page="items"]');
     await btn(items, 'Paste item').click();
     const inbox = page.getByRole('region', { name: 'Clipboard inbox' });
@@ -112,10 +110,7 @@ try {
     assert.equal(plan.goals.life, 3069);
     assert.equal(plan.rolls.cold, 35);
     assert.equal(plan.encounter.penalty, -30);
-    await btn(spending, 'Preview in Loot Filters').click();
-    const selected = page.getByRole('region', { name: 'Selected group' });
-    await btn(selected, 'Remove Iron Ring').waitFor();
-    assert.equal(await page.locator('.loot-rule-title').count(), 2);
+    assert.equal(await btn(spending, 'Preview in Loot Filters').count(), 0);
     assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), buildKey), fixture);
     console.log('PASS Paste → Ring 2 at −30 → +35 plan → Workshop', width);
     const copyId = await page.evaluate(({ labKey, buildKey, vaultKey, plan }) => {

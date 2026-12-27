@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appendLayout, normalizeArrangement, parseLayouts, readLayoutSnapshot, removeLayout, sameArrangement, saveLayout, suggestedLayouts, workflowLayouts, type LayoutRoute } from './layouts.ts';
 
-const allowed: LayoutRoute[] = ['studio','character','crafting','tree','skills','theorycrafting','canvas','notes','items','filters','compendium','market'];
+const allowed: LayoutRoute[] = ['studio','character','crafting','tree','skills','theorycrafting','canvas','notes','items','compendium','market'];
 const arrangement = { left: 'character' as const, right: 'tree' as const, ratio: 40 };
 
 test('layouts validate real routes, unique names, pane arrangement and integer ratios', () => {
@@ -21,13 +21,13 @@ test('layouts validate real routes, unique names, pane arrangement and integer r
   assert.equal(sameArrangement({ left:'studio', right:null, ratio:30 }, { left:'studio', right:null, ratio:70 }), true);
 });
 
-test('retired play panes leave other saved workspaces and the surviving pane usable', () => {
+for (const retired of ['play', 'filters']) test('retired ' + retired + ' panes leave other saved workspaces and the surviving pane usable', () => {
   const split = { ...arrangement, id: 'one', name: 'My plan' };
   const layouts = [
     split,
-    { id: 'two', name: 'Journal', left: 'play', right: 'notes', ratio: 58 },
-    { id: 'three', name: 'Prices', left: 'market', right: 'play', ratio: 42 },
-    { id: 'four', name: 'Clock', left: 'play', right: null, ratio: 50 },
+    { id: 'two', name: 'Journal', left: retired, right: 'notes', ratio: 58 },
+    { id: 'three', name: 'Prices', left: 'market', right: retired, ratio: 42 },
+    { id: 'four', name: 'Clock', left: retired, right: null, ratio: 50 },
   ];
   assert.deepEqual(parseLayouts(JSON.stringify({ version: 1, layouts }), allowed), [
     split,

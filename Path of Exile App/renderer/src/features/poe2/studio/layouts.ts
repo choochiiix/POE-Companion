@@ -15,7 +15,6 @@ export const workflowLayouts: readonly TemplateLayout[] = [
   { id: 'studio-skills', name: 'Build development', description: 'Variant lab and skill groups', left: 'studio', right: 'skills', ratio: 46 },
   { id: 'character-skills', name: 'Gem tuning', description: 'Character stats beside gem links', left: 'character', right: 'skills', ratio: 46 },
   { id: 'market-items', name: 'Item research', description: 'Market and item catalog', left: 'market', right: 'items', ratio: 56 },
-  { id: 'filter-items', name: 'Filter testing', description: 'Look up bases while writing rules', left: 'filters', right: 'items', ratio: 56 },
   { id: 'reference-notes', name: 'Reference desk', description: 'Capture notes while reading references', left: 'compendium', right: 'notes', ratio: 56 },
 ];
 
@@ -62,9 +61,11 @@ export function parseLayouts(raw: string | null, allowed: readonly LayoutRoute[]
     if (!record(row) || typeof row.id !== 'string' || !/^[\w-]{1,80}$/.test(row.id) || ids.has(row.id) || typeof row.name !== 'string' || !row.name.trim() || row.name.length > 60 || names.has(row.name.trim().toLocaleLowerCase()) || row.left === row.right || !isRatio(row.ratio)) throw new TypeError('Invalid saved workspace layout.');
     ids.add(row.id); names.add(row.name.trim().toLocaleLowerCase());
     // Keep the surviving pane of a legacy split without rewriting storage on load.
-    if (row.left === 'play' && row.right === null) return [];
-    const left = row.left === 'play' ? row.right : row.left;
-    const right = row.left === 'play' || row.right === 'play' ? null : row.right;
+    const retiredLeft = row.left === 'play' || row.left === 'filters';
+    const retiredRight = row.right === 'play' || row.right === 'filters';
+    if (retiredLeft && (row.right === null || retiredRight)) return [];
+    const left = retiredLeft ? row.right : row.left;
+    const right = retiredLeft || retiredRight ? null : row.right;
     if (!isRoute(left, allowed) || right !== null && !isRoute(right, allowed)) {
       throw new TypeError('Invalid saved workspace layout.');
     }

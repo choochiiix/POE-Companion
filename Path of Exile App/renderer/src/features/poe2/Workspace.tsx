@@ -12,7 +12,6 @@ const pages = {
   studio: lazy(() => import('./studio/Studio')),
   notes: lazy(() => import('./notes/Notes')),
   canvas: lazy(() => import('./canvas/Canvas')),
-  filters: lazy(() => import('./filter-studio/LootFilterStudio')),
   character: lazy(() => import('./Character')),
   crafting: lazy(() => import('./Crafting')),
   tree: lazy(() => import('./Tree')),

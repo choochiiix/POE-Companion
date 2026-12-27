@@ -35,7 +35,6 @@ const routeExamples: Record<string, (keyof typeof examples)[]> = {
   theorycrafting: ['fireball', 'destruction', 'frostbolt'],
   crafting: ['regal', 'exalted', 'ruby'],
   items: ['quill', 'ruby', 'shield'],
-  filters: ['ruby', 'shield', 'quill'],
   market: ['divine', 'exalted', 'chaos'],
   compendium: ['frostbolt', 'fireball', 'tempo'],
 };
@@ -48,8 +47,7 @@ const relatedByRoute: Record<string, Tool[]> = {
   skills: ['links', 'trial', 'interactions', 'target'],
   theorycrafting: ['trial', 'interactions', 'mechanics', 'links'],
   crafting: ['recipes', 'simulate', 'bench', 'scout'],
-  items: ['scout', 'loadout', 'filters', 'craft'],
-  filters: ['items', 'scout', 'craft'],
+  items: ['scout', 'loadout', 'craft'],
   market: ['marketCompare', 'portfolio', 'mapping', 'craft'],
   compendium: ['mechanics', 'canvas', 'interactions', 'items'],
   settings: ['overview', 'compendium', 'canvas'],

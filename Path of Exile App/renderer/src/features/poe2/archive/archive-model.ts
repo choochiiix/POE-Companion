@@ -3,7 +3,7 @@ import { parseMappingSave } from '../market/mapping-model.ts';
 import { parsePortfolio } from '../market/portfolio-model.ts';
 import { validateShopping } from '../market/shopping-model.ts';
 import { validateJournal } from '../market/trade-journal-model.ts';
-import { parseSets } from '../filter-studio/model.ts';
+import { parseSets } from './legacy-filter-sets.ts';
 import { parseLoadouts } from '../item-vault/loadouts.ts';
 import { parseFolders } from '../item-vault/organization.ts';
 import { parseSaleDrafts } from '../item-vault/sale-model.ts';
@@ -45,7 +45,7 @@ export const archiveCategories: readonly ArchiveCategory[] = [
   { id: 'notes', label: 'Notes and boards', description: 'Notes, Canvas boards, notebooks and research boards', matches: key => /^poe-companion\.poe2\.(notes|canvas|research-notebooks)\.v1$|^poe2\.research-boards\.v1$/.test(key), defaultIncluded: true },
   { id: 'references', label: 'Pins and preferences', description: 'Bookmarks, layouts, presets and planning preferences', matches: key => /^(poe-companion\.workspace-layouts\.v1\.poe2|poe-companion\.poe2\.(bookmarks|tree-bookmarks|link-presets|gear-locker|encounter-presets|scenario|guide-outline)\.v1|poe-companion\.(affix-targets|item-scout)\.v1|poe-companion\.poe2\.tree-pins\.v1\.[\w-]{1,80})$/.test(key), defaultIncluded: true },
   { id: 'items', label: 'Item Vault and loadouts', description: 'Saved item copies, loadouts, folders and views', matches: key => /^poe-companion\.poe2\.(item-vault|vault-loadouts|vault-folders|vault-views)\.v1$/.test(key), defaultIncluded: true },
-  { id: 'crafting', label: 'Crafting and loot filters', description: 'Recipe drafts, design state and offline filter sets', matches: key => /^poe-companion\.poe2\.(crafting-design|recipe|loot-filter-sets)\.v1$/.test(key), defaultIncluded: true },
+  { id: 'crafting', label: 'Crafting', description: 'Recipe drafts, design state and legacy data', matches: key => /^poe-companion\.poe2\.(crafting-design|recipe|loot-filter-sets)\.v1$/.test(key), defaultIncluded: true },
   { id: 'guides', label: 'Guide progress', description: 'Saved itinerary and campaign checklist records', matches: key => key === 'poe-companion.poe2.guide-outline.v1' || /^poe-companion\.poe2\.guide-itinerary\.v1:[\w-]{1,80}$/.test(key) || /^poe-companion\.campaign-checklist\.v1\.poe2:[\w-]{1,80}$/.test(key), defaultIncluded: true },
   { id: 'private', label: 'Manual sale drafts and protected interactions', description: 'Private sale drafts, protected interactions and original pasted imports', matches: key => key === 'poe-companion.poe2.vault-sale-drafts.v1' || key === 'poe-companion.poe2.protected-interactions.v1', defaultIncluded: false },
   { id: 'market', label: 'Market records', description: 'League pins, shopping lists, positions, journals and mapping logs. May include private notes and prices.',
@@ -130,7 +130,7 @@ const recordArrays: Record<string, string[]> = {
 };
 const workspaceLayoutRoutes: readonly LayoutRoute[] = [
   'studio', 'character', 'skills', 'tree', 'theorycrafting', 'canvas', 'notes', 'compendium',
-  'crafting', 'items', 'filters', 'market',
+  'crafting', 'items', 'market',
 ];
 function recordIds(entry: ArchiveEntry): string[] {
   if (entry.key === 'poe-companion.poe2.build.v1') return ['working'];

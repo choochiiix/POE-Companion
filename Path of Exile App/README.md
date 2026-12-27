@@ -56,8 +56,6 @@ and divider position.
   to check equipment, level and passive routes before saving a variant.
 - **Crafting Workshop** keeps the compact modifier list beside the action inspector on
   desktop. **Full item card** opens the detailed game view.
-- **Loot filters** parks edited drafts when you open a saved set or start a new draft.
-  **Return to draft** restores one. Save your changes before reloading.
 - **Market** starts offline. Choose **Go online** to fetch prices. Cached quotes show their
   age, and the mapping log works without a price history.
 

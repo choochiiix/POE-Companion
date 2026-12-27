@@ -35,7 +35,6 @@ export const destinations = {
   simulate: ['crafting', 'Simulation lab', 'Sample crafting results, odds and costs'],
   bench: ['crafting', 'Branch bench', 'Try independent crafts from a checkpoint'],
   scout: ['items', 'Item scout', 'Find items by modifier and compare a shortlist'],
-  filters: ['filters', 'Loot filters', 'Create, simulate and export Show rules'],
   loadout: ['items', 'Loadout studio', 'Stage an outfit from the Item Vault'],
   compendium: ['compendium', 'Compendium', 'Research mechanics and source references'],
   portfolio: ['market', 'Market portfolio', 'Track holdings, valuations and targets'],

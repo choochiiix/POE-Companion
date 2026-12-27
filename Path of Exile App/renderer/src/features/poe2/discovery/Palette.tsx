@@ -5,12 +5,12 @@ import { Input } from '@/components/ui/input';
 import {
   Archive, ArrowRight, BookMarked, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
   ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
-  LayoutDashboard, ListFilter, Star, CircleDot, Workflow, Dices, Target, Columns2, Gauge, Milestone, GitFork, ScanSearch, Shield, FlaskConical, GitCompareArrows, NotebookPen, ListChecks,
+  LayoutDashboard, Star, CircleDot, Workflow, Dices, Target, Columns2, Gauge, Milestone, GitFork, ScanSearch, Shield, FlaskConical, GitCompareArrows, NotebookPen, ListChecks,
 } from '@/components/ui/icons';
 import { EquipmentCard } from '../EquipmentCard';
 import { Artwork } from '../Artwork';
 import { entry, basesFor, catalogSlice, categories, categoryForKind, type Hit, type CatalogCategory } from './index';
-import { filterSnippet, marks, search, type Mark } from './search';
+import { marks, search, type Mark } from './search';
 import { useLab } from '../intelligence/lab';
 import { downloadText } from '../ForeignTransfer';
 import { reveal } from './reveal';
@@ -58,7 +58,7 @@ function toolGroup(route: string) {
   if (route === 'canvas') return 'Ideas and canvas';
   if (route === 'studio' || route === 'character') return 'Character and builds';
   if (route === 'tree' || route === 'skills' || route === 'theorycrafting') return 'Skills and progression';
-  if (route === 'crafting' || route === 'items' || route === 'filters') return 'Crafting and items';
+  if (route === 'crafting' || route === 'items') return 'Crafting and items';
   if (route === 'market') return 'Economy';
   return 'Reference and settings';
 }
@@ -74,7 +74,6 @@ function toolIcon(route?: string) {
     case 'theorycrafting': return TheorycraftingIcon;
     case 'crafting': return CraftingIcon;
     case 'items': return ItemLibraryIcon;
-    case 'filters': return ListFilter;
     case 'market': return MarketIcon;
     case 'compendium': return CompendiumIcon;
     case 'settings': return SettingsIcon;
@@ -400,16 +399,6 @@ export default function Palette({ close, startRoute }: { close: () => void; star
     }
   }
 
-  const watchedFilter = useMemo(() => {
-    if (!loaded.Items) return '';
-    try {
-      return filterSnippet(saved.flatMap(mark => {
-        const hit = loaded.Items?.find(row => row.key === mark.key);
-        return hit?.kind === 'Base' ? [{ ...mark, name: hit.name }] : [];
-      }));
-    } catch { return null; }
-  }, [saved, loaded.Items]);
-
   return <section className="discovery-palette">
     <div className="discovery-search-field">
       <SearchIcon size={21} aria-hidden />
@@ -521,11 +510,5 @@ export default function Palette({ close, startRoute }: { close: () => void; star
       <div className="discovery-shortcuts"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Tab</kbd> Actions <kbd>note:</kbd> Notebook <kbd>#tag</kbd> Tag</div>
       {saved.length > 0 && <Button variant="ghost" size="sm" onClick={() => downloadText('Bookmarks.json', JSON.stringify(saved, null, 2))}>Export bookmarks</Button>}
     </footer>
-    {watchedFilter === null ? <p role="status" className="discovery-notice">Unsupported base name. Filter unavailable.</p> : watchedFilter && <details className="discovery-watched">
-      <summary>Loot filter · watched bases</summary>
-      <p>Insert these exact-name Show rules above broader rules in a copy of your filter. First matching rule wins.</p>
-      <pre>{watchedFilter}</pre>
-      <Button size="sm" onClick={() => downloadText('Watched-bases.filter', watchedFilter)}>Save snippet</Button>
-    </details>}
   </section>;
 }

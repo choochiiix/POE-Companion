@@ -18,7 +18,6 @@ import { prepareTrials, recipeTrialSeed } from '../../../../../crafting-engine/p
 import { craftedSnapshot } from '../item-editor/item-bridge';
 import { downloadText } from '../ForeignTransfer';
 import { percentile, replaySpendingDecision, summarizeSpendingRuns, type SpendingPolicy, type SpendingRun } from './spending-model';
-import { TemporaryGoalHighlight } from '../filter-studio/TemporaryGoalHighlight';
 import './spending-decision.css';
 
 type Props = { catalog: Catalog; recipe?: SavedRecipe; crafted: Poe2ItemRecord };
@@ -85,7 +84,6 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
   const currentGearResult = useMemo(() => currentGear && comparison?.(currentGear), [comparison, currentGear]);
   const currentResult = useMemo(() => comparison?.(crafted), [comparison, crafted]);
   const offerResult = useMemo(() => offer && comparison?.(offer), [offer, comparison]);
-  const plannedBaseName = plan ? catalog.bases.find(base => base.id === plan.baseId)?.name ?? String(plan.item.baseType ?? '') : '';
   const currencies = [...new Set([...(recipe?.steps.flatMap(recipeCosts) ?? []), ...(secondRecipe?.steps.flatMap(recipeCosts) ?? [])])];
   const timestamp = quoteAt ? new Date(quoteAt).getTime() : 0;
   const quoteStale = !ssf && (!timestamp || !Number.isFinite(timestamp) || Date.now() - timestamp > 24 * 60 * 60 * 1000 || !quoteUnit.trim());
@@ -275,8 +273,6 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
         </>}
       </section>
       <CompareSlots canSave={false} item={crafted} />
-      {plannedBaseName && <TemporaryGoalHighlight base={plannedBaseName} itemLevel={plan.itemLevel}
-        goal={(Object.entries(plan.goals).map(([key, value]) => `${key} ≥ ${value}`).join(' · ') || 'Pinned item plan').slice(0, 96)}/>}
     </>}
   </section>;
 }
