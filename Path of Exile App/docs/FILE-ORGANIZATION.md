@@ -12,12 +12,12 @@ changing an import, export or persistence boundary.
 | Build Studio, checkpoints, trials and destinations | `studio/`, `intelligence/`, `target/`, `campaign/`, `guide/` |
 | Search, notebooks, boards, traces and source reading | `discovery/`, `notes/`, `canvas/`, `interaction-map/`, `glossary-lab/` |
 | Recommendations and context | `advisor/`, `theory-lab/`, `skill-index/`, `link-studio/`, `encounter-lab/` |
-| Equipment, filters and craft experiments | `gear-board/`, `catalog/`, `item-scout/`, `item-editor/`, `item-vault/`, `paste-inbox/`, `filter-studio/`, `craft-lab/` |
+| Equipment and craft experiments | `gear-board/`, `catalog/`, `item-scout/`, `item-editor/`, `item-vault/`, `paste-inbox/`, `craft-lab/` |
 | Tree routes and map pins | `Tree.tsx`, `tree-planner/` |
 | Market and mapping journals | `market/` |
 | Import review | `BuildTransfer.tsx`, `ForeignTransfer.tsx`, `interop/` |
 
-[PoE2 Market](POE2-MARKET.md) owns the lazy renderer under `renderer/src/features/poe2/market/`, the loopback API and SQLite service under `crafting-ui/market/`, and the `scripts/*market*.mjs` checks. Keep Market databases outside the application tree.
+[PoE2 Market](POE2-MARKET.md) owns the shared toolbar connection in `market/MarketConnection.tsx`, the Item library inspector in `market/UniquePrice.tsx`, the lazy Market screen and the loopback API and SQLite service under `crafting-ui/market/`. See `scripts/*market*.mjs` and `scripts/test-poe2-unique-prices.mjs` for checks. Keep Market databases outside the application tree.
 
 ## Player decisions and compatibility
 
@@ -31,7 +31,7 @@ changing an import, export or persistence boundary.
 - `target/` owns paired plans, Vault matching and swap sequencing. `guide/` owns the previewed
   sharing format. `archive/` owns private multi-store backup, ID remapping and restore validation.
 - `discovery/interaction-checks-model.ts` rechecks protected sources. `craft-lab/spending-model.ts`
-  owns bounded trial ledgers. `filter-studio/TemporaryGoalHighlight.tsx` stages base highlights.
+  owns bounded trial ledgers. `archive/legacy-filter-sets.ts` validates older private backups.
 - `scripts/preflight.mjs` checks a checkout offline. `scripts/verify-integration.mjs` rebuilds
   and exercises the renderer. See [desktop QA](DESKTOP-DECISION-QA.md) for Electron coverage.
 

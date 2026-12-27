@@ -18,7 +18,8 @@ opens a private trial. **Save** keeps a question in your concept library.
 **Find ideas** can start with nothing selected. See the
 [walkthrough](docs/THEORYCRAFTING.md) for reverse search, supports and boards.
 
-Open **PoE2 → Market** and choose **Go online** to populate cached rates. Local development
+Choose **Go online** in the top toolbar to start updates across the app. Open **Item library →
+Uniques** and select an item to see its poe.ninja estimate. Change leagues in **Market**. Local development
 uses the project's GitHub URL as the provider contact. Packaged builds need a
 [shared relay](docs/MARKET-RELAY.md). Market league selection is independent of the active build.
 

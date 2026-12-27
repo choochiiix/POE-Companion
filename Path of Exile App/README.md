@@ -56,8 +56,9 @@ and divider position.
   to check equipment, level and passive routes before saving a variant.
 - **Crafting Workshop** keeps the compact modifier list beside the action inspector on
   desktop. **Full item card** opens the detailed game view.
-- **Market** starts offline. Choose **Go online** to fetch prices. Cached quotes show their
-  age, and the mapping log works without a price history.
+- Choose **Go online** in the top toolbar to start price updates across the app. In
+  **Item library → Uniques**, select an item to see its poe.ninja price, league, listing
+  count and age. Change the league in **Market**. Cached estimates remain available offline.
 
 ### PoE2 calculations
 

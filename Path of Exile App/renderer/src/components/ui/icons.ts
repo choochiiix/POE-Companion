@@ -14,6 +14,7 @@ export {
   Compass,
   LayoutDashboard,
   Workflow, Network, ZoomIn, ZoomOut, Maximize, Link2, Unlink, MousePointer2, StickyNote,
+  Wifi, WifiOff,
   LayoutGrid, Minimize2, PanelRightOpen, Move, Layers3, BookOpen, Expand, Share2, Shuffle,
   ArrowLeftRight,
   ArrowDownToLine,

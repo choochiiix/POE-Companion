@@ -119,8 +119,6 @@ application, boss overlap or sustained damage. Source-removal trials leave saved
 Use **Draft a craft** from the Ring 2 comparison. In **Spending decision**, inspect owned
 copies first, then keeping current gear, the Workshop item and an optional full pasted
 offer with a manual ask. Select solo self-found to omit buying and count owned materials.
-Review a temporary base and item-level highlight in the filter editor. It cannot detect
-unknown affixes. Retire the highlight once the goal is filled.
 
 Replay one or two recipes for the planned base and level. Confirm league, currency, base
 cost, material prices and timestamp. A missing price leaves costs incomplete. Quotes older

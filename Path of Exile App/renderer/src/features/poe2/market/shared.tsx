@@ -81,6 +81,7 @@ export function useMarket<T>(path: string, params: Record<string, string>) {
 
 export function unitName(id?: string) {
   if (!id) return '—';
+  if (/^(divine|exalted|chaos)$/.test(id)) return id[0].toUpperCase() + id.slice(1) + ' Orb';
   return id.replace(/\b(?:exalted|divine|chaos)-orb\b|mirror-of-kalandra/g, (value) =>
     value
       .split('-')

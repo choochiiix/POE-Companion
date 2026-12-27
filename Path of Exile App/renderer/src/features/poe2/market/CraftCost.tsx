@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { Item, Results, Status } from '@legacy/market/model.ts';
+import type { Item, Results } from '@legacy/market/model.ts';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
+import { useMarketStatus } from './MarketConnection';
 import { format, read, unitName } from './shared';
 import { calculateCraftCost, exactCostMatch, parseCostAmount } from './craft-cost-model';
 import type { CostMatch } from './craft-cost-model';
@@ -56,17 +57,17 @@ const signed = (value: number | null) => value === null ? '—' : (value > 0 ? '
 export function CraftCost({ costs }: Props) {
   const [open, setOpen] = useState(false);
   const [refresh, setRefresh] = useState(0);
-  const [status, setStatus] = useState<Status>();
-  const [statusError, setStatusError] = useState('');
+  const { status, error: statusError } = useMarketStatus();
   const [leagueChoice, setLeagueChoice] = useState('');
-  const [quote, setQuote] = useState(DEFAULT_QUOTES[0]);
+  const [selection, setQuote] = useState('');
   const [rateSnapshot, setRateSnapshot] = useState<{ league: string; items: Item[] }>();
   const [overrides, setOverrides] = useState(new Map<string, string>());
   const [salePrices, setSalePrices] = useState(new Map<string, string>());
   const league = leagueChoice || status?.league || '';
   const rates = rateSnapshot?.league === league ? rateSnapshot.items : [];
-  const units = [...new Set([...DEFAULT_QUOTES, ...rates.map((item) => item.primary),
-    ...rates.filter((item) => /^(Exalted|Divine|Chaos) Orb$/i.test(item.name)).map((item) => item.id)])].filter(Boolean);
+  const units = [...new Set([...DEFAULT_QUOTES.map((id) =>
+    rates.find((item) => item.name === unitName(id))?.id ?? id), ...rates.map((item) => item.primary)])];
+  const quote = units.includes(selection) ? selection : units[0];
   const cacheQuote = !!league && rates.some((item) => item.id === quote || item.primary === quote);
   const names = Object.entries(costs).filter(([, quantity]) => Number.isFinite(quantity) && quantity > 0)
     .map(([name]) => name);
@@ -80,20 +81,6 @@ export function CraftCost({ costs }: Props) {
   const unit = unitName(quote);
 
   useEffect(() => {
-    if (!open) return;
-    const controller = new AbortController();
-    void read<Status>('status', { signal: controller.signal }).then((data) => {
-      if (!controller.signal.aborted) {
-        setStatus(data);
-        setStatusError('');
-      }
-    }).catch(() => {
-      if (!controller.signal.aborted) setStatusError('Local market unavailable. Manual pricing is available.');
-    });
-    return () => controller.abort();
-  }, [open, refresh]);
-
-  useEffect(() => {
     if (!open || !league) return;
     const controller = new AbortController();
     void read<Item[]>('rates?' + new URLSearchParams({ league }), { signal: controller.signal }).then((items) => {
@@ -102,7 +89,7 @@ export function CraftCost({ costs }: Props) {
       if (!controller.signal.aborted) setRateSnapshot({ league, items: [] });
     });
     return () => controller.abort();
-  }, [open, league, refresh]);
+  }, [open, league, refresh, status?.feeds.Currency?.data]);
 
   function override(name: string, value: string) {
     setOverrides((previous) => {

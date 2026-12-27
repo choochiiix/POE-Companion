@@ -72,6 +72,20 @@ test('one serial pass, shared cursor, stationary wait, manual refresh and 304 do
   assert.ok(h.sync.status().feeds.Currency.checked > prior.checked);
 });
 
+test('browsing uniques prioritizes the last category without bypassing pacing or resampling', async (t) => {
+  const h = await harness(t);
+  await h.act('online');
+  await h.act();
+  await h.act('prioritize', 'One', 'UniqueArmours');
+  await h.act('prioritize', 'One', 'UniqueAccessories');
+  assert.equal(h.calls.length, 2);
+  await h.act();
+  assert.equal(h.calls.at(-1).type, 'UniqueAccessories');
+  await h.act('prioritize', 'One', 'UniqueAccessories');
+  await h.act();
+  assert.equal(h.calls.filter((job) => job.type === 'UniqueAccessories').length, 1);
+});
+
 test('league selection isolates validators, cancels the old request and prioritizes the visible category', async (t) => {
   let release;
   const h = await harness(t, (o) =>

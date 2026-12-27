@@ -5,6 +5,7 @@ import './styles/workspace.css';
 import './styles/icons.css';
 import './styles/games.css';
 import { App } from './App';
+import { MarketProvider } from './features/poe2/market/MarketConnection';
 
 applyAppearance();
 const root = createRoot(document.getElementById('root')!);
@@ -13,5 +14,5 @@ if (location.hash === '#live-trade-overlay') {
     root.render(<TradeOverlay />),
   );
 } else {
-  root.render(<App />);
+  root.render(<MarketProvider><App /></MarketProvider>);
 }

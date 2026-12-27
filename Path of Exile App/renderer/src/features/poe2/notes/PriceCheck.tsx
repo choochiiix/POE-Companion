@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Item, Results, Status } from '@legacy/market/model.ts';
+import type { Item, Results } from '@legacy/market/model.ts';
+import { useMarketStatus } from '../market/MarketConnection';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { Coins, RotateCcw, SearchIcon } from '@/components/ui/icons';
@@ -35,7 +36,7 @@ export function PriceCheck({ note, data }: Props) {
   const links = priceLinks(note.links);
   const [selected, setSelected] = useState<string[]>([]);
   const [quantities, setQuantities] = useState(new Map<string, string>());
-  const [status, setStatus] = useState<Status>();
+  const { status } = useMarketStatus();
   const [league, setLeague] = useState('');
   const [quote, setQuote] = useState('');
   const [rates, setRates] = useState<Item[]>([]);
@@ -98,11 +99,8 @@ export function PriceCheck({ note, data }: Props) {
     setMessage('Reading local Market cache…');
     setMatches(new Map());
     try {
-      const currentStatus = await read<Status>('status', { signal: controller.signal });
-      if (controller.signal.aborted) return;
-      setStatus(currentStatus);
-      const selectedLeague = league || currentStatus.league;
-      if (!selectedLeague || !currentStatus.leagues.some((entry) => entry.id === selectedLeague)) {
+      const selectedLeague = league || status?.league || '';
+      if (!selectedLeague || !status?.leagues.some((entry) => entry.id === selectedLeague)) {
         setMessage('No matching cached league.'); return;
       }
       const currentRates = await read<Item[]>('rates?' + new URLSearchParams({ league: selectedLeague }), { signal: controller.signal });
@@ -117,7 +115,7 @@ export function PriceCheck({ note, data }: Props) {
       if (controller.signal.aborted) return;
       setCurrencies(sourceCurrencies);
       if (!selectedQuote) { setMessage('No comparable cached currency rates.'); return; }
-      const exchangeTypes = new Set(currentStatus.categories.filter((entry) => entry.feed === 'exchange').map((entry) => entry.type));
+      const exchangeTypes = new Set(status.categories.filter((entry) => entry.feed === 'exchange').map((entry) => entry.type));
       const queue = [...chosen];
       const result = new Map<string, PriceMatch>();
       async function worker() {
@@ -156,10 +154,10 @@ export function PriceCheck({ note, data }: Props) {
         <p>Select linked items and quantities to check their cached Market estimates.</p>
         <div className="notes-price-controls">
           <label>League
-            <SpringSelect value={league} disabled={loading || !status?.leagues.length} onChange={(event) => {
+            <SpringSelect value={league || status?.league || ''} disabled={loading || !status?.leagues.length} onChange={(event) => {
               invalidate(); setLeague(event.target.value); setQuote(''); setRates([]);
             }}>
-              {!league && <option value="">Check cache first</option>}
+              {!league && !status?.league && <option value="">No cached league</option>}
               {status?.leagues.map((entry) => <option key={entry.id} value={entry.id}>{entry.id}</option>)}
             </SpringSelect>
           </label>
