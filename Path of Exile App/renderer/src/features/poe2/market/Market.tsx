@@ -284,9 +284,9 @@ function Workspace({
         )}
       </header>
       <div className="market-tabs">
-        {navigation.map((group) => (
+        {navigation.map((group, index) => (
           <nav className="market-nav-group" key={group.label} aria-label={group.label}>
-            {league && <small>{group.label}</small>}
+            {index > 0 && <small>{group.label}</small>}
             {group.tabs.map((t) => (
               <Button
                 key={t}

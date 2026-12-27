@@ -277,6 +277,7 @@ try {
   const watchlist = explorer.getByRole('table', { name: 'Market watchlist' });
   async function checkLanding() {
     await explorer.getByRole('row', { name: 'Open Divine Orb' }).waitFor({ timeout: 10_000 });
+    assert.doesNotMatch(await browse.innerText(), /\bBrowse\b/i);
     assert.equal(await browse.getByRole('button').first().innerText(), 'Explorer');
     assert.equal(await browse.getByRole('button', { pressed: true }).innerText(), 'Explorer');
     assert.equal(await page.locator('.market-tabs').getByText('Overview').count(), 0);
