@@ -1,3 +1,4 @@
+import { chooseItemTool } from './poe2-workshop-browser.mjs';
 import { makeServer } from '../crafting-ui/server.mjs';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
@@ -48,7 +49,7 @@ try {
   await button('Character').click();
   await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
   await page.getByLabel('New variant name').fill('Reference variant');
-  await button('Create from current').click();
+  await button('Create variant').click();
   await page.getByText('Compare builds', { exact: true }).click();
   await page.getByLabel('Comparison baseline', { exact: true }).click();
   await page.getByRole('listbox', { name: 'Comparison baseline options' }).getByRole('option', { name: 'Working Character' }).click();
@@ -78,10 +79,11 @@ try {
   await doctor.getByRole('button', { name: 'Open independent experiment' }).click();
   console.log('PASS supported Doctor ring upgrade, comparison and combat');
   await button('Item library').click();
-  await button('Rare Editor').click();
+  await chooseItemTool(page, 'Rare editor');
   await page.getByLabel('Search bases').fill('Ruby Ring');
   await page.getByRole('button', { name: /Ruby Ring/ }).first().click();
-  await page.getByRole('button', { name: 'Design as rare' }).click().catch(() => {});
+  const design = button('Design as rare');
+  if (await design.isVisible()) await design.click();
   await button(/Preview ·/).first().click();
   await page.getByRole('dialog').waitFor();
   await page.getByRole('button', { name: 'Test in new variant' }).click();

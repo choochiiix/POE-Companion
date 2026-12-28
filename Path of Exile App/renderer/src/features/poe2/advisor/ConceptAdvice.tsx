@@ -362,139 +362,144 @@ function Advice({
   };
   return (
     <section className="concept-advice" aria-label="Support advice for this concept">
-      <div className="ca-head">
-        <div>
-          <h3>{goalLabels[context.goal]}</h3>
-          <p>
-            {[
-              weapon?.name ?? weapon?.itemClass,
-              sandbox ? undefined : 'Set ' + set,
-              (setup.make ? 'Preview level ' : 'Level ') + String(profile.group.level ?? '?'),
-              profile.statSet?.label
-                ? shortLabel(profile.statSet.label)
-                : 'Part ' + String(profile.group.skillPart ?? '?'),
-              context.profile.components.size
-                ? [...context.profile.components].join(' + ')
-                : sandbox ? undefined : 'Damage unresolved',
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
-        </div>
-        {!(collapsed && onGoalChange) && (
-          <GoalPicker
-            value={goal}
-            choose={(value) => {
-              setGoal(value);
-              onGoalChange?.(value);
-              onContextChange?.();
-              reset();
-              setTab('fit');
-            }}
-          />
-        )}
-        {groupControl}
-        {setup.make && grants.length > 1 && (
-          <label>
-            Preview part
-            <SpringSelect
-              value={String(profile.definition?.id) + '|' + String(profile.statSet?.id)}
-              onChange={(e) => {
-                setPart(e.target.value);
+      <details className="ca-settings">
+        <summary className="ca-head">
+          <span>
+            <strong>{goalLabels[context.goal]}</strong>
+            <small>
+              {[
+                weapon?.name ?? weapon?.itemClass,
+                sandbox ? undefined : 'Set ' + set,
+                (setup.make ? 'Preview level ' : 'Level ') + String(profile.group.level ?? '?'),
+                profile.statSet?.label
+                  ? shortLabel(profile.statSet.label)
+                  : 'Part ' + String(profile.group.skillPart ?? '?'),
+                context.profile.components.size
+                  ? [...context.profile.components].join(' + ')
+                  : sandbox ? undefined : 'Damage unresolved',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </small>
+          </span>
+          <span>Adjust <ChevronDown size={14} aria-hidden="true" /></span>
+        </summary>
+        <div className="ca-settings-controls">
+          {!(collapsed && onGoalChange) && (
+            <GoalPicker
+              value={goal}
+              choose={(value) => {
+                setGoal(value);
+                onGoalChange?.(value);
                 onContextChange?.();
+                reset();
+                setTab('fit');
               }}
-            >
-              {grants.map((g) => (
-                <option value={g.key} key={g.key}>
-                  {g.part} · {shortLabel(g.name)}
-                </option>
-              ))}
-            </SpringSelect>
-          </label>
-        )}
-        {linked.some((id) => !required.includes(id)) && (
-          <label>
-            Socket
-            <SpringSelect
-              aria-label="Support socket to replace"
-              value={replaceId ?? ''}
-              onChange={(e) => {
-                swap(e.target.value);
-                onContextChange?.();
-              }}
-            >
-              <option value="">
-                {linked.length >= 5 ? 'Choose a replacement' : 'Use a free socket'}
-              </option>
-              {linked
-                .filter((id) => !required.includes(id))
-                .map((id) => (
-                  <option key={id} value={id}>
-                    {'Replace ' + find(id)}
+            />
+          )}
+          {groupControl}
+          {setup.make && grants.length > 1 && (
+            <label>
+              Preview part
+              <SpringSelect
+                value={String(profile.definition?.id) + '|' + String(profile.statSet?.id)}
+                onChange={(e) => {
+                  setPart(e.target.value);
+                  onContextChange?.();
+                }}
+              >
+                {grants.map((g) => (
+                  <option value={g.key} key={g.key}>
+                    {g.part} · {shortLabel(g.name)}
                   </option>
                 ))}
-            </SpringSelect>
-          </label>
-        )}
-      </div>
-      <details className="ca-context">
-        <summary>
-          {goal === 'infer' ? 'Why this goal' : 'Selected context'} · {skill.name} · {linked.length}
-          /5 linked
-        </summary>
-        <div className="ca-detail">
-          {setup.make && (
-            <p>Preview uses the level 1, zero quality source row. No gem has been equipped.</p>
+              </SpringSelect>
+            </label>
           )}
-          <p>
-            {profile.manual ? 'Self-used' : 'Manual use unresolved'} ·{' '}
-            {profile.hit ? 'Hit' : profile.dot ? 'Damage over time' : 'Delivery unresolved'} · Enemy
-            resistance {String(encounter.enemy)}%{!sandbox && <> · character penalty {encounter.penalty}%</>}
-          </p>
-          {limits.encounter === 'boss' && (
-            <p>
-              Boss focus affects which mechanics are useful. The Lab has no verified boss thresholds
-              for this target.
-            </p>
+          {linked.some((id) => !required.includes(id)) && (
+            <label>
+              Socket
+              <SpringSelect
+                aria-label="Support socket to replace"
+                value={replaceId ?? ''}
+                onChange={(e) => {
+                  swap(e.target.value);
+                  onContextChange?.();
+                }}
+              >
+                <option value="">
+                  {linked.length >= 5 ? 'Choose a replacement' : 'Use a free socket'}
+                </option>
+                {linked
+                  .filter((id) => !required.includes(id))
+                  .map((id) => (
+                    <option key={id} value={id}>
+                      {'Replace ' + find(id)}
+                    </option>
+                  ))}
+              </SpringSelect>
+            </label>
           )}
-          {goal === 'infer' && (
-            <p>
-              {context.multi
-                ? 'The selected pieces grant alternate ailment contributions or reward overlapping ailments.'
-                : context.goal === 'direct-lightning'
-                  ? 'This part has a Lightning hit component.'
-                  : 'Based on the selected grant’s delivery and available damage components.'}
-            </p>
-          )}
-          <Lines lines={[...context.facts, ...profile.unknown, ...context.warnings]} />
-          {linked.length > 0 && (
-            <p>
-              Links ·{' '}
-              {linked
-                .map(
-                  (id) =>
-                    find(id) +
-                    (profile.group.supportMetadata?.[id]?.enabled === false
-                      ? ' (disabled)'
-                      : required.includes(id)
-                        ? ' (proposed)'
-                        : ''),
-                )
-                .join(' · ')}
-            </p>
-          )}
-          {context.sources.map((source, i) => (
-            <details key={i}>
-              <summary>{source.name}</summary>
-              <Lines lines={source.lines} />
-              <small>{source.id}</small>
-            </details>
-          ))}
-          <p>
-            New links use the exact level 1 support row at zero quality. Open sockets refer to
-            standard group capacity. Verify unlocking, costs, reservation and uptime in a trial.
-          </p>
         </div>
+        <details className="ca-context">
+          <summary>
+            {goal === 'infer' ? 'Why this goal' : 'Selected context'} · {skill.name} · {linked.length}
+            /5 linked
+          </summary>
+          <div className="ca-detail">
+            {setup.make && (
+              <p>Preview uses the level 1, zero quality source row. No gem has been equipped.</p>
+            )}
+            <p>
+              {profile.manual ? 'Self-used' : 'Manual use unresolved'} ·{' '}
+              {profile.hit ? 'Hit' : profile.dot ? 'Damage over time' : 'Delivery unresolved'} · Enemy
+              resistance {String(encounter.enemy)}%{!sandbox && <> · character penalty {encounter.penalty}%</>}
+            </p>
+            {limits.encounter === 'boss' && (
+              <p>
+                Boss focus affects which mechanics are useful. The Lab has no verified boss thresholds
+                for this target.
+              </p>
+            )}
+            {goal === 'infer' && (
+              <p>
+                {context.multi
+                  ? 'The selected pieces grant alternate ailment contributions or reward overlapping ailments.'
+                  : context.goal === 'direct-lightning'
+                    ? 'This part has a Lightning hit component.'
+                    : 'Based on the selected grant’s delivery and available damage components.'}
+              </p>
+            )}
+            <Lines lines={[...context.facts, ...profile.unknown, ...context.warnings]} />
+            {linked.length > 0 && (
+              <p>
+                Links ·{' '}
+                {linked
+                  .map(
+                    (id) =>
+                      find(id) +
+                      (profile.group.supportMetadata?.[id]?.enabled === false
+                        ? ' (disabled)'
+                        : required.includes(id)
+                          ? ' (proposed)'
+                          : ''),
+                  )
+                  .join(' · ')}
+              </p>
+            )}
+            {context.sources.map((source, i) => (
+              <details key={i}>
+                <summary>{source.name}</summary>
+                <Lines lines={source.lines} />
+                <small>{source.id}</small>
+              </details>
+            ))}
+            <p>
+              New links use the exact level 1 support row at zero quality. Open sockets refer to
+              standard group capacity. Verify unlocking, costs, reservation and uptime in a trial.
+            </p>
+          </div>
+        </details>
       </details>
       {!!missing.length && <p className="ca-warn">Missing sources · {missing.join(', ')}</p>}
       {!!data.issues.length && <details className="ca-source-issues">
@@ -559,23 +564,50 @@ function Advice({
           )}
         </p>
       )}
-      <div className="ca-tabs" role="group" aria-label="Support results">
-        {(Object.keys(tabs) as (keyof typeof tabs)[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={tab === key}
-            onClick={() => {
-              setTab(key);
-              reset();
-            }}
-          >
-            {tabs[key]} <span>{counts[key]}</span>
-          </button>
-        ))}
+      <div className="ca-filters">
+        <SpringSelect aria-label="Support results" value={tab} onChange={event => {
+          setTab(event.target.value as keyof typeof tabs);
+          reset();
+        }}>
+          {(Object.keys(tabs) as (keyof typeof tabs)[]).map(key => (
+            <option key={key} value={key}>{tabs[key]} · {counts[key]}</option>
+          ))}
+        </SpringSelect>
+        {tab !== 'conflicts' && tab !== 'pairs' && (
+          <>
+            <Input
+              type="search"
+              aria-label="Search support advice"
+              placeholder="Find a gem or effect…"
+              value={search}
+              onChange={(e) => {
+                filter(e.target.value);
+                show(5);
+              }}
+            />
+            <SpringSelect
+              aria-label="Support role"
+              value={role}
+              onChange={(e) => {
+                setRole(e.target.value);
+                show(5);
+              }}
+            >
+              <option value="">All roles</option>
+              {Object.entries(roleLabels).map(
+                ([key, label]) =>
+                  pool.some((row) => row.role === key) && (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ),
+              )}
+            </SpringSelect>
+          </>
+        )}
       </div>
-      <p className="ca-result-count" role="status" aria-live="polite">
-        {tab === 'pairs' ? `${packages.length} checked pairs` : `${shown.length} results · ${counts[tab]} in this view`}
+      <p className="sr-only" role="status">
+        {tab === 'pairs' ? packages.length + ' checked pairs' : shown.length + ' results'}
       </p>
       {tab === 'pairs' ? (
         <div className="ca-rows">
@@ -626,38 +658,6 @@ function Advice({
         </div>
       ) : (
         <>
-          {tab !== 'conflicts' && (
-            <div className="ca-filters">
-              <Input
-                type="search"
-                aria-label="Search support advice"
-                placeholder="Find a gem or effect…"
-                value={search}
-                onChange={(e) => {
-                  filter(e.target.value);
-                  show(5);
-                }}
-              />
-              <SpringSelect
-                aria-label="Support role"
-                value={role}
-                onChange={(e) => {
-                  setRole(e.target.value);
-                  show(5);
-                }}
-              >
-                <option value="">All roles</option>
-                {Object.entries(roleLabels).map(
-                  ([key, label]) =>
-                    pool.some((row) => row.role === key) && (
-                      <option key={key} value={key}>
-                        {label}
-                      </option>
-                    ),
-                )}
-              </SpringSelect>
-            </div>
-          )}
           <div className="ca-rows">
             {shown.slice(0, limit).map((row) => (
               <Row

@@ -1,4 +1,4 @@
-import { workshopControls } from './poe2-workshop-browser.mjs';
+import { chooseItemTool, workshopControls } from './poe2-workshop-browser.mjs';
 import { makeServer } from '../crafting-ui/server.mjs';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
@@ -11,7 +11,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser, page;
 try {
-  browser = await chromium.launch({channel:'msedge',headless:true});
+  browser = await chromium.launch({headless:true});
   const context = await browser.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce'});
   page = await context.newPage();
   page.setDefaultTimeout(9000);
@@ -22,9 +22,27 @@ try {
   const nav=name=>page.getByRole('navigation',{name:'App sections'}).getByRole('button',{name,exact:true}).click();
   await page.goto(origin);
   await nav('Item library');
+  const toolsTrigger = page.getByRole('button', { name: 'Item tools', exact: true });
+  await toolsTrigger.click();
+  const toolsMenu = page.getByRole('group', { name: 'Item tools', exact: true });
+  for (const name of ['Library', 'Rare editor', 'Item vault']) await toolsMenu.getByRole('button', { name, exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await toolsTrigger.waitFor({ state: 'visible' });
+  assert.equal(await toolsTrigger.evaluate(el => el === document.activeElement), true, 'Escape restores focus to Tools');
   const entries = page.locator('.poe2-item-card-select');
   const inspector = page.locator('.poe2-items-inspector');
   await entries.first().waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sixth = await entries.nth(5).boundingBox();
+  assert.ok(sixth && sixth.y + sixth.height <= 844, 'Six complete gallery items fit on a phone');
+  await toolsTrigger.click();
+  await toolsMenu.getByRole('button', { name: 'Scout filters' }).click();
+  const terms = toolsMenu.getByRole('searchbox', { name: /Modifier terms/ });
+  await terms.fill('life');
+  await terms.press('Escape');
+  assert.equal(await toolsMenu.isVisible(), false);
+  await btn('Remove Scout filter').click();
+  assert.equal(await page.locator('.catalog-active-filters').count(), 0);
   const first = entries.first();
   const second = entries.nth(1);
   for (const width of [1679, 390]) {
@@ -43,6 +61,8 @@ try {
     await inspector.getByRole('heading', { name: await first.locator('strong').innerText(), exact: true }).waitFor();
   }
   await page.setViewportSize({width:1440,height:960});
+  const showFilters = () => page.getByRole('button', { name: /^Filters/ }).click();
+  await showFilters();
   const types = page.getByRole('group', { name: 'Base type', exact: true });
   await types.getByRole('button', { name: 'Bow', exact: true }).click();
   assert.ok(await page.locator('.poe2-item-card-select').count());
@@ -51,11 +71,21 @@ try {
   await query.fill('Quill Rain');
   assert.equal(await page.locator('.poe2-item-card-select').count(), 1);
   await query.clear();
+  await query.press('ArrowDown');
+  assert.equal(await page.locator('.poe2-item-card-select').first().evaluate(el => el === document.activeElement), true, 'Search hands keyboard focus to the first result');
+  await query.focus();
+  const filterPanel = page.locator('#catalog-refinements');
+  await filterPanel.getByRole('group', { name: 'Base type', exact: true }).getByRole('button', { name: 'Belt', exact: true }).click();
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  assert.equal(await filterPanel.isVisible(), false, 'Closing filters keeps the selected type applied');
+  assert.match(await page.locator('.poe2-items-result-count').innerText(), /uniques/);
+  assert.ok(await btn('Remove Type · Belt filter').isVisible());
   for (const width of [1215, 390]) {
     await page.setViewportSize({width, height: 861});
     await page.locator('.catalog-picker').screenshot({ path: `.validation/catalog-types-${width}.png` });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
+  await showFilters();
   await types.getByRole('button', { name: 'Belt', exact: true }).focus();
   await page.keyboard.press('Enter');
   assert.ok((await entries.locator('small').allInnerTexts()).every(text => /(?:^|· )Belt$/.test(text)));
@@ -83,7 +113,7 @@ try {
     await page.setViewportSize({width:1440,height:947});
     return text;
   }
-  await btn('Rare Editor').click();
+  await chooseItemTool(page, 'Rare editor');
   await page.getByLabel('Search bases').fill('Golden Blade');
   await btn(/^Golden Blade · One Hand Sword/).first().click();
   const rare=await capture('Rare');
@@ -93,7 +123,7 @@ try {
   await page.keyboard.press('Enter');
   await page.getByText(/Raw additional_all_attributes/).first().waitFor();
   await page.keyboard.press('Enter');
-  await btn('Library').click();
+  await chooseItemTool(page, 'Library');
   const search=page.getByRole('searchbox', {name:'Search names, bases, tags and modifiers'});
   const library = page.locator('.poe2-item-details .item-tooltip');
   await search.fill('Astramentis');
@@ -115,13 +145,13 @@ try {
   await library.getByRole('heading',{name:'Quill Rain'}).waitFor();
   assert.match(await library.innerText(),/Rigwald/);
   await btn('Save to vault').click();
-  await btn('Item Vault').click();
+  await chooseItemTool(page, 'Item vault');
   assert.match(await capture('Unique'),/Rigwald/);
-  await btn('Library').click();
+  await chooseItemTool(page, 'Library');
   await btn(/^Bases/).click();
   await search.fill('Shortbow');
   await btn('Save to vault').click();
-  await btn('Item Vault').click();
+  await chooseItemTool(page, 'Item vault');
   assert.match(await capture('Normal'),/7–14/);
   await nav('Crafting');
   const ws = workshopControls(page);
@@ -142,6 +172,7 @@ try {
   await nav('Crafting');
   const currentCraft=page.locator('#poe2CraftingPanel .poe2-craft-item');
   await currentCraft.getByRole('button',{name:'Save to vault',exact:true}).click();
+  await currentCraft.getByRole('button',{name:'More actions',exact:true}).click();
   await currentCraft.getByRole('button',{name:'Open vault',exact:true}).click();
   const magic = await capture('Magic');
   assert.doesNotMatch(magic, /SwordImplicitDisplay/);

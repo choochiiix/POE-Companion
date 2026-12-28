@@ -28,6 +28,8 @@ async function sectionScroll(page) {
 }
 
 async function developerPanel(page) {
+  const settings = () => button(page.getByRole('navigation', { name: 'App sections' }), 'Settings').click();
+  await settings();
   const trigger = button(page, 'Developer panel');
   const panel = page.getByRole('dialog', { name: 'Developer panel', exact: true });
   const refresh = button(panel, 'Refresh app');
@@ -70,9 +72,13 @@ async function developerPanel(page) {
   assert.equal(page.url(), url);
   assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
   assert.equal(await page.locator('head [src$="?updated"], head [href$="?updated"]').count(), 1);
+  await settings();
   await trigger.click();
   await status('Latest UI loaded');
   await button(panel, 'Close developer panel').click();
+  await panel.waitFor({ state: 'hidden' });
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog', { name: 'Settings' }).waitFor({ state: 'hidden' });
   await page.unroute(documents, serve);
 }
 
@@ -146,6 +152,69 @@ async function phoneSearch(page) {
   await button(page, 'Show notes list').waitFor();
 }
 
+async function workspaceTools(page) {
+  await page.goto(base + '/#studio');
+  const planning = button(page.locator('.studio-tabs'), 'Planning');
+  await planning.press('Enter');
+  const progression = page.getByRole('menuitem', { name: 'Progression' });
+  await progression.press('Enter');
+  await button(page.locator('.studio-tabs'), 'Progression').waitFor();
+  await page.getByRole('heading', { name: 'Plan a leveling route' }).waitFor();
+
+  await page.goto(base + '/#canvas');
+  const newBoard = button(page, 'New board');
+  await newBoard.press('Enter');
+  const blank = page.getByRole('menuitem', { name: 'Blank board' });
+  await blank.waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.canvas-title button:focus').waitFor();
+  assert.ok(await newBoard.evaluate(el => el === document.activeElement));
+
+  const viewport = page.viewportSize();
+  if (viewport.width > 1000) {
+    const stage = page.locator('.canvas-stage');
+    await button(stage, 'Fit board').click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => {
+      const bounds = document.querySelector('.canvas-stage').getBoundingClientRect();
+      const cards = [...document.querySelectorAll('.canvas-piece')];
+      return cards.length && cards.every(card => {
+        const box = card.getBoundingClientRect();
+        return box.left >= bounds.left && box.right <= bounds.right &&
+          box.top >= bounds.top && box.bottom <= bounds.bottom;
+      });
+    });
+    await button(stage, 'Zoom in').click();
+    const zoom = stage.getByTitle('Reset zoom', { exact: true });
+    const manual = await zoom.innerText();
+    await page.setViewportSize(viewport);
+    await page.waitForFunction(() => document.querySelector('.canvas-stage').clientWidth > 390);
+    assert.equal(await zoom.innerText(), manual, 'Resizing preserves a manual zoom');
+  }
+
+  await page.goto(base + '/#notes');
+  const toggle = button(page, 'Show references');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+  await toggle.press('Space');
+  const references = page.getByRole('complementary', { name: 'Note references' });
+  await references.waitFor();
+  await toggle.press('Space');
+  await references.waitFor({ state: 'hidden' });
+
+  await page.goto(base + '/#compendium');
+  const citations = page.locator('.poe2-research-citations');
+  await citations.waitFor();
+  assert.equal(await citations.evaluate(el => el.open), false);
+  await citations.locator('summary').press('Enter');
+  await citations.locator('.poe2-research-citation').first().waitFor();
+  await page.getByLabel('Filter Compendium records', { exact: true }).click();
+  await page.getByRole('listbox', { name: 'Filter Compendium records options' })
+    .getByRole('option', { name: /^Skills ·/ }).click();
+  await page.getByRole('searchbox', { name: 'Search the PoE2 reference' }).fill('Fireball');
+  await page.getByRole('heading', { name: 'Fireball', exact: true }).waitFor();
+}
+
 let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -164,6 +233,7 @@ try {
     await developerPanel(page);
     if (width > 1000) await layouts(page);
     else await phoneSearch(page);
+    await workspaceTools(page);
     await page.goto(base + '/#filters');
     await page.locator('.app-shell[data-route="character"]').waitFor();
     assert.equal(await button(page.getByRole('navigation', { name: 'App sections' }), 'Loot filters').count(), 0);

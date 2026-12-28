@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { poe2Patch, poe2SnapshotVersion, type Props } from './platform';
 import { fetchJson } from '@/adapters/api';
 import { Input } from '@/components/ui/input';
-import { ArrowRight, SkillsIcon } from '@/components/ui/icons';
+import { ArrowRight, ChevronDown, SkillsIcon } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -139,10 +139,13 @@ function MetricDetails({ evaluation, id, label, reason, breakdown }: {
   const status = validity && validity !== 'verified' ? validity
     : note ? 'Preview only' : reason ? 'See limits' : '';
   if (!status && !breakdown) return null;
-  return <details className="poe2-metric-details">
-    <summary>
+  return <details className="poe2-metric-details" data-compact={!status}>
+    <summary title={status || label + ' breakdown'}>
       <span className="sr-only">{label} · </span>
-      {status ? <span className="poe2-metric-limit">{status}</span> : 'Breakdown'}
+      {status ? <span className="poe2-metric-limit">{status}</span> : <>
+        <span className="sr-only">Breakdown</span>
+        <ChevronDown size={15} aria-hidden="true" />
+      </>}
     </summary>
     {reason && <p>{reason}</p>}
     {note && <p>{note}</p>}
@@ -305,54 +308,15 @@ export default function Calculations({ build, active }: Props) {
           })}
         </div>
         <div className="poe2-calc-resistances">
-          <h3>Resistances</h3>
-          <label className="poe2-calc-inline-control">Campaign resistance penalty (%)
-            <Input type="number" min="-200" max="0" step="1" value={resistancePenalty} aria-invalid={!validPenalty} onChange={event => setResistancePenalty(event.target.value)} />
-          </label>
-          <details className="poe2-calc-breakdown"><summary>Saved encounter presets · {lab.encounterPresets.length}/20</summary>
-            <p>Presets apply only the campaign penalty and enemy resistance. Imported fields stay inactive.</p>
-            <label>Preset name<Input aria-label="Encounter preset name" maxLength={100} value={presetName} onChange={event=>setPresetName(event.target.value)} /></label>
-            <Button size="sm" variant="outline" disabled={!presetName.trim()||lab.encounterPresets.length>=20} onClick={()=>{
-              try {
-                const imported=lab.build.importedEncounter as {referenceInputs?:unknown}|undefined
-                lab.saveEncounterPreset(presetName,Array.isArray(imported?.referenceInputs)?imported.referenceInputs as {name:string;attributes:Record<string,string>}[]:undefined)
-                setPresetName('');setPresetStatus('Encounter preset saved.')
-              } catch(error) { setPresetStatus(error instanceof Error?error.message:'Preset could not be saved.') }
-            }}>Save current encounter</Button>
-            {lab.encounterPresets.map(preset=><div className="poe2-calc-preset" key={preset.id}>
-              <span>{preset.name} · penalty {preset.penalty}% · enemy {preset.enemy}%</span>
-              <Button size="sm" variant="outline" onClick={()=>{lab.applyEncounterPreset(preset.id);setPresetStatus(`Applied ${preset.name}; reference inputs remain inactive.`)}}>Apply {preset.name}</Button>
-              <Button size="sm" variant="outline" onClick={()=>lab.removeEncounterPreset(preset.id)}>Remove {preset.name}</Button>
-              {preset.referenceInputs?.length? <details><summary>Inert source fields · {preset.referenceInputs.length}</summary><pre>{JSON.stringify(preset.referenceInputs,null,2)}</pre></details>:null}
-            </div>)}
-            {presetStatus&&<p role="status">{presetStatus}</p>}
-          </details>
-
-        {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
+          <div className="poe2-resistance-heading">
+            <h3>Resistances</h3>
+            <small>{validPenalty ? 'Campaign penalty ' + resistancePenalty + '%' : 'Check campaign penalty'}</small>
+          </div>
           <div className="poe2-calc-resistance-grid resistance-values">{Object.entries(calculation?.resistances ?? {}).map(([type, value]) =>
             <div key={type} data-element={type}><span>{type}</span><strong>{format(value.effective)}%</strong><small>uncapped {format(value.uncapped)}% · max {format(value.maximum)}%</small>
               <MetricDetails evaluation={evaluated} id={'resistances.' + type} label={type} />
             </div>,
           )}</div>
-          <details className="poe2-calc-breakdown"><summary>Hit chance context</summary>
-            <p>These session-only inputs supply enemy accuracy for incoming hits, target evasion for outgoing attacks, and your attack distance. Blank fields use any context saved with the build. Incoming hit chance uses the player rule; outgoing hit chance uses the monster rule. Encounter presets retain only campaign penalty and enemy resistance.</p>
-            <div className="poe2-calc-scenario">
-              <label>Enemy accuracy<Input type="number" min="0" max="1000000000" step="any" value={encounter.accuracy ?? ''} onChange={event=>setEnemyContext('accuracy',event.target.value)} /></label>
-              <label>Target evasion<Input type="number" min="0" max="1000000000" step="any" value={encounter.evasion ?? ''} onChange={event=>setEnemyContext('evasion',event.target.value)} /></label>
-              <label>Attack distance (m)<Input type="number" min="0" max="1000" step="any" value={encounter.distanceMeters ?? ''} onChange={event=>setEnemyContext('distanceMeters',event.target.value)} /></label>
-            </div>
-          </details>
-          <details className="poe2-calc-breakdown"><summary>Target prerequisites</summary>
-            <p>Session only. Unknown conditions stay unresolved.</p>
-            <div className="poe2-calc-scenario">
-              <TargetCullingContext value={encounter.targetInCullingRange}
-                onChange={targetInCullingRange=>setEncounter({...encounter,targetInCullingRange})}
-                noOtherTargets={encounter.noOtherTargets}
-                onNoOtherTargetsChange={noOtherTargets=>setEncounter({...encounter,noOtherTargets})} />
-            </div>
-          </details>
-          <SupportCombatContextFields value={encounter.supportCombat??{}}
-            onChange={supportCombat=>setEncounter({...encounter,supportCombat})} />
           <h3>Attributes and hit ratings</h3>
           <div className="poe2-calc-resistance-grid">
             {(['strength', 'dexterity', 'intelligence'] as const).map(attribute => <div key={attribute}>
@@ -446,6 +410,50 @@ export default function Calculations({ build, active }: Props) {
             ? 'Choose Yes or No in encounter conditions to calculate the hit.'
             : `Applied multiplier ${format(trace.state === true ? 1 + trace.percent / 100 : 1)}×`}</p>
         </details>)}
+      </Panel>
+
+      <Panel title="Encounter settings">
+        <label className="poe2-calc-inline-control">Campaign resistance penalty (%)
+          <Input type="number" min="-200" max="0" step="1" value={resistancePenalty} aria-invalid={!validPenalty} onChange={event => setResistancePenalty(event.target.value)} />
+        </label>
+        <details className="poe2-calc-breakdown"><summary>Saved encounter presets · {lab.encounterPresets.length}/20</summary>
+          <p>Presets apply only the campaign penalty and enemy resistance. Imported fields stay inactive.</p>
+          <label>Preset name<Input aria-label="Encounter preset name" maxLength={100} value={presetName} onChange={event=>setPresetName(event.target.value)} /></label>
+          <Button size="sm" variant="outline" disabled={!presetName.trim()||lab.encounterPresets.length>=20} onClick={()=>{
+            try {
+              const imported=lab.build.importedEncounter as {referenceInputs?:unknown}|undefined
+              lab.saveEncounterPreset(presetName,Array.isArray(imported?.referenceInputs)?imported.referenceInputs as {name:string;attributes:Record<string,string>}[]:undefined)
+              setPresetName('');setPresetStatus('Encounter preset saved.')
+            } catch(error) { setPresetStatus(error instanceof Error?error.message:'Preset could not be saved.') }
+          }}>Save current encounter</Button>
+          {lab.encounterPresets.map(preset=><div className="poe2-calc-preset" key={preset.id}>
+            <span>{preset.name} · penalty {preset.penalty}% · enemy {preset.enemy}%</span>
+            <Button size="sm" variant="outline" onClick={()=>{lab.applyEncounterPreset(preset.id);setPresetStatus(`Applied ${preset.name}; reference inputs remain inactive.`)}}>Apply {preset.name}</Button>
+            <Button size="sm" variant="outline" onClick={()=>lab.removeEncounterPreset(preset.id)}>Remove {preset.name}</Button>
+            {preset.referenceInputs?.length? <details><summary>Inert source fields · {preset.referenceInputs.length}</summary><pre>{JSON.stringify(preset.referenceInputs,null,2)}</pre></details>:null}
+          </div>)}
+          {presetStatus&&<p role="status">{presetStatus}</p>}
+        </details>
+        {!validPenalty && <p className="poe2-calc-error">Enter a resistance penalty from −200% to 0%.</p>}
+        <details className="poe2-calc-breakdown"><summary>Hit chance context</summary>
+          <p>These session-only inputs supply enemy accuracy for incoming hits, target evasion for outgoing attacks, and your attack distance. Blank fields use any context saved with the build. Incoming hit chance uses the player rule; outgoing hit chance uses the monster rule. Encounter presets retain only campaign penalty and enemy resistance.</p>
+          <div className="poe2-calc-scenario">
+            <label>Enemy accuracy<Input type="number" min="0" max="1000000000" step="any" value={encounter.accuracy ?? ''} onChange={event=>setEnemyContext('accuracy',event.target.value)} /></label>
+            <label>Target evasion<Input type="number" min="0" max="1000000000" step="any" value={encounter.evasion ?? ''} onChange={event=>setEnemyContext('evasion',event.target.value)} /></label>
+            <label>Attack distance (m)<Input type="number" min="0" max="1000" step="any" value={encounter.distanceMeters ?? ''} onChange={event=>setEnemyContext('distanceMeters',event.target.value)} /></label>
+          </div>
+        </details>
+        <details className="poe2-calc-breakdown"><summary>Target prerequisites</summary>
+          <p>Session only. Unknown conditions stay unresolved.</p>
+          <div className="poe2-calc-scenario">
+            <TargetCullingContext value={encounter.targetInCullingRange}
+              onChange={targetInCullingRange=>setEncounter({...encounter,targetInCullingRange})}
+              noOtherTargets={encounter.noOtherTargets}
+              onNoOtherTargetsChange={noOtherTargets=>setEncounter({...encounter,noOtherTargets})} />
+          </div>
+        </details>
+        <SupportCombatContextFields value={encounter.supportCombat??{}}
+          onChange={supportCombat=>setEncounter({...encounter,supportCombat})} />
       </Panel>
 
       <Panel title="Incoming hit" description="Preview only. Your build stays unchanged.">

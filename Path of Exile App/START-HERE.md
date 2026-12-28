@@ -11,6 +11,10 @@ button at the top left. In **Notes**, type `@` for a game reference, `[[` for an
 a tag. The [desktop walkthrough](docs/INNOVATION-LAB.md) covers support trials, target plans,
 saved layouts and exporting a guide.
 
+Open **Build Studio → Planning** to compare builds or prepare a guide. In the **Item library**,
+open **Tools** for the Rare editor and Item vault. In **Crafting**, choose **New item** to
+start another session or **Experiments** to find recipes and simulations.
+
 To explore an idea before making a build, open **Theorycrafting → Discover**.
 Pick **Voltaxic Rift** and follow the branches to **Beyond Reach** and **Yoke of
 Suffering**. Open **Steps** for the exact rules and conditions. **Try this idea**
@@ -50,7 +54,7 @@ implementation.
 
 Open **Build Studio → Start fresh**, then expand **Build readiness** to see which values have
 enough evidence for comparisons. For a saved character, use **Build Studio → Target** to
-pair a guide or **Items → Paste item** to check an exact swap. The [walkthrough](docs/PLAYER-DECISIONS.md)
+pair a guide or **Item library → Paste item** to check an exact swap. The [walkthrough](docs/PLAYER-DECISIONS.md)
 includes the two-ring example and explains when a comparison stays unknown.
 
 Use [Workspace archive](docs/WORKSPACE-ARCHIVE.md) for a private backup. Check the contents

@@ -70,6 +70,9 @@
 .sandbox button.trial-socket:hover {
   border-color: var(--accent);
 }
+@container poe2-theory (min-width: 891px) {
+  .sandbox .trial-toolbar:has(.sandbox-jump:only-child) { display: none; }
+}
 .sandbox .sandbox-jump {
   display: none;
 }

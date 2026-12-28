@@ -1,7 +1,7 @@
 /** Run after a production build. All data, profiles and captures are disposable. */
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rmdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, rmdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { discoveryJourney } from './poe2-discovery-journeys.mjs';
@@ -362,6 +362,9 @@ try {
 } finally {
   await browser?.close();
   server.close();
-  // Only the empty scratch directory created by this run belongs to the test.
+  // The shared price status control initializes SQLite even when offline.
+  for (const suffix of ['', '-wal', '-shm']) {
+    await rm(resolve(marketDir, 'market.sqlite' + suffix), { force: true });
+  }
   await rmdir(marketDir);
 }

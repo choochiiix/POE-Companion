@@ -153,11 +153,16 @@ try {
   const keepers = inspector.getByRole('heading', { name: 'Order of the Keepers' });
   await page.mouse.move(x - 12, y);
   await keepers.waitFor({ timeout: 3000 });
+  await inspector.getByText('Click to pin and inspect', { exact: true }).waitFor();
+  assert.equal(await inspector.evaluate(el => getComputedStyle(el).pointerEvents), 'none',
+    'A hover card cannot intercept node clicks or drag gestures');
   assert.equal(await canvas.evaluate(el => el.style.cursor), 'pointer');
   await page.mouse.down();
   await page.mouse.move(x - 9, y);
   await page.mouse.up();
   await inspector.getByRole('button', { name: 'Unpin' }).waitFor({ timeout: 3000 });
+  assert.notEqual(await inspector.evaluate(el => getComputedStyle(el).pointerEvents), 'none',
+    'A pinned node exposes interactive controls');
   await page.mouse.move(...other);
   assert.ok(await keepers.isVisible(), 'Crossing another node must retain the pin');
   assert.equal(await page.evaluate(() => window.treePortrait.cx), view.cx);

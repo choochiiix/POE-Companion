@@ -11,7 +11,7 @@ import { ConceptAdvice } from '../advisor/ConceptAdvice';
 import { conceptPieces, type SupportGoal } from '../advisor/concept-advice-model';
 import type { AdvisorConceptContext } from '../advisor/types';
 import { PowerCurve } from './PowerCurve';
-import { ScanSearch, ChartNoAxesCombined, Sparkles } from '@/components/ui/icons';
+import { ChevronDown, ScanSearch, ChartNoAxesCombined, Sparkles } from '@/components/ui/icons';
 import { useTrialSession } from './session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -100,33 +100,36 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
   }
   if (!group || !profile) return <p role="alert">The build has reached its skill group limit. Remove an unused group in Skills to try a new skill.</p>;
   return <div className="theory-trial">
-    <div className="trial-top">
-      <div className="trial-links">
-        <span className="trial-set">Set {set}<small>{linked.length} linked</small></span>
-        {slots.map((id, index) => {
-          const row = rows.find(r => r.support.id === id);
-          return id ? <button key={id} className="trial-socket" onClick={() => toggle(id)} disabled={!row}
-            title={row?.support.name ?? id} aria-label={'Remove ' + (row?.support.name ?? id)}>
-            <Artwork name={row?.support.name ?? id} src={row?.support.icon} kind="support"/><CloseIcon size={13}/>
-          </button> : <span className="trial-socket" key={index}>{index + 1}</span>;
-        })}
+    <details className="trial-setup">
+      <summary><span><ChevronDown size={15} aria-hidden="true"/>Trial setup</span><small>Set {set} · {linked.length}/5 supports · Level {group.level ?? 1} · Quality {group.quality ?? 0}%</small></summary>
+      <div className="trial-top">
+        <div className="trial-links">
+          <span className="trial-set">Set {set}<small>{linked.length} linked</small></span>
+          {slots.map((id, index) => {
+            const row = rows.find(r => r.support.id === id);
+            return id ? <button key={id} className="trial-socket" onClick={() => toggle(id)} disabled={!row}
+              title={row?.support.name ?? id} aria-label={'Remove ' + (row?.support.name ?? id)}>
+              <Artwork name={row?.support.name ?? id} src={row?.support.icon} kind="support"/><CloseIcon size={13}/>
+            </button> : <span className="trial-socket" key={index}>{index + 1}</span>;
+          })}
+        </div>
+        {(['level', 'quality'] as const).map(field => <label key={field}>{field === 'level' ? 'Gem level' : 'Quality %'}
+          <Input key={String(group[field])} type="number" min={field === 'level' ? 1 : 0}
+            max={field === 'level' ? skill.maxLevel ?? 40 : skill.maxQuality}
+            defaultValue={Number(group[field] ?? (field === 'level' ? 1 : 0))}
+            onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+            onBlur={event => {
+              if (event.currentTarget.value && event.currentTarget.validity.valid) adjust(field, Number(event.currentTarget.value));
+              else event.currentTarget.value = String(group[field] ?? (field === 'level' ? 1 : 0));
+            }}/></label>)}
+        <div className="trial-toolbar">
+          <EncounterDial/>
+          <Button variant="ghost" size="icon-sm" aria-label="Undo trial change" disabled={!cursor} onClick={() => update({ cursor: cursor - 1 })}><Undo2 size={16}/></Button>
+          <Button variant="ghost" size="icon-sm" aria-label="Redo trial change" disabled={cursor === steps.length - 1} onClick={() => update({ cursor: cursor + 1 })}><Redo2 size={16}/></Button>
+          <Button size="sm" variant="outline" onClick={reset}><RotateCcw size={14}/> Reset trial</Button>
+        </div>
       </div>
-      {(['level', 'quality'] as const).map(field => <label key={field}>{field === 'level' ? 'Gem level' : 'Quality %'}
-        <Input key={String(group[field])} type="number" min={field === 'level' ? 1 : 0}
-          max={field === 'level' ? skill.maxLevel ?? 40 : skill.maxQuality}
-          defaultValue={Number(group[field] ?? (field === 'level' ? 1 : 0))}
-          onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-          onBlur={event => {
-            if (event.currentTarget.value && event.currentTarget.validity.valid) adjust(field, Number(event.currentTarget.value));
-            else event.currentTarget.value = String(group[field] ?? (field === 'level' ? 1 : 0));
-          }}/></label>)}
-      <div className="trial-toolbar">
-        <EncounterDial/>
-        <Button variant="ghost" size="icon-sm" aria-label="Undo trial change" disabled={!cursor} onClick={() => update({ cursor: cursor - 1 })}><Undo2 size={16}/></Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Redo trial change" disabled={cursor === steps.length - 1} onClick={() => update({ cursor: cursor + 1 })}><Redo2 size={16}/></Button>
-        <Button size="sm" variant="outline" onClick={reset}><RotateCcw size={14}/> Reset trial</Button>
-      </div>
-    </div>
+    </details>
     <SkillContext skill={skill} group={group} build={draft} onStage={(replacement, label) =>
       stage({ poe2Skills: groups(draft).map(row => row === group ? replacement : row) }, label)}/>
     {stale && <p className="trial-warning" role="status">The active build changed. This trial still uses your earlier snapshot. Reset the trial to use the latest build.</p>}

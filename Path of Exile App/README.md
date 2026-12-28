@@ -22,7 +22,7 @@ pane. Build exports, notebooks, boards and Vault archives have separate transfer
 ### Compare an item or follow a build
 
 Start in **Build Studio** to create a level-one plan, import a character or pair a guide stage.
-Open **Items → Paste item** and paste complete English item text. **Compare all slots** shows
+Open **Item library → Paste item** and paste complete English item text. **Compare all slots** shows
 which goals survive the swap. Save an exact plan, try it on a separate build or send the
 missing roll to Crafting. The same checks are available from the Item Vault and Build Doctor.
 Use **Settings → Workspace archive** for a private transfer between profiles.
@@ -41,21 +41,33 @@ On wider screens, **Split** opens a related tool. Pick a different tool in eithe
 the panes, or click the ratio to restore equal widths. **Workspace layouts** saves the pairing
 and divider position.
 
-- **Character → Calculations** shows values and status together. Expand a status or
-  **Breakdown** to inspect limits and modifier contributions. Use **Diagnostics and
-  assumptions** for engine and patch information.
+- **Build Studio → Planning** opens Remix, Compare, Projection, Progression and Guide.
+  The menu shows the selected tool while you use it.
+- **Character → Calculations** shows values and status together. Expand a value with a
+  chevron or a warning to inspect its sources and limits. **Encounter settings** groups
+  the campaign penalty, saved presets, hit chance and conditional effects.
+- **Item library → Tools** opens the Rare editor, Item vault and scouting tools.
+  Use **Filters** to narrow the catalog and **Sort & view** to change its layout.
 - **Skill tree** keeps the main wheel in the center. Click or tap an Ascendancy
   portrait to inspect its tree without changing your class. Use **Fit** to return
   to the overview and **Focus ascendancy** to find your chosen branch.
+- **Skills → Gem tools** opens gem progression, Link studio for active skills and
+  the option to add the selected gem to Notes.
 - **[Theorycrafting → Discover](docs/THEORYCRAFTING.md)** starts from an item, a skill
   or an outcome. Try Voltaxic Rift to see how a quiver can let Chaos hits build Freeze
   and Electrocute. Check the supporting clauses and missing conditions before trying
   a change. Save the concept separately from the character.
 - **Theorycrafting → Sandbox** opens by default. Start with any skill or unique,
-  try links and shortlist passives without a character. Switch to **Current build**
-  to check equipment, level and passive routes before saving a variant.
+  then open **Explore** to try links or shortlist passives and uniques. Switch to
+  **Current build** to check equipment, level and passive routes before saving a variant.
 - **Crafting Workshop** keeps the compact modifier list beside the action inspector on
-  desktop. **Full item card** opens the detailed game view.
+  desktop. **New item** opens setup. **Experiments** contains Simulation lab, Recipes
+  and Branch bench. Use **Item tools** for the modifier pool or to clear a session.
+  **Full item card** opens the detailed game view.
+- **Canvas → New board** starts a blank board, maps the active build or opens Wild Draft.
+  In **Notes**, open **References** or select a link to inspect it.
+- **Settings → Developer panel** checks for local UI changes and can reload the app.
+  Save work before reloading. Crafting history is held in memory.
 - Choose **Go online** in the top toolbar to start price updates across the app. In
   **Item library → Uniques**, select an item to see its poe.ninja price, league, listing
   count and age. Change the league in **Market**. Cached estimates remain available offline.

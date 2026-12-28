@@ -18,7 +18,7 @@ port 4321 provides a clean place to experiment.
    set. Choose a goal. Compare Rapid Casting and Multishot to see the difference between cast
    speed and projectile coverage. Check level, cost, restrictions and drawbacks before trying
    a change. Extra projectiles alone cannot establish damage against one target.
-3. Pin a trial, or save a separate variant to keep. In **Build Studio → Compare**, compare up
+3. Pin a trial, or save a separate variant to keep. In **Build Studio → Planning → Compare**, compare up
    to four builds or checkpoints. Review the eligibility notes beside each metric. To bring
    selected components together, open **Remix** and inspect the new build before saving.
 4. Choose a destination in **Target**. Review equipment, gem copies, rewards and passives.
@@ -27,7 +27,7 @@ port 4321 provides a clean place to experiment.
    preview. Allocation and equipping remain separate actions.
 5. Open **Notes** and write a decision with an inline gem, a unique and a tag. Turn the
    outstanding work into checklist items, then choose the notes and steps to include in a
-   **Build Studio → Guide** export.
+   **Build Studio → Planning → Guide** export.
 
 ## Desktop controls
 

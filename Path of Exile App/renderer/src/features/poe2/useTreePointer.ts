@@ -17,20 +17,22 @@ export function useTreePointer(
   branches: Branch[] = noBranches,
   inspectBranch?: (id: string) => void,
 ) {
-  const [hovered, hover] = useState('');
+  const [{ hovered, previewAbove }, hover] = useState({ hovered: '', previewAbove: false });
   useEffect(() => {
     const el = canvas.current;
     if (!el || !active) return;
     let drag: { pointer: number; x: number; y: number; origin: Camera; moved: boolean; target: string } | undefined;
     let last = '';
+    let belowCenter = false;
     const hit = (x: number, y: number) => {
       const rect = el.getBoundingClientRect();
+      belowCenter = y - rect.top > rect.height / 2;
       const branch = branchAt(branches, camera.current, x - rect.left, y - rect.top);
       if (branch) return '@' + branch.id;
       return hitTreeNode(nodes, x - rect.left, y - rect.top, camera.current)?.id ?? '';
     };
     const point = (id: string) => {
-      if (last !== id) hover(id);
+      if (last !== id) hover({ hovered: id, previewAbove: belowCenter });
       last = id;
       el.style.cursor = id.startsWith('@') ? 'zoom-in' : id ? 'pointer' : 'grab';
     };
@@ -118,5 +120,7 @@ export function useTreePointer(
       point('');
     };
   }, [active, canvas, camera, nodes, searchReveal, pin, redraw, minimumZoom, branches, inspectBranch]);
-  return hovered.startsWith('@') ? { hovered: '', branch: hovered.slice(1) } : { hovered, branch: '' };
+  return hovered.startsWith('@')
+    ? { hovered: '', branch: hovered.slice(1), previewAbove }
+    : { hovered, branch: '', previewAbove };
 }

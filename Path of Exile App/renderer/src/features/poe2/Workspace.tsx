@@ -3,7 +3,7 @@ import { lazy, Suspense, type ComponentType, type ReactNode, useState } from 're
 import type { Route } from '@/App';
 import { LocalTradeReview } from './market/LocalTradeReview';
 import { InteractionChecks } from './discovery/InteractionChecks';
-import { mergePoe2Build, poe2Patch, type Props } from './platform';
+import { mergePoe2Build, type Props } from './platform';
 import { useLab } from './intelligence/lab';
 import { RailPortrait } from './studio/Rail';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -42,8 +42,6 @@ function Page({ id, active, ...props }: Props & { id: PageId }) {
 export function ActiveBuild() {
   const { id, entries, select, build } = useLab();
   return (
-    <>
-    <small className="active-snapshot" title="Pinned game data · Independent engine · Partial coverage">{poe2Patch}</small>
     <div className="utility-build poe2-active-build" aria-label="Active PoE2 build">
       <RailPortrait build={build} showIdentity/>
       <SpringSelect value={id} onChange={event => select(event.target.value)}
@@ -51,7 +49,6 @@ export function ActiveBuild() {
         {entries.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
       </SpringSelect>
     </div>
-    </>
   );
 }
 

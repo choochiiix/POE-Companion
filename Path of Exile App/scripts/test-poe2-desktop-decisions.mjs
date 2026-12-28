@@ -194,7 +194,14 @@ try {
 
   // Add a synthetic full ring text through the actual clipboard inbox, then wait for its slot comparison.
   await openRoute('Items');
-  await page.getByRole('button', { name: 'Library', exact: true }).waitFor();
+  const itemTools = page.getByRole('button', { name: 'Item tools', exact: true });
+  await itemTools.waitFor();
+  await itemTools.click();
+  const toolMenu = page.getByRole('group', { name: 'Item tools', exact: true });
+  await toolMenu.getByRole('button', { name: 'Library', exact: true }).waitFor();
+  await toolMenu.getByRole('button', { name: 'Rare editor', exact: true }).waitFor();
+  await toolMenu.getByRole('button', { name: 'Item vault', exact: true }).waitFor();
+  await toolMenu.getByRole('button', { name: 'Library', exact: true }).click();
   const pasteItem = page.locator('[data-page="items"]').getByRole('button', { name: 'Paste item', exact: true });
   if (await pasteItem.count()) {
     const start = performance.now();

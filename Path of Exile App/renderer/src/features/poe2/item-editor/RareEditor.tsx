@@ -151,7 +151,7 @@ export default function RareEditor(p: Props) {
   }):[];
   const basePageCount = Math.max(1, Math.ceil(matches.length / 60));
   return <section className="item-design" aria-label="Rare item editor">
-    <div className="item-actions"><h2>Rare Editor</h2>
+    <div className="item-actions">
       <span className="item-editor-state" data-dirty={dirty} role="status">
         {dirty ? 'Unsaved changes' : raw ? 'Draft ready' : 'Choose a base'}
       </span>

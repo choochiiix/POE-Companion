@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react';
+import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -38,8 +39,14 @@ const Guide = lazy(() => import('../guide/Guide'));
 type Catalogs = Poe2CalculationData & { characters: Poe2CharacterData; skills: SkillsSnapshot; items: ItemCatalogData };
 type StudioTab = 'Target' | 'Overview' | 'New build' | 'Remix' | 'Compare' | 'Projection' | 'Progression' | 'Guide';
 const tabs = [
-  ['Overview', Layers], ['New build', Plus], ['Target', Target], ['Remix', GitCompareArrows], ['Compare', Columns2], ['Projection', Gauge], ['Progression', Milestone],
-  ['Guide', BookOpenText],
+  ['Overview', Layers], ['New build', Plus], ['Target', Target],
+] as const;
+const planningTools = [
+  ['Remix', GitCompareArrows, 'Combine parts of saved builds'],
+  ['Compare', Columns2, 'Review differences between builds'],
+  ['Projection', Gauge, 'Preview changes to this build'],
+  ['Progression', Milestone, 'Plan leveling milestones'],
+  ['Guide', BookOpenText, 'Prepare a shareable guide'],
 ] as const;
 function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; ascendancy?: string }) {
   const art = characterPortrait(source, ascendancy);
@@ -155,18 +162,26 @@ function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
     const validity = evaluation!.result.validity[key]?.status;
     return eligibility.status === 'eligible' ? 'Verified' : validity && validity !== 'verified' ? validity : 'Preview';
   }
+  const pools = stats.map(([key, label]) => {
+    const amount = resources[key].value;
+    return { key, label, amount, state: status('resources.' + key, amount) };
+  });
+  const elements = Object.entries(resistances).map(([key, row]) => ({
+    key, row, state: status('resistances.' + key, row.effective),
+  }));
+  const allVerified = [...pools, ...elements].every(metric => metric.state === 'Verified');
   return <>
-    <dl className="studio-vitals">{stats.map(([key,label]) => {
-      const amount = resources[key].value;
+    {allVerified && <p className="studio-snapshot-status"><Check size={14} aria-hidden="true"/> Displayed resources and resistances verified</p>}
+    <dl className="studio-vitals">{pools.map(({ key, label, amount, state }) => {
       return <div key={key}><dt>{label}</dt><dd>{fmt(amount)}</dd>
-        <dd className="studio-status">{status('resources.' + key, amount)}</dd></div>;
+        {!allVerified && <dd className="studio-status">{state}</dd>}</div>;
     })}</dl>
-    <div className="studio-resistances">{Object.entries(resistances).map(([key,row]) => {
+    <div className="studio-resistances">{elements.map(({ key, row, state }) => {
       const percent = row.effective == null || !row.maximum ? 0 : Math.min(100,Math.max(0,100 * row.effective / row.maximum));
       return <div key={key} style={{ '--element': 'var(--' + key + ')' } as CSSProperties}>
         <div><span>{key}</span><b>{row.effective == null ? '—' : fmt(row.effective) + '%'}</b></div>
         <div className="studio-bar"><i style={{ width: percent + '%' }}/></div>
-        <small>{status('resistances.' + key, row.effective)} · cap {fmt(row.maximum)}%</small>
+        <small>{!allVerified && state + ' · '}cap {fmt(row.maximum)}%</small>
       </div>;
     })}</div>
   </>;
@@ -200,7 +215,6 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
             {needsPassives ? 'Plan passives' : skill ? 'Review skills' : 'Choose a skill'} <ArrowRight size={15}/>
           </Button>
           <Button variant="outline" onClick={() => openTool('character')}>Edit character</Button>
-          <Button variant="ghost" onClick={() => change('New build')}><Plus size={15}/> New build</Button>
         </div>
         <details className="studio-hero-more">
           <summary>Share or remix this build <ChevronDown size={15} aria-hidden="true"/></summary>
@@ -367,6 +381,10 @@ export default function Studio({ active, build }: Props) {
       <div className="studio-tabs" role="group" aria-label="Build Studio tools">
         {tabs.map(([id, Icon]) => <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
           <Icon size={15}/>{id}</button>)}
+        <ActionMenu label="Planning" selected={planningTools.find(([id]) => id === tab)?.[0]}
+          actions={planningTools.map(([id, Icon, description]) => ({
+            label: id, icon: <Icon size={16}/>, description, onSelect: () => change(id),
+          }))}/>
       </div>
     </header>
     {tab === 'New build' && (starter.error ? <p role="alert">Unable to load the pinned starter catalog · {starter.error}</p>

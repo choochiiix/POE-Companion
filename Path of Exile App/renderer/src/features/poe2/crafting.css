@@ -274,7 +274,7 @@
 .ws-spend-table th:first-child { text-align: left; }
 .ws-spend-table th img { vertical-align: middle; margin-right: 6px; }
 .ws-results > button { justify-self: start; }
-.poe2-crafting .ws-compact-nav, .poe2-crafting .ws-setup-toggle { display: none; }
+.poe2-crafting .ws-compact-nav { display: none; }
 .ws-head .ws-actions button { min-height: 36px; }
 @container (max-width: 1070px) {
   .ws-setup { grid-template-columns: repeat(4, minmax(0,1fr)); }

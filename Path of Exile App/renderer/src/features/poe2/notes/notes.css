@@ -200,3 +200,9 @@
   .journal-foot { gap: 8px; }
   .journal-foot span:nth-child(2) { display: none; }
 }
+
+.journal-mast .journal-reference-toggle { color: var(--text-secondary); }
+.journal-mast .journal-reference-toggle[aria-pressed=true] { color: var(--accent); }
+@container workspace (max-width: 1050px) {
+  .journal-mast .journal-reference-toggle span { display: none; }
+}

@@ -26,7 +26,7 @@ export function useMarketStatus() {
 }
 
 // One status poll for the entire app, including split panes. Only an explicit
-// toolbar action starts external requests on an offline server.
+// user action starts external requests on an offline server.
 function useConnection() {
   const [status, set] = useState<Status>();
   const [error, fail] = useState('');

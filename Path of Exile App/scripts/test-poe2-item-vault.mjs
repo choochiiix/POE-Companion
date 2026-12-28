@@ -1,4 +1,4 @@
-import { workshopControls } from './poe2-workshop-browser.mjs';
+import { chooseItemTool, workshopControls } from './poe2-workshop-browser.mjs';
 import { makeServer } from '../crafting-ui/server.mjs';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
@@ -11,7 +11,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser, page;
 try {
-  browser = await chromium.launch({channel:'msedge',headless:true});
+  browser = await chromium.launch({headless:true});
   const context = await browser.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce'});
   page = await context.newPage();
   page.setDefaultTimeout(9000);
@@ -39,7 +39,7 @@ try {
   });
   await page.goto(origin+'/#items');
   await page.reload();
-  await btn('Rare Editor').click();
+  await chooseItemTool(page, 'Rare editor');
   const before=await read('build');
   await page.getByLabel('Search bases').fill('Iron Ring');
   await btn(/^Iron Ring · Ring/).first().click();
@@ -66,7 +66,7 @@ try {
   const first=(await vault())[0];
   assert.equal(first.snapshot.item.explicit[0].text,'+18 to maximum Life');
   assert.deepEqual(await read('build'),before);
-  await btn('Item Vault').click();
+  await chooseItemTool(page, 'Item vault');
   await page.getByLabel('Tags · comma separated').fill('cold, test');
   await btn('Save details').click();
   await btn('Duplicate').click();
@@ -74,7 +74,7 @@ try {
   await btn('Delete').click();
   await page.keyboard.press('Escape');
   assert.equal((await vault()).length,2);
-  await page.reload();await btn('Item Vault').click();
+  await page.reload();await chooseItemTool(page, 'Item vault');
   assert.deepEqual((await vault())[0].tags,['cold','test']);
   await sizes('vault');
   await btn(/Preview · Rare Iron Ring/).click();
@@ -92,7 +92,7 @@ try {
   await btn('Update vault entry').click();
   assert.ok((await vault()).some(e=>e.snapshot.item.explicit[0].text==='+20 to maximum Life'));
   assert.deepEqual(await equipped(),first.snapshot.item);
-  await btn('Item Vault').click();
+  await chooseItemTool(page, 'Item vault');
   await btn('Delete').click();await btn('Confirm delete').click();
   assert.deepEqual(await equipped(),first.snapshot.item);
   const download=page.waitForEvent('download');
@@ -128,7 +128,7 @@ try {
   await btn('Undo last action').click();
   assert.deepEqual((await vault()).at(-1),craft);
   await nav('Item library');
-  await btn('Library').click();
+  await chooseItemTool(page, 'Library');
   await btn('Save to vault').click();
   assert.equal((await vault()).at(-1).source,'catalog');
   assert.equal((await vault()).at(-1).snapshot.item.rarity,'Unique');
@@ -139,7 +139,7 @@ try {
   assert.equal((await vault()).at(-1).snapshot.item.clipboardText,text);
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(()=>localStorage.getItem('legacy-sentinel')),'untouched');
-  await btn('Rare Editor').click();
+  await chooseItemTool(page, 'Rare editor');
   await btn('New draft').click();
   await page.getByLabel('Search bases').fill('Chain Mail');
   await btn(/^Chain Mail · Body Armour/).first().click();
@@ -154,7 +154,7 @@ try {
   await page.getByText(/Remove occupied augments/).waitFor();
   await btn('Save as new').click();
   assert.equal((await vault()).at(-1).snapshot.raw.sockets[0].id,'Metadata/Items/SoulCores/AmanamusGaze');
-  await btn('Item Vault').click();
+  await chooseItemTool(page, 'Item vault');
   await page.getByLabel('Search vault').fill('Chain Mail');
   await btn(/Preview · Rare Chain Mail/).click();
   await btn('Apply to active variant').click();
@@ -187,8 +187,8 @@ try {
   await quota.goto(origin);
   await quota.getByRole('navigation',{name:'App sections'}).getByRole('button',{name:'Item library'}).click();
   await quota.getByRole('button',{name:'Save to vault'}).click();
-  await quota.getByRole('button',{name:'Item Vault',exact:true}).click();
-  await quota.getByRole('group',{name:'Item views'}).getByRole('status').filter({hasText:/Export session-only/}).waitFor();
+  await chooseItemTool(quota, 'Item vault');
+  await quota.locator('.poe2-items-page-header').getByRole('status').filter({hasText:/Export session-only/}).waitFor();
   await quota.getByRole('heading',{name:/Item Vault · 1\/100/}).waitFor();
   await quota.close();
   assert.deepEqual(errors,[]);

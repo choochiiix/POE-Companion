@@ -2,7 +2,7 @@
 
 ## Plan and reuse gear
 
-Choose **PoE2 → Item library → Rare Editor**. Search by base name, class or implicit, then choose an equipment base. Designs start at item level 100 with minimum rolls. Set the intended item level before searching for prefixes and suffixes. The pool uses base links, required level, tags, families and remaining slots. Choose **Replace** to search with an existing affix removed. A fracture lock protects one rare affix until explicitly unlocked. It represents a design choice and consumes no currency.
+Choose **PoE2 → Item library → Tools → Rare editor**. Search by base name, class or implicit, then choose an equipment base. Designs start at item level 100 with minimum rolls. Set the intended item level before searching for prefixes and suffixes. The pool uses base links, required level, tags, families and remaining slots. Choose **Replace** to search with an existing affix removed. A fracture lock protects one rare affix until explicitly unlocked. It represents a design choice and consumes no currency.
 
 Set a final supported quality percentage and choose compatible augments. Switching quality type resets the percentage. Remove occupied augments before reducing socket count. Check the item card for unscaled values and adjusted text. The editor retains in-memory work through navigation and game switching. Reloading discards an unsaved design.
 

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ChevronDown } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { ItemCatalogData } from './items-types';
@@ -144,7 +145,7 @@ export function ItemLoading() {
     : <span role="status">Loading item data…</span>;
 }
 
-type Capture = { source: 'crafted'; craft: Item } |
+type Capture = { source: 'crafted'; craft: Item; children?: ReactNode } |
   { source: 'equipped' | 'catalog' | 'clipboard'; item: Record<string, unknown> };
 
 export function CaptureItem(props: Capture) {
@@ -152,6 +153,7 @@ export function CaptureItem(props: Capture) {
   const { data, start, show } = useItems();
   const vault = useItemVault();
   const [message, report] = useState('');
+  const [more, setMore] = useState(false);
   const item = props.source === 'crafted' ? undefined : props.item;
   const recoveredPobDraft = useMemo(() => props.source === 'equipped' && data && item
     ? recoverPobRareDraft(data, item) : undefined, [props.source, data, item]);
@@ -202,14 +204,25 @@ export function CaptureItem(props: Capture) {
       report(result.ok ? 'Saved ' + snapshot.item.name + ' to Item Vault.' : result.error);
     } catch (e) { report(String(e)); }
   }
-  return <div className="item-capture">
-    <Button size="sm" variant="outline" onClick={() => capture(false)}>Save to vault</Button>
+  const actions = <>
     {!!editable && props.source !== 'clipboard' &&
       <Button size="sm" variant="outline" onClick={() => capture(true)}>
         {props.source === 'crafted' || matched || item?.crafted ? 'Edit a copy' : recoveredPobDraft ? 'Recover verified rare rolls' : 'Create rare from base only'}
       </Button>}
     {props.source !== 'clipboard' && <Button size="sm" variant="ghost"
       onClick={() => { show('Item Vault'); location.hash = 'items'; }}>Open vault</Button>}
+  </>;
+  return <div className="item-capture">
+    <Button size="sm" variant="outline" onClick={() => capture(false)}>Save to vault</Button>
+    {props.source === 'crafted' ? <>
+      <Button size="sm" variant="outline" aria-expanded={more} onClick={() => setMore(!more)}>
+        More actions <ChevronDown size={14}/>
+      </Button>
+      <div className="ws-transfer-actions" hidden={!more}>
+        {actions}
+        {props.children}
+      </div>
+    </> : actions}
     {message && <small role="status">{message} {vault.warning}</small>}
   </div>;
 }

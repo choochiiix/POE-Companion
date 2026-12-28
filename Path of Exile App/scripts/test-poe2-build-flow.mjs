@@ -47,6 +47,7 @@ try {
   await nav('Character');
   await crafted.waitFor({ state: 'hidden' });
   await nav('Crafting');
+  await crafted.waitFor({ state: 'visible' });
   assert.equal(await crafted.innerText(),first);
   await button('Undo last action').click();
   await ws.apply('Orb of Transmutation');
@@ -122,7 +123,8 @@ try {
   await reference.getByText(/^Conditional interactions/).click();
   await reference.getByRole('button', {name:/Doedre's Tenure/}).first().waitFor();
   await reference.getByRole('button', { name: 'Open Theorycrafting', exact: true }).click();
-  await view.getByRole('button', { name: 'All matches', exact: true }).click();
+  await view.getByRole('navigation', { name: 'Skill research' }).getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'All matches', exact: true }).click();
   await view.getByRole('group',{name:'Interaction type'}).getByRole('button',{name:/^Uniques/}).click();
   console.log('PASS duplicate group, exact Compendium result, conditional unique links and filtering');
   await view.locator('article').filter({hasText:"Doedre's Tenure"}).getByText('Inspect in Item library').first().click();
@@ -144,7 +146,7 @@ try {
   await page.locator('.poe2-tree-canvas').waitFor();
   assert.ok((await build()).tree.allocatedNodeIds.includes('3936'));
   await nav('Crafting');
-  await button('Create item').waitFor();
+  await button('New item').waitFor();
   assert.equal(await page.locator('.poe2-craft-tabs button').count(), 1);
   await page.locator('.poe2-craft-tabs button').filter({ hasText: 'Rawhide Belt' }).waitFor();
   assert.equal(await page.locator('.ws-spending h4').innerText(), 'Spent · 0');
@@ -155,12 +157,12 @@ try {
   const savedBuild = await build();
   await ws.start();
   await ws.apply('Orb of Transmutation');
-  await button('Clear item').click();
+  await ws.chooseTool('Item tools', 'Clear item');
   await button('Cancel').click();
   await button('History · 1').waitFor();
   assert.equal(await tabs.count(), 2);
   const clear = async () => {
-    await button('Clear item').click();
+    await ws.chooseTool('Item tools', 'Clear item');
     await page.getByRole('dialog').getByRole('button', { name: 'Clear item' }).click();
     await page.getByRole('dialog').waitFor({ state: 'hidden' });
   };

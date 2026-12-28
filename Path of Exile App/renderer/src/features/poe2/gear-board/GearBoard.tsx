@@ -75,9 +75,10 @@ function Slot({ row, set, inspected, onPick, onInspect, requirements, inspectorI
       </span>
       <span className="gear-board-slot-copy">
         <span className="gear-board-slot-label">{row.label}{row.weapon ? ' · Set ' + set : ''}</span>
-        <strong>{item ? name : 'Empty'}</strong>
-        <small>{!row.available ? 'Inactive · requires Unfurled Finger (34785)' : item ? [rarity, typeof item.itemLevel === 'number' ? 'iLvl ' + item.itemLevel : item.itemClass]
-          .filter(Boolean).join(' · ') : 'Choose item'}</small>
+        {item && <strong>{name}</strong>}
+        {!row.available ? <small>Inactive · requires Unfurled Finger (34785)</small>
+          : item && <small>{[rarity, typeof item.itemLevel === 'number' ? 'iLvl ' + item.itemLevel : item.itemClass]
+            .filter(Boolean).join(' · ')}</small>}
         {requirements && <small className="gear-board-requirement">{requirements}</small>}
       </span>
     </button>

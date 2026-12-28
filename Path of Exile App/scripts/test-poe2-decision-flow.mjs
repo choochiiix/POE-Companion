@@ -129,7 +129,8 @@ try {
     await studio.getByRole('button', { name: /Plan a route to Fast Acting Toxins/ }).click();
     await studio.locator('[data-passive-id="55"]:focus').waitFor();
     console.log('PASS Continue focuses the requested target passive', width);
-    await btn(studio, 'Guide').click();
+    await btn(studio, 'Planning').click();
+    await page.getByRole('menuitem', { name: 'Guide', exact: true }).click();
     const share = studio.locator('.guide-share-export');
     await share.locator('summary').click();
     await btn(share, 'Preview shared contents').click();

@@ -1,4 +1,4 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react';
+import { useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
 import { CloseIcon, Link2, Maximize, Plus, StickyNote, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
 import { cardHeight, cardWidth, type Board, type BoardEdge, type BoardNode, type Sources, type Viewport } from './types';
@@ -46,17 +46,28 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
     center: () => toWorld(view, center(size)), fit: value => setView(fit(value, size)),
     focus: point => focus(point.x + cardWidth / 2, point.y + cardHeight / 2),
   }));
+  // A fitted board stays fitted across split panes and phone rotation. Preserve
+  // the center and zoom when the user has moved away from that view.
+  const resizeView = useEffectEvent((next: Size, old?: Size) => {
+    resize(next);
+    setView(v => {
+      if (!old) return fit(board, next);
+      const previousFit = fit(board, old);
+      if (v.x === previousFit.x && v.y === previousFit.y && v.zoom === previousFit.zoom) {
+        return fit(board, next);
+      }
+      return { ...v, x: v.x + (next.width - old.width) / 2, y: v.y + (next.height - old.height) / 2 };
+    });
+  });
   useLayoutEffect(() => {
     const root = surface.current!;
     let previous: Size | undefined;
     function measure() {
       const next = { width: root.clientWidth, height: root.clientHeight };
       if (!next.width || !next.height) return;
-      const old = previous;
+      if (previous?.width === next.width && previous.height === next.height) return;
+      resizeView(next, previous);
       previous = next;
-      resize(next);
-      setView(v => old ? { ...v, x: v.x + (next.width - old.width) / 2, y: v.y + (next.height - old.height) / 2 }
-        : fit(board, next));
     }
     function wheel(event: WheelEvent) {
       if (event.ctrlKey || event.metaKey || root.contains(document.activeElement)) {

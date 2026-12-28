@@ -15,14 +15,17 @@ const args = Object.fromEntries(process.argv.slice(2).filter(value => value.star
 const split = (value, fallback) => (value || fallback).split(',').map(part => part.trim()).filter(Boolean);
 const routeAliases = new Map([['workshop', 'Crafting'], ['tree', 'Skill tree'], ['items', 'Item library']]);
 const navRoutes = [
-  { label: 'Character', id: 'character' },
-  { label: 'Crafting', id: 'crafting' },
-  { label: 'Skill tree', id: 'tree' },
-  { label: 'Skills', id: 'skills' },
-  { label: 'Theorycrafting', id: 'theorycrafting' },
-  { label: 'Item library', id: 'items' },
-  { label: 'Compendium', id: 'compendium' },
-  { label: 'Market', id: 'market' },
+  { label: 'Character', id: 'character', ready: '.poe2-calc-metric' },
+  { label: 'Crafting', id: 'crafting', ready: '.ws-board' },
+  { label: 'Skill tree', id: 'tree', ready: '.poe2-tree-canvas' },
+  { label: 'Skills', id: 'skills', ready: '.poe2-skill-detail-title' },
+  { label: 'Theorycrafting', id: 'theorycrafting', ready: '.theory-skill-banner' },
+  { label: 'Item library', id: 'items', ready: '.poe2-item-card-select' },
+  { label: 'Compendium', id: 'compendium', ready: '.poe2-compendium-row' },
+  { label: 'Market', id: 'market', ready: '.market-explorer' },
+  { label: 'Build Studio', id: 'studio', ready: '.studio-tabs' },
+  { label: 'Canvas', id: 'canvas', ready: '.canvas-title' },
+  { label: 'Notes', id: 'notes', ready: '.journal-mast' },
   { label: 'Settings', id: 'settings' },
 ];
 const wantedRoutes = split(args.routes, navRoutes.map(route => route.label).join(',')).map(route => routeAliases.get(route.toLowerCase()) || route);
@@ -210,6 +213,11 @@ async function snapshot(page, game, theme, route, width, label = route) {
     return;
   }
   await nav.getByRole('button', { name: route, exact: true }).click();
+  // Route selection can precede both the lazy component and its data request.
+  const { id, ready } = navRoutes.find(item => item.label === route);
+  const view = page.locator(`.poe2-page[data-page="${id}"]`);
+  await view.waitFor();
+  await view.locator(ready).first().waitFor({ state: 'attached' });
   await waitForWorkspace(page);
   const file = captureAll ? path.join(captureDir, game, theme, `${label}-${width}.png`) : undefined;
   await saveScreenshot(page, file);

@@ -179,7 +179,8 @@ function fallback(node: IndexedTreeNode) {
   }
 }
 
-export function TreeNodeDetails({ node, sprites, variant, allocated, connected }: {
+export function TreeNodeDetails({ node, sprites, variant, allocated, connected, pinned }: {
+  pinned: boolean;
   node: IndexedTreeNode;
   sprites?: Poe2SpriteLookup;
   variant?: number;
@@ -208,9 +209,9 @@ export function TreeNodeDetails({ node, sprites, variant, allocated, connected }
         </p>
       </div>
     </header>
-    <div className="tree-node-effects">
+    <div className="tree-node-effects" inert={!pinned}>
       {lines.length ? lines.map(line => <Effect key={line} text={line}/>) : <p>{fallback(node)}</p>}
     </div>
-    <Keywords lines={lines}/>
+    {pinned && <Keywords lines={lines}/>}
   </>;
 }
