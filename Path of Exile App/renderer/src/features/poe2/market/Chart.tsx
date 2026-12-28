@@ -18,7 +18,13 @@ export function Spark({ item }: { item: Item }) {
     (item.pair ? 'pair with ' + item.pair : 'poe.ninja') +
     ' · undated samples';
   return path && points.filter((p) => p.value != null).length > 1 ? (
-    <svg className="market-spark" viewBox="0 0 112 28" preserveAspectRatio="none" role="img" aria-label={description}>
+    <svg
+      className="market-spark"
+      viewBox="0 0 112 28"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={description}
+    >
       <title>{description}</title>
       <path d={path} />
     </svg>
@@ -29,19 +35,82 @@ export function Spark({ item }: { item: Item }) {
   );
 }
 
-function rangeFor(days: WindowDays | 'league' | 'custom', customFrom: string, customTo: string) {
-  const to = Date.now();
+function recentRange(days: WindowDays, to: number) {
+  return { from: String(Math.max(0, to - days * DAY)), to: String(to) };
+}
+
+function rangeFor(
+  days: WindowDays | 'league' | 'custom',
+  customFrom: string,
+  customTo: string,
+  to = Date.now(),
+) {
   if (days === 'league') return { from: '0', to: String(to) };
   if (days === 'custom')
     return {
       from: String(new Date(customFrom).getTime()),
       to: String(new Date(customTo).getTime() + DAY - 1),
     };
-  return { from: String(to - days * DAY), to: String(to) };
+  return recentRange(days, to);
 }
 
-export function Chart({ item, league, onDetails }: { item: Item; league: string; onDetails?: () => void }) {
-  const [days, setDays] = useState<WindowDays | 'league' | 'custom'>(7);
+// Provider trends have no timestamps. Use the same dated observations as the expanded chart.
+export function WatchTrend({
+  item,
+  league,
+  days,
+}: {
+  item: Item;
+  league: string;
+  days: WindowDays;
+}) {
+  const { data, loading, error } = useMarket<Series>('series', {
+    league,
+    type: item.type,
+    id: item.id,
+    quote: item.primary,
+    ...recentRange(days, item.time),
+    source: 'local',
+  });
+  const { path, coords } = pathFor(data?.points ?? [], 116, 30, 4, data?.step);
+  if (coords.length < 2) {
+    const reason = loading ? 'Loading history' : error || 'Not enough observations for this range';
+    return (
+      <span className="market-muted" title={reason} aria-label={reason}>
+        —
+      </span>
+    );
+  }
+  const label =
+    days + 'D price trend · ' + coords.length + ' observations in ' + unitName(item.primary);
+  return (
+    <svg className="watch-trend" viewBox="0 0 116 30" role="img" aria-label={label}>
+      <title>{label}</title>
+      <path d={path} />
+      {coords.map(({ x, y, point }, index) => {
+        const last = index === coords.length - 1;
+        const gap = (data?.step ?? 0) * 1.5;
+        const isolated =
+          (!index || point.time - coords[index - 1].point.time > gap) &&
+          (last || coords[index + 1].point.time - point.time > gap);
+        return last || isolated ? <circle key={index} cx={x} cy={y} r={last ? 2.6 : 1.5} /> : null;
+      })}
+    </svg>
+  );
+}
+
+export function Chart({
+  item,
+  league,
+  onDetails,
+  watchPeriod,
+}: {
+  item: Item;
+  league: string;
+  onDetails?: () => void;
+  watchPeriod?: WindowDays;
+}) {
+  const [days, setDays] = useState<WindowDays | 'league' | 'custom'>(watchPeriod ?? 7);
   const [source, setSource] = useState<'local' | 'ggg'>('local');
   const [customFrom, setCustomFrom] = useState(() =>
     new Date(Date.now() - 7 * DAY).toISOString().slice(0, 10),
@@ -58,10 +127,27 @@ export function Chart({ item, league, onDetails }: { item: Item; league: string;
       type: item.type,
       id: item.id,
       quote: item.primary,
-      ...rangeFor(days, customFrom, customTo),
+      ...rangeFor(
+        days,
+        customFrom,
+        customTo,
+        watchPeriod && source === 'local' ? item.time : undefined,
+      ),
       source,
     }),
-    [customFrom, customTo, days, item.id, item.primary, item.type, league, source, revision],
+    [
+      customFrom,
+      customTo,
+      days,
+      watchPeriod,
+      item.id,
+      item.primary,
+      item.time,
+      item.type,
+      league,
+      source,
+      revision,
+    ],
   );
   const { data, error, loading } = useMarket<Series>('series', params);
   const points = useMemo(
@@ -89,7 +175,8 @@ export function Chart({ item, league, onDetails }: { item: Item; league: string;
   const plot = (
     <div className="market-chart-plot">
       <svg
-        viewBox="-74 0 884 240" preserveAspectRatio="none"
+        viewBox="-74 0 884 240"
+        preserveAspectRatio="none"
         role="img"
         aria-label={label + ' · ' + unit}
         tabIndex={0}
@@ -143,7 +230,12 @@ export function Chart({ item, league, onDetails }: { item: Item; league: string;
               textAnchor={i ? 'end' : 'start'}
               className="market-axis-label"
             >
-              {new Date(c.point.time).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+              {new Date(c.point.time).toLocaleString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+              })}
             </text>
           ))}
         <path d={path} className="market-chart-line" />
@@ -182,14 +274,18 @@ export function Chart({ item, league, onDetails }: { item: Item; league: string;
           </p>
         </div>
         <div className="market-chart-actions">
-        {onDetails && <button type="button" className="market-expand" onClick={onDetails}>Item details ↗</button>}
-        <button
-          type="button"
-          className="market-expand"
-          onClick={() => expanded.current?.showModal()}
-        >
-          Expand chart
-        </button>
+          {onDetails && (
+            <button type="button" className="market-expand" onClick={onDetails}>
+              Item details ↗
+            </button>
+          )}
+          <button
+            type="button"
+            className="market-expand"
+            onClick={() => expanded.current?.showModal()}
+          >
+            Expand chart
+          </button>
         </div>
       </header>
       <div className="market-chart-controls">

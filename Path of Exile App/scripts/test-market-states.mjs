@@ -123,7 +123,16 @@ try {
       .click();
   }
   await page.getByRole('heading', { name: 'Market', exact: true }).waitFor({ timeout: 12_000 });
-  await page.locator('.market-benchmark').first().waitFor({ timeout: 12_000 });
+  const explorer = page.getByRole('region', { name: 'Market explorer' });
+  const watchButton = explorer.getByRole('button', { name: 'Watchlist', exact: true });
+  const row = explorer.getByRole('row', { name: 'Open Divine Orb' });
+  await row.waitFor({ timeout: 8000 });
+  await capture('explorer');
+  await watchButton.press('Enter');
+  const watch = page.getByRole('region', { name: 'Watchlist' });
+  const ranges = watch.getByRole('group', { name: 'Watchlist time range' });
+  const chaos = watch.getByRole('button', { name: 'Chaos Orb', exact: true });
+  await chaos.waitFor({ timeout: 12_000 });
 
   assert.match(await page.locator('.market-fresh').innerText(), /Stale/i, 'stale cache is labelled');
   assert.equal(
@@ -131,18 +140,32 @@ try {
     1,
     'fixture starts offline without initiating a provider sync',
   );
-  assert.equal(await page.locator('.market-benchmark').count(), 3, 'fixture has three prices');
+  assert.equal(await watch.locator('.watch-row').count(), 3, 'fixture has three prices');
+  const change = watch.locator('.watch-row').first().locator('td').nth(1);
+  assert.equal(await change.innerText(), '—', 'no seven-day baseline');
+  await ranges.getByRole('button', { name: '1D', exact: true }).click();
+  assert.equal(await change.innerText(), '+76.92%');
+  await watch.getByRole('img', { name: /1D price trend · 25 observations/ }).first().waitFor();
+  await watch.getByRole('button', { name: 'Change', exact: true }).click();
+  assert.equal(await watch.locator('[aria-sort="descending"]').innerText(), 'Change');
+  await ranges.getByRole('button', { name: '30D', exact: true }).click();
+  assert.equal(await change.innerText(), '—', 'no thirty-day baseline');
+  await watch.getByRole('img', { name: /30D price trend/ }).first().waitFor();
+  await ranges.getByRole('button', { name: '7D', exact: true }).click();
+  await capture('watchlist');
 
-  await page.getByRole('button', { name: 'Chaos Orb' }).first().click();
+  await chaos.press('Enter');
+  assert.equal(await chaos.getAttribute('aria-expanded'), 'true');
   await page.locator('.market-chart-plot svg').first().waitFor({ timeout: 5000 });
   assert.match(
     await page.locator('.market-chart-plot svg').first().getAttribute('aria-label'),
     /Chaos Orb/i,
     'selected benchmark switches the chart item',
   );
-  await page.getByRole('button', { name: '30D', exact: true }).first().click();
+  const chartRange = page.getByRole('group', { name: 'Chart time range' });
+  await chartRange.getByRole('button', { name: '30D', exact: true }).click();
   assert.equal(
-    await page.getByRole('button', { name: '30D', exact: true }).first().getAttribute('aria-pressed'),
+    await chartRange.getByRole('button', { name: '30D', exact: true }).getAttribute('aria-pressed'),
     'true',
     'chart range switching remains active',
   );
@@ -163,8 +186,13 @@ try {
     assert.equal(await expand.evaluate(el => el === document.activeElement), true);
   }
 
-  await page.getByRole('button', { name: 'Explorer', exact: true }).click();
-  const row = page.getByRole('row', { name: /Divine Orb/i }).first();
+  await watch.getByRole('button', { name: /Item details/ }).click();
+  await page.getByRole('button', { name: /back to market/i }).click();
+  await page.waitForFunction(() => document.activeElement?.matches('.watch-history button') &&
+    document.activeElement.textContent.includes('Item details'));
+  await chaos.press('Space');
+  assert.equal(await chaos.getAttribute('aria-expanded'), 'false');
+  await explorer.getByRole('button', { name: 'All categories' }).click();
   await row.waitFor({ timeout: 5000 });
   await row.focus();
   await row.press('Enter');
@@ -185,18 +213,22 @@ try {
     await page.getByRole('heading', { name: 'Market', exact: true }).waitFor();
   };
   await chooseLeague('Archived');
-  await page.locator('.market-empty-card').waitFor({ timeout: 8000 });
-  assert.match(await page.locator('.market-empty-card').innerText(), /No benchmark quotes/i);
-
+  await explorer.getByText('No cached results').waitFor({ timeout: 8000 });
   await capture('market-empty');
+  await watchButton.click();
+  await page.locator('.market-empty-card').waitFor({ timeout: 8000 });
+  assert.match(await page.locator('.market-empty-card').innerText(), /No cached prices/i);
+
+  await capture('watchlist-empty');
   await chooseLeague('Test');
-  await page.locator('.market-benchmark').first().waitFor({ timeout: 8000 });
+  await row.waitFor({ timeout: 8000 });
   expectedDashboardFailure = true;
   await page.route('**/api/market/dashboard*', (route) =>
     route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"fixture"}' }),
   );
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: 'Market', exact: true }).waitFor();
+  await row.waitFor({ timeout: 8000 });
+  await watchButton.click();
   await page
     .getByText(/Market data could not be loaded/i)
     .waitFor({ timeout: 8000 });

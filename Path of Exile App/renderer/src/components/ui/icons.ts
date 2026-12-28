@@ -3,6 +3,7 @@
 export {
   Search as SearchIcon,
   ArrowRight,
+  ArrowUp, ArrowDown, ArrowUpDown,
   Axe, BowArrow, Crosshair, Flame, Hammer, Leaf, Skull, Sword, Wand,
   Dices,
   Zap,
@@ -64,6 +65,7 @@ export {
   Undo2,
   Redo2,
   GitFork,
+  RefreshCw,
   RotateCcw,
   BookMarked,
   LockKeyhole,

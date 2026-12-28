@@ -240,6 +240,11 @@ try {
     await memorySnapshot(route);
   }
 
+  await studio.getByRole('button', { name: 'Overview', exact: true }).click();
+  const portrait = await studio.locator('.studio-hero > .studio-portrait').boundingBox();
+  assert.ok(portrait && portrait.width > 0 && Math.abs(portrait.width - portrait.height) < 1,
+    'Build Studio must preserve the square character portrait inside the wide desktop banner.');
+
   // Seed linked records only in the isolated source profile. The archive buttons, file validation,
   // confirmation, ID remapping and restore run through the production controls.
   const savedVault = JSON.parse(await readFile(path.join(appRoot,

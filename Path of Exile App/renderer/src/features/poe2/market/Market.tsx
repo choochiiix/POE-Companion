@@ -7,7 +7,6 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import { Revision, useMarket } from './shared';
 import { useMarketStatus } from './MarketConnection';
 import { Explorer } from './Explorer';
-import { Overview } from './Overview';
 import { Converter } from './Converter';
 import { Detail } from './Detail';
 import { Portfolio } from './Portfolio';
@@ -17,7 +16,6 @@ import { MappingLog } from './MappingLog';
 import { Compare } from './Compare';
 import { Shopping } from './Shopping';
 import { dismissNoteBasketHandoff, useNoteBasketHandoff } from './notes-basket';
-import { Cockpit } from './Cockpit';
 import { LiveTrade } from './LiveTrade';
 import { compareKey, COMPARE_LIMIT, pinFromItem, validatePins } from './compare-model';
 import type { ComparePin } from './compare-model';
@@ -74,16 +72,15 @@ function Workspace({
     units.find((i) => i.name === 'Exalted Orb')?.id ||
     primary ||
     '';
-  const [tab, show] = useState('Overview');
+  const [tab, show] = useState('Explorer');
   const needsLeague = !league && tab !== 'Mapping log' && tab !== 'Live trade';
   const navigation = league
     ? [
-        { label: 'Browse', tabs: ['Overview', 'Explorer', 'Compare', 'Converter', 'Live trade'] },
+        { label: 'Browse', tabs: ['Explorer', 'Compare', 'Converter', 'Live trade'] },
         { label: 'Plan & track', tabs: ['Portfolio', 'Shopping', 'Mapping log'] },
       ]
-    : [{ label: 'Market tools', tabs: ['Overview', 'Mapping log', 'Live trade'] }];
+    : [{ label: 'Market tools', tabs: ['Explorer', 'Mapping log', 'Live trade'] }];
 
-  const [visited, setVisited] = useState<string[]>(['Overview']);
   const [portfolioItem, setPortfolioItem] = useState<Item>();
   const [shoppingItem, setShoppingItem] = useState<Item>();
   const [tradeItem, setTradeItem] = useState<Item>();
@@ -95,7 +92,6 @@ function Workspace({
   const [compareNotice, setCompareNotice] = useState('');
   const [search, setSearch] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
-  const [direction, filter] = useState('');
   const [selected, select] = useState<Item>();
   useTool('portfolio', () => {
     select(undefined);
@@ -219,32 +215,9 @@ function Workspace({
     navigate('Journal');
   }
   function navigate(next: string) {
-    setVisited((previous) => (previous.includes(next) ? previous : [...previous, next]));
     show(next);
     select(undefined);
-    filter('');
   }
-  function explore(value: string) {
-    setVisited((previous) =>
-      previous.includes('Explorer') ? previous : [...previous, 'Explorer'],
-    );
-    filter(value);
-    show('Explorer');
-    select(undefined);
-  }
-  const props = {
-    league,
-    quote,
-    categories,
-    search,
-    setSearch,
-    open,
-    explore,
-    direction,
-    onCategory: (type: string) => {
-      if (type && s.online) control('prioritize', league, type);
-    },
-  };
   return (
     <>
       <header className="market-tools" data-cached={Boolean(league)}>
@@ -311,16 +284,16 @@ function Workspace({
         )}
       </header>
       <div className="market-tabs">
-        {navigation.map((group) => (
+        {navigation.map((group, index) => (
           <nav className="market-nav-group" key={group.label} aria-label={group.label}>
-            {league && <small>{group.label}</small>}
+            {index > 0 && <small>{group.label}</small>}
             {group.tabs.map((t) => (
               <Button
                 key={t}
                 variant="ghost"
                 size="sm"
                 aria-pressed={
-                  ((needsLeague && t === 'Overview') ||
+                  ((needsLeague && t === 'Explorer') ||
                     tab === t ||
                     (t === 'Portfolio' && tab === 'Journal')) &&
                   !selected
@@ -344,7 +317,7 @@ function Workspace({
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                explore('search');
+                navigate('Explorer');
               }}
             />
             {search ? (
@@ -407,11 +380,6 @@ function Workspace({
             {error || s.message}
           </p>
         )}
-      {league && tab === 'Overview' && (
-        <div hidden={!!selected}>
-          <Cockpit status={s} quote={quote} pins={comparePins} open={open} navigate={navigate} />
-        </div>
-      )}
       {noteBasket && noteBasket.league !== league && (
         <p className="market-info" role="status">
           Shopping basket “{noteBasket.name}” is saved in {noteBasket.league}. Choose that league to
@@ -433,7 +401,7 @@ function Workspace({
                     ? s.paused
                       ? 'Market updates paused'
                       : 'Discovering leagues…'
-                    : tab === 'Overview'
+                    : tab === 'Explorer'
                       ? 'Get league prices'
                       : tab + ' needs a league'}
                 </h2>
@@ -455,14 +423,23 @@ function Workspace({
         )
       ) : (
         <>
-          <div hidden={!!selected || tab !== 'Overview'}>
-            <Overview {...props} />
+          <div hidden={!!selected || tab !== 'Explorer'}>
+            <Explorer
+              league={league}
+              quote={quote}
+              categories={categories}
+              pins={comparePins}
+              search={search}
+              setSearch={setSearch}
+              open={open}
+              active={tab === 'Explorer'}
+              online={s.online}
+              onShop={shop}
+              onCategory={(type) => {
+                if (s.online) control('prioritize', league, type);
+              }}
+            />
           </div>
-          {visited.includes('Explorer') && (
-            <div hidden={!!selected || tab !== 'Explorer'}>
-              <Explorer {...props} active={tab === 'Explorer'} online={s.online} onShop={shop} />
-            </div>
-          )}
           <div hidden={!!selected || tab !== 'Converter'}>
             {currencies.length ? (
               <Converter currencies={currencies} quote={quote} />

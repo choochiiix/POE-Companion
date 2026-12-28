@@ -27,6 +27,55 @@ async function sectionScroll(page) {
   assert.equal(await page.evaluate(() => window.scrollY), 0);
 }
 
+async function developerPanel(page) {
+  const trigger = button(page, 'Developer panel');
+  const panel = page.getByRole('dialog', { name: 'Developer panel', exact: true });
+  const refresh = button(panel, 'Refresh app');
+  const status = text => panel.getByRole('status').filter({ hasText: text }).waitFor();
+  await trigger.press('Enter');
+  await status('Latest UI loaded');
+  assert.match(await panel.innerText(), /unsaved work and crafting history/);
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'hidden' });
+  await page.locator('.developer-trigger:focus').waitFor();
+
+  // Simulate a rebuild without changing the files served to other sessions.
+  const extension = page.viewportSize().width > 1000 ? '.js' : '.css';
+  const documents = /^http:\/\/127\.0\.0\.1:\d+\/(index\.html)?$/;
+  let rebuilding = true;
+  const serve = async route => {
+    if (rebuilding) return route.fulfill({ status: 503 });
+    const response = await route.fetch();
+    const body = (await response.text()).replace(extension + '"', extension + '?updated"');
+    await route.fulfill({ response, body });
+  };
+  await page.route(documents, serve);
+  await trigger.click();
+  await status('Local build unavailable');
+  assert.ok(await refresh.isDisabled());
+  rebuilding = false;
+  await button(panel, 'Check again').click();
+  await status('New UI available');
+  // A second build can start after the panel opens. Keep the working UI alive.
+  rebuilding = true;
+  await refresh.click();
+  await status('Local build unavailable');
+  assert.ok(await refresh.isDisabled());
+  rebuilding = false;
+  await button(panel, 'Check again').click();
+  await status('New UI available');
+  const url = page.url();
+  await Promise.all([page.waitForEvent('load'), refresh.click()]);
+  await page.locator('.poe2-calculations').waitFor();
+  assert.equal(page.url(), url);
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
+  assert.equal(await page.locator('head [src$="?updated"], head [href$="?updated"]').count(), 1);
+  await trigger.click();
+  await status('Latest UI loaded');
+  await button(panel, 'Close developer panel').click();
+  await page.unroute(documents, serve);
+}
+
 async function layouts(page) {
   const popover = page.locator('.layouts-popover');
   const open = () => button(page, 'Workspace layouts').click();
@@ -112,6 +161,7 @@ try {
     await page.locator('.app-shell[data-route="character"]').waitFor();
     assert.equal(await button(page.getByRole('navigation', { name: 'App sections' }), 'Play Mode').count(), 0);
     await sectionScroll(page);
+    await developerPanel(page);
     if (width > 1000) await layouts(page);
     else await phoneSearch(page);
     await page.goto(base + '/#filters');
@@ -120,7 +170,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log('PASS', width, 'px navigation and retired routes');
+    console.log('PASS', width, 'px navigation, developer panel refresh and retired routes');
   }
 } finally {
   await browser?.close();
