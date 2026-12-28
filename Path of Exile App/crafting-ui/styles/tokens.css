@@ -107,8 +107,8 @@
   --item-card-property:#b3b1ad;
   --item-card-muted:#939ca5;
   --item-card-rule:#ffffff14;
-  --item-card-unique:#d58b51;
-  --unique-color:#d58b51;
+  --item-card-unique:#de965c;
+  --unique-color:var(--item-card-unique);
   --focus-ring:2px solid var(--accent);
   --shadow-card-color:#0005;
   --shadow-selection-color:rgba(0,0,0,.16);

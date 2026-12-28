@@ -69,7 +69,7 @@ export function Library({ data, onAdd }: { data: Sources; onAdd: (card: CardRef)
   }
 
   return <Dialog open={open} onOpenChange={next => { setOpen(next); if (next) setAdded(''); }}>
-    <DialogTrigger asChild><Button size="sm" variant="outline"><Plus size={16} aria-hidden /> Add card</Button></DialogTrigger>
+    <DialogTrigger asChild><Button size="sm"><Plus size={16} aria-hidden /> Add card</Button></DialogTrigger>
     <DialogContent className="canvas-library-dialog">
       <DialogHeader>
         <DialogTitle>Add cards to canvas</DialogTitle>

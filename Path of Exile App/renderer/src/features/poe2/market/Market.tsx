@@ -406,9 +406,13 @@ function Workspace({
                       : tab + ' needs a league'}
                 </h2>
                 <p>
-                  Use the top toolbar to start league and price updates. Cached prices and charts
-                  work offline.
+                  {s.online && !s.paused
+                    ? 'Waiting for league data from poe.ninja.'
+                    : 'Go online to update league prices across the app. Cached prices and charts work offline.'}
                 </p>
+                {(!s.online || s.paused) && (
+                  <Button onClick={() => control('online')}>Start price updates</Button>
+                )}
               </div>
               <div className="market-start-art" aria-hidden="true">
                 {['chaos', 'divine', 'exalted'].map((orb) => (

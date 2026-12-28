@@ -35,10 +35,12 @@ try {
     const saved = () =>
       page.evaluate((keys) => keys.map((k) => localStorage.getItem(k)), [key, lab]);
     const sandbox = page.locator('.sandbox');
-    const input = (name) =>
-      sandbox
-        .getByRole('navigation', { name: 'Experiment inputs' })
-        .getByText(name, { exact: true });
+    const input = async (name) => {
+      const nav = sandbox.getByRole('navigation', { name: 'Experiment inputs' });
+      if (name === 'Advisor') return nav.getByRole('button', { name, exact: true }).click();
+      await nav.locator('button[aria-haspopup=menu]').click();
+      await page.getByRole('menuitem', { name, exact: true }).click();
+    };
     const selectSkill = async (name) => {
       await page.locator('.theory-skill-chooser-trigger').click();
       await page.getByLabel('Search theorycrafting skills').fill(name);
@@ -57,6 +59,9 @@ try {
     };
     await page.goto(origin + '/#theorycrafting');
     await sandbox.waitFor();
+    const researchNav = page.getByRole('navigation', { name: 'Skill research' });
+    const navBounds = await researchNav.boundingBox();
+    assert.ok(navBounds && navBounds.height < 70, 'Research actions fit in a single row');
     await check();
     await page.evaluate(
       (key) =>
@@ -95,10 +100,10 @@ try {
     await sandbox.locator('.theory-skill-context > summary').click();
     await sandbox.getByRole('button', { name: /^Try / }).first().waitFor();
     await check();
-    await input('Links').click();
+    await input('Links');
     await sandbox.locator('button[aria-label^="Link support "]:enabled').first().click();
     assert.match(await sandbox.locator('.trial-set').innerText(), /1 \/ 5/);
-    await input('Passives').click();
+    await input('Passives');
     const map = page.locator('.passive-map');
     const canvas = map.locator('canvas');
     const title = map.locator('.passive-detail h3');
@@ -167,7 +172,7 @@ try {
     await sandbox.locator('.passive-map canvas').waitFor();
     assert.equal(await title.innerText(), highlighted);
     await check();
-    await input('Uniques').click();
+    await input('Uniques');
     const rows = sandbox.locator('.sandbox-ideas');
     assert.match(await rows.innerText(), /Matches · [1-9]/);
     await rows
@@ -181,7 +186,7 @@ try {
     await button('Undo sandbox change').click();
     assert.match(await sandbox.locator('.sandbox-plan').innerText(), /Shortlist · 1 \/ 24/);
     await button('Redo sandbox change').click();
-    await input('Advisor').click();
+    await input('Advisor');
     const focus = sandbox.locator('.sandbox-focus select');
     await focus.selectOption({ index: 1 }, { force: true });
     assert.ok(await focus.inputValue());

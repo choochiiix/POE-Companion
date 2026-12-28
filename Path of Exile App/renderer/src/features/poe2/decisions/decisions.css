@@ -20,11 +20,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .decision-body { margin-top: 10px; container-type: inline-size; }
-.active-snapshot { white-space: nowrap; color: var(--text-muted); font-size: 12px; }
-@media (max-width: 980px) {
-  .active-snapshot { white-space: normal; max-width: 48px; font-size: 11px; line-height: 1.2; }
-}
-@media (max-width: 420px) { .active-snapshot { display: none; } }
 [data-split=true] .poe2-workspace > section { grid-column: 1 / -1; }
 .decision-body p, .decision-match p { margin: 0; }
 .decision-box summary, .decision-goals summary, .decision-match summary {

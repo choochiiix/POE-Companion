@@ -24,8 +24,6 @@
 .concept-advice summary:hover {
   color: var(--accent);
 }
-.ca-head,
-.ca-tabs,
 .ca-filters,
 .ca-row header {
   display: flex;
@@ -34,39 +32,40 @@
   flex-wrap: wrap;
   min-width: 0;
 }
-.ca-head {
+.ca-settings, .ca-context { min-width: 0; }
+.ca-settings > .ca-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+.ca-head strong { color: var(--text); font-size: 15px; font-weight: 650; }
+.ca-head small, .ca-detail, .ca-row small { color: var(--text-secondary); font-size: 12px; }
+.ca-head small { display: block; }
+.ca-head span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); }
+.ca-settings[open] .ca-head svg { transform: rotate(180deg); }
+.ca-context { margin-top: 8px; }
+.ca-settings-controls {
+  display: flex;
   align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--panel);
 }
-.ca-head > div:first-child {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-.ca-head h3 {
-  font-size: 16px;
-  line-height: 1.4;
-  font-weight: 650;
-}
-.ca-head p,
-.ca-detail,
-.ca-row small {
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.ca-head label {
-  flex: 1 1 218px;
+.ca-settings-controls > label {
+  flex: 1 1 190px;
   max-width: 260px;
   min-width: 0;
   display: grid;
   gap: 3px;
-  font-size: 12px;
   color: var(--text-secondary);
+  font-size: 12px;
 }
-.ca-head .react-spring-select {
-  width: 100%;
-}
-.ca-context {
-  min-width: 0;
-}
+.ca-settings-controls .react-spring-select { width: 100%; }
 .ca-detail {
   display: grid;
   gap: 6px;
@@ -101,41 +100,8 @@
   border-left: 2px solid var(--accent);
   background: color-mix(in srgb, var(--selected) 45%, transparent);
 }
-.ca-tabs {
-  gap: 4px;
-  border-bottom: 1px solid var(--line);
-}
-.ca-tabs button {
-  min-height: 36px;
-  background: none;
-  color: var(--text-secondary);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  font-weight: 600;
-  font-size: 12px;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-.ca-tabs button[aria-pressed='true'] {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-}
-.ca-tabs button:hover {
-  background: var(--raised);
-}
-.ca-tabs button span {
-  margin-left: 3px;
-  opacity: 0.85;
-  font-variant-numeric: tabular-nums;
-}
-.ca-filters input {
-  flex: 1;
-  min-width: 110px;
-}
-.ca-filters .react-spring-select {
-  width: 190px;
-  max-width: 100%;
-}
+.ca-filters input { flex: 1; min-width: 110px; }
+.ca-filters .react-spring-select { width: 170px; max-width: 100%; }
 .ca-rows {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -195,26 +161,9 @@
   margin-block: 6px;
 }
 @container (max-width:510px) {
-  .ca-head label {
-    max-width: 100%;
-    flex: 1 1 214px;
-  }
-  .ca-filters {
-    flex-wrap: nowrap;
-  }
-  .ca-filters .react-spring-select {
-    width: 45%;
-    min-width: 0;
-  }
-  .ca-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-  }
-  .ca-tabs button {
-    background: var(--bg);
-    min-height: 36px;
-  }
+  .ca-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ca-filters input { grid-row: 2; grid-column: 1 / -1; }
+  .ca-filters .react-spring-select { width: 100%; min-width: 0; }
   .ca-rows article {
     grid-template-columns: auto minmax(0, 1fr);
     padding: 10px;
@@ -275,11 +224,6 @@
   font-weight: 600;
 }
 
-.ca-head { gap: 7px; }
-.ca-head > div:first-child { padding: 3px 0; }
-.ca-head h3 { font-size: 15px; }
-.ca-head p { line-height: 1.4; }
-.ca-result-count { margin: -3px 0 0; color: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
 .ca-source-issues { padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--warning) 36%, var(--divider)); background: color-mix(in srgb, var(--warning) 5%, var(--bg)); }
 .ca-source-issues summary { cursor: pointer; font-weight: 600; }
 .ca-source-issues ul { display: grid; gap: 4px; margin: 6px 0 0; color: var(--text-secondary); }
@@ -292,8 +236,6 @@
 .ca-context[open] > summary { color: var(--accent); }
 
 @container (max-width: 510px) {
-  .ca-head { align-items: stretch; }
-  .ca-result-count { margin: 0; }
   .ca-rows article[data-role='conflict'],
   .ca-rows article[data-status='unverified'],
   .ca-rows article[data-status='eligible']:not([data-role='conflict']) { border-inline-start-width: 2px; }

@@ -106,6 +106,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
       await page.getByRole('heading', { name: 'Theorycrafting' }).waitFor();
       persisted = await stored();
       await button('Skill first').click();
+      await button('Current build').click();
       await button(/^(Choose a skill|Change skill)/).click();
       const chooser = page
         .getByRole('dialog')
@@ -142,7 +143,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
       await payoff.selectOption({ index: 1 });
       await button('Concept advice and support pairs').click();
       await advice.waitFor();
-      await advice.getByRole('button', { name: /^Pairs/ }).click();
+      await advice.locator('select[aria-label="Support results"]').selectOption('pairs', { force: true });
       await advice
         .locator('[data-role="pair"]')
         .first()
@@ -197,9 +198,9 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
 
       await page.goto(origin + '/#skills', { waitUntil: 'domcontentloaded' });
       await page.getByRole('heading', { name: 'Skills', exact: true }).waitFor();
-      const search = page.getByRole('searchbox').first();
+      const search = page.getByRole('searchbox', { name: 'Search gems' });
       await search.fill(skill.name);
-      const result = page.getByRole('listitem').filter({ hasText: skill.name }).first();
+      const result = page.locator('.poe2-skill-result').getByText(skill.name, { exact: true }).first();
       await result.waitFor();
       await result.click();
       const addSkill = button('Add to this set');
@@ -209,7 +210,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
       for (let index = 0; index < 2; index++) {
         const candidate = page
           .locator('.socket-results')
-          .getByRole('button', { name: /^Socket / })
+          .getByRole('button', { name: /^Add .* to socket / })
           .first();
         await candidate.waitFor();
         await candidate.click();
@@ -236,6 +237,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
         'two source-supported links are present for Link Studio checks',
       );
       persisted = await stored();
+      await page.locator('.skills-tools-disclosure > summary').click();
       await button(/Link studio/).click();
       await page.getByRole('heading', { name: `Link studio · ${skill.name}` }).waitFor();
       const source = studio.getByRole('combobox', { name: 'Advise from' });
@@ -244,6 +246,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
         await studio.getByRole('button', { name: /^Concept advice and support pairs/ }).click();
         const panel = studio.getByRole('region', { name: 'Support advice for this concept' });
         await panel.waitFor();
+        await panel.locator('.ca-settings > summary').click();
         return panel;
       };
       let panel = await openAdvice();
@@ -253,7 +256,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
       await currentColumn.getByText(configuredNames[0], { exact: true }).first().waitFor();
       await currentColumn.getByText(configuredNames[1], { exact: true }).first().waitFor();
       await checkStored('Link Studio current source and goal change');
-      await button('Pin current as A', studio).click();
+      await button('Use live as A', studio).click();
       await source.selectOption('pinned');
       panel = await openAdvice();
       await panel.getByRole('combobox', { name: 'Intended payoff' }).selectOption({ index: 2 });
@@ -270,7 +273,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
         .evaluateAll((rows) => rows.map((row) => row.value).filter(Boolean));
       assert.equal(currentProposal.length, 3, 'Try adds the checked link to a session-only draft');
       await checkStored('tried current advice in a session draft');
-      await button('Copy current', studio).click();
+      await button('New from live', studio).click();
       const draftOption = source
         .locator('option')
         .filter({ hasText: /Variant 3/ })
@@ -288,7 +291,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
       await capture('link-studio-draft-advice');
       await checkStored('current, pinned and draft advice sources');
 
-      await button('Start empty', studio).click();
+      await button('Empty draft', studio).click();
       const empty = studio.locator('.link-studio-rack[aria-label="Variant 4 sockets"]');
       await empty.waitFor();
       for (let index = 0; index < 5; index++) {
@@ -307,7 +310,7 @@ export async function adviceJourney({ browser, origin, dir, buildKey, errors }) 
       );
       await replace.selectOption({ index: 1 });
       const replacedId = await replace.inputValue();
-      await expanded.getByRole('button', { name: /^Pairs/ }).click();
+      await expanded.locator('select[aria-label="Support results"]').selectOption('pairs', { force: true });
       assert.ok(replacedId, 'an explicit source socket is selected for replacement');
       await expanded.getByText('Lost on replacement', { exact: true }).waitFor();
       assert.match(

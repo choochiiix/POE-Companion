@@ -1,12 +1,13 @@
 import { openTool, useTool } from './tools';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
+import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { Archive, ArrowLeftRight, ArrowRight, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
+import { Archive, ArrowLeftRight, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
 import {
   CraftSession, SeededRng, createEngine, eligibleMods, startWorkshop, withWorkshopTargets,
   type BaseRecord, type Catalog, type Engine, type Item, type ModRecord, type Rarity,
@@ -100,19 +101,12 @@ export default function Crafting({ build, patch, active }: Props) {
   const [pane, setPane] = useState<'Item' | 'Library' | 'Action'>('Item');
   const navigation = useRef<HTMLElement>(null);
   const actionTab = useRef<HTMLButtonElement>(null);
-  const focusActionAfterSelect = useRef(false);
   function changePane(next: 'Item' | 'Library' | 'Action') {
     setPane(next);
     if (navigation.current?.offsetWidth) requestAnimationFrame(() => {
       navigation.current?.scrollIntoView({ block: 'nearest' });
     });
   }
-  useEffect(() => {
-    if (pane === 'Action' && focusActionAfterSelect.current) {
-      focusActionAfterSelect.current = false;
-      requestAnimationFrame(() => actionTab.current?.focus({ preventScroll: true }));
-    }
-  }, [pane]);
   const [socketIndex, setSocketIndex] = useState(0);
   const [selectedId, setSelected] = useState('');
   const [storedSessions, setSessions] = useState<SessionState[]>([]);
@@ -337,8 +331,7 @@ export default function Crafting({ build, patch, active }: Props) {
       const reference = startUnique ? createUniqueInput(engine, startUnique.id, level, new SeededRng(randomSeed)) : undefined;
       const session = reference ? new CraftSession(engine, reference, new SeededRng(randomSeed)) :
         startWorkshop(engine, level, randomSeed, initialRarity);
-      // On compact screens the form (and its focused submit button) disappears.
-      focusCreatedSession.current = setupOpen && !!navigation.current?.offsetWidth;
+      focusCreatedSession.current = setupOpen;
       append({ id: 's' + sessionCounter, label: startUnique?.name ?? selectedBase.name, engine, session, seed: randomSeed,
         initialRarity, ...(reference && { reference }) });
       setTargets([]); setTargetDrafts(rows => ({ ...rows, ['s' + sessionCounter]: [] }));
@@ -655,7 +648,7 @@ export default function Crafting({ build, patch, active }: Props) {
     slot, raw: getEquippedItem(build, slot.key, Number(build.weaponSet ?? 1) as 1 | 2 | 3),
   })).filter(row => !!row.raw);
   const drawerButtons = [
-    ['Modifier pool', ListFilter], ['History', History], ['Compare', ArrowLeftRight],
+    ['History', History], ['Compare', ArrowLeftRight],
   ] as const;
   const experimentButtons = [
     ['Simulation lab', TheorycraftingIcon, 'Measure the selected craft'],
@@ -674,9 +667,17 @@ export default function Crafting({ build, patch, active }: Props) {
       aria-controls="ws-new-session" onClick={() => showSetup(!setupOpen)}><Plus/>
       {setupOpen ? 'Hide settings' : 'New item'}</Button>
       <div className="ws-actions">
-        <Button variant="outline" onClick={() => setClearOpen(true)}><RotateCcw/>Clear item</Button>
         <PasteItem build={build}/>
-        <Button variant="outline" onClick={e => { drawerTrigger.current = e.currentTarget; setDrawer('Vault & equipment'); }}><Archive/>Vault &amp; equipment</Button>
+        <Button variant="outline" onClick={e => openDrawer('Vault & equipment', e.currentTarget)}>
+          <Archive/>Vault &amp; equipment
+        </Button>
+        <ActionMenu label="Experiments" actions={experimentButtons.map(([label, Icon, description]) => ({
+          label, icon: <Icon size={18}/>, description, onSelect: trigger => openDrawer(label, trigger),
+        }))}/>
+        <ActionMenu label="Item tools" actions={[
+          { label: 'Modifier pool', icon: <ListFilter size={16}/>, onSelect: trigger => openDrawer('Modifier pool', trigger) },
+          { label: 'Clear item', icon: <RotateCcw size={16}/>, onSelect: () => setClearOpen(true) },
+        ]}/>
       </div>
     </header>
     <div id="ws-new-session" className="ws-setup ws-panel" data-visible={setupOpen}>
@@ -746,14 +747,6 @@ export default function Crafting({ build, patch, active }: Props) {
         key={label} onClick={e => openDrawer(label, e.currentTarget)}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
     </div>
     </div>
-    <nav className="ws-experiment-nav" aria-label="Crafting experiments">
-      {experimentButtons.map(([label, Icon, detail]) => <Button key={label} variant="outline"
-        className="ws-tool-card" aria-label={label} onClick={e => openDrawer(label, e.currentTarget)}>
-        <span className="ws-tool-icon" aria-hidden="true"><Icon size={22}/></span>
-        <span className="ws-tool-copy"><strong>{label}</strong><small>{detail}</small></span>
-        <ArrowRight size={16} aria-hidden="true" className="ws-tool-arrow"/>
-      </Button>)}
-    </nav>
     {discoveryCurrency && <p role="status">Currency reference · {discoveryCurrency}</p>}
       {decisionPlan && <section className="decision-match" aria-label="Replacement goal">
         <strong>{decisionPlan.name} · {EQUIPMENT_SLOTS.find(s => s.key === decisionPlan.slot)?.label}
@@ -772,12 +765,23 @@ export default function Crafting({ build, patch, active }: Props) {
     </nav>
     <div className="ws-board" data-view={pane}>
       <CurrencyPicker key={currentSession.id} library={library} current={currentSession} sessions={sessions}
-        selected={selected} onSelect={(row, inspect) => { setSelected(row.id); if (inspect) { const compact = !!navigation.current?.offsetWidth; focusActionAfterSelect.current = compact; changePane('Action'); if (compact && pane === 'Action') requestAnimationFrame(() => actionTab.current?.focus({ preventScroll: true })); } }} socket={socket} discovery={discoveryCurrency}/>
+        selected={selected} onSelect={(row, inspect) => {
+          setSelected(row.id);
+          if (inspect) {
+            changePane('Action');
+            if (navigation.current?.offsetWidth) actionTab.current?.focus({ preventScroll: true });
+          }
+        }} socket={socket} discovery={discoveryCurrency}/>
       <WorkshopItem current={currentSession} library={library} socket={socket} selectSocket={setSocketIndex}
         act={runCurrency} openWell={() => setWell(true)} toggleEchoes={() => toggleOmen('Omen of Abyssal Echoes')}
         pin={() => { setPin({ engine, item }); notify('Pinned a snapshot of ' + item.base.name + '.'); }}>
         {transferBlock ? <small>{transferBlock}</small> : <>
-          <CaptureItem key={currentSession.id} source="crafted" craft={item}/>
+          <CaptureItem key={currentSession.id} source="crafted" craft={item}>
+            {item.base.itemClass !== 'Jewel' && <>
+              {previewCraft(item, 'Compare crafted item with build', 'Preview')}
+              <CompareSlots canSave={false} item={buildItemInstance(item, engine, currentSession.id, revision + 1)}/>
+            </>}
+          </CaptureItem>
           {item.base.itemClass !== 'Jewel' && <>
             <div className="poe2-craft-equip">
               <label><span className="sr-only">Equip destination</span>
@@ -788,8 +792,6 @@ export default function Crafting({ build, patch, active }: Props) {
               </label>
               <Button variant="outline" aria-label="Equip in PoE2 build" disabled={!activeBuildSlot || !active} onClick={equip}>Equip</Button>
             </div>
-            {!transferBlock && <CompareSlots canSave={false} item={buildItemInstance(item, engine, currentSession.id, revision + 1)} />}
-            {previewCraft(item, 'Compare crafted item with build', 'Preview')}
           </>}
         </>}
       </WorkshopItem>

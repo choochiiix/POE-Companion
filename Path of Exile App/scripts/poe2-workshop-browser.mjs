@@ -44,9 +44,23 @@ export function workshopControls(page) {
     assert.equal(await button.getAttribute('aria-disabled'), 'false', await inspector.innerText());
     await button.click();
   };
+  const chooseTool = async (menu, name) => {
+    await panel.getByRole('button', { name: menu, exact: true }).click();
+    await page.getByRole('menuitem', { name, exact: true }).click();
+  };
   const close = async () => {
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'detached' });
   };
-  return { panel, picker, btn, select, search, option, inspector, item, view, start, inspect, apply, close };
+  return { panel, picker, btn, select, search, option, inspector, item, view, start, inspect, apply, chooseTool, close };
+}
+
+/** Open one of the item workspace tools from its persistent Tools menu. */
+export async function chooseItemTool(page, name) {
+  const items = page.locator('#poe2ItemsPanel');
+  const panel = items.getByRole('group', { name: 'Item tools', exact: true });
+  if (!await panel.isVisible()) await items.getByRole('button', { name: 'Item tools', exact: true }).click();
+  const tool = panel.getByRole('button', { name, exact: true });
+  await tool.waitFor({ state: 'visible' });
+  await tool.click();
 }

@@ -31,6 +31,7 @@ try {
     const addGroup = page.getByRole('button', { name: 'Add as new group', exact: true });
     assert.equal(await addToSet.count(), 1);
     assert.equal(await addGroup.count(), 0);
+    await page.locator('.skill-class-disclosure > summary').click();
     const classes = page.getByRole('group', { name: 'Skill class' });
     const chooseClass = name => classes.getByRole('button', { name, exact: true }).click();
     const rows = page.locator('.poe2-skill-result');

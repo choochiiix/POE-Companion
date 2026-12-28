@@ -3,12 +3,12 @@
 The Workshop is a local simulator for the project's PoE2 1.0.0 Hotfix 9 snapshot.
 Open **PoE2 → Crafting**. The desktop view keeps the library, current item and action
 inspector together. The narrow layout separates those views into tabs. Start a fresh
-copy or open **Vault & equipment** or **Paste item**. A session never overwrites its source.
+copy with **New item** or open **Vault & equipment** or **Paste item**. A session never overwrites its source.
 
 ## Try the Well of Souls
 
 1. Choose **Equipment → Belt → Rawhide Belt**, item level **85**, **Rare**, seed **42**.
-   Choose **Create session**. The four starting rolls are free. Expand **Modifier pool**
+   Choose **Create item**. The four starting rolls are free. Open **Item tools → Modifier pool**
    to inspect tier bounds, sides, family conflicts and reasons for exclusion.
 2. In **Abyss**, choose **Preserved Collarbone** and apply it. The pending prefix reserves
    its side. No unrevealed numerical values are shown.
@@ -35,20 +35,20 @@ is protected. Forced-side removal with no established rule stays blocked. See th
 | Special cases | [Chance](POE2-WORKSHOP-CHANCE-AUDIT.md), [corruption](POE2-WORKSHOP-CORRUPTION.md), [Incursion](POE2-WORKSHOP-INCURSION.md), Mirror, extraction, forecasting and transformations have source-specific limits. |
 | Experiments | Use [Build Intelligence](BUILD-INTELLIGENCE.md) for targets, comparisons, saved recipes, replay and cancellable batches up to 500 trials. Unavailable choices, invalid recipes, destruction, completion and actual simulated spend are distinct. |
 
-History and pending decisions stay in memory and clear on refresh. Use **Recipes** to save
+History and pending decisions stay in memory and clear on refresh. Use **Experiments → Recipes** to save
 supported sequences. Replaying an unavailable priority pauses at that decision. A consumer
 that cannot preserve the item receives a specific reason. Equipping requires an explicit
 action. The independent character calculator and existing save keys are unchanged.
 
 ## Craft Lab and route planning
 
-Open the Workshop's **Simulation lab** drawer on a current item. Configure a precise
+Open the Workshop's **Experiments → Simulation lab** drawer on a current item. Configure a precise
 modifier target, tier and independent trial count. Review the observed outcomes,
 effective rolls, resource accounting and sample items. Trials replay the local engine in
 a worker. The results are simulated under the pinned coverage and sampling assumptions.
 The practice bench allows rehearsal before committing an action to the original session.
 
-Use **Branch bench** to freeze a named checkpoint and open independent routes from the
+Use **Experiments → Branch bench** to freeze a named checkpoint and open independent routes from the
 same item and seed state. Compare their recorded outcomes and resource spend. Up to four
 checkpoints and eight live branches are supported. These branches and the practice
 bench belong to the in-memory Workshop state.

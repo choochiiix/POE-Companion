@@ -1,3 +1,4 @@
+import { ActionMenu } from '@/components/ui/action-menu';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -427,42 +428,44 @@ export function Sandbox(props: Props) {
           >
             Plan · {picks.length}
           </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Undo sandbox change"
-            disabled={!plan.canUndo}
-            onClick={() => {
-              plan.move(-1);
-              inform('');
-            }}
-          >
-            <Undo2 size={16} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Redo sandbox change"
-            disabled={!plan.canRedo}
-            onClick={() => {
-              plan.move(1);
-              inform('');
-            }}
-          >
-            <Redo2 size={16} />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!plan.canUndo}
-            onClick={() => {
-              plan.reset();
-              inform('');
-            }}
-          >
-            <RotateCcw size={14} />
-            Reset
-          </Button>
+          {(plan.canUndo || plan.canRedo) && <>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Undo sandbox change"
+              disabled={!plan.canUndo}
+              onClick={() => {
+                plan.move(-1);
+                inform('');
+              }}
+            >
+              <Undo2 size={16} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Redo sandbox change"
+              disabled={!plan.canRedo}
+              onClick={() => {
+                plan.move(1);
+                inform('');
+              }}
+            >
+              <Redo2 size={16} />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!plan.canUndo}
+              onClick={() => {
+                plan.reset();
+                inform('');
+              }}
+            >
+              <RotateCcw size={14} />
+              Reset
+            </Button>
+          </>}
         </div>
       </div>
       <SkillContext
@@ -481,21 +484,14 @@ export function Sandbox(props: Props) {
       <div className="trial-body">
         <div className="trial-options">
           <nav aria-label="Experiment inputs">
-            {tabs.map(([name, Icon]) => (
-              <Button
-                key={name}
-                size="sm"
-                variant="ghost"
-                aria-pressed={tab === name}
-                onClick={() => {
-                  choose(name);
-                  inform('');
-                }}
-              >
-                <Icon size={15} />
-                {name}
-              </Button>
-            ))}
+            <Button size="sm" variant="ghost" aria-pressed={tab === 'Advisor'}
+              onClick={() => { choose('Advisor'); inform(''); }}>
+              <Sparkles size={15} /> Advisor
+            </Button>
+            <ActionMenu label="Explore" selected={tab === 'Advisor' ? undefined : tab}
+              actions={tabs.filter(([name]) => name !== 'Advisor').map(([name, Icon]) => ({
+                label: name, icon: <Icon size={15}/>, onSelect: () => { choose(name); inform(''); },
+              }))} />
           </nav>
           {tab === 'Advisor' && plan.options.length > 0 && (
             <label className="sandbox-focus">

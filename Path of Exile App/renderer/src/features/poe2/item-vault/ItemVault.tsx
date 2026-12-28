@@ -127,7 +127,7 @@ export default function ItemVault({focusRequest,onCreate,onEdit,renderPreview,da
     } catch(e){report(String(e));}
   }
   return <section className="item-design" aria-label="Item vault">
-    <div className="item-actions"><h2>Item Vault · {vault.entries.length}/100</h2>
+    <div className="item-actions">
       <Button onClick={onCreate}>Create rare item</Button>
       <Button variant="outline" onClick={()=>downloadText('poe2-item-vault.json',vault.export())}>Export vault</Button>
       <label>Import vault <input type="file" accept=".json,application/json" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/></label>

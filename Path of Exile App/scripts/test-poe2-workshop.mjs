@@ -50,10 +50,12 @@ try {
     // A closed worker or disconnected image may cancel an in-flight local response.
     if (req.failure()?.errorText !== 'net::ERR_ABORTED') diagnostics.push('Request failure ' + req.url());
   });
-  const { panel, btn, start, apply, inspect, view, picker, inspector, item, select, close, search } = workshopControls(page);
+  const { panel, btn, start, apply, inspect, view, picker, inspector, item, select, chooseTool, close, search } = workshopControls(page);
   const nav = name => page.getByRole('navigation', { name: 'App sections' }).getByRole('button', {name, exact: true}).click();
   const open = async name => {
-    await btn(name).click();
+    if (name === 'Recipes') await chooseTool('Experiments', name);
+    else if (name === 'Modifier pool') await chooseTool('Item tools', name);
+    else await btn(name).click();
     await page.getByRole('dialog').waitFor();
   };
   const resize = width => page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
@@ -91,6 +93,16 @@ try {
   await panel.locator('.ws-board').waitFor();
   await expectText(item, /Rawhide Belt/);
   assert.equal(await item.getAttribute('data-rarity'), 'rare');
+  assert.equal(await panel.locator('.ws-setup').isVisible(), false);
+  await btn('Experiments').press('Enter');
+  await page.getByRole('menuitem', { name: 'Simulation lab' }).waitFor();
+  await page.keyboard.press('Escape');
+  await panel.locator('button[aria-haspopup=menu]:focus').waitFor();
+  assert.ok(await focused(btn('Experiments')));
+  await btn('More actions').click();
+  await item.getByRole('button', { name: 'Open vault' }).waitFor();
+  await btn('More actions').click();
+  assert.equal(await item.getByRole('button', { name: 'Open vault' }).isVisible(), false);
   const totals = item.locator('.ws-totals summary');
   assert.deepEqual(await totals.locator('span').allTextContents(),
     ['Elemental res +42%', 'Total res +66%', 'Strength +24']);
@@ -564,6 +576,7 @@ try {
   await expectText(inspector, /mirrored/i);
   await panel.getByRole('button', { name: sourceLabel, exact: true }).click();
   assert.equal(await item.innerText(), sourceItem, 'opening the copy leaves the original session unchanged');
+  await btn('New item').click();
   await panel.getByLabel('Craft seed', { exact: true }).fill('42');
   await panel.getByRole('button', { name: copyLabel, exact: true }).click();
   await inspect('Chaos Orb');
@@ -587,24 +600,25 @@ try {
   await targetMod.selectOption({ index: 1 }, { force: true });
   await page.locator('select[aria-label="Target stat"]').selectOption({ index: 1 }, { force: true });
   await page.getByLabel('Target minimum').fill('1');
-  await btn('Add target').click();
+  const targets = page.locator('.poe2-craft-setup').filter({ has: page.getByLabel('Target minimum') });
+  await targets.getByRole('button', { name: 'Add target', exact: true }).click();
   const firstSession = panel.locator('.poe2-craft-tabs button[aria-pressed=true]');
   const firstAccessible = await firstSession.getAttribute('aria-label');
-  await page.getByLabel('Recipe name').fill('Session A target');
+  await targets.getByLabel('Recipe name').fill('Session A target');
   await btn('Save recipe').click();
   await close();
   await start({ base: 'Rawhide Belt', rarity: 'rare', seed: 11 });
   assert.notEqual(firstAccessible, await panel.locator('.poe2-craft-tabs button[aria-pressed=true]').getAttribute('aria-label'));
   await panel.getByRole('button', { name: firstAccessible, exact: true }).click();
   await open('Recipes');
-  assert.equal(await page.getByLabel('Recipe name').inputValue(), 'Session A target');
+  assert.equal(await targets.getByLabel('Recipe name').inputValue(), 'Session A target');
   await btn('Save recipe').click();
   assert.equal((await storedRecipe()).name, 'Session A target');
   assert.equal((await storedRecipe()).targets.length, 1, 'Switching sessions retains session A target');
   await btn('Fork session').click();
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
   await open('Recipes');
-  assert.equal(await page.getByLabel('Recipe name').inputValue(), 'Session A target');
+  assert.equal(await targets.getByLabel('Recipe name').inputValue(), 'Session A target');
   await btn('Save recipe').click();
   assert.equal((await storedRecipe()).targets.length, 1, 'Forked session keeps an independent target draft');
   await close();

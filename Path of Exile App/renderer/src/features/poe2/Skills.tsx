@@ -414,7 +414,7 @@ export default function Skills({ build, patch, active }: Props) {
           <label>Search gems<Input type="search" value={query} onChange={event => setQuery(event.target.value)}
             placeholder="Name or tag" title="Search by name, ID, tag or effect" /></label>
           <label>Gem type<Select aria-label="Gem type" value={kind} onChange={event => setKind(event.target.value as KindFilter)}>
-            <option value="main">Active + Spirit</option>
+            <option value="main">Skill gems</option>
             <option value="active">Active</option>
             <option value="spirit">Spirit</option>
             <option value="support">Support</option>
@@ -422,16 +422,19 @@ export default function Skills({ build, patch, active }: Props) {
           </Select></label>
         </div>
         <SkillFinder state={finder}/>
-        <div className="skill-classes" role="group" aria-label="Skill class">
-          <button type="button" aria-pressed={!skillClass} onClick={() => setSkillClass('')}>All gems</button>
-          {skillClasses.map(([name, Icon]) => <button type="button" key={name}
-            aria-pressed={skillClass === name} title={name} onClick={() => setSkillClass(name)}>
-            {typeof Icon === 'string'
-              ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d={Icon}/></svg>
-              : <Icon aria-hidden="true"/>}
-            {name === 'Dagger & Trap' ? 'Dagger' : name}
-          </button>)}
-        </div>
+        <details className="skill-class-disclosure" open={Boolean(skillClass)}>
+          <summary>{skillClass ? `Class · ${skillClass}` : 'Filter by class or weapon'}</summary>
+          <div className="skill-classes" role="group" aria-label="Skill class">
+            <button type="button" aria-pressed={!skillClass} onClick={() => setSkillClass('')}>All gems</button>
+            {skillClasses.map(([name, Icon]) => <button type="button" key={name}
+              aria-pressed={skillClass === name} title={name} onClick={() => setSkillClass(name)}>
+              {typeof Icon === 'string'
+                ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d={Icon}/></svg>
+                : <Icon aria-hidden="true"/>}
+              {name === 'Dagger & Trap' ? 'Dagger' : name}
+            </button>)}
+          </div>
+        </details>
         <div key={JSON.stringify([skillClass, kind, query, finder.criteria])} className="poe2-skill-results" role="list" aria-label={`${matching.length} gems`}>
           {matching.slice(0, visibleLimit).map(gem => <button type="button" role="listitem" className={`poe2-skill-result${selectedGem?.id === gem.id ? ' is-selected' : ''}`} key={gem.id} data-gem-role={gem.gemType} aria-current={selectedGem?.id === gem.id ? 'true' : undefined} title={gem.name} onClick={() => inspectGem(gem.id)}>
             {skillClass && gem.craftingLevel && <small className="skill-tier">T{gem.craftingLevel}</small>}
@@ -454,18 +457,21 @@ export default function Skills({ build, patch, active }: Props) {
               <Button size="xs" variant="outline" onClick={() => jump('sockets')}>Sockets</Button>}
           </div>
         </header>
-        <GemCardView selectedGem={selectedGem} level={level} quality={quality} tools={<div className="skills-experiment-tools">
-          <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
-          {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
-            skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
-            groups={groups} set={weaponSet} level={level} quality={quality} build={build}
-            active={active} onSave={saveGroups} drafts={linkDrafts[draftKey] ?? []}
-            skillTypes={catalog.skillTypes} openRequested={linkOpenTarget === selectedGem.id}
-            onOpenRequestHandled={() => setLinkOpenTarget(undefined)}
-            onDraftsChange={drafts => setLinkDrafts(rows => ({ ...rows, [draftKey]: drafts }))}/>}
-          <Button size="sm" variant="outline" onClick={()=>sendToNotes({kind:selectedGem.kind==='support'?'support':'skill',sourceId:selectedGem.id,title:selectedGem.name},
-            (editing?'Selected group':'Gem preview')+' · Level '+level+' · Quality '+quality+'%')}><NotebookPen size={14}/> Add to Notes</Button>
-        </div>} controls={selectedGem.kind === 'support' ? <div className="skills-support-route">
+        <GemCardView selectedGem={selectedGem} level={level} quality={quality} tools={<details className="skills-tools-disclosure">
+          <summary>Gem tools</summary>
+          <div className="skills-experiment-tools">
+            <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
+            {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
+              skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
+              groups={groups} set={weaponSet} level={level} quality={quality} build={build}
+              active={active} onSave={saveGroups} drafts={linkDrafts[draftKey] ?? []}
+              skillTypes={catalog.skillTypes} openRequested={linkOpenTarget === selectedGem.id}
+              onOpenRequestHandled={() => setLinkOpenTarget(undefined)}
+              onDraftsChange={drafts => setLinkDrafts(rows => ({ ...rows, [draftKey]: drafts }))}/>}
+            <Button size="sm" variant="outline" onClick={()=>sendToNotes({kind:selectedGem.kind==='support'?'support':'skill',sourceId:selectedGem.id,title:selectedGem.name},
+              (editing?'Selected group':'Gem preview')+' · Level '+level+' · Quality '+quality+'%')}><NotebookPen size={14}/> Add to Notes</Button>
+          </div>
+        </details>} controls={selectedGem.kind === 'support' ? <div className="skills-support-route">
           <div>
             <strong>{selectedSocketSkill ? `Support sockets · ${selectedSocketSkill.name}` : 'Support sockets'}</strong>
             <p>{!selectedSocketSkill ? 'Select one active skill group to manage its sockets.'

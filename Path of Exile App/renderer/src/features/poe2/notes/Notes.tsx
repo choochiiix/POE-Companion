@@ -64,7 +64,7 @@ export default function Notes({ active }: Props) {
   const [data, load] = useState<Sources>(empty);
   const [example] = useState(sample);
   const [shelf, showShelf] = useState(true);
-  const [dock, showDock] = useState(true);
+  const [dock, showDock] = useState(false);
   const [query, search] = useState('');
   const [view, switchView] = useState<View>('read');
   const [selected, inspect] = useState<NoteLink>();
@@ -185,10 +185,11 @@ export default function Notes({ active }: Props) {
       <Button variant="ghost" size="icon-sm" title="Show notes list" aria-label="Show notes list" aria-pressed={library}
         onClick={() => compact ? setDrawer(library ? undefined : 'shelf') : showShelf(!shelf)}><PanelLeft size={16}/></Button>
       <h1><NotebookPen size={20}/>Notes</h1>
+      {(available(trail.back).length > 0 || available(trail.forward).length > 0) &&
       <div className="journal-navigation" role="group" aria-label="Note history">
         <Button variant="ghost" size="icon-sm" title="Previous note" aria-label="Previous note" disabled={!available(trail.back).length} onClick={() => navigate('back')}><ArrowLeft size={16}/></Button>
         <Button variant="ghost" size="icon-sm" title="Next note" aria-label="Next note" disabled={!available(trail.forward).length} onClick={() => navigate('forward')}><ArrowRight size={16}/></Button>
-      </div>
+      </div>}
       {(!library || compact) && <Button size="icon-sm" variant="outline" aria-label="New note" title="New note" onClick={() => create()}><Plus size={16}/></Button>}
       <nav aria-label="Journal views">
         {views.map(([id,Icon,label]) => <button key={id} aria-label={label} title={label}
@@ -198,8 +199,8 @@ export default function Notes({ active }: Props) {
           }}><Icon size={14}/><span>{label}</span></button>)}
       </nav>
       <small role="status">{warning ? 'Session only' : writing ? 'Saving…' : isSample ? 'Example' : <><Check size={13}/>Saved locally</>}</small>
-      {current !== 'tasks' && <Button variant="ghost" size="icon-sm" title="Show references" aria-label="Show references"
-        aria-pressed={details} onClick={() => compact ? setDrawer(details ? undefined : 'dock') : showDock(!dock)}><PanelRight size={16}/></Button>}
+      {current !== 'tasks' && <Button variant="ghost" size="sm" className="journal-reference-toggle" title="Show references" aria-label="Show references"
+        aria-pressed={details} onClick={() => compact ? setDrawer(details ? undefined : 'dock') : showDock(!dock)}><PanelRight size={16}/><span>References</span></Button>}
     </header>
     {(warning || error || data.issues.length > 0) && <div className="journal-issue" role="alert">{[warning,error,...data.issues].filter(Boolean).join(' ')}</div>}
     {removed && <div className="journal-notice"><span>Removed {noteTitle(removed)}</span>
@@ -217,7 +218,7 @@ export default function Notes({ active }: Props) {
       <div className="journal-page">
         {current === 'tasks' ? <div className="journal-other"><Agenda notes={notes} onOpen={id => open(id)} onChange={edit}/></div> : note ? <>
           {isSample ? <div className="journal-example">
-            <strong>Example note</strong><span>Hover a link or open it for details.</span>
+            <strong>Example note</strong><span>Open a link for details.</span>
             <Button size="sm" variant="outline" onClick={() => add({notes:[example],activeId:example.id})}>Keep example</Button>
             <Button size="sm" onClick={() => create()}><Plus size={14}/>Start writing</Button>
           </div> : <div className="journal-actions">

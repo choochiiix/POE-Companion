@@ -39,7 +39,6 @@
 
 .poe2-calculation-grid > .ui-panel {
   min-width: 0;
-  height: 100%;
 }
 
 .poe2-calculations .ui-panel :is(h2, h3) {
@@ -77,7 +76,26 @@
   font-size: var(--text-xs);
 }
 
+/* The whole value row opens its breakdown. Keep warnings visible on their own line. */
+:is(.poe2-calc-metric, .poe2-calc-resistance-grid > div):has([data-compact=true]) {
+  position: relative;
+  padding-left: 20px;
+  row-gap: 0;
+}
+
 .poe2-metric-details summary { width: fit-content; }
+.poe2-metric-details[data-compact=true] > summary {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 34px;
+  list-style: none;
+  cursor: pointer;
+}
+.poe2-metric-details[data-compact=true] > summary::-webkit-details-marker { display: none; }
+.poe2-metric-details[open] > summary svg { transform: rotate(180deg); }
 .poe2-metric-details summary:hover { color: var(--accent); }
 .poe2-metric-details p, .poe2-metric-details ul { margin: 6px 0; }
 .poe2-metric-details ul { list-style: disc; padding-left: 16px; }
@@ -85,9 +103,7 @@
 .poe2-metric-details summary::first-letter { text-transform: uppercase; }
 
 .poe2-calc-resistances {
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--divider);
+  margin-top: 18px;
 }
 
 .poe2-calc-resistances h3 {
@@ -377,3 +393,137 @@
 .reward-diagnostics { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .reward-diagnostics + p { margin: 6px 0; }
 .poe2-calc-diagnostics summary { color: var(--accent); padding-block: 4px; }
+
+/* Put the reported values first and let the supporting controls sit quietly below. */
+.poe2-calculations-header {
+  align-items: center;
+  min-height: 34px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.poe2-calculations-header h2 {
+  color: var(--text);
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+
+.poe2-calculations-header .poe2-calc-status {
+  min-height: 30px;
+  border-color: color-mix(in srgb, currentColor 28%, var(--line));
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+@container workspace (min-width: 901px) {
+  .poe2-calculation-grid > .ui-panel:first-child { grid-row: span 2; }
+}
+
+.poe2-calculations .ui-panel > .panel-heading {
+  margin-bottom: 10px;
+}
+
+.poe2-calculations .ui-panel > .panel-heading h2 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.poe2-calc-offence-summary {
+  padding: 4px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+}
+
+.poe2-calc-offence-summary > div {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.poe2-calc-offence-summary > div span {
+  padding-top: 4px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.poe2-calc-offence-summary > div strong {
+  color: var(--accent);
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.poe2-calc-offence-summary dl {
+  margin-top: 12px;
+}
+
+.poe2-calc-damage-table {
+  margin-top: 15px;
+}
+
+.poe2-resistance-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.poe2-resistance-heading small { color: var(--text-muted); font-size: var(--text-xs); }
+
+.poe2-calc-resistances h3,
+.poe2-calculations .poe2-calc-resistance-grid + h3 {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.poe2-calc-inline-control {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.poe2-calculations .poe2-calc-breakdown {
+  padding-block: 1px;
+}
+
+.poe2-calculations .poe2-calc-breakdown > summary {
+  color: var(--text-secondary);
+  font-weight: 550;
+}
+
+.poe2-calculations .calculation-tools > .ui-panel {
+  background: color-mix(in srgb, var(--panel) 72%, var(--raised));
+}
+
+.poe2-calc-diagnostics > li {
+  padding: 8px 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+}
+
+@container workspace (max-width: 600px) {
+  .poe2-calculations-header {
+    align-items: flex-start;
+  }
+
+  .poe2-calculations-header .poe2-calc-status {
+    max-width: 62%;
+    height: auto;
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .poe2-calc-offence-summary > div strong {
+    max-width: 62%;
+    font-size: 18px;
+  }
+
+  .poe2-calc-offence-summary dl {
+    gap: 6px 10px;
+  }
+}

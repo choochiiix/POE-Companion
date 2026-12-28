@@ -1,3 +1,4 @@
+import { ActionMenu } from '@/components/ui/action-menu';
 import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
 import { Artwork } from './Artwork';
 import { interactions, pairingConflict, takeSkill } from './interactions';
@@ -373,11 +374,15 @@ export default function Theorycrafting({ build, patch, active }: Props) {
               onClick={() => sendToNotes({kind:'skill',sourceId:selectedSkill.id,title:selectedSkill.name})}><NotebookPen size={16}/></Button>
           </div>
           <nav aria-label="Skill research">
-            <Button variant="ghost" onClick={() => explore(selectedSkill.id)}><Compass size={15}/>Build around this</Button>
-            {(['Trial','Map','Supports','Sources'] as const).map(section => <Button key={section} variant="ghost"
-              aria-pressed={view === section} onClick={() => setView(section)}>
-              {{ Trial: 'Experiment', Map: 'Interaction map', Supports: 'Source picks', Sources: 'All matches' }[section]}
-            </Button>)}
+            <Button variant="ghost" aria-pressed={view === 'Trial'} onClick={() => setView('Trial')}>Experiment</Button>
+            <Button variant="ghost" aria-pressed={view === 'Map'} onClick={() => setView('Map')} aria-label="Interaction map">
+              <span>Interaction map</span><span aria-hidden="true" className="theory-short-label">Map</span>
+            </Button>
+            <Button variant="ghost" aria-pressed={view === 'Supports'} onClick={() => setView('Supports')}>Source picks</Button>
+            <ActionMenu label="More" selected={view === 'Sources' ? 'All matches' : undefined} actions={[
+              { label: 'All matches', description: 'Filter all interactions by type', onSelect: () => setView('Sources') },
+              { label: 'Build around this', icon: <Compass size={16}/>, onSelect: () => explore(selectedSkill.id) },
+            ]}/>
           </nav>
         </section>
         {active && view === 'Trial' && <Suspense fallback={<p role="status">Preparing experiment…</p>}>

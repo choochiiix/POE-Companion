@@ -67,6 +67,11 @@ Keep restrictions visible even when a description is collapsed.
 
 ## Shared design and behavior
 
+For a short list of actions, use `ActionMenu` from `renderer/src/components/ui/action-menu.tsx`.
+Give each action a distinct name. A menu that opens a dialog passes its trigger to the
+action so focus can return there on close. Keep editable forms and filter groups in
+disclosures with their current selection visible.
+
 Reuse shared controls and Lucide icons. SpringSelect retains native select events, keyboard
 navigation, search and selection feedback. Dialogs retain focus restoration and nested Escape
 handling. Check OS and in-app reduced motion. Give shared shell, token and control changes a single

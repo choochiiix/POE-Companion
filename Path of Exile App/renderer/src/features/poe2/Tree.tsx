@@ -262,7 +262,7 @@ export default function Tree({ build, patch, active }: Props) {
   }, [viewNodes, warband]);
   const pinView = useMemo(() => new Map(displayNodes.map(node => [node.id, node])), [displayNodes]);
   const heatmap = useMemo(() => matchTreeStats(displayNodes, heatFamily, heatQuery), [displayNodes, heatFamily, heatQuery]);
-  const { hovered: hoveredId, branch: hoveredBranch } = useTreePointer(
+  const { hovered: hoveredId, branch: hoveredBranch, previewAbove } = useTreePointer(
     canvas, camera, displayNodes, searchReveal, setCurrentId, redraw, active, .004, branches,
   );
   const inspectedId = currentId || hoveredId;
@@ -722,9 +722,9 @@ export default function Tree({ build, patch, active }: Props) {
         <Button variant="outline" aria-expanded={launcherOpen} aria-controls="tree-node-launcher"
           onClick={() => launcherOpen ? closeLauncher() : openLauncher()}>Browse nodes</Button>
       </div>
-      <Button variant="outline" aria-expanded={optionsOpen} aria-controls="tree-options"
+      <Button variant="outline" aria-expanded={optionsOpen} aria-controls="tree-options" aria-label="Tree options" title="Tree options"
         onClick={() => setOptionsOpen(open => !open)}>
-        <SettingsIcon size={15}/> Tree options <ChevronDown size={14}/>
+        <SettingsIcon size={15}/><span>Tree options</span><ChevronDown size={14}/>
       </Button>
       <div id="tree-options" hidden={!optionsOpen}>
         <label>Tree view<Select value={treeView} onChange={e => { searchReveal.current = ''; setTreeView(e.target.value); setCurrentId(''); }}>{<option value="passive">Passive tree</option>}{cls.ascendancies.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>
@@ -816,26 +816,29 @@ export default function Tree({ build, patch, active }: Props) {
         }}><Maximize size={14}/> Fit</Button>
       </div>
       <aside className="poe2-tree-inspector" data-empty={!selected} data-pinned={!!currentId}
+        data-preview-above={!currentId && !!selected && previewAbove}
         aria-live={currentId ? 'polite' : 'off'} key={inspectedId || 'empty'}>
         {currentId && <Button size="icon-xs" variant="ghost" className="poe2-tree-inspector-close"
           aria-label="Clear pinned node" title="Clear pinned node" onClick={() => {
             searchReveal.current = ''; setCurrentId(''); canvas.current?.focus();
           }}><CloseIcon size={15}/></Button>}
         {selected ? <>
-          <TreeNodeDetails node={selected} sprites={sprites} variant={snapshot.variantSelections[selected.id]}
+          <TreeNodeDetails pinned={!!currentId} node={selected} sprites={sprites} variant={snapshot.variantSelections[selected.id]}
             allocated={allocated.has(selected.id)} connected={reach.has(selected.id)}/>
-          {selected.type==='attribute'&&<label>Attribute<Select value={snapshot.attributeSelections[selected.id]??'strength'} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.attributeSelections[selected.id]=e.target.value as AttributeChoice;save(next);}}><option value="strength">Strength</option><option value="dexterity">Dexterity</option><option value="intelligence">Intelligence</option>{hasTravellersWisdom(snapshot, allocationMode || 1) && <><option value="damage">Damage</option><option value="defences">Defences</option><option value="costEfficiency">Cost efficiency</option></>}</Select></label>}{selected.type==='variant'&&<label>Choose effect<Select value={String(snapshot.variantSelections[selected.id]??selected.variantEffects?.[0]?.effectId??'')} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.variantSelections[selected.id]=Number(e.target.value);save(next);}}>{selected.variantEffects?.map(effect=><option key={effect.effectId} value={effect.effectId}>{effect.skillName??nodeText(effect.stats.join(' / '))}</option>)}</Select></label>}{selected.isGenericAttribute&&<p className="poe2-tree-muted">Selected: {snapshot.attributeSelections[selected.id]??'strength'}</p>}
+          {currentId && selected.type==='attribute'&&<label>Attribute<Select value={snapshot.attributeSelections[selected.id]??'strength'} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.attributeSelections[selected.id]=e.target.value as AttributeChoice;save(next);}}><option value="strength">Strength</option><option value="dexterity">Dexterity</option><option value="intelligence">Intelligence</option>{hasTravellersWisdom(snapshot, allocationMode || 1) && <><option value="damage">Damage</option><option value="defences">Defences</option><option value="costEfficiency">Cost efficiency</option></>}</Select></label>}{selected.type==='variant'&&<label>Choose effect<Select value={String(snapshot.variantSelections[selected.id]??selected.variantEffects?.[0]?.effectId??'')} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.variantSelections[selected.id]=Number(e.target.value);save(next);}}>{selected.variantEffects?.map(effect=><option key={effect.effectId} value={effect.effectId}>{effect.skillName??nodeText(effect.stats.join(' / '))}</option>)}</Select></label>}{selected.isGenericAttribute&&<p className="poe2-tree-muted">Selected: {snapshot.attributeSelections[selected.id]??'strength'}</p>}
           <div className="tree-node-footer">
-            <small>NODE {selected.id}</small>
-            <button className="tree-unpin" type="button" aria-pressed={bookmarks.favorites.includes(selected.id)}
-              disabled={!bookmarks.favorites.includes(selected.id) && bookmarks.favorites.length >= favoriteLimit}
-              onClick={() => { setCurrentId(selected.id); bookmarks.toggleFavorite(selected.id); }}>
-              {bookmarks.favorites.includes(selected.id) ? '★ Favorite' : '☆ Save favorite'}
-            </button>
-            {currentId && <button className="tree-unpin" type="button" onClick={() => {
-              searchReveal.current = '';
-              setCurrentId('');
-            }}>Unpin</button>}
+            {currentId ? <>
+              <small>NODE {selected.id}</small>
+              <button className="tree-unpin" type="button" aria-pressed={bookmarks.favorites.includes(selected.id)}
+                disabled={!bookmarks.favorites.includes(selected.id) && bookmarks.favorites.length >= favoriteLimit}
+                onClick={() => { setCurrentId(selected.id); bookmarks.toggleFavorite(selected.id); }}>
+                {bookmarks.favorites.includes(selected.id) ? '★ Favorite' : '☆ Save favorite'}
+              </button>
+              <button className="tree-unpin" type="button" onClick={() => {
+                searchReveal.current = '';
+                setCurrentId('');
+              }}>Unpin</button>
+            </> : <small>Click to pin and inspect</small>}
             {!allocated.has(selected.id) && <span className="poe2-tree-path-cost" title={previewPath.length ? `Highlighted path · ${previewPath.length} node${previewPath.length === 1 ? '' : 's'}` : undefined}>
               {previewPath.length
                 ? pointCost ? costLabel + (pointCost === 1 ? ' point' : ' points') : 'Free allocation'
@@ -843,9 +846,9 @@ export default function Tree({ build, patch, active }: Props) {
                   ? `Requires ${selected.ascendancyName}` : 'No connected path'}
             </span>}
           </div>
-          {viewGraph === nodes && canRevealPin(selected.id) && selected.type !== 'masteryMarker' &&
+          {currentId && viewGraph === nodes && canRevealPin(selected.id) && selected.type !== 'masteryMarker' &&
             <MapPinEditor node={selected} collection={mapPins.collection} onSave={mapPins.savePin} onRemove={mapPins.removePin} onBrowse={browsePins}/>}
-          <div className="poe2-tree-inspector-actions">{!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
+          {currentId && <div className="poe2-tree-inspector-actions">{!roots.includes(selected.id) && selected.type !== 'masteryMarker' &&
             <Button onClick={toggleNode} disabled={viewGraph !== nodes || (!allocated.has(selected.id) && !previewPath.length)}>
               {allocated.has(selected.id) ? 'Refund node' : 'Allocate shortest path'}
             </Button>}
@@ -857,7 +860,7 @@ export default function Tree({ build, patch, active }: Props) {
                 if (!treeTool && !routeGoals.includes(selected.id)) setTreeTool('route'); }}>
               {routeGoals.includes(selected.id) ? 'Remove route goal' : 'Add route goal'}
             </Button>}
-          </div>
+          </div>}
         </> : <>
           <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a portrait to zoom</p>
         </>}

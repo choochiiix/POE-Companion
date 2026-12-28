@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { Input } from '@/components/ui/input';
@@ -181,11 +182,12 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
           {shelf.boards.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
         </SpringSelect>
         <Manage shelf={shelf} onNew={create}/>
-        <Button size="sm" variant="ghost" onClick={() => create(blank(), 'Board ' + (shelf.boards.length + 1))}><Plus size={15}/> New board</Button>
         <span className="canvas-grow"/>
-        <Button size="sm" variant="outline" title={'Create a board from ' + current.name}
-          onClick={mapActiveBuild}><Workflow size={15}/> Map active build</Button>
-        <Button size="sm" className="canvas-wild" onClick={startDraft}><Dices size={16}/> Wild Draft</Button>
+        <ActionMenu label="New board" actions={[
+          { label: 'Blank board', icon: <Plus size={16}/>, onSelect: () => create(blank(), 'Board ' + (shelf.boards.length + 1)) },
+          { label: 'Map active build', description: current.name, icon: <Workflow size={16}/>, onSelect: mapActiveBuild },
+          { label: 'Wild Draft', description: 'Start from a random combination', icon: <Dices size={16}/>, onSelect: startDraft },
+        ]}/>
       </>}
     </header>
     {(shelf.warning || data.issues.length > 0) && <p role="alert">{shelf.warning} {data.issues.join(' ')}</p>}

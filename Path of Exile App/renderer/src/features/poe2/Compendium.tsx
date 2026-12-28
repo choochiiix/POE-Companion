@@ -4,6 +4,7 @@ import { exploreSkill, interactions } from './interactions';
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Props } from './platform';
 import { Button } from '@/components/ui/button';
+import { SpringSelect } from '@/components/ui/spring-select';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { ArrowRight, BookMarked, CompendiumIcon, Flame, Layers, Pin, SearchIcon, SkillTreeIcon } from '@/components/ui/icons';
@@ -411,15 +412,13 @@ export default function Compendium({ build, patch, active }: Props) {
     <div id="poe2CompendiumPanel" className="poe2-compendium">
       <header className="page-heading poe2-compendium-heading">
         <h1>Compendium</h1>
-        <span className="poe2-research-version">{data ? allEntries.length.toLocaleString() + ' records · ' + version : version}</span>
+        <nav className="poe2-guide-nav" aria-label="Compendium workspace">
+          <Button variant={view === 'browse' ? 'secondary' : 'ghost'} aria-pressed={view === 'browse'} onClick={() => chooseView('browse')}><CompendiumIcon size={16} aria-hidden /> Reference library</Button>
+          <Button variant={view === 'pins' ? 'secondary' : 'ghost'} aria-pressed={view === 'pins'} onClick={() => chooseView('pins')}><Pin size={16} aria-hidden /> Pinned references <small>{pinned.length}/3</small></Button>
+          <Button variant={view === 'desk' ? 'secondary' : 'ghost'} aria-pressed={view === 'desk'} onClick={() => chooseView('desk')}><CompendiumIcon size={16} aria-hidden /> Reading desk</Button>
+          <Button variant={view === 'notebook' ? 'secondary' : 'ghost'} aria-pressed={view === 'notebook'} onClick={() => chooseView('notebook')}><BookMarked size={16} aria-hidden /> Build notebook <small>{notebook.collections.length}</small></Button>
+        </nav>
       </header>
-
-      <nav className="poe2-guide-nav" aria-label="Compendium workspace">
-        <Button variant={view === 'browse' ? 'secondary' : 'ghost'} aria-pressed={view === 'browse'} onClick={() => chooseView('browse')}><CompendiumIcon size={16} aria-hidden /> Reference library</Button>
-        <Button variant={view === 'pins' ? 'secondary' : 'ghost'} aria-pressed={view === 'pins'} onClick={() => chooseView('pins')}><Pin size={16} aria-hidden /> Pinned references <small>{pinned.length}/3</small></Button>
-        <Button variant={view === 'desk' ? 'secondary' : 'ghost'} aria-pressed={view === 'desk'} onClick={() => chooseView('desk')}><CompendiumIcon size={16} aria-hidden /> Reading desk</Button>
-        <Button variant={view === 'notebook' ? 'secondary' : 'ghost'} aria-pressed={view === 'notebook'} onClick={() => chooseView('notebook')}><BookMarked size={16} aria-hidden /> Build notebook <small>{notebook.collections.length}</small></Button>
-      </nav>
       <div hidden={view !== 'browse'} className="poe2-compendium-tools">
         <div className="poe2-compendium-search">
           <label className="poe2-guide-search-field">
@@ -432,26 +431,29 @@ export default function Compendium({ build, patch, active }: Props) {
               value={search}
               onChange={event => updateSearch(event.target.value)}
               onKeyDown={navigateResults}
-              placeholder="Find by name, effect, tag or ID"
+              placeholder="Search by name, effect, tag or ID"
             />
             {!search && <kbd aria-hidden="true">/</kbd>}
           </label>
-          <span className="poe2-compendium-count" role="status">
+          <span className="sr-only" role="status">
             {!data ? 'Loading local references…' : searchPending ? 'Updating matches…' : matches.length.toLocaleString() + ' results'}
           </span>
           {search && <Button variant="ghost" size="sm" onClick={() => updateSearch('')}>Clear</Button>}
         </div>
-        <div className="poe2-compendium-filters" role="group" aria-label="Filter Compendium records">
-          {filters.map(option => <Button key={option.id} size="sm" variant={filter === option.id ? 'secondary' : 'ghost'} aria-pressed={filter === option.id} onClick={() => updateFilter(option.id)}>
-            {option.label}<small>{(option.id === 'all' ? searchResults.length : resultCounts.get(option.id) ?? 0).toLocaleString()}</small>
-          </Button>)}
-        </div>
+        <SpringSelect value={filter} aria-label="Filter Compendium records" onChange={event => {
+          const option = filters.find(row => row.id === event.target.value);
+          if (option) updateFilter(option.id);
+        }}>
+          {filters.map(option => <option key={option.id} value={option.id}>
+            {option.label} · {(option.id === 'all' ? searchResults.length : resultCounts.get(option.id) ?? 0).toLocaleString()}
+          </option>)}
+        </SpringSelect>
       </div>
 
       {error && <Panel title="Compendium unavailable"><p role="alert">{error}</p><Button variant="outline" onClick={() => setRetry(value => value + 1)}>Retry local references</Button></Panel>}
       {data && data.issues.length > 0 && <p className="source-note" role="status">Some categories could not load: {data.issues.join(' · ')} <Button variant="outline" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
 
-      {recent.length > 0 && <section hidden={view !== 'browse'} className="poe2-research-history" aria-label="Reading history">
+      {recent.length > 1 && <section hidden={view !== 'browse'} className="poe2-research-history" aria-label="Reading history">
         <span>Recent</span>
         <div>{recent.map(entry => <Button key={entry.id} variant="ghost" size="sm"
           aria-current={selected?.id === entry.id ? 'page' : undefined}
@@ -544,8 +546,8 @@ export default function Compendium({ build, patch, active }: Props) {
                 </button>;
               })}</div>
             </details>}
-            {citations.length > 0 && <section className="poe2-research-citations" aria-label="Source text citations">
-              <h3>Research citations <span>{citations.length}</span></h3>
+            {citations.length > 0 && <details key={'citations-' + selected.id} className="poe2-research-citations" aria-label="Source text citations">
+              <summary>Research citations <span>{citations.length}</span></summary>
               <p>Source-text references · applicability depends on the mechanic.</p>
               <div className="poe2-research-citation-filters" role="group" aria-label="Filter citations">
                 {citationKinds.map(option => <Button key={option.id} size="sm" variant={option.id === citationKind ? 'secondary' : 'ghost'}
@@ -568,7 +570,7 @@ export default function Compendium({ build, patch, active }: Props) {
                 })}
               </div>
               {shownCitations.length > citationLimit && <Button variant="outline" size="sm" onClick={() => setCitationLimit(n => n + 12)}>Show more citations</Button>}
-            </section>}
+            </details>}
             {relations.length > 0 && <details className="poe2-compendium-source-details" key={selected.id}>
               <summary>Conditional interactions ({relations.length})</summary>
               <div className="poe2-compendium-related">{relations.map(relation => {
@@ -583,6 +585,7 @@ export default function Compendium({ build, patch, active }: Props) {
             </details>}
             <details className="poe2-compendium-source-details" key={'source-' + selected.id}>
               <summary>Source and record details</summary>
+              <p className="poe2-research-version">{version}</p>
               <p>{selected.id}</p>
             {selected.metadata && Object.keys(selected.metadata).length > 0 && <details className="poe2-compendium-source-details"><summary>Source fields</summary><dl>{Object.entries(selected.metadata).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{Array.isArray(value) ? value.join(', ') : typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)}</dd></div>)}</dl></details>}
             {!!selected.aliases.length && <details className="poe2-compendium-source-details"><summary>Aliases and IDs</summary><p>{selected.aliases.join(' · ')}</p></details>}

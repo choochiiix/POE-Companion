@@ -2,7 +2,7 @@
 
 See the [project roadmap](../../POE2-PROJECT-ROADMAP.md) for current phase and coverage progress. The [Phase 3.4 review](../calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) describes the supported calculations and [remaining source groups](../calculation-engine/poe2/validation/PHASE34-REMAINING.md).
 
-Open **Item library → Rare Editor** to design gear or **Item Vault** to reuse a saved copy. See [equipment snapshots and archives](POE2-ITEM-VAULT.md).
+Open **Item library → Tools → Rare editor** to design gear or **Item Vault** to reuse a saved copy. See [equipment snapshots and archives](POE2-ITEM-VAULT.md).
 
 [Build Intelligence](BUILD-INTELLIGENCE.md) covers the active build selector, Character experiments, Combat Sandbox, search and Settings transfers. Existing route edits and PoB file imports target the selected build. Reload returns to Working Character.
 

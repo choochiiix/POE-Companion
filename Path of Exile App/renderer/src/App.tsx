@@ -9,6 +9,7 @@ import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRi
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import { QuickCapture } from './features/poe2/notes/QuickCapture';
+import { poe2Patch } from './features/poe2/platform';
 import { DeveloperPanel } from './features/poe2/DeveloperPanel';
 import { OnlineControl } from './features/poe2/market/MarketConnection';
 import './styles/workbench.css';
@@ -257,7 +258,7 @@ export function App() {
       <div className="workspace" ref={workspace}>
         <header className="utility-bar">
           <Discovery route={route} />
-          <div className="utility-capture"><QuickCapture /><DeveloperPanel /></div>
+          <div className="utility-capture"><QuickCapture /></div>
           <OnlineControl />
           {wide && <Layouts left={route} right={split} ratio={ratio} onApply={(left, right, share) => {
             setRoute(left); pin(right); setPreferredRatio(share); location.hash = left;
@@ -316,6 +317,10 @@ export function App() {
         <DialogContent variant="settings" className="settings-dialog">
           <DialogHeader>
             <DialogTitle>Settings</DialogTitle>
+            <small className="settings-version" title="Pinned game data · Independent engine · Partial coverage">
+              {poe2Patch}
+            </small>
+            <DeveloperPanel/>
             <DialogDescription className="sr-only">Appearance, display and build transfer</DialogDescription>
           </DialogHeader>
           <SettingsPage><BuildTransfer/><WorkspaceArchive/></SettingsPage>

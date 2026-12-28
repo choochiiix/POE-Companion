@@ -84,14 +84,14 @@ export function DeveloperPanel() {
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
-        <Button size="icon-sm" variant="ghost" className="developer-trigger"
+        <Button size="sm" variant="ghost" className="developer-trigger"
           aria-label="Developer panel" title="Developer panel · Refresh app">
-          <RefreshCw size={16} aria-hidden />
+          <Code2 size={16} aria-hidden /> Developer
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className="developer-panel" aria-label="Developer panel"
-          align="start" sideOffset={7} collisionPadding={8}>
+          align="end" sideOffset={7} collisionPadding={8}>
           <header>
             <Code2 size={17} aria-hidden />
             <h2>Developer panel</h2>
