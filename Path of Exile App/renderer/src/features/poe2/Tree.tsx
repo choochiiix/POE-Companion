@@ -35,8 +35,9 @@ import { useTreePins } from './tree-planner/use-tree-pins';
 import { drawMapPins } from './tree-planner/draw-map-pins';
 import { getTargetId } from './target/model';
 import { focusSection, useTool } from './tools';
-import { StatHeatmapPanel } from './tree-planner/StatHeatmapPanel';
+import { HeatRating, StatHeatmapPanel } from './tree-planner/StatHeatmapPanel';
 import { matchTreeStats } from './tree-planner/stat-heatmap';
+import { heatColor } from './tree-planner/heat-field';
 import { comparePassiveTrees } from './tree-planner/tree-diff';
 import { recommendTreePaths, compareTreeSnapshots } from './mechanics-model';
 import { useCalculationData } from './Comparison';
@@ -145,7 +146,7 @@ export default function Tree({ build, patch, active }: Props) {
   const [routeGoals, setRouteGoals] = useState<string[]>([]);
   const [routeConstraints, setRouteConstraints] = useState<RouteConstraints>(emptyConstraints);
   const [showAlternate, setShowAlternate] = useState(false);
-  const [heatFamily, setHeatFamily] = useState('');
+  const [heatFamily, setHeatFamily] = useState<string>();
   const [heatQuery, setHeatQuery] = useState('');
   const [referenceId, setReferenceId] = useState('');
   const [targetGoalsOpen, setTargetGoalsOpen] = useState(false);
@@ -261,11 +262,21 @@ export default function Tree({ build, patch, active }: Props) {
     });
   }, [viewNodes, warband]);
   const pinView = useMemo(() => new Map(displayNodes.map(node => [node.id, node])), [displayNodes]);
-  const heatmap = useMemo(() => matchTreeStats(displayNodes, heatFamily, heatQuery), [displayNodes, heatFamily, heatQuery]);
+  const heatmap = useMemo(() => matchTreeStats(displayNodes, heatFamily ?? '', heatQuery, snapshot.variantSelections),
+    [displayNodes, heatFamily, heatQuery, snapshot.variantSelections]);
+  const branchHeat = useMemo(() => {
+    const peaks = new Map<string, number>();
+    for (const hit of heatmap.hits.values()) {
+      const branch = viewGraph.get(hit.id)?.ascendancyId;
+      if (branch) peaks.set(branch, Math.max(peaks.get(branch) ?? 0, hit.heat));
+    }
+    return new Map([...peaks].map(([id, heat]) => [id, heatColor(heat)]));
+  }, [heatmap, viewGraph]);
   const { hovered: hoveredId, branch: hoveredBranch, previewAbove } = useTreePointer(
     canvas, camera, displayNodes, searchReveal, setCurrentId, redraw, active, .004, branches,
   );
   const inspectedId = currentId || hoveredId;
+  const inspectedHeat = heatmap.hits.get(inspectedId);
   const selected = viewGraph.get(inspectedId);
   const matches = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
@@ -477,8 +488,23 @@ export default function Tree({ build, patch, active }: Props) {
     if (!node || !canvas.current) return;
     searchReveal.current = '';
     setCurrentId(id);
-    const c = canvas.current, scale = Math.min(.2, c.clientWidth / 2600);
-    camera.current = { scale, x: c.clientWidth / 2 - node.x * scale, y: c.clientHeight / 2 - node.y * scale };
+    const c = canvas.current, scale = Math.max(.15, Math.min(.2, c.clientWidth / 2600));
+    camera.current = { scale, x: c.clientWidth / 2 - node.x * scale,
+      y: c.clientHeight * (c.clientWidth < 540 ? .32 : .5) - node.y * scale };
+    c.scrollIntoView({ block: 'nearest' });
+    redraw();
+  };
+  const fitHeatMatches = () => {
+    const c = canvas.current;
+    if (!c || !heatmap.hits.size) return;
+    const matching = displayNodes.filter(node => heatmap.hits.has(node.id));
+    const fit = fitTree(c, matching);
+    // Keep even a single isolated result in the coloured overview range.
+    camera.current = fit.scale > .05
+      ? zoomTree(fit, .05 / fit.scale, c.clientWidth / 2, c.clientHeight / 2, .004) : fit;
+    c.scrollIntoView({ block: 'nearest' });
+    searchReveal.current = '';
+    setCurrentId('');
     redraw();
   };
   const selectReference = (id: string) => { setReferenceId(id); setDiffOverlay(true); setTargetGoalsOpen(false); };
@@ -521,10 +547,10 @@ export default function Tree({ build, patch, active }: Props) {
       if (branch) counts.set(branch, (counts.get(branch) ?? 0) + 1);
     }
     drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap, {
-      branches, art: branchArt, active: ascId, hovered: hoveredBranch, selected: selected?.ascendancyId, counts,
+      branches, art: branchArt, active: ascId, hovered: hoveredBranch, selected: selected?.ascendancyId, counts, heat: branchHeat,
     });
     if (viewGraph === nodes) drawMapPins(element, pinView, camera.current, mapPins.collection);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, pinView, mapPins.collection, branches, branchArt, ascId, hoveredBranch, selected]);
+  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, branchHeat, pinView, mapPins.collection, branches, branchArt, ascId, hoveredBranch, selected]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
@@ -799,7 +825,10 @@ export default function Tree({ build, patch, active }: Props) {
     </section>
       <nav className="poe2-tree-tool-switcher" aria-label="Tree workbench tools">
         <Button variant="outline" size="sm" aria-pressed={treeTool === 'route'} aria-controls="tree-route-tool" onClick={() => toggleTreeTool('route')}>Route planner {routeGoals.length > 0 && <b>{routeGoals.length}</b>}</Button>
-        <Button variant="outline" size="sm" aria-pressed={treeTool === 'heatmap'} aria-controls="tree-heatmap-tool" onClick={() => toggleTreeTool('heatmap')}>Stat heatmap {heatmap.hits.size > 0 && <b>{heatmap.hits.size}</b>}</Button>
+        <Button variant="outline" size="sm" aria-pressed={treeTool === 'heatmap'} aria-controls="tree-heatmap-tool" onClick={() => {
+          if (heatFamily === undefined) setHeatFamily('resistances');
+          toggleTreeTool('heatmap');
+        }}>Stat heatmap {heatmap.hits.size > 0 && <b>{heatmap.hits.size}</b>}</Button>
         <Button variant="outline" size="sm" aria-pressed={treeTool === 'compare'} aria-controls="tree-compare-tool" onClick={() => toggleTreeTool('compare')}>Tree comparison {referenceId && <span className="poe2-tree-tool-active-dot" aria-label="Reference selected"/>}</Button>
       </nav>
     </div>
@@ -827,6 +856,7 @@ export default function Tree({ build, patch, active }: Props) {
             allocated={allocated.has(selected.id)} connected={reach.has(selected.id)}/>
           {currentId && selected.type==='attribute'&&<label>Attribute<Select value={snapshot.attributeSelections[selected.id]??'strength'} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.attributeSelections[selected.id]=e.target.value as AttributeChoice;save(next);}}><option value="strength">Strength</option><option value="dexterity">Dexterity</option><option value="intelligence">Intelligence</option>{hasTravellersWisdom(snapshot, allocationMode || 1) && <><option value="damage">Damage</option><option value="defences">Defences</option><option value="costEfficiency">Cost efficiency</option></>}</Select></label>}{selected.type==='variant'&&<label>Choose effect<Select value={String(snapshot.variantSelections[selected.id]??selected.variantEffects?.[0]?.effectId??'')} onChange={e=>{const next=validSnapshot(snapshot,cls.name,asc,level);next.variantSelections[selected.id]=Number(e.target.value);save(next);}}>{selected.variantEffects?.map(effect=><option key={effect.effectId} value={effect.effectId}>{effect.skillName??nodeText(effect.stats.join(' / '))}</option>)}</Select></label>}{selected.isGenericAttribute&&<p className="poe2-tree-muted">Selected: {snapshot.attributeSelections[selected.id]??'strength'}</p>}
           <div className="tree-node-footer">
+            {inspectedHeat && <HeatRating hit={inspectedHeat}/>}
             {currentId ? <>
               <small>NODE {selected.id}</small>
               <button className="tree-unpin" type="button" aria-pressed={bookmarks.favorites.includes(selected.id)}
@@ -867,7 +897,7 @@ export default function Tree({ build, patch, active }: Props) {
       </aside>
     </div>
       <aside className="poe2-tree-tool-rail" aria-label="Tree tools" hidden={!treeTool}>
-        {treeTool !== 'search' && <div className="poe2-tree-tool-rail-close"><Button size="sm" variant="ghost" onClick={() => setTreeTool('')}>Close tools</Button></div>}
+        {treeTool !== 'search' && treeTool !== 'heatmap' && <div className="poe2-tree-tool-rail-close"><Button size="sm" variant="ghost" onClick={() => setTreeTool('')}>Close tools</Button></div>}
         <div className="poe2-tree-tool-panel" id="tree-search-tool" hidden={treeTool !== 'search'}>
           {launcherOpen && <NodeLauncher mode={launcherMode} onMode={changeLauncherMode} query={query}
       matches={matches} page={resultPage} activeId={currentId} listRef={resultsList} onSelect={selectMatch}
@@ -890,7 +920,8 @@ export default function Tree({ build, patch, active }: Props) {
       budgetUnknown={snapshot.pointBudgetProvenance === 'unverified'}/>
         </div>
         <div className="poe2-tree-tool-panel" id="tree-heatmap-tool" hidden={treeTool !== 'heatmap'}>
-          <StatHeatmapPanel family={heatFamily} query={heatQuery} onFamily={setHeatFamily} onQuery={setHeatQuery}
+          <StatHeatmapPanel family={heatFamily ?? ''} query={heatQuery} onFamily={setHeatFamily} onQuery={setHeatQuery}
+      onFit={fitHeatMatches} onClose={() => setTreeTool('')}
       heatmap={heatmap} nodes={viewGraph} allocated={allocated} weaponSets={snapshot.nodeWeaponSets}
       goals={routeGoals} onGoal={id => setRouteGoals(goals => goals.includes(id) ? goals.filter(goal => goal !== id) : [...goals, id])}
       canQueue={id => { const node = nodes.get(id); return !!node && allocationMode === 0 && viewGraph === nodes && !allocated.has(id) && allowedForBuild(node, cls.treeIndex, ascId); }}
