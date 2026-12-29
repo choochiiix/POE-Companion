@@ -102,11 +102,18 @@ try {
     await preview.getByText(/Additional quality/).first().waitFor();
     await toggle.uncheck();
     assert.equal(await preview.getByText(/Additional quality/).count(), 0);
+    await pick('Perforate', 'Active skill');
+    await choose(preview, 'Formula source', /PerforateMiddleStrikesPlayer/);
+    await preview.getByText(/Catalog preview · PerforateMiddleStrikesPlayer/).waitFor();
+    await choose(page, 'Gem type', 'Support');
     await pick('Elemental Discharge', 'Support gem');
     await preview.getByText(/Catalog preview · SupportElementalDischargePlayer/).waitFor();
     await preview.getByText(/Supported Skills Consume Freeze/).waitFor();
     await pick('Deadly Resolve', 'Support gem');
-    await choose(preview, 'Formula source', /Support effects/);
+    // Visible parts use the gem tabs. Only hidden sets use the formula source selector.
+    await page.getByRole('tab', { name: 'Deadly Resolve', exact: true }).click();
+    await preview.getByText(/Catalog preview · TriggeredDeadlyResolvePlayer/).waitFor();
+    await page.getByRole('tab', { name: 'Support', exact: true }).click();
     await preview.getByText(/Catalog preview · SupportDeadlyResolvePlayer/).waitFor();
     await preview.getByText(/Can Trigger Deadly Resolve once/).waitFor();
     await fits(preview);

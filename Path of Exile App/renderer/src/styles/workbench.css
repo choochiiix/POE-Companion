@@ -291,6 +291,7 @@
 
 @media (max-width: 387px) {
   .app-sidebar nav { --visible-sections: 3; }
+  .utility-build .spring-dropdown select.ui-input { padding-inline: 0; }
 }
 @media (max-width: 500px), (min-width: 761px) and (max-width: 950px) {
   .utility-online > button svg { display: block; }

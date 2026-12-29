@@ -14,7 +14,7 @@ let browser;
 try {
   await mkdir(artifactDir, { recursive: true });
   browser = await chromium.launch({ channel: 'msedge', headless: true });
-  for (const width of [1679, 390]) {
+  for (const width of [1679, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 947 }, reducedMotion: 'reduce' });
     page.setDefaultTimeout(10000);
     page.setDefaultNavigationTimeout(45000);
@@ -26,17 +26,22 @@ try {
     const slots = page.locator('.socket-rack button');
     const search = page.getByLabel('Search compatible supports');
     const results = page.locator('.socket-results button[aria-label]');
+    const savedBuild = () => page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
     await slots.first().waitFor();
+    await page.getByRole('heading', { name: 'Equipped supports', exact: true }).waitFor();
+    await page.getByText('Search supports', { exact: true }).waitFor();
     assert.equal(await slots.count(), 5);
     assert.match(await slots.first().getAttribute('aria-label'), /available$/);
-    if (width > 1140) {
-      const paneX = await Promise.all([
+    if (width >= 1024) {
+      const [library, detail, sockets] = await Promise.all([
         page.locator('.poe2-skill-browser').boundingBox(),
         page.locator('.poe2-skill-detail').boundingBox(),
         page.locator('.socket-panel').boundingBox(),
       ]);
-      assert.ok(paneX[0].x < paneX[1].x && paneX[1].x < paneX[2].x,
-        'Library, selected skill and sockets follow the editing sequence');
+      assert.ok(detail.x < sockets.x, 'Equipped supports belong to the right of the skill');
+      if (width > 1140) assert.ok(library.x < detail.x, 'The library belongs to the left on wide screens');
+      else assert.ok(library.y < detail.y && library.width >= detail.width + sockets.width,
+        'The library uses the full row above both panes at medium widths');
     }
     const addToSet = page.getByRole('button', { name: 'Add to this set', exact: true });
     const addGroup = page.getByRole('button', { name: 'Add as new group', exact: true });
@@ -68,11 +73,21 @@ try {
     await chooseClass('All gems');
     await rows.getByText('Abyssal Apparition', { exact: true }).waitFor();
     await slots.nth(3).click();
+    const previews = page.locator('.support-socket-choice > details');
+    const firstSummary = previews.first().locator('summary');
+    await firstSummary.press('Enter');
+    await previews.first().locator('.support-preview-copy').waitFor();
+    await previews.nth(1).locator('summary').press('Space');
+    assert.equal(await previews.first().getAttribute('open'), null);
+    assert.equal(await page.locator('.socket-rack [data-filled=true]').count(), 0,
+      'Reading support effects must not link the support');
     await search.fill('30% more Hit Damage');
     await page.getByRole('button', { name: 'Add Controlled Destruction to socket 4', exact: true }).waitFor();
+    assert.equal(await previews.filter({ hasText: 'Controlled Destruction' }).count(), 1);
     await search.fill('Controlled Destruction');
-    await page.getByRole('button', { name: 'Add Controlled Destruction to socket 4', exact: true }).click();
+    await page.getByRole('button', { name: 'Add Controlled Destruction to socket 4', exact: true }).press('Enter');
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
+    await page.locator('.socket-tools input:focus').waitFor();
     assert.match(await slots.nth(3).getAttribute('aria-label'), /occupied$/);
     await addGroup.waitFor();
     assert.equal(await addToSet.count(), 0);
@@ -86,27 +101,52 @@ try {
     assert.match(await linked.innerText(), /cannot deal Critical Hits/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.screenshot({ path: resolve(artifactDir, 'skills-' + width + '.png') });
+    const linkedSummary = page.locator('.socket-linked > summary');
+    await linkedSummary.click();
+    assert.equal(await controlled.isVisible(), false);
+    await linkedSummary.click();
+    await controlled.waitFor();
     await slots.nth(3).click();
     await results.first().click();
     assert.equal(await controlled.count(), 0);
     assert.doesNotMatch(await slots.nth(3).innerText(), /Controlled Destruction/);
     await slots.nth(3).click();
-    await page.locator('.socket-current button').click();
+    await page.locator('.socket-current button').press('Space');
+    await page.locator('.socket-tools input:focus').waitFor();
     assert.equal(await page.locator('.socket-rack [data-filled=true]').count(), 0);
     assert.equal(await linked.count(), 0);
     for (let i = 0; i < 5; i++) await results.first().click();
     assert.equal(await page.locator('.socket-rack [data-filled=true]').count(), 5);
-    assert.equal(await search.count(), 0);
+    const fullBuild = await savedBuild();
+    await search.fill('damage');
+    await previews.first().locator('summary').click();
+    await previews.first().locator('.support-preview-copy').waitFor();
+    assert.equal(await results.count(), 0, 'A full rack requires an explicit replacement target');
+    assert.equal(await savedBuild(), fullBuild, 'Inspecting a candidate must not replace an equipped support');
     await slots.first().click();
-    await search.waitFor();
+    assert.equal(await search.inputValue(), 'damage');
+    assert.match(await results.first().getAttribute('aria-label'), /^Replace .+ with /);
+    assert.equal(await savedBuild(), fullBuild, 'Choosing a replacement target is only a preview');
+    const beforeSwap = await slots.allTextContents();
+    const replacement = await previews.first().locator('summary strong').innerText();
+    await results.first().click();
+    assert.deepEqual(await slots.allTextContents(), [replacement, ...beforeSwap.slice(1)],
+      'Only the chosen support changes when replacing a gem in a full rack');
     await page.getByLabel('Search gems').fill('Flame Breath');
     await rows.getByText('Flame Breath', { exact: true }).first().click();
+    assert.equal(await search.inputValue(), '');
+    assert.equal(await page.locator('.socket-rack [data-filled=true]').count(), 0);
     const effects = page.locator('.gem-card .gem-effect-rows');
     await effects.first().getByText('100%', { exact: true }).first().waitFor();
     assert.match(await effects.first().innerText(), /Physical damage to Fire damage/);
     assert.ok(await effects.first().locator('li').count() >= 9);
     assert.match(await effects.nth(1).innerText(), /Rage cost/);
     assert.equal(await linked.count(), 0);
+    await search.fill('Explosion radius is 2 metres');
+    const fiery = previews.filter({ hasText: 'Fiery Death' });
+    await fiery.locator('summary').waitFor();
+    if (!await fiery.evaluate(el => el.open)) await fiery.locator('summary').click();
+    assert.match(await fiery.innerText(), /Explosion radius is 2 metres/);
     for (const [index, name] of ['Defy II', 'Efficiency II', 'Elemental Penetration', 'Fiery Death', 'Fire Attunement'].entries()) {
       await search.fill(name);
       await page.getByRole('button', { name: 'Add ' + name + ' to socket ' + (index + 1), exact: true }).first().click();
@@ -129,6 +169,25 @@ try {
     assert.match(await linked.innerText(), /50% less Cold and Lightning Damage/);
     assert.match(await linked.innerText(), /25% of Damage as Extra Fire Damage/);
     await page.locator('.gem-card').screenshot({ path: resolve(artifactDir, 'flame-' + width + '.png') });
+    const saved = await savedBuild();
+    await page.getByLabel('Search gems').fill('Perforate');
+    await rows.getByText('Perforate', { exact: true }).first().click();
+    assert.equal(await page.locator('.socket-rack [data-filled=true]').count(), 0);
+    assert.equal(await page.locator('.linked-effects').count(), 0);
+    await page.getByLabel('Preview level', { exact: true }).fill('13');
+    const reference = page.locator('.gem-reference');
+    const tabs = reference.getByRole('tab');
+    assert.deepEqual(await tabs.allTextContents(), ['Strikes', 'Drill', 'Blood Waves', 'Sand Disks']);
+    const facts = reference.locator(':scope > .gem-facts');
+    assert.match(await facts.innerText(), /16 Mana/);
+    assert.equal(await facts.getByText('Quality', { exact: true }).count(), 0);
+    await tabs.first().press('End');
+    const part = reference.getByRole('tabpanel');
+    assert.match(await part.innerText(), /111%/);
+    await tabs.last().press('ArrowLeft');
+    assert.match(await part.innerText(), /188%/);
+    assert.equal(await savedBuild(), saved, 'Reading parts and preview levels must leave the build alone');
+    assert.equal(await reference.evaluate(el => el.scrollWidth <= el.clientWidth), true);
     for (const [name, count] of [['Trinity', 5], ['Abiding Hex', 0]]) {
       await page.getByLabel('Search gems').fill(name);
       if (name === 'Abiding Hex') {

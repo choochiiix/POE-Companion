@@ -1,4 +1,4 @@
-import { gemCard, gemParts } from './gem-card.ts';
+import { gemCard, gemParts, gemReference, supportCard } from './gem-card.ts';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -269,6 +269,31 @@ test('game cards use the pinned level, static lines, reservations and quality', 
     const card = gemCard(gem, 1, 0);
     assert.ok(!card.qualityEffects.some(text => text.includes('{')), gem.name);
   }
+});
+
+test('the gem reference separates shared requirements from the selected part without losing facts', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8')) as { gems: SkillGem[] };
+  const staff = gemReference(gems.find(g => g.name === 'Charged Staff')!, 1, 0);
+  assert.deepEqual(staff.common, [['Weapon', 'Quarterstaff']]);
+  assert.deepEqual(staff.pages[0].facts, [['Cost', '15 Mana'], ['Cast time', '0.75 s']]);
+  assert.deepEqual(staff.pages[1].facts, [['Attack damage', '25%']]);
+  for (const gem of gems) {
+    const { common, pages } = gemReference(gem, 13, 0);
+    for (const { part, facts } of pages) {
+      const source = gemCard(gem, 13, 0, part).facts.filter(([label]) => !['Level', 'Quality'].includes(label));
+      assert.deepEqual([...common, ...facts].sort(), source.sort(), gem.name);
+    }
+  }
+});
+
+test('support previews keep granted effects separate from the direct modifiers', () => {
+  const { gems } = JSON.parse(readFileSync('renderer/public/poe2/skills/data.json', 'utf8')) as { gems: SkillGem[] };
+  const fire = supportCard(gems.find(g => g.name === 'Fiery Death')!);
+  assert.match(fire.effects.join(' '), /60% chance/);
+  assert.doesNotMatch(fire.effects.join(' '), /Explosion radius/);
+  assert.deepEqual(fire.extra.map(part => part.name), ['Explosion']);
+  assert.ok(fire.extra[0].lines.includes('Explosion radius is 2 metres'));
+  assert.deepEqual(supportCard(gems.find(g => g.name === 'Controlled Destruction')!).extra, []);
 });
 
 test('skill parts separate same-skill stat sets from additional grants', () => {
