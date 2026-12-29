@@ -155,7 +155,11 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
             onStage={changes => stage(changes, 'Changed equipment')}/>}
       </div>
       <div className="trial-impact">
-        <div className="trial-save"><div><strong>Trial · {skill.name}</strong><small>Set {set} · {enabledCount} type-compatible supports</small></div>
+        <div className="trial-save"><div className="trial-preview-heading">
+          <span className="trial-preview-label">Character preview</span>
+          <strong>Trial · {skill.name}</strong>
+          <small>Set {set} · {enabledCount} type-compatible supports · saving creates a Lab variant</small>
+        </div>
           <div className="trial-current" role="status">{steps[cursor].label}</div>
           <form onSubmit={event => {
             event.preventDefault();

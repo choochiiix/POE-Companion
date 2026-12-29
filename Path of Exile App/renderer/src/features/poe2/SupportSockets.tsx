@@ -1,17 +1,19 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Artwork } from './Artwork';
 import { gemCard } from './gem-card';
-import { supportSockets } from './skills-model';
+import { supportAssessment, supportSockets } from './skills-model';
 import type { PoE2SkillGroup, SkillGem } from './skills-types';
 
 type Links = Pick<PoE2SkillGroup, 'supports' | 'supportMetadata'>;
+const emptySupports: string[] = [];
 type Props = {
   skill: SkillGem;
   gems: SkillGem[];
   options: { gem: SkillGem; assessment: { state: string } }[];
+  skillTypes: string[];
   group?: Record<string, unknown>;
   set: number;
   full: boolean;
@@ -21,22 +23,39 @@ type Props = {
   onChange: (links: Links) => void;
 };
 
-export function SupportSockets({ skill, gems, options, group, set, full, searchForId, onSearchIntentHandled, onInspectSkill, onChange }: Props) {
+export function SupportSockets({ skill, gems, options, skillTypes, group, set, full, searchForId, onSearchIntentHandled, onInspectSkill, onChange }: Props) {
   const search = useRef<HTMLInputElement>(null);
   const searchIntent = useRef('');
   const [query, setQuery] = useState('');
   const [target, setTarget] = useState<number>();
   const [limit, setLimit] = useState(40);
-  const ids = (group?.supports ?? []) as string[];
+  const ids = Array.isArray(group?.supports) ? group.supports as string[] : emptySupports;
   const metadata = group?.supportMetadata as Links['supportMetadata'];
   const slots = supportSockets(ids, metadata);
   const index = target ?? slots.indexOf('');
   const current = gems.find(gem => gem.id === slots[index]);
   const term = query.trim().toLowerCase();
-  const matches = options.filter(({ gem }) => !ids.includes(gem.id))
-    .map(row => ({ ...row, effects: gemCard(row.gem, 1, 0).effects }))
-    .filter(({ gem, effects }) => !term ||
-      [gem.name, gem.description, ...gem.tagLabels, ...effects].join(' ').toLowerCase().includes(term));
+  const { compatible: compatibleSupports, conflicts: unsupportedSupports } = useMemo(() => {
+    const linked = new Set(ids);
+    const available = new Set(options.map(row => row.gem.id));
+    const compatible = options.filter(({ gem }) => !linked.has(gem.id)).map(row => {
+      const effects = gemCard(row.gem, 1, 0).effects;
+      return { ...row, effects, searchText: [row.gem.name, row.gem.description,
+        ...row.gem.tagLabels, ...effects].join(' ').toLowerCase() };
+    });
+    const conflicts = gems.filter(gem => gem.kind === 'support' && gem.selectable &&
+        !linked.has(gem.id) && !available.has(gem.id))
+      .map(gem => {
+        const effects = gemCard(gem, 1, 0).effects;
+        return { gem, assessment: supportAssessment(skill, gem, skillTypes), effects,
+          searchText: [gem.name, gem.description, ...gem.tagLabels, ...effects].join(' ').toLowerCase() };
+      });
+    return { compatible, conflicts };
+  }, [gems, ids, options, skill, skillTypes]);
+  const compatible = useMemo(() => compatibleSupports.filter(row => !term || row.searchText.includes(term)),
+    [compatibleSupports, term]);
+  const conflicts = useMemo(() => unsupportedSupports.filter(row => !term || row.searchText.includes(term)),
+    [unsupportedSupports, term]);
   const blocked = !skill.selectable || (!group && full);
 
   useEffect(() => {
@@ -53,7 +72,7 @@ export function SupportSockets({ skill, gems, options, group, set, full, searchF
   }, [searchForId]);
 
   function link(id: string) {
-    if (blocked || index < 0 || (id && !matches.some(row => row.gem.id === id))) return;
+    if (blocked || index < 0 || (id && !compatible.some(row => row.gem.id === id))) return;
     const next = slots.slice();
     next[index] = id;
     // Keep any extra imported links and their metadata until explicitly removed.
@@ -83,7 +102,7 @@ export function SupportSockets({ skill, gems, options, group, set, full, searchF
         const gem = gems.find(row => row.id === id);
         const name = gem?.name ?? 'Empty';
         return <button type="button" key={i} disabled={blocked} aria-pressed={i === index}
-          aria-label={`Socket ${i + 1} · ${name}`} title={name}
+          aria-label={`Socket ${i + 1} · ${name} · ${gem ? 'occupied' : 'available'}`} title={name}
           data-filled={!!gem} onClick={() => {
             setTarget(i);
             setQuery(searchIntent.current);
@@ -109,13 +128,14 @@ export function SupportSockets({ skill, gems, options, group, set, full, searchF
         <Input ref={search} type="search" aria-label="Search compatible supports"
           placeholder="Search support, tag or effect" value={query}
           onChange={event => { searchIntent.current = ''; setQuery(event.target.value); setLimit(40); }}/>
-        <span role="status">{matches.length} compatible {matches.length === 1 ? 'support' : 'supports'}</span>
+        <span role="status">{compatible.length} compatible {compatible.length === 1 ? 'support' : 'supports'}
+          {conflicts.length ? ` · ${conflicts.length} not compatible or unverified` : ''}</span>
       </>}
     </div>
     {index >= 0 && !blocked && <div className="socket-results" key={index + ':' + query}>
-      {matches.slice(0, limit).map(({ gem, assessment, effects }, row) =>
+      {compatible.slice(0, limit).map(({ gem, assessment, effects }, row) =>
         <Fragment key={gem.id}>
-          {matches[row - 1]?.assessment.state !== assessment.state &&
+          {compatible[row - 1]?.assessment.state !== assessment.state &&
             <h3>{assessment.state === 'recommended' ? 'Recommended' : 'Other compatible supports'}</h3>}
           <button type="button" aria-label={`Add ${gem.name} to socket ${index + 1}`} onClick={() => link(gem.id)}>
             <Artwork kind="support" name={gem.name} src={gem.icon}/>
@@ -123,12 +143,22 @@ export function SupportSockets({ skill, gems, options, group, set, full, searchF
               {effects.length ? effects.map(line => <small key={line}>{line}</small>)
                 : <small>Direct modifier text unavailable in the source data.</small>}
             </span>
-            <span className="socket-result-action"><Plus size={15}/><small>Socket {index + 1}</small></span>
+            <span className="socket-result-action"><Plus size={15}/><small>Link support</small></span>
           </button>
         </Fragment>)}
-      {matches.length > limit && <Button variant="ghost" onClick={() => setLimit(limit + 40)}>Load more supports</Button>}
-      {!matches.length && <p>{term ? 'No matches. Try a different name or effect.'
+      {compatible.length > limit && <Button variant="ghost" onClick={() => setLimit(limit + 40)}>Load more supports</Button>}
+      {!compatible.length && <p>{term ? 'No compatible matches. Check the excluded supports below or try another search.'
         : 'No further supports are confirmed compatible with this skill.'}</p>}
+      {conflicts.length > 0 && <details className="socket-conflicts" open={Boolean(term)}>
+        <summary>{conflicts.length} support{conflicts.length === 1 ? '' : 's'} not confirmed for this skill</summary>
+        <p>Incompatible supports are blocked. Unverified pairings stay unavailable until their source rules confirm them.</p>
+        {conflicts.slice(0, limit).map(({ gem, assessment, effects }) => <article className="socket-conflict" key={gem.id}>
+          <Artwork kind="support" name={gem.name} src={gem.icon}/>
+          <div><strong>{gem.name}</strong><small>{assessment.message || 'The skill and support rules do not allow this pairing.'}</small>
+            {effects.slice(0, 2).map(line => <small key={line}>{line}</small>)}</div>
+          <span>{assessment.state === 'ineligible' ? 'Incompatible' : 'Unverified'}</span>
+        </article>)}
+      </details>}
     </div>}
   </section>;
 }

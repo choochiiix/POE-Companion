@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { reveal } from './reveal';
 import type { Build } from '../platform';
@@ -32,6 +32,23 @@ function saveStore(value: string): boolean {
   }
 }
 
+function subscribe(listener: () => void) {
+  globalThis.addEventListener?.('storage', listener);
+  globalThis.addEventListener?.(protectedInteractionsChangedEvent, listener);
+  return () => {
+    globalThis.removeEventListener?.('storage', listener);
+    globalThis.removeEventListener?.(protectedInteractionsChangedEvent, listener);
+  };
+}
+
+export function useProtection(buildId: string) {
+  const raw = useSyncExternalStore(subscribe, readStore);
+  const store = useMemo(() => readProtectedInteractions(raw), [raw]);
+  return { store, protectedNow: store.interactions.some(
+    row => row.buildId === buildId && row.id === ailmentInteractionId,
+  ) };
+}
+
 export function InteractionChecks({
   build,
   buildId,
@@ -48,28 +65,14 @@ export function InteractionChecks({
 }) {
   const checks = useMemo(() => interactionChecks(build), [build]);
   const titleId = useId();
-  const [revision, setRevision] = useState(0);
   const [storageWarning, setStorageWarning] = useState('');
   const [trial, setTrial] = useState<{
     title: string;
     baseline: ReturnType<typeof interactionChecks>;
     checks: ReturnType<typeof interactionChecks>;
   }>();
-  const store = useMemo(() => readProtectedInteractions(readStore()), [revision]);
-  const protectedNow = store.interactions.some(
-    row => row.buildId === buildId && row.id === ailmentInteractionId,
-  );
+  const { store, protectedNow } = useProtection(buildId);
   const mainCheck = checks[0]!;
-
-  useEffect(() => {
-    const refresh = () => setRevision(value => value + 1);
-    globalThis.addEventListener?.('storage', refresh);
-    globalThis.addEventListener?.(protectedInteractionsChangedEvent, refresh);
-    return () => {
-      globalThis.removeEventListener?.('storage', refresh);
-      globalThis.removeEventListener?.(protectedInteractionsChangedEvent, refresh);
-    };
-  }, []);
   useEffect(() => setTrial(undefined), [build, buildId]);
   if (!manage && !protectedNow) return null;
 
@@ -85,7 +88,6 @@ export function InteractionChecks({
         ];
     const denied = saveStore(JSON.stringify({ version: 1, interactions }));
     setStorageWarning(denied ? 'Storage is unavailable. This protection stays in session memory.' : '');
-    setRevision(value => value + 1);
     setTrial(undefined);
     globalThis.dispatchEvent?.(new Event(protectedInteractionsChangedEvent));
   }

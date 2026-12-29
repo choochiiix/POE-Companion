@@ -164,7 +164,8 @@ export function getEquippedItem(
   const source: Record<string, unknown> | null = slot === 'main-hand' || slot === 'off-hand'
     ? isRecord(build.weaponSets) && isRecord(build.weaponSets[String(weaponSet)])
       ? build.weaponSets[String(weaponSet)] as Record<string, unknown>
-      : null
+      // The evaluator reads legacy hands only when the entire selected set is absent.
+      : isRecord(build.equipment) ? build.equipment : null
     : isRecord(build.equipment) ? build.equipment : null;
   const value = source?.[slot];
   return isPoe2ItemRecord(value) ? value : null;
@@ -181,7 +182,10 @@ export function equipmentPatch(
     const weaponSets = isRecord(build.weaponSets) ? build.weaponSets : {};
     const existing: Record<string, unknown> = isRecord(weaponSets[String(weaponSet)])
       ? weaponSets[String(weaponSet)] as Record<string, unknown>
-      : {};
+      : Object.fromEntries((['main-hand', 'off-hand'] as const).flatMap(hand => {
+          const legacy = getEquippedItem(build, hand, weaponSet);
+          return legacy ? [[hand, legacy]] : [];
+        }));
     return {
       weaponSets: {
         ...weaponSets,

@@ -453,7 +453,8 @@ function Advice({
             <p>
               {profile.manual ? 'Self-used' : 'Manual use unresolved'} ·{' '}
               {profile.hit ? 'Hit' : profile.dot ? 'Damage over time' : 'Delivery unresolved'} · Enemy
-              resistance {String(encounter.enemy)}%{!sandbox && <> · character penalty {encounter.penalty}%</>}
+              resistance {String(encounter.enemy)}% · {sandbox ? 'trial' : 'character'} penalty{' '}
+              {encounter.penalty}%
             </p>
             {limits.encounter === 'boss' && (
               <p>

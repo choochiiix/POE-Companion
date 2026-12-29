@@ -1,108 +1,139 @@
 import { useMemo, useState } from 'react';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { EquipmentSummary, EquipmentCard } from '../EquipmentCard';
-import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2EquipmentSlot } from '../character-model';
+import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { useItems } from '../ItemWorkspace';
 import { useLab } from '../intelligence/lab';
-import { useCalculationData } from '../Comparison';
-import { evaluateBuild } from '../evaluation';
+import { fmt, useCalculationData } from '../Comparison';
 import { weaponSetsFor } from '../weaponSets';
-import { validateBuild } from '../platform';
 import { ProposalPreview } from '../ProposalPreview';
 import { modifierDiff } from '../gear-board/swap-model';
-import { CompareSlots } from '../decisions/CompareSlots';
+import { useProtection } from '../discovery/InteractionChecks';
+import { CompareSlots, decisionHeadline, describeRolls } from '../decisions/CompareSlots';
 import { resolveClipboard } from '../decisions/exact';
-import { replacementPatch, supportedSlots } from '../decisions/compare';
+import { checkProtection, compareAll, preferredDecision, requiredRolls, supportedSlots } from '../decisions/compare';
+import { goalLabels, isResistance, useGoals } from '../decisions/goals';
 import type { ReviewedEntry } from './model';
+
+const slotLabel = (key: Poe2EquipmentSlot) => EQUIPMENT_SLOTS.find(slot => slot.key === key)?.label ?? key;
+const valueLabel = (value: number | null, key: keyof typeof goalLabels) =>
+  value === null ? 'Unknown' : fmt(value) + (isResistance(key) ? '%' : '');
 
 export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavigate?: () => void }) {
   const parsed = row.parsed!;
   const lab = useLab();
-  const { data } = useItems();
-  const { data: calculations, error } = useCalculationData();
+  const { data: itemData } = useItems();
+  const { data, error } = useCalculationData();
+  const { goals, warning } = useGoals(lab.id);
   const [slot, choose] = useState<Poe2EquipmentSlot>();
+  const goalSignature = JSON.stringify(goals);
   const set = weaponSetsFor(lab.build).find(set => set === lab.build.weaponSet) ?? 1;
-  const unique = data?.uniques?.find(item => item.id === parsed.record.id && item.baseId === parsed.instance.baseId);
-  const base = data?.catalog.bases.find(item => item.id === parsed.instance.baseId &&
-    (parsed.instance.rarity === 'Unique' ? unique?.itemClass === parsed.record.itemClass : item.itemClass === parsed.record.itemClass));
-  const exact = useMemo(() => data && resolveClipboard(row, data), [row, data]);
+  const unique = itemData?.uniques?.find(item => item.id === parsed.record.id && item.baseId === parsed.instance.baseId);
+  const base = itemData?.catalog.bases.find(item => item.id === parsed.instance.baseId &&
+    (parsed.instance.rarity === 'Unique' ? unique?.itemClass === item.itemClass : item.itemClass === parsed.record.itemClass));
+  const exact = useMemo(() => itemData && resolveClipboard(row, itemData), [row, itemData]);
   const item = exact?.item ?? parsed.instance;
-  const destinations = calculations && supportedSlots(lab.build, item, calculations);
-  const slots = EQUIPMENT_SLOTS.filter(option => destinations ? destinations.includes(option.key)
-    : parsed.slots.includes(option.key) && base?.allowedSlots.includes(option.key) &&
-      (!unique || unique.allowedSlots.includes(option.key)));
-  const destination = slots.find(option => option.key === slot) ?? slots[0];
-  const before = destination && getEquippedItem(lab.build, destination.key, set);
-  const candidate = useMemo(() => {
-    if (!destination || !exact) return {};
-    try {
-      if (destination.weapon && isRecord(lab.build.equipment)) {
-        const other = destination.key === 'main-hand' ? 'off-hand' : 'main-hand';
-        const currentSet = isRecord(lab.build.weaponSets) ? lab.build.weaponSets[String(set)] : undefined;
-        if (isRecord(lab.build.equipment[other]) && (!isRecord(currentSet) || !(other in currentSet)))
-          throw Error('Resolve legacy hand equipment before comparing this weapon.');
-      }
-      const { changes } = replacementPatch(lab.build, destination.key, set, item);
-      const build = validateBuild({ ...lab.build, ...changes });
-      return { changes, build };
-    } catch (error) { return { error: String(error) }; }
-  }, [lab.build, destination, set, item, exact]);
-  const assessment = useMemo(() => {
-    if (!candidate.build || !destination || !calculations) return;
-    try {
-      const result = evaluateBuild(candidate.build, calculations, lab.encounter.penalty, lab.encounter.enemy, undefined, lab.encounter);
-      const source = destination.weapon ? 'weapon-set-' + set + ':' + destination.key : 'equipment:' + destination.key;
-      return { requirement: result.result.requirements.find(row => row.sourceId === source), legality: result.legality.equipment };
-    } catch { return; }
-  }, [candidate.build, destination, calculations, lab.encounter, set]);
+  const possibleSlots: Poe2EquipmentSlot[] = data && exact ? supportedSlots(lab.build, item, data) :
+    EQUIPMENT_SLOTS.filter(option => parsed.slots.includes(option.key) && base?.allowedSlots.includes(option.key) &&
+      (!unique || unique.allowedSlots.includes(option.key))).map(option => option.key);
+  const { protectedNow } = useProtection(lab.id);
+  const rows = useMemo(() => data && exact ? checkProtection(
+    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow) : [],
+    [lab.build, lab.encounter, data, exact, item, goalSignature, protectedNow]);
+  const active = preferredDecision(rows, slot);
+  const minimum = active && !active.blocker ? describeRolls(requiredRolls(active)) : '';
+  const destination = active?.slot ?? possibleSlots.find(key => key === slot) ?? possibleSlots[0];
+  const before = destination && getEquippedItem(lab.build, destination, set);
   const comparison = modifierDiff(before ?? null, parsed.instance);
-  const requirements = ['level','strength','dexterity','intelligence'];
-  const amount = (item: typeof before | typeof parsed.instance, key: string) => {
-    const requirements = item && isRecord(item.requirements) ? item.requirements as Record<string, unknown> : undefined;
-    const value = requirements?.[key];
+  const requirements = ['level', 'strength', 'dexterity', 'intelligence'];
+  const amount = (source: typeof before | typeof parsed.instance, key: string) => {
+    const values = source && isRecord(source.requirements) ? source.requirements as Record<string, unknown> : undefined;
+    const value = values?.[key];
     return typeof value === 'number' ? value : '—';
   };
-  function artwork(item: NonNullable<typeof before>) {
-    const source = data?.uniques?.find(entry=>entry.id===item.itemId) ?? data?.catalog.bases.find(entry=>entry.id===item.baseId);
-    return { ...item, icon: item.icon ?? source?.icon };
+  function artwork(source: NonNullable<typeof before>) {
+    const record = itemData?.uniques?.find(entry => entry.id === source.itemId) ??
+      itemData?.catalog.bases.find(entry => entry.id === source.baseId);
+    return { ...source, icon: source.icon ?? record?.icon };
   }
+  const setLabel = 'Set ' + set;
+
   return <section className="clipboard-loot-comparison" aria-label="Equipped item comparison">
-    {exact ? <CompareSlots open item={exact.item} destination={slot} onChoose={choose} canSave={false} onNavigate={onNavigate}/>
-      : <p role="status">Compare all slots · Need more information. Paste full item text with item level, all implicit and explicit rolls and requirements. Ambiguous or unsupported rolls stay available as references.</p>}
-    <div className="clipboard-review-heading"><h4>Equipped comparison</h4><small>Active set {set}</small></div>
-    <label>Destination slot<SpringSelect aria-label="Destination slot" value={destination?.key ?? ''} onChange={e=>choose(e.target.value as Poe2EquipmentSlot)}>
-      {!slots.length && <option value="">Awaiting verified slots</option>}
-      {slots.map(slot=><option key={slot.key} value={slot.key}>{slot.label}</option>)}
-    </SpringSelect></label>
-    {destination && <div className="clipboard-comparison-pair">
-      <div><small>Currently equipped</small>{before ? <EquipmentSummary item={artwork(before)}/> : <p>Empty slot</p>}</div>
-      <div><small>Pasted reference</small><EquipmentSummary item={{...parsed.instance,icon:parsed.record.icon}}/></div>
+    <header className="clipboard-decision-heading">
+      <div>
+        <small>{lab.entries.find(entry => entry.id === lab.id)?.name} · {setLabel} · {lab.encounter.penalty}% campaign penalty</small>
+        <h4>{active ? decisionHeadline(active) : exact ? 'Choose an available destination' : 'Item needs a full review'}</h4>
+      </div>
+      {destination && possibleSlots.length > 1 && <label className="clipboard-destination">
+        <span>Compare in</span>
+        <SpringSelect aria-label="Destination slot" value={destination} onChange={event => choose(event.target.value as Poe2EquipmentSlot)}>
+          {possibleSlots.map(key => <option key={key} value={key}>{slotLabel(key)}</option>)}
+        </SpringSelect>
+      </label>}
+    </header>
+    {warning && <p role="status">{warning}</p>}
+    {!exact && <div className="clipboard-decision-block" role="status">
+      <strong>Exact comparison is unavailable.</strong>
+      <p>{parsed.unknown.length
+        ? 'Resolve the listed source lines and paste all item level, requirements, implicit and explicit rolls.'
+        : 'Paste complete item text with item level, requirements, implicit and explicit rolls.'}</p>
     </div>}
-    {destination && <div className="clipboard-comparison-table"><table><thead><tr><th>Requirement</th><th>Equipped</th><th>Pasted</th></tr></thead>
-      <tbody>{requirements.map(key=><tr key={key}><th>{key}</th><td>{amount(before,key)}</td><td>{amount(parsed.instance,key)}</td></tr>)}</tbody>
-    </table></div>}
-    {destination && <div className="clipboard-source-diff">
-      <p className="clipboard-diff-summary"><strong>{comparison.added.length} added</strong>
-        <span>{comparison.removed.length} removed</span><span>{comparison.unchanged.length} retained</span>
-      </p>
-      <details><summary>Added modifiers · {comparison.added.length}</summary>
-        {comparison.added.length ? <ul>{comparison.added.map((line,index)=><li key={index}>{line.band} · {line.text}</li>)}</ul> : <p>None added.</p>}</details>
-      <details><summary>Removed modifiers · {comparison.removed.length}</summary>
-        {comparison.removed.length ? <ul>{comparison.removed.map((line,index)=><li key={index}>{line.band} · {line.text}</li>)}</ul> : <p>None replaced.</p>}</details>
-      <details><summary>Retained modifiers · {comparison.unchanged.length}</summary>
-        <ul>{comparison.unchanged.map((line,index)=><li key={index}>{line.text}</li>)}</ul></details>
+    {exact && !active && <p role="status">{error || (data ? 'No verified destination is available for this item.' : 'Loading local character and item evidence…')}</p>}
+    {destination && <div className="clipboard-comparison-pair" aria-label={slotLabel(destination) + ' side-by-side items'}>
+      <article className="clipboard-item-side" data-side="equipped">
+        <small>Equipped · {slotLabel(destination)}</small>
+        {before ? <EquipmentSummary item={artwork(before)}/> : <p className="clipboard-empty-slot">Nothing equipped in {slotLabel(destination)}.</p>}
+      </article>
+      <article className="clipboard-item-side" data-side="candidate">
+        <small>Candidate · {slotLabel(destination)}</small>
+        <EquipmentSummary item={{ ...parsed.instance, icon: parsed.record.icon }}/>
+      </article>
     </div>}
-    {candidate.error && <p role="alert">{candidate.error}</p>}
-    {exact && candidate.build && !assessment && <p role="status">{error || (calculations ? 'Requirements unavailable.' : 'Loading requirements…')}</p>}
-    {exact && assessment && <>
-      {assessment.requirement?.status === 'met' ? <p>Candidate requirements met.</p> :
-        <p role="alert">{assessment.requirement ? [...assessment.requirement.reasons,
-          ...Object.entries(assessment.requirement.deficits).map(([key,value])=>key+' short by '+value)].join(' ') ||
-          'Requirement status: '+assessment.requirement.status : 'Candidate requirements unavailable.'}</p>}
-      {assessment.legality!=='verified' && <p role="alert">{assessment.legality==='illegal'?'Resulting equipment combination is illegal.':'Resulting equipment combination remains unverified.'}</p>}
-    </>}
-    {exact && destination && candidate.changes && <ProposalPreview build={lab.build} changes={candidate.changes} compareSet={set}
-      label={parsed.instance.name+' · '+destination.label+' · set '+set}/>}
+    {active && <section className="clipboard-goal-results" aria-label="Goal comparison">
+      <div className="clipboard-goal-head"><strong>What changes</strong><small>Same build, set and encounter</small></div>
+      {active.blocker && <p className="clipboard-decision-warning" role="alert">{active.reasons[0]}</p>}
+      {active.checks.length ? <div className="clipboard-goal-list">
+        {active.checks.map(check => {
+          const delta = check.before !== null && check.value !== null ? check.value - check.before : null;
+          return <div className="clipboard-goal-row" key={check.key} data-result={check.status} data-unchanged={delta === 0 && check.status === 'met'}>
+            <strong>{goalLabels[check.key]} <small>≥ {valueLabel(check.goal, check.key)}</small></strong>
+            <span>{valueLabel(check.before, check.key)} <i aria-hidden="true">→</i> <b>{valueLabel(check.value, check.key)}</b></span>
+            <small>{check.status === 'met' ? 'Goal met' : check.status === 'miss' ? 'Below goal' : 'Unavailable'}</small>
+            <em>{delta === null ? (check.reason ?? 'Comparison is unavailable.') : (delta > 0 ? '+' : '') + fmt(delta) + (isResistance(check.key) ? ' pp' : '')}</em>
+          </div>;
+        })}
+      </div> : <p>Pin a goal to compare the values that matter to this build.</p>}
+      {active.removed && <p className="clipboard-decision-warning">This hand change also removes {active.removed} from the off hand.</p>}
+      {active.status !== 'met' && active.reasons.length > 0 && <details className="clipboard-decision-reasons" open={!active.blocker && (active.status === 'unknown' || active.reasons.length > active.checks.filter(check => check.status === 'miss').length)}>
+        <summary>Why this result needs attention · {active.reasons.length}</summary>
+        {active.reasons.map((reason, index) => <p key={index}>{reason}</p>)}
+      </details>}
+      {minimum && <p className="clipboard-roll-target">
+        {active.status === 'met' ? 'Meets the estimated minimum' : 'Estimated replacement minimum'} ·{' '}
+        <strong>{minimum}</strong>. Recheck all goals with the actual rolls.
+      </p>}
+    </section>}
+    {exact && active && <div className="clipboard-decision-actions">
+      <CompareSlots item={exact.item} comparison={rows} destination={destination} onChoose={choose}
+        onNavigate={onNavigate} canSave={false}/>
+    </div>}
+    {exact && active?.build && <ProposalPreview build={lab.build} changes={active.build}
+      compareSet={set} label={parsed.instance.name + ' · ' + slotLabel(active.slot) + ' · set ' + set}/>}
+    {destination && <details className="clipboard-requirement-diff"><summary>Requirements · equipped and candidate</summary>
+      <div className="clipboard-comparison-table"><table><thead><tr><th>Requirement</th><th>Equipped</th><th>Candidate</th></tr></thead>
+        <tbody>{requirements.map(key => <tr key={key}><th>{key}</th><td>{amount(before, key)}</td><td>{amount(parsed.instance, key)}</td></tr>)}</tbody>
+      </table></div>
+    </details>}
+    <details className="clipboard-modifier-diff"><summary>Modifier changes · +{comparison.added.length} / −{comparison.removed.length} / ={comparison.unchanged.length}</summary>
+      <div className="clipboard-source-diff">
+        <section><h5>Candidate adds</h5>{comparison.added.length ? <ul>{comparison.added.map((line, index) =>
+          <li key={index}><small>{line.band}</small>{line.text}</li>)}</ul> : <p>No new modifier lines.</p>}</section>
+        <section><h5>Equipped lines removed</h5>{comparison.removed.length ? <ul>{comparison.removed.map((line, index) =>
+          <li key={index}><small>{line.band}</small>{line.text}</li>)}</ul> : <p>No lines removed.</p>}</section>
+        {comparison.unchanged.length > 0 && <details><summary>Retained lines · {comparison.unchanged.length}</summary>
+          <ul>{comparison.unchanged.map((line, index) => <li key={index}>{line.text}</li>)}</ul></details>}
+      </div>
+    </details>
     <details className="clipboard-full-card"><summary>Full pasted item card</summary><EquipmentCard item={parsed.instance} source="Clipboard"/></details>
   </section>;
 }

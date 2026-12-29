@@ -449,8 +449,10 @@ export default function Skills({ build, patch, active }: Props) {
       </section>
       {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" tabIndex={-1} data-gem-role={selectedGem.gemType} data-editing={Boolean(editing)} aria-label={`${selectedGem.name} details`}>
         <header className="skill-panel-heading">
-          <h2>{selectedGem.kind === 'active' ? 'Main skill' : 'Support gem'}</h2>
-          <span className="skills-selection-state">{editing ? 'Editing' : 'Preview'} · Set {weaponSet}</span>
+          <h2>{selectedGem.kind === 'active' ? 'Selected skill' : 'Selected support'}</h2>
+          <span className={`skills-selection-state${editing ? ' is-committed' : ' is-preview'}`}>
+            {editing ? `Committed group · Set ${Number(selectedGroup?.weaponSet ?? weaponSet)}` : `Catalog preview · Set ${weaponSet}`}
+          </span>
           <div className="skills-jump">
             <Button size="xs" variant="outline" onClick={() => jump('library')}>Library</Button>
             {selectedGem.kind === 'active' &&
@@ -679,7 +681,7 @@ export default function Skills({ build, patch, active }: Props) {
       </section> : <Panel title="Select a gem" />}
       {selectedGem?.kind === 'active' && <SupportSockets
         key={selectedGem.id + ':' + weaponSet + ':' + String(socketGroup?.groupId ?? '')}
-        skill={selectedGem} gems={gems} options={supportOptions}
+        skill={selectedGem} gems={gems} options={supportOptions} skillTypes={catalog?.skillTypes ?? []}
         onInspectSkill={() => jump('detail')}
         group={socketGroup} set={weaponSet} full={groups.length >= 100}
         searchForId={socketSearchRequest?.skillId === selectedGem.id ? socketSearchRequest.supportId : undefined}

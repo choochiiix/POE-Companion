@@ -100,6 +100,7 @@ export default function Items({ build, patch, active }: Props) {
   const [scoutSave, setScoutSave] = useState(() => readSave(SCOUT_KEY, validateScoutSave));
   const [scoutWarning, setScoutWarning] = useState('');
   const [selectedId, setSelectedId] = useState('');
+  const [mobileDetail, setMobileDetail] = useState(false);
   const [variantIds, setVariantIds] = useState<Record<string, string>>({});
   const [targetSlot, setTargetSlot] = useState('');
   const [weaponSetTarget, setWeaponSetTarget] = useState<'1' | '2' | '3'>(() => safeWeaponSet(build.weaponSet, hasThirdWeaponSet(build)));
@@ -239,6 +240,7 @@ export default function Items({ build, patch, active }: Props) {
     setFilters(next);
     setLimit(PAGE_SIZE);
     setSelectedId('');
+    setMobileDetail(false);
     setStatus('');
   }
 
@@ -258,8 +260,20 @@ export default function Items({ build, patch, active }: Props) {
   function chooseItem(record: ItemRecord) {
     setSelectedId(record.id);
     setTargetSlot(record.allowedSlots[0] ?? '');
+    setMobileDetail(true);
+    const width = document.querySelector('.poe2-items-page')?.getBoundingClientRect().width ?? Infinity;
+    if (width <= 760) requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
+      '.poe2-items-page .item-inspector-back',
+    )?.focus());
 
     setStatus(`${record.name} selected.`);
+  }
+
+  function returnToResults() {
+    setMobileDetail(false);
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
+      '.poe2-items-page .poe2-item-card-select[aria-pressed="true"]',
+    )?.focus());
   }
 
   function showRecord(kind: 'Base' | 'Unique', id: string) {
@@ -523,7 +537,7 @@ export default function Items({ build, patch, active }: Props) {
       </section>
       <div className="catalog-main">
       {scoutWarning && <p className="poe2-items-status" role="status">{scoutWarning}</p>}
-      <div className="poe2-items-workspace">
+      <div className="poe2-items-workspace" data-mobile-detail={mobileDetail}>
         <section className="poe2-items-results" aria-label="Item results">
           <div className="poe2-items-results-header">
             <p className="poe2-items-result-count" role="status">{filtered.length.toLocaleString()} {filters.mode === 'unique' ? 'uniques' : 'bases'}</p>
@@ -590,7 +604,10 @@ export default function Items({ build, patch, active }: Props) {
           </div> : <div className="poe2-items-empty-results"><h2>No matching items</h2><p>Change a filter or clear the current search.</p></div>}
           {filtered.length > pageItems.length && <Button variant="outline" onClick={() => setLimit(value => value + PAGE_SIZE)}>Show more items</Button>}
         </section>
-        <aside key={item?.id} className="poe2-items-inspector" aria-label="Item inspector">{details}</aside>
+        <aside key={item?.id} className="poe2-items-inspector" aria-label="Item inspector">
+          <Button className="item-inspector-back" variant="ghost" size="sm" onClick={returnToResults}>Back to results</Button>
+          {details}
+        </aside>
       </div>
       <details className="poe2-items-coverage">
         <summary>Catalog coverage · {catalog.patch}</summary>

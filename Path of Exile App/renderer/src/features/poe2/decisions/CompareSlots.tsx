@@ -4,20 +4,35 @@ import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { fmt, useCalculationData } from '../Comparison';
 import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
-import { InteractionChecks } from '../discovery/InteractionChecks';
+import { InteractionChecks, useProtection } from '../discovery/InteractionChecks';
+import { activeSet } from '../item-vault/loadouts';
 import { useLab } from '../intelligence/lab';
 import { useItemVault } from '../item-vault/provider';
 import type { VaultEntry } from '../item-vault/model';
 import { poe2Patch, poe2SnapshotVersion } from '../platform';
 import { openTool } from '../tools';
 import { goalKeys, goalLabels, isResistance, saveGoals, useGoals, type Goals, type GoalKey } from './goals';
-import { compareAll, requiredRolls, type Decision } from './compare';
+import { checkProtection, preferredDecision, compareAll, requiredRolls, type Decision } from './compare';
 import { pinPlan } from './plan';
 import './decisions.css';
 
 const labels = { met: 'Meets goal', miss: 'Misses goal', unknown: 'Need more information' };
 const label = (slot: string) => EQUIPMENT_SLOTS.find(row => row.key === slot)?.label;
 const stat = (key: GoalKey, n: number | null) => n === null ? '—' : fmt(n) + (isResistance(key) ? '%' : '');
+export function decisionHeadline(decision: Decision) {
+  const name = label(decision.slot);
+  if (decision.blocker === 'interaction') return name + ' breaks a protected interaction';
+  if (decision.blocker === 'requirements') return name + ' needs a requirements check';
+  if (decision.status === 'met') return name + ' meets your goals';
+  const miss = decision.checks.find(check => check.status === 'miss');
+  if (miss?.value != null) {
+    const short = Math.ceil(miss.goal - miss.value);
+    return name + ' leaves ' + goalLabels[miss.key] + ' ' + short +
+      (isResistance(miss.key) ? ' points short' : ' short');
+  }
+  return name + ' needs more information';
+}
+
 export function describeRolls(rolls: Goals) {
   return goalKeys.filter(key => rolls[key]).map(key =>
     '+' + stat(key, rolls[key]!) + ' ' + goalLabels[key]).join(' · ');
@@ -56,15 +71,18 @@ type CompareProps = {
   destination?: string;
   open?: boolean;
   canSave?: boolean;
+  // Paste has already evaluated this exact candidate for the same build and encounter.
+  comparison?: Decision[];
 };
 export function CompareSlots({ open = false, ...props }: CompareProps) {
   const [visible, show] = useState(open);
+  if (props.comparison) return <Columns {...props}/>;
   return <details className="decision-box" open={visible} onToggle={event => show(event.currentTarget.open)}>
     <summary>Compare all slots</summary>
     {visible && <Columns {...props}/>}
   </details>;
 }
-function Columns({ item, entry, onNavigate, onChoose, destination, canSave = true }: CompareProps) {
+function Columns({ comparison, item, entry, onNavigate, onChoose, destination, canSave = true }: CompareProps) {
   const lab = useLab();
   const vault = useItemVault();
   const { data, error } = useCalculationData();
@@ -72,22 +90,25 @@ function Columns({ item, entry, onNavigate, onChoose, destination, canSave = tru
   const [selected, choose] = useState<Poe2EquipmentSlot>();
   const [message, report] = useState('');
   const goalSignature = JSON.stringify(goals);
-  const rows = useMemo(() => data ? compareAll(lab.build, item, data, lab.encounter, goals) : [],
-    [lab.build, lab.encounter, data, goalSignature, item]);
-  const active = rows.find(row => row.slot === (destination || selected)) ?? rows.find(row => row.status === 'met') ??
-    rows.filter(row => row.status === 'miss').sort((a, b) =>
-      a.checks.filter(c => c.status === 'miss').length - b.checks.filter(c => c.status === 'miss').length)[0] ?? rows[0];
+  const { protectedNow } = useProtection(lab.id);
+  const rows = useMemo(() => comparison ?? (data ? checkProtection(
+    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow) : []),
+    [comparison, lab.build, lab.encounter, data, goalSignature, item, protectedNow]);
+  const active = preferredDecision(rows, destination || selected);
   useEffect(() => {
     if (active && active.slot !== destination) onChoose?.(active.slot);
   }, [active?.slot, destination, onChoose]);
   const name = lab.entries.find(row => row.id === lab.id)?.name ?? 'Current character';
-  const set = lab.build.weaponSet === 2 || lab.build.weaponSet === 3 ? lab.build.weaponSet : 1;
+  const set = activeSet(lab.build);
+  const changed = entry && (vault.status === 'conflict' ||
+    !vault.entries.some(current => current.id === entry.id && current.updatedAt === entry.updatedAt));
   if (!data) return <p role="status">{error || 'Loading local equipment, skills, passives and campaign data…'}</p>;
   if (!active) return <p role="status">No verified destination on this character. Check the base and available slots.</p>;
   const first = rows.find(row => row.checks.length);
   const passed = rows.filter(row => row.status === 'met');
   function transfer(row: Decision, destination?: 'scout' | 'craft') {
     try {
+      if (changed) throw Error('Review the changed Vault copy before continuing.');
       if (!row.build || !item.baseId || !Number.isInteger(item.itemLevel)) throw Error('Paste full item text including item level.');
       const temporary = pinPlan({
         name, buildId: lab.id, slot: row.slot, goals, item, rolls: requiredRolls(row),
@@ -100,13 +121,38 @@ function Columns({ item, entry, onNavigate, onChoose, destination, canSave = tru
   }
   function tryCopy() {
     try {
-      if (active.build && lab.create((name + ' · ' + label(active.slot) + ' trial').slice(0, 200), active.build, true)) {
+      if (changed || !active.build) return;
+      if (lab.create((name + ' · ' + label(active.slot) + ' trial').slice(0, 200), active.build, true)) {
         onNavigate?.();
         openTool('overview');
-      }
+      } else report('Could not create a trial. Check Build Lab storage.');
     } catch (error) { report(String(error)); }
   }
-  return <div className="decision-body">
+  const actions = <>
+    {!active.build && <p role="alert">{active.reasons[0] || 'Resolve the item before creating a trial.'}</p>}
+    {changed && <p role="alert">This Vault copy has changed. Reopen it to review the current rolls.</p>}
+    <div className="decision-actions">
+      <Button size="sm" disabled={changed || !active.build} onClick={() => transfer(active)}>Save item plan</Button>
+      <Button size="sm" variant="outline" disabled={changed || !active.build} onClick={tryCopy}>Try on a copy</Button>
+      <Button size="sm" variant="outline" disabled={changed || !active.build} onClick={() => transfer(active, 'scout')}>Find a matching item</Button>
+      <Button size="sm" variant="outline" disabled={changed || !active.build} onClick={() => transfer(active, 'craft')}>Draft a craft</Button>
+      {canSave && !entry && <Button size="sm" variant="outline" onClick={() => {
+        const result = vault.create({ item, status: 'reference', warnings: ['Compared item · original rolls retained for review.'] },
+          'equipped', String(item.name ?? 'Comparison item').slice(0, 120));
+        report(result.ok ? 'Saved to Vault.' : result.error);
+      }}>Save to Vault</Button>}
+    </div>
+    {message && <p role="status">{message}</p>}
+  </>;
+  const detail = <>
+    {!comparison && <section className="decision-outcome" data-result={active.status} aria-live="polite">
+      <div>
+        <small>COMPARISON · {label(active.slot)} · SET {set}</small>
+        <h4>{decisionHeadline(active)}</h4>
+        {active.blocker && <p role="alert">{active.reasons[0]}</p>}
+      </div>
+      {passed.length > 1 && active.status === 'met' && <small>{passed.length} destinations meet every selected goal.</small>}
+    </section>}
     <div className="decision-context">
       <strong>{name} · Set {set}</strong>
       <small>PoE2 {poe2Patch} · Independent engine · Partial coverage</small>
@@ -117,7 +163,7 @@ function Columns({ item, entry, onNavigate, onChoose, destination, canSave = tru
     </div>
     <GoalEditor life={first?.baselineLife}/>
     {warning && <p role="status">{warning}</p>}
-    <strong aria-live="polite">{passed.length ? passed.map(row => label(row.slot)).join(' and ') +
+    <strong className="decision-summary">{passed.length ? passed.map(row => label(row.slot)).join(' and ') +
       (passed.length === 1 ? ' meets' : ' meet') + ' every selected goal.' :
       rows.every(row => row.status === 'miss') ? 'No destination meets every goal.' : 'Some checks need more information.'}</strong>
     {first && <div className="decision-scroll" tabIndex={0} role="region" aria-label="Slot results">
@@ -130,7 +176,7 @@ function Columns({ item, entry, onNavigate, onChoose, destination, canSave = tru
             const check = row.checks.find(cell => cell.key === c.key);
             const delta = check && check.value !== null && check.before !== null ? check.value - check.before : null;
             return <td key={row.slot} data-result={check?.status}>
-              <b>{stat(c.key, check?.value ?? null)}</b>{delta ? ' (' + (delta > 0 ? '+' : '') + fmt(delta) + ')' : ''}
+              <b>{stat(c.key, check?.value ?? null)}</b>{delta ? ' (' + (delta > 0 ? '+' : '') + fmt(delta) + (isResistance(c.key) ? ' pp)' : ')') : ''}
               <small>{labels[check?.status ?? 'unknown']}</small>
               {check?.maximum !== undefined && <small>{check.uncapped}% uncapped · {check.maximum}% max</small>}
             </td>;
@@ -148,23 +194,15 @@ function Columns({ item, entry, onNavigate, onChoose, destination, canSave = tru
       {rows.map(row => <p key={row.slot}>{label(row.slot)} · {row.damage ?
         fmt(row.damage.before) + ' → ' + fmt(row.damage.after) : row.damageReason ?? 'Unavailable'}</p>)}
     </details>
-    <label>Plan destination<SpringSelect value={active.slot} onChange={event => {
+    {!comparison && <label>Plan destination<SpringSelect value={active.slot} onChange={event => {
       const slot = event.target.value as Poe2EquipmentSlot;
       choose(slot); onChoose?.(slot); report('');
-    }}>{rows.map(row => <option key={row.slot} value={row.slot}>{label(row.slot)}</option>)}</SpringSelect></label>
+    }}>{rows.map(row => <option key={row.slot} value={row.slot}>{label(row.slot)}</option>)}</SpringSelect></label>}
     {describeRolls(requiredRolls(active)) && <p><strong>Replacement minimum · {describeRolls(requiredRolls(active))}</strong>
       <br/>Search estimate for this setup. Recheck every goal with the actual rolls.</p>}
-    <div className="decision-actions">
-      <Button size="sm" disabled={!active.build} onClick={() => transfer(active)}>Save item plan</Button>
-      <Button size="sm" variant="outline" disabled={!active.build} onClick={tryCopy}>Try on a copy</Button>
-      <Button size="sm" variant="outline" disabled={!active.build} onClick={() => transfer(active, 'scout')}>Find a matching item</Button>
-      <Button size="sm" variant="outline" disabled={!active.build} onClick={() => transfer(active, 'craft')}>Draft a craft</Button>
-      {canSave && !entry && <Button size="sm" variant="outline" onClick={() => {
-        const result = vault.create({ item, status: 'reference', warnings: ['Compared item · original rolls retained for review.'] },
-          'equipped', String(item.name ?? 'Comparison item').slice(0, 120));
-        report(result.ok ? 'Saved to Vault.' : result.error);
-      }}>Save to Vault</Button>}
-    </div>
-    {message && <p role="status">{message}</p>}
+  </>;
+  return <div className="decision-body">
+    {comparison ? <>{actions}<details className="decision-box"><summary>Compare all slots</summary>{detail}</details></> :
+      <>{detail}{actions}</>}
   </div>;
 }

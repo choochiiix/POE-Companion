@@ -2,15 +2,6 @@ import { EQUIPMENT_SLOTS, availableEquipmentSlots, getEquippedItem, itemStableId
 import type { Build } from '../platform.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
 
-const placement: Array<{ key: Poe2EquipmentSlot; side: 'left' | 'right' }> = [
-  { key: 'helmet', side: 'left' }, { key: 'amulet', side: 'right' },
-  { key: 'body-armour', side: 'left' }, { key: 'gloves', side: 'right' },
-  { key: 'main-hand', side: 'left' }, { key: 'off-hand', side: 'right' },
-  { key: 'ring-one', side: 'left' }, { key: 'ring-two', side: 'right' },
-  { key: 'ring-three', side: 'left' },
-  { key: 'boots', side: 'left' }, { key: 'belt', side: 'right' },
-];
-
 function localItemIcon(value: unknown): string | undefined {
   return typeof value === 'string' && /^\/poe2\/items\/art\/[\w.-]+\.webp$/.test(value) ? value : undefined;
 }
@@ -31,10 +22,13 @@ export function gearBoardRows(build: Build, catalog: Poe2ItemRecord[]) {
   const available = new Set(availableEquipmentSlots(build));
   return {
     set,
-    rows: placement.filter(({ key }) => available.has(key) || getEquippedItem(build, key, set)).map(({ key, side }) => {
+    capacity: available.size,
+    occupied: [...available].filter(key => getEquippedItem(build, key, set)).length,
+    rows: EQUIPMENT_SLOTS.filter(({ key }) => available.has(key) || getEquippedItem(build, key, set)).map(slot => {
+      const { key } = slot;
       const item = getEquippedItem(build, key, set);
-      const slot = EQUIPMENT_SLOTS.find(slot => slot.key === key)!;
-      return { ...slot, side, item, available: available.has(key), icon: gearIcon(item, key, catalog) };
+      const sourceId = slot.weapon ? `weapon-set-${set}:${key}` : `equipment:${key}`;
+      return { ...slot, sourceId, item, available: available.has(key), icon: gearIcon(item, key, catalog) };
     }),
   };
 }

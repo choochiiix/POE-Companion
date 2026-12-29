@@ -207,7 +207,9 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
           {currentGearResult?.reasons.map((reason, i) => <small key={i}>{reason}</small>)}</article>
         <article data-result={currentResult?.status}><strong>Current Workshop item · {String(crafted.name ?? crafted.baseType ?? 'Crafted item')}</strong><span>{decisionLabel(currentResult)}</span>
           {currentResult?.reasons.map((reason, i) => <small key={i}>{reason}</small>)}</article>
-        {!ssf && <article className="sd-offer"><strong>Manual offer</strong><label>Paste complete item text<textarea value={offerText} onChange={e => setOfferText(e.target.value)} rows={6} placeholder="Paste the full in-game item text"/></label>
+        {!ssf && <details className="sd-offer sd-optional" open={!!offerText}>
+          <summary><strong>Manual offer</strong><span>{offerText ? offer ? decisionLabel(offerResult) : 'Pasted item needs review' : 'Add an exact item and manual quote'}</span></summary>
+          <label>Paste complete item text<textarea value={offerText} onChange={e => setOfferText(e.target.value)} rows={6} placeholder="Paste the full in-game item text"/></label>
           <div className="sd-fields"><label>Ask amount<Input type="number" min="0" value={offerPrice} onChange={e => setOfferPrice(e.target.value)}/></label>
             <label>Ask currency<Input value={offerCurrency} onChange={e => setOfferCurrency(e.target.value)}/></label>
             <label>Ask in budget unit ({quoteUnit})<Input type="number" min="0" value={offerQuotePrice} onChange={e => setOfferQuotePrice(e.target.value)} placeholder="Manual conversion required"/></label></div>
@@ -215,7 +217,7 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
           {!!offerResult?.reasons.length && offerResult.reasons.map((reason, i) => <small key={i}>{reason}</small>)}
           <small>{offerPrice.trim() && parseOptional(offerPrice) !== null ? `Manual ask: ${offerPrice} ${offerCurrency}${offerQuotePrice.trim() && parseOptional(offerQuotePrice) !== null ? ` · converted manually to ${offerQuotePrice} ${quoteUnit}` : ' · enter its value in the budget unit to compare costs'}.` : 'Enter a manual ask; an offer without a valid price cannot be included in a complete cost comparison.'}</small>
           {parseOptional(offerPrice) !== null && offerCurrency.trim() && parseOptional(offerQuotePrice) !== null && !ssf && <small>{Number(offerQuotePrice) <= Number(budget) ? 'Offer is within the current budget.' : 'Offer exceeds the current budget.'}</small>}
-        </article>}
+        </details>}
       </section>
       <section className="sd-budget"><h4>Saved recipe budget and replay</h4>
         {!recipe ? <p className="sd-warning">Save a recipe first. The live Workshop branch remains separate from saved recipe replay.</p> : <>
@@ -225,10 +227,13 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
             <label>Maximum attempts<Input type="number" min="1" max="50" value={attempts} onChange={e => setAttempts(e.target.value)}/></label>
             {!ssf && <label>Replacement base ask<Input type="number" min="0" value={basePrice} onChange={e => { setBasePrice(e.target.value); setQuoteAt(''); }} placeholder="Required"/></label>}
           </div>
-          <label>Optional second saved recipe JSON<textarea value={secondText} onChange={e => { setSecondText(e.target.value); setSecondError(''); }} rows={3} placeholder="Paste an exported recipe JSON file"/></label>
-          <div className="sd-actions"><Button size="sm" variant="outline" onClick={loadSecond} disabled={!secondText.trim()}>Load second recipe</Button>
+          <details className="sd-optional" open={!!secondText || !!secondRecipe}>
+            <summary><strong>Compare another recipe</strong><span>{secondRecipe ? `Loaded: ${secondRecipe.name ?? secondRecipe.baseId}` : 'Optional · paste a saved recipe JSON'}</span></summary>
+            <label>Optional second saved recipe JSON<textarea value={secondText} onChange={e => { setSecondText(e.target.value); setSecondError(''); }} rows={3} placeholder="Paste an exported recipe JSON file"/></label>
+            <div className="sd-actions"><Button size="sm" variant="outline" onClick={loadSecond} disabled={!secondText.trim()}>Load second recipe</Button>
             {secondRecipe && <><small>Loaded: {secondRecipe.name ?? secondRecipe.baseId}</small><Button size="sm" variant="ghost" onClick={() => { setSecondRecipe(undefined); setSamples(undefined); }}>Remove</Button></>}
-          </div>
+            </div>
+          </details>
           {secondError && <p className="sd-warning" role="alert">{secondError}</p>}
           {!ssf ? <div className="sd-materials"><h5>Manual material prices</h5>{currencies.length ? currencies.map(id => <label key={id}>{id}<Input type="number" min="0" value={prices[id] ?? ''} placeholder="Price required" onChange={e => { setPrices(previous => ({ ...previous, [id]: e.target.value })); setQuoteAt(''); }}/></label>) : <small>This recipe has no recorded currency steps.</small>}</div>
             : <div className="sd-materials"><h5>Owned materials · exact counts</h5><label>Replacement bases<Input type="number" min="0" value={ownedBases} onChange={e => setOwnedBases(e.target.value)}/></label>{currencies.map(id => <label key={id}>{id}<Input type="number" min="0" value={ownedMaterials[id] ?? '0'} onChange={e => setOwnedMaterials(previous => ({ ...previous, [id]: e.target.value }))}/></label>)}</div>}

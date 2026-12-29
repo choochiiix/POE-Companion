@@ -4,7 +4,8 @@ import { ActionWindow } from './ActionWindow.tsx';
 import { SelectedComponents } from './ComponentDetails';
 import { useEffect, useMemo, useState } from 'react';
 import { poe2Patch, poe2SnapshotVersion, type Props } from './platform';
-import { fetchJson } from '@/adapters/api';
+import { isRecord } from './character-model';
+import { evictJsonIfSame, fetchJson } from '@/adapters/api';
 import { Input } from '@/components/ui/input';
 import { ArrowRight, ChevronDown, SkillsIcon } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
@@ -47,16 +48,19 @@ function metricNote(evaluation: ReturnType<typeof evaluateBuild> | undefined, me
     : `${validity?.status ?? 'Runtime validity unavailable'}. ${reasons}`;
 }
 
-async function loadFirst<T>(paths: readonly string[]): Promise<{ value?: T; error?: string }> {
-  let issue = 'No local source endpoint was configured.';
-  for (const path of paths) {
-    try {
-      return { value: await fetchJson<T>(path) };
-    } catch (error) {
-      issue = error instanceof Error ? error.message : String(error);
+async function readSource(path: string, validate?: (value: unknown) => boolean):
+Promise<{ value?: unknown; error?: string }> {
+  const request = fetchJson<unknown>(path);
+  try {
+    const value = await request;
+    if (validate && !validate(value)) {
+      evictJsonIfSame(path, request);
+      throw Error('Invalid local data in ' + path);
     }
+    return { value };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
   }
-  return { error: issue };
 }
 
 type Evaluation = ReturnType<typeof evaluateBuild>;
@@ -202,11 +206,73 @@ function PersistentScenario({ component, id }: { component: PersistentComponent;
   </details>;
 }
 
-export default function Calculations({ build, active }: Props) {
-  const [data, setData] = useState<Poe2CalculationData>();
-  const [sourceIssues, setSourceIssues] = useState<string[]>([]);
+/** The sheet, slot picker and full calculations all inspect this exact evaluation. */
+export function useCharacterEvaluation({ build, active }: Pick<Props, 'build' | 'active'>) {
+  const { encounter } = useLab();
   const [hitAmount, setHitAmount] = useState('1000');
   const [hitType, setHitType] = useState<Poe2DamageType>('physical');
+  const resistancePenalty = String(encounter.penalty);
+  const [snapshot, setSnapshot] = useState<{
+    data: Poe2CalculationData;
+    sourceIssues: string[];
+  }>();
+  useEffect(() => {
+    if (!active || snapshot) return;
+    let alive = true;
+    Promise.all([
+      readSource('/poe2/tree/tree.json'),
+      readSource('/poe2/skills/data.json'),
+      readSource('/poe2/items/items.json', value =>
+        isRecord(value) && Array.isArray(value.bases) && Array.isArray(value.uniques)),
+      readSource('/poe2/character/classes.json', value =>
+        isRecord(value) && value.game === 'poe2' && Array.isArray(value.classes) &&
+        value.classes.every(row => isRecord(row) && typeof row.name === 'string' &&
+          typeof row.treeIndex === 'number' && Array.isArray(row.ascendancies))),
+      readSource('/poe2/augments/index.json'),
+    ]).then(([tree, skills, items, characters, augments]) => {
+      if (!alive) return;
+      setSnapshot({
+        data: {
+          tree: tree.value, skills: skills.value, items: items.value,
+          characters: characters.value, augments: augments.value,
+          snapshotId: poe2SnapshotVersion, patch: poe2Patch,
+        },
+        sourceIssues: [tree, skills, items, characters, augments].flatMap(row =>
+          row.error ? [row.error] : []),
+      });
+    });
+    return () => { alive = false; };
+  }, [active, snapshot]);
+
+  const data = snapshot?.data;
+  const validHit = hitAmount.trim() !== '' && Number.isFinite(Number(hitAmount)) && Number(hitAmount) >= 0 && Number(hitAmount) <= 1e9;
+  const validPenalty = resistancePenalty.trim() !== '' && Number.isFinite(Number(resistancePenalty)) && Number(resistancePenalty) >= -200 && Number(resistancePenalty) <= 0;
+  const evaluation = useMemo(() => {
+    if (!active || !data) return undefined;
+    const scenario = validHit && Number(hitAmount) > 0 ? { damage: { [hitType]: Number(hitAmount) } } : undefined;
+    const inputBuild = validPenalty
+      ? { ...build, calculation: { ...((build.calculation && typeof build.calculation === 'object') ? build.calculation as Record<string, unknown> : {}), resistancePenalty: Number(resistancePenalty) } }
+      : build;
+    try {
+      return evaluateBuild(inputBuild, data, encounter.penalty, encounter.enemy, scenario, encounter);
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : String(error) } as const;
+    }
+  }, [active, build, data, hitAmount, hitType, validHit, resistancePenalty, validPenalty, encounter]);
+
+
+  return {
+    data, loading: !snapshot, sourceIssues: snapshot?.sourceIssues ?? [],
+    retry: () => setSnapshot(undefined),
+    hitAmount, hitType, setHitAmount, setHitType, validHit, validPenalty,
+    evaluated: evaluation && !('error' in evaluation) ? evaluation : undefined,
+    failure: evaluation && 'error' in evaluation ? evaluation.error : undefined,
+  };
+}
+
+export default function Calculations({ build, active, sheet }: Pick<Props, 'build' | 'active'> & {
+  sheet: ReturnType<typeof useCharacterEvaluation>;
+}) {
   const lab=useLab()
   const {encounter,setEncounter}=lab
   const [presetName,setPresetName]=useState('')
@@ -214,53 +280,9 @@ export default function Calculations({ build, active }: Props) {
   const resistancePenalty=String(encounter.penalty)
   const setResistancePenalty=(value:string)=>setEncounter({...encounter,penalty:Number(value)})
   const setEnemyContext=(key:'accuracy'|'evasion'|'distanceMeters',value:string)=>setEncounter({...encounter,[key]:value.trim()===''?undefined:Number(value)})
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!active) return;
-    let alive = true;
-    setLoading(true);
-    Promise.all([
-      loadFirst<unknown>(['/poe2/tree/tree.json']),
-      loadFirst<unknown>(['/poe2/skills/data.json']),
-      loadFirst<unknown>(['/poe2/items/items.json']),
-      loadFirst<unknown>(['/poe2/character/classes.json']),
-      loadFirst<unknown>(['/poe2/augments/index.json']),
-    ]).then(([tree, skills, items, characters, augments]) => {
-      if (!alive) return;
-      const value: Poe2CalculationData = {
-        ...(tree.value !== undefined ? { tree: tree.value } : {}),
-        ...(skills.value !== undefined ? { skills: skills.value } : {}),
-        ...(items.value !== undefined ? { items: items.value } : {}),
-        ...(characters.value !== undefined ? { characters: characters.value } : {}),
-        ...(augments.value !== undefined ? { augments: augments.value } : {}),
-        snapshotId: poe2SnapshotVersion,
-        patch: poe2Patch,
-      };
-      setData(value);
-      setSourceIssues([tree.error, skills.error, items.error, characters.error, augments.error].filter((issue): issue is string => Boolean(issue)));
-      setLoading(false);
-    });
-    return () => { alive = false; };
-  }, [active]);
-
-  const validHit = hitAmount.trim() !== '' && Number.isFinite(Number(hitAmount)) && Number(hitAmount) >= 0 && Number(hitAmount) <= 1e9;
-  const validPenalty = resistancePenalty.trim() !== '' && Number.isFinite(Number(resistancePenalty)) && Number(resistancePenalty) >= -200 && Number(resistancePenalty) <= 0;
-  const evaluation = useMemo(() => {
-    const scenario = validHit && Number(hitAmount) > 0 ? { damage: { [hitType]: Number(hitAmount) } } : undefined;
-    const inputBuild = validPenalty
-      ? { ...build, calculation: { ...((build.calculation && typeof build.calculation === 'object') ? build.calculation as Record<string, unknown> : {}), resistancePenalty: Number(resistancePenalty) } }
-      : build;
-    try {
-      return evaluateBuild(inputBuild, data ?? {}, encounter.penalty, encounter.enemy, scenario, encounter);
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : String(error) } as const;
-    }
-  }, [build, data, hitAmount, hitType, validHit, resistancePenalty, validPenalty, encounter]);
-
+  const { data, loading, sourceIssues, hitAmount, hitType, setHitAmount, setHitType,
+    validHit, validPenalty, evaluated, failure } = sheet;
   if (!active) return null;
-  const failed = 'error' in evaluation;
-  const evaluated = failed ? undefined : evaluation;
   const calculation = evaluated?.result;
   const provider = evaluated?.provider;
   const offenceEligible = evaluated ? evaluateBuildMetricEligibility(evaluated, 'offence.dps').status === 'eligible' : false;
@@ -284,7 +306,7 @@ export default function Calculations({ build, active }: Props) {
         target?.focus({ preventScroll: true });
         target?.scrollIntoView({ block: 'center' });
       }} aria-label="Review diagnostics and assumptions" className={`poe2-calc-status ${isPartial ? 'is-partial' : 'is-subset'}`}>
-        {failed ? 'Unavailable' : loading ? 'Loading…' : isPartial ? 'Partial results' : 'Supported subset'}
+        {failure ? 'Unavailable' : loading ? 'Loading…' : isPartial ? 'Partial results' : 'Supported subset'}
         {diagnostics.length > 0 && <span>· {diagnostics.length} unresolved</span>}
         <ArrowRight size={14}/>
       </Button>
@@ -473,7 +495,7 @@ export default function Calculations({ build, active }: Props) {
         </p>
         {loading && <p role="status">Loading pinned local PoE 2 calculation data…</p>}
         {sourceIssues.length > 0 && <div className="poe2-calc-source-issues" role="status"><strong>Some local sources could not be loaded.</strong><ul>{sourceIssues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
-        {failed && <p className="poe2-calc-error" role="alert">Calculation unavailable: {evaluation.error}</p>}
+        {failure && <p className="poe2-calc-error" role="alert">Calculation unavailable: {failure}</p>}
         {diagnostics.length > 0 ? <Diagnostics rows={diagnostics} />
           : calculation && !loading && <p>No unresolved effects reported for these inputs.</p>}
         {!!calculation?.assumptions.length && <details className="poe2-calc-breakdown">

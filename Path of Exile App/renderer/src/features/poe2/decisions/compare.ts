@@ -6,6 +6,7 @@ import {
 } from '../character-model.ts';
 import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation.ts';
 import { poe2Patch, poe2SnapshotVersion, validateBuild, validateEquipmentItem, type Build } from '../platform.ts';
+import { interactionChecks } from '../discovery/interaction-checks-model.ts';
 import { requirementChanges, resistanceChange } from '../target/swap-order-model.ts';
 import { weaponSetsFor } from '../weaponSets.ts';
 import { goalKeys, goalLabels, isResistance, validateGoals, type GoalKey, type Goals } from './goals.ts';
@@ -21,6 +22,7 @@ export type Check = {
 };
 export type Decision = {
   status: Status; reasons: string[]; checks: Check[]; build?: Build; slot: Poe2EquipmentSlot;
+  blocker?: 'requirements' | 'interaction';
   baselineLife?: number | null; removed?: string; damage?: { before: number; after: number }; damageReason?: string;
 };
 
@@ -85,15 +87,23 @@ function requirementEvidence(before: Evaluation, after: Evaluation, source: stri
   return { reasons, failed };
 }
 
-/** Compare only explicit destinations. Keep the same encounter, campaign, level and active set. */
+/** A quiver requires a bow. A bow is the only two-handed class with an off-hand slot. */
+export function offhandIssue(main: Poe2ItemRecord | null, off: Poe2ItemRecord | null) {
+  if (!off) return;
+  const weapon = main?.itemClass ?? '';
+  if (off.itemClass === 'Quiver') return weapon === 'Bow' ? undefined : 'A quiver requires a bow.';
+  if (weapon === 'Bow') return 'Only a quiver can accompany a bow.';
+  if (/^(Two Hand |Crossbow$|Staff$|Warstaff$|Quarterstaff$)/i.test(weapon))
+    return 'This two-handed weapon occupies both hands.';
+  if (!main && /^(One Hand |Wand$|Sceptre$|Dagger$|Claw$|Flail$|Spear$)/.test(off.itemClass ?? ''))
+    return 'Equip a main-hand weapon first.';
+}
+
 /** A hand change must produce the same proposed equipment in the columns and detail pane. */
 export function replacementPatch(build: Build, slot: Poe2EquipmentSlot, set: 1 | 2 | 3, item: Poe2ItemRecord) {
   const changes = equipmentPatch(build, slot, set, item);
   const off = getEquippedItem(build, 'off-hand', set);
-  if (slot === 'main-hand' && off &&
-      ((/^(Two Hand |Bow$|Crossbow$|Staff$|Warstaff$|Quarterstaff$)/i.test(item.itemClass ?? '') &&
-        !(item.itemClass === 'Bow' && off.itemClass === 'Quiver')) ||
-        (off.itemClass === 'Quiver' && item.itemClass !== 'Bow'))) {
+  if (slot === 'main-hand' && off && offhandIssue(item, off)) {
     return { changes: equipmentPatch({ ...build, ...changes }, 'off-hand', set, null),
       removed: String(off.name ?? off.itemClass ?? 'Off hand') };
   }
@@ -170,7 +180,7 @@ export function compareItem(
     const damage = gate.canCompareOffence && left != null && right != null ? { before: left, after: right } : undefined;
     const baselineLife = evaluateBuildMetricEligibility(before, 'resources.life').status === 'eligible'
       ? before.result.resources.life.value : null;
-    return { slot, status, checks, reasons, build: next, removed, damage, baselineLife,
+    return { slot, status, checks, reasons, ...(unresolved && { blocker: 'requirements' as const }), build: next, removed, damage, baselineLife,
       damageReason: damage ? undefined : gate.offenceReason ?? gate.reason ?? 'No eligible hit DPS comparison.' };
   } catch (error) {
     return { slot, status: 'unknown', checks: [], reasons: [error instanceof Error ? error.message : String(error)] };
@@ -185,6 +195,24 @@ export function compareAll(build: Build, item: Poe2ItemRecord, data: Poe2Calcula
     return slots.map((slot): Decision => ({ slot, status: 'unknown', checks: [], reasons: [String(error)] }));
   }
   return slots.map(slot => compareItem(build, item, slot, data, encounter, goals, before));
+}
+
+/** A protected source is a separate constraint, never a calculated damage bonus. */
+export function checkProtection(rows: Decision[], protect: boolean): Decision[] {
+  if (!protect) return rows;
+  return rows.map(row => {
+    if (!row.build) return row;
+    const main = interactionChecks(row.build)[0];
+    if (main.state !== 'source-removed' && main.state !== 'conflict') return row;
+    return { ...row, status: 'miss', blocker: 'interaction', reasons: [main.detail, ...row.reasons] };
+  });
+}
+
+export function preferredDecision(rows: Decision[], selected?: string) {
+  const supported = rows.filter(row => !row.blocker && row.status === 'miss' && row.checks.length);
+  return rows.find(row => row.slot === selected) ?? rows.find(row => row.status === 'met') ??
+    supported.sort((a, b) => a.checks.filter(c => c.status !== 'met').length -
+      b.checks.filter(c => c.status !== 'met').length)[0] ?? rows[0];
 }
 
 export function requiredRolls(decision: Decision): Goals {

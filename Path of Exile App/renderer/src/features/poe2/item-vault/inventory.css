@@ -117,3 +117,36 @@
 .vault-folder-tabs { display:flex;align-items:center;gap:5px;flex-wrap:wrap; }
 .vault-folder-tabs button { max-width:100%;overflow:hidden;text-overflow:ellipsis; }
 .vault-equipped-mark { color:var(--accent);font-weight:600; }
+
+/* Vault keeps exact copies and their comparison actions easy to scan. */
+.item-design > p { margin: 2px 0 10px; color: var(--text-secondary); font-size: var(--text-sm); }
+.item-design > .item-actions:first-child { gap: 5px; }
+.item-design > .item-actions:first-child .ui-button:first-child {
+  color: #171716;
+  background: var(--brass, var(--accent));
+  border-color: var(--brass, var(--accent));
+}
+.item-design .item-columns > .item-box:first-child { gap: 9px; padding: clamp(10px, 1.3cqw, 16px); }
+.item-design .vault-list { max-height: min(68dvh, 760px); }
+.item-design .vault-inventory-row { grid-template-columns: 28px minmax(0, 1fr); }
+.item-design .vault-inventory-row > button { padding: 8px 9px; }
+.item-design .vault-inventory-row[data-selected=true] { box-shadow: inset 2px 0 var(--brass, var(--accent)); }
+.item-design .vault-inventory-row > input[type=checkbox] { width: 16px; height: 16px; margin-top: 13px; }
+.item-design .vault-inventory-row .equipment-summary { align-items: start; gap: 8px; }
+.item-design .vault-inventory-row .equipment-summary .poe2-artwork { width: 42px; height: 42px; flex-basis: 42px; }
+.item-design .vault-inventory-row .equipment-summary > span:last-child { display: grid; gap: 2px; }
+.item-design .vault-inventory-row .equipment-summary strong { color: var(--entity, var(--text-primary)); font: 500 1rem/1.2 var(--font-entity, Georgia, serif); }
+.item-design .vault-inventory-row .equipment-summary small { line-height: 1.35; }
+.item-design .item-preview-box { border-top: 1px solid var(--brass, var(--accent)); }
+.item-design .vault-caption { align-items: baseline; margin-bottom: 9px; }
+.item-design .vault-caption h3 { color: var(--entity, var(--text-primary)); font: 500 clamp(1.2rem, 2cqw, 1.55rem)/1.15 var(--font-entity, Georgia, serif); }
+.item-design .vault-caption small { flex: 0 0 auto; }
+.item-design .item-preview-box > .item-actions { margin-block: 12px 0; padding-top: 10px; border-top: 1px solid var(--divider); }
+.item-design .vault-inventory-views,
+.item-design .vault-bulk { border-radius: 2px; }
+.item-design .vault-folder-bar { border-radius: 2px; }
+.item-design .vault-folder-tabs button[aria-pressed=true] { color: var(--entity, var(--text-primary)); border-color: var(--brass, var(--accent)); background: color-mix(in srgb, var(--brass, var(--accent)) 12%, var(--panel)); }
+@container workspace (max-width: 600px) {
+  .item-design .vault-list { max-height: 48dvh; }
+  .item-design .item-preview-box > .item-actions > button { flex: 1 1 42%; }
+}

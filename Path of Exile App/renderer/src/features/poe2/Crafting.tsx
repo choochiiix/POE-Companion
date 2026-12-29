@@ -668,8 +668,8 @@ export default function Crafting({ build, patch, active }: Props) {
       {setupOpen ? 'Hide settings' : 'New item'}</Button>
       <div className="ws-actions">
         <PasteItem build={build}/>
-        <Button variant="outline" onClick={e => openDrawer('Vault & equipment', e.currentTarget)}>
-          <Archive/>Vault &amp; equipment
+        <Button variant="outline" aria-label="Vault & equipment" onClick={e => openDrawer('Vault & equipment', e.currentTarget)}>
+          <Archive/>Vault<span className="ws-vault-label"> &amp; equipment</span>
         </Button>
         <ActionMenu label="Experiments" actions={experimentButtons.map(([label, Icon, description]) => ({
           label, icon: <Icon size={18}/>, description, onSelect: trigger => openDrawer(label, trigger),
@@ -730,8 +730,9 @@ export default function Crafting({ build, patch, active }: Props) {
         </Button>)}
       </nav>
       <div className="ws-actions">
-        <Button size="sm" variant="ghost" aria-label="Fork session" onClick={() => forkSession(session.step)}>
-          <GitFork/><span>Fork</span></Button>
+        <Button size="sm" variant="ghost" aria-label="Fork session"
+          title="Fork this craft session; the character build stays unchanged" onClick={() => forkSession(session.step)}>
+          <GitFork/><span>Craft fork</span></Button>
         <Button size="sm" variant="outline" aria-label="Undo last action" disabled={!session.step}
           onClick={() => { if (session.undo()) {if (session.item.pending || session.item.siphon?.stage === 'incubating') changePane('Item'); notify('Undid the last action and restored the crafting seed.'); } }}>
           <Undo2/><span>Undo</span></Button>
@@ -761,7 +762,10 @@ export default function Crafting({ build, patch, active }: Props) {
       {(['Item', 'Library', 'Action'] as const).map(name => <Button key={name} ref={name === 'Action' ? actionTab : undefined} size="sm"
         variant={pane === name ? 'secondary' : 'ghost'} aria-pressed={pane === name}
         onClick={() => changePane(name)}>{name}</Button>)}
-      {pane !== 'Item' && <small>{item.base.name} · iLvl {item.itemLevel} · {selected.name}</small>}
+      {pane !== 'Item' && <small className="ws-compact-summary" aria-label="Current item and selected operation">
+        <span>{rarityLabel[item.rarity]} {item.base.name} · iLvl {item.itemLevel} · seed {currentSession.seed}</span>
+        <span className="ws-compact-operation">Selected · {selected.name}</span>
+      </small>}
     </nav>
     <div className="ws-board" data-view={pane}>
       <CurrencyPicker key={currentSession.id} library={library} current={currentSession} sessions={sessions}

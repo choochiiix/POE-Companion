@@ -103,6 +103,14 @@ try {
     await input('Links');
     await sandbox.locator('button[aria-label^="Link support "]:enabled').first().click();
     assert.match(await sandbox.locator('.trial-set').innerText(), /1 \/ 5/);
+    const linkedStrip = page.locator('.theory-linked-supports[aria-label="Sandbox support plan"]');
+    await linkedStrip.getByText('1 / 5 supports', { exact: true }).waitFor();
+    const sandboxSupport = await linkedStrip.locator('.theory-linked-copy strong').innerText();
+    await linkedStrip.getByRole('button', { name: 'Remove support ' + sandboxSupport, exact: true }).click();
+    await linkedStrip.getByText('0 / 5 supports', { exact: true }).waitFor();
+    await input('Links');
+    await sandbox.locator('button[aria-label^="Link support "]:enabled').first().click();
+    await linkedStrip.getByText('1 / 5 supports', { exact: true }).waitFor();
     await input('Passives');
     const map = page.locator('.passive-map');
     const canvas = map.locator('canvas');
@@ -193,6 +201,9 @@ try {
     await check();
     await button('Current build').click();
     await page.locator('.trial-impact').waitFor();
+    await page.locator('.trial-preview-label').getByText('Character preview', { exact: true }).waitFor();
+    assert.match(await page.locator('.trial-preview-heading').innerText(), /saving creates a Lab variant/i,
+      'Character preview must say where the isolated result goes');
     await page
       .locator('.theory-trial')
       .getByText(/active set has Unarmed/i)

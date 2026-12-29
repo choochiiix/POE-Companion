@@ -362,3 +362,59 @@
   .studio-tabs button { flex: 1 1 auto; min-height: 34px; padding-inline: 5px; gap: 4px; }
   .studio-tabs button[aria-haspopup=menu] svg { display: block; width: 13px; }
 }
+
+/* Keep overview priorities after the legacy route sizing rules above. */
+.studio-title { align-items: end; margin-bottom: 14px; }
+.studio-title h1 { color: var(--entity, var(--text-primary)); font: 500 clamp(1.55rem, 2.4cqw, 2rem)/1.1 var(--font-entity, Georgia, serif); letter-spacing: -.025em; }
+.studio-tabs { gap: 3px; padding: 3px; border-bottom: 1px solid var(--divider); }
+.studio-tabs button { min-height: 36px; border-radius: 2px; }
+.studio-tabs button:is([aria-pressed=true],[data-active=true]) {
+  color: var(--entity, var(--text-primary));
+  background: color-mix(in srgb, var(--brass, var(--accent)) 13%, var(--panel));
+  box-shadow: inset 0 -2px var(--brass, var(--accent));
+}
+@container studio (min-width: 901px) {
+  .studio-overview { grid-template-columns: minmax(0, 1.12fr) minmax(330px, .88fr); grid-template-rows: auto auto; gap: 13px 16px; }
+  .studio-overview > .studio-hero { grid-column: 1; grid-row: 1; }
+  .studio-overview > .studio-left { grid-column: 2; grid-row: 1; }
+  .studio-overview > .studio-right { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .studio-hero { min-height: 385px; align-items: end; padding: clamp(20px, 2.4cqw, 34px); }
+  .studio-hero > .studio-portrait { width: min(96%, 680px); right: -7%; top: 43%; opacity: .92; }
+}
+.studio-hero::after { background: linear-gradient(0deg, #0c1014f5 1%, #0c1014de 24%, #0c10147d 56%, #0c10142b 100%); }
+.studio-hero-content { max-width: min(94%, 620px); }
+.studio-hero .studio-kicker { color: var(--brass, #d7bb87); }
+.studio-hero h2 { color: var(--entity, #f1e6ce); font: 500 clamp(1.7rem, 3.2cqw, 2.7rem)/1.08 var(--font-entity, Georgia, serif); }
+.studio-build-meta { gap: 5px 10px; }
+.studio-next-task { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 9px; max-width: 420px; margin-top: 20px; padding-top: 12px; border-top: 1px solid #f1e6ce44; }
+.studio-next-mark { display: grid; place-items: center; width: 32px; height: 32px; color: var(--brass, #d7bb87); border: 1px solid color-mix(in srgb, var(--brass, #d7bb87) 55%, transparent); }
+.studio-next-task > span:last-child { display: grid; gap: 2px; }
+.studio-next-task small { color: #c1c2c0; font-size: var(--text-xs); }
+.studio-next-task strong { color: var(--entity, #f1e6ce); font-size: var(--text-sm); font-weight: 600; }
+.studio-hero-actions { margin-top: 10px; }
+.studio-hero-actions .ui-button:first-child { color: #171716; background: var(--brass, #d5b279); border-color: var(--brass, #d5b279); }
+.studio-surface { border-radius: 3px; }
+.studio-left > .studio-surface:first-child { padding: clamp(16px, 1.8cqw, 24px); }
+.studio-vitals { gap: 8px 12px; margin-block: 14px 18px; }
+.studio-vitals > div { min-width: 0; padding-top: 7px; border-top: 1px solid var(--divider); }
+.studio-vitals dd:first-of-type { color: var(--entity, var(--text-primary)); font-size: clamp(1.25rem, 2cqw, 1.65rem); }
+.studio-resistances { gap: 13px 16px; }
+.studio-resistances > div > div:first-child { gap: 8px; font-size: var(--text-xs); }
+.studio-resistances > div > div:first-child b { font-variant-numeric: tabular-nums; }
+.studio-bar { height: 3px; border-radius: 0; }
+.studio-links { margin-top: 16px; padding-top: 8px; }
+.studio-right { gap: 9px; }
+.studio-hero-actions .ui-button:first-child { color: #171716; background: var(--brass, #d5b279); border-color: var(--brass, #d5b279); }
+@container studio (max-width: 900px) {
+  .studio-overview { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .studio-overview > .studio-hero, .studio-overview > .studio-left, .studio-overview > .studio-right { grid-column: 1; grid-row: auto; }
+  .studio-hero { min-height: 310px; }
+  .studio-hero-content { max-width: min(90%, 600px); }
+}
+@container studio (max-width: 540px) {
+  .studio-hero { min-height: 300px; }
+  .studio-hero > .studio-portrait { width: 105%; right: -31%; top: 38%; }
+  .studio-hero-content { max-width: 94%; }
+  .studio-next-task { margin-top: 14px; }
+  .studio-hero-actions .ui-button:last-child { display: inline-flex; }
+}

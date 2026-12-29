@@ -365,17 +365,25 @@
     max-height: none;
     padding: 9px;
   }
+  .market-explorer-sidehead { display: none; }
   .market-explorer-sidebar nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: 200px;
-    overflow: auto;
+    display: flex;
+    gap: 5px;
+    padding: 3px;
+    overflow-x: auto;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
   }
   .market-explorer-sidebar nav button {
-    align-items: flex-start;
+    width: auto;
+    min-height: 42px;
+    flex: none;
     flex-direction: column;
-    gap: 3px;
-    padding: 7px;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 9px;
   }
+  .market-table-item small:empty { display: none; }
   .market-filter-bar {
     gap: 7px;
   }

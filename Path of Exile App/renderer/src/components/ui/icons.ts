@@ -38,7 +38,7 @@ export {
   CircleDot,
   Copy,
   Trash2,
-  Heart,
+  Heart, Snowflake,
   Droplet,
   Gauge,
   Boxes,

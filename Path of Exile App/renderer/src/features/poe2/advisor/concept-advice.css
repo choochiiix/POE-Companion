@@ -43,7 +43,7 @@
 .ca-head strong { color: var(--text); font-size: 15px; font-weight: 650; }
 .ca-head small, .ca-detail, .ca-row small { color: var(--text-secondary); font-size: 12px; }
 .ca-head small { display: block; }
-.ca-head span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); }
+.ca-head span:last-child { display: inline-flex; flex: none; white-space: nowrap; align-items: center; gap: 4px; color: var(--accent); }
 .ca-settings[open] .ca-head svg { transform: rotate(180deg); }
 .ca-context { margin-top: 8px; }
 .ca-settings-controls {

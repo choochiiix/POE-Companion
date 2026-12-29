@@ -5,7 +5,7 @@ import { craftTargets } from './craft-targets.ts';
 import { createEngine, parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
 import { createDraft, structuredSnapshot } from '../item-editor/item-bridge.ts';
 import { referenceSnapshot, reviewEntry } from '../paste-inbox/model.ts';
-import { compareAll, compareItem, requiredRolls, supportedSlots } from './compare.ts';
+import { checkProtection, compareAll, compareItem, preferredDecision, requiredRolls, supportedSlots } from './compare.ts';
 import { exactVaultItem, resolveClipboard } from './exact.ts';
 import { validateGoals } from './goals.ts';
 
@@ -58,6 +58,19 @@ test('Monk · all 40 explicit ring choices share one encounter and require all f
     }
   }
   assert.equal(JSON.stringify(build), original);
+});
+
+test('protected interactions constrain the recommendation even when the numerical goals pass', () => {
+  const rows = compareAll(build, ring().item, data, { penalty: 0, enemy: 0 }, goals);
+  assert.equal(preferredDecision(checkProtection(rows, false)).slot, 'ring-two');
+  const protectedRows = checkProtection(rows, true);
+  assert.equal(protectedRows[1].blocker, 'interaction');
+  assert.equal(protectedRows[1].status, 'miss');
+  assert.equal(protectedRows.some(row => row.status === 'met'), false);
+  assert.equal(rows[1].status, 'met');
+  const misses = compareAll(build, ring().item, data, { penalty: -30, enemy: 0 }, goals);
+  assert.equal(preferredDecision(misses).slot, 'ring-two');
+  assert.equal(preferredDecision(misses, 'ring-one').slot, 'ring-one');
 });
 
 test('Workshop keeps +35 within the 31–35 tier, and a cold-only success can still fail fire', () => {

@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore, useRef } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -35,6 +35,8 @@ export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
   const [filter, chooseFilter] = useState<ReviewGroup | 'all'>('all');
   const [query, search] = useState('');
   const [copyText, setCopyText] = useState('');
+  const [editing, setEditing] = useState(true);
+  const [batchOpen, setBatchOpen] = useState(false);
   const draft = useMemo(() => {
     try { return { rows: draftEntries(state.draft, state.savedDraft), error: '' }; }
     catch (error) { return { rows: [], error: String(error) }; }
@@ -43,17 +45,17 @@ export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
     [...draft.rows, ...state.entries].map(row => reviewEntry(row, catalog)) : [],
   [draft.rows, state.entries, catalog]);
   const visible = reviewed.filter(row => (filter === 'all' || reviewGroup(row) === filter) &&
-    [row.parsed?.instance.name,row.parsed?.record.name,slots(row),row.raw].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+    [row.parsed?.instance.name, row.parsed?.record.name, slots(row), row.raw].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const current = visible.find(row => row.id === focused) ?? visible[0];
   const chosen = reviewed.filter(row => row.parsed && !row.saved && selected.includes(row.id));
   const visibleAccepted = visible.filter(row => row.parsed && !row.saved);
   const reviewCount = reviewed.filter(row => reviewGroup(row) === 'review').length;
-  const acceptedCount = reviewed.filter(row => reviewGroup(row) === 'accepted').length;
-  const unresolvedCount = reviewed.reduce((count,row)=>count+(row.parsed?.unknown.length??0),0);
-  const savedCount = reviewed.filter(row=>row.saved).length;
+  const unresolvedCount = reviewed.reduce((count, row) => count + (row.parsed?.unknown.length ?? 0), 0);
+  const savedCount = reviewed.filter(row => row.saved).length;
   const canSave = Boolean(data && vault.status !== 'loading' && vault.status !== 'conflict');
   const stageFull = draft.rows.length + state.entries.length > maxInboxItems;
   const currentLines = useMemo(() => current ? sourceLineFeedback(current) : [], [current]);
+  const queueCount = state.entries.length + draft.rows.length;
 
   function edit(raw: string) {
     clipboardInbox.edit(raw);
@@ -64,16 +66,19 @@ export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
   }
   function add() {
     try {
+      const draftCount = draft.rows.length;
       const first = clipboardInbox.add();
       select(old => old.filter(id => !id.startsWith('draft-')));
       chooseFilter('all'); search('');
       focus(first ?? '');
-      report('Added to inbox. Paste another item to continue.');
-      input.current?.focus();
+      report(draftCount > 1 ? 'Items added to the batch.' : 'Item added. The comparison is ready.');
+      setEditing(false);
+      if (state.entries.length + draftCount > 1) setBatchOpen(true);
+      input.current?.blur();
     } catch (error) { report(String(error)); }
   }
   function save(rows: ReviewedEntry[]) {
-    const savable=rows.filter(row=>row.parsed&&!row.saved);
+    const savable = rows.filter(row => row.parsed && !row.saved);
     if (!canSave || !savable.length) return;
     const result = vault.createMany(savable.map(row => ({
       source: 'clipboard' as const,
@@ -95,118 +100,143 @@ export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
     } catch {
       setCopyText(text);
       report('Clipboard unavailable. Copy the review text below.');
-      requestAnimationFrame(()=>{copyBox.current?.focus();copyBox.current?.select()});
+      requestAnimationFrame(() => { copyBox.current?.focus(); copyBox.current?.select(); });
     }
   }
 
-  return <section className="clipboard-inbox" aria-label="Clipboard inbox" data-populated={reviewed.length>0}>
-    <div className="clipboard-input">
+  return <section className="clipboard-inbox" aria-label="Clipboard inbox" data-populated={reviewed.length > 0} data-batch={batchOpen}>
+    {reviewed.length > 0 && <header className="clipboard-intake-bar">
+      {!editing && <Button variant="outline" onClick={() => { setEditing(true); requestAnimationFrame(() => input.current?.focus()); }}>
+        Paste another item
+      </Button>}
+      <div className="clipboard-compact-summary" aria-label="Batch summary">
+        <span><b>{reviewed.length}</b> item{reviewed.length === 1 ? '' : 's'}</span>
+        {reviewCount > 0 && <span data-status="warning">{reviewCount} need review</span>}
+        {unresolvedCount > 0 && <span>{unresolvedCount} unresolved</span>}
+        {savedCount > 0 && <span>{savedCount} saved</span>}
+        {(reviewed.length > 1 || state.entries.length > 0) && <button type="button" aria-expanded={batchOpen}
+          onClick={() => { setBatchOpen(value => !value); chooseFilter('all'); search(''); }}>{batchOpen ? 'Close batch queue' : 'Open batch queue'}</button>}
+      </div>
+    </header>}
+
+    {editing && <section className="clipboard-input" aria-label="Paste item text">
       <label htmlFor="clipboard-inbox-text">English item text</label>
       <textarea id="clipboard-inbox-text" aria-label="English item text" ref={input}
-        rows={5} placeholder="Paste a copied item, or several full item texts."
-        value={state.draft} onChange={e => edit(e.target.value)}
-        onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && state.draft.trim()) { e.preventDefault(); add(); } }}/>
+        rows={reviewed.length ? 3 : 5} placeholder="Paste full item text here. You can paste several items at once."
+        value={state.draft} onChange={event => edit(event.target.value)}
+        onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && state.draft.trim()) {
+          event.preventDefault(); add();
+        } }}/>
       <div className="clipboard-actions">
-        <Button disabled={!draft.rows.length || stageFull || Boolean(draft.error)} onClick={add}>Add to inbox</Button>
+        <Button disabled={!draft.rows.length || stageFull || Boolean(draft.error)} onClick={add}>
+          {draft.rows.length > 1 ? 'Add ' + draft.rows.length + ' items to batch' : 'Add to batch'}
+        </Button>
         {!!state.draft && <Button variant="ghost" onClick={() => edit('')}>Clear text</Button>}
+        {reviewed.length > 0 && <Button variant="ghost" onClick={() => setEditing(false)}>Return to comparison</Button>}
+        <small>Ctrl+Enter queues the text · {queueCount}/{maxInboxItems} items.</small>
       </div>
-      <small>Ctrl+Enter queues the text · {state.entries.length}/{maxInboxItems} queued.</small>
       {draft.error && <p role="alert">{draft.error}</p>}
       {stageFull && <p role="alert">Inbox limit is {maxInboxItems}. Remove queued entries before adding this text.</p>}
       {(!data || !catalog) && <ItemLoading/>}
-    </div>
+    </section>}
 
-    {reviewed.length > 0 && <div className="clipboard-dashboard" aria-label="Inbox status">
-      <button type="button" aria-pressed={filter==='accepted'} onClick={()=>chooseFilter(filter==='accepted'?'all':'accepted')}><strong>{acceptedCount}</strong> Accepted</button>
-      <button type="button" aria-pressed={filter==='review'} data-status={reviewCount?'warning':undefined} onClick={()=>chooseFilter(filter==='review'?'all':'review')}><strong>{reviewCount}</strong> Needs review</button>
-      <span><strong>{unresolvedCount}</strong> Unresolved lines</span>
-      <button type="button" aria-pressed={filter==='saved'} onClick={()=>chooseFilter(filter==='saved'?'all':'saved')}><strong>{savedCount}</strong> Saved</button>
-    </div>}
-
-    {reviewed.length > 0 && <div className="clipboard-grid">
-      <section className="clipboard-queue" aria-label="Review items">
-        <div className="clipboard-actions"><h3>Loot triage</h3><small>{visible.length}/{reviewed.length} shown</small></div>
-        <div className="clipboard-filters">
-          <Input type="search" aria-label="Search clipboard items" value={query} placeholder="Name, source, slot…" onChange={e=>search(e.target.value)}/>
-          <SpringSelect aria-label="Clipboard review filter" value={filter} onChange={e=>chooseFilter(e.target.value as ReviewGroup|'all')}>
-            <option value="all">All reviews</option>{groups.map(group=><option key={group.key} value={group.key}>{group.label}</option>)}
-          </SpringSelect>
+    {reviewed.length > 0 && <div className="clipboard-workspace">
+      {batchOpen && <section className="clipboard-queue" aria-label="Batch queue">
+        <div className="clipboard-queue-heading"><div><span className="clipboard-eyebrow">BATCH QUEUE</span><strong>{visible.length} of {reviewed.length} shown</strong></div>
+          <div className="clipboard-queue-tools">
+            <Input type="search" aria-label="Search clipboard items" value={query} placeholder="Search items or slots"
+              onChange={event => search(event.target.value)}/>
+            <SpringSelect aria-label="Clipboard review filter" value={filter} onChange={event => chooseFilter(event.target.value as ReviewGroup | 'all')}>
+              <option value="all">All items</option>{groups.map(group => <option key={group.key} value={group.key}>{group.label}</option>)}
+            </SpringSelect>
+          </div>
         </div>
-        <div className="clipboard-actions">
+        <div className="clipboard-queue-controls">
           <Button size="sm" variant="ghost" disabled={!visibleAccepted.length}
-            onClick={()=>select(old=>[...new Set([...old,...visibleAccepted.map(row=>row.id)])])}>Select visible recognized</Button>
-          {selected.length>0&&<Button size="sm" variant="ghost" onClick={()=>select([])}>Clear selection</Button>}
+            onClick={() => select(old => [...new Set([...old, ...visibleAccepted.map(row => row.id)])])}>Select visible recognized</Button>
+          {selected.length > 0 && <Button size="sm" variant="ghost" onClick={() => select([])}>Clear selection</Button>}
+          <Button disabled={!chosen.length || !canSave} onClick={() => save(chosen)}>Save selected to Vault ({chosen.length})</Button>
+          <Button variant="outline" size="sm" disabled={!visible.some(row => !row.parsed || row.parsed.unknown.length > 0)}
+            onClick={() => void copyFeedback(visible.filter(row => !row.parsed || row.parsed.unknown.length > 0))}>
+            <Copy size={14} aria-hidden="true"/> Copy review feedback
+          </Button>
+          {state.entries.some(row => row.saved) && <Button variant="ghost" size="sm" onClick={() => clipboardInbox.removeSaved()}>Remove saved from inbox</Button>}
         </div>
         <div className="clipboard-rows">
-          {!visible.length&&<p className="clipboard-empty">No items match these filters.</p>}
-          {groups.map(group=>{
-            const entries=visible.filter(row=>reviewGroup(row)===group.key);
-            if(!entries.length)return null;
+          {!visible.length && <p className="clipboard-empty">No items match these filters.</p>}
+          {groups.map(group => {
+            const entries = visible.filter(row => reviewGroup(row) === group.key);
+            if (!entries.length) return null;
             return <section key={group.key} className="clipboard-group" aria-label={group.label}>
               <header data-group={group.key}><strong>{group.label}</strong><small>{entries.length}</small></header>
-              {entries.map(row=>{
-                const index=reviewed.indexOf(row);
-                const duplicate=reviewed.some((other,i)=>i<index&&other.raw.trim()===row.raw.trim());
-                const isDraft=row.id.startsWith('draft-');
-                const label=String(row.parsed?.instance.name??'Unsupported item '+(index+1));
-                return <article key={row.id} className="clipboard-row" data-focused={current?.id===row.id}>
-                  <label className="clipboard-check"><input type="checkbox" aria-label={'Select '+label+' ('+(index+1)+')'}
-                    disabled={!row.parsed||row.saved} checked={chosen.some(entry=>entry.id===row.id)}
-                    onChange={e=>select(old=>e.target.checked?[...old,row.id]:old.filter(id=>id!==row.id))}/></label>
-                  <button className="clipboard-inspect" type="button" aria-pressed={current?.id===row.id} onClick={()=>focus(row.id)}>
-                    {row.parsed?<EquipmentSummary item={{...row.parsed.instance,icon:row.parsed.record.icon}}>
-                      <small>{slots(row)||'No recognized slot'}</small>
-                      <small>{row.parsed.instance.modifiers.length} accepted · {row.parsed.unknown.length} unresolved</small>
-                    </EquipmentSummary>:<span><strong>{label}</strong><small>{row.error}</small></span>}
-                    <small>{row.saved?'Saved reference':isDraft?'Current text':'Queued'}{duplicate?' · repeated text':''}</small>
+              {entries.map(row => {
+                const index = reviewed.indexOf(row);
+                const duplicate = reviewed.some((other, otherIndex) => otherIndex < index && other.raw.trim() === row.raw.trim());
+                const isDraft = row.id.startsWith('draft-');
+                const label = String(row.parsed?.instance.name ?? 'Unsupported item ' + (index + 1));
+                return <article key={row.id} className="clipboard-row" data-focused={current.id === row.id}>
+                  <label className="clipboard-check"><input type="checkbox" aria-label={'Select ' + label + ' (' + (index + 1) + ')'}
+                    disabled={!row.parsed || row.saved} checked={chosen.some(entry => entry.id === row.id)}
+                    onChange={event => select(old => event.target.checked ? [...old, row.id] : old.filter(id => id !== row.id))}/></label>
+                  <button className="clipboard-inspect" type="button" aria-pressed={current.id === row.id} onClick={() => focus(row.id)}>
+                    {row.parsed ? <EquipmentSummary item={{ ...row.parsed.instance, icon: row.parsed.record.icon }}>
+                      <small>{slots(row) || 'No recognized slot'}</small>
+                      <small>{row.parsed.instance.modifiers.length} recognized · {row.parsed.unknown.length} unresolved</small>
+                    </EquipmentSummary> : <span><strong>{label}</strong><small>{row.error}</small></span>}
+                    <small>{row.saved ? 'Saved reference' : isDraft ? 'Current text' : 'Queued'}{duplicate ? ' · repeated text' : ''}</small>
                   </button>
-                  {!isDraft&&<Button variant="ghost" size="sm" aria-label={'Remove '+label+' from inbox'} onClick={()=>{
-                    clipboardInbox.remove(row.id);select(old=>old.filter(id=>id!==row.id));
+                  {!isDraft && <Button variant="ghost" size="sm" aria-label={'Remove ' + label + ' from inbox'} onClick={() => {
+                    clipboardInbox.remove(row.id); select(old => old.filter(id => id !== row.id));
                   }}>Remove</Button>}
                 </article>;
               })}
             </section>;
           })}
         </div>
-        <div className="clipboard-actions">
-          <Button disabled={!chosen.length||!canSave} onClick={()=>save(chosen)}>Save selected to Vault ({chosen.length})</Button>
-          <Button variant="outline" size="sm" disabled={!visible.some(row=>!row.parsed||row.parsed.unknown.length>0)}
-            onClick={()=>void copyFeedback(visible.filter(row=>!row.parsed||row.parsed.unknown.length>0))}><Copy size={14} aria-hidden="true"/> Copy review feedback</Button>
-          {state.entries.some(row=>row.saved)&&<Button variant="ghost" size="sm" onClick={()=>clipboardInbox.removeSaved()}>Remove saved from inbox</Button>}
-        </div>
-        <small>{vault.entries.length}/100 Vault items · {chosen.length-visibleAccepted.filter(row=>chosen.some(entry=>entry.id===row.id)).length>0?
-          'Selection includes items outside this view. ':''}Selected references save together in one operation.</small>
-      </section>
+        <small>{vault.entries.length}/100 Vault items · Selected references save together in one operation.</small>
+      </section>}
 
-      {current&&<section className="clipboard-review" aria-label="Focused item">
+      {current ? <section className="clipboard-review" aria-label="Focused item">
         <div className="clipboard-review-heading">
-          <h3>{current.parsed?.instance.name??'Unsupported source'}</h3>
-          <small>{current.saved?'Saved reference':current.parsed?current.parsed.unknown.length?'Review source lines':'Accepted reference':'Review required'}</small>
+          <div><span className="clipboard-eyebrow">{current.saved ? 'SAVED REFERENCE' : current.parsed ? 'PASTED ITEM' : 'SOURCE REVIEW'}</span>
+            <h3>{current.parsed?.instance.name ?? 'Unsupported source'}</h3>
+            <small>{current.saved ? 'Saved in Item Vault' : current.parsed
+              ? current.parsed.unknown.length ? 'Recognized with unresolved source lines' : 'Item level ' + (current.parsed.instance.itemLevel ?? 'unknown') + ' · ' + current.parsed.instance.modifiers.length + ' recognized lines'
+              : 'This text needs repair before it can be compared'}</small>
+          </div>
+          {current.parsed && <Button variant="outline" disabled={current.saved || !canSave}
+            onClick={() => save([current])}>{current.saved ? 'Saved to Vault' : 'Save to vault'}</Button>}
         </div>
-        {current.parsed?<><div className="clipboard-recognition">
-          <EquipmentSummary item={{...current.parsed.instance,icon:current.parsed.record.icon}}/>
-          <div><small>Pinned base</small><strong>{current.parsed.record.baseType??current.parsed.record.name}</strong><small>{slots(current)}</small></div>
-        </div>
-        <Button variant="outline" disabled={current.saved||!canSave} onClick={()=>save([current])}>{current.saved?'Saved to vault':'Save to vault'}</Button>
-        <LootComparison key={current.id+current.raw} row={current} onNavigate={onNavigate}/>
-        </>:<p role="alert">{current.error}</p>}
+        {current.parsed ? <>
+          <LootComparison key={current.id + current.raw} row={current} onNavigate={onNavigate}/>
+        </> : <div className="clipboard-repair" role="alert">
+          <strong>{current.error}</strong>
+          <p>Keep this source visible while you repair the header or item text. The inbox will not guess a base.</p>
+          <Button onClick={() => { edit(current.raw); setEditing(true); requestAnimationFrame(() => input.current?.focus()); }}>Repair pasted text</Button>
+        </div>}
         <section className="clipboard-line-review">
-          <div className="clipboard-review-heading"><h4>Source line review</h4><Button size="sm" variant="outline" onClick={()=>void copyFeedback([current])}>Copy feedback</Button></div>
-          {current.parsed&&<small>{current.parsed.instance.modifiers.length} recognized modifier lines · {current.parsed.unknown.length} unresolved</small>}
-          {currentLines.filter(line=>line.status==='unresolved'||line.status==='unreviewed').length>0&&
-            <div className="clipboard-line-list">{currentLines.filter(line=>line.status==='unresolved'||line.status==='unreviewed').map(line=><div key={line.number}>
-              <span>{line.number}</span><div><strong>{line.text}</strong><small>{line.reason}</small></div></div>)}</div>}
+          <div className="clipboard-review-heading"><div><h4>Source evidence</h4><small>Recognized and unresolved lines stay attached to the item.</small></div>
+            <Button size="sm" variant="outline" onClick={() => void copyFeedback([current])}>Copy feedback</Button></div>
+          {current.parsed && currentLines.filter(line => line.status === 'unresolved' || line.status === 'unreviewed').length > 0 &&
+            <div className="clipboard-line-list" aria-label="Lines needing review">
+              {currentLines.filter(line => line.status === 'unresolved' || line.status === 'unreviewed').map(line => <div key={line.number}>
+                <span>{line.number}</span><div><strong>{line.text}</strong><small>{line.reason}</small></div>
+              </div>)}
+            </div>}
           <details className="clipboard-source"><summary>All source lines · {currentLines.length}</summary>
-            <div className="clipboard-line-list">{currentLines.map(line=><div key={line.number}><span>{line.number}</span>
+            <div className="clipboard-line-list">{currentLines.map(line => <div key={line.number}><span>{line.number}</span>
               <div><strong>{line.text}</strong><small>{line.status} · {line.reason}</small></div></div>)}</div>
           </details>
+          <details className="clipboard-source"><summary>Original pasted text</summary><pre>{current.raw}</pre>
+            <Button size="sm" variant="ghost" disabled={Boolean(state.draft.trim())} onClick={() => {
+              edit(current.raw); setEditing(true); requestAnimationFrame(() => input.current?.focus());
+            }}>Edit this source text</Button>
+          </details>
         </section>
-        <details className="clipboard-source"><summary>Original text</summary><pre>{current.raw}</pre></details>
-        {!current.id.startsWith('draft-')&&<Button size="sm" variant="ghost" disabled={Boolean(state.draft.trim())} onClick={()=>{edit(current.raw);input.current?.focus()}}>Copy text to editor</Button>}
-      </section>}
+      </section> : <p role="status">No matching item. Change the queue search or filter.</p>}
     </div>}
-    {message&&<p role="status" className="clipboard-notice">{message}</p>}
-    {copyText&&<textarea className="clipboard-feedback-copy" ref={copyBox} aria-label="Source review feedback" readOnly rows={7} value={copyText}/>}
-    {vault.warning&&<p role="alert">{vault.warning}</p>}
+    {message && <p role="status" className="clipboard-notice">{message}</p>}
+    {copyText && <textarea className="clipboard-feedback-copy" ref={copyBox} aria-label="Source review feedback" readOnly rows={7} value={copyText}/>}
+    {vault.warning && <p role="alert">{vault.warning}</p>}
   </section>;
 }

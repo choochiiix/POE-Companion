@@ -184,7 +184,21 @@ try {
   await page.mouse.move(x, y);
   await keepers.waitFor({ timeout: 3000 });
   console.log('PASS edge hits, click jitter, stable pin, skill preview, drag return and unpin');
+  const beforeResize = await page.evaluate(() => ({
+    width: document.querySelector('.poe2-tree-canvas').clientWidth,
+    height: document.querySelector('.poe2-tree-canvas').clientHeight,
+    ...window.treePortrait,
+  }));
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(previous => {
+    const canvas = document.querySelector('.poe2-tree-canvas');
+    const camera = window.treePortrait;
+    return canvas.clientWidth !== previous.width && canvas.clientHeight !== previous.height &&
+      Math.abs(camera.scale - previous.scale) < .000001 &&
+      Math.abs(camera.cx - previous.cx - (canvas.clientWidth - previous.width) / 2) < 2 &&
+      Math.abs(camera.cy - previous.cy - (canvas.clientHeight - previous.height) / 2) < 2;
+  }, beforeResize);
+  console.log('PASS manual tree zoom and center are preserved across viewport resize');
   await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
   await canvas.screenshot({ path: '.validation/tree-lich-mobile.png' });
   console.log('PASS PoE2 class and ascendancy art follows selection, pan and zoom');

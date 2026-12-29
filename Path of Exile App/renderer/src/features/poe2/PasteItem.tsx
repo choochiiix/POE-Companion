@@ -4,15 +4,15 @@ import { Dialog, DialogTitle, DialogDescription, DialogContent } from '@/compone
 import type { Build } from './platform';
 import { ClipboardInbox } from './paste-inbox/ClipboardInbox';
 
-export function PasteItem(_props: { build: Build }) {
+export function PasteItem({ onNavigate }: { build: Build; onNavigate?: () => void }) {
   const [open, set] = useState(false);
   return <>
-    <Button variant="outline" onClick={() => set(true)}>Paste item</Button>
+    <Button className="paste-item-trigger" variant="outline" onClick={() => set(true)}>Paste item</Button>
     <Dialog open={open} onOpenChange={set}>
       <DialogContent className="experiment-dialog item-paste-dialog clipboard-inbox-dialog">
-        <DialogTitle>Clipboard inbox</DialogTitle>
-        <DialogDescription>English equipment only. Paste multiple items for review, then choose which references to save or compare with the active build. Simple global lines and pinned base stats count; variants, local rolls, quality and sockets remain unverified.</DialogDescription>
-        {open && <ClipboardInbox onNavigate={() => set(false)}/>}
+        <DialogTitle>Paste item</DialogTitle>
+        <DialogDescription>Compare a drop with your active build. Pasting keeps your equipment unchanged.</DialogDescription>
+        {open && <ClipboardInbox onNavigate={() => { set(false); onNavigate?.(); }}/>}
       </DialogContent>
     </Dialog>
   </>;

@@ -16,7 +16,7 @@ async function open(page) {
     .getByRole('option', { name: 'Order QA', exact: true }).click();
   // Keyboard focus scrolls the narrow viewport over the character's lazy weapon art.
   // Decode the fixture image before measuring requests made by a closed milestone move.
-  const weapon = page.locator('.poe2-weapon-summary-slot[data-filled="true"] img').first();
+  const weapon = page.locator('.gear-board-slot[data-slot-id="main-hand"][data-filled="true"] img').first();
   await weapon.scrollIntoViewIfNeeded();
   await weapon.evaluate(image => image.decode());
   await page.getByRole('button', { name: 'Build Lab', exact: true }).click();

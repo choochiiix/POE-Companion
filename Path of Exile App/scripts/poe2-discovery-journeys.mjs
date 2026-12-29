@@ -108,9 +108,10 @@ export async function discoveryJourney({
   assert.equal(await button('Save as Lab variant', modal).isEnabled(), true);
   await click('Support advice', modal);
   assert.match(await modal.locator('.ca-rows article').first().innerText(), /Xoph.s Pyre/i);
-  await modal.getByRole('button', { name: /^Conflicts / }).click();
+  await modal.locator('select[aria-label="Support results"]').selectOption('conflicts', { force: true });
+  await capture('support-conflicts');
   await has(modal.locator('.ca-rows article'), /Elemental Focus/i);
-  await modal.getByRole('button', { name: /^Pairs / }).click();
+  await modal.locator('select[aria-label="Support results"]').selectOption('pairs', { force: true });
   const pair = modal
     .locator('.ca-rows [data-role=pair]')
     .filter({ hasText: /Xoph.s Pyre.*Eternal Flame|Eternal Flame.*Xoph.s Pyre/i })
@@ -149,14 +150,15 @@ export async function discoveryJourney({
   await has(modal.locator('.tc-warning'), /The target changed/);
   assert.doesNotMatch(await modal.locator('.poe2-plan-list').innerText(), /Eternal Flame/);
   await click('Support advice', modal);
+  await modal.locator('summary.ca-head').click();
   await modal.locator('.ca-context > summary').click();
-  await has(modal.locator('.ca-context'), /Enemy resistance 45%.*character penalty -20%/);
+  await has(modal.locator('.ca-context'), /Enemy resistance 45%.*trial penalty -20%/);
   await target.click();
   await click('Follow Lab', dial);
   await click('Close encounter settings', dial);
   await dial.waitFor({ state: 'hidden' });
   await has(target, /Lab target.*0% penalty.*0% enemy/);
-  await has(modal.locator('.ca-context'), /Enemy resistance 0%.*character penalty 0%/);
+  await has(modal.locator('.ca-context'), /Enemy resistance 0%.*trial penalty 0%/);
   await dismiss();
   await verify('pair explanation, conflict, staging, history, discard and isolated target changes');
 

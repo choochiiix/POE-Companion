@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
 import { makeServer } from '../crafting-ui/server.mjs';
 import { parseCatalog, withWorkshopTargets } from '../crafting-engine/poe2/engine.ts';
 import { simulateRecipe } from '../crafting-engine/poe2/recipe-simulation.ts';
@@ -22,7 +23,7 @@ const urls = new Set();
 const viewport = [1440, 1100, 390];
 const digest = data => createHash('sha256').update(data).digest('hex');
 const filepath = 'docs/POE2-WORKSHOP-BROWSER.json';
-const capturesRoot = '.validation/carbon-ink/workshop-browser';
+const capturesRoot = resolve(process.env.POE2_WORKSHOP_OUTPUT_DIR || '.validation/carbon-ink/workshop-browser');
 let browser, page;
 try {
   await mkdir(capturesRoot, { recursive: true });
@@ -37,6 +38,7 @@ try {
   });
   page = await profile.newPage();
   page.setDefaultTimeout(8500);
+  page.setDefaultNavigationTimeout(20000);
   page.on('pageerror', e => diagnostics.push(e.message));
   page.on('console', message => {
     if (['error', 'warning'].includes(message.type())) diagnostics.push(message.type() + ' ' + message.text().slice(0, 260));
@@ -88,7 +90,7 @@ try {
     assert.ok(dim.document <= dim.viewport + 1, JSON.stringify(dim));
     assert.deepEqual(dim.overflow, [], file + ' ' + JSON.stringify(dim.overflow));
   }
-  await page.goto(origin);
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await nav('Crafting');
   await panel.locator('.ws-board').waitFor();
   await expectText(item, /Rawhide Belt/);

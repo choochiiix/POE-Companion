@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
+import { PasteItem } from '../PasteItem';
+import { exactVaultItem } from '../decisions/exact';
+import { CompareSlots } from '../decisions/CompareSlots';
 import { EquipmentSummary } from '../EquipmentCard';
 import { ItemLoading, useItemDataDemand, useItems } from '../ItemWorkspace';
 import { useItemVault } from '../item-vault/provider';
@@ -13,11 +16,11 @@ import type { Build } from '../platform';
 import { modifierDiff } from './swap-model';
 
 const attributes = ['strength', 'dexterity', 'intelligence'] as const;
-type Props = { build: Build; slot: Poe2EquipmentSlot; label: string };
+type Props = { build: Build; onNavigate: () => void; slot: Poe2EquipmentSlot; label: string };
 
-export function GearSwap({ build, slot, label }: Props) {
+export function GearSwap({ build, slot, label, onNavigate }: Props) {
   useItemDataDemand();
-  const { data } = useItems();
+  const { data, catalog } = useItems();
   const vault = useItemVault();
   const lab = useLab();
   const [selection, select] = useState<{ id: string; updatedAt: number }>();
@@ -25,7 +28,11 @@ export function GearSwap({ build, slot, label }: Props) {
   const set = activeSet(build);
   const beforeItem = getEquippedItem(build, slot, set);
   const entry = vault.entries.find(item => item.id === selection?.id);
-  const afterItem = entry?.snapshot.item;
+  const exact = useMemo(() => entry && catalog && data && exactVaultItem(entry.snapshot, data, catalog),
+    [entry, data, catalog]);
+  const afterItem = exact ?? entry?.snapshot.item;
+  const [target, changeTarget] = useState(slot);
+  const incomplete = !exact && (afterItem?.clipboardText != null || afterItem?.pobReference != null);
   const candidates = useMemo(() => data ?
     vault.entries.filter(entry => eligibleSlots(entry, data, build).some(option => option.key === slot)) : [],
   [data, vault.entries, slot, build]);
@@ -40,12 +47,12 @@ export function GearSwap({ build, slot, label }: Props) {
     } catch (error) { return { error: String(error) }; }
   }, [build, data, selection, slot, vault.entries, vault.status]);
   const pair = useMemo(() => {
-    if (!candidate.build || !calculations || !validEncounter) return;
+    if (exact || !candidate.build || !calculations || !validEncounter) return;
     try {
       const evaluate = (value: Build) => evaluateBuild(value, calculations, lab.encounter.penalty, lab.encounter.enemy, undefined, lab.encounter);
       return { before: evaluate(build), after: evaluate(candidate.build) };
     } catch { return; }
-  }, [build, candidate.build, calculations, lab.encounter, validEncounter]);
+  }, [build, candidate.build, exact, calculations, lab.encounter, validEncounter]);
   const weapon = slot === 'main-hand' || slot === 'off-hand';
   const other = weapon ? getEquippedItem(build, slot === 'main-hand' ? 'off-hand' : 'main-hand', set) : null;
   const sourceId = weapon ? 'weapon-set-' + set + ':' + slot : 'equipment:' + slot;
@@ -54,11 +61,12 @@ export function GearSwap({ build, slot, label }: Props) {
   const gate = pair && candidate.build ? comparisonGate(build, candidate.build, pair.before, pair.after, validEncounter) : undefined;
   const differences = afterItem ? modifierDiff(beforeItem, afterItem) : undefined;
   const stale = JSON.stringify(build) !== JSON.stringify(lab.build);
-  const permitted = Boolean(candidate.build && requirement?.status === 'met' && legality === 'verified' && !stale);
+  const permitted = Boolean(!incomplete && candidate.build && requirement?.status === 'met' && legality === 'verified' && !stale);
   const name = entry?.label ?? '';
 
   function choose(id: string) {
     const selected = candidates.find(entry => entry.id === id);
+    changeTarget(slot);
     select(selected ? { id: selected.id, updatedAt: selected.updatedAt } : undefined);
     report(undefined);
   }
@@ -80,7 +88,8 @@ export function GearSwap({ build, slot, label }: Props) {
   return <section className="gear-swap" aria-label="Compare with Vault equipment">
     <header className="gear-swap-heading">
       <div><h3>Try a Vault swap</h3><small>Review a separate build variant</small></div>
-      {selection && <span className="gear-swap-state" data-ready={permitted}>{permitted ? 'Ready to try' : 'Review required'}</span>}
+      <PasteItem build={build} onNavigate={onNavigate}/>
+      {selection && !exact && <span className="gear-swap-state" data-ready={permitted}>{permitted ? 'Ready to try' : 'Review required'}</span>}
     </header>
     {!data ? <ItemLoading/> : <>
       <label>Vault item · {candidates.length} compatible
@@ -92,12 +101,16 @@ export function GearSwap({ build, slot, label }: Props) {
       </label>
       {!candidates.length && <small>Save a compatible equipment reference or design to the Item Vault.</small>}
     </>}
-    {selection && entry && afterItem && <div className="gear-swap-pair">
+    {selection && entry && exact && candidate.build && !stale &&
+      <CompareSlots key={entry.id} open item={exact} entry={entry} destination={target}
+        onChoose={changeTarget} onNavigate={onNavigate}/>}
+    {incomplete && <p role="alert">Paste the complete item with requirements and exact rolls to try a swap.</p>}
+    {selection && target === slot && entry && afterItem && <div className="gear-swap-pair">
       <div><small>Current</small>{beforeItem ? <EquipmentSummary item={beforeItem}/> : <p>Empty slot</p>}</div>
       <div><small>Vault candidate · {entry.snapshot.status}</small><EquipmentSummary item={afterItem} label={entry.label}/></div>
     </div>}
     {selection && candidate.error && <p role="alert">{candidate.error} {entry && <Button size="sm" variant="outline" onClick={() => choose(entry.id)}>Review current Vault copy</Button>}</p>}
-    {selection && !candidate.error && afterItem && <div className="gear-swap-table"><table>
+    {selection && target === slot && !candidate.error && afterItem && <div className="gear-swap-table"><table>
       <thead><tr><th>Item requirement</th><th>Current</th><th>Vault</th></tr></thead>
       <tbody>{(['level', ...attributes] as const).map(stat => {
         const value = (item: typeof beforeItem | typeof afterItem) => {
@@ -108,7 +121,7 @@ export function GearSwap({ build, slot, label }: Props) {
         return <tr key={stat}><th>{stat}</th><td>{value(beforeItem)}</td><td>{value(afterItem)}</td></tr>;
       })}</tbody>
     </table></div>}
-    {differences && <div className="gear-swap-mods">
+    {target === slot && differences && <div className="gear-swap-mods">
       {(['removed', 'added', 'unchanged'] as const).map(kind =>
         <details key={kind}>
           <summary>{kind[0].toUpperCase() + kind.slice(1)} source lines · {differences[kind].length}</summary>
@@ -117,7 +130,7 @@ export function GearSwap({ build, slot, label }: Props) {
       {entry?.snapshot.warnings.length ? <details><summary>Source evidence · {entry.snapshot.warnings.length} notes</summary>
         {entry.snapshot.warnings.map((warning, index) => <p key={index}>{warning}</p>)}</details> : null}
     </div>}
-    {candidate.build && !pair && <p role="status">{!validEncounter ? 'Review the active encounter inputs before comparing.' : calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…')}</p>}
+    {!exact && candidate.build && !pair && <p role="status">{!validEncounter ? 'Review the active encounter inputs before comparing.' : calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…')}</p>}
     {pair && <div className="gear-swap-table"><table>
       <thead><tr><th>Build attribute</th><th>Current</th><th>Swap</th><th>Change</th></tr></thead>
       <tbody>{attributes.map(stat => {

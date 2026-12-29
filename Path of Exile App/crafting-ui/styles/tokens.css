@@ -2,11 +2,11 @@
 :root {
   color-scheme: dark;
   --bg: #111314;
-  --nav: #151719;
-  --panel: #191c1f;
-  --raised: #212529;
-  --line: #33373b;
-  --divider: #2a2e31;
+  --nav: #141516;
+  --panel: #191a1b;
+  --raised: #222427;
+  --line: #353638;
+  --divider: #2d2e30;
   --text: #ededec;
   --text-secondary: #c3c8cb;
   --text-muted: #9ba4aa;
@@ -30,9 +30,18 @@
   --cold: #92d0ff;
   --lightning: #f4dc82;
   --chaos: #d7a8ff;
+  /* Selected objects and game statistics stay distinct from action and focus colors. */
+  --entity: color-mix(in srgb, #f1e6ce 90%, var(--text));
+  --brass: color-mix(in srgb, #d5b279 80%, var(--accent-gold));
+  --font-entity: var(--font-display);
+  --stat-life: var(--danger);
+  --stat-fire: color-mix(in srgb, var(--fire) 72%, var(--rare));
+  --stat-cold: var(--cold);
+  --stat-lightning: var(--lightning);
+  --stat-chaos: var(--chaos);
   --panel-gap: 12px;
-  --panel-radius: 6px;
-  --control-radius: 4px;
+  --panel-radius: 4px;
+  --control-radius: 3px;
   --header-bg: var(--panel);
   --numeric-font: var(--font-ui);
   --control-height: 31px;

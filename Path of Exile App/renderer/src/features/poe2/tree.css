@@ -646,3 +646,63 @@
   top: 10px;
   bottom: auto;
 }
+
+/* Keep the passive map visually dominant while leaving the existing gestures intact. */
+.poe2-tree-page > .poe2-tree-heading h1 {
+  color: var(--entity, var(--text));
+  font-family: var(--font-entity, Georgia, serif);
+  font-size: clamp(22px, 1.6vw, 26px);
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+.poe2-tree-totals span {
+  padding: 2px 0 2px 10px;
+  border-left: 1px solid var(--divider);
+  background: transparent;
+}
+.poe2-tree-totals b { color: var(--entity, var(--text)); }
+.poe2-tree-map-wrap {
+  border-color: color-mix(in srgb, var(--brass, var(--rare)) 28%, var(--line));
+  border-radius: 3px;
+  background: var(--bg);
+}
+.poe2-tree-canvas { touch-action: none; }
+.poe2-tree-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.poe2-tree-map-controls {
+  gap: 3px;
+  padding: 5px;
+  border-color: color-mix(in srgb, var(--brass, var(--rare)) 28%, var(--line));
+  border-radius: 3px;
+}
+.poe2-tree-map-controls .ui-button { min-height: 36px; }
+.poe2-tree-map-controls .ui-button[data-size='icon-sm'] { width: 36px; }
+.poe2-tree-inspector:not([data-empty=true]) {
+  border-color: color-mix(in srgb, var(--brass, var(--rare)) 45%, var(--line));
+  border-top: 2px solid var(--brass, var(--rare));
+  border-radius: 3px;
+  background: var(--panel);
+}
+.poe2-tree-inspector h2,
+.tree-node-heading h2 {
+  color: var(--entity, var(--text));
+  font-family: var(--font-entity, Georgia, serif);
+  font-weight: 500;
+}
+.tree-node-effects { background: color-mix(in srgb, var(--raised) 72%, var(--bg)); }
+.tree-node-effects .poe2-tree-stat { font-size: 14px; }
+.poe2-tree-tool-rail { border-radius: 3px; }
+.poe2-tree-tool-rail-close { padding-block: 6px; }
+.poe2-tree-more-actions > summary { min-height: 32px; }
+.poe2-tree-more-actions > div > .ui-button,
+.poe2-tree-more-actions .poe2-tree-import { min-height: 36px; }
+.poe2-tree-inspector-actions > .ui-button { min-height: 36px; }
+@container workspace (min-width: 1200px) {
+  .poe2-tree-stage { height: min(920px, max(520px, calc(100dvh - 160px))); }
+}
+@container workspace (max-width: 680px) {
+  .poe2-tree-stage:not([data-tool-open=true]) { height: max(420px, calc(100dvh - 270px)); }
+  .poe2-tree-map-controls { gap: 2px; padding: 3px; }
+  .poe2-tree-map-controls .ui-button { min-height: 34px; }
+  .poe2-tree-map-controls .ui-button[data-size='icon-sm'] { width: 34px; }
+  .poe2-tree-inspector:not([data-empty=true]) { border-radius: 3px; }
+}

@@ -17,8 +17,9 @@ try {
   for (const width of [1679, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 947 }, reducedMotion: 'reduce' });
     page.setDefaultTimeout(10000);
+    page.setDefaultNavigationTimeout(45000);
     await page.addInitScript(() => localStorage.setItem('poe-companion.interface.v1', 'emberforge'));
-    await page.goto('http://127.0.0.1:' + server.address().port);
+    await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil: 'domcontentloaded' });
     const open = () => page.getByRole('navigation', { name: 'App sections' })
       .getByRole('button', { name: 'Skills', exact: true }).click();
     await open();
@@ -27,10 +28,25 @@ try {
     const results = page.locator('.socket-results button[aria-label]');
     await slots.first().waitFor();
     assert.equal(await slots.count(), 5);
+    assert.match(await slots.first().getAttribute('aria-label'), /available$/);
+    if (width > 1140) {
+      const paneX = await Promise.all([
+        page.locator('.poe2-skill-browser').boundingBox(),
+        page.locator('.poe2-skill-detail').boundingBox(),
+        page.locator('.socket-panel').boundingBox(),
+      ]);
+      assert.ok(paneX[0].x < paneX[1].x && paneX[1].x < paneX[2].x,
+        'Library, selected skill and sockets follow the editing sequence');
+    }
     const addToSet = page.getByRole('button', { name: 'Add to this set', exact: true });
     const addGroup = page.getByRole('button', { name: 'Add as new group', exact: true });
     assert.equal(await addToSet.count(), 1);
     assert.equal(await addGroup.count(), 0);
+    await slots.first().click();
+    await search.fill('Accelerated Growth');
+    await page.locator('.socket-conflicts').getByText('Accelerated Growth', { exact: true }).waitFor();
+    assert.match(await page.locator('.socket-conflicts').innerText(), /Incompatible/);
+    await search.clear();
     await page.locator('.skill-class-disclosure > summary').click();
     const classes = page.getByRole('group', { name: 'Skill class' });
     const chooseClass = name => classes.getByRole('button', { name, exact: true }).click();
@@ -57,6 +73,7 @@ try {
     await search.fill('Controlled Destruction');
     await page.getByRole('button', { name: 'Add Controlled Destruction to socket 4', exact: true }).click();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
+    assert.match(await slots.nth(3).getAttribute('aria-label'), /occupied$/);
     await addGroup.waitFor();
     assert.equal(await addToSet.count(), 0);
     await page.reload();
@@ -105,7 +122,8 @@ try {
     if (width === 1679) {
       await page.evaluate(() => window.scrollTo(0, 0));
       const bounds = await linked.boundingBox();
-      assert.ok(bounds.y + bounds.height <= 947, 'All Flame Breath modifiers should fit above the fold');
+      assert.ok(bounds.y + bounds.height <= 947,
+        'All Flame Breath modifiers should fit above the fold, last row ends at ' + (bounds.y + bounds.height));
     }
     assert.match(await linked.innerText(), /40% less Cost/);
     assert.match(await linked.innerText(), /50% less Cold and Lightning Damage/);

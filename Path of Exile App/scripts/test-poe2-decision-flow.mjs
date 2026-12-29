@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const dir = join(root, '.validation', 'decision-flow-' + process.pid);
+const dir = join(root, '.validation', 'decision-flow-' + Date.now() + '-' + process.pid);
 await mkdir(dir, { recursive: true });
 const fixture = JSON.parse(await readFile(join(root, 'renderer/src/features/poe2/intelligence/doctor-supported-fixture.json'), 'utf8'));
 const server = spawn(process.execPath, ['renderer/server.mjs'], {
@@ -83,7 +83,11 @@ try {
     await btn(items, 'Paste item').click();
     const inbox = page.getByRole('region', { name: 'Clipboard inbox' });
     await inbox.getByRole('textbox', { name: 'English item text' }).fill(ring);
-    await btn(inbox, 'Add to inbox').click();
+    await inbox.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), buildKey), fixture);
+    await btn(inbox, 'Add to batch').click();
+    await btn(inbox, 'Open batch queue').waitFor();
+    await inbox.getByText('Compare all slots', { exact: true }).click();
     const result = inbox.getByRole('region', { name: 'Slot results' });
     await inbox.getByText('Ring 2 meets every selected goal.', { exact: true }).waitFor();
     await inbox.locator('.decision-goals > summary').click();
@@ -92,7 +96,7 @@ try {
     await result.getByText('Life', { exact: false }).first().waitFor();
     assert.match((await result.innerText()).replace(/,/g, ''), /3068[\s\S]*3074[\s\S]*3074/);
     await inbox.getByLabel('Campaign penalty (%)').fill('-30');
-    await inbox.getByText('Cold short by 4 points.', { exact: true }).waitFor();
+    await inbox.locator('.decision-reasons').getByText('Cold short by 4 points.', { exact: true }).waitFor();
     await inbox.getByText('Replacement minimum · +35% Cold', { exact: true }).waitFor();
     await result.scrollIntoViewIfNeeded();
     await capture('comparison-' + width);
@@ -167,7 +171,7 @@ try {
     await items.locator('.decision-context').first().getByLabel('Campaign penalty (%)').fill('-30');
     await items.getByText('Cold short by 4 points.', { exact: true }).first().waitFor();
     await capture('owned-' + width);
-    await btn(items, 'Try on a copy').first().click();
+    await btn(items, 'Try on a copy').first().press('Enter');
     await studio.waitFor();
     assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), buildKey), fixture);
     const entries = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).variants, labKey);
@@ -250,6 +254,8 @@ try {
     await dialog.getByText(/changed after capture for Captured Monk/).waitFor();
     assert.equal(await dialog.getByRole('region', { name: 'Slot results' }).count(), 0);
     await btn(dialog, 'Refresh comparison').click();
+    await dialog.getByRole('region', { name: 'Goal comparison' }).waitFor();
+    await dialog.getByText('Compare all slots', { exact: true }).click();
     await dialog.getByRole('region', { name: 'Slot results' }).waitFor();
     await dialog.getByText(/Manual ask 12 exalted/).waitFor();
     console.log('PASS offline overlay context refresh, manual ask and stale-result rejection', width);

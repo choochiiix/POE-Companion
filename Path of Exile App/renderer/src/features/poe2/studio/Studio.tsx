@@ -195,6 +195,11 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
   const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
   const skill = data.skills.gems.find(row => row.id === group?.skillId);
   const needsPassives = skill && info.level > 1 && info.nodes === 0;
+  const nextTask: { label: string; detail: string; action: string; tool: 'tree' | 'skills' } = needsPassives
+    ? { label: 'Plan your passive tree', detail: `${info.level} levels · no passives allocated`, action: 'Open passive tree', tool: 'tree' }
+    : skill
+      ? { label: 'Review your active skill', detail: `${skill.name} · weapon set ${info.set}`, action: 'Open Skills', tool: 'skills' }
+      : { label: 'Choose an active skill', detail: 'Your build has no selected skill group', action: 'Open Skills', tool: 'skills' };
   const history = useHistory();
   const [checkpoint, setCheckpoint] = useState('');
   const [error, fail] = useState('');
@@ -203,16 +208,20 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
     <div className="studio-hero">
       <Portrait source={source} ascendancy={String(build.ascendancy || '')}/>
       <div className="studio-hero-content">
-        <span className="studio-kicker">Active build · level {info.level}</span>
+        <span className="studio-kicker">Active build</span>
         <h2>{activeName}</h2>
-        <div className="studio-build-meta"><span>{info.title}</span><span>Weapon set {info.set}</span></div>
+        <div className="studio-build-meta"><span>{info.title}</span><span>Level {info.level}</span><span>Set {info.set}</span></div>
         {skill && <a href="#skills" className="studio-skill">
           <Artwork kind="skill" name={skill.name} src={skill.icon}/>
           <span>{skill.name}<small>Level {String(group?.level ?? '—')}</small></span><ArrowUpRight size={15}/>
         </a>}
+        <div className="studio-next-task">
+          <span className="studio-next-mark" aria-hidden="true"><Milestone size={16}/></span>
+          <span><small>Next step</small><strong>{nextTask.label}</strong><small>{nextTask.detail}</small></span>
+        </div>
         <div className="studio-hero-actions">
-          <Button onClick={() => openTool(needsPassives ? 'tree' : 'skills')}>
-            {needsPassives ? 'Plan passives' : skill ? 'Review skills' : 'Choose a skill'} <ArrowRight size={15}/>
+          <Button onClick={() => openTool(nextTask.tool)}>
+            {nextTask.action} <ArrowRight size={15}/>
           </Button>
           <Button variant="outline" onClick={() => openTool('character')}>Edit character</Button>
         </div>

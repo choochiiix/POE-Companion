@@ -806,7 +806,7 @@ export default function Tree({ build, patch, active }: Props) {
     {status&&<p role="status" className="poe2-tree-status">{status}</p>}
     <div className="poe2-tree-stage" data-tool-open={!!treeTool}>
     <div className="poe2-tree-map-wrap">
-      <canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree canvas. Select a portrait to zoom. Drag to pan, scroll to zoom, click a node to inspect. Use plus and minus to zoom." />
+      <canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree map. Select a class region to focus it. Drag to pan, scroll to zoom, and select a node to inspect. Use plus and minus to zoom." />
       <div className="poe2-tree-map-controls" role="group" aria-label="Map view controls">
         <Button size="icon-sm" variant="outline" aria-label="Zoom out" title="Zoom out · keyboard -" onClick={() => zoomMap(1 / 1.2)}><ZoomOut size={16}/></Button>
         <Button size="icon-sm" variant="outline" aria-label="Zoom in" title="Zoom in · keyboard +" onClick={() => zoomMap(1.2)}><ZoomIn size={16}/></Button>
@@ -862,7 +862,7 @@ export default function Tree({ build, patch, active }: Props) {
             </Button>}
           </div>}
         </> : <>
-          <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a portrait to zoom</p>
+          <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a class region to focus</p>
         </>}
       </aside>
     </div>

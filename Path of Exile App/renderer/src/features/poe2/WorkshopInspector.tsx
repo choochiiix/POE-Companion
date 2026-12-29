@@ -109,13 +109,29 @@ export default function WorkshopInspector({ current, sessions, library, catalog,
           <option value="">Choose a modifier</option>
           {item.modifiers.map(m => <option key={m.id} value={m.id}>{engine.byId.get(m.id)?.text ?? m.id}</option>)}
         </SpringSelect></label>}
+      {!omen && <section className="ws-action-outlook" aria-label="Before applying">
+        <div className="ws-outlook-line"><span>Cost</span><div>
+          {preview.costs.length ? [...new Set(preview.costs)].map((cost, index) => {
+            const material = library.get(cost);
+            const amount = preview.amounts?.[cost] ?? preview.costs.filter(value => value === cost).length;
+            return <span className="ws-cost-material" key={cost + index}>
+              <CraftArt entry={material} size={23}/>{material?.name ?? orbName(cost)}{amount > 1 && <b>×{amount}</b>}
+            </span>;
+          }) : <span>{reason ? 'No cost · operation unavailable' : 'No additional material'}</span>}
+        </div></div>
+        {preview.risk && <p className="ws-outlook-risk"><b>Risk</b>{preview.risk}</p>}
+        {preview.assumption && (preview.assumption.includes('Actual Well odds are unknown')
+          ? <details className="ws-sampling">
+            <summary>Simulated outcome. Actual Well odds are unknown.</summary>
+            <p>{preview.assumption}</p>
+          </details>
+          : <p className="ws-outlook-assumption"><b>Simulation</b>{preview.assumption}</p>)}
+      </section>}
       <div className="ws-action-commit">
         <div className="ws-decision" data-enabled={!reason} id="ws-current-reason">
           <b>{unsupported ? evidence?.status === 'historical' ? 'Historical' : 'Evidence missing' : reason ? 'Unavailable' : armed ? 'Armed' : omen ? 'Ready to arm' : 'Ready'}</b>
           {reason ? <p>{reason}</p> : !omen && <span> · {preview.costs.length} {preview.costs.length === 1 ? 'input' : 'inputs'}</span>}
-          {!reason && preview.risk && <p className="ws-warning">{preview.risk}</p>}
         </div>
-        {!omen && !reason && preview.assumption && <small className="ws-assumption">{preview.assumption}</small>}
         <Button className="ws-apply" aria-describedby="ws-current-reason" aria-disabled={!!reason} disabled={!!reason}
           onClick={() => { if (!reason) { if (omen) toggle(name); else if (act(id, selection)) mark(''); } }}>
           {omen ? armed ? 'Disarm' : 'Arm Omen' : 'Apply ' + name}

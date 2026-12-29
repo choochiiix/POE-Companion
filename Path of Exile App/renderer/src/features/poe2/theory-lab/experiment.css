@@ -23,6 +23,18 @@
 .trial-impact, .trial-save { min-width: 0; display: grid; gap: 10px; }
 .trial-save strong { display: block; font-size: 1.16rem; }
 .trial-save small { color: var(--text-muted); font-size: .91rem; }
+.trial-preview-heading { display: grid; justify-items: start; gap: 2px; }
+.trial-preview-label {
+  padding: 2px 6px;
+  border-inline-start: 2px solid var(--accent);
+  color: var(--accent);
+  background: var(--selected);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.trial-preview-heading > small { line-height: 1.4; }
 .trial-save form .ui-input { flex: 1 1 125px; }
 .trial-current { color: var(--accent); }
 .trial-warning { padding: 8px 12px; color: var(--warning); background: var(--panel); border-left: 2px solid; }

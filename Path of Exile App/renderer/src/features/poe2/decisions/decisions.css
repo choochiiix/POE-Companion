@@ -20,6 +20,28 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .decision-body { margin-top: 10px; container-type: inline-size; }
+.decision-outcome {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 4px 0 10px;
+  border-bottom: 1px solid var(--divider);
+}
+.decision-outcome > div { display: grid; gap: 4px; min-width: 0; }
+.decision-outcome small { color: var(--text-secondary); font-size: 10px; font-weight: 650; letter-spacing: .09em; }
+.decision-outcome h4 {
+  margin: 0;
+  color: var(--entity, var(--text));
+  font-family: var(--font-entity, Georgia, serif);
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.decision-outcome[data-result=miss] h4 { color: var(--text); }
+.decision-outcome[data-result=unknown] h4 { color: var(--text-secondary); }
+.decision-summary { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
 [data-split=true] .poe2-workspace > section { grid-column: 1 / -1; }
 .decision-body p, .decision-match p { margin: 0; }
 .decision-box summary, .decision-goals summary, .decision-match summary {

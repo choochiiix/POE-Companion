@@ -277,13 +277,11 @@ export function Explorer({
                       <Art item={item} size={38} />
                       <span>
                         <strong>{item.name}</strong>
-                        {(item.variant || item.baseType || item.corrupted != null) && (
-                          <small>
-                            {[item.variant, item.baseType, item.corrupted ? 'Corrupted' : null]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </small>
-                        )}
+                        <small>
+                          {[...new Set([item.variant, item.baseType, item.corrupted ? 'Corrupted' : null])]
+                            .filter(value => value && value !== item.name)
+                            .join(' · ')}
+                        </small>
                       </span>
                     </span>
                   </td>

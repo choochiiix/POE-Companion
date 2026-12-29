@@ -189,10 +189,11 @@ export default function Theorycrafting({ build, patch, active }: Props) {
     return [...sourceRecommendedSupports, ...extraLinks];
   }, [selectedSkill, data, selectedSupportIds, supports, sourceRecommendedSupports]);
   const linkedChecks = useMemo(() => {
-    if (!selectedSkill || mode !== 'skill' || view !== 'Supports') return undefined;
+    if (!selectedSkill || mode !== 'skill') return undefined;
     return analyzeSupports(selectedSkill, supports, data?.skills?.skillTypes ?? [],
       targetGroup?.supports ?? [], targetGroup as PoE2SkillGroup | undefined);
-  }, [selectedSkill, mode, view, supports, targetGroup, data]);
+  }, [selectedSkill, mode, supports, targetGroup, data]);
+  const linkedSupportRows = linkedChecks?.filter(row => row.linked) ?? [];
   const version = envelopeVersion(data?.skills, data?.catalog, data?.tree, data?.theory);
 
   function linkSupport(skill: SkillRecord, supportId?: string) {
@@ -373,6 +374,27 @@ export default function Theorycrafting({ build, patch, active }: Props) {
             <Button variant="ghost" size="icon-sm" title="Add to Notes" aria-label="Add skill to Notes"
               onClick={() => sendToNotes({kind:'skill',sourceId:selectedSkill.id,title:selectedSkill.name})}><NotebookPen size={16}/></Button>
           </div>
+          <section className="theory-linked-supports" aria-label={sandbox ? 'Sandbox support plan' : 'Current build supports'}>
+            <div className="theory-linked-heading">
+              <span>{sandbox ? 'Sandbox plan' : 'Current build'}</span>
+              <strong>{linkedSupportRows.length} / 5 supports</strong>
+              <Button size="sm" variant="ghost" onClick={() => setView('Map')}>Edit links</Button>
+            </div>
+            {linkedSupportRows.length ? <div className="theory-linked-list">
+              {linkedSupportRows.map(row => <article key={row.support.id} data-state={row.state}>
+                <Artwork name={row.support.name} src={row.support.icon} kind="support" />
+                <div className="theory-linked-copy">
+                  <strong>{row.support.name}</strong>
+                  <span>{row.state === 'eligible' ? 'Compatible' : row.state === 'ineligible' ? 'Blocked' : 'Needs review'}</span>
+                  {row.reasons[0] && row.state !== 'eligible' && <small>{row.reasons[0]}</small>}
+                </div>
+                {sandbox && <Button size="icon-sm" variant="ghost" aria-label={'Remove support ' + row.support.name}
+                  onClick={() => { const error = plan?.toggleLink(row.support.id); if (error) setHandoffNotice(error); }}>
+                  <span aria-hidden="true">×</span>
+                </Button>}
+              </article>)}
+            </div> : <p className="theory-linked-empty">No supports linked. Open the map to inspect source-listed choices and conflicts.</p>}
+          </section>
           <nav aria-label="Skill research">
             <Button variant="ghost" aria-pressed={view === 'Trial'} onClick={() => setView('Trial')}>Experiment</Button>
             <Button variant="ghost" aria-pressed={view === 'Map'} onClick={() => setView('Map')} aria-label="Interaction map">
