@@ -131,7 +131,15 @@
   margin-bottom: 4px;
   color: var(--text);
 }
-.linked-effect-title strong { font-size: 1.08rem; font-weight: 600; }
+.linked-effect-title :is(strong, button) { font: inherit; font-size: 1.08rem; font-weight: 600; }
+.linked-effect-title button {
+  padding: 0; border: 0; color: inherit; background: none; text-align: left; cursor: pointer;
+  text-decoration: underline dotted var(--text-muted); text-underline-offset: 3px;
+}
+.linked-effect-title button:hover { color: var(--accent); text-decoration-style: solid; }
+.support-preview-copy > .ui-button { margin-top: 9px; }
+.dialog-content.support-reference { width: min(550px, calc(100vw - 24px)); --role-color: var(--suffix); }
+.support-reference .gem-card { margin-top: 12px; }
 .linked-effect-title small { color: var(--text-secondary); font-size: var(--text-xs); }
 .linked-effect .gem-effect-rows { gap: 3px; }
 .effect-slot { color: var(--suffix); font-variant-numeric: tabular-nums; font-weight: 600; }

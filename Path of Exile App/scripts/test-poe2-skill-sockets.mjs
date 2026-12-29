@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { makeServer } from '../crafting-ui/server.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const artifactDir = resolve(process.env.POE_QA_ARTIFACT_DIR || '.validation');
+const { gems } = JSON.parse(await readFile(new URL('../renderer/public/poe2/skills/data.json', import.meta.url)));
+const categories = [
+  'Quarterstaff', 'Dagger & Trap', 'Elemental', 'Occult', 'Primal', 'Flail',
+  'Mace', 'Axe', 'Crossbow', 'Sword', 'Spear', 'Bow',
+];
 const server = makeServer();
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
@@ -52,10 +57,53 @@ try {
     await page.locator('.socket-conflicts').getByText('Accelerated Growth', { exact: true }).waitFor();
     assert.match(await page.locator('.socket-conflicts').innerText(), /Incompatible/);
     await search.clear();
-    await page.locator('.skill-class-disclosure > summary').click();
     const classes = page.getByRole('group', { name: 'Skill class' });
-    const chooseClass = name => classes.getByRole('button', { name, exact: true }).click();
+    const category = name => classes.getByRole('button', { name, exact: true });
+    const chooseClass = name => category(name).click();
+    const types = page.getByRole('group', { name: 'Gem type' });
+    const chooseType = name => types.getByRole('button', { name, exact: true }).click();
+    assert.equal(await types.getByRole('button').count(), 2);
+    assert.equal(await types.getByRole('button', { name: 'Skill gems' }).getAttribute('aria-pressed'), 'true');
     const rows = page.locator('.poe2-skill-result');
+    const library = page.locator('.poe2-skill-browser');
+    const beforeBrowsing = await savedBuild();
+    assert.deepEqual(await classes.getByRole('button').allTextContents(),
+      [...categories, 'Equipped gems', 'All gems']);
+    assert.equal(await category('All gems').getAttribute('aria-pressed'), 'true');
+    assert.ok(await classes.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return [...el.querySelectorAll('button')].every(button => {
+        const box = button.getBoundingClientRect();
+        return box.width > 0 && box.height > 0 && box.top >= rect.top && box.bottom <= rect.bottom &&
+          box.left >= rect.left && box.right <= rect.right;
+      });
+    }), 'All category controls must be visible without opening a filter or scrolling the category list');
+    await category('All gems').press('Home');
+    assert.equal(await category('Quarterstaff').getAttribute('aria-pressed'), 'true');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await category('Dagger & Trap').getAttribute('aria-pressed'), 'true');
+    await page.keyboard.press('End');
+    const list = library.locator('.poe2-skill-results');
+    await list.evaluate(el => { el.scrollTop = 240; });
+    assert.ok(await list.evaluate(el => el.scrollTop > 0));
+    for (const name of categories) {
+      await chooseClass(name);
+      const expected = gems.filter(gem => gem.name !== 'Coming Soon' && gem.kind === 'active' &&
+        gem.craftingTypes?.includes(name)).sort((a, b) => (a.craftingLevel ?? 99) - (b.craftingLevel ?? 99));
+      const spirit = gem => [4, 8, 14].includes(gem.craftingLevel);
+      assert.deepEqual(await rows.locator('strong').allTextContents(),
+        expected.filter(gem => !spirit(gem)).map(gem => gem.name), name);
+      assert.equal(await list.evaluate(el => el.scrollTop), 0);
+      await chooseType('Spirit gems');
+      assert.deepEqual(await rows.locator('strong').allTextContents(),
+        expected.filter(spirit).map(gem => gem.name), name + ' spirit');
+      assert.equal(await category(name).getAttribute('aria-pressed'), 'true');
+      await chooseType('Skill gems');
+    }
+    await chooseClass('Equipped gems');
+    await library.getByText('No gems equipped in Set 1.').waitFor();
+    assert.equal(await rows.count(), 0);
+    assert.equal(await savedBuild(), beforeBrowsing, 'Browsing a category must not equip a gem');
     await chooseClass('Crossbow');
     await rows.getByText('Explosive Grenade', { exact: true }).waitFor();
     assert.equal(await rows.getByText('Fireball', { exact: true }).count(), 0);
@@ -70,6 +118,7 @@ try {
     await page.getByLabel('Search gems').clear();
     await chooseClass('Axe');
     await page.getByText(/Axe skills are coming soon/).waitFor();
+    assert.equal(await rows.count(), 0);
     await chooseClass('All gems');
     await rows.getByText('Abyssal Apparition', { exact: true }).waitFor();
     await slots.nth(3).click();
@@ -95,8 +144,25 @@ try {
     await open();
     await slots.nth(3).getByText('Controlled Destruction').waitFor();
     const linked = page.getByRole('region', { name: 'Socketed support effects' });
+    const beforeEquipped = await savedBuild();
+    await chooseClass('Equipped gems');
+    assert.deepEqual(await rows.locator('strong').allTextContents(), ['Fireball']);
+    await chooseType('Spirit gems');
+    assert.equal(await rows.count(), 0);
+    assert.equal(await library.locator('[data-gem-role="support"]').count(), 0);
+    await chooseType('Skill gems');
+    await chooseClass('All gems');
+    assert.equal(await savedBuild(), beforeEquipped, 'Changing the equipped view does not alter groups or links');
     const controlled = linked.getByRole('group', { name: 'Socket 4 · Controlled Destruction' });
     await controlled.waitFor();
+    const title = controlled.getByRole('button', { name: 'Controlled Destruction' });
+    await title.press('Enter');
+    const supportDialog = page.getByRole('dialog', { name: 'Support gem' });
+    await supportDialog.getByRole('heading', { name: 'Controlled Destruction' }).waitFor();
+    await page.keyboard.press('Escape');
+    await supportDialog.waitFor({ state: 'hidden' });
+    assert.ok(await title.evaluate(el => el === document.activeElement));
+    assert.equal(await savedBuild(), beforeEquipped);
     assert.match(await linked.innerText(), /30% more Hit Damage/);
     assert.match(await linked.innerText(), /cannot deal Critical Hits/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -188,18 +254,21 @@ try {
     assert.match(await part.innerText(), /188%/);
     assert.equal(await savedBuild(), saved, 'Reading parts and preview levels must leave the build alone');
     assert.equal(await reference.evaluate(el => el.scrollWidth <= el.clientWidth), true);
-    for (const [name, count] of [['Trinity', 5], ['Abiding Hex', 0]]) {
-      await page.getByLabel('Search gems').fill(name);
-      if (name === 'Abiding Hex') {
-        await page.locator('.skill-empty').filter({ hasText: 'No gems match these filters.' }).waitFor();
-        await page.getByRole('button', { name: 'Reset filters', exact: true }).waitFor();
-        await page.getByLabel('Gem type', { exact: true }).click();
-        await page.getByRole('listbox', { name: 'Gem type options' })
-          .getByRole('option', { name: 'Support', exact: true }).click();
-      }
-      await page.locator('.poe2-skill-result').getByText(name, { exact: true }).first().click();
-      assert.equal(await slots.count(), count);
-    }
+    await page.getByLabel('Search gems').fill('Trinity');
+    assert.equal(await rows.getByText('Trinity', { exact: true }).count(), 0);
+    await chooseType('Spirit gems');
+    await rows.getByText('Trinity', { exact: true }).first().click();
+    assert.equal(await slots.count(), 5);
+    await page.getByLabel('Search gems').fill('Abiding Hex');
+    await page.locator('.skill-empty').filter({ hasText: 'No gems match these filters.' }).waitFor();
+    await page.getByRole('button', { name: 'Reset filters', exact: true }).waitFor();
+    await chooseType('Skill gems');
+    assert.equal(await rows.count(), 0);
+    await search.fill('Abiding Hex');
+    await page.locator('.socket-panel .support-preview').filter({ hasText: 'Abiding Hex' })
+      .locator('summary').first().waitFor();
+    assert.equal(await slots.count(), 5);
+    assert.equal(await savedBuild(), saved);
     await page.close();
     console.log('Skill sockets passed at', width);
   }

@@ -1,7 +1,9 @@
 .skill-finder { border-block:1px solid var(--divider); background:var(--raised); min-width:0; }
 .skill-finder > summary { cursor:pointer; display:flex; align-items:center; gap:5px; padding:6px 8px; color:var(--text); font-size:12px; }
 .skill-finder > summary svg { color:var(--accent); }
-.skill-finder > summary span { margin-left:auto; color:var(--text-secondary); font-size:10.5px; }
+.skill-finder > summary .skill-finder-toggle { margin-left: auto; color: var(--text-secondary); }
+.skill-finder[open] > summary .skill-finder-toggle { transform: rotate(180deg); }
+.skill-finder > summary span { color:var(--text-secondary); font-size:var(--text-xs); }
 .skill-finder-body { max-height: min(40vh,330px); overflow:auto; padding:6px; display:grid; gap:6px; background:var(--panel); }
 .skill-finder-recipes { display:flex; flex-wrap:wrap; gap:3px; }
 .skill-finder-recipes > span { align-self:center; margin-right:3px; color:var(--text-muted); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }

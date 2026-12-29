@@ -23,6 +23,7 @@ type Props = {
   searchForId?: string;
   onSearchIntentHandled?: () => void;
   onInspectSkill: () => void;
+  onInspectSupport: (gem: SkillGem) => void;
   onChange: (links: Links) => void;
 };
 
@@ -41,8 +42,9 @@ function AdditionalEffects({ extra }: Pick<ReturnType<typeof supportCard>, 'extr
   </div>);
 }
 
-function SupportPreview({ gem, card, expanded, group, conflict }: {
+function SupportPreview({ gem, card, expanded, group, conflict, onInspect }: {
   gem: SkillGem;
+  onInspect: Props['onInspectSupport'];
   card: ReturnType<typeof supportCard>;
   expanded: boolean;
   group: string;
@@ -69,6 +71,7 @@ function SupportPreview({ gem, card, expanded, group, conflict }: {
       {effects.length ? <EffectRows lines={effects}/>
         : <p>{gem.description || 'Direct modifier text unavailable in the source data.'}</p>}
       <AdditionalEffects extra={extra}/>
+      <Button size="sm" variant="outline" onClick={() => onInspect(gem)}>View gem details</Button>
     </div>
   </details>;
 }
@@ -80,7 +83,10 @@ type EquippedSupport = {
   status?: string;
 };
 
-function LinkedEffects({ equipped }: { equipped: EquippedSupport[] }) {
+function LinkedEffects({ equipped, onInspect }: {
+  equipped: EquippedSupport[];
+  onInspect: Props['onInspectSupport'];
+}) {
   return <section className="linked-effects" aria-label="Socketed support effects">
     {equipped.map(({ id, gem, settings, status }, index) => {
       if (!id) return null;
@@ -91,7 +97,8 @@ function LinkedEffects({ equipped }: { equipped: EquippedSupport[] }) {
         <span className="effect-slot" aria-hidden="true">{index < 5 ? index + 1 : '+'}</span>
         <div>
           <div className="linked-effect-title">
-            <strong>{gem?.name ?? id}</strong>
+            {gem ? <button type="button" onClick={() => onInspect(gem)}
+              title="View gem details">{gem.name}</button> : <strong>{id}</strong>}
             {!status && cost && <small>Cost multiplier {cost}</small>}
           </div>
           {status ? <p>{status}</p> : <>
@@ -108,7 +115,7 @@ function LinkedEffects({ equipped }: { equipped: EquippedSupport[] }) {
 
 export function SupportSockets({
   skill, gems, options, skillTypes, group, set, full, search, searchForId,
-  onSearchIntentHandled, onInspectSkill, onChange,
+  onSearchIntentHandled, onInspectSkill, onInspectSupport, onChange,
 }: Props) {
   const previews = useId();
   const searchId = useId();
@@ -203,7 +210,7 @@ export function SupportSockets({
     {ids.length > 0 && <details className="socket-linked" key={term ? 'search' : 'browse'}
       open={!term && (index < 0 || (ids.length === 1 && !current))}>
       <summary>Linked effects · {ids.length}</summary>
-      <LinkedEffects equipped={equipped}/>
+      <LinkedEffects equipped={equipped} onInspect={onInspectSupport}/>
     </details>}
     <div className="socket-tools">
       {ids.length > 5 && <p>{ids.length - 5} imported links exceed the five-socket rack and stay in support settings.</p>}
@@ -233,7 +240,7 @@ export function SupportSockets({
             (row > 0 || assessment.state === 'recommended') &&
             <h3>{assessment.state === 'recommended' ? 'Recommended' : 'Other compatible supports'}</h3>}
           <article className="support-socket-choice">
-            <SupportPreview group={previews} gem={gem} card={card}
+            <SupportPreview group={previews} gem={gem} card={card} onInspect={onInspectSupport}
               expanded={Boolean(term) && compatible.length === 1}/>
             {index >= 0 && <button className="support-socket-link" type="button"
               aria-label={current ? `Replace ${current} with ${gem.name}` : `Add ${gem.name} to socket ${index + 1}`}
@@ -250,7 +257,7 @@ export function SupportSockets({
         <summary>{conflicts.length} support{conflicts.length === 1 ? '' : 's'} not confirmed for this skill</summary>
         <p>Only supports confirmed compatible with this skill can be linked.</p>
         {conflicts.slice(0, limit).map(({ gem, assessment, card }) =>
-          <SupportPreview key={gem.id} group={previews} gem={gem} card={card}
+          <SupportPreview key={gem.id} group={previews} gem={gem} card={card} onInspect={onInspectSupport}
             expanded={Boolean(term) && !compatible.length && conflicts.length === 1}
             conflict={{
               label: assessment.state === 'ineligible' ? 'Incompatible' : 'Unverified',

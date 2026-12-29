@@ -27,13 +27,14 @@ function partLabel(name: string) {
 
 type GemViewProps = {
   selectedGem: SkillGem;
+  role: SkillGem['gemType'];
   level: number;
   quality: number;
   controls: ReactNode;
   tools: ReactNode;
 };
 
-export function GemCardView({ selectedGem, level, quality, tools, controls }: GemViewProps) {
+export function GemCardView({ selectedGem, role, level, quality, tools, controls }: GemViewProps) {
   const uid = useId();
   const [current, setCurrent] = useState(0);
   const { common, pages } = useMemo(() => gemReference(selectedGem, level, quality), [selectedGem, level, quality]);
@@ -49,7 +50,7 @@ export function GemCardView({ selectedGem, level, quality, tools, controls }: Ge
       end.startsWith('-') ? '0 to −' + end.slice(1) : '0–' + end))
     : card.qualityEffects;
   return (
-    <article className="gem-card" data-gem-role={selectedGem.gemType}>
+    <article className="gem-card" data-gem-role={role}>
       <div className="gem-reference">
         <header className="poe2-skill-detail-title">
           <GemIcon gem={selectedGem}/>

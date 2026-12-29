@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { ListFilter } from '@/components/ui/icons';
+import { ChevronDown, ListFilter } from '@/components/ui/icons';
 import { useCalculationData } from '../Comparison';
 import { evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation';
 import { useLab } from '../intelligence/lab';
@@ -66,14 +66,18 @@ export function SkillFinder({state}:{state:ReturnType<typeof useSkillFinder>}){
   const update=(changes:Partial<FinderCriteria>)=>setCriteria(previous=>({...previous,...changes}));
   const count=criteria.includeTags.length+criteria.excludeTags.length+criteria.includeTypes.length+criteria.excludeTypes.length+Number(criteria.grant!=='any')+Number(!!criteria.weapon)+Number(!!criteria.alignment)+Number(criteria.socket!=='any')+Number(criteria.maxLevel!==undefined)+Number(criteria.maxAttribute!==undefined)+Number(criteria.viable);
   const types=options.types.map(value=>[value,value] as [string,string]);
-  return <details className="skill-finder"><summary><ListFilter size={14}/><strong>Skill filters</strong><span>{count?`${count} active`:'Tags & requirements'}</span></summary>
+  return <details className="skill-finder"><summary>
+    <ListFilter size={14}/><strong>Skill filters</strong>
+    {count ? <span>{count} active</span> : <span className="skill-finder-hint">Tags & requirements</span>}
+    <ChevronDown className="skill-finder-toggle" size={14} aria-hidden="true"/>
+  </summary>
     <div className="skill-finder-body"><div className="skill-finder-recipes" role="group" aria-label="Quick skill filters"><span>Quick filters</span>{recipes.map(recipe=><button type="button" key={recipe.name} onClick={()=>setCriteria({...emptyCriteria,...recipe.criteria})}>{recipe.name}</button>)}{count>0&&<Button variant="ghost" size="sm" onClick={()=>setCriteria(emptyCriteria)}>Clear filters</Button>}</div>
       <div className="skill-finder-grid">
         <Tokens label="Require gem tag" items={options.tags} values={criteria.includeTags} onChange={values=>update({includeTags:values,excludeTags:criteria.excludeTags.filter(id=>!values.includes(id))})}/>
         <Tokens label="Exclude gem tag" items={options.tags} values={criteria.excludeTags} excluded onChange={values=>update({excludeTags:values,includeTags:criteria.includeTags.filter(id=>!values.includes(id))})}/>
         <Tokens label="Require grant type" items={types} values={criteria.includeTypes} onChange={values=>update({includeTypes:values,excludeTypes:criteria.excludeTypes.filter(id=>!values.includes(id))})}/>
         <Tokens label="Exclude grant type" items={types} values={criteria.excludeTypes} excluded onChange={values=>update({excludeTypes:values,includeTypes:criteria.includeTypes.filter(id=>!values.includes(id))})}/>
-        <label>Source grant<Select value={criteria.grant} onChange={event=>update({grant:event.target.value as FinderCriteria['grant']})}><option value="any">Any grant</option><option value="manual">Manually used</option><option value="triggered">Triggered grant</option><option value="minion">Minion grant</option><option value="persistent">Persistent grant</option><option value="primary">Primary grant</option><option value="additional">Additional grant</option><option value="support">Support rule</option></Select></label>
+        <label>Source grant<Select value={criteria.grant} onChange={event=>update({grant:event.target.value as FinderCriteria['grant']})}><option value="any">Any grant</option><option value="manual">Manually used</option><option value="triggered">Triggered grant</option><option value="minion">Minion grant</option><option value="persistent">Persistent grant</option><option value="primary">Primary grant</option><option value="additional">Additional grant</option></Select></label>
         <label>Source weapon<Select value={criteria.weapon} onChange={event=>update({weapon:event.target.value})}><option value="">Any weapon</option><option value="none">No listed restriction</option>{options.weapons.map(value=><option value={value} key={value}>{value}</option>)}</Select></label>
         <label>Attribute alignment<Select value={criteria.alignment} onChange={event=>update({alignment:event.target.value})}><option value="">Any weights</option><option value="strength">Strength</option><option value="dexterity">Dexterity</option><option value="intelligence">Intelligence</option><option value="hybrid">Hybrid weights</option><option value="none">No attribute weight</option></Select></label>
         <label>Socket rule<Select value={criteria.socket} onChange={event=>update({socket:event.target.value as FinderCriteria['socket']})}><option value="any">Any source rule</option><option value="normal">No explicit restriction</option><option value="none">No sockets</option><option value="unknown">Unverified sockets</option></Select></label>
