@@ -176,14 +176,18 @@ function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
       return <div key={key}><dt>{label}</dt><dd>{fmt(amount)}</dd>
         {!allVerified && <dd className="studio-status">{state}</dd>}</div>;
     })}</dl>
-    <div className="studio-resistances">{elements.map(({ key, row, state }) => {
+    <dl className="studio-resistances">{elements.map(({ key, row, state }) => {
       const percent = row.effective == null || !row.maximum ? 0 : Math.min(100,Math.max(0,100 * row.effective / row.maximum));
       return <div key={key} style={{ '--element': 'var(--' + key + ')' } as CSSProperties}>
-        <div><span>{key}</span><b>{row.effective == null ? '—' : fmt(row.effective) + '%'}</b></div>
-        <div className="studio-bar"><i style={{ width: percent + '%' }}/></div>
-        <small>{!allVerified && state + ' · '}cap {fmt(row.maximum)}%</small>
+        <dt>{key}</dt>
+        <dd className="studio-resistance-value">
+          <b>{row.effective == null ? '—' : fmt(row.effective) + '%'}</b>
+          <small>Cap {fmt(row.maximum)}%</small>
+          <span className="studio-bar" aria-hidden="true"><i style={{ width: percent + '%' }}/></span>
+        </dd>
+        {!allVerified && <dd className="studio-status">{state}</dd>}
       </div>;
-    })}</div>
+    })}</dl>
   </>;
 }
 
@@ -233,7 +237,7 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
       </div>
     </div>
     <div className="studio-left">
-      <section className="studio-surface">
+      <section className="studio-surface studio-snapshot">
         <div className="studio-section-title"><h2>Build snapshot</h2><a href="#character" onClick={event => { event.preventDefault(); openTool('stats'); }}>Calculations <ArrowUpRight size={14}/></a></div>
         <VitalStats data={data} build={build}/>
         <div className="studio-links">

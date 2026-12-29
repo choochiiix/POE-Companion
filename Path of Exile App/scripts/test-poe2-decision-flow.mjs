@@ -77,6 +77,12 @@ try {
     assert.ok(Math.abs(portrait.width - portrait.height) < 1, 'Keep the sprite cell square');
     assert.ok(portrait.y <= frame.y + 1 && portrait.x <= frame.x + 1 &&
       portrait.x + portrait.width >= frame.x + frame.width - 1, 'Art fills the top of Active build');
+    const edge = width === 390 ? 'right' : 'top';
+    const positions = await studio.locator('.studio-vitals dd:first-of-type').evaluateAll(
+      (values, edge) => values.map(value => value.getBoundingClientRect()[edge]), edge);
+    assert.equal(positions.length, 5);
+    assert.ok(Math.max(...positions) - Math.min(...positions) < 1,
+      'Build snapshot values align across columns or down the narrow list');
     const budget = readiness.locator('.studio-budget-summary > summary');
     await budget.click();
     assert.equal((await hero.boundingBox()).height, frame.height,
