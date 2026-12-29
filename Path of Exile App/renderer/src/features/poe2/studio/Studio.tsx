@@ -50,7 +50,7 @@ const planningTools = [
 ] as const;
 function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; ascendancy?: string }) {
   const art = characterPortrait(source, ascendancy);
-  return art ? <span className="studio-portrait" aria-hidden="true"
+  return art ? <span className="studio-portrait" data-portrait={art.name} aria-hidden="true"
     style={{ backgroundImage: 'url("' + art.url + '")', backgroundSize: art.size, backgroundPosition: art.position }} /> : null;
 }
 

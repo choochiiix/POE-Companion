@@ -71,6 +71,18 @@ try {
     const readiness = studio.locator('.studio-readiness');
     await readiness.waitFor();
     assert.equal(await readiness.locator('li[data-state="eligible"]').count() >= 3, true);
+    const hero = studio.locator('.studio-hero');
+    const frame = await hero.boundingBox();
+    const portrait = await hero.locator('.studio-portrait').boundingBox();
+    assert.ok(Math.abs(portrait.width - portrait.height) < 1, 'Keep the sprite cell square');
+    assert.ok(portrait.y <= frame.y + 1 && portrait.x <= frame.x + 1 &&
+      portrait.x + portrait.width >= frame.x + frame.width - 1, 'Art fills the top of Active build');
+    const budget = readiness.locator('.studio-budget-summary > summary');
+    await budget.click();
+    assert.equal((await hero.boundingBox()).height, frame.height,
+      'Expanding readiness must not stretch the portrait panel');
+    await budget.click();
+    await hero.scrollIntoViewIfNeeded();
     await capture('readiness-' + width);
     console.log('PASS starter selection, deferred catalogs, retained draft and readiness', width);
     await page.evaluate(({ key, build }) => {
