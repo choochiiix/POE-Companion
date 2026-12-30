@@ -476,6 +476,9 @@ try {
   await search.fill('');
   await pinned.waitFor();
   await explorer.getByRole('button', { name: 'All categories' }).click();
+  assert.equal(await explorer.locator('.market-change-unit').count(), 0);
+  await denomination.selectOption('');
+  await explorer.getByText('7-day changes measured in Exalted Orb', { exact: true }).waitFor();
   await explorer.getByRole('button', { name: '7 days', exact: true }).click();
   await explorer.locator('th[aria-sort="descending"]').filter({ hasText: '7 days' }).waitFor();
   await explorer.getByText('More filters').click();

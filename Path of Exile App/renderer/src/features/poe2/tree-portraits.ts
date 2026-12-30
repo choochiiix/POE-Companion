@@ -23,9 +23,11 @@ export function drawBranches(
   gold: string,
 ) {
   const radius = camera.scale * branchRadius;
-  const overview = camera.scale < branchOverview;
+
   for (const branch of wheel.branches) {
     const { id, name, className } = branch;
+    const atOrigin = branch.x === 0 && branch.y === 0;
+    const overview = !atOrigin && camera.scale < branchOverview;
     const cx = camera.x + branch.x * camera.scale;
     const cy = camera.y + branch.y * camera.scale;
     if (cx < -radius || cx > width + radius || cy < -radius - 22 || cy > height + radius) continue;
@@ -85,7 +87,7 @@ export function drawBranches(
       ctx.fillText(String(count), x, y + 0.5);
     }
     const centered = cx > 0 && cx < width && cy > 0 && cy < height;
-    if (centered && (!overview || wheel.hovered === id)) {
+    if (!atOrigin && centered && (!overview || wheel.hovered === id)) {
       const font = overview ? 11 : Math.min(18, Math.max(12, radius * 0.068));
       ctx.font = '600 ' + font + 'px system-ui';
       const label = className + ' · ' + name;

@@ -163,6 +163,14 @@ try {
       await heading('Cast');
       await checkWidth();
     }
+    if (width <= 760) {
+      await search.fill('Voltaxic Rift');
+      await reader.getByRole('heading', { name: 'Voltaxic Rift', exact: true }).first().waitFor();
+      await button(reader, 'Open Item library').first().click();
+      const inspector = page.locator('.poe2-items-inspector');
+      await button(inspector, 'Back to results').waitFor();
+      await inspector.getByText('Voltaxic Rift', { exact: true }).first().waitFor();
+    }
     assert.deepEqual(failures, []);
     console.log('PASS Compendium dictionary, navigation, sources, pins and notebook at ' + width + 'px');
     await page.close();

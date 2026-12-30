@@ -153,6 +153,8 @@ export function drawPoe2Tree(
   }
   const heatAlpha = heatmap?.hits.size ? heatOpacity(unit) : 0;
   const overview = wheel && unit < branchOverview;
+  const centerId = wheel?.branches.find(branch => branch.x === 0 && branch.y === 0)?.id;
+  const expanded = (node: IndexedTreeNode) => !overview || !node.ascendancyId || node.ascendancyId === centerId;
   if (overview && heatmap && heatAlpha) drawHeatmap(ctx, camera, heatmap, heatAlpha);
   if (wheel) drawBranches(ctx, camera, wheel, width, height, accent, rare);
   if (!overview && heatmap && heatAlpha) drawHeatmap(ctx, camera, heatmap, heatAlpha);
@@ -175,7 +177,7 @@ export function drawPoe2Tree(
     path.arc(cx * unit + camera.x, cy * unit + camera.y,
       Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
   }
-  const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && (!wheel || unit >= branchOverview || !node.ascendancyId) && visible(node));
+  const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && expanded(node) && visible(node));
   const visibleIds = new Set(visibleNodes.map(node => node.id));
   for (const node of visibleNodes) {
     for (const id of node.links) {
@@ -208,7 +210,7 @@ export function drawPoe2Tree(
     for (let i = 1; i < route.length; i++) {
       const from = nodeMap.get(route[i - 1]);
       const to = nodeMap.get(route[i]);
-      if (from && to && (!wheel || unit >= branchOverview || !from.ascendancyId) && from.links.has(to.id)) traceLink(path, from, to);
+      if (from && to && expanded(from) && from.links.has(to.id)) traceLink(path, from, to);
     }
     const weight = Math.max(2.5, unit * 14 + 2);
     ctx.save();

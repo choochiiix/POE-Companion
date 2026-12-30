@@ -378,6 +378,9 @@ export function Explorer({
           </p>
         )}
         <div className="market-table-wrap">
+          {automatic && quote && (
+            <div className="market-change-unit">7-day changes measured in {unitName(quote)}</div>
+          )}
           <table className="market-table">
             <thead>
               <tr>

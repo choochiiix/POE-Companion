@@ -177,13 +177,31 @@ export function compareAll(build: Build, item: Poe2ItemRecord, data: Poe2Calcula
 }
 
 /** A protected source is a separate constraint, never a calculated damage bonus. */
-export function checkProtection(rows: Decision[], protect: boolean): Decision[] {
+export function checkProtection(rows: Decision[], protect: boolean, baseline: Build): Decision[] {
   if (!protect) return rows;
+  const before = interactionChecks(baseline)[0];
+  if (!before) return rows;
   return rows.map(row => {
     if (!row.build) return row;
     const main = interactionChecks(row.build)[0];
-    if (main.state !== 'source-removed' && main.state !== 'conflict') return row;
-    return { ...row, status: 'miss', blocker: 'interaction', reasons: [main.detail, ...row.reasons] };
+    if (!main) return row;
+    const lost = main.sources.filter(source => {
+      const prior = before.sources.find(candidate => candidate.id === source.id);
+      return prior?.present && !source.present;
+    });
+    const newConflict = main.state === 'conflict' && before.state !== 'conflict';
+    if (!lost.length && !newConflict) {
+      return main.state === 'conflict' || main.state === 'source-removed'
+        ? { ...row, reasons: [...new Set([...row.reasons, main.detail])] }
+        : row;
+    }
+    const lossDetails = lost.map(source => source.label + ' was removed from active sources.');
+    return {
+      ...row,
+      status: 'miss',
+      blocker: row.blocker === 'requirements' ? 'requirements' : 'interaction',
+      reasons: [...new Set([main.detail, ...lossDetails, ...row.reasons])],
+    };
   });
 }
 

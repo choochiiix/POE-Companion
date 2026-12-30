@@ -38,7 +38,7 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
       (!unique || unique.allowedSlots.includes(option.key))).map(option => option.key);
   const { protectedNow } = useProtection(lab.id);
   const rows = useMemo(() => data && exact ? checkProtection(
-    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow) : [],
+    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow, lab.build) : [],
     [lab.build, lab.encounter, data, exact, item, goalSignature, protectedNow]);
   const active = preferredDecision(rows, slot);
   const minimum = active && !active.blocker ? describeRolls(requiredRolls(active)) : '';

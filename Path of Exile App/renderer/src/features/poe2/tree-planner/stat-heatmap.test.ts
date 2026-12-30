@@ -95,6 +95,9 @@ test('the cached field and the match list agree and close inspection has no heat
 test('real tree filters preserve markup labels, controls, declared variants and named sources', () => {
   const tree = JSON.parse(readFileSync('renderer/public/poe2/tree/tree.json', 'utf8'));
   const nodes = [...layoutTree(indexTree(tree, 'Warrior'), tree.ascendancies).nodes.values()];
+  const chill = matchTreeStats(nodes, 'ailments', 'reduced effect of chill on you');
+  assert.ok(chill.hits.get('48699')!.strength > chill.hits.get('13701')!.strength);
+  assert.equal(statAmount('20% reduced maximum Life')?.penalty, true);
   const res = matchTreeStats(nodes, 'resistances', '');
   assert.equal(res.hits.size, 184);
   assert.equal(res.hits.get('4547')!.lines.length, 2);

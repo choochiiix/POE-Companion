@@ -199,8 +199,8 @@ export default function Tree({ build, patch, active }: Props) {
   const ascId = selectedAscendancy?.id ?? '';
   const layout = useMemo(() => {
     if (!data || !cls) return { nodes: new Map<string, IndexedTreeNode>(), branches: [] };
-    return layoutTree(indexTree(data, cls.name, undefined, asc), data.ascendancies);
-  }, [data, cls, asc]);
+    return layoutTree(indexTree(data, cls.name, undefined, asc), data.ascendancies, undefined, ascId);
+  }, [data, cls, asc, ascId]);
   const nodes = layout.nodes;
   const roots = useMemo(() => data && cls ? rootsFor(data, cls.name, asc) : [], [data, cls?.name, asc]);
   const snapshot = useMemo(() => {
@@ -546,7 +546,7 @@ export default function Tree({ build, patch, active }: Props) {
       const branch = viewGraph.get(id)?.ascendancyId;
       if (branch) counts.set(branch, (counts.get(branch) ?? 0) + 1);
     }
-    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap, {
+    drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, ascId ? undefined : portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap, {
       branches, art: branchArt, active: ascId, hovered: hoveredBranch, selected: selected?.ascendancyId, counts, heat: branchHeat,
     });
     if (viewGraph === nodes) drawMapPins(element, pinView, camera.current, mapPins.collection);

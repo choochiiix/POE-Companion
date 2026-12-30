@@ -28,7 +28,13 @@ export function useTreePointer(
       const rect = el.getBoundingClientRect();
       belowCenter = y - rect.top > rect.height / 2;
       const branch = branchAt(branches, camera.current, x - rect.left, y - rect.top);
-      if (branch) return '@' + branch.id;
+      if (branch) {
+        if (branch.x === 0 && branch.y === 0) {
+          const node = hitTreeNode(nodes, x - rect.left, y - rect.top, camera.current);
+          if (node) return node.id;
+        }
+        return '@' + branch.id;
+      }
       return hitTreeNode(nodes, x - rect.left, y - rect.top, camera.current)?.id ?? '';
     };
     const point = (id: string) => {

@@ -73,7 +73,7 @@ export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
       focus(first ?? '');
       report(draftCount > 1 ? 'Items added to the batch.' : 'Item added. The comparison is ready.');
       setEditing(false);
-      if (state.entries.length + draftCount > 1) setBatchOpen(true);
+      setBatchOpen(state.entries.length + draftCount > 1);
       input.current?.blur();
     } catch (error) { report(String(error)); }
   }
@@ -119,11 +119,11 @@ export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
       </div>
     </header>}
 
-    {editing && <section className="clipboard-input" aria-label="Paste item text">
+    {(editing || !reviewed.length) && <section className="clipboard-input" aria-label="Paste item text">
       <label htmlFor="clipboard-inbox-text">English item text</label>
       <textarea id="clipboard-inbox-text" aria-label="English item text" ref={input}
         rows={reviewed.length ? 3 : 5} placeholder="Paste full item text here. You can paste several items at once."
-        value={state.draft} onChange={event => edit(event.target.value)}
+        value={state.draft} onChange={event => { setEditing(true); edit(event.target.value); }}
         onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && state.draft.trim()) {
           event.preventDefault(); add();
         } }}/>
@@ -212,7 +212,17 @@ export function ClipboardInbox({ onNavigate }: { onNavigate?: () => void }) {
         </> : <div className="clipboard-repair" role="alert">
           <strong>{current.error}</strong>
           <p>Keep this source visible while you repair the header or item text. The inbox will not guess a base.</p>
-          <Button onClick={() => { edit(current.raw); setEditing(true); requestAnimationFrame(() => input.current?.focus()); }}>Repair pasted text</Button>
+          <Button disabled={!current.id.startsWith('draft-') && !!state.draft.trim()} onClick={() => {
+            // The split rows retain their separators. Select the original block without rewriting siblings.
+            const index = draft.rows.findIndex(row => row.id === current.id);
+            const start = index < 0 ? 0 : draft.rows.slice(0, index).reduce((sum, row) => sum + row.raw.length, 0);
+            if (index < 0) edit(current.raw);
+            setEditing(true);
+            requestAnimationFrame(() => {
+              input.current?.focus();
+              input.current?.setSelectionRange(start, start + current.raw.trimEnd().length);
+            });
+          }}>Repair pasted text</Button>
         </div>}
         <section className="clipboard-line-review">
           <div className="clipboard-review-heading"><div><h4>Source evidence</h4><small>Recognized and unresolved lines stay attached to the item.</small></div>

@@ -20,7 +20,8 @@ export function statAmount(text: string, family?: RegExp): StatAmount | undefine
   const number = Number(token.replace('−', '-').replace('%', ''));
   if (!Number.isFinite(number) || !number) return;
   const negative = number < 0 || /\b(?:less|reduced|decreased|loses?|sacrifice|spend)\b/.test(valueText);
-  const lowerIsBetter = /\b(?:damage taken|costs?|enemy [\w ]*resistances?|enemies have|penalty)\b/.test(valueText)
+  const incomingAilment = /\b(?:effect|duration|magnitude) of (?:chill|shock|ignite|freeze|bleeding|poison|ailments?) on you\b/.test(valueText);
+  const lowerIsBetter = incomingAilment || /\b(?:damage taken|costs?|enemy [\w ]*resistances?|enemies have|penalty)\b/.test(valueText)
     && !/\b(?:penetrates?|recouped|as extra|cost efficiency)\b/.test(valueText);
 
   // Compare like units and operations. Colour-specific equivalents share a scale,

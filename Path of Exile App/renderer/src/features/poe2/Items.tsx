@@ -136,8 +136,8 @@ export default function Items({ build, patch, active }: Props) {
     if (item) {
       setScout(initialScoutFilters);
       setFilters({ ...initialItemFilters, mode: catalog.uniques.includes(item) ? 'unique' : 'base', search: item.name });
-      setSelectedId(item.id);
-      setTargetSlot(item.allowedSlots[0] ?? '');
+      show('Library');
+      chooseItem(item);
       setStatus(`Opened ${item.name} from a PoE2 workspace link.`);
     }
   }, [build.selectedItemId, catalog]);

@@ -92,7 +92,7 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
   const goalSignature = JSON.stringify(goals);
   const { protectedNow } = useProtection(lab.id);
   const rows = useMemo(() => comparison ?? (data ? checkProtection(
-    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow) : []),
+    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow, lab.build) : []),
     [comparison, lab.build, lab.encounter, data, goalSignature, item, protectedNow]);
   const active = preferredDecision(rows, destination || selected);
   useEffect(() => {
