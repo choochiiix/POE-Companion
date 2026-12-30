@@ -25,30 +25,40 @@ function CurrencySelect({
       ),
     [currencies, search],
   );
+  const selectedCurrency = currencies.find((item) => item.id === value);
   return (
     <label className="market-converter-field">
-      <span>{label}</span>
-      <input
-        aria-label={`Search ${label.toLocaleLowerCase()}`}
-        type="search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search currencies"
-      />
-      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
-        {!filtered.some((item) => item.id === value) && value && (
-          <option value={value}>
-            {currencies.find((item) => item.id === value)?.name ?? value}
-          </option>
-        )}
-        {filtered.map((item) => (
-          <option value={item.id} key={item.id}>
-            {item.name}
-            {item.variant ? ` · ${item.variant}` : ''}
-          </option>
-        ))}
-        {!filtered.length && <option value="">No matching currencies</option>}
-      </select>
+      <span className="market-converter-field-label">{label}</span>
+      <span className="market-converter-select-row">
+        {selectedCurrency && <Art item={selectedCurrency} size={34} />}
+        <span className="market-converter-select-controls">
+          <input
+            aria-label={`Search ${label.toLocaleLowerCase()}`}
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Filter currencies"
+          />
+          <select
+            aria-label={label}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          >
+            {!filtered.some((item) => item.id === value) && value && (
+              <option value={value}>
+                {currencies.find((item) => item.id === value)?.name ?? value}
+              </option>
+            )}
+            {filtered.map((item) => (
+              <option value={item.id} key={item.id}>
+                {item.name}
+                {item.variant ? ` · ${item.variant}` : ''}
+              </option>
+            ))}
+            {!filtered.length && <option value="">No matching currencies</option>}
+          </select>
+        </span>
+      </span>
     </label>
   );
 }
@@ -63,7 +73,15 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
       usable.find((item) => item.id === quote || item.name === quote)?.id ?? usable[0]?.id ?? '',
   );
   const [legs, setLegs] = useState<ConversionLeg[]>(() => [
-    { currencyId: usable.find((i) => i.id !== targetId)?.id ?? usable[0]?.id ?? '', quantity: 1 },
+    {
+      currencyId:
+        usable.find((i) => i.id !== targetId && i.name === 'Divine Orb')?.id ??
+        usable.find((i) => i.id !== targetId && i.name === 'Exalted Orb')?.id ??
+        usable.find((i) => i.id !== targetId)?.id ??
+        usable[0]?.id ??
+        '',
+      quantity: 1,
+    },
   ]);
   const target = usable.find((item) => item.id === targetId);
   const calculation = convertTotal(legs, usable, target);
@@ -86,11 +104,8 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
     <section className="market-converter" aria-label="Currency converter">
       <header className="market-converter-heading">
         <div>
-          <span className="market-eyebrow">CURRENCY ESTIMATES</span>
           <h2>Currency converter</h2>
-          <p>
-            Estimate equivalent value from current market quotes. Results do not guarantee a trade.
-          </p>
+          <p>Estimate value from cached market quotes.</p>
         </div>
       </header>
       <div className="market-converter-target">
@@ -103,6 +118,7 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
         <button
           type="button"
           className="market-converter-swap"
+          aria-label="Swap first source and target"
           onClick={() => {
             if (!target) return;
             const currentFirst = legs[0]?.currencyId;
@@ -113,10 +129,11 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
           }}
           disabled={!target || !legs.length}
         >
-          Swap first source and target
+          Swap
         </button>
       </div>
       <div className="market-converter-legs" aria-label="Source amounts">
+        <div className="market-converter-section-label">You have</div>
         {legs.map((leg, index) => {
           const result = calculation.results[index];
           return (
@@ -143,7 +160,7 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
                 />
               </label>
               <div className="market-converter-line-result" aria-live="polite">
-                <span>Converted amount</span>
+                <span>Value in {target?.name ?? 'target'}</span>
                 <strong>
                   {result?.converted == null ? '—' : format(result.converted)} {target?.name ?? ''}
                 </strong>
@@ -218,7 +235,6 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
       )}
       {target && (
         <div className="market-converter-target-art">
-          <Art item={target} size={36} />
           <span>
             Target quote: {target.name} · {format(target.price)} {unitName(target.primary)} per item
           </span>

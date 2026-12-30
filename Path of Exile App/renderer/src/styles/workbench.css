@@ -293,7 +293,10 @@
   .app-sidebar nav { --visible-sections: 3; }
   .utility-build .spring-dropdown select.ui-input { padding-inline: 0; }
 }
-@media (max-width: 500px), (min-width: 761px) and (max-width: 950px) {
+@media (min-width: 388px) and (max-width: 500px) {
+  .app-shell .utility-bar .utility-online .ui-button { width: auto; padding-inline: 6px; }
+}
+@media (max-width: 387px), (min-width: 761px) and (max-width: 950px) {
   .utility-online > button svg { display: block; }
   .utility-online > button span { display: none; }
 }

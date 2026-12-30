@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
-  Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon, ChevronDown,
+  Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, CompendiumIcon, ChevronDown,
   TheorycraftingIcon, History, Archive, BookOpenText,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
@@ -366,10 +366,6 @@ const toolGroups = [
     ['scout', ItemLibraryIcon, 'Item scout', 'Compare a shortlist'],
     ['bench', GitFork, 'Craft branch', 'Compare alternate rolls'],
     ['loadout', Archive, 'Loadout', 'Stage a full outfit'],
-  ] },
-  { label: 'Tracking', tools: [
-    ['portfolio', MarketIcon, 'Portfolio', 'View your holdings'],
-    ['mapping', History, 'Mapping log', 'Track costs and profit'],
   ] },
 ] as const;
 

@@ -144,7 +144,7 @@ try {
   const change = watch.locator('.watch-row').first().locator('td').nth(1);
   assert.equal(await change.innerText(), '—', 'no seven-day baseline');
   await ranges.getByRole('button', { name: '1D', exact: true }).click();
-  assert.equal(await change.innerText(), '+76.92%');
+  assert.equal(await change.innerText(), '+76.9%');
   await watch.getByRole('img', { name: /1D price trend · 25 observations/ }).first().waitFor();
   await watch.getByRole('button', { name: 'Change', exact: true }).click();
   assert.equal(await watch.locator('[aria-sort="descending"]').innerText(), 'Change');

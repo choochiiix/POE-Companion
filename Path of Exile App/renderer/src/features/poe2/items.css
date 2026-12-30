@@ -1152,7 +1152,7 @@
 .poe2-items-results .poe2-item-grid { max-height: none; overflow: visible; }
 .poe2-items-page .poe2-item-card { border-color: var(--divider); border-radius: var(--control-radius); }
 .poe2-items-page .poe2-item-card-select[aria-pressed=true] { background: var(--selected); }
-.poe2-items-page .poe2-item-grid[data-display=art] .poe2-item-card-foot { display: none; }
+.poe2-items-page .poe2-item-grid[data-display=art] .poe2-item-card-foot:not(:has(.unique-card-price)) { display: none; }
 .poe2-items-page .poe2-items-type-select select { max-width: 112px; min-height: 30px; padding: 3px 20px 3px 7px; font-size: var(--text-xs); }
 
 @container workspace (max-width: 760px) {

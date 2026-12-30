@@ -16,6 +16,7 @@ import { Artwork } from './Artwork';
 import { CatalogEmblem } from './CatalogEmblem';
 import { EquipmentCard } from './EquipmentCard';
 import { UniquePrice } from './market/UniquePrice';
+import { UniqueCardPrice, useUniqueCardPrices } from './market/UniqueCardPrice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -189,7 +190,10 @@ export default function Items({ build, patch, active }: Props) {
   }, [source]);
   const rarities = [...new Set(source.map(record => record.rarity).filter(Boolean))].sort();
   const tags = [...new Set(source.flatMap(record => record.tags).filter(Boolean))].sort();
-  const pageItems = filtered.slice(0, limit);
+  const pageItems = useMemo(() => filtered.slice(0, limit), [filtered, limit]);
+  const { prices: cardPrices, rates: cardRates } = useUniqueCardPrices(
+    pageItems, source, active && mode === 'Library' && filters.mode === 'unique',
+  );
   const linkedMods = item?.modPoolLinks?.map(link => ({ link, mod: catalog?.mods.find(entry => entry.id === link.id) })) ?? [];
   const visibleMods = linkedMods.filter(({ link, mod }) =>
     (poolType === 'all' || link.affixType === poolType) &&
@@ -592,7 +596,10 @@ export default function Items({ build, patch, active }: Props) {
                   <small>{record.baseId && record.baseType !== record.name && record.baseType !== record.itemClass
                     ? record.baseType + ' · ' : ''}{record.itemClass}</small>
                 </span>
-                <span className="poe2-item-card-foot"><span>{record.rarity}</span>{record.requirements.level > 0 && <span>Lv {record.requirements.level}</span>}</span>
+                <span className="poe2-item-card-foot">
+                  {cardPrices.has(record.id) ? <UniqueCardPrice row={cardPrices.get(record.id)} rates={cardRates}/> : <span>{record.rarity}</span>}
+                  {record.requirements.level > 0 && <span>Lv {record.requirements.level}</span>}
+                </span>
               </button>
               <button className="catalog-pin" type="button" aria-pressed={pinned}
                 aria-label={(pinned ? 'Remove from shortlist · ' : 'Shortlist · ') + record.name}

@@ -37,8 +37,6 @@ export const destinations = {
   scout: ['items', 'Item scout', 'Find items by modifier and compare a shortlist'],
   loadout: ['items', 'Loadout studio', 'Stage an outfit from the Item Vault'],
   compendium: ['compendium', 'Compendium', 'Research mechanics and source references'],
-  portfolio: ['market', 'Market portfolio', 'Track holdings, valuations and targets'],
-  mapping: ['market', 'Mapping log', 'Track runs, costs and profit per hour'],
   settings: ['settings', 'Settings', 'Appearance, display, import and export'],
 } as const satisfies Record<string, readonly [Route, string, string]>;
 export type Tool = keyof typeof destinations;
