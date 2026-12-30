@@ -26,6 +26,17 @@ test('item advisor limits matches to selected skill and active set, and rejects 
   assert.deepEqual(fits.map(value => [value.id,value.status]), [['quiver','candidate'], ['other-mace','blocked'], ['ring','blocked']]);
 });
 
+test('a one-handed off-hand item remains a candidate without a main-hand item', () => {
+  const offHandProfile = { ...profile,
+    skill: { ...skill, card: undefined },
+    draft: { ...profile.draft, weaponSets: { '2': { 'off-hand': null } } },
+  } as unknown as Profile;
+  const offHand = item('off-hand-sword', 'One Hand Sword', 'off-hand', ['10% increased Attack Damage']);
+  const [fit] = itemFit(offHandProfile, [offHand], [relation(offHand)]);
+  assert.deepEqual(fit?.slots, ['off-hand']);
+  assert.notEqual(fit?.status, 'blocked');
+});
+
 test('anti-synergy and tradeoffs remain visible; elemental modifier scope is checked against the profile', () => {
   const anti = item('anti', 'Ring', 'ring-one', ['25% increased Attack Damage','Deal no Elemental Damage']);
   const tradeoff = item('tradeoff','Ring','ring-one',['25% increased Attack Damage','40% less Attack Damage']);

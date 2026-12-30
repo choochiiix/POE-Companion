@@ -52,7 +52,7 @@ function slotFit(profile: Profile, item: ItemRecord, slot: Poe2EquipmentSlot, by
     if (main && twoHand.test(main) && offItem && !(main === 'Bow' && off === 'Quiver')) {
       hard.push('This two-handed setup conflicts with the active off-hand item.');
     }
-    if (off && oneHand.test(off) && (!mainItem || main && classes.has(main) && !oneHand.test(main))) {
+    if (off && oneHand.test(off) && mainItem && main && classes.has(main) && !oneHand.test(main)) {
       hard.push('The off-hand weapon needs a compatible one-handed main hand.');
     } else if (off && oneHand.test(off) && main && oneHand.test(main)) review.push('Check dual-wield applicability for the chosen skill and both hands.');
   }

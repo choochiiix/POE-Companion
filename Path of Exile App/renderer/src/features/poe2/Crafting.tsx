@@ -53,6 +53,7 @@ import type { DesignResult } from './craft-lab/recipe-model';
 import { BranchBench } from './craft-lab/BranchBench';
 import { SpendingDecision } from './craft-lab/SpendingDecision';
 import { CompareSlots, describeRolls } from './decisions/CompareSlots';
+import { publishWorkshopEquipment, workshopTransferBlock } from './gear-board/workshop-equipment';
 import { freezeCheckpoint, openCheckpointBranch, liveBranchCount, MAX_CHECKPOINTS, MAX_BENCH_BRANCHES, type BranchCheckpoint } from './craft-lab/branch-model';
 import './crafting.css';
 import './workshop-interface.css';
@@ -203,6 +204,8 @@ export default function Crafting({ build, patch, active }: Props) {
   const startUnique = rarity === 'unique' ? uniques.find(u => u.id === uniqueId) : undefined;
   const sessions = useMemo(() => storedSessions.map(row =>
     row.engine === row.session.engine ? row : { ...row, engine: row.session.engine }), [storedSessions, revision]);
+  useLayoutEffect(() => publishWorkshopEquipment(sessions, revision), [sessions, revision]);
+  useLayoutEffect(() => () => publishWorkshopEquipment([], 0), []);
   const unsavedBranches = liveBranchCount(checkpoints, sessions);
   useEffect(() => {
     if (!unsavedBranches) return;
@@ -650,9 +653,7 @@ export default function Crafting({ build, patch, active }: Props) {
   if (!currentSession || !catalog || !engine || !library || !selected || !item)
     return <section id="poe2CraftingPanel" className="poe2-crafting"><p role="status">Loading local Workshop data…</p></section>;
   const { session } = currentSession;
-  const transferBlock = handoffReason(item) ?? (item.rarity === 'unique'
-    ? 'Unique outcome text cannot be transferred as an exact crafted item.'
-    : !item.base.allowedSlots.length ? 'No character equipment slot for this target.' : null);
+  const transferBlock = workshopTransferBlock(item);
   const equipped = EQUIPMENT_SLOTS.map(slot => ({
     slot, raw: getEquippedItem(build, slot.key, Number(build.weaponSet ?? 1) as 1 | 2 | 3),
   })).filter(row => !!row.raw);

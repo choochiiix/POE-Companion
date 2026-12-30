@@ -82,6 +82,10 @@ run `node scripts/test-poe2-ui-flows.mjs` there. The script uses temporary brows
 an isolated loopback port. It expects Edge and a resolvable Playwright module. Set
 `PLAYWRIGHT_MODULE` to the installed module path when needed.
 
+Run `node scripts/test-poe2-equipment-picker.mjs` from the app directory to exercise off-hand
+selection, custom item rolls, unique variants and transfers from Crafting and the Item Vault.
+The check uses isolated Edge storage and includes the narrow-screen editor.
+
 ## UI icon standard
 
 Use `lucide-react` for UI icons and import them through `src/components/ui/icons.ts`. Keep icon

@@ -3329,7 +3329,7 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
   const holdingShield = !offHand ? false : offClass
     ? ['Shield', 'TowerShield', 'CrestShield', 'Targe', 'Buckler'].includes(offClass) : undefined;
   const offSingle = singleWeaponForProfile(selectedWeaponItems(build, weaponSet), data);
-  const dualWielding = !offHand ? false : offSingle === true ? false
+  const dualWielding = !mainHand || !offHand ? false : offSingle === true ? false
     : offSingle === false && tags.includes('onehand') && Array.isArray(offBase?.tags) && offBase.tags.includes('onehand')
       ? true : undefined;
   const attackArea = !singleStatSet ? undefined : !types.includes('Attack') || !types.includes('Area') ? false

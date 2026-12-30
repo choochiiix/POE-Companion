@@ -125,10 +125,15 @@ export function resolveDraft(data: ItemData, raw: ExactDraft) {
   return { engine, item };
 }
 
-export function structuredSnapshot(data: ItemData, raw: ExactDraft): StoredItemSnapshot {
+export function designPreview(data: ItemData, raw: ExactDraft) {
   const { engine, item } = resolveDraft(data, raw);
   const instance = buildItemInstance(item, engine, 'design-' + raw.baseId, 0);
   if (raw.displayName) instance.name = raw.displayName;
+  return { engine, item, instance };
+}
+
+export function structuredSnapshot(data: ItemData, raw: ExactDraft): StoredItemSnapshot {
+  const { engine, item, instance } = designPreview(data, raw);
   const warnings = ['Partial design. Requirements, local effects and character-wide limits need review.'];
   if (item.corruption) warnings.push(`Corruption outcome recorded: ${item.corruption.outcome}. Game odds are unknown.`);
   if (item.infusion) warnings.push(`Infuser state retained from ${item.infusion.sourceId}; its modeled +${item.infusion.qualityRoll}% roll is not an in-game odds claim.`);
@@ -283,4 +288,3 @@ export function buildItemInstance(item: Item, engine: Engine, sessionId: string,
     crafted: true,
   };
 }
-

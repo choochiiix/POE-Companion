@@ -112,9 +112,10 @@ try {
   await page.getByRole('group',{name:'Equipment display'}).getByRole('button',{name:'Cards'}).click();
   await page.getByRole('button',{name:'Choose item for Ring 2'}).click();
   await page.getByLabel('Search items').fill('Iron Ring');
-  const ironRing=page.locator('.poe2-item-result').filter({hasText:'Iron Ring'}).first();
+  const ironRing=page.getByRole('dialog').getByRole('button',{name:/^Iron Ring\b/}).first();
   await ironRing.waitFor();
   await ironRing.click();
+  await btn('Equip base').click();
   await btn('Save to vault').first().click();
   assert.equal((await vault()).at(-1).source,'equipped');
   await btn('Remove Ring 2').click();

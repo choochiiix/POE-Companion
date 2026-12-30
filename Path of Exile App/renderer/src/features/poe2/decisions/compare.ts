@@ -95,8 +95,6 @@ export function offhandIssue(main: Poe2ItemRecord | null, off: Poe2ItemRecord | 
   if (weapon === 'Bow') return 'Only a quiver can accompany a bow.';
   if (/^(Two Hand |Crossbow$|Staff$|Warstaff$|Quarterstaff$)/i.test(weapon))
     return 'This two-handed weapon occupies both hands.';
-  if (!main && /^(One Hand |Wand$|Sceptre$|Dagger$|Claw$|Flail$|Spear$)/.test(off.itemClass ?? ''))
-    return 'Equip a main-hand weapon first.';
 }
 
 /** A hand change must produce the same proposed equipment in the columns and detail pane. */

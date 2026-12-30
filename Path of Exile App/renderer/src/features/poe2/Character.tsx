@@ -4,10 +4,6 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { ChevronDown, Pencil, Plus } from '@/components/ui/icons';
@@ -28,7 +24,6 @@ import {
   getEquippedItem,
   isRecord,
   itemEligibleForSlot,
-  itemStableId,
   normalizeCharacterIdentity,
   type Poe2CharacterClass,
   type Poe2CharacterData,
@@ -41,7 +36,8 @@ import { PasteItem } from './PasteItem';
 import { Doctor } from './intelligence/Doctor';
 import { Comparison } from './Comparison';
 import { ProgressionRoadmap } from './intelligence/ProgressionRoadmap';
-import { EquipmentCard, EquipmentSummary } from './EquipmentCard';
+import { EquipmentCard } from './EquipmentCard';
+import { EquipmentPicker } from './gear-board/EquipmentPicker';
 import { GearBoard } from './gear-board/GearBoard';
 import { requirementMessages } from './gear-board/requirements';
 import { CampaignPlanner } from './campaign/CampaignPlanner';
@@ -50,18 +46,6 @@ import { focusSection, useTool } from './tools';
 function itemName(item: Poe2ItemRecord): string {
   return typeof item.name === 'string' ? item.name :
     typeof item.baseType === 'string' ? item.baseType : 'Unnamed item';
-}
-
-function itemStatLines(item: Poe2ItemRecord | null): string[] {
-  if (!item) return [];
-  const lines = [
-
-    ...(Array.isArray(item.implicit) ? item.implicit : []),
-    ...(Array.isArray(item.explicit) ? item.explicit : []),
-  ].map(value => typeof value === 'string' ? value :
-    isRecord(value) && value.text !== value.id && typeof value.text === 'string' ? value.text : '')
-    .map(value => value.trim()).filter(Boolean);
-  return lines.slice(0, 3);
 }
 
 function startingAttributes(characterClass: Poe2CharacterClass | undefined): Array<[string, number]> {
@@ -73,13 +57,6 @@ function startingAttributes(characterClass: Poe2CharacterClass | undefined): Arr
       ? [[key, value] as [string, number]]
       : [];
   });
-}
-
-function requirementLevel(item: Poe2ItemRecord): number {
-  const requirements = isRecord(item.requirements) ? item.requirements : {};
-  return typeof requirements.level === 'number' && Number.isFinite(requirements.level)
-    ? Math.max(0, requirements.level)
-    : 0;
 }
 
 export default function Character({ build, patch, active }: Props) {
@@ -104,9 +81,7 @@ export default function Character({ build, patch, active }: Props) {
     if (slot && document.activeElement instanceof HTMLElement)
       pickerOrigin.current = { trigger: document.activeElement, slot };
     pick(slot ? { slot, owner: lab.id, build } : undefined);
-    setItemQuery('');
   }
-  const [itemQuery, setItemQuery] = useState('');
   const [levelDraft, setLevelDraft] = useState<string>();
   const labEntryName = lab.entries.find(entry => entry.id === lab.id)?.name ?? 'Working Character';
 
@@ -156,19 +131,6 @@ export default function Character({ build, patch, active }: Props) {
     return requirementMessages(requirement);
   }
 
-  const eligibleItems = useMemo(() => selectedSlot
-    ? catalog.filter(item => itemEligibleForSlot(item, selectedSlot))
-    : [], [catalog, selectedSlot]);
-  const filteredItems = useMemo(() => {
-    const query = itemQuery.trim().toLocaleLowerCase();
-    const results = query
-      ? eligibleItems.filter(item => [itemName(item), item.baseType, item.itemClass,
-        item.family, ...(Array.isArray(item.tags) ? item.tags : [])]
-        .some(value => typeof value === 'string' && value.toLocaleLowerCase().includes(query)))
-      : eligibleItems;
-    return results.slice(0, 80);
-  }, [eligibleItems, itemQuery]);
-
   function changeClass(className: string) {
     if (!classes.some(row => row.name === className)) return;
     if (active) patch({ className, ascendancy: '' });
@@ -189,17 +151,11 @@ export default function Character({ build, patch, active }: Props) {
     setLevelDraft(undefined);
   }
 
-  function chooseEquipment(item: Poe2ItemRecord | null) {
-    if (!selectedSlot || !active) return;
-    if (!availableSlots.has(selectedSlot) || lab.build !== build) return;
-    if (item && requirementWarnings(item, selectedSlot, true).length) return;
-    const change = item ? replacementPatch(build, selectedSlot, identity.weaponSet, item) :
-      { changes: equipmentPatch(build, selectedSlot, identity.weaponSet, null) };
-    if (change.removed && !window.confirm('This change unequips ' + change.removed +
-      ' from the off hand in set ' + identity.weaponSet + '. Equip anyway?')) return;
-    patch(change.changes);
+  function chooseEquipment(item: Poe2ItemRecord) {
+    if (!selectedSlot || !active || !availableSlots.has(selectedSlot) || lab.build !== build) return;
+    if (requirementWarnings(item, selectedSlot, true).length) return;
+    patch(replacementPatch(build, selectedSlot, board.set, structuredClone(item)).changes);
     setSelectedSlot(null);
-    setItemQuery('');
   }
 
   function removeEquipment(slot: Poe2EquipmentSlot) {
@@ -367,7 +323,7 @@ export default function Character({ build, patch, active }: Props) {
           {EQUIPMENT_SLOTS.map(slot => {
             const item = getEquippedItem(build, slot.key, identity.weaponSet);
             if (!item && !availableSlots.has(slot.key)) return null;
-            const choose = () => { if (availableSlots.has(slot.key)) { setSelectedSlot(slot.key); setItemQuery(''); } };
+            const choose = () => { if (availableSlots.has(slot.key)) setSelectedSlot(slot.key); };
             if (!item) return (
               <button type="button" key={slot.key} className="poe2-empty-slot" disabled={!catalog.length || !availableSlots.has(slot.key)}
                 aria-label={`Choose item for ${slot.label}`} onClick={choose}>
@@ -426,7 +382,7 @@ export default function Character({ build, patch, active }: Props) {
       <Calculations build={build} sheet={sheet} active={active} />
 
       <Dialog open={active && selectedSlot !== null} onOpenChange={open => { if (!open) setSelectedSlot(null); }}>
-        <DialogContent variant="workspace" className="poe2-character-picker" onCloseAutoFocus={event => {
+        <DialogContent variant="workspace" className="equipment-picker" onCloseAutoFocus={event => {
           const origin = pickerOrigin.current;
           if (!origin || !active) return;
           event.preventDefault();
@@ -436,78 +392,9 @@ export default function Character({ build, patch, active }: Props) {
           (origin.trigger.isConnected ? origin.trigger : replacement)?.focus();
           pickerOrigin.current = null;
         }}>
-          <DialogHeader>
-            <DialogTitle>Choose {EQUIPMENT_SLOTS.find(row => row.key === selectedSlot)?.label ?? 'equipment'}</DialogTitle>
-            <DialogDescription>
-              Items for this slot are listed below. Check hand and attribute requirements before equipping.
-            </DialogDescription>
-          </DialogHeader>
-          <label className="poe2-item-search">
-            <span>Search items</span>
-            <Input
-              type="search"
-              value={itemQuery}
-              onChange={event => setItemQuery(event.target.value)}
-              placeholder="Name, base or item class"
-            />
-          </label>
-          <p className="poe2-item-result-count" aria-live="polite">
-            {itemQuery.trim() ? `${filteredItems.length} of ${eligibleItems.length} eligible items` : `${eligibleItems.length} eligible items`}
-          </p>
-          <div className="poe2-item-results" aria-label="Eligible items">
-            {filteredItems.map(item => {
-              const id = itemStableId(item);
-              const requiredLevel = requirementLevel(item);
-              const candidateRequirementWarnings = selectedSlot ? requirementWarnings(item, selectedSlot, true) : [];
-              const requirementsUnmet = candidateRequirementWarnings.length > 0;
-
-              const equipped = selectedSlot ? getEquippedItem(build, selectedSlot, identity.weaponSet) : null;
-              const removed = selectedSlot === 'main-hand' &&
-                replacementPatch(build, selectedSlot, board.set, item).removed;
-              const statLines = itemStatLines(item);
-              const equippedLines = itemStatLines(equipped);
-              return (
-                <button
-                  type="button"
-                  className="poe2-item-result"
-                  key={id}
-                  disabled={!id || requirementsUnmet}
-                  title={candidateRequirementWarnings.join(', ')}
-                  onClick={() => chooseEquipment(item)}
-                >
-                  <span className="poe2-item-result-copy">
-                    <EquipmentSummary item={item} />
-                    {removed && <small className="poe2-item-warning">Unequips {removed} from the off hand.</small>}
-                    {requiredLevel > 0 && <small>Requires level {requiredLevel}</small>}
-                    {statLines.map((line, index) => <small className="poe2-item-stat" key={`${index}:${line}`}>{line}</small>)}
-                    {requirementsUnmet && candidateRequirementWarnings.map((reason, index) => (
-                      <small className="poe2-item-warning" key={`${index}:${reason}`}>{reason}</small>
-                    ))}
-                  </span>
-                  <span className="poe2-item-result-action">
-                    {requirementsUnmet ? 'Cannot equip' : equipped?.id === item.id ? 'Equipped' : 'Equip'}
-                    {equipped && itemStableId(equipped) !== itemStableId(item) && equippedLines.length > 0 && (
-                      <small className="poe2-item-delta" title={equippedLines.join(' · ')}>
-                        Equipped: {equippedLines[0]}{equippedLines.length > 1 ? ` (+${equippedLines.length - 1})` : ''}
-                      </small>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-            {filteredItems.length === 0 && (
-              <p className="poe2-item-empty">
-                {eligibleItems.length ? 'No items match this search.' : 'No source items are eligible for this slot.'}
-              </p>
-            )}
-            {eligibleItems.length > filteredItems.length && (
-              <p className="poe2-item-result-limit">Showing {filteredItems.length} results. Add a search term to narrow the list.</p>
-            )}
-          </div>
-          <DialogFooter>
-            <span>{eligibleItems.length} eligible catalog items</span>
-            <Button type="button" variant="outline" onClick={() => setSelectedSlot(null)}>Close</Button>
-          </DialogFooter>
+          {selectedSlot && <EquipmentPicker slot={selectedSlot} build={build} set={board.set}
+            level={identity.level} equip={chooseEquipment}
+            requirements={item => requirementWarnings(item, selectedSlot, true)} />}
         </DialogContent>
       </Dialog>
     </section>

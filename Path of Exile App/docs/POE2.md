@@ -2,7 +2,19 @@
 
 See the [project roadmap](../../POE2-PROJECT-ROADMAP.md) for current phase and coverage progress. The [Phase 3.4 review](../calculation-engine/poe2/validation/PHASE34-FINAL-REVIEW.md) describes the supported calculations and [remaining source groups](../calculation-engine/poe2/validation/PHASE34-REMAINING.md).
 
-Open **Item library → Tools → Rare editor** to design gear or **Item Vault** to reuse a saved copy. See [equipment snapshots and archives](POE2-ITEM-VAULT.md).
+In **Character → Equipment**, select an empty slot or inspect a piece and choose **Change item**.
+Select a base to see its requirements and properties before equipping it. You can equip an
+eligible off hand first. A quiver still requires a bow.
+
+- **Customize item** opens a draft at item level 100. Set the item level and rarity, choose
+  prefixes or suffixes, then pick a tier and adjust its rolls. **Edit equipped item** reopens
+  a custom piece when the editor can restore every roll.
+- **Import item** shows matching Item Library uniques, live Workshop sessions and Vault copies.
+  Clear the base filter to see other options for the slot. Equipping a copy leaves the source
+  unchanged. Resolve pending choices in the Workshop first.
+
+Open **Item library → Tools → Rare editor** for additional options, including sockets and quality.
+See [equipment snapshots and archives](POE2-ITEM-VAULT.md).
 
 [Build Intelligence](BUILD-INTELLIGENCE.md) covers the active build selector, Character experiments, Combat Sandbox, search and Settings transfers. Existing route edits and PoB file imports target the selected build. Reload returns to Working Character.
 

@@ -176,8 +176,10 @@ try {
   const picker = page.getByRole('dialog', { name: 'Choose Ring 1' });
   const search = picker.getByRole('searchbox', { name: 'Search items' });
   await search.pressSequentially('Iron Ring');
-  const replacement = picker.locator('.poe2-item-result:enabled').filter({ hasText: 'Iron Ring' }).first();
+  const replacement = picker.getByRole('button', { name: /^Iron Ring\b/ }).first();
   await replacement.press('Enter');
+  assert.equal(await read(), saved, 'Inspecting a base must not change the build.');
+  await button(picker, 'Equip base').press('Enter');
   await picker.waitFor({ state: 'hidden' });
   await page.waitForFunction(({ key, before }) =>
     JSON.stringify(JSON.parse(localStorage.getItem(key)).equipment['ring-one']) !== before,

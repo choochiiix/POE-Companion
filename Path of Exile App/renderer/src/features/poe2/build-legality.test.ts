@@ -33,17 +33,24 @@ test('skill legality checks the selected stat set and its exact level', () => {
 
 test('equipment legality checks active hand combinations without inspecting inactive sets', () => {
   const base = calculatePoe2({ version: 1, ruleset: poe2Rules.id, pools: {}, sources: [] });
-  const met = (slot: string) => ({ sourceId: `weapon-set-1:${slot}`, slot,
+  const met = (slot: string, set: number) => ({ sourceId: `weapon-set-${set}:${slot}`, slot,
     status: 'met' as const, deficits: {}, reasons: [] });
-  const state = (mainClass?: string, offClass?: string) => {
+  const state = (mainClass?: string, offClass?: string, set = 1) => {
     const hands = { ...(mainClass ? { 'main-hand': { itemClass: mainClass } } : {}),
       ...(offClass ? { 'off-hand': { itemClass: offClass } } : {}) };
-    const result = { ...base, requirements: Object.keys(hands).map(met) };
-    return derivePoe2BuildLegality({ weaponSet: 1, weaponSets: { '1': hands } }, {}, result).equipment;
+    const result = { ...base, requirements: Object.keys(hands).map(slot => met(slot, set)) };
+    return derivePoe2BuildLegality({ weaponSet: set, weaponSets: { [String(set)]: hands } }, {}, result).equipment;
   };
   assert.equal(state('Two Hand Sword', 'TowerShield'), 'illegal');
   assert.equal(state('Bow', 'Quiver'), 'verified');
   assert.equal(state('Spear', 'Focus'), 'verified');
+  assert.equal(state(undefined, 'One Hand Sword'), 'verified');
+  assert.equal(state(undefined, 'Wand'), 'verified');
+  assert.equal(state(undefined, 'Focus'), 'verified');
+  assert.equal(state(undefined, 'TowerShield'), 'verified');
+  assert.equal(state(undefined, 'One Hand Sword', 2), 'verified');
+  assert.equal(state('Two Hand Sword', 'Focus', 2), 'illegal');
+  assert.equal(state(undefined, 'Quiver'), 'illegal');
   assert.equal(state('Wand', 'Quiver'), 'illegal');
   assert.equal(state('One Hand Sword', 'One Hand Sword'), 'unknown');
   assert.equal(derivePoe2BuildLegality({ weaponSet: 1, weaponSets: {

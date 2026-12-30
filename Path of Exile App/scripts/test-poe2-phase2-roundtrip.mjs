@@ -162,9 +162,8 @@ try {
   const mainHand = page.locator('.poe2-equipment-slot').filter({ hasText: 'Main Hand' });
   await mainHand.getByRole('button', { name: 'Change item' }).click();
   await page.getByRole('searchbox', { name: 'Search items' }).fill('Smithing Hammer');
-  const unavailableHammer = page.getByRole('button', { name: /Smithing Hammer · Normal/ }).first();
-  await unavailableHammer.waitFor();
-  assert.equal(await unavailableHammer.isDisabled(), true, 'Unresolved requirements must prevent equipping');
+  await page.getByRole('dialog').getByRole('button', { name: /^Smithing Hammer\b/ }).first().click();
+  assert.equal(await button('Equip base').isDisabled(), true, 'Unresolved requirements must prevent equipping');
   await page.keyboard.press('Escape');
   await mainHand.getByText('Ash Crusher', { exact: true }).first().waitFor();
   await button('Remove Ring 1').click();

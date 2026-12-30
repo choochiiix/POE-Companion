@@ -92,6 +92,17 @@ test('two-handed changes disclose off-hand loss and keep a bow with its quiver',
   assert.equal(getEquippedItem({ ...build, ...swap.changes }, 'off-hand', 1), null);
 });
 
+test('independent off hands stay equipped when the main hand is removed', () => {
+  const offHand = { ...sword, itemClass: 'One Hand Sword', name: 'Off-hand Sword' };
+  const build = { weaponSets: { 1: { 'main-hand': sword, 'off-hand': offHand } } };
+  assert.equal(offhandIssue(null, offHand), undefined);
+  const removal = replacementPatch(build, 'main-hand', 1, { ...sword, name: 'Replacement Main Hand' });
+  assert.equal(removal.removed, undefined);
+  const changed = { ...build, ...equipmentPatch(build, 'main-hand', 1, null) };
+  assert.equal(getEquippedItem(changed, 'main-hand', 1), null);
+  assert.equal(getEquippedItem(changed, 'off-hand', 1)?.name, 'Off-hand Sword');
+});
+
 test('picker distinguishes missing reward information from a known requirement deficit', () => {
   const check = { sourceId: 'equipment:helmet', slot: 'helmet', status: 'unknown' as const,
     reasons: ['Campaign reward state could change effective strength for this requirement: act4.ngamahu.strength.'],
