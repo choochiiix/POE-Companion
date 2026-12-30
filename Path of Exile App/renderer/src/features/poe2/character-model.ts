@@ -197,6 +197,29 @@ export function equipmentPatch(
   return { equipment: { ...equipment, [slot]: instance } };
 }
 
+/** A quiver requires a bow. A bow is the only two-handed class with an off-hand slot. */
+export function offhandIssue(main: Poe2ItemRecord | null, off: Poe2ItemRecord | null) {
+  if (!off) return;
+  const weapon = main?.itemClass ?? '';
+  if (off.itemClass === 'Quiver') return weapon === 'Bow' ? undefined : 'A quiver requires a bow.';
+  if (weapon === 'Bow') return 'Only a quiver can accompany a bow.';
+  if (/^(Two Hand |Crossbow$|Staff$|Warstaff$|Quarterstaff$)/i.test(weapon))
+    return 'This two-handed weapon occupies both hands.';
+}
+
+/** A hand change must produce the same proposed equipment in the columns and detail pane. */
+export function replacementPatch(
+  build: Record<string, unknown>, slot: Poe2EquipmentSlot, set: 1 | 2 | 3, item: Poe2ItemRecord,
+) {
+  const changes = equipmentPatch(build, slot, set, item);
+  const off = getEquippedItem(build, 'off-hand', set);
+  if (slot === 'main-hand' && off && offhandIssue(item, off)) {
+    return { changes: equipmentPatch({ ...build, ...changes }, 'off-hand', set, null),
+      removed: String(off.name || off.itemClass || 'Off hand') };
+  }
+  return { changes };
+}
+
 export function equipmentItems(data: unknown): Poe2ItemRecord[] {
   if (!isRecord(data)) return [];
   const bases = Array.isArray(data.bases) ? data.bases : [];
