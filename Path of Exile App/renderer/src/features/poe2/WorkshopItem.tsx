@@ -3,15 +3,15 @@ import { beltSlotsKnown, itemImplicits } from '../../../../crafting-engine/poe2/
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { ChevronDown, LockKeyhole, Pin } from '@/components/ui/icons';
+import { ChevronDown, Expand, LockKeyhole, Pin } from '@/components/ui/icons';
 import {
-  affixCapacity, affixLimit, affixCount, definition, type Engine, type Item, type ModRecord, type RolledModifier,
+  affixLimit, affixCount, definition, type Engine, type Item, type ModRecord, type RolledModifier,
 } from '../../../../crafting-engine/poe2/engine.ts';
 import { corruptionDefinition } from '../../../../crafting-engine/poe2/corruption.ts';
 import { canonicalBondedEffects } from '../../../../crafting-engine/poe2/augments.ts';
 import { modifierLevelLabel, tierLabel } from '../../../../crafting-engine/poe2/pool-inspection.ts';
 import { chancePoolForBase } from '../../../../crafting-engine/poe2/special.ts';
-import { reveal, reforge } from '../../../../crafting-engine/poe2/workshop.ts';
+import { reforge } from '../../../../crafting-engine/poe2/workshop.ts';
 import { ItemCard } from './ItemCard';
 import { finishSiphon } from '../../../../crafting-engine/poe2/siphoner.ts';
 import { sanctifiedValues } from '../../../../crafting-engine/poe2/incursion.ts';
@@ -19,6 +19,7 @@ import { formatSanctifiedModifierText } from '../../../../crafting-engine/poe2/r
 import { useItems } from './ItemWorkspace';
 import { buildItemInstance, displayModText, implicitLines, qualityStats } from './item-editor/item-bridge';
 import { itemProperties, itemRequirements } from './item-card-model';
+import { readableMechanicText } from './mechanics-model';
 import { workshopItemTotals } from './workshop-totals';
 import { CraftArt } from './CurrencyPicker';
 import { rarityLabel, type Library, type SessionState } from './workshop-model';
@@ -103,18 +104,28 @@ function CraftEffects({engine, item}: {engine: Engine; item: Item}) {
   </>;
 }
 
+function sameRoll(a: RolledModifier, b: RolledModifier) {
+  return a.instanceId && b.instanceId ? a.instanceId === b.instanceId : a.id === b.id;
+}
+
+function rollChange(item: Item, index: number, before?: Item) {
+  if (!before) return '';
+  const row = item.modifiers[index]!;
+  const previous = before.modifiers.find(o => sameRoll(row, o));
+  if (!previous) return 'Added';
+  const effective = item.siphon?.result?.effective[index]?.values ?? row.values;
+  const previousValues = before.siphon?.result?.effective.find(v => v.id === previous.id)?.values ?? previous.values;
+  return previous.id !== row.id || previous.literalValue !== row.literalValue ||
+    JSON.stringify(previousValues) !== JSON.stringify(effective) ? 'Rerolled' : '';
+}
+
 export function RollChanges({ engine, item, before }: { engine: Engine; item: Item; before?: Item }) {
-  const same = (a: RolledModifier, b: RolledModifier) =>
-    a.instanceId && b.instanceId ? a.instanceId === b.instanceId : a.id === b.id;
-  const removed = before?.modifiers.filter(m => !item.modifiers.some(v => same(v, m))) ?? [];
+  const removed = before?.modifiers.filter(m => !item.modifiers.some(v => sameRoll(v, m))) ?? [];
   return <div className="ws-rolls">
     {item.modifiers.map((row, index) => {
       const mod = definition(engine, row.id);
-      const previous = before?.modifiers.find(o => same(row, o));
       const effective = item.siphon?.result?.effective[index]?.values ?? row.values;
-      const previousValues = before?.siphon?.result?.effective.find(v => v.id === previous?.id)?.values ?? previous?.values;
-      const change = !before ? '' : !previous ? 'Added' :
-        previous.id !== row.id || previous.literalValue !== row.literalValue || JSON.stringify(previousValues) !== JSON.stringify(effective) ? 'Rerolled' : '';
+      const change = rollChange(item, index, before);
       return <details key={row.instanceId ?? row.id} data-change={change}>
         <summary>
           <span>{row.id === item.fracturedId && <LockKeyhole size={13} aria-label="Fractured"/>}
@@ -130,21 +141,24 @@ export function RollChanges({ engine, item, before }: { engine: Engine; item: It
         <small>{row.sourceId ? 'Source · ' + row.sourceId : 'Natural pool'} · {row.id} · {row.instanceId}</small>
       </details>;
     })}
-    {removed.map(row => <p className="ws-removed" key={row.id}>Removed · {engine.byId.get(row.id)?.text ?? row.id}</p>)}
+    {removed.map(row => {
+      const mod = engine.byId.get(row.id);
+      return <p className="ws-removed" key={row.instanceId ?? row.id}>
+        Removed · {mod ? displayModText(mod, row.values) : row.id}
+      </p>;
+    })}
   </div>;
 }
 
-export function WorkshopItem({ current, library, socket, selectSocket, act, openWell, toggleEchoes, pin, children }: {
+export function WorkshopItem({ current, library, socket, selectSocket, act, viewPending, pin, children }: {
   current: SessionState; library: Library; socket: number; selectSocket: (index: number) => void;
-  act: (id: string) => boolean; openWell: () => void; toggleEchoes: () => void; pin: () => void;
+  act: (id: string) => boolean; viewPending: () => void; pin: () => void;
   children: ReactNode;
 }) {
   const { engine, session } = current;
-  const { item, activeOmens, history } = session;
+  const { item, history } = session;
   const [fullCardOpen, setFullCardOpen] = useState(false);
   const { pending, special, forgemark, base } = item;
-  const cap = affixCapacity(base, item.rarity);
-  const echo = 'Omen of Abyssal Echoes';
   const old = history.at(-1)?.before;
   const implicits = implicitLines(item);
   const implicitDefinitions = itemImplicits(item);
@@ -156,7 +170,7 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
     ['Strength', totals.strength, ''], ['Dexterity', totals.dexterity, ''], ['Intelligence', totals.intelligence, ''],
   ] as const;
   const modifiers = item.modifiers.map((row, index) => ({ row, mod: definition(engine, row.id),
-    text: model.explicit[index]!.text, values: row.values }));
+    text: model.explicit[index]!.text, values: row.values, change: rollChange(item, index, old) }));
   const unique = engine.uniques?.find(entry => entry.id === special?.uniqueId);
   const itemName = unique?.name ?? base.name;
   const baseProperties = itemProperties(qualityStats(item));
@@ -176,18 +190,22 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
   };
   const others = modifiers.filter(({ mod }) => !['prefix', 'suffix'].includes(mod.affixType));
   function renderRoll(key: string, text: string, stats: Parameters<typeof rollPosition>[1],
-    values: Readonly<Record<string, number>>, mod?: ModRecord) {
+    values: Readonly<Record<string, number>>, mod?: ModRecord, change = '', origin?: RolledModifier['origin']) {
+    const missingText = !text || text === key || text === mod?.id || text.startsWith('Unresolved · ');
     const position = rollPosition(values, stats);
     const tier = mod && tierLabel(engine, mod);
     const level = mod && engine.requiredItemLevelById.get(mod.id);
-    return <details className="ws-modifier-row" key={key}>
+    return <details className="ws-modifier-row" key={key} data-change={change}>
       <summary>
-        <span className="ws-modifier-effect">{text}</span>
+        <span className="ws-modifier-effect">{missingText ? 'Effect text unavailable' : readableMechanicText(text).split(/([+−-]?\d+(?:\.\d+)?%?)/g).map((part, i) =>
+          i % 2 ? <strong key={i}>{part}</strong> : part)}</span>
+        {origin && origin !== 'natural' && <small className="ws-roll-origin">{origin}</small>}
+        {change && <small>{change}</small>}
         {tier && tier !== '—' && <b title="T1 is highest. Unpublished tiers are estimated by modifier level.">{tier}</b>}
         <ChevronDown size={14} aria-hidden="true"/>
       </summary>
       <div className="ws-roll-detail">
-        {mod?.name && <strong>{mod.name}</strong>}
+        {missingText ? <span>Source ID · {mod?.id ?? key}</span> : mod?.name && <strong>{mod.name}</strong>}
         <span className="ws-modifier-range">Range {rangeText(stats)}
           {position != null && <i style={{ '--roll': `${position}%` } as CSSProperties}/>}
         </span>
@@ -195,137 +213,131 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, open
       </div>
     </details>;
   }
+  function renderModifier({ row, mod, values, text, change }: typeof modifiers[number]) {
+    return renderRoll(row.instanceId ?? row.id, text, mod.stats, values, mod, change, row.origin);
+  }
   return <section className="ws-panel poe2-craft-item" data-rarity={item.rarity} aria-label="Current item" tabIndex={-1}>
-    <div className="ws-panel-title">
-      <h2>Current item</h2>
-      <Button variant="outline" size="sm" onClick={() => setFullCardOpen(true)}>Full item card</Button>
-      <Button variant="ghost" size="sm" onClick={pin}><Pin/>Pin</Button>
-    </div>
-    <div className="ws-item-hero">
-      <div className="ws-item-art" aria-hidden="true">
-        {base.icon ? <img src={base.icon} alt=""/> : <span>{base.name.slice(0, 2)}</span>}
-      </div>
-      <div className="ws-item-heading">
-        <div className="ws-item-rarity">{item.rarity} <span>·</span> {base.itemClass}</div>
-        <h3>{itemName}</h3>
-        {unique && <div className="ws-item-base">{base.name}</div>}
-        <div className="ws-item-meta"><span>Item level <b>{item.itemLevel}</b></span>
-          {base.itemClass === 'Belt' && <span>Charm slots <b>{charmSlots ?? 'Unknown'}</b></span>}
-          {!!item.sockets.length && <span>Augment sockets <b>{item.sockets.filter(Boolean).length}/{item.sockets.length}</b></span>}
-          {!!item.quality && <span>{item.qualityType && item.qualityType + ' · '}Quality +{item.quality}%</span>}
+    <div className="ws-item-scroll">
+      <div className="ws-item-hero">
+        <div className="ws-item-controls">
+          <span className="ws-item-rarity">{item.rarity} {base.itemClass}</span>
+          <Button variant="ghost" size="sm" onClick={() => setFullCardOpen(true)}><Expand/>Full item card</Button>
+          <Button variant="ghost" size="sm" onClick={pin}><Pin/>Pin</Button>
         </div>
-        {baseProperties.length > 0 && <div className="ws-base-properties" aria-label="Base properties">
-          {baseProperties.map(property => <span key={property.label}>{property.label} <b>{property.value}</b></span>)}
-        </div>}
-        {requirements && <div className="ws-item-requirements">Requires {requirements}</div>}
+        <div className="ws-item-art" aria-hidden="true">
+          {base.icon ? <img src={base.icon} alt=""/> : <span>{base.name.slice(0, 2)}</span>}
+        </div>
+        <div className="ws-item-heading">
+          <h2>{itemName}</h2>
+          {unique && <div className="ws-item-base">{base.name}</div>}
+          <div className="ws-item-meta"><span>Item level <b>{item.itemLevel}</b></span>
+            <span>Seed <b>{current.seed}</b></span>
+            {base.itemClass === 'Belt' && charmSlots == null && <span>Charm slots unknown</span>}
+            {!!item.sockets.length && <span>Augment sockets <b>{item.sockets.filter(Boolean).length}/{item.sockets.length}</b></span>}
+            {!!item.quality && <span>{item.qualityType && item.qualityType + ' · '}Quality +{item.quality}%</span>}
+          </div>
+          {baseProperties.length > 0 && <div className="ws-base-properties" aria-label="Base properties">
+            {baseProperties.map(property => <span key={property.label}>{property.label} <b>{property.value}</b></span>)}
+          </div>}
+          {requirements && <div className="ws-item-requirements">Requires {requirements}</div>}
+        </div>
       </div>
-      <span className="ws-item-seed">Seed {current.seed}</span>
-    </div>
-    {!special?.destroyed && bonuses.some(([, value]) => value !== 0) && (
-      <details className="ws-totals">
-        <summary>
-          <strong>Item totals</strong>
-          {bonuses.filter(([, value]) => value !== 0).map(([label, value, unit]) => (
-            <span key={label}>{label} <b>{value > 0 ? '+' : ''}{value}{unit}</b></span>
-          ))}
-          <ChevronDown size={14} aria-hidden="true"/>
-        </summary>
-        <p>Fire {totals.fire}% · Cold {totals.cold}% · Lightning {totals.lightning}% · Chaos {totals.chaos}%</p>
-        <p>Elemental sums fire, cold and lightning. Total includes chaos. Counts direct modifier and socket bonuses only.
-          Flat bonuses exclude base defences, percentage increases and conditional effects.</p>
-      </details>
-    )}
-    <div className="ws-modifiers">
-      {item.rarity === 'unique' ? <div className="ws-card"><CraftCard engine={engine} item={item}/></div> : !special?.destroyed && <>
-      {implicits.length > 0 && <section className="ws-modifier-section ws-implicit">
-        <h4 className="ws-modifier-group">Implicit</h4>
-        {implicits.map((line, index) => renderRoll(line.id, line.text, implicitDefinitions[index]?.stats ?? line.stats,
-          item.implicitRolls?.[index]?.values ?? {}, engine.byId.get(line.id)))}
-      </section>}
-      {(['prefix', 'suffix'] as const).map(side => {
-        const rows = modifiers.filter(entry => entry.mod.affixType === side);
-        const used = affixCount(engine, item, side);
-        const total = Math.max(used, affixLimit(item, side));
-        return <section className={`ws-modifier-section ws-${side}`} key={side}>
-          <h4 className="ws-modifier-group">
-            {side === 'prefix' ? 'Prefixes' : 'Suffixes'} {used}/{total}
-            {used < total && <span>{total - used} open</span>}
-          </h4>
-          {rows.map(({ row, mod, values, text }) => renderRoll(row.instanceId ?? row.id, text, mod.stats, values, mod))}
-        </section>;
-      })}
-      {others.length > 0 && <section className="ws-modifier-section ws-other-mods">
-        <h4 className="ws-modifier-group">Other modifiers</h4>
-        {others.map(({ row, mod, values, text }) => renderRoll(row.instanceId ?? row.id, text, mod.stats, values, mod))}
-      </section>}
-      <CraftEffects engine={engine} item={item}/>
-      </>}
-      {old ? <RollChanges engine={engine} item={item} before={old}/> : item.modifiers.length > 0 && (
-        <details className="ws-roll-sources">
-          <summary>Roll sources and values</summary>
-          <RollChanges engine={engine} item={item}/>
-        </details>
-      )}
-    <div className="ws-occupancy" aria-label="Item conditions">
-      {pending && cap > 0 && (['prefix','suffix'] as const).map(side => {
-        const used = affixCount(engine, item, side);
-        const total = Math.max(used, affixLimit(item, side));
-        return <span key={side}>{side === 'prefix' ? 'Prefixes' : 'Suffixes'} {used}/{total}
-          {Array.from({ length: total }, (_, i) => <i key={i} data-filled={used > i}
-            data-pending={pending?.lockedSide === side && used - 1 === i}/>)}
-        </span>;
-      })}
-      {item.fracturedId && <span><LockKeyhole size={12}/> Fractured · protected</span>}
-      {item.supportSockets && <span>Support sockets {item.supportSockets}/5 · Gem level {item.skillGemLevel ?? 1}</span>}
-      {special?.hinekoraLock && <b>Hinekora’s Lock</b>}
-      {special?.mirrored && <b>Mirrored</b>}{special?.corrupted && <b>Corrupted</b>}
-      {special?.chanceOutcome === 'protected-failure' && <b>Chance failed · base protected</b>}
-    </div>
-    {pending && <div className="ws-pending">
-      <div className="ws-inline"><CraftArt entry={library.get(pending.sourceId)} size={36}/>
-        <div><strong>{pending.options.length ? 'Choose a' : 'Unrevealed'} Desecrated {pending.lockedSide}</strong>
-          <small>{pending.guaranteedFaction ? pending.guaranteedFaction + ' guaranteed · ' : ''}
-            {pending.remainingSides ? pending.remainingSides.length + 1 + ' decisions left' : 'Slot reserved'}</small></div>
-      </div>
-      {!pending.options.length && <Button variant="outline" size="sm" onClick={toggleEchoes}
-        aria-label={(activeOmens.includes(echo) ? 'Disarm ' : 'Arm ') + echo}
-        aria-pressed={activeOmens.includes(echo)}><CraftArt entry={library.get(echo)} size={23}/>
-        {activeOmens.includes(echo) ? 'Disarm' : 'Arm'} {echo}</Button>}
-      <Button className="ws-open-well" onClick={() => { if (pending.options.length || act(reveal)) openWell(); }}>
-        {pending.options.length ? 'Reopen Well of Souls' : 'Reveal at Well of Souls'}
-      </Button>
-    </div>}
-    {item.siphon?.stage === 'incubating' && <div className="ws-pending">
-      <div className="ws-inline"><CraftArt entry={library.get(item.siphon.sourceId)} size={36}/>
-        <strong>Bathing in Blood · awaiting kills</strong></div>
-      <span>Assume the required kills are complete. The kill count and minimum monster level are unknown.</span>
-      <Button onClick={() => act(finishSiphon)}>Complete Vaal Siphoner</Button>
-    </div>}
-    {forgemark && <div className="ws-pending"><strong>Marked {forgemark.side} · {forgemark.kind}</strong>
-      <span>{engine.byId.get(forgemark.modifierId)?.text}</span>
-      <Button onClick={() => act(reforge)}>Use Reforging Bench</Button></div>}
-    {special?.destroyed ? <div className="ws-empty"><strong>Item destroyed</strong>
-      <p>The input was consumed. Review the result in history or undo this step.</p></div> :
-      <>
-        {item.instilledNotable && <p>Instilled · {item.instilledNotable.name}</p>}
-        {item.sockets.length > 0 && <div className="ws-sockets">
-          {item.sockets.map((aug, i) => <Button key={i} size="sm" variant="outline"
-            aria-pressed={socket === i} onClick={() => selectSocket(i)}>
-            <CraftArt entry={aug ? library.get(aug.id) : undefined} size={24}/>
-            {i + 1} · {aug?.name ?? 'Empty'}
-          </Button>)}
+      <div className="ws-modifiers">
+        {item.siphon?.stage === 'incubating' && <div className="ws-pending">
+          <div className="ws-inline"><CraftArt entry={library.get(item.siphon.sourceId)} size={36}/>
+            <strong>Bathing in Blood · awaiting kills</strong></div>
+          <span>Assume the required kills are complete. The kill count and minimum monster level are unknown.</span>
+          <Button onClick={() => act(finishSiphon)}>Complete Vaal Siphoner</Button>
         </div>}
-        {item.sockets.map((aug, index) => {
-          if (!aug) return null;
-          const bonded = canonicalBondedEffects(item, aug.id);
-          return <details key={index} className="ws-socket-info" open>
-            <summary>Socket {index + 1} effects · {aug.name}</summary>
-            {aug.effects.map(line => <p key={line}>{line}</p>)}
-            {bonded.length > 0 && <section><small>Bonded only · conditional</small>
-              {bonded.map(line => <p key={line}>{line}</p>)}</section>}
-          </details>;
-        })}
-      </>}
+        {forgemark && <div className="ws-pending"><strong>Marked {forgemark.side} · {forgemark.kind}</strong>
+          <span>{engine.byId.get(forgemark.modifierId)?.text}</span>
+          <Button onClick={() => act(reforge)}>Use Reforging Bench</Button></div>}
+        {item.rarity === 'unique' ? <div className="ws-card"><CraftCard engine={engine} item={item}/></div> : !special?.destroyed && <>
+          {implicits.length > 0 && <section className="ws-modifier-section ws-implicit">
+            <h4 className="ws-modifier-group">Implicit</h4>
+            {implicits.map((line, index) => renderRoll(line.id, line.text, implicitDefinitions[index]?.stats ?? line.stats,
+              item.implicitRolls?.[index]?.values ?? {}, engine.byId.get(line.id)))}
+          </section>}
+          {(['prefix', 'suffix'] as const).map(side => {
+            const rows = modifiers.filter(entry => entry.mod.affixType === side);
+            const used = affixCount(engine, item, side);
+            const total = Math.max(used, affixLimit(item, side));
+            if (!total) return null;
+            return <section className={`ws-modifier-section ws-${side}`} key={side}>
+              <h4 className="ws-modifier-group">
+                {side === 'prefix' ? 'Prefixes' : 'Suffixes'} {used}/{total}
+                <span className="ws-slots" aria-hidden="true">
+                  {Array.from({ length: total }, (_, i) => <i key={i} data-filled={used > i}
+                    data-pending={pending?.lockedSide === side && used - 1 === i}/>)}
+                </span>
+                {used < total && <span>{total - used} open</span>}
+              </h4>
+              {rows.map(renderModifier)}
+              {pending?.lockedSide === side && <div className="ws-pending ws-reserved">
+                <CraftArt entry={library.get(pending.sourceId)} size={22}/>
+                <span>{pending.options.length ? 'Choose a' : 'Unrevealed'} Desecrated {side}</span>
+                <Button variant="ghost" size="sm" onClick={viewPending}>Well of Souls</Button>
+              </div>}
+            </section>;
+          })}
+          {item.rarity === 'normal' && !modifiers.length && !implicits.length &&
+            <p className="ws-pristine">No modifiers</p>}
+          {others.length > 0 && <section className="ws-modifier-section ws-other-mods">
+            <h4 className="ws-modifier-group">Other modifiers</h4>
+            {others.map(renderModifier)}
+          </section>}
+          <CraftEffects engine={engine} item={item}/>
+        </>}
+        <div className="ws-occupancy" aria-label="Item conditions">
+          {item.fracturedId && <span><LockKeyhole size={12}/> Fractured · protected</span>}
+          {item.supportSockets && <span>Support sockets {item.supportSockets}/5 · Gem level {item.skillGemLevel ?? 1}</span>}
+          {special?.hinekoraLock && <b>Hinekora’s Lock</b>}
+          {special?.mirrored && <b>Mirrored</b>}{special?.corrupted && <b>Corrupted</b>}
+          {special?.chanceOutcome === 'protected-failure' && <b>Chance failed · base protected</b>}
+        </div>
+        {special?.destroyed ? <div className="ws-empty"><strong>Item destroyed</strong>
+          <p>The input was consumed. Review the result in history or undo this step.</p></div> :
+          <>
+            {item.instilledNotable && <p>Instilled · {item.instilledNotable.name}</p>}
+            {item.sockets.length > 0 && <div className="ws-sockets">
+              {item.sockets.map((aug, i) => <Button key={i} size="sm" variant="outline"
+                aria-pressed={socket === i} onClick={() => selectSocket(i)}>
+                <CraftArt entry={aug ? library.get(aug.id) : undefined} size={24}/>
+                {i + 1} · {aug?.name ?? 'Empty'}
+              </Button>)}
+            </div>}
+            {item.sockets.map((aug, index) => {
+              if (!aug) return null;
+              const bonded = canonicalBondedEffects(item, aug.id);
+              return <details key={index} className="ws-socket-info" open>
+                <summary>Socket {index + 1} effects · {aug.name}</summary>
+                {aug.effects.map(line => <p key={line}>{readableMechanicText(line)}</p>)}
+                {bonded.length > 0 && <section><small>Bonded only · conditional</small>
+                  {bonded.map(line => <p key={line}>{line}</p>)}</section>}
+              </details>;
+            })}
+          </>}
+        {!special?.destroyed && bonuses.some(([, value]) => value !== 0) && (
+          <details className="ws-totals">
+            <summary>
+              <strong>Item totals</strong>
+              {bonuses.filter(([, value]) => value !== 0).map(([label, value, unit]) => (
+                <span key={label}>{label} <b>{value > 0 ? '+' : ''}{value}{unit}</b></span>
+              ))}
+              <ChevronDown size={14} aria-hidden="true"/>
+            </summary>
+            <p>Fire {totals.fire}% · Cold {totals.cold}% · Lightning {totals.lightning}% · Chaos {totals.chaos}%</p>
+            <p>Elemental sums fire, cold and lightning. Total includes chaos. Counts direct modifier and socket bonuses only.
+              Flat bonuses exclude base defences, percentage increases and conditional effects.</p>
+          </details>
+        )}
+        {(item.modifiers.length > 0 || !!old?.modifiers.length) && (
+          <details className="ws-roll-sources">
+            <summary>{old ? 'Roll changes and sources' : 'Roll sources and values'}<ChevronDown size={14}/></summary>
+            <RollChanges engine={engine} item={item} before={old}/>
+          </details>
+        )}
+      </div>
     </div>
     <div className="ws-item-footer">{children}</div>
     <Dialog open={fullCardOpen} onOpenChange={setFullCardOpen}>

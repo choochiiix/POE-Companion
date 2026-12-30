@@ -11,6 +11,7 @@ export function Spending({ current, library }: { current: SessionState; library:
   const costs = Object.entries(current.session.spentById);
   return <div className="ws-spending">
     <h4>Spent · {costs.reduce((sum, [, n]) => sum + n, 0)}</h4>
+    {!costs.length && <small role="status">In memory · starting rolls are free.</small>}
     {costs.map(([key, n]) => {
       const entry = library.get(key);
       return <span key={key}><CraftArt entry={entry} size={23}/>{entry?.name ?? key}<b>×{n}</b></span>;

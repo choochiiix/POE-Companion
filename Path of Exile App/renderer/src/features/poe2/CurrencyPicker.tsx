@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { CraftingIcon, SearchIcon, History, Check, LockKeyhole, CloseIcon } from '@/components/ui/icons';
+import { CraftingIcon, SearchIcon, History, Check, LockKeyhole, CloseIcon, SlidersHorizontal } from '@/components/ui/icons';
 import { mutationBlock, previewSocket } from '../../../../crafting-engine/poe2/engine.ts';
 import { coreProblem, destabiliser, soulCores } from '../../../../crafting-engine/poe2/cores.ts';
 import { availableRecipes } from '../../../../crafting-engine/poe2/runeforge.ts';
@@ -64,6 +64,7 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
   const [kind, setKind] = useState('All');
   const [tier, setTier] = useState('All');
   const [onlyUsable, filter] = useState(false);
+  const [filtersOpen, showFilters] = useState(false);
   const [recent, showRecent] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const term = useDeferredValue(query.trim().toLowerCase());
@@ -86,9 +87,9 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
   const filtered = pool.filter(row => (tier === 'All' || tier === row.tier) &&
     (kind === 'All' || kind === row.category));
   const shown = filtered.filter(row => !onlyUsable || !availability.get(row.id));
+  // Keep the row under the pointer when selecting another tier or a different material.
   if (!term && !recent) shown.sort((a, b) =>
-    Number(!!availability.get(a.id)) - Number(!!availability.get(b.id)) ||
-    Number(b.id === selected.id) - Number(a.id === selected.id));
+    Number(!!availability.get(a.id)) - Number(!!availability.get(b.id)));
   // Discover siblings before filtering so a lone visible tier keeps its original badge.
   const tieredFamilies = useMemo(() => {
     const seen = new Set<string>();
@@ -110,6 +111,10 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
     else choices.set(key, [row]);
   }
   function reset() { setTier('All'); setKind('All'); showRecent(false); setQuery(''); }
+  function inspect(row: LibraryEntry) {
+    setGroup(row.group);
+    onSelect(row, true);
+  }
   function openGroup(g: Group) {
     reset(); setGroup(g);
     const rows = byGroup.get(g)!;
@@ -117,92 +122,121 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
       rows.find(r => !availability.get(r.id));
     if (best || rows[0]) onSelect(best ?? rows[0]);
   }
-  useEffect(() => { if (list.current) list.current.scrollTop = 0; }, [group, tier, kind, term, recent, onlyUsable]);
+  const activeGroup = !term && !recent ? group : undefined;
+  useEffect(() => {
+    const panel = list.current;
+    if (!panel) return;
+    panel.scrollTop = 0;
+    // Clearing search returns to the selected material, even deep inside a long family.
+    if (activeGroup) {
+      const chosen = panel.querySelector('[aria-pressed=true]')?.closest('.poe2-currency-choice');
+      if (chosen) panel.scrollTop = Math.max(0, chosen.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom);
+    }
+  }, [activeGroup, tier, kind, term, recent, onlyUsable]);
   useEffect(() => {
     if (!discovery) return;
     const row = library.get(discovery);
     if (row) { reset(); setGroup(row.group); onSelect(row); }
   }, [discovery, library]);
 
+  const filtering = onlyUsable || tier !== 'All' || kind !== 'All';
+  const shownFamilies = [...choices];
+  const lockedStart = term || recent ? -1 :
+    shownFamilies.findIndex(([, rows]) => rows.every(row => availability.get(row.id)));
+
   return <section className="ws-library ws-panel" aria-label="Crafting currencies">
-    <div className="ws-panel-title"><h2>Craft library</h2>
+    <div className="ws-panel-title"><h2>Materials</h2>
       <Button variant="ghost" size="sm" aria-pressed={recent} onClick={() => {
         reset(); showRecent(!recent);
       }}><History/>Recent</Button>
     </div>
     <div className="ws-search"><SearchIcon aria-hidden="true" size={16}/>
-      <Input type="search" aria-label="Search crafting items and effects" placeholder="Name or effect"
+      <Input type="search" aria-label="Search crafting items and effects" placeholder="Search materials or effects"
         value={query} onChange={e => { setQuery(e.target.value); showRecent(false); setKind('All'); setTier('All'); }}/>
       {query && <Button variant="ghost" size="icon-xs" aria-label="Clear craft search" onClick={reset}><CloseIcon/></Button>}
     </div>
-    <nav className="ws-groups" aria-label="Craft categories">
-      {groups.map(g => {
-        const entries = byGroup.get(g)!;
-        const image = library.get(groupIcons[g]) ?? entries.find(r => r.icon);
-        const counts = count(entries) + ' usable of ' + entries.length;
-        return <button type="button" key={g} onClick={() => openGroup(g)}
-          aria-label={g} aria-description={counts} aria-pressed={!recent && !term && g === group}
-          title={g + ' · ' + counts}>
-          <CraftArt entry={image} size={25}/><span>{g}</span>
-        </button>;
-      })}
-    </nav>
-    <div className="ws-library-filters">
-      <strong>{recent ? 'Recent' : term ? 'Matches' : group}</strong>
-      <span className="ws-library-count">{count(filtered)} usable · {filtered.length} total</span>
-      <label><input type="checkbox" checked={onlyUsable} onChange={e => filter(e.target.checked)}/> Usable only</label>
-    </div>
-    {(kinds.length > 1 || tiers.length > 1) && <div className="ws-filters">
-      {kinds.length > 1 && <SpringSelect aria-label="Craft family" value={kind} onChange={e => setKind(e.target.value)}>
-        <option value="All">All families</option>
-        {kinds.map(k => <option key={k}>{k}</option>)}
-      </SpringSelect>}
-      {tiers.length > 1 && <SpringSelect aria-label="Craft tier" value={tier} onChange={e => setTier(e.target.value)}>
-        <option value="All">All tiers</option>
-        {tiers.map(t => <option key={t}>{t}</option>)}
-      </SpringSelect>}
-    </div>}
-    <div ref={list} className="ws-craft-list" tabIndex={0} role="region" aria-label="Craft options">
-      {[...choices].map(([key, family]) => {
-        const row = family[0];
-        if (key.startsWith('family:')) return <div key={key} className="poe2-currency-choice poe2-orb-family">
-          <div className="poe2-orb-variants" role="group" aria-label={familyName(row.name)}>
-            {family.sort((a, b) => tierNumber(a) - tierNumber(b)).map(variant => {
-              const reason = availability.get(variant.id);
-              return <button type="button" className="ws-choice poe2-orb-choice" data-id={variant.id}
-                data-usable={!reason} aria-pressed={variant.id === selected.id}
-                onClick={() => onSelect(variant, true)}
-                aria-label={variant.name + (reason ? ' · unavailable: ' + reason : ' · usable')}
-                title={variant.name + ' · ' + (reason ?? variant.description)} key={variant.id}>
-                <span className="sr-only">{variant.name}</span><span className="poe2-orb-art"><CraftArt entry={variant} size={35}/>
-                  <small aria-hidden="true">{numerals[tierNumber(variant)]}</small></span>
-                {reason ? <LockKeyhole className="poe2-orb-status" size={11} aria-hidden="true"/>
-                  : <Check className="poe2-orb-status" size={11} aria-hidden="true"/>}
-              </button>;
-            })}
-          </div>
-          <span className="poe2-orb-family-name">{familyName(row.name)}</span>
-        </div>;
-        const reason = availability.get(row.id);
-        const armed = activeOmens.includes(row.name);
-        return <div key={row.id} className="poe2-currency-choice">
-          <button type="button" className="ws-choice" data-id={row.id} data-usable={!reason}
-            aria-pressed={row.id === selected.id} onClick={() => onSelect(row, true)}
-            aria-label={row.name + (armed ? ' · armed' : '') +
-              (reason ? ' · unavailable: ' + reason : ' · usable')}
-            title={reason ?? row.description}>
-            <CraftArt entry={row} size={35}/>
-            <span><strong>{row.name}</strong>
-              {armed && <small>Armed</small>}
-            </span>
-            {reason ? <LockKeyhole size={13} aria-hidden="true"/> : <Check size={15} aria-hidden="true"/>}
-          </button>
-        </div>;
-      })}
-      {!shown.length && <div className="ws-empty">
-        <p>{recent ? 'Applied crafts appear here.' : 'No matches with these filters.'}</p>
-        <Button variant="outline" size="sm" onClick={() => { reset(); filter(false); }}>Show all {group}</Button>
-      </div>}
+    <div className="ws-catalogue">
+      <nav className="ws-groups" aria-label="Craft categories">
+        {groups.map(g => {
+          const entries = byGroup.get(g)!;
+          const image = library.get(groupIcons[g]) ?? entries.find(r => r.icon);
+          const counts = count(entries) + ' usable of ' + entries.length;
+          return <button type="button" key={g} onClick={() => openGroup(g)}
+            aria-label={g} aria-description={counts} aria-pressed={g === activeGroup}
+            title={g + ' · ' + counts}>
+            <CraftArt entry={image} size={32}/><span>{g}</span>
+          </button>;
+        })}
+      </nav>
+      <div className="ws-materials">
+        <div className="ws-library-filters">
+          <strong>{recent ? 'Recent' : term ? 'Matches' : group}</strong>
+          <span className="ws-library-count">{count(filtered)} usable</span>
+          <Button size="icon-xs" variant="ghost" aria-label="Filter materials" title="Filter materials"
+            data-filtered={filtering} aria-controls="ws-material-filters" aria-expanded={filtersOpen}
+            onClick={() => showFilters(!filtersOpen)}><SlidersHorizontal/></Button>
+        </div>
+        <div className="ws-filters" id="ws-material-filters" hidden={!filtersOpen}>
+          <label><input type="checkbox" checked={onlyUsable} onChange={e => filter(e.target.checked)}/> Usable only</label>
+          {kinds.length > 1 && <SpringSelect aria-label="Craft family" value={kind} onChange={e => setKind(e.target.value)}>
+            <option value="All">All families</option>
+            {kinds.map(k => <option key={k}>{k}</option>)}
+          </SpringSelect>}
+          {tiers.length > 1 && <SpringSelect aria-label="Craft tier" value={tier} onChange={e => setTier(e.target.value)}>
+            <option value="All">All tiers</option>
+            {tiers.map(t => <option key={t}>{t}</option>)}
+          </SpringSelect>}
+        </div>
+        <div ref={list} className="ws-craft-list" tabIndex={0} role="region" aria-label="Craft options">
+          {shownFamilies.map(([key, family], index) => {
+            const row = family[0];
+            const boundary = index === lockedStart && <div className="ws-locked-heading">
+              <LockKeyhole size={12} aria-hidden="true"/>Unavailable
+            </div>;
+            if (key.startsWith('family:')) return <div key={key} className="poe2-currency-choice">
+              {boundary}
+              <div className="poe2-orb-family">
+                <div className="poe2-orb-variants" role="group" aria-label={familyName(row.name)}>
+                  {family.sort((a, b) => tierNumber(a) - tierNumber(b)).map(variant => {
+                    const reason = availability.get(variant.id);
+                    return <button type="button" className="ws-choice poe2-orb-choice" data-id={variant.id}
+                      data-usable={!reason} aria-pressed={variant.id === selected.id}
+                      onClick={() => inspect(variant)}
+                      aria-label={variant.name + (reason ? ' · unavailable: ' + reason : ' · usable')}
+                      title={variant.name + ' · ' + (reason ?? variant.description)} key={variant.id}>
+                      <span className="sr-only">{variant.name}</span><span className="poe2-orb-art"><CraftArt entry={variant} size={35}/>
+                        <small aria-hidden="true">{numerals[tierNumber(variant)]}</small></span>
+                      {reason ? <LockKeyhole className="poe2-orb-status" size={11} aria-hidden="true"/>
+                        : <Check className="poe2-orb-status" size={11} aria-hidden="true"/>}
+                    </button>;
+                  })}
+                </div>
+                <span className="poe2-orb-family-name">{familyName(row.name)}</span>
+              </div>
+            </div>;
+            const reason = availability.get(row.id);
+            const armed = activeOmens.includes(row.name);
+            return <div key={row.id} className="poe2-currency-choice">
+              {boundary}
+              <button type="button" className="ws-choice" data-id={row.id} data-usable={!reason}
+                aria-pressed={row.id === selected.id} onClick={() => inspect(row)}
+                aria-label={row.name + (armed ? ' · armed' : '') +
+                  (reason ? ' · unavailable: ' + reason : ' · usable')}
+                title={reason ?? row.description}>
+                <CraftArt entry={row} size={35}/>
+                <span><strong>{row.name}</strong>
+                  {armed && <small>Armed</small>}
+                </span>
+                {reason && lockedStart < 0 && <LockKeyhole size={13} aria-hidden="true"/>}
+              </button>
+            </div>;
+          })}
+          {!shown.length && <div className="ws-empty">
+            <p>{recent ? 'Applied crafts appear here.' : 'No matches with these filters.'}</p>
+            <Button variant="outline" size="sm" onClick={() => { reset(); filter(false); }}>Show all {group}</Button>
+          </div>}
+        </div>
+      </div>
     </div>
   </section>;
 }

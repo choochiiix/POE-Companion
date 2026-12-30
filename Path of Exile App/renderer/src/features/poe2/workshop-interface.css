@@ -1,4 +1,4 @@
-/* Workshop layout and palette roles. The document root selects Carbon or Ink. */
+/* The item is the only framed surface. Controls and material lists share the workspace. */
 .poe2-crafting {
   --ws-entity: var(--entity, #f1e6ce);
   --ws-brass: var(--brass, #d5b279);
@@ -18,39 +18,63 @@
   --ws-prefix: var(--prefix, #89bde8);
   --ws-suffix: var(--suffix, #c6a2ea);
   color: var(--ws-text);
-  background: var(--ws-bg);
-  font-size: 13px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  min-width: 0;
-  min-height: 0;
+  container: workshop / inline-size;
   height: calc(100dvh - var(--utility-height));
+  min-height: 0;
   overflow: auto;
-  padding: 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
-
-.poe2-crafting :is(button, input, select) { accent-color: var(--ws-highlight); }
-.poe2-crafting :is(h1, h2, h3, h4, p) { margin-block: 0; }
-.poe2-crafting :is(button:focus-visible, summary:focus-visible, [tabindex]:focus-visible) {
-  outline: 2px solid var(--ws-highlight);
-  outline-offset: 2px;
+.poe2-crafting > :not(.ws-board) { flex: none; }
+.poe2-crafting :is(button, summary, [tabindex]):focus-visible { outline-offset: -2px; }
+.poe2-crafting .ws-head { min-height: 57px; padding: 10px 0 7px; gap: 6px; }
+.poe2-crafting .ws-head h1 { font: 500 1.8rem/1.15 var(--ws-font-entity); color: var(--ws-entity); }
+.poe2-crafting .ws-head .ws-setup-toggle { margin-left: auto; color: var(--ws-highlight); }
+.poe2-crafting .ws-tools-toggle, .poe2-crafting .ws-compact-nav { display: none; }
+.poe2-crafting :is(.ws-head, .ws-session) .ws-actions { gap: 2px; }
+.poe2-crafting :is(.ws-head, .ws-session) .ws-actions > button {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--ws-sub);
+  padding-inline: 9px;
+  font-weight: 500;
 }
-.poe2-crafting :is(.ws-actions, .ws-tabs, .ws-tools, .ws-panel-title) { gap: 6px; }
-.poe2-crafting .ws-head {
-  min-height: 58px;
-  padding: 0 0 6px;
+.poe2-crafting :is(.ws-head, .ws-session) button:is(:hover:not(:disabled), [aria-expanded=true]) {
+  color: var(--ws-text);
+  background: var(--ws-raised);
+}
+.ws-session {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto auto;
   align-items: center;
+  border-bottom: 1px solid var(--ws-line);
 }
-.poe2-crafting .ws-head h1 { font: 500 1.85rem/1.2 var(--font-entity); color: var(--entity); letter-spacing: -.02em; }
-.poe2-crafting .ws-head .ws-actions { flex-wrap: wrap; }
-.poe2-crafting .ws-head .ws-actions > button { min-height: 32px; white-space: nowrap; flex: 1 0 auto; }
-.dialog-content.ws-dialog.ws-clear { max-width: 420px; }
-.ws-clear .ws-actions { justify-content: flex-end; }
-
+.ws-session .ws-tabs, .ws-session .ws-tools { display: contents; }
+.ws-session .ws-actions { flex-wrap: nowrap; }
+.ws-session .ws-tabs .ws-actions { grid-area: 1 / 3; }
+.ws-session .ws-tools .ws-actions { grid-area: 1 / 4; }
+.ws-session .ws-tools b { font-weight: 500; color: var(--ws-muted); }
+.ws-session .poe2-crafting-status { grid-area: 1 / 2; font-size: .92rem; color: var(--ws-sub); padding: 4px 10px; }
+.ws-session .poe2-crafting-status:empty { display: none; }
+.ws-session:has(.poe2-craft-tabs button + button) .poe2-crafting-status { grid-area: 2 / 1 / auto / -1; }
+.ws-session .poe2-craft-tabs { grid-area: 1 / 1; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
+.ws-session .poe2-craft-tabs button {
+  min-width: 0; max-width: min(100%, 245px);
+  flex: none;
+  height: 37px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ws-muted);
+  font-weight: 500;
+}
+.ws-session .poe2-craft-tabs button[aria-pressed=true] {
+  color: var(--ws-text);
+  box-shadow: inset 0 -2px var(--ws-highlight);
+}
 .poe2-crafting .ws-setup {
   display: grid;
   grid-template-columns: minmax(90px, .82fr) minmax(125px, 1.15fr) minmax(90px, .8fr)
@@ -77,247 +101,265 @@
 }
 .poe2-crafting .ws-setup input[type=number] { padding-inline: 8px; }
 .poe2-crafting .ws-setup > button { min-height: 31px; height: 31px; padding-inline: 9px; white-space: nowrap; }
-.poe2-crafting .ws-setup-toggle { display: inline-flex; margin-left: auto; }
+
+.poe2-crafting .ws-setup { margin-block: 6px; }
 .poe2-crafting .ws-setup[data-visible=false] { display: none; }
-.poe2-crafting .ws-heading { margin-right: 6px; }
-.poe2-crafting .ws-head .eyebrow { display: none; }
-.poe2-crafting .ws-head { gap: 8px; padding-block: 10px; }
-.poe2-crafting .ws-head .ws-actions > button { padding-inline: 10px; }
-.poe2-crafting .ws-head button[aria-expanded=true] { background: var(--selected); color: var(--accent); }
-
-.poe2-crafting .ws-tabs { min-height: 38px; padding-block: 2px 5px; }
-.poe2-crafting .poe2-craft-tabs { min-height: 32px; gap: 5px; padding: 0; }
-.poe2-crafting .poe2-craft-tabs button {
-  height: 32px;
-  border: 0;
-  border-radius: 0;
-  box-shadow: inset 0 -2px transparent;
-  color: var(--ws-sub);
-}
-.poe2-crafting .poe2-craft-tabs button[aria-pressed=true] {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: inset 0 -2px var(--ws-highlight);
-  color: var(--ws-highlight);
-}
-.poe2-crafting .ws-tools {
-  min-height: 31px;
-  margin: 0 0 7px;
-  padding: 0;
-  border-top: 1px solid var(--ws-divider);
-}
-.poe2-crafting .ws-tools .ws-actions { gap: 2px; }
-.poe2-crafting .ws-tools .ws-actions button { min-height: 28px; color: var(--ws-sub); }
-.poe2-crafting .ws-tools .ws-actions button svg { width: 14px; height: 14px; }
-.poe2-crafting .poe2-crafting-status { flex: 1; color: var(--ws-muted); font-size: .923rem; }
-
+.poe2-crafting .ws-setup > button { color: var(--ws-action-ink); background: var(--ws-highlight); }
 .poe2-crafting .ws-board {
-  flex: 1 0 470px;
+  flex: 1 0 530px;
   min-height: 0;
-  align-items: stretch;
-  gap: var(--panel-gap, 12px);
-  grid-template-columns: minmax(250px, 25.5fr) minmax(380px, 46fr) minmax(290px, 28.5fr);
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 26fr) minmax(0, 47fr) minmax(0, 27fr);
+  gap: clamp(14px, 1.85cqi, 32px);
+  padding: clamp(12px, 1.8dvh, 22px) 0;
 }
 .poe2-crafting .ws-board > .ws-panel {
   min-height: 0;
   overflow: auto;
-  padding: 0;
-  gap: 0;
-  border: 1px solid var(--ws-line);
-  border-radius: var(--panel-radius, 6px);
-  background: var(--ws-panel);
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
-}
-.poe2-crafting .ws-panel-title {
-  flex: none;
-  min-height: 41px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--ws-line);
-  background: var(--header-bg, var(--ws-raised));
-}
-.poe2-crafting .ws-panel-title h2 { color: var(--ws-text); font-size: 14px; font-weight: 650; }
-.poe2-crafting .ws-panel-title > span { color: var(--ws-muted); font-size: .923rem; }
-.poe2-crafting .ws-panel-title > button { min-height: 28px; height: 28px; padding-inline: 6px; }
-
-/* Library */
-.poe2-crafting .ws-library { min-height: 0; }
-.poe2-crafting .ws-library > .ws-panel-title { justify-content: space-between; }
-.poe2-crafting .ws-library .ws-search {
-  flex: none;
-  min-height: 31px;
-  margin: 9px 10px 7px;
-  border: 1px solid var(--ws-line);
-  border-radius: var(--control-radius, 4px);
-  background: var(--ws-bg);
-}
-.poe2-crafting .ws-library .ws-search input[type=search] {
-  height: 29px;
-  padding-inline: 31px;
-  background: transparent;
-  color: var(--ws-text);
-  font-size: 1rem;
-}
-.poe2-crafting .ws-groups { flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 0 9px 8px; }
-.poe2-crafting .ws-groups button {
-  min-height: clamp(47px, 5.3vh, 55px);
-  justify-content: center;
-  gap: 1px;
-  padding: 3px 2px;
-  border: 1px solid var(--ws-divider);
-  border-radius: var(--control-radius, 4px);
-  background: transparent;
-  color: var(--ws-sub);
-  font-size: .923rem;
-}
-.poe2-crafting .ws-groups button .ws-art { width: 25px; height: 25px; }
-.poe2-crafting .ws-groups button[aria-pressed=true] {
-  border-color: color-mix(in srgb, var(--ws-highlight) 60%, var(--ws-line));
-  background: var(--ws-selected);
-  color: var(--ws-highlight);
-}
-.poe2-crafting .ws-library-filters {
-  flex: none;
-  min-height: 36px;
-  padding: 0 11px;
-  border-block: 1px solid var(--ws-line);
-  color: var(--ws-sub);
-  font-size: .923rem;
-}
-.poe2-crafting .ws-library-filters strong { font-weight: 600; }
-.poe2-crafting .ws-library-filters label { display: inline-flex; align-items: center; gap: 5px; color: var(--ws-muted); font-size: .923rem; }
-.poe2-crafting .ws-library-filters input { width: 14px; height: 14px; }
-.poe2-crafting .ws-filters { flex: none; padding: 6px 9px 0; }
-.poe2-crafting .ws-filters select { height: 28px; }
-.poe2-crafting .ws-craft-list {
-  flex: 1;
-  min-height: 0;
-  max-height: none;
-  padding: 4px 0;
+  padding: 0;
+  background: none;
+  scrollbar-width: thin;
   scrollbar-color: var(--ws-line) transparent;
 }
-.poe2-crafting .ws-choice {
-  min-height: 41px;
-  gap: 9px;
-  padding: 4px 9px;
-  border: 0;
-  border-left: 2px solid transparent;
-  border-radius: 0;
-  color: var(--ws-text);
-}
-.poe2-crafting .ws-choice .ws-art { width: 31px; height: 31px; }
-.poe2-crafting .ws-choice > span strong { font-size: 1rem; }
-.poe2-crafting .ws-choice > span small { font-size: .846rem; }
-.poe2-crafting .ws-choice[data-usable=false] { color: var(--ws-muted); }
-.poe2-crafting .ws-choice[aria-pressed=true] {
-  border-left-color: var(--ws-highlight);
-  background: var(--ws-selected);
-  color: var(--ws-highlight);
-}
 
-/* Current item and modifier details */
-.poe2-crafting .poe2-craft-item { min-height: 0; }
-.poe2-crafting .ws-totals {
-  flex: none;
-  padding: 7px 12px;
-  background: var(--ws-raised);
-  border-bottom: 1px solid var(--ws-divider);
-  color: var(--ws-sub);
-  font-size: 12px;
-  line-height: 1.6;
-  font-variant-numeric: tabular-nums;
+/* Materials share one search. The twelve categories keep a stable place down the edge. */
+.poe2-crafting .ws-library { gap: 10px; }
+.ws-library .ws-panel-title h2 { font: 500 1.45rem/1.28 var(--ws-font-entity); color: var(--ws-entity); }
+.ws-library .ws-panel-title > button { padding-inline: 8px; color: var(--ws-muted); font-weight: 500; }
+.ws-library .ws-panel-title > button[aria-pressed=true] { color: var(--ws-highlight); background: var(--ws-selected); }
+.ws-search { display: flex; align-items: center; position: relative; }
+.poe2-crafting .ws-library .ws-search input[type=search] { padding-inline: 34px; height: 36px; }
+.ws-search input::-webkit-search-cancel-button { display: none; }
+.ws-search > svg { position: absolute; left: 10px; color: var(--ws-muted); }
+.ws-search button { position: absolute; right: 5px; }
+.poe2-crafting .ws-search input { border: 1px solid var(--ws-line); font-size: 1rem; }
+.ws-catalogue {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 408px;
 }
-
-.ws-totals summary, .ws-modifier-row summary {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  list-style: none;
+.ws-groups {
+  display: grid;
+  grid-template-rows: repeat(12, minmax(34px, 1fr));
+  align-content: start;
+  max-height: 636px;
+  border-right: 1px solid var(--ws-divider);
+  padding-right: 5px;
 }
-.ws-totals summary { position: relative; padding-right: 19px; flex-wrap: wrap; row-gap: 6px; }
-.ws-totals summary strong { position: absolute; clip-path: inset(50%); }
-.ws-totals summary span {
-  display: flex;
-  flex: 1 1 86px;
-  flex-direction: column-reverse;
-  align-items: center;
-  line-height: 1.3;
-}
-.ws-totals summary span + span { border-left: 1px solid var(--ws-line); }
-.ws-totals summary b { color: var(--ws-highlight); font-size: 1.23rem; }
-.ws-totals summary svg { position: absolute; right: 0; }
-:is(.ws-totals, .ws-modifier-row)[open] > summary svg { transform: rotate(180deg); }
-:is(.ws-totals, .ws-modifier-row) summary:focus-visible { outline: 2px solid var(--ws-highlight); }
-.poe2-crafting .ws-totals p { margin-top: 5px; }
-.poe2-crafting .poe2-craft-item > .ws-panel-title { justify-content: flex-end; }
-.poe2-crafting .poe2-craft-item > .ws-panel-title h2 { margin-right: auto; }
-.poe2-crafting .ws-item-hero {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 91px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--ws-divider);
-}
-.poe2-crafting .ws-item-art {
+.ws-groups button {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 94px;
-  height: 61px;
-  flex: none;
-  overflow: hidden;
-  border: 1px solid var(--ws-divider);
-  border-radius: var(--control-radius, 4px);
-  background: var(--ws-bg);
+  color: var(--ws-sub);
+  min-height: 0;
+  border-radius: 2px;
 }
-.poe2-crafting .ws-item-art img { width: 100%; height: 100%; object-fit: contain; }
-.poe2-crafting .ws-item-art span { color: var(--ws-muted); font-weight: 700; }
-.poe2-crafting .ws-item-heading { min-width: 0; flex: 1; }
-.poe2-crafting .ws-item-rarity { color: var(--ws-gold); font-size: .923rem; letter-spacing: .08em; text-transform: uppercase; }
-.poe2-crafting .ws-item-rarity span { padding-inline: 3px; color: var(--ws-muted); }
-.poe2-crafting .ws-item-heading h3 { overflow-wrap: anywhere; color: var(--ws-text); font-size: 21px; font-weight: 650; line-height: 1.3; }
-.poe2-crafting .ws-item-base { color: var(--ws-sub); font-size: 1rem; }
-.poe2-crafting .ws-item-meta { display: flex; flex-wrap: wrap; gap: 5px 13px; color: var(--ws-muted); font-size: 13px; }
-.poe2-crafting .ws-item-meta span + span { border-left: 1px solid var(--ws-line); padding-left: 12px; }
-.poe2-crafting .ws-item-meta b { color: var(--ws-sub); font-weight: 550; }
-.poe2-crafting .ws-base-properties { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; color: var(--ws-muted); font-size: .846rem; }
-.poe2-crafting .ws-base-properties b { color: var(--ws-sub); font-weight: 550; }
-.poe2-crafting .ws-item-requirements { margin-top: 2px; color: var(--ws-muted); font-size: .923rem; }
-.poe2-crafting .ws-item-seed { align-self: center; color: var(--ws-muted); font-size: .923rem; }
-.poe2-crafting .ws-modifiers { flex: 1; min-height: 0; overflow: auto; padding: 0 13px 9px; scrollbar-color: var(--ws-line) transparent; }
-.ws-modifier-section { --group-color: var(--ws-sub); }
+.ws-groups button .ws-art { width: clamp(26px, 3.55dvh, 34px); height: auto; }
+.ws-groups button span {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  left: calc(100% + 4px);
+  padding: 5px 12px;
+  font-size: .95rem;
+  white-space: nowrap;
+  border: 1px solid var(--ws-line);
+  background: var(--ws-raised);
+  color: var(--ws-text);
+  box-shadow: 0 2px 10px #0008;
+  pointer-events: none;
+}
+.ws-groups button:is(:hover, :focus-visible) span { display: block; }
+.ws-groups button:hover, .ws-choice:hover { background: var(--ws-panel); }
+.ws-groups button[aria-pressed=true], .ws-choice[aria-pressed=true] {
+  background: var(--ws-selected);
+  color: var(--ws-highlight);
+  box-shadow: inset 2px 0 var(--ws-highlight);
+}
+.ws-materials { display: flex; flex-direction: column; min-height: 0; }
+.ws-materials .ws-library-filters {
+  gap: 6px;
+  padding: 0 0 7px 6px;
+  border-bottom: 1px solid var(--ws-divider);
+}
+.ws-library-filters strong { font-size: 1.04rem; color: var(--ws-text); font-weight: 600; }
+.ws-library-count { margin-left: auto; font-size: .92rem; }
+.ws-library-filters button:is([aria-expanded=true], [data-filtered=true]) {
+  color: var(--ws-highlight);
+  background: var(--ws-selected);
+}
+.ws-materials .ws-filters[hidden] { display: none; }
+.ws-materials .ws-filters { flex-wrap: wrap; padding: 7px 1px 10px; }
+.ws-materials .ws-filters > * { flex: 1 1 86px; }
+.poe2-crafting .ws-materials .ws-filters label { display: flex; gap: 6px; flex-basis: 100%; align-items: center; }
+.ws-materials .ws-filters button { min-height: 30px; }
+.ws-craft-list {
+  flex: 1;
+  overflow: auto;
+  padding-block: 6px;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ws-line) transparent;
+}
+.ws-locked-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 3px;
+  border-top: 1px solid var(--ws-divider);
+  padding: 12px 7px 6px;
+  font-size: .92rem;
+  color: var(--ws-muted);
+}
+.ws-choice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 45px;
+  border: 0;
+  padding: 6px 9px;
+  border-radius: 2px;
+  text-align: left;
+  color: var(--ws-text);
+}
+.ws-choice > span:not(.ws-no-art) { flex: 1; }
+.ws-choice strong { font-weight: 500; font-size: 1rem; }
+.ws-choice small { color: var(--ws-highlight); }
+.ws-choice[data-usable=false] { color: var(--ws-muted); }
+.ws-choice[data-usable=false]:not(:hover, [aria-pressed=true]) .ws-art { opacity: .67; }
+.ws-choice[data-usable=false][aria-pressed=true] { box-shadow: inset 2px 0 var(--ws-brass); background: var(--ws-raised); color: var(--ws-sub); }
+.ws-choice[data-usable=false]:hover { color: var(--ws-text); }
+
+/* Keep the illustration, name and modifier ledger together as the item scrolls. */
+.poe2-crafting .ws-board > .poe2-craft-item {
+  --trim-line: color-mix(in srgb, var(--tone) 30%, var(--ws-divider));
+  --page: color-mix(in srgb, var(--ws-bg) 51%, var(--ws-panel));
+  container: craft-item / inline-size;
+  gap: 0;
+  border: 1px solid var(--trim-line);
+  background: var(--page);
+  overflow: hidden;
+}
+.poe2-craft-item { --tone: var(--ws-entity); }
+.poe2-craft-item[data-rarity=rare] { --tone: var(--ws-gold); }
+.poe2-craft-item[data-rarity=magic] { --tone: var(--magic, #9fafff); }
+.poe2-craft-item[data-rarity=unique] { --tone: var(--unique, #ee9765); }
+.ws-item-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ws-line) transparent;
+}
+.ws-item-hero {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  padding: 6px 16px 18px;
+  background: radial-gradient(ellipse 63% 86% at 50% 35%, color-mix(in srgb, var(--tone) 11%, transparent), transparent);
+  text-align: center;
+}
+.ws-item-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 5% 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--trim-line) 23% 77%, transparent);
+}
+.ws-item-controls { width: 100%; display: flex; gap: 3px; align-items: center; }
+.ws-item-controls button { gap: 6px; padding: 4px 7px; color: var(--ws-sub); font-size: .95rem; font-weight: 500; }
+.ws-item-controls button svg { width: 14px; height: 14px; }
+.ws-item-rarity {
+  margin-right: auto;
+  text-align: left;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--tone);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.ws-item-art { display: grid; place-items: center; width: 100%; height: clamp(72px, 12.8dvh, 150px); margin-bottom: 7px; }
+.ws-item-art img {
+  width: min(64%, 260px);
+  height: inherit;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 9px #000b);
+}
+.ws-item-art span { color: var(--tone); font: 500 2.25rem var(--ws-font-entity); }
+.ws-item-heading { width: 100%; min-width: 0; }
+.ws-item-heading h2 { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.ws-item-heading h2::before, .ws-item-heading h2::after {
+  content: '';
+  flex: 0 1 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tone) 48%, transparent));
+}
+.ws-item-heading h2::after { transform: rotate(180deg); }
+.ws-item-heading h2 { color: var(--tone); font: 500 clamp(1.85rem, 5.8cqi, 2.55rem)/1.15 var(--ws-font-entity); text-wrap: balance; }
+.ws-item-base { color: var(--ws-sub); margin-top: 2px; }
+.ws-item-meta, .ws-base-properties { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 14px; margin-top: 6px; color: var(--ws-muted); }
+.ws-item-meta b, .ws-base-properties b { color: var(--ws-sub); font-weight: 550; }
+.ws-item-requirements { margin-top: 4px; color: var(--ws-muted); }
+.ws-modifiers { padding: 0 clamp(14px, 5.55cqi, 40px) 12px; }
+.ws-modifier-section { --group-color: var(--ws-sub); margin-block: clamp(13px, 2dvh, 23px); }
 .ws-modifier-section.ws-prefix { --group-color: var(--ws-prefix); }
 .ws-modifier-section.ws-suffix { --group-color: var(--ws-suffix); }
 .poe2-crafting .ws-modifier-group {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 11px 0 3px;
+  gap: 9px;
+  margin-bottom: 4px;
   color: var(--group-color);
-  font-size: .85rem;
-  letter-spacing: .06em;
+  font-size: .9rem;
+  line-height: 1.5;
+  font-weight: 550;
   text-transform: uppercase;
+  letter-spacing: .075em;
 }
-.ws-modifier-group::after { content: ''; flex: 1; height: 1px; background: var(--ws-line); }
-.ws-modifier-group span { order: 1; letter-spacing: normal; text-transform: none; font-weight: 400; }
+.ws-modifier-group::after { content: ''; height: 1px; background: var(--ws-divider); flex: 1; }
+.ws-modifier-group > span:not(.ws-slots) {
+  order: 1;
+  color: var(--ws-sub);
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: .94rem;
+  font-weight: 450;
+}
+.ws-slots { display: inline-flex; gap: 4px; }
+.ws-slots i { width: 7px; height: 7px; border: 1px solid color-mix(in srgb, var(--group-color) 64%, transparent); border-radius: 50%; }
+.ws-slots [data-filled=true] { background: var(--group-color); }
+.ws-slots [data-pending=true] { border-color: var(--ws-gold); background: var(--ws-gold); }
+.ws-modifier-row { margin-inline: -7px; border-radius: 2px; }
 .ws-modifier-row summary {
-  min-height: 32px;
-  padding: 4px 6px;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 5px 7px;
   gap: 9px;
   color: var(--ws-text);
-  font-size: 1rem;
+  line-height: 1.45;
+  font-size: 1.11rem;
+  list-style: none;
 }
-.ws-modifier-row { border-radius: var(--control-radius, 4px); }
-.ws-modifier-row + .ws-modifier-row { margin-top: 3px; }
 .ws-modifier-row:is(:hover, [open]) { background: var(--ws-raised); }
+.ws-modifier-effect { flex: 1; }
+.ws-modifier-effect strong { font-weight: 600; color: var(--ws-entity); }
+.ws-modifier-row summary b { font-size: .94rem; font-weight: 550; color: var(--group-color); }
 .ws-modifier-row summary svg { flex: none; color: var(--ws-muted); }
-.ws-modifier-effect { flex: 1; overflow-wrap: anywhere; }
-.ws-modifier-row summary b {
-  color: var(--group-color);
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: .85rem;
+.ws-modifier-row summary small { color: var(--ws-highlight); }
+.ws-modifier-row summary .ws-roll-origin { color: var(--ws-brass); text-transform: capitalize; }
+.poe2-crafting .ws-pristine { color: var(--ws-muted); margin-top: 26px; text-align: center; }
+.ws-modifier-row[data-change]:not([data-change=""]) { animation: ws-change-emphasis 2s ease-out; }
+@keyframes ws-change-emphasis {
+  0%, 30% { background: var(--ws-selected); }
 }
 .ws-roll-detail {
   display: flex;
@@ -333,528 +375,57 @@
 .poe2-crafting .ws-modifier-range i { display: block; position: relative; height: 2px; margin-top: 4px; background: var(--ws-divider); }
 .poe2-crafting .ws-modifier-range i::before { position: absolute; inset: 0 auto 0 0; width: var(--roll); background: var(--ws-muted); content: ''; }
 .poe2-crafting .ws-modifier-range i::after { position: absolute; top: -2px; left: var(--roll); width: 2px; height: 6px; background: var(--ws-text); content: ''; }
-.poe2-crafting .ws-roll-sources { color: var(--ws-muted); padding-top: 4px; font-size: .923rem; }
-.poe2-crafting .ws-rolls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; padding-top: 3px; }
-.poe2-crafting .ws-rolls details { min-width: 0; padding: 2px 4px; border-radius: 2px; font-size: .846rem; }
-.poe2-crafting .ws-rolls summary { overflow: hidden; gap: 4px; white-space: nowrap; text-overflow: ellipsis; }
-.poe2-crafting .ws-rolls summary > span { overflow: hidden; text-overflow: ellipsis; }
-.poe2-crafting .ws-rolls details > p, .poe2-crafting .ws-rolls details > small { padding-top: 3px; font-size: .846rem; }
-.poe2-crafting .ws-occupancy { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-start; gap: 5px 10px; padding: 6px 0; color: var(--ws-muted); font-size: .846rem; }
-.poe2-crafting .ws-occupancy > b { color: var(--ws-gold); }
-.poe2-crafting .ws-item-footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 45px; padding: 6px 10px; border-top: 1px solid var(--ws-line); background: var(--ws-panel); }
-.poe2-crafting .ws-item-footer .item-capture { margin: 0; }
-.poe2-crafting .ws-item-footer .poe2-craft-equip { flex: 1 1 155px; align-items: end; gap: 7px; }
-.poe2-crafting .ws-item-footer .poe2-craft-equip label { flex: 1 1 85px; }
-.poe2-crafting .ws-item-footer .poe2-craft-equip :is(input, select, button) { min-height: 30px; height: 30px; }
-.poe2-crafting .ws-full-inspection { margin-top: 7px; border-top: 1px solid var(--ws-divider); color: var(--ws-muted); }
-.poe2-crafting .ws-full-inspection > summary { padding: 7px 0; font-size: .923rem; }
-.poe2-crafting .ws-full-inspection .ws-card { max-width: 520px; margin-inline: auto; }
-.poe2-crafting .ws-full-inspection .item-tooltip { font-size: 15px; }
-.poe2-crafting .ws-full-inspection .item-band { padding-block: .35em; }
-.poe2-crafting .ws-full-inspection .item-inspection { margin-bottom: 8px; }
-.poe2-crafting .ws-full-inspection .ws-effect { margin-block: 5px; }
-.poe2-crafting .ws-full-inspection .ws-card .item-inspection > summary { padding: 5px 7px; font-size: .923rem; }
-
-/* Inspector */
-.poe2-crafting .ws-board > .ws-inspector { overflow-y: auto; scrollbar-color: var(--ws-line) transparent; }
-.poe2-crafting .ws-inspector > :not(.ws-panel-title) { margin-inline: 12px; }
-.poe2-crafting .ws-inspector > .ws-panel-title { margin-inline: 0; }
-.poe2-crafting .ws-inspect-action { padding: 10px 0 6px; }
-.poe2-crafting .ws-inspect-action > img { width: 46px; height: 46px; padding: 2px; background: var(--ws-bg); border: 1px solid var(--ws-divider); border-radius: var(--control-radius, 4px); }
-.poe2-crafting .ws-inspect-action h3 { color: var(--ws-text); font-family: inherit; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
-.poe2-crafting .ws-inspect-action small { font-size: .846rem; letter-spacing: .02em; text-transform: none; }
-.poe2-crafting .ws-description { margin-block: 4px 10px; color: var(--ws-sub); font-size: 1rem; }
-.poe2-crafting .ws-decision, .poe2-crafting .ws-effect { padding: 8px; border: 1px solid var(--ws-divider); border-radius: var(--control-radius, 4px); background: var(--ws-raised); }
-.poe2-crafting .ws-decision[data-enabled=true]:not(:has(.ws-warning)) {
-  background: transparent;
-  padding: 0;
-  border: none;
+.ws-item-scroll :is(.ws-totals, .ws-roll-sources) {
+  border-top: 1px solid var(--ws-divider);
+  font-size: .94rem;
   color: var(--ws-muted);
 }
-.poe2-crafting .ws-decision[data-enabled=true] b, .poe2-crafting .ws-effect strong { color: var(--ws-highlight); }
-.poe2-crafting .ws-decision p { margin-top: 4px; }
-.poe2-crafting .ws-inspector .ws-apply { min-height: 34px; height: 34px; margin: 9px 12px; border: 0; border-radius: var(--control-radius, 4px); background: var(--ws-highlight); color: var(--ws-action-ink); font-weight: 650; }
-.poe2-crafting .ws-inspector .ws-apply[aria-disabled=true] { border: 1px solid var(--ws-line); background: var(--ws-raised); color: var(--ws-muted); }
-.poe2-crafting .ws-omens, .poe2-crafting .ws-armed, .poe2-crafting .ws-spending { gap: 3px; padding: 9px 0; border-top: 1px solid var(--ws-line); }
-.poe2-crafting .ws-omens > div { min-width: 0; }
-.poe2-crafting .ws-omens button, .poe2-crafting .ws-armed button { min-height: 34px; padding-inline: 5px; border: 1px solid transparent; border-radius: var(--control-radius, 4px); color: var(--ws-sub); }
-.poe2-crafting .ws-omens button[aria-pressed=false] { background: transparent; }
-.poe2-crafting .ws-omens button[aria-pressed=false]:hover { background: var(--ws-raised); }
-.poe2-crafting .ws-omens button[aria-pressed=true], .poe2-crafting .ws-armed button { background: var(--ws-selected); color: var(--ws-highlight); }
-.poe2-crafting .ws-evidence { margin-block: 8px; padding-bottom: 10px; color: var(--ws-muted); }
-.poe2-crafting .ws-evidence summary { font-size: .923rem; }
-.poe2-crafting .ws-inspector > .ws-spending { margin-inline: 0; padding-inline: 12px; }
-
-/* Pending Well choices and secondary dialogs */
-.ws-dialog { --ws-bg: var(--bg, #111314); --ws-line: var(--line, #33373b); --ws-highlight: var(--accent, #79d4be); --ws-muted: var(--text-muted, #9ba4aa); }
-.dialog-content.ws-dialog { border: 1px solid var(--ws-line); border-radius: var(--panel-radius, 6px); background: var(--panel, #191c1f); box-shadow: 0 16px 48px #0008; }
-.ws-dialog .ws-offers { gap: 8px; }
-.ws-dialog .ws-offers label { padding: 12px; border: 1px solid var(--ws-line); border-radius: var(--control-radius, 4px); background: var(--raised, #212529); }
-.ws-dialog .ws-offers label[data-selected=true] { border-color: var(--ws-highlight); background: var(--selected, #1d3532); }
-.ws-dialog .ws-offers label strong { color: var(--rare, #e1bb7b); font: inherit; font-size: 16px; }
-.ws-dialog .ws-offer-effect { color: var(--text-secondary, #c3c8cb); font-size: 13px; }
-.ws-dialog .ws-well .ws-actions { justify-content: end; }
-.dialog-content.ws-full-item-dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
-.ws-full-item-dialog .ws-card { width: min(100%, 580px); margin: 4px auto 0; }
-
-/* Ink joins the same panes and uses square separators. */
-:root[data-interface=ink] .poe2-crafting .ws-board { gap: 0; }
-:root[data-interface=ink] .poe2-crafting .ws-board > .ws-panel { border-radius: 0; }
-:root[data-interface=ink] .poe2-crafting .ws-board > .poe2-craft-item { border-right: 1px solid var(--ws-line); border-left: 0; }
-:root[data-interface=ink] .poe2-crafting .ws-board > .ws-inspector { border-left: 0; }
-:root[data-interface=ink] .poe2-crafting .ws-item-hero {
-  background: radial-gradient(color-mix(in srgb, var(--ws-highlight) 13%, transparent) .7px, transparent 1px) right 12% top / 9px 9px;
+.ws-item-scroll :is(.ws-totals, .ws-roll-sources) > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 15px;
+  padding-block: 10px;
+  list-style: none;
 }
-:root[data-interface=ink] .poe2-crafting :is(.ws-modifier-range, .ws-roll-detail, .ws-item-meta b, .ws-item-seed) {
-  font-family: var(--numeric-font, Consolas, monospace);
-}
-:root[data-interface=ink] .poe2-crafting .ws-groups button { border-radius: 2px; }
-
-
-.poe2-crafting > :not(.ws-board) { flex: none; }
-.poe2-crafting .ws-board > .ws-inspector > * { flex-shrink: 0; }
-.poe2-crafting .ws-occupancy:empty { display: none; }
-.poe2-crafting .ws-inspector .ws-assumption { margin-top: 8px; font-size: .923rem; }
-.poe2-crafting .ws-omens h4 span { float: right; color: var(--ws-muted); }
-.poe2-crafting .ws-choice[data-usable=true] > svg { color: var(--accent); }
-.poe2-crafting .ws-choice[data-usable=false] .ws-art { opacity: .55; }
-.poe2-crafting .ws-panel-title { gap: 5px; }
-.poe2-crafting .ws-modifier-range { overflow-wrap: anywhere; }
-.poe2-crafting .ws-item-footer .poe2-craft-equip button { flex: 0 1 auto; }
-.poe2-crafting .ws-item-footer .poe2-craft-equip { flex-wrap: nowrap; }
-.poe2-crafting .ws-item-footer .poe2-craft-equip button { color: var(--accent); background: var(--selected); border-color: var(--selected); }
-.poe2-crafting .ws-setup > button {
-  color: var(--ws-action-ink);
-  background: var(--ws-highlight);
-  border: 0;
-  font-weight: 650;
-}
-.poe2-crafting .ws-setup > button:hover { filter: brightness(1.08); }
-.poe2-crafting .ws-session { min-width: 0; }
-@container (min-width: 960px) {
-  .ws-session { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; padding-bottom: 6px; }
-  .poe2-crafting .ws-tabs { min-width: 0; padding-block: 1px; }
-  .poe2-crafting .ws-tools { display: contents; }
-  .poe2-crafting .ws-tools .ws-actions { grid-area: 1 / 2; }
-  .poe2-crafting .poe2-crafting-status { grid-column: 1 / -1; padding-block: 2px; }
-}
-@media (max-width: 960px), (max-height: 640px) {
-  .poe2-crafting { height: auto; min-height: calc(100dvh - var(--utility-height)); overflow: visible; }
-  .poe2-crafting .ws-board { flex-basis: auto; }
-  .poe2-crafting .ws-library .ws-craft-list { flex: auto; max-height: 56dvh; }
-  .poe2-crafting .ws-modifiers { flex: auto; }
-}
-@container (max-width: 1010px) {
-  .poe2-crafting .ws-board { grid-template-columns: minmax(220px, 25fr) minmax(360px, 46fr) minmax(250px, 29fr); }
-  .poe2-crafting .ws-item-footer .poe2-craft-equip { flex-basis: 100%; }
-  .poe2-crafting .ws-setup { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@container (max-width: 789px) {
-  .poe2-crafting .ws-board { display: flex; flex-direction: column; height: auto; }
-  .poe2-crafting .ws-board > .ws-panel { min-height: 0; }
-  .poe2-crafting .ws-rolls { grid-template-columns: minmax(0,1fr); }
-}
-@container (max-width: 560px) {
-  .poe2-crafting .ws-head { flex-wrap: wrap; padding-top: 5px; }
-  .poe2-crafting .ws-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 5px 8px; }
-  .poe2-crafting .ws-tabs { gap: 3px; }
-  .poe2-crafting .ws-tabs > .ws-actions button { width: 35px; height: 35px; }
-  .poe2-crafting .ws-tabs > .ws-actions button span { display: none; }
-  .poe2-crafting .ws-tools { padding-block: 4px; }
-  .poe2-crafting .ws-tools .ws-actions { display: flex; width: auto; }
-  .poe2-crafting .ws-tools .ws-actions button {
-    flex-direction: row; border: none; min-height: 32px; padding-inline: 6px;
-  }
-  .poe2-crafting .ws-board { display: flex; flex-direction: column; height: auto; }
-  .poe2-crafting .ws-board > .ws-panel { min-height: 0; }
-  .poe2-crafting .ws-board > .ws-library { min-height: 400px; }
-  .poe2-crafting .ws-board > .ws-inspector { min-height: 420px; }
-  .poe2-crafting .ws-item-hero { min-height: 78px; gap: 8px; padding-inline: 9px; }
-  .poe2-crafting .ws-item-art { width: 68px; height: 50px; }
-  .poe2-crafting .ws-item-heading h3 { font-size: 18px; }
-  .poe2-crafting .ws-item-seed { display: none; }
-  .poe2-crafting .ws-modifiers { padding-inline: 8px; }
-  .poe2-crafting .ws-compact-nav {
-    position: sticky;
-    top: var(--utility-height, 0px);
-    z-index: 4;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, auto));
-    gap: 4px;
-    align-items: center;
-    padding: 6px 4px;
-    border-block: 1px solid var(--ws-line);
-    background: var(--ws-bg);
-  }
-  .poe2-crafting .ws-compact-summary {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px 10px;
-    align-items: baseline;
-    color: var(--ws-entity);
-    font-size: .92rem;
-    line-height: 1.4;
-  }
-  .poe2-crafting .ws-compact-operation { color: var(--ws-brass); }
-  .poe2-crafting .ws-board[data-view=Action] > .ws-inspector { scroll-margin-top: 112px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .poe2-crafting *, .ws-dialog * { scroll-behavior: auto; }
-}
-
-/* Desktop workshop: keep the item central and surface the three experiment tools. */
-@container (min-width: 790px) {
-  .poe2-crafting .ws-head { min-height: 64px; padding: 14px 0; }
-  .poe2-crafting .ws-heading { display: flex; flex-direction: column; gap: 3px; }
-  .poe2-crafting .ws-head .eyebrow {
-    display: block;
-    color: var(--ws-muted);
-    font-size: .82rem;
-    letter-spacing: .075em;
-    text-transform: uppercase;
-    line-height: 1;
-  }
-  .poe2-crafting .ws-head h1 { font-size: 1.65rem; line-height: 1.18; font-weight: 500; }
-  .poe2-crafting .ws-head .ws-actions { gap: 7px; }
-  .poe2-crafting .ws-head .ws-actions > button { height: 32px; min-height: 32px; }
-  .poe2-crafting .ws-setup {
-    gap: 7px;
-    padding: 8px 10px 9px;
-    margin-bottom: 6px;
-    border: 1px solid var(--ws-line);
-    border-radius: var(--panel-radius, 6px);
-    background: var(--ws-panel);
-  }
-  .poe2-crafting .ws-setup label { font-size: .86rem; }
-  .poe2-crafting .ws-setup :is(input, select, .spring-dropdown > button) {
-    border-color: var(--ws-divider);
-    background: var(--ws-bg);
-  }
-  .poe2-crafting .ws-tabs { min-height: 38px; }
-  .poe2-crafting .poe2-craft-tabs { gap: 3px; }
-  .poe2-crafting .poe2-craft-tabs button {
-    max-width: 275px;
-    border: 1px solid transparent;
-    border-radius: var(--control-radius, 4px);
-    box-shadow: none;
-    padding-inline: 10px;
-  }
-  .poe2-crafting .poe2-craft-tabs button[aria-pressed=true] {
-    border-color: color-mix(in srgb, var(--ws-highlight) 42%, var(--ws-line));
-    background: var(--ws-selected);
-    box-shadow: none;
-  }
-  .poe2-crafting .ws-tabs > .ws-actions button { min-height: 31px; }
-  .poe2-crafting .ws-utility-tools button { color: var(--ws-sub); }
-  .poe2-crafting .ws-utility-tools button:hover { color: var(--ws-highlight); }
-  .poe2-crafting .poe2-crafting-status { font-size: .84rem; min-height: 20px; }
-
-  .poe2-crafting .ws-board { flex-basis: 440px; grid-template-columns: minmax(244px, .92fr) minmax(470px, 1.82fr) minmax(300px, 1.06fr); }
-  .poe2-crafting .ws-board > .poe2-craft-item {
-    border-color: color-mix(in srgb, var(--ws-highlight) 22%, var(--ws-line));
-  }
-  .poe2-crafting .ws-panel-title { min-height: 41px; }
-  .poe2-crafting .ws-panel-title h2 { font-weight: 650; font-size: 1.08rem; }
-  .poe2-crafting .poe2-craft-item > .ws-panel-title {
-    background: color-mix(in srgb, var(--ws-highlight) 5%, var(--header-bg, var(--ws-panel)));
-  }
-  .poe2-crafting .poe2-craft-item > .ws-panel-title > button {
-    padding-inline: 8px;
-    min-height: 29px;
-  }
-
-  .poe2-crafting .ws-library .ws-search { margin: 10px 10px 8px; min-height: 32px; }
-  .poe2-crafting .ws-groups { gap: 4px; padding-inline: 9px; }
-  .poe2-crafting .ws-groups button {
-    min-height: 51px;
-    gap: 2px;
-    justify-content: center;
-    background: color-mix(in srgb, var(--ws-raised) 46%, var(--ws-panel));
-    border-color: var(--ws-divider);
-    color: var(--ws-sub);
-  }
-  .poe2-crafting .ws-groups button .ws-art { width: 29px; height: 29px; }
-  .poe2-crafting .ws-groups button:hover { border-color: color-mix(in srgb, var(--ws-highlight) 55%, var(--ws-line)); }
-  .poe2-crafting .ws-groups button[aria-pressed=true] {
-    border-color: var(--ws-highlight);
-    background: var(--ws-selected);
-    color: var(--ws-highlight);
-  }
-  .poe2-crafting .ws-library-filters { min-height: 33px; background: var(--ws-bg); }
-  .poe2-crafting .ws-filters { padding: 6px 9px; }
-  .poe2-crafting .ws-craft-list { padding: 2px 5px 5px; }
-  .poe2-crafting .ws-choice:not(.poe2-orb-choice) {
-    min-height: 43px;
-    gap: 8px;
-    padding: 5px 8px;
-    border: 1px solid transparent;
-    border-radius: var(--control-radius, 4px);
-  }
-  .poe2-crafting .ws-choice:not(.poe2-orb-choice) .ws-art { width: 34px; height: 34px; }
-  .poe2-crafting .ws-choice:not(.poe2-orb-choice):hover { border-color: var(--ws-line); background: var(--ws-raised); }
-  .poe2-crafting .ws-choice:not(.poe2-orb-choice)[aria-pressed=true] {
-    border-color: color-mix(in srgb, var(--ws-highlight) 50%, var(--ws-line));
-    background: var(--ws-selected);
-    color: var(--ws-highlight);
-  }
-
-  .poe2-crafting .poe2-craft-item { --ws-item-emphasis: var(--ws-sub); }
-  .poe2-crafting .poe2-craft-item[data-rarity=rare] { --ws-item-emphasis: var(--rare); }
-  .poe2-crafting .poe2-craft-item[data-rarity=magic] { --ws-item-emphasis: var(--prefix); }
-  .poe2-crafting .poe2-craft-item[data-rarity=unique] { --ws-item-emphasis: var(--unique-color, var(--rare)); }
-  .poe2-crafting .ws-item-hero {
-    display: grid;
-    grid-template-columns: minmax(95px, .85fr) minmax(0, 1.8fr);
-    grid-template-areas: "art title" "art seed";
-    gap: 2px 13px;
-    min-height: 136px;
-    padding: 12px 14px;
-    border-bottom-color: color-mix(in srgb, var(--ws-item-emphasis) 22%, var(--ws-line));
-    background: var(--ws-panel);
-  }
-  .poe2-crafting .ws-item-art {
-    grid-area: art;
-    width: 100%;
-    height: 108px;
-    min-width: 0;
-    padding: 6px;
-    border: 1px solid color-mix(in srgb, var(--ws-item-emphasis) 22%, var(--ws-divider));
-    border-radius: 3px;
-    background: var(--ws-bg);
-  }
-  .poe2-crafting .ws-item-art img { filter: drop-shadow(0 5px 8px #0009); }
-  .poe2-crafting .ws-item-heading { grid-area: title; align-self: center; display: grid; gap: 2px; }
-  .poe2-crafting .ws-item-rarity { color: var(--ws-item-emphasis); font-size: .82rem; font-weight: 650; }
-  .poe2-crafting .ws-item-heading h3 { color: var(--ws-entity); font-family: var(--ws-font-entity); font-size: 1.72rem; line-height: 1.12; font-weight: 500; letter-spacing: -.018em; }
-  .poe2-crafting .ws-item-meta { gap: 4px 8px; margin-top: 3px; font-size: .9rem; }
-  .poe2-crafting .ws-item-meta span + span { padding-left: 8px; }
-  .poe2-crafting .ws-item-seed {
-    grid-area: seed; align-self: start; justify-self: start;
-    padding: 1px 6px; border: 1px solid var(--ws-divider); border-radius: var(--control-radius, 4px);
-    color: var(--ws-muted); font-size: .79rem;
-  }
-  .poe2-crafting .ws-totals { padding: 9px 12px; background: var(--ws-bg); }
-  .poe2-crafting .ws-totals summary span { font-size: .83rem; gap: 2px; }
-  .poe2-crafting .ws-totals summary b { font-size: 1.28rem; font-weight: 650; }
-  .poe2-crafting .ws-modifiers { padding: 3px 12px 12px; }
-  .poe2-crafting .ws-modifier-group { margin: 10px 0 5px; font-weight: 650; font-size: .86rem; }
-  .poe2-crafting .ws-modifier-row {
-    border-radius: 0;
-    background: transparent;
-    border-bottom: 1px solid var(--ws-divider);
-  }
-  .poe2-crafting .ws-modifier-row:is(:hover, [open]) { background: var(--ws-raised); }
-  .poe2-crafting .ws-modifier-row summary { min-height: 36px; padding: 7px 3px; font-size: 1.04rem; }
-  .poe2-crafting .ws-modifier-row summary b {
-    background: color-mix(in srgb, var(--group-color) 10%, var(--ws-bg));
-    padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--group-color) 30%, var(--ws-divider));
-  }
-  .poe2-crafting .ws-item-footer {
-    gap: 5px 7px;
-    background: var(--ws-bg);
-    padding: 9px 11px;
-  }
-  .poe2-crafting .ws-item-footer .item-capture { gap: 4px; }
-  .poe2-crafting .ws-item-footer :is(button, select, .spring-dropdown > button) { min-height: 31px; }
-  .poe2-crafting .ws-item-footer .item-capture button { min-height: 30px; font-size: .85rem; }
-
-  .poe2-crafting .ws-inspector > :not(.ws-panel-title) { margin-inline: 11px; }
-  .poe2-crafting .ws-inspect-action {
-    align-items: center;
-    min-height: 90px;
-    padding: 9px 0 6px;
-    gap: 11px;
-  }
-  .poe2-crafting .ws-inspect-action > img {
-    width: 69px;
-    height: 69px;
-    padding: 7px;
-    border: 1px solid color-mix(in srgb, var(--ws-highlight) 22%, var(--ws-divider));
-    border-radius: var(--panel-radius, 6px);
-    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ws-highlight) 12%, var(--ws-bg)), var(--ws-bg) 75%);
-  }
-  .poe2-crafting .ws-inspect-action h3 { color: var(--ws-entity); font-family: var(--ws-font-entity); font-size: 1.38rem; line-height: 1.15; letter-spacing: -.015em; font-weight: 500; }
-  .poe2-crafting .ws-inspect-action small { margin-bottom: 4px; color: var(--ws-muted); font-size: .84rem; }
-  .poe2-crafting .ws-description { margin-block: 2px 10px; line-height: 1.45; }
-  .poe2-crafting .ws-decision {
-    padding: 9px;
-    border: 1px solid var(--ws-divider);
-    border-radius: var(--control-radius, 4px);
-    background: var(--ws-raised);
-  }
-  .poe2-crafting .ws-decision[data-enabled=true]:not(:has(.ws-warning)) {
-    border: 1px solid color-mix(in srgb, var(--ws-highlight) 32%, var(--ws-line));
-    background: var(--ws-selected);
-    padding: 7px 9px;
-    color: var(--ws-sub);
-  }
-  .poe2-crafting .ws-assumption { color: var(--ws-muted); }
-  .poe2-crafting .ws-inspector .ws-apply {
-    flex: none;
-    height: auto;
-    min-height: 41px;
-    margin: 10px 11px;
-    border-radius: var(--control-radius, 4px);
-    font-size: 1.04rem;
-    font-weight: 700;
-  }
-  .poe2-crafting .ws-inspector .ws-apply[aria-disabled=false]:hover { background: var(--accent-hover, var(--ws-highlight)); }
-  .poe2-crafting .ws-inspector .ws-omens, .poe2-crafting .ws-inspector .ws-armed { gap: 5px; padding-block: 10px; }
-  .poe2-crafting .ws-omens button, .poe2-crafting .ws-armed button { min-height: 37px; padding-inline: 6px; border-color: var(--ws-divider); }
-  .poe2-crafting .ws-evidence { padding-block: 3px 8px; }
-  .poe2-crafting .ws-inspector > .ws-spending { margin-inline: 0; padding: 10px 11px; background: var(--ws-bg); margin-top: auto; }
-}
-@container (min-width: 1140px) {
-  .poe2-crafting .ws-board { grid-template-columns: minmax(290px, .92fr) minmax(450px, 1.82fr) minmax(320px, 1.06fr); }
-  .poe2-crafting .ws-item-hero { grid-template-columns: minmax(145px, .75fr) minmax(0, 1.65fr); min-height: 160px; gap: 3px 17px; }
-  .poe2-crafting .ws-item-art { height: 134px; padding: 9px; }
-  .poe2-crafting .ws-item-heading h3 { font-size: 1.92rem; }
-  .poe2-crafting .ws-inspect-action > img { width: 75px; height: 75px; }
-}
-@container (min-width: 790px) and (max-width: 1050px) {
-  .poe2-crafting .ws-board {
-    grid-template-columns: minmax(220px, .9fr) minmax(360px, 1.6fr) minmax(250px, 1.05fr);
-  }
-  .poe2-crafting .ws-groups button { white-space: nowrap; font-size: .82rem; letter-spacing: -.025em; }
-}
-
-/* Material language: entity names lead, item rarity and operation states stay distinct. */
-.poe2-crafting .ws-item-rarity,
-.poe2-crafting .ws-item-seed { color: var(--ws-brass); }
-.poe2-crafting .ws-item-heading h3,
-.poe2-crafting .ws-inspect-action h3 { text-wrap: balance; }
-.poe2-crafting .ws-inspect-action > img { border-radius: 3px; }
-.poe2-crafting .ws-choice[aria-pressed=true],
-.poe2-crafting .ws-groups button[aria-pressed=true] { box-shadow: inset 2px 0 var(--ws-brass); }
-.poe2-crafting .ws-choice[data-usable=false] { color: var(--text-muted); }
-.poe2-crafting .ws-choice[data-usable=false] img { opacity: .72; }
-.poe2-crafting .ws-decision[data-enabled=true] { border-inline-start: 2px solid var(--ws-brass); }
-.poe2-crafting .ws-item-footer { border-top-color: color-mix(in srgb, var(--ws-brass) 25%, var(--ws-line)); }
-.poe2-crafting .ws-action-outlook {
-  display: grid;
-  gap: 7px;
-  padding: 10px 11px;
-  border-block: 1px solid var(--ws-line);
-  background: color-mix(in srgb, var(--ws-panel) 64%, var(--ws-bg));
-  color: var(--ws-sub);
-  font-size: .923rem;
-}
-.poe2-crafting .ws-outlook-line { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 8px; align-items: start; }
-.poe2-crafting .ws-outlook-line > span,
-.poe2-crafting .ws-outlook-risk > b,
-.poe2-crafting .ws-outlook-assumption > b { color: var(--ws-brass); font-weight: 650; }
-.poe2-crafting .ws-outlook-line > div { display: flex; flex-wrap: wrap; gap: 5px 10px; min-width: 0; }
-.poe2-crafting .ws-cost-material { display: inline-flex; align-items: center; gap: 4px; color: var(--ws-text); }
-.poe2-crafting .ws-cost-material > b { color: var(--ws-brass); font-variant-numeric: tabular-nums; }
-.poe2-crafting .ws-outlook-risk,
-.poe2-crafting .ws-outlook-assumption { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 8px; line-height: 1.45; }
-.poe2-crafting .ws-rolls details[data-change=Added],
-.poe2-crafting .ws-rolls details[data-change=Rerolled] { animation: ws-change-emphasis 2.4s ease-out both; }
-@keyframes ws-change-emphasis {
-  0%, 56% { background: color-mix(in srgb, var(--ws-brass) 19%, var(--ws-raised)); }
-  100% { background: transparent; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .poe2-crafting .ws-rolls details[data-change=Added],
-  .poe2-crafting .ws-rolls details[data-change=Rerolled] { animation: none; background: transparent; }
-}
-/* Keep the next action and the current section easy to find in long panels. */
-.poe2-crafting .ws-panel-title {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--header-bg, var(--ws-raised));
-}
-.poe2-crafting .ws-library-filters { gap: 8px; }
-.poe2-crafting .ws-library-count {
-  min-width: 0;
-  margin-inline-start: auto;
-  color: var(--ws-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.poe2-crafting .ws-library-filters label { flex: none; }
-.poe2-crafting .ws-groups button:focus-visible,
-.poe2-crafting .ws-choice:focus-visible,
-.poe2-crafting .ws-omens button:focus-visible,
-.poe2-crafting .ws-armed button:focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: 2px solid var(--ws-highlight);
-  outline-offset: -2px;
-}
-.poe2-crafting .ws-choice[data-usable=false] { opacity: .78; }
-.poe2-crafting .ws-choice[data-usable=false][aria-pressed=true] { opacity: 1; }
-.poe2-crafting .ws-item-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  background: var(--ws-panel);
-  box-shadow: 0 -8px 18px color-mix(in srgb, #000 20%, transparent);
-}
-.poe2-crafting .ws-pending {
-  border-color: color-mix(in srgb, var(--ws-gold) 62%, var(--ws-line));
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--ws-gold) 13%, var(--ws-panel)), var(--ws-panel) 68%);
-  color: var(--ws-text);
-}
-.poe2-crafting .ws-pending > strong { color: var(--ws-gold); }
-.poe2-crafting .ws-action-commit {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  display: grid;
-  gap: 7px;
-  margin: 0 !important;
-  padding: 9px 12px 11px;
-  border-top: 1px solid var(--ws-line);
-  background: var(--ws-panel);
-  box-shadow: 0 -10px 20px color-mix(in srgb, #000 22%, transparent);
-}
-.poe2-crafting .ws-action-commit .ws-decision { margin: 0; }
-.poe2-crafting .ws-inspector .ws-action-commit .ws-apply {
-  width: 100%;
-  min-height: 40px;
-  height: auto;
+.ws-item-scroll :is(.ws-totals, .ws-roll-sources) > summary:hover { color: var(--ws-text); }
+.ws-item-scroll :is(.ws-totals, .ws-roll-sources) > summary svg { margin-left: auto; }
+.poe2-crafting :is(.ws-totals, .ws-roll-sources, .ws-modifier-row, .ws-evidence, .ws-omens)[open] > summary > svg { transform: rotate(180deg); }
+.ws-totals summary strong { position: absolute; clip-path: inset(50%); }
+.ws-totals summary b { font-weight: 550; color: var(--ws-sub); margin-left: 2px; }
+.poe2-crafting .ws-totals p { margin-bottom: 9px; color: var(--ws-sub); }
+.ws-roll-sources .ws-rolls { margin-bottom: 10px; }
+.ws-occupancy:empty { display: none; }
+.poe2-crafting .ws-occupancy { justify-content: flex-start; margin-block: 12px; }
+.ws-modifiers .ws-pending { margin-block: 12px; border-radius: 2px; }
+.ws-modifiers .ws-reserved {
+  display: flex;
+  align-items: center;
+  color: var(--ws-gold);
+  padding: 6px 0;
   margin: 0;
-  border-radius: var(--control-radius, 4px);
-  font-weight: 700;
+  border: 0;
+  background: none;
 }
-.poe2-crafting .ws-inspector .ws-action-commit .ws-apply:not(:disabled):hover {
-  background: var(--accent-hover, var(--ws-highlight));
+.ws-reserved button { display: none; margin-left: auto; }
+.ws-sockets { margin-block: 12px; }
+.ws-sockets button[aria-pressed=true], .ws-armed button { color: var(--ws-highlight); background: var(--ws-selected); }
+.ws-socket-info { margin-bottom: 12px; }
+.ws-item-footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 10px 14px;
+  gap: 7px;
+  border-top: 1px solid var(--trim-line);
+  background: var(--ws-panel);
 }
-.poe2-crafting .ws-inspector .ws-action-commit .ws-apply:disabled {
-  border: 1px solid var(--ws-line);
-  background: var(--ws-raised);
-  color: var(--ws-muted);
-  cursor: not-allowed;
-}
-.poe2-crafting .ws-assumption { line-height: 1.4; }
-.ws-dialog .ws-offer-effect { color: var(--text-secondary, #c3c8cb); }
-.ws-dialog .ws-offers label:focus-within { outline-offset: 1px; }
-:root[data-interface=ink] .poe2-crafting .ws-action-commit {
-  box-shadow: none;
-  background: var(--header-bg, var(--ws-panel));
-}
-:root[data-interface=ink] .poe2-crafting .ws-item-footer { box-shadow: none; }
-:root[data-interface=ink] .poe2-crafting .ws-panel-title { border-radius: 0; }
-
-@container (max-width: 430px) {
-  .poe2-crafting .ws-library-filters { flex-wrap: wrap; justify-content: flex-start; }
-  .poe2-crafting .ws-library-count { margin-inline-start: 0; }
-  .poe2-crafting .ws-library-filters label { margin-inline-start: auto; }
-  .poe2-crafting .ws-action-commit { padding-inline: 9px; }
-}
-@container (max-width: 789px) {
-  .poe2-crafting .ws-board[data-view=Action] > .ws-inspector {
-    min-height: 0;
-    max-height: calc(100dvh - 225px);
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-}
-
+.poe2-crafting .ws-item-footer .poe2-craft-equip > button { flex: none; }
+.ws-item-footer > small { padding: 3px; }
+.poe2-crafting .ws-item-footer .poe2-craft-equip { flex-wrap: nowrap; }
+.poe2-crafting .ws-item-footer .poe2-craft-equip button { color: var(--ws-highlight); background: var(--ws-selected); border-color: var(--ws-selected); }
+.poe2-crafting .ws-item-footer .poe2-craft-equip label { flex: 1 1 88px; }
 /* Keep the working item and its next action in view. */
 .poe2-crafting .ws-item-footer .item-capture { display: contents; }
 .ws-item-footer .item-capture > small,
@@ -874,47 +445,230 @@
   overflow: auto;
 }
 .ws-transfer-actions .decision-box[open] { flex: 1 0 100%; min-width: 0; }
-.poe2-crafting .ws-item-footer .poe2-craft-equip { margin-left: auto; flex: 0 1 166px; }
+.poe2-crafting .ws-item-footer .poe2-craft-equip { margin-left: auto; flex: 0 1 188px; }
 .poe2-crafting .ws-tabs .poe2-craft-tabs { min-width: 0; }
 .poe2-crafting .ws-tabs .poe2-craft-tabs button { max-width: min(100%, 275px); }
-@container (min-width: 960px) {
-  .poe2-crafting .ws-session { padding-bottom: 12px; }
-  .poe2-crafting .ws-tabs { gap: 12px; }
-  .poe2-crafting .ws-tabs > .ws-actions { margin-left: auto; }
-  .poe2-crafting .ws-session:has(.poe2-craft-tabs button:only-child) {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    align-items: center;
-    column-gap: 14px;
-  }
-  .ws-session:has(.poe2-craft-tabs button:only-child) .ws-tabs { display: contents; }
-  .ws-session:has(.poe2-craft-tabs button:only-child) .poe2-crafting-status { grid-area: 1 / 2; }
-  .ws-session:has(.poe2-craft-tabs button:only-child) .ws-utility-tools.ws-actions { grid-area: 1 / 4; }
-  .ws-session:has(.poe2-craft-tabs button:only-child) .ws-tabs > .ws-actions { grid-area: 1 / 3; }
+
+/* Selected operation, consequences, optional inputs and session receipt. */
+.poe2-crafting .ws-board > .ws-inspector {
+  gap: 13px;
+  padding: 5px 1px 0;
+  font-size: 1.04rem;
+  line-height: 1.5;
 }
-@container (min-width: 1140px) {
-  .poe2-crafting .ws-board { gap: 16px; }
-  .poe2-crafting .ws-modifier-section { margin-bottom: 12px; }
-  .poe2-crafting .ws-item-hero { padding: 18px; }
-  .poe2-crafting .ws-item-footer { padding: 12px; gap: 9px; }
+.ws-board .ws-inspector > * { flex-shrink: 0; min-width: 0; }
+.ws-inspect-action { display: flex; align-items: center; gap: 14px; }
+.ws-inspect-action > :is(img, svg) { flex: none; width: clamp(53px, 5.5cqi, 86px); height: auto; }
+.ws-inspect-action small { color: var(--ws-muted); margin-bottom: 3px; font-size: .95rem; }
+.ws-inspect-action h2 { color: var(--ws-entity); text-wrap: balance; font: 500 1.57rem/1.2 var(--ws-font-entity); }
+.ws-inspector .ws-description { font-size: 1.12rem; white-space: pre-line; }
+.ws-inspector .ws-next-step { margin-top: -6px; color: var(--ws-sub); }
+.ws-next-step strong { font-weight: 550; color: var(--ws-text); }
+.ws-action-outlook {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--ws-line);
+  padding-top: 12px;
+  color: var(--ws-sub);
+  font-size: .98rem;
 }
-@container (max-width: 900px) {
+.ws-outlook-line { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: baseline; }
+.ws-outlook-line > span { color: var(--ws-muted); }
+.ws-outlook-line > div { display: grid; gap: 6px; }
+.ws-cost-material { display: flex; align-items: center; gap: 8px; color: var(--ws-text); }
+.ws-cost-material b { font-weight: 600; margin-left: auto; color: var(--ws-entity); }
+.ws-outlook-assumption, .ws-sampling { font-size: .95rem; }
+.ws-outlook-assumption b { margin-right: 6px; font-weight: 500; color: var(--ws-muted); }
+.ws-outlook-risk { color: var(--ws-text); }
+.ws-outlook-risk b { margin-right: 6px; color: var(--ws-gold); }
+.ws-sampling summary { color: var(--ws-sub); }
+.ws-sampling summary:hover { color: var(--ws-text); }
+.poe2-crafting .ws-sampling p { margin-top: 6px; color: var(--ws-muted); }
+.ws-action-commit { display: grid; gap: 12px; }
+.ws-inspector :is(.ws-apply, .ws-open-well) {
+  width: 100%;
+  min-height: 42px;
+  background: var(--ws-highlight);
+  color: var(--ws-action-ink);
+  border: 0;
+  font-size: 1.04rem;
+  font-weight: 650;
+}
+.ws-inspector :is(.ws-apply, .ws-open-well):not(:disabled):hover { background: var(--accent-hover, var(--ws-highlight)); }
+.ws-inspector .ws-apply:disabled {
+  background: var(--ws-panel);
+  color: var(--ws-muted);
+  border: 1px solid var(--ws-line);
+  cursor: not-allowed;
+}
+.ws-decision { padding: 0 10px; border-left: 2px solid var(--ws-brass); }
+.ws-decision b { display: flex; align-items: center; gap: 6px; font-size: 1rem; color: var(--ws-gold); }
+.poe2-crafting .ws-decision p { margin-top: 3px; }
+.ws-omens, .ws-evidence { border-top: 1px solid var(--ws-divider); }
+.ws-omens > summary, .ws-evidence > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 0;
+  list-style: none;
+  color: var(--ws-sub);
+}
+.ws-omens summary:hover, .ws-evidence summary:hover { color: var(--ws-text); }
+.ws-omens summary span:first-child { display: flex; align-items: baseline; gap: 8px; flex: 1; }
+.ws-omen-art { display: flex; }
+.ws-omen-art .ws-art + .ws-art { margin-left: -7px; }
+.ws-omens[open] .ws-omen-art { visibility: hidden; }
+.ws-omens button, .ws-echo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 6px;
+  border-radius: 2px;
+  font-size: 1rem;
+  text-align: left;
+}
+.ws-omens button span, .ws-echo span { flex: 1; }
+.ws-omens button small, .ws-echo small { margin-top: 2px; font-size: .93rem; color: var(--ws-sub); }
+.ws-omens button:hover, .ws-echo, .ws-effect { background: var(--ws-panel); }
+.ws-omens button[aria-disabled=true] { color: var(--ws-muted); cursor: not-allowed; }
+:is(.ws-omens, .ws-well-step) button[aria-pressed=true], .ws-echo:hover { background: var(--ws-selected); color: var(--ws-highlight); }
+.ws-armed h4 { color: var(--ws-highlight); }
+.ws-inspector .ws-evidence { color: var(--ws-muted); font-size: .95rem; }
+.ws-inspector .ws-omens + .ws-evidence { margin-top: -13px; }
+.ws-inspector .ws-evidence > summary { justify-content: space-between; }
+.ws-inspector .ws-evidence[open] > * { padding-bottom: 6px; }
+.ws-inspector > .ws-spending { margin-top: auto; }
+.ws-inspector > .ws-spending h4 { color: var(--ws-sub); font-size: 1rem; }
+.ws-inspector > .ws-spending > span { font-size: 1rem; padding: 2px 0; }
+.ws-inspector > .ws-spending > span b { color: var(--ws-sub); }
+.ws-well-step { display: grid; gap: 13px; }
+.ws-well-step + .ws-inspect-action { padding-top: 16px; border-top: 1px solid var(--ws-line); }
+.ws-well-step .ws-inspect-action small { color: var(--ws-brass); }
+/* Pending Well choices and secondary dialogs */
+.ws-dialog { --ws-bg: var(--bg, #111314); --ws-line: var(--line, #33373b); --ws-highlight: var(--accent, #79d4be); --ws-muted: var(--text-muted, #9ba4aa); }
+.dialog-content.ws-dialog { border: 1px solid var(--ws-line); border-radius: var(--panel-radius, 6px); background: var(--panel, #191c1f); box-shadow: 0 16px 48px #0008; }
+.ws-dialog .ws-offers { gap: 8px; }
+.ws-dialog .ws-offers label { padding: 12px; border: 1px solid var(--ws-line); border-radius: var(--control-radius, 4px); background: var(--raised, #212529); }
+.ws-dialog .ws-offers label[data-selected=true] { border-color: var(--ws-highlight); background: var(--selected, #1d3532); }
+.ws-dialog .ws-offers label strong { color: var(--rare, #e1bb7b); font: inherit; font-size: 16px; }
+.ws-dialog .ws-offer-effect { color: var(--text-secondary, #c3c8cb); font-size: 13px; }
+.ws-dialog .ws-well .ws-actions { justify-content: end; }
+.dialog-content.ws-full-item-dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
+.ws-full-item-dialog .ws-card { width: min(100%, 580px); margin: 4px auto 0; }
+
+.dialog-content.ws-dialog.ws-clear { max-width: 420px; }
+.ws-clear .ws-actions { justify-content: flex-end; }
+.ws-dialog .ws-offers label:focus-within { outline-offset: 1px; }
+:root[data-interface=ink] .poe2-crafting :is(.ws-modifier-range, .ws-roll-detail, .ws-item-meta b) {
+  font-family: var(--numeric-font, Consolas, monospace);
+}
+
+@container workshop (max-width: 1070px) {
+  .poe2-crafting .ws-board { gap: 13px; grid-template-columns: minmax(215px, 27fr) minmax(0, 45fr) minmax(216px, 28fr); }
+  .poe2-crafting .ws-setup { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .poe2-crafting .ws-head .ws-actions > button { padding-inline: 6px; }
+  .ws-catalogue { grid-template-columns: 40px minmax(0, 1fr); gap: 5px; }
+  .ws-groups { padding-right: 3px; }
+  .ws-groups button .ws-art { width: 27px; }
+  .ws-choice { padding: 4px 6px; gap: 5px; }
+  .ws-choice .ws-art { width: 29px; height: 29px; }
+  .ws-materials .ws-library-filters { padding-left: 3px; gap: 3px; }
+  .ws-library-filters strong { font-size: .99rem; }
+  .ws-inspect-action { gap: 9px; }
+  .ws-inspect-action h2 { font-size: 1.38rem; }
+  .ws-omen-art img:nth-child(n+3) { display: none; }
+}
+@container workshop (max-width: 925px) {
+  .poe2-crafting .ws-tools-toggle { display: inline-flex; }
+  .poe2-crafting .ws-head .ws-actions[data-open=false] { display: none; }
   .poe2-crafting .ws-head .ws-actions { width: 100%; }
-  .poe2-crafting .ws-head .ws-actions > button { min-height: 34px; padding-inline: 6px; }
+  .poe2-crafting .ws-head .ws-actions > button { flex: 1 1 auto; padding-inline: 6px; }
+  .poe2-crafting .ws-session .ws-actions > button { padding-inline: 5px; }
+  .ws-session .poe2-crafting-status { grid-area: 2 / 1 / auto / -1; }
+  .ws-session .poe2-craft-tabs { grid-area: 1 / 1 / auto / 3; }
+  .ws-library-count { font-size: .85rem; }
+  .ws-library-filters strong { font-size: .92rem; }
 }
-@container (max-width: 510px) {
-  .poe2-crafting .ws-head .ws-actions {
-    display: flex;
-    gap: 3px;
-    flex-wrap: wrap;
-  }
-  .poe2-crafting .ws-head .ws-actions .ui-button {
-    flex: 1 1 auto;
-    padding-inline: 5px;
-    font-size: var(--text-xs);
-    gap: 3px;
-    min-height: 38px;
-  }
-  .poe2-crafting .ws-head .ws-actions :is(.ws-vault-label, svg:first-child) { display: none; }
-  .poe2-crafting .ws-tools .poe2-crafting-status { flex-basis: 120px; }
+@container craft-item (max-width: 440px) {
+  .ws-item-hero { padding: 4px 12px 13px; }
+  .ws-item-art { height: 83px; margin-block: 4px; }
+  .ws-item-controls button { gap: 4px; padding-inline: 5px; }
+  .ws-modifier-row summary { gap: 6px; font-size: 1.04rem; }
+  .ws-modifier-row summary:has(.ws-roll-origin + small) { flex-wrap: wrap; }
+  .ws-modifier-row summary:has(.ws-roll-origin + small) .ws-modifier-effect { flex-basis: 100%; }
+  .ws-modifier-row summary:has(.ws-roll-origin + small) b { margin-left: auto; }
+  .ws-modifier-section { margin-block: 14px; }
+  .ws-item-scroll .ws-totals summary { gap: 6px 9px; }
+  .ws-item-footer { padding: 8px 10px; }
   .poe2-crafting .ws-item-footer .poe2-craft-equip { flex: 1 1 100%; }
+}
+@container craft-item (max-width: 350px) {
+  .ws-item-rarity { font-size: .8rem; }
+  .ws-item-controls button svg { display: none; }
+  .ws-modifier-row summary { flex-wrap: wrap; }
+  .ws-item-scroll .ws-totals summary { font-size: .9rem; }
+}
+@media (max-height: 800px) {
+  .poe2-crafting .ws-head { padding-block: 6px; min-height: 44px; }
+  .ws-item-art { height: 76px; }
+  .ws-modifier-section { margin-block: 12px; }
+  .ws-modifier-row summary { min-height: 29px; padding-block: 3px; }
+  .ws-item-hero { padding-bottom: 11px; }
+}
+@media (max-width: 960px), (max-height: 640px) {
+  .poe2-crafting { height: auto; overflow: visible; }
+  .poe2-crafting .ws-board { flex-basis: auto; }
+  .ws-catalogue { flex: none; height: max(420px, 58dvh); }
+  .ws-item-scroll { flex: 1 0 auto; }
+  .poe2-crafting .ws-board { grid-template-rows: auto; }
+}
+@container workshop (max-width: 789px) {
+  .poe2-crafting .ws-board { display: flex; flex-direction: column; padding-block: 9px; }
+  .poe2-crafting .ws-board[data-view=Item] > :not(.poe2-craft-item),
+  .poe2-crafting .ws-board[data-view=Library] > :not(.ws-library),
+  .poe2-crafting .ws-board[data-view=Action] > :not(.ws-inspector) { display: none; }
+  .poe2-crafting .ws-board > .ws-panel { flex: 1 1 auto; }
+  .poe2-crafting .ws-compact-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: sticky;
+    top: var(--rail-height, 0);
+    z-index: 5;
+    background: var(--ws-bg);
+    border-bottom: 1px solid var(--ws-divider);
+    padding-top: 4px;
+  }
+  .ws-compact-nav button { min-height: 39px; border-radius: 0; }
+  .ws-compact-nav button[aria-pressed=true] { background: var(--ws-selected); color: var(--ws-highlight); box-shadow: inset 0 -2px var(--ws-highlight); }
+  .poe2-crafting .ws-compact-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    grid-column: 1 / -1;
+    gap: 2px 8px;
+    padding: 7px 3px;
+  }
+  .ws-compact-operation { color: var(--ws-sub); }
+  .ws-reserved button { display: inline-flex; }
+  .ws-omen-art img:nth-child(n+3) { display: block; }
+  .ws-library .ws-catalogue { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; min-height: 504px; }
+  .ws-groups button .ws-art { width: 32px; }
+  .ws-locked-heading, .ws-library-count { font-size: .95rem; }
+  .ws-library-filters strong { font-size: 1.05rem; }
+  .ws-choice { padding-inline: 9px; gap: 9px; }
+  .ws-choice .ws-art { width: 34px; height: 34px; }
+  .ws-inspector .ws-inspect-action > :is(img, svg) { width: 66px; }
+}
+@container workshop (max-width: 605px) {
+  .poe2-crafting .ws-head { min-height: 45px; padding-block: 6px; gap: 3px; }
+  .poe2-crafting .ws-head h1 { font-size: clamp(1.28rem, 5.55cqi, 1.6rem); flex: 1; }
+  .poe2-crafting .ws-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poe2-crafting .ws-head .ws-setup-toggle { padding-inline: 8px; gap: 4px; }
+  .poe2-crafting .ws-head .ws-tools-toggle { width: 34px; padding: 0; }
+  .poe2-crafting .ws-session .ws-actions > button { min-width: 34px; min-height: 37px; gap: 4px; }
+  .ws-session .ws-actions button span { display: none; }
+  .ws-session .ws-actions > button svg { width: 16px; height: 16px; }
+  .ws-session .poe2-crafting-status { padding-inline: 3px; }
+  .ws-session .poe2-craft-tabs button { padding-inline: 3px; }
 }

@@ -47,7 +47,9 @@ export function workshopControls(page) {
     await button.click();
   };
   const chooseTool = async (menu, name) => {
-    await panel.getByRole('button', { name: menu, exact: true }).click();
+    const control = panel.getByRole('button', { name: menu, exact: true });
+    if (!await control.isVisible()) await btn('Workshop tools').click();
+    await control.click();
     await page.getByRole('menuitem', { name, exact: true }).click();
   };
   const close = async () => {

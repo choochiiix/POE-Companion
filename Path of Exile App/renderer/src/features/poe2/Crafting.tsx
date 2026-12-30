@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { Archive, ArrowLeftRight, BookMarked, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
+import { Archive, ArrowLeftRight, BookMarked, Ellipsis, GitFork, History, ListFilter, Plus, Redo2, RotateCcw, TheorycraftingIcon, Undo2 } from '@/components/ui/icons';
 import {
   CraftSession, SeededRng, createEngine, eligibleMods, startWorkshop, withWorkshopTargets,
   type BaseRecord, type Catalog, type Engine, type Item, type ModRecord, type Rarity,
@@ -97,6 +97,7 @@ export default function Crafting({ build, patch, active }: Props) {
   const drawerTrigger = useRef<HTMLElement | null>(null);
   const [pin, setPin] = useState<{ item: Item; engine: Engine }>();
   const [well, setWell] = useState(false);
+  const [toolsOpen, showTools] = useState(false);
   const [setupOpen, showSetup] = useState(false);
   const [pane, setPane] = useState<'Item' | 'Library' | 'Action'>('Item');
   const navigation = useRef<HTMLElement>(null);
@@ -116,6 +117,7 @@ export default function Crafting({ build, patch, active }: Props) {
   const [checkpoints, setCheckpoints] = useState<BranchCheckpoint[]>([]);
   const [checkpointId, setCheckpointId] = useState('');
   const [clearOpen, setClearOpen] = useState(false);
+  const wellButton = useRef<HTMLButtonElement>(null);
   const sessionBar = useRef<HTMLElement>(null);
   const focusCreatedSession = useRef(false);
   const [revision, setRevision] = useState(0);
@@ -344,12 +346,19 @@ export default function Crafting({ build, patch, active }: Props) {
     try {
       const result = currentSession.session.apply(key, selection);
       if (!result.ok) { setStatus(result.reason); return false; }
-      if (result.item.pending || key === 'well:choose' || result.item.forgemark || result.item.siphon) changePane('Item');
+      if (result.item.pending) {
+        changePane('Action');
+        if (!item?.pending) requestAnimationFrame(() =>
+          wellButton.current?.focus({ preventScroll: true }));
+      } else if (key === 'well:choose' || result.item.forgemark || result.item.siphon) changePane('Item');
       notify(result.outcome === 'failure' ? 'The separate Soul Core was destroyed. The session item is unchanged.' :
         result.outcome === 'success' && result.secondaryAugments ? 'Returned ' + result.secondaryAugments.map(r => r.name).join(' + ') + '. Check History.' :
         result.item.special?.destroyed ? 'Item destroyed. Review outputs in history.' :
         result.secondary?.length ? 'Created a separate output. Open it in History.' :
-        orbName(key) + ' · applied to this session.');
+        key === 'well:choose' && item?.pending ? 'Added a Desecrated ' + item.pending.lockedSide + '.' :
+        key === 'well:reveal' ? 'Revealed the Well of Souls choices.' :
+        key === 'well:reroll' ? 'Rerolled the Well of Souls choices.' :
+        'Applied ' + orbName(key) + '.');
       return true;
     } catch (e) { setStatus(messageOf(e)); return false; }
   }
@@ -655,21 +664,30 @@ export default function Crafting({ build, patch, active }: Props) {
     ['Recipes', BookMarked, 'Design and replay a sequence'],
     ['Branch bench', GitFork, 'Try and compare alternate routes'],
   ] as const;
+  function restoreStep(direction: 'undo' | 'redo') {
+    if (!session[direction]()) return;
+    if (session.item.pending) changePane('Action');
+    else if (session.item.siphon?.stage === 'incubating' || session.item.forgemark) changePane('Item');
+    notify(direction === 'undo'
+      ? 'Undid the last action and restored the crafting seed.'
+      : 'Restored step ' + session.step + '.');
+  }
   function openDrawer(label: Drawer, trigger: HTMLElement) {
     drawerTrigger.current = trigger;
     setDrawer(label);
   }
   return <div id="poe2CraftingPanel" className="poe2-crafting">
     <header className="ws-head">
-      <div className="ws-heading"><span className="eyebrow">PoE2 · Offline {catalog.patch}</span>
-        <h1>Crafting Workshop</h1></div>
-    <Button className="ws-setup-toggle" variant="outline" aria-expanded={setupOpen}
-      aria-controls="ws-new-session" onClick={() => showSetup(!setupOpen)}><Plus/>
-      {setupOpen ? 'Hide settings' : 'New item'}</Button>
-      <div className="ws-actions">
+      <h1>Crafting Workshop</h1>
+      <Button className="ws-setup-toggle" variant="outline" aria-expanded={setupOpen}
+        aria-controls="ws-new-session" onClick={() => { showSetup(!setupOpen); showTools(false); }}>{!setupOpen && <Plus/>}
+        {setupOpen ? 'Hide settings' : 'New item'}</Button>
+      <Button className="ws-tools-toggle" variant="ghost" aria-label="Workshop tools"
+        aria-expanded={toolsOpen} aria-controls="ws-workshop-tools" onClick={() => showTools(!toolsOpen)}><Ellipsis/></Button>
+      <div id="ws-workshop-tools" className="ws-actions" data-open={toolsOpen}>
         <PasteItem build={build}/>
-        <Button variant="outline" aria-label="Vault & equipment" onClick={e => openDrawer('Vault & equipment', e.currentTarget)}>
-          <Archive/>Vault<span className="ws-vault-label"> &amp; equipment</span>
+        <Button variant="ghost" aria-label="Vault & equipment" onClick={e => openDrawer('Vault & equipment', e.currentTarget)}>
+          <Archive/>Vault
         </Button>
         <ActionMenu label="Experiments" actions={experimentButtons.map(([label, Icon, description]) => ({
           label, icon: <Icon size={18}/>, description, onSelect: trigger => openDrawer(label, trigger),
@@ -700,7 +718,7 @@ export default function Crafting({ build, patch, active }: Props) {
           {!bases.length && <option value="">No matches</option>}
         </SpringSelect>
       </label>
-      <label>iLvl<Input aria-label="Item level" type="number" min={selectedBase?.dropLevel ?? 1}
+      <label>Level<Input aria-label="Item level" type="number" min={selectedBase?.dropLevel ?? 1}
         max={100} value={itemLevel} onChange={e => setItemLevel(e.target.value)}/></label>
       <label>Rarity
         <SpringSelect aria-label="Starting rarity" value={startUnique?.id ?? (rarity === 'unique' ? 'normal' : rarity)}
@@ -720,33 +738,33 @@ export default function Crafting({ build, patch, active }: Props) {
       <Button disabled={!selectedBase} onClick={createSession} title="Keep the current item and start a new tab"><Plus/>Create item</Button>
     </div>
     <div className="ws-session">
-    <div className="ws-tabs">
-      <nav ref={sessionBar} className="poe2-craft-tabs" aria-label="Crafting sessions">
-        {sessions.map((entry, index) => <Button key={entry.id} size="sm"
-          variant="ghost"
-          aria-label={`Session ${index + 1}: ${entry.label}, ${rarityLabel[entry.session.item.rarity]}, item level ${entry.session.item.itemLevel}, seed ${entry.seed}, step ${entry.session.step}`}
-          aria-pressed={entry.id === activeSessionId} onClick={() => { activate(entry); setStatus(''); }}>
-          <span title={`Session ${index + 1} · ${entry.label} · iLvl ${entry.session.item.itemLevel} · seed ${entry.seed} · step ${entry.session.step}`}>#{index + 1} {entry.label} · {rarityLabel[entry.session.item.rarity]} {entry.session.item.pending ? '· Pending' : ''}</span>
-        </Button>)}
-      </nav>
-      <div className="ws-actions">
-        <Button size="sm" variant="ghost" aria-label="Fork session"
-          title="Fork this craft session; the character build stays unchanged" onClick={() => forkSession(session.step)}>
-          <GitFork/><span>Craft fork</span></Button>
-        <Button size="sm" variant="outline" aria-label="Undo last action" disabled={!session.step}
-          onClick={() => { if (session.undo()) {if (session.item.pending || session.item.siphon?.stage === 'incubating') changePane('Item'); notify('Undid the last action and restored the crafting seed.'); } }}>
-          <Undo2/><span>Undo</span></Button>
-        <Button size="sm" variant="outline" aria-label="Redo last action" disabled={!session.canRedo}
-          onClick={() => { if (session.redo()) notify('Restored step ' + session.step + '.'); }}>
-          <Redo2/><span>Redo</span></Button>
+      <div className="ws-tabs">
+        <nav ref={sessionBar} className="poe2-craft-tabs" aria-label="Crafting sessions">
+          {sessions.map((entry, index) => <Button key={entry.id} size="sm"
+            variant="ghost"
+            aria-label={`Session ${index + 1}: ${entry.label}, ${rarityLabel[entry.session.item.rarity]}, item level ${entry.session.item.itemLevel}, seed ${entry.seed}, step ${entry.session.step}`}
+            aria-pressed={entry.id === activeSessionId} onClick={() => { activate(entry); setStatus(''); }}>
+            <span title={`Session ${index + 1} · ${entry.label} · iLvl ${entry.session.item.itemLevel} · seed ${entry.seed} · step ${entry.session.step}`}>#{index + 1} {entry.label} · {rarityLabel[entry.session.item.rarity]}{entry.session.item.pending ? ' · Pending' : ''}</span>
+          </Button>)}
+        </nav>
+        <div className="ws-actions">
+          <Button size="sm" variant="ghost" aria-label="Fork session"
+            title="Fork this craft session; the character build stays unchanged" onClick={() => forkSession(session.step)}>
+            <GitFork/><span>Fork craft</span></Button>
+          <Button size="sm" variant="ghost" aria-label="Undo last action" title="Undo last action" disabled={!session.step}
+            onClick={() => restoreStep('undo')}>
+            <Undo2/><span>Undo</span></Button>
+          <Button size="sm" variant="ghost" aria-label="Redo last action" title="Redo last action" disabled={!session.canRedo}
+            onClick={() => restoreStep('redo')}>
+            <Redo2/><span>Redo</span></Button>
+        </div>
       </div>
-    </div>
-    <div className="ws-tools">
-      <span className="poe2-crafting-status" role="status">{(!drawer && status) ||
-        'In memory · starting rolls are free.'}</span>
-      <div className="ws-actions ws-utility-tools">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
-        key={label} onClick={e => openDrawer(label, e.currentTarget)}><Icon/><span>{label}{label === 'History' ? ' · ' + session.step : ''}</span></Button>)}</div>
-    </div>
+      <div className="ws-tools">
+        <span className="poe2-crafting-status" role="status">{!drawer && status}</span>
+        <div className="ws-actions ws-utility-tools">{drawerButtons.map(([label, Icon]) => <Button variant="ghost" size="sm"
+          key={label} aria-label={label === 'History' ? 'History · ' + session.step : label} title={label === 'History' ? 'Craft history · ' + session.step : label}
+          onClick={e => openDrawer(label, e.currentTarget)}><Icon/><span>{label}</span>{label === 'History' && <b>{session.step}</b>}</Button>)}</div>
+      </div>
     </div>
     {discoveryCurrency && <p role="status">Currency reference · {discoveryCurrency}</p>}
       {decisionPlan && <section className="decision-match" aria-label="Replacement goal">
@@ -764,7 +782,7 @@ export default function Crafting({ build, patch, active }: Props) {
         onClick={() => changePane(name)}>{name}</Button>)}
       {pane !== 'Item' && <small className="ws-compact-summary" aria-label="Current item and selected operation">
         <span>{rarityLabel[item.rarity]} {item.base.name} · iLvl {item.itemLevel} · seed {currentSession.seed}</span>
-        <span className="ws-compact-operation">Selected · {selected.name}</span>
+        <span className="ws-compact-operation">{item.pending ? 'Well of Souls · ' + item.pending.lockedSide : selected.name}</span>
       </small>}
     </nav>
     <div className="ws-board" data-view={pane}>
@@ -776,8 +794,8 @@ export default function Crafting({ build, patch, active }: Props) {
             if (navigation.current?.offsetWidth) actionTab.current?.focus({ preventScroll: true });
           }
         }} socket={socket} discovery={discoveryCurrency}/>
-      <WorkshopItem current={currentSession} library={library} socket={socket} selectSocket={setSocketIndex}
-        act={runCurrency} openWell={() => setWell(true)} toggleEchoes={() => toggleOmen('Omen of Abyssal Echoes')}
+      <WorkshopItem key={'item-' + currentSession.id} current={currentSession} library={library} socket={socket} selectSocket={setSocketIndex}
+        act={runCurrency} viewPending={() => changePane('Action')}
         pin={() => { setPin({ engine, item }); notify('Pinned a snapshot of ' + item.base.name + '.'); }}>
         {transferBlock ? <small>{transferBlock}</small> : <>
           <CaptureItem key={currentSession.id} source="crafted" craft={item}>
@@ -799,7 +817,8 @@ export default function Crafting({ build, patch, active }: Props) {
           </>}
         </>}
       </WorkshopItem>
-      <WorkshopInspector key={currentSession.id + selected.id + item.base.id} current={currentSession} sessions={sessions}
+      <WorkshopInspector key={currentSession.id + selected.id + item.base.id + !!item.pending} current={currentSession} sessions={sessions}
+        wellButton={wellButton} openWell={() => setWell(true)}
         catalog={catalog} startForge={startForge}
         library={library} selected={selected} socket={socket} selectSocket={setSocketIndex} act={runCurrency}
         toggle={toggleOmen} insert={insert} compare={id => {
