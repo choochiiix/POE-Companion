@@ -5,6 +5,7 @@ import { Check, CloseIcon, Copy, Eye, FileText, ListTodo, Network, NotebookPen, 
 import type { Props } from '../platform';
 import { useLab } from '../intelligence/lab';
 import { loadPoe2ReferenceData } from '../theory-data';
+import { withDictionary } from '../compendium/library-model';
 import type { Sources } from '../canvas/types';
 import { useTool } from '../tools';
 import { editLiveNotebook, flushNotebook, readLiveNotebook, subscribeNotebook, writeLiveNotebook } from './bridge';
@@ -84,7 +85,7 @@ export default function Notes({ active }: Props) {
   const current = view === 'tasks' && !notes.length ? 'read' : view;
   useEffect(() => {
     let live = true;
-    loadPoe2ReferenceData().then(sources => { if (live) load(sources); });
+    loadPoe2ReferenceData().then(sources => { if (live) load(withDictionary(sources)); });
     const observer = new ResizeObserver(([entry]) => setCompact(entry.contentRect.width < 965));
     if (root.current) observer.observe(root.current);
     return () => { live = false; observer.disconnect(); flushNotebook(); };

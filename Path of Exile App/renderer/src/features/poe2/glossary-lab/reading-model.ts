@@ -1,7 +1,7 @@
 import type { SourceInfo } from '../theory-data.ts';
 import type { ResearchRecord } from '../research/research-model.ts';
 
-export type DeskRecord = ResearchRecord & { category:string; icon?:string|null; sourceRefs:SourceInfo[] };
+export type DeskRecord = ResearchRecord & { category:string; internal?:boolean; icon?:string|null; sourceRefs:SourceInfo[] };
 export const isTerm = (record: ResearchRecord) => ['status','keyword','tag'].includes(record.kind);
 const normal = (text:string) => text.trim().toLocaleLowerCase();
 const escaped = (text:string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

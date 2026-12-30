@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { Artwork } from '../Artwork';
+import { ReferenceArtwork } from '../compendium/Library';
 import { recordSourceLabel, type SourceInfo } from '../theory-data';
 import { compareFields, compareGlossary, compareSourceLines, fieldLabel, fieldText, type ComparisonRecord } from './comparison-model';
 import { ResearchText } from './ResearchText';
@@ -38,8 +38,7 @@ export function ComparisonLens({ entries, resolve, onRead, onUnpin, destination,
         {entries.map(option => <option key={option.id} value={option.id} disabled={option.id === other.id}>{option.name}</option>)}
       </SpringSelect>
       <div className="poe2-compare-title">
-        {['skill','support','base','unique'].includes(entry.kind) && <Artwork name={entry.name} src={entry.icon}
-          kind={entry.kind === 'skill' || entry.kind === 'support' ? entry.kind : 'item'} />}
+          <ReferenceArtwork entry={entry}/>
         <div><h3>{entry.name}</h3><small>{entry.category}</small></div>
       </div>
       <small className="poe2-compare-source" title={String(entry.sourceRefs[0]?.revision ?? '')}>{recordSourceLabel(entry.sourceRefs[0])}</small>

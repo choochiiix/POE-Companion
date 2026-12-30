@@ -102,7 +102,7 @@ function resultIcon(hit: CommandHit) {
 }
 
 function HitArtwork({ hit }: { hit: CommandHit }) {
-  if (hit.equipment || hit.icon || hit.kind === 'Gem') {
+  if (hit.equipment || hit.icon?.startsWith('/poe2/') || hit.kind === 'Gem') {
     return <Artwork name={hit.equipment?.name || hit.name} src={hit.equipment?.icon ?? hit.icon}
       kind={hit.gemKind ?? 'item'} />;
   }
@@ -311,8 +311,9 @@ export default function Palette({ close, startRoute }: { close: () => void; star
     if (hit.notebook) return hit.notebook.task ? 'Open task note' : 'Open note';
     if (hit.tool || hit.kind === 'Workspace') return 'Open ' + hit.name;
     if (hit.kind === 'Build') return 'Select build';
+    if (hit.kind === 'Glossary') return 'Open in Compendium';
     if (hit.route) return 'Open ' + hit.kind;
-    if (hit.kind === 'Glossary' || hit.kind === 'Mechanic') return 'Browse Compendium';
+    if (hit.kind === 'Mechanic') return 'Browse Compendium';
     if (hit.kind === 'Augment') return 'Open Crafting Workshop';
     return undefined;
   }
@@ -363,7 +364,8 @@ export default function Palette({ close, startRoute }: { close: () => void; star
       if (lab.entries.some(build => build.id === link.sourceId)) open(entry('Build', { id: link.sourceId, name: link.title }));
       return;
     }
-    if (link.kind === 'term' || link.kind === 'mechanic') { openCommand('compendium'); return; }
+    if (link.kind === 'term') { close(); reveal({ kind: 'Glossary', route: 'compendium', id: link.sourceId }); return; }
+    if (link.kind === 'mechanic') { openCommand('compendium'); return; }
     const route = link.kind === 'skill' || link.kind === 'support' ? 'skills' : link.kind === 'unique' || link.kind === 'base' ? 'items' :
       link.kind === 'passive' ? 'tree' : link.kind === 'currency' ? 'crafting' : undefined;
     const kind = link.kind === 'skill' || link.kind === 'support' ? 'Gem' : link.kind === 'unique' ? 'Unique' :

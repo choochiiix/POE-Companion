@@ -9,6 +9,7 @@ import type { Sources } from '../canvas/types';
 import { useLab } from '../intelligence/lab';
 import { recordSourceLabel, type TreeNode } from '../theory-data';
 import { openTool } from '../tools';
+import { reveal } from '../discovery/reveal';
 import { loadPoe2TreeAssets, type Poe2SpriteLookup } from '../tree-assets';
 import { canvasNode, resolveInline, useCurrencyReference, type InlineSource } from './inline-source';
 import type { NoteLink } from './types';
@@ -183,7 +184,9 @@ export function ReferenceDetail({ link, data, onSelect }: Props) {
       {!!source.term.stats?.length && <section><h4>Source effects</h4><ul>{source.term.stats.map((text, index) => <li key={index}>{text}</li>)}</ul></section>}
       <DetailFacts facts={[['Stack limit', source.term.stackLimit == null ? undefined : String(source.term.stackLimit)], ['Aliases', source.term.aliases?.join(', ')], ['Record', source.term.id]]}/>
       {!!source.term.sourceRefs?.length && <details className="notes-ref-detail-source"><summary>Source records</summary>{source.term.sourceRefs.map((ref, index) => <p key={index}>{recordSourceLabel(ref)}</p>)}</details>}
-      <Button variant="outline" size="sm" onClick={() => openTool('compendium')}>Open Compendium</Button>
+      <Button variant="outline" size="sm" onClick={() => reveal({
+        kind: 'Glossary', route: 'compendium', id: link.sourceId,
+      })}>Open Compendium</Button>
     </>}
     {link.kind === 'currency' && currency.status === 'error' && <Button variant="outline" size="sm" onClick={currency.retry}>Retry local currency catalog</Button>}
     {source.unavailable && <p className="notes-ref-missing" role="status">The saved reference is retained. Its source is unavailable in the local snapshot.</p>}

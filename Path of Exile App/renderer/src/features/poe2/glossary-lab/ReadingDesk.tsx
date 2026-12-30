@@ -2,8 +2,8 @@ import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { BookMarked, Pin, ArrowRight, CompendiumIcon } from '@/components/ui/icons';
-import { Artwork } from '../Artwork';
+import { BookMarked, Pin, ArrowRight } from '@/components/ui/icons';
+import { ReferenceArtwork } from '../compendium/Library';
 import { recordSourceLabel } from '../theory-data';
 import { sendToNotes } from '../notes/send';
 import type { LinkChoice } from '../notes/types';
@@ -19,9 +19,7 @@ function noteChoice(record:DeskRecord):LinkChoice|undefined {
 }
 
 function SourceIcon({record}:{record:DeskRecord}) {
-  return record.kind==='skill'||record.kind==='support'||record.kind==='unique'||record.kind==='base'
-    ? <Artwork name={displayName(record)} src={record.icon} kind={record.kind==='skill'||record.kind==='support'?record.kind:'item'}/>
-    : <span className="glossary-desk-glyph" data-kind={record.kind}><CompendiumIcon size={20}/></span>;
+  return <ReferenceArtwork entry={record}/>;
 }
 
 function SourceText({text,record,index,onRead,children}:{text:string;record:DeskRecord;index:GlossaryIndex;onRead:(id:string)=>void;children?:ReactNode}) {
@@ -48,6 +46,7 @@ export function ReadingDesk({records,current,pins,onRead,onPin,onBrowse}:{record
     const query=deferredTermQuery.trim().toLocaleLowerCase();
     const candidates = records.filter(record => {
       if (!isTerm(record)) return false;
+      if (record.internal) return query === record.id.toLowerCase();
       if (!query) return !/\bDNT\b/i.test(record.name) && !!record.definition;
       return [displayName(record), record.id, ...record.aliases].some(term =>
         term.toLocaleLowerCase().includes(query));

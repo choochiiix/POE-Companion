@@ -208,9 +208,14 @@ async function workspaceTools(page) {
   assert.equal(await citations.evaluate(el => el.open), false);
   await citations.locator('summary').press('Enter');
   await citations.locator('.poe2-research-citation').first().waitFor();
-  await page.getByLabel('Filter Compendium records', { exact: true }).click();
-  await page.getByRole('listbox', { name: 'Filter Compendium records options' })
-    .getByRole('option', { name: /^Skills ·/ }).click();
+  const categories = page.getByRole('navigation', { name: 'Compendium categories' });
+  if (await categories.isVisible()) {
+    await categories.getByRole('button', { name: /^Skills\b/ }).click();
+  } else {
+    await page.getByLabel('Filter Compendium records', { exact: true }).click();
+    await page.getByRole('listbox', { name: 'Filter Compendium records options' })
+      .getByRole('option', { name: /^Skills ·/ }).click();
+  }
   await page.getByRole('searchbox', { name: 'Search the PoE2 reference' }).fill('Fireball');
   await page.getByRole('heading', { name: 'Fireball', exact: true }).waitFor();
 }

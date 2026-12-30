@@ -10,7 +10,7 @@ export {
   ListFilter,
   Archive,
   Pin,
-  History,
+  History, Hourglass,
   Columns2,
   Compass,
   LayoutDashboard,
