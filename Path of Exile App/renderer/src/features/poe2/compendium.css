@@ -352,44 +352,26 @@
   overflow-wrap: anywhere;
 }
 .codex-banner {
-  position: relative;
-  isolation: isolate;
-  background: #151413;
+  background: var(--bg);
   border-bottom: 1px solid var(--book-line);
 }
-.codex-title::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: min(100%, clamp(313px, 54cqi, 480px));
-  background: url('/poe2/theory/grimoire.webp') right center / cover no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 49%);
-  opacity: .9;
-}
 .codex-title {
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   gap: clamp(13px, 2.5cqi, 25px);
-  padding: 20px var(--gutter);
-  min-height: clamp(116px, 18.5cqi, 170px);
-  --sigil: clamp(58px, 9.8cqi, 86px);
+  padding: 16px var(--gutter);
+  --sigil: clamp(54px, 9cqi, 70px);
 }
 .codex-title > div {
   min-width: 0;
-  text-shadow: 0 2px 7px #080503, 0 1px 2px #080503;
-  max-width: 67%;
 }
 .codex-title h2 {
   font: 500 clamp(2.1rem, 5.5cqi, 3.3rem)/1.09 var(--font-entity);
-  color: #f9ead0;
+  color: var(--entity);
   letter-spacing: -.023em;
   margin: 5px 0 0;
   text-wrap: balance;
 }
-.codex-title .poe2-compendium-category { color: #eac583; }
 .codex-title .poe2-artwork { --art-size: var(--sigil); }
 .codex-title .term-sigil {
   background: #191715;
@@ -555,9 +537,8 @@
   .poe2-compendium-heading { margin-bottom: 8px; }
 }
 @container codex-reader (max-width: 520px) {
-  .codex-title { --sigil: 48px; padding-block: 16px; min-height: 106px; gap: 12px; }
+  .codex-title { --sigil: 48px; padding-block: 13px; gap: 12px; }
   .codex-title h2 { font-size: clamp(1.8rem, 6.7cqi, 2.1rem); }
-  .codex-title::before { mask-image: linear-gradient(90deg, transparent 30%, #000 95%); opacity: .63; }
   .codex-lead { font-size: max(1.22rem, 17px); }
   .codex-facts { grid-template-columns: 1fr; gap: 7px; }
   .codex-facts > div { display: flex; justify-content: space-between; gap: 14px; padding: 0; align-items: baseline; }

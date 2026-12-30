@@ -47,10 +47,9 @@ try {
       }
     };
 
-    const art = page.waitForResponse(response => response.url().endsWith('/grimoire.webp'));
     await page.goto(origin + '/#compendium');
     await heading('Ignite');
-    assert.equal((await art).headers()['content-type'], 'image/webp');
+    await reader.locator('.codex-title .term-sigil img').evaluate(icon => icon.decode());
     assert.equal(await reader.locator('.codex-facts dd').count(), 3);
     assert.match(await reader.locator('.codex-example').innerText(), /100 base Fire damage/);
     await checkWidth();
