@@ -69,18 +69,29 @@ export function useSandbox(
   function change(changes: Partial<Setup>) {
     if (skill && current) append(skill.id, current, changes);
   }
-  function includeUnique(target: SkillRecord, item: ItemRecord) {
-    const history = plans.get(target.id);
-    const setup = history ? history.steps[history.cursor] : start(target);
-    if (!setup) return false;
-    const existing = setup.picks.some((p) => p.kind === 'unique' && p.sourceId === item.id);
-    if (!existing && setup.picks.length >= pickLimit) return false;
-    const pick: CardRef = { kind: 'unique', sourceId: item.id, title: item.name };
-    append(target.id, setup, {
-      picks: existing ? setup.picks : [...setup.picks, pick],
-      focus: item.id,
-    });
-    return true;
+  // Hand a research pairing to the sandbox as a single undoable change. Recheck the
+  // actual plan, since other supports may have changed since the suggestion was made.
+  function tryPairing(target: SkillRecord, item?: ItemRecord, support?: SkillRecord) {
+    const saved = plans.get(target.id);
+    const setup = saved ? saved.steps[saved.cursor] : start(target);
+    if (!setup) return 'This skill has no available sandbox setup.';
+    const next = { ...setup };
+    if (item) {
+      if (!setup.picks.some(row => row.kind === 'unique' && row.sourceId === item.id)) {
+        if (setup.picks.length >= pickLimit) return 'Remove an item from this skill’s shortlist first.';
+        next.picks = [...setup.picks, { kind: 'unique', sourceId: item.id, title: item.name }];
+      }
+      next.focus = item.id;
+    }
+    if (support && !setup.group.supports?.includes(support.id)) {
+      const host = activeProfile(target, setup.group, { poe2Skills: [setup.group] }, 'sandbox');
+      const check = checkLink(host, support, supports, data?.skills?.skillTypes ?? []);
+      if (!check.next || check.state !== 'eligible') return check.reasons.join(' ') || 'This link is unavailable in the current plan.';
+      next.group = check.next;
+    }
+    if (next.picks !== setup.picks || next.group !== setup.group || next.focus !== setup.focus)
+      append(target.id, setup, next);
+    return '';
   }
   function move(by: number) {
     if (!history || !skill || !history.steps[history.cursor + by]) return;
@@ -148,7 +159,8 @@ export function useSandbox(
         if (initial) change(initial);
       },
     };
-  return { plan, includeUnique };
+  return { plan, tryPairing, includeUnique: (target: SkillRecord, item: ItemRecord) =>
+    !tryPairing(target, item) };
 }
 
 export type SandboxPlan = NonNullable<ReturnType<typeof useSandbox>['plan']>;

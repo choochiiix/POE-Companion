@@ -36,6 +36,37 @@ Switch to **Current build** to check the same skill against your character or lo
 the active skill. The character trial has its own settings, route checks, previews
 and variant saving. Switch back to resume the sandbox plan.
 
+## Build around this
+
+Select a gem under **Skill** or an item under **Unique**, then choose **Build around this**.
+The overview shows one starting point per category. Open **Skills**, **Supports**,
+**Uniques**, **Notables** or **Ascendancies** to compare up to 12 suggestions.
+Select a row or move with the arrow keys. The details show the relevant effects
+together, including an intermediate skill or item when a connection is indirect.
+Keystones in **Notables** carry a separate label.
+
+- Start with **Voltaxic Rift** and inspect **Beyond Reach**. Open **Supports** and
+  switch between **Lightning Arrow** and **Arc** to see which links each can take.
+  **Try link in Sandbox** checks the target plan, adds the support and shortlists
+  the item together. One **Undo** reverses both. Your character stays unchanged.
+- Start with **Fireball** and open **Living Bomb** to see where a Fire Infusion can
+  come from. Follow **Build around Living Bomb** to explore that skill, then use
+  the back arrow to return to Fireball.
+- When a skill has no sockets, pick a companion skill to see links for that
+  companion. When an item depends on a roll, read the condition first. For
+  **Prism of Belief**, choose the skill named on the jewel.
+
+The catalog uses skill effects, item modifiers, tree stats, weapon restrictions,
+grant rules and reviewed pairs. Bonuses to a stat, sources of it and effects that
+spend it have different roles. Broader associations and roll-dependent examples
+are leads to investigate. Each suggestion stands on its own. Check your actual
+gear, skill part, resources, rolls and path before planning around several together.
+**Search mechanic chains** opens Discover for deeper checks.
+
+When a unique has no local modifier rows, an attributed offline summary may
+supply research context. The source link identifies the reference. Summaries and
+examples never enter the calculation engine as item rolls.
+
 ## Discover
 
 Open **Theorycrafting → Discover** on the [local workspace](http://127.0.0.1:4317/#theorycrafting).
@@ -171,6 +202,15 @@ compatible catalog, compare changed records and replay a saved query to inspect
 new and lost connections. Wording edits are separated from changes to mechanic
 inputs. Missing or stale references require review. Rebind explicitly and retain
 your notes. There is no live patch feed, automatic download or account requirement.
+
+## Checking connections
+
+From the app directory, run `node --experimental-strip-types scripts/audit-build-around.mjs`
+to check the current catalogs for empty results, missing evidence, conflicting
+gear and invalid support hosts. Use `--samples 2` for examples or `--json <path>`
+for a detailed local report. After building the renderer, run
+`node scripts/test-poe2-build-around.mjs` to exercise the desktop and narrow
+layouts, host selection, undo and character isolation in a disposable Edge profile.
 
 ## Technical references
 

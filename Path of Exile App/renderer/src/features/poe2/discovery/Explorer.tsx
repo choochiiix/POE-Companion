@@ -1,3 +1,4 @@
+import { playable } from './build-around/eligible';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -79,6 +80,7 @@ type Props = {
   active: boolean;
   start: { id?: string; free: boolean };
   onScope: (free: boolean) => void;
+  onBuild: (start: { kind: 'skill' | 'unique'; id: string }, excluded: ReadonlySet<string>) => void;
   onRetry: () => void;
   onSkill: (id: string) => void;
   onNode: (id: string) => void;
@@ -583,6 +585,17 @@ function Workspace({ index, ...props }: Props & { index: Index; buildId: string 
     scanning && pool ? { ...pool, results: pool.results.slice(offset, offset + batchSize) } : pool;
   const lastBatch = scanning && !!pool?.results.length && offset + batchSize >= pool.results.length;
   const c = report?.results[position];
+  // The pairing browser is a catalog view. Never substitute its hints for the
+  // checks, exclusions or negative evidence of a multi-piece rule search.
+  const single = !scanning && state.seeds.length === 1 ? index.byId.get(state.seeds[0]) : undefined;
+  const browse = single && (single.kind === 'unique' || single.kind === 'skill') && single.selectable !== false &&
+    (single.kind !== 'skill' || data.skills?.gems?.some(gem => gem.id === single.rawId && playable(gem))) &&
+    currentEntity(index, single.rawId)?.id === single.id
+    ? <Button size="sm" variant="outline" className="theory-build-around" onClick={() =>
+      props.onBuild({ kind: single.kind === 'skill' ? 'skill' : 'unique', id: single.rawId },
+        new Set(state.exclude.map(id => index.byId.get(id)?.rawId ?? id)))}>
+      <Compass size={14}/>Build around {single.name}
+    </Button> : null;
   const saved = useMemo(() => saveSelection(state, c, choice), [state, c, choice]);
   const close = () => {
     open(undefined);
@@ -1076,11 +1089,12 @@ function Workspace({ index, ...props }: Props & { index: Index; buildId: string 
           )}
         </div>
       )}
+      {report && c && !busy && browse && <div className="tc-pairing-link">{browse}</div>}
       {report && !c && !busy && (
         <section className="tc-no-result">
           <CircleAlert size={20} />
           <h2>
-            {directConflict
+            {browse ? 'Explore individual pairings' : directConflict
               ? 'These choices conflict'
               : report.rejected.length
                 ? 'No valid route in this search'
@@ -1092,7 +1106,9 @@ function Workspace({ index, ...props }: Props & { index: Index; buildId: string 
               ...report.issues,
             ]).join(' ')}
           </p>
+          {browse && <p>The rule search found no complete chain. Check skills, supports, gear and passive options individually.</p>}
           <div className="tc-actions">
+            {browse}
             {state.seeds.map((id) => (
               <Button variant="outline" key={id} onClick={() => source(id)}>
                 <PieceArt entity={index.byId.get(id)} />
