@@ -45,10 +45,15 @@ Select a row or move with the arrow keys. The details show the relevant effects
 together, including an intermediate skill or item when a connection is indirect.
 Keystones in **Notables** carry a separate label.
 
-- Start with **Voltaxic Rift** and inspect **Beyond Reach**. Open **Supports** and
-  switch between **Lightning Arrow** and **Arc** to see which links each can take.
+- Start with **Voltaxic Rift**. Select **Arc** in **Skills** and choose **Focus on this skill**.
+  The item stays in place. The list now favours gear and passives that work with
+  both pieces. Select **Clear focus** to return to the original suggestions.
+  Switching to **Lightning Arrow** in **Supports** changes the focus and the links together.
   **Try link in Sandbox** checks the target plan, adds the support and shortlists
   the item together. One **Undo** reverses both. Your character stays unchanged.
+- Start with **Flicker Strike**. Look at the charge generators, then check how
+  each one works between uses. Flicker Strike prevents Power Charge gain during
+  the skill. **Rapid Shot** and **Cluster Grenade** show a similar setup for Heat.
 - Start with **Fireball** and open **Living Bomb** to see where a Fire Infusion can
   come from. Follow **Build around Living Bomb** to explore that skill, then use
   the back arrow to return to Fireball.
@@ -58,7 +63,10 @@ Keystones in **Notables** carry a separate label.
 
 The catalog uses skill effects, item modifiers, tree stats, weapon restrictions,
 grant rules and reviewed pairs. Bonuses to a stat, sources of it and effects that
-spend it have different roles. Broader associations and roll-dependent examples
+spend it have different roles. A focused recommendation checks one possible
+equipment set including known grant sources. Conditional bonuses still need
+their stated trigger. A support suggestion is checked individually, and the
+Sandbox checks it again against the other links when you try it. Broader associations and roll-dependent examples
 are leads to investigate. Each suggestion stands on its own. Check your actual
 gear, skill part, resources, rolls and path before planning around several together.
 **Search mechanic chains** opens Discover for deeper checks.

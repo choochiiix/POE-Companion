@@ -79,7 +79,7 @@ export default function BuildAround(props: Props) {
   const detail = useRef<HTMLElement>(null);
   const tree = useMemo(() => new Map(Object.values(data.tree?.nodes ?? {}).map(node => [node.id, node])), [data.tree]);
   const result = useMemo(() => buildAround(data, start, excluded, host, example), [data, start, excluded, host, example]);
-  const { seed, groups, context, noSockets, exampleSkills } = result;
+  const { seed, groups, context, noSockets, exampleSkills, focus } = result;
   if (!seed) return <div className="ba-empty">
     <p>This source is unavailable in the current catalog.</p>
     <Button variant="outline" onClick={props.onBack}>Back</Button>
@@ -106,7 +106,14 @@ export default function BuildAround(props: Props) {
       });
     } else if (detail.current) detail.current.scrollTop = 0;
   }
+  const warning = selected?.condition?.replace(selected.evidence, '').trim();
   const canTry = selected && skill && (selected.kind === 'unique' || selected.kind === 'skill' || selected.kind === 'support');
+  function planWith(id?: string) {
+    setHost(id);
+    if (!id) setExample(undefined);
+    switchTab('all', true);
+    requestAnimationFrame(() => list.current?.scrollIntoView({ block: 'nearest' }));
+  }
   const hostLabel = selected?.host?.name ?? (selected?.kind === 'skill' ? selected.name : seed.name);
   const hostPicker = (noSockets || seed.item && groups.skill.length > 1) && groups.skill.length > 0 && (tab === 'support' || selected?.kind === 'support');
   return (
@@ -125,8 +132,12 @@ export default function BuildAround(props: Props) {
       {context && <div className="ba-context">
         <span>{context}</span>
         {!!exampleSkills?.length && <SkillChooser skills={exampleSkills} equipped={[]}
-          selected={exampleSkills.find(row => row.id === example)}
+          selected={exampleSkills.find(row => row.id === focus?.id)}
           onSelect={id => { setExample(id); setHost(undefined); switchTab('all'); }}/>}
+      </div>}
+      {focus && <div className="ba-focus">
+        <Gem size={16}/><span role="status">Planning with <strong>{focus.name}</strong></span>
+        <Button variant="ghost" size="sm" onClick={() => planWith()}>Clear focus</Button>
       </div>}
       {noSockets && <div className="ba-context">
         <span>{seed.name} has no support sockets. Choose a companion skill to explore its links.</span>
@@ -141,7 +152,7 @@ export default function BuildAround(props: Props) {
         ))}
       </nav>
       {hostPicker && <div className="ba-host">
-        <span>Link supports to</span>
+        <span>{seed.item ? 'Plan and link with' : 'Link supports to'}</span>
         <Select aria-label="Support host skill" value={result.hostId ?? ''} onChange={event => {
           setHost(event.currentTarget.value || undefined);
           switchTab('support');
@@ -184,14 +195,17 @@ export default function BuildAround(props: Props) {
           <p className="ba-reason">{selected.reason}</p>
           <dl>
             <Citation name={seed.name} text={selected.source} url={seed.note?.url}/>
+            {selected.bridge && <Citation name={selected.bridge.name} text={selected.bridge.line} url={selected.bridge.url}/>}
             {selected.via && <Citation name={selected.via.name} text={selected.via.line} url={selected.via.url}/>}
             <Citation name={selected.name} text={selected.evidence} url={selected.url}/>
           </dl>
           {selected.availability && <p className="ba-warning">{selected.availability}</p>}
-          {selected.condition && selected.condition !== selected.evidence && <p className="ba-warning">{selected.condition}</p>}
+          {warning && <p className="ba-warning">{warning}</p>}
           {selected.kind === 'ascendancy' && <p className="ba-warning">Requires {selected.detail}. Check the branch and path before allocating points.</p>}
           <div className="ba-actions">
-            {canTry && <Button size="sm" onClick={() => inform(props.onTry(skill!, item, selected.host ? selected.id : undefined))}>
+            {seed.item && selected.kind === 'skill' && selected.id !== focus?.id &&
+              <Button size="sm" onClick={() => planWith(selected.id)}><Gem size={15}/>Focus on this skill</Button>}
+            {canTry && <Button size="sm" variant={seed.item && selected.kind === 'skill' && selected.id !== focus?.id ? 'outline' : 'default'} onClick={() => inform(props.onTry(skill!, item, selected.host ? selected.id : undefined))}>
               <FlaskConical size={15}/>{selected.host ? 'Try link in Sandbox' : item ? 'Try with ' + hostLabel : 'Open skill in Sandbox'}
             </Button>}
             {(selected.kind === 'notable' || selected.kind === 'ascendancy') &&

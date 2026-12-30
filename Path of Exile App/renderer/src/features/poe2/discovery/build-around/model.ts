@@ -1,7 +1,8 @@
-import { compareProfiles, plainLine, type ResearchKind, type ResearchMatch } from '../../../../../../calculation-engine/poe2/discovery/link-signals.ts';
+import { mechanicIndex } from '../../../../../../calculation-engine/poe2/discovery/mechanic-links.ts';
+import { compareProfiles, fitsSkill, plainLine, type ResearchKind, type ResearchMatch } from '../../../../../../calculation-engine/poe2/discovery/link-signals.ts';
 import { pairGuides } from '../../../../../../calculation-engine/poe2/discovery/pair-guides.ts';
 import type { Poe2ReferenceData, SkillRecord } from '../../theory-data.ts';
-import { compatible, researchIndex, type RecordProfile, type ResearchIndex } from './profiles.ts';
+import { compatible, compatibleSet, researchIndex, type RecordProfile, type ResearchIndex } from './profiles.ts';
 import { supportLinks } from './support-links.ts';
 
 export type Seed = { kind: 'skill' | 'unique'; id: string };
@@ -11,7 +12,8 @@ export type Recommendation = ResearchMatch & Piece & {
   kind: Family;
   detail: string;
   host?: Piece;
-  via?: { name: string; line: string; url?: string };
+  via?: { id: string; name: string; line: string; url?: string };
+  bridge?: Recommendation['via'];
   url?: string;
   availability?: string;
 };
@@ -22,6 +24,7 @@ export type BuildAroundResult = {
   groups: Groups;
   context?: string;
   hostId?: string;
+  focus?: Piece;
   noSockets?: boolean;
   exampleSkills?: SkillRecord[];
 };
@@ -57,10 +60,12 @@ function guided(index: ResearchIndex, seed: RecordProfile) {
     const reverse = guide.to === seed.name && !guide.oneWay;
     if (!reverse && guide.from !== seed.name) continue;
     const source = matchesLine(seed, reverse ? guide.toLine : guide.fromLine);
-    if (!source) continue;
+    if (!source || seed.skill && seed.tags?.includes('Trigger') &&
+        index.byName.get(seed.name)?.some(row => row.skill?.craftingLevel)) continue;
     for (const target of index.byName.get(reverse ? guide.from : guide.to) ?? []) {
       const evidence = matchesLine(target, reverse ? guide.fromLine : guide.toLine);
-      if (!evidence) continue;
+      if (!evidence || target.skill && target.tags?.includes('Trigger') &&
+          index.byName.get(target.name)?.some(row => row.skill?.craftingLevel)) continue;
       guides.set(target, {
         source, evidence, score: 116 + (seed.hands && target.skill && target.hands ? 3 : 0), topic: 'Mechanic pairing', relationship: 'Pairing',
         reason: guide.reason, condition: guide.condition,
@@ -74,7 +79,8 @@ function grantLink(a: RecordProfile, b: RecordProfile): ResearchMatch | undefine
   const [grant, skill] = a.skill ? [b, a] : [a, b];
   if (!skill.skill || !grant.grants.includes(skill.name)) return;
   const detail = grant.lines.find(line => line.includes(skill.name));
-  const effect = skill.skill.description || skill.lines[0];
+  const effect = skill.skill.description || skill.lines[0] ||
+    (skill.tags?.length ? 'Skill tags · ' + skill.tags.join(', ') : undefined);
   if (!detail || !effect) return;
   return {
     score: 108, relationship: 'Grant', topic: 'Granted skill',
@@ -105,10 +111,17 @@ function distinct(rows: Recommendation[], cap = 12) {
   return [...first, ...rest].slice(0, cap);
 }
 
-function direct(index: ResearchIndex, seed: RecordProfile, excluded: ReadonlySet<string>): Groups {
+const mechanics = new WeakMap<ResearchIndex, ReturnType<typeof mechanicIndex<RecordProfile>>>();
+function direct(index: ResearchIndex, seed: RecordProfile, excluded: ReadonlySet<string>, cap = 12): Groups {
   const groups: Groups = { skill: [], support: [], unique: [], notable: [], ascendancy: [] };
   const reviewed = guided(index, seed);
-  const candidates = new Set(reviewed.keys());
+  let ranked = mechanics.get(index);
+  if (!ranked) {
+    ranked = mechanicIndex(index.records.values());
+    mechanics.set(index, ranked);
+  }
+  const inferred = ranked(seed);
+  const candidates = new Set([...reviewed.keys(), ...inferred.keys()]);
   for (const topic of seed.signals.keys()) for (const row of index.byTopic.get(topic) ?? []) candidates.add(row);
   for (const name of seed.grants) for (const row of index.byName.get(name) ?? []) candidates.add(row);
   for (const row of index.grants.get(seed.name) ?? []) candidates.add(row);
@@ -116,12 +129,16 @@ function direct(index: ResearchIndex, seed: RecordProfile, excluded: ReadonlySet
     if (excluded.has(row.id) || !compatible(seed, row)) continue;
     const skill = seed.skill ? seed : row.skill ? row : undefined;
     const ambiguous = skill && (index.byName.get(skill.name)?.filter(candidate => candidate.skill).length ?? 0) > 1;
-    const match = reviewed.get(row) ?? (ambiguous ? undefined : grantLink(seed, row)) ?? compareProfiles(seed, row);
+    const match = reviewed.get(row) ?? (!ambiguous || skill?.providers?.includes(seed.skill ? row : seed) ? grantLink(seed, row) : undefined) ??
+      inferred.get(row) ?? compareProfiles(seed, row);
     if (!match || match.score < 15) continue;
-    const access = row.skill && !row.skill.craftingLevel && match.relationship !== 'Grant' ? 12 : 0;
+    if (seed.conversions?.size && row.kind !== 'skill' && losesDamageSource(seed, match)) continue;
+    const access = row.skill && !row.skill.craftingLevel && !reviewed.has(row) && match.relationship !== 'Grant' ? 12 : 0;
     groups[row.kind].push(suggestion(row, { ...match, score: match.score - access }));
   }
-  for (const key of ['unique','skill','notable','ascendancy'] as const) groups[key] = distinct(groups[key]);
+  for (const key of ['unique','skill','notable','ascendancy'] as const) {
+    if (Number.isFinite(cap)) groups[key] = distinct(groups[key], cap);
+  }
   return groups;
 }
 
@@ -181,33 +198,124 @@ function contextPieces(index: ResearchIndex, seed: RecordProfile, groups: Groups
   return { context: description, exampleSkills: examples.map(row => row.skill!) };
 }
 
+const targets = ['unique', 'notable', 'ascendancy'] as const;
+const join = (...parts: (string | undefined)[]) => [...new Set(parts.filter(Boolean))].join(' ') || undefined;
+
+function through(row: Recommendation, link: Recommendation, score: number): Recommendation {
+  return {
+    ...row, score, source: link.source,
+    availability: join(link.availability, row.availability),
+    condition: join(link.condition, row.condition),
+    bridge: link.via,
+    via: { id: link.id, name: link.name, line: [...new Set([link.evidence, row.source])].join(' · '), url: link.url },
+    reason: 'Via ' + link.name + ' · ' + row.reason,
+  };
+}
+
 function extend(index: ResearchIndex, seed: RecordProfile, groups: Groups, excluded: ReadonlySet<string>) {
-  const families = ['skill', 'unique', 'notable', 'ascendancy'] as const;
-  // When the only direct link is a weapon requirement, also surface specific
-  // mechanics of an associated skill. Mark every intermediate explicitly.
-  const enough = () => families.every(kind => groups[kind].length >= 3);
-  if (enough()) return;
-  const intermediates = [groups.skill[0], groups.notable[0], groups.unique[0]].filter(Boolean);
+  const families = ['skill', ...targets] as const;
+  const primary = groups.skill[0];
+  const anchor = seed.item && primary && primary.score >= 100 ? primary : undefined;
+  const missing = families.filter(kind => groups[kind].length < 3 ||
+    anchor && kind !== 'skill' && groups[kind][0].score < 64);
+  if (!missing.length) return;
+  // Compare multiple paths before choosing a bridge. A scarce direct match
+  // should not force all suggestions down the first alphabetical branch.
+  const alternatives: Partial<Groups> = {};
+  const intermediates = [groups.skill, groups.notable, groups.unique].flatMap(rows =>
+    rows.slice(0, rows[0]?.score === 15 ? 1 : 2));
   for (const via of intermediates) {
-    if (enough()) break;
     const middle = index.records.get(via.kind + ':' + via.id);
-    if (!middle) continue;
+    if (!middle || missing.every(kind => kind === middle.kind || groups[kind].length >= 3 && via !== anchor)) continue;
     const next = direct(index, middle, excluded);
-    for (const family of families) {
-      if (groups[family].length >= 3 || family === via.kind) continue;
-      const indirect = next[family].flatMap(row => {
+    for (const family of missing) {
+      if (family === via.kind) continue;
+      if (groups[family].length >= 3 && via !== anchor) continue;
+      const options = alternatives[family] ??= [];
+      for (const row of next[family]) {
         const target = index.records.get(family + ':' + row.id);
-        if (!target || !compatible(seed, target) || groups[family].some(current => current.name === row.name)) return [];
-        return [{
-          ...row, score: row.score * 0.6, source: via.source,
-          availability: [via.availability, row.availability].filter(Boolean).join(' '),
-          via: { name: middle.name, line: [...new Set([via.evidence, row.source])].join(' · '), url: middle.note?.url },
-          reason: 'Via ' + middle.name + ' · ' + row.reason,
-        }];
-      });
-      groups[family] = distinct([...groups[family], ...indirect]);
+        if (!target || seed === target || !compatibleSet(seed, middle, target) ||
+            groups[family].some(current => current.name === row.name)) continue;
+        if (losesDamageSource(seed, row)) continue;
+        const score = via === anchor && row.score >= 75 ? row.score * 0.64 + via.score * 0.16
+          : row.score * 0.4 + via.score * 0.2;
+        options.push(through(row, via, score));
+      }
     }
   }
+  for (const family of missing) {
+    groups[family] = distinct([...groups[family], ...alternatives[family] ?? []]);
+  }
+}
+
+function losesDamageSource(item: RecordProfile, row: ResearchMatch) {
+  if (!item.conversions?.size) return false;
+  for (const type of item.conversions.keys()) {
+    if (new RegExp('(?:enemy|enemies|their).*' + type + ' Resistance|' + type + ' Penetration|penetrate.*' + type, 'i').test(row.evidence)) return true;
+  }
+  return false;
+}
+
+// Intersect direct lists before trimming. A useful joint match can be far
+// below either piece's top twelve when considered in isolation.
+function focusOn(index: ResearchIndex, seed: RecordProfile, link: Recommendation, groups: Groups, excluded: ReadonlySet<string>) {
+  const skill = index.records.get('skill:' + link.id);
+  if (!skill) return;
+  groups.skill = [link, ...groups.skill.filter(row => row !== link)];
+  const fromSkill = direct(index, skill, excluded, Infinity);
+  const fromItem = direct(index, seed, excluded, Infinity);
+  const bridge = link.via && index.byName.get(link.via.name)?.find(r => r.id === link.via?.id);
+  const pieces = bridge ? [seed, skill, bridge] : [seed, skill];
+  for (const family of targets) {
+    const joint: Recommendation[] = [];
+    const itemRows = new Map(fromItem[family].map(row => [row.id, row]));
+    const seen = new Set<string>();
+    for (const row of fromSkill[family]) {
+      const target = index.records.get(family + ':' + row.id);
+      if (!target || pieces.includes(target) || !compatibleSet(...pieces, target)) continue;
+      if (losesDamageSource(seed, row)) continue;
+      if (row.detail === 'Quiver' && !skill.requirements?.includes('Bow') && row.relationship === 'Equipment') continue;
+      seen.add(row.id);
+      const other = itemRows.get(row.id);
+      const shared = other && fitsSkill(other.evidence, skill) && other.score >= 40 && row.score >= 40 &&
+        ![other, row].some(match => ['Tradeoff', 'Equipment'].includes(match.relationship));
+      const pairing = through(row, link, row.score);
+      if (other && row.relationship === 'Equipment' && other.relationship === 'Pairing') {
+        pairing.score = other.score;
+        pairing.reason = other.reason;
+        pairing.condition = join(link.condition, other.condition);
+        pairing.source = other.source;
+        pairing.evidence = other.evidence;
+      }
+      if (shared && !link.via) {
+        // Show exactly which modifier or rule was matched for each piece.
+        pairing.score += Math.min(36, other.score * 0.36);
+        pairing.source = other.source;
+        pairing.via = { id: skill.id, name: skill.name, line: row.source };
+        pairing.evidence = [...new Set([other.evidence, row.evidence])].join(' · ');
+        pairing.reason = row.evidence === other.evidence
+          ? (other.score >= row.score ? other.reason : row.reason)
+          : join(row.reason, other.reason)!;
+        pairing.condition = join(row.condition, other.condition);
+      }
+      joint.push(pairing);
+    }
+    // Only use item-only connections as secondary options. Never present one
+    // as an effect on the selected skill or reuse an unrelated indirect path.
+    for (const row of fromItem[family]) {
+      if (seen.has(row.id) || losesDamageSource(seed, row) || !fitsSkill(row.evidence, skill)) continue;
+      const target = index.records.get(family + ':' + row.id);
+      if (!target || pieces.includes(target) || !compatibleSet(...pieces, target)) continue;
+      if (row.detail === 'Quiver' && !skill.requirements?.includes('Bow') && row.relationship !== 'Pairing') continue;
+      // Keep reviewed item interactions such as a quiver that benefits
+      // converted hits visible even when the gem has no innate Chaos tag.
+      const forWeapon = row.detail === 'Quiver' && skill.requirements?.includes('Bow');
+      const factor = row.relationship === 'Pairing' ? (forWeapon ? 0.98 : 0.8) : 0.4;
+      joint.push({ ...row, score: row.score * factor, reason: 'For ' + seed.name + ' · ' + row.reason });
+    }
+    groups[family] = distinct(joint);
+  }
+  return link;
 }
 
 function supportsFor(data: Poe2ReferenceData, index: ResearchIndex, seed: RecordProfile, groups: Groups, excluded: ReadonlySet<string>, chosen?: string) {
@@ -230,9 +338,10 @@ function supportsFor(data: Poe2ReferenceData, index: ResearchIndex, seed: Record
         id: support.id, name: support.name, icon: support.icon, kind: 'support', detail: skill.name,
         host: { id: skill.id, name: skill.name, icon: skill.icon }, topic: topic ?? 'Compatible link',
         score: score + (link?.score ?? 0) / 5, relationship: 'Pairing',
-        evidence: plainLine(effect), reason, condition, availability: link?.availability,
+        evidence: plainLine(effect), reason, condition: join(link?.condition, condition), availability: link?.availability,
         source: link?.source ?? plainLine(skill.description || host.lines[0] || skill.name),
-        via: link && { name: skill.name, line: link.evidence },
+        bridge: link?.via,
+        via: link && { id: skill.id, name: skill.name, line: link.evidence },
       });
     }
     if (ranked.length) break;
@@ -253,10 +362,12 @@ export function buildAround(data: Poe2ReferenceData, start: Seed, excluded: Read
   const noSockets = !!seed.skill && seed.lines.some(line => /has no sockets|cannot be supported/i.test(line));
   // For a socketless skill the direct list must stay empty. A companion host is an
   // explicit, separate choice, never an inferred socket on the original skill.
-  const chosen = hostId && (!seed.skill || noSockets) && groups.skill.some(row => row.id === hostId) ? hostId : undefined;
+  const link = groups.skill.find(row => row.id === (hostId ?? exampleId));
+  const focus = seed.item && link ? focusOn(index, seed, link, groups, excluded) : undefined;
+  const chosen = focus?.id ?? (noSockets ? link?.id : undefined);
   groups.support = noSockets && !chosen ? [] : supportsFor(data, index, seed, groups, excluded, chosen);
   return {
-    seed, groups, topics: topTopics(seed), ...contextual, noSockets,
+    seed, groups, topics: topTopics(seed), ...contextual, noSockets, focus,
     hostId: chosen ?? groups.support[0]?.host?.id ?? (noSockets ? '' : seed.skill?.id ?? groups.skill[0]?.id),
   };
 }

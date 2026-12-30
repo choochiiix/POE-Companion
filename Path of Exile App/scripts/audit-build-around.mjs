@@ -8,7 +8,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildAround } from '../renderer/src/features/poe2/discovery/build-around/model.ts';
-import { playable, researchIndex, compatible } from '../renderer/src/features/poe2/discovery/build-around/profiles.ts';
+import { playable, researchIndex, compatible, compatibleSet } from '../renderer/src/features/poe2/discovery/build-around/profiles.ts';
 import { singleSupportApplicability } from '../renderer/src/features/poe2/phase33-support-compatibility.ts';
 
 const appRoot = process.cwd();
@@ -117,6 +117,32 @@ function countRows(rows, field) {
   return rows.reduce((sum, row) => sum + (row.counts[field] || 0), 0);
 }
 
+// Exercise a real focus change for every unique. The other skills are
+// alternative hosts, so only validate the newly computed families as triples.
+function validateFocus(data, seed, host, sources, errors, counters) {
+  if (!host) return;
+  const result = buildAround(data, seed, undefined, host.id);
+  const item = sources.index.records.get('unique:' + seed.id);
+  const skill = sources.index.records.get('skill:' + host.id);
+  const label = seed.name + ' with ' + host.name;
+  if (!item || !skill || result.focus?.id !== host.id || result.groups.skill[0]?.id !== host.id) {
+    errors.push(label + ' failed to focus');
+    return;
+  }
+  counters.focused++;
+  validateResult(result, seed, sources, errors, counters);
+  for (const row of result.groups.support) {
+    if (row.host?.id !== host.id) errors.push(label + ' switched support host for ' + row.name);
+  }
+  for (const kind of ['unique', 'notable', 'ascendancy']) {
+    for (const row of result.groups[kind]) {
+      const target = sources.index.records.get(kind + ':' + row.id);
+      if (!target || !compatibleSet(item, skill, target)) errors.push(label + ' cannot use ' + row.name);
+      counters.triples++;
+    }
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const [items, skills, tree] = await Promise.all([
@@ -179,10 +205,14 @@ async function main() {
     ...activeSkills.filter(row => typeof row.name === 'string' && row.name.trim()).map(row => ({ kind: 'skill', id: row.id, name: row.name })),
   ];
   const results = [];
-  const counters = { slotConflicts: 0, weaponConflicts: 0 };
+  const counters = { slotConflicts: 0, weaponConflicts: 0, focused: 0, triples: 0 };
   for (const seed of seeds) {
     try {
       const audited = validateResult(buildAround(data, { kind: seed.kind, id: seed.id }), seed, sourceSets, errors, counters);
+      if (seed.kind === 'unique') {
+        const hosts = audited.result.groups.skill;
+        validateFocus(data, seed, hosts[1] ?? hosts[0], sourceSets, errors, counters);
+      }
       results.push({ seed, counts: audited.counts, result: audited.result });
     } catch (error) {
       errors.push(`${seed.kind}:${seed.id}: buildAround threw: ${error?.stack || error}`);
@@ -226,6 +256,7 @@ async function main() {
   console.log(`Seeds: ${summary.seeds.unique} uniques + ${summary.seeds.skill} active/selectable gems = ${summary.seeds.total}`);
   console.log(`Candidates: ${totalGroups} (${groups.map(group => `${group} ${totalByKind[group]}`).join(', ')})`);
   console.log(`No-result seeds: ${zeroResults.length}; average candidates per seed: ${summary.meanGroupsPerSeed}`);
+  console.log('Skill focuses:', counters.focused, 'combinations checked:', counters.triples);
   console.log('Seeds with each type', summary.covered);
   console.log('All five types', results.filter(r => groups.every(g => r.counts[g] > 0)).length);
   console.log(`Record pools: ${summary.snapshots.supportGems} supports, ${summary.snapshots.notablesAndKeystones} notables/keystones, ${summary.snapshots.ascendancyNodes} ascendancy nodes`);

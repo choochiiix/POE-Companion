@@ -110,3 +110,24 @@ test('every guide names current catalog records and both sides retain evidence',
   assert.ok(pairGuides.some((guide) => guide.from === 'Voltaxic Rift'));
   assert.ok(pairGuides.some((guide) => guide.from === 'Bramblejack'));
 });
+
+test('focused guides cover minions, trigger thresholds, cold ailments, costs and ascendancy conditions', () => {
+  const pairs = new Set(pairGuides.map((guide) => `${guide.from}\u0000${guide.to}`));
+  for (const [from, to] of [
+    ['Chober Chaber', 'Raging Spirits'],
+    ['The Dark Defiler', 'Skeletal Warrior'],
+    ['Cast on Ignite', 'Rolling Magma'],
+    ['Pyromancer', 'Fireball'],
+    ['Call of the Brotherhood', 'Perpetual Freeze'],
+    ['The Covenant', 'Archmage'],
+    ['Cloak of Flame', 'Heatproof'],
+  ]) {
+    assert.ok(pairs.has(`${from}\u0000${to}`), `missing focused pairing: ${from} → ${to}`);
+  }
+  const trigger = pairGuides.find(
+    (guide) => guide.from === 'Cast on Ignite' && guide.to === 'Rolling Magma',
+  );
+  assert.match(trigger?.condition ?? '', /Ailment Threshold/i);
+  const passive = pairGuides.find((guide) => guide.from === 'Pyromancer' && guide.to === 'Fireball');
+  assert.match(passive?.condition ?? '', /only while you are Ignited/i);
+});

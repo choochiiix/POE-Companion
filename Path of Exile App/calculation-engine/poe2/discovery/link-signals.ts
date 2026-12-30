@@ -11,6 +11,8 @@ export type ResearchSource = {
   tags?: string[];
   equipment?: string;
   requirements?: string[];
+  cuttable?: boolean;
+  conversions?: ReadonlyMap<string, string>;
   ascendancy?: string;
 };
 
@@ -181,7 +183,15 @@ export function plainLine(text: string) {
 function lineRole(topic: string, text: string, start: number, end: number): Role | 'block' | undefined {
   const before = text.slice(0, start);
   const after = text.slice(end);
+  // A temporary gain lock belongs to the spender. It does not prevent gaining
+  // charges before the skill begins, or one part from using another part's effect.
+  if (/\b(?:cannot|can't) gain\b/i.test(before) && /while using this skill|during this skill/i.test(text)) return;
+  if (topic === 'Undead' && /against undead|undead enemies|undead and demons/i.test(text)) return;
+  if (topic === 'Damage over time' && /take |less |no damage|bypasses|you were|you have|per second (?:while|you)|per second per/i.test(text)) return;
+  if (/Charges|Corpses|Infusion/.test(topic) && /does not consume|without consuming|no longer consume/i.test(text)) return;
+  if (topic === 'Corpses' && /consume|devour|sacrifice|destroy|detonate|in place of/i.test(text)) return 'uses';
   if (topic === 'Evasion' && /be evaded|enemies.*evade|evade your/i.test(text)) return;
+  if (offensiveAilments.has(topic) && /reduced duration of|less duration of|reduced (?:chance|magnitude) of/i.test(text)) return 'drawback';
   if (topic === 'Taking hits' && /lose .+ when you are hit/i.test(text)) return 'drawback';
   if (topic === 'Life' && /\b(?:enemy|enemies|monsters?|target|their)\b.{0,32}\b(?:maximum |missing )?life\b/i.test(text)) return;
   if (topic === 'Armour Break' && /armour break taken|your armour (?:is |being )?broken/i.test(text)) return;
@@ -192,8 +202,9 @@ function lineRole(topic: string, text: string, start: number, end: number): Role
   if (topic === 'Evasion' && /cannot evade/i.test(text)) return 'block';
   if (topic === 'Attacks' && /attack speed|enemy attacks|attacks? against you|attacks? from enem/i.test(text)) return;
   if (topic === 'Spells' && /party member|enemy spell/i.test(text)) return;
-  if (topic === 'Critical hits' && /against you|from critical/i.test(text)) return;
+  if (topic === 'Critical hits' && /against you|from critical|no critical damage bonus/i.test(text)) return;
   if (offensiveAilments.has(topic) && (resist.test(text) || /^ you\b/i.test(after) && !/^ you inflict/.test(after))) return;
+  if (topic.endsWith(' damage') && /(?:enemies|monsters?).{0,30}explode|of their maximum life|you take |^take \d|suffer .+damage|kill to explode|prevent .+damage/i.test(text)) return;
   if (topic.endsWith(' damage') && /damage type of each hit you take|damage type.*against you|armour also applies|damage of enemies|enemies in your presence gain|damage leeched|taken|reduction|mitigat|reflect|resistance|damage from hits|prevent|against you/i.test(text)) return;
   if (topic.endsWith(' resistance') && /penetrat|enem(?:y|ies)|cursed|monsters?/i.test(text)) return;
   if (/\bnon[- ]$/i.test(before)) return;
@@ -235,6 +246,19 @@ const weapons = ['Sword','Mace','Dagger','Flail','Bow','Crossbow','Spear','Quart
 const weaponPatterns = weapons.map(name => ({
   name, pattern: new RegExp('\\b' + (name === 'Quarterstaff' ? 'quartersta(?:ff|ve)s?' : name + 's?') + '\\b', 'i'),
 }));
+
+// Only unqualified, complete conversions remove a damage type from this
+// planning pass. Partial rolls and skill-local conversion are separate cases.
+export function fullConversions(lines: readonly string[]) {
+  const result = new Map<string, string>();
+  for (const text of lines) {
+    const match = /^100% of (Lightning|Cold|Fire|Physical|Elemental|Chaos) Damage Converted to (\w+) Damage\.?$/i.exec(text);
+    if (!match) continue;
+    const types = match[1] === 'Elemental' ? ['Fire', 'Cold', 'Lightning'] : [match[1]!];
+    for (const type of types) result.set(type, match[2]!);
+  }
+  return result;
+}
 
 export function profile(source: ResearchSource): Profile {
   const signals = new Map<string, Signal>();
@@ -298,7 +322,8 @@ export function profile(source: ResearchSource): Profile {
   if (source.equipment === 'Shield') add('Shield skills', 'Equipment · Shield', 'provides', 8);
   if (source.requirements?.includes('Unarmed')) add('Unarmed', 'Requires Unarmed', 'uses');
   for (const topic of blocks) signals.delete(topic);
-  return { ...source, signals, blocks, grants };
+  const conversions = source.kind === 'unique' ? fullConversions(source.lines) : undefined;
+  return { ...source, signals, blocks, grants, ...(conversions?.size ? { conversions } : {}) };
 }
 
 export type ResearchMatch = {
@@ -319,9 +344,19 @@ const scoped = scopeKeys.map(topic => ({
 
 // A specific modifier for minions/bow attacks must not become general spell scaling.
 // Compare against the skill's own types, not a coincidental word elsewhere in its text.
-function fits(line: string, target: Profile) {
+export function fitsSkill(line: string, target: Profile) {
   if (target.kind !== 'skill') return true;
   const tags = target.tags ?? [];
+  if (/\b(?:projectiles? from|projectile) spells?\b/i.test(line) && !tags.includes('Projectile')) return false;
+  if (/^(?:allies|other allies) in your presence/i.test(line) && !tags.includes('Minion')) return false;
+  const conversion = /^100% of (\w+) Damage Converted to/i.exec(line)?.[1];
+  if (conversion && !target.signals.has(conversion + ' damage') &&
+      !(conversion === 'Elemental' && tags.some(t => ['Fire','Cold','Lightning'].includes(t)))) return false;
+  const required = /\b(trigger|totem|companion|warcry|trap|grenade|fragment) skills/i.exec(line)?.[1];
+  if (required && !tags.some(tag => tag.toLowerCase() === required.toLowerCase())) return false;
+  if (/\b(?:minion|totem|trap|companion)s?\b/i.test(line) && !tags.some(t => /^(?:Minion|Totem|Trap|Companion)$/.test(t))) return false;
+  if (tags.includes('Minion') && !/minions?|undead|companions?|allies|skeleton|spirit reservation/i.test(line)) return false;
+
   for (const {topic, expression} of scoped) {
     if (!expression.test(line)) continue;
     if (/(?:attacks? and spells?|spells? and attacks?|spell and attack|attacks? or spells?|attacks? against you)/i.test(line)) continue;
@@ -352,15 +387,17 @@ const supplies = (role: Role) => role === 'provides' || role === 'scales';
 function pair(a: Signal, b: Signal, left: Profile, right: Profile) {
   const topic = a.topic;
   const cost = a.role === 'drawback' || b.role === 'drawback';
+  if (offensiveAilments.has(topic) && cost) return;
+  if (topic === 'Undead' && (left.kind !== 'skill' || right.kind !== 'skill')) return;
+  if (a.role === 'uses' && b.role === 'uses' && /Infusion|Charges|Corpses|Remnants|Rage/.test(topic)) return;
   if (cost && !supplies(a.role) && !supplies(b.role)) return;
   const equipment = weapons.includes(topic) && (a.line.startsWith('Equipment') || b.line.startsWith('Equipment') ||
     a.line.startsWith('Requires') || b.line.startsWith('Requires'));
   const sameSkill = left.kind === 'skill' && right.kind === 'skill';
-  if (sameSkill && /non[- ]channelling spells/i.test(a.line) && !fits(a.line, right)) return;
-  if (sameSkill && /non[- ]channelling spells/i.test(b.line) && !fits(b.line, left)) return;
+  if (sameSkill && /non[- ]channelling spells/i.test(a.line) && !fitsSkill(a.line, right)) return;
+  if (sameSkill && /non[- ]channelling spells/i.test(b.line) && !fitsSkill(b.line, left)) return;
   if (sameSkill && (topic === 'Attacks' || topic === 'Spells' || topic === 'Hits' || topic === 'Area of effect' || topic === 'Skill duration')) return;
-  if (a.role === 'uses' && b.role === 'uses' && /Charges|Corpse|Infusion|Rage|Remnant/.test(topic)) return;
-  if (left.kind !== 'skill' && !fits(a.line, right) || right.kind !== 'skill' && !fits(b.line, left)) return;
+  if (left.kind !== 'skill' && !fitsSkill(a.line, right) || right.kind !== 'skill' && !fitsSkill(b.line, left)) return;
   if (left.kind === 'unique' && right.kind === 'unique' && equipment && a.role === b.role) return;
   if (a.role === 'uses' && b.role === 'uses' && topic.endsWith(' damage') && /convert/i.test(a.line) && /convert/i.test(b.line)) return;
   if (sameSkill && topic === 'Trigger' && a.role === 'related' && b.role === 'related') return;
@@ -371,7 +408,12 @@ function pair(a: Signal, b: Signal, left: Profile, right: Profile) {
     /convert/i.test(a.role === 'uses' ? a.line : b.line);
   const weight = a.weight + b.weight;
   // Shared weapon requirements are useful context but weaker than a specific mechanic.
-  const score = weight * 3 + (condition && !equipment ? 17 : conversion ? 11 : cost ? 1 : scaling ? 7 : 0) +
+  const offElement = (record: Profile) => record.kind === 'skill' && topic.endsWith(' damage') &&
+    topic !== 'Elemental damage' && !record.tags?.includes(topic.split(' ')[0]!);
+  const incidental = offElement(left) || offElement(right);
+  const conversionInput = topic.endsWith(' damage') && (a.role === 'uses' && /convert/i.test(a.line) ||
+    b.role === 'uses' && /convert/i.test(b.line));
+  const score = weight * 3 - (incidental ? 18 : 0) - (conversionInput && !conversion ? 12 : 0) + (condition && !equipment ? 17 : conversion ? 11 : cost ? 1 : scaling ? 7 : 0) +
     (sameSkill && topic.endsWith(' damage') ? -12 : 0) +
     (equipment ? sameSkill ? -15 : -10 : 0) - (a.role === 'related' && b.role === 'related' ? 5 : 0);
   const relationship: ResearchMatch['relationship'] = equipment ? 'Equipment' : cost ? 'Tradeoff' :
@@ -410,6 +452,6 @@ export function compareProfiles(left: Profile, right: Profile): ResearchMatch | 
     : topic.endsWith(' damage') && /convert/i.test(best.source + ' ' + best.evidence)
       ? 'Trace ' + topic + ' through the conversion. Check the final damage type before choosing bonuses or ailments.'
     : relationship === 'Scaling' ? modifier.name + ' modifies ' + topic + '. Compare its conditions with the effect on ' + target.name + '.'
-    : 'Both interact with ' + association + '. Check the conditions on each effect independently.';
+    : 'Shared mechanic · ' + association + '. Compare the two effects before combining them.';
   return { ...best, reason, score: best.score + Math.min(18, (shared.length - 1) * 6) };
 }

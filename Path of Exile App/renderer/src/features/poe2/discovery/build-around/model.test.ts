@@ -99,3 +99,51 @@ test('missing and variable item effects never become invented local rolls', () =
   assert.ok(buildAround(data, start('From Nothing')).groups.notable.every(row => row.detail !== 'Keystone'));
   assert.equal(buildAround({ issues: [] }, spark).seed, undefined);
 });
+
+test('focus recomputes the entire plan, keeping the item and exact host together', () => {
+  const seed = start('Voltaxic Rift');
+  const arc = start('Arc', 'skill');
+  const result = buildAround(data, seed, undefined, arc.id);
+  assert.equal(result.focus?.id, arc.id);
+  assert.equal(result.groups.skill[0].id, arc.id);
+  assert.equal(result.groups.unique[0].name, 'Levinstone');
+  assert.ok(!result.groups.unique.some(row => ['Call of the Brotherhood', "Doryani's Prototype"].includes(row.name)));
+  assert.ok(result.groups.notable.some(row => row.via?.id === arc.id && row.topic === 'Shock'));
+  assert.ok(result.groups.support.every(row => row.host?.id === arc.id));
+  assert.ok(!result.groups.support.some(row => /elemental penetration/i.test(row.name)));
+  assert.ok(result.groups.ascendancy.some(row => row.name === 'Strike Twice' && row.via?.id === arc.id));
+  const arrow = start('Lightning Arrow', 'skill');
+  const changed = buildAround(data, seed, undefined, arrow.id);
+  assert.equal(changed.groups.unique[0].name, 'Beyond Reach');
+  const excluded = buildAround(data, seed, new Set([arc.id]), arc.id);
+  assert.equal(excluded.focus, undefined);
+  assert.ok(!excluded.groups.support.some(row => row.host?.id === arc.id));
+  assert.equal(buildAround(data, seed).groups.skill[0].id, arrow.id);
+});
+
+test('catalog anchors favour actual resource loops and interactions over incidental stats', () => {
+  const skill = (name: string) => buildAround(data, start(name, 'skill')).groups;
+  assert.equal(skill('Essence Drain').skill[0].name, 'Contagion');
+  assert.equal(skill('Rapid Shot').skill[0].topic, 'Heat');
+  assert.equal(skill('Gas Grenade').skill[0].name, 'Explosive Shot');
+  assert.equal(skill('Flicker Strike').skill[0].topic, 'Power Charges');
+  assert.match(skill('Flicker Strike').skill[0].condition ?? '', /cannot gain Power Charges while/);
+  assert.equal(skill('Raise Zombie').unique[0].name, 'Hand of Weeping Black');
+  assert.equal(buildAround(data, start('Hand of Weeping Black')).groups.skill[0].name, 'Raise Zombie');
+  assert.equal(skill('Skeletal Warrior').unique[0].name, 'The Dark Defiler');
+  assert.equal(skill('Skeletal Sniper').ascendancy[0].topic, 'Spirit reservation');
+  assert.equal(skill('Poisonburst Arrow').notable[0].name, 'Quick Fingers');
+  assert.equal(buildAround(data, start('Headhunter')).groups.unique[0].topic, 'Rare kills');
+  assert.equal(buildAround(data, start('Ingenuity')).groups.unique[0].topic, 'Ring bonuses');
+  assert.equal(buildAround(data, start("Doryani's Prototype")).groups.unique[0].name, 'Andvarius');
+});
+
+test('a support reached through an example retains both intervening sources', () => {
+  const result = buildAround(data, start("Kalandra's Touch"));
+  const host = result.groups.skill[0];
+  assert.ok(host.via);
+  const focused = buildAround(data, start("Kalandra's Touch"), undefined, host.id);
+  assert.equal(focused.groups.support[0].bridge?.id, host.via.id);
+  assert.equal(focused.groups.support[0].via?.id, host.id);
+  assert.ok(focused.groups.support[0].source.toLowerCase().includes('opposite ring'));
+});

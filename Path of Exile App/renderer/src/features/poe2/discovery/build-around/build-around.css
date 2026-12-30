@@ -47,6 +47,15 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
   color: var(--warning); margin-top: 10px;
 }
+.ba-focus {
+  display: flex; align-items: center; gap: 9px; padding: 6px 8px 6px 12px;
+  border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  color: var(--text-secondary); font-size: 13px; line-height: 1.45; margin-top: 8px;
+}
+.ba-focus > span { overflow-wrap: anywhere; }
+.ba-focus > svg, .ba-focus strong { color: var(--accent); }
+.ba-focus > svg, .ba-focus .ui-button { flex: none; }
+.ba-focus .ui-button { margin-left: auto; }
 .ba-context .theory-skill-chooser-trigger { flex: none; }
 .build-around > nav {
   gap: 1px; border-bottom: 1px solid var(--line);

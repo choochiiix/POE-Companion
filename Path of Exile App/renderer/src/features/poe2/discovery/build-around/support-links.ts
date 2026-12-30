@@ -1,4 +1,4 @@
-import { plainLine } from '../../../../../../calculation-engine/poe2/discovery/link-signals.ts';
+import { fullConversions, plainLine } from '../../../../../../calculation-engine/poe2/discovery/link-signals.ts';
 import { singleSupportApplicability } from '../../phase33-support-compatibility.ts';
 import type { PoE2SkillGroup } from '../../skills-types.ts';
 import type { Poe2ReferenceData, SkillRecord } from '../../theory-data.ts';
@@ -11,9 +11,14 @@ export type SupportLink = {
   condition?: string;
 };
 
-const conditionalEffect = /\b(if|when|while|against|for each|per|after|before|once|recently|nearby|low life|full life|rare or unique|boss|chance to|on \w+ing)\b/i;
-const tradeoffEffect = /\b(less|reduced|lose|cannot|can't|no longer|instead|penalty|take .* increased|costs? .* more)\b/i;
-const penalty = (line: string) => tradeoffEffect.test(line) && !/less (?:mana |life |spirit )?cost|enemies (?:have|deal) (?:\S+ )?(?:reduced|less)|reduced .*requirements/i.test(line);
+const conditionalEffect = /\b(if|when|while|against|for each|per|after|before|once|recently|nearby|low life|full life|rare or unique|boss|chance to|on \w+ing|consume\w* .*charge|spend\w* .*charge|require\w* .*charge)\b/i;
+const tradeoffEffect = /\b(less|reduced|lose|cannot|can't|no longer|instead|penalty|take .* increased|costs? .* more|consume\w* .*charge|require\w* .*to use)\b/i;
+function penalty(line: string) {
+  if (/^enemies .*have .*increased (?:attack|movement|cast) speed/i.test(line)) return true;
+  if (/\btake [\d.%]+ less damage|less (?:mana |life |spirit )?cost|enemies (?:have|deal) (?:\S+ )?(?:reduced|less)|reduced .*requirements/i.test(line)) return false;
+  if (/instead$/i.test(line) && !/less|reduced|lose|cannot|can't|no longer/i.test(line)) return false;
+  return tradeoffEffect.test(line);
+}
 // Weak keys keep repeated whole-catalog audits fast without retaining released snapshots.
 const effectCache = new WeakMap<SkillRecord, string[]>();
 
@@ -83,6 +88,24 @@ function supportReason(skill: SkillRecord, support: SkillRecord, recommended: bo
   return cost !== undefined && cost !== 100 ? text + ' Cost multiplier ' + cost + '%.' : text;
 }
 
+function effectValue(line: string, hostTypes: ReadonlySet<string>) {
+  const lower = line.toLowerCase();
+  let value = 0;
+  // Prefer a real output change over setup text, charge handling, or generic utility.
+  if (/\bmore damage\b/.test(lower)) value += 24;
+  else if (/\b(?:increased|additional) damage\b/.test(lower)) value += 16;
+  if (/\b(?:extra|gain(?:s|ing)?) .* damage\b/.test(lower)) value += 18;
+  if (/\b(?:attack|cast|skill) speed\b/.test(lower)) value += 12;
+  if (/\b(?:penetrat|exposure|ailment|shock|ignite|freeze|bleed|poison)\w*/.test(lower)) value += 8;
+  if (/\bprojectile|area of effect|duration|critical strike\b/.test(lower)) value += 5;
+  if (/\bconsume|requires? .*charge|gain .*charge|spend .*life|glory requirement\b/.test(lower)) value -= 14;
+  if (hostTypes.has('Attack') && /\battacks?\b/.test(lower)) value += 8;
+  if (hostTypes.has('Spell') && /\bspells?\b/.test(lower)) value += 8;
+  if (hostTypes.has('Minion') && /\bminions?\b/.test(lower)) value += 8;
+  if (hostTypes.has('Persistent') && /\bpersistent\b/.test(lower)) value += 4;
+  return value;
+}
+
 /** Build source-backed, individually eligible support ideas for one exact active grant/part. */
 export function supportLinks(
   data: Poe2ReferenceData,
@@ -107,10 +130,10 @@ export function supportLinks(
         : /cannot (?:inflict )?shock/i.test(text) ? /\bshock(?:ing)?\b/i : undefined;
       return affected ? [{ affected, part, text }] : [];
     }));
-  const conversions = modifiers.flatMap(line => {
-    const match = /^100% of (\w+) damage converted to (\w+) damage/i.exec(line);
-    return match ? [{ from: match[1], to: match[2] }] : [];
-  });
+  const conversions = fullConversions(modifiers);
+  const elements = skill.tagLabels.filter(t => ['Fire', 'Cold', 'Lightning'].includes(t));
+  const lostElements = elements.length > 0 && elements.every(type => conversions.get(type) === 'Chaos');
+  const hostTypes = new Set(definition.types);
   const rows: SupportLink[] = [];
   for (const support of supports) {
     if (!support.selectable || support.kind !== 'support' || support.id === skill.id) continue;
@@ -122,27 +145,43 @@ export function supportLinks(
     if (!effects.length) continue;
 
     const benefit = effects.filter(line => !penalty(line));
-    const effect = benefit.find(line => terms.some(term => term.test(line))) ??
-      benefit.find(line => hostTerms.some(term => term.test(line))) ?? benefit[0] ?? effects[0]!;
+    if (!benefit.length && effects.every(line => /deal [\d.%]+ less damage/i.test(line))) continue;
+    const effect = [...(benefit.length ? benefit : effects)].sort((a, b) => {
+      const rank = (line: string) => effectValue(line, hostTypes)
+        + terms.filter(term => term.test(line)).length * 24
+        + hostTerms.filter(term => term.test(line)).length * 8
+        - (conditionalEffect.test(line) ? 7 : 0);
+      return rank(b) - rank(a) || a.localeCompare(b);
+    })[0]!;
     const recommended = skill.recommendedSupportIds.includes(support.id);
     const focusHits = terms.filter(term => term.test(effect)).length;
     const overlap = hostTerms.filter(term => term.test(effect)).length;
     const cost = grants[0]!.supportRules!.costMultiplier;
-    const downside = effects.find(line => line !== effect && penalty(line));
+    const downsides = effects.filter(line => line !== effect && penalty(line));
     const affected = limits.filter(limit => limit.affected.test(effect));
     if (affected.length && definition.statSets.every(part => affected.some(limit => limit.part === part))) continue;
     const limit = affected[0];
     const caveat = limit ? (limit.part.label?.split(' · ')[0] || 'Skill part') + ' · ' + limit.text : undefined;
     // A support can pass the grant's type test and still need damage that has
     // already been converted away by this item.
-    if (conversions.some(({ from }) => effect.toLowerCase().includes(from.toLowerCase() + ' damage from supported skills'))) continue;
-    const converts = conversions.find(({ from }) => effect.toLowerCase().includes('extra ' + from.toLowerCase() + ' damage'));
-    const conversion = converts ? 'Check the final damage type after conversion to ' + converts.to + '.' : undefined;
-    const condition = [caveat, conversion, downside, support.supportEligibility?.conditions?.find(line => line && line !== effect)]
+    if (lostElements && /penetrate.*elemental resistances?/i.test(effect)) continue;
+    const affectedType = /^(\w+) damage from supported skills/i.exec(effect)?.[1];
+    if (affectedType && conversions.has(affectedType)) continue;
+    const extra = /(?:as |extra )(\w+) damage\b/i.exec(effect)?.[1];
+    const converted = extra && conversions.get(extra);
+    const conversion = converted ? 'Check the final damage type after conversion to ' + converted + '.' : undefined;
+    const sourcedConditions = [
+      ...(conditionalEffect.test(effect) ? [effect] : []),
+      ...effects.filter(line => line !== effect && conditionalEffect.test(line)),
+      ...downsides,
+      ...(support.supportEligibility?.conditions ?? []).filter(line => line && line !== effect),
+    ];
+    const condition = [...new Set([caveat, conversion, ...sourcedConditions])]
       .filter(Boolean).join(' ');
     const score = 50 + (recommended ? 32 : 0) + Math.min(22, focusHits * 13) + Math.min(8, overlap * 4)
-      - (conditionalEffect.test(effect) ? 6 : 0) - (downside || penalty(effect) ? 5 : 0)
-      - (cost !== undefined && cost > 100 ? 3 : 0) - (caveat ? 14 : 0)
+      + effectValue(effect, hostTypes)
+      - (conditionalEffect.test(effect) ? 10 : 0) - (downsides.length || penalty(effect) ? 8 : 0)
+      - (cost !== undefined && cost > 100 ? Math.min(10, Math.ceil((cost - 100) / 10)) : 0) - (caveat ? 14 : 0)
       - (/charged shots? with/i.test(effect) ? 12 : 0)
       + (recommended ? Math.max(0, 9 - skill.recommendedSupportIds.indexOf(support.id)) : 0);
     const reason = supportReason(skill, support, recommended, cost);

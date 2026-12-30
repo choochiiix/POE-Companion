@@ -25,6 +25,11 @@ const loadouts: Loadout[] = [
   ...['One Hand Sword', 'Dagger', 'One Hand Mace', 'Spear'].map(main => ({ main, off: main })),
   ...twoHanded.map(main => ({ main, off: main === 'Bow' ? 'Quiver' : '' })),
 ];
+const exclusiveSlots = new Set(['helmet', 'body-armour', 'gloves', 'boots', 'amulet', 'belt']);
+const equipmentBlocks: Record<string, RegExp> = {
+  'Body Armour': /\b(?:cannot|can't|unable to) (?:wear|equip|use) (?:any )?(?:body armour|body armor|chest armour|chest armor)\b/i,
+  Shield: /\b(?:cannot|can't|unable to) (?:wear|equip|use) (?:any )?shields?\b(?!\s+skills?\b)/i,
+};
 
 export type RecordProfile = Profile & {
   skill?: SkillRecord;
@@ -50,6 +55,7 @@ function itemProfile(item: ItemRecord): RecordProfile {
   // The item export prefixes the crossbow skill's display name with its action.
   // Keep the skill distinct from the unrelated unique sword named Requiem.
   if (equipment === 'Crossbow' && base.grants.includes('Compose Requiem')) base.grants.push('Requiem');
+  if (base.grants.includes('Skeletal Warrior Minion')) base.grants.push('Skeletal Warrior');
   for (const grant of note?.grants ?? []) {
     if (!base.grants.includes(grant)) base.grants.push(grant);
     if (!base.lines.some(text => text.includes(grant))) base.lines.push('Grants ' + grant + '.');
@@ -84,7 +90,7 @@ function skillProfile(skill: SkillRecord): RecordProfile {
     ...primary?.statSets.flatMap(set => [...set.staticLines ?? [], ...set.levels[0]?.statLines ?? []].map(l => l.text)) ?? [],
     skill.description, primary?.description ?? '',
   ].filter(Boolean).map(plainLine))];
-  const base = profile({ kind: 'skill', id: skill.id, name: skill.name, requirements, tags, lines });
+  const base = profile({ kind: 'skill', id: skill.id, name: skill.name, cuttable: !!skill.craftingLevel, requirements, tags, lines });
   const hands = requirements.length ? new Set(loadouts.filter(({ main, off }) =>
     restrictionFit(requirements, main, off, true) === 'yes')) : undefined;
   return { ...base, skill, hands };
@@ -106,18 +112,57 @@ function treeProfiles(data: Poe2ReferenceData) {
 // Keep the equip test independent of the active character. It answers whether the two
 // research pieces could coexist in an ordinary set, including a bow with its quiver.
 export function compatible(a: RecordProfile, b: RecordProfile) {
-  if (a.id === b.id || a.name === b.name && a.kind === b.kind) return false;
-  if (a.slots?.length === 1 && b.slots?.length === 1 && a.slots[0] === b.slots[0] && a.slots[0] !== 'jewel') return false;
+  if (a.kind === b.kind && (a.id === b.id || a.name === b.name)) return false;
+  if (a.item && b.item && a.slots?.length === 1 && b.slots?.length === 1 &&
+      a.slots[0] === b.slots[0] && a.slots[0] !== 'jewel') return false;
+  // Only these item slots have a single character-wide occupant. Rings and jewels
+  // intentionally remain shareable, and hand slots are handled by loadouts below.
+  if (a.item && b.item && a.slots?.some(slot => exclusiveSlots.has(slot) && b.slots?.includes(slot))) return false;
+  if (a.item && b.item && a.equipment === 'Ring' && b.equipment === 'Ring' &&
+      [...a.lines, ...b.lines].some(line => /can(?:not|'t) use other rings/i.test(line))) return false;
+  if (a.conversions && b.conversions) {
+    for (const [type, output] of a.conversions) {
+      const alternate = b.conversions.get(type);
+      if (alternate && alternate !== output) return false;
+    }
+  }
   if (a.hands && b.hands && ![...a.hands].some(set => b.hands!.has(set) &&
       (!a.item || !b.item || a.equipment !== b.equipment || set.main === set.off && set.main !== 'Sceptre'))) return false;
+  if (a.tags?.includes('Ammunition') && b.lines.some(line => /cannot load or fire ammunition/i.test(line)) ||
+      b.tags?.includes('Ammunition') && a.lines.some(line => /cannot load or fire ammunition/i.test(line))) return false;
   // A weapon cannot satisfy an effect that explicitly requires both hands empty.
   if (a.item && a.hands && b.emptyHands || b.item && b.hands && a.emptyHands) return false;
   if (a.providers?.length && !a.providers.some(row => row === b || compatible(row, b))) return false;
   if (b.providers?.length && !b.providers.some(row => row === a || compatible(row, a))) return false;
   if (a.item && b.item && (a.lines.includes('Historic') && b.lines.includes('Historic'))) return false;
-  if (a.equipment === 'Body Armour' && b.ascendancy === 'Smith of Kitava') return false;
+  if (a.ascendancy && b.ascendancy && a.ascendancy !== b.ascendancy) return false;
+  if (a.ascendancy === 'Smith of Kitava' && b.equipment === 'Body Armour' ||
+      b.ascendancy === 'Smith of Kitava' && a.equipment === 'Body Armour') return false;
+  // Some source rows describe equipment that a character cannot use at all.
+  // Keep this text check limited to explicit prohibitions, never ordinary
+  // weapon requirements or conditional restrictions.
+  const forbidsEquipment = (source: RecordProfile, equipment?: string) =>
+    equipment ? equipmentBlocks[equipment]?.test(source.lines.join(' ')) ?? false : false;
+  if (a.item && forbidsEquipment(b, a.equipment) || b.item && forbidsEquipment(a, b.equipment)) return false;
   if (a.blocks.has('Evasion') && b.signals.has('Evasion') || b.blocks.has('Evasion') && a.signals.has('Evasion')) return false;
   return true;
+}
+
+// Pairwise compatibility alone can choose a different weapon or grant source
+// for every edge. A chain has to fit one concrete set across all its pieces.
+export function compatibleSet(...pieces: RecordProfile[]) {
+  function fits(rows: RecordProfile[], remaining: RecordProfile[]): boolean {
+    const [row, ...rest] = remaining;
+    if (!row) return true;
+    if (rows.includes(row)) return fits(rows, rest);
+    if (!rows.every(other => compatible(other, row))) return false;
+    if (row.hands && ![...row.hands].some(hand => rows.every(other => !other.hands || other.hands.has(hand)))) return false;
+    if (row.item && row.equipment === 'Ring' && rows.filter(other => other.equipment === 'Ring').length >= 2) return false;
+    const next = [...rows, row];
+    if (!row.providers?.length) return fits(next, rest);
+    return row.providers.some(provider => fits(next, [provider, ...rest]));
+  }
+  return fits([], pieces);
 }
 
 export type ResearchIndex = {
@@ -154,15 +199,23 @@ export function researchIndex(data: Poe2ReferenceData): ResearchIndex {
   // supplies that exact grant. Keep them distinct and show the source caveat.
   for (const row of records.values()) {
     if (!row.skill || row.skill.craftingLevel) continue;
-    const variants = byName.get(row.name)?.filter(candidate => candidate.skill);
-    if (variants?.length === 1) {
-      row.providers = grants.get(row.name)?.filter(source => !source.skill && compatible(source, row));
-    }
+    const variants = byName.get(row.name)?.filter(candidate => candidate.skill && !candidate.skill.craftingLevel) ?? [];
+    row.providers = grants.get(row.name)?.filter(source => {
+      if (source.skill || !compatible(source, row)) return false;
+      // A name shared by multiple special grants needs more evidence. The
+      // weapon requirement or an explicit trigger can disambiguate variants.
+      const eligible = variants.filter(other => other === row ||
+        compatible(source, { ...other, providers: undefined }));
+      if (eligible.length === 1) return true;
+      const triggered = source.lines.some(line => /\btrigger\b/i.test(line) && line.includes(row.name));
+      const scoped = eligible.filter(other => !!other.tags?.includes('Trigger') === triggered);
+      return scoped.length === 1 && scoped[0] === row;
+    });
     const owners = row.providers?.slice(0, 3).map(source => source.name +
       (source.ascendancy ? ' (' + source.ascendancy + ')' : ''));
     row.availability = owners?.length
       ? 'Sources of ' + row.name + ' include ' + owners.join(', ') + '.'
-      : 'Check how to obtain this version of ' + row.name + '. It has no cutting tier in the catalog.';
+      : 'Check how to obtain this version of ' + row.name + '. Its exact source is unconfirmed.';
   }
   const result = { records, byTopic, byName, grants };
   cache.set(data, result);
