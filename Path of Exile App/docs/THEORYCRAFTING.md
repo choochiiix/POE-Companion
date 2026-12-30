@@ -5,8 +5,14 @@ and undo history. The active character’s level, equipment, attributes and pass
 points don’t restrict suggestions. Gem compatibility, source parts and socket
 limits still matter.
 
-- **Skill first** opens a fresh plan. Try supports in **Advisor** or browse **Links**.
-  Set the gem level in **Skill context and conditions**.
+- **Skill** opens the plan for the selected gem. **Change skill** lets you search by
+  name, tag or weapon. Returning to a gem restores its plan for this session.
+- Try supports in **Advisor** or select an empty socket to search **Links** for that
+  slot. Select a filled socket to remove its support. Use **Undo** to restore it.
+- In **Base gem**, move the level slider to compare source values for the selected
+  skill part. The bars show how a listed cost, reservation or attack value changes
+  with level. **Use level** stages one change. **Cancel** or Escape discards the preview.
+  Set quality, skill part and scenario inputs in **Skill context and conditions**.
 - **Passives** maps skill matches on the tree. Gold markers include small nodes.
   Select a node to see its effects and **Why it matches**. Drag to pan, scroll or
   use **+** and **−** to zoom, and use the arrow keys to step through matches.
@@ -18,8 +24,10 @@ limits still matter.
 - **Shortlist** a passive or unique without allocating or equipping it. Squares
   mark shortlisted passives. In **Advisor**, **Consider for advice** lets you
   include one resolved source from that list.
-- **Unique first** lets you follow a matching skill or choose any skill. The item goes
+- **Unique** lets you search for an item, then follow a matching skill or choose any skill. The item goes
   onto that skill’s shortlist. A weapon conflict describes the pairing itself.
+- **Mechanic** shows how effects interact. Choose a relationship to inspect its
+  conditions and sources, or open **Discover** to explore related build ideas.
 - **Open plan in Canvas** saves a reference map of the skill, links and shortlist.
   Sandbox history lasts until reload. **Use in Skills** opens or adds the skill
   in the active build without copying sandbox links.

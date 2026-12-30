@@ -242,3 +242,39 @@
 }
 
 :root[data-interface='ink'] .ca-source-issues { border-radius: 0; }
+
+/* In Theorycrafting the modifier itself answers the first question. */
+.concept-advice[data-compact=true] .ca-head strong { color: var(--entity); font: 500 19px/1.4 var(--font-entity); }
+.concept-advice[data-compact=true] .ca-head small { margin-top: 2px; font-size: 13px; }
+.concept-advice[data-compact=true] .ca-filters { margin-bottom: 2px; }
+.concept-advice[data-compact=true] .ca-rows { gap: 0; border-block: 1px solid var(--line); }
+.concept-advice[data-compact=true] .ca-rows > article[data-role] {
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 8px 14px 3px;
+}
+.concept-advice[data-compact=true] .ca-rows > article[data-role] + article[data-role] { border-top: 1px solid var(--divider); }
+.concept-advice[data-compact=true] .ca-rows > article[data-role]:is(:hover, :focus-within) { background: var(--panel); }
+.concept-advice[data-compact=true] .ca-rows > article > .poe2-artwork { --art-size: 44px; --tc-art: 44px; margin-top: 3px; }
+.concept-advice[data-compact=true] .ca-row { gap: 3px; }
+.concept-advice[data-compact=true] .ca-row strong { font-size: 15px; color: var(--text); }
+.concept-advice[data-compact=true] .ca-row header small { font-size: 12px; }
+.concept-advice[data-compact=true] .ca-row .ca-source { font-size: 14px; color: color-mix(in srgb, var(--magic, #a6b8eb) 50%, var(--text)); }
+.concept-advice[data-compact=true] .ca-row details:not([open]) summary { color: var(--text-muted); width: fit-content; }
+.concept-advice[data-compact=true] .ca-row details summary:hover { color: var(--accent); }
+.concept-advice[data-compact=true] .ca-rows article > .ui-button {
+  grid-column: 3; min-width: 66px; margin-top: 4px; color: var(--accent); border-color: var(--control-border);
+}
+.concept-advice[data-compact=true] .ca-rows article > .ui-button:hover { background: var(--selected); border-color: var(--accent); }
+@container (max-width: 520px) {
+  .concept-advice[data-compact=true] .ca-head strong { font-size: 16px; }
+  .concept-advice[data-compact=true] .ca-rows > article[data-role] { padding: 12px 2px; gap: 8px; }
+  .concept-advice[data-compact=true] .ca-row strong { font-size: 14px; }
+  .concept-advice[data-compact=true] .ca-row header { gap: 0 8px; }
+  .concept-advice[data-compact=true] .ca-row .ca-source { font-size: 13px; }
+  .concept-advice[data-compact=true] .ca-rows > article > .poe2-artwork { --art-size: 33px; --tc-art: 33px; }
+  .concept-advice[data-compact=true] .ca-rows article > .ui-button { min-width: 50px; padding-inline: 6px; }
+}

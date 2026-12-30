@@ -13,13 +13,14 @@ import { itemFit } from './advisor/item-fit';
 import { activeProfile } from './advisor/profile';
 import { checkLink } from './advisor/links';
 import { sendToNotes } from './notes/send';
-import { Compass, NotebookPen } from '@/components/ui/icons';
+import { ArrowUpRight, Compass, FlaskConical, Gem, ItemLibraryIcon, Layers, Network, NotebookPen, Workflow } from '@/components/ui/icons';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { Props } from './platform';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
-import { Select } from '@/components/ui/select';
+import { SkillLinks } from './theory-lab/SkillLinks';
+import { UniqueIndex } from './theory-lab/UniqueIndex';
+import type { SandboxTab } from './theory-lab/Sandbox';
 import {
   envelopeVersion,
   loadPoe2ReferenceData,
@@ -89,6 +90,8 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   useTool('discover', () => explore(), active);
   const [compareAdvice, setCompareAdvice] = useState(false);
   const [view, setView] = useState<'Trial' | 'Map' | 'Supports' | 'Sources'>('Trial');
+  const [workspace, setWorkspace] = useState<{ skill: string; tab: SandboxTab }>();
+  const [selectedSocket, setSelectedSocket] = useState<number>();
   const [mechanicId, setMechanicId] = useState('freeze');
   const [itemQuery, setItemQuery] = useState('');
   const buildGroups = Array.isArray(build.poe2Skills) ? build.poe2Skills as SkillGroupSave[] : [];
@@ -135,7 +138,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
     if (!sandbox && activeGroup?.skillId) setSkillId(activeGroup.skillId);
     focusSection('.interaction-map');
   }, active && !!selectedSkill);
-  const selectedItem = items.find(item => item.id === uniqueId);
+  const savedItem = items.find(item => item.id === uniqueId);
   const selectedMechanic = mechanics.find(item => item.id === mechanicId) ?? mechanics[0];
   useTool('mechanics', () => setMode('mechanic'), active);
 
@@ -147,29 +150,30 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   }, [sandbox, activeGroup?.skillId, activeSkills, selectedSkill]);
 
   useEffect(() => {
-    if (selectedItem) return;
-    const savedItem = !sandbox && typeof build.selectedItemId === 'string' ? build.selectedItemId : '';
-    const candidate = items.find(item => item.id === savedItem) || items[0];
+    if (savedItem) return;
+    const buildItem = !sandbox && typeof build.selectedItemId === 'string' ? build.selectedItemId : '';
+    const candidate = items.find(item => item.id === buildItem) || items[0];
     if (candidate) setUniqueId(candidate.id);
-  }, [sandbox, build.selectedItemId, items, selectedItem]);
+  }, [sandbox, build.selectedItemId, items, savedItem]);
 
   const itemOptions = useMemo(() => {
     const query = itemQuery.trim().toLowerCase();
     const options = items.filter(item => !query || `${item.name} ${item.baseType || ''} ${item.variant || ''} ${itemText(item)}`.toLowerCase().includes(query));
-    if (selectedItem && !options.some(item => item.id === selectedItem.id)) options.unshift(selectedItem);
     return options;
-  }, [items, itemQuery, selectedItem]);
+  }, [items, itemQuery]);
+  const selectedItem = itemOptions.find(item => item.id === uniqueId) ?? itemOptions[0];
+  const selectedItemId = selectedItem?.id;
 
-  const selectedRelations = useMemo(() => mode === 'discover' ? [] : interactions(
+  const selectedRelations = useMemo(() => mode === 'discover' || mode === 'mechanic' || (mode === 'unique' && !selectedItemId) ? [] : interactions(
     activeSkills, items, nodes, mode === 'skill' ? skillId : undefined,
-    mode === 'unique' ? uniqueId : undefined,
+    mode === 'unique' ? selectedItemId : undefined,
     mode === 'skill' && view === 'Trial' ? 'tree' : 'summary',
-  ), [activeSkills, items, nodes, mode, skillId, uniqueId, view]);
+  ), [activeSkills, items, nodes, mode, skillId, selectedItemId, view]);
   const [interactionType, setInteractionType] = useState('all');
   const filteredRelations = selectedRelations.filter(row =>
     mode === 'unique' || interactionType === 'all' || row.kind === interactionType);
   const [visibleCount, setVisibleCount] = useState(12);
-  useEffect(() => setVisibleCount(12), [mode, skillId, uniqueId, interactionType]);
+  useEffect(() => setVisibleCount(12), [mode, skillId, selectedItemId, interactionType]);
   const sourceRecommendedSupports = useMemo(() => {
     if (!selectedSkill) return [];
     const types = data?.skills?.skillTypes ?? [];
@@ -193,7 +197,16 @@ export default function Theorycrafting({ build, patch, active }: Props) {
     return analyzeSupports(selectedSkill, supports, data?.skills?.skillTypes ?? [],
       targetGroup?.supports ?? [], targetGroup as PoE2SkillGroup | undefined);
   }, [selectedSkill, mode, supports, targetGroup, data]);
-  const linkedSupportRows = linkedChecks?.filter(row => row.linked) ?? [];
+  const sandboxView = workspace?.skill === skillId ? workspace : undefined;
+  // A socket choice is valid only for the current link edit.
+  useEffect(() => { setSelectedSocket(undefined); }, [targetGroup, skillId, mode, sandbox]);
+  useEffect(() => { if (view !== 'Trial') setSelectedSocket(undefined); }, [view]);
+  function browseSupports(socket?: number) {
+    if (!sandbox) { setView('Map'); return; }
+    setView('Trial');
+    setWorkspace({ skill: skillId, tab: 'Links' });
+    setSelectedSocket(socket);
+  }
   const version = envelopeVersion(data?.skills, data?.catalog, data?.tree, data?.theory);
 
   function linkSupport(skill: SkillRecord, supportId?: string) {
@@ -279,7 +292,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
   })).filter(row => row.target);
 
   return (
-    <div id="poe2TheorycraftingPanel" className="poe2-theory">
+    <div id="poe2TheorycraftingPanel" className="poe2-theory" data-mode={mode}>
       <header className="page-heading poe2-theory-heading">
         <h1>Theorycrafting</h1>
         {mode !== 'discover' && <div className="theory-scope" role="group" aria-label="Theorycrafting context">
@@ -289,41 +302,26 @@ export default function Theorycrafting({ build, patch, active }: Props) {
             title="Check your character’s level, equipment and passive routes">Current build</Button>
         </div>}
         <div className="poe2-theory-modes" role="group" aria-label="Start from">
-          <Button variant={mode === 'discover' ? 'secondary' : 'ghost'} aria-pressed={mode === 'discover'} className="theory-start-discovery" onClick={() => explore()}><Compass size={16}/>Discover</Button>
-          <Button variant={mode === 'skill' ? 'secondary' : 'ghost'} aria-pressed={mode === 'skill'} aria-label="Skill first" onClick={() => setMode('skill')}><span>Skill<span className="theory-first"> first</span></span></Button>
-          <Button variant={mode === 'unique' ? 'secondary' : 'ghost'} aria-pressed={mode === 'unique'} aria-label="Unique first" onClick={() => setMode('unique')}><span>Unique<span className="theory-first"> first</span></span></Button>
-          <Button variant={mode === 'mechanic' ? 'secondary' : 'ghost'} aria-pressed={mode === 'mechanic'} aria-label="Mechanic first" onClick={() => setMode('mechanic')}><span>Mechanic<span className="theory-first"> first</span></span></Button>
+          <Button variant="ghost" aria-pressed={mode === 'skill'} aria-label="Skill first" onClick={() => setMode('skill')}><Gem size={16}/>Skill</Button>
+          <Button variant="ghost" aria-pressed={mode === 'unique'} aria-label="Unique first" onClick={() => setMode('unique')}><ItemLibraryIcon size={16}/>Unique</Button>
+          <Button variant="ghost" aria-pressed={mode === 'mechanic'} aria-label="Mechanic first" onClick={() => setMode('mechanic')}><Workflow size={16}/>Mechanic</Button>
+          <Button variant="ghost" aria-pressed={mode === 'discover'} onClick={() => explore()}><Compass size={16}/>Discover</Button>
         </div>
       </header>
-
-      {mode === 'mechanic' && <div className="poe2-theory-controls"><label>Mechanic<Select aria-label="Mechanic" value={mechanicId} onChange={event=>setMechanicId(event.target.value)}>{mechanics.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label><p className="source-note">Curated qualitative graph · {mechanicCatalogVersion}</p></div>}
-      {mode === 'unique' && <div className="poe2-theory-controls">
-            <label>Find a unique<Input type="search" value={itemQuery} onChange={event => setItemQuery(event.target.value)} placeholder="Search name, base, variant or modifier" /></label>
-            <label>Unique item<Select aria-label="Unique item" value={uniqueId} onChange={event => setUniqueId(event.target.value)}>
-              {itemOptions.length ? itemOptions.map(item => <option key={item.id} value={item.id}>{item.name}{item.variant ? ` · ${item.variant}` : ''}</option>) : <option value="">No matching unique items</option>}
-            </Select></label>
-            {selectedItem && <div className="theory-unique-tools">
-              <Button variant="outline" onClick={() => explore(selectedItem.id)}><Compass size={15}/>Build around this</Button>
-              {sandbox && <SkillChooser skills={activeSkills} equipped={[]} onSelect={id => {
-                const skill = activeSkills.find(row => row.id === id);
-                if (skill) explorePair(skill);
-              }}/>}
-              <Button variant="outline" onClick={() => inspectItem(selectedItem)}>Inspect in Item library</Button>
-            </div>}
-      </div>}
       {handoffNotice && <p className="source-note" role="status">{handoffNotice}</p>}
 
       {mode === 'mechanic' && selectedMechanic && data && <>
         <MechanicBrowser mechanicId={mechanicId} onChange={setMechanicId} data={data}
           onSkill={id => { setSkillId(id); setMode('skill'); setView('Map'); }}
           onItem={id => { setItemQuery(''); setUniqueId(id); setMode('unique'); }}
-          onNode={inspectNode}/>
+          onNode={inspectNode} actions={<>
         <Button variant="outline" onClick={() => explore(selectedMechanic.name)}><Compass size={15}/>Discover from this mechanic</Button>
         {!sandbox && <Button variant="outline" onClick={() => {
           try { lab.create(selectedMechanic.name + ' experiment', { ...lab.build,
             poe2MechanicDraft: { id: selectedMechanic.id, catalogVersion: mechanicCatalogVersion } }); }
           catch (reason) { setHandoffNotice(String(reason)); }
         }}>Create experiment variant</Button>}
+          </>}/>
         {selectedMechanic.id === 'freeze' && <ColdSpellEvidence/>}
       </>}
 
@@ -356,51 +354,39 @@ export default function Theorycrafting({ build, patch, active }: Props) {
       {mode === 'skill' && selectedSkill && <>
         <section className="theory-skill-banner" data-element={
           ['Lightning', 'Fire', 'Cold', 'Chaos', 'Physical'].find(type => selectedSkill.tagLabels.includes(type))}>
-          <Artwork name={selectedSkill.name} src={selectedSkill.icon} kind="skill"/>
-          <div><h2>{selectedSkill.name}</h2>
-            <p>{selectedSkill.tagLabels.filter(label => label && !/^(?:strength|dexterity|intelligence|grants active skill)$/i.test(label)).join(' · ')}</p>
-            <details><summary>Skill description &amp; source</summary>
-              <p>{selectedSkill.description}</p><small>{recordSourceLabel(selectedSkill.source, 'PoE2 gem snapshot')} · {selectedSkill.id}</small>
-            </details>
+          <div className="theory-identity">
+            <div className="theory-gem-frame"><Artwork name={selectedSkill.name} src={selectedSkill.icon} kind="skill"/></div>
+            <div className="theory-title">
+              <div>
+                <h2>{selectedSkill.name}</h2>
+                <SkillChooser skills={activeSkills} selected={selectedSkill}
+                  equipped={sandbox ? [] : setGroups.flatMap(row => row.skillId ? [row.skillId] : [])}
+                  onSelect={id => { setResearchFocus(undefined); setSkillId(id); }}/>
+              </div>
+              <p>{selectedSkill.tagLabels.filter(label => label && !/^(?:strength|dexterity|intelligence|grants active skill)$/i.test(label))
+                .map((tag, index) => <span key={index}>{tag}</span>)}</p>
+              <details key={selectedSkill.id}><summary>Skill description &amp; source</summary>
+                <p>{selectedSkill.description}</p><small>{recordSourceLabel(selectedSkill.source, 'PoE2 gem snapshot')} · {selectedSkill.id}</small>
+              </details>
+            </div>
           </div>
+          <SkillLinks group={targetGroup} rows={linkedChecks ?? []}
+            selected={sandbox && view === 'Trial' ? selectedSocket : undefined}
+            onBrowse={browseSupports} onRemove={sandbox ? id => setHandoffNotice(plan?.toggleLink(id) ?? '') : undefined}/>
           <div className="theory-choose">
-            <SkillChooser skills={activeSkills} selected={selectedSkill}
-              equipped={sandbox ? [] : setGroups.flatMap(row => row.skillId ? [row.skillId] : [])}
-              onSelect={id => { setResearchFocus(undefined); setSkillId(id); }}/>
             {!sandbox && activeGroup?.skillId && activeGroup.skillId !== selectedSkill.id &&
-              <Button variant="outline" onClick={() => setSkillId(activeGroup.skillId!)}>Load active skill</Button>}
-            <Button variant="outline" title={sandbox ? 'Open this skill in Skills without copying sandbox links' : undefined}
-              onClick={() => useSkillInBuild(selectedSkill)}>Use in Skills</Button>
+              <Button variant="outline" size="sm" onClick={() => setSkillId(activeGroup.skillId!)}>Load active skill</Button>}
+            <Button variant="outline" size="sm" title={sandbox ? 'Open this skill in Skills without copying sandbox links' : undefined}
+              onClick={() => useSkillInBuild(selectedSkill)}>Use in Skills<ArrowUpRight size={14}/></Button>
             <Button variant="ghost" size="icon-sm" title="Add to Notes" aria-label="Add skill to Notes"
               onClick={() => sendToNotes({kind:'skill',sourceId:selectedSkill.id,title:selectedSkill.name})}><NotebookPen size={16}/></Button>
           </div>
-          <section className="theory-linked-supports" aria-label={sandbox ? 'Sandbox support plan' : 'Current build supports'}>
-            <div className="theory-linked-heading">
-              <span>{sandbox ? 'Sandbox plan' : 'Current build'}</span>
-              <strong>{linkedSupportRows.length} / 5 supports</strong>
-              <Button size="sm" variant="ghost" onClick={() => setView('Map')}>Edit links</Button>
-            </div>
-            {linkedSupportRows.length ? <div className="theory-linked-list">
-              {linkedSupportRows.map(row => <article key={row.support.id} data-state={row.state}>
-                <Artwork name={row.support.name} src={row.support.icon} kind="support" />
-                <div className="theory-linked-copy">
-                  <strong>{row.support.name}</strong>
-                  <span>{row.state === 'eligible' ? 'Compatible' : row.state === 'ineligible' ? 'Blocked' : 'Needs review'}</span>
-                  {row.reasons[0] && row.state !== 'eligible' && <small>{row.reasons[0]}</small>}
-                </div>
-                {sandbox && <Button size="icon-sm" variant="ghost" aria-label={'Remove support ' + row.support.name}
-                  onClick={() => { const error = plan?.toggleLink(row.support.id); if (error) setHandoffNotice(error); }}>
-                  <span aria-hidden="true">×</span>
-                </Button>}
-              </article>)}
-            </div> : <p className="theory-linked-empty">No supports linked. Open the map to inspect source-listed choices and conflicts.</p>}
-          </section>
           <nav aria-label="Skill research">
-            <Button variant="ghost" aria-pressed={view === 'Trial'} onClick={() => setView('Trial')}>Experiment</Button>
+            <Button variant="ghost" aria-pressed={view === 'Trial'} onClick={() => setView('Trial')}><FlaskConical size={15}/>Experiment</Button>
             <Button variant="ghost" aria-pressed={view === 'Map'} onClick={() => setView('Map')} aria-label="Interaction map">
-              <span>Interaction map</span><span aria-hidden="true" className="theory-short-label">Map</span>
+              <Network size={15}/><span>Interaction map</span><span aria-hidden="true" className="theory-short-label">Map</span>
             </Button>
-            <Button variant="ghost" aria-pressed={view === 'Supports'} onClick={() => setView('Supports')}>Source picks</Button>
+            <Button variant="ghost" aria-pressed={view === 'Supports'} onClick={() => setView('Supports')}><Layers size={15}/>Source picks</Button>
             <ActionMenu label="More" selected={view === 'Sources' ? 'All matches' : undefined} actions={[
               { label: 'All matches', description: 'Filter all interactions by type', onSelect: () => setView('Sources') },
               { label: 'Build around this', icon: <Compass size={16}/>, onSelect: () => explore(selectedSkill.id) },
@@ -409,6 +395,8 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         </section>
         {active && view === 'Trial' && <Suspense fallback={<p role="status">Preparing experiment…</p>}>
           {sandbox ? plan && data && <Sandbox key={selectedSkill.id} plan={plan} data={data} supports={supports}
+            tab={sandboxView?.tab ?? 'Advisor'} socket={selectedSocket}
+            onTab={tab => { setSelectedSocket(undefined); setWorkspace({ skill: skillId, tab }); }}
             items={items} nodes={nodes} relations={selectedRelations} onItem={inspectItem} onNode={inspectNode}/> :
           <Experiment key={lab.id + ':' + selectedSkill.id + ':' + weaponSet}
             skill={selectedSkill} supports={supports} types={data?.skills?.skillTypes ?? []}
@@ -436,7 +424,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           </div>
           {compareAdvice && data && <div className="theory-pick-advice">
             <Suspense fallback={<p role="status">Checking links…</p>}>
-              <ConceptAdvice key={selectedSkill.id + String(sandbox)} sandbox={sandbox}
+              <ConceptAdvice compact key={selectedSkill.id + String(sandbox)} sandbox={sandbox}
                 build={sandbox && plan ? plan.draft : build} data={data} skill={selectedSkill}
                 encounter={sandbox ? neutralEncounter : undefined} pieces={sandbox ? plan?.pieces : undefined} profile={sandbox ? plan?.profile : undefined}/>
             </Suspense>
@@ -477,18 +465,31 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         </div>}
       </>}
 
-      {mode === 'unique' && selectedItem && <>
-        <Panel>
+      {mode === 'unique' && data && <div className="theory-unique-layout">
+        <UniqueIndex items={itemOptions} selected={selectedItemId} query={itemQuery} onQuery={setItemQuery} onSelect={setUniqueId}/>
+        {selectedItem && <section id="theory-unique-card" aria-label="Selected unique" tabIndex={-1}>
+          <div className="theory-unique-tools">
+            <Button variant="outline" onClick={() => explore(selectedItem.id)}><Compass size={15}/>Build around this</Button>
+            {sandbox && <SkillChooser skills={activeSkills} equipped={[]} onSelect={id => {
+              const skill = activeSkills.find(row => row.id === id);
+              if (skill) explorePair(skill);
+            }}/>}
+            <Button variant="ghost" onClick={() => inspectItem(selectedItem)}>Inspect in Item library <ArrowUpRight size={14}/></Button>
+          </div>
           <EquipmentCard item={selectedItem} source="Theorycrafting"/>
-          <details className="poe2-reference-source"><summary>Source</summary>{recordSourceLabel(selectedItem.source, 'PoE2 item snapshot')} · {selectedItem.id}</details>
-        </Panel>
-      </>}
-
-      {data && mode === 'unique' && selectedItem && relatedRows.length === 0 && <Panel title="No verified skill interaction found"><p>{sandbox ? 'Choose any skill to explore this unique in a sandbox.' : 'Inspect its modifiers in the Item library.'}</p></Panel>}
+          <details className="poe2-reference-source" key={selectedItem.id}><summary>Source</summary>
+            {recordSourceLabel(selectedItem.source, 'PoE2 item snapshot')} · {selectedItem.id}
+          </details>
+        </section>}
+        {selectedItem && !relatedRows.length && <div className="unique-no-match">
+          <h3>No verified skill interaction found</h3>
+          <p>{sandbox ? 'Choose any skill to shortlist this unique in a sandbox.' : 'Inspect its modifiers in the Item library.'}</p>
+        </div>}
+      </div>}
 
       {mode === 'skill' && view === 'Sources' && !selectedRelations.length && <p>No direct source matches for this skill.</p>}
-      {(mode === 'unique' || view === 'Sources') && selectedRelations.length > 0 && <section className="poe2-theory-section" aria-labelledby="poe2-theory-interactions">
-        <div className="poe2-theory-section-heading"><h2 id="poe2-theory-interactions">Interactions</h2></div>
+      {(mode === 'unique' || (mode === 'skill' && view === 'Sources')) && selectedRelations.length > 0 && <section className="poe2-theory-section" aria-labelledby="poe2-theory-interactions">
+        <div className="poe2-theory-section-heading"><h2 id="poe2-theory-interactions">{mode === 'unique' ? 'Matching skills' : 'Interactions'} <span>{selectedRelations.length}</span></h2></div>
         {mode === 'skill' && <div role="group" aria-label="Interaction type" className="poe2-theory-modes">
           {[['all', 'All'], ['skill-item', 'Uniques'], ['skill-passive', 'Passives'], ['skill-ascendancy', 'Ascendancies']].map(([kind, label]) => {
             const count = kind === 'all' ? selectedRelations.length : selectedRelations.filter(row => row.kind === kind).length;
@@ -509,8 +510,10 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           return <article className="poe2-theory-card" key={relation.id}>
             <div className="poe2-theory-card-title">{item ? <EquipmentSummary item={item}/> : <>{skill && <Artwork name={targetName} src={skill.icon} kind="skill"/>}<h3>{targetName}</h3></>}<span className="poe2-evidence-badge">{relation.status || 'Reviewed rule'}</span></div>
             <p>{relation.explanation}</p>
-            {!!relation.conditions.length && <div className="poe2-theory-condition-box"><strong>Conditions</strong><ul>{relation.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul></div>}
-            <details className="poe2-reference-source"><summary>Source</summary>{relation.targetId} · {sourceReferences(relation)}</details>
+            <details className="poe2-reference-source"><summary>Conditions and source</summary>
+              {!!relation.conditions.length && <ul>{relation.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
+              {relation.targetId} · {sourceReferences(relation)}
+            </details>
             {item && <Button variant="outline" onClick={() => inspectItem(item)}>Inspect in Item library</Button>}
             {node && <Button variant="outline" onClick={() => inspectNode(node)}>Inspect on Skill tree</Button>}
             {skill && selectedItem && relation.kind === 'item-skill' && <>
@@ -526,7 +529,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
         })}</div>
       </section>}
 
-      {(mode === 'unique' || view === 'Sources') && filteredRelations.length > visibleCount && <Button variant="outline" onClick={() => setVisibleCount(n => n + 12)}>Show more interactions ({filteredRelations.length - visibleCount} remaining)</Button>}
+      {(mode === 'unique' || (mode === 'skill' && view === 'Sources')) && filteredRelations.length > visibleCount && <Button variant="outline" onClick={() => setVisibleCount(n => n + 12)}>Show more interactions ({filteredRelations.length - visibleCount} remaining)</Button>}
       {data?.theory && mode !== 'discover' && <details className="poe2-theory-sources"><summary>Sources and evidence limits</summary>
         <p>Rules compare exact modifier clauses with primary skill types and damage records. Skill support rows are labeled source-listed recommendations; support compatibility and numeric performance are not inferred from matching words.</p>
         <p>Bundled source snapshots: {version}.</p>

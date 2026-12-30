@@ -325,12 +325,8 @@ function Examples({
   return (
     <div className="tc-start">
       <div className="tc-inspiration">
-        <div className="tc-eyebrow">
-          <Compass size={15} />
-          Discover
-        </div>
-        <h2>What could I build around this?</h2>
-        <p>Pin items or modifiers to find connections.</p>
+        <h2>Explore build ideas</h2>
+        <p>Start with a skill, unique or mechanic to see what it can enable.</p>
         <div className="tc-outcome-chooser">
           <Select
             aria-label="Start with an outcome"
@@ -355,32 +351,37 @@ function Examples({
           </Select>
         </div>
       </div>
-      <div className="tc-starters">
-        {starters.map(({ e, text, hint, mode }) => (
-          <button
-            type="button"
-            key={e!.id}
-            onClick={() =>
-              mode
-                ? goal({
-                    ...question,
-                    seeds: [e!.id],
-                    mode,
-                    exclude: question.exclude.filter((id) => id !== e!.id),
-                  })
-                : select(e!)
-            }
-          >
-            <PieceArt entity={e} />
-            <span>
-              <small>{text}</small>
-              <strong>{e!.name}</strong>
-              <span>{hint}</span>
-            </span>
-            <ArrowRight size={16} />
-          </button>
-        ))}
-      </div>
+      <section className="tc-starter-section" aria-label="Ideas from your local references">
+        <header className="tc-start-section-heading">
+          <h3>Items and skills</h3>
+        </header>
+        <div className="tc-starters">
+          {starters.map(({ e, text, hint, mode }) => (
+            <button
+              type="button"
+              key={e!.id}
+              onClick={() =>
+                mode
+                  ? goal({
+                      ...question,
+                      seeds: [e!.id],
+                      mode,
+                      exclude: question.exclude.filter((id) => id !== e!.id),
+                    })
+                  : select(e!)
+              }
+            >
+              <PieceArt entity={e} />
+              <span>
+                <small>{text}</small>
+                <strong>{e!.name}</strong>
+                <span>{hint}</span>
+              </span>
+              <ArrowRight size={16} />
+            </button>
+          ))}
+        </div>
+      </section>
       <section className="tc-templates">
         <h3>Start with an outcome</h3>
         {templates.map((t) => (

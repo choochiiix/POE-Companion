@@ -37,6 +37,7 @@ type Props = {
   grant?: string;
   required?: string[];
   collapsed?: boolean;
+  compact?: boolean;
   goal?: SupportGoal;
   onGoalChange?: (goal: SupportGoal) => void;
   onContextChange?: () => void;
@@ -125,7 +126,9 @@ function skillContext(
   return { profile, matches, make };
 }
 
-function Row({ row, onTry, source }: { row: ConceptSupport; onTry?: () => void; source: boolean }) {
+function Row({ row, onTry, source, compact }: {
+  row: ConceptSupport; onTry?: () => void; source: boolean; compact?: boolean;
+}) {
   const { support, role, status, link } = row;
   const fit = status === 'eligible' && role !== 'conflict' && role !== 'other';
   const info =
@@ -149,20 +152,21 @@ function Row({ row, onTry, source }: { row: ConceptSupport; onTry?: () => void; 
             {row.multiplier != null ? ' · ' + row.multiplier + '% cost' : ''}
           </small>
         </header>
-        <p>{info}</p>
+        {(!compact || !fit || !row.evidence[0]) && <p>{info}</p>}
         {row.evidence[0] && fit && <p className="ca-source">{row.evidence[0]}</p>}
         {fit && row.tradeoffs[0] && <p className="ca-warn">{row.tradeoffs[0]}</p>}
         <details>
           <summary>
             {row.conditional.length || row.inactive.length
               ? 'Conditions and source'
-              : 'View source and checks'}
+              : compact ? (fit ? 'Why it works' : 'Source and checks') : 'View source and checks'}
           </summary>
           <div className="ca-detail">
             <p>
               {support.craftingLevel ? 'Tier ' + support.craftingLevel : 'Special · untiered'}
               {source ? ' · Listed by the skill source' : ''} · {statusLabel[status]}
             </p>
+            {compact && fit && row.evidence[0] && <p>{info}</p>}
             <Lines lines={row.lines} />
             {!!row.conflicts.length && (
               <div className="ca-danger">
@@ -234,6 +238,7 @@ function Advice({
   encounter: captured,
   sandbox = false,
   collapsed,
+  compact,
 }: Props) {
   const lab = useLab();
   const encounter = captured ?? lab.encounter;
@@ -361,7 +366,7 @@ function Advice({
     show(5);
   };
   return (
-    <section className="concept-advice" aria-label="Support advice for this concept">
+    <section className="concept-advice" data-compact={compact} aria-label="Support advice for this concept">
       <details className="ca-settings">
         <summary className="ca-head">
           <span>
@@ -382,7 +387,7 @@ function Advice({
                 .join(' · ')}
             </small>
           </span>
-          <span>Adjust <ChevronDown size={14} aria-hidden="true" /></span>
+          <span>{compact ? 'Change goal' : 'Adjust'} <ChevronDown size={14} aria-hidden="true" /></span>
         </summary>
         <div className="ca-settings-controls">
           {!(collapsed && onGoalChange) && (
@@ -664,6 +669,7 @@ function Advice({
               <Row
                 key={row.support.id}
                 row={row}
+                compact={compact}
                 source={skill.recommendedSupportIds.includes(row.support.id)}
                 onTry={
                   onTry && row.link.next

@@ -1800,3 +1800,210 @@ span.tc-chip {
 .tc-recipe-proof strong {
   color: var(--accent);
 }
+
+/* Discovery entry, search and selected branch. */
+.tc {
+  --tc-paper: color-mix(in srgb, var(--rare) 11%, var(--panel));
+  --tc-hairline: color-mix(in srgb, var(--line) 82%, transparent);
+}
+.tc-start {
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.72fr);
+  gap: 20px clamp(18px, 3vw, 36px);
+  padding: clamp(14px, 2vw, 24px) 0;
+  border: 0;
+  border-top: 1px solid var(--tc-hairline);
+  border-bottom: 1px solid var(--tc-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+.tc-inspiration {
+  grid-column: 1/-1;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--tc-hairline);
+}
+.tc-inspiration h2,
+.tc-summary h2 {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 2.05cqi, 28px);
+  line-height: 1.13;
+  letter-spacing: -0.025em;
+}
+.tc-inspiration h2 { margin-top: 0; color: var(--entity); }
+.tc-inspiration p {
+  margin-top: 7px;
+  font-size: 13px;
+}
+.tc-start-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.tc-start-section-heading h3,
+.tc-templates h3 {
+  font: 500 17px/1.35 var(--font-entity);
+  color: var(--entity);
+}
+.tc-starters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.tc-starters button {
+  --tc-art: clamp(50px, 5.75cqi, 75px);
+  min-height: 104px;
+  padding: 8px 4px;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--tc-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+.tc-starters button:hover,
+.tc-starters button:focus-visible {
+  background: var(--tc-paper);
+}
+.tc-starters button :is(.poe2-artwork, .tc-glyph) {
+  filter: none;
+}
+.tc-starters small {
+  color: var(--rare);
+  font-size: 12px;
+  letter-spacing: 0.015em;
+}
+.tc-starters strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-block: 3px;
+}
+.tc-starters button > span > span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.tc-templates {
+  padding: 0 0 0 clamp(14px, 2vw, 24px);
+  border-left: 1px solid var(--tc-hairline);
+}
+.tc-templates h3 { margin: 1px 0 4px; }
+.tc-templates button {
+  min-height: 52px;
+  padding: 8px 3px;
+  font-size: 13px;
+  border-top-color: var(--tc-hairline);
+}
+.tc-templates button svg:first-child { color: var(--rare); }
+.tc-templates button:hover { background: var(--tc-paper); }
+
+.tc-input {
+  border-radius: 3px;
+  background: var(--panel);
+}
+.tc-input:focus-within {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.tc-hits {
+  border-radius: 3px;
+  padding: 3px 7px;
+}
+.tc-hits button {
+  border-radius: 2px;
+}
+.tc-hits button[aria-selected='true'],
+.tc-hits .tc-parsed {
+  background: var(--tc-paper);
+  color: var(--text);
+}
+.tc-hits button[aria-selected='true'] strong,
+.tc-hits .tc-parsed > svg { color: var(--accent); }
+
+.tc-layout { gap: 18px; }
+.tc-result,
+.tc-results {
+  border: 0;
+  border-top: 1px solid var(--tc-hairline);
+  border-bottom: 1px solid var(--tc-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+.tc-results {
+  padding: 0;
+  background: var(--panel);
+}
+.tc-results header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tc-hairline);
+}
+.tc-results header h3 {
+  font: 600 12px/1.35 var(--font-ui);
+  letter-spacing: 0.02em;
+}
+.tc-branches { max-height: min(68dvh, 690px); }
+.tc-branch {
+  min-height: 66px;
+  padding: 9px 10px;
+  border-radius: 0;
+}
+.tc-branch:hover { background: color-mix(in srgb, var(--raised) 55%, transparent); }
+.tc-branch[aria-current='true'] {
+  background: var(--tc-paper);
+  box-shadow: inset 2px 0 var(--rare);
+}
+.tc-branch[aria-current='true'] strong { color: var(--text); }
+.tc-branch[aria-current='true'] > svg { color: var(--accent); }
+.tc-summary {
+  padding: clamp(14px, 2vw, 22px);
+  background: var(--tc-paper);
+}
+.tc-summary h2 {
+  max-width: 27ch;
+  color: var(--text);
+}
+.tc-piece-line { margin: 14px 0; gap: 0 14px; }
+.tc-piece-line button {
+  flex: 1 1 180px;
+  min-height: 57px;
+  padding: 6px 2px;
+  border: 0;
+  border-top: 1px solid var(--tc-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+.tc-piece-line button:hover { background: transparent; }
+.tc-primary { padding-top: 12px; border-top: 1px solid var(--tc-hairline); }
+.tc-examine { padding-inline: clamp(14px, 2vw, 22px); }
+.tc-recent {
+  padding-top: 12px;
+  border-top: 1px solid var(--tc-hairline);
+}
+.tc-recent h3 {
+  color: var(--text-muted);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tc-recent > div { gap: 0 16px; }
+.tc-recent button {
+  border: 0;
+  border-bottom: 1px solid var(--tc-hairline);
+  border-radius: 0;
+}
+
+@container poe2-theory (min-width: 681px) and (max-width: 985px) {
+  .tc-starters { grid-template-columns: 1fr; }
+  .tc-starters button { min-height: 72px; }
+}
+@container poe2-theory (max-width: 680px) {
+  .tc-start { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .tc-inspiration { grid-column: 1; }
+  .tc-templates { padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--tc-hairline); }
+  .tc-outcome-chooser { margin-top: 10px; }
+  .tc-start-section-heading { margin-bottom: 4px; }
+  .tc-starters button { min-height: 70px; }
+}
+@container poe2-theory (max-width: 460px) {
+  .tc-starters { grid-template-columns: minmax(0, 1fr); }
+  .tc-start-section-heading { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .tc-summary { padding: 12px; }
+}

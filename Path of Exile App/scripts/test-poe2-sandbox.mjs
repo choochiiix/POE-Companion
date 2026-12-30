@@ -37,14 +37,16 @@ try {
     const sandbox = page.locator('.sandbox');
     const input = async (name) => {
       const nav = sandbox.getByRole('navigation', { name: 'Experiment inputs' });
-      if (name === 'Advisor') return nav.getByRole('button', { name, exact: true }).click();
-      await nav.locator('button[aria-haspopup=menu]').click();
-      await page.getByRole('menuitem', { name, exact: true }).click();
+      await nav.getByRole('button', { name, exact: true }).click();
     };
-    const selectSkill = async (name) => {
+    const selectSkill = async (name, keyboard = false) => {
       await page.locator('.theory-skill-chooser-trigger').click();
-      await page.getByLabel('Search theorycrafting skills').fill(name);
-      await button('Choose ' + name).click();
+      const search = page.getByLabel('Search theorycrafting skills');
+      await search.fill(name);
+      if (keyboard) {
+        assert.equal(await page.locator('.theory-skill-tile').count(), 1);
+        await search.press('Enter');
+      } else await button('Choose ' + name).click();
       await sandbox.locator('.sandbox-plan strong').filter({ hasText: name }).waitFor();
     };
     const check = async () => {
@@ -93,17 +95,38 @@ try {
     const before = await saved();
     assert.equal(await button('Sandbox').getAttribute('aria-pressed'), 'true');
     assert.match(await sandbox.locator('.sandbox-plan').innerText(), /Fireball/);
-    await selectSkill('Rolling Slam');
+    const preview = sandbox.getByRole('slider', { name: 'Preview gem level' });
+    const start = await sandbox.locator('.gem-preview-effects').innerText();
+    await preview.press('ArrowRight');
+    await button('Use level 2').waitFor();
+    assert.notEqual(await sandbox.locator('.gem-preview-effects').innerText(), start);
+    assert.match(await sandbox.locator('.sandbox-plan').innerText(), /Gem level 1 /);
+    await sandbox.getByRole('button', { name: 'Cancel', exact: true }).click();
+    assert.equal(await sandbox.locator('.gem-preview-effects').innerText(), start);
+    await preview.press('ArrowRight');
+    await button('Use level 2').click();
+    assert.match(await sandbox.locator('.sandbox-plan').innerText(), /Gem level 2 /);
+    await button('Undo sandbox change').click();
+    assert.equal(await sandbox.locator('.gem-preview-effects').innerText(), start);
+    await check();
+    await button('Browse supports · socket 3').click();
+    await selectSkill('Rolling Slam', true);
+    assert.equal(await page.locator('.theory-sockets [data-selected=true]').count(), 0);
+    assert.equal(await sandbox.locator('.socket-intent').count(), 0);
     await sandbox.locator('.theory-skill-context > summary').click();
     await sandbox.getByLabel('Skill level', { exact: true }).fill('15');
     await button('Stage skill context').click();
     await sandbox.locator('.theory-skill-context > summary').click();
     await sandbox.getByRole('button', { name: /^Try / }).first().waitFor();
     await check();
-    await input('Links');
-    await sandbox.locator('button[aria-label^="Link support "]:enabled').first().click();
-    assert.match(await sandbox.locator('.trial-set').innerText(), /1 \/ 5/);
     const linkedStrip = page.locator('.theory-linked-supports[aria-label="Sandbox support plan"]');
+    await button('Browse supports · socket 4').click();
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Search trial supports');
+    await sandbox.locator('button[aria-label^="Link support "]:enabled').first().click();
+    assert.match(await linkedStrip.locator('.trial-set').innerText(), /1 \/ 5/);
+    const slots = linkedStrip.locator('.theory-sockets button');
+    assert.match(await slots.nth(3).getAttribute('aria-label'), /^Remove support /);
+    assert.match(await slots.first().getAttribute('aria-label'), /socket 1/);
     await linkedStrip.getByText('1 / 5 supports', { exact: true }).waitFor();
     const sandboxSupport = await linkedStrip.locator('.theory-linked-copy strong').innerText();
     await linkedStrip.getByRole('button', { name: 'Remove support ' + sandboxSupport, exact: true }).click();
@@ -222,6 +245,15 @@ try {
     assert.equal(await button('Sandbox').getAttribute('aria-pressed'), 'true');
     assert.equal(await sandbox.locator('.sandbox-plan').innerText(), plan);
     await button('Unique first').click();
+    const searchUnique = page.getByRole('searchbox', { name: 'Find a unique' });
+    await searchUnique.fill('nonexistent unique xyz');
+    await page.getByText('No uniques match this search.').waitFor();
+    assert.equal(await page.locator('#theory-unique-card').count(), 0, 'stale item after empty search');
+    await searchUnique.fill('Quill Rain');
+    await page.locator('#theory-unique-card').getByText('Quill Rain', { exact: true }).first().waitFor();
+    await searchUnique.press('ArrowDown');
+    assert.equal(await page.locator('.unique-list button:focus').count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'unique picker overflow');
     await selectSkill('Fireball');
     assert.match(await sandbox.locator('.sandbox-plan').innerText(), /Shortlist · 1 \/ 24/);
     await selectSkill('Rolling Slam');
