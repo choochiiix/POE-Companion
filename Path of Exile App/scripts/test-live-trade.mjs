@@ -1,4 +1,4 @@
-// Explicit live smoke test. Only synthetic ring/amulet criteria leave this process.
+// Regression guard for the retired live trade UI. Exercise only the local comparison bridge.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
@@ -19,43 +19,48 @@ try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   page.setDefaultTimeout(20000);
-  page.on('pageerror', (error) => console.error(error.message));
-  const click = (name) => page.getByRole('button', { name, exact: true }).click();
-  async function checkLayout(name) {
-    await page.screenshot({ path: join(dir, name + '.png') });
-    assert(await page.locator('.live-trade').evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
-  }
+  const errors = [];
+  const unexpected = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => {
+    const url = route.request().url();
+    if (url.startsWith(origin + '/') && !url.startsWith(origin + '/api/market/trade/')) {
+      return route.continue();
+    }
+    unexpected.push(url);
+    return route.abort();
+  });
   await page.goto(origin + '/#market');
-  await click('Live trade');
-  await page.locator('.live-trade textarea').fill(text);
-  await click('Read item');
-  await page.getByRole('checkbox', { name: /maximum Life/ }).waitFor();
-  await click('Load official leagues');
-  await page.locator('#live-trade-leagues option').first().waitFor({ state: 'attached' });
-  await click('Search live offers');
-  await page.locator('.live-trade-results-heading, .live-trade-error').first().waitFor();
-  assert.equal(await page.locator('.live-trade-error').count(), 0, await page.locator('.live-trade').innerText());
-  const offers = page.locator('.live-trade-offers article');
-  console.log(await page.locator('.live-trade-results-heading').innerText(), await offers.count(), 'offers');
-  assert(await offers.count() > 0);
-  assert.match(await offers.first().textContent(), /maximum Life/);
-  await checkLayout('desktop');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await checkLayout('narrow');
-  const league = await page.locator('#live-trade-leagues').inputValue();
+  await page.getByRole('heading', { name: 'Market', exact: true }).waitFor();
+  assert.equal(await page.getByText(/live trade|live offers|live equipment search/i).count(), 0);
+  const league = 'Standard';
   await page.addInitScript((capture) => {
     window.companionTrade = {
       onItem(callback) { callback(capture); return () => {}; },
-      getActiveContext: async () => ({ available: false }), compareLocally() {},
+      getActiveContext: async () => ({ available: true, characterName: 'Test', revision: '7' }),
+      compareLocally(request) { window.testComparison = request; },
     };
   }, { text, league });
   await page.goto('about:blank');
   await page.goto(origin + '/#live-trade-overlay');
-  await page.getByRole('button', { name: 'Check live offers', exact: true }).click();
-  await page.locator('.trade-overlay .live-trade-offers article').first().waitFor();
-  assert.match(await offers.first().textContent(), /maximum Life/);
-  await checkLayout('overlay');
-  console.log('PASS', dir);
+  await page.getByText('Active character: Test', { exact: true }).waitFor();
+  assert.equal(await page.getByText(/live trade|live offers|live equipment search/i).count(), 0);
+  assert.match(await page.locator('.trade-overlay pre').innerText(), /maximum Life/);
+  for (const width of [1366, 390, 300]) {
+    await page.setViewportSize({ width, height: 600 });
+    await page.screenshot({ path: join(dir, 'local-' + width + '.png') });
+    assert(await page.locator('.trade-overlay').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  }
+  await page.getByLabel('Manual asking price').fill('2.5');
+  await page.getByRole('button', { name: 'Compare locally' }).click();
+  await page.waitForFunction(() => !!window.testComparison);
+  assert.deepEqual(await page.evaluate(() => window.testComparison), {
+    text, league, context: { characterName: 'Test', revision: '7' },
+    manualOffer: { amount: '2.5', currency: 'Exalted Orb' },
+  });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(unexpected, []);
+  console.log('PASS local comparison, no live requests or trade controls', dir);
 } finally {
   await browser?.close();
   server.close();

@@ -11,7 +11,7 @@ import { ConceptAdvice } from '../advisor/ConceptAdvice';
 import { conceptPieces, type SupportGoal } from '../advisor/concept-advice-model';
 import type { AdvisorConceptContext } from '../advisor/types';
 import { PowerCurve } from './PowerCurve';
-import { ChevronDown, ScanSearch, ChartNoAxesCombined, Sparkles } from '@/components/ui/icons';
+import { ChevronDown, ScanSearch, ChartNoAxesCombined, Target } from '@/components/ui/icons';
 import { useTrialSession } from './session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,7 +34,7 @@ import './experiment.css';
 
 type Inputs = { skill: SkillRecord; supports: SkillRecord[]; types: string[];
   items: ItemRecord[]; nodes: TreeNode[]; relations: TheoryRelation[] };
-const sections = [['Advisor', Sparkles], ['Links', SkillsIcon], ['Passives', SkillTreeIcon], ['Uniques', ItemLibraryIcon], ['Curve', ChartNoAxesCombined], ['Isolate', ScanSearch]] as const;
+const sections = [['Advisor', Target], ['Links', SkillsIcon], ['Passives', SkillTreeIcon], ['Uniques', ItemLibraryIcon], ['Curve', ChartNoAxesCombined], ['Isolate', ScanSearch]] as const;
 const groups = (build: Build) => (build.poe2Skills ?? []) as SkillGroupSave[];
 
 export function Experiment({ skill, supports, types, items, nodes, relations }: Inputs) {
@@ -100,6 +100,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
   }
   if (!group || !profile) return <p role="alert">The build has reached its skill group limit. Remove an unused group in Skills to try a new skill.</p>;
   return <div className="theory-trial">
+    <div className="trial-configuration">
     <details className="trial-setup">
       <summary><span><ChevronDown size={15} aria-hidden="true"/>Trial setup</span><small>Set {set} · {linked.length}/5 supports · Level {group.level ?? 1} · Quality {group.quality ?? 0}%</small></summary>
       <div className="trial-top">
@@ -132,6 +133,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
     </details>
     <SkillContext skill={skill} group={group} build={draft} onStage={(replacement, label) =>
       stage({ poe2Skills: groups(draft).map(row => row === group ? replacement : row) }, label)}/>
+    </div>
     {stale && <p className="trial-warning" role="status">The active build changed. This trial still uses your earlier snapshot. Reset the trial to use the latest build.</p>}
     {linked.length > 5 && <p className="trial-warning">This imported group has extra sockets. All {linked.length} links are preserved.</p>}
     {notice && <p role="status" className="trial-warning">{notice}</p>}
@@ -141,7 +143,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
           <Button key={label} size="sm" variant="ghost" aria-pressed={tab === label} onClick={() => update({ tab: label })}><Icon size={15}/>{label}</Button>)}
         </nav>
         {tab === 'Links' ? <SupportTrial rows={rows} onToggle={toggle}/> : !data ? <p>{error || 'Opening local sources…'}</p> :
-          tab === 'Advisor' ? <><ConceptAdvice key={scope} build={draft} data={conceptData} skill={skill} profile={profile} collapsed
+          tab === 'Advisor' ? <><ConceptAdvice compact key={scope} build={draft} data={conceptData} skill={skill} profile={profile} collapsed
             goal={goal} onGoalChange={value=>setChosen({scope,goal:value})}
             onTry={stale ? undefined : (ids,next)=>stage({poe2Skills:groups(draft).map(row=>row===group?next:row)},
               'Trying '+ids.map(id=>supports.find(s=>s.id===id)?.name??id).join(' + '))}/>
@@ -155,8 +157,12 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
             onStage={changes => stage(changes, 'Changed equipment')}/>}
       </div>
       <div className="trial-impact">
-        <div className="trial-save"><div><strong>Trial · {skill.name}</strong><small>Set {set} · {enabledCount} type-compatible supports</small></div>
-          <div className="trial-current" role="status">{steps[cursor].label}</div>
+        <div className="trial-save"><div className="trial-preview-heading">
+          <span className="trial-preview-label">Character preview</span>
+          <strong>Trial · {skill.name}</strong>
+          <small>Set {set} · {enabledCount} type-compatible supports · saving creates a Lab variant</small>
+        </div>
+          {cursor > 0 && <div className="trial-current" role="status">{steps[cursor].label}</div>}
           <form onSubmit={event => {
             event.preventDefault();
             try {
@@ -177,7 +183,7 @@ export function Experiment({ skill, supports, types, items, nodes, relations }: 
             <Button size="sm" variant="outline" onClick={() => append({ label: 'Recalled ' + baseline.label, build: baseline.build })}>Recall</Button>
             {!!reference && <Button size="icon-sm" variant="ghost" aria-label="Unpin baseline" title="Unpin baseline" onClick={() => session.remove(reference)}><CloseIcon size={14}/></Button>}
             <small>{pins.length} / 4 pinned · Recall a setup, then change the baseline to compare. Pins last until refresh.</small>
-          </div> : <small>Pin a baseline, then try another setup. Save a variant to keep it after refresh.</small>}
+          </div> : <small>Pin this setup to compare changes. Pins last until reload.</small>}
         </div>
         {data && (cursor > 0 || reference) && baseline.build !== draft && <ChangeLedger before={baseline.build} after={draft} data={data}/>}
         <ImpactPreview before={baseline.build} after={draft}/>

@@ -9,6 +9,7 @@ export type WheelArt = {
   hovered?: string;
   selected?: string;
   counts?: Map<string, number>;
+  heat?: Map<string, string>;
   pinned?: Set<string>;
 };
 
@@ -22,9 +23,11 @@ export function drawBranches(
   gold: string,
 ) {
   const radius = camera.scale * branchRadius;
-  const overview = camera.scale < branchOverview;
+
   for (const branch of wheel.branches) {
     const { id, name, className } = branch;
+    const atOrigin = branch.x === 0 && branch.y === 0;
+    const overview = !atOrigin && camera.scale < branchOverview;
     const cx = camera.x + branch.x * camera.scale;
     const cy = camera.y + branch.y * camera.scale;
     if (cx < -radius || cx > width + radius || cy < -radius - 22 || cy > height + radius) continue;
@@ -32,7 +35,8 @@ export function drawBranches(
     const focus = wheel.hovered === id || wheel.active === id || wheel.selected === id;
     const count = wheel.counts?.get(id);
     const pinned = wheel.pinned?.has(id);
-    const ring = focus || pinned ? accent : count ? gold : '#b79766';
+    const temperature = overview && wheel.heat?.get(id);
+    const ring = focus || pinned ? accent : temperature || (count ? gold : '#b79766');
     ctx.save();
     ctx.translate(cx, cy);
     ctx.beginPath();
@@ -49,7 +53,7 @@ export function drawBranches(
     ctx.fillStyle = shade;
     ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
     ctx.restore();
-    ctx.lineWidth = focus ? 2.5 : Math.max(1, Math.min(2.5, radius * 0.04));
+    ctx.lineWidth = focus || temperature ? 2.5 : Math.max(1, Math.min(2.5, radius * 0.04));
     ctx.strokeStyle = ring;
     ctx.stroke();
     if (radius > 17) {
@@ -83,7 +87,7 @@ export function drawBranches(
       ctx.fillText(String(count), x, y + 0.5);
     }
     const centered = cx > 0 && cx < width && cy > 0 && cy < height;
-    if (centered && (!overview || wheel.hovered === id)) {
+    if (!atOrigin && centered && (!overview || wheel.hovered === id)) {
       const font = overview ? 11 : Math.min(18, Math.max(12, radius * 0.068));
       ctx.font = '600 ' + font + 'px system-ui';
       const label = className + ' · ' + name;

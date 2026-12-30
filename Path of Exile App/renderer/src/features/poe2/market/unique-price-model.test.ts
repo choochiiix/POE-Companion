@@ -33,14 +33,14 @@ test('display uses whole Divine, Chaos or Exalted units before fractional smalle
   assert.deepEqual(at(0.04), { amount: '1', orb: 'chaos', missingRate: false });
   assert.deepEqual(at(0.015), { amount: '6', orb: 'exalted', missingRate: false });
   assert.deepEqual(at(0.00075), { amount: '0.3', orb: 'exalted', missingRate: false });
-  assert.deepEqual(at(0.00000001), { amount: '<0.01', orb: 'exalted', missingRate: false });
+  assert.deepEqual(at(0.00000001), { amount: '<0.1', orb: 'exalted', missingRate: false });
   assert.equal(at(0), undefined);
 });
 
 test('currency ranking follows actual values and rejects incompatible observations', () => {
   const quote = { ...row, price: 0.01 };
   assert.equal(displayPrice(quote, [exalted, { ...chaos, price: 0.001 }])?.orb, 'exalted');
-  assert.equal(displayPrice(quote, [chaos])?.amount, '0.25');
+  assert.equal(displayPrice(quote, [chaos])?.amount, '0.3');
   assert.deepEqual(
     displayPrice(quote, [
       { ...exalted, price: 0 },

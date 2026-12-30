@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
-  Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, MarketIcon, CompendiumIcon, ChevronDown,
+  Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, CompendiumIcon, ChevronDown,
   TheorycraftingIcon, History, Archive, BookOpenText,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
@@ -50,7 +50,7 @@ const planningTools = [
 ] as const;
 function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; ascendancy?: string }) {
   const art = characterPortrait(source, ascendancy);
-  return art ? <span className="studio-portrait" aria-hidden="true"
+  return art ? <span className="studio-portrait" data-portrait={art.name} aria-hidden="true"
     style={{ backgroundImage: 'url("' + art.url + '")', backgroundSize: art.size, backgroundPosition: art.position }} /> : null;
 }
 
@@ -176,14 +176,18 @@ function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
       return <div key={key}><dt>{label}</dt><dd>{fmt(amount)}</dd>
         {!allVerified && <dd className="studio-status">{state}</dd>}</div>;
     })}</dl>
-    <div className="studio-resistances">{elements.map(({ key, row, state }) => {
+    <dl className="studio-resistances">{elements.map(({ key, row, state }) => {
       const percent = row.effective == null || !row.maximum ? 0 : Math.min(100,Math.max(0,100 * row.effective / row.maximum));
       return <div key={key} style={{ '--element': 'var(--' + key + ')' } as CSSProperties}>
-        <div><span>{key}</span><b>{row.effective == null ? '—' : fmt(row.effective) + '%'}</b></div>
-        <div className="studio-bar"><i style={{ width: percent + '%' }}/></div>
-        <small>{!allVerified && state + ' · '}cap {fmt(row.maximum)}%</small>
+        <dt>{key}</dt>
+        <dd className="studio-resistance-value">
+          <b>{row.effective == null ? '—' : fmt(row.effective) + '%'}</b>
+          <small>Cap {fmt(row.maximum)}%</small>
+          <span className="studio-bar" aria-hidden="true"><i style={{ width: percent + '%' }}/></span>
+        </dd>
+        {!allVerified && <dd className="studio-status">{state}</dd>}
       </div>;
-    })}</div>
+    })}</dl>
   </>;
 }
 
@@ -195,6 +199,11 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
   const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
   const skill = data.skills.gems.find(row => row.id === group?.skillId);
   const needsPassives = skill && info.level > 1 && info.nodes === 0;
+  const nextTask: { label: string; detail: string; action: string; tool: 'tree' | 'skills' } = needsPassives
+    ? { label: 'Plan your passive tree', detail: `${info.level} levels · no passives allocated`, action: 'Open passive tree', tool: 'tree' }
+    : skill
+      ? { label: 'Review your active skill', detail: `${skill.name} · weapon set ${info.set}`, action: 'Open Skills', tool: 'skills' }
+      : { label: 'Choose an active skill', detail: 'Your build has no selected skill group', action: 'Open Skills', tool: 'skills' };
   const history = useHistory();
   const [checkpoint, setCheckpoint] = useState('');
   const [error, fail] = useState('');
@@ -203,16 +212,20 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
     <div className="studio-hero">
       <Portrait source={source} ascendancy={String(build.ascendancy || '')}/>
       <div className="studio-hero-content">
-        <span className="studio-kicker">Active build · level {info.level}</span>
+        <span className="studio-kicker">Active build</span>
         <h2>{activeName}</h2>
-        <div className="studio-build-meta"><span>{info.title}</span><span>Weapon set {info.set}</span></div>
+        <div className="studio-build-meta"><span>{info.title}</span><span>Level {info.level}</span><span>Set {info.set}</span></div>
         {skill && <a href="#skills" className="studio-skill">
           <Artwork kind="skill" name={skill.name} src={skill.icon}/>
           <span>{skill.name}<small>Level {String(group?.level ?? '—')}</small></span><ArrowUpRight size={15}/>
         </a>}
+        <div className="studio-next-task">
+          <span className="studio-next-mark" aria-hidden="true"><Milestone size={16}/></span>
+          <span><small>Next step</small><strong>{nextTask.label}</strong><small>{nextTask.detail}</small></span>
+        </div>
         <div className="studio-hero-actions">
-          <Button onClick={() => openTool(needsPassives ? 'tree' : 'skills')}>
-            {needsPassives ? 'Plan passives' : skill ? 'Review skills' : 'Choose a skill'} <ArrowRight size={15}/>
+          <Button onClick={() => openTool(nextTask.tool)}>
+            {nextTask.action} <ArrowRight size={15}/>
           </Button>
           <Button variant="outline" onClick={() => openTool('character')}>Edit character</Button>
         </div>
@@ -224,7 +237,7 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
       </div>
     </div>
     <div className="studio-left">
-      <section className="studio-surface">
+      <section className="studio-surface studio-snapshot">
         <div className="studio-section-title"><h2>Build snapshot</h2><a href="#character" onClick={event => { event.preventDefault(); openTool('stats'); }}>Calculations <ArrowUpRight size={14}/></a></div>
         <VitalStats data={data} build={build}/>
         <div className="studio-links">
@@ -353,10 +366,6 @@ const toolGroups = [
     ['scout', ItemLibraryIcon, 'Item scout', 'Compare a shortlist'],
     ['bench', GitFork, 'Craft branch', 'Compare alternate rolls'],
     ['loadout', Archive, 'Loadout', 'Stage a full outfit'],
-  ] },
-  { label: 'Tracking', tools: [
-    ['portfolio', MarketIcon, 'Portfolio', 'View your holdings'],
-    ['mapping', History, 'Mapping log', 'Track costs and profit'],
   ] },
 ] as const;
 

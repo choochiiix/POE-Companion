@@ -72,7 +72,7 @@ try {
     await rate.getByText(/Inactive for this scenario/).waitFor();
     assert.equal(await saved(), before);
     await menu('Skills').click();
-    const preview = page.locator('.gem-card .poe2-component');
+    const preview = page.locator('.poe2-skill-detail .gem-card .poe2-component');
     const pick = async (name, kind) => {
       await page.getByLabel('Search gems').fill(name);
       await page.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) })
@@ -102,14 +102,33 @@ try {
     await preview.getByText(/Additional quality/).first().waitFor();
     await toggle.uncheck();
     assert.equal(await preview.getByText(/Additional quality/).count(), 0);
-    await pick('Elemental Discharge', 'Support gem');
-    await preview.getByText(/Catalog preview · SupportElementalDischargePlayer/).waitFor();
-    await preview.getByText(/Supported Skills Consume Freeze/).waitFor();
-    await pick('Deadly Resolve', 'Support gem');
-    await choose(preview, 'Formula source', /Support effects/);
-    await preview.getByText(/Catalog preview · SupportDeadlyResolvePlayer/).waitFor();
-    await preview.getByText(/Can Trigger Deadly Resolve once/).waitFor();
-    await fits(preview);
+    await pick('Perforate', 'Active skill');
+    await choose(preview, 'Formula source', /PerforateMiddleStrikesPlayer/);
+    await preview.getByText(/Catalog preview · PerforateMiddleStrikesPlayer/).waitFor();
+    const dialog = page.getByRole('dialog', { name: 'Support gem' });
+    const supportPreview = dialog.locator('.poe2-component');
+    const inspectSupport = async name => {
+      await page.getByLabel('Search compatible supports').fill(name);
+      const row = page.locator('.support-preview').filter({ has: page.getByText(name, { exact: true }) });
+      if (!await row.evaluate(el => el.open)) await row.locator('summary').click();
+      await row.getByRole('button', { name: 'View gem details' }).click();
+      await dialog.getByRole('heading', { name, exact: true }).waitFor();
+      await open(supportPreview);
+    };
+    await inspectSupport('Elemental Discharge');
+    await supportPreview.getByText(/Catalog preview · SupportElementalDischargePlayer/).waitFor();
+    await supportPreview.getByText(/Supported Skills Consume Freeze/).waitFor();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    await inspectSupport('Deadly Resolve');
+    // Visible parts use the gem tabs. Only hidden sets use the formula source selector.
+    await dialog.getByRole('tab', { name: 'Deadly Resolve', exact: true }).click();
+    await supportPreview.getByText(/Catalog preview · TriggeredDeadlyResolvePlayer/).waitFor();
+    await dialog.getByRole('tab', { name: 'Support', exact: true }).click();
+    await supportPreview.getByText(/Catalog preview · SupportDeadlyResolvePlayer/).waitFor();
+    await supportPreview.getByText(/Can Trigger Deadly Resolve once/).waitFor();
+    await fits(supportPreview);
+    await page.keyboard.press('Escape');
     assert.equal(await saved(), before);
     await page.reload();
     await menu('Character').click();

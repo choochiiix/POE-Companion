@@ -5,7 +5,7 @@ import { craftTargets } from './craft-targets.ts';
 import { createEngine, parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
 import { createDraft, structuredSnapshot } from '../item-editor/item-bridge.ts';
 import { referenceSnapshot, reviewEntry } from '../paste-inbox/model.ts';
-import { compareAll, compareItem, requiredRolls, supportedSlots } from './compare.ts';
+import { checkProtection, compareAll, compareItem, preferredDecision, requiredRolls, supportedSlots, type Decision } from './compare.ts';
 import { exactVaultItem, resolveClipboard } from './exact.ts';
 import { validateGoals } from './goals.ts';
 
@@ -58,6 +58,64 @@ test('Monk · all 40 explicit ring choices share one encounter and require all f
     }
   }
   assert.equal(JSON.stringify(build), original);
+});
+
+function protectedBuild(conflict = false) {
+  return {
+    ...structuredClone(build),
+    equipment: {
+      ...build.equipment,
+      amulet: { itemId: 'unique:270', variantId: 'variant-2', name: 'Yoke of Suffering' },
+    },
+    weaponSets: {
+      ...build.weaponSets,
+      1: {
+        ...build.weaponSets[1],
+        'main-hand': { itemId: 'unique:345', variantId: 'variant-2', name: 'Voltaxic Rift' },
+        'off-hand': { itemId: 'unique:254', name: 'Beyond Reach' },
+      },
+    },
+    ...(conflict && { poe2Skills: [{ weaponSet: 1, enabled: true, selected: true,
+      name: 'Lightning Arrow', supports: ['Metadata/Items/Gems/SupportGemElementalFocus'] }] }),
+  } as typeof build;
+}
+
+test('protected interactions compare baseline evidence and only block newly lost sources or conflicts', () => {
+  const rows = compareAll(build, ring().item, data, { penalty: 0, enemy: 0 }, goals);
+  assert.equal(preferredDecision(checkProtection(rows, false, build)).slot, 'ring-two');
+
+  const conflictBaseline = protectedBuild(true);
+  const unchangedConflict = rows.map(row => ({ ...row, build: conflictBaseline })) as Decision[];
+  const retained = checkProtection(unchangedConflict, true, conflictBaseline);
+  assert.equal(retained[1].status, 'met');
+  assert.equal(retained[1].blocker, undefined);
+  assert.match(retained[1].reasons.join(' '), /Elemental Focus.*conflicts/);
+
+  const missingSource = structuredClone(conflictBaseline);
+  missingSource.weaponSets[1]['main-hand'] = null;
+  const losingRows = rows.map(row => ({ ...row, build: missingSource,
+    checks: structuredClone(row.checks) })) as Decision[];
+  const lost = checkProtection(losingRows, true, conflictBaseline);
+  assert.equal(lost[1].blocker, 'interaction');
+  assert.equal(lost[1].status, 'miss');
+  assert.match(lost[1].reasons.join(' '), /Voltaxic Rift.*removed/);
+  assert.deepEqual(lost[1].checks, losingRows[1].checks);
+
+  const requirementBlocked = checkProtection([{ ...losingRows[1], blocker: 'requirements' }], true, conflictBaseline)[0];
+  assert.equal(requirementBlocked.blocker, 'requirements');
+  assert.equal(requirementBlocked.status, 'miss');
+
+  const newConflictBuild = protectedBuild(false);
+  newConflictBuild.poe2Skills = [{ weaponSet: 1, enabled: true, selected: true,
+    name: 'Lightning Arrow', supports: ['Metadata/Items/Gems/SupportGemElementalFocus'] }];
+  const newlyConflicted = checkProtection(rows.map(row => ({ ...row, build: newConflictBuild })), true,
+    protectedBuild(false));
+  assert.equal(newlyConflicted[1].blocker, 'interaction');
+  assert.match(newlyConflicted[1].reasons[0], /Elemental Focus/);
+
+  const misses = compareAll(build, ring().item, data, { penalty: -30, enemy: 0 }, goals);
+  assert.equal(preferredDecision(misses).slot, 'ring-two');
+  assert.equal(preferredDecision(misses, 'ring-one').slot, 'ring-one');
 });
 
 test('Workshop keeps +35 within the 31–35 tier, and a cold-only success can still fail fire', () => {

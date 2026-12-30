@@ -920,6 +920,29 @@ test('candidate equipment requirements use the canonical engine attributes witho
   assert.deepEqual(requirement?.deficits, {});
 });
 
+test('a two-handed candidate cannot use Strength from the shield it will remove', () => {
+  const data = { characters: characterData };
+  const shield = { itemId: 'shield', itemClass: 'TowerShield', allowedSlots: ['off-hand'],
+    name: 'Strong shield', requirements: { level: 1, strength: 0, dexterity: 0, intelligence: 0 },
+    explicit: [{ text: '+30 to Strength', stats: [{ id: 'additional_strength', min: 30, max: 30 }] }] };
+  const build = {
+    className: 'Warrior', level: 10, weaponSet: 2, weaponSets: { 2: { 'off-hand': shield } },
+    calculation: { campaignRewards: {
+      'act4.ngamahu.strength': 'absent', 'act4.ngamahu.fire-resistance': 'absent',
+    } },
+  };
+  const input = adaptPoe2Build(build, data);
+  const preview = (itemClass: string) => candidatePoe2Requirement(input, build, data, {
+    itemId: 'test-mace', itemClass, allowedSlots: ['main-hand'],
+    requirements: { level: 1, strength: 40, dexterity: 0, intelligence: 0 },
+  }, 'main-hand');
+  assert.equal(preview('One Hand Mace')?.status, 'met');
+  const twoHand = preview('Two Hand Mace');
+  assert.equal(twoHand?.status, 'unmet');
+  assert.equal(twoHand?.deficits.strength, 28);
+  assert.equal(build.weaponSets[2]['off-hand'], shield);
+});
+
 test('equipped sceptres resolve exact intrinsic Spirit from pinned base metadata', () => {
   const items = JSON.parse(readFileSync(new URL('../../../public/poe2/items/items.json', import.meta.url), 'utf8'));
   const base = items.bases.find((row: { name: string }) => row.name === 'Stoic Sceptre');

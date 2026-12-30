@@ -83,6 +83,23 @@ try {
   const offline = toolbar.getByRole('button', { name: 'Go offline' });
   await page.goto(origin + '/#market');
   await page.getByRole('heading', { name: 'Get league prices' }).waitFor();
+  const give = page.getByLabel('You give quantity');
+  const receive = page.getByLabel('You receive quantity');
+  await give.fill('3');
+  await receive.fill('100');
+  const rate = page.locator('.market-counter output');
+  assert.match(await rate.innerText(), /1 Divine Orb = 33\.3 Exalted Orb/);
+  await page.getByRole('button', { name: 'Swap trade sides' }).click();
+  assert.equal(await receive.inputValue(), '3');
+  await give.fill('0');
+  assert.match(await rate.innerText(), /positive whole quantities/i);
+  await give.fill('100');
+  await page.getByRole('button', { name: /You receive · Divine Orb/ }).click();
+  const find = page.getByLabel('Find currency');
+  await find.fill('Chaos Orb');
+  await find.press('Enter');
+  await page.getByRole('button', { name: /You receive · Chaos Orb/ }).waitFor();
+  assert.equal(await receive.inputValue(), '');
   const tools = page.getByRole('navigation', { name: 'Market tools' });
   assert.equal(await tools.getByRole('button', { pressed: true }).innerText(), 'Explorer');
   assert.equal(await tools.getByRole('button', { name: 'Overview' }).count(), 0);
@@ -104,6 +121,12 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Go offline' }).count(), 1);
   await offline.click();
   await online.waitFor();
+  await page.getByRole('searchbox', { name: 'Search market' }).fill('Bramblejack');
+  const prices = page
+    .getByRole('row', { name: 'Open Bramblejack' })
+    .locator('.market-price-trigger');
+  await prices.filter({ hasText: '0.3 Exalted Orb' }).waitFor();
+  await prices.filter({ hasText: '3 Chaos Orb' }).waitFor();
   await page.goto(origin + '/#items');
   assert.deepEqual(requests.map((request) => request.type || request.feed).slice(0, 3), [
     'leagues',
@@ -111,6 +134,16 @@ try {
     'UniqueArmours',
   ]);
   assert.ok(requests.every((request) => !('q' in request)));
+  await showArmour();
+  await card('Bramblejack')
+    .locator('.unique-card-price')
+    .filter({ hasText: '0.3 Exalted' })
+    .waitFor();
+  await card('Blackbraid')
+    .locator('.unique-card-price')
+    .filter({ hasText: '7.5 Divine' })
+    .waitFor();
+  assert.equal(await card("Edyrn's Tusks").locator('.unique-card-price').count(), 0);
   await card('Bramblejack').press('Enter');
   await text('0.3 Exalted Orb');
   await text('Rusted Cuirass');
@@ -118,6 +151,13 @@ try {
   await price.locator('summary').press('Enter');
   await text('3 Chaos Orb');
   await text('Runemastered Rusted Cuirass');
+  await price.getByText('3 Chaos Orb', { exact: true }).hover();
+  const tip = page.locator('.market-quote-tip');
+  await tip.waitFor();
+  assert.equal(await tip.locator('[data-orb="exalted"] strong').first().innerText(), '48');
+  assert.equal(await tip.locator('[data-orb="divine"] strong').first().innerText(), '0.1');
+  await page.keyboard.press('Escape');
+  await tip.waitFor({ state: 'hidden' });
 
   await page.setViewportSize({ width: 390, height: 860 });
   await page.reload();
@@ -133,8 +173,11 @@ try {
         el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  const back = page.getByRole('button', { name: 'Back to results', exact: true });
+  await back.click();
   await card("Edyrn's Tusks").click();
   await text('No poe.ninja estimate for this unique.');
+  await back.click();
   await page.route(
     '**/api/market/overview?*q=Blackbraid*',
     (route) => route.fulfill({ status: 503, json: { error: 'Temporary cache failure' } }),
@@ -150,6 +193,7 @@ try {
   await text('Other League · Offline');
   await text('Use the top toolbar to fetch prices.');
   assert.doesNotMatch(await price.innerText(), /Divine Orb/);
+  await back.click();
   await search.clear();
   await page.getByRole('button', { name: /^Bases / }).click();
   await price.waitFor({ state: 'detached' });

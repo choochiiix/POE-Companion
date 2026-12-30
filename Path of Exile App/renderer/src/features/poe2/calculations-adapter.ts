@@ -87,7 +87,7 @@ import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/
 import {
   availableEquipmentSlots,
   activeEquipmentBuild,
-  equipmentPatch,
+  replacementPatch,
   normalizeCharacterIdentity,
   type Poe2CharacterClass,
   type Poe2EquipmentSlot,
@@ -1142,10 +1142,16 @@ export function candidatePoe2Requirement(
   slot: Poe2EquipmentSlot,
 ): Poe2RequirementResult | undefined {
   const weaponSet = input.weaponSet ?? 1;
-  const changedBuild = { ...build, ...equipmentPatch(build, slot, weaponSet as 1 | 2 | 3, item) };
+  const proposal = replacementPatch(build, slot, weaponSet as 1 | 2 | 3, item);
+  const changedBuild = { ...build, ...proposal.changes };
   const sourceId = slot === 'main-hand' || slot === 'off-hand'
     ? `weapon-set-${weaponSet}:${slot}`
     : `equipment:${slot}`;
+  // A two-slot change invalidates the off-hand sources and any conditions they enabled.
+  if (proposal.removed) {
+    const next = adaptPoe2Build(changedBuild, data);
+    return calculatePoe2Requirements(next).find(row => row.sourceId === sourceId);
+  }
   const sourceItem = record(item);
   if (!sourceItem) return undefined;
   const candidateSources: Poe2ModifierSource[] = [];
@@ -3329,7 +3335,7 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
   const holdingShield = !offHand ? false : offClass
     ? ['Shield', 'TowerShield', 'CrestShield', 'Targe', 'Buckler'].includes(offClass) : undefined;
   const offSingle = singleWeaponForProfile(selectedWeaponItems(build, weaponSet), data);
-  const dualWielding = !offHand ? false : offSingle === true ? false
+  const dualWielding = !mainHand || !offHand ? false : offSingle === true ? false
     : offSingle === false && tags.includes('onehand') && Array.isArray(offBase?.tags) && offBase.tags.includes('onehand')
       ? true : undefined;
   const attackArea = !singleStatSet ? undefined : !types.includes('Attack') || !types.includes('Area') ? false

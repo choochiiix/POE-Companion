@@ -121,7 +121,7 @@ function createWindow() {
 app.whenReady().then(async () => {
   try {
     await startServer();
-    tradeOverlay = createTradeOverlay({ BrowserWindow, ipcMain, screen, shell }, {
+    tradeOverlay = createTradeOverlay({ BrowserWindow, ipcMain, screen }, {
       getMainWindow: () => window, origin, preloadPath,
       settingsPath: path.join(app.getPath('userData'), 'trade-overlay.json'),
     });

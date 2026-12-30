@@ -38,6 +38,18 @@ test('unsupported sources stay visible and do not prevent recognized neighbors',
   assert.throws(() => splitClipboardBatch(Array(maxInboxItems + 1).fill(normal).join('\n')), /at most/);
 });
 
+test('removing the final queued row leaves the inbox empty for a fresh paste', () => {
+  clipboardInbox.edit(normal);
+  clipboardInbox.add();
+  const [entry] = clipboardInbox.getSnapshot().entries;
+  assert.ok(entry);
+
+  clipboardInbox.remove(entry.id);
+
+  assert.equal(clipboardInbox.getSnapshot().entries.length, 0);
+  assert.equal(clipboardInbox.getSnapshot().draft, '');
+});
+
 test('batch Vault saves retain raw clipboard references and mark only successful inbox rows', () => {
   let value: string | null = null;
   const storage = { getItem: () => value, setItem: (_key: string, raw: string) => { value = raw; } };

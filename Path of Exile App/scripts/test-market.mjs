@@ -124,7 +124,10 @@ for (const category of categories) {
   };
   store.save('Test', category.type, {
     items: items.map((item, index) => ({
-      ...item, price: priceAt(item, index, 0), time: anchor, fetched: anchor,
+      ...item,
+      price: priceAt(item, index, 0),
+      time: anchor,
+      fetched: anchor,
     })),
     primary: 'exalted-orb',
     rates: fixtureRates,
@@ -279,11 +282,109 @@ try {
     await explorer.getByRole('row', { name: 'Open Divine Orb' }).waitFor({ timeout: 10_000 });
     assert.doesNotMatch(await browse.innerText(), /\bBrowse\b/i);
     assert.equal(await browse.getByRole('button').first().innerText(), 'Explorer');
+    assert.deepEqual(
+      await browse
+        .getByRole('button')
+        .allTextContents()
+        .then((labels) => labels.map((label) => label.replace(/\d+$/, ''))),
+      ['Explorer', 'Compare', 'Converter'],
+    );
+    assert.equal(await page.getByRole('button', { name: /Add .* to shopping basket/i }).count(), 0);
     assert.equal(await browse.getByRole('button', { pressed: true }).innerText(), 'Explorer');
     assert.equal(await page.locator('.market-tabs').getByText('Overview').count(), 0);
     assert.equal(await watchlist.count(), 0);
   }
   await checkLanding();
+  const denomination = page.getByLabel('Denomination', { exact: true });
+  const divineRow = explorer.getByRole('row', { name: 'Open Divine Orb' });
+  const divinePrice = divineRow.locator('.market-price-trigger');
+  const quoteTip = page.locator('.market-quote-tip');
+  async function checkTip(divineValue, chaosValue) {
+    await quoteTip.waitFor({ timeout: 4000 });
+    for (const [orb, value] of [
+      ['divine', divineValue],
+      ['chaos', chaosValue],
+    ]) {
+      const equivalent = quoteTip.locator('[data-orb="' + orb + '"] strong').first();
+      assert.equal(await equivalent.innerText(), value);
+    }
+    await page.keyboard.press('Escape');
+    await quoteTip.waitFor({ state: 'hidden' });
+  }
+  assert.equal(await denomination.inputValue(), '');
+  await divinePrice.filter({ hasText: '120 Exalted Orb' }).waitFor();
+  await divinePrice.hover();
+  await checkTip('1', '30');
+  await page.mouse.move(1, 1);
+  await divinePrice.focus();
+  await checkTip('1', '30');
+  await denomination.selectOption('chaos-orb');
+  await divinePrice.filter({ hasText: '30 Chaos Orb' }).waitFor();
+  await denomination.selectOption('exalted-orb');
+  await divinePrice.filter({ hasText: '120 Exalted Orb' }).waitFor();
+  await divinePrice.hover();
+  await checkTip('1', '30');
+  await denomination.selectOption('');
+  // Sparse reports should be legible without inventing a continuous price curve.
+  const sparsePath = '**/api/market/series?**';
+  const sparseSeries = async route => {
+    const query = new URL(route.request().url()).searchParams;
+    if (query.get('id') !== 'chaos-orb') return route.fallback();
+    const points = [2, 3, 4].map((value, index) => ({
+      time: now - (2 - index) * 45 * 3_600_000,
+      value,
+      activity: 600 * index,
+    }));
+    return route.fulfill({
+      json: {
+        source: 'poe.ninja snapshots',
+        unit: 'exalted-orb',
+        activityUnit: 'exalted-orb',
+        step: 3_600_000,
+        points: points.filter(p => p.time >= Number(query.get('from'))),
+      },
+    });
+  };
+  await page.route(sparsePath, sparseSeries);
+  const chaosRow = explorer.getByRole('row', {name: 'Open Chaos Orb'});
+  await chaosRow.press('Enter');
+  const detail = page.locator('.market-detail');
+  const snapshots = detail.locator('.market-snapshots li');
+  await snapshots.nth(2).waitFor();
+  assert.equal(await snapshots.count(), 3);
+  assert.equal(await detail.locator('.market-chart-plot').count(), 0);
+  assert.match(await detail.locator('.market-current-rate button').innerText(), /4\s*Exalted Orb/);
+  assert.equal(await snapshots.last().locator('b').innerText(), '+33.3%');
+  const quick = detail.getByRole('group', {name:'Quick quantities'});
+  await quick.getByRole('button', {name:'10',exact:true}).click();
+  const exchange = detail.getByRole('region', {name:'Exchange value'});
+  assert.equal(await exchange.locator('dd').first().innerText(), '40');
+  await exchange.getByRole('spinbutton').fill('0');
+  assert.equal(await exchange.getByRole('alert').count(), 1);
+  await exchange.getByRole('spinbutton').fill('15');
+  assert.equal(await exchange.locator('dd').first().innerText(), '60');
+  await detail.getByRole('button',{name:'24H',exact:true}).click();
+  await detail.getByText('One observation', {exact:true}).waitFor();
+  await detail.getByRole('button',{name:'Volume',exact:true}).click();
+  await snapshots.locator('strong').filter({hasText:'1,200'}).waitFor();
+  await detail.getByRole('button',{name:/back to market/i}).click();
+  await page.unroute(sparsePath, sparseSeries);
+  const pin = divineRow.locator('.quote-actions button').first();
+  await pin.click();
+  assert.equal(await pin.getAttribute('aria-pressed'), 'true');
+  await pin.click();
+  assert.equal(await pin.getAttribute('aria-pressed'), 'false');
+  const history = divineRow.getByRole('button', { name: 'Price history for Divine Orb' });
+  await history.click();
+  const chart = explorer.locator('.quote-history');
+  await chart.locator('.market-chart-plot svg').waitFor();
+  const samples = chart.locator('.market-chart-stats b').last();
+  assert.equal(await samples.innerText(), '169');
+  await chart.getByRole('button', { name: 'Zoom in' }).click();
+  assert.equal(await samples.innerText(), '85');
+  await chart.getByRole('button', { name: 'Reset zoom' }).click();
+  assert.equal(await samples.innerText(), '169');
+  await history.click();
   assert.equal(dashboardRequests, 0, 'landing on Explorer skips the dashboard request');
   await watchButton.click();
   await watchlist.waitFor({ timeout: 10_000 });
@@ -298,17 +399,21 @@ try {
   assert.match(await watchlist.locator('.watch-row').first().innerText(), /Chaos Orb/);
   await watchlist.getByRole('button', { name: 'Item', exact: true }).click();
   assert.equal(await watchlist.locator('[aria-sort="ascending"]').innerText(), 'Item');
-  const divine = watchlist.getByRole('row', { name: /Divine Orb/ });
+  const divine = watchlist.getByRole('row', { name: /^Divine Orb/ });
   await divine.getByRole('img', { name: /7D price trend · 169 observations/ }).waitFor();
   assert.match(await divine.locator('td').nth(1).innerText(), /^\+/);
-  const chaos = watchlist.getByRole('row', { name: /Chaos Orb/ });
+  const chaos = watchlist.getByRole('row', { name: /^Chaos Orb/ });
   assert.match(await chaos.locator('td').nth(1).innerText(), /^-/);
   const sparse = watchlist.getByRole('row', { name: /QA Item/ }).first();
   assert.match(await sparse.locator('.watch-trend path').getAttribute('d'), / M /);
   const ranges = page.getByRole('group', { name: 'Watchlist time range' });
   await ranges.getByRole('button', { name: '1D' }).click();
   await divine.getByRole('img', { name: /1D price trend · 25 observations/ }).waitFor();
-  assert.equal(await sparse.locator('.watch-trend').count(), 0, 'one observation cannot form a trend');
+  assert.equal(
+    await sparse.locator('.watch-trend').count(),
+    0,
+    'one observation cannot form a trend',
+  );
   await ranges.getByRole('button', { name: '30D' }).click();
   assert.equal(await divine.locator('td').nth(1).innerText(), '—', 'no monthly baseline');
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -342,13 +447,21 @@ try {
   await divine.locator('.watch-trend').waitFor();
   assert.equal(await divine.count(), 1, 'a pinned benchmark appears once after reload');
   await page.getByLabel('Denomination', { exact: true }).selectOption('divine-orb');
-  await watchlist.getByRole('img', { name: /observations in Divine Orb/ }).first().waitFor();
+  await watchlist
+    .getByRole('img', { name: /observations in Divine Orb/ })
+    .first()
+    .waitFor();
   assert.equal(
     await chaos.locator('td').first().innerText(),
-    new Intl.NumberFormat(undefined, { maximumSignificantDigits: 6 }).format(4 / 120),
+    '<' + new Intl.NumberFormat().format(0.1),
   );
+  await chaos.locator('.market-price-trigger').hover();
+  await checkTip('<' + new Intl.NumberFormat().format(0.1), '1');
   await page.getByLabel('Denomination', { exact: true }).selectOption('exalted-orb');
-  await watchlist.getByRole('img', { name: /observations in Exalted Orb/ }).first().waitFor();
+  await watchlist
+    .getByRole('img', { name: /observations in Exalted Orb/ })
+    .first()
+    .waitFor();
   const searchStart = performance.now();
   await search.fill('QA Item');
   await page
@@ -363,8 +476,13 @@ try {
   await search.fill('');
   await pinned.waitFor();
   await explorer.getByRole('button', { name: 'All categories' }).click();
-  await explorer.getByLabel('Sort by').selectOption('change');
+  assert.equal(await explorer.locator('.market-change-unit').count(), 0);
+  await denomination.selectOption('');
+  await explorer.getByText('7-day changes measured in Exalted Orb', { exact: true }).waitFor();
+  await explorer.getByRole('button', { name: '7 days', exact: true }).click();
+  await explorer.locator('th[aria-sort="descending"]').filter({ hasText: '7 days' }).waitFor();
   await explorer.getByText('More filters').click();
+  assert.equal(await explorer.getByLabel('Sort by').inputValue(), 'change');
   const direction = explorer.getByRole('combobox', { name: 'Change', exact: true });
   await direction.selectOption('up');
   await explorer.getByRole('row', { name: 'Open Divine Orb' }).waitFor();

@@ -92,3 +92,35 @@ export function gemCard(gem: SkillGem, level: number, quality: number, part?: Re
   const tags = gem.card?.tags || gem.tagLabels.filter(tag => !/^(dexterity|strength|intelligence|grants active skill)$/i.test(tag) && tag !== type).join(', ');
   return { facts, effects, qualityEffects, type, tags };
 }
+
+/** A support can grant an additional skill such as Fiery Death's explosion. */
+export function supportCard(gem: SkillGem, level = 1, quality = 0) {
+  const card = gemCard(gem, level, quality);
+  const extra = gemParts(gem).filter(part => !part.skill.supportRules).map(part => ({
+    name: part.name, lines: gemCard(gem, level, quality, part).effects,
+  })).filter(part => part.lines.length);
+  return { ...card, extra };
+}
+
+/** Only facts present with the same value on every visible part belong above the tabs.
+ * Level and quality are already shown by the editor. Browsing parts never edits a group. */
+export function gemReference(gem: SkillGem, level: number, quality: number) {
+  const parts = gemParts(gem);
+  const pages = (parts.length ? parts : [undefined]).map(part => {
+    const card = gemCard(gem, level, quality, part);
+    return {
+      ...card,
+      part,
+      facts: card.facts.filter(([name]) => name !== 'Level' && name !== 'Quality'),
+    };
+  });
+  const common = pages[0].facts.filter(([name, value]) => pages.every(page =>
+    page.facts.some(([key, text]) => key === name && text === value)));
+  return {
+    common,
+    pages: pages.map(page => ({
+      ...page,
+      facts: page.facts.filter(([name]) => !common.some(([key]) => key === name)),
+    })),
+  };
+}

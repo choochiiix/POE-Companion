@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const dir = join(root, '.validation', 'decision-flow-' + process.pid);
+const dir = join(root, '.validation', 'decision-flow-' + Date.now() + '-' + process.pid);
 await mkdir(dir, { recursive: true });
 const fixture = JSON.parse(await readFile(join(root, 'renderer/src/features/poe2/intelligence/doctor-supported-fixture.json'), 'utf8'));
 const server = spawn(process.execPath, ['renderer/server.mjs'], {
@@ -71,6 +71,24 @@ try {
     const readiness = studio.locator('.studio-readiness');
     await readiness.waitFor();
     assert.equal(await readiness.locator('li[data-state="eligible"]').count() >= 3, true);
+    const hero = studio.locator('.studio-hero');
+    const frame = await hero.boundingBox();
+    const portrait = await hero.locator('.studio-portrait').boundingBox();
+    assert.ok(Math.abs(portrait.width - portrait.height) < 1, 'Keep the sprite cell square');
+    assert.ok(portrait.y <= frame.y + 1 && portrait.x <= frame.x + 1 &&
+      portrait.x + portrait.width >= frame.x + frame.width - 1, 'Art fills the top of Active build');
+    const edge = width === 390 ? 'right' : 'top';
+    const positions = await studio.locator('.studio-vitals dd:first-of-type').evaluateAll(
+      (values, edge) => values.map(value => value.getBoundingClientRect()[edge]), edge);
+    assert.equal(positions.length, 5);
+    assert.ok(Math.max(...positions) - Math.min(...positions) < 1,
+      'Build snapshot values align across columns or down the narrow list');
+    const budget = readiness.locator('.studio-budget-summary > summary');
+    await budget.click();
+    assert.equal((await hero.boundingBox()).height, frame.height,
+      'Expanding readiness must not stretch the portrait panel');
+    await budget.click();
+    await hero.scrollIntoViewIfNeeded();
     await capture('readiness-' + width);
     console.log('PASS starter selection, deferred catalogs, retained draft and readiness', width);
     await page.evaluate(({ key, build }) => {
@@ -82,8 +100,26 @@ try {
     const items = page.locator('[data-page="items"]');
     await btn(items, 'Paste item').click();
     const inbox = page.getByRole('region', { name: 'Clipboard inbox' });
-    await inbox.getByRole('textbox', { name: 'English item text' }).fill(ring);
-    await btn(inbox, 'Add to inbox').click();
+    const editor = inbox.getByRole('textbox', { name: 'English item text' });
+    const bad = 'Rarity: Currency\nUnsupported currency';
+    const batch = bad + '\n\n' + ring;
+    await editor.fill(batch);
+    await btn(inbox, 'Repair pasted text').click();
+    await page.waitForFunction(() => document.activeElement?.id === 'clipboard-inbox-text');
+    assert.equal(await editor.inputValue(), batch);
+    assert.equal(await editor.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), bad);
+    await editor.fill(bad);
+    await btn(inbox, 'Add to batch').click();
+    await btn(inbox, 'Open batch queue').click();
+    await inbox.getByRole('button', { name: /Remove Unsupported item .* from inbox/ }).click();
+    await editor.pressSequentially('Ra');
+    assert.equal(await editor.inputValue(), 'Ra');
+    await editor.fill(ring);
+    await inbox.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), buildKey), fixture);
+    await btn(inbox, 'Add to batch').click();
+    await btn(inbox, 'Open batch queue').waitFor();
+    await inbox.getByText('Compare all slots', { exact: true }).click();
     const result = inbox.getByRole('region', { name: 'Slot results' });
     await inbox.getByText('Ring 2 meets every selected goal.', { exact: true }).waitFor();
     await inbox.locator('.decision-goals > summary').click();
@@ -92,7 +128,7 @@ try {
     await result.getByText('Life', { exact: false }).first().waitFor();
     assert.match((await result.innerText()).replace(/,/g, ''), /3068[\s\S]*3074[\s\S]*3074/);
     await inbox.getByLabel('Campaign penalty (%)').fill('-30');
-    await inbox.getByText('Cold short by 4 points.', { exact: true }).waitFor();
+    await inbox.locator('.decision-reasons').getByText('Cold short by 4 points.', { exact: true }).waitFor();
     await inbox.getByText('Replacement minimum · +35% Cold', { exact: true }).waitFor();
     await result.scrollIntoViewIfNeeded();
     await capture('comparison-' + width);
@@ -167,7 +203,7 @@ try {
     await items.locator('.decision-context').first().getByLabel('Campaign penalty (%)').fill('-30');
     await items.getByText('Cold short by 4 points.', { exact: true }).first().waitFor();
     await capture('owned-' + width);
-    await btn(items, 'Try on a copy').first().click();
+    await btn(items, 'Try on a copy').first().press('Enter');
     await studio.waitFor();
     assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), buildKey), fixture);
     const entries = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).variants, labKey);
@@ -250,6 +286,8 @@ try {
     await dialog.getByText(/changed after capture for Captured Monk/).waitFor();
     assert.equal(await dialog.getByRole('region', { name: 'Slot results' }).count(), 0);
     await btn(dialog, 'Refresh comparison').click();
+    await dialog.getByRole('region', { name: 'Goal comparison' }).waitFor();
+    await dialog.getByText('Compare all slots', { exact: true }).click();
     await dialog.getByRole('region', { name: 'Slot results' }).waitFor();
     await dialog.getByText(/Manual ask 12 exalted/).waitFor();
     console.log('PASS offline overlay context refresh, manual ask and stale-result rejection', width);

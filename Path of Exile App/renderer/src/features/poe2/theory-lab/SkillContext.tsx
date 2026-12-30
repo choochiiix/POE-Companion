@@ -16,6 +16,10 @@ import './skill-context.css';
 
 type ContextChange = Record<string, unknown>;
 
+function partLabel(part: { label?: string; id: string }) {
+  return [...new Set(part.label?.split(' · '))].join(' · ') || part.id;
+}
+
 function BooleanCondition({ label, value, onChange }: { label: string; value: unknown; onChange: (value: boolean | undefined) => void }) {
   return <label>{label}<Select aria-label={label} value={typeof value === 'boolean' ? value ? 'yes' : 'no' : ''}
     onChange={event => onChange(event.target.value === '' ? undefined : event.target.value === 'yes')}>
@@ -116,12 +120,15 @@ export function SkillContext({ skill, group, build, onStage }: {
           if (selected < 0) update({ statSetId: undefined, skillPart: undefined });
           else if (selected < 100 && definition) update({ skillDefinitionId: definition.id, statSetId: parts[selected].id, skillPart: selected + 1 });
         }}>
-          <option value="">{parts.length === 1 ? `Source default · ${parts[0].label || parts[0].id}` : 'Unspecified part'}</option>
+          <option value="">{parts.length === 1 ? `Source default · ${partLabel(parts[0])}` : 'Unspecified part'}</option>
           {partId && !selectedPart && <option value={partId}>Unavailable source part · {partId}</option>}
-          {parts.slice(0,100).map((row,index) => <option key={row.id} value={row.id}>{index + 1} · {row.label || row.id}</option>)}
+          {parts.slice(0,100).map((row,index) => <option key={row.id} value={row.id}>{index + 1} · {partLabel(row)}</option>)}
         </Select></label>
       </div>
-      {definition && <p className="theory-skill-context-note">Source types · {definition.types.join(', ') || 'Unavailable'}{definition.weaponRestrictions.length ? ` · Weapon ${definition.weaponRestrictions.join(', ')}` : ''}</p>}
+      {definition && <details className="theory-skill-context-note">
+        <summary>Source types{definition.weaponRestrictions.length > 0 && ' and weapons'}</summary>
+        <p>{definition.types.join(', ') || 'Unavailable'}{definition.weaponRestrictions.length ? ` · Weapon ${definition.weaponRestrictions.join(', ')}` : ''}</p>
+      </details>}
       {inconsistent && <p role="alert" className="theory-skill-context-warning">The saved definition and part selection are inconsistent or unavailable. Choose a source definition and matching part before staging.</p>}
       {levelUnavailable && <p role="alert" className="theory-skill-context-warning">Level {String(effective.level)} has no source row for this part.</p>}
       {invalidLevel && <p role="alert" className="theory-skill-context-warning">Choose a valid gem level from 1–{maxLevel}.</p>}

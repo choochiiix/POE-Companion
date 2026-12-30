@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { conceptPieces } from '../advisor/concept-sources';
+import { supportSockets } from '../skills-model';
 import { pairingConflict } from '../interactions';
 import { checkLink } from '../advisor/links';
 import { activeProfile } from '../advisor/profile';
@@ -68,24 +69,35 @@ export function useSandbox(
   function change(changes: Partial<Setup>) {
     if (skill && current) append(skill.id, current, changes);
   }
-  function includeUnique(target: SkillRecord, item: ItemRecord) {
-    const history = plans.get(target.id);
-    const setup = history ? history.steps[history.cursor] : start(target);
-    if (!setup) return false;
-    const existing = setup.picks.some((p) => p.kind === 'unique' && p.sourceId === item.id);
-    if (!existing && setup.picks.length >= pickLimit) return false;
-    const pick: CardRef = { kind: 'unique', sourceId: item.id, title: item.name };
-    append(target.id, setup, {
-      picks: existing ? setup.picks : [...setup.picks, pick],
-      focus: item.id,
-    });
-    return true;
+  // Hand a research pairing to the sandbox as a single undoable change. Recheck the
+  // actual plan, since other supports may have changed since the suggestion was made.
+  function tryPairing(target: SkillRecord, item?: ItemRecord, support?: SkillRecord) {
+    const saved = plans.get(target.id);
+    const setup = saved ? saved.steps[saved.cursor] : start(target);
+    if (!setup) return 'This skill has no available sandbox setup.';
+    const next = { ...setup };
+    if (item) {
+      if (!setup.picks.some(row => row.kind === 'unique' && row.sourceId === item.id)) {
+        if (setup.picks.length >= pickLimit) return 'Remove an item from this skill’s shortlist first.';
+        next.picks = [...setup.picks, { kind: 'unique', sourceId: item.id, title: item.name }];
+      }
+      next.focus = item.id;
+    }
+    if (support && !setup.group.supports?.includes(support.id)) {
+      const host = activeProfile(target, setup.group, { poe2Skills: [setup.group] }, 'sandbox');
+      const check = checkLink(host, support, supports, data?.skills?.skillTypes ?? []);
+      if (!check.next || check.state !== 'eligible') return check.reasons.join(' ') || 'This link is unavailable in the current plan.';
+      next.group = check.next;
+    }
+    if (next.picks !== setup.picks || next.group !== setup.group || next.focus !== setup.focus)
+      append(target.id, setup, next);
+    return '';
   }
   function move(by: number) {
     if (!history || !skill || !history.steps[history.cursor + by]) return;
     save(skill.id, { ...history, cursor: history.cursor + by });
   }
-  function toggleLink(id: string) {
+  function toggleLink(id: string, socket?: number) {
     if (!profile || !group) return 'Choose a skill first.';
     if (group.supports?.includes(id)) {
       const metadata = { ...group.supportMetadata };
@@ -104,7 +116,16 @@ export function useSandbox(
     const check = checkLink(profile, gem, supports, data?.skills?.skillTypes ?? []);
     if (!check.next || check.state !== 'eligible')
       return check.reasons.join(' ') || 'Check this link’s source rules.';
-    change({ group: check.next });
+    // The evaluator chooses the first free socket. Preserve an explicit empty socket
+    // selection without changing the grant, level or compatibility decision.
+    if (socket !== undefined) {
+      const slots = supportSockets(group.supports ?? [], group.supportMetadata);
+      const metadata = check.next.supportMetadata;
+      if (slots[socket - 1] !== '' || !metadata?.[id]) return 'Choose an empty support socket.';
+      change({ group: { ...check.next, supportMetadata: {
+        ...metadata, [id]: { ...metadata[id], socket },
+      } } });
+    } else change({ group: check.next });
     return '';
   }
   function togglePick(pick: CardRef) {
@@ -138,7 +159,8 @@ export function useSandbox(
         if (initial) change(initial);
       },
     };
-  return { plan, includeUnique };
+  return { plan, tryPairing, includeUnique: (target: SkillRecord, item: ItemRecord) =>
+    !tryPairing(target, item) };
 }
 
 export type SandboxPlan = NonNullable<ReturnType<typeof useSandbox>['plan']>;

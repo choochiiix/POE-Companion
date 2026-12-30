@@ -5,8 +5,14 @@ and undo history. The active character’s level, equipment, attributes and pass
 points don’t restrict suggestions. Gem compatibility, source parts and socket
 limits still matter.
 
-- **Skill first** opens a fresh plan. Try supports in **Advisor** or browse **Links**.
-  Set the gem level in **Skill context and conditions**.
+- **Skill** opens the plan for the selected gem. **Change skill** lets you search by
+  name, tag or weapon. Returning to a gem restores its plan for this session.
+- Try supports in **Advisor** or select an empty socket to search **Links** for that
+  slot. Select a filled socket to remove its support. Use **Undo** to restore it.
+- In **Base gem**, move the level slider to compare source values for the selected
+  skill part. The bars show how a listed cost, reservation or attack value changes
+  with level. **Use level** stages one change. **Cancel** or Escape discards the preview.
+  Set quality, skill part and scenario inputs in **Skill context and conditions**.
 - **Passives** maps skill matches on the tree. Gold markers include small nodes.
   Select a node to see its effects and **Why it matches**. Drag to pan, scroll or
   use **+** and **−** to zoom, and use the arrow keys to step through matches.
@@ -18,8 +24,10 @@ limits still matter.
 - **Shortlist** a passive or unique without allocating or equipping it. Squares
   mark shortlisted passives. In **Advisor**, **Consider for advice** lets you
   include one resolved source from that list.
-- **Unique first** lets you follow a matching skill or choose any skill. The item goes
+- **Unique** lets you search for an item, then follow a matching skill or choose any skill. The item goes
   onto that skill’s shortlist. A weapon conflict describes the pairing itself.
+- **Mechanic** shows how effects interact. Choose a relationship to inspect its
+  conditions and sources, or open **Discover** to explore related build ideas.
 - **Open plan in Canvas** saves a reference map of the skill, links and shortlist.
   Sandbox history lasts until reload. **Use in Skills** opens or adds the skill
   in the active build without copying sandbox links.
@@ -27,6 +35,45 @@ limits still matter.
 Switch to **Current build** to check the same skill against your character or load
 the active skill. The character trial has its own settings, route checks, previews
 and variant saving. Switch back to resume the sandbox plan.
+
+## Build around this
+
+Select a gem under **Skill** or an item under **Unique**, then choose **Build around this**.
+The overview shows one starting point per category. Open **Skills**, **Supports**,
+**Uniques**, **Notables** or **Ascendancies** to compare up to 12 suggestions.
+Select a row or move with the arrow keys. The details show the relevant effects
+together, including an intermediate skill or item when a connection is indirect.
+Keystones in **Notables** carry a separate label.
+
+- Start with **Voltaxic Rift**. Select **Arc** in **Skills** and choose **Focus on this skill**.
+  The item stays in place. The list now favours gear and passives that work with
+  both pieces. Select **Clear focus** to return to the original suggestions.
+  Switching to **Lightning Arrow** in **Supports** changes the focus and the links together.
+  **Try link in Sandbox** checks the target plan, adds the support and shortlists
+  the item together. One **Undo** reverses both. Your character stays unchanged.
+- Start with **Flicker Strike**. Look at the charge generators, then check how
+  each one works between uses. Flicker Strike prevents Power Charge gain during
+  the skill. **Rapid Shot** and **Cluster Grenade** show a similar setup for Heat.
+- Start with **Fireball** and open **Living Bomb** to see where a Fire Infusion can
+  come from. Follow **Build around Living Bomb** to explore that skill, then use
+  the back arrow to return to Fireball.
+- When a skill has no sockets, pick a companion skill to see links for that
+  companion. When an item depends on a roll, read the condition first. For
+  **Prism of Belief**, choose the skill named on the jewel.
+
+The catalog uses skill effects, item modifiers, tree stats, weapon restrictions,
+grant rules and reviewed pairs. Bonuses to a stat, sources of it and effects that
+spend it have different roles. A focused recommendation checks one possible
+equipment set including known grant sources. Conditional bonuses still need
+their stated trigger. A support suggestion is checked individually, and the
+Sandbox checks it again against the other links when you try it. Broader associations and roll-dependent examples
+are leads to investigate. Each suggestion stands on its own. Check your actual
+gear, skill part, resources, rolls and path before planning around several together.
+**Search mechanic chains** opens Discover for deeper checks.
+
+When a unique has no local modifier rows, an attributed offline summary may
+supply research context. The source link identifies the reference. Summaries and
+examples never enter the calculation engine as item rolls.
 
 ## Discover
 
@@ -163,6 +210,15 @@ compatible catalog, compare changed records and replay a saved query to inspect
 new and lost connections. Wording edits are separated from changes to mechanic
 inputs. Missing or stale references require review. Rebind explicitly and retain
 your notes. There is no live patch feed, automatic download or account requirement.
+
+## Checking connections
+
+From the app directory, run `node --experimental-strip-types scripts/audit-build-around.mjs`
+to check the current catalogs for empty results, missing evidence, conflicting
+gear and invalid support hosts. Use `--samples 2` for examples or `--json <path>`
+for a detailed local report. After building the renderer, run
+`node scripts/test-poe2-build-around.mjs` to exercise the desktop and narrow
+layouts, host selection, undo and character isolation in a disposable Edge profile.
 
 ## Technical references
 

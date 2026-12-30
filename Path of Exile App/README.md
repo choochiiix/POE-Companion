@@ -43,6 +43,11 @@ and divider position.
 
 - **Build Studio → Planning** opens Remix, Compare, Projection, Progression and Guide.
   The menu shows the selected tool while you use it.
+- **Character → Equipment** opens with your active weapon set. Select a filled slot to
+  inspect its rolls or an empty slot to choose an item. Choose **Cold** under **Bonuses
+  from gear** to find each contributing piece. Press **Escape** to return. **Compare**
+  checks a pasted or saved alternative. **Card & actions** includes saving and removal.
+  Switch to **Cards** for the full outfit. **Edit profile** changes your character details.
 - **Character → Calculations** shows values and status together. Expand a value with a
   chevron or a warning to inspect its sources and limits. **Encounter settings** groups
   the campaign penalty, saved presets, hit chance and conditional effects.
@@ -60,8 +65,8 @@ and divider position.
 - **Theorycrafting → Sandbox** opens by default. Start with any skill or unique,
   then open **Explore** to try links or shortlist passives and uniques. Switch to
   **Current build** to check equipment, level and passive routes before saving a variant.
-- **Crafting Workshop** keeps the compact modifier list beside the action inspector on
-  desktop. **New item** opens setup. **Experiments** contains Simulation lab, Recipes
+- **Crafting Workshop** shows the current item alongside the selected action on desktop.
+  Review the cost, risk and sampling assumptions before **Apply**. **New item** opens setup. **Experiments** contains Simulation lab, Recipes
   and Branch bench. Use **Item tools** for the modifier pool or to clear a session.
   **Full item card** opens the detailed game view.
 - **Canvas → New board** starts a blank board, maps the active build or opens Wild Draft.

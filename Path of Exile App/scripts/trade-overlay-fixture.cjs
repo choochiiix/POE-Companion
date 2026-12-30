@@ -1,4 +1,4 @@
-// Isolate the Windows boundary while exercising the production IPC, renderer and trade server.
+// Isolate the Windows boundary while exercising the production IPC, renderer and local server.
 const capture = require('../desktop/trade-capture.cjs');
 capture.createTradeCapture = ({ hotkey, onHotkey }) => {
   globalThis.activeShortcut = hotkey;

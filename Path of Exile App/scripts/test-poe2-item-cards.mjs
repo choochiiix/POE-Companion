@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 
+const captures = (process.env.POE_QA_ARTIFACT_DIR || '.validation/qa-' + Date.now()) + '/item-cards/';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const server = makeServer();
 server.listen(0, '127.0.0.1');
@@ -11,7 +12,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser, page;
 try {
-  browser = await chromium.launch({headless:true});
+  browser = await chromium.launch({ channel: 'msedge', headless: true });
   const context = await browser.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce'});
   page = await context.newPage();
   page.setDefaultTimeout(9000);
@@ -47,6 +48,7 @@ try {
   const second = entries.nth(1);
   for (const width of [1679, 390]) {
     await page.setViewportSize({ width, height: 947 });
+    if (await btn('Back to results').isVisible()) await btn('Back to results').click();
     await second.click();
     await inspector.getByRole('heading', { name: await second.locator('strong').innerText(), exact: true }).waitFor();
     assert.equal(await second.getAttribute('aria-pressed'), 'true');
@@ -55,8 +57,15 @@ try {
     const resultsBox = await page.locator('.poe2-items-results').boundingBox();
     const previewBox = await inspector.boundingBox();
     if (width === 1679) assert.ok(previewBox.x >= resultsBox.x + resultsBox.width);
-    else assert.ok(previewBox.y >= resultsBox.y + resultsBox.height - 1);
-    await page.screenshot({ path: '.validation/library-' + width + '.png' });
+    else {
+      assert.equal(resultsBox, null, 'On phones, details replace the gallery');
+      assert.ok(previewBox && previewBox.width <= width);
+    }
+    await page.screenshot({ path: captures + 'library-' + width + '.png' });
+    if (width === 390) {
+      await btn('Back to results').click();
+      await page.waitForFunction(() => document.activeElement.matches('.poe2-item-card-select[aria-pressed=true]'));
+    }
     await first.press('Enter');
     await inspector.getByRole('heading', { name: await first.locator('strong').innerText(), exact: true }).waitFor();
   }
@@ -82,7 +91,7 @@ try {
   assert.ok(await btn('Remove Type · Belt filter').isVisible());
   for (const width of [1215, 390]) {
     await page.setViewportSize({width, height: 861});
-    await page.locator('.catalog-picker').screenshot({ path: `.validation/catalog-types-${width}.png` });
+    await page.locator('.catalog-picker').screenshot({ path: `${captures}catalog-types-${width}.png` });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   await showFilters();
@@ -106,9 +115,9 @@ try {
       await page.setViewportSize({width,height:947});
       await face.waitFor({state:'visible'});
       await face.scrollIntoViewIfNeeded();
-      await face.screenshot({path:'.validation/carbon-ink/item-card-'+rarity+'-'+width+'.png'});
+      await face.screenshot({path:captures + 'item-card-'+rarity+'-'+width+'.png'});
       assert.ok(await face.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth),rarity+' overflow '+width);
-      if (rarity==='Rare' && width===832) await card.locator('..').screenshot({path:'.validation/carbon-ink/item-card-panel.png'});
+      if (rarity==='Rare' && width===832) await card.locator('..').screenshot({path:captures + 'item-card-panel.png'});
     }
     await page.setViewportSize({width:1440,height:947});
     return text;
@@ -133,7 +142,8 @@ try {
   assert.equal(await effects.count(), 2);
   for (const width of [1215, 390]) {
     await page.setViewportSize({width, height: 748});
-    await library.screenshot({path:'.validation/carbon-ink/astramentis-' + width + '.png'});
+    if (width === 390) await entries.first().press('Enter');
+    await library.screenshot({path:captures + 'astramentis-' + width + '.png'});
     assert.ok(await effects.nth(1).evaluate(el => {
       const style = getComputedStyle(el);
       return style.fontVariantCaps === 'normal' && parseFloat(style.marginTop) >= 4 &&

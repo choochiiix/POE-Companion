@@ -10,6 +10,7 @@ import { downloadText } from '../ForeignTransfer';
 import { useLab } from '../intelligence/lab';
 import type { Props } from '../platform';
 import { loadPoe2ReferenceData } from '../theory-data';
+import { withDictionary } from '../compendium/library-model';
 import { useTool } from '../tools';
 import { arrange } from './layout';
 import { openSpace } from './geometry';
@@ -252,7 +253,7 @@ export default function Canvas({ active }: Props) {
   useEffect(() => {
     let live = true;
     loadPoe2ReferenceData().then(source => {
-      if (live) set(source);
+      if (live) set(withDictionary(source));
     }).catch(reason => { if (live) fail(String(reason)); });
     return () => { live = false; };
   }, [version]);

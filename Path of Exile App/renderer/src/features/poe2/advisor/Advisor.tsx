@@ -124,10 +124,14 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
           {profile.statSet && ' · Part ' + (profile.group.skillPart ?? profile.statSet.id)}
           {result.context.profile.components.size > 0 && ' · ' + [...result.context.profile.components].join(' + ')}
           {profile.hit && ' · hit'}{profile.dot && ' · damage over time'}{profile.manual && ' · manually used'}</p></div>
-      <Button variant="outline" size="sm" onClick={onBrowse}>All supports <ArrowRight size={14}/></Button>
+      <div className="advice-browse">
+        <Button variant="ghost" size="sm" onClick={onBrowse}>All supports <ArrowRight size={14}/></Button>
+        <Button variant="outline" size="sm" aria-expanded={sequence} onClick={() => plan(!sequence)}
+          aria-label={sequence ? undefined : 'Plan a package of two or three links'}>
+          <Workflow size={14}/>{sequence ? 'Back to single links' : 'Plan 2–3 links'}
+        </Button>
+      </div>
     </header>
-    <Button variant="outline" size="sm" aria-expanded={sequence} onClick={() => plan(!sequence)}>
-      <Workflow size={14}/>{sequence ? 'Back to single links' : 'Plan a package of two or three links'}</Button>
     {sequence ? <LinkSequence profile={profile} data={data} supports={supports} types={types} encounter={encounter} concept={concept} onStage={onStage}/> : <>
     <div className="advice-goals" role="group" aria-label="Recommendation goal">
       {goals.map(([id,label,Icon],index) => <button key={id} aria-pressed={preference.goal === id}
@@ -135,10 +139,10 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
         onClick={() => adjust({goal:id})}><Icon size={15}/>{label}</button>)}
     </div>
     <div className="advice-constraints">
-      <label>Socket<SpringSelect aria-label="Trial socket" value={replaceId} onChange={e => { swap(e.target.value); reset(); }}>
+      {!!linked.length && <label>Socket<SpringSelect aria-label="Trial socket" value={replaceId} onChange={e => { swap(e.target.value); reset(); }}>
         <option value="">{linked.length >= 5 ? 'Choose a replacement' : 'Use a free socket'}</option>
         {linked.map(id => <option key={id} value={id}>{'Replace ' + (supports.find(row => row.id === id)?.name ?? id)}</option>)}
-      </SpringSelect></label>
+      </SpringSelect></label>}
       <details className="advice-refinements">
         <summary>Refine · Tier {preference.tier} · {preference.maxCost ? `≤ ${preference.maxCost}% cost` : 'any cost'}</summary>
         <div className="advice-refinement-fields">

@@ -37,16 +37,33 @@ Open **Build readiness** for the evidence, engine limitation or next input. Insp
 points by source and confirm campaign choices in the campaign planner. These counts describe
 the fixtures only. They do not predict eligibility for imported builds.
 
+## Find the gear behind a stat
+
+In **Character → Equipment**, choose your weapon set and select a filled slot in **Outfit**.
+To see which pieces supply Cold, select **Cold** under **Bonuses from gear**. The same slots
+stay in place and show the amounts. Select a source to read its item, or select another stat
+to switch the trace. **Back** or **Escape** returns to the item. Inspection leaves the build
+unchanged. **Card & actions** opens the full item, Vault capture and removal.
+
+Gear Life counts direct flat bonuses. Strength, level and increased Life also affect the
+character total. For resistances, compare the uncapped amount with the cap and effective
+value. The elemental campaign penalty applies to the character. **Full calculations** lists
+the sources and any limits on the result. A partial subtotal includes only confirmed values.
+
 ## Compare a ring
 
-1. Open a saved build and choose **Items → Paste item**. Paste full English equipment text.
-2. Expand **Compare all slots**. Pin the three elemental floors at 75 and choose **Increase
+1. Open a saved build and choose **Item library → Paste item**, or select a ring in
+   **Character → Equipment** and choose **Compare → Paste item**. Paste full English
+   equipment text. **Compare** also lets you inspect a Vault alternative.
+2. Read the suggested destination and any shortfall. Expand **Compare all slots** and
+   **Pin goals for this build**. Set the three elemental floors to 75 and choose **Increase
    Life**. You can also set a Life or Energy Shield floor, chaos resistance, Strength,
    Dexterity, Intelligence and remaining Spirit. Each build has its own goals.
 3. Change the campaign penalty and compare the current column with each destination.
    Read the reason beside an unknown. A missing requirement, unsupported property or
    unverified slot cannot pass. Damage has a separate evidence check.
-4. Choose the plan destination. Save to the Item Vault, try a separate build, find matching
+4. Choose the plan destination. Check any protected interaction that could break.
+   Save to the Item Vault, try a separate build, find matching
    items or draft a craft. Opening a trial leaves the original selected build data intact.
    The saved replacement minimum is a search estimate. Check an actual item again.
 5. Recheck the plan after changing character, equipment, encounter, set, goals or the

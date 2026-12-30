@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
 import { makeServer } from '../crafting-ui/server.mjs';
 import { parseCatalog, withWorkshopTargets } from '../crafting-engine/poe2/engine.ts';
 import { simulateRecipe } from '../crafting-engine/poe2/recipe-simulation.ts';
@@ -22,7 +23,7 @@ const urls = new Set();
 const viewport = [1440, 1100, 390];
 const digest = data => createHash('sha256').update(data).digest('hex');
 const filepath = 'docs/POE2-WORKSHOP-BROWSER.json';
-const capturesRoot = '.validation/carbon-ink/workshop-browser';
+const capturesRoot = resolve(process.env.POE2_WORKSHOP_OUTPUT_DIR || '.validation/carbon-ink/workshop-browser');
 let browser, page;
 try {
   await mkdir(capturesRoot, { recursive: true });
@@ -37,6 +38,7 @@ try {
   });
   page = await profile.newPage();
   page.setDefaultTimeout(8500);
+  page.setDefaultNavigationTimeout(20000);
   page.on('pageerror', e => diagnostics.push(e.message));
   page.on('console', message => {
     if (['error', 'warning'].includes(message.type())) diagnostics.push(message.type() + ' ' + message.text().slice(0, 260));
@@ -61,6 +63,17 @@ try {
   const resize = width => page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
   const expectText = async (locator, pattern) => assert.match(await locator.innerText(), pattern);
   const stepCount = async () => Number((await panel.locator('.ws-tools').getByRole('button', { name: /History/ }).innerText()).match(/\d+/)[0]);
+  const rollRecord = async () => {
+    const record = item.locator('.ws-roll-sources');
+    if (!await record.evaluate(el => el.open)) await record.locator('summary').first().click();
+    return item.locator('.ws-rolls').innerText();
+  };
+  const showOmens = async () => {
+    const options = inspector.locator('.ws-omens');
+    assert.equal(await options.evaluate(el => el.open), false);
+    await options.locator('summary').press('Enter');
+    assert.equal(await options.evaluate(el => el.open), true);
+  };
   const currentOffers = () => page.locator('.ws-offers input').evaluateAll(inputs => inputs.map(i => i.value));
   const storedRecipe = () => page.evaluate(() => JSON.parse(localStorage.getItem('poe-companion.poe2.recipe.v1')));
   const focused = locator => locator.evaluate(el => el === document.activeElement);
@@ -88,7 +101,7 @@ try {
     assert.ok(dim.document <= dim.viewport + 1, JSON.stringify(dim));
     assert.deepEqual(dim.overflow, [], file + ' ' + JSON.stringify(dim.overflow));
   }
-  await page.goto(origin);
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await nav('Crafting');
   await panel.locator('.ws-board').waitFor();
   await expectText(item, /Rawhide Belt/);
@@ -131,6 +144,14 @@ try {
   }
   await resize(1440);
   passed('Desktop, compact and mobile layout, reduced motion and status');
+  const filter = picker.getByRole('button', { name: 'Filter materials' });
+  const controls = picker.locator('#ws-material-filters');
+  assert.equal(await controls.isVisible(), false);
+  await filter.press('Enter');
+  await controls.getByRole('checkbox', { name: 'Usable only' }).check();
+  assert.equal(await picker.locator('.ws-choice[data-usable=false]').count(), 0);
+  assert.equal(await picker.locator('.ws-choice[data-usable=true]').count(), 3);
+  await controls.getByRole('checkbox', { name: 'Usable only' }).uncheck();
   const groups = picker.getByRole('navigation', { name: 'Craft categories' }).getByRole('button');
   const categoryCount = await groups.count();
   assert.ok(categoryCount >= 12);
@@ -156,6 +177,8 @@ try {
     assert.ok(await picker.locator('.ws-choice').count(), await group.getAttribute('aria-label'));
     if (await group.getAttribute('aria-label') === 'Augments') await checkFourTiers('Vision Rune');
     if (await group.getAttribute('aria-label') === 'Essences') {
+      await picker.getByRole('button', { name: /^Essence of the Abyss ·/ }).click();
+      await expectText(inspector.locator('.ws-effect'), /Bears the Mark of the Abyssal Lord/);
       await checkFourTiers('Essence of Insulation');
       assert.equal(await picker.getByRole('button', { name: /^Essence of the Abyss ·/ }).count(), 1);
     }
@@ -173,6 +196,8 @@ try {
       passed('One Exalted Orb row with three keyboard-selectable tiers');
     }
   }
+  await filter.press('Enter');
+  assert.equal(await controls.isVisible(), false);
   const inventory = await page.evaluate(async () => {
     const [{ currencies }, { entries }] = await Promise.all(['/poe2/currency/catalog.json','/poe2/augments/index.json']
       .map(async url => (await fetch(url)).json()));
@@ -196,14 +221,45 @@ try {
   assert.deepEqual(inventory.missing.filter(r => !artOutsideMilestone(r)), []);
   assert.equal(await stepCount(), 0);
   passed(categoryCount + ' categories and ' + inventory.assets + ' browser-decoded local icons in scope');
+  await page.setViewportSize({ width: 1440, height: 900 });
   await inspect('Preserved Collarbone');
+  await btn('Clear craft search').click();
+  await picker.getByRole('button', { name: 'Abyss', pressed: true, exact: true }).waitFor();
+  await expectText(picker.locator('.ws-choice[aria-pressed=true]'), /Preserved Collarbone/);
+  await showOmens();
+  const omen = inspector.getByRole('button', { name: 'Arm Omen of Sinistral Necromancy' });
+  assert.match(await omen.innerText(), /Will add only prefix modifiers/);
+  assert.match(await omen.getAttribute('title'), /While this item is active in your inventory/);
+  await inspector.locator('.ws-omens summary').press('Enter');
+  assert.equal(await inspector.locator('.ws-omens').evaluate(el => el.open), false);
+  await expectText(inspector.locator('.ws-next-step'), /Reserves one open prefix/);
+  await expectText(inspector.locator('.ws-sampling'), /Actual Well odds are unknown/);
+  const beforeAction = await panel.evaluate(root => {
+    const selectors = ['.ws-item-art', '.ws-suffix .ws-modifier-row:last-child', '.ws-item-footer',
+      '.ws-action-outlook', '.ws-apply'];
+    return selectors.every(selector => {
+      const rect = root.querySelector(selector).getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight;
+    });
+  });
+  assert.ok(beforeAction, 'item, final rolled modifier, cost and Apply fit together before a craft');
+  passed('Material filters, search return, Omen summaries and complete 1440 × 900 craft view');
   await btn('Pin').click();
   await btn('Apply Preserved Collarbone').focus();
   await page.keyboard.press('Enter');
   await expectText(item.locator('.ws-pending'), /Unrevealed Desecrated prefix/i);
+  await page.waitForFunction(() => document.activeElement?.classList.contains('ws-open-well'));
+  assert.equal(await item.locator('.ws-roll-sources').evaluate(el => el.open), false);
   assert.equal(await stepCount(), 1);
   assert.equal(await item.locator('.ws-rolls details').count(), 4);
-  await item.getByRole('button',{name: /Arm Omen of Abyssal Echoes/}).click();
+  assert.equal(await inspector.locator('.ws-apply').count(), 0, 'the pending decision replaces Apply');
+  assert.equal(await btn('Reveal at Well of Souls').evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= innerHeight && button.contains(
+      document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+  }), true, 'the next decision is visible without scrolling');
+  await inspector.getByRole('button', { name: /Arm Omen of Abyssal Echoes/ }).click();
+  await resize(1440);
   await btn('Reveal at Well of Souls').press('Enter');
   await page.locator('.ws-well').waitFor();
   const original = await currentOffers();
@@ -240,7 +296,8 @@ try {
   await page.locator('.ws-well').waitFor({ state: 'hidden' });
   await resize(1440);
   assert.match(await panel.locator('.poe2-craft-tabs button[aria-pressed=true]').getAttribute('aria-label'), /Session \d+:.*seed \d+, step \d+/);
-  const chosen = await item.locator('.ws-rolls').innerText();
+  await expectText(item.locator('.ws-modifier-row[data-change=Added]'), /desecrated/i);
+  const chosen = await rollRecord();
   assert.match(chosen, /desecrated/i);
   assert.equal(await item.locator('.ws-rolls details').count(), 5);
   assert.equal(await stepCount(), 4);
@@ -250,13 +307,13 @@ try {
   assert.deepEqual(await currentOffers(), latest);
   await close();
   await btn('Redo last action').click();
-  assert.equal(await item.locator('.ws-rolls').innerText(), chosen);
+  assert.equal(await rollRecord(), chosen);
   await open('Compare');
   await expectText(page.getByRole('dialog'), /Pinned snapshot/);
   await close();
   assert.ok(await focused(btn('Compare')));
   await btn('Fork session').click();
-  assert.equal(await item.locator('.ws-rolls').innerText(), chosen);
+  assert.equal(await rollRecord(), chosen);
   passed('Rare belt, Echoes, stable Well offers, navigation, one reroll, keyboard confirmation, undo, redo, compare and fork');
   await open('Recipes');
   await btn('Save recipe').click();
@@ -289,7 +346,7 @@ try {
   await page.getByText(/invalid choice, action or Omen/).waitFor();
   await btn('Replay as new session').click();
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
-  assert.equal(await item.locator('.ws-rolls').innerText(), chosen);
+  assert.equal(await rollRecord(), chosen);
   assert.equal(await stepCount(), 4);
   passed('Recipe priority, forged stale selection rejection, worker cancellation, 500 trials and seeded replay');
 
@@ -309,6 +366,7 @@ try {
   await close();
   await apply('Orb of Transmutation');
   await inspect('Regal Orb');
+  await showOmens();
   await inspector.getByRole('button', { name: 'Arm Omen of Sinistral Coronation', exact: true }).click();
   await open('Modifier pool');
   await select('Pool source', 'eligible');
@@ -332,7 +390,10 @@ try {
   await apply('Exalted Orb');
   await btn('Apply Exalted Orb').click();
   assert.equal(await item.locator('.ws-rolls details').count(), 6);
-  await apply('Preserved Collarbone');
+  await inspect('Preserved Collarbone');
+  await expectText(inspector.locator('.ws-outlook-risk'), /Removes one unlocked modifier/);
+  assert.doesNotMatch(await inspector.innerText(), /Reserves one open/);
+  await btn('Apply Preserved Collarbone').click();
   assert.equal(await item.locator('.ws-rolls details').count(), 5);
   assert.equal(await item.locator('.ws-removed').count(), 1);
   await btn('Reveal at Well of Souls').click();
@@ -346,9 +407,10 @@ try {
   await start({ rarity:'magic' });
   await apply('Essence of Haste');
   assert.equal(await item.getAttribute('data-rarity'), 'rare');
-  await expectText(item.locator('.ws-rolls'), /essence/i);
+  assert.match(await rollRecord(), /essence/i);
   await start({ rarity:'rare', seed:0 });
   await apply('Perfect Essence of Haste');
+  await rollRecord();
   const forced = item.locator('.ws-rolls details').filter({hasText:'EssenceOnslaughtonKill1'});
   await forced.locator('summary').click();
   await expectText(forced, /CurrencyPerfectEssenceSpeed/);
@@ -359,7 +421,7 @@ try {
   await close();
   await start({base:'Rusted Cuirass', rarity:'rare', seed:0});
   await apply('Essence of Hysteria');
-  await expectText(item.locator('.ws-rolls'), /essence/i);
+  assert.match(await rollRecord(), /essence/i);
   passed('Ordinary, Perfect and Corrupted Essence outputs, forced-source identity and natural exclusion');
 
   async function insert(name) {
@@ -525,8 +587,9 @@ try {
   await btn('Apply Bloodvial of Eldra').click();
   await btn('Use Reforging Bench').click();
   await expectText(item, /Fractured · protected/);
-  await expectText(item.locator('.ws-rolls'), /bloodforged/i);
+  assert.match(await rollRecord(), /bloodforged/i);
   await inspect('Divine Orb');
+  await showOmens();
   await inspector.getByRole('button', {name:'Arm Omen of Sanctification'}).click();
   await btn('Apply Divine Orb').click();
   await expectText(item, /Sanctified · effective rolls/);
@@ -588,7 +651,12 @@ try {
   passed('route navigation and workshop session retention');
 
   await resize(390);
+  const tools = btn('Workshop tools');
+  assert.equal(await btn('Experiments').isVisible(), false);
+  await tools.press('Enter');
+  await btn('Experiments').waitFor();
   await btn('New item').click();
+  assert.equal(await btn('Experiments').isVisible(), false);
   await btn('Create item').focus();
   await page.keyboard.press('Enter');
   await btn('New item').waitFor();
@@ -650,6 +718,7 @@ try {
   assert.ok(await (await inspect('Orb of Chance')).isDisabled());
   await apply("Hinekora's Lock");
   await inspect('Orb of Chance');
+  await showOmens();
   await inspector.getByRole('button', { name: 'Arm Omen of the Ancients', exact: true }).click();
   await expectText(inspector, /Guaranteed Unique/);
   await btn('Inspect with Hinekora’s Lock').click();

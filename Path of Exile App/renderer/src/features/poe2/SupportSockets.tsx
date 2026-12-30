@@ -1,49 +1,161 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { Plus } from '@/components/ui/icons';
+import { Fragment, useEffect, useId, useMemo, useState, type RefObject } from 'react';
+import { ArrowLeftRight, ChevronDown, Plus, SearchIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Artwork } from './Artwork';
-import { gemCard } from './gem-card';
-import { supportSockets } from './skills-model';
+import { supportCard } from './gem-card';
+import { EffectRows } from './GemEffects';
+import { supportAssessment, supportSockets } from './skills-model';
 import type { PoE2SkillGroup, SkillGem } from './skills-types';
+import './support-sockets.css';
 
 type Links = Pick<PoE2SkillGroup, 'supports' | 'supportMetadata'>;
+const emptySupports: string[] = [];
 type Props = {
   skill: SkillGem;
   gems: SkillGem[];
   options: { gem: SkillGem; assessment: { state: string } }[];
+  skillTypes: string[];
   group?: Record<string, unknown>;
   set: number;
   full: boolean;
+  search: RefObject<HTMLInputElement | null>;
   searchForId?: string;
   onSearchIntentHandled?: () => void;
   onInspectSkill: () => void;
+  onInspectSupport: (gem: SkillGem) => void;
   onChange: (links: Links) => void;
 };
 
-export function SupportSockets({ skill, gems, options, group, set, full, searchForId, onSearchIntentHandled, onInspectSkill, onChange }: Props) {
-  const search = useRef<HTMLInputElement>(null);
-  const searchIntent = useRef('');
+function supportResult(gem: SkillGem) {
+  const card = supportCard(gem);
+  const searchText = [gem.name, gem.description, ...gem.tagLabels, ...card.effects,
+    ...card.extra.flatMap(part => [part.name, ...part.lines])]
+    .join(' ').replace(/\s+/g, ' ').toLowerCase();
+  return { gem, card, searchText };
+}
+
+function AdditionalEffects({ extra }: Pick<ReturnType<typeof supportCard>, 'extra'>) {
+  return extra.map(part => <div key={part.name} className="effect-part">
+    <span>{part.name} · </span>
+    <EffectRows lines={part.lines}/>
+  </div>);
+}
+
+function SupportPreview({ gem, card, expanded, group, conflict, onInspect }: {
+  gem: SkillGem;
+  onInspect: Props['onInspectSupport'];
+  card: ReturnType<typeof supportCard>;
+  expanded: boolean;
+  group: string;
+  conflict?: { label: string; reason: string };
+}) {
+  const { effects, facts, extra } = card;
+  return <details className="support-preview" name={group} open={expanded}
+    onToggle={event => {
+      const element = event.currentTarget;
+      if (element.open && element.firstElementChild === document.activeElement) {
+        element.scrollIntoView({ block: 'nearest' });
+      }
+    }}>
+    <summary>
+      <Artwork kind="support" name={gem.name} src={gem.icon}/>
+      <strong>{gem.name}</strong>
+      {conflict && <span>{conflict.label}</span>}
+      <ChevronDown size={15} aria-hidden="true"/>
+    </summary>
+    <div className="support-preview-copy">
+      {conflict && <p>{conflict.reason}</p>}
+      {facts.length > 0 && <dl>{facts.map(([label, value]) =>
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+      {effects.length ? <EffectRows lines={effects}/>
+        : <p>{gem.description || 'Direct modifier text unavailable in the source data.'}</p>}
+      <AdditionalEffects extra={extra}/>
+      <Button size="sm" variant="outline" onClick={() => onInspect(gem)}>View gem details</Button>
+    </div>
+  </details>;
+}
+
+type EquippedSupport = {
+  id: string;
+  gem?: SkillGem;
+  settings?: NonNullable<Links['supportMetadata']>[string];
+  status?: string;
+};
+
+function LinkedEffects({ equipped, onInspect }: {
+  equipped: EquippedSupport[];
+  onInspect: Props['onInspectSupport'];
+}) {
+  return <section className="linked-effects" aria-label="Socketed support effects">
+    {equipped.map(({ id, gem, settings, status }, index) => {
+      if (!id) return null;
+      const card = gem && supportCard(gem, settings?.level, settings?.quality);
+      const cost = card?.facts.find(([label]) => label === 'Cost multiplier')?.[1];
+      const source = (index < 5 ? 'Socket ' + (index + 1) : 'Imported') + ' · ' + (gem?.name ?? id);
+      return <div className="linked-effect" key={id} role="group" aria-label={source}>
+        <span className="effect-slot" aria-hidden="true">{index < 5 ? index + 1 : '+'}</span>
+        <div>
+          <div className="linked-effect-title">
+            {gem ? <button type="button" onClick={() => onInspect(gem)}
+              title="View gem details">{gem.name}</button> : <strong>{id}</strong>}
+            {!status && cost && <small>Cost multiplier {cost}</small>}
+          </div>
+          {status ? <p>{status}</p> : <>
+            {card?.effects.length
+              ? <EffectRows lines={[...card.effects, ...(settings?.quality ? card.qualityEffects : [])]}/>
+              : <p>Direct modifier text unavailable in the source data.</p>}
+            {card && <AdditionalEffects extra={card.extra}/>}
+          </>}
+        </div>
+      </div>;
+    })}
+  </section>;
+}
+
+export function SupportSockets({
+  skill, gems, options, skillTypes, group, set, full, search, searchForId,
+  onSearchIntentHandled, onInspectSkill, onInspectSupport, onChange,
+}: Props) {
+  const previews = useId();
+  const searchId = useId();
   const [query, setQuery] = useState('');
   const [target, setTarget] = useState<number>();
   const [limit, setLimit] = useState(40);
-  const ids = (group?.supports ?? []) as string[];
+  const ids = Array.isArray(group?.supports) ? group.supports as string[] : emptySupports;
   const metadata = group?.supportMetadata as Links['supportMetadata'];
   const slots = supportSockets(ids, metadata);
   const index = target ?? slots.indexOf('');
-  const current = gems.find(gem => gem.id === slots[index]);
-  const term = query.trim().toLowerCase();
-  const matches = options.filter(({ gem }) => !ids.includes(gem.id))
-    .map(row => ({ ...row, effects: gemCard(row.gem, 1, 0).effects }))
-    .filter(({ gem, effects }) => !term ||
-      [gem.name, gem.description, ...gem.tagLabels, ...effects].join(' ').toLowerCase().includes(term));
+  const equipped = [...slots, ...ids.slice(5)].map(id => {
+    const gem = gems.find(row => row.id === id);
+    const settings = metadata?.[id];
+    const status = !id ? undefined : settings?.enabled === false ? 'Disabled'
+      : settings?.verified === false || !options.some(row => row.gem.id === id)
+        ? 'Unverified' : undefined;
+    return { id, gem, settings, status };
+  });
+  const current = slots[index] && (equipped[index].gem?.name ?? slots[index]);
+  const term = query.trim().replace(/\s+/g, ' ').toLowerCase();
+  const { compatible: compatibleSupports, conflicts: unsupportedSupports } = useMemo(() => {
+    const linked = new Set(ids);
+    const available = new Set(options.map(row => row.gem.id));
+    const compatible = options.filter(({ gem }) => !linked.has(gem.id))
+      .map(({ gem, assessment }) => ({ ...supportResult(gem), assessment }));
+    const conflicts = gems.filter(gem => gem.kind === 'support' && gem.selectable &&
+        !linked.has(gem.id) && !available.has(gem.id))
+      .map(gem => ({ ...supportResult(gem), assessment: supportAssessment(skill, gem, skillTypes) }));
+    return { compatible, conflicts };
+  }, [gems, ids, options, skill, skillTypes]);
+  const compatible = useMemo(() => compatibleSupports.filter(row => !term || row.searchText.includes(term)),
+    [compatibleSupports, term]);
+  const conflicts = useMemo(() => unsupportedSupports.filter(row => !term || row.searchText.includes(term)),
+    [unsupportedSupports, term]);
   const blocked = !skill.selectable || (!group && full);
 
   useEffect(() => {
     if (!searchForId) return;
     const suggested = options.find(row => row.gem.id === searchForId)?.gem;
     if (suggested && !blocked) {
-      searchIntent.current = suggested.name;
       setTarget(undefined);
       setQuery(suggested.name);
       setLimit(40);
@@ -52,8 +164,8 @@ export function SupportSockets({ skill, gems, options, group, set, full, searchF
     onSearchIntentHandled?.();
   }, [searchForId]);
 
-  function link(id: string) {
-    if (blocked || index < 0 || (id && !matches.some(row => row.gem.id === id))) return;
+  function link(id: string, keyboard: boolean) {
+    if (blocked || index < 0 || (id && !compatible.some(row => row.gem.id === id))) return;
     const next = slots.slice();
     next[index] = id;
     // Keep any extra imported links and their metadata until explicitly removed.
@@ -65,70 +177,94 @@ export function SupportSockets({ skill, gems, options, group, set, full, searchF
       else if (metadata?.[support]) supportMetadata[support] = metadata[support];
     }
     onChange({ supports, supportMetadata });
-    searchIntent.current = '';
     setQuery('');
     setTarget(undefined);
     setLimit(40);
+    // The activated button disappears. The shared ref also survives creating the first group.
+    if (keyboard) requestAnimationFrame(() => search.current?.focus());
   }
 
   return <section className="socket-panel" tabIndex={-1} aria-label={`${skill.name} support sockets`}>
     <header className="skill-panel-heading">
-      <h2>Support sockets</h2><span>{slots.filter(Boolean).length} / 5</span>
+      <h2>Equipped supports</h2>
+      <span>{skill.name} · {slots.filter(Boolean).length} / 5</span>
       <div className="skills-jump">
         <Button variant="outline" size="xs" onClick={onInspectSkill}>Main skill</Button>
       </div>
     </header>
     <div className="socket-rack">
-      {slots.map((id, i) => {
-        const gem = gems.find(row => row.id === id);
-        const name = gem?.name ?? 'Empty';
+      {equipped.slice(0, 5).map(({ id, gem, status }, i) => {
+        const name = gem?.name ?? (id || 'Empty');
         return <button type="button" key={i} disabled={blocked} aria-pressed={i === index}
-          aria-label={`Socket ${i + 1} · ${name}`} title={name}
-          data-filled={!!gem} onClick={() => {
-            setTarget(i);
-            setQuery(searchIntent.current);
-            setLimit(40);
+          aria-label={`Socket ${i + 1} · ${name} · ${status ?? (id ? 'occupied' : 'available')}`} title={name}
+          data-filled={!!id} onClick={() => {
+            setTarget(target === i ? undefined : i);
             requestAnimationFrame(() => search.current?.focus());
           }}>
-          <span>{gem ? <Artwork kind="support" name={gem.name} src={gem.icon}/> : <Plus size={18}/>}</span>
-          <small>{gem ? name : `Slot ${i + 1}`}</small>
+          <span>{id ? <Artwork kind="support" name={name} src={gem?.icon}/> : <Plus size={18}/>}</span>
+          <small>{id ? name : `Slot ${i + 1}`}</small>
+          {status && <small className="socket-status">{status}</small>}
         </button>;
       })}
     </div>
+    {ids.length > 0 && <details className="socket-linked" key={term ? 'search' : 'browse'}
+      open={!term && (index < 0 || (ids.length === 1 && !current))}>
+      <summary>Linked effects · {ids.length}</summary>
+      <LinkedEffects equipped={equipped} onInspect={onInspectSupport}/>
+    </details>}
     <div className="socket-tools">
-      {current ? <div className="socket-current">
-        <strong>Replace {current.name} · socket {index + 1}</strong>
-        <Button variant="outline" disabled={blocked} onClick={() => link('')}>Remove</Button>
-      </div> : index < 0 ? <p>All five sockets are filled. Select one to replace a support.</p>
-        : <strong>Socket {index + 1} · {skill.name}</strong>}
       {ids.length > 5 && <p>{ids.length - 5} imported links exceed the five-socket rack and stay in support settings.</p>}
-      {blocked ? <p>{full ? 'Skill group limit reached.' : skill.selectabilityReason}</p>
-        : !group ? <p>Adding a support creates a {skill.name} group in Set {set}.</p>
-        : group.selected !== true && <p>Adding a support selects {String(group.name ?? skill.name)} in Set {set}.</p>}
-      {index >= 0 && !blocked && <>
-        <Input ref={search} type="search" aria-label="Search compatible supports"
-          placeholder="Search support, tag or effect" value={query}
-          onChange={event => { searchIntent.current = ''; setQuery(event.target.value); setLimit(40); }}/>
-        <span role="status">{matches.length} compatible {matches.length === 1 ? 'support' : 'supports'}</span>
+      {blocked ? <p>{full ? 'Skill group limit reached.' : skill.selectabilityReason}</p> : <>
+        <div className="socket-search-heading">
+          <label htmlFor={searchId}>Search supports</label>
+          <span role="status">{compatible.length} compatible{term && conflicts.length > 0 && ` · ${conflicts.length} excluded`}</span>
+        </div>
+        <div className="socket-search-input">
+          <SearchIcon size={15} aria-hidden="true"/>
+          <Input ref={search} id={searchId} type="search" aria-label="Search compatible supports"
+            placeholder="Name, tag or effect" value={query}
+            onChange={event => { setQuery(event.target.value); setLimit(40); }}/>
+        </div>
+        {current ? <div className="socket-current">
+          <strong>Replace {current}</strong>
+          <Button variant="outline" size="xs" onClick={event => link('', event.detail === 0)}>Remove</Button>
+        </div> : index < 0 && <p>Choose an equipped support above to replace it.</p>}
+        {!group ? <p>Linking a support creates a {skill.name} group in Set {set}.</p>
+          : group.selected !== true && <p>Editing supports selects {String(group.name ?? skill.name)} in Set {set}.</p>}
       </>}
     </div>
-    {index >= 0 && !blocked && <div className="socket-results" key={index + ':' + query}>
-      {matches.slice(0, limit).map(({ gem, assessment, effects }, row) =>
+    {!blocked && (index >= 0 || term) && <div className="socket-results support-socket-results" key={query}>
+      {compatible.slice(0, limit).map(({ gem, assessment, card }, row) =>
         <Fragment key={gem.id}>
-          {matches[row - 1]?.assessment.state !== assessment.state &&
+          {compatible[row - 1]?.assessment.state !== assessment.state &&
+            (row > 0 || assessment.state === 'recommended') &&
             <h3>{assessment.state === 'recommended' ? 'Recommended' : 'Other compatible supports'}</h3>}
-          <button type="button" aria-label={`Add ${gem.name} to socket ${index + 1}`} onClick={() => link(gem.id)}>
-            <Artwork kind="support" name={gem.name} src={gem.icon}/>
-            <span><strong>{gem.name}</strong>
-              {effects.length ? effects.map(line => <small key={line}>{line}</small>)
-                : <small>Direct modifier text unavailable in the source data.</small>}
-            </span>
-            <span className="socket-result-action"><Plus size={15}/><small>Socket {index + 1}</small></span>
-          </button>
+          <article className="support-socket-choice">
+            <SupportPreview group={previews} gem={gem} card={card} onInspect={onInspectSupport}
+              expanded={Boolean(term) && compatible.length === 1}/>
+            {index >= 0 && <button className="support-socket-link" type="button"
+              aria-label={current ? `Replace ${current} with ${gem.name}` : `Add ${gem.name} to socket ${index + 1}`}
+              title={current ? `Replace ${current} with ${gem.name}` : `Link to socket ${index + 1}`}
+              onClick={event => link(gem.id, event.detail === 0)}>
+              {current ? <ArrowLeftRight size={16}/> : <Plus size={16}/>}
+            </button>}
+          </article>
         </Fragment>)}
-      {matches.length > limit && <Button variant="ghost" onClick={() => setLimit(limit + 40)}>Load more supports</Button>}
-      {!matches.length && <p>{term ? 'No matches. Try a different name or effect.'
+      {compatible.length > limit && <Button variant="ghost" onClick={() => setLimit(limit + 40)}>Load more supports</Button>}
+      {!compatible.length && <p>{term ? 'No compatible matches. Try a different name, tag or effect.'
         : 'No further supports are confirmed compatible with this skill.'}</p>}
+      {conflicts.length > 0 && <details className="socket-conflicts" open={Boolean(term)}>
+        <summary>{conflicts.length} support{conflicts.length === 1 ? '' : 's'} not confirmed for this skill</summary>
+        <p>Only supports confirmed compatible with this skill can be linked.</p>
+        {conflicts.slice(0, limit).map(({ gem, assessment, card }) =>
+          <SupportPreview key={gem.id} group={previews} gem={gem} card={card} onInspect={onInspectSupport}
+            expanded={Boolean(term) && !compatible.length && conflicts.length === 1}
+            conflict={{
+              label: assessment.state === 'ineligible' ? 'Incompatible' : 'Unverified',
+              reason: assessment.message || 'The skill and support rules do not allow this pairing.',
+            }}/>)}
+        {conflicts.length > limit && <Button variant="ghost" onClick={() => setLimit(limit + 40)}>Load more excluded supports</Button>}
+      </details>}
     </div>}
   </section>;
 }

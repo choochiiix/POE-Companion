@@ -1,6 +1,8 @@
-import { useContext, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Item, Point, Series } from '@legacy/market/model.ts';
 import { Revision, format, useMarket, unitName } from './shared';
+import { Maximize, ZoomIn, ZoomOut, ChevronLeft, ChevronRight } from '@/components/ui/icons';
+import { HistoryPlot, changeLabel } from './HistoryPlot';
 import { pathFor } from './chart-model';
 
 const DAY = 86_400_000;
@@ -12,14 +14,16 @@ export function Spark({ item }: { item: Item }) {
     time: i,
     value: value == null ? null : value,
   }));
-  const { path } = pathFor(points, 112, 28, 2, 1);
+  const { path, coords } = pathFor(points, 112, 28, 3, 1);
+  const end = coords.at(-1);
   const description =
     'Recent relative trend · ' +
     (item.pair ? 'pair with ' + item.pair : 'poe.ninja') +
     ' · undated samples';
-  return path && points.filter((p) => p.value != null).length > 1 ? (
+  return end && coords.length > 1 ? (
     <svg
       className="market-spark"
+      data-down={end.y > coords[0].y}
       viewBox="0 0 112 28"
       preserveAspectRatio="none"
       role="img"
@@ -27,6 +31,7 @@ export function Spark({ item }: { item: Item }) {
     >
       <title>{description}</title>
       <path d={path} />
+      <circle cx={end.x} cy={end.y} r={2.2} fill="currentColor" />
     </svg>
   ) : (
     <span className="market-spark-empty" aria-label="No trend history">
@@ -99,15 +104,77 @@ export function WatchTrend({
   );
 }
 
+// Isolated observations are comparable in size, but don't define a continuous path.
+function SnapshotBars({
+  points,
+  unit,
+  daily,
+  activity,
+}: {
+  points: Point[];
+  unit: string;
+  daily: boolean;
+  activity: boolean;
+}) {
+  const peak = Math.max(...points.map((point) => point.value ?? 0));
+  const date = new Intl.DateTimeFormat(undefined, {
+    day: 'numeric',
+    month: 'short',
+    ...(daily ? { timeZone: 'UTC' } : { hour: 'numeric', minute: '2-digit' }),
+  });
+  return (
+    <div className="market-snapshots" data-multiple={points.length > 1}>
+      <div className="market-snapshot-key">
+        <span>
+          {points.length === 1 ? 'One observation' : points.length + ' observations'}
+          {daily && ' · UTC'}
+        </span>
+        <span>{unit}</span>
+        {points.length > 1 && <span>Change</span>}
+      </div>
+      <ol aria-label="Recorded observations">
+        {points.map(({ time, value }, index) => {
+          const prev = points[index - 1]?.value;
+          return (
+            <li key={time}>
+              <time dateTime={new Date(time).toISOString()} title={new Date(time).toLocaleString()}>
+                {date.format(time)}
+              </time>
+              <span aria-hidden="true">
+                <i style={{ width: (peak > 0 ? ((value ?? 0) / peak) * 100 : 0) + '%' }} />
+              </span>
+              <strong>{format(value)}</strong>
+              {prev != null && prev > 0 && value != null && (
+                <b className={value > prev ? 'gain' : value < prev ? 'loss' : ''}>
+                  {changeLabel(value, prev)}
+                </b>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p>
+        {points.length === 1
+          ? 'More observations are needed to show a trend.'
+          : 'Change compares each ' +
+            (activity ? 'activity reading' : 'price') +
+            ' with the previous observation.'}
+      </p>
+    </div>
+  );
+}
+
 export function Chart({
   item,
   league,
   onDetails,
+  inspection = false,
   watchPeriod,
 }: {
   item: Item;
   league: string;
   onDetails?: () => void;
+  inspection?: boolean;
   watchPeriod?: WindowDays;
 }) {
   const [days, setDays] = useState<WindowDays | 'league' | 'custom'>(watchPeriod ?? 7);
@@ -127,12 +194,7 @@ export function Chart({
       type: item.type,
       id: item.id,
       quote: item.primary,
-      ...rangeFor(
-        days,
-        customFrom,
-        customTo,
-        watchPeriod && source === 'local' ? item.time : undefined,
-      ),
+      ...rangeFor(days, customFrom, customTo, source === 'local' ? item.time : undefined),
       source,
     }),
     [
@@ -154,390 +216,355 @@ export function Chart({
     () => (data?.points ?? []).map((p) => (activity ? { ...p, value: p.activity ?? null } : p)),
     [data, activity],
   );
-  const unit = unitName(activity ? data?.activityUnit : data?.unit);
-  const usable = points.filter((point) => point.value != null);
-  const filtered = useMemo(() => {
-    if (zoom === 1 || !points.length) return points;
-    const end = Math.max(
-      1,
-      Math.min(points.length, points.length + Math.round(pan * points.length * 0.1)),
-    );
-    const count = Math.max(2, Math.round(points.length / zoom));
-    return points.slice(Math.max(0, end - count), Math.max(0, end));
-  }, [pan, points, zoom]);
-  const step = data?.step === DAY ? DAY : 3600000;
-  const { path, coords } = pathFor(filtered, 800, 220, 16, step);
-  const visible = coords.map((c) => c.point.value as number);
-  const [active, setActive] = useState<number | null>(null);
-
-  const selected = active == null ? null : coords[active];
-  const label = `${item.name} in ${unitName(item.primary)}`;
-  const plot = (
-    <div className="market-chart-plot">
-      <svg
-        viewBox="-74 0 884 240"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={label + ' · ' + unit}
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
-            e.preventDefault();
-            setActive((i) =>
-              Math.min(coords.length - 1, Math.max(0, (i ?? 0) + (e.key === 'ArrowLeft' ? -1 : 1))),
-            );
-          }
-        }}
-        onPointerMove={(e) => {
-          const m = e.currentTarget.getScreenCTM();
-          if (!m || !coords.length) return;
-          const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
-          setActive(
-            coords.reduce(
-              (best, c, i) => (Math.abs(c.x - x) < Math.abs(coords[best].x - x) ? i : best),
-              0,
-            ),
-          );
-        }}
-        onPointerLeave={() => setActive(null)}
-      >
-        {visible.length > 0 &&
-          [0, 1, 2, 3].map((n) => (
-            <g key={n}>
-              <line
-                x1="16"
-                x2="784"
-                y1={16 + (n * 188) / 3}
-                y2={16 + (n * 188) / 3}
-                className="market-gridline"
-              />
-              <text x="8" y={20 + (n * 188) / 3} textAnchor="end" className="market-axis-label">
-                {Math.max(...visible) === Math.min(...visible) && n !== 3
-                  ? ''
-                  : format(
-                      Math.max(...visible) -
-                        (n * (Math.max(...visible) - Math.min(...visible))) / 3,
-                    )}
-              </text>
-            </g>
-          ))}
-        {coords.length > 0 &&
-          [coords[0], coords.at(-1)!].map((c, i) => (
-            <text
-              key={i}
-              x={i ? 784 : 16}
-              y="230"
-              textAnchor={i ? 'end' : 'start'}
-              className="market-axis-label"
-            >
-              {new Date(c.point.time).toLocaleString(undefined, {
-                month: 'short',
-                day: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-              })}
-            </text>
-          ))}
-        <path d={path} className="market-chart-line" />
-        {coords.map((c, i) => (
-          <circle
-            key={i}
-            cx={c.x}
-            cy={c.y}
-            r={coords.length > 200 ? 1 : 3}
-            className="market-chart-point"
-          />
-        ))}
-        {selected && (
-          <g stroke="var(--rare)">
-            <line x1={selected.x} x2={selected.x} y1={16} y2={204} />
-            <line x1={16} x2={784} y1={selected.y} y2={selected.y} />
-            <circle cx={selected.x} cy={selected.y} r="5" />
-          </g>
-        )}
-      </svg>
-      {selected && (
-        <div className="market-chart-tooltip" aria-live="polite">
-          {new Date(selected.point.time).toLocaleString()} · {format(selected.point.value)} {unit} ·{' '}
-          {data?.source}
-        </div>
-      )}
+  const unit = unitName(
+    activity ? data?.activityUnit : source === 'ggg' ? item.primary : (data?.unit ?? item.primary),
+  );
+  function reset() {
+    setPan(0);
+    setZoom(1);
+  }
+  useEffect(reset, [params]);
+  const count = Math.min(points.length, Math.max(2, Math.round(points.length / zoom)));
+  const maxOffset = points.length - count;
+  const offset = Math.min(pan, maxOffset);
+  const shift = Math.max(1, Math.floor(count / 2));
+  const filtered = useMemo(
+    () => points.slice(points.length - offset - count, points.length - offset),
+    [points, offset, count],
+  );
+  const step = data?.step || 3_600_000;
+  const usable = filtered.filter((p) => p.value != null && Number.isFinite(p.value));
+  const compact =
+    zoom === 1 &&
+    usable.length > 0 &&
+    (usable.length <= 5 ||
+      (usable.length <= 10 &&
+        !usable.some((p, i) => i > 0 && p.time - usable[i - 1].time <= step * 1.5)));
+  const label = item.name + ' in ' + unitName(item.primary);
+  const metric = activity ? (item.listings != null ? 'Listings' : 'Volume') : 'Price history';
+  const start = usable[0]?.value;
+  const latest = usable.at(-1)?.value;
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    if (open) expanded.current?.showModal();
+  }, [open]);
+  const metricButtons = (
+    <div className="market-range market-chart-mode" role="group" aria-label="Chart metric">
+      <button aria-pressed={!activity} onClick={() => setActivity(false)}>
+        Price
+      </button>
+      <button aria-pressed={activity} onClick={() => setActivity(true)}>
+        {item.listings != null ? 'Listings' : 'Volume'}
+      </button>
     </div>
   );
-  return (
-    <section className="market-chart" aria-label={`${label} price history`}>
-      <header className="market-chart-head">
-        <div>
-          <h2>{label}</h2>
-          <p>
-            {unit || `Price per ${unitName(item.primary)}`} · {data?.source || 'Local observations'}
-          </p>
-        </div>
-        <div className="market-chart-actions">
-          {onDetails && (
-            <button type="button" className="market-expand" onClick={onDetails}>
-              Item details ↗
-            </button>
+  const chart = (inDialog: boolean) => {
+    const discrete = compact && inspection && !inDialog;
+    return (
+      <>
+        <header className="market-chart-head">
+          <div className="market-chart-title">
+            <h2>
+              {onDetails || inDialog ? (activity ? item.name + ' · ' + metric : label) : metric}
+            </h2>
+            {!discrete && start != null && latest != null && start > 0 && usable.length > 1 && (
+              <strong className={latest < start ? 'loss' : latest > start ? 'gain' : ''}>
+                {changeLabel(latest, start)} <small>{zoom > 1 ? 'in view' : 'over range'}</small>
+              </strong>
+            )}
+            <p>
+              {discrete ? '' : unit + ' · '}
+              {data?.source || 'Local observations'}
+              {data?.step && !discrete && (step === DAY ? ' · Daily' : ' · Hourly')}
+            </p>
+          </div>
+          {inspection && !inDialog && metricButtons}
+          <div className="market-chart-actions">
+            {inDialog ? (
+              <button type="button" onClick={() => expanded.current?.close()}>
+                Close chart
+              </button>
+            ) : (
+              !discrete && (
+                <>
+                  {onDetails && (
+                    <button type="button" onClick={onDetails}>
+                      Item details ↗
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setOpen(true)}>
+                    <Maximize size={14} />
+                    Expand chart
+                  </button>
+                </>
+              )
+            )}
+          </div>
+        </header>
+        <div className="market-chart-controls">
+          {item.type === 'Currency' && item.id !== item.primary && (
+            <div className="market-range" role="group" aria-label="History source">
+              <button
+                type="button"
+                aria-pressed={source === 'local'}
+                onClick={() => setSource('local')}
+              >
+                Local
+              </button>
+              <button
+                type="button"
+                aria-pressed={source === 'ggg'}
+                onClick={() => setSource('ggg')}
+              >
+                GGG history
+              </button>
+            </div>
           )}
-          <button
-            type="button"
-            className="market-expand"
-            onClick={() => expanded.current?.showModal()}
-          >
-            Expand chart
-          </button>
-        </div>
-      </header>
-      <div className="market-chart-controls">
-        {item.type === 'Currency' && item.id !== item.primary && (
-          <div className="market-range" role="group" aria-label="History source">
+          <div className="market-range market-periods" role="group" aria-label="Chart time range">
+            {windows.map((window) => (
+              <button
+                key={window}
+                type="button"
+                aria-pressed={days === window}
+                onClick={() => {
+                  setDays(window);
+                  setZoom(1);
+                  setPan(0);
+                }}
+              >
+                {window === 1 ? '24H' : window + 'D'}
+              </button>
+            ))}
             <button
               type="button"
-              aria-pressed={source === 'local'}
-              onClick={() => setSource('local')}
+              aria-pressed={days === 'league'}
+              onClick={() => setDays('league')}
             >
-              Local
+              League
             </button>
-            <button type="button" aria-pressed={source === 'ggg'} onClick={() => setSource('ggg')}>
-              GGG history
+            <button
+              type="button"
+              aria-pressed={days === 'custom'}
+              onClick={() => setDays('custom')}
+            >
+              Custom
             </button>
+          </div>
+          {(!inspection || inDialog) && metricButtons}
+          {points.length > 1 && !discrete && (
+            <div className="market-chart-tools" data-zoomed={zoom > 1}>
+              <button
+                disabled={offset === maxOffset}
+                onClick={() => setPan(Math.min(maxOffset, offset + shift))}
+                aria-label="Pan chart left"
+                title="Show older observations"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                disabled={!offset}
+                onClick={() => setPan(Math.max(0, offset - shift))}
+                aria-label="Pan chart right"
+                title="Show newer observations"
+              >
+                <ChevronRight size={16} />
+              </button>
+              <button
+                disabled={count <= 2}
+                onClick={() => setZoom((value) => value * 2)}
+                aria-label="Zoom in"
+                title="Zoom in"
+              >
+                <ZoomIn size={16} />
+              </button>
+              <button
+                disabled={zoom === 1}
+                onClick={() => {
+                  setZoom((value) => Math.max(1, value / 2));
+                  setPan(offset);
+                }}
+                aria-label="Zoom out"
+                title="Zoom out"
+              >
+                <ZoomOut size={16} />
+              </button>
+              {zoom > 1 && <button onClick={reset}>Reset zoom</button>}
+            </div>
+          )}
+        </div>
+        {usable.length === 1 && !discrete && <p>Only one observation in this range.</p>}
+        {days === 'custom' && (
+          <div className="market-custom-range">
+            <label>
+              From{' '}
+              <input
+                type="date"
+                value={customFrom}
+                onChange={(event) => setCustomFrom(event.target.value)}
+              />
+            </label>
+            <label>
+              To{' '}
+              <input
+                type="date"
+                value={customTo}
+                onChange={(event) => setCustomTo(event.target.value)}
+              />
+            </label>
           </div>
         )}
-        <div className="market-range" role="group" aria-label="Chart time range">
-          {windows.map((window) => (
-            <button
-              key={window}
-              type="button"
-              aria-pressed={days === window}
-              onClick={() => {
-                setDays(window);
-                setZoom(1);
-                setPan(0);
-                setActive(null);
-              }}
-            >
-              {window === 1 ? '24H' : window + 'D'}
-            </button>
-          ))}
-          <button type="button" aria-pressed={days === 'league'} onClick={() => setDays('league')}>
-            League
-          </button>
-          <button type="button" aria-pressed={days === 'custom'} onClick={() => setDays('custom')}>
-            Custom
-          </button>
-        </div>
-      </div>
-      <div className="market-range market-chart-mode">
-        <button aria-pressed={!activity} onClick={() => setActivity(false)}>
-          Price
-        </button>
-        <button aria-pressed={activity} onClick={() => setActivity(true)}>
-          {item.listings != null ? 'Listings' : 'Volume'}
-        </button>
-        <button
-          onClick={() => {
-            setZoom(1);
-            setPan(0);
-            setActive(null);
-          }}
-        >
-          Reset zoom
-        </button>
-      </div>
-      {usable.length === 1 && (
-        <p>One observation so far. More can appear after the next hourly update.</p>
-      )}
-      {days === 'custom' && (
-        <div className="market-custom-range">
-          <label>
-            From{' '}
-            <input
-              type="date"
-              value={customFrom}
-              onChange={(event) => setCustomFrom(event.target.value)}
-            />
-          </label>
-          <label>
-            To{' '}
-            <input
-              type="date"
-              value={customTo}
-              onChange={(event) => setCustomTo(event.target.value)}
-            />
-          </label>
-        </div>
-      )}
-      {loading && (
-        <p className="market-chart-note" role="status">
-          Loading history…
-        </p>
-      )}
-      {error && (
-        <p className="market-chart-note" role="status">
-          History unavailable: {error}
-        </p>
-      )}
-      {!loading && !error && !usable.length && (
-        <div className="market-chart-empty">
-          <strong>No comparable observations</strong>
-          <span>
-            {source === 'ggg'
-              ? 'This pair may be unmapped or absent from imported hours.'
-              : 'New observations appear as hourly estimates are collected.'}
-          </span>
-        </div>
-      )}
-      {usable.length > 0 && (
-        <>
-          <div className="market-chart-tools">
-            <button
-              type="button"
-              onClick={() => setZoom((value) => Math.min(8, value * 1.5))}
-              aria-label="Zoom in"
-            >
-              ＋ Zoom
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoom((value) => Math.max(1, value / 1.5))}
-              aria-label="Zoom out"
-            >
-              − Zoom
-            </button>
-            <button
-              type="button"
-              onClick={() => setPan((value) => Math.max(-8, value - 1))}
-              aria-label="Pan chart left"
-            >
-              ← Older
-            </button>
-            <button
-              type="button"
-              onClick={() => setPan((value) => Math.min(8, value + 1))}
-              aria-label="Pan chart right"
-            >
-              Newer →
-            </button>
-          </div>
-          {plot}
-          {!activity && usable.some((p) => p.low != null && p.high != null) && (
-            <details className="market-chart-data">
-              <summary>Daily sampled ranges · {unit}</summary>
-              <div className="market-table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>UTC date</th>
-                      <th>Low</th>
-                      <th>High</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {usable.map((p) => (
-                      <tr key={p.time}>
-                        <td>{new Date(p.time).toISOString().slice(0, 10)}</td>
-                        <td>{format(p.low)}</td>
-                        <td>{format(p.high)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          )}
-          <div className="market-chart-stats">
-            <span>
-              First <b>{format(usable[0]?.value)}</b>
-            </span>
-            <span>
-              Latest <b>{format(usable.at(-1)?.value)}</b>
-            </span>
-            <span>
-              Sampled low{' '}
-              <b>
-                {format(
-                  Math.min(
-                    ...usable.map((point) =>
-                      !activity && point.low != null ? point.low : (point.value as number),
-                    ),
-                  ),
-                )}
-              </b>
-            </span>
-            <span>
-              Sampled high{' '}
-              <b>
-                {format(
-                  Math.max(
-                    ...usable.map((point) =>
-                      !activity && point.high != null ? point.high : (point.value as number),
-                    ),
-                  ),
-                )}
-              </b>
-            </span>
-            <span>
-              Mean{' '}
-              <b>
-                {format(
-                  usable.reduce((sum, point) => sum + (point.value as number), 0) / usable.length,
-                )}
-              </b>
-            </span>
-            <span>
-              Samples <b>{usable.length}</b>
-            </span>
-          </div>
-          <p className="market-chart-source">
-            Available coverage only ·{' '}
-            {source === 'ggg'
-              ? 'GGG executed Currency Exchange history'
-              : 'local market observations'}{' '}
-            · no values are interpolated.{' '}
-            {data?.step ? `Interval · ${step === DAY ? 'daily' : 'hourly'}` : ''}{' '}
-            {item.fetched
-              ? `Last item observation ${new Date(item.fetched).toLocaleString()}.`
-              : ''}
+        {loading && (
+          <p className="market-chart-note" role="status">
+            Loading history…
           </p>
-          <details className="market-chart-data">
-            <summary>View observations ({usable.length})</summary>
-            <div className="market-table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Time</th>
-                    <th scope="col">{activity ? 'Activity' : 'Price'}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {usable.map((point, index) => (
-                    <tr key={`${point.time}-${index}`}>
-                      <td>{new Date(point.time).toLocaleString()}</td>
-                      <td>
-                        {format(point.value)} {unit}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        </>
-      )}
-      <dialog className="market-chart-dialog" ref={expanded} aria-label={`Expanded ${label} chart`}>
-        <button
-          type="button"
-          className="market-dialog-close"
-          onClick={() => expanded.current?.close()}
-        >
-          Close chart
-        </button>
-        <h2>{label}</h2>
-        <p>
-          {unit || `Price per ${unitName(item.primary)}`} · {data?.source || 'Local observations'}
-        </p>
-        {plot}
-        <p>Showing {usable.length} observations from the selected range.</p>
+        )}
+        {error && (
+          <p className="market-chart-note" role="status">
+            History unavailable: {error}
+          </p>
+        )}
+        {!loading && !error && !usable.length && (
+          <div className="market-chart-empty">
+            <strong>No comparable observations</strong>
+            <span>
+              {source === 'ggg'
+                ? 'This pair may be unmapped or absent from imported hours.'
+                : 'New observations appear as hourly estimates are collected.'}
+            </span>
+          </div>
+        )}
+        {usable.length > 0 && (
+          <>
+            {discrete ? (
+              <SnapshotBars points={usable} unit={unit} daily={step === DAY} activity={activity} />
+            ) : (
+              <HistoryPlot
+                points={filtered}
+                step={step}
+                activity={activity}
+                label={label + ' · ' + metric}
+                unit={unit}
+                source={data?.source}
+              />
+            )}
+            {!activity && usable.some((p) => p.low != null && p.high != null) && (
+              <details className="market-chart-data">
+                <summary>Daily sampled ranges · {unit}</summary>
+                <div className="market-table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>UTC date</th>
+                        <th>Low</th>
+                        <th>High</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {usable.map((p) => (
+                        <tr key={p.time}>
+                          <td>{new Date(p.time).toISOString().slice(0, 10)}</td>
+                          <td>{format(p.low)}</td>
+                          <td>{format(p.high)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+            {!discrete && (
+              <>
+                <div className="market-chart-stats">
+                  <span>
+                    First <b>{format(usable[0]?.value)}</b>
+                  </span>
+                  <span>
+                    Latest <b>{format(usable.at(-1)?.value)}</b>
+                  </span>
+                  <span>
+                    Sampled low{' '}
+                    <b>
+                      {format(
+                        Math.min(
+                          ...usable.map((point) =>
+                            !activity && point.low != null ? point.low : (point.value as number),
+                          ),
+                        ),
+                      )}
+                    </b>
+                  </span>
+                  <span>
+                    Sampled high{' '}
+                    <b>
+                      {format(
+                        Math.max(
+                          ...usable.map((point) =>
+                            !activity && point.high != null ? point.high : (point.value as number),
+                          ),
+                        ),
+                      )}
+                    </b>
+                  </span>
+                  <span>
+                    Mean{' '}
+                    <b>
+                      {format(
+                        usable.reduce((sum, point) => sum + (point.value as number), 0) /
+                          usable.length,
+                      )}
+                    </b>
+                  </span>
+                  <span>
+                    Samples <b>{usable.length}</b>
+                  </span>
+                </div>
+
+                <div className="market-chart-foot">
+                  <p className="market-chart-source">
+                    {source === 'ggg' ? 'Executed Currency Exchange trades' : 'Local observations'}{' '}
+                    · Gaps indicate missing data.
+                  </p>
+                  <details className="market-chart-data">
+                    <summary>View observations ({usable.length})</summary>
+                    <div className="market-table-scroll">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Time</th>
+                            <th scope="col">{activity ? 'Activity' : 'Price'}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {usable.map((point, index) => (
+                            <tr key={`${point.time}-${index}`}>
+                              <td>{new Date(point.time).toLocaleString()}</td>
+                              <td>
+                                {format(point.value)} {unit}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </>
+    );
+  };
+  return (
+    <section className="market-chart" aria-label={label + ' price history'}>
+      {chart(false)}
+      <dialog
+        className="market-chart-dialog"
+        ref={expanded}
+        aria-label={'Expanded ' + label + ' chart'}
+        onClose={() => setOpen(false)}
+      >
+        {open && chart(true)}
       </dialog>
     </section>
   );

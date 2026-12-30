@@ -129,6 +129,7 @@ export async function recoveryJourney({ browser, origin, dir, buildKey, build, e
     await page.goBack();
     await title.filter({ hasText: /Chaos/ }).waitFor();
     await verify('source return and screen query alias');
+    await ui.getByRole('button', { name: /^Show proof/ }).click();
     await button('What if removed?').click();
     await title.filter({ hasText: /Without Yoke of Suffering/ }).waitFor();
     assert.match(

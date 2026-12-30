@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 
+const captures = (process.env.POE_QA_ARTIFACT_DIR || '.validation/qa-' + Date.now()) + '/item-vault/';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const server = makeServer();
 server.listen(0, '127.0.0.1');
@@ -11,7 +12,7 @@ await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser, page;
 try {
-  browser = await chromium.launch({headless:true});
+  browser = await chromium.launch({ channel: 'msedge', headless: true });
   const context = await browser.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce'});
   page = await context.newPage();
   page.setDefaultTimeout(9000);
@@ -28,7 +29,7 @@ try {
       await page.setViewportSize({width,height:960});
       await page.waitForTimeout(150);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width);
-      await page.screenshot({path:'.validation/carbon-ink/item-'+name+'-'+width+'.png'});
+      await page.screenshot({path:captures + 'item-'+name+'-'+width+'.png'});
     }
     await page.setViewportSize({width:1440,height:960});
   }
@@ -111,9 +112,10 @@ try {
   await page.getByRole('group',{name:'Equipment display'}).getByRole('button',{name:'Cards'}).click();
   await page.getByRole('button',{name:'Choose item for Ring 2'}).click();
   await page.getByLabel('Search items').fill('Iron Ring');
-  const ironRing=page.locator('.poe2-item-result').filter({hasText:'Iron Ring'}).first();
+  const ironRing=page.getByRole('dialog').getByRole('button',{name:/^Iron Ring\b/}).first();
   await ironRing.waitFor();
   await ironRing.click();
+  await btn('Equip base').click();
   await btn('Save to vault').first().click();
   assert.equal((await vault()).at(-1).source,'equipped');
   await btn('Remove Ring 2').click();

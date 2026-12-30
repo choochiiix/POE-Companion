@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { ArrowRight, Gem, ItemLibraryIcon, SkillTreeIcon, InfoIcon } from '@/components/ui/icons';
+import { ArrowRight, SearchIcon, List, Gem, ItemLibraryIcon, SkillTreeIcon, InfoIcon } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
 import {
   mechanicCatalogVersion, mechanics, mechanicReferenceTerms, mechanicSources, readableMechanicText,
@@ -19,9 +19,21 @@ type Props = {
   onSkill: (id: string) => void;
   onItem: (id: string) => void;
   onNode: (node: TreeNode) => void;
+  actions?: ReactNode;
 };
 
 const groups: MechanicGroup[] = ['Ailments', 'Offence', 'Defence', 'Resources', 'Skill delivery'];
+// Illustrations use familiar gems from the local catalog, as in the Compendium.
+const illustrations: Record<string, string> = {
+  ignite: 'Flame Wall', freeze: 'Ice Nova', shock: 'Lightning Bolt', electrocute: 'Lightning Conduit',
+  poison: 'Poisonburst Arrow', bleeding: 'Herald of Blood', 'critical-hits': 'Ice Strike',
+  'armour-break': 'Armour Breaker', exposure: 'Elemental Storm', curses: 'Blasphemy',
+  stun: 'Boneshatter', 'es-recovery': 'Energy Barrier', armour: 'Scavenged Plating',
+  block: 'Cast on Block', evasion: 'Escape Shot', leech: 'Life Leech I', recoup: 'Mana Remnants',
+  spirit: 'Ancestral Spirits', charges: 'Charge Regulation', rage: 'Raging Cry',
+  minions: 'Raging Spirits', totems: 'Shockwave Totem', triggers: 'Cast on Critical',
+  warcries: 'Infernal Cry', projectiles: 'Projectile Acceleration',
+};
 const roles: Record<MechanicSource['role'], string> = {
   generation: 'Generation wording', consumption: 'Consumption wording', condition: 'Conditional wording',
   modification: 'Modifier wording', prevention: 'Prevention wording', mention: 'Explicit mention',
@@ -67,9 +79,13 @@ function SourceArt({ source, skills, items }: { source: MechanicSource; skills: 
   return <span className="mechanic-browser-passive-icon" aria-hidden="true"><SkillTreeIcon /></span>;
 }
 
-export function MechanicBrowser({ mechanicId, onChange, data, onSkill, onItem, onNode }: Props) {
+export function MechanicBrowser({ mechanicId, onChange, data, onSkill, onItem, onNode, actions }: Props) {
   const mechanic = mechanics.find(row => row.id === mechanicId) ?? mechanics[0]!;
   const [group, setGroup] = useState<MechanicGroup | 'all'>('all');
+  const [browsing, setBrowsing] = useState(false);
+  const browseButton = useRef<HTMLButtonElement>(null);
+  const art = useMemo(() => new Map(data.skills?.gems?.filter(gem => gem.icon)
+    .map(gem => [gem.name, gem.icon])), [data.skills]);
   const [catalogQuery, setCatalogQuery] = useState('');
   const [selectedEdge, setSelectedEdge] = useState<{ mechanic: string; index: number }>({ mechanic: mechanicId, index: 0 });
   const [kind, setKind] = useState<MechanicSource['type'] | 'all'>('all');
@@ -107,6 +123,10 @@ export function MechanicBrowser({ mechanicId, onChange, data, onSkill, onItem, o
 
   function chooseMechanic(id: string) {
     onChange(id);
+    if (browsing) {
+      setBrowsing(false);
+      browseButton.current?.focus();
+    }
     setKind('all');
     setRole('all');
     setQuery('');
@@ -121,22 +141,46 @@ export function MechanicBrowser({ mechanicId, onChange, data, onSkill, onItem, o
   }
 
   return <section className="mechanic-browser" aria-label="Mechanic research browser">
-    <div className="mechanic-browser-catalog">
-      <div role="group" aria-label="Mechanic category" className="mechanic-browser-filters">
-        <Button size="sm" variant={group === 'all' ? 'secondary' : 'ghost'} aria-pressed={group === 'all'} onClick={() => setGroup('all')}>All · {mechanics.length}</Button>
-        {groups.map(value => <Button size="sm" key={value} variant={group === value ? 'secondary' : 'ghost'} aria-pressed={group === value} onClick={() => setGroup(value)}>{value} · {mechanics.filter(row => row.group === value).length}</Button>)}
-      </div>
-      <label>Find a mechanic<Input type="search" value={catalogQuery} onChange={event => setCatalogQuery(event.target.value)} placeholder="Mechanic or effect" /></label>
-      <div className="mechanic-browser-chips">
-        {catalog.map(row => <button type="button" key={row.id} className="mechanic-browser-chip" aria-pressed={row.id === mechanic.id} onClick={() => chooseMechanic(row.id)}>
-          <strong>{row.name}</strong><small>{row.edges.length} relationships</small>
-        </button>)}
-      </div>
-      {!catalog.length && <p className="mechanic-browser-empty">No mechanics match this search.</p>}
+    <div className="mechanic-browser-mobile">
+      <Select aria-label="Mechanic" value={mechanic.id} onChange={event => chooseMechanic(event.target.value)}>
+        {mechanics.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+      </Select>
+      <Button ref={browseButton} variant="outline" aria-expanded={browsing} onClick={() => setBrowsing(!browsing)}>
+        <List size={15}/>{browsing ? 'Close' : 'Browse'}
+      </Button>
     </div>
-    <div className="mechanic-browser-overview">
-      <div className="mechanic-browser-graph">
-        <header><span>{mechanic.group}</span><h3>{mechanic.name}</h3><p>{mechanic.summary}</p></header>
+    <div className="mechanic-browser-main">
+      <div className="mechanic-browser-catalog" data-browsing={browsing}>
+        <div className="mechanic-browser-catalog-controls">
+          <div className="theory-find">
+            <SearchIcon size={16}/>
+            <Input aria-label="Find a mechanic" type="search" value={catalogQuery}
+              onChange={event => setCatalogQuery(event.target.value)} placeholder="Mechanic or effect" />
+          </div>
+          <Select aria-label="Mechanic category" value={group} onChange={event => setGroup(event.target.value as MechanicGroup | 'all')}>
+            <option value="all">All mechanics · {mechanics.length}</option>
+            {groups.map(value => <option key={value} value={value}>{value} · {mechanics.filter(row => row.group === value).length}</option>)}
+          </Select>
+        </div>
+        <div className="mechanic-browser-chips" role="group" aria-label="Mechanics">
+          {catalog.map(row => <button type="button" key={row.id} className="mechanic-browser-chip"
+            aria-pressed={row.id === mechanic.id} onClick={() => chooseMechanic(row.id)}>
+            <Artwork name={row.name} src={art.get(illustrations[row.id])} kind="skill"/>
+            <strong>{row.name}</strong><small title="Relationships">{row.edges.length}</small>
+          </button>)}
+          {!catalog.length && <p className="mechanic-browser-empty">No matching mechanics.
+            <Button size="sm" variant="ghost" onClick={() => { setGroup('all'); setCatalogQuery(''); }}>Clear filters</Button>
+          </p>}
+        </div>
+      </div>
+      <div className="mechanic-browser-overview">
+        <header className="mechanic-browser-mechanic-heading">
+          <div className="mechanic-heading">
+            <Artwork key={mechanic.id} name={mechanic.name} src={art.get(illustrations[mechanic.id])} kind="skill"/>
+            <div><span>{mechanic.group}</span><h3>{mechanic.name}</h3><p>{mechanic.summary}</p></div>
+          </div>
+          {actions && <div className="mechanic-browser-actions">{actions}</div>}
+        </header>
         <div className="mechanic-browser-edges" role="group" aria-label={mechanic.name + ' relationships'}>
           {mechanic.edges.map((edge, index) => <button className="mechanic-browser-edge" key={index} type="button"
             aria-pressed={selected === edge} onClick={() => setSelectedEdge({ mechanic: mechanic.id, index })}>
@@ -145,14 +189,13 @@ export function MechanicBrowser({ mechanicId, onChange, data, onSkill, onItem, o
             <strong>{label(edge.to)}</strong>
           </button>)}
         </div>
-      </div>
       <article className="mechanic-browser-edge-detail" aria-live="polite">
-        <span className="mechanic-browser-kicker">Selected relationship · {selected.evidence}</span>
+        <span className="mechanic-browser-kicker">Relationship · {selected.evidence}</span>
         <h3>{label(selected.from)} → {label(selected.to)}</h3>
         <p>{selected.note}</p>
-        <div className="mechanic-browser-condition"><InfoIcon aria-hidden="true" /><div><strong>Condition to establish</strong><p>{selected.condition}</p></div></div>
+        <div className="mechanic-browser-condition"><InfoIcon aria-hidden="true" /><div><strong>Required condition</strong><p>{selected.condition}</p></div></div>
         <details className="poe2-reference-source" open>
-          <summary>Local keyword evidence · {selectedTerms.length}</summary>
+          <summary>Related terms · {selectedTerms.length}</summary>
           {selectedTerms.map(term => <details key={term.id} className="mechanic-browser-term">
             <summary>{term.name}</summary>
             <p>{readableMechanicText(term.definition)}</p>
@@ -161,12 +204,13 @@ export function MechanicBrowser({ mechanicId, onChange, data, onSkill, onItem, o
           {selectedTerms.length < selected.sourceIds.length && <p className="mechanic-browser-empty">Some referenced keyword records are unavailable in the loaded snapshot.</p>}
         </details>
       </article>
+      </div>
     </div>
     <MechanicCrossDiscovery mechanicId={mechanic.id} sourceRows={sourceRows} terms={data.theory?.terms ?? []}
       renderSourceArt={source => <SourceArt source={source} {...{ skills, items }} />}
       renderSourceAction={sourceAction} />
     <section className="mechanic-browser-discovery" aria-label="Mechanic source candidates">
-      <header><h3>Find source candidates</h3><p>Matches whole terms in effect text, with wording-based roles for exploration. Conditions and actor scope require your review.</p></header>
+      <header><h3>Sources for {mechanic.name}</h3><p>Search effect text by source and wording. Check who gains the effect and under which conditions.</p></header>
       <div className="mechanic-browser-filters" role="group" aria-label="Candidate record type">
         <Button size="sm" variant={kind === 'all' ? 'secondary' : 'ghost'} aria-pressed={kind === 'all'} onClick={() => { setKind('all'); setMaxShown(12); }}>All · {sourceMatches.length}</Button>
         {sourceKinds.map(row => <Button key={row.id} size="sm" variant={kind === row.id ? 'secondary' : 'ghost'} aria-pressed={kind === row.id} onClick={() => { setKind(row.id); setMaxShown(12); }}><row.Icon aria-hidden="true" />{row.name} · {sourceMatches.filter(source => source.type === row.id).length}</Button>)}

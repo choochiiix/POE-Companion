@@ -65,6 +65,30 @@ Group recommended and other compatible support gems under separate headings in S
 In Theorycrafting, include the support name in the accessible name of each **Add** action.
 Keep restrictions visible even when a description is collapsed.
 
+## Equipment and inspection
+
+Treat the selected object, its effect and the next action as the visual hierarchy. Use the
+entity typeface and warm metal accents for game objects, the interface font for controls
+and aligned numerals for comparisons. Keep rarity, elemental color, focus and the interface
+accent distinct. Pair every color signal with text, geometry or an icon.
+
+The identity control belongs above Equipment. Keep class art in the build switcher and
+the passive tree. Outfit uses a stable inventory, a replaceable item or source inspector,
+and character totals. Cards uses the same active slots and set. Preserve artwork aspect
+ratios and slot positions through selection, loading, long names and missing art. In a
+narrow pane, stack these regions in reading order. Keep the inspector actions reachable
+after scrolling and restore focus when closing a picker, trace or nested comparison.
+
+Use the shared Character evaluation for both totals and Calculations. The equipment
+subtotal comes from accepted, direct, active item contributions in `gear-board/sources.ts`.
+Never infer a roll from text. A missing breakdown, unresolved source or unsupported effect
+needs a visible explanation. Keep the effective, uncapped and maximum values separate.
+
+For comparisons, lead with the destination and the first failed goal or missing evidence.
+Keep the complete per-slot results available. Place protected interaction warnings alongside
+the decision. In skill trials, name the affected skill, support and condition. In Workshop,
+explain cost and uncertainty before Apply and retain the complete sampling evidence.
+
 ## Shared design and behavior
 
 For a short list of actions, use `ActionMenu` from `renderer/src/components/ui/action-menu.tsx`.
@@ -79,7 +103,7 @@ owner, keep route composition in feature code, and review Character fidelity bef
 
 | Surface | Behavior to preserve |
 | --- | --- |
-| Character | Identity and progression, portraits, combat assumptions, gear drafts, resistance sources and comparisons |
+| Character | Profile, active sets and slots, Outfit and Cards, read-only source traces, gear drafts and comparisons |
 | Crafting Workshop | Seeded replay, RNG restoration on undo, session history, spending, worker odds and copy handoffs |
 | Skill tree | Pan, zoom and fit, search and highlighting, allocation and refunds, masteries, saves and export |
 | Skills | Group editing, filters, support compatibility, inspectors and Character calculation handoff |
@@ -88,7 +112,7 @@ owner, keep route composition in feature code, and review Character fidelity bef
 | Market | Currency and item search, quote units, source attribution, historical gaps, freshness, chart keyboard access and offline defaults |
 | Settings and shell | Immediate appearance changes, scoped resets, navigation and aliases, dialog focus and local saves |
 
-Keep the mounted route lifecycle, `workspace:change` panel IDs, `build:change`, and Skills
+Keep the mounted route lifecycle, `workspace:change` panel IDs, `poe-companion:build-change`, and Skills
 calculation and item comparison handoffs. Keep the normal app at `127.0.0.1:4317` with existing
 PoE2 save keys and formats.
 

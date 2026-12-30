@@ -206,3 +206,56 @@
 @container workspace (max-width: 1050px) {
   .journal-mast .journal-reference-toggle span { display: none; }
 }
+
+/* Reading hierarchy: let the note lead, with the notebook chrome kept quiet. */
+.journal-mast h1 {
+  font-family: var(--font-display, Georgia, serif);
+  color: var(--entity, var(--text));
+  font-weight: 600;
+  letter-spacing: -.018em;
+}
+.journal-mast h1 svg { color: var(--accent); }
+.journal-body {
+  border-color: color-mix(in srgb, var(--line) 76%, transparent);
+  background: color-mix(in srgb, var(--panel) 68%, var(--bg));
+}
+.journal-page { background: transparent; }
+.journal-title {
+  max-width: 58ch;
+  color: var(--entity, var(--text));
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.55rem, 2.2cqw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.022em;
+}
+.journal-paper {
+  background: color-mix(in srgb, var(--panel) 66%, var(--bg));
+}
+.journal-paper[data-view="read"] .journal-reading,
+.journal-paper[data-view="split"] .journal-reading {
+  max-width: 78ch;
+  margin-inline: auto;
+  width: 100%;
+}
+.journal-list > button { padding-block: 11px; }
+.journal-list > button[aria-current="true"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+  box-shadow: inset 2px 0 var(--brass, var(--accent));
+}
+.journal-actions { min-height: 42px; }
+.journal-foot { color: var(--text-muted); }
+.journal-foot span:first-child { font-variant-numeric: tabular-nums; }
+.journal-actions > button:focus-visible,
+.journal-mast nav button:focus-visible,
+.journal-list > button:focus-visible,
+.journal-tag-shelf button:focus-visible,
+.journal-backlinks button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@container workspace (max-width: 700px) {
+  .journal-title { font-size: clamp(1.35rem, 5cqw, 1.7rem); }
+  .journal-paper[data-view="read"] .journal-reading,
+  .journal-paper[data-view="split"] .journal-reading { max-width: none; }
+}

@@ -48,7 +48,7 @@ const relatedByRoute: Record<string, Tool[]> = {
   theorycrafting: ['trial', 'interactions', 'mechanics', 'links'],
   crafting: ['recipes', 'simulate', 'bench', 'scout'],
   items: ['scout', 'loadout', 'craft'],
-  market: ['marketCompare', 'portfolio', 'mapping', 'craft'],
+  market: ['marketCompare', 'craft'],
   compendium: ['mechanics', 'canvas', 'interactions', 'items'],
   settings: ['overview', 'compendium', 'canvas'],
 };

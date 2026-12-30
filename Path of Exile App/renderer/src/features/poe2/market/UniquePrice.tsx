@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Tooltip } from 'radix-ui';
+import { ConversionTip } from './PriceQuote';
+import { quoteRates } from './convert';
 import type { Item, Results, Status } from '@legacy/market/model.ts';
 import { Button } from '@/components/ui/button';
 import { ArrowUpRight, MarketIcon } from '@/components/ui/icons';
@@ -17,10 +20,22 @@ function Quote({ row, rates }: { row: Item; rates: Item[] }) {
   const unit = unitName(orb ?? row.primary);
   return (
     <div className="unique-quote">
-      <strong>
-        {orb && <img src={`/poe2/crafting/currency/${orb}.webp`} alt="" width="22" height="22" />}
-        {price.amount} {unit}
-      </strong>
+      <Tooltip.Provider delayDuration={150}>
+        <ConversionTip
+          item={row}
+          rates={quoteRates(rates, row.primary)}
+          price={price.amount}
+          unit={unit}
+          variant="unique"
+        >
+          <strong>
+            {orb && (
+              <img src={`/poe2/crafting/currency/${orb}.webp`} alt="" width="22" height="22" />
+            )}
+            {price.amount} {unit}
+          </strong>
+        </ConversionTip>
+      </Tooltip.Provider>
       {price.missingRate && <span>Exchange rate unavailable</span>}
       <span>
         {priceLabel(row)}

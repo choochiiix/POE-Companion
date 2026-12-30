@@ -141,6 +141,20 @@ try {
 
     await section('Theorycrafting').click();
     await page.getByRole('button', { name: 'Current build', exact: true }).click();
+    await page.locator('.theory-skill-banner h2').filter({ hasText: 'Fireball' }).waitFor();
+    const committedStrip = page.locator('.theory-linked-supports[aria-label="Current build supports"]');
+    await committedStrip.getByText('1 / 5 supports', { exact: true }).waitFor();
+    await committedStrip.locator('.theory-linked-copy strong', { hasText: 'Fire Attunement' }).waitFor();
+    assert.match(await committedStrip.innerText(), /Compatible/,
+      'Theorycrafting should show the committed support and its verified compatibility');
+    const beforeExplore = await read(key);
+    await committedStrip.getByRole('button', { name: 'Edit links', exact: true }).click();
+    assert.equal(await read(key), beforeExplore,
+      'Opening the support editor must not write the active build');
+    await page.getByRole('navigation', { name: 'Skill research' })
+      .getByRole('button', { name: 'Experiment', exact: true }).click();
+    await page.locator('.trial-preview-label').getByText('Character preview', { exact: true }).waitFor();
+    assert.match(await page.locator('.trial-preview-heading').innerText(), /saving creates a Lab variant/i);
     await page.getByRole('button', { name: 'Mechanic first', exact: true }).click();
     await page.getByRole('button', { name: 'Create experiment variant', exact: true }).click();
     const lab = JSON.parse(await read(labKey));

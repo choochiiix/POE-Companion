@@ -2,6 +2,8 @@ import { drawBranches, type WheelArt } from './tree-portraits.ts';
 import { branchOverview } from './tree-layout.ts';
 import type { IndexedTreeNode } from './tree-model';
 import type { TreeDiff, TreeDiffStatus } from './tree-planner/tree-diff';
+import { drawHeatmap } from './tree-planner/draw-heatmap.ts';
+import { heatColor, heatOpacity } from './tree-planner/heat-field.ts';
 import type { StatHeatmap } from './tree-planner/stat-heatmap';
 import type { Poe2Sprite, Poe2SpriteLookup } from './tree-assets';
 
@@ -119,7 +121,6 @@ export function drawPoe2Tree(
   const accent = color('--accent', '#79d4be');
   const rare = color('--rare', '#e1bb7b');
   const text = color('--text', '#ededec');
-  const heatColor = color('--tree-heatmap', '#f6a25d');
   const diffColors: Record<TreeDiffStatus, string> = {
     shared: color('--tree-diff-shared', '#b5c0c7'),
     current: color('--tree-diff-current', '#f28b87'),
@@ -150,21 +151,13 @@ export function drawPoe2Tree(
       camera.x < width + radius && camera.y < height + radius) {
     drawPortrait(ctx, camera, portrait, !wheel && nodes.some(n => n.ascendancyId));
   }
+  const heatAlpha = heatmap?.hits.size ? heatOpacity(unit) : 0;
+  const overview = wheel && unit < branchOverview;
+  const centerId = wheel?.branches.find(branch => branch.x === 0 && branch.y === 0)?.id;
+  const expanded = (node: IndexedTreeNode) => !overview || !node.ascendancyId || node.ascendancyId === centerId;
+  if (overview && heatmap && heatAlpha) drawHeatmap(ctx, camera, heatmap, heatAlpha);
   if (wheel) drawBranches(ctx, camera, wheel, width, height, accent, rare);
-  if (heatmap?.clusters.length) {
-    ctx.save();
-    ctx.fillStyle = heatColor;
-    for (const cluster of heatmap.clusters) {
-      const x = cluster.x * unit + camera.x, y = cluster.y * unit + camera.y;
-      const r = Math.max(9, cluster.radius * unit);
-      if (x + r < 0 || y + r < 0 || x - r > width || y - r > height) continue;
-      ctx.globalAlpha = Math.min(.12 + cluster.count * .018, .25);
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = .07;
-      ctx.beginPath(); ctx.arc(x, y, r + Math.max(4, r * .25), 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-  }
+  if (!overview && heatmap && heatAlpha) drawHeatmap(ctx, camera, heatmap, heatAlpha);
   const visible = (n: IndexedTreeNode) => {
     const x = n.x * unit + camera.x, y = n.y * unit + camera.y;
     return x > -40 && x < width + 40 && y > -40 && y < height + 40;
@@ -184,7 +177,7 @@ export function drawPoe2Tree(
     path.arc(cx * unit + camera.x, cy * unit + camera.y,
       Math.hypot(node.x - cx, node.y - cy) * unit, start, end, Math.sin(end - start) < 0);
   }
-  const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && (!wheel || unit >= branchOverview || !node.ascendancyId) && visible(node));
+  const visibleNodes = nodes.filter(node => node.type !== 'masteryMarker' && expanded(node) && visible(node));
   const visibleIds = new Set(visibleNodes.map(node => node.id));
   for (const node of visibleNodes) {
     for (const id of node.links) {
@@ -196,7 +189,7 @@ export function drawPoe2Tree(
       const branch = node.ascendancyId || other.ascendancyId;
       ctx.lineWidth = Math.max(branch ? .85 : .45, unit * 14);
       ctx.strokeStyle = onPath || branch ? rare : lineColor;
-      ctx.globalAlpha = onPath ? .95 : branch ? .79 : .55;
+      ctx.globalAlpha = onPath ? .95 : (branch ? .79 : .55) * (1 - .52 * heatAlpha);
       if (diff) {
         const onReference = diff.referenceAllocated.has(node.id) && diff.referenceAllocated.has(id);
         if (onPath || onReference) {
@@ -217,7 +210,7 @@ export function drawPoe2Tree(
     for (let i = 1; i < route.length; i++) {
       const from = nodeMap.get(route[i - 1]);
       const to = nodeMap.get(route[i]);
-      if (from && to && (!wheel || unit >= branchOverview || !from.ascendancyId) && from.links.has(to.id)) traceLink(path, from, to);
+      if (from && to && expanded(from) && from.links.has(to.id)) traceLink(path, from, to);
     }
     const weight = Math.max(2.5, unit * 14 + 2);
     ctx.save();
@@ -255,14 +248,14 @@ export function drawPoe2Tree(
   for (const node of visibleNodes) {
     const x = node.x * unit + camera.x, y = node.y * unit + camera.y;
     const size = treeNodeSize(node, unit);
-    if (heatmap?.hits.has(node.id)) {
+    const match = heatmap?.hits.get(node.id);
+    // At inspection scale leave the sprite completely clear and mark the rim.
+    if (match && unit > .05 && selected !== node.id && hovered !== node.id && !highlighted.has(node.id)) {
       ctx.save();
-      ctx.fillStyle = heatColor;
-      ctx.globalAlpha = .24;
-      ctx.beginPath(); ctx.arc(x, y, size / 2 + 4, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.beginPath(); ctx.arc(x + size / 2 + 4, y - size / 2 - 1, unit > .065 ? 3.5 : 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = Math.min(1, (unit - .05) / .045);
+      ctx.strokeStyle = heatColor(match.heat);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(x, y, size / 2 + 2.5, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
     const diffStatus = diff?.statuses.get(node.id);
@@ -312,7 +305,11 @@ export function drawPoe2Tree(
     if (unit <= .065) {
       ctx.beginPath(); ctx.arc(x, y, size / 2, 0, Math.PI * 2);
       ctx.fillStyle = allocated.has(node.id) ? accent : node.isKeystone ? rare : node.ascendancyId ? rare : node.isNotable ? muted : lineColor;
+      if (heatAlpha && !allocated.has(node.id) && !highlighted.has(node.id) && selected !== node.id) {
+        ctx.globalAlpha = 1 - heatAlpha * (match ? .83 : .53);
+      }
       ctx.fill();
+      ctx.globalAlpha = 1;
       if (selected === node.id || highlighted.has(node.id)) {
         ctx.beginPath(); ctx.arc(x, y, size / 2 + (selected === node.id ? 3 : 1.5), 0, Math.PI * 2);
         ctx.strokeStyle = selected === node.id ? text : rare; ctx.lineWidth = 1.5; ctx.stroke();

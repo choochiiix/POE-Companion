@@ -3,7 +3,7 @@ import type { Hit } from './index';
 
 export function reveal(hit: Pick<Hit, 'kind' | 'route' | 'id'>) {
   if (hit.kind === 'Base' || hit.kind === 'Unique') return openItem(hit.kind, hit.id);
-  const selector = hit.kind === 'Gem' ? '.poe2-skill-result' : hit.kind === 'Passive' ? 'canvas' :
+  const selector = hit.kind === 'Glossary' ? '#poe2CompendiumPanel[data-library-ready=true]' : hit.kind === 'Gem' ? '.poe2-skill-result' : hit.kind === 'Passive' ? 'canvas' :
     hit.kind === 'Currency' ? '.ui-panel' : '.poe2-item-card';
   location.hash = hit.route!;
   if (hit.kind === 'Workspace') return;

@@ -1,3 +1,5 @@
+import { automaticQuote, orbId, quoteRates } from './convert.ts';
+import { marketNumber } from './market-format.ts';
 import type { Item, Results } from '@legacy/market/model.ts';
 import type { ItemRecord } from '../items-types';
 
@@ -65,43 +67,10 @@ export function priceLabel(item: Item) {
     .join(' · ');
 }
 
-const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-const orbId = (value: string) =>
-  /^(divine|chaos|exalted)(?:-orb| orb)?$/i.exec(value)?.[1].toLowerCase();
-
-// Both feeds quote in units of the league's primary currency. Prefer a whole
-// orb when possible, then the cheapest available orb for fractional prices.
 export function displayPrice(row: Item, rates: readonly Item[]) {
-  const price = row.price;
-  const primary = orbId(row.primary);
-  if (price == null || !Number.isFinite(price) || price <= 0) return;
-  let amount = price;
-  let orb = primary;
-  if (price < 1) {
-    const cheaper = rates
-      .flatMap((rate) => {
-        const id = orbId(rate.id) ?? orbId(rate.name);
-        if (
-          (id !== 'chaos' && id !== 'exalted') ||
-          rate.type !== 'Currency' ||
-          rate.primary !== row.primary ||
-          !Number.isFinite(rate.time) ||
-          rate.time <= 0 ||
-          Math.abs(rate.time - row.time) > 3_600_000 ||
-          rate.price == null ||
-          !(rate.price > 0 && rate.price < 1)
-        )
-          return [];
-        return [{ id, value: rate.price }];
-      })
-      .sort((a, b) => b.value - a.value);
-    const unit = cheaper.find((rate) => rate.value <= price) ?? cheaper.at(-1);
-    if (unit && Number.isFinite(price / unit.value)) {
-      amount = price / unit.value;
-      orb = unit.id;
-    } else if (primary === 'divine') {
-      return { amount: '<1', orb, missingRate: true };
-    }
-  }
-  return { amount: amount < 0.01 ? '<0.01' : number.format(amount), orb, missingRate: false };
+  if (row.price == null || !Number.isFinite(row.price) || row.price <= 0) return;
+  const display = automaticQuote(row, quoteRates(rates, row.primary));
+  const orb = orbId(display.unit);
+  const missingRate = orb === 'divine' && row.price < 1 && orbId(row.primary) === 'divine';
+  return { amount: missingRate ? '<1' : marketNumber(display.value), orb, missingRate };
 }

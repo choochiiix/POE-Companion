@@ -2,47 +2,13 @@
 
 From the app folder, run `node crafting-ui/server.mjs`, open [the local app](http://127.0.0.1:4317/), and open **Market**. The [#market](http://127.0.0.1:4317/#market) route opens the workspace directly. Market never changes a build, Workshop session or calculation provider.
 
-## Live trade and the Windows overlay
+## Windows overlay compatibility
 
-Open **Market → Live trade**. Copy English equipment text with Ctrl+C, paste it and choose
-**Read item**. Load the official leagues or enter one manually. Check the base, rarity and
-selected minimums, then choose **Search live offers**. For magic items, remove affix names
-from the base field. You can also enter a base directly. Results show up to ten instant-buyout
-asking prices in their original currencies. Open the full search to inspect additional offers.
-An empty search does not imply zero value. Matching uses single-number explicit modifiers only.
-Review ambiguous lines and unlabelled implicit modifiers before searching.
-
-For the Windows desktop overlay, start Electron with port 4317 free so it can own its server.
-In **Market → Live trade**, set the overlay league, choose a shortcut and select **Enable overlay**.
-Hover over English equipment in the foreground PoE2 window and press and release **Ctrl+D**.
-That manual press sends one Ctrl+C, replaces the clipboard, and checks for fresh item text. The
-captured text stays local by default. **Compare locally** asks the main window for its current
-character name and revision, then hands the full item text, league, context and optional manually
-entered offer to the main window. The comparison uses the current build and encounter.
-If either changes before review, select **Refresh comparison**. No price request is needed.
-**Copy criteria and item text** creates a clipboard note for a manual search or offer review.
-**Check live offers** is a separate, explicit action. It requests the public modifier list, parses
-the full pasted text, then sends recognized explicit-modifier minimums to the official trade
-website. Use **Edit search filters** to broaden a search if the item has few matches. Close the
-overlay or press Escape while it has focus. Choose **Disable overlay** or quit the app to stop the
-helper.
-
-Change the shortcut with **Save settings**. Combine Ctrl, Alt or Shift with a letter or digit.
-Ctrl+C is reserved. The league and shortcut are stored in `trade-overlay.json` in Electron user
-data. Activation lasts for the current session. Windows PowerShell and .NET must be available.
-The helper watches foreground window changes and registers the shortcut only for recognized
-PoE2 clients. It sends no input when the foreground check fails. Avoid exclusive fullscreen
-and running the game at a higher privilege level than Companion.
-
-The optional live path operates independently of the background Market sync switch and relay.
-Loading leagues requests the league catalog. Checking an item requests the public stat catalog,
-then sends the league, base, rarity, optional unique name and selected modifier minimums to the
-official trade website. **Compare locally** keeps the text inside the app. **Copy criteria
-and item text** writes the note to the system clipboard. No account credentials are used.
-Offer cards show the provider's indexed time when available. Missing ages stay unknown. The
-overlay separately labels its configured league and local snapshot version. Do not treat offer
-index time as a guaranteed current or executable quote. Identical searches share a 15-second
-in-memory cache. Catalogs are cached for ten minutes.
+Market now contains Explorer, Compare and Converter. The live equipment search and
+overlay configuration have been retired from the Market screen. Existing desktop
+bridge and capture code is retained for compatibility. Opening Market does not
+register a shortcut or send a trade search. Historical settings and archives are
+left intact.
 
 ### Main-window bridge contract
 
@@ -65,49 +31,35 @@ the same item against the newly displayed character. Saving a Vault copy or tryi
 separate build requires an explicit action. See `npm run poe2:decisions` for the offline
 test with a simulated desktop bridge and blocked live trade routes.
 
-### GGG policy review
-
-The [GGG Developer Docs](https://www.pathofexile.com/developer/docs) say clipboard reads for
-standalone apps must be visible to the user and may happen only once per manual key press. They
-also say apps must use documented resources and that reverse-engineering internal website APIs is
-against the Terms of Use. The docs currently say GGG cannot process new application registrations.
-The helper's one manual shortcut press and one Ctrl+C capture fit the stated frequency limit, but
-that does not establish authorization for the live trade integration. This app's trade-site
-interface is undocumented, so its use remains a policy and availability risk. Do not expand or
-ship that integration as newly authorized without an owner decision and a permitted documented
-resource. The docs also require a visible non-affiliation notice for public or widely available
-apps. Review that notice before any distribution.
-
-Source reviewed on 2026-12-26: [Path of Exile Developer Docs, policies and registration](https://www.pathofexile.com/developer/docs)
-and [GGG macro guidance](https://www.pathofexile.com/forum/view-thread/2077975). The forum guide
-is community-authored; the current Developer Docs are the primary policy source.
-
-The same-origin JSON POST routes `/api/market/trade/parse`, `/api/market/trade/leagues` and
-`/api/market/trade/search` require the same control header as sync. Run
-`node --test crafting-ui/market/trade*.test.mjs desktop/trade-*.test.cjs` offline.
-After rebuilding the renderer, `node scripts/test-live-trade.mjs` checks a synthetic live search
-in Edge. `node scripts/test-trade-overlay.mjs` simulates a shortcut capture in Electron and checks
-live results, failed copies and shortcut changes. Both use isolated profiles and require Playwright.
+The old live search, league and item parsing endpoints have been removed. The
+desktop comparison window shows copied equipment and an optional manual price.
+It does not request offers. Run `node scripts/test-live-trade.mjs` for an offline
+regression check and `node scripts/test-trade-overlay.mjs` to exercise the isolated
+Electron bridge on Windows.
 
 ## First use and network access for cached estimates
 
 Every server starts offline. The app reads its connection state from the local server. A new database contains no prices. Local development uses the [project repository](https://github.com/choochiiix/POE-Companion) as the provider contact by default. Set `POE_MARKET_CONTACT` before launch only to override it.
 
-Choose **Go online** in the top toolbar on any screen to discover leagues and start automatic updates for the Item library, Market, crafting costs and note price checks. The first league is the default. Choose a different league in **Market**. That choice persists even if the league becomes archived. Select an active league to resume collecting estimates. **Sources** shows coverage, individual errors and trade history bounds. **Go offline** stops background requests for all windows using this server. Closing a tab leaves the server running. Manual refresh only requests due feeds. Live trade searches and the desktop shortcut still require a separate user action.
+Choose **Go online** in the top toolbar on any screen to discover leagues and start automatic updates for the Item library, Market, crafting costs and note price checks. The first league is the default. Choose a different league in **Market**. That choice persists even if the league becomes archived. Select an active league to resume collecting estimates. Open the update status beside the league selector to check coverage, individual errors and trade history bounds. **Go offline** stops background requests for all windows using this server. Closing a tab leaves the server running. Manual refresh only requests due feeds.
 
 Background sync requests public league, category and trade digest data. Cached Explorer searches, builds and quantities stay local. It uses local artwork first. Personal direct mode can also cache selected raster icons from approved provider hosts. Shared or packaged clients use local and cached art with an initial fallback. Packaged clients require the [shared relay](MARKET-RELAY.md) for background data. No relay is deployed by this project.
 
 ## Prices in the Item library
 
-Select a card in **Item library → Uniques** to see the league, poe.ninja estimate, listing count and observation age. Browsing prioritizes the selected equipment category in the existing queue. Item names stay local. The first sync may take a few seconds. Prices are estimates from periodic snapshots, so individual offers and rolls may differ.
+The gallery and list in **Item library → Uniques** show cached estimates for unambiguous name and base matches. Select a card to see the league, poe.ninja estimate, listing count and observation age. Browsing prioritizes the selected equipment category in the existing queue. Item names stay local. The first sync may take a few seconds. Prices are estimates from periodic snapshots, so individual offers and rolls may differ.
 
 The inspector matches the unique name and base type. Expand **Other bases and variants** for alternate versions. If the catalog lacks a distinct base, compare the labelled provider rows. Historical catalog versions do not have separate market estimates.
 
-For prices below one Divine Orb, the inspector uses the most valuable Chaos or Exalted unit that fits at least once, or a fraction of the cheaper unit. Rates must share the league and reference currency and be within one hour of the item observation. If no rate qualifies, the inspector shows **<1 Divine Orb** and flags the missing rate. Cached prices remain visible offline.
+Uniques use the same automatic denomination as Market, including alternate bases. Hover over an estimate or focus the inspector price to compare amounts in other orbs. A missing rate for a fractional Divine estimate is marked **<1 Divine Orb** with a warning. The gallery skips estimates that lack a reliable conversion.
 
 After rebuilding the renderer, run `node scripts/test-poe2-unique-prices.mjs` from the app folder for an isolated Edge check with a local fixture relay.
 
 ## Reading prices
+
+Open an Explorer row to inspect the price, activity and history. Auto quotes a currency against a different orb when a compatible rate exists. The inspector requests history in the displayed unit using the rate at each observation. Select a quantity or enter your own to value a stack. Expand **Price source & timing** for the original timestamps.
+
+Short histories show dated bars with the value and the change since the previous observation. Longer histories use a time axis with gaps where data is missing. Use **Volume** or **Listings** to inspect activity, and **GGG history** for historical exchange data where available.
 
 - [poe.ninja](https://poe.ninja/docs/api) supplies current estimates and recent trends. Exchange activity is value in the reported reference currency. Stash activity counts listings. The undated sparklines use provider samples, which can refer to a different highest-volume pair. They do not supply historical prices.
 - Currency, Fragments, Abyssal Bones, Uncut Gems, Lineage Gems, Essences, Soul Cores, Idols, Runes, Omens, Expedition, Liquid Emotions, Catalysts, Verisium and Forgemarks & Bloodmarks use exchange overviews.
@@ -118,34 +70,24 @@ After rebuilding the renderer, run `node scripts/test-poe2-unique-prices.mjs` fr
 - [GGG Currency Exchange](https://www.pathofexile.com/developer/docs/reference#currency-exchange) provides historical aggregates across leagues. A single checkpoint advances atomically with a digest. The continuation is interpreted as the boundary following the completed hour. The importer requests one page per minute while catching up and waits for the next UTC hour on a stationary cursor. Unknown pairs stay in SQLite. The versioned four-currency crosswalk uses local base IDs for Divine, Exalted, Chaos and Mirror. Live provider ID compatibility and cursor timing still need verification. Stock and ratio dictionaries are retained. Ratio extrema are not plotted without verified orientation.
 - Traded prices divide summed quote amounts by summed base amounts, with daily UTC buckets beyond seven days. For local periods longer than 90 days, points are daily sample means with the last observed activity. The displayed mean is arithmetic across available chart points. Gaps are unknown. League means all available history. Neither source establishes complete coverage. The responsive SVG chart ships in the lazy Market bundle so it needs no CDN, chart runtime or canvas lifecycle. Keyboard arrows inspect points, and the observations table provides numeric values.
 
-## Workspace and personal planning
+## Using Market
 
-Market opens in **Explorer**. Choose a category or use the Market search to find items across
-all categories. Clear the search to return to your selection. Sort by **Activity** to see the
-most active items, or sort by **Change** and use **More filters** to see gainers or losers.
-**Sources** shows category coverage and freshness. **Converter** uses compatible cached currency rates.
+With an empty cache, enter the two quantities under **Check a trade** to calculate a unit price. This uses only local artwork and your inputs. **Start price updates** is an explicit opt-in to the same background updates as **Go online**.
 
-Choose **Watchlist** in Explorer's category list for your **Compare** pins and benchmark currencies.
-Short lists include other active items until there are five rows. Only items you pin are saved.
-Sort by **Item**, **Price** or **Change**. Choose **1D**, **7D** or **30D** to change both the
-percentage and the trend line. Each range ends at the item's latest cached observation. A dash
-means there is too little comparable history, and breaks in the line mark gaps in observations.
+- **Explorer** searches across categories. Clear the search to return to the selected category. Sort with the column headings, filter by gainers or losers and open **More filters** for price limits, activity and item properties.
+- **Auto** uses Exalted Orbs for small amounts and switches to Chaos and then Divine when the unrounded amount buys a whole orb. Rates come from the same league and must be within an hour of the item observation. Prices show at most one decimal place. A positive amount below one tenth displays as **<0.1**. Hover over a price or focus it to see conversions and the observation time. The selector also offers fixed denominations.
+- **Compare** uses up to five pins per league. Compare percentage movement or quoted prices over the same period. Sorting, limits and historical charts keep one reference currency across items so that switching display units cannot reorder results.
+- **Converter** values one or more quantities in a target currency from a compatible cached snapshot.
 
-Select a row to expand its chart, then choose **Item details** to pin it or track it in
-**Portfolio**.
+Select a trend in Explorer or an item in **Watchlist** to open its history. Watchlist includes your pins, benchmarks and other active items up to five rows. Its 1D, 7D and 30D periods change both the percentage and the graph. Each local range ends at the latest observation. Missing observations leave gaps.
 
-- **Portfolio** records user-entered holdings and thresholds, highlights observed prices and estimated exposure, and supports local export. Its **Portfolio P&L** journal records manual buys and sells, tracks FIFO costs, and distinguishes realized values and open positions. Enter price, denomination and quantity explicitly. These entries are your private accounting inputs.
-- **Shopping** creates named purchase baskets. Add cached items, set quantities, fill progress, budget, target prices and priority. The planner distinguishes estimated costs, unavailable legs and tracked shortlist values. It can copy a remaining shopping list for manual use.
-- **Mapping log** records a timed mapping session, entry cost and manually entered loot and consumption. Finish to freeze the recorded values, and repeat setups or compare strategy labels and recorded value per hour across compatible runs. Results describe the recorded runs using their frozen price estimates. Export the local JSON log when needed.
-- **Workshop → History** includes a crafting cost panel based on recorded consumption, exact cached identity matches and manual overrides. Missing prices remain visible. **Item Vault → Sale staging** separately records intended asking prices, exports plain-text WTS drafts and CSV, and leaves both the Vault item and price feed intact.
-
-These planning tools read the local Market cache and can operate with previously observed data while offline. Unpriced, missing and stale values remain visible. Estimates describe provider observations or explicitly entered values and do not establish attainable fill prices. No game account, stash data, trade execution or outbound listing submission is required. See the [innovation overview](INNOVATION-LAB.md).
+Price history uses a percentage scale for narrow spreads that would produce duplicate rounded labels. The tooltip still reports the observed price. Switch to **Volume** or **Listings** for activity. Hover, use the arrow keys, or press Home or End to inspect observations. Zoom and pan update the summary and data table to reflect the visible period.
 
 ## Service and storage
 
 Use Node 22.18+ with built-in SQLite. The standalone directory is `%LOCALAPPDATA%\ExileCompanion\market` on Windows, falling back to the home directory when LOCALAPPDATA is absent. Electron passes its userData market subdirectory. An absolute `POE_MARKET_DIR` overrides either for testing. Do not point it into the app or repository. The schema is version 1 and uses WAL. Preserve the entire directory when backing up with the server stopped. There is no automatic pruning. Disk use grows with successive item observations, imported active pairs across leagues and cached icon bytes. An incompatible or inaccessible database leaves other features usable. Check free space, version and write permissions before restarting.
 
-Personal planning state uses origin-local renderer storage, independently of the SQLite observations. The keys `poe-companion:market-compare:v1:`, `poe-companion:market-portfolio:v1:`, `poe-companion:market-shopping:v1:` and `poe-companion:market-trade-journal:v1:` each append the URL-encoded league name. The mapping ledger uses `poe-companion:mapping-log:v1` and records league and quote denomination within each run. The renderer validates these saved records and uses the shared session fallback when storage is denied. A Market database backup does not include these personal drafts. Use the available local export controls separately.
+Comparison pins use the origin-local key `poe-companion:market-compare:v1:` followed by the URL-encoded league name. Legacy Portfolio, Shopping, Trade Journal and Mapping Log records remain in storage and are recognized by archive import and export. Back up renderer records separately from the SQLite observations.
 
 The main server and preview share `crafting-ui/market/api.mjs`. Vite proxies the prefix to preview. All paths below start with `/api/market/`. Use URL-encoded parameters, epoch milliseconds for times and provider seconds only for the GGG cursor. JSON is same-origin and uncached at the HTTP layer. The renderer coalesces identical requests and invalidates on feed revisions.
 

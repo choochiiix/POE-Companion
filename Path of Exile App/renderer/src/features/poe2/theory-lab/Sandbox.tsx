@@ -1,5 +1,6 @@
-import { ActionMenu } from '@/components/ui/action-menu';
-import { useMemo, useState } from 'react';
+import { GemPreview } from './GemPreview';
+import { PassiveArt } from '../canvas/SourceCard';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -12,7 +13,9 @@ import {
   RotateCcw,
   SkillTreeIcon,
   SkillsIcon,
-  Sparkles,
+  Target,
+  ArrowUp,
+  ChevronRight,
   Undo2,
   Workflow,
 } from '@/components/ui/icons';
@@ -23,7 +26,6 @@ import { arrange } from '../canvas/layout';
 import { sendDiagram } from '../canvas/send';
 import type { CardRef } from '../canvas/types';
 import { pairingConflict } from '../interactions';
-import { supportSockets } from '../skills-model';
 import type { PoE2SkillGroup } from '../skills-types';
 import type {
   ItemRecord,
@@ -41,13 +43,18 @@ import './experiment.css';
 import './sandbox.css';
 
 const tabs = [
-  ['Advisor', Sparkles],
+  ['Advisor', Target],
   ['Links', SkillsIcon],
   ['Passives', SkillTreeIcon],
   ['Uniques', ItemLibraryIcon],
 ] as const;
 
+export type SandboxTab = (typeof tabs)[number][0];
+
 type Props = {
+  tab: SandboxTab;
+  socket?: number;
+  onTab: (tab: SandboxTab) => void;
   plan: SandboxPlan;
   data: Poe2ReferenceData;
   supports: SkillRecord[];
@@ -369,12 +376,50 @@ function board(plan: SandboxPlan, supports: SkillRecord[]) {
   sendDiagram(arrange({ nodes, edges }), plan.skill.name + ' · Sandbox');
 }
 
+function Shortlist({ plan, items, nodes, relations, onTab }: Props) {
+  const { picks } = plan;
+  const passives = relations.filter(row => row.kind === 'skill-passive' || row.kind === 'skill-ascendancy');
+  const uniques = relations.filter(row => row.kind === 'skill-item');
+  const views = [
+    { tab: 'Passives', count: passives.length, Icon: SkillTreeIcon },
+    { tab: 'Uniques', count: uniques.length, Icon: ItemLibraryIcon },
+  ] as const;
+  return <div className="plan-picks">
+    <h3>Shortlist · {picks.length} / {pickLimit}</h3>
+    {picks.map(pick => {
+      const node = pick.kind === 'passive' && nodes.find(row => row.id === pick.sourceId);
+      const item = pick.kind === 'unique' && items.find(row => row.id === pick.sourceId);
+      return <div className="plan-pick" key={pick.kind + pick.sourceId}>
+        {node ? <PassiveArt node={node}/> : <Artwork kind="item" name={pick.title} src={item ? item.icon : undefined}/>}
+        <span>{pick.title}<small>{node ? node.ascendancyName || 'Passive' : item && item.baseType || 'Unique'}</small></span>
+        <Button size="icon-sm" variant="ghost" aria-label={'Remove ' + pick.title + ' from shortlist'}
+          onClick={() => plan.togglePick(pick)}><CloseIcon size={14}/></Button>
+      </div>;
+    })}
+    <small>{picks.length ? 'Select a shortlisted source in Advisor to check its effects.'
+      : 'Browse matching sources to add to this plan.'}</small>
+    <div className="plan-shortcuts">
+      {views.map(({ tab, count, Icon }) => <button key={tab} type="button" onClick={() => {
+        onTab(tab);
+        requestAnimationFrame(() => {
+          const control = document.querySelector<HTMLButtonElement>('.sandbox .trial-options nav [aria-pressed=true]');
+          control?.focus({ preventScroll: true });
+          control?.scrollIntoView({ block: 'nearest' });
+        });
+      }}><Icon size={15}/>{tab}<span>{count}</span><ChevronRight size={13}/></button>)}
+    </div>
+  </div>;
+}
+
 export function Sandbox(props: Props) {
-  const { plan, data, supports } = props;
+  const { plan, data, supports, tab, socket, onTab } = props;
   const { skill, group, profile, picks } = plan;
-  const [tab, choose] = useState<(typeof tabs)[number][0]>('Advisor');
   const [notice, inform] = useState('');
-  const slots = supportSockets(group.supports ?? [], group.supportMetadata);
+  const tools = useRef<HTMLElement>(null);
+  const planRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (tab === 'Links' && socket) tools.current?.querySelector<HTMLInputElement>('.support-trial-search input')?.focus();
+  }, [socket, tab]);
   const rows = useMemo(
     () =>
       tab === 'Links'
@@ -388,111 +433,32 @@ export function Sandbox(props: Props) {
         : [],
     [tab, skill, supports, data.skills, group],
   );
-  const toggle = (id: string) => inform(plan.toggleLink(id));
+  function toggle(id: string) {
+    const remove = group.supports?.includes(id);
+    const error = plan.toggleLink(id, remove ? undefined : socket);
+    inform(error);
+    if (!error && !remove && socket) onTab('Links');
+  }
   return (
     <section className="theory-trial sandbox" aria-label="Skill sandbox">
-      <div className="trial-top">
-        <div className="trial-links">
-          <span className="trial-set">
-            Links<small>{group.supports?.length ?? 0} / 5</small>
-          </span>
-          {slots.map((id, i) => {
-            const gem = supports.find((s) => s.id === id);
-            return (
-              <button
-                type="button"
-                key={i}
-                className="trial-socket"
-                aria-label={gem ? 'Remove ' + gem.name : 'Browse supports · socket ' + (i + 1)}
-                title={gem ? 'Remove ' + gem.name : 'Browse supports'}
-                onClick={() => (gem ? toggle(id) : choose('Links'))}
-              >
-                {gem ? (
-                  <>
-                    <Artwork kind="support" name={gem.name} src={gem.icon} />
-                    <CloseIcon size={13} />
-                  </>
-                ) : (
-                  i + 1
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <div className="trial-toolbar">
-          <Button
-            className="sandbox-jump"
-            variant="outline"
-            size="sm"
-            onClick={() => document.getElementById('sandbox-plan')?.focus()}
-          >
-            Plan · {picks.length}
-          </Button>
-          {(plan.canUndo || plan.canRedo) && <>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Undo sandbox change"
-              disabled={!plan.canUndo}
-              onClick={() => {
-                plan.move(-1);
-                inform('');
-              }}
-            >
-              <Undo2 size={16} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Redo sandbox change"
-              disabled={!plan.canRedo}
-              onClick={() => {
-                plan.move(1);
-                inform('');
-              }}
-            >
-              <Redo2 size={16} />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!plan.canUndo}
-              onClick={() => {
-                plan.reset();
-                inform('');
-              }}
-            >
-              <RotateCcw size={14} />
-              Reset
-            </Button>
-          </>}
-        </div>
-      </div>
-      <SkillContext
-        skill={skill}
-        group={group}
-        onStage={(next) => {
-          plan.change({ group: next });
-          inform('');
-        }}
-      />
-      {notice && (
-        <p className="trial-warning" role="status">
-          {notice}
-        </p>
-      )}
+      {notice && <p className="trial-warning" role="status">{notice}</p>}
       <div className="trial-body">
-        <div className="trial-options">
+        <section className="trial-options" ref={tools}>
           <nav aria-label="Experiment inputs">
-            <Button size="sm" variant="ghost" aria-pressed={tab === 'Advisor'}
-              onClick={() => { choose('Advisor'); inform(''); }}>
-              <Sparkles size={15} /> Advisor
+            {tabs.map(([name, Icon]) =>
+              <Button key={name} size="sm" variant="ghost" aria-pressed={tab === name}
+                onClick={() => { onTab(name); inform(''); }}>
+                <Icon size={15}/> {name}
+              </Button>)}
+            <Button className="sandbox-jump" variant="ghost" size="sm"
+              onClick={() => { planRef.current?.focus(); planRef.current?.scrollIntoView({ block: 'start' }); }}>
+              Plan · {picks.length}
             </Button>
-            <ActionMenu label="Explore" selected={tab === 'Advisor' ? undefined : tab}
-              actions={tabs.filter(([name]) => name !== 'Advisor').map(([name, Icon]) => ({
-                label: name, icon: <Icon size={15}/>, onSelect: () => { choose(name); inform(''); },
-              }))} />
           </nav>
+          {socket && tab === 'Links' && <div className="socket-intent" role="status">
+            Choose a support for socket {socket}
+            <Button size="sm" variant="ghost" onClick={() => onTab('Links')}>Cancel</Button>
+          </div>}
           {tab === 'Advisor' && plan.options.length > 0 && (
             <label className="sandbox-focus">
               Consider for advice
@@ -512,7 +478,7 @@ export function Sandbox(props: Props) {
           )}
           {tab === 'Advisor' ? (
             <ConceptAdvice
-              sandbox
+              compact sandbox
               pieces={plan.pieces}
               encounter={neutralEncounter}
               profile={profile}
@@ -528,39 +494,37 @@ export function Sandbox(props: Props) {
           ) : (
             <UniqueIdeas {...props} />
           )}
-        </div>
-        <aside id="sandbox-plan" tabIndex={-1} className="trial-save sandbox-plan">
-          <strong>{skill.name} · Plan</strong>
-          <small>
-            Gem level {group.level} · {group.quality}% quality
-          </small>
-          {skill.card?.weapons && <p>Weapon options · {skill.card.weapons}</p>}
-          {group.supports?.map((id) => (
-            <button key={id} onClick={() => toggle(id)}>
-              <SkillsIcon size={15} />
-              {supports.find((s) => s.id === id)?.name}
-              <CloseIcon size={14} />
-            </button>
-          ))}
-          <h3>
-            Shortlist · {picks.length} / {pickLimit}
-          </h3>
-          {picks.length ? (
-            <small>Choose a matching source in Advisor to consider its effects.</small>
-          ) : (
-            <small>Shortlist passives and uniques from any class.</small>
-          )}
-          {picks.map((pick) => (
-            <button
-              key={pick.kind + pick.sourceId}
-              aria-label={'Remove ' + pick.title + ' from shortlist'}
-              onClick={() => plan.togglePick(pick)}
-            >
-              {pick.kind === 'unique' ? <ItemLibraryIcon size={15} /> : <SkillTreeIcon size={15} />}
-              {pick.title}
-              <CloseIcon size={14} />
-            </button>
-          ))}
+        </section>
+        <aside id="sandbox-plan" ref={planRef} tabIndex={-1} className="sandbox-plan">
+          <header className="plan-title">
+            <div>
+              <strong>{skill.name} · Plan</strong>
+              <small>Gem level {group.level} · {group.quality}% quality</small>
+            </div>
+            {(plan.canUndo || plan.canRedo) && <div className="plan-history">
+              <Button variant="ghost" size="icon-sm" aria-label="Undo sandbox change" title="Undo"
+                disabled={!plan.canUndo} onClick={() => { plan.move(-1); inform(''); }}>
+                <Undo2 size={15}/>
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Redo sandbox change" title="Redo"
+                disabled={!plan.canRedo} onClick={() => { plan.move(1); inform(''); }}>
+                <Redo2 size={15}/>
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Reset sandbox plan" title="Reset plan"
+                disabled={!plan.canUndo} onClick={() => { plan.reset(); inform(''); }}>
+                <RotateCcw size={14}/>
+              </Button>
+            </div>}
+            <Button className="sandbox-jump" size="icon-sm" variant="ghost" aria-label="Back to experiment"
+              onClick={() => tools.current?.querySelector<HTMLButtonElement>('nav [aria-pressed=true]')?.focus()}>
+              <ArrowUp size={16}/>
+            </Button>
+          </header>
+          <SkillContext skill={skill} group={group}
+            onStage={next => { plan.change({ group: next }); inform(''); }}/>
+          <GemPreview key={JSON.stringify([profile.definition?.id, profile.statSet?.id, group.level])} plan={plan}/>
+          <Shortlist {...props}/>
+          <footer>
           <Button
             size="sm"
             variant="outline"
@@ -576,6 +540,7 @@ export function Sandbox(props: Props) {
             Open plan in Canvas
           </Button>
           <small>Sandbox plans last until reload.</small>
+          </footer>
         </aside>
       </div>
     </section>

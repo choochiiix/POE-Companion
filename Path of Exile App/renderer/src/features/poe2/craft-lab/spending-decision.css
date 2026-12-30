@@ -28,4 +28,43 @@
 .sd-metrics strong { color: var(--text); font-size: var(--text-lg); }
 .sd-results details > article { display: grid; gap: 4px; border-top: 1px solid var(--divider); padding: 8px 0; }
 .sd-results details small { color: var(--text-muted); overflow-wrap: anywhere; }
+.spending-decision .sd-choices article {
+  border-color: color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: var(--control-radius, 4px);
+  background: color-mix(in srgb, var(--panel) 78%, var(--raised));
+}
+.spending-decision .sd-choices article[data-result="met"] {
+  border-inline-start-color: var(--success);
+  background: color-mix(in srgb, var(--success) 5%, var(--panel));
+}
+.spending-decision .sd-choices article[data-result="miss"] {
+  border-inline-start-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 5%, var(--panel));
+}
+.spending-decision .sd-choices article > strong { color: var(--text); font-weight: 600; }
+.spending-decision .sd-choices article > span { color: var(--text-secondary); }
+.spending-decision .sd-optional {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--divider);
+  border-radius: var(--panel-radius);
+  background: color-mix(in srgb, var(--bg) 48%, var(--panel));
+}
+.spending-decision .sd-optional > summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  cursor: pointer;
+  color: var(--text);
+  list-style-position: outside;
+}
+.spending-decision .sd-optional > summary::marker { color: var(--accent); }
+.spending-decision .sd-optional > summary span { color: var(--text-muted); font-size: var(--text-xs); }
+.spending-decision .sd-optional[open] > summary { padding-bottom: 7px; border-bottom: 1px solid var(--divider); }
+.spending-decision .sd-offer { grid-column: 1 / -1; }
+.spending-decision .sd-budget > .sd-optional { grid-column: 1 / -1; }
+.spending-decision .sd-optional:focus-within { border-color: color-mix(in srgb, var(--accent) 54%, var(--line)); }
 @media (max-width: 540px) { .sd-fields, .sd-materials { grid-template-columns: minmax(0, 1fr); } .sd-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

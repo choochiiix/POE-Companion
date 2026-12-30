@@ -183,16 +183,19 @@ try {
   const resources =
     packageJson.build?.extraResources?.find((item) => item.to === '.')?.filter ?? [];
   assert.ok(
-    resources.includes('crafting-ui/**'),
-    'packaged resources include the market server modules',
+    resources.includes('crafting-ui/server.mjs') &&
+      resources.includes('crafting-ui/market/*.mjs'),
+    'packaged resources include the server and market runtime modules',
   );
   assert.ok(
     resources.includes('renderer/dist/**'),
     'packaged resources include the built renderer',
   );
   assert.ok(
-    !resources.some((pattern) => /(?:^|\/)market(?:\/|\*\*)/.test(pattern)),
-    'packaged resources do not copy runtime market databases',
+    resources.includes('!crafting-ui/market/*.test.mjs') &&
+      resources.includes('!crafting-ui/market/fixtures.mjs') &&
+      resources.includes('!crafting-ui/market/relay.mjs'),
+    'packaged resources exclude market tests, fixtures, and relay runtime',
   );
 
   console.log(

@@ -515,7 +515,7 @@ export function materializePlan(
         ? 'The proposed main and off hand are incompatible.'
         : offClass === 'Quiver' && mainClass !== 'Bow'
           ? 'A quiver requires a bow in the active main hand.'
-          : offClass && oneHanded.test(offClass) && (!mainClass || !oneHanded.test(mainClass))
+          : offClass && oneHanded.test(offClass) && mainClass && !oneHanded.test(mainClass)
             ? 'The off-hand weapon requires a compatible one-handed main hand.'
             : undefined;
     if (reason)

@@ -2,9 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { Item } from '@legacy/market/model.ts';
 
 export const Revision = createContext('');
-const number = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 6 });
-export const format = (value?: number | null) =>
-  value == null || !Number.isFinite(value) ? '—' : number.format(value);
+export { marketNumber as format } from './market-format.ts';
 
 export function Art({ item, size = 40 }: { item: Item; size?: number }) {
   const [failed, setFailed] = useState('');
@@ -39,8 +37,8 @@ type Entry = {
 };
 const entries = new Map<string, Entry>();
 type Result<T> = { url: string; data?: T; error?: string; loading: boolean };
-export function useMarket<T>(path: string, params: Record<string, string>) {
-  const revision = useContext(Revision);
+export function useMarket<T>(path: string, params: Record<string, string>, snapshot = '') {
+  const revision = useContext(Revision) + snapshot;
   const url = path + '?' + new URLSearchParams(Object.entries(params).filter(([, v]) => !!v));
   const [result, set] = useState<Result<T>>({ url, loading: true });
   useEffect(() => {

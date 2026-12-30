@@ -213,11 +213,12 @@ try {
         'Adds 1 to 4 Physical Damage to Attacks (implicit)', '--------',
         '+120 to maximum Life', '+28 to Strength', '+31% to Cold Resistance'].join('\n'),
     );
-    await inbox.getByRole('button', { name: 'Add to inbox', exact: true }).click();
+    await inbox.getByRole('button', { name: 'Add to batch', exact: true }).click();
     await inbox.locator('.clipboard-loot-comparison').waitFor({ state: 'visible' });
     const compareAll = inbox.getByText('Compare all slots', { exact: true });
     await compareAll.waitFor();
     if (await compareAll.count()) {
+      await compareAll.click();
       const result = inbox.getByRole('region', { name: 'Slot results' });
       await result.waitFor({ state: 'visible' });
       await inbox.getByText('Ring 2 meets every selected goal.', { exact: true }).waitFor();
@@ -225,7 +226,7 @@ try {
       measurements.phases.firstComparisonStatus = 'ring 2 meets all three resistance floors';
       const warm = performance.now();
       await inbox.getByLabel('Campaign penalty (%)', { exact: true }).fill('-30');
-      await inbox.getByText('Cold short by 4 points.', { exact: true }).waitFor();
+      await inbox.locator('.decision-reasons').getByText('Cold short by 4 points.', { exact: true }).waitFor();
       await inbox.getByText('Replacement minimum · +35% Cold', { exact: true }).waitFor();
       measurements.phases.repeatComparisonMs = elapsed(warm);
       await inbox.getByRole('button', { name: 'Save item plan', exact: true }).click();

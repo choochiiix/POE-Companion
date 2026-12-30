@@ -61,7 +61,6 @@ function equipmentLegality(
   if (main && !mainClass || off && !offClass) return 'unknown';
   const oneHandWeapon = (value: string | undefined) => !!value &&
     /^(?:One Hand (?:Sword|Axe|Mace)|Wand|Sceptre|Dagger|Claw|Flail|Spear)$/.test(value);
-  if (off && oneHandWeapon(offClass) && !main) return 'illegal';
   if (off && offClass === 'Quiver' && mainClass !== 'Bow') return 'illegal';
   const twoHanded = mainClass && /^(?:Two Hand |Bow$|Crossbow$|Staff$|Warstaff$)/i.test(mainClass);
   if (off && twoHanded && !(mainClass === 'Bow' && offClass === 'Quiver')) return 'illegal';

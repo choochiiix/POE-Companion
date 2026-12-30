@@ -1,7 +1,8 @@
 /** Run after a production build. All data, profiles and captures are disposable. */
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, rmdir } from 'node:fs/promises';
+import { makeItemInstance } from '../renderer/src/features/poe2/items-model.ts';
+import { mkdir, mkdtemp, readFile, rm, rmdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { discoveryJourney } from './poe2-discovery-journeys.mjs';
@@ -9,7 +10,7 @@ import { recoveryJourney } from './poe2-discovery-recovery.mjs';
 import { makeServer } from '../crafting-ui/server.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const dir = resolve('.validation/tc-browser');
+const dir = resolve(process.env.POE_QA_ARTIFACT_DIR || '.validation', 'discovery-' + Date.now());
 await mkdir(dir, { recursive: true });
 const marketDir = await mkdtemp(resolve(dir, 'market-'));
 process.env.POE_MARKET_DIR = marketDir;
@@ -26,6 +27,8 @@ const build = JSON.stringify({
   poe2Skills: [],
   qa: 'isolated',
 });
+const { uniques } = JSON.parse(await readFile('renderer/public/poe2/items/items.json', 'utf8'));
+const unique = id => makeItemInstance(uniques.find(item => item.id === id));
 const errors = [];
 let browser;
 const smoke = process.argv.includes('--smoke');
@@ -250,8 +253,8 @@ async function frame(width, height, theme) {
     await capture('supports');
     if (width === 390) {
       const modal = page.getByRole('dialog');
-      await modal.getByRole('button', { name: /^Pairs / }).click();
-      await modal.locator('.ca-pair-effects').first().scrollIntoViewIfNeeded();
+      await modal.locator('select[aria-label="Support results"]').selectOption('pairs', { force: true });
+      await modal.locator('.ca-pair-effects').last().evaluate(node => node.scrollIntoView({ block: 'start' }));
       const controls = await modal.evaluate((el) => {
         const rect = el.getBoundingClientRect();
         const close = el.querySelector('.dialog-dismiss').getBoundingClientRect();
@@ -327,6 +330,34 @@ async function frame(width, height, theme) {
         buildKey,
         overflow,
       });
+    // Exercise a protected rule with the exact current variants, without modifying the trial build.
+    const conflict = JSON.stringify({
+      className: 'Ranger', level: 80, weaponSet: 1,
+      equipment: { amulet: unique('unique:270') },
+      weaponSets: { 1: { 'main-hand': unique('unique:345'), 'off-hand': unique('unique:254') } },
+      poe2Skills: [{ weaponSet: 1, enabled: true, selected: true, name: 'Fireball',
+        skillId: 'Metadata/Items/Gem/SkillGemFireball', supports: ['Metadata/Items/Gems/SupportGemElementalFocus'] }],
+    });
+    await page.evaluate(({buildKey, conflict}) => localStorage.setItem(buildKey, conflict), { buildKey, conflict });
+    await page.evaluate(() => sessionStorage.setItem('poe-companion.active-variant.v1.poe2', 'working'));
+    await page.goto(origin + '/#theorycrafting');
+    await page.reload();
+    await button('Discover').click();
+    await search.waitFor();
+    await pick('Voltaxic Rift');
+    await button('Protect this interaction', ui).click();
+    const checks = ui.getByRole('region', { name: 'Protected interactions' });
+    await checks.getByText(/Elemental Focus linked to Fireball prevents elemental ailments/).waitFor();
+    await checks.scrollIntoViewIfNeeded();
+    await capture('conflict');
+    await button('Test removing Elemental Focus', checks).press('Enter');
+    const trial = checks.locator('aside');
+    await trial.getByText(/Application, threshold and target overlap are unconfirmed/i).waitFor();
+    await trial.scrollIntoViewIfNeeded();
+    await capture('removed-focus');
+    await button('Test restoring current sources', checks).click();
+    assert.match(await trial.innerText(), /Elemental Focus linked to Fireball prevents/);
+    assert.equal(await read(), conflict);
     console.log('Passed', tag);
   } catch (error) {
     await capture('failure').catch(() => {});

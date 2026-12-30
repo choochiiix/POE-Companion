@@ -24,7 +24,7 @@ function copiedTradeItem(value) {
   return text;
 }
 
-function createTradeOverlay({ BrowserWindow, ipcMain, screen, shell },
+function createTradeOverlay({ BrowserWindow, ipcMain, screen },
   { getMainWindow, origin, preloadPath, settingsPath, platform = process.platform,
     startCapture = createTradeCapture }) {
   let overlay;
@@ -56,15 +56,11 @@ function createTradeOverlay({ BrowserWindow, ipcMain, screen, shell },
       overlay = new BrowserWindow({
         width: 420, height: 600, minWidth: 300, minHeight: 220,
         frame: false, resizable: true, alwaysOnTop: true, skipTaskbar: true,
-        show: false, title: 'Live Trade', backgroundColor: '#0b1114',
+        show: false, title: 'Compare equipment', backgroundColor: '#0b1114',
         webPreferences: { preload: preloadPath, contextIsolation: true, nodeIntegration: false, sandbox: true },
       });
       const current = overlay;
-      current.webContents.setWindowOpenHandler(({ url }) => {
-        if (url.startsWith('https://www.pathofexile.com/trade2/search/poe2/'))
-          void shell.openExternal(url).catch(() => {});
-        return { action: 'deny' };
-      });
+      current.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
       current.webContents.on('will-navigate', (event) => event.preventDefault());
       current.webContents.on('before-input-event', (event, input) => {
         if (input.type === 'keyDown' && input.key === 'Escape') { event.preventDefault(); hide(); }

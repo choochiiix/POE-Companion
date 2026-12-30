@@ -52,6 +52,11 @@ implementation.
 
 ## Try a player decision
 
+Open **Character → Equipment** and select a slot. **Change item** equips a replacement.
+To inspect a bonus without editing your build, choose **Life** or an elemental resistance
+under **Bonuses from gear**. Select a contributing item to read its rolls. **Full calculations**
+shows how the character totals are calculated, including modifiers and caps.
+
 Open **Build Studio → Start fresh**, then expand **Build readiness** to see which values have
 enough evidence for comparisons. For a saved character, use **Build Studio → Target** to
 pair a guide or **Item library → Paste item** to check an exact swap. The [walkthrough](docs/PLAYER-DECISIONS.md)

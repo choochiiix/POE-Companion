@@ -62,7 +62,7 @@ export function indexedSources(data: Sources): PickerRow[] {
     }
   }
   for (const term of data.theory?.terms ?? []) {
-    if (!term.id || !term.name) continue;
+    if (!term.id || !term.name || term.invisible) continue;
     rows.push(makeRow({ kind: 'term', sourceId: term.id, title: term.name }, term.definition ?? '',
       [term.category, ...(term.aliases ?? [])].filter(Boolean)));
   }

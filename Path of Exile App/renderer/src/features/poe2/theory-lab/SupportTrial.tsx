@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Artwork } from '../Artwork';
 import { gemCard } from '../gem-card';
+import { SpringSelect } from '@/components/ui/spring-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Check, Plus, SearchIcon, Trash2 } from '@/components/ui/icons';
@@ -49,10 +50,7 @@ function TrialCard({ row, onToggle }: { row: SupportAnalysisRow; onToggle: (id: 
       </Button>
     </div>
     <p className="support-trial-effect">{effect ?? 'Direct modifier text unavailable in this source.'}</p>
-    <div className="support-trial-card-bottom">
-      <div className="support-trial-card-goals">{row.goals.map(goal => <span key={goal}>{goals.find(entry => entry.id === goal)?.label}</span>)}</div>
-      {!row.socketAvailable && !row.linked && <small>All sockets used</small>}
-    </div>
+    {!row.socketAvailable && !row.linked && <small>All sockets used</small>}
     {row.state !== 'eligible' && row.reasons[0] && <p className="support-trial-reason">{row.reasons[0]}</p>}
     <details className="support-trial-evidence">
       <summary>Source rules and effects</summary>
@@ -84,22 +82,25 @@ export function SupportTrial({ rows, onToggle }: { rows: SupportAnalysisRow[]; o
   const linked = rows.filter(row => row.linked).length;
 
   return <section className="support-trial" aria-label="Support gem research">
-    <header className="support-trial-heading"><div><h3>Explore supports</h3><p>Search all effects, including drawbacks. Use Advisor for positive matches.</p></div>
-      <span>{linked} linked · {rows.length} source records</span></header>
+    <header className="support-trial-heading"><div><h3>Support gems</h3></div>
+      <span>{linked} linked · {rows.length} in catalog</span></header>
+    <div className="support-trial-lookup">
     <div className="support-trial-search">
       <SearchIcon size={16} aria-hidden="true"/><Input type="search" aria-label="Search trial supports" value={query} placeholder="Gem, effect, skill type or mechanic" onChange={event => {setQuery(event.target.value);setLimit(18);}}/>
+    </div>
+    <SpringSelect aria-label="Filter by effect text" value={goal}
+      onChange={event => { setGoal(event.target.value as SupportGoal | ''); setLimit(18); }}>
+      <option value="">All effects</option>
+      {goals.map(entry => <option key={entry.id} value={entry.id}>{entry.label} · {stateMatches.filter(row => row.goals.includes(entry.id)).length}</option>)}
+    </SpringSelect>
     </div>
     <div className="support-trial-filters" role="group" aria-label="Support compatibility filter">
       {states.map(filter => <button key={filter.id} type="button" aria-pressed={state === filter.id} onClick={() => {setState(filter.id);setLimit(18);}}>
         {filter.label}<small>{searchable.filter(row => matchesState(row, filter.id)).length}</small>
       </button>)}
     </div>
-    <div className="support-trial-goal-filters" role="group" aria-label="Support mechanic goal">
-      <span>Effect text mentions</span><button type="button" aria-pressed={!goal} onClick={() => {setGoal('');setLimit(18);}}>All effects</button>
-      {goals.map(entry => <button type="button" key={entry.id} aria-pressed={goal === entry.id} onClick={() => {setGoal(goal === entry.id ? '' : entry.id);setLimit(18);}}>{entry.label}<small>{stateMatches.filter(row => row.goals.includes(entry.id)).length}</small></button>)}
-    </div>
     <div className="support-trial-results-heading"><span role="status">{filtered.length} matching {filtered.length === 1 ? 'support' : 'supports'}</span>
-      <span>Sorted by link status and source list</span></div>
+      <span>Includes drawbacks</span></div>
     <div className="support-trial-results">
       {filtered.slice(0, limit).map(row => <TrialCard row={row} key={row.support.id} onToggle={onToggle}/>)}
     </div>

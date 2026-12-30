@@ -1,0 +1,156 @@
+/* One continuous reading surface, with editing and source tools outside the effect text. */
+.gem-card {
+  container: gem / inline-size;
+  min-width: 0;
+  color: var(--text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.gem-reference {
+  --gem-rule: color-mix(in srgb, var(--role-color) 22%, var(--divider));
+  --gem-effect: color-mix(in srgb, #b6baff 72%, var(--text));
+  padding: 16px clamp(14px, 4cqi, 26px) 18px;
+  border-block: 1px solid var(--gem-rule);
+  background: color-mix(in srgb, var(--bg) 80%, var(--panel));
+}
+.poe2-skill-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.poe2-skill-detail-title .poe2-artwork {
+  --art-size: clamp(52px, 13cqi, 68px);
+  box-shadow: 0 0 0 1px var(--gem-rule);
+}
+.poe2-skill-detail-title .poe2-artwork[data-missing='true'] {
+  color: var(--role-color);
+  font-family: var(--font-entity);
+}
+.poe2-skill-detail-title > div { min-width: 0; }
+.poe2-skill-detail-title h3 {
+  margin: 0 0 4px;
+  font: 500 clamp(1.65rem, 5.6cqi, 2.16rem)/1.1 var(--font-entity);
+  letter-spacing: -.025em;
+  color: var(--entity);
+}
+.gem-tags { margin: 0; line-height: 1.45; color: var(--text-secondary); font-size: 1rem; }
+.gem-tags strong { color: var(--role-color); font-weight: 600; }
+.gem-tags span::before { content: ' · '; color: var(--text-muted); }
+.skills-quick-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+}
+.skills-quick-controls label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+.skills-quick-controls .ui-input {
+  width: 4.3rem;
+  min-width: 0;
+  padding-inline: .45rem;
+  color: var(--text);
+  background: var(--panel);
+  font-size: 1.08rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.skills-quick-controls .ui-button { margin-left: auto; }
+.gem-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  font-size: 1.04rem;
+  line-height: 1.45;
+}
+.gem-facts > div {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.gem-facts > div[data-wide='true'], .gem-facts > div:only-child { grid-column: 1 / -1; }
+.gem-facts > div[data-wide='true'] dd, .gem-facts > div:only-child dd { grid-column: 2 / -1; }
+.gem-facts dt { color: var(--text-secondary); }
+.gem-facts dd { margin: 0; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.gem-flavour {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--divider);
+  padding: 13px 0 0;
+  font: italic 1.15rem/1.55 var(--font-entity);
+  color: var(--entity);
+  text-align: center;
+  text-wrap: balance;
+}
+.gem-tabs, .gem-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px 0 10px;
+}
+.gem-rule { gap: 12px; color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; letter-spacing: .055em; text-align: center; text-transform: uppercase; }
+.gem-rule::before, .gem-rule::after { content: ''; flex: 1; height: 1px; background: var(--gem-rule, var(--line)); }
+.gem-tabs { flex-wrap: wrap; gap: 2px 4px; border-bottom: 1px solid var(--gem-rule); }
+.gem-tabs button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.gem-tabs button:hover { background: var(--raised); color: var(--text); }
+.gem-tabs button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--role-color) 9%, transparent);
+  border-bottom-color: var(--role-color);
+  color: var(--role-color);
+}
+.gem-tabs button:focus-visible, .gem-part:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.gem-part { text-align: center; }
+.gem-part .gem-facts { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: center; margin: 0 0 9px; }
+.gem-part .gem-facts > div { display: flex; align-items: baseline; gap: 7px; text-align: start; }
+.gem-part .gem-flavour { margin: 0 0 10px; padding: 0; border: 0; }
+.gem-effect-rows { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.gem-part .gem-effect-rows {
+  color: var(--gem-effect);
+  font-size: 1.12rem;
+  line-height: 1.48;
+  text-wrap: balance;
+}
+.gem-effect-rows strong { white-space: nowrap; color: inherit; font-variant-numeric: tabular-nums; font-weight: 650; }
+.gem-part .gem-effect-rows strong { color: var(--text); }
+.gem-quality .gem-rule { margin-block: 15px 7px; }
+.gem-no-effects, .gem-quality p { color: var(--text-secondary); margin: 0; }
+.gem-utilities { display: flex; flex-wrap: wrap; gap: 0 18px; border-bottom: 1px solid var(--divider); }
+.gem-utilities > details { margin: 0; border: 0; min-width: 0; }
+.gem-utilities > details[open] { flex: 1 1 100%; padding-bottom: 10px; }
+.gem-utilities > details > summary { padding-block: 10px; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); }
+.gem-utilities > details > summary:hover { color: var(--accent); }
+.gem-card .skills-support-route { margin: 12px 0; padding: 0; border: 0; background: transparent; }
+.gem-card .skills-support-route :is(strong,p,small) { font-size: 1rem; }
+@container gem (min-width: 430px) {
+  .gem-reference > .gem-facts { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
+}
+@container gem (max-width: 420px) {
+  .skills-quick-controls { gap: 9px 14px; }
+  .skills-quick-controls .ui-button { flex: 1 0 100%; }
+  .poe2-skill-detail-title { gap: 10px; }
+  .gem-tabs button { padding-inline: 9px; min-height: 40px; }
+}
+@container gem (max-width: 340px) {
+  .skills-quick-controls label { flex: 1 1 90px; display: grid; gap: 4px; }
+  .skills-quick-controls .ui-input { width: 100%; }
+  .gem-flavour { text-align: left; text-wrap: pretty; }
+}

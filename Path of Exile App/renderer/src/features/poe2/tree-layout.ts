@@ -52,6 +52,7 @@ export function layoutTree(
   source: Map<string, IndexedTreeNode>,
   catalog: Poe2TreeData['ascendancies'],
   include?: ReadonlySet<string>,
+  centerId?: string,
 ) {
   const roots = [...source.values()].filter(
     (node) =>
@@ -72,7 +73,8 @@ export function layoutTree(
       const step = (i - (count - 1) / 2) * spacing;
       const x = [step, distance, -step, -distance][side];
       const y = [-distance, step, distance, -step][side];
-      branches.push({ ...catalog[id], x, y });
+      // Keep the remaining portraits stable when the active branch moves to the origin.
+      branches.push({ ...catalog[id], ...(id === centerId ? { x: 0, y: 0 } : { x, y }) });
     }
   }
   return { nodes: positionBranches(source, branches), branches };

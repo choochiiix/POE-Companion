@@ -25,7 +25,7 @@ async function checkWidth(page) {
 async function appearance(page, theme, stress = false) {
   await button(page, 'Settings').click();
   const dialog = page.getByRole('dialog', { name: 'Settings' });
-  await dialog.locator('#interfaceTheme').selectOption(theme);
+  await dialog.getByLabel('Interface theme', {exact:true}).selectOption(theme);
   if (stress) {
     for (const [name, value] of [['Display density','compact'], ['Text size','large'], ['Motion','reduced']]) {
       await dialog.getByLabel(name, {exact:true}).selectOption(value);
@@ -73,13 +73,14 @@ try {
   assert.ok(await page.locator('.skip-link:focus-visible').count());
   await page.keyboard.press('Enter');
   await page.locator('#workspace-content:focus').waitFor();
-  await page.getByRole('button', { name: 'Build Lab', exact: true }).click();
+  await button(page, 'Character').click();
+  await button(page, 'Build Lab').click();
   const draft = page.getByLabel('New variant name');
   const long = 'Energy shield and elemental resistances '.repeat(4).trim();
   await draft.fill(long);
   await appearance(page,'ink');
   assert.equal(await draft.inputValue(),long);
-  await button(page,'Create from current').click();
+  await button(page,'Create variant').click();
   const active = page.getByLabel('Select active build', {exact:true});
   await active.locator('option').filter({hasText:long}).waitFor({state:'attached'});
   await draft.fill('Unfinished alternate');

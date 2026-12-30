@@ -16,7 +16,9 @@ export function workshopControls(page) {
   };
   const start = async ({ base = 'Broadsword', rarity = 'normal', level = 85, seed = 42, kind = 'equipment' } = {}) => {
     await panel.locator('.ws-board').waitFor();
-    if (await btn('New item').isVisible()) await btn('New item').click();
+    const setup = panel.locator('.ws-setup');
+    if (!await setup.isVisible()) await panel.getByRole('button', { name: 'New item', exact: true }).click();
+    await setup.waitFor({ state: 'visible' });
     await select('Target type', kind);
     await panel.getByLabel('Search workshop bases').fill(base);
     await page.locator('select[aria-label="Base item"] option').filter({ hasText: base }).first().waitFor({ state: 'attached' });
@@ -45,7 +47,9 @@ export function workshopControls(page) {
     await button.click();
   };
   const chooseTool = async (menu, name) => {
-    await panel.getByRole('button', { name: menu, exact: true }).click();
+    const control = panel.getByRole('button', { name: menu, exact: true });
+    if (!await control.isVisible()) await btn('Workshop tools').click();
+    await control.click();
     await page.getByRole('menuitem', { name, exact: true }).click();
   };
   const close = async () => {

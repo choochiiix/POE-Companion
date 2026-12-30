@@ -277,9 +277,9 @@ try {
       }
       routeDurations[`${id}-${width}`] = Math.round(performance.now() - start);
       if (id === 'skills') {
-        await view.getByLabel('Gem type', { exact: true }).click();
-        await page.getByRole('listbox', { name: 'Gem type options' })
-          .getByRole('option', { name: 'All types', exact: true }).click();
+        const showGems = name => view.getByRole('group', { name: 'Gem type' })
+          .getByRole('button', { name, exact: true }).click();
+        await showGems('Skill gems');
         const rows = view.locator('.poe2-skill-result');
         const missing = rows.filter({ has: page.locator('[data-missing="true"]') }).first();
         await missing.click();
@@ -300,11 +300,15 @@ try {
         }
         const search = view.getByRole('searchbox', { name: 'Search gems' });
         for (const [name, level, effect] of [['Cull The Weak', '3', '109%'], ['Trinity', '23', '100 Spirit']]) {
+          await showGems(name === 'Trinity' ? 'Spirit gems' : 'Skill gems');
           await search.fill(name);
           await rows.filter({hasText: name}).first().click();
           await view.getByLabel('Preview level').fill(level);
           await view.getByLabel('Quality (%)').fill('20');
           const card = view.locator('.gem-card');
+          assert.equal(await card.getAttribute('data-gem-role'), name === 'Trinity' ? 'spirit' : 'active');
+          assert.match(await card.locator('.poe2-skill-source-details').textContent(),
+            name === 'Trinity' ? /Spirit gem ·/ : /Skill gem ·/);
           await card.getByText(effect, {exact:true}).waitFor();
           assert.ok((await card.innerText()).includes(name === 'Trinity' ? '15 (0–15)' : 'Spear'));
           await card.screenshot({ path: join(outputDir, name + '-' + width + '.png') });
@@ -313,6 +317,7 @@ try {
           ['Ice Shot', 'Arrow', 'Shards', 'Fires 7 Projectiles'],
           ['Plague Bearer', 'Plague Bearer', 'Plague Nova', 'Nova radius'],
         ]) {
+          await showGems(name === 'Plague Bearer' ? 'Spirit gems' : 'Skill gems');
           await search.fill(name);
           await rows.filter({ hasText: name }).first().click();
           const card = view.locator('.gem-card');

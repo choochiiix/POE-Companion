@@ -164,7 +164,8 @@ export function getEquippedItem(
   const source: Record<string, unknown> | null = slot === 'main-hand' || slot === 'off-hand'
     ? isRecord(build.weaponSets) && isRecord(build.weaponSets[String(weaponSet)])
       ? build.weaponSets[String(weaponSet)] as Record<string, unknown>
-      : null
+      // The evaluator reads legacy hands only when the entire selected set is absent.
+      : isRecord(build.equipment) ? build.equipment : null
     : isRecord(build.equipment) ? build.equipment : null;
   const value = source?.[slot];
   return isPoe2ItemRecord(value) ? value : null;
@@ -181,7 +182,10 @@ export function equipmentPatch(
     const weaponSets = isRecord(build.weaponSets) ? build.weaponSets : {};
     const existing: Record<string, unknown> = isRecord(weaponSets[String(weaponSet)])
       ? weaponSets[String(weaponSet)] as Record<string, unknown>
-      : {};
+      : Object.fromEntries((['main-hand', 'off-hand'] as const).flatMap(hand => {
+          const legacy = getEquippedItem(build, hand, weaponSet);
+          return legacy ? [[hand, legacy]] : [];
+        }));
     return {
       weaponSets: {
         ...weaponSets,
@@ -191,6 +195,29 @@ export function equipmentPatch(
   }
   const equipment = isRecord(build.equipment) ? build.equipment : {};
   return { equipment: { ...equipment, [slot]: instance } };
+}
+
+/** A quiver requires a bow. A bow is the only two-handed class with an off-hand slot. */
+export function offhandIssue(main: Poe2ItemRecord | null, off: Poe2ItemRecord | null) {
+  if (!off) return;
+  const weapon = main?.itemClass ?? '';
+  if (off.itemClass === 'Quiver') return weapon === 'Bow' ? undefined : 'A quiver requires a bow.';
+  if (weapon === 'Bow') return 'Only a quiver can accompany a bow.';
+  if (/^(Two Hand |Crossbow$|Staff$|Warstaff$|Quarterstaff$)/i.test(weapon))
+    return 'This two-handed weapon occupies both hands.';
+}
+
+/** A hand change must produce the same proposed equipment in the columns and detail pane. */
+export function replacementPatch(
+  build: Record<string, unknown>, slot: Poe2EquipmentSlot, set: 1 | 2 | 3, item: Poe2ItemRecord,
+) {
+  const changes = equipmentPatch(build, slot, set, item);
+  const off = getEquippedItem(build, 'off-hand', set);
+  if (slot === 'main-hand' && off && offhandIssue(item, off)) {
+    return { changes: equipmentPatch({ ...build, ...changes }, 'off-hand', set, null),
+      removed: String(off.name || off.itemClass || 'Off hand') };
+  }
+  return { changes };
 }
 
 export function equipmentItems(data: unknown): Poe2ItemRecord[] {

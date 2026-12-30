@@ -2,6 +2,7 @@ import { fetchJson } from '@/adapters/api';
 import type { ItemCatalogData, ItemRecord } from '../items-types';
 import type { SkillsSnapshot } from '../skills-types';
 import { mechanics } from '../mechanics-model';
+import type { Poe2ReferenceData, TheoryIndex } from '../theory-data';
 import { normalize } from './search';
 
 type Row = { id: string; name: string; stats?: string[]; description?: string; definition?: string; icon?: string | null };
@@ -83,12 +84,15 @@ async function loadSlice(category: CatalogCategory): Promise<Hit[]> {
     }
     case 'Mechanics': {
       const results = await Promise.all([
-        fetchJson<{ terms: Row[] }>('/poe2/theory/index.json'),
+        fetchJson<TheoryIndex>('/poe2/theory/index.json'),
         fetchJson<{ entries: Row[] }>('/poe2/augments/index.json'),
+        fetchJson<NonNullable<Poe2ReferenceData['catalog']>>('/poe2/items/items.json').catch(() => undefined),
+        import('../compendium/library-model'),
       ]);
       return [
         ...mechanics.map(mechanic => entry('Mechanic', mechanic, undefined, mechanic.summary)),
-        ...results[0].terms.map(term => entry('Glossary', term)),
+        ...results[3].dictionaryEntries({ theory: results[0], catalog: results[2], issues: [] })
+          .filter(term => !term.internal).map(term => entry('Glossary', term, 'compendium', results[3].plain(term.definition))),
         ...results[1].entries.map(augment => entry('Augment', augment)),
       ];
     }
