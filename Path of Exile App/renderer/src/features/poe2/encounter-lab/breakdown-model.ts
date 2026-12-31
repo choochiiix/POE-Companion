@@ -3,7 +3,7 @@ import type { Poe2CalculationData } from '../calculations-adapter.ts';
 import type { evaluateBuild } from '../evaluation.ts';
 
 export type Evaluation = ReturnType<typeof evaluateBuild>;
-export type Stage = { label: string; value: number; unit?: string };
+export type Stage = { id?: string; label: string; value: number; unit?: string };
 export type FormulaMetric = {
   id: string;
   label: string;

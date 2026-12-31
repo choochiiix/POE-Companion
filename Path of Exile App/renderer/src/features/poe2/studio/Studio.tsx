@@ -147,12 +147,7 @@ function StartBuild({ data, onCreated, compareGuide }: { data: StarterData; onCr
   </section>;
 }
 
-function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
-  const { encounter } = useLab();
-  const evaluation = useMemo(() => {
-    try { return evaluateBuild(build, data, encounter.penalty, encounter.enemy, undefined, encounter); }
-    catch { return null; }
-  }, [build, data, encounter]);
+function VitalStats({ evaluation }: { evaluation: ReturnType<typeof evaluateBuild> | null }) {
   if (!evaluation) return <p role="status">Open Character to review missing calculation inputs.</p>;
   const { resources, resistances } = evaluation.result;
   const stats = [['life','Life'],['mana','Mana'],['energyShield','Energy shield'],['armour','Armour'],['evasion','Evasion']] as const;
@@ -194,6 +189,11 @@ function VitalStats({ data, build }: { data: Catalogs; build: Build }) {
 function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) => void }) {
   const lab = useLab();
   const { build } = lab;
+  const { encounter } = useLab();
+  const evaluation = useMemo(() => {
+    try { return evaluateBuild(build, data, encounter.penalty, encounter.enemy, undefined, encounter); }
+    catch { return null; }
+  }, [build, data, encounter]);
   const info = describeBuild(activeEquipmentBuild(build));
   const source = data.characters.classes.find(row => row.name === info.className);
   const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
@@ -239,14 +239,14 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
     <div className="studio-left">
       <section className="studio-surface studio-snapshot">
         <div className="studio-section-title"><h2>Build snapshot</h2><a href="#character" onClick={event => { event.preventDefault(); openTool('stats'); }}>Calculations <ArrowUpRight size={14}/></a></div>
-        <VitalStats data={data} build={build}/>
+        <VitalStats evaluation={evaluation}/>
         <div className="studio-links">
           <a href="#items"><ItemLibraryIcon size={16}/> Gear <b>{info.gear.length}/{availableEquipmentSlots(build).length}</b></a>
           <a href="#tree"><SkillTreeIcon size={16}/> Passives <b>{info.nodes}</b></a>
           <a href="#skills"><SkillsIcon size={16}/> Groups <b>{info.groups.length}</b></a>
         </div>
       </section>
-      <StarterReadiness build={build} data={data}/>
+      <StarterReadiness evaluation={evaluation}/>
       <RecentNotes />
     </div>
     <div className="studio-right">

@@ -1,0 +1,1022 @@
+{
+  "date": "2026-12-30",
+  "base": "3179e492e7b66283db382b817098ea8f361a46b4",
+  "revision": "working tree on feature/poe2-calculation-upgrade",
+  "environment": {
+    "node": "v22.22.0",
+    "platform": "win32",
+    "PLAYWRIGHT_MODULE": "playwright",
+    "browser": "isolated headless Microsoft Edge on loopback",
+    "directory": "Path of Exile App"
+  },
+  "corpus": {
+    "before": "fcdc236be2127686fe456e9562764c01aa02901b0cb8cd7b404255f857ef187d",
+    "after": "251ab1b82e90b741ae181b187ff6dc81f39f10163c04277e3d6657ea089e147f",
+    "seed": "0x3179e492"
+  },
+  "sourcePins": {
+    "gameData": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+    "tree": "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+    "reference": "3d6df1a6600976d50131baa5698e606f31e51db5"
+  },
+  "historicalRevision": "3fc236c20e8d6b84159d1c2dfa70fc797f7cf8d6",
+  "drift": [
+    {
+      "path": "renderer/public/poe2/skills/data.json",
+      "original": "7b750d7f1a5efdda83603ff0be8def4341e44af897d54d08ebc1f4ad11d11799",
+      "current": "bf4945260222457393516537d729fcddfa5cb7eeace41e7fa195dca41ab81515"
+    },
+    {
+      "path": "renderer/public/poe2/items/items.json",
+      "original": "0c52966005861b450aa9e3d5675f0548a8f31b694610daef7e952e7d48f353f9",
+      "current": "8b46a5ec5cede6ca6f0d71e0e78416cdd002eb969d83ada1708db092f55ccc3b"
+    },
+    {
+      "path": "renderer/public/poe2/augments/index.json",
+      "original": "9dda54b0e3c1a2be4289cffcb52620f82b48b52015efd847d6e4ef21df739d52",
+      "current": "3db4db6ab6b576d1979506129171f2330f7dbe213d48e1e4ac164891f96f8871"
+    },
+    {
+      "path": "data-sources/poe2/skills/provenance.json",
+      "original": "cbad5a7b44e9dddde3c062262c3c750f461aa6a16fa5d0e1d6afb437cfa4d573",
+      "current": "d9dc9e17a48fe658b30b7c44ee74eb0534afbcd608e97702daedcd1dee702e1f"
+    }
+  ],
+  "sourceDiff": {
+    "previous": 65058,
+    "current": 65088,
+    "changes": 1964,
+    "gems": 1398,
+    "augments": 52,
+    "changedItems": 484,
+    "newBases": 22,
+    "newUniques": 8
+  },
+  "baseGuard": {
+    "expected": {
+      "compared": 3434,
+      "weapons": 864,
+      "inherited": 404
+    },
+    "measured": {
+      "compared": 3478,
+      "weapons": 908,
+      "inherited": 421
+    },
+    "passed": 10,
+    "failed": 1
+  },
+  "evidenceChecks": [
+    {
+      "command": "node --experimental-strip-types scripts/generate-poe2-component-columns.mjs --check",
+      "before": 1,
+      "after": 1,
+      "cause": "skills/data.json SHA-256 differs from historical pin"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase33-skill-components.mjs --check-worklist",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "command": "node --experimental-strip-types scripts/report-poe2-phase34-component-scenarios.mjs --check",
+      "before": 1,
+      "after": 1,
+      "cause": "skills/data.json SHA-256 differs from historical pin"
+    },
+    {
+      "command": "node scripts/generate-poe2-persistent-stats.mjs --check",
+      "before": 1,
+      "after": 1,
+      "cause": "skills/data.json SHA-256 differs from historical pin"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/audit-poe2-phase34.mjs --check",
+      "before": 1,
+      "after": 1,
+      "cause": "skills/data.json SHA-256 differs from historical pin"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/diff-poe2-sources.mjs --pinned-baseline renderer/public/poe2",
+      "before": 1,
+      "after": 1,
+      "cause": "catalog differs from historical pins"
+    },
+    {
+      "command": "node scripts/test-poe2-phase34-generated.mjs --check",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "command": "node scripts/report-poe2-phase34-reference.mjs --check",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "command": "node scripts/report-poe2-phase34-witnesses.mjs --check",
+      "before": 1,
+      "after": 1,
+      "cause": "skills/data.json SHA-256 differs from historical pin"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/test-poe2-component-quality.mjs",
+      "before": 1,
+      "after": 1,
+      "cause": "skills/data.json SHA-256 differs from historical pin"
+    },
+    {
+      "command": "node --experimental-strip-types --test 'calculation-engine/test/poe2-component-*.test.ts'",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "command": "node --test scripts/test-poe2-phase34-verifier.mjs",
+      "before": 1,
+      "after": 1,
+      "cause": "catalogue base counts"
+    }
+  ],
+  "numericalControls": {
+    "command": "node --experimental-strip-types --test --test-reporter=tap scripts/test-poe2-phase34-verifier.mjs scripts/test-poe2-source-diff.mjs scripts/test-poe2-phase34-hit-profiles.mjs calculation-engine/test/poe2-phase34-delivery.test.ts calculation-engine/test/poe2-attack-sequence.test.ts calculation-engine/test/poe2-component-quality-composition.test.ts calculation-engine/test/poe2-gain-penetration.test.ts renderer/src/features/poe2/phase34-components.test.ts renderer/src/features/poe2/phase34-conditional-hit.test.ts",
+    "exit": 1,
+    "seconds": 9.483,
+    "tests": 59,
+    "passed": 56,
+    "failed": 3,
+    "failures": [
+      "Catalogue base count drift",
+      "Two diff tests exceeded the default child output buffer on the 1964-record source report. Identical and one-field historical candidates passed in the diagnostic replay."
+    ]
+  },
+  "componentTests": {
+    "command": "node --experimental-strip-types --test 'calculation-engine/test/poe2-component-*.test.ts'",
+    "exit": 0,
+    "seconds": 2.435,
+    "tests": 229,
+    "passed": 229,
+    "failed": 0
+  },
+  "generatedBuilds": {
+    "schemaVersion": 1,
+    "seed": 340001,
+    "uniqueLegal": 11600,
+    "classLevelStrata": 10000,
+    "stratifiedLegal": 10000,
+    "crossed": {
+      "legal": 1600,
+      "levels": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        90,
+        100
+      ],
+      "sizes": {
+        "class": 10,
+        "level": 10,
+        "activeSet": 2,
+        "quality": 2,
+        "linked": 2,
+        "life": 2
+      },
+      "pairs": {
+        "class/level": 100,
+        "class/activeSet": 20,
+        "class/quality": 20,
+        "class/linked": 20,
+        "class/life": 20,
+        "level/activeSet": 20,
+        "level/quality": 20,
+        "level/linked": 20,
+        "level/life": 20,
+        "activeSet/quality": 4,
+        "activeSet/linked": 4,
+        "activeSet/life": 4,
+        "quality/linked": 4,
+        "quality/life": 4,
+        "linked/life": 4
+      }
+    },
+    "expectedRejections": 4220,
+    "unexpectedUnavailability": 0,
+    "exceptions": 0,
+    "counts": {
+      "rejection": {
+        "weapon": 1000,
+        "incompatible support": 1000,
+        "level": 1000,
+        "over-reservation": 1220
+      },
+      "class": {
+        "Witch": 1000,
+        "Ranger": 1000,
+        "Duelist": 1000,
+        "Shadow": 1000,
+        "Warrior": 1000,
+        "Sorceress": 1000,
+        "Huntress": 1000,
+        "Mercenary": 1000,
+        "Monk": 1000,
+        "Druid": 1000
+      },
+      "level": {
+        "1": 100,
+        "2": 100,
+        "3": 100,
+        "4": 100,
+        "5": 100,
+        "6": 100,
+        "7": 100,
+        "8": 100,
+        "9": 100,
+        "10": 100,
+        "11": 100,
+        "12": 100,
+        "13": 100,
+        "14": 100,
+        "15": 100,
+        "16": 100,
+        "17": 100,
+        "18": 100,
+        "19": 100,
+        "20": 100,
+        "21": 100,
+        "22": 100,
+        "23": 100,
+        "24": 100,
+        "25": 100,
+        "26": 100,
+        "27": 100,
+        "28": 100,
+        "29": 100,
+        "30": 100,
+        "31": 100,
+        "32": 100,
+        "33": 100,
+        "34": 100,
+        "35": 100,
+        "36": 100,
+        "37": 100,
+        "38": 100,
+        "39": 100,
+        "40": 100,
+        "41": 100,
+        "42": 100,
+        "43": 100,
+        "44": 100,
+        "45": 100,
+        "46": 100,
+        "47": 100,
+        "48": 100,
+        "49": 100,
+        "50": 100,
+        "51": 100,
+        "52": 100,
+        "53": 100,
+        "54": 100,
+        "55": 100,
+        "56": 100,
+        "57": 100,
+        "58": 100,
+        "59": 100,
+        "60": 100,
+        "61": 100,
+        "62": 100,
+        "63": 100,
+        "64": 100,
+        "65": 100,
+        "66": 100,
+        "67": 100,
+        "68": 100,
+        "69": 100,
+        "70": 100,
+        "71": 100,
+        "72": 100,
+        "73": 100,
+        "74": 100,
+        "75": 100,
+        "76": 100,
+        "77": 100,
+        "78": 100,
+        "79": 100,
+        "80": 100,
+        "81": 100,
+        "82": 100,
+        "83": 100,
+        "84": 100,
+        "85": 100,
+        "86": 100,
+        "87": 100,
+        "88": 100,
+        "89": 100,
+        "90": 100,
+        "91": 100,
+        "92": 100,
+        "93": 100,
+        "94": 100,
+        "95": 100,
+        "96": 100,
+        "97": 100,
+        "98": 100,
+        "99": 100,
+        "100": 100
+      },
+      "skill": {
+        "Siege Cascade": 4000,
+        "Freezing Shards": 1000,
+        "Ice Nova": 1000,
+        "Arc": 1000,
+        "Chaos Bolt": 1000,
+        "Firebolt": 1000,
+        "Armour Breaker": 1000
+      },
+      "weaponSet": {
+        "1": 4993,
+        "2": 5007
+      },
+      "roll": {
+        "10": 1774,
+        "11": 797,
+        "12": 781,
+        "13": 803,
+        "14": 740,
+        "15": 804,
+        "16": 889,
+        "17": 833,
+        "18": 804,
+        "19": 1775
+      },
+      "quality": {
+        "0": 8000,
+        "20": 2000
+      },
+      "condition": {
+        "false": 1000,
+        "true": 3000,
+        "independent": 6000
+      },
+      "support": {
+        "none": 9000,
+        "Heavy Swing": 1000
+      },
+      "variant": {
+        "32952": 7,
+        "37397": 7,
+        "63259": 7,
+        "none": 9979
+      },
+      "reservation": {
+        "none": 8780,
+        "RagingSpiritsPlayer": 610,
+        "SpiritsOfSoleraiPlayer": 610
+      }
+    }
+  },
+  "componentReference": {
+    "comparisons": 250,
+    "mismatches": 0,
+    "actions": 214,
+    "flagMatches": 34,
+    "unmatchedActions": 72
+  },
+  "installedCounterRecount": {
+    "matchedSkillMembers": 8257,
+    "unlinkedLegacyOperations": 205,
+    "supportChildren": 137,
+    "additionalSourcesAwaitingEvidence": 6919,
+    "additional": {
+      "baseStats": 2390,
+      "implicit": 1032,
+      "explicit": 2550,
+      "skillsGranted": 140,
+      "augment": 539,
+      "override": 221,
+      "variant": 47
+    },
+    "additionalSpiritEvidence": 3881,
+    "spiritCounts": {
+      "additional/explicit": 2399,
+      "additional/missing-base-or-parent": 3481,
+      "original/runtime-nonpersistent": 680,
+      "original/support-only": 1528,
+      "additional/support-base": 33,
+      "original/explicit": 568,
+      "original/socket-configured": 80,
+      "original/unresolved": 680,
+      "original/proxy-parent-accounted": 80,
+      "additional/missing-context": 400
+    }
+  },
+  "historicalReplays": [
+    "Exit 0 scripts/generate-poe2-component-columns.mjs --check",
+    "Exit 0 scripts/report-poe2-phase34-component-scenarios.mjs --check",
+    "Exit 0 scripts/generate-poe2-persistent-stats.mjs --check",
+    "Exit 0 scripts/audit-poe2-phase34.mjs --check",
+    "Exit 0 scripts/test-poe2-component-quality.mjs",
+    "Exit 0 --test scripts/test-poe2-phase34-verifier.mjs",
+    "Exit 0 scripts/report-poe2-phase34-witnesses.mjs --check"
+  ],
+  "witnessReport": {
+    "rows": 121400,
+    "sets": 1147,
+    "hit": [
+      74,
+      91,
+      7137
+    ],
+    "dps": [
+      57,
+      64,
+      4875
+    ],
+    "hitDigest": "858c54785a7755b72707b39d00f7494d1c70f0e95f12cbb24a7662ec4a70e281",
+    "activeDigest": "7df5118b9ee40a5e99524966b73370c68336cd5381037bed04910560fa68a44f",
+    "supportDigest": "a001962241fe178aa981e430f6fd2fa676dc015f4a09a525ac24dd647d8b7498",
+    "supports": 101,
+    "changedProfilesSinceStart": 0,
+    "lostProfilesSinceStart": 0
+  },
+  "productionAndPlayerChecks": [
+    {
+      "command": "pnpm --dir renderer build",
+      "exit": 0,
+      "seconds": 115.429
+    },
+    {
+      "command": "npm run preflight",
+      "exit": 0,
+      "seconds": 322.082,
+      "tests": 2175,
+      "passed": 2175,
+      "failed": 0
+    },
+    {
+      "command": "npm run poe2:check-independence",
+      "exit": 0,
+      "seconds": 9.024
+    },
+    {
+      "command": "npm run verify:integration",
+      "exit": 0,
+      "seconds": 397.116,
+      "tests": 2168,
+      "passed": 2168,
+      "failed": 0
+    },
+    {
+      "command": "node scripts/test-poe2-progression-levelup-qa.mjs",
+      "exit": 0,
+      "seconds": 8.634
+    },
+    {
+      "command": "node scripts/test-poe2-player-journeys.mjs",
+      "exit": 0,
+      "seconds": 41.818
+    },
+    {
+      "command": "node scripts/test-poe2-swap-orders-qa.mjs",
+      "exit": 0,
+      "seconds": 4.251
+    },
+    {
+      "command": "node scripts/test-poe2-protection-qa.mjs",
+      "exit": 0,
+      "seconds": 2.829
+    },
+    {
+      "command": "node --experimental-strip-types scripts/test-poe2-component-scenarios.mjs",
+      "exit": 0,
+      "seconds": 13.233
+    },
+    {
+      "command": "node scripts/test-poe2-phase34-encounter.mjs",
+      "exit": 0,
+      "seconds": 23.917
+    },
+    {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "seconds": 14.396
+    },
+    {
+      "command": "npm run test:calculations",
+      "exit": 0,
+      "seconds": 40.032,
+      "tests": 605,
+      "passed": 605,
+      "failed": 0
+    },
+    {
+      "command": "npm test",
+      "exit": 0,
+      "seconds": 91.838,
+      "tests": 2168,
+      "passed": 2168,
+      "failed": 0
+    },
+    {
+      "command": "pnpm --dir renderer typecheck",
+      "exit": 0,
+      "seconds": 112.386
+    },
+    {
+      "command": "node --experimental-strip-types scripts/poe2-player-corpus.mjs --check",
+      "exit": 0,
+      "seconds": 1.703
+    },
+    {
+      "command": "node --experimental-strip-types --test renderer/src/features/poe2/progression-evidence.test.ts renderer/src/features/poe2/metric-evidence.test.ts renderer/src/features/poe2/timed-actions.test.ts",
+      "exit": 0,
+      "seconds": 1.545,
+      "tests": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "command": "node --experimental-strip-types --test scripts/test-poe2-player-corpus.mjs scripts/test-poe2-player-edits.mjs scripts/test-poe2-player-limits.mjs",
+      "exit": 0,
+      "seconds": 18.928,
+      "tests": 15,
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "command": "node scripts/test-poe2-player-journeys.mjs --split-only",
+      "exit": 0,
+      "seconds": 4.838
+    },
+    {
+      "command": "node --experimental-strip-types scripts/report-poe2-player-counters.mjs",
+      "exit": 0,
+      "seconds": 18.51
+    },
+    {
+      "command": "node scripts/test-poe2-player-witnesses.mjs",
+      "exit": 0,
+      "seconds": 568.569
+    },
+    {
+      "command": "node scripts/replay-poe2-player-pins.mjs",
+      "exit": 0,
+      "seconds": 734.856
+    },
+    {
+      "command": "node scripts/replay-poe2-player-pins.mjs --diff-only",
+      "exit": 0,
+      "seconds": 8.77
+    },
+    {
+      "command": "node --experimental-strip-types scripts/test-build-intelligence.mjs",
+      "exit": 0,
+      "seconds": 27.632
+    },
+    {
+      "command": "node --experimental-strip-types scripts/test-build-intelligence.mjs",
+      "exit": 0,
+      "seconds": 27.599
+    },
+    {
+      "command": "node --experimental-strip-types --test renderer/src/features/poe2/timed-actions.test.ts",
+      "exit": 0,
+      "seconds": 1.381
+    },
+    {
+      "command": "node --experimental-strip-types scripts/test-poe2-pob-workflow.mjs",
+      "exit": 0,
+      "seconds": 4.881
+    },
+    {
+      "command": "npm run poe2:benchmark-phase34",
+      "exit": 0,
+      "seconds": 3.784
+    },
+    {
+      "command": "node --experimental-strip-types scripts/benchmark-poe2-player.mjs",
+      "exit": 0,
+      "seconds": 5.1
+    }
+  ],
+  "renderer": {
+    "files": 136,
+    "assetReferences": 779,
+    "missingReferences": 0,
+    "unreachableFiles": 0
+  },
+  "initialFailures": [
+    "Other formats locator in PoB workflow used an old label. Updated it to the current full label and replayed the workflow.",
+    "Missing prior-spread control for Contagion. Retained the existing conditional scenario next to the initial application.",
+    "Historical Spear Throw grant used the exact archived raw-ID display. Restricted support to recognized statless forms confirmed by the source.",
+    "Class-switch restore disagreed on empty ascendancy and None. Normalized the no-ascendancy key.",
+    "During the first ordered run Lab loaded a missing file during the Vite build. The same script passed after the build. Repeated tracing also caught a toolbar check before recipe dialog dismissal. After waiting for the completed session it passed twice."
+  ],
+  "strictRuns": [
+    {
+      "command": "node --experimental-strip-types scripts/verify-poe2-phase33.mjs --require-complete",
+      "exit": 1,
+      "seconds": 883.719
+    },
+    {
+      "command": "node --experimental-strip-types scripts/verify-poe2-phase34.mjs --require-complete",
+      "exit": 1,
+      "seconds": 993.981
+    }
+  ],
+  "standalonePhase33": {
+    "gates": {
+      "item-and-passive-coverage": true,
+      "skill-support-spirit-coverage": false,
+      "mixed-build-coverage": true,
+      "legality-and-dependency-closure": true,
+      "consumer-source-correctness": false
+    },
+    "failedWorkflows": [
+      {
+        "workflow": "test-build-intelligence.mjs",
+        "passed": false
+      }
+    ],
+    "skillCompletion": false,
+    "problems": [
+      "Spirit source rows without a verified cost disposition",
+      "Unresolved source families remain"
+    ],
+    "unresolvedFamilies": 44,
+    "itemPassiveMembers": 12283,
+    "skillMembers": 251925,
+    "sha256": "d4b9dd8824f2369a60a38b1ea6f256f43ba9684ee1734244d86771b318b4b989",
+    "checkLines": 61,
+    "failure": [
+      "node : FAIL Phase 3.3 completion: 2 measured mandatory gates remain open."
+    ]
+  },
+  "phase34Evidence": {
+    "started": "2026-12-31T03:05:01.438Z",
+    "stamps": [
+      {
+        "file": "phase33-rule-family-coverage.json",
+        "sha256": "91239c4ad4db6a6425f126a9e2ece1e8b4fce668e11fab214b7a2aad4d10d1fa",
+        "modified": "2026-12-31T03:18:08.684Z",
+        "originalSha256": "91239c4ad4db6a6425f126a9e2ece1e8b4fce668e11fab214b7a2aad4d10d1fa"
+      },
+      {
+        "file": "whole-build-typescript-report-phase3.4.json",
+        "sha256": "6e62a5cbd2792e466f16e4f8e30af42e566ff3e558e211c028b365a16ad13b53",
+        "modified": "2026-12-31T03:19:03.735Z",
+        "originalSha256": "a06a83241d6fa967009406b99c718aceb4f7bf933014089b1e7e77415ead93d8"
+      },
+      {
+        "file": "phase34-verification.json",
+        "sha256": "a3ac6672b4c76954658bb26a32f505028c64cb44faf439f7cf702bca268885ee",
+        "modified": "2026-12-31T03:21:35.408Z",
+        "originalSha256": "78186d44db07fca0dceac855cb26761e028221562e50c63d36976630b0ee87e7"
+      }
+    ],
+    "matrixHashMatches": true,
+    "allOutputsWrittenAfterStart": true,
+    "matrix": {
+      "gates": {
+        "item-and-passive-coverage": true,
+        "skill-support-spirit-coverage": false,
+        "mixed-build-coverage": true,
+        "legality-and-dependency-closure": true,
+        "consumer-source-correctness": true
+      },
+      "failedWorkflows": [],
+      "skillCompletion": false,
+      "problems": [
+        "Spirit source rows without a verified cost disposition",
+        "Unresolved source families remain"
+      ],
+      "unresolvedFamilies": 44,
+      "itemPassiveMembers": 12283,
+      "skillMembers": 251925
+    },
+    "historical": {
+      "generatedAt": "2026-12-31T03:19:03.732Z",
+      "counts": {
+        "match": 42,
+        "mismatch": 48,
+        "unavailable": 10,
+        "not-comparable": 160
+      },
+      "mismatchTrust": {
+        "conditional": 35,
+        "unsupported": 13
+      },
+      "referenceHashesVerified": true,
+      "fixturesIdentical": true,
+      "comparisonsUnchanged": true
+    },
+    "verifier": {
+      "schemaVersion": 1,
+      "patch": "poe2-1.0.0-hotfix9",
+      "pins": {
+        "gameData": "5fd57bd592f1d08a9768e3283aa14ba7fbc71511",
+        "tree": "73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+        "reference": "3d6df1a6600976d50131baa5698e606f31e51db5"
+      },
+      "checks": [
+        {
+          "name": "strict Phase 3.3",
+          "args": [
+            "scripts/verify-poe2-phase33.mjs",
+            "--require-complete"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "inventory regeneration",
+          "args": [
+            "scripts/audit-poe2-phase34.mjs",
+            "--check"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "source columns",
+          "args": [
+            "scripts/generate-poe2-component-columns.mjs",
+            "--check"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "component scenarios",
+          "args": [
+            "scripts/report-poe2-phase34-component-scenarios.mjs",
+            "--check"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "quality dispatch sweep",
+          "args": [
+            "scripts/test-poe2-component-quality.mjs"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "component regressions",
+          "args": [
+            "--test",
+            "--test-reporter=tap",
+            "calculation-engine/test/poe2-component-actors.test.ts",
+            "calculation-engine/test/poe2-component-ailment.test.ts",
+            "calculation-engine/test/poe2-component-benefits.test.ts",
+            "calculation-engine/test/poe2-component-events.test.ts",
+            "calculation-engine/test/poe2-component-exchange.test.ts",
+            "calculation-engine/test/poe2-component-impact.test.ts",
+            "calculation-engine/test/poe2-component-limits.test.ts",
+            "calculation-engine/test/poe2-component-resource.test.ts",
+            "calculation-engine/test/poe2-component-sequences.test.ts",
+            "calculation-engine/test/poe2-component-status.test.ts",
+            "calculation-engine/test/poe2-component-tempo.test.ts",
+            "calculation-engine/test/poe2-component-timing.test.ts",
+            "calculation-engine/test/poe2-component-trajectories.test.ts",
+            "calculation-engine/test/poe2-component-triggers.test.ts",
+            "calculation-engine/test/poe2-component-source.test.ts",
+            "calculation-engine/test/poe2-component-units.test.ts",
+            "renderer/src/features/poe2/dual-wield-phase34.test.ts",
+            "renderer/src/features/poe2/phase34-socket-restrictions.test.ts",
+            "renderer/src/features/poe2/support-quality-effects.test.ts",
+            "renderer/src/features/poe2/skills-model.test.ts"
+          ],
+          "exit": 0,
+          "validated": true,
+          "passed": 246
+        },
+        {
+          "name": "extended active and support profiles",
+          "args": [
+            "scripts/report-poe2-phase34-witnesses.mjs",
+            "--check"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "offline source diff",
+          "args": [
+            "scripts/diff-poe2-sources.mjs",
+            "--pinned-baseline",
+            "renderer/public/poe2"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "numerical and failure controls",
+          "args": [
+            "--test",
+            "--test-reporter=tap",
+            "scripts/test-poe2-phase34-verifier.mjs",
+            "scripts/test-poe2-source-diff.mjs",
+            "scripts/test-poe2-phase34-hit-profiles.mjs",
+            "calculation-engine/test/poe2-phase34-delivery.test.ts",
+            "calculation-engine/test/poe2-attack-sequence.test.ts",
+            "calculation-engine/test/poe2-component-quality-composition.test.ts",
+            "calculation-engine/test/poe2-gain-penetration.test.ts",
+            "renderer/src/features/poe2/phase34-components.test.ts",
+            "renderer/src/features/poe2/phase34-conditional-hit.test.ts"
+          ],
+          "exit": 1,
+          "validated": false
+        },
+        {
+          "name": "seeded production builds",
+          "args": [
+            "scripts/test-poe2-phase34-generated.mjs",
+            "--check"
+          ],
+          "exit": 0,
+          "validated": true,
+          "uniqueLegal": 11600,
+          "rejections": 4220
+        },
+        {
+          "name": "component values",
+          "args": [
+            "scripts/report-poe2-phase34-reference.mjs",
+            "--check"
+          ],
+          "exit": 0,
+          "validated": true,
+          "reference": {
+            "comparisons": 250,
+            "mismatches": 0,
+            "actions": 214,
+            "flagMatches": 34,
+            "unmatchedActions": 72
+          }
+        },
+        {
+          "name": "historical reference",
+          "args": [
+            "scripts/compare-poe2-captured.mjs",
+            "--output=whole-build-typescript-report-phase3.4.json"
+          ],
+          "exit": 0,
+          "validated": true,
+          "historical": {
+            "match": 42,
+            "mismatch": 48,
+            "unavailable": 10,
+            "not-comparable": 160
+          }
+        },
+        {
+          "name": "encounter controls",
+          "args": [
+            "scripts/test-poe2-phase34-encounter.mjs"
+          ],
+          "exit": 0,
+          "validated": true
+        },
+        {
+          "name": "component preview and selected build",
+          "args": [
+            "scripts/test-poe2-component-scenarios.mjs"
+          ],
+          "exit": 0,
+          "validated": true
+        },
+        {
+          "name": "consumer workflows",
+          "args": [
+            "scripts/verify-poe2-phase33-consumer-workflows.mjs"
+          ],
+          "exit": 0,
+          "validated": true,
+          "evidence": {
+            "doctorApproved": 8,
+            "workflows": [
+              {
+                "workflow": "test-poe2-workspace-qa.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-build-flow.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-item-vault.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-item-cards.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-pob-workflow.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-transfer.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-phase2-roundtrip.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-import-diagnostics.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-build-intelligence.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-consumer-qa.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-phase33-scenarios-qa.mjs",
+                "passed": true
+              },
+              {
+                "workflow": "test-poe2-phase33-socketed-spirit-qa.mjs",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "independence",
+          "args": [
+            "scripts/test-poe2-independence.mjs"
+          ],
+          "exit": 0,
+          "validated": true
+        }
+      ],
+      "errors": [
+        "strict Phase 3.3 · Child failed or absent",
+        "fresh strict matrix · Original completion gates remain open",
+        "pinned hashes · Unreviewed source drift at renderer/public/poe2/skills/data.json\n+ actual - expected\n\n+ 'bf4945260222457393516537d729fcddfa5cb7eeace41e7fa195dca41ab81515'\n- '7b750d7f1a5efdda83603ff0be8def4341e44af897d54d08ebc1f4ad11d11799'\n",
+        "inventory regeneration · Child failed or absent",
+        "source columns · Child failed or absent",
+        "component scenarios · Child failed or absent",
+        "quality dispatch sweep · Child failed or absent",
+        "extended active and support profiles · Child failed or absent",
+        "offline source diff · Child failed or absent",
+        "numerical and failure controls · Child failed or absent",
+        "remaining required work · [[\"unresolvedFamilies\",44],[\"originalMissingSpirit\",680]]"
+      ],
+      "required": {
+        "unresolvedFamilies": 44,
+        "originalMissingSpirit": 680
+      },
+      "exclusions": {},
+      "gates": {
+        "item-and-passive-coverage": true,
+        "skill-support-spirit-coverage": false,
+        "mixed-build-coverage": true,
+        "legality-and-dependency-closure": true,
+        "consumer-source-correctness": true
+      },
+      "matrixSha256": "91239c4ad4db6a6425f126a9e2ece1e8b4fce668e11fab214b7a2aad4d10d1fa",
+      "witnesses": {
+        "active": 50,
+        "activeProfiles": 114,
+        "supports": 101,
+        "supportProfiles": 101,
+        "dpsSupports": 69,
+        "hitSupports": 32,
+        "gained": []
+      },
+      "spirit": {
+        "sourceRows": 3616,
+        "gems": 49,
+        "costRows": 568,
+        "missingCostRows": 680,
+        "nonReservingRows": 2288,
+        "socketConfiguredRows": 80,
+        "sourceDispositionRows": 2288,
+        "mismatches": 0,
+        "minionCases": 2400,
+        "minionMismatches": 0,
+        "sourceSets": {
+          "no-reservation-evidence": 62,
+          "explicit-spirit": 21,
+          "socket-count-required": 2,
+          "persistent-cost-missing": 19
+        },
+        "costGems": 21,
+        "costRowsBySource": 568
+      },
+      "strict": true,
+      "complete": false
+    }
+  }
+}

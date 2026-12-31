@@ -118,6 +118,10 @@ try{
  await page.getByLabel(/Load JSON for review/).setInputFiles({name:'recipe.json',mimeType:'application/json',buffer:exported})
  await page.getByText('Review the loaded recipe before replay. Save explicitly to persist.').waitFor()
  await btn('Replay as new session').click()
+ // The recipe dialog temporarily hides the desktop toolbar from the accessibility tree.
+ // Wait for the new session before deciding which toolbar layout is available.
+ await page.getByRole('dialog').waitFor({state:'detached'})
+ await page.getByText('Replayed saved recipe in a new independent session.', {exact:true}).waitFor()
  await ws.chooseTool('Experiments', 'Recipes')
  await btn('Run 500 trials').click()
  // The worker can finish during Playwright's multi-frame actionability check.

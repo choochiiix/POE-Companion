@@ -520,11 +520,15 @@ export function mergePoe2Build(previous: Build, changes: Build): Build {
   if (tree?.schemaVersion === 1 && !changes.tree &&
       (tree.className !== className || (tree.ascendancy === 'None' ? '' : tree.ascendancy) !== ascendancy)) {
     const { savedStates, schemaVersion, allocationMode, ...snapshot } = tree;
-    const saved = { ...savedStates, [tree.className + '|' + tree.ascendancy]: snapshot };
-    const restored = saved[className + '|' + ascendancy] ?? {
+    // The tree editor uses the empty string for no ascendancy. Older
+    // Studio snapshots use 'None'. Preserve both saved representations.
+    const priorAscendancy = tree.ascendancy === 'None' ? '' : tree.ascendancy;
+    const saved = { ...savedStates, [tree.className + '|' + priorAscendancy]: snapshot };
+    const restored = saved[className + '|' + ascendancy] ??
+      (!ascendancy ? saved[className + '|None'] : undefined) ?? {
       className, ascendancy, allocatedNodeIds: [], nodeWeaponSets: {}, attributeSelections: {},
       masterySelections: {}, variantSelections: {}, weaponSetPointBudgets: {1: 0, 2: 0, 3: 0},
-      passivePointBudget: Number(next.level ?? 1) - 1, ascendancyPointBudget: 8,
+      passivePointBudget: Math.max(0, Number(next.level ?? 1) - 1), ascendancyPointBudget: 0,
     };
     next.tree = { ...restored, savedStates: saved, schemaVersion, allocationMode: 0 };
   }

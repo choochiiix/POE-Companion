@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { DoctorChoices } from '../decisions/DoctorChoices';
 import { availableEquipmentSlots, equipmentPatch, EQUIPMENT_SLOTS, type Poe2EquipmentSlot } from '../character-model';
-import { compareItem, evaluateSetup, requiredRolls } from '../decisions/compare';
+import { compareItemWithProtection, evaluateSetup, requiredRolls } from '../decisions/compare';
 import { pinPlan } from '../decisions/plan';
 import { saveGoals, useGoals } from '../decisions/goals';
 import { poe2SnapshotVersion } from '../platform';
@@ -18,6 +18,7 @@ import { openTool } from '../tools';
 import { issues, sensitivity } from './audit';
 import { Upgrades } from './Upgrades';
 import { useLab } from './lab';
+import { useProtection } from '../discovery/InteractionChecks';
 import './doctor.css';
 
 export function Doctor({ build }: { build: Build }) {
@@ -26,6 +27,7 @@ export function Doctor({ build }: { build: Build }) {
   const { encounter, setEncounter } = lab;
   const { data: items } = useItems();
   const { goals } = useGoals(lab.id);
+  const { protectedNow } = useProtection(lab.id);
   const [destination, setDestination] = useState<Poe2EquipmentSlot>('ring-one');
   const [notice, report] = useState('');
   const rings = EQUIPMENT_SLOTS.filter(slot => slot.key.startsWith('ring-') && availableEquipmentSlots(build).includes(slot.key));
@@ -50,13 +52,13 @@ export function Doctor({ build }: { build: Build }) {
       if (!items || !data || !base) throw Error('Wait for the local ring catalog.');
       const item = structuredSnapshot(items, { ...createDraft(items, base.id, 82), rarity: 'normal' }).item;
       const next = { ...goals, [element]: resistanceGoal };
-      const decision = compareItem(build, item, slot.key, data, encounter, next);
+      const decision = compareItemWithProtection(build, item, slot.key, data, encounter, next, protectedNow);
       if (!decision.build) throw Error(decision.reasons.join(' '));
       const rolls = { ...requiredRolls(decision), [element]: minimum };
       saveGoals(lab.id, next);
       pinPlan({ name: lab.entries.find(row => row.id === lab.id)!.name, buildId: lab.id,
         goals: next, slot: slot.key, item, rolls, baseId: base.id, itemLevel: 82, snapshot: poe2SnapshotVersion,
-        set: Number(build.weaponSet ?? 1), encounter }, build);
+        set: Number(build.weaponSet ?? 1), encounter, protectInteractions: protectedNow }, build);
       openTool('craftGoal');
     } catch (error) { report(String(error)); }
   }

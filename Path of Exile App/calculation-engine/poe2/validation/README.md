@@ -1,5 +1,45 @@
 # PoE2 calculation validation
 
+## Player decisions · December 30, 2026
+
+Run these commands from the app directory. The original
+[starting corpus](player-start-3179e492.json) is historical evidence. The runner
+reads the five shipped catalogs and the save validator. No personal builds are needed.
+
+```powershell
+node --experimental-strip-types scripts/poe2-player-corpus.mjs
+node --experimental-strip-types scripts/poe2-player-corpus.mjs --check
+node --experimental-strip-types scripts/poe2-player-corpus.mjs '--case=Monk/Falling Thunder'
+node --experimental-strip-types --test scripts/test-poe2-player-corpus.mjs scripts/test-poe2-player-edits.mjs scripts/test-poe2-player-limits.mjs
+node scripts/test-poe2-player-witnesses.mjs
+node --experimental-strip-types scripts/report-poe2-player-counters.mjs
+node scripts/replay-poe2-player-pins.mjs
+node scripts/replay-poe2-player-pins.mjs --diff-only
+node --experimental-strip-types scripts/benchmark-poe2-player.mjs
+$env:PLAYWRIGHT_MODULE = 'playwright'
+node scripts/test-poe2-progression-levelup-qa.mjs
+node scripts/test-poe2-player-journeys.mjs
+node scripts/test-poe2-swap-orders-qa.mjs
+node scripts/test-poe2-protection-qa.mjs
+```
+
+Set `$env:POE2_EDIT = 'inactive'` for a single seeded edit, then remove the variable.
+Use a freshly built renderer for the browser scripts. Run the benchmarks on an idle
+machine. The trace measurement renders the actual React component to static markup
+and excludes browser layout and paint. The current-catalog witness check separately
+pins the four files that differ from the historical snapshot and requires the same
+hit, DPS and paired support digests. The original pin checks are still mandatory.
+The counter report reconciles every source tuple before reusing a binding. It
+independently counts the additional item, tree and augment records in the current
+catalog. The historical replay needs the local Git objects for the original revision.
+It copies source into an isolated temporary directory under `.validation/`, checks
+the hashes of the original inputs, runs seven unmodified checks and removes the copy.
+The separate `--diff-only` mode checks the historical candidate against its Git
+objects, then changes only Witch base Life from 16 to 17 in the temporary copy.
+It verifies that the Git-backed diff rejects exactly that one field.
+Neither script changes the installed data or establishes strict readiness.
+See the [dated handoff](../../../docs/POE2-CALCULATION-UPGRADE-2026-12-30.md).
+
 ## Phase 3.4 · December 22, 2026
 
 Phase 4 remains closed. Start with the [review](PHASE34-FINAL-REVIEW.md), [source summary](PHASE34-INVENTORY.md) and [strict result](phase34-verification.json). The existing Phase 3.3 criteria still apply. A successful inventory check demonstrates reproducibility only.

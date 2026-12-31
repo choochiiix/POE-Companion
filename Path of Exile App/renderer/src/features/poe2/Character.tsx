@@ -41,6 +41,7 @@ import { EquipmentPicker } from './gear-board/EquipmentPicker';
 import { GearBoard } from './gear-board/GearBoard';
 import { requirementMessages } from './gear-board/requirements';
 import { CampaignPlanner } from './campaign/CampaignPlanner';
+import { poe2CampaignRewardIds } from '../../../../calculation-engine/poe2/model.ts';
 import { focusSection, useTool } from './tools';
 
 function itemName(item: Poe2ItemRecord): string {
@@ -151,6 +152,21 @@ export default function Character({ build, patch, active }: Props) {
     setLevelDraft(undefined);
   }
 
+  function assumeUnrecordedRewardsAbsent() {
+    if (!active) return;
+    const calculation = isRecord(build.calculation) ? build.calculation : {};
+    const campaignRewards = isRecord(calculation.campaignRewards) ? { ...calculation.campaignRewards } : {};
+    for (const id of poe2CampaignRewardIds) {
+      if (!Object.hasOwn(campaignRewards, id)) campaignRewards[id] = 'absent';
+    }
+    patch({ calculation: { ...calculation, campaignRewards } });
+  }
+
+  const campaignRewards = isRecord(build.calculation) && isRecord(build.calculation.campaignRewards)
+    ? build.calculation.campaignRewards : {};
+  const allCampaignRewardsRecorded = poe2CampaignRewardIds.every(id =>
+    campaignRewards[id] === 'present' || campaignRewards[id] === 'absent');
+
   function chooseEquipment(item: Poe2ItemRecord) {
     if (!selectedSlot || !active || !availableSlots.has(selectedSlot) || lab.build !== build) return;
     if (requirementWarnings(item, selectedSlot, true).length) return;
@@ -194,6 +210,7 @@ export default function Character({ build, patch, active }: Props) {
                   onBlur={finishLevelEdit}
                 />
           </label>
+          <small>{Math.max(0, identity.level - 1)} passive points guaranteed from level; quest points are recorded separately.</small>
         </div>
         <div className="poe2-character-tools">
           <Button variant="ghost" aria-expanded={editing} aria-controls="character-profile"
@@ -375,8 +392,11 @@ export default function Character({ build, patch, active }: Props) {
       <nav className="poe2-character-nav" aria-label="Character sections">
         <Button size="sm" variant="ghost" onClick={() => focusSection('.character-gear')}>Equipment</Button>
         <Button size="sm" variant="ghost" onClick={() => focusSection('.campaign-planner', true)}>Campaign</Button>
+        <Button size="sm" variant="ghost" disabled={!active || allCampaignRewardsRecorded}
+          onClick={assumeUnrecordedRewardsAbsent}>Assume unrecorded rewards absent</Button>
         <Button size="sm" variant="ghost" onClick={() => focusSection('.poe2-calculations')}>Calculations</Button>
       </nav>
+      {!allCampaignRewardsRecorded && <p className="poe2-character-note">Campaign rewards stay unknown until recorded. The new-character shortcut records only missing rewards as absent.</p>}
       <CampaignPlanner/>
 
       <Calculations build={build} sheet={sheet} active={active} />

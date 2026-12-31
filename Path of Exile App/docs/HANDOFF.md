@@ -4,6 +4,13 @@ The current product is PoE2-only. Earlier dated entries retain evidence from pri
 they are not current feature descriptions or instructions. Use the app README, PoE2 guide and
 current source when a historical entry conflicts with the checked-out implementation.
 
+## December 30, 2026 · Calculation evidence and player decisions
+
+See the [calculation handoff](POE2-CALCULATION-UPGRADE-2026-12-30.md) for the
+named starter replay, swap order, timed actions, initial debuff, survival boundary,
+catalog differences and verification record. The [player guide](PLAYER-DECISIONS.md)
+includes the exact inputs. Spirit research remains paused and Phase 4 remains closed.
+
 ## December 26, 2026 · Theorycrafting
 
 Open **Theorycrafting → Discover**. A question can start with a source,

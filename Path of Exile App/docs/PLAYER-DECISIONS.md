@@ -9,9 +9,14 @@ metric. A displayed number alone does not qualify a comparison.
 Open **Build Studio**. Choose **Start fresh**, **Import my character** or **Compare with a guide**.
 For a genuine level-one start without an ascendancy, Studio saves a class-matched empty tree,
 zero budgets and all 18 rewards marked absent. The evaluator verifies that evidence again
-after loading. It constructs controlled provenance only for an internal copy. Editing a budget,
-adding points, changing levels or importing incomplete history cannot establish earned points
-through the starter shortcut.
+after loading. A character gains a lower bound of one ordinary passive point for each
+level after the first. The tree must be connected, choices valid and each spend covered.
+Manual entries are planning limits. Quest, weapon-set and ascendancy points require
+their own evidence. Existing allocations stay visible if you lower the level.
+
+For a direct level-two start, confirm campaign choices in **Character**. Use **Assume
+unrecorded rewards absent** only if that describes your plan. It leaves existing choices
+alone. A normal level edit preserves the explicit rewards from the starting character.
 
 The New build form uses 757,271 bytes of pinned JSON with ten classes, 22 gems and eight bases.
 The previous five requests totaled 69,465,688 bytes on disk. This comparison excludes artwork,
@@ -26,16 +31,38 @@ ascendancy or supports, zero campaign penalty and zero enemy resistance.
 
 | Metric | Eligible | Unknown | Rejected | Attempts |
 | --- | ---: | ---: | ---: | ---: |
-| Life | 27 | 3 | 0 | 30 |
-| Cold resistance | 27 | 3 | 0 | 30 |
-| Remaining Spirit | 27 | 3 | 0 | 30 |
+| Life | 30 | 0 | 0 | 30 |
+| Cold resistance | 30 | 0 | 0 | 30 |
+| Remaining Spirit | 30 | 0 | 0 | 30 |
 | Average hit | 2 | 23 | 5 | 30 |
 | Hit DPS | 0 | 25 | 5 | 30 |
 
-The three Huntress choices use Hardwood Spear, whose granted Spear Throw is unresolved.
-Open **Build readiness** for the evidence, engine limitation or next input. Inspect passive
-points by source and confirm campaign choices in the campaign planner. These counts describe
-the fixtures only. They do not predict eligibility for imported builds.
+The same named results survive editing to level two and setting a manual one-point
+budget. The three Huntress kits now recognize Hardwood Spear's exact statless Spear
+Throw implicit. Unknown grants still require review. Direct starts above level one need
+reward states before these metrics are verifiable.
+
+Expand **Show calculation** in **Build readiness** for the arithmetic or the reason a
+subtotal cannot be used. In a comparison, expand the change to inspect both sets of
+sources, the cap and any interaction left after the direct flat changes.
+
+### Try an encounter
+
+- For level-one Monk or Sorceress **Ice Nova**, choose **Review skill setup**. Set
+  **Consumed infusion** to **None** and **Nova origin** to **Player**. At zero enemy
+  resistance the expected hit and existing hit DPS are both 7.84. Clear either choice
+  to withdraw the result. Spark still lacks repeat and projectile-contact evidence.
+- In **Character → Calculations**, use a four-second window, 14 starting Mana and zero
+  recovery. Two 7-Mana casts finish for 15.68 damage. The model assumes one target
+  in range at release. It excludes the endpoint, extra contacts and indefinite sustain.
+- Level-one Witch **Contagion** at quality zero and zero Chaos resistance applies
+  1.95 Chaos per second for five seconds. In the conditional window, times `0, 2000`
+  and a 7,000 ms window give 13.65 damage for one equal-strength nonstacking effect.
+  The separate **Chaos debuff** scenario uses unmitigated source values and prior spreads.
+- In **Combat Sandbox**, expand the build for per-type mitigation and adjacent
+  survivable and lethal integer hits. It starts at full Life. Energy Shield, Ward
+  and unresolved routing withhold the survival verdict. The chart shows the first
+  type alone. A second damage type affects the temporary hit breakdown and boundary.
 
 ## Find the gear behind a stat
 
@@ -67,7 +94,10 @@ the sources and any limits on the result. A partial subtotal includes only confi
    items or draft a craft. Opening a trial leaves the original selected build data intact.
    The saved replacement minimum is a search estimate. Check an actual item again.
 5. Recheck the plan after changing character, equipment, encounter, set, goals or the
-   referenced Vault copy. A restored plan also needs a fresh comparison.
+   referenced Vault copy. A restored plan or changed interaction protection setting
+   also needs a fresh comparison. In the roll details, each legal value in a supported
+   tier is evaluated against every goal. Recipe modifier odds describe the chosen
+   recipe. Only evaluated outcomes can count toward whole-build goals.
 
 The regression uses the level 100 Monk and an item level 82 Iron Ring with 120 Life, 28
 Strength and 31–35 cold resistance. The Life floor is 3,069. The current setup has 3,068
@@ -90,6 +120,13 @@ For weapons, check the removed off hand, secondary set and resulting requirement
 Only unambiguous text that round-trips the base, implicits and rolls can supply an exact
 clipboard candidate. Partial listings, unsupported unique transfers and unverified local
 weapon properties remain references.
+
+At −30 penalty, use **Target → Swap order** with the +31 ring as Ring 2 and item-level
+82 Rough Greaves with +120 Life, +28 Strength, +35 Fire and +6 Cold. Ring first leaves
+71% Cold. Boots first leaves 81% before the cap and 75% effective. Each step adds six
+Life. Both orders finish at 3,080 Life and 77% Cold before the cap. The temporary
+miss is separate from a failed requirement. +35 is the smallest Cold roll in this
+ring tier that preserves the cap on its own.
 
 ## Follow a guide
 

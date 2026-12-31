@@ -157,6 +157,18 @@ export default function Skills({ build, patch, active }: Props) {
   const directTarget = gems.find(gem => gem.id === (directGroups[0]?.skillId ?? selectedGroup?.skillId) && gem.kind === 'active' && gem.selectable)
     ?? (selectedGem?.kind === 'active' && selectedGem.selectable ? selectedGem : undefined)
     ?? gems.find(gem => gem.kind === 'active' && gem.selectable);
+  useTool('skills', () => {
+    if (typeof selectedGroup?.skillId !== 'string') return;
+    setSelectedId(selectedGroup.skillId);
+    requestAnimationFrame(() => {
+      const target = workspace.current?.querySelector<HTMLElement>(
+        '[aria-label="Consumed infusion"], [aria-label="Nova origin"]');
+      if (target) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'center' });
+      } else jump('detail');
+    });
+  }, active && !!catalog && !!selectedGroup);
   useTool('links', () => {
     if (!directTarget) return;
     setSelectedId(directTarget.id);

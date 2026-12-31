@@ -12,7 +12,8 @@ import type { VaultEntry } from '../item-vault/model';
 import { poe2Patch, poe2SnapshotVersion } from '../platform';
 import { openTool } from '../tools';
 import { goalKeys, goalLabels, isResistance, saveGoals, useGoals, type Goals, type GoalKey } from './goals';
-import { checkProtection, preferredDecision, compareAll, requiredRolls, type Decision } from './compare';
+import { preferredDecision, compareAllWithProtection, requiredRolls, type Decision } from './compare';
+import { resistanceRollThreshold } from './roll-threshold';
 import { pinPlan } from './plan';
 import './decisions.css';
 
@@ -91,10 +92,19 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
   const [message, report] = useState('');
   const goalSignature = JSON.stringify(goals);
   const { protectedNow } = useProtection(lab.id);
-  const rows = useMemo(() => comparison ?? (data ? checkProtection(
-    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow, lab.build) : []),
+  const rows = useMemo(() => comparison ?? (data ?
+    compareAllWithProtection(lab.build, item, data, lab.encounter, goals, protectedNow) : []),
     [comparison, lab.build, lab.encounter, data, goalSignature, item, protectedNow]);
   const active = preferredDecision(rows, destination || selected);
+  // Enumerating legal rolls performs full evaluations. Keep it off the
+  // common item-selection path until the player asks for this detail.
+  const [checkRolls, setCheckRolls] = useState(false);
+  const rollThresholds = useMemo(() => checkRolls && data && active ? (['fire', 'cold', 'lightning', 'chaos'] as const)
+    .flatMap(key => {
+      const threshold = resistanceRollThreshold(lab.build, item, active.slot, key, data, lab.encounter,
+        goals, protectedNow);
+      return threshold ? [threshold] : [];
+    }) : [], [checkRolls, data, active?.slot, item, lab.build, lab.encounter, goalSignature, protectedNow]);
   useEffect(() => {
     if (active && active.slot !== destination) onChoose?.(active.slot);
   }, [active?.slot, destination, onChoose]);
@@ -113,7 +123,8 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
       const temporary = pinPlan({
         name, buildId: lab.id, slot: row.slot, goals, item, rolls: requiredRolls(row),
         baseId: item.baseId, itemLevel: Number(item.itemLevel), snapshot: poe2SnapshotVersion, set,
-        encounter: lab.encounter, ...(entry && { vaultId: entry.id, vaultRevision: entry.updatedAt }),
+        encounter: lab.encounter, protectInteractions: protectedNow,
+        ...(entry && { vaultId: entry.id, vaultRevision: entry.updatedAt }),
       }, lab.build);
       report(temporary ? 'Plan saved for this session only.' : 'Plan saved for ' + name + ' · ' + label(row.slot) + '.');
       if (destination) { onNavigate?.(); openTool(destination === 'craft' ? 'craftGoal' : destination); }
@@ -200,6 +211,25 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
     }}>{rows.map(row => <option key={row.slot} value={row.slot}>{label(row.slot)}</option>)}</SpringSelect></label>}
     {describeRolls(requiredRolls(active)) && <p><strong>Replacement minimum · {describeRolls(requiredRolls(active))}</strong>
       <br/>Search estimate for this setup. Recheck every goal with the actual rolls.</p>}
+    <details className="roll-thresholds" onToggle={event => setCheckRolls(event.currentTarget.open)}>
+      <summary>Check legal resistance rolls against every goal</summary>
+      {checkRolls && !rollThresholds.length && <p>No exact bounded tier can be verified for this item and its selected goals.</p>}
+      {rollThresholds.map(result => {
+        const name = result.key[0]!.toUpperCase() + result.key.slice(1);
+        const adjacent = result.adjacentFail?.checks.find(row => row.key === result.key);
+        return <article key={result.key} data-result={result.threshold === undefined ? 'miss' : 'met'}>
+          {result.threshold === undefined ? <>
+            <strong>No legal {name} roll reaches every pinned goal.</strong>
+            <small>Checked every integer roll from {result.minimum}% to {result.maximum}% through a full build evaluation.</small>
+          </> : <>
+            <strong>Smallest legal {name} roll that meets every goal: +{result.threshold}%.</strong>
+            {adjacent && <small>Adjacent +{result.threshold - 1}% gives {adjacent.status === 'miss' ? 'a goal miss' : 'an unavailable comparison'}{adjacent.value === null ? '' : ' at ' + stat(result.key, adjacent.value)}.</small>}
+            {result.capNote && <small>{result.capNote}</small>}
+            <small>All {result.trials.length} legal integer rolls in this tier were evaluated{result.nonMonotone ? '; later rolls change the verdict again, so inspect the full sequence.' : '.'}</small>
+          </>}
+        </article>;
+      })}
+    </details>
   </>;
   return <div className="decision-body">
     {comparison ? <>{actions}<details className="decision-box"><summary>Compare all slots</summary>{detail}</details></> :

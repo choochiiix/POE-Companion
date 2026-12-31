@@ -35,6 +35,12 @@ export type SpendingRun = {
   materialsSpent: Readonly<Record<string, number>>;
 };
 
+export function summarizeDecisionOutcomes(statuses: readonly ('met' | 'miss' | 'unknown')[]) {
+  const evaluable = statuses.filter(status => status !== 'unknown').length;
+  const met = statuses.filter(status => status === 'met').length;
+  return { sampled: statuses.length, evaluable, met, probability: evaluable ? met / evaluable : null };
+}
+
 export function validateSpendingPolicy(policy: SpendingPolicy) {
   if (!Number.isSafeInteger(policy.maxAttempts) || policy.maxAttempts < 1 || policy.maxAttempts > 50 ||
       !Number.isFinite(policy.budget) || policy.budget < 0 || policy.budget > 1_000_000 ||

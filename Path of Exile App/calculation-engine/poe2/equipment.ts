@@ -16,6 +16,8 @@ export interface Poe2ResolvedItem {
   readonly attackTimeSeconds?: number;
   readonly criticalChancePercent?: number;
   readonly accuracy?: number;
+  /** Exact active skills granted by recognized pinned item display lines. */
+  readonly grantedSkillIds: readonly string[];
   readonly modifiers: readonly Poe2Modifier[];
   readonly diagnostics: readonly string[];
 }
@@ -39,6 +41,25 @@ export interface Poe2ItemModifierLine {
   readonly id?: string;
   readonly text: string;
   readonly stats?: readonly { readonly id: string; readonly value: number }[];
+}
+
+const exactEquipmentGrants = new Map([
+  // The earlier normalized catalog carried the raw statless display ID as
+  // both id and text. Both forms refer to the same archived implicit.
+  ['SpearImplicitDisplaySpearThrow1\u0000SpearImplicitDisplaySpearThrow1',
+    'Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow'],
+  ['SpearImplicitDisplaySpearThrow1\u0000Grants Skill: Spear Throw',
+    'Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow'],
+]);
+
+/** Resolves only item grants with an exact pinned source ID and display line. */
+export function resolvePoe2ItemGrantedSkills(lines: readonly Poe2ItemModifierLine[] | undefined): readonly string[] {
+  if (!lines) return [];
+  return [...new Set(lines.flatMap(line => {
+    if (line.stats?.length) return [];
+    const grant = exactEquipmentGrants.get(`${line.id ?? ''}\u0000${line.text}`);
+    return grant ? [grant] : [];
+  }))];
 }
 
 const poolKeys: readonly Poe2Pool[] = ['armour', 'evasion', 'energyShield', 'ward', 'spirit'];
@@ -67,6 +88,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
   const modifiers = [...(input.modifiers ?? [])];
   const damageAdds: Partial<Record<Poe2DamageType, { min: number; max: number }>> = {};
   const lineRows = [...(input.implicit ?? []), ...(input.explicit ?? [])];
+  const grantedSkillIds = resolvePoe2ItemGrantedSkills(lineRows);
   for (const [index, line] of lineRows.entries()) {
     const stats = line.stats ?? [];
     const added = mapLocalAddedDamageStats(stats);
@@ -187,7 +209,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
     ...(input.weaponSet !== undefined ? { weaponSet: input.weaponSet } : {}), properties, damage,
     ...(attackTimeSeconds !== undefined ? { attackTimeSeconds } : {}),
     ...(criticalChancePercent !== undefined ? { criticalChancePercent } : {}),
-    ...(accuracy !== undefined ? { accuracy } : {}), modifiers, diagnostics };
+    ...(accuracy !== undefined ? { accuracy } : {}), grantedSkillIds, modifiers, diagnostics };
 }
 
 export function applyLocalModifiers(base: number, modifiers: readonly Poe2Modifier[]): number {

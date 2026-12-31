@@ -12,6 +12,9 @@
 .swap-order-select span{font-size:12px;overflow-wrap:anywhere}
 .swap-order-select strong{font-size:13px}
 .swap-order-inspect{padding:12px;align-self:start}
+.swap-order-explanation{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground)!important}
+.swap-order-metric-details{margin-top:10px;padding:9px;border:1px solid var(--border);border-radius:8px}
+.swap-order-metric-details summary{cursor:pointer;font-size:12px;font-weight:600}
 .swap-order-add,.swap-order-remove,.swap-order-evidence{font-size:12px;padding:5px 8px;border-bottom:1px solid var(--border)}
 .swap-order-add{color:var(--foreground)}
 .swap-order-remove{text-decoration:line-through;color:var(--muted-foreground)}

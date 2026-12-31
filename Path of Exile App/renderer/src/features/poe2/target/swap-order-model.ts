@@ -12,12 +12,34 @@ export type RequirementChange={sourceId:string;itemId?:string;slot:string;before
 export type ResistValue={effective:number;maximum:number;uncapped:number;verified:boolean;reasons:readonly string[]};
 export type ResistanceChange={type:Poe2ResistanceType;before:ResistValue;after:ResistValue;delta:number|null;cap:'opened'|'restored'|'below'|'capped'|'unverified';gapBefore:number|null;gapAfter:number|null};
 export type StageDependency={kind:'equipment'|'gem'|'passive'|'Spirit'|'level';state:'ready'|'needs-prerequisite'|'check-in-game';reason:string;actual?:string};
-export type EvaluatedSwap={step:SwapStep;build?:Build;set:1|2|3;state:'applied'|'disabled'|'blocked';reason?:string;requirements:RequirementChange[];resistances:ResistanceChange[];dependencies?:StageDependency[];beforeUnmet?:number;unmet?:number;unknown?:number;breaksSequence?:boolean};
+export type EvaluatedSwap={step:SwapStep;build?:Build;set:1|2|3;state:'applied'|'disabled'|'blocked';reason?:string;requirements:RequirementChange[];resistances:ResistanceChange[];dependencies?:StageDependency[];beforeEvaluation?:Evaluation;afterEvaluation?:Evaluation;beforeUnmet?:number;unmet?:number;unknown?:number;breaksSequence?:boolean};
 const resistanceTypes=['fire','cold','lightning','chaos'] as const;
 const setFor=(build:Build)=>build.weaponSet===2||build.weaponSet===3?build.weaponSet:1;
 const sourceFor=(step:SwapStep)=>step.set?`weapon-set-${step.set}:${step.slot}`:`equipment:${step.slot}`;
 export function orderedSwapSteps(current:Build,target:Build){return targetGearPlan(current,target,[]).rows.filter(row=>!row.matched);}
 export function moveSwap(order:readonly string[],id:string,direction:-1|1){const index=order.indexOf(id),next=index+direction;if(index<0||next<0||next>=order.length)return [...order];const result=[...order];[result[index],result[next]]=[result[next],result[index]];return result;}
+export function explainTwoStepSwapOrders(first:readonly EvaluatedSwap[],second:readonly EvaluatedSwap[]):string|undefined{
+ if(first.length!==2||second.length!==2||[...first,...second].some(stage=>stage.state!=='applied'||!stage.afterEvaluation))return;
+ const cold=(stage:EvaluatedSwap)=>stage.resistances.find(row=>row.type==='cold');
+ const life=(stages:readonly EvaluatedSwap[])=>stages.at(-1)?.afterEvaluation?.result.resources.life.value;
+ const finalCold=(stages:readonly EvaluatedSwap[])=>cold(stages.at(-1)!);
+ const firstCold=cold(first[0]!),secondCold=cold(second[0]!);
+ const leftLife=life(first),rightLife=life(second),leftCold=finalCold(first),rightCold=finalCold(second);
+ if(!firstCold||!secondCold||!leftCold||!rightCold||leftLife==null||rightLife==null)return;
+ const clean=(stage:EvaluatedSwap)=>String(stage.step.target?.name??stage.step.label).replace(/^(?:Normal|Magic|Rare|Unique)\s+/i,'');
+ const a=clean(first[0]!),b=clean(second[0]!);
+ const coldSentence=firstCold.after.effective===secondCold.after.effective
+  ?`Equipping ${a} first and ${b} first both leave Cold resistance at ${firstCold.after.effective}%.`
+  :`Equipping ${a} first leaves Cold resistance at ${firstCold.after.effective}%; equipping ${b} first leaves it at ${secondCold.after.effective}%.`;
+ const finalSentence=leftLife===rightLife&&leftCold.after.uncapped===rightCold.after.uncapped
+  ?`Both orders finish at ${leftLife} Life and ${leftCold.after.uncapped}% Cold before the ${leftCold.after.maximum}% cap (${leftCold.after.effective}% effective).`
+  :`The final states differ: ${leftLife} Life and ${leftCold.after.uncapped}% uncapped Cold in the first order, ${rightLife} Life and ${rightCold.after.uncapped}% in the second.`;
+ const temporary=firstCold.cap==='opened'&&first.at(-1)?.resistances.find(row=>row.type==='cold')?.cap==='restored'
+  ?' The first order temporarily opens the Cold cap and restores it on the second step.'
+  :secondCold.cap==='opened'&&second.at(-1)?.resistances.find(row=>row.type==='cold')?.cap==='restored'
+    ?' The second order temporarily opens the Cold cap and restores it on the second step.':'';
+ return coldSentence+' '+finalSentence+temporary;
+}
 const failure=(row:Poe2RequirementResult|undefined)=>row?.status==='unmet'||row?.status==='invalid';
 /** Replace only the selected link on the active set. Retain other reservations and the player's progress. */
 export function stageGuideSkill(draft: Build, target: Build) {
@@ -123,7 +145,7 @@ export function simulateSwapOrder(current:Build,steps:readonly SwapStep[],disabl
    const unmet=after.result.requirements.filter(failure).length;
    const requirements=requirementChanges(before.result.requirements,after.result.requirements,old?new Set():new Set([sourceId]),step.target?new Set():new Set([sourceId]));
    const resistances=resistanceEvidence(before,after,{...draft,weaponSet:set},{...candidate,weaponSet:set});
-   stages.push({...base,build:candidate,state:'applied',requirements,resistances,dependencies:stageDependencyEvidence(after,sourceId),beforeUnmet,unmet,unknown:after.result.requirements.filter(row=>row.status==='unknown').length,breaksSequence:sequenceBreaks(beforeUnmet,unmet,requirements.some(row=>row.change==='opened'))});
+   stages.push({...base,build:candidate,state:'applied',requirements,resistances,dependencies:stageDependencyEvidence(after,sourceId),beforeEvaluation:before,afterEvaluation:after,beforeUnmet,unmet,unknown:after.result.requirements.filter(row=>row.status==='unknown').length,breaksSequence:sequenceBreaks(beforeUnmet,unmet,requirements.some(row=>row.change==='opened'))});
    draft=candidate;
  }
  return{stages,draft};

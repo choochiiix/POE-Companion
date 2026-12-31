@@ -92,6 +92,10 @@
 }
 .decision-body [data-result="miss"] > :is(strong, b) { color: var(--danger, var(--text)); }
 .decision-body [data-result="met"] > :is(strong, b) { color: var(--success); }
+.roll-thresholds { display: grid; gap: 8px; padding-block: 10px; border-block-start: 1px solid var(--divider); }
+.roll-thresholds h4 { margin: 0; font-size: 13px; }
+.roll-thresholds article { display: grid; gap: 4px; padding: 9px 11px; border: 1px solid var(--divider); border-radius: 8px; }
+.roll-thresholds article[data-result="miss"] > strong { color: var(--text-secondary); }
 .decision-body :focus-visible, .decision-match :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

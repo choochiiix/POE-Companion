@@ -2,7 +2,8 @@ import { activeEquipmentBuild } from './character-model.ts';
 import { resolveSkillGroupDefinition, selectedSkillGroups, skillGroupApplies, skillGroupPersistent } from './selected-skill-group.ts';
 import type { Poe2CalculationResult, Poe2SkillInput } from '../../../../calculation-engine/poe2/model.ts';
 import type { Poe2Phase4LegalityDomain, Poe2Phase4LegalityState } from '../../../../calculation-engine/poe2/eligibility.ts';
-import { ascendancyId, indexTree, rootsFor, validateTreeSnapshot } from './tree-model.ts';
+import { ascendancyId, indexTree, rootsFor, treeSnapshotIssues } from './tree-model.ts';
+import { readPoe2TreePointAllocations, resolvePoe2ProgressionEvidence, type Poe2ProgressionEvidence } from './progression-evidence.ts';
 import type { Poe2TreeData, TreeSnapshot, WeaponSetId } from './tree-types.ts';
 import { resolveGroupSupports } from './phase33-group-support-resolution.ts';
 import type { GroupSupportLink } from './phase33-group-support-resolution.ts';
@@ -23,9 +24,13 @@ const records = (value: unknown): Row[] => Array.isArray(value)
 function equipmentLegality(
   build: Build, data: Poe2CalculationData, result: Poe2CalculationResult, adaptedSkill?: Poe2SkillInput,
 ): Poe2Phase4LegalityState {
-  const requirements = result.requirements.filter(row => row.slot !== 'active-gem' && row.slot !== 'support-gem');
   const equipment = object(build.equipment) ?? {};
   const activeSet = build.weaponSet === 2 || build.weaponSet === 3 ? build.weaponSet : 1;
+  const activeWeaponRequirement = `weapon-set-${activeSet}:`;
+  const hasActiveRingThree = !!object(equipment['ring-three']);
+  const requirements = result.requirements.filter(row => row.slot !== 'active-gem' && row.slot !== 'support-gem' &&
+    (row.slot !== 'ring-three' || hasActiveRingThree) &&
+    (!/^weapon-set-[123]:/.test(row.sourceId) || row.sourceId.startsWith(activeWeaponRequirement)));
   const selectedSet = object(object(build.weaponSets)?.[String(activeSet)]);
   // Legacy hands alongside an incomplete set have ambiguous ownership.
   if (selectedSet && ['main-hand', 'off-hand'].some(slot =>
@@ -88,12 +93,21 @@ function equipmentLegality(
   return 'verified';
 }
 
-function passiveLegality(build: Build, data: Poe2CalculationData, result: Poe2CalculationResult): Poe2Phase4LegalityState {
+function passiveLegality(build: Build, data: Poe2CalculationData, progression: Poe2ProgressionEvidence | undefined): Poe2Phase4LegalityState {
   const raw = object(build.tree);
   const tree = object(data.tree) as unknown as Poe2TreeData | undefined;
   if (!raw || !tree || !Array.isArray(raw.allocatedNodeIds)) return 'unknown';
+  const validBudget = (value: unknown, maximum = 500) => value === undefined ||
+    typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= maximum;
+  if ((raw.pointBudgetProvenance !== undefined &&
+      !['verified', 'manual', 'unverified', 'controlled-level-only'].includes(String(raw.pointBudgetProvenance))) ||
+      !validBudget(raw.passivePointBudget) || !validBudget(raw.ascendancyPointBudget) ||
+      !validBudget(raw.pointBudget) ||
+      (raw.weaponSetPointBudgets !== undefined && (!object(raw.weaponSetPointBudgets) ||
+        Object.keys(object(raw.weaponSetPointBudgets) ?? {}).some(key => !['1', '2', '3'].includes(key)))) ||
+      ![1, 2, 3].every(set => validBudget(object(raw.weaponSetPointBudgets)?.[String(set)]))) return 'illegal';
   const className = typeof build.className === 'string' ? build.className : '';
-  const ascendancy = typeof raw.ascendancy === 'string' ? raw.ascendancy : 'None';
+  const ascendancy = typeof raw.ascendancy === 'string' && raw.ascendancy ? raw.ascendancy : 'None';
   const classRow = tree.classes.find(row => row.name === className);
   if (!classRow) return 'unknown';
   if (typeof raw.className === 'string' && raw.className !== className) return 'illegal';
@@ -104,22 +118,12 @@ function passiveLegality(build: Build, data: Poe2CalculationData, result: Poe2Ca
   if (allocatedNodeIds.length !== raw.allocatedNodeIds.length ||
       new Set(allocatedNodeIds).size !== allocatedNodeIds.length) return 'illegal';
   const startIds = rootsFor(tree, className, ascendancy);
-  const nonRootAllocations = allocatedNodeIds.filter(id => !startIds.includes(id));
-  const provenance = raw.pointBudgetProvenance;
-  if (provenance !== 'verified' && !(provenance === 'controlled-level-only' && nonRootAllocations.length === 0)) {
-    return 'unknown';
-  }
-  const passiveBudget = raw.passivePointBudget ??
-    (provenance === 'controlled-level-only' ? 0 : raw.pointBudget);
-  const ascendancyBudget = raw.ascendancyPointBudget ?? 0;
-  const setBudgets = object(raw.weaponSetPointBudgets) ??
-    (provenance === 'controlled-level-only' ? { '1': 0, '2': 0, '3': 0 } : undefined);
-  const budgets = [passiveBudget, ascendancyBudget];
-  if (budgets.some(value => typeof value !== 'number' || !Number.isInteger(value) || value < 0) ||
-      !setBudgets || [1, 2, 3].some(set => typeof setBudgets[String(set)] !== 'number' ||
-        !Number.isInteger(setBudgets[String(set)] as number) || (setBudgets[String(set)] as number) < 0)) {
-    return 'unknown';
-  }
+  // Legacy developer controls are accepted only when there is no spend
+  // to authorize. This internal label is never accepted by the save validator.
+  if (raw.pointBudgetProvenance === 'controlled-level-only' && (build.pobSource || build.guidanceSource ||
+      allocatedNodeIds.some(id => !startIds.includes(id)) || Object.keys(object(raw.nodeWeaponSets) ?? {}).length)) return 'illegal';
+  if (ascendancy !== 'None' && !classRow.ascendancies.some(row => row.name === ascendancy || row.id === ascendancy)) return 'illegal';
+  const setBudgets = object(raw.weaponSetPointBudgets) ?? {};
   const snapshot: TreeSnapshot = {
     className,
     ascendancy,
@@ -128,17 +132,32 @@ function passiveLegality(build: Build, data: Poe2CalculationData, result: Poe2Ca
     attributeSelections: (object(raw.attributeSelections) ?? {}) as TreeSnapshot['attributeSelections'],
     variantSelections: (object(raw.variantSelections) ?? {}) as TreeSnapshot['variantSelections'],
     masterySelections: (object(raw.masterySelections) ?? {}) as TreeSnapshot['masterySelections'],
-    passivePointBudget: passiveBudget as number,
-    ascendancyPointBudget: ascendancyBudget as number,
-    weaponSetPointBudgets: setBudgets as TreeSnapshot['weaponSetPointBudgets'],
-    ...(provenance === 'verified' ? { pointBudgetProvenance: 'verified' as const } : {}),
+    passivePointBudget: typeof raw.passivePointBudget === 'number' && Number.isInteger(raw.passivePointBudget)
+      ? raw.passivePointBudget : 0,
+    ascendancyPointBudget: typeof raw.ascendancyPointBudget === 'number' && Number.isInteger(raw.ascendancyPointBudget)
+      ? raw.ascendancyPointBudget : 0,
+    weaponSetPointBudgets: {
+      '1': typeof setBudgets['1'] === 'number' && Number.isInteger(setBudgets['1']) ? setBudgets['1'] as number : 0,
+      '2': typeof setBudgets['2'] === 'number' && Number.isInteger(setBudgets['2']) ? setBudgets['2'] as number : 0,
+      '3': typeof setBudgets['3'] === 'number' && Number.isInteger(setBudgets['3']) ? setBudgets['3'] as number : 0,
+    },
   };
   // Connectivity walks only roots and selected nodes. Rebuild that induced
   // graph each time so class overrides and edits never reuse an old snapshot.
   const ids = new Set([...startIds, ...allocatedNodeIds, ...Object.keys(snapshot.nodeWeaponSets)]);
-  const errors = validateTreeSnapshot(snapshot, indexTree(tree, className, ids, ascendancy), startIds,
-    classRow.treeIndex, ascendancyId(tree, className, ascendancy));
-  if (errors.length) return 'illegal';
+  const nodes = indexTree(tree, className, ids, ascendancy);
+  if (!progression) return 'illegal';
+  if (Object.values(progression.budgets).some(evidence => evidence.status === 'invalid')) return 'illegal';
+  const { errors, budgetErrors } = treeSnapshotIssues(snapshot, nodes, startIds, classRow.treeIndex,
+    ascendancyId(tree, className, ascendancy));
+  // A verified allocation contract also constrains the spend. A larger
+  // level allowance never authorizes exceeding an explicitly verified limit.
+  if (errors.length || (budgetErrors.length && raw.pointBudgetProvenance === 'verified')) return 'illegal';
+  if (raw.pointBudgetProvenance === 'unverified' && (build.pobSource || build.guidanceSource ||
+      build.guidance || build.importedEncounter || Object.values(setBudgets).some(value => Number(value) > 0) ||
+      Number(raw.ascendancyPointBudget ?? 0) > 0)) return 'unknown';
+  const unresolvedEvidence = Object.values(progression.budgets).some(evidence => evidence.status !== 'proven');
+  if (unresolvedEvidence) return 'unknown';
   // Allocation legality is established by the tree and budgets above. Effect
   // resolution is checked separately by the metric's runtime validity.
   return 'verified';
@@ -303,12 +322,25 @@ export function derivePoe2BuildLegality(
   result: Poe2CalculationResult,
   adaptedSkill?: Poe2SkillInput,
 ): Legality {
+  return derivePoe2LegalityEvidence(build, data, result, adaptedSkill).legality;
+}
+
+/** Evidence and verdict come from the same tree. Neither can be supplied by a caller. */
+export function derivePoe2LegalityEvidence(
+  build: Build,
+  data: Poe2CalculationData,
+  result: Poe2CalculationResult,
+  adaptedSkill?: Poe2SkillInput,
+) {
   build = activeEquipmentBuild(build);
+  const allocations = readPoe2TreePointAllocations(build, data.tree);
+  const progression = allocations ? resolvePoe2ProgressionEvidence(build, allocations) : undefined;
   const skill = skillLegality(build, data, result, undefined, adaptedSkill);
-  return {
+  const legality: Legality = {
     equipment: equipmentLegality(build, data, result, adaptedSkill),
-    passives: passiveLegality(build, data, result),
+    passives: passiveLegality(build, data, progression),
     skill,
     reservation: reservationLegality(build, data, result),
   };
+  return { legality, progression };
 }

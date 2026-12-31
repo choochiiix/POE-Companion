@@ -1,0 +1,358 @@
+{
+  "base": "3179e492e7b66283db382b817098ea8f361a46b4",
+  "after": "working tree on feature/poe2-calculation-upgrade",
+  "environment": {
+    "node": "v22.22.0",
+    "platform": "win32",
+    "cpu": "AMD Ryzen 7 7700X 8-Core Processor",
+    "packageManagers": [
+      "npm 11.6.2",
+      "pnpm 12.31.0"
+    ]
+  },
+  "notes": [
+    "Idle sequential runs on the same machine. Times are milliseconds, heap deltas are bytes, peak process RSS is KiB. Small cold samples are noisy.",
+    "Count excludes warmup. Multiply count by size for measured operations. One item decision evaluates both baseline and candidate. Timelines and evidence use an existing evaluation. Static React markup excludes browser layout and paint.",
+    "All 16 original benchmark input, result and legality objects match the base by SHA-256 in test-poe2-player-edits.mjs. The full report digest also includes new progression, selection and mapping context and updated provider limitations.",
+    "Each version deep-compares full repeated and fresh evaluations. The player script independently reconstructs the catalogs and checks both item decisions."
+  ],
+  "inputResultLegalityDigest": "fcfea2c11b95bd827f50a6c9f18f94dfc13d05e5259aff0519c9b7f0292ce62c",
+  "phase34": {
+    "before": {
+      "node": "v22.22.0",
+      "platform": "win32",
+      "samples": [
+        {
+          "name": "cold catalog load",
+          "count": 3,
+          "warmup": 0,
+          "size": 1,
+          "medianMs": 450.7741,
+          "p95Ms": 469.971,
+          "perSecond": 2.19,
+          "heapDelta": 257833064
+        },
+        {
+          "name": "first legality registry",
+          "count": 1,
+          "warmup": 0,
+          "size": 1,
+          "medianMs": 0.1331,
+          "p95Ms": 0.1331,
+          "perSecond": 7513.15,
+          "heapDelta": 5304
+        },
+        {
+          "name": "warm legality registry",
+          "count": 40,
+          "warmup": 5,
+          "size": 1,
+          "medianMs": 0.0013,
+          "p95Ms": 0.0026,
+          "perSecond": 623052.96,
+          "heapDelta": 90144
+        },
+        {
+          "name": "first build",
+          "count": 1,
+          "warmup": 0,
+          "size": 1,
+          "medianMs": 46.5077,
+          "p95Ms": 46.5077,
+          "perSecond": 21.5,
+          "heapDelta": 5477256
+        },
+        {
+          "name": "repeated build",
+          "count": 100,
+          "warmup": 10,
+          "size": 1,
+          "medianMs": 3.276,
+          "p95Ms": 4.7411,
+          "perSecond": 296.86,
+          "heapDelta": 10371040
+        },
+        {
+          "name": "changed level",
+          "count": 100,
+          "warmup": 10,
+          "size": 1,
+          "medianMs": 3.1211,
+          "p95Ms": 3.8801,
+          "perSecond": 317.57,
+          "heapDelta": 2972664
+        },
+        {
+          "name": "legal candidates",
+          "count": 12,
+          "warmup": 2,
+          "size": 16,
+          "medianMs": 44.9986,
+          "p95Ms": 52.3424,
+          "perSecond": 348.69,
+          "heapDelta": 5163024
+        }
+      ],
+      "compared": [
+        "quality",
+        "supports",
+        "passives",
+        "weapon set",
+        "equipment",
+        "encounter",
+        "changed source version and missing gem",
+        "restored catalog"
+      ],
+      "maxRSSKiB": 653252,
+      "digest": "4d59699fcd43747c20c183527866ff4b535a652a20d0b71d083d2a6844d01560",
+      "fullDigest": "b4a739b92330fa31877c073365a34d60e7fc670a241f7e06aab4e7b80992be06"
+    },
+    "after": {
+      "node": "v22.22.0",
+      "platform": "win32",
+      "samples": [
+        {
+          "name": "cold catalog load",
+          "count": 3,
+          "warmup": 0,
+          "size": 1,
+          "medianMs": 377.8808,
+          "p95Ms": 378.6091,
+          "perSecond": 2.67,
+          "heapDelta": 258429752
+        },
+        {
+          "name": "first legality registry",
+          "count": 1,
+          "warmup": 0,
+          "size": 1,
+          "medianMs": 0.1478,
+          "p95Ms": 0.1478,
+          "perSecond": 6765.9,
+          "heapDelta": 5304
+        },
+        {
+          "name": "warm legality registry",
+          "count": 40,
+          "warmup": 5,
+          "size": 1,
+          "medianMs": 0.0013,
+          "p95Ms": 0.0021,
+          "perSecond": 668896.32,
+          "heapDelta": 90144
+        },
+        {
+          "name": "first build",
+          "count": 1,
+          "warmup": 0,
+          "size": 1,
+          "medianMs": 39.3872,
+          "p95Ms": 39.3872,
+          "perSecond": 25.39,
+          "heapDelta": 4326904
+        },
+        {
+          "name": "repeated build",
+          "count": 100,
+          "warmup": 10,
+          "size": 1,
+          "medianMs": 2.211,
+          "p95Ms": 2.8517,
+          "perSecond": 439.75,
+          "heapDelta": 4589416
+        },
+        {
+          "name": "changed level",
+          "count": 100,
+          "warmup": 10,
+          "size": 1,
+          "medianMs": 2.1111,
+          "p95Ms": 2.8291,
+          "perSecond": 461.17,
+          "heapDelta": -772464
+        },
+        {
+          "name": "legal candidates",
+          "count": 12,
+          "warmup": 2,
+          "size": 16,
+          "medianMs": 34.6662,
+          "p95Ms": 37.7965,
+          "perSecond": 459.38,
+          "heapDelta": 2722752
+        }
+      ],
+      "compared": [
+        "quality",
+        "supports",
+        "passives",
+        "weapon set",
+        "equipment",
+        "encounter",
+        "changed source version and missing gem",
+        "restored catalog"
+      ],
+      "maxRSSKiB": 655964,
+      "digest": "e3081e0e6c00067e0bbfc0b4b9849d23cee7f2f0cf5cbe4f996ac10c33bf35b6",
+      "fullDigest": "a17da73bb6fd80e835de17c9f4f23b781881f375bc62805325888e802475db82"
+    }
+  },
+  "player": {
+    "before": {
+      "node": "v22.22.0",
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 7700X 8-Core Processor             ",
+      "samples": [
+        {
+          "name": "five catalogs",
+          "count": 3,
+          "size": 1,
+          "warmup": 0,
+          "medianMs": 539.3458,
+          "p95Ms": 552.9343,
+          "heapDelta": 251809208
+        },
+        {
+          "name": "starter",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 2.7107,
+          "p95Ms": 4.3543,
+          "heapDelta": -3244064
+        },
+        {
+          "name": "level edit",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 2.4844,
+          "p95Ms": 3.3592,
+          "heapDelta": -594896
+        },
+        {
+          "name": "skill and target edit",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 2.496,
+          "p95Ms": 2.9101,
+          "heapDelta": -6173768
+        },
+        {
+          "name": "two item decisions",
+          "count": 20,
+          "size": 2,
+          "warmup": 3,
+          "medianMs": 320.6815,
+          "p95Ms": 352.1575,
+          "heapDelta": 5869600
+        },
+        {
+          "name": "batch of 16 builds",
+          "count": 12,
+          "size": 16,
+          "warmup": 2,
+          "medianMs": 34.5069,
+          "p95Ms": 39.1082,
+          "heapDelta": 7247288
+        }
+      ],
+      "extensions": [],
+      "fullEquality": true,
+      "maxRSSKiB": 665780
+    },
+    "after": {
+      "node": "v22.22.0",
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 7700X 8-Core Processor             ",
+      "samples": [
+        {
+          "name": "five catalogs",
+          "count": 3,
+          "size": 1,
+          "warmup": 0,
+          "medianMs": 412.6184,
+          "p95Ms": 432.5695,
+          "heapDelta": 251631496
+        },
+        {
+          "name": "starter",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 1.9713,
+          "p95Ms": 3.6061,
+          "heapDelta": 6345440
+        },
+        {
+          "name": "level edit",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 1.8435,
+          "p95Ms": 2.8491,
+          "heapDelta": 3422248
+        },
+        {
+          "name": "skill and target edit",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 2.0698,
+          "p95Ms": 2.5539,
+          "heapDelta": 2712240
+        },
+        {
+          "name": "two item decisions",
+          "count": 20,
+          "size": 2,
+          "warmup": 3,
+          "medianMs": 48.828,
+          "p95Ms": 54.6005,
+          "heapDelta": 11903832
+        },
+        {
+          "name": "batch of 16 builds",
+          "count": 12,
+          "size": 16,
+          "warmup": 2,
+          "medianMs": 29.8723,
+          "p95Ms": 33.1261,
+          "heapDelta": 6093088
+        }
+      ],
+      "extensions": [
+        {
+          "name": "4 s action window from evaluation",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 0.0071,
+          "p95Ms": 0.0179,
+          "heapDelta": 522320
+        },
+        {
+          "name": "Life change evidence from evaluations",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 0.4942,
+          "p95Ms": 0.9972,
+          "heapDelta": -9289224
+        },
+        {
+          "name": "Life trace to React static markup",
+          "count": 40,
+          "size": 1,
+          "warmup": 5,
+          "medianMs": 5.0114,
+          "p95Ms": 6.1843,
+          "heapDelta": 6638464
+        }
+      ],
+      "fullEquality": true,
+      "maxRSSKiB": 669052
+    }
+  }
+}

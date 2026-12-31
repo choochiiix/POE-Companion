@@ -176,6 +176,24 @@ export function compareAll(build: Build, item: Poe2ItemRecord, data: Poe2Calcula
   return slots.map(slot => compareItem(build, item, slot, data, encounter, goals, before));
 }
 
+/** The player-facing item decision shared by Doctor, gear comparison and spending paths. */
+export function compareItemWithProtection(
+  build: Build, item: Poe2ItemRecord, slot: Poe2EquipmentSlot, data: Poe2CalculationData,
+  encounter: Encounter, goals: Goals, protectInteractions: boolean,
+): Decision {
+  return checkProtection(
+    [compareItem(build, item, slot, data, encounter, goals)], protectInteractions, build,
+  )[0]!;
+}
+
+/** Apply the same interaction constraint to every supported destination. */
+export function compareAllWithProtection(
+  build: Build, item: Poe2ItemRecord, data: Poe2CalculationData, encounter: Encounter,
+  goals: Goals, protectInteractions: boolean,
+): Decision[] {
+  return checkProtection(compareAll(build, item, data, encounter, goals), protectInteractions, build);
+}
+
 /** A protected source is a separate constraint, never a calculated damage bonus. */
 export function checkProtection(rows: Decision[], protect: boolean, baseline: Build): Decision[] {
   if (!protect) return rows;

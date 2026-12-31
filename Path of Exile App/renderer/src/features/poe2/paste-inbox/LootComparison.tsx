@@ -11,7 +11,7 @@ import { modifierDiff } from '../gear-board/swap-model';
 import { useProtection } from '../discovery/InteractionChecks';
 import { CompareSlots, decisionHeadline, describeRolls } from '../decisions/CompareSlots';
 import { resolveClipboard } from '../decisions/exact';
-import { checkProtection, compareAll, preferredDecision, requiredRolls, supportedSlots } from '../decisions/compare';
+import { compareAllWithProtection, preferredDecision, requiredRolls, supportedSlots } from '../decisions/compare';
 import { goalLabels, isResistance, useGoals } from '../decisions/goals';
 import type { ReviewedEntry } from './model';
 
@@ -37,8 +37,8 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
     EQUIPMENT_SLOTS.filter(option => parsed.slots.includes(option.key) && base?.allowedSlots.includes(option.key) &&
       (!unique || unique.allowedSlots.includes(option.key))).map(option => option.key);
   const { protectedNow } = useProtection(lab.id);
-  const rows = useMemo(() => data && exact ? checkProtection(
-    compareAll(lab.build, item, data, lab.encounter, goals), protectedNow, lab.build) : [],
+  const rows = useMemo(() => data && exact ? compareAllWithProtection(
+    lab.build, item, data, lab.encounter, goals, protectedNow) : [],
     [lab.build, lab.encounter, data, exact, item, goalSignature, protectedNow]);
   const active = preferredDecision(rows, slot);
   const minimum = active && !active.blocker ? describeRolls(requiredRolls(active)) : '';

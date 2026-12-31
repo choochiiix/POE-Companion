@@ -14,7 +14,11 @@ export function verifyExternalManaCostEffects(
   build: unknown, input: Pick<Poe2CalculationInput, 'sources' | 'weaponSet'>, itemData?: unknown,
 ): boolean {
   const b = row(build);
-  const equipment = row(b?.equipment);
+  // A local starter with only a weapon set has no non-weapon equipment property.
+  // Missing imported or malformed equipment is still an incomplete source.
+  const localWeapons = b && !b.pobSource && !b.guidanceSource && !b.guidance &&
+    row(row(b.weaponSets)?.[String(input.weaponSet ?? 1)]);
+  const equipment = b?.equipment === undefined && localWeapons ? {} : row(b?.equipment);
   const tree = row(b?.tree);
   if (!b || !equipment || !tree || !Array.isArray(tree.allocatedNodeIds)) return false;
   const set = input.weaponSet ?? 1;

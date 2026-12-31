@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { controlledStarterEvaluationBuild, freshStartState, newCharacter, remixBuild, startOptions, starts } from './model.ts';
+import { freshStartState, newCharacter, remixBuild, startOptions, starts } from './model.ts';
 import { getEquippedItem, type Poe2CharacterData } from '../character-model.ts';
 import type { ItemCatalogData } from '../items-types.ts';
 import type { SkillsSnapshot } from '../skills-types.ts';
@@ -92,7 +92,7 @@ test('generated starter subset round-trips to the exact 30 full-catalog Studio b
   assert.equal(fixtureCount, 30);
 });
 
-test('only a genuine level-one base-class start derives explicit tree and unearned reward state', () => {
+test('direct level-one and level-two starts keep earned allowance separate from unearned campaign rewards', () => {
   const characters = fixture<Poe2CharacterData>('character/classes');
   const gems = fixture<SkillsSnapshot>('skills/data').gems;
   const items = fixture<ItemCatalogData>('items/items');
@@ -100,24 +100,26 @@ test('only a genuine level-one base-class start derives explicit tree and unearn
     const state = freshStartState(source, 1, '');
     const tree = state.tree as Record<string, unknown>;
     assert.deepEqual(tree.allocatedNodeIds, []);
-    assert.equal(tree.pointBudgetProvenance, 'unverified');
+    assert.equal(tree.passivePointBudget, 0);
+    assert.equal(tree.ascendancyPointBudget, 0);
     assert.deepEqual(tree.weaponSetPointBudgets, { '1': 0, '2': 0, '3': 0 });
     const rewards = (state as { calculation: { campaignRewards: Record<string, string> } }).calculation.campaignRewards;
     assert.deepEqual(Object.keys(rewards).sort(), [...poe2CampaignRewardIds].sort());
     assert.ok(Object.values(rewards).every(value => value === 'absent'));
-    assert.deepEqual(freshStartState(source, 2, ''), {});
+    const levelTwo = freshStartState(source, 2, '');
+    assert.equal((levelTwo.tree as Record<string, unknown>).passivePointBudget, 1);
+    assert.equal(Object.hasOwn(levelTwo.calculation as object, 'campaignRewards'), false);
     assert.deepEqual(freshStartState(source, 1, source.ascendancies[0]?.name ?? 'Ascendancy'), {});
     const options = startOptions(source, gems, items);
     const fresh = newCharacter(source, '', 1, options, options.skills[0]!.id);
-    assert.ok(controlledStarterEvaluationBuild(fresh));
-    assert.equal(controlledStarterEvaluationBuild(newCharacter(source, '', 2, options, options.skills[0]!.id)), undefined);
-    assert.equal(controlledStarterEvaluationBuild({ ...fresh, tree: { ...(fresh.tree as object),
-      pointBudgetProvenance: 'manual' } }), undefined);
-    assert.equal(controlledStarterEvaluationBuild({ ...fresh, calculation: undefined }), undefined);
+    const direct = newCharacter(source, '', 2, options, options.skills[0]!.id);
+    assert.equal((direct.tree as Record<string, unknown>).passivePointBudget, 1);
+    assert.equal((fresh.calculation as Record<string, unknown>).studioFreshStart, true);
+    assert.equal(Object.hasOwn(direct.calculation as object, 'studioFreshStart'), false);
   }
 });
 
-test('30 saved starter fixtures keep defensive eligibility evidence while surfacing exceptions and gating DPS', () => {
+test('30 saved starter fixtures keep defensive eligibility evidence including the pinned Spear Throw display grant and gating DPS', () => {
   const characters = fixture<Poe2CharacterData>('character/classes');
   const items = fixture<ItemCatalogData>('items/items');
   const { gems } = fixture<SkillsSnapshot>('skills/data');
@@ -147,21 +149,23 @@ test('30 saved starter fixtures keep defensive eligibility evidence while surfac
       spiritEligible += Number(spirit.status === 'eligible');
       averageHitEligible += Number(average.status === 'eligible');
       dpsEligible += Number(dps.status === 'eligible');
-      if (life.status !== 'eligible') {
-        assert.equal(source.name, 'Huntress');
-        assert.equal(life.status, 'unknown');
-        assert.ok(evaluation.result.diagnostics.some(row => /spear throw/i.test(row.effect)));
-        blockers.push(`${source.name} · ${skill.name}: ${life.reasons.join(' ')}`);
+      if (life.status !== 'eligible') blockers.push(`${source.name} · ${skill.name}: ${life.reasons.join(' ')}`);
+      if (source.name === 'Huntress') {
+        const changed = structuredClone(saved);
+        const hand = (changed.weaponSets as Record<string, Record<string, { implicit: { id: string }[] }>>)['1']!['main-hand']!;
+        hand.implicit[0]!.id = 'UnfamiliarGrant';
+        const unknown = evaluateBuild(changed, data, 0, 0);
+        assert.equal(evaluateBuildMetricEligibility(unknown, 'resources.life').status, 'unknown');
+        assert.ok(unknown.result.diagnostics.some(row => /spear throw/i.test(row.effect)));
       }
       fixtures += 1;
     }
   }
   assert.equal(fixtures, 30);
-  assert.equal(lifeEligible, 27, blockers.join('\n'));
-  assert.equal(coldEligible, 27);
-  assert.equal(spiritEligible, 27);
+  assert.equal(lifeEligible, 30, blockers.join('\n'));
+  assert.equal(coldEligible, 30);
+  assert.equal(spiritEligible, 30);
   assert.equal(averageHitEligible, 2);
   assert.equal(dpsEligible, 0);
-  assert.ok(blockers.length === 3);
-  assert.ok(blockers.every(reason => /equipment|Spear Throw|unverified|unresolved/i.test(reason)), blockers.join('\n'));
+  assert.deepEqual(blockers, []);
 });

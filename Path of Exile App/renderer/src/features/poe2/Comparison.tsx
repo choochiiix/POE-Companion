@@ -5,6 +5,7 @@ import type { Poe2CalculationData } from './calculations-adapter';
 import { issues } from './intelligence/audit';
 import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, shift } from './evaluation';
 import { useLab } from './intelligence/lab';
+import { MetricChange } from './MetricEvidence';
 import './experiments.css';
 
 export function useCalculationData(enabled = true) {
@@ -112,6 +113,12 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
       {Object.entries(a.resistances).map(([key, value]) => row(key[0]!.toUpperCase() + key.slice(1) + ' resistance', value.effective,
         b.resistances[key as keyof typeof b.resistances].effective, true, gate.canCompareMetric(`resistances.${key}`), `resistances.${key}`))}
     </tbody></table></div>
+    <details className="poe2-comparison-diagnostics">
+      <summary>Explain values and changed sources</summary>
+      {['resources.life', 'resources.mana', ...Object.keys(a.resistances).map(k => 'resistances.' + k),
+        'reservation.remaining', 'offence.averageHit', 'offence.dps'].map(id =>
+        <MetricChange key={id} metricId={id} before={beforeEvaluation} after={afterEvaluation}/>)}
+    </details>
     <details className="poe2-comparison-diagnostics">
       <summary>Engine diagnostics · {a.diagnostics.length + b.diagnostics.length}</summary>
       {[a, b].map((result, index) => <section key={index}>

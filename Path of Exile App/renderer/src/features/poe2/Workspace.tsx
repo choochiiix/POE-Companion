@@ -62,7 +62,7 @@ export function Poe2Workspace({ route, split, Boundary }: {
   return (
     <div className="poe2-workspace">
       {window.companionTrade && <LocalTradeReview/>}
-      <InteractionChecks build={build} buildId={buildId}/>
+      <InteractionChecks build={build} buildId={buildId} manage/>
       {warning && <p className="save-warning" role="status">{warning}</p>}
       {(Object.keys(pages) as PageId[]).map(id => (
         <div key={id} data-pane={split === id ? 'right' : 'left'} hidden={route !== id && split !== id}>
