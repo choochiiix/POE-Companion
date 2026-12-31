@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ring comparison · Gear impact prototype</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="impact.js"></script>
+  <script defer src="view.js"></script>
+</head>
+<body>
+<main>
+  <header><span>Equipment study</span><span>Prototype · Sample data</span></header>
+  <h1>Compare a ring</h1>
+  <p>Choose which ring to replace. Each preview starts from the same equipped build.</p>
+  <section aria-label="Swap setup">
+    <div class="candidate">
+      <svg viewBox="0 0 88 88" fill="none" aria-hidden="true">
+        <g stroke="#eac58a" stroke-width="2">
+          <circle cx="44" cy="49" r="29"/><circle cx="44" cy="49" r="23"/>
+          <path d="M14 49 8 37 23 29 44 6 65 29 80 37 74 49M23 29 44 42 65 29"/>
+          <path fill="#235e59" d="M44 5 60 22 44 39 28 22Z"/>
+          <path stroke="#9fe4d5" d="M44 8 50 22 44 36 38 22Z"/>
+        </g>
+      </svg>
+      <div><small>Candidate · Emerald Ring</small><h2>Verdant Coil</h2></div>
+      <label>Sample scenario
+        <select id="scenario">
+          <option>Complete gear</option>
+          <option>Missing campaign evidence</option>
+          <option>Unmet requirements</option>
+        </select>
+      </label>
+    </div>
+    <fieldset>
+      <legend>Replace equipped ring</legend>
+      <label><input type="radio" name="slot" checked> Ring 1 · Ash Band</label>
+      <label><input type="radio" name="slot"> Ring 2 · Frost Knot</label>
+    </fieldset>
+  </section>
+  <div role="status" aria-atomic="true"></div>
+  <section aria-label="Impact">
+    <table>
+      <caption>Impact on your build</caption>
+      <thead><tr><th scope="col">Metric</th><th scope="col">Current</th><th scope="col">After swap</th><th scope="col">Change</th><th scope="col">Goal</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note">Resistance changes use percentage points (pp). The cap limits effective resistance. Uncapped totals include the excess.</p>
+  </section>
+  <details>
+    <summary>How to read the evidence</summary>
+    <p>These examples use invented items and fixed values. Only Life and cold resistance have goals. A goal checks the final value, even when that value fell.</p>
+    <p>Verified means both sample values are eligible and finite in matching conditions. A blocked comparison hides the proposed value and change. Hit DPS is assessed separately.</p>
+  </details>
+</main>
+</body>
+</html>
