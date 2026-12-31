@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, sweep } from './evaluation.ts';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, shift, sweep } from './evaluation.ts';
 import { adaptPoe2Build } from './calculations-adapter.ts';
 import { poe2CampaignRewardIds } from '../../../../calculation-engine/poe2/model.ts';
 
@@ -248,13 +248,23 @@ test('candidate gem level changes remain comparable with matching encounter and 
   assert.equal(gate.canCompare, true);
 });
 
+test('changes preserve zero and withhold nonfinite measurements or differences', () => {
+  assert.deepEqual(shift(0, 0), { delta: 0, relative: null });
+  assert.deepEqual(shift(0, 12), { delta: 12, relative: null });
+  assert.deepEqual(shift(75, 75, true), { delta: 0, relative: null });
+  assert.equal(shift(-Number.MAX_VALUE, Number.MAX_VALUE), null);
+  assert.equal(shift(12, Infinity), null);
+});
+
 test('comparison treats different explicit definitions or stat sets as different skill parts', () => {
   const skill = { skillId: 'manual-strike', selected: true, level: 1, skillPart: 1,
     skillDefinitionId: 'first-grant', statSetId: 'first-set' };
   const before = { className: 'Warrior', level: 10, weaponSet: 1, poe2Skills: [skill] };
   for (const changed of [{ skillDefinitionId: 'second-grant' }, { statSetId: 'second-set' }]) {
     const after = { ...before, poe2Skills: [{ ...skill, ...changed }] };
-    assert.equal(comparisonGate(before, after, evaluateBuild(before, data), evaluateBuild(after, data)).samePart, false);
+    const gate = comparisonGate(before, after, evaluateBuild(before, data), evaluateBuild(after, data));
+    assert.equal(gate.samePart, false);
+    assert.match(gate.offenceReason!, /skill parts differ/);
   }
 });
 
@@ -378,6 +388,10 @@ test('Skewer needs complete weapon ranges even with other damage and a pinned ph
     assert.equal(gate.canCompareMetric('offence.averageHit'), false);
     assert.equal(gate.canCompareMetric('resources.life'), true);
     assert.match(evaluateBuildMetricEligibility(after, 'offence.dps').reasons.join(' '), new RegExp(type + ' damage', 'i'));
+    for (const comparison of [gate, comparisonGate(next, baseline, after, before)]) {
+      assert.match(comparison.offenceReason!, new RegExp(type + ' damage', 'i'));
+      assert.doesNotMatch(comparison.reason ?? '', /skill parts differ/);
+    }
   }
   const paired = structuredClone(baseline);
   paired.weaponSets[1]['off-hand'] = { ...paired.weaponSets[1]['main-hand'], coldDamageMin: 0 };
@@ -385,6 +399,7 @@ test('Skewer needs complete weapon ranges even with other damage and a pinned ph
   const hit = evaluateBuildMetricEligibility(dual, 'offence.averageHit');
   assert.notEqual(hit.status, 'eligible');
   assert.match(hit.reasons.join(' '), /off-hand.*cold damage/i);
+  assert.match(comparisonGate(baseline, paired, before, dual).offenceReason!, /Check the off-hand cold damage range/);
 });
 
 test('real Phase 3.3 support candidates compare in the same offence context', async () => {
@@ -404,7 +419,11 @@ test('real Phase 3.3 support candidates compare in the same offence context', as
   const changedDistance = structuredClone(candidate);
   changedDistance.calculation.enemy.distanceMeters = 25;
   const distant = evaluateBuild(changedDistance, data);
-  assert.equal(comparisonGate(baseline, changedDistance, before, distant).canCompareMetric('offence.dps'), false);
+  const distanceGate = comparisonGate(baseline, changedDistance, before, distant);
+  assert.equal(distanceGate.canCompareMetric('offence.dps'), false);
+  assert.equal(distanceGate.canCompareMetric('resources.life'), true);
+  assert.match(distanceGate.offenceReason!, /distance/);
+  assert.doesNotMatch(distanceGate.reason!, /deltas are unavailable/i);
 
   const spell = read(ref + 'phase33-offence-context-inputs.json').fixtures
     .find((row: { id: string }) => row.id.includes('power-siphon')).companionBuild;

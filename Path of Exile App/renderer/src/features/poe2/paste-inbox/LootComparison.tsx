@@ -64,6 +64,7 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
       <div>
         <small>{lab.entries.find(entry => entry.id === lab.id)?.name} · {setLabel} · {penalty.incomplete ? 'Campaign penalty incomplete' : lab.encounter.penalty + '% campaign penalty'}</small>
         <h4>{penalty.incomplete ? 'Check campaign penalty in Compare all slots' : active ? decisionHeadline(active) : exact ? 'Choose an available destination' : 'Item needs a full review'}</h4>
+        {!penalty.incomplete && active?.status === 'met' && !active.damage && <small>Hit DPS unavailable. {active.damageReason}</small>}
       </div>
       {destination && possibleSlots.length > 1 && <label className="clipboard-destination">
         <span>Compare in</span>

@@ -141,6 +141,7 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
   if (!active) return <p role="status">No verified destination on this character. Check the base and available slots.</p>;
   const first = rows.find(row => row.checks.length);
   const passed = rows.filter(row => row.status === 'met');
+  const otherGoalsWithoutDps = passed.filter(row => row !== active && !row.damage);
   function transfer(row: Decision, destination?: 'scout' | 'craft') {
     try {
       if (changed) throw Error('Review the changed Vault copy before continuing.');
@@ -185,6 +186,7 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
       <div>
         <small>COMPARISON · {label(active.slot)} · SET {set}</small>
         <h4>{decisionHeadline(active)}</h4>
+        {active.status === 'met' && !active.damage && <small>Hit DPS unavailable. {active.damageReason}</small>}
         {active.blocker && <p role="alert">{active.reasons[0]}</p>}
       </div>
       {passed.length > 1 && active.status === 'met' && <small>{passed.length} destinations meet every selected goal.</small>}
@@ -205,6 +207,7 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
     <strong className="decision-summary">{passed.length ? passed.map(row => label(row.slot)).join(' and ') +
       (passed.length === 1 ? ' meets' : ' meet') + ' every selected goal.' :
       rows.every(row => row.status === 'miss') ? 'No destination meets every goal.' : 'Some checks need more information.'}</strong>
+    {otherGoalsWithoutDps.length > 0 && <small>Hit DPS unavailable for {otherGoalsWithoutDps.map(row => label(row.slot)).join(' and ')}.</small>}
     {first && <div className="decision-scroll" tabIndex={0} role="region" aria-label="Slot results">
       <table><thead><tr><th>Goal</th><th>Current</th>{rows.map(row =>
         <th key={row.slot}>{label(row.slot)}<small>{getEquippedItem(lab.build, row.slot, set)?.name ?? 'Empty'}</small></th>)}</tr></thead>

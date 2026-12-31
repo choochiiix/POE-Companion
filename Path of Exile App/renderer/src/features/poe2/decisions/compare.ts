@@ -4,7 +4,7 @@ import {
   availableEquipmentSlots, replacementPatch, isRecord,
   type Poe2EquipmentSlot, type Poe2ItemRecord,
 } from '../character-model.ts';
-import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation.ts';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, shift } from '../evaluation.ts';
 import { poe2Patch, poe2SnapshotVersion, validateBuild, validateEquipmentItem, type Build } from '../platform.ts';
 import { interactionChecks } from '../discovery/interaction-checks-model.ts';
 import { requirementChanges, resistanceChange } from '../target/swap-order-model.ts';
@@ -126,13 +126,14 @@ export function compareItem(
       const metric = metricFor(key);
       const a = evaluateBuildMetricEligibility(before, metric);
       const b = evaluateBuildMetricEligibility(after, metric);
-      const current = a.status === 'eligible' ? amount(before, key) : null;
-      const value = gate.canCompareMetric(metric) ? amount(after, key) : null;
+      const initial = amount(before, key), candidate = amount(after, key);
+      const current = a.status === 'eligible' && Number.isFinite(initial) ? initial : null;
+      const value = gate.canCompareMetric(metric) && shift(current, candidate) ? candidate : null;
       const check: Check = { key, goal, before: current, value,
         status: value === null ? 'unknown' : value < goal ? 'miss' : 'met' };
       if (value === null) {
         check.reason = [...new Set([...a.reasons, ...b.reasons])].join(' ') ||
-          gate.reason || 'This mechanic has no verified comparison in the installed engine.';
+          gate.blockedReason(metric) || 'This mechanic has no verified comparison in the installed engine.';
       } else if (isResistance(key)) {
         const initial = before.result.resistances[key], result = after.result.resistances[key];
         const evidence = resistanceChange(key, { ...initial, verified: true, reasons: [] },
@@ -157,7 +158,8 @@ export function compareItem(
       unresolved || !checks.length || checks.some(row => row.status === 'unknown') ? 'unknown' : 'met';
     const left = before.result.offence?.dps, right = after.result.offence?.dps;
     const damage = gate.canCompareOffence && left != null && right != null ? { before: left, after: right } : undefined;
-    const baselineLife = evaluateBuildMetricEligibility(before, 'resources.life').status === 'eligible'
+    const baselineLife = Number.isFinite(before.result.resources.life.value) &&
+      evaluateBuildMetricEligibility(before, 'resources.life').status === 'eligible'
       ? before.result.resources.life.value : null;
     return { slot, status, checks, reasons, ...(unresolved && { blocker: 'requirements' as const }), build: next, removed, damage, baselineLife,
       damageReason: damage ? undefined : gate.offenceReason ?? gate.reason ?? 'No eligible hit DPS comparison.' };
