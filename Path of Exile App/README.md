@@ -7,6 +7,9 @@ wraps the same server and renderer on Windows.
 
 ## Run
 
+Start in the `Path of Exile App` folder of the [Windows worktree](../README.md#windows-worktrees)
+you want to run. Use `git branch --show-current` to confirm the branch.
+
 Use Node.js 22.18 or newer. From this directory, run `npm start` or open `Start Crafting.cmd`,
 then visit **http://127.0.0.1:4317/**. The tracked `renderer/dist/` is the production UI. Keep
 this origin for existing browser saves; localhost and other ports have separate storage. Crafting

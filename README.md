@@ -19,3 +19,26 @@ Before making changes, read the app [README](Path%20of%20Exile%20App/README.md),
 [start guide](Path%20of%20Exile%20App/START-HERE.md) and
 [current handoff](Path%20of%20Exile%20App/docs/HANDOFF.md). Do not commit or push unless the user
 asks.
+
+## Windows worktrees
+
+On the E: drive, open the folder for the task in T3 Code. Each folder has its own checked-out
+files and branch. Run `git worktree list` from any of them to see the current paths and branches.
+
+| Workspace | Folder | Branch |
+| --- | --- | --- |
+| Primary | `E:\GitHub\POE Companion` | Run `git branch --show-current` to check |
+| Frontend | `E:\GitHub\Worktrees\POE Companion\Frontend` | `team/frontend` |
+| Backend | `E:\GitHub\Worktrees\POE Companion\Backend` | `team/backend` |
+| Experimental | `E:\GitHub\Worktrees\POE Companion\Experimental` | `team/experimental` |
+
+Run app commands inside `Path of Exile App` in the chosen folder. For example, to check the
+Frontend branch in PowerShell, run
+
+```powershell
+Set-Location -LiteralPath 'E:\GitHub\Worktrees\POE Companion\Frontend\Path of Exile App'
+git status --short --branch
+```
+
+Uncommitted edits stay in the folder where you make them. Updating `main` leaves the three
+team branches at their own commits until you bring the changes into each branch.

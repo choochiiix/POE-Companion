@@ -40,7 +40,9 @@ Latest full regression after this addition: **86 Node tests passed**, zero failu
 
 ## Workspace and runtime
 
-Work only in `C:/Users/wshan/Documents/ChatGPT/Path of Exile App`. No `.git` exists. Do not initialize a replacement project or create a worktree/copy. The app runs with Node 22.18+ at http://127.0.0.1:4317/ (`npm start`, `Start Crafting.cmd`, or `node crafting-ui/server.mjs`). The server was restarted with current routes. Do not reload an active crafting session casually. Browser saves differ between localhost and 127.0.0.1.
+At the time of this handoff, the app was a standalone folder without a Git repository. See the [current Windows worktrees](../../../README.md#windows-worktrees) for today's checkout paths.
+
+The app runs with Node 22.18+ at http://127.0.0.1:4317/ (`npm start`, `Start Crafting.cmd`, or `node crafting-ui/server.mjs`). The server was restarted with current routes. Do not reload an active crafting session casually. Browser saves differ between localhost and 127.0.0.1.
 
 The Codex-bundled runtime is available at `C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1112-737-0_26.1112.737.0_x64__3k8sg7r9htsxt/dependencies/`: Node `node/bin/node.exe`, Python `python/python.exe`, Playwright `node/node_modules/playwright`. Set `PLAYWRIGHT_MODULE` for browser scripts. Edge headless is installed. Localhost/browser checks previously required sandbox escalation. Prefer native tools; no dependencies were added. `tsc` is not installed.
 
