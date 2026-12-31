@@ -9,7 +9,7 @@ import { weaponSetsFor } from '../weaponSets';
 import { ProposalPreview } from '../ProposalPreview';
 import { modifierDiff } from '../gear-board/swap-model';
 import { useProtection } from '../discovery/InteractionChecks';
-import { CompareSlots, decisionHeadline, describeRolls } from '../decisions/CompareSlots';
+import { CompareSlots, decisionHeadline, describeRolls, usePenaltyInput } from '../decisions/CompareSlots';
 import { resolveClipboard } from '../decisions/exact';
 import { compareAllWithProtection, preferredDecision, requiredRolls, supportedSlots } from '../decisions/compare';
 import { goalLabels, isResistance, useGoals } from '../decisions/goals';
@@ -22,6 +22,7 @@ const valueLabel = (value: number | null, key: keyof typeof goalLabels) =>
 export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavigate?: () => void }) {
   const parsed = row.parsed!;
   const lab = useLab();
+  const penalty = usePenaltyInput();
   const { data: itemData } = useItems();
   const { data, error } = useCalculationData();
   const { goals, warning } = useGoals(lab.id);
@@ -61,8 +62,8 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
   return <section className="clipboard-loot-comparison" aria-label="Equipped item comparison">
     <header className="clipboard-decision-heading">
       <div>
-        <small>{lab.entries.find(entry => entry.id === lab.id)?.name} · {setLabel} · {lab.encounter.penalty}% campaign penalty</small>
-        <h4>{active ? decisionHeadline(active) : exact ? 'Choose an available destination' : 'Item needs a full review'}</h4>
+        <small>{lab.entries.find(entry => entry.id === lab.id)?.name} · {setLabel} · {penalty.incomplete ? 'Campaign penalty incomplete' : lab.encounter.penalty + '% campaign penalty'}</small>
+        <h4>{penalty.incomplete ? 'Check campaign penalty in Compare all slots' : active ? decisionHeadline(active) : exact ? 'Choose an available destination' : 'Item needs a full review'}</h4>
       </div>
       {destination && possibleSlots.length > 1 && <label className="clipboard-destination">
         <span>Compare in</span>
@@ -89,7 +90,7 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
         <EquipmentSummary item={{ ...parsed.instance, icon: parsed.record.icon }}/>
       </article>
     </div>}
-    {active && <section className="clipboard-goal-results" aria-label="Goal comparison">
+    {active && !penalty.incomplete && <section className="clipboard-goal-results" aria-label="Goal comparison">
       <div className="clipboard-goal-head"><strong>What changes</strong><small>Same build, set and encounter</small></div>
       {active.blocker && <p className="clipboard-decision-warning" role="alert">{active.reasons[0]}</p>}
       {active.checks.length ? <div className="clipboard-goal-list">
@@ -114,10 +115,10 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
       </p>}
     </section>}
     {exact && active && <div className="clipboard-decision-actions">
-      <CompareSlots item={exact.item} comparison={rows} destination={destination} onChoose={choose}
+      <CompareSlots penaltyInput={penalty} item={exact.item} comparison={rows} destination={destination} onChoose={choose}
         onNavigate={onNavigate} canSave={false}/>
     </div>}
-    {exact && active?.build && <ProposalPreview build={lab.build} changes={active.build}
+    {exact && active?.build && !penalty.incomplete && <ProposalPreview build={lab.build} changes={active.build}
       compareSet={set} label={parsed.instance.name + ' · ' + slotLabel(active.slot) + ' · set ' + set}/>}
     {destination && <details className="clipboard-requirement-diff"><summary>Requirements · equipped and candidate</summary>
       <div className="clipboard-comparison-table"><table><thead><tr><th>Requirement</th><th>Equipped</th><th>Candidate</th></tr></thead>

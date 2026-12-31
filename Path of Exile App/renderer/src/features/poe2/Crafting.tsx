@@ -800,10 +800,9 @@ export default function Crafting({ build, patch, active }: Props) {
         pin={() => { setPin({ engine, item }); notify('Pinned a snapshot of ' + item.base.name + '.'); }}>
         {transferBlock ? <small>{transferBlock}</small> : <>
           <CaptureItem key={currentSession.id} source="crafted" craft={item}>
-            {item.base.itemClass !== 'Jewel' && <>
-              {previewCraft(item, 'Compare crafted item with build', 'Preview')}
-              <CompareSlots canSave={false} item={buildItemInstance(item, engine, currentSession.id, revision + 1)}/>
-            </>}
+            {item.base.itemClass !== 'Jewel' && <CompareSlots canSave={false}
+              preview={previewCraft(item, 'Compare crafted item with build', 'Preview')}
+              item={buildItemInstance(item, engine, currentSession.id, revision + 1)}/>}
           </CaptureItem>
           {item.base.itemClass !== 'Jewel' && <>
             <div className="poe2-craft-equip">

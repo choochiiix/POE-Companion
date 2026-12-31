@@ -1,4 +1,4 @@
-import { CompareSlots } from './decisions/CompareSlots';
+import { CompareSlots, usePenaltyInput } from './decisions/CompareSlots';
 import { replacementPatch, supportedSlots } from './decisions/compare';
 import { exactVaultItem } from './decisions/exact';
 import type { VaultEntry } from './item-vault/model';
@@ -20,6 +20,7 @@ export function ItemDestination({ snapshot, entry }: { snapshot: StoredItemSnaps
   const { data, catalog } = useItems();
   const { data: calculationData } = useCalculationData();
   const { build, entries, id, encounter } = useLab();
+  const penalty = usePenaltyInput();
   const [slot, choose] = useState('');
   const [target, select] = useState<number>();
   const exact = useMemo(() => data && catalog && exactVaultItem(snapshot, data, catalog), [snapshot, data, catalog]);
@@ -72,7 +73,7 @@ export function ItemDestination({ snapshot, entry }: { snapshot: StoredItemSnaps
   const reviewHands = other && main && (main.tags.includes('two_hand_weapon') || main.tags.includes('twohand'));
   return <section className="item-destination" aria-label="Build destination">
     <h3>{entries.find(e => e.id === id)?.name} · Set {set}</h3>
-    {exact ? <CompareSlots item={exact} entry={entry} destination={slot} onChoose={choose} canSave={false}/> :
+    {exact ? <CompareSlots penaltyInput={penalty} item={exact} entry={entry} destination={slot} onChoose={choose} canSave={false}/> :
       <p>Compare all slots · Need more information. Paste full item text or confirm exact rolls in the Rare Editor.</p>}
     <div className="item-fields">
     <label>Destination slot<SpringSelect aria-label="Destination slot" value={selected.key} onChange={e => choose(e.target.value)}>
@@ -87,7 +88,7 @@ export function ItemDestination({ snapshot, entry }: { snapshot: StoredItemSnaps
     {requirement.reason && <p role="alert">{requirement.reason}</p>}
     <small>Partial model. Check attributes and unsupported effects before applying.</small>
     {!proposal.removed && reviewHands && <p role="alert">Two-handed combination requires manual review. The comparison does not verify this pairing.</p>}
-    <ProposalPreview build={build} compareSet={set} label={item.name + ' · ' + selected.label + ' · set ' + set}
-      changes={proposal.changes}/>
+    {(!exact || !penalty.incomplete) && <ProposalPreview build={build} compareSet={set} label={item.name + ' · ' + selected.label + ' · set ' + set}
+      changes={proposal.changes}/>}
   </section>;
 }
