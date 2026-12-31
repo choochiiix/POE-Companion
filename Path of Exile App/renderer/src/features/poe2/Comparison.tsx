@@ -8,6 +8,16 @@ import { useLab } from './intelligence/lab';
 import { MetricChange } from './MetricEvidence';
 import './experiments.css';
 
+// Keep the live region mounted and coalesce rapid edits without delaying visible results.
+export function ComparisonStatus({ message }: { message: string }) {
+  const [announcement, announce] = useState('');
+  useEffect(() => {
+    const timer = window.setTimeout(() => announce(message), 200);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+  return <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>;
+}
+
 export function useCalculationData(enabled = true) {
   const [state, set] = useState<{ data?: Poe2CalculationData; error?: string }>({});
   useEffect(() => {
@@ -51,7 +61,10 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
     }
   }, [before, after, data, penalty, enemy, validEncounter, encounter]);
 
-  if (!pair) return <p role="status">{error || (!validEncounter ? 'Enter valid common encounter inputs.' : data ? 'Invalid calculation inputs.' : 'Loading comparison…')}</p>;
+  if (!pair) {
+    const message = error || (!validEncounter ? 'Enter valid common encounter inputs.' : data ? 'Invalid calculation inputs.' : 'Loading comparison…');
+    return <><ComparisonStatus message={message}/><p>{message}</p></>;
+  }
 
   const [beforeEvaluation, afterEvaluation] = pair;
   const a = beforeEvaluation.result;
@@ -79,7 +92,7 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
       <td>
         {difference ? `${difference.delta > 0 ? '+' : ''}${fmt(difference.delta)}${percentagePoints ? ' pp' : ''}` :
           metricId === 'offence.criticalChance' ? `Blocked: ${reason}` :
-          <details><summary>Blocked</summary>{reason}</details>}
+          <details><summary aria-label={`Blocked change for ${name}. Show reason`}>Blocked</summary>{reason}</details>}
       </td>
       <td>{difference?.relative != null ? fmt(difference.relative) + '%' : '—'}</td></tr>;
   }
@@ -89,7 +102,13 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
     (beforeEvaluation.context.skillId ? 'Unresolved skill' : 'No modeled skill');
   const skillB = b.offence?.skillName ?? (afterEvaluation.context.skillId ? 'Unresolved skill' : 'No modeled skill');
 
-  return <section className="experiment poe2-build-comparison" aria-label="Build comparison">
+  const life = gate.canCompareMetric('resources.life') && shift(a.resources.life.value, b.resources.life.value);
+  const dps = gate.canCompareOffence && shift(a.offence?.dps ?? null, b.offence?.dps ?? null);
+  const change = (delta: number) => delta === 0 ? 'unchanged' : (delta > 0 ? 'up ' : 'down ') + fmt(Math.abs(delta));
+  const summary = ['Build comparison.', life && 'Life ' + change(life.delta) + '.',
+    dps && 'Hit DPS ' + change(dps.delta) + '.', warning].filter(Boolean).join(' ');
+  return <><ComparisonStatus message={summary}/>
+  <section className="experiment poe2-build-comparison" aria-label="Build comparison">
     <header className="poe2-comparison-heading">
       <div><h3>Build comparison</h3><p>Before → after · {gate.sameEncounterContext ? 'shared encounter inputs' : 'inputs checked per metric'}</p></div>
       <span className="poe2-comparison-engine">Independent engine · partial coverage</span>
@@ -104,12 +123,13 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
       ).join(' → ')}</strong></span>
       <span><small>Encounter</small><strong>{penalty}% penalty · {enemy}% enemy resist</strong></span>
     </div>
-    {warning && <p className="poe2-comparison-warning" role="status">{warning}</p>}
+    {warning && <p className="poe2-comparison-warning">{warning}</p>}
     {notes.length > 0 && <details className="poe2-comparison-notes">
       <summary>Review notes · {notes.length}</summary>
       <ul>{notes.map((row, index) => <li key={`${row.side}:${row.label}:${index}`}><b>{row.side} · {row.label}</b> {row.text}</li>)}</ul>
     </details>}
-    <div className="experiment-scroll poe2-comparison-table"><table><thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th><th scope="col">Relative</th></tr></thead><tbody>
+    <div className="experiment-scroll poe2-comparison-table" tabIndex={0} role="region" aria-label="Build comparison results">
+      <table aria-label="Build metrics before and after"><thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th><th scope="col">Relative</th></tr></thead><tbody>
       {showOffence && row('Average hit', a.offence!.averageHit, b.offence!.averageHit, false, gate.canCompareMetric('offence.averageHit'), 'offence.averageHit')}
       {showOffence && row('Hits model · DPS', a.offence!.dps, b.offence!.dps, false, gate.canCompareOffence, 'offence.dps')}
       {showOffence && row('Critical chance', a.offence!.criticalChance, b.offence!.criticalChance, true, gate.canCompareMetric('offence.criticalChance'), 'offence.criticalChance')}
@@ -139,5 +159,5 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
         <pre>{JSON.stringify(before[key], null, 2) ?? 'Unset'}{'\n→\n'}{JSON.stringify(after[key], null, 2) ?? 'Unset'}</pre>
       </details>)}
     </details>}
-  </section>;
+  </section></>;
 }

@@ -341,6 +341,9 @@ button.gear-res-row { align-items: center; min-height: 34px; margin-block: -5px;
 }
 
 .gear-swap {
+  container: swap / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   grid-column: 1 / -1;
   width: 100%;
   display: grid;
@@ -393,6 +396,7 @@ button.gear-res-row { align-items: center; min-height: 34px; margin-block: -5px;
 }
 .gear-swap-table table {
   width: 100%;
+  min-width: 22rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -414,7 +418,7 @@ button.gear-res-row { align-items: center; min-height: 34px; margin-block: -5px;
   border-radius: var(--control-radius);
   background: var(--panel);
 }
-@media (max-width: 480px) {
+@container swap (max-width: 480px) {
   .gear-swap-pair {
     grid-template-columns: minmax(0,1fr);
   }
@@ -423,6 +427,7 @@ button.gear-res-row { align-items: center; min-height: 34px; margin-block: -5px;
 
 .gear-swap-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;

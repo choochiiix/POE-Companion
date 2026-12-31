@@ -138,6 +138,8 @@
 
 .clipboard-loot-comparison {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 12px;
   min-width: 0;
 }
@@ -208,7 +210,7 @@
 }
 
 .clipboard-goal-row > strong { font-size: 12px; font-weight: 600; }
-.clipboard-goal-row > span { white-space: nowrap; color: var(--text-secondary); font-size: 12px; }
+.clipboard-goal-row > span { color: var(--text-secondary); font-size: 12px; }
 .clipboard-goal-row > span i { padding-inline: 4px; color: var(--text-muted); font-style: normal; }
 .clipboard-goal-row > span b { color: var(--text); font-weight: 650; }
 .clipboard-goal-row > small { color: var(--text-secondary); font-size: 11px; }

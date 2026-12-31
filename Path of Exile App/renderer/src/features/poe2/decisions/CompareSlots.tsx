@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { fmt, useCalculationData } from '../Comparison';
+import { ComparisonStatus, fmt, useCalculationData } from '../Comparison';
 import { shift } from '../evaluation';
 import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { InteractionChecks, useProtection } from '../discovery/InteractionChecks';
@@ -182,12 +182,14 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
     {message && <p role="status">{message}</p>}
   </>;
   const context = <>
-    {!comparison && !penalty.incomplete && <section className="decision-outcome" data-result={active.status} aria-live="polite">
+    {!comparison && <ComparisonStatus message={penalty.incomplete || changed ? '' :
+      [entry?.label ?? item.name, decisionHeadline(active), active.status === 'met' && !active.damage && 'Hit DPS unavailable'].filter(Boolean).join('. ')}/>}
+    {!comparison && !penalty.incomplete && <section className="decision-outcome" data-result={active.status}>
       <div>
         <small>COMPARISON · {label(active.slot)} · SET {set}</small>
         <h4>{decisionHeadline(active)}</h4>
         {active.status === 'met' && !active.damage && <small>Hit DPS unavailable. {active.damageReason}</small>}
-        {active.blocker && <p role="alert">{active.reasons[0]}</p>}
+        {active.blocker && <p>{active.reasons[0]}</p>}
       </div>
       {passed.length > 1 && active.status === 'met' && <small>{passed.length} destinations meet every selected goal.</small>}
     </section>}
@@ -209,10 +211,10 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
       rows.every(row => row.status === 'miss') ? 'No destination meets every goal.' : 'Some checks need more information.'}</strong>
     {otherGoalsWithoutDps.length > 0 && <small>Hit DPS unavailable for {otherGoalsWithoutDps.map(row => label(row.slot)).join(' and ')}.</small>}
     {first && <div className="decision-scroll" tabIndex={0} role="region" aria-label="Slot results">
-      <table><thead><tr><th>Goal</th><th>Current</th>{rows.map(row =>
-        <th key={row.slot}>{label(row.slot)}<small>{getEquippedItem(lab.build, row.slot, set)?.name ?? 'Empty'}</small></th>)}</tr></thead>
+      <table aria-label="Goals by equipment slot"><thead><tr><th scope="col">Goal</th><th scope="col">Current</th>{rows.map(row =>
+        <th key={row.slot} scope="col">{label(row.slot)}<small>{getEquippedItem(lab.build, row.slot, set)?.name ?? 'Empty'}</small></th>)}</tr></thead>
         <tbody>{first.checks.map(c => <tr key={c.key}>
-          <th>{goalLabels[c.key]}<small>≥ {stat(c.key, c.goal)}</small></th>
+          <th scope="row">{goalLabels[c.key]}<small>≥ {stat(c.key, c.goal)}</small></th>
           <td>{stat(c.key, c.before)}</td>
           {rows.map(row => {
             const check = row.checks.find(cell => cell.key === c.key);
