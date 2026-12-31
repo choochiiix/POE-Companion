@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { comparisonGate, evaluateBuild, sweep } from './evaluation.ts';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, sweep } from './evaluation.ts';
 import { adaptPoe2Build } from './calculations-adapter.ts';
 import { poe2CampaignRewardIds } from '../../../../calculation-engine/poe2/model.ts';
 
@@ -329,7 +329,7 @@ test('pinned gem requirement weights resolve exact active-gem and support-gem le
   assert.equal(level2Active.requirementsKnown, true);
 });
 
-test('real Phase 3.3 support candidates compare in the same offence context', async () => {
+async function offenceFixtures() {
   const { readFileSync } = await import('node:fs');
   const read = (path: string) => JSON.parse(readFileSync(new URL('../../../../' + path, import.meta.url), 'utf8'));
   const ref = 'calculation-engine/poe2/validation/reference-driven/';
@@ -341,6 +341,54 @@ test('real Phase 3.3 support candidates compare in the same offence context', as
   };
   const baseline = read(ref + 'phase33-offence-context-inputs.json').fixtures
     .find((row: { id: string }) => row.id.includes('skewer')).companionBuild;
+  return { read, ref, data, baseline };
+}
+
+test('Skewer needs complete weapon ranges even with other damage and a pinned physical base', async () => {
+  const { baseline, data } = await offenceFixtures();
+  const before = evaluateBuild(baseline, data);
+  const withWeapon = (fields: Record<string, unknown>) => {
+    const next = structuredClone(baseline);
+    Object.assign(next.weaponSets[1]['main-hand'], fields);
+    return next;
+  };
+  const complete = withWeapon({ fireDamageMin: 0, fireDamageMax: 15 });
+  const valid = evaluateBuild(complete, data);
+  assert.equal(comparisonGate(baseline, complete, before, valid).canCompareMetric('offence.dps'), true);
+  assert.deepEqual(valid.input.skill?.weaponDamage?.fire, { min: 0, max: 15 });
+  const malformed = [
+    { id: 'local_minimum_added_fire_damage', value: Infinity },
+    { id: 'local_maximum_added_fire_damage' },
+  ];
+  for (const [fields, type] of [
+    [{ fireDamageMax: 15 }, 'fire'],
+    [{ explicit: [{ text: '', stats: malformed }] }, 'fire'],
+    [{ explicit: [{ text: 'Adds 2 to 4 Fire Damage', stats: malformed }] }, 'fire'],
+    [{ explicit: [{ text: 'Adds 8 to 2 Fire Damage' }] }, 'fire'],
+    [{ fireDamageMin: 0, fireDamageMax: Infinity }, 'fire'],
+    [{ physicalDamageMax: 15 }, 'physical'],
+    [{ weapon: { alreadyRolled: true, physical_damage_min: 0 } }, 'physical'],
+    [{ fields: { fireMin: 8, fireMax: 3 } }, 'fire'],
+  ] as const) {
+    const next = withWeapon(fields);
+    const after = evaluateBuild(next, data);
+    const gate = comparisonGate(baseline, next, before, after);
+    assert.equal(gate.canCompareMetric('offence.dps'), false);
+    assert.equal(after.result.offence?.dps ?? null, null);
+    assert.equal(gate.canCompareMetric('offence.averageHit'), false);
+    assert.equal(gate.canCompareMetric('resources.life'), true);
+    assert.match(evaluateBuildMetricEligibility(after, 'offence.dps').reasons.join(' '), new RegExp(type + ' damage', 'i'));
+  }
+  const paired = structuredClone(baseline);
+  paired.weaponSets[1]['off-hand'] = { ...paired.weaponSets[1]['main-hand'], coldDamageMin: 0 };
+  const dual = evaluateBuild(paired, data);
+  const hit = evaluateBuildMetricEligibility(dual, 'offence.averageHit');
+  assert.notEqual(hit.status, 'eligible');
+  assert.match(hit.reasons.join(' '), /off-hand.*cold damage/i);
+});
+
+test('real Phase 3.3 support candidates compare in the same offence context', async () => {
+  const { baseline, data, read, ref } = await offenceFixtures();
   const candidate = read(ref + 'phase33-support-inputs.json').fixtures
     .find((row: { id: string }) => row.id === 'phase33-support-heightened-accuracy-i').companionBuild;
   const before = evaluateBuild(baseline, data);
@@ -366,6 +414,11 @@ test('real Phase 3.3 support candidates compare in the same offence context', as
   const spellBefore = evaluateBuild(spell, data, undefined, undefined, undefined, { targetInCullingRange: true });
   const spellAfter = evaluateBuild(changedSpellTarget, data, undefined, undefined, undefined, { targetInCullingRange: true });
   assert.equal(comparisonGate(spell, changedSpellTarget, spellBefore, spellAfter).canCompareMetric('offence.dps'), true);
+  const caster = structuredClone(spell);
+  caster.weaponSets[1]['main-hand'] = { ...baseline.weaponSets[1]['main-hand'], fireDamageMax: 15 };
+  const cast = evaluateBuild(caster, data, undefined, undefined, undefined, { targetInCullingRange: true });
+  assert.equal(comparisonGate(spell, caster, spellBefore, cast).canCompareMetric('offence.dps'), true);
+  assert.equal(cast.result.offence?.dps, spellBefore.result.offence?.dps);
 
   const changedEncounter = structuredClone(candidate);
   changedEncounter.calculation.enemy.evasion += 100;
