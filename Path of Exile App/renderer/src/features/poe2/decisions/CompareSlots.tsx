@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { fmt, useCalculationData } from '../Comparison';
+import { shift } from '../evaluation';
 import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { InteractionChecks, useProtection } from '../discovery/InteractionChecks';
 import { activeSet } from '../item-vault/loadouts';
@@ -212,9 +213,9 @@ function Columns({ comparison, item, entry, onNavigate, onChoose, destination, c
           <td>{stat(c.key, c.before)}</td>
           {rows.map(row => {
             const check = row.checks.find(cell => cell.key === c.key);
-            const delta = check && check.value !== null && check.before !== null ? check.value - check.before : null;
+            const delta = check && shift(check.before, check.value, isResistance(c.key))?.delta;
             return <td key={row.slot} data-result={check?.status}>
-              <b>{stat(c.key, check?.value ?? null)}</b>{delta ? ' (' + (delta > 0 ? '+' : '') + fmt(delta) + (isResistance(c.key) ? ' pp)' : ')') : ''}
+              <b>{stat(c.key, check?.value ?? null)}</b>{delta !== undefined && Number.isFinite(delta) ? ' (' + (delta > 0 ? '+' : '') + fmt(delta) + (isResistance(c.key) ? ' pp)' : ')') : ''}
               <small>{labels[check?.status ?? 'unknown']}</small>
               {check?.maximum !== undefined && <small>{check.uncapped}% uncapped · {check.maximum}% max</small>}
             </td>;
