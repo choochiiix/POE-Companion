@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
 import { createDraft, minimumRoll, structuredSnapshot } from '../item-editor/item-bridge.ts';
-import { rankEquipmentLife, MAX_RING_CANDIDATES, type RingCandidate } from './rank-equipment.ts';
+import { rankEquipmentLife, MAX_RING_CANDIDATES, type RingCandidate, type RingRank } from './rank-equipment.ts';
 import { makeItemInstance } from '../items-model.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL('../../../../public/poe2/' + path, import.meta.url), 'utf8'));
@@ -46,30 +46,35 @@ test('sorts by Life, independent of input order and with stable ties', () => {
   assert.deepEqual(result.map(row => row.status === 'ranked' ? row.rank : null), [1, 2, 3]);
 });
 
-test('denies missing passive or campaign context and illegal equipment', () => {
+function assertDenied(row: RingRank, reason: RegExp) {
+  assert.equal(row.status, 'denied');
+  assert.match(row.reasons.join(' '), reason);
+  assert.ok(!('rank' in row) && !('life' in row) && !('delta' in row));
+}
+
+test('a ring without Life ranks at zero delta only with verified baseline context', () => {
+  const plain = structuredSnapshot(itemData, { ...draft, rarity: 'normal' }).item;
+  const replacement = candidate('plain', plain);
+  assert.deepEqual(rankEquipmentLife(build, data, [replacement]),
+    [{ id: 'plain', index: 0, status: 'ranked', rank: 1, life: 2891, delta: 0 }]);
   const noTree = structuredClone(build); delete noTree.tree;
   const noCampaign = structuredClone(build); delete noCampaign.calculation.campaignRewards;
-  for (const [input, pattern] of [[noTree, /passive/i], [noCampaign, /campaign|reward/i]] as const) {
-    const row = rankEquipmentLife(input, data, [candidate('x')])[0];
-    assert.equal(row.status, 'denied');
-    if (row.status === 'denied') assert.match(row.reasons.join(' '), pattern);
-  }
-  const illegal = { ...item, requirements: { level: 999 } };
-  const row = rankEquipmentLife(build, data, [candidate('illegal', illegal)])[0];
-  assert.equal(row.status, 'denied');
-  if (row.status === 'denied') assert.match(row.reasons.join(' '), /equipment|requirement/i);
+  assertDenied(rankEquipmentLife(noTree, data, [replacement])[0], /passive/i);
+  assertDenied(rankEquipmentLife(noCampaign, data, [replacement])[0], /campaign|reward/i);
 });
 
-test('denies invalid slot, nonfinite inputs and unresolved mechanics without rank or delta', () => {
+test('denies illegal, nonfinite and unresolved inputs without rank or delta', () => {
   const unresolved = structuredClone(item);
   (unresolved.explicit as unknown[]).push({ id: 'unknown', text: 'Unrecognized conditional effect while testing', stats: [] });
   const rows = rankEquipmentLife(build, data, [candidate('slot', { ...item, allowedSlots: ['helmet'] }),
-    candidate('nonfinite', { ...item, quality: Infinity }), candidate('unknown', unresolved)]);
-  assert.ok(rows.every(row => row.status === 'denied' && !('rank' in row) && !('delta' in row) && row.reasons.length));
-  assert.match((rows[0] as Extract<typeof rows[number], { status: 'denied' }>).reasons.join(' '), /slot/i);
-  assert.match((rows[1] as Extract<typeof rows[number], { status: 'denied' }>).reasons.join(' '), /nonfinite/i);
-  assert.equal(rankEquipmentLife({ ...build, level: NaN }, data, [candidate('x')])[0].status, 'denied');
-  assert.equal(rankEquipmentLife(build, data, [candidate('x')], { penalty: Infinity })[0].status, 'denied');
+    candidate('nonfinite', { ...item, quality: Infinity }), candidate('unknown', unresolved),
+    candidate('illegal', { ...item, requirements: { level: 999 } })]);
+  assertDenied(rows[0], /slot/i);
+  assertDenied(rows[1], /nonfinite/i);
+  assertDenied(rows[2], /Unrecognized conditional effect/i);
+  assertDenied(rows[3], /equipment|requirement/i);
+  assertDenied(rankEquipmentLife({ ...build, level: NaN }, data, [candidate('x')])[0], /nonfinite/i);
+  assertDenied(rankEquipmentLife(build, data, [candidate('x')], { penalty: Infinity })[0], /nonfinite/i);
 });
 
 test('denies identity-less replacements and spoofed catalog slots', () => {
