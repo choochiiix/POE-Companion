@@ -125,6 +125,9 @@ export function Watchlist({ league, quote, automatic, pins, open }: Props) {
       </header>
       {notice}
       {favorites.errors > 0 && <p role="status">Some pinned prices could not be loaded.</p>}
+      {rows.some(row => row.item && row.change == null) && (
+        <p className="watch-change-key">— No comparable price for the {period}-day change</p>
+      )}
       <table className="watch-table" aria-label="Market watchlist">
         <thead>
           <tr>

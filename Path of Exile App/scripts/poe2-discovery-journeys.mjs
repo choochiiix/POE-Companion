@@ -41,6 +41,11 @@ export async function discoveryJourney({
   await source.hover();
   await page.locator('.tc-item-peek').waitFor();
   assert.match(await page.locator('.tc-item-peek').innerText(), /Electrocute Buildup/i);
+  const pieces = ui.locator('.tc-piece-line');
+  const preview = page.locator('.tc-item-peek');
+  const [row, cardBox] = await Promise.all([pieces.boundingBox(), preview.boundingBox()]);
+  assert.ok(row && cardBox && (cardBox.y >= row.y + row.height || cardBox.y + cardBox.height <= row.y),
+    'Hovering a piece must leave the other sources clickable');
   await capture('tooltip');
   await source.click();
   const card = modal.locator('.tc-card');
@@ -50,6 +55,9 @@ export async function discoveryJourney({
   assert.match(await modal.locator('.tc-clauses').innerText(), /reviewed|structured|partial/i);
   await page.keyboard.press('Escape');
   await focus(source);
+  // Wait past the hover delay to catch a preview reopened by dialog focus restoration.
+  await page.waitForTimeout(500);
+  assert.equal(await preview.isVisible(), false);
   await verify('native tooltip, evidence and focus restoration');
 
   const proof = ui.getByRole('button', { name: /^Show proof/ });

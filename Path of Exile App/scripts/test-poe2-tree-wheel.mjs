@@ -75,6 +75,15 @@ try {
   // Witchbane sits directly above the Mercenary start on the official Witchhunter branch.
   await page.mouse.click(bounds.x + cx + 4.35 * scale * .82, bounds.y + cy + 694.4 * scale * .82);
   await page.locator('.poe2-tree-inspector').getByText('Witchbane', { exact: true }).waitFor();
+  // A new character has no earned ascendancy points. Exercise that guard before planning a path.
+  await page.getByRole('button', { name: 'Allocate shortest path' }).click();
+  await page.getByText('The allocation would exceed the available passive or ascendancy points.', { exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Refund node' }).count(), 0);
+  const options = page.getByRole('button', { name: 'Tree options' });
+  await options.click();
+  await page.getByLabel('Ascendancy point budget', { exact: true }).fill('8');
+  await options.click();
+  await page.getByText(/Manual budgets are planning assumptions/).waitFor();
   await page.getByRole('button', { name: 'Allocate shortest path' }).click();
   await page.getByRole('button', { name: 'Refund node' }).waitFor();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();

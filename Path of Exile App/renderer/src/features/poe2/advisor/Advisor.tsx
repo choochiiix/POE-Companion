@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -45,8 +45,7 @@ function Proposal({ profile, idea, data, encounter, onStage, replacement }: Pick
   const label = replacement ? 'Replace ' + replacement + ' with ' + idea.support.name : 'Link ' + idea.support.name;
   return <section className="advice-details">
     <div className="advice-proof">
-      <small>{idea.state === 'conflict' ? 'Effect under review' : 'Focus'}</small>
-      <strong>{idea.focus.line}</strong>
+      <strong>{idea.state === 'fit' ? 'Why it fits' : 'Effect under review'}</strong>
       <p>{idea.focus.why}</p>
     </div>
     {!!blockers.length && <div className="advice-message advice-message-blocked" role="alert">
@@ -55,7 +54,7 @@ function Proposal({ profile, idea, data, encounter, onStage, replacement }: Pick
     {!!warnings.length && <div className="advice-message advice-message-warning" role="status">
       <strong>Check before staging</strong><ul>{warnings.map(text => <li key={text}>{text}</li>)}</ul>
     </div>}
-    {!!idea.tradeoffs.length && <details className="advice-tradeoffs">
+    {!!idea.tradeoffs.length && <details className="advice-tradeoffs" open={!idea.conditions.length && !idea.blocked.length}>
       <summary>Trade-offs · {idea.tradeoffs.length}</summary>
       <ul>{idea.tradeoffs.map(text => <li key={text}>{text}</li>)}</ul>
     </details>}
@@ -87,6 +86,7 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
   const [preference, set] = useState<Preference>({ goal:'balanced', tier:5, includeSpecial:true });
   const [replace, swap] = useState('');
   const [limit, show] = useState(6);
+  const query = useRef<HTMLInputElement>(null);
   const [mode, choose] = useState<Suggestion['state']>();
   const [inspected, inspect] = useState('');
   const [sequence, plan] = useState(false);
@@ -120,7 +120,7 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
   return <section className="link-advisor">
     <header>
       <div><h3>Support recommendations</h3>
-        <p>{skill.name} · Set {group.weaponSet ?? 1} · {linked.length}/5 linked
+        <p>{skill.name}
           {profile.statSet && ' · Part ' + (profile.group.skillPart ?? profile.statSet.id)}
           {result.context.profile.components.size > 0 && ' · ' + [...result.context.profile.components].join(' + ')}
           {profile.hit && ' · hit'}{profile.dot && ' · damage over time'}{profile.manual && ' · manually used'}</p></div>
@@ -158,14 +158,14 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
     </div>
     {!!profile.blocked.length && <p role="status" className="advice-alert">{profile.blocked.join(' ')}</p>}
     {full ? <p className="advice-warning">Every socket is occupied. Choose a link to replace to check this combination.</p> : <>
-      <p className="advice-result-count" aria-live="polite">
+      <p className="advice-result-count sr-only" aria-live="polite">
         {matches.length ? `${matches.length} ${current === 'fit' ? 'compatible' : current} suggestions` : `No ${current === 'fit' ? 'compatible' : current} suggestions`}
         {matches.length > limit ? ` · showing ${limit}` : ''}
       </p>
       <div className="advice-filter">
         {presets.map(([key,label]) => <button key={key} aria-pressed={current === key}
           onClick={() => { choose(key); show(6); inspect(''); }}>{label} <span>{ideas.filter(row => row.state === key).length}</span></button>)}
-        <Input type="search" aria-label="Search recommendations" value={preference.query ?? ''} placeholder="Search effects…" onChange={e => adjust({query:e.target.value})}/>
+        <Input ref={query} type="search" aria-label="Search recommendations" value={preference.query ?? ''} placeholder="Search effects…" onChange={e => adjust({query:e.target.value})}/>
       </div>
       {comparing.length > 0 && <div className="advice-pinbar">
         {comparing.map(row => <button key={row.support.id} onClick={() => togglePin(row.support.id)}>{row.support.name}<CloseIcon size={12}/></button>)}
@@ -184,12 +184,12 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
             <span className="advice-summary">
               <span><strong>{gem.name}</strong>{idea.sourcePick && <small><Check size={12}/> Source pick</small>}</span>
               <span>{idea.focus.line}</span>
-              {idea.blocked.length ? <small className="advice-alert">{idea.blocked[0]}</small> :
+              {!open && (idea.blocked.length ? <small className="advice-alert">{idea.blocked[0]}</small> :
                 idea.conditions.length ? <small className="advice-warning">{idea.conditions[0]}</small> :
                 idea.tradeoffs.length ? <small className="advice-warning">{idea.tradeoffs[0]}</small> :
-                <small>{idea.focus.why}</small>}
+                <small>{idea.focus.why}</small>)}
             </span>
-            <span className="advice-numbers"><strong>{idea.multiplier != null ? idea.multiplier + '%' : '—'}</strong><small>{gem.craftingLevel ? 'Tier ' + gem.craftingLevel : 'Special'}</small></span>
+            <span className="advice-numbers"><strong>{idea.multiplier != null ? idea.multiplier + '% cost' : 'Cost —'}</strong><small>{gem.craftingLevel ? 'Tier ' + gem.craftingLevel : 'Special'}</small></span>
             <ChevronDown size={15}/>
           </button>
           {open && <Proposal profile={profile} idea={idea} data={data} encounter={encounter} replacement={replacement}
@@ -198,7 +198,10 @@ export function Advisor({ profile, supports, data, types, rows, concept, onStage
       })}
       {limit < matches.length && <Button size="sm" variant="outline" onClick={() => show(limit + 8)}>Show more · {matches.length - limit} remaining</Button>}
       {!matches.length && <p>No supported {current === 'fit' ? 'matches' : current === 'conflict' ? 'conflicts' : 'conditional matches'} for these settings.
-        {' '}<button onClick={() => adjust({ goal:'balanced', query:'', tier:5, maxCost:undefined })}>Reset filters</button></p>}
+        {' '}<Button size="sm" variant="outline" onClick={() => {
+          adjust({ goal: 'balanced', query: '', tier: 5, maxCost: undefined, includeSpecial: true });
+          query.current?.focus();
+        }}>Reset filters</Button></p>}
     </>}
     </>}
     <details className="advice-method">

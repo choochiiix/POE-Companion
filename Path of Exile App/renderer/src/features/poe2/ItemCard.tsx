@@ -1,10 +1,10 @@
 import { Artwork } from './Artwork';
 import type { ItemData, StoredItemSnapshot } from './item-editor/item-bridge';
 import { isRecord, EQUIPMENT_SLOTS } from './character-model';
-import { itemProperties, itemRequirements, percentRoll } from './item-card-model';
+import { displayModifier, itemProperties, itemRequirements, percentRoll } from './item-card-model';
 import './item-card.css';
 
-function Finial({ rarity }: { rarity: string }) {
+export function ItemFinial({ rarity }: { rarity: string }) {
   const ornate = rarity === 'Rare' || rarity === 'Unique';
   return (
     <svg className="item-finial" aria-hidden="true" viewBox="0 0 64 64" fill="none"
@@ -89,13 +89,13 @@ export function ItemCard({ snapshot, data, source }: { snapshot: StoredItemSnaps
     <article className="design-card" data-rarity={rarity} aria-label={name + ' item preview'}>
       <div className="item-tooltip">
         <header className="item-banner">
-          <Finial rarity={rarity}/>
+          <ItemFinial rarity={rarity}/>
           <div>
             <span className="item-rarity">{rarity}</span>
             <h3>{title}</h3>
             {subtitle && <div className="item-subtitle">{subtitle}</div>}
           </div>
-          <Finial rarity={rarity}/>
+          <ItemFinial rarity={rarity}/>
         </header>
         <div className="item-face">
           <div className={source === 'Current craft' ? 'item-band poe2-craft-item-title' : 'item-band'}>
@@ -114,7 +114,7 @@ export function ItemCard({ snapshot, data, source }: { snapshot: StoredItemSnaps
               {rows.map((line, i) => (
                 <div className={source === 'Current craft' ? 'item-effect poe2-craft-mod' : 'item-effect'} key={i} data-locked={!!line.fractured}>
                   {line.fractured ? <strong>◆ Fractured · </strong> : line.crafted ? <strong>Crafted · </strong> : null}
-                  {effect(line, label)}
+                  {displayModifier(effect(line, label))}
                 </div>
               ))}
             </div>

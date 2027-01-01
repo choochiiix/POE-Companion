@@ -13,8 +13,8 @@
 .trial-body { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(345px,1fr); align-items: start; gap: 16px; }
 .trial-body > * { min-width: 0; }
 .trial-options { border: 0; padding: 0; background: transparent; }
-.trial-options > nav { gap: 2px; margin-bottom: 12px; border-bottom: 1px solid var(--divider); }
-.theory-trial .trial-options > nav .ui-button { padding-inline: 10px; font-size: 13px; }
+.trial-options > nav { gap: 2px; margin-bottom: 8px; }
+.theory-trial .trial-options > nav .ui-button { min-height: 34px; padding-inline: 10px; font-size: 1rem; }
 .trial-impact .impact-preview { padding: 14px; background: var(--panel); border-radius: var(--panel-radius); border: 1px solid var(--line); }
 .trial-impact .impact-heading { margin-bottom: 4px; }
 .trial-impact .impact-heading .impact-counter { padding-block: 3px; display: flex; align-items: center; gap: 6px; }

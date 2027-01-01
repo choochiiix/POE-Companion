@@ -65,10 +65,18 @@
   outline: 2px solid var(--accent);
 }
 .market .watch-row .market-price-trigger small {
-  display: inline;
+  display: inline-block;
+  margin-left: 0.22rem;
+  min-width: 5rem;
+  text-align: left;
+  font: 400 var(--text-xs)/1.3 var(--font-ui);
 }
-@container watchlist (max-width:650px) {
+@container watchlist (max-width: max(700px, 56rem)) {
   .market .watch-row .market-price-trigger small {
     display: block;
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+    font-size: 11px;
   }
 }

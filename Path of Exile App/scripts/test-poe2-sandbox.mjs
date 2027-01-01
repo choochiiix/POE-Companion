@@ -266,6 +266,49 @@ try {
       .first()
       .waitFor({ state: 'attached' });
     assert.deepEqual(await saved(), before, 'sandbox wrote to the character or Lab');
+    const draft = page.getByRole('region', { name: 'Wild draft' });
+    const openDraft = async () => {
+      await button('New board').press('Enter');
+      await page.getByRole('menuitem', { name: 'Wild Draft' }).press('Enter');
+      await draft.waitFor();
+    };
+    await openDraft();
+    await page.keyboard.press('r');
+    await draft.getByRole('status').filter({ hasText: 'New cards dealt' }).waitFor();
+    await page.keyboard.press('Escape');
+    await draft.waitFor({ state: 'hidden' });
+    await openDraft();
+    const code = draft.getByLabel('Draft seed or code');
+    const apply = async (value) => {
+      await code.fill(value);
+      await code.press('Enter');
+    };
+    // A held support's original note must not establish a connection to a different skill.
+    await apply('wild1:' + JSON.stringify({
+      seed: 'ember',
+      locks: {
+        skill: { kind: 'skill', title: 'Incorrect ticket title', sourceId: 'Metadata/Items/Gems/SkillGemSunder' },
+        support: {
+          kind: 'support', title: 'Zenith II', sourceId: 'Metadata/Items/Gem/SupportGemZenithTwo',
+          note: 'Pinned source type rules allow pairing with Hexblast.',
+        },
+      },
+    }));
+    const support = draft.getByRole('article', { name: 'Support gem: Zenith II' });
+    await draft.getByRole('heading', { name: 'Sunder', exact: true }).waitFor();
+    await support.getByText('Pairing unverified').waitFor();
+    await support.locator('summary').press('Enter');
+    await support.getByText('Original card note').waitFor();
+    await draft.getByText('4 cards · 2 connections').waitFor();
+    await apply('wild1:{invalid');
+    assert.equal(await code.getAttribute('aria-invalid'), 'true');
+    await draft.getByRole('alert').waitFor();
+    await button('Unlock Active skill').press('r');
+    await draft.getByRole('status').filter({ hasText: 'New cards dealt' }).waitFor();
+    assert.equal(await code.getAttribute('aria-invalid'), 'false');
+    await draft.getByRole('article', { name: 'Active skill: Sunder' }).getByText('Gem level').waitFor();
+    await support.getByText('Pairing unverified').waitFor();
+    assert.deepEqual(await saved(), before, 'Draft previews must leave the character and Lab alone');
     assert.deepEqual(errors, []);
     await page.close();
     console.log('Sandbox passed at', width);

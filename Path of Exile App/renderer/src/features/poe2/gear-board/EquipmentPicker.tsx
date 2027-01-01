@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Check, ChevronRight, CircleAlert, CloseIcon,
+import { Archive, ArrowLeft, Check, ChevronRight, CircleAlert, CloseIcon, Expand, Star,
   ItemLibraryIcon, SlidersHorizontal } from '@/components/ui/icons';
 import { PickerSearch } from './PickerSearch';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { Artwork } from '../Artwork';
+import { ItemCard } from '../ItemCard';
 import { ItemLoading, useItemDataDemand, useItems } from '../ItemWorkspace';
 import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { replacementPatch } from '../decisions/compare';
@@ -71,10 +72,12 @@ function Preview({ row, item, imported, children }: {
   return <div className="ep-preview" data-rarity={rarity} data-copy={imported}>
     <div className="ep-hero">
       <Artwork name={name} kind="item" src={row.icon}/>
-      <span className="ep-kicker">{rarity} {kind}</span>
-      <h3>{name}</h3>
-      {baseName && !name.includes(baseName) && <span>{baseName}</span>}
-      {requires && <span>Requires {requires}</span>}
+      <div className="ep-identity">
+        <span className="ep-kicker">{rarity} {kind}</span>
+        <h3>{name}</h3>
+        {baseName && !name.includes(baseName) && <span>{baseName}</span>}
+        {requires && <span>Requires {requires}</span>}
+      </div>
     </div>
     {properties.length > 0 && <dl className="ep-properties" aria-label="Base properties">
       {properties.map(p => <div key={p.label}><dt>{p.label}</dt><dd>{p.value}</dd></div>)}
@@ -110,15 +113,25 @@ export function EquipmentPicker(context: Props) {
   const [atLevel, limitLevel] = useState(false);
   const [scope, matchBase] = useState('');
   const [detail, showDetail] = useState(false);
+  const [fullCard, setFullCard] = useState(false);
   const [designing, design] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, ExactDraft>>({});
   const [error, report] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const listing = useRef<HTMLDivElement>(null);
   const baseMode = source === 'Bases';
-  const results = useMemo(() => rows ? filterChoices(rows[source], baseMode ? baseQuery : query,
-    baseMode ? category : '', baseMode && atLevel ? level : undefined, baseMode ? '' : scope) : [],
-    [rows, source, baseMode, baseQuery, query, category, atLevel, level, scope]);
+  const saved = useMemo(() => new Map(vault.entries.map(entry => [entry.id, entry])), [vault.entries]);
+  const results = useMemo(() => {
+    if (!rows) return [];
+    // The saved label can differ from the in-game name. Keep both searchable and visible.
+    const choices = source === 'Vault' ? rows.Vault.map(row => {
+      const name = row.item?.name;
+      return name && !row.name.includes(name) && name !== row.base?.name
+        ? { ...row, detail: name + ' · ' + row.detail } : row;
+    }) : rows[source];
+    return filterChoices(choices, baseMode ? baseQuery : query, baseMode ? category : '',
+      baseMode && atLevel ? level : undefined, baseMode ? '' : scope);
+  }, [rows, source, baseMode, baseQuery, query, category, atLevel, level, scope]);
   const selected = results.find(row => row.id === (baseMode ? baseId : importId)) ?? results[0];
   const record = selected?.record;
   const selectedId = selected?.id;
@@ -129,7 +142,7 @@ export function EquipmentPicker(context: Props) {
   useEffect(() => {
     if (catalog && window.matchMedia('(min-width: 761px)').matches) focusPane('.ep-search input');
   }, [catalog]);
-  const entry = source === 'Vault' && vault.entries.find(v => v.id === selected?.id);
+  const entry = source === 'Vault' && selected && saved.get(selected.id);
   const copy = useMemo(() => entry && data ? vaultCopy(entry, data) : undefined, [entry, data]);
   const item = useMemo(() => selected && (copy?.item ?? choiceItem(selected, variantId)),
     [copy, selected, variantId]);
@@ -150,7 +163,7 @@ export function EquipmentPicker(context: Props) {
   }
   function resetResults() {
     listing.current?.scrollTo(0, 0);
-    selectVariant(''); report(''); showDetail(false);
+    selectVariant(''); report(''); showDetail(false); setFullCard(false);
   }
   function navigate(next: Source, filter = '') {
     changeSource(next); matchBase(filter); searchImports(''); selectImport(undefined);
@@ -166,7 +179,7 @@ export function EquipmentPicker(context: Props) {
   function choose(row: Choice, reveal = true) {
     if (baseMode) selectBase(row.id);
     else selectImport(row.id);
-    report(''); selectVariant(''); showDetail(reveal);
+    report(''); selectVariant(''); showDetail(reveal); setFullCard(false);
     if (reveal && window.matchMedia('(max-width: 760px)').matches) focusPane('.ep-inspect');
   }
   function customize(resume?: ExactDraft) {
@@ -189,6 +202,7 @@ export function EquipmentPicker(context: Props) {
       <DialogTitle>Choose {definition.label}</DialogTitle>
       {definition.weapon && <span>Set {['I', 'II', 'III'][set - 1]}</span>}
       <DialogDescription className="sr-only">Browse bases, customize rolls or import an item. Review it before equipping.</DialogDescription>
+      {equipped && <span className="ep-current">Equipped · <b>{equipped.name}</b></span>}
       <div>Character level <b>{level}</b></div>
     </header>
     <div className="ep-content" ref={root}>
@@ -215,6 +229,10 @@ export function EquipmentPicker(context: Props) {
               <div className="ep-list-head">
                 {baseMode ? <>
                   <h3>Base items <small>{results.length}</small></h3>
+                  {rows.Vault.length > 0 && <button type="button" className="ep-vault-link"
+                    aria-label="Browse Item Vault" onClick={() => navigate('Vault')}>
+                    <Archive size={15}/>Vault {rows.Vault.length}
+                  </button>}
                   <button type="button" onClick={() => navigate('Uniques')}>Import <ChevronRight size={14}/></button>
                 </> : <>
                   <button type="button" onClick={() => navigate('Bases')}><ArrowLeft size={15}/> Base items</button>
@@ -230,7 +248,7 @@ export function EquipmentPicker(context: Props) {
               {!baseMode && scope && <button type="button" className="ep-scope" aria-label="Show all bases for this slot"
                 onClick={() => navigate(source)}>{scopedName} only <CloseIcon size={14}/></button>}
               <PickerSearch label={baseMode ? 'Search items' : 'Search imports'}
-                text={baseMode ? baseQuery : query} placeholder={baseMode ? 'Base name, type or implicit' : 'Name or base type'}
+                text={baseMode ? baseQuery : query} placeholder={baseMode ? 'Base name, type or implicit' : source === 'Vault' ? 'Label, item name or base' : 'Name or base type'}
                 update={text => { (baseMode ? searchBases : searchImports)(text); resetResults(); }}/>
               {baseMode && <div className="ep-filters">
                 {categories.length > 1 && <SpringSelect aria-label="Base type" value={category}
@@ -248,9 +266,16 @@ export function EquipmentPicker(context: Props) {
                 title={row.name + ' · ' + row.detail}
                 onClick={() => choose(row)} data-unique={source === 'Uniques'}>
                 <Artwork kind="item" src={row.icon} name={row.name}/>
-                <span><strong>{row.name}</strong><small>{row.detail}</small></span>
-                <small data-high={row.level > level}>{row.reason ? <CircleAlert size={15}/> :
-                  'Lv. ' + Math.max(1, row.level)}</small>
+                <span><strong>
+                  {source === 'Vault' && saved.get(row.id)?.favorite &&
+                    <Star size={13} aria-label="Favorite" fill="currentColor"/>}
+                  {row.name}
+                </strong><small>{row.detail}</small></span>
+                <small data-high={row.level > level}>{row.reason ? <CircleAlert size={15} aria-label={row.reason}/> :
+                  typeof row.item?.itemLevel === 'number' ? <>
+                    <span>iLvl {row.item.itemLevel}</span>
+                    {row.level > 1 && <span>Req. {row.level}</span>}
+                  </> : 'Lv. ' + Math.max(1, row.level)}</small>
               </button>)}
               {!selected && <div className="ep-empty">
                 {baseMode || query ? 'No items match these filters.' : scope ?
@@ -258,8 +283,10 @@ export function EquipmentPicker(context: Props) {
                     'No Workshop items for this slot. Start a craft in the Workshop to see it here.' :
                     'No compatible items in the ' + labels[source] + '.'}
                 <Button variant="outline" onClick={() => {
-                  if (baseMode) { chooseCategory(''); limitLevel(false); searchBases(''); resetResults(); }
-                  else if (query || scope) navigate(source);
+                  if (baseMode) {
+                    chooseCategory(''); limitLevel(false); searchBases(''); resetResults();
+                    focusPane('.ep-search input');
+                  } else if (query || scope) navigate(source);
                   else navigate('Bases');
                 }}>{baseMode || query ? 'Clear filters' : scope ? 'Show all bases' : 'Back to base items'}</Button>
               </div>}
@@ -270,6 +297,13 @@ export function EquipmentPicker(context: Props) {
               showDetail(false); focusPane('.ep-row[aria-pressed=true]');
             }}><ArrowLeft size={16}/>{baseMode ? 'Base items' : labels[source]}</button>
             <div key={source + selected.id} className="ep-scroll">
+              {entry && data && <div className="ep-card-tools">
+                <span>{entry.label}</span>
+                <Button size="sm" variant="outline" aria-pressed={fullCard} onClick={() => setFullCard(!fullCard)}>
+                  <Expand size={14}/>Full item card
+                </Button>
+              </div>}
+              {entry && data && fullCard ? <ItemCard data={data} snapshot={entry.snapshot} source="Item Vault"/> :
               <Preview row={selected} item={item} imported={!baseMode}>
                 {source === 'Uniques' && record && record.variants.length > 1 &&
                   <label className="ep-variant">Variant
@@ -279,11 +313,11 @@ export function EquipmentPicker(context: Props) {
                     </SpringSelect>
                   </label>}
                 {(source === 'Workshop' || source === 'Vault') && <div className="ep-origin">
-                  {labels[source]} · {source === 'Workshop' ? selected.detail : selected.name}
+                  {labels[source]}{source === 'Workshop' && ' · ' + selected.detail}
                   {typeof item?.itemLevel === 'number' && ' · Item level ' + item.itemLevel}
                   {typeof item?.quality === 'number' && item.quality > 0 && ' · Quality +' + item.quality + '%'}
                 </div>}
-              </Preview>
+              </Preview>}
               {baseMode && base && <div className="ep-paths">
                 {canResume && <button type="button" onClick={() => customize(currentDraft)}>
                   <SlidersHorizontal size={21}/>

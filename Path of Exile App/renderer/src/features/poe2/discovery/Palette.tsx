@@ -3,11 +3,13 @@ import { routes, type Route } from '@/App';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Archive, ArrowRight, BookMarked, CharacterIcon, Compass, CraftingIcon, CompendiumIcon,
+  Archive, ArrowRight, BookMarked, CharacterIcon, Coins, Compass, CraftingIcon, CompendiumIcon,
   ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
   LayoutDashboard, Star, CircleDot, Workflow, Dices, Target, Columns2, Gauge, Milestone, GitFork, ScanSearch, Shield, FlaskConical, GitCompareArrows, NotebookPen, ListChecks,
 } from '@/components/ui/icons';
 import { EquipmentCard } from '../EquipmentCard';
+import { availableEquipmentSlots, EQUIPMENT_SLOTS, getEquippedItem, normalizeCharacterIdentity } from '../character-model';
+import type { Build } from '../platform';
 import { Artwork } from '../Artwork';
 import { entry, basesFor, catalogSlice, categories, categoryForKind, type Hit, type CatalogCategory } from './index';
 import { marks, search, type Mark } from './search';
@@ -39,6 +41,11 @@ let recentTools: Tool[] = [];
 type CommandHit = Hit & { tool?: Tool; notebook?: NotebookHit };
 type Filter = 'All' | 'Tools' | 'Builds' | 'Notes' | 'Tasks' | 'Bookmarks' | CatalogCategory;
 const filters: Filter[] = ['All', 'Tools', 'Builds', 'Notes', 'Tasks', ...categories, 'Bookmarks'];
+const filterIcons = {
+  All: SearchIcon, Tools: Compass, Builds: CharacterIcon, Notes: NotebookPen, Tasks: ListChecks,
+  Gems: SkillsIcon, Items: ItemLibraryIcon, Passives: SkillTreeIcon, Currency: Coins,
+  Mechanics: CompendiumIcon, Bookmarks: BookMarked,
+};
 
 function load() {
   try { return localStorage.getItem(key); }
@@ -110,6 +117,49 @@ function HitArtwork({ hit }: { hit: CommandHit }) {
   return <span className="discovery-result-icon"><Icon size={17} aria-hidden /></span>;
 }
 
+// The gem index joins its tag labels and description in that order.
+function gemText(hit: Hit) {
+  const labels = hit.info.split(' · ');
+  const description = labels.pop();
+  return { labels, description };
+}
+
+function resultDetail(hit: CommandHit) {
+  if (hit.tool) return destinations[hit.tool][2];
+  if (!hit.gemKind) return hit.info;
+  const { labels, description } = gemText(hit);
+  const tags = labels.filter(label => label !== 'grants active skill' && label !== 'Support');
+  return tags.length ? tags.join(' · ') : description;
+}
+
+function GemPreview({ hit }: { hit: Hit }) {
+  const { labels, description } = gemText(hit);
+  return <>
+    {description && <p className="discovery-info">{description}</p>}
+    {!!labels.length && <ul className="discovery-gem-tags" aria-label="Gem tags">
+      {labels.map((label, index) => <li key={index} data-tag={label}>{label}</li>)}
+    </ul>}
+  </>;
+}
+
+function BuildEquipment({ build }: { build: Build }) {
+  const { weaponSet } = normalizeCharacterIdentity(build, []);
+  const available = availableEquipmentSlots(build);
+  const equipped = EQUIPMENT_SLOTS.flatMap(({ key, label }) => {
+    if (!available.includes(key)) return [];
+    const item = getEquippedItem(build, key, weaponSet);
+    if (!item) return [];
+    const name = [item.name, item.baseType, item.itemClass].find(
+      (value): value is string => typeof value === 'string' && !!value.trim(),
+    );
+    return <div key={key}>
+      <dt>{label}</dt>
+      <dd data-rarity={typeof item.rarity === 'string' ? item.rarity : undefined}>{name || 'Unnamed item'}</dd>
+    </div>;
+  });
+  return equipped.length ? <dl className="discovery-equipped" aria-label="Equipped items">{equipped}</dl> : null;
+}
+
 function groupHits(rows: CommandHit[], group: (hit: CommandHit) => string) {
   const groups = new Map<string, CommandHit[]>();
   for (const row of rows) {
@@ -128,6 +178,7 @@ export default function Palette({ close, startRoute }: { close: () => void; star
   const [initialRaw] = useState(load);
   const source = useRef(initialRaw);
   const searchInput = useRef<HTMLInputElement>(null);
+  const previewBody = useRef<HTMLDivElement>(null);
   const [query, edit] = useState('');
   const [mobilePanel, setMobilePanel] = useState<'results' | 'preview'>('results');
   const deferredQuery = useDeferredValue(query);
@@ -256,6 +307,7 @@ export default function Palette({ close, startRoute }: { close: () => void; star
   }, [effectiveFilter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, sections, startRoute, notebookResults, recentNotes]);
   const hits = useMemo(() => groups.flatMap(group => group.hits), [groups]);
   const current = hits.find(hit => hit.key === selectedKey) ?? hits[0];
+  useEffect(() => { previewBody.current?.scrollTo(0, 0); }, [current?.key]);
   useEffect(() => {
     document.getElementById('discovery-command-results')?.scrollTo(0, 0);
   }, [effectiveFilter, query]);
@@ -263,6 +315,7 @@ export default function Palette({ close, startRoute }: { close: () => void; star
   const mark = saved.find(value => value.key === current?.key);
   const activeBuildName = lab.entries.find(build => build.id === lab.id)?.name ?? 'Active character';
   const previewBuild = current?.kind === 'Build' ? lab.entries.find(build => build.id === current.id) : undefined;
+  const hasOwnHeading = !!(previewBuild || current?.equipment);
   const loading = demand.some(category => !loaded[category] && !failures[category]);
   const visibleFailures = demand.filter(category => failures[category]);
   const currentIndex = current ? hits.indexOf(current) : -1;
@@ -414,22 +467,26 @@ export default function Palette({ close, startRoute }: { close: () => void; star
         }}
         onKeyDown={navigateKeys}
       />
+      <small className="discovery-count" role="status">{loading ? 'Loading references…' : hits.length + (hits.length === 1 ? ' result' : ' results')}</small>
       <kbd>Esc</kbd>
     </div>
 
-    <div className="discovery-filters" role="group" aria-label="Search categories">
-      {filters.map(value => <Button key={value} size="sm" variant={value === effectiveFilter ? 'secondary' : 'ghost'}
-        aria-pressed={value === effectiveFilter} onClick={() => chooseFilter(value)}>
-        {value === 'Bookmarks' ? <><BookMarked size={14} aria-hidden /> Bookmarks · {saved.length}</> : value}
-      </Button>)}
-    </div>
     {notebookScoped && notebook.warning && <p role="status" className="discovery-notice">{notebook.warning}</p>}
     {warning && <p role="alert" className="discovery-notice">{warning}</p>}
     {visibleFailures.length > 0 && <p role="status" className="discovery-notice">Unavailable: {visibleFailures.join(', ')} <Button variant="outline" size="sm" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
 
-    <div className="discovery-main" data-mobile-panel={current ? mobilePanel : 'results'}>
+    <div className="discovery-filters" role="group" aria-label="Search categories">
+      {filters.map(value => {
+        const Icon = filterIcons[value];
+        return <Button key={value} size="sm" variant={value === effectiveFilter ? 'secondary' : 'ghost'}
+          data-category={value} aria-pressed={value === effectiveFilter} onClick={() => chooseFilter(value)}>
+          <Icon size={15} aria-hidden/>{value}{value === 'Bookmarks' && ' · ' + saved.length}
+        </Button>;
+      })}
+    </div>
+
+    <div className="discovery-main" data-empty={!current} data-mobile-panel={current ? mobilePanel : 'results'}>
       <section className="discovery-results-pane">
-        <header><span>{effectiveFilter === 'All' && !query.trim() ? 'Jump to workspace' : notebookScoped ? 'Notebook search' : 'Search results'}</span><small role="status">{loading ? 'Loading references…' : hits.length + (hits.length === 1 ? ' result' : ' results')}</small></header>
         <div role="listbox" id="discovery-command-results" aria-label="Command results" className="discovery-results">
           {groups.map(group => <div role="group" aria-label={group.name} key={group.name} className="discovery-result-group" data-context={group.name === 'Current workspace' || group.name === 'Recently opened'}>
             <h3>{group.name}</h3>
@@ -442,19 +499,33 @@ export default function Palette({ close, startRoute }: { close: () => void; star
                 onClick={() => preview(hit)}
                 onDoubleClick={() => open(hit)}>
                 <HitArtwork hit={hit} />
-                <span className="discovery-hit-copy"><strong>{hit.name}{!hit.tool && hit.kind !== 'Workspace' && <small> · {hit.kind}</small>}</strong><span>{hit.tool ? destinations[hit.tool][2] : hit.info}</span></span>
+                <span className="discovery-hit-copy">
+                  <strong>{hit.name}{!hit.tool && hit.kind !== 'Workspace' && <small> · {hit.gemKind === 'support' ? 'Support gem' : hit.kind}</small>}</strong>
+                  <span>{resultDetail(hit)}</span>
+                </span>
                 {savedKeys.has(hit.key) && <Star size={14} className="discovery-star" aria-label="Bookmarked" />}
                 {actionLabel(hit) && <ArrowRight size={15} className="discovery-hit-arrow" aria-hidden />}
               </button>;
             })}
           </div>)}
-          {!hits.length && <p className="discovery-empty">{loading ? 'Loading the requested local references…' : notebookScoped ? 'No matching notes or tasks. Try another title, text or tag.' : effectiveFilter === 'Bookmarks' ? 'No matching bookmarked records.' : 'No matching tools or records.'}</p>}
+          {!hits.length && <div className="discovery-empty">
+            <SearchIcon size={24} aria-hidden/>
+            <p>{loading ? 'Loading the requested local references…' : notebookScoped ? 'No matching notes or tasks. Try another title, text or tag.' : effectiveFilter === 'Bookmarks' ? 'No matching bookmarked records.' : 'No matching tools or records.'}</p>
+            {!loading && <div>
+              {effectiveFilter !== 'All' && !querySpec.tags.length &&
+                <Button size="sm" variant="outline" onClick={() => chooseFilter('All')}>Search all categories</Button>}
+              {query && <Button size="sm" variant="ghost" onClick={() => {
+                edit('');
+                setSelectedKey('');
+                searchInput.current?.focus();
+              }}>Clear search</Button>}
+            </div>}
+          </div>}
         </div>
       </section>
 
-      <aside className="discovery-preview" aria-label="Selected result">
-        {current ? <>
-          <header className="discovery-preview-heading">
+      {current && <aside className="discovery-preview" aria-label="Selected result">
+          <header className="discovery-preview-heading" data-standalone={hasOwnHeading}>
             <Button
               variant="ghost"
               size="sm"
@@ -468,18 +539,25 @@ export default function Palette({ close, startRoute }: { close: () => void; star
               <SearchIcon size={14} aria-hidden />
               Results
             </Button>
-            <HitArtwork hit={current} />
-            <div><small>{current.tool ? toolGroup(current.route ?? '') : current.kind}</small><h2>{current.name}</h2></div>
+            {!hasOwnHeading && <HitArtwork hit={current} />}
+            <div className={hasOwnHeading ? 'sr-only' : undefined}>
+              <small>{current.tool ? toolGroup(current.route ?? '') : current.gemKind === 'support' ? 'Support gem' : current.gemKind === 'skill' ? 'Active skill' : current.kind}</small>
+              <h2>{current.name}</h2>
+            </div>
           </header>
-          <div className="discovery-preview-body" aria-live="polite">
+          <div className="discovery-preview-body" ref={previewBody} aria-live="polite">
             {current.notebook ? <NotebookPreview hit={current.notebook} onTag={tagSearch} onSource={openSource} sourceAvailable={sourceAvailable} /> : current.tool || current.kind === 'Workspace' ? <>
               <p className="discovery-info discovery-tool-description">{current.tool ? destinations[current.tool][2] : current.info}</p>
               <ToolPreview route={current.route ?? ''} tool={current.tool} build={lab.build} buildName={activeBuildName} onTool={openCommand} onReference={open} />
-            </> : previewBuild ? <ActiveBuildPreview build={previewBuild.build} name={previewBuild.name} active={previewBuild.id === lab.id} />
+            </> : previewBuild ? <>
+              <ActiveBuildPreview build={previewBuild.build} name={previewBuild.name} active={previewBuild.id === lab.id}/>
+              <BuildEquipment build={previewBuild.build}/>
+            </>
               : current.equipment
                 ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
+                : current.gemKind ? <GemPreview hit={current}/>
                 : <p className="discovery-info">{current.info || 'Source record does not contain a description.'}</p>}
-            {!current.tool && !current.notebook && current.kind !== 'Workspace' && <details className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
+            {!current.tool && !current.notebook && current.kind !== 'Workspace' && <details key={current.key} className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
             {current.kind === 'Modifier' && <details className="discovery-details">
               <summary>{linkedBases.length} linked bases · exact pool ID</summary>
               <p>Check level and conditions against the item source.</p>
@@ -488,13 +566,13 @@ export default function Palette({ close, startRoute }: { close: () => void; star
             </details>}
           </div>
           <div className="discovery-preview-actions">
+            {actionLabel(current) && <Button onClick={() => open(current)}>{actionLabel(current)}<ArrowRight size={14} aria-hidden /></Button>}
             {cardKind(current) && <Button variant="outline" onClick={() => {
               close(); sendToCanvas({ kind: cardKind(current)!, sourceId: current.id, title: current.name });
             }}><Workflow size={14}/> Add to Canvas</Button>}
             {referenceKind(current) && <Button variant="outline" onClick={() => {
               close(); sendToNotes({ kind: referenceKind(current)!, sourceId: current.id, title: current.name });
             }}><NotebookPen size={14}/> Add to Notes</Button>}
-            {actionLabel(current) && <Button onClick={() => open(current)}>{actionLabel(current)}<ArrowRight size={14} aria-hidden /></Button>}
             {!current.notebook && <Button variant="outline" onClick={() => toggleBookmark(current)}>{mark ? 'Remove bookmark' : 'Bookmark'}<Star size={14} aria-hidden /></Button>}
           </div>
           {mark && <div className="discovery-bookmark-editor">
@@ -504,8 +582,7 @@ export default function Palette({ close, startRoute }: { close: () => void; star
               <label>Priority (1–3)<Input type="number" min="1" max="3" key={mark.key + '-priority'} defaultValue={mark.priority} onBlur={event => adjust({ priority: Number(event.target.value) })}/></label>
             </div>}
           </div>}
-        </> : <div className="discovery-empty">Choose a tool or source record to inspect it here.</div>}
-      </aside>
+      </aside>}
     </div>
 
     <footer className="discovery-footer">

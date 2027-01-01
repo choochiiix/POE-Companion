@@ -43,36 +43,43 @@ export function GemPreview({ plan }: { plan: SandboxPlan }) {
   const card = gemCard(skill, level, quality, part);
   const base = comparing ? gemCard(skill, current, quality, part) : card;
   const facts = card.facts.filter(([key]) => !['Level', 'Quality', 'Requires', 'Weapon', 'Level breakdown'].includes(key));
+  function finishPreview(button: HTMLButtonElement, apply: boolean) {
+    // Applying a level remounts this keyed preview. Find the new slider in this pane.
+    const pane = button.closest('.sandbox-plan');
+    if (apply) plan.change({ group: { ...group, level } });
+    else setPreview(undefined);
+    requestAnimationFrame(() => pane?.querySelector<HTMLInputElement>('.gem-preview input[type="range"]')?.focus());
+  }
   return <section className="gem-preview" aria-label="Gem level preview">
-    <header><h3>Base gem</h3><span>{part.name}</span></header>
+    <header>
+      <h3>Base gem</h3>
+      <span>{trend ? trend.label + ' by level' : part.name}</span>
+    </header>
     {levels.length > 1 && <div className="gem-scrub">
       <output htmlFor={sliderId}>Lv. {level}</output>
       <div className="gem-scale">
-        {trend && <>
-          <span>{trend.label} by level</span>
-          <div className="gem-bars" aria-hidden="true">
-            {trend.bars.map((height, index) => (
-              <i key={levels[index]} data-reached={levels[index] <= level} data-current={levels[index] === level}
-                style={{ height: height * 100 + '%' }}/>
-            ))}
-          </div>
-        </>}
+        {trend && <div className="gem-bars" aria-hidden="true">
+          {trend.bars.map((height, index) => (
+            <i key={levels[index]} data-reached={levels[index] <= level} data-current={levels[index] === level}
+              style={{ height: height * 100 + '%' }}/>
+          ))}
+        </div>}
         <input type="range" id={sliderId} min={0} max={levels.length - 1}
-          value={levels.indexOf(level)} aria-label="Preview gem level" aria-valuetext={'Level ' + level}
+          value={levels.indexOf(level)} aria-label="Preview gem level" aria-valuetext={part.name + ' · Level ' + level}
           onKeyDown={event => { if (event.key === 'Escape') setPreview(undefined); }}
           onChange={event => setPreview(levels[event.currentTarget.valueAsNumber])}/>
       </div>
       <span>{levels.at(-1)}</span>
     </div>}
     {comparing && <div className="gem-preview-apply">
-      <Button size="sm" variant="outline" onClick={() => plan.change({ group: { ...group, level } })}>
+      <Button size="sm" variant="outline" onClick={event => finishPreview(event.currentTarget, true)}>
         Use level {level}
       </Button>
-      <Button size="sm" variant="ghost" onClick={() => setPreview(undefined)}>
+      <Button size="sm" variant="ghost" onClick={event => finishPreview(event.currentTarget, false)}>
         <RotateCcw size={13}/>Cancel
       </Button>
     </div>}
-    {!!facts.length && <dl>{facts.map(([key, value]) => {
+    {!!facts.length && <dl data-comparing={comparing}>{facts.map(([key, value]) => {
       const prior = base.facts.find(([label]) => label === key)?.[1];
       return <div key={key}><dt>{key}</dt><dd>
         {prior && prior !== value && <span>{prior} <ArrowRight size={12}/></span>} {value}

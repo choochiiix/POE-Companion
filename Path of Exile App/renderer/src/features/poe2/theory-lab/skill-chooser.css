@@ -33,7 +33,8 @@
 .theory-skill-tile-info { min-width: 0; display: grid; gap: 2px; }
 .theory-skill-tile-info strong { color: var(--text); overflow-wrap: anywhere; font-size: 14px; line-height: 1.35; }
 .theory-skill-tile-info small, .theory-skill-tile-weapon, .theory-skill-tile-tags { color: var(--text-secondary); font-size: 12px; line-height: 1.35; }
-.theory-skill-tile-tags { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theory-skill-tile-tags, .theory-skill-tile-weapon { overflow-wrap: anywhere; text-wrap: pretty; }
+.theory-skill-tile-info small, .theory-skill-chooser-gallery-heading span { font-variant-numeric: tabular-nums; }
 .theory-skill-tile-current { position: absolute; right: 5px; top: 4px; display: inline-flex; align-items: center; gap: 3px; font-size: 10px; color: var(--accent); background: var(--selected); padding: 1px 3px; border-radius: var(--control-radius, 4px); }
 .theory-skill-tile[aria-pressed='true'] .theory-skill-tile-info { padding-top: 12px; }
 .theory-skill-chooser-empty { display: grid; justify-items: center; padding: 18px; color: var(--text-secondary); gap: 8px; }

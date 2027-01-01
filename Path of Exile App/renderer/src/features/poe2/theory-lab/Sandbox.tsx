@@ -396,17 +396,17 @@ function Shortlist({ plan, items, nodes, relations, onTab }: Props) {
           onClick={() => plan.togglePick(pick)}><CloseIcon size={14}/></Button>
       </div>;
     })}
-    <small>{picks.length ? 'Select a shortlisted source in Advisor to check its effects.'
-      : 'Browse matching sources to add to this plan.'}</small>
+    {!!picks.length && <small>Select a source in Advisor to check its effects.</small>}
     <div className="plan-shortcuts">
-      {views.map(({ tab, count, Icon }) => <button key={tab} type="button" onClick={() => {
+      {views.map(({ tab, count, Icon }) => <button key={tab} type="button" onClick={event => {
+        const sandbox = event.currentTarget.closest('.sandbox');
         onTab(tab);
         requestAnimationFrame(() => {
-          const control = document.querySelector<HTMLButtonElement>('.sandbox .trial-options nav [aria-pressed=true]');
+          const control = sandbox?.querySelector<HTMLButtonElement>('.trial-options nav [aria-pressed=true]');
           control?.focus({ preventScroll: true });
           control?.scrollIntoView({ block: 'nearest' });
         });
-      }}><Icon size={15}/>{tab}<span>{count}</span><ChevronRight size={13}/></button>)}
+      }}><Icon size={15}/>Browse {tab.toLowerCase()}<span>{count}</span><ChevronRight size={13}/></button>)}
     </div>
   </div>;
 }

@@ -19,19 +19,20 @@ on conditional effects.
 Check keyboard focus, reduced motion and 390, 768 and 1440 px layouts. See the
 [PoE2 guide](POE2.md) and [QA record](POE2-QA.md).
 
-## Carbon and Ink
+## Interface themes
 
 Settings → Appearance changes the interface. Carbon uses charcoal, mint accents and separate
-flat panels. Ink uses navy, blue accents, crisp adjoining panes and technical number labels.
+flat panels. Ink uses near-black adjoining panes, violet actions and tabular figures.
 Preserve PoE2 artwork, rarity treatments and complete Rare, Unique, gem and equipment card
 layouts. In the Workshop, **Full item card** opens the game view alongside the compact modifier
 workflow.
 
 The shared controller in `crafting-ui/features/settings/` validates
-`poe-companion.interface.v1` (carbon or ink, default carbon). It applies document tokens before
-React renders. `poe-companion.theme.v1` holds fonts and custom colors. With no explicit override
-preference, prior valid colors remain active. `poe-companion.palette-overrides.v1` (enabled or
-disabled) lets users suspend and restore them while switching either base. Clearing colors is a
+`poe-companion.interface.v1` (`carbon`, `ink`, `emberforge` or `orchid-nocturne`, default
+`carbon`). It applies document tokens before React renders. `poe-companion.theme.v1` holds
+fonts and custom colors. Existing colors stay active unless the user disables them.
+`poe-companion.palette-overrides.v1` (enabled or
+disabled) lets users suspend and restore them when switching themes. Clearing colors is a
 separate explicit action. Font, density and text size remain independent. Storage denial keeps
 changes in memory for this session and raises a warning.
 
@@ -39,6 +40,11 @@ Maintain shared roles in `crafting-ui/styles/tokens.css`, shell geometry in
 `renderer/src/styles/workspace.css` and `renderer/src/styles/workbench.css`, and feature grids
 with their routes. Use opaque panels, dialogs and top-layer menus. Inherit root tokens through
 portals.
+
+The default interface face is IBM Plex Sans Variable. Keep the Latin subset and license
+in the offline build. Use the entity typeface for titles and item names. Use the interface
+face for controls, prose and numbers, with tabular figures for comparisons. Respect an
+explicit font choice in Settings. Element colors complement labels, signs and shortfall text.
 
 At 1440 × 900 allow a 190px navigation rail, compact utility row, 30–32px standard controls and
 independent scrolling in long lists. Tighten the rail and insets at 1366px. Wrap tools and use pane
@@ -84,7 +90,11 @@ subtotal comes from accepted, direct, active item contributions in `gear-board/s
 Never infer a roll from text. A missing breakdown, unresolved source or unsupported effect
 needs a visible explanation. Keep the effective, uncapped and maximum values separate.
 
-For comparisons, lead with the destination and the first failed goal or missing evidence.
+In the desktop swap view, reserve the left column for the incoming item's card. Keep its
+individual lines and any estimated tiers distinct. The right column identifies the item
+being replaced and the effects of that single change. Use **Compare all slots** for
+alternative outcomes. **Item modifiers** remains available when totals cannot be verified.
+Separate estimated replacement minimums from the on-demand check of legal rolls.
 Keep the complete per-slot results available. Place protected interaction warnings alongside
 the decision. In skill trials, name the affected skill, support and condition. In Workshop,
 explain cost and uncertainty before Apply and retain the complete sampling evidence.
@@ -100,6 +110,10 @@ Reuse shared controls and Lucide icons. SpringSelect retains native select event
 navigation, search and selection feedback. Dialogs retain focus restoration and nested Escape
 handling. Check OS and in-app reduced motion. Give shared shell, token and control changes a single
 owner, keep route composition in feature code, and review Character fidelity before broad adoption.
+
+Keep Settings section links visible while the content scrolls. Move focus to the chosen
+heading, mark the current section with `aria-current="location"` and restore focus on close.
+The active build menu retains full names and level and class information without art.
 
 | Surface | Behavior to preserve |
 | --- | --- |

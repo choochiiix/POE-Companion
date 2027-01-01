@@ -3,7 +3,7 @@ import { targetGearPlan } from './target/gear-model';
 import { targetGemPlan } from './target/gems-model';
 import { useTarget } from './target/useTarget';
 import { InteractionChecks } from './discovery/InteractionChecks';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { useCalculationData } from './Comparison';
@@ -55,7 +55,8 @@ export function ForeignTransfer({ initiallyOpen = false, purpose }: { initiallyO
 function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const lab = useLab();
   const { target } = useTarget();
-  const { data, error } = useCalculationData();
+  const { data, error, retry } = useCalculationData();
+  const buildName = lab.entries.find(entry => entry.id === lab.id)!.name;
   const [text, set] = useState('');
   const [cls, choose] = useState('');
   const [message, say] = useState('');
@@ -80,10 +81,19 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const { data: itemData } = useItems();
   useItemDataDemand(Boolean(proposal?.unequippedItems?.length));
   const token = useRef(0);
+  const exportToken = useRef(0);
 
+  // Studio keeps this panel mounted. Invalidate downloads and pending compression
+  // without discarding the import draft or interrupting a local file read.
+  useLayoutEffect(() => {
+    exportToken.current++;
+    save(undefined);
+    setPobExport(undefined);
+  }, [lab.id, lab.build, buildName, lab.encounter.penalty, lab.encounter.enemy]);
 
   function reset() {
     token.current++;
+    exportToken.current++;
     show(undefined);
     save(undefined);
     setPobExport(undefined);
@@ -93,7 +103,11 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
     say('');
   }
 
-  if (!data) return <p role="status">{error || 'Loading local guidance sources…'}</p>;
+  if (error) return <div role="alert">{error} <Button variant="outline" onClick={event => {
+    event.currentTarget.closest('details')?.querySelector('summary')?.focus();
+    retry();
+  }}>Retry catalog</Button></div>;
+  if (!data) return <p role="status">Loading local guidance sources…</p>;
   const local = data;
   const importedEquipment = EQUIPMENT_SLOTS.flatMap(slot =>
     (slot.weapon ? [1, 2] as const : [1] as const).flatMap(set => {
@@ -141,7 +155,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
 
   async function previewPobExport() {
     reset();
-    const current = token.current;
+    const current = exportToken.current;
     try {
       const mapped = mapPob2Build(lab.build, local, {
         weaponSet: lab.build.weaponSet === 2 ? 2 : 1,
@@ -149,9 +163,9 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
         enemyResistance: lab.encounter.enemy,
       });
       const code = await encodeCode(mapped.xml);
-      if (current === token.current) setPobExport({ ...mapped, code });
+      if (current === exportToken.current) setPobExport({ ...mapped, code });
     } catch (cause) {
-      if (current === token.current) say(String(cause));
+      if (current === exportToken.current) say(String(cause));
     }
   }
 
@@ -198,7 +212,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
         <Button disabled={!text.trim()} onClick={preview}>Review import</Button>
         <Button variant="outline" onClick={() => {
           reset();
-          try { save(exportPlan(lab.entries.find(entry => entry.id === lab.id)!.name, lab.build, local)); }
+          try { save(exportPlan(buildName, lab.build, local)); }
           catch (cause) { say(String(cause)); }
         }}>Prepare .build export</Button>
         <Button variant="outline" onClick={previewPobExport}>Prepare PoB2 export</Button>

@@ -1,6 +1,6 @@
 import { useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
-import { CloseIcon, Link2, Maximize, Plus, StickyNote, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
+import { CloseIcon, Dices, Link2, Maximize, Plus, StickyNote, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
 import { cardHeight, cardWidth, type Board, type BoardEdge, type BoardNode, type Sources, type Viewport } from './types';
 import { center, fit, toWorld, wire, zoomAt, type Point, type Size } from './geometry';
 import { groupMove, gridStep, marqueeIds, selectedEdge, selectionIds, selectCards, toggleCard, type Alignment, type Positions, type Selection } from './selection-layout';
@@ -8,7 +8,7 @@ import { SourceCard } from './SourceCard';
 import { MiniMap } from './MiniMap';
 
 export type { Selection } from './selection-layout';
-export type StageApi = { center: () => Point; focus: (node: Point) => void; fit: (board: Board) => void };
+export type StageApi = { center: () => Point; focus: (node: Point) => void; fit: (board: Board) => void; reveal: (node: BoardNode) => void };
 type Props = {
   board: Board; data: Sources; selection: Selection; linking: string; ref: Ref<StageApi>;
   marqueeMode: boolean; snapEnabled: boolean;
@@ -42,9 +42,19 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
   const focus = (x: number, y: number) => setView(v => ({
     ...v, x: size.width / 2 - x * v.zoom, y: size.height / 2 - y * v.zoom,
   }));
+  function ensureVisible(node: Point) {
+    const x = view.x + node.x * view.zoom, y = view.y + node.y * view.zoom;
+    if (x < 0 || y < 0 || x + cardWidth * view.zoom > size.width || y + cardHeight * view.zoom > size.height)
+      focus(node.x + cardWidth / 2, node.y + cardHeight / 2);
+  }
   useImperativeHandle(ref, () => ({
     center: () => toWorld(view, center(size)), fit: value => setView(fit(value, size)),
     focus: point => focus(point.x + cardWidth / 2, point.y + cardHeight / 2),
+    reveal: node => {
+      const card = surface.current?.querySelector<HTMLButtonElement>('[data-canvas-card="' + CSS.escape(node.id) + '"]');
+      card?.focus({ preventScroll: true });
+      ensureVisible(node);
+    },
   }));
   // A fitted board stays fitted across split panes and phone rotation. Preserve
   // the center and zoom when the user has moved away from that view.
@@ -190,27 +200,27 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
         const { mx, my } = wire(from, to);
         const label = from.title + ' → ' + to.title;
         return <button key={idFor(edge)} data-no-pan className="canvas-edge" style={{ left: mx, top: my }}
-          title={label + (edge.label ? ' · ' + edge.label : '')} aria-label={'Inspect link ' + label}
+          onFocus={e => {
+            if (e.currentTarget.matches(':focus-visible')) ensureVisible({ x: mx - cardWidth / 2, y: my - cardHeight / 2 });
+          }}
+          title={'View link · ' + label + (edge.label ? ' · ' + edge.label : '')} aria-label={'Inspect link ' + label}
           aria-pressed={!!activeEdge && idFor(activeEdge) === idFor(edge)}
-          onClick={() => onSelect(edge)}><Link2 size={13}/></button>;
+          onClick={() => onSelect(edge)}><Link2 size={12}/> View</button>;
       })}
       {nodes.map(node => <div className="canvas-piece" key={node.id} data-kind={node.kind}
         data-selected={selectedIds.has(node.id)} data-marquee-preview={previewSelection?.includes(node.id) ?? false}
         data-armed={linking === node.id} data-moving={moving?.has(node.id) ?? false}
         style={{ left:node.x, top:node.y, width:cardWidth, height:cardHeight }}>
-        <button className="canvas-card" data-canvas-card={node.id} aria-label={node.title + ' · ' + node.kind}
+        <button className="canvas-card" title={'Open card · ' + node.title} data-canvas-card={node.id} aria-label={node.title + ' · ' + node.kind}
           aria-pressed={selectedIds.has(node.id)} onClick={e => onSelect(e.shiftKey && !linking ? toggleCard(selection, node.id) : node.id)}
           onFocus={e => {
-            if (!e.currentTarget.matches(':focus-visible')) return;
-            const x = view.x + node.x * view.zoom, y = view.y + node.y * view.zoom;
-            if (x < 0 || y < 0 || x + cardWidth * view.zoom > size.width || y + cardHeight * view.zoom > size.height)
-              focus(node.x + cardWidth / 2, node.y + cardHeight / 2);
+            if (e.currentTarget.matches(':focus-visible')) ensureVisible(node);
           }}>
           <SourceCard node={node} data={data}/>
         </button>
         <button data-no-pan className="canvas-wire-port" title={'Link ' + node.title + ' to another card'}
           aria-label={'Link from ' + node.title} aria-pressed={linking === node.id}
-          onClick={() => onLink(node.id)}><Link2 size={13}/></button>
+          onClick={() => onLink(node.id)}><Plus size={15}/></button>
       </div>)}
     </div>
     {marquee && <div className="canvas-marquee" aria-hidden="true" style={{ left: marquee.x, top: marquee.y, width: marquee.width, height: marquee.height }} />}
@@ -218,15 +228,20 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
       <span role="status">{ids.length} selected</span>
       <Button size="sm" variant="ghost" title="Align horizontal centers" onClick={() => onSelectionAction('center-x')}>Center</Button>
       <Button size="sm" variant="ghost" title="Space cards horizontally" disabled={ids.length < 3} onClick={() => onSelectionAction('distribute-x')}>Space</Button>
-      <Button size="icon-sm" variant="ghost" aria-label="Clear selection" title="Clear selection" onClick={onClearSelection}><CloseIcon size={14}/></Button>
+      <Button size="icon-sm" variant="ghost" aria-label="Clear selection" title="Clear selection" onClick={() => { onClearSelection(); surface.current?.focus({ preventScroll: true }); }}><CloseIcon size={14}/></Button>
     </div>}
     {!nodes.length && <div className="canvas-empty" data-no-pan role="region" aria-label="Start a board">
-      <Workflow size={28} aria-hidden="true"/><h2>Start with a card</h2>
-      <p>Capture an idea, map your build, or start with a prompt.</p>
+      <h2>Start with a card</h2>
       <div className="canvas-empty-actions">
-        <Button size="sm" onClick={onEmptyAddNote}><StickyNote size={14}/>Add a note</Button>
-        <Button size="sm" variant="outline" onClick={onEmptyMapBuild}><Plus size={14}/>Map active build</Button>
-        <Button size="sm" variant="ghost" onClick={onEmptyDraft}>Wild Draft</Button>
+        <button type="button" aria-label="Add a note" onClick={onEmptyAddNote}>
+          <StickyNote/><strong>Add a note</strong><small>Write down a question or build idea.</small>
+        </button>
+        <button type="button" aria-label="Map active build" onClick={onEmptyMapBuild}>
+          <Workflow/><strong>Map active build</strong><small>Open your character on a new board.</small>
+        </button>
+        <button type="button" aria-label="Wild Draft" onClick={onEmptyDraft}>
+          <Dices/><strong>Wild Draft</strong><small>Explore a random skill and its matches.</small>
+        </button>
       </div>
     </div>}
     <div className="canvas-scale" data-no-pan>

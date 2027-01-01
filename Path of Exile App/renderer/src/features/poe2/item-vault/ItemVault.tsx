@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { EquipmentSummary } from '../EquipmentCard';
+import { Archive, SearchIcon, Star } from '@/components/ui/icons';
+import { Artwork } from '../Artwork';
 import { ItemCard } from '../ItemCard';
 import { downloadText } from '../ForeignTransfer';
 import { useItemVault } from './provider';
@@ -35,7 +36,7 @@ function Metadata({entry,act}:{entry:VaultEntry;act:(result:Outcome)=>void}) {
     <label>Label<Input value={label} maxLength={120} onChange={e=>rename(e.target.value)}/></label>
     <label>Tags · comma separated<Input value={tags} onChange={e=>tag(e.target.value)}/></label>
     <label>Notes<textarea className="ui-input" value={notes} maxLength={1000} onChange={e=>write(e.target.value)}/></label>
-    <label><input type="checkbox" checked={favorite} onChange={e=>star(e.target.checked)}/> Favorite</label>
+    <label className="vault-favorite"><input type="checkbox" checked={favorite} onChange={e=>star(e.target.checked)}/> Favorite</label>
     <Button variant="outline" onClick={()=>act(vault.update(entry.id,entry.updatedAt,
       {label:label.trim(),notes,tags:tags.split(',').map(t=>t.trim()).filter(Boolean),favorite}))}>Save details</Button>
   </div>;
@@ -126,18 +127,38 @@ export default function ItemVault({focusRequest,onCreate,onEdit,renderPreview,da
       review({raw,...vault.previewImport(raw)});
     } catch(e){report(String(e));}
   }
-  return <section className="item-design" aria-label="Item vault">
-    <div className="item-actions">
+  return <section className="item-design vault-workspace" aria-label="Item vault">
+    <div className="item-actions vault-actions">
       <Button onClick={onCreate}>Create rare item</Button>
       <Button variant="outline" onClick={()=>downloadText('poe2-item-vault.json',vault.export())}>Export vault</Button>
-      <label>Import vault <input type="file" accept=".json,application/json" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/></label>
+      <label className="vault-import"><Archive size={14} aria-hidden="true"/>Import vault
+        <input type="file" accept=".json,application/json" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/>
+      </label>
+      <small>Planning copies shared across builds. Equipped copies remain independent.</small>
     </div>
-    <p>Planning copies shared across builds. Equipped copies remain independent.</p>
-    <LoadoutStudio data={data} request={request}/>
-    <SaleStudio entries={vault.entries} selected={selected} folder={folder?.name} blocked={vault.status==="conflict"||vault.status==="loading"}/>
+    <div className="vault-studios">
+      <LoadoutStudio data={data} request={request}/>
+      <SaleStudio entries={vault.entries} selected={selected} folder={folder?.name} blocked={vault.status==="conflict"||vault.status==="loading"}/>
+    </div>
     {notice&&<p role="status">{notice}</p>}
-    <div className="item-columns"><div className="item-box">
-      <Input type="search" aria-label="Search vault" placeholder="Name, item ID, base ID, modifier, tag or notes" maxLength={512} value={query} onChange={e=>{search(e.target.value);selectView('')}}/>
+    <div className="item-columns"><div className="item-box vault-browser" onKeyDown={event=>{
+      if (event.nativeEvent.isComposing || (event.key!=='ArrowDown' && event.key!=='ArrowUp')) return;
+      const target=event.target as HTMLElement;
+      if (!target.matches('[data-vault-entry-id], input[type=search]') || !entries.length) return;
+      const index=entries.findIndex(row=>row.id===target.dataset.vaultEntryId);
+      if (index<0 && event.key==='ArrowUp') return;
+      event.preventDefault();
+      const next=Math.max(0,Math.min(entries.length-1,index+(event.key==='ArrowDown'?1:-1)));
+      select(entries[next].id);
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-vault-entry-id]')[next]?.focus();
+    }}>
+      <div className="vault-search">
+        <SearchIcon size={16} aria-hidden="true"/>
+        <Input type="search" aria-label="Search vault" placeholder="Name, item ID, base ID, modifier, tag or notes" maxLength={512} value={query} onChange={e=>{search(e.target.value);selectView('')}}/>
+        <Button variant="outline" aria-pressed={!!filters.favorite} onClick={()=>setFilter('favorite',filters.favorite?'':'yes')}>
+          <Star size={15} aria-hidden="true"/>Favorites
+        </Button>
+      </div>
       <div className="vault-folder-bar">
         <div className="vault-folder-tabs" aria-label="Pinned folders"><Button size="sm" variant={folderId?"ghost":"default"} onClick={()=>chooseFolder("")}>All gear · {vault.entries.length}</Button>
           {folders.folders.map(row=><Button aria-pressed={folderId===row.id} key={row.id} size="sm" variant={folderId===row.id?"default":"outline"} onClick={()=>chooseFolder(row.id)}>{row.name} · {vault.entries.filter(entry=>row.items.includes(entry.id)).length}</Button>)}</div>
@@ -152,6 +173,7 @@ export default function ItemVault({focusRequest,onCreate,onEdit,renderPreview,da
           <option value="recent">Recently updated</option><option value="name">Name</option><option value="level">Highest item level</option><option value="created">Newest acquired</option>
         </SpringSelect>
       </div>
+      <div className="vault-refinements">
       <details className="vault-inventory-views vault-filter-details">
         <summary>More filters{advancedFilterCount ? ` · ${advancedFilterCount} active` : ''}</summary>
         <div className="item-fields">
@@ -178,6 +200,7 @@ export default function ItemVault({focusRequest,onCreate,onEdit,renderPreview,da
           <Button size="sm" variant="outline" disabled={!viewName.trim()||views.rows.length>=24} onClick={saveView}>Save view</Button></div>
         {views.warning&&<p role="alert">{views.warning}</p>}
       </details>
+      </div>
       <div className="vault-inventory-tools"><strong>{entries.length} shown / {vault.entries.length}</strong>
         <Button size="sm" variant="ghost" disabled={!entries.length} onClick={()=>selectMany(old=>[...new Set([...old,...entries.map(entry=>entry.id)])])}>Select visible</Button>
         <Button size="sm" variant="ghost" disabled={!selection.length} onClick={()=>selectMany([])}>Deselect all</Button>
@@ -199,16 +222,32 @@ export default function ItemVault({focusRequest,onCreate,onEdit,renderPreview,da
       {!entries.length&&<p>{vault.entries.length?'No matches. Clear filters to see all items.':'Save a design, craft or reference to get started.'}</p>}
       <div className="vault-list">{entries.map(e=>{
         const item=e.snapshot.item;
+        const art=(item.rarity==='Unique'?data.uniques?.find(u=>u.id===item.itemId)?.icon:undefined)
+          ??(typeof item.icon==='string' && /^\/poe2\/items\/art\/[\w-]+\.webp$/.test(item.icon)?item.icon:null)
+          ??data.catalog.bases.find(row=>row.id===item.baseId)?.icon;
+        const identity=[item.name,item.baseType,item.itemClass].filter((part,index,all)=>
+          typeof part==='string' && ![e.label,...all.slice(0,index)].some(text=>typeof text==='string' && text.includes(part)));
+        const facts=[
+          item.itemLevel!=null && 'Item level '+String(item.itemLevel),
+          Array.isArray(item.modifiers) && item.modifiers.length+' mods',
+          typeof item.quality==='number' && item.quality>0 && String(item.quality)+'% quality',
+          Array.isArray(item.sockets) && item.sockets.length>0 && item.sockets.length+' sockets',
+        ].filter(Boolean);
         return <div className="vault-inventory-row" key={e.id} data-selected={selection.includes(e.id)}>
           <input type="checkbox" aria-label={'Select '+e.label} checked={selection.includes(e.id)} onChange={event=>selectMany(old=>event.target.checked?[...old,e.id]:old.filter(id=>id!==e.id))}/>
         <Button variant="ghost" aria-pressed={entry===e} data-vault-entry-id={e.id} onClick={()=>select(e.id)}>
-          <EquipmentSummary item={item} label={(e.favorite?'★ ':'')+e.label}>
+          <Artwork kind="item" name={String(item.name??e.label)} src={art}/>
+          <span className="vault-identity">
+            <strong>{e.favorite&&<Star size={14} aria-label="Favorite" fill="currentColor"/>}{e.label}</strong>
+            <small>{[item.rarity,...identity].join(' · ')}</small>
             {!!matches.get(e.id)?.length&&<small className="vault-equipped-mark">Equipped evidence · {matches.get(e.id)!.join(" / ")}</small>}
-            {item.itemLevel!=null&&<small>Item level {String(item.itemLevel)}</small>}
-            <small>{Array.isArray(item.modifiers)?item.modifiers.length:0} mods · {String(item.quality??'?')}% quality · {Array.isArray(item.sockets)?item.sockets.length:'?'} sockets</small>
-            <small>{e.source} · {e.snapshot.status} · {new Date(e.updatedAt).toLocaleString()}</small>
             {(e.tags.length>0||duplicates.exactIds.has(e.id)||duplicates.relatedIds.has(e.id))&&<small>{[...e.tags,duplicates.exactIds.has(e.id)?'Identical profile':'',duplicates.relatedIds.has(e.id)?'Related identity':''].filter(Boolean).join(' · ')}</small>}
-          </EquipmentSummary>
+          </span>
+          <span className="vault-facts">
+            <small>{facts.join(' · ')}</small>
+            <small>{e.source} · {e.snapshot.status}</small>
+            <span title={new Date(e.updatedAt).toLocaleString()}>Updated {new Date(e.updatedAt).toLocaleDateString()}</span>
+          </span>
         </Button></div>;
       })}</div>
     </div>

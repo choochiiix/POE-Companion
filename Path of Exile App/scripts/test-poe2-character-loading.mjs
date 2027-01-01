@@ -137,6 +137,22 @@ try {
       return set.call(this, name, value);
     };
   }, buildKey);
+  const rolls = board.getByRole('table', { name: 'Equipped modifiers' });
+  await button(rolls, 'Inspect modifiers for Ring 1').press('Enter');
+  assert.equal(await slot('ring-one').getAttribute('aria-pressed'), 'true');
+  assert.match(await stat('fire').innerText(), /Ring 1 .*35%/);
+  await button(rolls, 'Inspect modifiers for Ring 2').press('Enter');
+  assert.match(await stat('cold').innerText(), /Ring 2 .*35%/);
+  assert.equal(await stat('cold').locator('[data-current=true]').count(), 1);
+  const coldTotal = board.locator('button.gear-res-row[data-stat=cold]');
+  assert.equal(await coldTotal.getAttribute('aria-description'), '30 points above cap');
+  const traceCold = button(board, 'Trace Cold resistance');
+  await traceCold.press('Enter');
+  assert.equal(await board.locator('.gear-source').count(), 3);
+  await page.keyboard.press('Escape');
+  assert.equal(await slot('ring-two').getAttribute('aria-pressed'), 'true');
+  await board.locator('.gear-traces button[data-stat=cold]:focus').waitFor();
+  assert.ok(await traceCold.evaluate(el => el === document.activeElement));
   const original = await slot('ring-one').boundingBox();
   await slot('ring-one').press('Enter');
   await stat('cold').press('Enter');
@@ -156,20 +172,97 @@ try {
   await stat('cold').press('Enter');
   await stat('cold').press('Enter');
   await button(board, 'Compare').press('Enter');
-  await button(page.getByRole('dialog'), 'Paste item').press('Enter');
-  await page.getByRole('textbox', { name: 'English item text' }).waitFor();
+  const compare = page.getByRole('dialog', { name: 'Compare Ring 2' });
+  const paste = button(compare, 'Paste item');
+  const focused = locator => locator.and(page.locator(':focus')).waitFor();
+  const reviewState = () => page.evaluate(() => [
+    localStorage.getItem('poe-companion.poe2.lab.v1'),
+    localStorage.getItem('poe-companion.poe2.item-vault.v1'),
+    sessionStorage.getItem('poe-companion.active-variant.v1.poe2'),
+  ]);
+  const beforeReview = await reviewState();
+  await paste.press('Enter');
+  const inbox = page.getByRole('dialog', { name: 'Paste item' });
+  const editor = inbox.getByRole('textbox', { name: 'English item text' });
+  const draft = ['Item Class: Rings', 'Rarity: Rare', 'Winter Reach', 'Iron Ring', '--------',
+    'Item Level: 82', '--------', 'Adds 1 to 4 Physical Damage to Attacks (implicit)', '--------',
+    '+120 to maximum Life', '+28 to Strength', '+31% to Cold Resistance'].join('\n');
+  await editor.focus();
+  await editor.evaluate((input, text) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, text);
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: text }));
+  }, draft);
+  await focused(button(inbox, 'Edit text'));
+  await editor.waitFor({ state: 'hidden' });
+  await inbox.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+  const modifiers = inbox.getByRole('list', { name: 'New item modifiers' });
+  const introduced = await modifiers.innerText();
+  assert.match(introduced, /\+31% to Cold Resistance/);
+  assert.match(introduced, /\+120 to Maximum Life/);
+  assert.doesNotMatch(introduced, /Fire Resistance|Lightning Resistance|35%/);
+  const trial = button(inbox, 'Try on a copy');
+  const destinations = inbox.getByRole('group', { name: 'Destination slot' });
+  const destination = name => destinations.getByRole('button', { name });
+  const first = destination(/^Replace Ring 1.*Iron Ring.*35% Fire.*35% Lightning/);
+  const second = destination(/^Replace Ring 2.*Iron Ring.*35% Cold/);
+  assert.equal(await second.getAttribute('aria-pressed'), 'true');
+  await first.focus();
+  for (const [index, control] of [first, second].entries()) {
+    const label = 'Ring ' + (index + 1);
+    const identity = (await control.innerText()).replace(/\s+/g, ' ');
+    assert.ok(identity.includes('Iron Ring') && identity.includes(label), identity);
+    assert.match(identity, index ? /\+35% Cold/ : /\+35% Fire.*\+35% Lightning/);
+    if (index) await page.keyboard.press('Tab');
+    await focused(control);
+    await page.keyboard.press(index ? 'Space' : 'Enter');
+    await focused(control);
+    assert.equal(await control.getAttribute('aria-pressed'), 'true');
+    assert.equal(await destinations.getByRole('button', { pressed: true }).count(), 1);
+    assert.ok((await trial.getAttribute('title')).endsWith(label));
+    assert.equal(await modifiers.innerText(), introduced);
+    const stats = inbox.getByRole('table', { name: 'Character stats after swapping ' + label });
+    assert.equal(await stats.locator('tr[data-stat=fire] .swap-result').count(), 1);
+    assert.equal(await stats.locator('tr[data-stat=fire] .swap-result b').innerText(), index ? '75%' : '70%');
+  }
+  await button(inbox, 'Edit text').press('Enter');
+  await focused(editor);
+  assert.equal(await editor.inputValue(), draft);
   await page.keyboard.press('Escape');
-  await page.getByRole('dialog', { name: 'Compare Ring 2' }).waitFor();
+  await compare.waitFor();
+  await focused(paste);
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  await focused(button(board, 'Compare'));
+  assert.equal(await slot('ring-two').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await reviewState(), beforeReview);
   assert.equal(await read(), saved);
   assert.equal(await page.evaluate(() => window.inspectionWrites), 0);
+
+  // Reopen the retained draft only after checking that inspection made no writes.
+  await button(board, 'Compare').press('Enter');
+  await paste.press('Enter');
+  await button(inbox, 'Save to vault').press('Enter');
+  const confirmation = inbox.getByRole('status').filter({ hasText: 'Saved 1 item to Item Vault.' });
+  await focused(confirmation);
+  assert.ok(await button(inbox, 'Saved to Vault').isDisabled());
+  const afterSave = await reviewState();
+  assert.deepEqual(JSON.parse(afterSave[1]).entries.map(entry => entry.label), ['Winter Reach']);
+  await page.keyboard.press('Enter');
+  await focused(confirmation);
+  assert.deepEqual(await reviewState(), afterSave);
+  assert.equal(await read(), saved);
+  await page.keyboard.press('Escape');
+  await focused(paste);
+  await page.keyboard.press('Escape');
+  await focused(button(board, 'Compare'));
+  console.log('PASS clipboard save retains dialog focus and repeated Enter saves only once');
+
   await button(page, 'Set 2').click();
   await count('8/10');
   assert.equal(await slot('main-hand').getAttribute('data-filled'), 'false');
   await button(page, 'Set 1').click();
   await count('9/10');
-  console.log('PASS read-only gear trace, stable geometry, nested dialogs and set changes');
+  console.log('PASS read-only gear trace, stable geometry, single paste, keyboard comparison, nested dialogs and set changes');
 
   await slot('ring-one').press('Enter');
   await button(board, 'Change item').press('Enter');
@@ -195,6 +288,30 @@ try {
   assert.equal(await slot('ring-one').getAttribute('aria-pressed'), 'true');
   console.log('PASS keyboard-only Ring 1 replacement keeps Ring 2 intact');
 
+  async function partialRing(number, expected) {
+    const original = [await read(), await reviewState()];
+    await slot(expected.at(-1)).press('Enter');
+    await button(board, 'Compare').press('Enter');
+    const gear = page.getByRole('dialog', { name: 'Compare Ring ' + number, exact: true });
+    await button(gear, 'Paste item').press('Enter');
+    await editor.fill(draft.replace('Item Level: 82\n--------\n', ''));
+    await inbox.getByText('Item level is missing.', { exact: true }).waitFor();
+    const destination = inbox.locator('select[aria-label="Destination slot"]');
+    await destination.waitFor({ state: 'attached' });
+    assert.deepEqual(await destination.locator('option').evaluateAll(nodes => nodes.map(o => o.value)), expected);
+    assert.equal(await destination.inputValue(), expected.at(-1));
+    await inbox.getByText('Equipped · Ring ' + number + ' · Set 1', { exact: true }).waitFor();
+    await destination.selectOption('ring-one', { force: true });
+    await inbox.getByText('Equipped · Ring 1 · Set 1', { exact: true }).waitFor();
+    assert.equal(await trial.count(), 0);
+    await page.keyboard.press('Escape');
+    await gear.waitFor();
+    await page.keyboard.press('Escape');
+    await gear.waitFor({ state: 'hidden' });
+    assert.deepEqual([await read(), await reviewState()], original);
+  }
+  await load(build);
+  await partialRing(2, ['ring-one', 'ring-two']);
   const ring = build.equipment['ring-two'];
   for (const allocatedNodeIds of [['34785'], [], ['34785']]) {
     const granted = allocatedNodeIds.length > 0;
@@ -209,6 +326,54 @@ try {
       assert.deepEqual(JSON.parse(await read()).equipment['ring-three'], ring);
     }
   }
+  await partialRing(3, ['ring-one', 'ring-two', 'ring-three']);
+  console.log('PASS partial paste keeps the chosen ring and offers only unlocked destinations');
+
+  await load({ ...build, level: 61, poe2Skills: [] });
+  const beforeClub = [await read(), await reviewState()];
+  await button(page, 'Paste item').press('Enter');
+  const club = ['Item Class: One Hand Maces', 'Rarity: Rare', 'Ash Knell', 'Torment Club',
+    '--------', 'Requirements:', 'Level: 65', 'Str: 86', '--------', 'Item Level: 82', '--------',
+    '20% reduced Attribute Requirements', '+28 to Strength', '45% increased Physical Damage',
+    'Adds 2 to 5 Physical Damage'].join('\n');
+  await editor.fill(club);
+  const requires = 'Level 65, 86 Str';
+  await inbox.locator('.incoming-requirements').getByText(requires, { exact: true }).waitFor();
+  await inbox.getByText(/Your level is too low/).first().waitFor();
+  assert.equal(await inbox.locator('.swap-goals tr[data-stat] .swap-change').count(), 0);
+  const goals = inbox.locator('.swap-other-goals');
+  if (await goals.isVisible()) {
+    await goals.click();
+    const results = inbox.locator('.swap-goals tbody td.swap-result');
+    assert.ok(await results.count() > 0);
+    for (const result of await results.all()) assert.match(await result.innerText(), /Unavailable/);
+  }
+  await inbox.getByRole('button', { name: /Preview · Ash Knell/ }).press('Enter');
+  const blocked = page.getByRole('dialog', { name: /Ash Knell/ });
+  await blocked.getByText(/Your level is too low/).waitFor();
+  assert.equal(await blocked.locator('.poe2-build-comparison').count(), 0);
+  const rawStrength = blocked.getByRole('region', { name: 'Item changes' })
+    .locator('tr[data-modifier="Strength"] .swap-new');
+  assert.equal(await rawStrength.innerText(), '+28');
+  const requirement = blocked.getByRole('table', { name: 'Item requirements' })
+    .getByRole('row', { name: /Strength/i }).getByRole('cell').last();
+  assert.equal(await requirement.innerText(), '86');
+  const rightEdge = (cell) => cell.evaluate(el => el.getBoundingClientRect().right);
+  assert.ok(Math.abs(await rightEdge(rawStrength) - await rightEdge(requirement)) < 1,
+    'New item modifiers and requirements must align');
+  await page.screenshot({ path: output + 'blocked-item.png' });
+  await page.keyboard.press('Escape');
+  await blocked.waitFor({ state: 'hidden' });
+  const fullCard = inbox.locator('.clipboard-full-card');
+  await fullCard.getByText('Full pasted item card', { exact: true }).click();
+  await fullCard.getByText(requires, { exact: true }).waitFor();
+  assert.doesNotMatch(await fullCard.innerText(), /108 Str/);
+  assert.equal(await editor.inputValue(), club);
+  await page.keyboard.press('Escape');
+  await inbox.waitFor({ state: 'hidden' });
+  assert.deepEqual([await read(), await reviewState()], beforeClub);
+  console.log('PASS full pasted card matches the reduced Strength requirement and stricter printed level');
+
   const master = { className: 'Duelist', ascendancy: 'Master at Arms', weaponSet: 3,
     level: 100, tree: { allocatedNodeIds: ['50042'] }, weaponSets: { 3: build.weaponSets['1'] } };
   await load(master);
@@ -225,6 +390,8 @@ try {
   await alert.waitFor();
   await button(alert, 'Retry').click();
   await alert.waitFor({ state: 'hidden' });
+  // Retry clears the alert before the replacement catalog has loaded.
+  await slot('off-hand').and(page.locator(':enabled')).waitFor();
   assert.ok(await slot('off-hand').isEnabled());
   await stat('life').getByText('+880', { exact: true }).waitFor();
   const long = { ...ring, name: 'Winter Reach of the Endless Frozen Expanse and the Last Midnight Star',
@@ -240,6 +407,15 @@ try {
     await board.getByText(/Unverified import/).waitFor();
     assert.match(await slot('ring-two').getAttribute('aria-description'), /intelligence|require/i);
     assert.equal(await board.locator('.gear-rolls > div').count(), 14);
+    // The unmet Intelligence requirement invalidates the resistance total.
+    await coldTotal.getByText('illegal', { exact: true }).waitFor();
+    await coldTotal.focus();
+    assert.equal(await coldTotal.getAttribute('aria-description'), 'illegal');
+    await page.keyboard.press('Enter');
+    await board.locator('.gear-back').waitFor();
+    await page.keyboard.press('Escape');
+    await focused(coldTotal);
+    await board.getByRole('heading', { name: long.name, exact: true }).waitFor();
     for (const [width, height] of [[1440, 900], [1366, 768], [768, 1024], [390, 844]]) {
       await page.setViewportSize({ width, height });
       const inspector = board.locator('.gear-board-inspector');

@@ -1,12 +1,13 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Item, Results, Series } from '@legacy/market/model.ts';
 import { Button } from '@/components/ui/button';
 import { compareKey, alignCompare, comparePath, compareValue, COMPARE_LIMIT, HOUR, pinFromItem } from './compare-model';
 import type { ComparePin } from './compare-model';
-import { format, read, Revision, unitName, useMarket } from './shared';
+import { Art, format, read, Revision, unitName, useMarket } from './shared';
 import './compare.css';
 
 type Props = {
+  currencies: Item[];
   league: string;
   quote: string;
   pins: ComparePin[];
@@ -18,7 +19,10 @@ type Mode = 'percent' | 'price';
 const DAYS = [1, 7, 14, 30, 90];
 const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--fire)'];
 const DASHES = ['none', '8 4', '3 3', '10 4 2 4', '2 5'];
-const LEFT = 79, RIGHT = 920, TOP = 22, BOTTOM = 262;
+const LEFT = 72, TOP = 18, BOTTOM = 264;
+const stamp = new Intl.DateTimeFormat(undefined, {
+  month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+});
 
 function useComparisonData(league: string, quote: string, pins: ComparePin[], days: number) {
   const revision = useContext(Revision);
@@ -52,7 +56,7 @@ function useComparisonData(league: string, quote: string, pins: ComparePin[], da
   };
 }
 
-export function Compare({ league, quote, pins, add, remove, notice }: Props) {
+export function Compare({ currencies, league, quote, pins, add, remove, notice }: Props) {
   const [days, setDays] = useState(7);
   const [mode, setMode] = useState<Mode>('percent');
   const [query, setQuery] = useState('');
@@ -72,6 +76,16 @@ export function Compare({ league, quote, pins, add, remove, notice }: Props) {
   });
   const values = series.flatMap((entry) => entry.nonempty.map((point) => point.value!));
   const canPlot = pins.length >= 2 && !!values.length && !!visible.length;
+  // Keep axis labels and inspection targets the same size in a split pane.
+  const plot = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(940);
+  useLayoutEffect(() => {
+    if (!plot.current) return;
+    const observer = new ResizeObserver(([box]) => setWidth(Math.max(200, box.contentRect.width)));
+    observer.observe(plot.current);
+    return () => observer.disconnect();
+  }, [canPlot]);
+  const right = width - 14;
   const low = values.length ? Math.min(...values) : 0;
   const high = values.length ? Math.max(...values) : 1;
   const pad = high === low ? Math.max(Math.abs(high) * .05, 1) : (high - low) * .05;
@@ -79,7 +93,8 @@ export function Compare({ league, quote, pins, add, remove, notice }: Props) {
   const maxY = high + pad;
   const first = visible[0]?.time ?? 0;
   const last = visible.at(-1)?.time ?? first;
-  const x = (time: number) => leftRight(time, first, last);
+  const x = (time: number) => first === last ? (LEFT + right) / 2
+    : LEFT + (time - first) / (last - first) * (right - LEFT);
   const y = (value: number) => BOTTOM - (value - minY) / (maxY - minY) * (BOTTOM - TOP);
   const selected = activeTime === undefined ? undefined : visible.find((bucket) => bucket.time === activeTime);
   const unit = mode === 'percent' ? '%' : unitName(quote);
@@ -90,19 +105,6 @@ export function Compare({ league, quote, pins, add, remove, notice }: Props) {
     <section className="market-compare" aria-label="Market chart comparison">
       <header className="compare-heading">
         <div><h2>Compare price history</h2><p>{league} · {unitName(quote)} · {pins.length}/{COMPARE_LIMIT} pinned</p></div>
-      </header>
-      <div className="compare-builder">
-        <div className="compare-pins">
-          {pins.map((pin, index) => (
-            <div key={compareKey(pin)} className="compare-pin">
-              <i style={{ background: COLORS[index] }} aria-hidden="true" />
-              <span><strong>{pin.name}</strong><small>{pin.type}</small></span>
-              <Button size="icon-xs" variant="ghost" aria-label={'Remove ' + pin.name}
-                title="Remove pin" onClick={() => remove(pin)}>×</Button>
-            </div>
-          ))}
-          {!pins.length && <p>Pin items from a Market detail page or search the cached listings.</p>}
-        </div>
         <div className="compare-search">
           <input type="search" value={query} placeholder="Add a market item" aria-label="Find items to compare"
             maxLength={100} onChange={(event) => setQuery(event.target.value)} />
@@ -120,7 +122,7 @@ export function Compare({ league, quote, pins, add, remove, notice }: Props) {
             </div>
           )}
         </div>
-      </div>
+      </header>
       {notice && <p className="compare-note" role="status">{notice}</p>}
       <div className="compare-toolbar">
         <div className="market-range" role="group" aria-label="Compare valuation mode">
@@ -131,89 +133,125 @@ export function Compare({ league, quote, pins, add, remove, notice }: Props) {
           {DAYS.map((day) => <button key={day} type="button" aria-pressed={days === day}
             onClick={() => { setDays(day); setTime(undefined); }}>{day === 1 ? '24H' : day + 'D'}</button>)}
         </div>
-        <small>{data.loading ? 'Reading cache…' : matched + ' shared observation hours'}</small>
+        {pins.length >= 2 && (
+          <small>{data.loading ? 'Reading cache…' : matched + ' shared observation hours'}</small>
+        )}
       </div>
       {!quote && <p className="compare-note" role="status">A comparable cached currency is required for chart prices.</p>}
-      {pins.length < 2 && <p className="compare-note">Pin at least two items to compare their price histories.</p>}
+      {pins.length < 2 && <p className="compare-note">{pins.length ? 'Pin one more item to compare price histories.' : 'Search above or pin two items in Explorer to compare price histories.'}</p>}
       {pins.length >= 2 && !data.loading && mode === 'percent' && !baseline && (
         <p className="compare-note">No hour has a valid estimate for every pinned item. Choose exact price to inspect available observations.</p>
       )}
       {pins.length >= 2 && mode === 'price' && !data.loading && !values.length && <p className="compare-note">No comparable cached price observations in this range.</p>}
-      {canPlot && (
-        <div className="compare-plot">
-          <svg viewBox="0 0 940 300" role="img" tabIndex={0}
-            aria-label={'Comparison chart in ' + unit + '. Use left and right arrows, Home and End to inspect observation hours.'}
-            onKeyDown={(event) => {
-              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-              event.preventDefault();
-              const index = visible.findIndex((bucket) => bucket.time === activeTime);
-              const next = event.key === 'Home' ? 0 : event.key === 'End' ? visible.length - 1 :
-                index < 0 ? 0 : Math.max(0, Math.min(visible.length - 1, index + (event.key === 'ArrowRight' ? 1 : -1)));
-              setTime(visible[next].time);
-            }}
-            onPointerMove={(event) => {
-              const matrix = event.currentTarget.getScreenCTM();
-              if (!matrix) return;
-              const cursor = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()).x;
-              const nearest = visible.reduce((best, bucket) => Math.abs(x(bucket.time) - cursor) < Math.abs(x(best.time) - cursor) ? bucket : best);
-              setTime(nearest.time);
-            }}>
-            {[0, 1, 2, 3, 4].map((index) => {
-              const value = maxY - index / 4 * (maxY - minY);
-              return <g key={index}>
-                <line className="compare-grid" x1={LEFT} x2={RIGHT} y1={y(value)} y2={y(value)} />
-                <text className="compare-axis" x={LEFT - 8} y={y(value) + 4} textAnchor="end">{format(value)}{mode === 'percent' && '%'}</text>
-              </g>;
-            })}
-            {mode === 'percent' && minY <= 0 && maxY >= 0 && <line className="compare-zero" x1={LEFT} x2={RIGHT} y1={y(0)} y2={y(0)} />}
-            {[first, first + (last - first) / 2, last].filter((time, index, dates) => dates.indexOf(time) === index)
-              .map((time, index, all) => <text key={time} className="compare-axis" x={x(time)} y={BOTTOM + 23}
-                textAnchor={all.length === 1 ? 'middle' : index === 0 ? 'start' : index === all.length - 1 ? 'end' : 'middle'}>
-                {days === 1 ? new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-              </text>)}
-            {series.map((entry) => <g key={entry.key} style={{ color: entry.color }}>
-              <path d={comparePath(entry.values, x, y)} strokeDasharray={entry.dash} className="compare-series-line" />
-              {entry.nonempty.filter((point, index, all) => all.length < 65 ||
-                (all[index - 1]?.time !== point.time - HOUR && all[index + 1]?.time !== point.time + HOUR)).map((point) => (
-                <circle key={point.time} cx={x(point.time)} cy={y(point.value!)} r="2.8" className="compare-series-dot" />
-              ))}
-            </g>)}
-            {selected && <g>
-              <line className="compare-cursor" x1={x(selected.time)} x2={x(selected.time)} y1={TOP} y2={BOTTOM} />
-              {series.map((entry) => {
-                const value = compareValue(selected, entry.key, mode, baseline);
-                return value === null ? null : <circle key={entry.key} cx={x(selected.time)} cy={y(value)} r="5"
-                  fill={entry.color} stroke="var(--market-bg)" strokeWidth="2" />;
+      <div className="compare-workspace" data-plot={canPlot}>
+        {canPlot && (
+          <div className="compare-plot">
+            <svg ref={plot} viewBox={'0 0 ' + width + ' 300'} role="img" tabIndex={0}
+              aria-label={'Comparison chart in ' + unit + '. Use left and right arrows, Home and End to inspect observation hours.'}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') { setTime(undefined); return; }
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const index = visible.findIndex((bucket) => bucket.time === activeTime);
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? visible.length - 1 :
+                  index < 0 ? 0 : Math.max(0, Math.min(visible.length - 1, index + (event.key === 'ArrowRight' ? 1 : -1)));
+                setTime(visible[next].time);
+              }}
+              onPointerMove={(event) => {
+                const matrix = event.currentTarget.getScreenCTM();
+                if (!matrix) return;
+                const cursor = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()).x;
+                const nearest = visible.reduce((best, bucket) => Math.abs(x(bucket.time) - cursor) < Math.abs(x(best.time) - cursor) ? bucket : best);
+                setTime(nearest.time);
+              }}>
+              {[0, 1, 2, 3, 4].map((index) => {
+                const value = maxY - index / 4 * (maxY - minY);
+                return <g key={index}>
+                  <line className="compare-grid" x1={LEFT} x2={right} y1={y(value)} y2={y(value)} />
+                  <text className="compare-axis" x={LEFT - 8} y={y(value) + 4} textAnchor="end">{format(value)}{mode === 'percent' && '%'}</text>
+                </g>;
               })}
-            </g>}
-          </svg>
-          <div className="compare-inspection" aria-live="polite">
-            <strong>{selected ? new Date(selected.time).toLocaleString() + ' (hour)' : 'Inspect an observation hour'}</strong>
-            {selected && series.map((entry) => {
-              const observation = selected.observations.get(entry.key);
-              return <span key={entry.key}><i style={{ background: entry.color }} />
-                <b>{entry.pin.name}</b> {display(compareValue(selected, entry.key, mode, baseline))}
-                {observation && <small>{format(observation.price)} {unitName(quote)} · {new Date(observation.time).toLocaleTimeString()}</small>}
-              </span>;
-            })}
-            {!selected && <small>Hover over the chart or focus it and use arrow keys.</small>}
+              {mode === 'percent' && minY <= 0 && maxY >= 0 && <line className="compare-zero" x1={LEFT} x2={right} y1={y(0)} y2={y(0)} />}
+              {(width < 340 ? [first, last] : [first, first + (last - first) / 2, last]).filter((time, index, dates) => dates.indexOf(time) === index)
+                .map((time, index, all) => <text key={time} className="compare-axis" x={x(time)} y={BOTTOM + 23}
+                  textAnchor={all.length === 1 ? 'middle' : index === 0 ? 'start' : index === all.length - 1 ? 'end' : 'middle'}>
+                  {days === 1 ? new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                </text>)}
+              {series.map((entry) => <g key={entry.key} style={{ color: entry.color }}>
+                <path d={comparePath(entry.values, x, y)} strokeDasharray={entry.dash} className="compare-series-line" />
+                {entry.nonempty.filter((point, index, all) => index === all.length - 1 || all.length < 65 ||
+                  (all[index - 1]?.time !== point.time - HOUR && all[index + 1]?.time !== point.time + HOUR)).map((point) => (
+                  <circle key={point.time} cx={x(point.time)} cy={y(point.value!)} r="2.8" className="compare-series-dot" />
+                ))}
+              </g>)}
+              {selected && <g>
+                <line className="compare-cursor" x1={x(selected.time)} x2={x(selected.time)} y1={TOP} y2={BOTTOM} />
+                {series.map((entry) => {
+                  const value = compareValue(selected, entry.key, mode, baseline);
+                  return value === null ? null : <circle key={entry.key} cx={x(selected.time)} cy={y(value)} r="5"
+                    fill={entry.color} stroke="var(--market-bg)" strokeWidth="2" />;
+                })}
+              </g>}
+            </svg>
+            <div className="compare-inspection" aria-live="polite">
+              {selected ? (
+                <>
+                  <strong>{stamp.format(selected.time)} · hourly sample</strong>
+                  {series.map((entry) => {
+                    const observation = selected.observations.get(entry.key);
+                    return <span key={entry.key}>
+                      <i style={{ background: entry.color }} />
+                      <b>{entry.pin.name}</b>
+                      {display(compareValue(selected, entry.key, mode, baseline))}
+                      {observation && <small>
+                        {mode === 'percent' && format(observation.price) + ' '}
+                        {unitName(quote)} · {new Date(observation.time).toLocaleTimeString()}
+                      </small>}
+                    </span>;
+                  })}
+                </>
+              ) : <small>Hover or use the arrow keys to inspect an hour.</small>}
+            </div>
           </div>
-        </div>
-      )}
-      <div className="compare-legend">
-        {series.map((entry) => <article key={entry.key}>
-          <header><i style={{ background: entry.color }} /><strong>{entry.pin.name}</strong></header>
-          <div className="compare-legend-value">{display(entry.nonempty.at(-1)?.value ?? null)}</div>
-          <small>{entry.nonempty.length} observations{entry.nonempty.length ? ' · latest ' + new Date(entry.nonempty.at(-1)!.time).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</small>
-          {data.errors.has(entry.key) && <small>{data.errors.get(entry.key)}</small>}
-        </article>)}
+        )}
+        {pins.length > 0 && (
+          <div className="compare-legend">
+            <h3>Latest in range</h3>
+            {series.map(({ pin, key, color, dash, nonempty }) => {
+              const currency = pin.type === 'Currency' && currencies.find(item => item.id === pin.id);
+              const latest = nonempty.at(-1);
+              const observation = latest && visible.find(bucket => bucket.time === latest.time)?.observations.get(key);
+              return (
+                <article key={key} className="compare-pin">
+                  <header>
+                    <svg width="27" height="8" aria-hidden="true">
+                      <line x1="0" x2="27" y1="4" y2="4" stroke={color} strokeWidth="3" strokeDasharray={dash} />
+                    </svg>
+                    {currency && <Art item={currency} size={30} />}
+                    <strong>{pin.name}</strong>
+                    <Button size="icon-xs" variant="ghost" aria-label={'Remove ' + pin.name}
+                      title="Remove pin" onClick={() => remove(pin)}>×</Button>
+                  </header>
+                  {observation && latest && (
+                    <div className="compare-legend-value">
+                      {mode === 'percent' && <b>{display(latest.value)}</b>}
+                      <span>{format(observation.price)} {unitName(quote)}</span>
+                    </div>
+                  )}
+                  <small>{pin.type} · {data.loading ? 'Reading cache…' :
+                    data.errors.get(key) ?? (observation
+                      ? nonempty.length + (nonempty.length === 1 ? ' observation' : ' observations') + ' · ' + stamp.format(observation.time)
+                      : 'No comparable observations')}</small>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
-      <p className="compare-note">{mode === 'percent' && baseline ? 'Baseline: ' + new Date(baseline.time).toLocaleString() + ' (first hourly bucket shared by every pinned item). ' : ''}
-        Comparisons use the latest actual local observation in each matching UTC hourly bucket and a single accounting currency. Missing observations leave gaps.</p>
+      {canPlot && <p className="compare-note">
+        {mode === 'percent' && baseline && 'Change from ' + stamp.format(baseline.time) + ', the first hour shared by all pins. '}
+        Each hour uses the last local price in {unitName(quote)}. Gaps mark missing observations.
+      </p>}
     </section>
   );
-}
-
-function leftRight(time: number, first: number, last: number) {
-  return first === last ? (LEFT + RIGHT) / 2 : LEFT + (time - first) / (last - first) * (RIGHT - LEFT);
 }

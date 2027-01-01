@@ -6,7 +6,7 @@ import { createEngine, parseCatalog } from '../../../../../crafting-engine/poe2/
 import { createDraft, structuredSnapshot } from '../item-editor/item-bridge.ts';
 import { shift } from '../evaluation.ts';
 import { referenceSnapshot, reviewEntry } from '../paste-inbox/model.ts';
-import { checkProtection, compareAll, compareItem, preferredDecision, requiredRolls, supportedSlots, type Decision } from './compare.ts';
+import { checkProtection, compareAll, compareItem, decisionWarnings, preferredDecision, previewWarnings, requiredRolls, supportedSlots, type Decision } from './compare.ts';
 import { exactVaultItem, resolveClipboard } from './exact.ts';
 import { validateGoals } from './goals.ts';
 import { evaluateBuild } from '../evaluation.ts';
@@ -60,6 +60,201 @@ test('Monk · all 40 explicit ring choices share one encounter and require all f
     }
   }
   assert.equal(JSON.stringify(build), original);
+});
+
+test('an equipped Vault reference with unresolved lines cannot verify either ring swap', () => {
+  const encounter = { penalty: 0, enemy: 0 };
+  const item = ring().item;
+  const valid = compareItem(build, item, 'ring-two', data, encounter, goals);
+  assert.equal(valid.status, 'met');
+  assert.equal(valid.baselineLife, 3068);
+  assert.ok(valid.damage && valid.damage.after > valid.damage.before);
+  assert.deepEqual(requiredRolls(valid), { cold: 5 });
+
+  const damage = 'Adds 1 to 3 Physical Damage to Attacks';
+  const raw = copied(35).replace('Adds 1 to 4 Physical Damage to Attacks (implicit)', damage)
+    .replace('+120', '+110').replace('+28', '+30');
+  const reference = referenceSnapshot(reviewEntry({ id: 'ring', raw }, items));
+  assert.deepEqual(reference.item.unresolvedLines, [damage]);
+  const equipped = structuredClone(build);
+  equipped.equipment['ring-two'] = reference.item;
+  const original = structuredClone(equipped);
+  const rows = compareAll(equipped, item, data, encounter, goals);
+  assert.deepEqual(rows.map(row => row.slot), ['ring-one', 'ring-two']);
+  for (const row of rows) {
+    assert.equal(row.status, 'unknown');
+    assert.equal(row.blocker, undefined);
+    assert.ok(row.build, 'a trial is still available');
+    assert.deepEqual(row.checks, Object.entries(goals).map(([key, goal]) =>
+      ({ key, goal, status: 'unknown', before: null, value: null })));
+    assert.equal(row.baselineLife, null);
+    assert.equal(row.damage, undefined);
+    assert.match(row.damageReason!, /Ring 2.*unresolved modifiers/);
+    assert.deepEqual(requiredRolls(row), {});
+    assert.equal(row.reasons.length, 1);
+    assert.match(row.reasons[0], /Ring 2.*unresolved modifiers/);
+    assert.deepEqual(decisionWarnings(row), row.reasons);
+  }
+  assert.deepEqual(equipped, original);
+});
+
+test('only the selected weapon set supplies unresolved equipment warnings', () => {
+  const equipped = structuredClone(build);
+  const encounter = { penalty: 0, enemy: 0 };
+  const item = ring().item;
+  equipped.weaponSets[2]['main-hand'] = {
+    ...equipped.weaponSets[1]['main-hand'], unresolvedLines: ['Unknown', 'Another line'],
+  };
+  equipped.equipment['ring-one'].unresolvedLines = [];
+  const current = compareItem(equipped, item, 'ring-two', data, encounter, goals);
+  assert.equal(current.status, 'met');
+  assert.ok(current.damage);
+  assert.deepEqual(current.reasons, []);
+
+  equipped.weaponSet = 2;
+  const active = compareItem(equipped, item, 'ring-two', data, encounter, goals);
+  assert.equal(active.status, 'unknown');
+  assert.equal(active.reasons.length, 1);
+  assert.match(active.reasons[0], /Main Hand.*unresolved modifiers/);
+  assert.deepEqual(requiredRolls(active), {});
+});
+
+test('unresolved lines on a disabled third ring do not replace existing eligibility diagnostics', () => {
+  const equipped = structuredClone(build);
+  equipped.equipment['ring-three'] = structuredClone(equipped.equipment['ring-one']);
+  const item = ring().item;
+  const compare = () => compareItem(equipped, item, 'ring-two', data, { penalty: 0, enemy: 0 }, goals);
+  const inactive = compare();
+  equipped.equipment['ring-three'].unresolvedLines = ['Unknown modifier'];
+  const unresolved = compare();
+  assert.deepEqual(unresolved.checks, inactive.checks);
+  assert.deepEqual(unresolved.reasons, inactive.reasons);
+  assert.deepEqual(unresolved.damageReason, inactive.damageReason);
+});
+
+test('slot warnings retain real requirement failures and suppress DPS even without goals', () => {
+  const equipped = structuredClone(build);
+  for (const slot of ['ring-one', 'ring-two'])
+    equipped.equipment[slot].unresolvedLines = ['Unknown', 'Unknown'];
+  const item = ring().item;
+  const encounter = { penalty: 0, enemy: 0 };
+  const noGoals = compareItem(equipped, item, 'ring-two', data, encounter, {});
+  const warnings = decisionWarnings(noGoals);
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[0], /Ring 1.*unresolved modifiers/);
+  assert.match(warnings[1], /Ring 2.*unresolved modifiers/);
+  assert.equal(noGoals.damage, undefined);
+  assert.equal(noGoals.baselineLife, null);
+
+  const blocked = compareItem(equipped, { ...item, requirements: { ...base.requirements, strength: 999 } },
+    'ring-two', data, encounter, goals);
+  assert.equal(blocked.status, 'miss');
+  assert.equal(blocked.blocker, 'requirements');
+  assert.match(blocked.reasons.join(' '), /strength short by/);
+  assert.ok(warnings.every(warning => blocked.reasons.includes(warning)));
+});
+
+test('swap warnings group repeated evidence while retaining blockers and the full per-goal record', () => {
+  const item = ring().item;
+  const encounter = { penalty: -30, enemy: 0 };
+  const missed = compareItem(build, item, 'ring-two', data, encounter, goals);
+  assert.deepEqual(decisionWarnings(missed), []);
+  assert.deepEqual(missed.reasons, ['Cold short by 4 points.']);
+  const capped = compareItem(build, item, 'ring-two', data, encounter, { fire: 80, cold: 80 });
+  assert.deepEqual(decisionWarnings(capped), ['Fire, Cold · Goal exceeds the maximum of 75%.']);
+  assert.equal(capped.reasons.length, 4);
+  const blocked = compareItem(build, { ...item, requirements: { ...base.requirements, strength: 999 } },
+    'ring-two', data, encounter, goals);
+  assert.match(decisionWarnings(blocked).join(' '), /strength short by/);
+  assert.match(previewWarnings(blocked).join(' '), /^You need \d+ more Strength to equip this item\.$/);
+  assert.ok(previewWarnings({ ...blocked, reasons: [...blocked.reasons, 'Protected source removed.'] })
+    .includes('Protected source removed.'));
+  assert.ok(blocked.checks.every(check => check.status === 'unknown'));
+  assert.deepEqual(decisionWarnings({ ...missed, reasons: ['Protected source removed.', ...missed.reasons] }),
+    ['Protected source removed.']);
+});
+
+test('Gold Ring preview shows one equipment warning while Build checks retain every goal', () => {
+  const raw = [
+    'Item Class: Rings', 'Rarity: Rare', 'Victory Twirl', 'Gold Ring', '--------',
+    'Requirements:', 'Level: 65', '--------', 'Item Level: 82', '--------',
+    '13% increased Rarity of Items found (implicit)', '--------',
+    '+120 to maximum Life', '19% increased Rarity of Items found',
+    '+45% to Fire Resistance', '+31% to Cold Resistance', '+39% to Lightning Resistance',
+    '+174 to maximum Mana',
+  ].join('\n');
+  const exact = resolveClipboard(reviewEntry({ id: 'gold-ring', raw }, items), itemData);
+  assert.ok(exact);
+  const rows = compareAll(build, exact.item, data, { penalty: 0, enemy: 0 }, goals);
+  assert.equal(rows.length, 2);
+  const warning = 'Equipment is unverified. Check both hands, granted skills and the item requirements.';
+  const reason = 'equipment legality is not established.';
+  const summary = 'Equipment unverified. Check both hands, granted skills and item requirements.';
+  for (const row of rows) {
+    const original = structuredClone(row);
+    assert.equal(row.status, 'unknown');
+    assert.equal(row.blocker, 'requirements');
+    assert.equal(row.impact, undefined);
+    assert.ok(row.checks.every(check => check.status === 'unknown' && check.value === null));
+    assert.deepEqual(previewWarnings(row), [summary]);
+    assert.deepEqual(previewWarnings({ ...row, reasons: ['Protected source removed.', ...row.reasons] }),
+      ['Protected source removed.', summary]);
+    assert.deepEqual(decisionWarnings(row), [warning, 'Life, Fire, Cold, Lightning · ' + reason]);
+    assert.deepEqual(row, original);
+
+    const onlyGoals = { ...row, reasons: row.reasons.filter(message => message !== warning) };
+    assert.deepEqual(previewWarnings(onlyGoals), decisionWarnings(onlyGoals));
+
+    const mixed = structuredClone(row);
+    mixed.checks[0].reason = 'Campaign rewards are unknown.';
+    mixed.reasons[1] = 'Life · Campaign rewards are unknown.';
+    assert.deepEqual(previewWarnings(mixed), decisionWarnings(mixed));
+  }
+});
+
+test('preview summarizes a shared quality warning and preserves exact Build checks', () => {
+  const item = { ...ring().item, quality: 20, qualityType: 'Neural Catalyst' };
+  const row = compareItem(build, item, 'ring-two', data, { penalty: 0, enemy: 0 }, goals);
+  const original = structuredClone(row);
+  const summary = 'Ring 2 · Item quality effects are unverified. Character changes are unavailable.';
+  assert.equal(row.status, 'unknown');
+  assert.equal(row.blocker, 'requirements');
+  assert.deepEqual(previewWarnings(row), [summary]);
+  assert.deepEqual(previewWarnings({ ...row, reasons: ['Protected source removed.', ...row.reasons] }),
+    ['Protected source removed.', summary]);
+  assert.deepEqual(decisionWarnings(row), [
+    'Equipment is unverified. Check both hands, granted skills and the item requirements.',
+    'Life, Fire, Cold, Lightning · equipment:ring-two: Alternate item quality effects are unresolved. equipment legality is not established.',
+  ]);
+  assert.deepEqual(row, original);
+});
+
+test('quality warnings name the evidence slot even when only the current build is affected', () => {
+  const equipped = structuredClone(build);
+  const item = ring().item;
+  equipped.equipment['ring-one'] = { ...item, quality: 20, qualityType: 'Neural Catalyst' };
+  for (const row of compareAll(equipped, item, data, { penalty: 0, enemy: 0 }, goals)) {
+    assert.deepEqual(previewWarnings(row), [
+      'Ring 1 · Item quality effects are unverified. Character changes are unavailable.',
+    ]);
+  }
+});
+
+test('mixed and partial quality evidence retains distinct issues and affected goal labels', () => {
+  const item = { ...ring().item, quality: 20, qualityType: 'Neural Catalyst' };
+  const encounter = { penalty: 0, enemy: 0 };
+  const equipped = structuredClone(build);
+  equipped.equipment['ring-one'] = item;
+  const mixed = compareItem(equipped, item, 'ring-two', data, encounter, goals);
+  assert.deepEqual(previewWarnings(mixed), decisionWarnings(mixed));
+  assert.match(previewWarnings(mixed).join(' '), /Life, Fire, Cold, Lightning · .*ring-one.*ring-two/);
+
+  const quality = compareItem(build, item, 'ring-two', data, encounter, { life: goals.life });
+  const capped = compareItem(build, ring().item, 'ring-two', data, encounter, { cold: 80 });
+  const partial = { ...quality, checks: [...quality.checks, ...capped.checks],
+    reasons: [...quality.reasons, ...capped.reasons] };
+  assert.deepEqual(previewWarnings(partial), decisionWarnings(partial));
+  assert.match(previewWarnings(partial).join(' '), /Life · .*ring-two.*Cold · Goal exceeds/);
 });
 
 test('verified ring goals can pass without hit DPS, but an unresolved modifier blocks Life', () => {

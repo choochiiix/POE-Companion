@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useMemo, useState, type RefObject } from 'react';
-import { ArrowLeftRight, ChevronDown, Plus, SearchIcon } from '@/components/ui/icons';
+import { ChevronDown, SearchIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Artwork } from './Artwork';
@@ -51,6 +51,7 @@ function SupportPreview({ gem, card, expanded, group, conflict, onInspect }: {
   conflict?: { label: string; reason: string };
 }) {
   const { effects, facts, extra } = card;
+  const cost = facts.find(([label]) => label === 'Cost multiplier')?.[1];
   return <details className="support-preview" name={group} open={expanded}
     onToggle={event => {
       const element = event.currentTarget;
@@ -60,8 +61,11 @@ function SupportPreview({ gem, card, expanded, group, conflict, onInspect }: {
     }}>
     <summary>
       <Artwork kind="support" name={gem.name} src={gem.icon}/>
-      <strong>{gem.name}</strong>
-      {conflict && <span>{conflict.label}</span>}
+      <span className="support-name">
+        <strong>{gem.name}</strong>
+        {conflict && <small className="support-conflict">{conflict.label}</small>}
+        {!conflict && cost && <small className="support-cost" title="Cost multiplier">{cost} cost</small>}
+      </span>
       <ChevronDown size={15} aria-hidden="true"/>
     </summary>
     <div className="support-preview-copy">
@@ -187,7 +191,7 @@ export function SupportSockets({
   return <section className="socket-panel" tabIndex={-1} aria-label={`${skill.name} support sockets`}>
     <header className="skill-panel-heading">
       <h2>Equipped supports</h2>
-      <span>{skill.name} · {slots.filter(Boolean).length} / 5</span>
+      <span><span className="socket-skill-name">{skill.name} · </span>{slots.filter(Boolean).length} / 5</span>
       <div className="skills-jump">
         <Button variant="outline" size="xs" onClick={onInspectSkill}>Main skill</Button>
       </div>
@@ -201,8 +205,8 @@ export function SupportSockets({
             setTarget(target === i ? undefined : i);
             requestAnimationFrame(() => search.current?.focus());
           }}>
-          <span>{id ? <Artwork kind="support" name={name} src={gem?.icon}/> : <Plus size={18}/>}</span>
-          <small>{id ? name : `Slot ${i + 1}`}</small>
+          <span>{id ? <Artwork kind="support" name={name} src={gem?.icon}/> : i + 1}</span>
+          {id && <small className="socket-name">{name}</small>}
           {status && <small className="socket-status">{status}</small>}
         </button>;
       })}
@@ -229,7 +233,7 @@ export function SupportSockets({
           <strong>Replace {current}</strong>
           <Button variant="outline" size="xs" onClick={event => link('', event.detail === 0)}>Remove</Button>
         </div> : index < 0 && <p>Choose an equipped support above to replace it.</p>}
-        {!group ? <p>Linking a support creates a {skill.name} group in Set {set}.</p>
+        {!group ? <p>Linking adds {skill.name} to Set {set}.</p>
           : group.selected !== true && <p>Editing supports selects {String(group.name ?? skill.name)} in Set {set}.</p>}
       </>}
     </div>
@@ -246,7 +250,7 @@ export function SupportSockets({
               aria-label={current ? `Replace ${current} with ${gem.name}` : `Add ${gem.name} to socket ${index + 1}`}
               title={current ? `Replace ${current} with ${gem.name}` : `Link to socket ${index + 1}`}
               onClick={event => link(gem.id, event.detail === 0)}>
-              {current ? <ArrowLeftRight size={16}/> : <Plus size={16}/>}
+              {current ? 'Swap' : 'Link'}
             </button>}
           </article>
         </Fragment>)}

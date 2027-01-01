@@ -47,8 +47,12 @@
   color: var(--text);
   background: var(--raised);
 }
-.poe2-theory-modes .ui-button[aria-pressed=true],
 .theory-trial .trial-options > nav .ui-button[aria-pressed=true] {
+  background: var(--selected);
+  color: var(--accent);
+  border-radius: var(--control-radius);
+}
+.poe2-theory-modes .ui-button[aria-pressed=true] {
   color: var(--brass);
   box-shadow: inset 0 -2px currentColor;
 }
@@ -125,8 +129,12 @@
 .theory-title .theory-skill-chooser-trigger svg:first-child { display: none; }
 .theory-title .theory-skill-chooser-trigger:hover { background: var(--selected); }
 .theory-title > p { display: flex; flex-wrap: wrap; gap: 2px 0; color: var(--text-secondary); font-size: 13px; margin: 4px 0; }
-.theory-title > p span:first-child { color: var(--affinity); font-weight: 600; }
-.theory-title > p span + span::before { content: '·'; color: var(--text-muted); margin: 0 7px; }
+.theory-title > p span:first-child { font-weight: 600; color: var(--text); }
+.theory-title > p [data-trait=Fire] { color: var(--stat-fire); }
+.theory-title > p [data-trait=Cold] { color: var(--stat-cold); }
+.theory-title > p [data-trait=Lightning] { color: var(--stat-lightning); }
+.theory-title > p [data-trait=Chaos] { color: var(--stat-chaos); }
+.theory-title > p span:not(:last-child)::after { content: '·'; color: var(--text-muted); margin: 0 5px; }
 .theory-title details { font-size: 12px; color: var(--text-muted); }
 .theory-title details[open] p { color: var(--text-secondary); margin: 6px 0; line-height: 1.6; max-width: 66ch; font-size: 14px; }
 .theory-title summary:hover { color: var(--accent); }
@@ -380,4 +388,40 @@ strong.poe2-support-limit { text-transform: capitalize; }
 @container poe2-theory (max-width: 475px) {
   .theory-choose .theory-build-around { font-size: 11px; gap: 2px; padding-inline: 4px; }
   .theory-choose .theory-build-around svg { display: none; }
+}
+
+/* The gem, its five sockets and the research tools fit above the working area. */
+@container poe2-theory (min-width: 1040px) {
+  .poe2-theory .theory-skill-banner {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 24%) minmax(400px, 37%);
+    grid-template-areas: 'gem sockets actions' 'gem sockets navigation';
+    gap: 6px clamp(20px, 2.4cqi, 36px);
+    padding: 12px 16px;
+    border-color: var(--theory-rule);
+    background: linear-gradient(100deg, color-mix(in srgb, var(--affinity) 7%, var(--panel)), var(--panel) 38%);
+  }
+  .theory-skill-banner::after { display: none; }
+  .poe2-theory .theory-identity { padding: 0; gap: 14px; }
+  .poe2-theory .theory-gem-frame { padding: 0; outline: none; }
+  .poe2-theory .theory-gem-frame::before, .poe2-theory .theory-gem-frame::after { display: none; }
+  .poe2-theory .theory-gem-frame .poe2-artwork { --art-size: clamp(74px, 7.2cqi, 88px); }
+  .poe2-theory .theory-title h2 { font-size: clamp(1.65rem, 2.6cqi, 2.45rem); }
+  .poe2-theory .theory-title[data-long-name=true] h2 { font-size: clamp(1.42rem, 2.05cqi, 2rem); text-wrap: balance; }
+  .poe2-theory .theory-title details { font-size: var(--text-xs); color: var(--text-secondary); }
+  .poe2-theory .theory-linked-supports { padding: 0; gap: 10px; }
+  .poe2-theory .theory-linked-heading { font-size: var(--text-sm); }
+  .poe2-theory .theory-linked-heading .trial-set > span { display: none; }
+  .poe2-theory .theory-choose { align-self: end; gap: 8px; }
+  .poe2-theory .theory-skill-banner nav { justify-content: end; align-self: start; flex-wrap: wrap; }
+  .poe2-theory .theory-skill-banner nav .ui-button { min-height: 36px; padding-inline: 8px; }
+  .poe2-theory .theory-skill-banner nav .ui-button[aria-pressed] svg { display: none; }
+  .poe2-theory .theory-linked-copy { display: grid; }
+  .poe2-theory .theory-linked-copy li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 3px 8px;
+  }
+  .poe2-theory .theory-linked-copy li span { font-size: var(--text-xs); }
+  .poe2-theory .theory-linked-copy li small { grid-column: 1 / -1; }
 }

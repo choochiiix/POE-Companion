@@ -2,7 +2,7 @@
   width: min(100%, 1370px);
   min-width: 0;
   margin-inline: auto;
-  padding: 12px 0 20px;
+  padding: 0 0 20px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--text);
@@ -47,7 +47,7 @@
 }
 .market-detail-head {
   gap: clamp(24px, 4cqw, 64px);
-  padding: 20px 0 24px;
+  padding: 12px 0 16px;
   border-bottom: 1px solid var(--line);
 }
 .market-detail-identity {
@@ -121,14 +121,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(312px, 29%, 378px);
   gap: clamp(22px, 3cqw, 46px);
-  padding-top: 26px;
+  padding-top: 18px;
 }
 .market-inspection-main {
   min-width: 0;
 }
 .market-inspection .market-chart {
   padding-top: 0;
-  gap: 16px;
+  gap: 12px;
 }
 .market-inspection aside {
   min-width: 0;
@@ -259,7 +259,16 @@
   color: var(--accent);
 }
 .market-detail .market-chart-stats b {
-  font-size: 16px;
+  font: 600 1.18rem/1.4 var(--numeric-font);
+  font-variant-numeric: tabular-nums;
+}
+.market-detail .market-chart-stats span:nth-child(2) b {
+  color: var(--entity);
+}
+.market-exchange dd:not(.market-reciprocal) {
+  font-family: var(--numeric-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--entity);
 }
 .market-detail .market-range button,
 .market-detail .market-chart-actions button {

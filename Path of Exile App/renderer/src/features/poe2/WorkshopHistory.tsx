@@ -11,7 +11,7 @@ export function Spending({ current, library }: { current: SessionState; library:
   const costs = Object.entries(current.session.spentById);
   return <div className="ws-spending">
     <h4>Spent · {costs.reduce((sum, [, n]) => sum + n, 0)}</h4>
-    {!costs.length && <small role="status">In memory · starting rolls are free.</small>}
+    {!costs.length && <small role="status">Starting rolls are free. History clears on reload.</small>}
     {costs.map(([key, n]) => {
       const entry = library.get(key);
       return <span key={key}><CraftArt entry={entry} size={23}/>{entry?.name ?? key}<b>×{n}</b></span>;
@@ -35,7 +35,7 @@ export function WorkshopHistory({ current, library, fork, copy }: {
   const separate = entry && (entry.secondary?.length || entry.secondaryAugments?.length ||
     entry.kind === 'currency' && entry.outcome === 'failure') && JSON.stringify(entry.before) === JSON.stringify(entry.after);
   return <section aria-label="Session history" className="ws-history">
-    <div><h2>Session history</h2>
+    <div><h3>Session steps</h3>
       <Button size="sm" variant="outline" onClick={() => fork(0)}>Fork initial item</Button>
       {history.map((e, i) => {
         const row = library.get(e.kind === 'currency' ? e.id : e.augment.id);
@@ -47,14 +47,14 @@ export function WorkshopHistory({ current, library, fork, copy }: {
       <Spending current={current} library={library}/>
     </div>
     {entry ? <div>
-      <CraftCost key={current.id} costs={costs}/>
       <div className="ws-panel-title"><h3>Step {selected + 1}</h3>
         <Button size="sm" variant="outline" onClick={() => fork(selected + 1)}>Fork checkpoint</Button>
       </div>
-      <div className="ws-actions">
-        {entry.costs.map((id, i) => <span key={i}>
-          <CraftArt entry={library.get(id)} size={28}/>{library.get(id)?.name ?? id}
-          {entry.amounts?.[id] ? ' ×' + entry.amounts[id] : ''}
+      <div className="ws-step-cost">
+        {!entry.costs.length && <small>No additional material</small>}
+        {[...new Set(entry.costs)].map(id => <span key={id}>
+          <CraftArt entry={library.get(id)} size={24}/>{library.get(id)?.name ?? orbName(id)}
+          <b>×{entry.costs.filter(cost => cost === id).length * (entry.amounts?.[id] ?? 1)}</b>
         </span>)}
         {entry.kind === 'currency' && entry.input && <strong>Two input copies consumed · {entry.outcome} · Artifact cost unknown</strong>}
       </div>
@@ -83,6 +83,7 @@ export function WorkshopHistory({ current, library, fork, copy }: {
           <CraftCard engine={forItem(entry.input)} item={entry.input}/></details>}
         <RollChanges engine={forItem(entry.after)} item={entry.after} before={entry.before}/>
       </>}
+      <CraftCost key={current.id} costs={costs}/>
     </div> : <p>Apply a craft to compare exact changes and replay a checkpoint.</p>}
   </section>;
 }

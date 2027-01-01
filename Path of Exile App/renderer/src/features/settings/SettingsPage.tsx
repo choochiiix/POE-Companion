@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeftRight, CharacterIcon, Check, Gem, SlidersHorizontal, ItemLibraryIcon, SearchIcon, Shield, Sparkles, Sword } from '@/components/ui/icons';
+import { Archive, ArrowLeftRight, Check, Heart, SlidersHorizontal, Snowflake, Sparkles } from '@/components/ui/icons';
 import {
   Dialog,
   DialogClose,
@@ -33,20 +33,22 @@ import './settings.css';
 
 type PalettePreset = typeof themePresets[number];
 
+const sections = [
+  ['settings-appearance-title', 'Appearance', Sparkles],
+  ['settings-display-title', 'Display', SlidersHorizontal],
+  ['poe2-transfer-heading', 'Build transfer', ArrowLeftRight],
+  ['workspace-archive-title', 'Workspace backup', Archive],
+] as const;
+
 function paletteStyle(colors: Record<string, string>) {
   return {
     '--swatch-bg': colors['--bg'],
-    '--swatch-nav': colors['--nav'] ?? colors['--bg-secondary'] ?? colors['--bg'],
     '--swatch-panel': colors['--panel'] ?? colors['--bg-secondary'],
     '--swatch-raised': colors['--raised'] ?? colors['--surface-raised'] ?? colors['--surface'],
     '--swatch-text': colors['--text'],
-    '--swatch-muted': colors['--text-muted'] ?? colors['--text-secondary'],
     '--swatch-accent': colors['--accent'],
-    '--swatch-line': colors['--line'] ?? colors['--control-border'],
-    '--swatch-selected': colors['--selected'] ?? colors['--selection-bg'],
     '--swatch-rare': colors['--rare'] ?? colors['--accent-gold'],
     '--swatch-prefix': colors['--prefix'] ?? colors['--accent-blue'],
-    '--swatch-on-accent': colors['--on-accent'] ?? '#101820',
   } as CSSProperties;
 }
 
@@ -54,78 +56,75 @@ function PalettePreview({ preset, active, saved, onChoose }: {
   preset: PalettePreset; active: boolean; saved: boolean; onChoose: () => void;
 }) {
   const colors = preset.theme.colors as Record<string, string>;
-  const description = 'description' in preset ? String(preset.description) : undefined;
-  return <button type="button" style={paletteStyle(colors)} className="settings-palette-preview"
-    aria-pressed={active} aria-label={'Apply ' + preset.label + ' palette'} onClick={onChoose}>
-    <span className="settings-swatch-window" aria-hidden="true">
-      <span className="settings-swatch-sidebar"><i/><i/><i/></span>
-      <span className="settings-swatch-content">
-        <span className="settings-swatch-title"><span>Build Lab</span><SearchIcon size={9}/></span>
-        <span className="settings-swatch-cards"><span><b>75%</b><small>Resist</small></span><span><b>2,480</b><small>Armour</small></span></span>
-        <span className="settings-swatch-action">Compare</span>
+  return (
+    <button type="button" style={paletteStyle(colors)} className="settings-palette-preview"
+      aria-pressed={active} aria-label={'Apply ' + preset.label + ' palette'} onClick={onChoose}>
+      <span className="settings-swatch-colors" aria-hidden="true"><i/><i/><i/><i/><i/></span>
+      <span className="settings-swatch-caption">
+        {preset.label}
+        {active && <Check size={15} aria-hidden="true" />}
+        {saved && <small>Paused</small>}
       </span>
-    </span>
-    <span className="settings-swatch-caption">
-      <strong>{preset.label}</strong>
-      {description && <small>{description}</small>}
-      <span className="settings-swatch-colors" aria-hidden="true"><i/><i/><i/></span>
-      {(active || saved) && <span className="settings-swatch-status">{active ? 'Active' : 'Saved · paused'}</span>}
-    </span>
-  </button>;
+    </button>
+  );
 }
 
-function LiveAppearance({ interfaceName, paletteName, source, fontName }: {
-  interfaceName: string; paletteName: string; source: string; fontName: string;
-}) {
-  return <section className="settings-live-appearance" aria-label="Live appearance preview and typography">
-    <div className="settings-live-heading">
-      <div><h3>Live preview</h3><small>{paletteName}</small></div>
-      <span className="settings-live-current"><Check size={13} aria-hidden="true"/>Current</span>
-    </div>
-    <div className="settings-demo-window" aria-label="Example workspace using current appearance">
-      <div className="settings-demo-topbar"><span><Gem size={14} aria-hidden="true"/>Companion</span><span><SearchIcon size={13} aria-hidden="true"/>Search</span><CharacterIcon size={14} aria-hidden="true"/></div>
-      <div className="settings-demo-body">
-        <div className="settings-demo-nav" aria-hidden="true">
-          <span><CharacterIcon size={14}/> Character</span>
-          <span className="settings-demo-nav-selected"><ItemLibraryIcon size={14}/> Items</span>
-          <span><Sword size={14}/> Skills</span>
-          <span><Sparkles size={14}/> Lab</span>
-        </div>
-        <div className="settings-demo-content">
-          <div className="settings-demo-section-title"><strong>Defence overview</strong><small>Example data</small></div>
-          <div className="settings-demo-stat-grid">
-            <div><Shield size={16} aria-hidden="true"/><small>Armour</small><strong>2,480</strong></div>
-            <div className="settings-demo-selected"><small>Fire resistance</small><strong>75%</strong><span>Selected</span></div>
-          </div>
-          <div className="settings-demo-reference">
-            <small>Sample modifier</small><strong>+35 to maximum Life</strong>
-            <span>Source range 28–35</span>
-          </div>
-          <div className="settings-demo-footer"><span>Ready to compare</span><span className="settings-demo-primary">Compare</span></div>
+function LiveAppearance({ source, fontName }: { source: string; fontName: string }) {
+  return (
+    <section className="settings-live-appearance" aria-label="Live appearance preview and typography">
+      <header>
+        <h3>Live preview</h3>
+        <small>Example item</small>
+      </header>
+      <div className="settings-example-item">
+        <img src="/poe2/items/art/ed55521b1b191219810fc7b4.webp" alt="" width={84} height={84}
+          onError={event => { event.currentTarget.hidden = true; }}/>
+        <div>
+          <strong>Frost Knot</strong>
+          <span>Sapphire Ring</span>
+          <small>Rare · Item level 82</small>
         </div>
       </div>
-    </div>
-    <div className="settings-type-sample">
-      <div><small>Display</small><strong>Passive allocation</strong></div>
-      <div><small>Interface</small><span>Equipment and skills</span></div>
-      <div><small>Reference</small><span>Reduces mana cost</span></div>
-      <div><small>Numeric</small><span>012,345.67</span></div>
-    </div>
-    <dl className="settings-source-facts">
-      <div><dt>Interface</dt><dd>{interfaceName}</dd></div>
-      <div><dt>Palette source</dt><dd>{source}</dd></div>
-      <div><dt>Font style</dt><dd>{fontName}</dd></div>
-    </dl>
-  </section>;
+      <div className="settings-example-mods">
+        <span>+28% to Cold Resistance</span>
+        <span>+110 to Maximum Life</span>
+        <span>+30 to Intelligence</span>
+      </div>
+      <div className="settings-example-stats">
+        <div><Heart size={15} aria-hidden="true"/>Life <b>3,074</b></div>
+        <div><Snowflake size={15} aria-hidden="true"/>Cold resistance <b>75%</b></div>
+      </div>
+      <dl className="settings-source-facts">
+        <div><dt>Palette</dt><dd>{source}</dd></div>
+        <div><dt>Font style</dt><dd>{fontName}</dd></div>
+      </dl>
+    </section>
+  );
 }
+
 export default function SettingsPage({ children }: { children?: React.ReactNode }) {
   const scrollArea = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState<string>(sections[0][0]);
+  const links = children ? sections : sections.slice(0, 2);
+  function trackSection() {
+    const panel = scrollArea.current;
+    if (!panel) return;
+    const top = panel.getBoundingClientRect().top + 48;
+    const atEnd = panel.scrollTop > 0 && panel.scrollHeight - panel.clientHeight - panel.scrollTop < 2;
+    let nearest: string = sections[0][0];
+    for (const [id] of links) {
+      const heading = panel.querySelector('#' + id);
+      if (heading && (atEnd || heading.getBoundingClientRect().top <= top)) nearest = id;
+    }
+    setCurrent(nearest);
+  }
   function jumpTo(section: string) {
-    const target = scrollArea.current?.querySelector<HTMLElement>(section);
+    const target = scrollArea.current?.querySelector<HTMLElement>('#' + section);
     if (!target) return;
+    setCurrent(section);
     target.tabIndex = -1;
     target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: 'start' });
+    target.closest('section')?.scrollIntoView({ block: 'start' });
   }
   const [controller] = useState(getAppearanceController);
   const [initial] = useState(() => {
@@ -147,10 +146,8 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
   const font = identifyFontStyle(theme);
   const selectedPreset = themePresets.find(preset => preset.id === palette);
   const activePalette = overridesEnabled ? selectedPreset?.label || 'Custom overrides' : 'Base colors';
-  const paletteSource = !overridesEnabled ? (Object.keys(theme.colors).length ? 'Base interface · overrides saved and paused' : 'Base interface defaults')
-    : signaturePalettes.some(preset => preset.id === palette) ? 'Original Companion palette'
-      : selectedPreset?.source ? selectedPreset.label + ' · sourced palette adaptation'
-        : 'Saved custom overrides';
+  const paletteSource = overridesEnabled ? activePalette :
+    Object.keys(theme.colors).length ? 'Base colors · overrides paused' : 'Base colors';
   const fontName = font === 'theme' ? 'Theme default' : presetFontStyles[font as keyof typeof presetFontStyles]?.label || 'Custom fonts';
   const sourcedPalettes = themePresets.filter(preset => preset.id !== 'ayu-aurora' && !signaturePalettes.some(signature => signature.id === preset.id));
 
@@ -216,27 +213,18 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
   return (
     <>
       <nav className="settings-jump" aria-label="Settings sections">
-        <Button variant="ghost" size="sm" onClick={() => jumpTo('#settings-appearance-title')}>
-          <Sparkles size={15}/> Appearance
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => jumpTo('#settings-display-title')}>
-          <SlidersHorizontal size={15}/> Display
-        </Button>
-        {children && <Button variant="ghost" size="sm" onClick={() => jumpTo('#poe2-transfer-heading')}>
-          <ArrowLeftRight size={15}/> Build transfer
-        </Button>}
+        {links.map(([id, label, Icon]) => <Button key={id} variant="ghost" size="sm"
+          aria-current={current === id ? 'location' : undefined} aria-controls={id}
+          onClick={() => jumpTo(id)}>
+          <Icon size={16} aria-hidden="true"/>{label}
+        </Button>)}
       </nav>
-      <div id="settingsPanel" className="settings-panel" ref={scrollArea}>
-      <section className="settings-card" aria-labelledby="settings-appearance-title">
-        <div className="settings-studio-heading">
-          <h2 id="settings-appearance-title">Appearance</h2>
-          <span className="settings-studio-source">{interfaceLabel(interfaceChoice)} · {activePalette}</span>
-        </div>
+      <div id="settingsPanel" className="settings-panel" ref={scrollArea} onScroll={trackSection}>
+      <section className="settings-card" aria-label="Appearance">
         <div className="settings-studio-grid">
-        <LiveAppearance interfaceName={interfaceLabel(interfaceChoice)} paletteName={activePalette} source={paletteSource} fontName={fontName}/>
         <div className="settings-studio-controls">
         <div className="settings-interface-choice">
-          <label htmlFor="interfaceTheme">Interface theme</label>
+          <h2 id="settings-appearance-title"><label htmlFor="interfaceTheme">Interface theme</label></h2>
           <Select
             id="interfaceTheme"
             value={interfaceChoice}
@@ -254,15 +242,18 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
                 aria-pressed={interfaceChoice === choice}
                 onClick={() => chooseInterface(choice)}
               >
-                <span className="preview-nav" /><span className="preview-pane"><i /><b /></span>
+                <span className="preview-pane" aria-hidden="true"><i/><i/><i/></span>
                 <strong>{interfaceLabel(choice)}</strong>
+                {interfaceChoice === choice && <Check size={16} aria-hidden="true" />}
               </button>
             ))}
           </div>
         </div>
         <div className="settings-palette-heading">
-          <h3>Companion palettes</h3>
-          <small>{overridesEnabled ? 'Overrides on' : 'Base colors'}</small>
+          <h3>Color palettes</h3>
+          {overridesEnabled && <span className="settings-studio-source">
+            <Check size={14} aria-hidden="true"/>{activePalette} overrides the base colors
+          </span>}
         </div>
         <div className="settings-signature-palettes" role="group" aria-label="Companion color palettes">
           {signaturePalettes.map(preset => <PalettePreview key={preset.id} preset={preset}
@@ -270,7 +261,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
             onChoose={() => saveTheme(choosePreset(preset.id, 'custom', theme), true)}/>)}
         </div>
         <details className="settings-palette-library">
-          <summary>More palettes <small>{sourcedPalettes.length} options</small></summary>
+          <summary>More palettes <small>{sourcedPalettes.length}</small></summary>
           <div className="settings-sourced-palettes">
             {sourcedPalettes.map(preset => <PalettePreview key={preset.id} preset={preset}
               active={palette === preset.id && overridesEnabled} saved={palette === preset.id && !overridesEnabled}
@@ -349,6 +340,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
           </div>
         </>}
         </div>
+        <LiveAppearance source={paletteSource} fontName={fontName}/>
         </div>
       </section>
 

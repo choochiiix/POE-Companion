@@ -36,8 +36,10 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-Then restart the normal app (`npm start` from the project root or `Start Crafting.cmd`) to serve
-the updated bundle.
+The renderer uses the platform-specific esbuild binary in the lockfile. Its install
+script stays disabled in `pnpm-workspace.yaml`. The normal app (`npm start` from the app
+directory or `Start Crafting.cmd`) serves the updated bundle. Save live crafting work
+before refreshing an existing session.
 
 ## Development preview
 
@@ -50,18 +52,19 @@ The renderer uses bundled shadcn-style components and Radix primitives. Shared d
 selected styles are imported from `crafting-ui/`; pure crafting and calculation engines remain in
 their own packages. The pinned shadcn license is retained in this directory.
 
-## Carbon and Ink
+## Interface themes
 
 Settings → Appearance changes the interface. Carbon uses charcoal, mint accents and separate flat
-panels. Ink uses navy, blue accents, crisp adjoining panes and technical number labels. Preserve
+panels. Ink uses near-black adjoining panes, violet actions and tabular figures. Preserve
 game artwork, rarity treatments and the full Rare, Unique, gem and equipment card layouts. In the
 Workshop, **Full item card** opens the game view alongside the compact modifier workflow.
 
 The shared controller in `crafting-ui/features/settings/` validates
-`poe-companion.interface.v1` (carbon or ink, default carbon). It applies document tokens before
-React renders. `poe-companion.theme.v1` still holds fonts and custom colors. With no explicit
-override preference, prior valid colors remain active. `poe-companion.palette-overrides.v1`
-(enabled or disabled) lets you suspend and restore them while switching either base. Clearing
+`poe-companion.interface.v1` (`carbon`, `ink`, `emberforge` or `orchid-nocturne`, default
+`carbon`). It applies document tokens before React renders. `poe-companion.theme.v1` holds
+fonts and custom colors. Existing colors stay active unless the user disables them.
+`poe-companion.palette-overrides.v1`
+(enabled or disabled) lets you suspend and restore them when switching themes. Clearing
 colors is a separate explicit action. Font, density and text size remain independent. Storage
 denial keeps changes in memory for this session and raises a warning.
 
@@ -69,6 +72,12 @@ Maintain shared roles in `crafting-ui/styles/tokens.css`, shell geometry in
 `renderer/src/styles/workspace.css` and `renderer/src/styles/workbench.css`, and feature grids
 with their routes. Use opaque panels, dialogs and top-layer menus. Inherit root tokens through
 portals.
+
+The default interface face comes from `src/styles/typography.css`. Vite embeds the
+IBM Plex Sans Variable Latin font from the locked Fontsource package and emits its
+license in `dist/LICENSE-IBM-Plex-Sans.txt`. No font service is required. The active build
+picker in `src/features/poe2/studio/Rail.tsx` uses the shared SpringSelect option metadata
+and local portrait sprites. Keep the build name readable when an image fails to load.
 
 At 1440 × 900 allow a 190px navigation rail, compact utility row, 30–32px standard controls and
 independent scrolling in long lists. Tighten the rail and insets at 1366px. Wrap tools and use pane
@@ -85,6 +94,12 @@ an isolated loopback port. It expects Edge and a resolvable Playwright module. S
 Run `node scripts/test-poe2-equipment-picker.mjs` from the app directory to exercise off-hand
 selection, custom item rolls, unique variants and transfers from Crafting and the Item Vault.
 The check uses isolated Edge storage and includes the narrow-screen editor.
+
+Run `node scripts/test-poe2-studio-entry.mjs` to check catalog retry, new-build draft
+recovery, import review, guide navigation and export isolation. Use
+`node scripts/test-react-design-qa.mjs --widths=1440,1366` for the two desktop sizes
+in Carbon and Ink. Add `--themes=emberforge,orchid-nocturne` to run the other two themes
+instead. The sweep also checks Settings section focus and active build menu metadata.
 
 ## UI icon standard
 

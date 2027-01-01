@@ -126,9 +126,10 @@ export function mountSpringDropdown(select) {
   }
   function position() {
     const b = wrap.getBoundingClientRect();
-    menu.style.width = Math.min(Math.max(b.width, 220), innerWidth - 24) + 'px';
-    menu.style.left =
-      Math.max(12, Math.min(b.left, innerWidth - 12 - parseFloat(menu.style.width))) + 'px';
+    const width = Math.min(Math.max(b.width, Number(select.dataset.menuWidth) || 220), innerWidth - 24);
+    menu.style.width = width + 'px';
+    const left = select.dataset.menuAlign === 'end' ? b.right - width : b.left;
+    menu.style.left = Math.max(12, Math.min(left, innerWidth - 12 - width)) + 'px';
     const below = innerHeight - b.bottom - 12,
       above = b.top - 12;
     const available = Math.max(80, Math.min(320, Math.max(below, above)));
@@ -272,7 +273,8 @@ export function mountSpringDropdown(select) {
     rows = [];
     const query = search.value.trim().toLowerCase();
     const options = [...select.options].filter(
-      (o) => !o.hidden && !o.parentElement?.hidden && o.textContent.toLowerCase().includes(query),
+      (o) => !o.hidden && !o.parentElement?.hidden && (o.textContent.toLowerCase().includes(query) ||
+        o.dataset.meta?.toLowerCase().includes(query)),
     );
     search.hidden = select.options.length < 12;
     const visible = options.slice(0, 200);
@@ -298,15 +300,36 @@ export function mountSpringDropdown(select) {
       el.setAttribute('role', 'option');
       el.setAttribute('aria-selected', String(option.selected));
       el.setAttribute('aria-disabled', String(option.matches(':disabled')));
+      const { image, imagePosition, imageSize, description, meta: detail } = option.dataset;
+      if (image) {
+        // Only load visible option portraits when the menu opens. A missing
+        // sprite must leave the option's text and selection intact.
+        const art = document.createElement('span');
+        art.className = 'spring-dropdown-image';
+        art.setAttribute('aria-hidden', 'true');
+        const tile = document.createElement('span');
+        const probe = new Image();
+        probe.onload = () => { tile.style.backgroundImage = 'url("' + probe.src + '")'; };
+        probe.onerror = () => art.remove();
+        probe.src = image;
+        tile.style.backgroundPosition = imagePosition || 'center';
+        tile.style.backgroundSize = imageSize || 'cover';
+        art.append(tile);
+        el.append(art);
+      }
       const text = document.createElement('span');
-      if (option.dataset.description && option.dataset.meta) {
+      if (detail) {
         text.className = 'spring-dropdown-option-text';
         const effect = document.createElement('span');
         effect.className = 'spring-dropdown-option-effect';
-        effect.textContent = option.dataset.description;
+        effect.textContent = description || option.textContent;
         const meta = document.createElement('span');
         meta.className = 'spring-dropdown-option-meta';
-        meta.textContent = option.dataset.meta;
+        meta.textContent = detail;
+        if (!description) {
+          el.setAttribute('aria-label', option.textContent);
+          el.setAttribute('aria-description', detail);
+        }
         text.append(effect, meta);
       } else text.textContent = option.textContent;
       el.append(text);

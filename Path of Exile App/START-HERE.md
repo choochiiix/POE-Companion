@@ -35,7 +35,9 @@ change saved build data, DPS, Doctor recommendations or upgrade rankings. See th
 
 The [PoE2 crafting workshop](docs/POE2-CRAFTING.md) covers currency rules, artwork, limitations
 and verification. The [PoE2 guide](docs/POE2.md) covers the main workspaces and saved build
-interchange. Choose Carbon or Ink in Settings → Appearance; the choice applies across the app.
+interchange. In **Settings → Appearance**, choose Carbon for charcoal panels or Ink for
+a near-black workspace. Choose **Restore original theme** if custom colors hide the
+difference. Use **Display** to adjust the text size and density.
 
 Production character, comparison and preview calculations run through the Companion's independent
 TypeScript engine. The calculation model is partial and reports unsupported effects. PoB2 XML or
@@ -57,12 +59,15 @@ To inspect a bonus without editing your build, choose **Life** or an elemental r
 under **Bonuses from gear**. Select a contributing item to read its rolls. **Full calculations**
 shows how the character totals are calculated, including modifiers and caps.
 
-Open **Build Studio → Start fresh**, then expand **Build readiness** to see which values have
-enough evidence for comparisons. For a saved character, use **Build Studio → Target** to
-pair a guide or **Item library → Paste item** to check an exact swap. The [walkthrough](docs/PLAYER-DECISIONS.md)
-includes the two-ring example and explains when a comparison stays unknown.
+Open **Build Studio → New build → Start fresh** to choose a class and create a build.
+For a saved character, choose **Import my character** in **New build**. In **Overview**,
+read **Build readiness** to see which values have enough evidence for comparisons.
+Use **Build Studio → Target** to pair a guide or **Item library → Paste item** to check
+a replacement. Read the incoming item on the left and choose the slot to replace on
+the right. **Try on a copy** creates a separate build. The [walkthrough](docs/PLAYER-DECISIONS.md)
+shows how to compare ring slots, read changes outside your goals and check a legal roll.
 
-Use [Workspace archive](docs/WORKSPACE-ARCHIVE.md) for a private backup. Check the contents
+Use [Settings → Workspace backup](docs/WORKSPACE-ARCHIVE.md) for a private archive. Check the contents
 before transferring it to another profile. The **Share guide** preview provides a smaller
 checklist for other players.
 

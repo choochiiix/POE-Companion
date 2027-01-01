@@ -7,7 +7,7 @@
 .poe2-skills-layout { display: grid; grid-template-columns: minmax(336px, 1fr) minmax(0, 1.4fr); align-items: start; gap: 10px; }
 .socket-panel, .poe2-skill-browser, .poe2-skill-detail { min-width: 0; border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); background: var(--panel); }
 .poe2-skill-controls label { display: grid; gap: 5px; font-size: 12px; color: var(--text-secondary); }
-.poe2-skill-detail { display: grid; gap: 12px; padding: 14px; }
+.poe2-skill-detail { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 12px; overflow-wrap: anywhere; }
 .poe2-skill-detail > p { margin: 0; line-height: 1.5; }
 .poe2-skill-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .poe2-skill-tags span { padding: 3px 7px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); background: var(--raised); font-size: 11px; }
@@ -23,7 +23,7 @@
 .poe2-skill-groups h4 { margin: 0; font-size: 1.08rem; font-weight: 600; }
 .poe2-skill-group-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; align-items: center; padding: 4px; border-radius: var(--control-radius, 4px); }
 .poe2-skill-group-row.is-selected { background: var(--selected); }
-.poe2-skill-group-row > button:first-child { justify-content: start; overflow: hidden; text-overflow: ellipsis; }
+.poe2-skill-group-row > button:first-child { justify-content: start; min-width: 0; height: auto; white-space: normal; overflow-wrap: anywhere; text-align: start; }
 .poe2-skill-group-row > input { grid-column: 1 / 3; }
 .poe2-skill-group-row label { flex-direction: row; align-items: center; gap: 4px; }
 .poe2-skill-level-lines, .poe2-skill-supports { padding-top: 12px; border-top: 1px solid var(--divider); }
@@ -36,31 +36,19 @@
 .poe2-skill-source-details code { overflow-wrap: anywhere; }
 .poe2-skill-detail details > summary { font-size: 12px; color: var(--text-secondary); }
 
-.poe2-skill-detail { grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
 .poe2-skill-supports li > span { grid-column: 1 / -1; }
 .poe2-skill-supports li > * { min-width: 0; }
 .poe2-skill-detail details > summary { cursor: pointer; }
 .skill-panel-heading, .socket-current { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.skill-panel-heading { padding: 10px 14px; background: var(--raised); border-bottom: 1px solid var(--divider); }
+.skill-panel-heading { min-height: 36px; padding: 8px 12px; }
 .skill-panel-heading h2 { margin: 0; font-size: 14px; }
-.skill-panel-heading span, .socket-tools [role=status] { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.poe2-skill-detail > .skill-panel-heading { margin: -14px -14px 0; border-radius: inherit; }
+.skill-panel-heading > span, .socket-tools [role=status] { font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.poe2-skill-detail > .skill-panel-heading { padding: 4px 8px 0; min-height: 0; }
 .socket-panel { display: flex; flex-direction: column; max-height: max(540px,calc(100dvh - 134px)); position: sticky; top: 60px; overflow: hidden; }
-.socket-rack { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: 18px 8px 12px; background: linear-gradient(var(--line),var(--line)) center 40px / 80% 2px no-repeat var(--bg); }
-.socket-rack button { display: grid; justify-items: center; align-content: start; gap: 7px; background: transparent; color: var(--text-secondary); border: none; padding: 0 2px; cursor: pointer; }
-.socket-rack button:disabled { cursor: not-allowed; opacity: .58; }
-.socket-rack button > span { width: 46px; height: 46px; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--line); border-radius: 50%; box-shadow: inset 0 0 0 3px var(--bg); }
-.socket-rack button[data-filled=true] { color: var(--text); }
-.socket-rack button:is(:hover,[aria-pressed=true]) { color: var(--accent); }
-.socket-rack button:is(:hover,[aria-pressed=true]) > span { border-color: var(--accent); background: var(--selected); box-shadow: 0 0 0 3px var(--selected); }
-.socket-rack small { font-size: var(--text-xs); line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
-.socket-rack .socket-status { color: var(--rare); }
-.socket-panel .poe2-artwork { --art-size: 36px; }
 .socket-tools { display: grid; gap: 7px; padding: 10px 12px; border-block: 1px solid var(--divider); }
 .socket-panel p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
 .socket-results { overflow: auto; padding: 4px; }
 .socket-results p { padding: 10px; }
-.socket-panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 @container workspace (max-width: 750px) {
   .poe2-skills-layout, .poe2-skills-layout.has-sockets { grid-template-columns: minmax(0,1fr); }
@@ -76,16 +64,12 @@
 
 .poe2-skill-controls { gap: 7px; }
 .poe2-skill-controls label { gap: 4px; }
-.poe2-skill-detail { gap: 10px; padding: 12px; }
-.poe2-skill-detail > .skill-panel-heading { margin: -12px -12px 0; }
 .poe2-skill-groups, .poe2-skill-level-lines, .poe2-skill-supports { padding-top: 9px; }
-.skill-panel-heading { min-height: 36px; padding: 8px 12px; }
 /* Ink joins the three working panes into one board while retaining clear focus. */
 :root[data-interface='ink'] .poe2-skills-layout { gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 2px; background: var(--panel); }
 :root[data-interface='ink'] .poe2-skills-layout.has-sockets { gap: 0; }
 :root[data-interface='ink'] :is(.socket-panel, .poe2-skill-browser, .poe2-skill-detail) { border: 0; border-radius: 0; }
 :root[data-interface='ink'] .poe2-skills-layout > :is(.poe2-skill-browser, .poe2-skill-detail, .socket-panel) + :is(.poe2-skill-browser, .poe2-skill-detail, .socket-panel) { border-left: 1px solid var(--line); }
-:root[data-interface='ink'] .skill-panel-heading { background: var(--raised); }
 :root[data-interface='ink'] .poe2-skill-result.is-selected { border-radius: 2px; }
 :root[data-interface='ink'] .poe2-skill-group-row { border-radius: 2px; }
 
@@ -207,12 +191,11 @@
 
 /* Skills workbench: catalog artwork, selected source gem and support loadout. */
 .skills-title-block { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
-.skills-catalog-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
-.skills-catalog-stats span { display: inline-flex; align-items: center; gap: 4px; }
-.skills-catalog-stats span::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--role-color, var(--accent)); }
-:where(.poe2-skills) [data-gem-role='active'], .skills-catalog-stats [data-role='active'] { --role-color: var(--accent); }
-:where(.poe2-skills) [data-gem-role='spirit'], .skills-catalog-stats [data-role='spirit'] { --role-color: var(--prefix); }
-:where(.poe2-skills) [data-gem-role='support'], .skills-catalog-stats [data-role='support'] { --role-color: var(--suffix); }
+.skills-set-count { color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.skills-title-block .skills-return { color: var(--accent); white-space: normal; overflow-wrap: anywhere; }
+:where(.poe2-skills) [data-gem-role='active'] { --role-color: var(--accent); }
+:where(.poe2-skills) [data-gem-role='spirit'] { --role-color: var(--prefix); }
+:where(.poe2-skills) [data-gem-role='support'] { --role-color: var(--suffix); }
 .skills-support-route { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); background: var(--raised); }
 .skills-support-route > div { flex: 1 1 180px; min-width: 0; }
 .skills-support-route strong { display: block; font-size: 12px; }
@@ -225,49 +208,26 @@
 .skills-selection-state.is-committed { color: var(--success); }
 .skills-selection-state.is-committed::before { background: var(--success); }
 .skills-selection-state.is-preview::before { background: var(--brass, var(--accent)); }
-.socket-panel { border-color: color-mix(in srgb, var(--brass, var(--accent)) 28%, var(--line)); }
-.socket-panel .skill-panel-heading { border-bottom-color: color-mix(in srgb, var(--brass, var(--accent)) 20%, var(--divider)); }
-.socket-rack {
-  background: linear-gradient(color-mix(in srgb, var(--brass, var(--accent)) 28%, var(--line)), color-mix(in srgb, var(--brass, var(--accent)) 28%, var(--line))) center 40px / 78% 1px no-repeat var(--bg);
-}
-.socket-rack button { min-width: 0; min-height: 72px; }
-.socket-rack button > span { transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease; }
-.socket-rack button[data-filled='true'] > span { border-color: color-mix(in srgb, var(--suffix) 55%, var(--line)); }
-.socket-rack button[aria-pressed='true'] > span { border-color: var(--brass, var(--accent)); }
-.socket-rack button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .socket-current strong { color: var(--suffix); font-weight: 600; overflow-wrap: anywhere; }
 .socket-conflicts { border-top: 1px solid var(--divider); padding: 8px 7px 2px; }
 .socket-conflicts > summary { min-height: 38px; display: flex; align-items: center; color: var(--text-secondary); cursor: pointer; font-size: 12px; font-weight: 650; }
 .socket-conflicts > p { padding: 2px 0 7px; font-size: 11px; }
 .socket-panel :is(summary, button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .socket-rack button > span { transition: none; }
-}
 
 @container workspace (min-width: 1000px) {
   .poe2-skills { gap: 8px; }
   .poe2-skills-header { align-items: center; gap: 8px; }
   .poe2-skills-header h1 { margin: 0; font-size: 1.65rem; font-weight: 500; }
-  .skills-catalog-stats { gap: 10px; color: var(--text-secondary); }
   .poe2-skills-layout, .poe2-skills-layout.has-sockets { gap: 8px; }
   .poe2-skills-layout { grid-template-columns: minmax(345px, 1fr) minmax(0,1.5fr); }
   .socket-panel { max-height: max(520px, calc(100dvh - 125px)); }
-  .skill-panel-heading { background: var(--panel); min-height: 34px; padding: 7px 10px; }
+  .skill-panel-heading { min-height: 39px; padding: 9px 14px; }
   .skill-panel-heading h2 { font-size: 1.08rem; font-weight: 600; }
-  .skill-panel-heading > span { color: var(--text-secondary); font-size: var(--text-xs); }
-  .poe2-skill-detail { padding: 10px; gap: 8px; }
-  .poe2-skill-detail > .skill-panel-heading { margin: -10px -10px 0; background: var(--panel); }
-  .poe2-skill-detail[data-editing='true'] .skills-selection-state { color: var(--success); }
+  .poe2-skill-detail { padding: 10px; gap: 6px; }
   .skills-experiment-tools { margin: 6px 0 8px; gap: 5px; }
   .skills-experiment-tools .link-studio-trigger { min-height: 29px; font-size: 12px; }
   .poe2-skill-controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
-  .socket-panel .skill-panel-heading { border-bottom: 0; }
-  .socket-panel .socket-rack { padding: 12px 5px 9px; background: linear-gradient(var(--line),var(--line)) center 31px / 84% 2px no-repeat var(--bg); }
-  .socket-rack button { gap: 5px; }
-  .socket-rack button > span { width: 41px; height: 41px; border-color: color-mix(in srgb,var(--suffix) 36%,var(--line)); }
-  .socket-rack button[data-filled='true'] > span { border-color: var(--suffix); background: color-mix(in srgb,var(--suffix) 8%,var(--panel)); }
-  .socket-panel .poe2-artwork { --art-size: 32px; background: transparent; box-shadow: none; }
-  .socket-panel .socket-tools p, .socket-tools [role='status'] { font-size: var(--text-xs); }
+  .socket-panel .socket-tools p { font-size: var(--text-xs); }
   :root[data-interface='ink'] .poe2-skills-layout { overflow: visible; gap: 0; }
 }
 
@@ -282,15 +242,13 @@
 
 /* The selected gem connects the library and its linked supports. */
 .poe2-skills-layout.has-sockets {
-  grid-template-columns: minmax(334px, 1fr) minmax(360px, 1.15fr) minmax(var(--socket-min, 310px), .96fr);
+  grid-template-columns: minmax(326px, 1.05fr) minmax(354px, 1.13fr) minmax(318px, 1fr);
   grid-template-areas: 'browser detail sockets';
 }
 .poe2-skills-layout.has-sockets > .poe2-skill-detail { grid-area: detail; }
 .poe2-skills-layout.has-sockets > .poe2-skill-browser { grid-area: browser; }
 .poe2-skills-layout.has-sockets > .socket-panel { grid-area: sockets; }
-@container workspace (min-width: 1080px) {
-  .poe2-skills-layout.has-sockets { --socket-min: 366px; }
-}
+
 .skills-tools-disclosure > summary { width: fit-content; cursor: pointer; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .skills-tools-disclosure > summary:hover { color: var(--accent); }
 .skills-tools-disclosure[open] > summary { margin-bottom: 7px; }
@@ -307,4 +265,51 @@
 }
 @container workspace (max-width: 750px) {
   .poe2-skills-layout.has-sockets { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'browser' 'detail' 'sockets'; }
+}
+
+/* Keep preview settings and comparable source values together for every skill part. */
+.poe2-skills .gem-reference { border-top: 0; background: transparent; padding: 8px 8px 16px; }
+.poe2-skills .poe2-skill-detail-title .poe2-artwork { --art-size: clamp(58px, 22cqi, 90px); }
+.poe2-skills .poe2-skill-detail-title h3 { font-size: clamp(1.65rem, 7.65cqi, 2.4rem); }
+.poe2-skills .gem-tags { font-size: var(--text-sm); }
+.poe2-skills .gem-reference > .gem-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 12px 0;
+  border-block: 1px solid var(--divider);
+}
+.poe2-skills .gem-reference > .gem-facts > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
+  flex: 1 1 9rem;
+}
+.poe2-skills .gem-reference > .gem-facts > [data-wide=true] { flex: 1 1 100%; }
+.poe2-skills .gem-reference > .gem-facts dt { color: var(--text-secondary); font-size: var(--text-sm); }
+.poe2-skills .gem-reference > .gem-facts dd { font-size: 1.23rem; font-weight: 600; }
+.poe2-skills .gem-reference > .gem-facts [data-wide=true] dd { font-size: 1rem; }
+.poe2-skills .gem-reference > .gem-flavour {
+  margin-block: 14px;
+  border: 0;
+  padding: 0;
+  color: var(--text-secondary);
+  font: 1.07rem/1.5 var(--font-ui);
+  text-align: start;
+  text-wrap: pretty;
+}
+.poe2-skills .gem-utilities { column-gap: 12px; }
+.poe2-skills .poe2-skill-groups { border-top: 0; }
+.poe2-skills .gem-part { font-variant-numeric: tabular-nums; }
+.poe2-skills .gem-quality .gem-rule { font: 500 var(--text-sm)/1.4 var(--font-ui); text-transform: none; letter-spacing: 0; }
+.poe2-skills .gem-tabs { flex-wrap: wrap; }
+.poe2-skills .gem-tabs button { flex: 1 1 auto; }
+.poe2-skills .poe2-skill-detail:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+@container gem (min-width: 345px) {
+  .poe2-skills .skills-quick-controls { gap: 10px; align-items: end; }
+  .poe2-skills .skills-quick-controls label { display: grid; gap: 4px; font-size: var(--text-sm); flex: 1 1 6rem; }
+  .poe2-skills .skills-quick-controls .ui-input { width: 100%; height: 34px; }
+  .poe2-skills .skills-quick-controls .ui-button { flex: 1 1 auto; min-height: 34px; }
 }

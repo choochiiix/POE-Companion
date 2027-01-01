@@ -9,7 +9,7 @@ export const goalLabels = {
 export type GoalKey = keyof typeof goalLabels;
 export type Goals = Partial<Record<GoalKey, number>>;
 export const goalKeys = Object.keys(goalLabels) as GoalKey[];
-export const isResistance = (key: GoalKey): key is 'fire' | 'cold' | 'lightning' | 'chaos' =>
+export const isResistance = (key: string): key is 'fire' | 'cold' | 'lightning' | 'chaos' =>
   ['fire', 'cold', 'lightning', 'chaos'].includes(key);
 
 export const defaultGoals: Goals = Object.freeze({ fire: 75, cold: 75, lightning: 75 });
@@ -43,17 +43,17 @@ function stored(id: string) {
   if (temporary.has(key)) return temporary.get(key)!;
   try { return localStorage.getItem(key); } catch { return null; }
 }
-function decode(raw: string | null): Goals {
+function decode(raw: string | null): Goals | null {
   if (raw === null) return defaultGoals;
-  try { return validateGoals(JSON.parse(raw)); } catch { return {}; }
+  try { return validateGoals(JSON.parse(raw)); } catch { return null; }
 }
-export function readGoals(buildId: string) { return decode(stored(buildId)); }
+export function readGoals(buildId: string) { return decode(stored(buildId)) ?? {}; }
 export function useGoals(buildId: string) {
   const raw = useSyncExternalStore(subscribe, () => stored(buildId));
   const goals = decode(raw);
   const warning = temporary.has(goalsPrefix + buildId) ? 'Goals are saved for this session only.'
-    : raw && !Object.keys(goals).length ? 'Pin at least one valid goal before comparing.' : '';
-  return { goals, warning };
+    : goals === null ? 'Saved goals could not be read. Check your goal settings.' : '';
+  return { goals: goals ?? {}, warning };
 }
 export function saveGoals(id: string, goals: Goals) {
   const key = goalsPrefix + id;

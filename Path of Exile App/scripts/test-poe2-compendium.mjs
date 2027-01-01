@@ -54,6 +54,18 @@ try {
     assert.match(await reader.locator('.codex-example').innerText(), /100 base Fire damage/);
     await checkWidth();
 
+    const summaries = button(panel, 'Show result summaries');
+    await rows.first().press('End');
+    for (const expanded of [true, false]) {
+      await summaries.press('Space');
+      assert.equal(await summaries.getAttribute('aria-pressed'), String(expanded));
+      assert.ok(await rows.last().evaluate(row => {
+        const bounds = row.parentElement.getBoundingClientRect();
+        const rect = row.getBoundingClientRect();
+        return row.matches('[aria-current=true]') && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1;
+      }), 'Changing summary density keeps the selected result visible');
+    }
+    await rows.last().press('Home');
     await page.keyboard.press('/');
     assert.equal(await search.evaluate(input => input === document.activeElement), true);
     await search.fill('zzqqxx misspelled');
@@ -63,6 +75,16 @@ try {
     await category('Ailments');
     assert.equal(await rows.count(), 7);
     await search.press('ArrowDown');
+    await heading('Chill');
+    const selected = rows.filter({ hasText: 'Chill' }).first();
+    const excerpt = selected.locator('.poe2-guide-excerpt');
+    assert.equal(await excerpt.isVisible(), false);
+    await summaries.press('Space');
+    await excerpt.waitFor();
+    assert.match(await excerpt.innerText(), /Cold/i);
+    await summaries.press('Space');
+    await excerpt.waitFor({ state: 'hidden' });
+    assert.equal(await selected.getAttribute('aria-current'), 'true');
     await heading('Chill');
     await search.press('ArrowUp');
     await heading('Ignite');

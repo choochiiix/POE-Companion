@@ -65,6 +65,15 @@ function useReference(link: NoteLink, data: Sources) {
   return { source, currency };
 }
 
+export function ExampleReference({ link, data, onSelect }: Props) {
+  const { source } = useReference(link, data);
+  return <button type="button" data-kind={link.kind} onClick={() => onSelect(link)}>
+    <ReferenceArt link={link} source={source}/>
+    <span><strong>{link.title}</strong><small>{source.category}</small></span>
+    <ArrowRight size={14} aria-hidden="true"/>
+  </button>;
+}
+
 export function InlineRef({ link, data, onSelect }: Props) {
   const { source } = useReference(link, data);
   const button = useRef<HTMLButtonElement>(null);
@@ -169,8 +178,7 @@ export function ReferenceDetail({ link, data, onSelect }: Props) {
   }
 
   const nativeInspector = node && !['currency','term','tag','note'].includes(link.kind);
-  const body: ReactNode = node && nativeInspector ? <SourceInspector key={link.kind + ':' + link.sourceId} node={node} data={data}/> : <>
-    <DetailHeading link={link} source={source}/>
+  const body: ReactNode = node && nativeInspector ? <SourceInspector key={link.kind + ':' + link.sourceId} node={node} data={data} showHeading={false}/> : <>
     <p>{source.detail || 'Source reference'}</p>
     {source.currency && <>
       <DetailFacts facts={[
@@ -193,6 +201,7 @@ export function ReferenceDetail({ link, data, onSelect }: Props) {
   </>;
 
   return <section className="notes-reference-detail" data-kind={link.kind} aria-label={'Reference details for ' + link.title}>
+    <DetailHeading link={link} source={source}/>
     <div className="notes-ref-detail-actions">
       {link.alias !== source.title && <small>Linked as <strong>{link.alias}</strong></small>}
       <Button size="sm" variant="outline" onClick={() => addReferenceToCanvas(link, source)}>

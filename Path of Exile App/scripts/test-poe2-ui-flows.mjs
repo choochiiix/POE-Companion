@@ -138,6 +138,16 @@ async function phoneSearch(page) {
   await page.getByText('No matching tools or records.', { exact: true }).waitFor();
   await search.fill('Play Mode');
   await page.getByText('No matching tools or records.', { exact: true }).waitFor();
+  const palette = page.getByRole('dialog', { name: 'Search PoE2' });
+  await button(palette, 'Clear search').click();
+  assert.equal(await search.inputValue(), '');
+  assert.ok(await search.evaluate(input => input === document.activeElement));
+  await search.fill('Goldrim');
+  await button(palette, 'Search all categories').click();
+  assert.equal(await search.inputValue(), 'Goldrim');
+  assert.equal(await button(palette, 'All').getAttribute('aria-pressed'), 'true');
+  await palette.getByRole('option', { name: /Goldrim/ }).first().waitFor();
+  await button(palette, 'Tools').click();
   await search.fill('Notes');
   const option = page.locator('.discovery-hit[aria-selected=true]');
   assert.equal(await option.locator('strong').innerText(), 'Notes');
@@ -150,6 +160,32 @@ async function phoneSearch(page) {
   await search.press('Enter');
   await page.waitForURL('**/#notes');
   await button(page, 'Show notes list').waitFor();
+}
+
+async function retryDraftCatalog(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 880 }, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(10000);
+  try {
+    const skills = '**/poe2/skills/data.json';
+    await page.route(skills, route => route.fulfill({ status: 503 }));
+    await page.goto(base + '/#canvas');
+    await button(page.locator('.canvas-bar'), 'Note').click();
+    await button(page, 'New board').click();
+    await page.getByRole('menuitem', { name: 'Wild Draft' }).press('Enter');
+    const draft = page.getByRole('region', { name: 'Wild draft' });
+    await draft.getByText('No active skill is available in the loaded reference data.').waitFor();
+    const original = await draft.elementHandle();
+    await page.unroute(skills);
+    await button(draft, 'Retry catalog').press('Enter');
+    await button(draft, 'Lock Active skill').waitFor();
+    assert.ok(await original.evaluate(el => el.isConnected), 'Retry keeps the open draft mounted');
+    assert.ok(await draft.evaluate(el => el.contains(document.activeElement)));
+    await page.keyboard.press('Escape');
+    await page.locator('.canvas-stage .canvas-card').waitFor();
+    assert.ok(await button(page, 'Undo board edit').isEnabled(), 'Retry preserves board undo history');
+  } finally {
+    await page.close();
+  }
 }
 
 async function workspaceTools(page) {
@@ -190,6 +226,31 @@ async function workspaceTools(page) {
     await page.setViewportSize(viewport);
     await page.waitForFunction(() => document.querySelector('.canvas-stage').clientWidth > 390);
     assert.equal(await zoom.innerText(), manual, 'Resizing preserves a manual zoom');
+
+    // Search a larger board without relying on the identities in the starter draft.
+    const note = button(page.locator('.canvas-bar'), 'Note');
+    for (let i = 0; i < 6; i++) await note.click();
+    const inspector = page.getByRole('region', { name: 'Card inspector' });
+    await inspector.getByLabel('Note title').fill('Atlas route');
+    await button(inspector, 'Save').click();
+    await button(inspector, 'Close inspector').click();
+    const index = page.getByRole('complementary', { name: 'Board index' });
+    await index.getByRole('searchbox').fill('atlas route');
+    assert.equal(await index.getByRole('button').count(), 1);
+    await button(index, 'Show Atlas route on board').press('Enter');
+    const selected = button(stage, 'Atlas route · note');
+    assert.equal(await selected.getAttribute('aria-pressed'), 'true');
+    assert.ok(await selected.evaluate(card => card === document.activeElement));
+    assert.equal(await inspector.getByLabel('Note title').inputValue(), 'Atlas route');
+    await selected.press('Escape');
+    await index.waitFor();
+
+    // Switching while the index is mounted must remove the previous stage and cards.
+    await newBoard.click();
+    await blank.click();
+    await page.getByRole('region', { name: 'Start a board' }).waitFor();
+    assert.equal(await stage.count(), 1);
+    assert.equal(await stage.locator('.canvas-card').count(), 0);
   }
 
   await page.goto(base + '/#notes');
@@ -201,6 +262,21 @@ async function workspaceTools(page) {
   await references.waitFor();
   await toggle.press('Space');
   await references.waitFor({ state: 'hidden' });
+  if (viewport.width < 965) {
+    await button(page, 'Show notes list').press('Enter');
+    await page.locator('.journal-example-links button').first().press('Enter');
+    assert.ok(await references.evaluate(panel => panel.contains(document.activeElement)));
+    await page.keyboard.press('Escape');
+    await references.waitFor({ state: 'hidden' });
+    assert.ok(await toggle.evaluate(el => el === document.activeElement));
+  }
+  await button(page, 'Keep example').click();
+  const title = page.getByRole('textbox', { name: 'Note title', exact: true });
+  assert.ok(await title.isEditable(), 'Kept example is writable without reloading');
+  await title.fill('My Spark plan');
+  await button(page, 'Write').click();
+  await page.getByRole('textbox', { name: 'Ink note body' }).waitFor();
+  assert.equal(await title.inputValue(), 'My Spark plan');
 
   await page.goto(base + '/#compendium');
   const citations = page.locator('.poe2-research-citations');
@@ -223,6 +299,7 @@ async function workspaceTools(page) {
 let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
+  await retryDraftCatalog(browser);
   for (const width of [1440, 390]) {
     const page = await browser.newPage({
       viewport: { width, height: 880 },
