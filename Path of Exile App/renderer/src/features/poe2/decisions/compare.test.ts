@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { craftTargets } from './craft-targets.ts';
 import { createEngine, parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
 import { createDraft, structuredSnapshot } from '../item-editor/item-bridge.ts';
+import { shift } from '../evaluation.ts';
 import { referenceSnapshot, reviewEntry } from '../paste-inbox/model.ts';
 import { checkProtection, compareAll, compareItem, decisionWarnings, preferredDecision, previewWarnings, requiredRolls, supportedSlots, type Decision } from './compare.ts';
 import { exactVaultItem, resolveClipboard } from './exact.ts';
@@ -254,6 +255,37 @@ test('mixed and partial quality evidence retains distinct issues and affected go
     reasons: [...quality.reasons, ...capped.reasons] };
   assert.deepEqual(previewWarnings(partial), decisionWarnings(partial));
   assert.match(previewWarnings(partial).join(' '), /Life · .*ring-two.*Cold · Goal exceeds/);
+});
+
+test('verified ring goals can pass without hit DPS, but an unresolved modifier blocks Life', () => {
+  const unskilled = { ...build, poe2Skills: [] };
+  const item = ring(35).item;
+  const encounter = { penalty: -30, enemy: 0 };
+  const result = compareItem(unskilled, item, 'ring-two', data, encounter, goals);
+  assert.equal(result.status, 'met');
+  assert.deepEqual(result.checks.map(c => [c.key, c.before, c.value]), [
+    ['life', 3068, 3074], ['fire', 75, 75], ['cold', 75, 75], ['lightning', 75, 75],
+  ]);
+  assert.equal(result.damage, undefined);
+  assert.match(result.damageReason ?? '', /skill|offence|DPS/i);
+
+  const unresolved = structuredClone(item);
+  (unresolved.explicit as unknown[]).push({ id: 'unknown', text: 'Unrecognized conditional effect', stats: [] });
+  const blocked = compareItem(unskilled, unresolved, 'ring-two', data, encounter, goals);
+  assert.equal(blocked.status, 'unknown');
+  const life = blocked.checks.find(check => check.key === 'life');
+  assert.equal(life?.status, 'unknown');
+  assert.equal(life?.before, 3068);
+  assert.equal(life?.value, null);
+  assert.match(life?.reason ?? '', /Unrecognized conditional effect/i);
+});
+
+test('comparison shifts preserve zero and express resistance changes in percentage points', () => {
+  assert.deepEqual(shift(75, 70, true), { delta: -5, relative: null });
+  assert.deepEqual(shift(0, 11), { delta: 11, relative: null });
+  assert.deepEqual(shift(2891, 2891), { delta: 0, relative: 0 });
+  assert.equal(shift(null, 2891), null);
+  assert.equal(shift(2891, NaN), null);
 });
 
 function protectedBuild(conflict = false) {
