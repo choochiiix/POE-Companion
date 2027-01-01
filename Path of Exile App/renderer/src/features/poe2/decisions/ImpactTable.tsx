@@ -35,7 +35,7 @@ function ImpactCell({ cell, selected, expanded }: {
 
   const { key, before, value, maximum, uncapped } = score;
   const delta = before === null ? null : value - before;
-  const change = delta === 0 ? (isResistance(key) ? "0 pp" : "0") : delta ? (Math.abs(delta) < .005 ? (delta > 0 ? '+<0.01' : '−<0.01') :
+  const change = delta === 0 ? (isResistance(key) ? '0 pp' : '0') : delta ? (Math.abs(delta) < .005 ? (delta > 0 ? '+<0.01' : '−<0.01') :
     (delta > 0 ? '+' : '') + fmt(delta)) + (isResistance(key) ? ' pp' : '') : '—';
   const trend = !delta ? 'same' : delta > 0 ? 'gain' : 'loss';
   const Arrow = trend === 'gain' ? ArrowUp : ArrowDown;

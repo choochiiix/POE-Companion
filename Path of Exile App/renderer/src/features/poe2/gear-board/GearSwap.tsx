@@ -220,7 +220,7 @@ export function GearSwap({ build, slot: initialSlot, onNavigate }: Props) {
       {changes}
     </>}
     {referenceBuild && !pair && <p role="status">{!validEncounter ? 'Review the active encounter inputs before comparing.' : calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…')}</p>}
-    {pair && <div className="gear-swap-table" tabIndex={0} role="region" aria-label={label + " attribute changes"}><table aria-label={ "Build attributes with " + name}>
+    {pair && <div className="gear-swap-table" tabIndex={0} role="region" aria-label={label + " attribute changes"}><table aria-label={'Build attributes with ' + name}>
       <thead><tr><th scope="col">Build attribute</th><th scope="col">Current</th><th scope="col">Swap</th><th scope="col">Change</th></tr></thead>
       <tbody>{attributes.map((stat, index) => {
         const metric = 'attributes.' + stat;

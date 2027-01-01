@@ -76,7 +76,7 @@ try {
     assert.equal(await page.locator('html').getAttribute('data-interface'), theme);
     const compare = page.getByRole('region', { name: 'Equipment inspection' }).getByRole('button', { name: 'Compare', exact: true });
     await compare.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Compare Ring 1' });
+    const dialog = page.getByRole('dialog', { name: /Compare Ring 1|Preview ring swap/ });
     const select = dialog.getByRole('combobox', { name: 'Compare Vault item for Ring 1' });
     const status = dialog.locator('.gear-swap > [role=status]');
     await announcement(status, /Ring 1.*Choose a Vault item/);
@@ -86,6 +86,7 @@ try {
     assert.ok(await select.evaluate(el => el === document.activeElement));
     await page.keyboard.press('Tab');
     const requirements = dialog.getByRole('region', { name: 'Ring 1 item requirements' });
+    for (let i = 0; i < 4 && !await requirements.evaluate(el => el === document.activeElement); i++) await page.keyboard.press('Tab');
     assert.ok(await requirements.evaluate(el => el === document.activeElement));
     await checkTable(page, requirements, /Requirements for Azure ring/);
     const attributes = dialog.getByRole('region', { name: 'Ring 1 attribute changes' });

@@ -242,11 +242,11 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
   </>;
   const penaltyField = <label>Campaign penalty (%)
     <Input type="text" value={penalty.text} aria-invalid={penalty.incomplete} autoFocus={editingGoals}
-      onChange={event => { penalty.edit(event.target.value); report(""); setCheckRolls(false); }}/>
+      onChange={event => { penalty.edit(event.target.value); report(''); setCheckRolls(false); }}/>
   </label>;
-  const invalid = <p role="alert">Enter a campaign penalty from ?200 to 0 to resume comparison.</p>;
-  const status = <ComparisonStatus message={penalty.incomplete || changed ? "" :
-    [entry?.label ?? item.name, decisionHeadline(active), !active.damage && "Hit DPS unavailable. " + active.damageReason].filter(Boolean).join(". ")}/>;
+  const invalid = <p role="alert">Enter a campaign penalty from -200 to 0 to resume comparison.</p>;
+  const status = <ComparisonStatus message={penalty.incomplete || changed ? '' :
+    [entry?.label ?? item.name, decisionHeadline(active), !active.damage && 'Hit DPS unavailable. ' + active.damageReason].filter(Boolean).join('. ')}/>;
   const noGoals = (row: Decision) => !row.checks.length && !row.blocker && !!row.impact?.length;
   const summary = rows.every(noGoals) ? 'Comparing character stats without pinned goals.' :
     passed.length ? passed.map(row => label(row.slot)).join(' and ') +

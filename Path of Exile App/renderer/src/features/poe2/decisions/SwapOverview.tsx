@@ -269,7 +269,7 @@ export function SwapOverview({ source, rows, active, items, onChoose, onEditGoal
       </Tooltip.Provider>
       <div className="swap-verdict">
         <h4 className="sr-only">{decisionHeadline(active)}</h4>
-        {!active.damage && active.status === "met" && <p>Hit DPS unavailable. {active.damageReason}</p>}
+        {!active.damage && active.status === 'met' && <p>Hit DPS unavailable. {active.damageReason}</p>}
         {active.removed && <p className="swap-warning">Also removes {active.removed} from the off hand.</p>}
         {warnings.length > 0 && <div className="swap-warning" role="status">
           {warnings.map((reason, index) => <p key={index}>{reason}</p>)}

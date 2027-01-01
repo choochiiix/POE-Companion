@@ -51,6 +51,39 @@ const btn = (scope, name) => scope.getByRole('button', { name, exact: true });
 const labKey = 'poe-companion.poe2.lab.v1';
 const buildKey = 'poe-companion.poe2.build.v1';
 const vaultKey = 'poe-companion.poe2.item-vault.v1';
+async function checkPrintedLevel(page, url) {
+  const boots = ['Item Class: Boots', 'Rarity: Rare', 'Frost March', 'Rough Greaves',
+    '--------', 'Requirements:', 'Level: 65', '--------', 'Item Level: 82',
+    '--------', '20% reduced Attribute Requirements', '+31% to Cold Resistance'].join('\n');
+  await page.goto(url + '/#items');
+  for (const level of [61, 100]) {
+    await page.evaluate(({ buildKey, build, level }) => {
+      localStorage.setItem(buildKey, JSON.stringify({ ...build, level, poe2Skills: [] }));
+      localStorage.setItem('poe-companion.poe2.goals.v1:working', JSON.stringify({ cold: 75 }));
+      sessionStorage.setItem('poe-companion.active-variant.v1.poe2', 'working');
+    }, { buildKey, build: fixture, level });
+    await page.reload();
+    await btn(page.locator('[data-page="items"]'), 'Paste item').click();
+    const inbox = page.getByRole('region', { name: 'Clipboard inbox' });
+    await inbox.getByRole('textbox', { name: 'English item text' }).fill(boots);
+    await btn(inbox, 'Edit goals & penalty').click();
+    await inbox.getByLabel('Campaign penalty (%)').fill(level === 61 ? '-30' : '-60');
+    await btn(inbox, 'Done editing').click();
+    if (level === 61) {
+      await inbox.getByText(/Your level is too low/).first().waitFor();
+      const legal = inbox.locator('.roll-thresholds');
+      await legal.locator('summary').click();
+      await legal.getByText(/Resolve item requirements/).waitFor();
+      assert.equal(await legal.locator('article').count(), 0);
+    } else {
+      await btn(inbox, 'Save item plan').click();
+      const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('poe-companion.poe2.item-plan.v1:working')));
+      assert.equal(plan.slot, 'boots');
+      assert.equal(plan.rolls.cold, 30);
+    }
+  }
+}
+
 async function checkMixedMetrics(page, url) {
   const inputs = JSON.parse(await readFile(join(root, 'calculation-engine/poe2/validation/reference-driven/phase33-offence-context-inputs.json'), 'utf8'));
   const build = inputs.fixtures.find(row => row.id.includes('skewer')).companionBuild;
@@ -670,6 +703,10 @@ try {
     console.log('PASS Off Hand → Paste and Vault retain destination, base damage, requirements and saves', width);
     page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
+    if (width === 1440) {
+      await checkPrintedLevel(page, url);
+      console.log('PASS printed level gates legal rolls and preserves the selected planning estimate');
+    }
     await checkMixedMetrics(page, url);
     console.log('PASS Build Lab and Combat retain Life with unresolved weapon damage or mismatched distance', width);
     await context.close();

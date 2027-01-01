@@ -326,7 +326,7 @@ export function GearBoard({ active, build, board, sheet, onPick, onRemove }: Pro
   const item = row?.item;
   const name = item ? nameOf(item) : '';
   const rings = verifiedRings(board, sheet);
-  const occupiedRings = board.rows.filter(r => r.key.startsWith("ring-") && r.available && r.item);
+  const occupiedRings = board.rows.filter(r => r.key.startsWith('ring-') && r.available && r.item);
   const hints = distinguishingRolls(occupiedRings.map(r => r.item));
   const evidence = useMemo(() => gearSources(board, sheet.evaluated, sheet.sourceIssues), [board, sheet.evaluated, sheet.sourceIssues]);
   const trace = stat ? evidence[stat] : undefined;
