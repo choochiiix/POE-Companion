@@ -278,6 +278,19 @@ try {
       .locator('summary').first().waitFor();
     assert.equal(await slots.count(), 5);
     assert.equal(await savedBuild(), saved);
+    await page.getByLabel('Search gems').fill('Artillery Ballista');
+    await rows.getByText('Artillery Ballista', { exact: true }).first().click();
+    await search.fill("Cirel's Cultivation");
+    const cultivation = previews.filter({ hasText: "Cirel's Cultivation" });
+    await cultivation.locator('.support-preview-copy').waitFor();
+    assert.equal((await cultivation.innerText()).match(/115%/g)?.length, 1);
+    assert.equal(await cultivation.locator('[data-rules=false] li').count(), 3);
+    const rules = cultivation.locator('[data-rules=true]');
+    assert.equal(await rules.locator('li').count(), 3);
+    assert.match(await rules.innerText(), /only have one active Totem/);
+    assert.match(await rules.innerText(), /4 metres/);
+    assert.ok(await cultivation.evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.equal(await savedBuild(), saved);
     await page.close();
     console.log('Skill sockets passed at', width);
   }
