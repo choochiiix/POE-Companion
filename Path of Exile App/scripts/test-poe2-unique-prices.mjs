@@ -144,6 +144,18 @@ try {
     .filter({ hasText: '7.5 Divine' })
     .waitFor();
   assert.equal(await card("Edyrn's Tusks").locator('.unique-card-price').count(), 0);
+  const sortMenu = page.locator('.poe2-items-view-menu > summary');
+  const sort = page.locator('select[aria-label="Sort items"]');
+  const names = page.locator('.poe2-item-card-select strong');
+  await sortMenu.click();
+  await sort.selectOption('Price ↑', { force: true });
+  assert.deepEqual(await names.allTextContents(), ['Bramblejack', 'Blackbraid', "Edyrn's Tusks"]);
+  await sort.selectOption('Price ↓', { force: true });
+  assert.deepEqual(await names.allTextContents(), ['Blackbraid', 'Bramblejack', "Edyrn's Tusks"]);
+  await sortMenu.click();
+  await search.clear();
+  await names.first().filter({ hasText: 'Blackbraid' }).waitFor();
+  await showArmour();
   await card('Bramblejack').press('Enter');
   await text('0.3 Exalted Orb');
   await text('Rusted Cuirass');
