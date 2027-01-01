@@ -1,7 +1,8 @@
 .market .market-converter {
   display: grid;
   gap: 14px;
-  max-width: 1040px;
+  max-width: 1220px;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0 auto;
   padding: 16px clamp(12px, 2vw, 22px);
   border: 1px solid var(--market-line);
@@ -10,9 +11,8 @@
 }
 .market .market-converter-heading h2 {
   margin: 0;
-  font-family: var(--serif-font, Georgia, serif);
-  font-size: 21px;
-  font-weight: 600;
+  font: 500 1.65rem/1.25 var(--font-entity);
+  color: var(--entity);
 }
 .market .market-converter-heading p {
   margin: 3px 0 0;
@@ -101,14 +101,9 @@
   display: grid;
   gap: 7px;
 }
-.market .market-converter-section-label {
-  color: var(--market-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
 .market .market-converter-leg {
   display: grid;
-  grid-template-columns: minmax(13rem, 1fr) minmax(7rem, 0.48fr) minmax(10rem, 0.7fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 18%) minmax(8rem, 23%) auto;
   align-items: end;
   gap: 10px;
   padding: 10px 0;
@@ -200,7 +195,32 @@
   color: var(--market-muted);
   font-size: 11px;
 }
-@container workspace (max-width: 767px) {
+@container market (min-width: max(1020px, 70rem)) {
+  .market .market-converter {
+    grid-template-columns: minmax(0, 1fr) 29%;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .market .market-converter-summary {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 16px;
+    background: transparent;
+    border-left: 1px solid var(--divider);
+    padding: 0 0 0 22px;
+  }
+  .market .market-converter-summary > div + div {
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+  .market .market-converter-summary > div:first-child strong { color: var(--accent); }
+  .market .market-converter-equivalents,
+  .market .market-converter-target-art { grid-column: 1 / -1; }
+}
+@container market (max-width: 767px) {
   .market .market-converter-target {
     grid-template-columns: minmax(0, 1fr) auto;
   }

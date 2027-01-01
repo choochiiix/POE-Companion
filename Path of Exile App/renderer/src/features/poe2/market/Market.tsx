@@ -395,6 +395,7 @@ function Workspace({
           <div hidden={!!selected || tab !== 'Explorer'}>
             <Explorer
               league={league}
+              currencies={currencies}
               quote={quote}
               automatic={automatic}
               categories={categories}
@@ -424,6 +425,7 @@ function Workspace({
           </div>
           {tab === 'Compare' && !selected && (
             <Compare
+              currencies={currencies}
               league={league}
               quote={quote}
               pins={comparePins}

@@ -432,11 +432,28 @@ export interface Poe2CalculationResult {
     readonly incomingChanceToHit: Poe2Metric;
     readonly chanceToEvadeIncomingHit: Poe2Metric;
   };
+  /** Initial non-spread chaos debuff only. Decay and subsequent applications are separate. */
+  readonly dot?: { readonly skillId: string; readonly level: number; readonly quality: number;
+    readonly durationMs: number; readonly perSecond: number };
   readonly offence: Poe2OffenceResult | null;
   readonly incomingHit: {
     readonly raw: number;
     readonly afterDefences: number | null;
-    readonly byType: Readonly<Record<Poe2DamageType, { raw: number; afterDefences: number | null }>>;
+    readonly byType: Readonly<Record<Poe2DamageType, {
+      raw: number;
+      afterDefences: number | null;
+      stages?: {
+        appliedDefence: number;
+        armourPercent: number;
+        flatReduction: number;
+        reductionCap: number;
+        reductionPercent: number;
+        resistance: number;
+        takenMultiplier: number;
+        immune: boolean;
+        beforeRounding: number;
+      };
+    }>>;
   } | null;
   readonly assumptions: readonly string[];
   /** Canonical trust gate for comparison, feasibility, and future optimizer inputs. */

@@ -19,10 +19,12 @@ import { CategoryArt } from './CategoryArt';
 import { compareKey, type ComparePin } from './compare-model';
 import { PriceQuote } from './PriceQuote';
 import { Watchlist } from './Watchlist';
+import { QuickExchange } from './QuickExchange';
 import './lists.css';
 
 type Props = {
   league: string;
+  currencies: Item[];
   quote: string;
   categories: Category[];
   automatic: boolean;
@@ -39,6 +41,7 @@ type Props = {
 
 export function Explorer({
   league,
+  currencies,
   quote,
   automatic,
   categories,
@@ -114,6 +117,8 @@ export function Explorer({
     params,
   );
   const items = data?.items ?? [];
+  const missingChanges = items.some(item => item.changes?.['7'] == null);
+  const hasTrends = items.some(item => (item.trend?.length ?? 0) > 1);
   const selectedCategory = categories.find((c) => c.type === effectiveType);
   const activeFilterCount = [
     min,
@@ -240,6 +245,9 @@ export function Explorer({
         <Watchlist automatic={automatic} league={league} quote={quote} pins={pins} open={open} />
       )}
       <div className="market-explorer-content" hidden={watching}>
+        {effectiveType === 'Currency' && (
+          <QuickExchange key={league} currencies={currencies} quote={quote} />
+        )}
         <header className="market-explorer-heading">
           <h2>{title}</h2>
           <span className="market-results-summary" role="status">
@@ -378,8 +386,14 @@ export function Explorer({
           </p>
         )}
         <div className="market-table-wrap">
-          {automatic && quote && (
-            <div className="market-change-unit">7-day changes measured in {unitName(quote)}</div>
+          {items.length > 0 && (
+            <div className="market-table-key">
+              {automatic && quote && (
+                <span className="market-change-unit">7-day changes measured in {unitName(quote)}</span>
+              )}
+              {missingChanges && <span>— No comparable price for the 7-day change</span>}
+              {hasTrends && <span>Trends use undated provider samples</span>}
+            </div>
           )}
           <table className="market-table">
             <thead>
@@ -462,7 +476,7 @@ export function Explorer({
                         }
                       >
                         {change == null ? (
-                          <span title="No comparable seven-day price">—</span>
+                          <span aria-label="No comparable seven-day price" title="No comparable seven-day price">—</span>
                         ) : (
                           (change > 0 ? '+' : '') + change.toFixed(1) + '%'
                         )}
@@ -581,7 +595,7 @@ export function Explorer({
             </tbody>
           </table>
         </div>
-        <nav className="market-pagination" aria-label="Market result pages">
+        {(offset > 0 || (data?.total ?? 0) > items.length) && <nav className="market-pagination" aria-label="Market result pages">
           <button
             type="button"
             disabled={offset === 0 || loading}
@@ -606,11 +620,7 @@ export function Explorer({
           >
             Next →
           </button>
-        </nav>
-        <p className="market-table-footnote">
-          Activity shows exchange volume or active stash listings. Changes use comparable seven-day
-          prices. Trends use the provider’s recent samples.
-        </p>
+        </nav>}
       </div>
     </section>
   );

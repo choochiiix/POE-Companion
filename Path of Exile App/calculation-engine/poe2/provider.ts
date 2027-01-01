@@ -41,7 +41,8 @@ export const poe2CalculationProvider: Poe2CalculationProvider = Object.freeze({
     'Partial mechanical subset; full Path of Building parity is not claimed.',
     'Unsupported or unresolved effects remain explicit diagnostics.',
     'Missing target evasion, enemy resistance, critical chance, or critical multiplier blocks fully comparable offence.',
-    'Damage over time, ailments, triggers, conversion, penetration, recovery, and minion mechanics are outside this provider coverage.',
+    'Damage over time is limited to the initial supported Contagion debuff. No combined Decay, spread or sustained damage is inferred.',
+    'Ailment, trigger, conversion, penetration, recovery and minion coverage is partial.',
   ]),
 });
 

@@ -201,14 +201,17 @@ export function isWeaponMastery(node: IndexedTreeNode | undefined) {
     node.name.startsWith('Weapon Mastery: ');
 }
 
-export function validateTreeSnapshot(
+/** Structural errors always invalidate a tree. The evaluator separately checks
+ * whether saved budgets or level-derived allowances govern the spend. */
+export function treeSnapshotIssues(
   snapshot: TreeSnapshot,
   nodes: Map<string, IndexedTreeNode>,
   roots: string[],
   classIndex: number,
   ascId: string,
-): string[] {
+) {
   const errors: string[] = [];
+  const budgetErrors: string[] = [];
   const selected = new Set(snapshot.allocatedNodeIds);
   const permitted = (node: IndexedTreeNode) => allowedForBuild(node, classIndex, ascId);
   for (const id of selected) {
@@ -252,12 +255,12 @@ export function validateTreeSnapshot(
     if (sets.includes(3) && !selected.has('50042')) errors.push('Weapon set 3 requires Manifold Master');
   }
   const totals = countPoints(nodes, roots, snapshot, 1);
-  if (totals.passive > totals.passiveBudget) errors.push('Passive allocation exceeds its point budget');
-  if (totals.ascendancy > totals.ascendancyBudget) errors.push('Ascendancy allocation exceeds its point budget');
+  if (totals.passive > totals.passiveBudget) budgetErrors.push('Passive allocation exceeds its point budget');
+  if (totals.ascendancy > totals.ascendancyBudget) budgetErrors.push('Ascendancy allocation exceeds its point budget');
   for (const set of [1, 2, 3] as const) {
     const count = totals[`weapon${set}`];
     const budget = Math.max(0, snapshot.weaponSetPointBudgets[String(set) as '1' | '2' | '3']);
-    if (count > budget) errors.push(`Weapon set ${set} allocation exceeds its point budget`);
+    if (count > budget) budgetErrors.push(`Weapon set ${set} allocation exceeds its point budget`);
     const setNodes = new Set(snapshot.allocatedNodeIds.filter(id => {
       const assignments = snapshot.nodeWeaponSets[id];
       return !assignments?.length || assignments.includes(set);
@@ -269,5 +272,10 @@ export function validateTreeSnapshot(
       }
     }
   }
-  return errors;
+  return { errors, budgetErrors };
+}
+
+export function validateTreeSnapshot(...args: Parameters<typeof treeSnapshotIssues>): string[] {
+  const { errors, budgetErrors } = treeSnapshotIssues(...args);
+  return [...errors, ...budgetErrors];
 }

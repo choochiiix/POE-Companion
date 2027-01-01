@@ -22,7 +22,7 @@ try {
   const working = await readBuild()
   const gem = (await (await page.request.get('http://127.0.0.1:'+server.address().port+'/poe2/skills/data.json')).json()).gems.find(g=>g.selectable&&g.kind==='active'&&!g.tags.includes('meta'))
   await button('Settings').click();
-  const formats = page.getByText('Other formats · GGG .build and PoB2');
+  const formats = page.getByRole('dialog').getByText('Other formats · native build JSON, GGG .build and PoB2', { exact: true });
   await formats.click();
   const xml = `<PathOfBuilding2><Build className="Warrior" ascendClassName="None" level="80"/><Tree activeSpec="1"><Spec title="Main" classInternalId="1" ascendancyInternalId="" nodes="3936,999999"><WeaponSet1 nodes="3936"/><WeaponSet2 nodes="999998"/></Spec></Tree><Skills><Skill set1="true" set2="true"><Gem gemId="${gem.id}" level="1" quality="0"/></Skill></Skills><Items><Item id="1">Rarity: RARE
 Test Band

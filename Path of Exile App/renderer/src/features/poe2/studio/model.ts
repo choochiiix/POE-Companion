@@ -1,3 +1,4 @@
+import { levelPassiveAllowance } from '../progression-evidence.ts';
 import { equipmentPatch, EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2CharacterClass } from '../character-model.ts';
 import type { ItemCatalogData, ItemRecord } from '../items-types.ts';
 import { resolvePoe2GemRequirements } from '../../../../../calculation-engine/poe2/gem-requirements.ts';
@@ -7,7 +8,7 @@ import { poe2CampaignRewardIds } from '../../../../../calculation-engine/poe2/mo
 
 /** Explicit evaluator context that can only be derived from a true level-one start. */
 export function freshStartState(source: Poe2CharacterClass, level: number, ascendancy: string) {
-  if (level !== 1 || ascendancy) return {};
+  if (ascendancy) return {};
   return {
     tree: {
       schemaVersion: 1,
@@ -20,19 +21,19 @@ export function freshStartState(source: Poe2CharacterClass, level: number, ascen
       attributeSelections: {},
       variantSelections: {},
       masterySelections: {},
-      passivePointBudget: 0,
+      passivePointBudget: levelPassiveAllowance(level) ?? 0,
       ascendancyPointBudget: 0,
       weaponSetPointBudgets: { '1': 0, '2': 0, '3': 0 },
       pointBudgetProvenance: 'unverified',
     },
-    calculation: {
+    calculation: level === 1 ? {
       studioFreshStart: true,
       campaignRewards: Object.fromEntries(poe2CampaignRewardIds.map(id => [id, 'absent'])),
-    },
+    } : {},
   };
 }
 
-/** Add controlled provenance only to an internal evaluation copy of a complete fresh-start save. */
+/** Legacy internal projection retained for compatibility; production evaluation no longer trusts this marker. */
 export function controlledStarterEvaluationBuild(build: Build): Build | undefined {
   const tree = build.tree as Record<string, unknown> | undefined;
   const rewards = (build.calculation as Record<string, unknown> | undefined)?.campaignRewards as

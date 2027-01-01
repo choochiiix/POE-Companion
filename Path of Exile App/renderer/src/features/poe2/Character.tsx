@@ -14,9 +14,11 @@ import { weaponSetsFor } from './weaponSets';
 import { candidatePoe2Requirement } from './calculations-adapter';
 import Calculations, { useCharacterEvaluation } from './Calculations';
 import { offhandIssue, replacementPatch } from './decisions/compare';
+import { InteractionChecks } from './discovery/InteractionChecks';
 import { gearBoardRows } from './gear-board/model';
 import { GearLocker } from './gear-board/GearLocker';
 import {
+  characterPortrait,
   equipmentItems,
   availableEquipmentSlots,
   equipmentPatch,
@@ -41,6 +43,7 @@ import { EquipmentPicker } from './gear-board/EquipmentPicker';
 import { GearBoard } from './gear-board/GearBoard';
 import { requirementMessages } from './gear-board/requirements';
 import { CampaignPlanner } from './campaign/CampaignPlanner';
+import { poe2CampaignRewardIds } from '../../../../calculation-engine/poe2/model.ts';
 import { focusSection, useTool } from './tools';
 
 function itemName(item: Poe2ItemRecord): string {
@@ -59,6 +62,25 @@ function startingAttributes(characterClass: Poe2CharacterClass | undefined): Arr
   });
 }
 
+function SheetPortrait({ art }: { art: NonNullable<ReturnType<typeof characterPortrait>> }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+
+  // Align the same point on the sprite and its frame, just like background-position.
+  const [width, height] = art.size.split(' ');
+  const [left, top] = art.position.split(' ');
+  return (
+    <span className="sheet-portrait" aria-hidden="true">
+      <span>
+        <img src={art.url} alt="" loading="lazy" onError={() => setFailed(true)}
+          style={art.size === 'cover' ? { objectFit: 'cover' } : {
+            width, height, left, top, transform: `translate(-${left}, -${top})`,
+          }}/>
+      </span>
+    </span>
+  );
+}
+
 export default function Character({ build, patch, active }: Props) {
   const lab = useLab();
   const [gearView, setGearView] = useState<'Outfit' | 'Cards'>('Outfit');
@@ -66,6 +88,7 @@ export default function Character({ build, patch, active }: Props) {
   const [variantName, setVariantName] = useState('');
   const [checkpointName, setCheckpointName] = useState('');
   const [compareId, setCompareId] = useState('');
+  const baseline = [...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId);
   useEffect(()=>{setLevelDraft(undefined);setCompareId(lab.id==='working'?'':'working')},[lab.id]);
   const [archiveDraft, setArchiveDraft] = useState<{ raw: string; names: string[] }>();
   const [editing, edit] = useState(false);
@@ -99,6 +122,7 @@ export default function Character({ build, patch, active }: Props) {
   const currentClass = classes.find(row => row.name === identity.className);
   const ascendancies = currentClass?.ascendancies ?? [];
   const startingStats = startingAttributes(currentClass);
+  const portrait = characterPortrait(currentClass, identity.ascendancy);
   const sourceClassName = typeof build.className === 'string' ? build.className : '';
   const sourceAscendancy = typeof build.ascendancy === 'string' ? build.ascendancy : '';
   const validClass = classes.find(row => row.name === sourceClassName);
@@ -151,6 +175,21 @@ export default function Character({ build, patch, active }: Props) {
     setLevelDraft(undefined);
   }
 
+  function assumeUnrecordedRewardsAbsent() {
+    if (!active) return;
+    const calculation = isRecord(build.calculation) ? build.calculation : {};
+    const campaignRewards = isRecord(calculation.campaignRewards) ? { ...calculation.campaignRewards } : {};
+    for (const id of poe2CampaignRewardIds) {
+      if (!Object.hasOwn(campaignRewards, id)) campaignRewards[id] = 'absent';
+    }
+    patch({ calculation: { ...calculation, campaignRewards } });
+  }
+
+  const campaignRewards = isRecord(build.calculation) && isRecord(build.calculation.campaignRewards)
+    ? build.calculation.campaignRewards : {};
+  const allCampaignRewardsRecorded = poe2CampaignRewardIds.every(id =>
+    campaignRewards[id] === 'present' || campaignRewards[id] === 'absent');
+
   function chooseEquipment(item: Poe2ItemRecord) {
     if (!selectedSlot || !active || !availableSlots.has(selectedSlot) || lab.build !== build) return;
     if (requirementWarnings(item, selectedSlot, true).length) return;
@@ -173,12 +212,14 @@ export default function Character({ build, patch, active }: Props) {
   useTool('stats', () => focusSection('.poe2-calculations'), active);
   useTool('stress', () => focusSection('.encounter-lab > details', true), active && !!characterData);
   useTool('campaign', () => focusSection('.campaign-planner', true), active);
+  useTool('protection', () => focusSection('.character-protection > section'), active);
 
   return (
     <section className="poe2-character" data-gear-view={gearView} hidden={!active} aria-label="PoE 2 Character">
       <header className="poe2-character-heading">
         <div className="sheet-identity">
-          <h1>{labEntryName}</h1>
+          {portrait && <SheetPortrait key={portrait.url} art={portrait}/>}
+          <h1 title={labEntryName}>{labEntryName}</h1>
           <span>{characterData ? [identity.className, identity.ascendancy].filter(Boolean).join(' · ') :
             sourceClassName || 'Warrior'}</span>
           <label>Level
@@ -194,11 +235,12 @@ export default function Character({ build, patch, active }: Props) {
                   onBlur={finishLevelEdit}
                 />
           </label>
+          <small>{Math.max(0, identity.level - 1)} passive points guaranteed from level; quest points are recorded separately.</small>
         </div>
         <div className="poe2-character-tools">
           <Button variant="ghost" aria-expanded={editing} aria-controls="character-profile"
             onClick={() => edit(value => !value)}><Pencil size={14}/>Edit profile</Button>
-          <PasteItem build={build} />
+          <PasteItem build={build} primary/>
           <Button variant="outline" aria-expanded={labOpen} aria-controls="character-lab"
             onClick={() => setLabOpen(open => !open)}>Build Lab <ChevronDown aria-hidden="true" /></Button>
         </div>
@@ -236,7 +278,7 @@ export default function Character({ build, patch, active }: Props) {
         <details className="poe2-lab-compare">
           <summary>Compare builds</summary>
           <label>Baseline<SpringSelect aria-label="Comparison baseline" value={compareId} onChange={event => setCompareId(event.target.value)}><option value="">Select a baseline</option>{[...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries].map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</SpringSelect></label>
-          {[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId) && <Comparison before={[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId)!.build} after={build}/>}
+          {baseline && <Comparison before={baseline.build} after={build} context={baseline.name + " to " + lab.entries.find(entry => entry.id === lab.id)?.name + "."}/>}
         </details>
         <ProgressionRoadmap/>
         <details className="poe2-lab-doctor"><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>
@@ -375,8 +417,14 @@ export default function Character({ build, patch, active }: Props) {
       <nav className="poe2-character-nav" aria-label="Character sections">
         <Button size="sm" variant="ghost" onClick={() => focusSection('.character-gear')}>Equipment</Button>
         <Button size="sm" variant="ghost" onClick={() => focusSection('.campaign-planner', true)}>Campaign</Button>
+        <Button size="sm" variant="ghost" disabled={!active || allCampaignRewardsRecorded}
+          onClick={assumeUnrecordedRewardsAbsent}>Assume unrecorded rewards absent</Button>
         <Button size="sm" variant="ghost" onClick={() => focusSection('.poe2-calculations')}>Calculations</Button>
       </nav>
+      <div className="character-protection">
+        <InteractionChecks build={build} buildId={lab.id} manage/>
+      </div>
+      {!allCampaignRewardsRecorded && <p className="poe2-character-note">Campaign rewards stay unknown until recorded. The new-character shortcut records only missing rewards as absent.</p>}
       <CampaignPlanner/>
 
       <Calculations build={build} sheet={sheet} active={active} />

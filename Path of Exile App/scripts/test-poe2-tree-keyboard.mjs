@@ -11,7 +11,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 1200, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, hasTouch: width === 390, reducedMotion: 'reduce' });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
@@ -21,6 +21,20 @@ try {
     await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Skill tree', exact: true }).click();
     const search = page.getByRole('searchbox', { name: 'Search nodes' });
     await search.waitFor();
+    if (width === 1200) {
+      await page.setViewportSize({ width, height: 800 });
+      await search.fill('life');
+      await page.locator('.poe2-tree-match-count').waitFor();
+      assert.ok(await search.evaluate(input => {
+        const css = getComputedStyle(input);
+        const query = input.getBoundingClientRect();
+        const step = document.querySelector('.poe2-tree-search-step').getBoundingClientRect();
+        return input.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) >= 100 &&
+          (query.right <= step.left || query.bottom <= step.top);
+      }), 'Query remains readable beside or above the result controls');
+      await context.close();
+      continue;
+    }
     const chooseClass = async name => {
       await page.getByLabel('Class', { exact: true }).click();
       await page.getByRole('listbox', { name: 'Class options' }).getByRole('option', { name, exact: true }).click();
@@ -37,6 +51,13 @@ try {
     await page.evaluate(() => localStorage.setItem('p8-sentinel', 'unchanged'));
     const save = () => page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
     const before = await save();
+    const canvas = page.locator('.poe2-tree-canvas');
+    await canvas.press('/');
+    assert.ok(await search.evaluate(el => el === document.activeElement));
+    const collections = page.getByRole('group', { name: 'Node collections' });
+    await collections.waitFor();
+    assert.equal(await collections.getByRole('button', { name: 'All nodes' }).getAttribute('aria-pressed'),
+      'true', 'The search shortcut must not narrow the default results to keystones');
     await search.fill('Strength');
     const results = page.getByRole('region', { name: 'Search results' });
     const choices = results.locator('li button');
@@ -78,7 +99,6 @@ try {
     await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
     await asc.focus(); await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
-    const canvas = page.locator('.poe2-tree-canvas');
     const box = await canvas.boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.locator('.poe2-tree-inspector').getByText('NODE 3762', { exact: true }).waitFor();
@@ -177,7 +197,9 @@ try {
     await page.locator('.poe2-tree-controls label').filter({hasText: /^Ascendancy/})
       .locator('select').first().selectOption({label: 'Master at Arms'}, {force: true});
     await search.fill('635');
+    assert.match(await choices.first().innerText(), /Node 635$/, 'Exact ID ranks above partial ID matches');
     await search.press('Enter');
+    await inspector.getByText('NODE 635', { exact: true }).waitFor();
     await inspector.getByRole('button', { name: 'Forge of the Molten One' }).focus({ timeout: 5000 });
     await page.getByRole('dialog').getByText(/Superheat your weapon/).waitFor({ timeout: 3000 });
     await page.keyboard.press('Escape');

@@ -322,7 +322,8 @@ export default function Compendium({ patch, active }: Props) {
           onSort={() => { setAlphabet(!alphabet); setInitial(''); setSelectedId(''); }}
           onLetter={letter => { setInitial(letter); setSelectedId(''); }} onOpen={openInReader}
           onMore={() => setLimit(value => value + 60)} onKey={navigateResults}/>
-        <aside ref={readerRef} className="poe2-compendium-inspector" aria-label="Reference details" tabIndex={-1}>
+        <aside ref={readerRef} className="poe2-compendium-inspector" aria-label="Reference details" tabIndex={-1}
+          data-ailment={selected?.category === 'Ailment' ? selected.name : undefined}>
           {selected ? <>
             <header className="codex-banner">
               <div className="codex-title">

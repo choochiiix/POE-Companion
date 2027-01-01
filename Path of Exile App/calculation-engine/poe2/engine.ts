@@ -1,4 +1,6 @@
 import { calculatePoe2UpfrontManaCost } from './upfront-mana-cost.ts';
+import { groundEquipmentRequirements } from './equipment-dependencies.ts';
+import { initialContagion } from './initial-contagion.ts';
 import { hitDelivery } from './delivery.ts';
 import { roundCriticalChancePercent } from './critical-chance-rounding.ts';
 import { combineDualWieldHands } from './dual-wield-aggregation.ts';
@@ -547,12 +549,13 @@ function poolMetric(
   };
 }
 
-function resistance(
+/** The calculation and the on-demand trace share the same pre-cap arithmetic. */
+export function resistanceStages(
   type: Poe2ResistanceType,
   base: number,
   penalty: number,
   modifiers: readonly Poe2Contribution[],
-): Poe2ResistanceResult {
+) {
   const resistanceMods = modifiers.filter(modifier => modifier.stat === `${type}Resistance`);
   const maxMods = modifiers.filter(modifier => modifier.stat === `${type}MaximumResistance`);
   const invalid = maxMods.find(modifier => modifier.kind !== 'BASE');
@@ -561,8 +564,18 @@ function resistance(
   const increased = Math.max(0, 1 + resistanceMods.filter(mod => mod.kind === 'INC')
     .reduce((sum, mod) => sum + mod.value, 0) / 100);
   const scale = increased * moreMultiplier(resistanceMods.filter(mod => mod.kind === 'MORE'));
+  return { flat, penalty, scale, beforeTruncation: (flat + penalty) * scale, resistanceMods, maxMods };
+}
+
+function resistance(
+  type: Poe2ResistanceType,
+  base: number,
+  penalty: number,
+  modifiers: readonly Poe2Contribution[],
+): Poe2ResistanceResult {
+  const { flat, scale, beforeTruncation, resistanceMods, maxMods } = resistanceStages(type, base, penalty, modifiers);
   const total = Math.trunc(flat * scale);
-  const uncapped = Math.trunc((flat + penalty) * scale);
+  const uncapped = Math.trunc(beforeTruncation);
   const maximum = clamp(
     poe2Rules.baseMaximumResistance + maxMods.reduce((sum, modifier) => sum + modifier.value, 0),
     poe2Rules.baseMaximumResistance,
@@ -708,7 +721,7 @@ function resolveRequirements(
 ): Poe2RequirementResult[] {
   const level = input.character?.level;
   const highestForGems = modifiers.some(mod => mod.stat === 'gemRequirementsUseHighestAttribute');
-  return (input.equipment ?? []).map(item => {
+  const requirements = (input.equipment ?? []).map((item): Poe2RequirementResult => {
     const reasons: string[] = [];
     const deficits: Poe2RequirementResult['deficits'] = {};
     if (item.allowedSlots && !item.allowedSlots.includes(item.slot)) {
@@ -769,10 +782,9 @@ function resolveRequirements(
         reasons.push(`This item's own ${attribute} modifier may be needed to meet its requirement; self-contribution legality is unresolved.`);
       }
     }
-    const hasSelfDependency = reasons.some(reason => reason.includes('own ') && reason.includes('self-contribution'));
     const unmet = Object.keys(deficits).length > 0;
     const unknown = reasons.length > 0;
-    const status = unmet ? 'unmet' : unknown || hasSelfDependency ? 'unknown' : 'met';
+    const status = unmet ? 'unmet' : unknown ? 'unknown' : 'met';
     return {
       sourceId: item.sourceId,
       ...(item.itemId ? { itemId: item.itemId } : {}),
@@ -782,6 +794,7 @@ function resolveRequirements(
       reasons,
     };
   });
+  return groundEquipmentRequirements(input, modifiers, requirements);
 }
 
 function reservationResult(
@@ -1089,7 +1102,7 @@ function incomingHit(
   const physicalEvasion = modifiers.filter(mod => mod.stat === 'evasionAppliesToPhysical').reduce((sum, mod) => sum + mod.value, 0) / 100;
   const elementalTaken = moreMultiplier(modifiers.filter(mod => mod.stat === 'elementalDamageTaken'));
   const evasion = resources.evasion.value;
-  const byType = {} as Record<Poe2DamageType, { raw: number; afterDefences: number | null }>;
+  const byType = {} as Record<Poe2DamageType, NonNullable<Poe2CalculationResult['incomingHit']>['byType'][Poe2DamageType]>;
   let raw = 0;
   let afterDefences = 0;
   let complete = true;
@@ -1110,7 +1123,13 @@ function incomingHit(
       ? null
       : amount * (1 - reduction) * (type === 'physical' ? 1 : 1 - playerResistance / 100) * takenMultiplier;
     const taken = rawTaken === null ? null : Math.round(rawTaken);
-    byType[type] = { raw: amount, afterDefences: taken };
+    byType[type] = { raw: amount, afterDefences: taken,
+      ...(amount > 0 && rawTaken !== null ? { stages: {
+        appliedDefence, armourPercent, flatReduction: type === 'physical' ? flatPhysicalReduction : 0,
+        reductionCap: type === 'physical' ? physicalCap : poe2Rules.physicalReductionCap,
+        reductionPercent: reduction * 100, resistance: playerResistance, takenMultiplier,
+        immune: type === 'chaos' && chaosImmune, beforeRounding: rawTaken,
+      } } : {}) };
     raw += amount;
     if (taken === null) complete = false;
     else afterDefences += taken;
@@ -1118,8 +1137,23 @@ function incomingHit(
   return { raw, afterDefences: complete ? afterDefences : null, byType };
 }
 
+// Scope this index to one synchronous evaluation. The caller can reuse or edit the
+// same input object between calls without retaining a prior set of contributions.
+const selectedIndex = Symbol('selected modifiers');
+function selectedModifiers(input: Poe2CalculationInput & { [selectedIndex]?: Poe2Contribution[] }) {
+  return input[selectedIndex] ?? collectActiveModifiers(input, input.skill?.id);
+}
+
+function indexEvaluation(input: Poe2CalculationInput) {
+  const inSet = (row: { weaponSet?: number }) =>
+    row.weaponSet === undefined || row.weaponSet === (input.weaponSet ?? 1);
+  const selected = { ...input, sources: input.sources.filter(source => source.kind !== 'equipment' || inSet(source)),
+    equipment: (input.equipment ?? []).filter(item => item.kind === 'active-gem' || item.kind === 'support-gem' || inSet(item)) };
+  return { ...selected, [selectedIndex]: collectActiveModifiers(selected, selected.skill?.id) };
+}
+
 /** Inputs consumed by each metric, including derived inputs. */
-function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<string> {
+export function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<string> {
   const dependencies = new Set<string>();
   const add = (...values: string[]) => values.forEach(value => dependencies.add(value));
   if (metricId === 'skillManaCost') add('cost');
@@ -1127,11 +1161,11 @@ function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<
   if (metricId === 'attributes.dexterity') add('dexterity');
   if (metricId === 'attributes.intelligence') add('intelligence');
   if (metricId === 'resources.life') {
-    if (collectActiveModifiers(input, input.skill?.id).some(mod => mod.stat === 'maximumLifeOverride')) add('lifeOverride');
+    if (selectedModifiers(input).some(mod => mod.stat === 'maximumLifeOverride')) add('lifeOverride');
     else add('life', 'strength');
   }
   if (metricId === 'resources.mana' &&
-      !collectActiveModifiers(input, input.skill?.id).some(mod => mod.stat === 'noManaOverride')) add('mana', 'intelligence');
+      !selectedModifiers(input).some(mod => mod.stat === 'noManaOverride')) add('mana', 'intelligence');
   if (metricId === 'resources.spirit' || metricId === 'reservation.capacity') add('spirit');
   if (metricId === 'reservation.used') add('reservation');
   if (metricId === 'reservation.remaining') add('spirit', 'reservation');
@@ -1146,9 +1180,9 @@ function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<
       (metricId.startsWith('offence.') && input.skill?.kind === 'attack')))) add('accuracy', 'dexterity');
   if (metricId.startsWith('offence.')) add('offence');
   if (metricId === 'incomingHit.afterDefences') {
-    const chaosImmune = collectActiveModifiers(input, input.skill?.id).some(mod => mod.stat === 'chaosDamageImmunity');
+    const chaosImmune = selectedModifiers(input).some(mod => mod.stat === 'chaosDamageImmunity');
     if (poe2DamageTypes.some(type => (input.incomingHit?.damage[type] ?? 0) > 0 && !(type === 'chaos' && chaosImmune))) add('mitigation');
-    const active = collectActiveModifiers(input, input.skill?.id);
+    const active = selectedModifiers(input);
     const elementalArmour = active.some(mod => mod.stat === 'armourAppliesToElemental' && mod.value > 0);
     const chaosArmour = active.some(mod => mod.stat === 'armourAppliesToChaos' && mod.value > 0);
     if ((input.incomingHit?.damage.physical ?? 0) > 0 ||
@@ -1162,7 +1196,7 @@ function metricDependencies(metricId: string, input: Poe2CalculationInput): Set<
     }
   }
   // Converted modifiers retain the uncertainty of their original fire source.
-  const transforms = resistanceTransformsFromModifiers(collectActiveModifiers(input, input.skill?.id));
+  const transforms = resistanceTransformsFromModifiers(selectedModifiers(input));
   if ((transforms.includes('fireGrantsColdLightningHalf') ||
        transforms.includes('maximumFireGrantsColdLightning')) &&
       (dependencies.has('coldResistance') || dependencies.has('lightningResistance'))) {
@@ -1214,6 +1248,7 @@ function unsupportedAffectsMetric(effect: string, metricId: string, input: Poe2C
 }
 
 function sourceIssuesAffectingMetric(source: Poe2ModifierSource, metricId: string, input: Poe2CalculationInput): string[] {
+  if (!source.unsupportedIssues?.length && !source.unsupported?.length) return [];
   const dependencies = metricDependencies(metricId, input);
   const structured = (source.unsupportedIssues ?? []).filter(issue => issue.domains.length === 0
     ? dependencies.size > 0 : issue.domains.some(domain => dependencies.has(domain))).map(issue => issue.effect);
@@ -1291,7 +1326,7 @@ function metricValidity(
   hit: Poe2CalculationResult['incomingHit'],
   diagnostics: Poe2CalculationResult['diagnostics'],
 ): Readonly<Record<string, Poe2MetricValidity>> {
-  const active = collectActiveModifiers(input, input.skill?.id);
+  const active = selectedModifiers(input);
   const lifeOverride = active.some(mod => mod.stat === 'maximumLifeOverride');
   const noSpirit = active.some(mod => mod.stat === 'noSpiritOverride');
   const chaosImmune = active.some(mod => mod.stat === 'chaosDamageImmunity');
@@ -1328,12 +1363,12 @@ function metricValidity(
         (mod.stat === 'mana' && dependencies.has('offence') && active.some(m => m.perResource?.resource === 'mana'));
       return affectsTarget && lifeUnknown() ? [`${mod.sourceId}: life is unknown for scaling.`] : [];
     }),
-    ...(metricId.startsWith('offence.') ? collectActiveModifiers(input, input.skill?.id).flatMap(mod => {
+    ...(metricId.startsWith('offence.') ? selectedModifiers(input).flatMap(mod => {
       if ((mod.perResource?.resource !== 'mana' && !mod.lowestAttribute) || (mod.skillKind && mod.skillKind !== input.skill?.kind)) return [];
       const dependencies = mod.perResource ? ['resources.mana'] :
         ['attributes.strength', 'attributes.dexterity', 'attributes.intelligence'];
       const unknown = mod.perResource
-        ? resolveProgression(input, collectActiveModifiers(input, input.skill?.id)).resourceBases.mana === undefined
+        ? resolveProgression(input, selectedModifiers(input)).resourceBases.mana === undefined
         : dependencies.some(id => input.character?.baseAttributes?.[id.slice(11) as Poe2Attribute] === undefined);
       const uncertain = dependencies.some(id => input.sources.some(source => sourceIssuesAffectingMetric(source, id, input).length) ||
         unknownCampaignRewardIds(input, id.replace('attributes.', '').replace('resources.', '')).length > 0);
@@ -1347,7 +1382,7 @@ function metricValidity(
         .filter(source => source.defenceKnown !== true)
         .map(source => `${modifier.sourceId}: ${source.id} has unknown local defence.`);
     }),
-    ...collectActiveModifiers(input, input.skill?.id).flatMap(modifier => {
+    ...selectedModifiers(input).flatMap(modifier => {
       const scale = modifier.perEquippedDefence;
       const domain = ['damage', 'attackDamage', 'spellDamage'].includes(modifier.stat) ? 'offence' : modifier.stat;
       if (!scale || !metricDependencies(metricId, input).has(domain) ||
@@ -1355,7 +1390,7 @@ function metricValidity(
       return equippedDefenceSources(input, scale.itemClass).filter(source => source.defenceKnown !== true)
         .map(source => `${modifier.sourceId}: ${source.id} has unknown local defence.`);
     }),
-    ...collectActiveModifiers(input, input.skill?.id).flatMap(modifier => {
+    ...selectedModifiers(input).flatMap(modifier => {
       const scale = modifier.perAttribute;
       const stat = modifier.stat;
       const domain = ['damage', 'attackDamage', 'spellDamage', 'attackSpeed', 'castSpeed'].includes(stat)
@@ -1506,7 +1541,7 @@ function scaleItemBonusValue(value: number, scale: number, precision?: number): 
 }
 
 function itemBonusScale(input: Poe2CalculationInput, stat: 'quiverEffect' | 'jewelleryEffect'): number {
-  return collectActiveModifiers(input, input.skill?.id)
+  return selectedModifiers(input)
     .filter(mod => mod.stat === stat && (!mod.skillKind || mod.skillKind === input.skill?.kind))
     .reduce((sum, mod) => sum + mod.value, 0) / 100;
 }
@@ -1571,7 +1606,7 @@ function itemBonusScalingProblems(input: Poe2CalculationInput, metricId: string)
 
 /** Pure PoE2-only normalized calculation entry point. It has no storage or game-data reads. */
 function activeModifiers(input: Poe2CalculationInput): Poe2Contribution[] {
-  const collectedOriginal = collectActiveModifiers(input, input.skill?.id)
+  const collectedOriginal = selectedModifiers(input)
     .filter(modifier => modifier.skillKind === undefined || modifier.skillKind === input.skill?.kind);
   const equipmentIds = new Set(input.sources.filter(source => source.kind === 'equipment').map(source => source.id));
   const suppressEquipmentSpirit = collectedOriginal.some(modifier => modifier.stat === 'cannotGainSpiritFromEquipment');
@@ -1657,6 +1692,7 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   if (input.baseBlockChance !== undefined && (!Number.isFinite(input.baseBlockChance) ||
       input.baseBlockChance < 0 || input.baseBlockChance > 90)) throw new RangeError('Invalid attack block chance.');
   validate(input);
+  input = indexEvaluation(input);
   const modifiers = [...activeModifiers(input), ...campaignRewardContributions(input)]
     .sort((left, right) => left.sourceId.localeCompare(right.sourceId) || left.id.localeCompare(right.id));
   const progression = resolveProgression(input, modifiers);
@@ -1739,7 +1775,9 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
     }
   }
   const manaCost = input.skill?.upfrontManaCost ? calculatePoe2UpfrontManaCost(input.skill.upfrontManaCost) : undefined;
+  const application = initialContagion(input, modifiers);
   const result: Poe2CalculationResult = {
+    ...(application?.dot ? { dot: application.dot } : {}),
     version: 1,
     ruleset: input.ruleset,
     resistancePenalty: input.resistancePenalty ?? 0,
@@ -1788,7 +1826,8 @@ export function calculatePoe2(input: Poe2CalculationInput): Poe2CalculationResul
   };
   const validity = metricValidity(input, modifiers, result.attributes, result.resources, result.resistances,
     result.defences, result.requirements, result.reservation, result.offence, result.incomingHit, result.diagnostics);
-  const completed: Poe2CalculationResult = { ...result, validity };
+  const completed: Poe2CalculationResult = { ...result, validity: application
+    ? { ...validity, 'offence.dotPerSecond': application.validity } : validity };
   const check = (value: unknown): void => {
     if (typeof value === 'number' && !Number.isFinite(value)) throw new RangeError('PoE2 calculation overflow');
     if (value && typeof value === 'object') for (const child of Object.values(value)) check(child);
@@ -1816,7 +1855,8 @@ export function isPoe2MetricAuthoritative(
 /** Resolves only requirements for preview surfaces that evaluate many candidates. */
 export function calculatePoe2Requirements(input: Poe2CalculationInput): Poe2RequirementResult[] {
   validate(input);
-  const modifiers = activeModifiers(input);
+  input = indexEvaluation(input);
+  const modifiers = [...activeModifiers(input), ...campaignRewardContributions(input)];
   const progression = resolveProgression(input, modifiers);
   return resolveRequirements(input, progression, modifiers);
 }

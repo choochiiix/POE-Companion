@@ -52,7 +52,7 @@ import { RecipeDesigner } from './craft-lab/recipe-designer';
 import type { DesignResult } from './craft-lab/recipe-model';
 import { BranchBench } from './craft-lab/BranchBench';
 import { SpendingDecision } from './craft-lab/SpendingDecision';
-import { CompareSlots, describeRolls } from './decisions/CompareSlots';
+import { CompareSlots, describeRolls, usePenaltyInput } from './decisions/CompareSlots';
 import { publishWorkshopEquipment, workshopTransferBlock } from './gear-board/workshop-equipment';
 import { freezeCheckpoint, openCheckpointBranch, liveBranchCount, MAX_CHECKPOINTS, MAX_BENCH_BRANCHES, type BranchCheckpoint } from './craft-lab/branch-model';
 import './crafting.css';
@@ -79,6 +79,7 @@ function targetKind(base: BaseRecord): string {
 }
 
 export default function Crafting({ build, patch, active }: Props) {
+  const penaltyInput = usePenaltyInput();
   useItemDataDemand(active);
   const { data, error: sharedError, retry: retryData } = useItems();
   const vault = useItemVault();
@@ -622,7 +623,7 @@ export default function Crafting({ build, patch, active }: Props) {
   const activeBuildSlot = equipSlots.some(slot => slot === equipSlot);
   function previewCraft(candidate:Item,label:string,triggerLabel?:string){
     const set=weaponSetsFor(build).find(s=>s===(build.weaponSet??1))
-    if(!set||!engine||!currentSession||!activeBuildSlot)return null
+    if(penaltyInput.incomplete||!set||!engine||!currentSession||!activeBuildSlot)return null
     const instance=buildItemInstance(candidate,engine,currentSession.id,revision+1)
     const changes=equipmentPatch(build,equipSlot as Poe2EquipmentSlot,set,instance)
     return <ProposalPreview build={build} changes={changes} triggerLabel={triggerLabel} label={label+' · '+equipSlot+' · set '+set}/>
@@ -666,12 +667,15 @@ export default function Crafting({ build, patch, active }: Props) {
     ['Branch bench', GitFork, 'Try and compare alternate routes'],
   ] as const;
   function restoreStep(direction: 'undo' | 'redo') {
+    const undone = direction === 'undo' ? session.history.at(-1) : undefined;
     if (!session[direction]()) return;
+    const entry = undone ?? session.history.at(-1);
+    const action = entry?.kind === 'currency' ? orbName(entry.id) : entry?.augment.name;
     if (session.item.pending) changePane('Action');
     else if (session.item.siphon?.stage === 'incubating' || session.item.forgemark) changePane('Item');
     notify(direction === 'undo'
-      ? 'Undid the last action and restored the crafting seed.'
-      : 'Restored step ' + session.step + '.');
+      ? 'Undid ' + (action ?? 'last action') + ' · crafting seed restored.'
+      : 'Restored step ' + session.step + (action ? ' · ' + action : '') + '.');
   }
   function openDrawer(label: Drawer, trigger: HTMLElement) {
     drawerTrigger.current = trigger;
@@ -800,10 +804,9 @@ export default function Crafting({ build, patch, active }: Props) {
         pin={() => { setPin({ engine, item }); notify('Pinned a snapshot of ' + item.base.name + '.'); }}>
         {transferBlock ? <small>{transferBlock}</small> : <>
           <CaptureItem key={currentSession.id} source="crafted" craft={item}>
-            {item.base.itemClass !== 'Jewel' && <>
-              {previewCraft(item, 'Compare crafted item with build', 'Preview')}
-              <CompareSlots canSave={false} item={buildItemInstance(item, engine, currentSession.id, revision + 1)}/>
-            </>}
+            {item.base.itemClass !== 'Jewel' && <CompareSlots penaltyInput={penaltyInput} canSave={false}
+              preview={previewCraft(item, 'Compare crafted item with build', 'Preview')}
+              item={buildItemInstance(item, engine, currentSession.id, revision + 1)}/>}
           </CaptureItem>
           {item.base.itemClass !== 'Jewel' && <>
             <div className="poe2-craft-equip">
@@ -915,7 +918,10 @@ export default function Crafting({ build, patch, active }: Props) {
         </details>
 
         {savedRecipe && <section className="ws-recipe" aria-label="Loaded recipe">
-          <h3>{savedRecipe.name ?? 'Saved recipe'} · {savedRecipe.steps.length} steps</h3>
+          <div className="ws-panel-title">
+            <h3>{savedRecipe.name ?? 'Saved recipe'} · {savedRecipe.steps.length} steps</h3>
+            <Button size="sm" onClick={replayRecipe}>Replay as new session</Button>
+          </div>
           <p>{catalog.bases.find(b => b.id === savedRecipe.baseId)?.name ?? savedRecipe.baseId} ·
             {' '}{rarityLabel[savedRecipe.initialRarity ?? 'normal']} · iLvl {savedRecipe.itemLevel} · seed {savedRecipe.seed}
             {savedRecipe.reference ? ' · exact copied item' : ''}</p>
@@ -949,7 +955,7 @@ export default function Crafting({ build, patch, active }: Props) {
             <label>Fork from step <Input aria-label="Fork from step" type="number" min="0" max={currentSession.session.step} value={forkStep} placeholder={String(currentSession.session.step)} onChange={(event) => setForkStep(event.target.value)} /></label>
             <Button variant="outline" onClick={() => forkSession()}>Fork session</Button>
             <Button variant="outline" onClick={saveRecipe}>Save recipe</Button>
-            <Button variant="outline" disabled={!savedRecipe} onClick={replayRecipe}>Replay as new session</Button>
+            {!savedRecipe && <Button variant="outline" disabled>Replay as new session</Button>}
             <label>Recipe name<Input maxLength={80} value={recipeName} onChange={e=>{const recipeName=e.target.value;nameRecipe(recipeName);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/></label>
             <label><input type="checkbox" checked={anyTier} onChange={e=>{const anyTier=e.target.checked;setAnyTier(anyTier);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/>Accept matching stats across tiers</label>
             <label><input type="checkbox" checked={anyTarget} onChange={e=>{const anyTarget=e.target.checked;setAnyTarget(anyTarget);if(currentSession)setOptionDrafts(rows=>({...rows,[currentSession.id]:{modId:targetModId,statId:targetStatId,minimum:targetMinimum,priority:targetPriority,recipeName,anyTier,anyTarget}}))}}/>Any required target (OR). Unchecked requires all.</label>

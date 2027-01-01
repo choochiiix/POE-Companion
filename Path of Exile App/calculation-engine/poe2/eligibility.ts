@@ -142,6 +142,11 @@ export const poe2Phase4MetricScope: Readonly<Record<string, Poe2Phase4MetricScop
   'reservation.remaining': scope(reservationCases, remainingReservationLegality, sourceBackedReason, { ...progressionDomain, requireReservationProfile: true }),
   'offence.averageHit': scope([...attackCases, ...spellCases, 'phase33-monk-10-real-attack-skewer-level-one-plain-sword', 'phase33-monk-10-real-spell-power-siphon-level-one-plain'], offenceLegality, sourceBackedReason, { ...progressionDomain, requireMechanicProfile: true }),
   'offence.dps': scope([...attackCases, ...spellCases, 'phase33-monk-10-real-attack-skewer-level-one-plain-sword', 'phase33-monk-10-real-spell-power-siphon-level-one-plain'], offenceLegality, sourceBackedReason, { ...progressionDomain, requireMechanicProfile: true }),
+  'offence.dotPerSecond': {
+    ...scope(['initial-contagion-no-spread'], offenceLegality,
+      'Initial unlinked Contagion debuff on one target, before Decay or spread.', progressionDomain),
+    evidenceTypes: ['source-backed-independent-calculation'],
+  },
   'incomingHit.afterDefences': scope(defenceCases, defenceLegality, defenceReason, resistanceDomain),
 });
 
@@ -207,6 +212,13 @@ export function evaluatePoe2Phase4Eligibility(
     )) {
       rejected = true;
       reasons.push('A matching elemental resistance penalty from −200 to 0 is required.');
+    }
+    if (metricId === 'offence.dotPerSecond') {
+      if (!result.dot || result.dot.skillId !== context?.skillId || context.skillPart !== 1 ||
+          context.skillDefinitionId !== 'contagion' || context.statSetId !== 'ContagionPlayer' ||
+          context.supportIds?.length !== 0) {
+        reasons.push('An exact, unlinked initial Contagion application is required.');
+      }
     }
     if (metricScope.requireMechanicProfile) {
       const identity = result.skillIdentity;

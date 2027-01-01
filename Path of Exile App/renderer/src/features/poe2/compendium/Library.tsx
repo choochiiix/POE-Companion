@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { Archive, ArrowDown, ArrowUp, ArrowUpDown, BookOpen, BookOpenText, ChevronRight,
   CircleDot, CloseIcon, Compass, Flame, Gem, Layers, SearchIcon, Shield, SkillTreeIcon,
   Skull, Snowflake, Sparkles, Sword, Tags, WandSparkles, Zap, Droplet, FlaskConical,
-  Heart, Target, Hourglass, BowArrow, Hammer, Leaf, Dices, Star } from '@/components/ui/icons';
+  Heart, Target, Hourglass, BowArrow, Hammer, Leaf, Dices, Star, List } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -79,12 +79,27 @@ export function Library({ filter, search, alphabet, initial, counts, results, se
   pending, loaded, failed, limit, inputRef, onQuery, onFilter, onSort, onLetter, onOpen,
   onMore, onKey }: LibraryProps) {
   const list = useRef<HTMLDivElement>(null);
+  const [summaries, showSummaries] = useState(false);
+  const visibleSelection = useRef<HTMLButtonElement | null>(null);
   const heading = filters.find(([key]) => key === filter)?.[1];
   const letters = useMemo(() => alphabet ? new Set(results.map(entry => initialFor(entry.name))) : undefined, [alphabet, results]);
   const matches = initial ? results.filter(entry => initialFor(entry.name) === initial) : results;
   useEffect(() => { list.current?.scrollTo({ top: 0 }); }, [results, initial]);
   const count = (key: Filter) => (counts.get(key) || 0).toLocaleString();
   const first = matches.slice(0, limit);
+
+  function toggleSummaries() {
+    const row = list.current?.querySelector<HTMLButtonElement>('[aria-current=true]');
+    const bounds = list.current?.getBoundingClientRect();
+    const rect = row?.getBoundingClientRect();
+    // Respect a reader who scrolled away from the selection.
+    visibleSelection.current = row && bounds && rect && rect.bottom > bounds.top && rect.top < bounds.bottom ? row : null;
+    showSummaries(value => !value);
+  }
+  useLayoutEffect(() => {
+    visibleSelection.current?.scrollIntoView({ block: 'nearest' });
+    visibleSelection.current = null;
+  }, [summaries]);
 
   function navigateRow(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const target = event.key === 'ArrowDown' ? index + 1 : event.key === 'ArrowUp' ? index - 1 :
@@ -109,7 +124,7 @@ export function Library({ filter, search, alphabet, initial, counts, results, se
         })}
       </div>)}
     </nav>
-    <section className="poe2-compendium-list" aria-label="Search results" aria-busy={pending}>
+    <section className="poe2-compendium-list" aria-label="Search results" aria-busy={pending} data-summaries={summaries}>
       <div className="codex-search">
         <label className="poe2-guide-search-field">
           <SearchIcon size={17} aria-hidden/>
@@ -131,6 +146,9 @@ export function Library({ filter, search, alphabet, initial, counts, results, se
         </div>
         <button type="button" aria-pressed={alphabet} className="codex-sort" onClick={onSort}
           title={alphabet ? 'Return to best matches' : 'Browse alphabetically'}><ArrowUpDown size={13} aria-hidden/> A–Z</button>
+        <button type="button" className="codex-sort codex-summaries" aria-label="Show result summaries"
+          aria-pressed={summaries} title={summaries ? 'Hide result summaries' : 'Show result summaries'}
+          onClick={toggleSummaries}><List size={16} aria-hidden/></button>
       </div>
       {letters && <div className="codex-letters" role="group" aria-label="Choose first letter">
         {Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ#').map(letter => <button type="button" key={letter}
@@ -153,7 +171,7 @@ export function Library({ filter, search, alphabet, initial, counts, results, se
                 {(filter === 'all' || filter === 'status' || filter === 'debuff' || filter === 'buff') && entry.kind !== 'passive' && <small>{entry.category}</small>}
                 {(entry.variants?.length || 0) > 1 && <small title="Versions of this effect">×{entry.variants?.length}</small>}
               </span>
-              <span className="poe2-guide-excerpt">{plain(entry.preview || entry.definition)}</span>
+              {summaries && <span className="poe2-guide-excerpt">{plain(entry.preview || entry.definition)}</span>}
             </span>
           </>}
           {entry.equipment && entry.id === selected?.id && <ChevronRight size={16} aria-hidden/>}

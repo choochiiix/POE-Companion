@@ -20,6 +20,10 @@ import { Combat } from './Combat';
 import { EncounterLab } from './encounter-lab/EncounterLab';
 import { humanize } from './encounter-lab/breakdown-model';
 import { SourceBreakdown } from './encounter-lab/SourceBreakdown';
+import { DamageEvent } from './DamageEvent';
+import { TimedActions } from './TimedActions';
+import { DotWindow } from './DotWindow';
+import { MetricEvidence } from './MetricEvidence';
 import { EffectWindow } from './EffectWindow';
 import { TargetCullingContext } from './TargetCullingContext';
 import { SupportCombatContextFields } from './SupportCombatContextFields';
@@ -138,12 +142,14 @@ function MetricDetails({ evaluation, id, label, reason, breakdown }: {
   reason?: string;
   breakdown?: Poe2Breakdown;
 }) {
+  const [open, setOpen] = useState(false);
   const note = metricNote(evaluation, id);
   const validity = evaluation?.result.validity[id]?.status;
   const status = validity && validity !== 'verified' ? validity
     : note ? 'Preview only' : reason ? 'See limits' : '';
-  if (!status && !breakdown) return null;
-  return <details className="poe2-metric-details" data-compact={!status}>
+  if (!evaluation && !status && !breakdown) return null;
+  return <details className="poe2-metric-details" data-compact={!status}
+    onToggle={event => setOpen(event.currentTarget.open)}>
     <summary title={status || label + ' breakdown'}>
       <span className="sr-only">{label} · </span>
       {status ? <span className="poe2-metric-limit">{status}</span> : <>
@@ -152,13 +158,7 @@ function MetricDetails({ evaluation, id, label, reason, breakdown }: {
       </>}
     </summary>
     {reason && <p>{reason}</p>}
-    {note && <p>{note}</p>}
-    {breakdown && <>
-      <p>Base {format(breakdown.base)} · increased {format(breakdown.increased)}% · more multiplier {format(breakdown.more)}×</p>
-      {breakdown.contributions.length > 0 && <ul>{breakdown.contributions.map((entry, index) =>
-        <li key={entry.sourceId + ':' + entry.id + ':' + index}>{entry.sourceId}: {entry.value > 0 ? '+' : ''}{format(entry.value)} {entry.kind} {entry.stat}</li>,
-      )}</ul>}
-    </>}
+    {open && evaluation && <MetricEvidence evaluation={evaluation} metricId={id}/>}
   </details>;
 }
 
@@ -373,6 +373,7 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
 
       <Panel title="Offence" description={selectedSkill ? "DPS excludes unresolved components." : undefined}>
         {missingState && <p className="poe2-calc-assumption">{metricNote(evaluated, 'offence.averageHit')}</p>}
+        {evaluated && <DotWindow evaluation={evaluated}/>}
         {offence ? <>
           <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {offenceEligible ? 'verified hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
             <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
@@ -385,11 +386,17 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
           <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
             <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,
           )}</div>
-        </> : !missingState && <div className="poe2-calc-empty">
+        </> : !missingState && evaluated?.input.effectWindow?.id !== 'ContagionPlayer' && <div className="poe2-calc-empty">
           <SkillsIcon size={18} aria-hidden />
           <span>{selectedSkill ? `Missing base damage or timing for ${skillName} in local data.` : 'Choose a skill group to see damage.'}</span>
           <Button asChild size="sm" variant="outline"><a href="#skills">Skills <ArrowRight size={14}/></a></Button>
         </div>}
+        {evaluated && offence && <>
+          <DamageEvent evaluation={evaluated}/>
+          <TimedActions evaluation={evaluated} key={JSON.stringify([evaluated.context.groupId,
+            evaluated.context.skillId, evaluated.input.weaponSet, evaluated.result.resources.mana.value,
+            evaluated.result.skillManaCost.value])}/>
+        </>}
         {armourBreak && <details className="poe2-calc-breakdown" style={{overflowWrap:'anywhere'}}>
           <summary>Armour break per landed hit · {format(armourBreak.unrounded)} before rounding</summary>
           <p>{armourBreak.id} · level {armourBreak.level} · base {armourBreak.base} from apply_X_armour_break_on_hit</p>
@@ -483,7 +490,7 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
           <label>Hit damage<Input type="number" min="0" max="1000000000" step="any" value={hitAmount} aria-invalid={!validHit} onChange={event => setHitAmount(event.target.value)} /></label>
           <label>Damage type<SpringSelect aria-label="Incoming hit damage type" value={hitType} onChange={event => setHitType(event.target.value as Poe2DamageType)}>{damageTypes.map(type => <option key={type} value={type}>{type[0]!.toUpperCase() + type.slice(1)}</option>)}</SpringSelect></label>
         </div>
-        <Combat data={data} amount={validHit?Number(hitAmount):0} type={hitType} penalty={validPenalty?Number(resistancePenalty):NaN} restore={(n,t,p)=>{setHitAmount(String(n));setHitType(t);setResistancePenalty(String(p))}}/>
+        <Combat data={data} evaluation={evaluated} amount={validHit?Number(hitAmount):NaN} type={hitType} penalty={validPenalty?Number(resistancePenalty):NaN} restore={(n,t,p)=>{setHitAmount(String(n));setHitType(t);setResistancePenalty(String(p))}}/>
         {!validHit && <p className="poe2-calc-error">Enter damage from 0 to 1,000,000,000.</p>}
         {calculation?.incomingHit && <dl className="poe2-calc-hit-result"><div><dt>Damage before defences</dt><dd>{format(calculation.incomingHit.raw)}</dd></div><div><dt>After supported defences</dt><dd>{format(calculation.incomingHit.afterDefences)}</dd></div>
           {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}</dl>}

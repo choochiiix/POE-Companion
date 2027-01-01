@@ -152,6 +152,7 @@ export function Layouts({
           aria-label="Workspace layouts"
         >
           <LayoutGrid aria-hidden />
+          <span className="utility-label">Layouts</span>
         </Button>
       </Popover.Trigger>
       <Popover.Portal>

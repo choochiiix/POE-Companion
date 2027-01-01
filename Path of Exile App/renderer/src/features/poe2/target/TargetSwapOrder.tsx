@@ -6,9 +6,11 @@ import { useCalculationData } from '../Comparison';
 import { InteractionChecks } from '../discovery/InteractionChecks';
 import { useLab } from '../intelligence/lab';
 import { evaluateBuild } from '../evaluation';
+import { MetricChange } from '../MetricEvidence';
 import { gemRequirement } from '../intelligence/progression';
 import type { SkillsSnapshot } from '../skills-types';
-import { orderedSwapSteps, stageDependencyEvidence, stageGuideSkill, moveSwap, simulateSwapOrder, swapMarkdown, type StageDependency } from './swap-order-model';
+import { orderedSwapSteps, stageDependencyEvidence, stageGuideSkill, moveSwap, simulateSwapOrder, swapMarkdown,
+  explainTwoStepSwapOrders, type StageDependency } from './swap-order-model';
 import { dependencyChecklist } from './dependency-checklist-model';
 import './swap-order.css';
 
@@ -27,6 +29,11 @@ export function TargetSwapOrder({current,target}:{current:Build;target:Build}){
  const comparison=useMemo(()=>data?simulateSwapOrder(deferred.current,deferred.ordered,deferred.disabled,(build,set)=>{
    try{return evaluateBuild({...build,weaponSet:set},data,encounter.penalty,encounter.enemy,undefined,encounter);}catch{return null;}
  }):null,[data,deferred,encounter]);
+ const alternate=useMemo(()=>data&&deferred.ordered.length===2
+   ?simulateSwapOrder(deferred.current,[...deferred.ordered].reverse(),deferred.disabled,(build,set)=>{
+     try{return evaluateBuild({...build,weaponSet:set},data,encounter.penalty,encounter.enemy,undefined,encounter);}catch{return null;}
+   }):null,[data,deferred,encounter]);
+ const explanation=comparison&&alternate?explainTwoStepSwapOrders(comparison.stages,alternate.stages):undefined;
  const [includeLink, setIncludeLink] = useState(false);
  const linked = useMemo(() => {
    if (!includeLink || !data || !comparison) return;
@@ -68,6 +75,7 @@ export function TargetSwapOrder({current,target}:{current:Build;target:Build}){
    }}>Inspect other order for this pair</Button>
    <Button variant="outline" size="sm" disabled={!comparison||updating} onClick={async()=>{const text=swapMarkdown(comparison!.stages);try{await navigator.clipboard.writeText(text);setExportText('');}catch{setExportText(text);}}}><Copy size={14}/> Copy Markdown</Button></div></header>
    {comparison?.stages.some(row => row.breaksSequence) && <p className="swap-order-warning" role="alert">This order creates a requirement failure partway through. Reorder the steps and check each intermediate character state.</p>}
+   {explanation && <p className="swap-order-explanation" aria-live="polite">{explanation}</p>}
    {!ordered.length?<p>No equipment differences to sequence.</p>:<div className="swap-order-grid">
      <div className="swap-order-list" aria-label="Swap order">
       {ordered.map((step,index)=>{
@@ -90,6 +98,10 @@ export function TargetSwapOrder({current,target}:{current:Build;target:Build}){
         <h4>Requirement evidence</h4><p>{stage.unmet} known failures · {stage.unknown} unknown after swap</p>
         {stage.requirements.length?stage.requirements.map(row=><div className="swap-order-evidence" key={row.sourceId}><strong>{row.change} · {row.slot}</strong><small>{row.before?.status??'Unavailable'} → {row.after?.status??'Unavailable'}</small><span>{row.after?.reasons.join(' ')||row.before?.reasons.join(' ')}</span></div>):<p>No requirement state changes detected.</p>}
         <h4>Resistance evidence</h4><div className="swap-order-resist">{stage.resistances.map(row=><article key={row.type}><strong>{row.type}</strong><span>{row.before.effective}% → {row.after.effective}%</span><small>{row.cap==='unverified'?'Provisional · comparison unavailable':row.cap==='opened'?'Cap opened':row.cap==='restored'?'Cap restored':row.cap==='below'?'Below cap':'Capped'}{row.gapAfter===null?'':' · '+row.gapAfter+' pp gap'}</small></article>)}</div>
+        {stage.beforeEvaluation&&stage.afterEvaluation&&<details className="swap-order-metric-details"><summary>Why did Life and Cold change?</summary>
+          <MetricChange before={stage.beforeEvaluation} after={stage.afterEvaluation} metricId="resources.life"/>
+          <MetricChange before={stage.beforeEvaluation} after={stage.afterEvaluation} metricId="resistances.cold"/>
+        </details>}
        </>}
       </>:<p role="status">{error||'Loading pinned calculation data…'}</p>}
      </div>

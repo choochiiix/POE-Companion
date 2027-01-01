@@ -108,6 +108,21 @@ function sameRoll(a: RolledModifier, b: RolledModifier) {
   return a.instanceId && b.instanceId ? a.instanceId === b.instanceId : a.id === b.id;
 }
 
+function rollText(text: string, previous?: string) {
+  const numbers = /([+−-]?\d+(?:\.\d+)?%?)/g;
+  const parts = readableMechanicText(text).split(numbers);
+  const prior = previous && previous !== text ? readableMechanicText(previous).split(numbers) : undefined;
+  // Only pair values when the wording and units still describe the same effect.
+  const paired = prior && prior.length === parts.length && parts.every((part, i) =>
+    i % 2 ? part.endsWith('%') === prior[i]!.endsWith('%') : part === prior[i]);
+  return <>
+    {prior && !paired && <span className="ws-prior-effect">Was {previous}</span>}
+    {parts.map((part, i) => i % 2 ? <strong key={i}>
+      {prior && paired && prior[i] !== part && <span className="ws-prior-value">{prior[i]} → </span>}{part}
+    </strong> : part)}
+  </>;
+}
+
 function rollChange(item: Item, index: number, before?: Item) {
   if (!before) return '';
   const row = item.modifiers[index]!;
@@ -163,6 +178,10 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, view
   const implicits = implicitLines(item);
   const implicitDefinitions = itemImplicits(item);
   const model = useMemo(() => buildItemInstance(item, engine, 'preview', 0), [item, engine]);
+  const prior = useMemo(() => old && old.base.id === item.base.id
+    ? buildItemInstance(old, engine, 'preview', 0) : undefined, [old, item.base.id, engine]);
+  const removed = prior && old ? old.modifiers.flatMap((row, i) =>
+    item.modifiers.some(next => sameRoll(row, next)) ? [] : [prior.explicit[i]!.text]) : [];
   const totals = workshopItemTotals(model);
   const bonuses = [
     ['Elemental res', totals.elemental, '%'], ['Total res', totals.total, '%'],
@@ -190,23 +209,30 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, view
   };
   const others = modifiers.filter(({ mod }) => !['prefix', 'suffix'].includes(mod.affixType));
   function renderRoll(key: string, text: string, stats: Parameters<typeof rollPosition>[1],
-    values: Readonly<Record<string, number>>, mod?: ModRecord, change = '', origin?: RolledModifier['origin']) {
+    values: Readonly<Record<string, number>>, mod?: ModRecord, change = '', origin?: RolledModifier['origin'], previous?: string) {
     const missingText = !text || text === key || text === mod?.id || text.startsWith('Unresolved · ');
+    const changedValue = !missingText && previous && previous !== text && !previous.startsWith('Unresolved · ');
     const position = rollPosition(values, stats);
+    const range = rangeText(stats);
+    const marker = position != null && !missingText && `Raw roll ${values[stats[0]!.id]} within ${range}`;
+    const resistance = text?.match(/^[+−-]?\d+% to (Fire|Cold|Lightning|Chaos) Resistance$/)?.[1];
     const tier = mod && tierLabel(engine, mod);
     const level = mod && engine.requiredItemLevelById.get(mod.id);
-    return <details className="ws-modifier-row" key={key} data-change={change}>
+    return <details className="ws-modifier-row" key={key} data-change={change || (changedValue ? 'Changed' : '')}>
       <summary>
-        <span className="ws-modifier-effect">{missingText ? 'Effect text unavailable' : readableMechanicText(text).split(/([+−-]?\d+(?:\.\d+)?%?)/g).map((part, i) =>
-          i % 2 ? <strong key={i}>{part}</strong> : part)}</span>
+        <span className="ws-modifier-effect" data-resistance={resistance}>
+          {missingText ? 'Effect text unavailable' : rollText(text, changedValue ? previous : undefined)}
+        </span>
         {origin && origin !== 'natural' && <small className="ws-roll-origin">{origin}</small>}
-        {change && <small>{change}</small>}
+        {change && !changedValue && <small>{change}</small>}
+        {marker && <span className="ws-roll-marker" role="img" aria-label={marker} title={marker}
+          style={{ '--roll': `${position}%` } as CSSProperties}/>}
         {tier && tier !== '—' && <b title="T1 is highest. Unpublished tiers are estimated by modifier level.">{tier}</b>}
         <ChevronDown size={14} aria-hidden="true"/>
       </summary>
       <div className="ws-roll-detail">
         {missingText ? <span>Source ID · {mod?.id ?? key}</span> : mod?.name && <strong>{mod.name}</strong>}
-        <span className="ws-modifier-range">Range {rangeText(stats)}
+        <span className="ws-modifier-range">Range {range}
           {position != null && <i style={{ '--roll': `${position}%` } as CSSProperties}/>}
         </span>
         <span>Required iLvl {level ?? '—'}</span>
@@ -214,7 +240,8 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, view
     </details>;
   }
   function renderModifier({ row, mod, values, text, change }: typeof modifiers[number]) {
-    return renderRoll(row.instanceId ?? row.id, text, mod.stats, values, mod, change, row.origin);
+    const index = old?.modifiers.findIndex(other => sameRoll(row, other)) ?? -1;
+    return renderRoll(row.instanceId ?? row.id, text, mod.stats, values, mod, change, row.origin, prior?.explicit[index]?.text);
   }
   return <section className="ws-panel poe2-craft-item" data-rarity={item.rarity} aria-label="Current item" tabIndex={-1}>
     <div className="ws-item-scroll">
@@ -256,7 +283,8 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, view
           {implicits.length > 0 && <section className="ws-modifier-section ws-implicit">
             <h4 className="ws-modifier-group">Implicit</h4>
             {implicits.map((line, index) => renderRoll(line.id, line.text, implicitDefinitions[index]?.stats ?? line.stats,
-              item.implicitRolls?.[index]?.values ?? {}, engine.byId.get(line.id)))}
+              item.implicitRolls?.[index]?.values ?? {}, engine.byId.get(line.id), '', undefined,
+              prior?.implicit.find(oldLine => oldLine.id === line.id)?.text))}
           </section>}
           {(['prefix', 'suffix'] as const).map(side => {
             const rows = modifiers.filter(entry => entry.mod.affixType === side);
@@ -285,6 +313,10 @@ export function WorkshopItem({ current, library, socket, selectSocket, act, view
           {others.length > 0 && <section className="ws-modifier-section ws-other-mods">
             <h4 className="ws-modifier-group">Other modifiers</h4>
             {others.map(renderModifier)}
+          </section>}
+          {removed.length > 0 && <section className="ws-modifier-section ws-lost">
+            <h4 className="ws-modifier-group">Removed</h4>
+            {removed.map((text, i) => <p key={i}>{readableMechanicText(text)}</p>)}
           </section>}
           <CraftEffects engine={engine} item={item}/>
         </>}

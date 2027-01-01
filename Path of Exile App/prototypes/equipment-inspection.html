@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Equipment inspection · POE Companion design reference</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Standalone review study. The actual renderer owns its themes and calculation data. */
+:root {
+  color-scheme: dark;
+  --background: #111314;
+  --foreground: #efefef;
+  --warning: #edc280;
+  --info: #86b4ff;
+  --destructive: #f67873;
+  --ring: #79d4be;
+  --radius: 6px;
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  margin: 8px;
+}
+main { max-width: 712px; margin: 32px auto; }
+footer { padding-top: 16px; color: var(--dust); line-height: 1.55; }
+
+:root { --ash: color-mix(in srgb,var(--background) 4%,#161718); --coal: color-mix(in srgb,var(--ash) 56%,black); --paper: color-mix(in srgb,#f4e7cd 93%,var(--foreground)); --gold: color-mix(in srgb,#dab778 91%,var(--warning)); --bronze: color-mix(in srgb,var(--gold) 38%,var(--ash)); --metal: color-mix(in srgb,var(--gold) 17%,var(--ash)); --dust: color-mix(in srgb,var(--paper) 69%,var(--ash)); --cold: color-mix(in srgb,#8bcfff 91%,var(--info)); --life: color-mix(in srgb,#ed9088 94%,var(--destructive)); --fire: color-mix(in srgb,#fda76d 94%,var(--warning)); --lightning: color-mix(in srgb,#f8d16d 94%,var(--warning)); --face: Georgia,'Times New Roman',serif; }
+* { box-sizing: border-box }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; display: block }
+button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; z-index: 3 }
+button:hover { color: var(--paper) }
+button:active { translate: 0 1px }
+main { font-family: var(--font-sans); font-size: 13px }
+article { display: grid; grid-template-columns: 56% 44%; background: var(--ash); color: var(--paper); border-radius: var(--radius); overflow: hidden; line-height: 1.4 }
+aside { background: var(--coal); padding: 16px; position: relative; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--metal); isolation: isolate }
+.grain { position: absolute; inset: 0; opacity: .085; pointer-events: none; z-index: -1 }
+aside:before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--gold) 9%,transparent),transparent 75%); z-index: -2 }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+h2,h3,p { margin: 0 }
+h2 { font: normal 21px/1.1 var(--face); letter-spacing: .015em }
+small { font-size: 12px; color: var(--dust) }
+.board { position: relative; width: 100%; aspect-ratio: 1.2; margin: 14px auto 12px; max-width: 480px }
+.board>svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--bronze) }
+.item { position: absolute; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--edge),inset 0 0 0 3px var(--coal),inset 0 0 0 4px var(--metal),0 3px 6px #0007; background: radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--edge) 32%,var(--coal)),var(--coal) 72%); --edge: var(--bronze); transition: opacity .15s }
+.item img { display: block; width: 88%; height: 88%; object-fit: contain; position: absolute; filter: drop-shadow(0 2px 2px #000) }
+.item:hover,.item[aria-pressed=true] { --edge: var(--gold); opacity: 1; filter: brightness(1.22) }
+.item[data-contributes] { --edge: var(--tone) }
+.item.off { opacity: .33 }
+.item[aria-pressed=true]:before { content: ''; position: absolute; inset: -3px; border: 1px solid var(--edge); pointer-events: none }
+.item[aria-pressed=true]:after { content: ''; width: 7px; height: 7px; position: absolute; background: var(--edge); transform: rotate(45deg); bottom: -6px; box-shadow: 0 0 0 2px var(--coal) }
+.item b { position: absolute; bottom: -9px; color: var(--tone); background: var(--coal); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; line-height: 17px; padding: 0 4px }
+.tally { display: flex; align-items: center; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dust); gap: 10px; margin-bottom: 8px }
+.tally:after { content: ''; flex: 1; border-top: 1px solid var(--metal) }
+.stats { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.17fr; gap: 2px }
+.stat { display: flex; align-items: center; flex-direction: column; gap: 4px; color: var(--dust); padding: 5px 0 3px; position: relative }
+.stat+.stat:before { content: ''; border-left: 1px solid var(--metal); position: absolute; inset: 8px auto 8px -1px }
+.stat span { display: flex; align-items: center; gap: 4px; font-size: 12px }
+.stat svg { width: 15px; height: 15px; color: var(--tone) }
+.stat strong { font: normal 20px/1 var(--face); color: var(--tone); font-variant-numeric: lining-nums }
+.stat:hover,.stat[aria-pressed=true] { background: color-mix(in srgb,var(--tone) 8%,transparent); color: var(--paper); box-shadow: inset 0 -2px var(--tone) }
+section { position: relative; padding: 16px 20px; display: flex; flex-direction: column }
+.kicker { display: flex; align-items: center; justify-content: space-between; height: 23px; text-transform: uppercase; letter-spacing: .13em; color: var(--dust); font-size: 11px }
+.title { text-align: center; padding: 15px 0 0 }
+.illustration { height: 76px; margin: 0 auto 10px; display: block; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px #0009) }
+.title h3 { font: normal 24px/1.08 var(--face); color: var(--gold) }
+.title p { font: 15px/1.35 var(--face); color: var(--paper); margin-top: 5px }
+.mods { font-size: 13px; color: var(--paper); text-align: center; text-wrap: balance; line-height: 1.5; display: grid; gap: 3px }
+.rule { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 15px auto; width: 90%; height: 5px }
+.rule:before,.rule:after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg,transparent,var(--bronze)) }
+.rule:after { transform: scaleX(-1) }
+.rule i { height: 5px; width: 5px; transform: rotate(45deg); background: var(--gold) }
+.mods p { padding: 1px 0 }
+.mods p.cold { color: var(--cold) }
+.mods p.fire { color: var(--fire) }
+.mods p.lightning { color: var(--lightning) }
+.mods p.life { color: var(--life) }
+.bottom { margin-top: auto; padding-top: 17px }
+.link { color: var(--gold); border-top: 1px solid var(--metal); display: flex; align-items: center; justify-content: space-between; text-align: left; width: 100%; padding: 13px 0 2px; gap: 4px }
+.link svg { height: 17px; width: 17px }
+.total { font: normal 40px/1.12 var(--face); color: var(--tone); margin: 29px 0 3px }
+.summary { font: normal 21px/1.2 var(--face); margin: 0 0 19px }
+.source { display: flex; align-items: center; width: 100%; padding: 10px 0; gap: 10px; text-align: left; border-top: 1px solid var(--metal) }
+.source img { height: 39px; width: 34px; object-fit: contain }
+.source span { flex: 1 }
+.source small { display: block; font-size: 11px }
+.source strong { font-weight: 500; color: var(--tone) }
+.source:hover span { color: var(--gold) }
+.explain { font-size: 12px; color: var(--dust); margin: 14px 0 4px; line-height: 1.5 }
+@media(max-width: 640px) { article { grid-template-columns: 1fr }
+aside { border: 0; border-bottom: 1px solid var(--metal) }
+.board { max-width: 360px }
+section { padding: 16px }
+.title { display: grid; grid-template-columns: 55px 1fr; column-gap: 13px; align-items: center; text-align: left }
+.illustration { height: 54px; margin: 0; grid-row: 1/3 }
+.title h3 { font-size: 21px; align-self: end }
+.title p { margin: 0; align-self: start }
+.total { margin-top: 10px }
+.mods { gap: 1px }
+.item b { font-size: 11px; padding: 0 2px }
+.rule { margin: 12px auto }
+.stat span { font-size: 11px }
+.stat strong { font-size: 18px }}
+@media(prefers-reduced-motion: reduce) { * { transition: none!important }}
+
+section { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--bronze) transparent }
+section>* { flex-shrink: 0 }
+.total { margin-top: 23px }
+section.dense .source { padding: 5px 0 }
+section.dense .source img { width: 28px; height: 31px }
+section.dense .total { margin: 10px 0 1px; font-size: 32px }
+section.dense .summary { margin: 0 0 10px; font-size: 18px }
+section.dense .explain { margin-top: 8px; font-size: 11.5px }
+section.dense .bottom { padding-top: 7px }
+section.dense .link { padding-top: 10px }
+section.long .illustration { height: 62px }
+section.long .title { padding-top: 8px }
+section.long .mods { gap: 1px }
+section.long .bottom { padding-top: 8px }
+section.long .rule { margin: 12px auto }
+button.source:focus-visible,.link:focus-visible { outline-color: var(--gold) }
+@media(min-width: 641px) { article { grid-template-rows: 469px }
+.board { max-width: 450px }}
+@media(max-width: 640px) { section { min-height: 394px }
+section.dense { min-height: 458px }
+.source { padding: 6px 0 }
+.bottom { padding-top: 8px }
+.explain { margin: 7px 0 }
+.summary { margin-bottom: 12px }
+.source img { height: 34px }
+section.long .illustration { height: 52px }}
+</style>
+</head>
+<body>
+<main>
+<article>
+<aside>
+<svg class="grain" aria-hidden="true" width="100%" height="100%"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)" /></svg>
+<header><h2>Equipment</h2><small>Weapon set I</small></header>
+<div class="board">
+<svg viewBox="0 0 360 300" fill="none" stroke="currentColor" stroke-width="0.8" aria-hidden="true"><g opacity=".72"><path d="M91 118V81l40-40M269 118V79M106 182v18l24 23M254 182v18l-24 23M75 16h35l16-16M285 16h-35L234 0M133 269h31l16 16 16-16h31"/><path d="m180 267 5 5-5 5-5-5zM134 75l-7 7v28M226 75l7 7v28M40 221v46l-20 20M320 221v46l20 20"/></g></svg>
+<button class="item" data-i="0" title="Main hand · Frostbreath" aria-label="Inspect Main hand, Frostbreath" style="left:1%;top:9%;width:20%;height:59%">
+    <img src="../renderer/public/poe2/items/art/b78dac6caf5537014a454040.webp" alt="">
+  </button>
+  <button class="item" data-i="1" title="Helmet · Black Sun Crest" aria-label="Inspect Helmet, Black Sun Crest" style="left:39%;top:0%;width:22%;height:24%">
+    <img src="../renderer/public/poe2/items/art/841709faa50a2d4bb83d5051.webp" alt="">
+  </button>
+  <button class="item" data-i="2" title="Off hand · The Surrender" aria-label="Inspect Off hand, The Surrender" style="left:79%;top:9%;width:20%;height:59%">
+    <img src="../renderer/public/poe2/items/art/0cfe24553bb0603633ce0b84.webp" alt="">
+  </button>
+  <button class="item" data-i="3" title="Amulet · Yoke of Suffering" aria-label="Inspect Amulet, Yoke of Suffering" style="left:63%;top:6%;width:14%;height:17%">
+    <img src="../renderer/public/poe2/items/art/d6ab77e3f3d309e5bcec72af.webp" alt="">
+  </button>
+  <button class="item" data-i="4" title="Body armour · Kaom’s Heart" aria-label="Inspect Body armour, Kaom’s Heart" style="left:38%;top:26.8%;width:24%;height:38%">
+    <img src="../renderer/public/poe2/items/art/9113639f0063a3f00725a24c.webp" alt="">
+  </button>
+  <button class="item" data-i="5" title="Gloves · Atziri’s Acuity" aria-label="Inspect Gloves, Atziri’s Acuity" style="left:15%;top:71%;width:21%;height:27%">
+    <img src="../renderer/public/poe2/items/art/f33be7fa538dc07005792229.webp" alt="">
+  </button>
+  <button class="item" data-i="6" title="Belt · Headhunter" aria-label="Inspect Belt, Headhunter" style="left:38%;top:68%;width:24%;height:16%">
+    <img src="../renderer/public/poe2/items/art/1a3e5e661803dcbd459b3bfa.webp" alt="">
+  </button>
+  <button class="item" data-i="7" title="Boots · Darkray Vectors" aria-label="Inspect Boots, Darkray Vectors" style="left:64%;top:71%;width:21%;height:27%">
+    <img src="../renderer/public/poe2/items/art/fc5167cba0704f7c6d33c2e5.webp" alt="">
+  </button>
+  <button class="item" data-i="8" title="Ring 1 · Dusk Band" aria-label="Inspect Ring 1, Dusk Band" style="left:23%;top:42%;width:13%;height:16%">
+    <img src="../renderer/public/poe2/items/art/f7532be1926ee79087e09abb.webp" alt="">
+  </button>
+  <button class="item" data-i="9" title="Ring 2 · Frost Coil" aria-label="Inspect Ring 2, Frost Coil" style="left:64%;top:42%;width:13%;height:16%">
+    <img src="../renderer/public/poe2/items/art/ed55521b1b191219810fc7b4.webp" alt="">
+  </button>
+</div>
+<div><div class="tally">Bonuses from gear</div><div class="stats">
+  <button class="stat" data-key="life" style="--tone:var(--life)" aria-label="Trace Life"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c-1 5-7 9-7 13a7 7 0 0 0 14 0c0-4-6-8-7-13Z M8 15q0 3 3 4"/></svg>Life</span><strong>+1,907</strong></button>
+  <button class="stat" data-key="fire" style="--tone:var(--fire)" aria-label="Trace Fire resistance"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2c4 2 6 6 5 10 2-1 3-3 3-3s4 13-7 13c-9 0-9-9-5-13 0 0 0 3 2 4 3-4 3-7 2-11Z M12 15q-5 6 0 7 5-1 0-7Z"/></svg>Fire</span><strong>+77%</strong></button>
+  <button class="stat" data-key="cold" style="--tone:var(--cold)" aria-label="Trace Cold resistance"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M3 6l18 12M3 18 21 6M9 3l3 3 3-3M3 10l4-1-1-4M3 14l4 1-1 4M9 21l3-3 3 3M21 14l-4 1 1 4M21 10l-4-1 1-4"/></svg>Cold</span><strong>+75%</strong></button>
+  <button class="stat" data-key="lightning" style="--tone:var(--lightning)" aria-label="Trace Lightning resistance"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 4 14h7l-1 8 10-13h-8z"/></svg>Lightning</span><strong>+101%</strong></button></div></div>
+</aside>
+<section aria-live="polite" aria-atomic="true"></section>
+</article>
+<footer>
+  <p>Choose a piece to inspect it or a stat to find its sources. Escape returns to the last piece.</p>
+  <p>Design study with sample rolls and local game artwork. The totals illustrate direct bonuses from gear only.</p>
+</footer>
+</main>
+<script>
+// Fixed examples for this study only. They are independent of saved characters.
+const data = [
+    {
+        "s": "Main hand",
+        "n": "Frostbreath",
+        "b": "Slim Mace",
+        "mods": [
+            "Adds 10 to 18 Physical Damage",
+            "Adds 10 to 18 Cold Damage",
+            "+5% to Critical Hit Chance",
+            "All Damage from Hits with this Weapon Contributes to Freeze Buildup",
+            "Culling Strike against Frozen Enemies"
+        ],
+        "stats": {}
+    },
+    {
+        "s": "Helmet",
+        "n": "Black Sun Crest",
+        "b": "Wrapped Greathelm",
+        "mods": [
+            "72% increased Armour",
+            "12% increased Strength",
+            "10% increased Dexterity",
+            "13% increased Intelligence",
+            "20% reduced Light Radius"
+        ],
+        "stats": {}
+    },
+    {
+        "s": "Off hand",
+        "n": "The Surrender",
+        "b": "Vaal Tower Shield",
+        "mods": [
+            "Grants Skill: Raise Shield",
+            "55% increased Block chance",
+            "164% increased Armour",
+            "+185 to Stun Threshold",
+            "Recover 4% of maximum Life when you Block"
+        ],
+        "stats": {}
+    },
+    {
+        "s": "Amulet",
+        "n": "Yoke of Suffering",
+        "b": "Bloodstone Amulet",
+        "mods": [
+            "+36 to maximum Life",
+            "+15% to all Elemental Resistances",
+            "25% increased Elemental Damage",
+            "Enemies take 17% increased Damage for each Elemental Ailment type among your Ailments on them",
+            "34% reduced Duration of Ignite, Shock and Chill on Enemies"
+        ],
+        "stats": {
+            "life": 36,
+            "fire": 15,
+            "cold": 15,
+            "lightning": 15
+        }
+    },
+    {
+        "s": "Body armour",
+        "n": "Kaom’s Heart",
+        "b": "Conqueror Plate",
+        "mods": [
+            "Intimidate enemies when they Hit you",
+            "+1,500 to maximum Life",
+            "You have no Spirit"
+        ],
+        "stats": {
+            "life": 1500
+        }
+    },
+    {
+        "s": "Gloves",
+        "n": "Atziri’s Acuity",
+        "b": "Moulded Mitts",
+        "mods": [
+            "Grants Skill: Level 16 Herald of the Royal Queen",
+            "178% increased Armour",
+            "+132 to maximum Life",
+            "Leech 10% of Physical Attack Damage as Life",
+            "10% of Physical damage dealt by your Hits causes Blood Loss",
+            "Vaal Pact"
+        ],
+        "stats": {
+            "life": 132
+        }
+    },
+    {
+        "s": "Belt",
+        "n": "Headhunter",
+        "b": "Heavy Belt",
+        "mods": [
+            "25% increased Stun Threshold",
+            "Has 3 Charm Slots",
+            "+54 to maximum Life",
+            "+18 to Strength",
+            "+17 to Dexterity",
+            "When you kill a Rare monster, you gain its Modifiers for 60 seconds"
+        ],
+        "stats": {
+            "life": 54
+        }
+    },
+    {
+        "s": "Boots",
+        "n": "Darkray Vectors",
+        "b": "Braced Sabatons",
+        "mods": [
+            "91% increased Armour and Evasion",
+            "+28% to Lightning Resistance",
+            "25% reduced Light Radius",
+            "5% increased Movement Speed per Frenzy Charge",
+            "+1 to Maximum Frenzy Charges"
+        ],
+        "stats": {
+            "lightning": 28
+        }
+    },
+    {
+        "s": "Ring 1",
+        "n": "Dusk Band",
+        "b": "Ruby Ring",
+        "mods": [
+            "+26% to Fire Resistance",
+            "+90 to maximum Life",
+            "+32% to Cold Resistance",
+            "+24% to Lightning Resistance",
+            "+22 to Strength"
+        ],
+        "stats": {
+            "fire": 26,
+            "cold": 32,
+            "life": 90,
+            "lightning": 24
+        }
+    },
+    {
+        "s": "Ring 2",
+        "n": "Frost Coil",
+        "b": "Sapphire Ring",
+        "mods": [
+            "+28% to Cold Resistance",
+            "+95 to maximum Life",
+            "+36% to Fire Resistance",
+            "+24 to Dexterity",
+            "+34% to Lightning Resistance"
+        ],
+        "stats": {
+            "cold": 28,
+            "life": 95,
+            "fire": 36,
+            "lightning": 34
+        }
+    }
+];
+const items = [...document.querySelectorAll('.item')], stats = [...document.querySelectorAll('.stat')], panel = document.querySelector('section');
+let index = 9, key = '';
+const sep = '<div class="rule"><i></i></div>';
+const arrow = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';
+function show(i, k = '') {
+    index = i;
+    key = k;
+    const backFocus = panel.contains(document.activeElement);
+    const item = data[i];
+    if (backFocus) {
+        (k ? stats.find(b => b.dataset.key === k) : items[i]).focus({ preventScroll: true });
+    }
+    panel.style.setProperty('--tone', 'var(--' + (key || 'gold') + ')');
+    panel.className = !k && item.mods.join(' ').length >= 140 ? 'long' : '';
+    panel.scrollTop = 0;
+    const amount = v => '+' + v.toLocaleString('en-US') + (key === 'life' ? '' : '%');
+    items.forEach((e, j) => {
+        let v = data[j].stats[key];
+        e.classList.toggle('off', !!key && !v);
+        e.toggleAttribute('data-contributes', !!v);
+        e.setAttribute('aria-pressed', String(!key && index === j));
+        e.querySelector('b')?.remove();
+        if (v) {
+            e.style.setProperty('--tone', 'var(--' + key + ')');
+            e.insertAdjacentHTML('beforeend', '<b>' + amount(v) + '</b>');
+        }
+    });
+    stats.forEach(e => e.setAttribute('aria-pressed', String(e.dataset.key === key)));
+    const title = k => k[0].toUpperCase() + k.slice(1) + (k === 'life' ? ' from gear' : ' resistance');
+    const art = j => items[j].querySelector('img').cloneNode().outerHTML;
+    const link = (text, fn) => { panel.insertAdjacentHTML('beforeend', '<div class="bottom"><button class="link">' + text + arrow + '</button></div>'); panel.querySelector('.link').onclick = fn; };
+    if (key) {
+        const rows = data.map((it, j) => ({ ...it, j, v: it.stats[key] })).filter(it => it.v).sort((a, b) => b.v - a.v);
+        if (rows.length > 3)
+            panel.className = 'dense';
+        panel.innerHTML = '<div class="kicker">Equipment sources</div><div class="total">' + amount(rows.reduce((s, r) => s + r.v, 0)) + '</div><h3 class="summary">' + title(key) + '</h3>' + rows.map(r => '<button class="source" data-item="' + r.j + '">' + art(r.j) + '<span>' + r.n + '<small>' + r.s + '</small></span><strong>' + amount(r.v) + '</strong></button>').join('') + '<p class="explain">' + (key === 'life' ? 'Flat Life on equipment, before character modifiers.' : 'Equipment bonuses before passives, campaign penalties and resistance caps.') + '</p>';
+        panel.querySelectorAll('.source').forEach(b => b.onclick = () => show(+b.dataset.item));
+        link('Back to ' + item.n, () => show(index));
+        return;
+    }
+    const pick = item.stats.cold ? 'cold' : (item.stats.life ? 'life' : Object.keys(item.stats)[0]);
+    panel.innerHTML = '<div class="kicker">' + item.s + '<span>' + (i > 7 ? 'Rare' : 'Unique') + '</span></div><div class="title">' + art(i) + '<h3>' + item.n + '</h3><p>' + item.b + '</p></div>' + sep + '<div class="mods">' + item.mods.map((m, j) => '<p class="' + (/Cold Resistance/.test(m) ? 'cold' : /Fire Resistance/.test(m) ? 'fire' : /Lightning Resistance/.test(m) ? 'lightning' : /maximum Life$/.test(m) ? 'life' : '') + '">' + m + '</p>').join('') + '</div>';
+    panel.querySelector('.title img').className = 'illustration';
+    if (pick)
+        link(pick === 'life' ? 'Trace maximum Life' : 'Trace ' + title(pick), () => show(index, pick));
+    else
+        link('Inspect next item', () => show((i + 1) % data.length));
+}
+items.forEach((e, i) => e.onclick = () => show(i));
+stats.forEach(e => e.onclick = () => show(index, key === e.dataset.key ? '' : e.dataset.key));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && key)
+    show(index); });
+show(9);
+</script>
+</body>
+</html>

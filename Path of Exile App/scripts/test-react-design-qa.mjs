@@ -7,6 +7,7 @@ import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { openStore } from '../crafting-ui/market/store.mjs';
 import { categories } from '../crafting-ui/market/ninja.mjs';
+import { interfaceChoices } from '../crafting-ui/features/settings/theme-model.js';
 
 // Visual and responsive smoke coverage for the rebuilt production renderer.
 // Run from the app directory: node scripts/test-react-design-qa.mjs [--routes=Character,Crafting] [--themes=carbon,ink] [--widths=1440,390] [--no-screenshots]
@@ -30,6 +31,12 @@ const navRoutes = [
 ];
 const wantedRoutes = split(args.routes, navRoutes.map(route => route.label).join(',')).map(route => routeAliases.get(route.toLowerCase()) || route);
 const themes = split(args.themes, 'carbon,ink');
+const workspaceColors = {
+  carbon: 'rgb(17, 19, 20)',
+  ink: 'rgb(9, 9, 11)',
+  emberforge: 'rgb(33, 26, 24)',
+  'orchid-nocturne': 'rgb(25, 23, 32)',
+};
 const widths = split(args.widths, '1440,390').map(Number);
 const criticalWidths = [1920, 1366, 1280, 1100, 768];
 const reportProgress = process.env.DESIGN_QA_PROGRESS === '1';
@@ -42,7 +49,7 @@ const require = createRequire(import.meta.url);
 const moduleName = process.env.PLAYWRIGHT_MODULE || 'playwright';
 const { chromium } = require(moduleName);
 
-for (const theme of themes) assert.ok(['carbon', 'ink'].includes(theme), `Unknown interface theme: ${theme}`);
+for (const theme of themes) assert.ok(interfaceChoices.includes(theme), `Unknown interface theme: ${theme}`);
 for (const route of wantedRoutes) assert.ok(navRoutes.some(item => item.label.toLowerCase() === route.toLowerCase()), `Unknown route: ${route}`);
 assert.ok(widths.length > 0 && widths.every(width => Number.isInteger(width) && width >= 320), 'Widths must be integer CSS pixel widths.');
 await mkdir(captureDir, { recursive: true });
@@ -145,6 +152,16 @@ async function openThemeAwareMenu(page, game, theme) {
   await list.waitFor();
   const menu = page.locator('.spring-dropdown-menu:popover-open');
   await menu.waitFor();
+  const selected = list.getByRole('option', { selected: true });
+  const current = await selector.evaluate(el => {
+    const option = el.selectedOptions[0];
+    return { name: option.textContent, detail: option.dataset.meta };
+  });
+  assert.equal(await selected.getAttribute('title'), current.name, 'Long build names remain available in full');
+  if (current.detail) {
+    assert.equal(await selected.getAttribute('aria-description'), current.detail);
+    assert.equal(await selected.locator('.spring-dropdown-option-meta').innerText(), current.detail);
+  }
   const background = await menu.evaluate(element => getComputedStyle(element).backgroundColor);
   assert.match(background, /^rgb\(/, `${game}/${theme}: portaled build menu has an opaque surface`);
   assert.equal(await page.locator('html').getAttribute('data-interface'), theme, 'Portaled control inherits current theme');
@@ -202,7 +219,12 @@ async function snapshot(page, game, theme, route, width, label = route) {
   const nav = page.getByRole('navigation', { name: 'App sections' });
   if (route === 'Settings') {
     const dialog = await settings(page);
-    await page.waitForTimeout(150);
+    await dialog.locator('.settings-live-appearance').waitFor();
+    await dialog.evaluate(async element => {
+      await document.fonts.ready;
+      await Promise.all([...element.getAnimations()].map(animation => animation.finished.catch(() => {})));
+      await Promise.all([...element.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
+    });
     const file = captureAll ? path.join(captureDir, game, theme, `${label}-${width}.png`) : undefined;
     await saveScreenshot(page, file);
     await page.keyboard.press('Tab');
@@ -312,7 +334,7 @@ async function inspect(page, label) {
     assert.equal(metrics.glassLayerCount, 0, `${label}: live glass layer remains`);
     assert.ok(metrics.medianControlHeight >= 28, label + ': median standard control height under 28px');
     assert.equal(metrics.interface, label.split('/')[1], label + ': wrong inherited interface');
-    assert.equal(metrics.bodyBackground, metrics.interface === 'carbon' ? 'rgb(17, 19, 20)' : 'rgb(14, 20, 32)', label + ': wrong workspace color');
+    assert.equal(metrics.bodyBackground, workspaceColors[metrics.interface], label + ': wrong workspace color');
     assert.equal(metrics.hasVisibleFocus, true, `${label}: keyboard focus indicator is not visible`);
 
   } catch (error) {
@@ -341,6 +363,15 @@ try {
 
   // Keep prior user palette and font preferences intact through both interface changes.
   const preferences = await settings(page);
+  const sections = preferences.getByRole('navigation', { name: 'Settings sections' });
+  for (const name of ['Display', 'Build transfer', 'Workspace backup', 'Appearance']) {
+    const jump = sections.getByRole('button', { name, exact: true });
+    await jump.press('Enter');
+    const heading = await jump.getAttribute('aria-controls');
+    assert.equal(await preferences.evaluate(() => document.activeElement.id), heading,
+      `Keyboard navigation focuses the ${name} heading`);
+    assert.equal(await jump.getAttribute('aria-current'), 'location');
+  }
   await preferences.locator('#colorTheme').selectOption('dracula');
   await preferences.locator('#themeFont').selectOption('mono');
   const savedOverrides = await page.evaluate(() => localStorage.getItem('poe-companion.theme.v1'));
@@ -427,15 +458,22 @@ try {
         if (route.id === 'character') {
           // Details stay available by keyboard even when the technical notes are collapsed.
           const life = page.locator('.poe2-calc-metric').filter({ has: page.getByText('Life', { exact: true }) });
-          const summary = life.locator('summary');
+          const summary = life.locator('.poe2-metric-details > summary');
           await summary.waitFor();
-          const value = await life.locator('strong').innerText();
-          const breakdown = life.getByText(/^Base .*increased .*more multiplier/);
+          const total = life.locator(':scope > strong');
+          const value = await total.innerText();
+          const breakdown = life.locator('.metric-evidence > dl');
           assert.equal(await breakdown.isVisible(), false);
           await summary.focus();
           await page.keyboard.press('Enter');
           await breakdown.waitFor();
-          assert.equal(await life.locator('strong').innerText(), value);
+          const stage = label => breakdown.locator('div')
+            .filter({ has: page.getByText(label, { exact: true }) }).locator('dd').innerText();
+          assert.match(await stage('Base with flat modifiers'), /^-?\d/);
+          assert.match(await stage('Increased modifier pool'), /^-?\d.*%$/);
+          assert.match(await stage('More multiplier'), /^\d.*×$/);
+          assert.equal(await stage('Rounded to nearest point'), value.replaceAll(',', ''));
+          assert.equal(await total.innerText(), value);
           await page.keyboard.press('Space');
           await breakdown.waitFor({ state: 'hidden' });
           await page.evaluate(() => window.scrollTo(0, 0));

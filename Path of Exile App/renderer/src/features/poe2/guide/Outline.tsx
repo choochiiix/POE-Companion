@@ -9,7 +9,7 @@ export function Outline({ editor }: { editor: ReturnType<typeof useOutline> }) {
   return <aside className="guide-outline" aria-label="Guide outline editor">
     <header>
       <ListTree size={18} aria-hidden="true" />
-      <div><h3>Guide outline</h3><p>{order.length - hidden.length} sections included</p></div>
+      <h3>Guide outline</h3>
     </header>
     <div className="guide-outline-fields">
       <label>Guide title<Input value={title} maxLength={outlineLimits.title} placeholder="Build name"

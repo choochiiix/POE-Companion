@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useItemDataDemand, useItems } from '../ItemWorkspace';
 import { omitOriginals } from './privacy';
 import { parseVaultArchive } from '../item-vault/store';
@@ -139,25 +140,25 @@ export function WorkspaceArchive() {
 
   return <section className="workspace-archive" aria-labelledby="workspace-archive-title">
     <header className="workspace-archive__header">
-      <div><p className="workspace-archive__eyebrow">Private transfer</p><h2 id="workspace-archive-title">Workspace backup</h2><p>Make a local archive of selected PoE2 workspace stores, then restore saved collections as copies.</p></div>
+      <div><h2 id="workspace-archive-title">Workspace backup</h2><p>Save selected data from this profile to a private file or restore collections as copies.</p></div>
       <ShieldCheck aria-hidden="true" />
     </header>
     {storageWarning && <p className="workspace-archive__notice" role="status"><CircleAlert aria-hidden="true" />{storageWarning}</p>}
     <div className="workspace-archive__grid">
       <section className="workspace-archive__card" aria-labelledby="archive-create-title">
         <h3 id="archive-create-title">Create a private archive</h3>
-        <p>Included stores are read from this browser profile. Credentials, cached catalog data and market pricing history are excluded.</p>
+        <p>Archives exclude credentials, cached game data and market price history.</p>
         <fieldset><legend>Choose what to include</legend>{archiveCategories.map(category => <label className="workspace-archive__choice" key={category.id}>
           <input type="checkbox" checked={selected.has(category.id)} onChange={() => toggle(category.id)} />
           <span><strong>{category.label}</strong><small>{category.description}{!category.defaultIncluded ? ' · off by default' : ''}</small></span>
         </label>)}</fieldset>
         <label className="workspace-archive__choice"><input type="checkbox" checked={includeOriginals} onChange={event => setIncludeOriginals(event.currentTarget.checked)} /><span><strong>Include original pasted imports</strong><small>Off by default. Without original text, clipboard items return as read-only references. Include originals to recheck pasted rolls.</small></span></label>
         <p className="workspace-archive__small">Saved stores found: {inventory.length}. Workshop branches and other unsaved live edits are not included; save or export them in their owning screen first.</p>
-        <button type="button" className="workspace-archive__button" onClick={createBackup}><Download aria-hidden="true" /> Download archive</button>
+        <Button type="button" className="workspace-archive__button" onClick={createBackup}><Download aria-hidden="true" /> Download archive</Button>
       </section>
       <section className="workspace-archive__card" aria-labelledby="archive-restore-title">
         <h3 id="archive-restore-title">Restore a private archive</h3>
-        <p>Choose a JSON archive. Validation and collision preview run before any saved data changes.</p>
+        <p>Choose a JSON archive to review its contents and any conflicts before restoring.</p>
         <input ref={input} type="file" accept="application/json,.json" onChange={event => void readFile(event.currentTarget.files?.[0])} aria-label="Select workspace archive JSON file" />
         {archive && preview && <div className="workspace-archive__preview" aria-live="polite">
           <strong>Archive preview · PoE2 {archive.gamePatch} · snapshot {archive.snapshotVersion} · {archive.entries.length} stores · {(preview.bytes / 1024).toFixed(1)} KB</strong>
@@ -168,12 +169,12 @@ export function WorkspaceArchive() {
             {preview.missingLinks.map((link, i) => <p key={i}>{link}</p>)}</details>}
           {(prepared?.problem || catalogProblem) && <p role="alert">{prepared?.problem || catalogProblem}</p>}
           <label className="workspace-archive__consent"><input type="checkbox" checked={consented} onChange={event => setConsented(event.currentTarget.checked)} />I reviewed the archive and consent to adding these copies to this browser profile.</label>
-          <button type="button" className="workspace-archive__button" disabled={!consented || busy || !prepared?.writes || !!catalogProblem} onClick={restore}><Upload aria-hidden="true" />{busy ? 'Restoring…' : 'Restore as copies'}</button>
+          <Button type="button" className="workspace-archive__button" disabled={!consented || busy || !prepared?.writes || !!catalogProblem} onClick={restore}><Upload aria-hidden="true" />{busy ? 'Restoring…' : 'Restore as copies'}</Button>
         </div>}
       </section>
     </div>
     {status && <p className="workspace-archive__status" role="status">{status}</p>}
-    {status.startsWith('Restored ') && <button className="workspace-archive__button" type="button" onClick={() => location.reload()}>Reload workspace</button>}
+    {status.startsWith('Restored ') && <Button className="workspace-archive__button" type="button" onClick={() => location.reload()}>Reload workspace</Button>}
     {error && <p className="workspace-archive__error" role="alert">{error}</p>}
   </section>;
 }

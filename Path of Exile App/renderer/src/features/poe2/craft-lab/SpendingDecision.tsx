@@ -6,7 +6,8 @@ import { useLab } from '../intelligence/lab';
 import { useItemVault } from '../item-vault/provider';
 import { useItems } from '../ItemWorkspace';
 import { exactVaultItem, resolveClipboard } from '../decisions/exact';
-import { compareItem, type Decision } from '../decisions/compare';
+import { compareItemWithProtection, type Decision } from '../decisions/compare';
+import { goalKeys, goalLabels } from '../decisions/goals';
 import { useDecisionPlan } from '../decisions/plan';
 import { CompareSlots, describeRolls } from '../decisions/CompareSlots';
 import { parseItem } from '../interop/paste';
@@ -17,13 +18,14 @@ import { parseRecipe, prepareRecipe, recipeCosts, validateRecipe, type SavedReci
 import { prepareTrials, recipeTrialSeed } from '../../../../../crafting-engine/poe2/recipe-simulation.ts';
 import { craftedSnapshot } from '../item-editor/item-bridge';
 import { downloadText } from '../ForeignTransfer';
-import { percentile, replaySpendingDecision, summarizeSpendingRuns, type SpendingPolicy, type SpendingRun } from './spending-model';
+import { percentile, replaySpendingDecision, summarizeDecisionOutcomes, summarizeSpendingRuns, type SpendingPolicy, type SpendingRun } from './spending-model';
 import './spending-decision.css';
 
 type Props = { catalog: Catalog; recipe?: SavedRecipe; crafted: Poe2ItemRecord };
 type EvaluationSample = { recipe: string; run: SpendingRun; status: 'met' | 'miss' | 'unknown'; reasons: string[] };
 const SAMPLE_COUNT = 40;
 const format = (n: number | null) => n === null ? 'Incomplete' : new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(n);
+const percentage = (value: number) => new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 }).format(value);
 
 function decisionLabel(result: Decision | null | undefined) {
   return result ? result.status === 'met' ? 'Meets every pinned goal' : result.status === 'miss' ? 'Misses one or more goals' : 'Unknown under current evidence' : 'Waiting for local comparison data';
@@ -74,7 +76,9 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
   const planKey = JSON.stringify(plan);
   const comparison = useMemo(() => {
     if (!plan || plan.stale || !data) return undefined;
-    return (item: Poe2ItemRecord) => compareItem(lab.build, item, plan.slot, data, lab.encounter, plan.goals);
+    return (item: Poe2ItemRecord) => compareItemWithProtection(
+      lab.build, item, plan.slot, data, lab.encounter, plan.goals, plan.protectInteractions ?? false,
+    );
   }, [planKey, data, lab.build, lab.encounter]);
   const ownedChoices = useMemo(() => plan && comparison ? exactOwned
     .filter(row => itemEligibleForSlot(row.item, plan.slot))
@@ -97,13 +101,15 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
   const sampledSummary = useMemo(() => samples && summarizeSpendingRuns(samples.map(row => row.run)), [samples]);
   const totalEvaluable = samples?.filter(row => row.status !== 'unknown').length ?? 0;
   const totalMet = samples?.filter(row => row.status === 'met').length ?? 0;
+  const allGoalSummary = summarizeDecisionOutcomes(samples?.map(row => row.status) ?? []);
   const byRecipe = useMemo(() => [...new Set(samples?.map(row => row.recipe))].map(name => {
     const rows = samples!.filter(row => row.recipe === name);
     const hits = rows.filter(row => row.status === 'met');
+    const goalSummary = summarizeDecisionOutcomes(rows.map(row => row.status));
     const spend = hits.flatMap(row => row.run.total == null ? [] : [row.run.total]);
     return { name, summary: summarizeSpendingRuns(rows.map(row => row.run)), hits: hits.length,
       evaluable: rows.filter(row => row.status !== 'unknown').length,
-      median: percentile(spend, .5), highEnd: percentile(spend, .9) };
+      goalSummary, median: percentile(spend, .5), highEnd: percentile(spend, .9) };
   }), [samples]);
 
   function parseOptional(value: string): number | null {
@@ -168,7 +174,9 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
         if (produced && !blocked && items.data) {
           try {
             const snapshot = craftedSnapshot(items.data, produced as Item);
-            if (snapshot.status === 'structured') result = compareItem(lab.build, snapshot.item, plan.slot, data, lab.encounter, plan.goals);
+            if (snapshot.status === 'structured') result = compareItemWithProtection(
+              lab.build, snapshot.item, plan.slot, data, lab.encounter, plan.goals, plan.protectInteractions ?? false,
+            );
           } catch { /* Missing exact handoff is reported as excluded below. */ }
         }
         next.push({ recipe: (recipeIndex + 1) + ' · ' + (replayRecipe.name ?? replayRecipe.baseId), run, status: result?.status ?? 'unknown', reasons: result?.reasons ?? [blocked ?? 'Sample did not produce an exactly transferable item.'] });
@@ -192,8 +200,10 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
     {!plan ? <p className="sd-warning">Pin an item goal in Build Doctor to open its exact slot and requirements here.</p> : <>
       <div className="sd-plan"><strong>{plan.name} · {EQUIPMENT_SLOTS.find(s => s.key === plan.slot)?.label} · {describeRolls(plan.rolls) || 'All selected goals'}</strong><span>{plan.item.name ?? plan.baseId} · iLvl {plan.itemLevel}</span>
         <small>Set {plan.set} · {plan.encounter.penalty}% campaign penalty · Character goals · {Object.entries(plan.goals).map(([key, value]) => `${key} ≥ ${value}`).join(' · ') || 'None pinned'}</small>
+        {goalKeys.some(key => plan.goals[key] !== undefined && plan.rolls[key] === undefined) &&
+          <small>Recipe rolls do not directly target {goalKeys.filter(key => plan.goals[key] !== undefined && plan.rolls[key] === undefined).map(key => goalLabels[key]).join(', ')}. Each finished outcome is checked against every pinned build goal.</small>}
       </div>
-      {plan.stale && <p className="sd-warning" role="alert">This plan is stale because its build, encounter, goals or exact Vault item changed. Refresh the comparison in Build Doctor before spending.</p>}
+      {plan.stale && <p className="sd-warning" role="alert">This plan is stale because its build, encounter, goals, protection preference or exact Vault item changed. Refresh the comparison in Build Doctor before spending.</p>}
       {vault.status === 'conflict' && <p className="sd-warning" role="alert">The Item Vault has a storage conflict. Resolve it before using owned copies in this decision.</p>}
       {error && <p className="sd-warning" role="alert">{error}</p>}
       <label><input type="checkbox" checked={ssf} onChange={e => setSsf(e.target.checked)}/> Solo self-found · exclude buying</label>
@@ -253,18 +263,20 @@ export function SpendingDecision({ catalog, recipe, crafted }: Props) {
           {running && <p role="status">Replaying fixed seeds · {progress} / {SAMPLE_COUNT * (secondRecipe ? 2 : 1)} samples. No build state is changed.</p>}
           {sampledSummary && samples && <section className="sd-results" aria-label="Bounded recipe results">
             <div className="sd-metrics"><span>Runs completed<strong>{sampledSummary.completed}</strong></span><span>Sampled<strong>{samples.length}</strong></span>
-              <span>Evaluable<strong>{totalEvaluable}</strong></span><span>Meet every goal<strong>{totalMet}</strong></span>
+              <span>Build evaluations<strong>{totalEvaluable}</strong></span><span>All build goals met<strong>{totalMet} / {allGoalSummary.evaluable}</strong></span>
+              <span>Observed full-goal rate<strong>{allGoalSummary.probability === null ? 'Unknown' : percentage(allGoalSummary.probability)}</strong></span>
               <span>Budget stopped<strong>{sampledSummary.budgetStopped}</strong></span><span>Excluded<strong>{samples.length - totalEvaluable}</strong></span>
               {!ssf && <span>Incomplete costs<strong>{sampledSummary.incompleteCosts}</strong></span>}</div>
-            {byRecipe.map(({ name, summary, hits, evaluable, median, highEnd }) => <article key={name}>
+            {byRecipe.map(({ name, summary, hits, evaluable, goalSummary, median, highEnd }) => <article key={name}>
               <strong>{name}</strong>
-              <p>{summary.completed} started of {summary.sampled} sampled · {summary.budgetStopped} stopped by {ssf ? 'inventory' : 'budget or missing price'} · {evaluable} evaluable · {summary.sampled - evaluable} excluded · {hits} met every goal</p>
+              <p>{summary.completed} started of {summary.sampled} sampled · {summary.budgetStopped} stopped by {ssf ? 'inventory' : 'budget or missing price'} · {evaluable} full-build evaluations · {summary.sampled - evaluable} excluded</p>
+              <p>Recipe modifier target reached in {summary.successful} of {summary.sampled} modeled runs ({summary.sampled ? percentage(summary.successful / summary.sampled) : 'unknown'}). All pinned build goals met in {hits} of {goalSummary.evaluable} evaluable outcomes ({goalSummary.probability === null ? 'unknown' : percentage(goalSummary.probability)} observed).</p>
               {!ssf && (summary.incompleteCosts
                 ? <p className="sd-warning">Incomplete costs for {summary.incompleteCosts} runs. Add missing prices before comparing spend.</p>
                 : <p>Spend in {quoteUnit} · median / P90<br/>
                   All samples {format(summary.median)} / {format(summary.highEnd)}<br/>
-                  Recipe successes ({summary.successful}) {summary.successful ? format(summary.successMedian) + ' / ' + format(summary.successHighEnd) : '—'}<br/>
-                  All goals met ({hits}) {hits ? format(median) + ' / ' + format(highEnd) : '—'}</p>)}
+                  Recipe target success spend ({summary.successful}) {summary.successful ? format(summary.successMedian) + ' / ' + format(summary.successHighEnd) : '—'}<br/>
+                  Full-build goal success spend ({hits}) {hits ? format(median) + ' / ' + format(highEnd) : '—'}</p>)}
             </article>)}
             {ssf && <p>SSF inventory used: {samples.reduce((sum, row) => sum + row.run.basesUsed, 0)} bases; material totals are recorded in each seed ledger.</p>}
             {replayRecord && <Button size="sm" variant="outline" onClick={() => downloadText('POE2-workshop-spending-replay.json', JSON.stringify(replayRecord, null, 2))}>Download seeds and decision ledgers</Button>}

@@ -6,12 +6,17 @@ metric. A displayed number alone does not qualify a comparison.
 
 ## Start a plan
 
-Open **Build Studio**. Choose **Start fresh**, **Import my character** or **Compare with a guide**.
+Open **Build Studio → New build**. Choose **Start fresh**, **Import my character** or **Compare with a guide**.
 For a genuine level-one start without an ascendancy, Studio saves a class-matched empty tree,
 zero budgets and all 18 rewards marked absent. The evaluator verifies that evidence again
-after loading. It constructs controlled provenance only for an internal copy. Editing a budget,
-adding points, changing levels or importing incomplete history cannot establish earned points
-through the starter shortcut.
+after loading. A character gains a lower bound of one ordinary passive point for each
+level after the first. The tree must be connected, choices valid and each spend covered.
+Manual entries are planning limits. Quest, weapon-set and ascendancy points require
+their own evidence. Existing allocations stay visible if you lower the level.
+
+For a direct level-two start, confirm campaign choices in **Character**. Use **Assume
+unrecorded rewards absent** only if that describes your plan. It leaves existing choices
+alone. A normal level edit preserves the explicit rewards from the starting character.
 
 The New build form uses 757,271 bytes of pinned JSON with ten classes, 22 gems and eight bases.
 The previous five requests totaled 69,465,688 bytes on disk. This comparison excludes artwork,
@@ -26,16 +31,39 @@ ascendancy or supports, zero campaign penalty and zero enemy resistance.
 
 | Metric | Eligible | Unknown | Rejected | Attempts |
 | --- | ---: | ---: | ---: | ---: |
-| Life | 27 | 3 | 0 | 30 |
-| Cold resistance | 27 | 3 | 0 | 30 |
-| Remaining Spirit | 27 | 3 | 0 | 30 |
+| Life | 30 | 0 | 0 | 30 |
+| Cold resistance | 30 | 0 | 0 | 30 |
+| Remaining Spirit | 30 | 0 | 0 | 30 |
 | Average hit | 2 | 23 | 5 | 30 |
 | Hit DPS | 0 | 25 | 5 | 30 |
 
-The three Huntress choices use Hardwood Spear, whose granted Spear Throw is unresolved.
-Open **Build readiness** for the evidence, engine limitation or next input. Inspect passive
-points by source and confirm campaign choices in the campaign planner. These counts describe
-the fixtures only. They do not predict eligibility for imported builds.
+The same named results survive editing to level two and setting a manual one-point
+budget. The three Huntress kits now recognize Hardwood Spear's exact statless Spear
+Throw implicit. Unknown grants still require review. Direct starts above level one need
+reward states before these metrics are verifiable. These counts describe the fixtures only.
+Inspect passive points by source and confirm campaign choices in the campaign planner.
+
+Expand **Show calculation** in **Build readiness** for the arithmetic or the reason a
+subtotal cannot be used. In a comparison, expand the change to inspect both sets of
+sources, the cap and any interaction left after the direct flat changes.
+
+### Try an encounter
+
+- For level-one Monk or Sorceress **Ice Nova**, choose **Review skill setup**. Set
+  **Consumed infusion** to **None** and **Nova origin** to **Player**. At zero enemy
+  resistance the expected hit and existing hit DPS are both 7.84. Clear either choice
+  to withdraw the result. Spark still lacks repeat and projectile-contact evidence.
+- In **Character → Calculations**, use a four-second window, 14 starting Mana and zero
+  recovery. Two 7-Mana casts finish for 15.68 damage. The model assumes one target
+  in range at release. It excludes the endpoint, extra contacts and indefinite sustain.
+- Level-one Witch **Contagion** at quality zero and zero Chaos resistance applies
+  1.95 Chaos per second for five seconds. In the conditional window, times `0, 2000`
+  and a 7,000 ms window give 13.65 damage for one equal-strength nonstacking effect.
+  The separate **Chaos debuff** scenario uses unmitigated source values and prior spreads.
+- In **Combat Sandbox**, expand the build for per-type mitigation and adjacent
+  survivable and lethal integer hits. It starts at full Life. Energy Shield, Ward
+  and unresolved routing withhold the survival verdict. The chart shows the first
+  type alone. A second damage type affects the temporary hit breakdown and boundary.
 
 ## Find the gear behind a stat
 
@@ -55,19 +83,37 @@ the sources and any limits on the result. A partial subtotal includes only confi
 1. Open a saved build and choose **Item library → Paste item**, or select a ring in
    **Character → Equipment** and choose **Compare → Paste item**. Paste full English
    equipment text. **Compare** also lets you inspect a Vault alternative.
-2. Read the suggested destination and any shortfall. Expand **Compare all slots** and
-   **Pin goals for this build**. Set the three elemental floors to 75 and choose **Increase
-   Life**. You can also set a Life or Energy Shield floor, chaos resistance, Strength,
-   Dexterity, Intelligence and remaining Spirit. Each build has its own goals.
-3. Change the campaign penalty and compare the current column with each destination.
-   Read the reason beside an unknown. A missing requirement, unsupported property or
-   unverified slot cannot pass. Damage has a separate evidence check.
-4. Choose the plan destination. Check any protected interaction that could break.
-   Save to the Item Vault, try a separate build, find matching
-   items or draft a craft. Opening a trial leaves the original selected build data intact.
-   The saved replacement minimum is a search estimate. Check an actual item again.
-5. Recheck the plan after changing character, equipment, encounter, set, goals or the
-   referenced Vault copy. A restored plan also needs a fresh comparison.
+2. Read **New ring** on the left. The card groups the name and base, quality, level,
+   requirements and individual modifiers. When available, **P** and **S** identify
+   prefixes and suffixes. Hover a tier for its source. A rank inferred from the
+   modifier pool is marked **Estimated tiers**.
+3. In **Swap preview**, choose the equipped item to replace. If two items share a
+   name, use the slot and its distinguishing rolls. Choosing **Ring 2** leaves
+   **Ring 1** equipped. The totals on the right describe that one change.
+4. Open **Edit goals & penalty**, set each elemental floor to 75 and choose
+   **Increase Life**. Change the campaign penalty and use **Compare all slots** to
+   see the same candidate tried in each position. Each column is a separate outcome.
+   Goals belong to the build and can also cover Energy Shield, Chaos resistance,
+   Strength, Dexterity, Intelligence and remaining Spirit.
+5. Check **Build checks**, **Requirements** and **Hit DPS** for missing evidence.
+   A missing requirement, unsupported property or unverified slot cannot pass. A
+   replacement minimum is a search estimate. **Legal resistance rolls** checks each
+   integer in a supported tier against every pinned goal for the selected slot.
+6. **Try on a copy** creates a separate build and preserves the original. **Save
+   item plan** records the destination. You can also find a matching item or draft
+   a craft. Recheck the plan after a restore or a change to the build, equipment,
+   encounter, weapon set, goals, protection setting or referenced Vault copy.
+
+### When the ring has no resistances
+
+Try an item with Intelligence and Mana. **Swap preview** can show changes in both
+totals, as well as an elemental resistance lost by taking off the old ring. It also
+checks Armour, Evasion, Accuracy, average hit and hit DPS where the engine has enough
+evidence. **Item modifiers** compares the rolls themselves, including cast speed
+or item rarity that may have no verified character total. When there is no verified
+change to show, the preview falls back to these rolls and explains why.
+
+### Worked example
 
 The regression uses the level 100 Monk and an item level 82 Iron Ring with 120 Life, 28
 Strength and 31–35 cold resistance. The Life floor is 3,069. The current setup has 3,068
@@ -90,6 +136,13 @@ For weapons, check the removed off hand, secondary set and resulting requirement
 Only unambiguous text that round-trips the base, implicits and rolls can supply an exact
 clipboard candidate. Partial listings, unsupported unique transfers and unverified local
 weapon properties remain references.
+
+At −30 penalty, use **Target → Swap order** with the +31 ring as Ring 2 and item-level
+82 Rough Greaves with +120 Life, +28 Strength, +35 Fire and +6 Cold. Ring first leaves
+71% Cold. Boots first leaves 81% before the cap and 75% effective. Each step adds six
+Life. Both orders finish at 3,080 Life and 77% Cold before the cap. The temporary
+miss is separate from a failed requirement. +35 is the smallest Cold roll in this
+ring tier that preserves the cap on its own.
 
 ## Follow a guide
 
@@ -125,7 +178,9 @@ item inactive, including across reload, and removes it from calculations. Reallo
 grant reactivates it. Review warnings on partial transfers to other formats.
 
 In Discover, open the Voltaxic Rift, Beyond Reach and Yoke of Suffering result and choose
-**Protect this interaction**. Inspect the evidence on the active build and candidate previews.
+**Protect this interaction**. The same controls are below Equipment in **Character**.
+Search for **Protected interactions** with **Ctrl+K** or use the shield beside the active
+build when protection is on. Inspect the evidence on the active build and candidate previews.
 Removing Beyond Reach loses the Freeze and Electrocute buildup sources. Voltaxic Rift
 can retain a Shock rule. Elemental Focus on the selected link conflicts with elemental
 ailments. Xoph’s Pyre offers an alternate Ignite rule. A permission alone cannot establish

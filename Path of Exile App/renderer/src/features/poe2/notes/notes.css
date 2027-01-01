@@ -259,3 +259,91 @@
   .journal-paper[data-view="read"] .journal-reading,
   .journal-paper[data-view="split"] .journal-reading { max-width: none; }
 }
+
+/* Align the page heading, reading column and editor on one measure. */
+.journal { font-variant-numeric: lining-nums tabular-nums; }
+.journal[data-shelf=true][data-compact=false] { --book-side: clamp(248px, 22cqw, 320px); }
+.journal[data-dock=true][data-compact=false] { --book-dock: clamp(285px, 25cqw, 360px); }
+.journal-mast h1 { font: 500 1.76rem/1.25 var(--font-entity); }
+.journal-mast nav { padding: 0; border: 0; background: transparent; }
+.journal-mast nav button { min-height: 33px; }
+.journal-mast nav button[aria-pressed=true] { box-shadow: inset 0 -2px var(--accent); border-radius: 0; }
+.journal-page {
+  --page-inset: max(var(--book-inset), (100% - 49rem) / 2);
+  background: var(--book-paper);
+}
+.journal-paper { background: transparent; }
+.journal-page .journal-title {
+  max-width: none;
+  margin: 0 var(--page-inset);
+  padding: 16px 0 11px;
+  font: 500 clamp(1.75rem, 2.6cqw, 2.4rem)/1.25 var(--font-entity);
+  text-overflow: ellipsis;
+}
+.journal-paper[data-view=read] .journal-reading {
+  max-width: none;
+  padding: 14px var(--page-inset) 36px;
+}
+.journal-reading .notes-reader {
+  --reader-measure: 100%;
+  font: 400 1.11rem/1.72 var(--font-ui);
+  color: color-mix(in srgb, var(--text) 78%, var(--text-secondary));
+}
+.journal-reading .notes-reader [data-level="2"] {
+  margin-top: 1.1em;
+  border: 0;
+  padding: 0;
+  font: 500 1.49rem/1.2 var(--font-entity);
+  color: var(--entity);
+}
+.journal-reading .notes-reader blockquote { padding: .55em 1em; }
+.journal-reading .notes-inline-ref { padding-inline: 0; border-radius: 2px; }
+.journal-reading .notes-inline-ref:not(:hover,:focus-visible) {
+  background: transparent;
+  border-color: transparent;
+}
+.journal-paper[data-view=edit] .notes-ink { background: transparent; border: 0; }
+.journal-paper[data-view=edit] .notes-ink-toolbar { padding-inline: var(--page-inset); background: var(--panel); }
+.journal-paper[data-view=edit] .notes-ink-editor {
+  padding-inline: var(--page-inset);
+  background: var(--book-paper);
+  font-size: 1.1rem;
+}
+.journal-paper .notes-ink-editor[data-empty=true]::before { left: var(--page-inset); }
+.journal-actions { padding-block: 6px; background: var(--panel); border-bottom: 1px solid var(--divider); }
+.journal-example-links { margin: 10px 5px; }
+.journal-example-links h2 {
+  border-top: 1px solid var(--line);
+  padding: 17px 5px 8px;
+  font: 500 1.27rem/1.25 var(--font-entity);
+  color: var(--entity);
+}
+.journal-example-links button {
+  display: grid;
+  grid-template-columns: 39px minmax(0,1fr) auto;
+  width: 100%;
+  gap: 10px;
+  padding: 8px 6px;
+  align-items: center;
+  text-align: left;
+  color: var(--text-muted);
+}
+.journal-example-links button:hover, .journal-example-links button:focus-visible { background: var(--raised); color: var(--accent); }
+.journal-example-links .notes-ref-artwork { --art-size: 38px; }
+.journal-example-links button > span { min-width: 0; }
+.journal-example-links strong, .journal-example-links small { display: block; }
+.journal-example-links small { font-size: var(--text-xs); color: var(--text-muted); }
+.journal-example-links strong { font-weight: 550; color: var(--text); }
+.journal-example-links [data-kind=unique] strong { color: var(--unique-color); }
+.journal-list > button { gap: 4px; padding: 10px 12px; }
+.journal-list > button > span { -webkit-line-clamp: 1; }
+.journal-list footer { gap: 6px; }
+.journal-list footer time { margin-right: auto; }
+.journal-list > button[aria-current=true] { box-shadow: inset 3px 0 var(--accent); }
+.journal-tag-shelf { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 22%; }
+.journal-tag-shelf h3 { grid-column: 1 / -1; }
+.journal-tag-shelf button { min-width: 0; }
+.journal-dock .notes-ref-detail-heading { border: 0; background: none; padding-inline: 0; }
+.journal-dock .notes-ref-detail-heading h3 { font: 500 1.65rem/1.2 var(--font-entity); color: var(--entity); }
+.journal-dock .notes-ref-detail-heading small { font-size: var(--text-xs); }
+.journal-dock .board-source-inspector > p { line-height: 1.6; font-size: 1rem; }

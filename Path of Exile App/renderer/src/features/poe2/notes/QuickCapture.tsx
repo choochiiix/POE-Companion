@@ -94,6 +94,7 @@ export function QuickCapture() {
   return <>
     <Button type="button" variant="ghost" size="icon-sm" aria-label="Quick capture note" title="Quick capture · Ctrl+Shift+J" onClick={show}>
       {recent?<Check size={16} aria-hidden="true"/>:<NotebookPen size={16} aria-hidden="true"/>}
+      <span className="utility-label">Quick note</span>
     </Button>
     <span className="sr-only" role="status">{status}</span>
     <Dialog open={open} onOpenChange={setOpen}>

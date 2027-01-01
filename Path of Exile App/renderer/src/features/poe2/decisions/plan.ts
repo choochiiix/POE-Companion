@@ -1,15 +1,17 @@
 import { useSyncExternalStore } from 'react';
 import { useLab } from '../intelligence/lab';
 import { useItemVault } from '../item-vault/provider';
+import { useProtection } from '../discovery/InteractionChecks';
 import { EQUIPMENT_SLOTS, isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { poe2SnapshotVersion, validateEquipmentItem } from '../platform';
 import { useGoals, validateGoals, type Goals } from './goals';
+import { decisionPlanContextIsStale } from './plan-model';
 import type { Encounter } from './compare';
 
 export type DecisionPlan = {
   buildId: string; name: string; slot: Poe2EquipmentSlot; item: Poe2ItemRecord;
   goals: Goals; rolls: Goals; baseId: string; itemLevel: number; snapshot: string;
-  set: number; encounter: Encounter; vaultId?: string; vaultRevision?: number;
+  set: number; encounter: Encounter; protectInteractions?: boolean; vaultId?: string; vaultRevision?: number;
 };
 export const planPrefix = 'poe-companion.poe2.item-plan.v1:';
 const listeners = new Set<() => void>();
@@ -32,6 +34,7 @@ export function validatePlan(raw: unknown, id: string): DecisionPlan {
       !EQUIPMENT_SLOTS.some(s => s.key === raw.slot) || ![1, 2, 3].some(set => raw.set === set) ||
       typeof raw.baseId !== 'string' || raw.item.baseId !== raw.baseId ||
       !Number.isSafeInteger(raw.itemLevel) || raw.item.itemLevel !== raw.itemLevel ||
+      (raw.protectInteractions !== undefined && typeof raw.protectInteractions !== 'boolean') ||
       (raw.vaultId !== undefined && (typeof raw.vaultId !== 'string' || !Number.isSafeInteger(raw.vaultRevision))))
     throw Error('This item plan needs a new comparison.');
   validateEquipmentItem(raw.item);
@@ -63,11 +66,12 @@ export function useDecisionPlan() {
   const lab = useLab();
   const vault = useItemVault();
   const { goals } = useGoals(lab.id);
+  const { protectedNow } = useProtection(lab.id);
   const selected = useSyncExternalStore(subscribe, () => read(lab.id));
   if (!selected) return null;
   const { plan, baseline, temporary } = selected;
-  const stale = baseline !== JSON.stringify(lab.build) || JSON.stringify(plan.encounter) !== JSON.stringify(lab.encounter) ||
-    JSON.stringify(plan.goals) !== JSON.stringify(goals) || (!!plan.vaultId && (vault.status === 'conflict' ||
+  const stale = decisionPlanContextIsStale(plan, baseline, lab.build, lab.encounter, goals, protectedNow) ||
+    (!!plan.vaultId && (vault.status === 'conflict' ||
       !vault.entries.some(e => e.id === plan.vaultId && e.updatedAt === plan.vaultRevision)));
   return { ...plan, stale, temporary };
 }

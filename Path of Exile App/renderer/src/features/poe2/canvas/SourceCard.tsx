@@ -56,6 +56,47 @@ function Portrait({ node, source }: { node: BoardNode; source: ResolvedCard }) {
   return <span className="board-source-symbol"><Icon size={28} strokeWidth={1.6} aria-hidden="true"/></span>;
 }
 
+export function CardHeading({ node, data, compact }: Props & { compact?: boolean }) {
+  const lab = useLab();
+  const source = resolveCard(node, data, [...lab.entries, ...lab.checkpointEntries]);
+  if (compact) return <span className="board-source-inspector-heading" data-kind={node.kind}>
+    <Portrait node={node} source={source}/>
+    <span><small>{source.category}</small><strong>{source.title}</strong></span>
+  </span>;
+  return <SourceHeading node={node} source={source}/>;
+}
+
+function SourceHeading({ node, source }: { node: BoardNode; source: ResolvedCard }) {
+  return <header className="board-source-inspector-heading" data-kind={node.kind}>
+    <Portrait node={node} source={source}/>
+    <div><small>{source.category}</small><h3>{source.title}</h3></div>
+  </header>;
+}
+
+// Draft annotations include the entire relationship. Preview the matched
+// modifier on the board and keep the full annotation in the editor.
+function preview(node: BoardNode, source: ResolvedCard) {
+  if (node.kind === 'note') return source.detail;
+  if (source.unavailable) return 'Source unavailable';
+  const prefix = source.title + ' · ';
+  const annotation = node.note?.startsWith(prefix) ? node.note.slice(prefix.length) : node.note;
+  if (annotation && !(node.kind === 'support' && /^Pinned source type rules allow pairing with .+\.$/.test(annotation))) {
+    if (node.note?.startsWith(prefix) && (source.item || source.passive)) {
+      const match = annotation.match(/^(.+?)\. .+? matches the .+? scope\./);
+      if (match) return match[1];
+    }
+    return annotation;
+  }
+  const gem = source.skill;
+  const definition = gem?.skillDefinitions?.length === 1 ? gem.skillDefinitions[0] : undefined;
+  if (definition?.statSets?.length === 1) {
+    const lines = textLines(definition.statSets[0]?.staticLines);
+    if (lines.length) return lines.map(line => gem?.kind === 'support'
+      ? line.replace(/^Supported Skills have /i, '') : line).join('\n');
+  }
+  return source.detail || 'Local source record';
+}
+
 export function SourceCard({ node, data }: Props) {
   const lab = useLab();
   const source = resolveCard(node, data, [...lab.entries, ...lab.checkpointEntries]);
@@ -64,8 +105,8 @@ export function SourceCard({ node, data }: Props) {
     <div className="board-source-copy">
       <small>{source.category}</small>
       <strong>{source.title}</strong>
-      <p>{node.note || source.detail || 'Local source record'}</p>
     </div>
+    <p>{preview(node, source)}</p>
   </div>;
 }
 
@@ -159,7 +200,7 @@ function revealLocal(route: 'skills' | 'tree', kind: 'Gem' | 'Passive', id: stri
   requestAnimationFrame(check);
 }
 
-export function SourceInspector({ node, data }: Props) {
+export function SourceInspector({ node, data, showHeading = true }: Props & { showHeading?: boolean }) {
   const lab = useLab();
   const source = resolveCard(node, data, [...lab.entries, ...lab.checkpointEntries]);
   const openSource = () => {
@@ -174,10 +215,7 @@ export function SourceInspector({ node, data }: Props) {
     }
   };
   return <section className="board-source-inspector" aria-label="Selected card source">
-    <header className="board-source-inspector-heading" data-kind={node.kind}>
-      <Portrait node={node} source={source}/>
-      <div><small>{source.category}</small><h3>{source.title}</h3></div>
-    </header>
+    {showHeading && <SourceHeading node={node} source={source}/>}
     {node.note && <section className="board-source-note"><h4>Board note</h4><p>{node.note}</p></section>}
     {source.unavailable && <p role="status">This source is absent from the local snapshot or build store. The board card remains available.</p>}
     {source.skill && <SkillDetails gem={source.skill}/>}

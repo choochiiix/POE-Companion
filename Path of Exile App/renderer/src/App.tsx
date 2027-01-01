@@ -1,6 +1,6 @@
 import { Component, Fragment, type CSSProperties, type ErrorInfo, type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Popover } from 'radix-ui';
-import { Crest, RailShortcut } from './features/poe2/studio/Rail';
+import { ActiveBuild, Crest, ProtectionShortcut, RailShortcut } from './features/poe2/studio/Rail';
 import { Layouts } from './features/poe2/studio/Layouts.tsx';
 import { WorkspaceArchive } from './features/poe2/archive/WorkspaceArchive';
 import { LabProvider } from './features/poe2/intelligence/lab';
@@ -16,7 +16,7 @@ import './styles/workbench.css';
 import { ItemWorkspace } from './features/poe2/ItemWorkspace';
 import { Discovery } from './features/poe2/Discovery';
 import { BuildTransfer } from './features/poe2/BuildTransfer';
-import { ActiveBuild, Poe2Workspace } from './features/poe2/Workspace';
+import { Poe2Workspace } from './features/poe2/Workspace';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -270,6 +270,7 @@ export function App() {
             <Columns2 size={16}/> Split</Button>}
           <HistoryControls />
           <QuickFork />
+          <ProtectionShortcut />
           <ActiveBuild />
         </header>
         {split && <div className="split-tools">
@@ -314,14 +315,20 @@ export function App() {
         setSettingsOpen(open);
         if (!open && readRoute() === 'settings') history.replaceState(history.state, '', '#' + route);
       }}>
-        <DialogContent variant="settings" className="settings-dialog">
+        <DialogContent variant="settings" className="settings-dialog" onOpenAutoFocus={event => {
+          const first = (event.target as HTMLElement).querySelector<HTMLButtonElement>('.settings-jump button');
+          if (first) {
+            event.preventDefault();
+            first.focus({ preventScroll: true });
+          }
+        }}>
           <DialogHeader>
             <DialogTitle>Settings</DialogTitle>
             <small className="settings-version" title="Pinned game data · Independent engine · Partial coverage">
               {poe2Patch}
             </small>
             <DeveloperPanel/>
-            <DialogDescription className="sr-only">Appearance, display and build transfer</DialogDescription>
+            <DialogDescription className="sr-only">Appearance, display, build transfer and workspace backup</DialogDescription>
           </DialogHeader>
           <SettingsPage><BuildTransfer/><WorkspaceArchive/></SettingsPage>
         </DialogContent>

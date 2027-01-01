@@ -15,14 +15,19 @@
 }
 .poe2-character-heading { justify-content: space-between; gap: 8px 15px; }
 .sheet-identity { gap: 4px 14px; color: var(--text-secondary); }
+.sheet-portrait { display: none; }
 .sheet-identity h1 {
   margin: 0;
   color: var(--entity);
-  font: normal 1.92rem/1.18 var(--font-entity);
-  letter-spacing: .005em;
-  overflow-wrap: anywhere;
+  font: 400 1.92rem/1.22 var(--font-entity);
+  letter-spacing: -.02em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.sheet-identity label { flex-direction: row; gap: 4px; font-size: 1rem; }
+.sheet-identity > span:not(.sheet-portrait) { overflow-wrap: anywhere; }
+.sheet-identity label { flex-flow: row nowrap; gap: 4px; font-size: 1rem; }
 .sheet-identity .ui-input {
   padding: 2px 4px;
   width: 4.2rem;
@@ -87,7 +92,7 @@
   box-shadow: inset 0 0 0 1px var(--divider);
 }
 .gear-heading { gap: 6px 12px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
-.gear-heading h2 { margin: 0; font: normal 1.55rem/1.25 var(--font-entity); color: var(--entity); }
+.gear-heading h2 { margin: 0; font: 590 1.37rem/1.35 var(--font-ui); letter-spacing: -.015em; color: var(--text); }
 .gear-board-count { color: var(--text-muted); font-size: var(--text-xs); }
 .gear-heading [role=group] { gap: 2px; }
 .gear-heading .poe2-weapon-set-list { margin-right: auto; }
@@ -105,6 +110,94 @@
   box-shadow: none;
   font-weight: 650;
 }
+@container workspace (min-width: 900px) {
+  .poe2-character { gap: 15px; }
+  .poe2-character-heading {
+    --portrait-height: clamp(80px, 11dvh, 108px);
+    margin-block: -5px;
+    padding-block: 1px;
+    --control-radius: 7px;
+  }
+  .sheet-identity {
+    flex: 1 1 36rem;
+    min-height: var(--portrait-height);
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(8rem, 1fr);
+    grid-template-rows: 1fr 1fr;
+    column-gap: 17px;
+    row-gap: 1px;
+  }
+  .sheet-identity:has(.sheet-portrait) {
+    grid-template-columns: auto minmax(0, auto) minmax(8rem, 1fr);
+  }
+  .sheet-portrait {
+    display: block;
+    height: var(--portrait-height);
+    aspect-ratio: 1.57;
+    position: relative;
+    grid-row: 1 / -1;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 19%, black 79%, transparent);
+  }
+  .sheet-portrait > span {
+    position: absolute;
+    width: 139%;
+    aspect-ratio: 1;
+    left: -19.5%;
+    top: -55%;
+    filter: saturate(1.1) contrast(1.04);
+    overflow: hidden;
+    mask-image: linear-gradient(transparent 25%, black 33%, black 62%, transparent 72%);
+  }
+  .sheet-portrait img { position: absolute; width: 100%; height: 100%; max-width: none; }
+  .sheet-identity h1 { grid-column: -3 / -1; align-self: end; font-size: 2.24rem; }
+  .sheet-identity > span:not(.sheet-portrait) { align-self: start; line-height: 28px; }
+  .sheet-identity label { place-self: start; color: var(--text-muted); }
+  .sheet-identity .ui-input { min-height: 28px; padding: 0; }
+  .poe2-character-tools { gap: 9px; }
+  .poe2-character-tools > .ui-button {
+    min-height: max(34px, var(--control-height));
+    padding-inline: 13px;
+    font-size: 1rem;
+    font-weight: 530;
+  }
+  .poe2-character-nav { justify-content: flex-start; gap: 12px; border-bottom: 1px solid var(--divider); }
+  .poe2-character-nav .ui-button { font-size: 1rem; font-weight: 520; }
+  .character-gear:has(.gear-board) { background: transparent; box-shadow: none; }
+}
+@container gear-sheet (min-width: 900px) {
+  .character-gear:has(.gear-board) .gear-heading { padding: 0 0 13px; border: none; }
+  .gear-board-count { font-size: .96rem; }
+  .gear-heading [role=group] {
+    padding: 3px;
+    background: var(--panel);
+    border: 1px solid var(--divider);
+    border-radius: calc(var(--panel-radius) * 2);
+  }
+  .gear-heading [role=group] .ui-button {
+    min-height: 29px;
+    padding-inline: 12px;
+    color: var(--text-muted);
+    border: none;
+    font-size: .96rem;
+  }
+  .gear-heading [role=group] .ui-button[aria-pressed=true] {
+    box-shadow: none;
+    background: var(--selected);
+    color: var(--accent);
+    border-radius: calc(var(--control-radius) * 2);
+    font-weight: 600;
+  }
+}
+@media (max-height: 829px) {
+  @container workspace (min-width: 900px) {
+    .poe2-character { gap: 12px; }
+    .poe2-character-heading { --portrait-height: 82px; }
+  }
+  @container gear-sheet (min-width: 900px) {
+    .character-gear:has(.gear-board) .gear-heading { padding-bottom: 10px; }
+  }
+}
 @container gear-sheet (max-width: 620px) {
   .gear-heading { padding: 9px 10px; gap: 6px 8px; }
   .gear-heading h2 { font-size: 1.4rem; }
@@ -119,7 +212,6 @@
   .sheet-identity { width: 100%; gap: 0 9px; }
   .sheet-identity h1 { font-size: 1.45rem; margin-right: auto; }
   .sheet-identity label, .sheet-identity span { font-size: var(--text-xs); }
-  .sheet-identity .ui-input { width: 3.55rem; }
   .poe2-character-tools { width: 100%; justify-content: space-between; gap: 4px; }
   .poe2-character-tools .ui-button { padding-inline: 7px; }
 }
@@ -187,6 +279,7 @@
   min-width: 0;
 }
 
+.poe2-lab-create strong { overflow-wrap: anywhere; }
 .poe2-lab-create strong,
 .poe2-lab-current strong { color: var(--text); font-size: 13px; }
 .poe2-lab-create small,

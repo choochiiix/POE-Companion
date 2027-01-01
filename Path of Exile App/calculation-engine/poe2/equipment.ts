@@ -13,9 +13,12 @@ export interface Poe2ResolvedItem {
   readonly weaponSet?: number;
   readonly properties: Partial<Record<Poe2Pool, number>>;
   readonly damage: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
+  readonly damageIssues?: readonly string[];
   readonly attackTimeSeconds?: number;
   readonly criticalChancePercent?: number;
   readonly accuracy?: number;
+  /** Exact active skills granted by recognized pinned item display lines. */
+  readonly grantedSkillIds: readonly string[];
   readonly modifiers: readonly Poe2Modifier[];
   readonly diagnostics: readonly string[];
 }
@@ -39,6 +42,25 @@ export interface Poe2ItemModifierLine {
   readonly id?: string;
   readonly text: string;
   readonly stats?: readonly { readonly id: string; readonly value: number }[];
+}
+
+const exactEquipmentGrants = new Map([
+  // The earlier normalized catalog carried the raw statless display ID as
+  // both id and text. Both forms refer to the same archived implicit.
+  ['SpearImplicitDisplaySpearThrow1\u0000SpearImplicitDisplaySpearThrow1',
+    'Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow'],
+  ['SpearImplicitDisplaySpearThrow1\u0000Grants Skill: Spear Throw',
+    'Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow'],
+]);
+
+/** Resolves only item grants with an exact pinned source ID and display line. */
+export function resolvePoe2ItemGrantedSkills(lines: readonly Poe2ItemModifierLine[] | undefined): readonly string[] {
+  if (!lines) return [];
+  return [...new Set(lines.flatMap(line => {
+    if (line.stats?.length) return [];
+    const grant = exactEquipmentGrants.get(`${line.id ?? ''}\u0000${line.text}`);
+    return grant ? [grant] : [];
+  }))];
 }
 
 const poolKeys: readonly Poe2Pool[] = ['armour', 'evasion', 'energyShield', 'ward', 'spirit'];
@@ -66,7 +88,9 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
   const diagnostics: string[] = [];
   const modifiers = [...(input.modifiers ?? [])];
   const damageAdds: Partial<Record<Poe2DamageType, { min: number; max: number }>> = {};
+  const invalidAdds = new Set<Poe2DamageType>();
   const lineRows = [...(input.implicit ?? []), ...(input.explicit ?? [])];
+  const grantedSkillIds = resolvePoe2ItemGrantedSkills(lineRows);
   for (const [index, line] of lineRows.entries()) {
     const stats = line.stats ?? [];
     const added = mapLocalAddedDamageStats(stats);
@@ -82,6 +106,11 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
     }
     for (const [statIndex, stat] of stats.entries()) {
       if (added.consumed.includes(statIndex) || globalAdded.consumed.includes(statIndex)) continue;
+      const endpoint = /^local_(?:minimum|maximum)_added_(physical|fire|cold|lightning|chaos)_damage$/.exec(stat.id);
+      if (endpoint) {
+        invalidAdds.add(endpoint[1] as Poe2DamageType);
+        continue;
+      }
       if (!Number.isFinite(stat.value)) {
         diagnostics.push(`${sourceId(line, index)}: invalid item stat ${stat.id}`);
         continue;
@@ -113,6 +142,7 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
         const typeName = flat[3]?.toLowerCase();
         if (!typeName) continue;
         const type = typeName as Poe2DamageType;
+        if (Number(flat[1]) > Number(flat[2])) invalidAdds.add(type);
         const bounds = damageAdds[type] ??= { min: 0, max: 0 };
         bounds.min += Number(flat[1] ?? 0);
         bounds.max += Number(flat[2] ?? 0);
@@ -140,21 +170,35 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
   }
 
   const damage: Partial<Record<Poe2DamageType, Poe2DamageRange>> = {};
+  const damageIssues: string[] = [];
   for (const type of poe2DamageTypes) {
-    const sourceMin = finite(stats[`${type}DamageMin`]);
-    const sourceMax = finite(stats[`${type}DamageMax`]);
+    if (invalidAdds.has(type) && !input.alreadyRolled) {
+      damageIssues.push(`${input.sourceId}: invalid local added ${type} damage range.`);
+      continue;
+    }
+    const minKey = `${type}DamageMin`;
+    const maxKey = `${type}DamageMax`;
+    const supplied = Object.hasOwn(stats, minKey) || Object.hasOwn(stats, maxKey);
+    // Only an absent base can start at zero for local added damage.
+    const min = supplied ? finite(stats[minKey]) : 0;
+    const max = supplied ? finite(stats[maxKey]) : 0;
+    if (min === undefined || max === undefined || min < 0 || max < min) {
+      damageIssues.push(`${input.sourceId}: ${type} damage requires finite endpoints with 0 <= minimum <= maximum.`);
+      continue;
+    }
     const local = modifiers.filter(modifier => modifier.stat === `${type}Damage` && modifier.scope !== 'global');
     const flat = local.filter(modifier => modifier.kind === 'BASE').reduce((sum, modifier) => sum + modifier.value, 0);
     const inc = local.filter(modifier => modifier.kind === 'INC').reduce((sum, modifier) => sum + modifier.value, 0);
     const more = local.filter(modifier => modifier.kind === 'MORE').reduce((product, modifier) => product * (1 + modifier.value / 100), 1);
     const added = input.alreadyRolled ? { min: 0, max: 0 } : damageAdds[type] ?? { min: 0, max: 0 };
-    if (sourceMin === undefined && sourceMax === undefined && flat === 0 && added.min === 0 && added.max === 0) continue;
-    const min = sourceMin ?? 0;
-    const max = sourceMax ?? 0;
-    if (max < min) continue;
+    if (!supplied && (input.alreadyRolled || (flat === 0 && added.min === 0 && added.max === 0))) continue;
     const scale = input.alreadyRolled ? 1 : (1 + inc / 100) * more * (type === 'physical' ? qualityScale : 1);
     const rolledMin = (min + (input.alreadyRolled ? 0 : flat) + added.min) * scale;
     const rolledMax = (max + (input.alreadyRolled ? 0 : flat) + added.max) * scale;
+    if (!Number.isFinite(rolledMin) || !Number.isFinite(rolledMax) || rolledMax < rolledMin) {
+      damageIssues.push(`${input.sourceId}: invalid ${type} damage after local modifiers.`);
+      continue;
+    }
     // Item-local weapon ranges are integer rolls before skill effectiveness and
     // character-wide damage modifiers are applied by the offence stage.
     damage[type] = { min: Math.max(0, input.alreadyRolled ? rolledMin : Math.round(rolledMin)),
@@ -187,7 +231,8 @@ export function resolvePoe2Item(input: Poe2EquipmentInput): Poe2ResolvedItem {
     ...(input.weaponSet !== undefined ? { weaponSet: input.weaponSet } : {}), properties, damage,
     ...(attackTimeSeconds !== undefined ? { attackTimeSeconds } : {}),
     ...(criticalChancePercent !== undefined ? { criticalChancePercent } : {}),
-    ...(accuracy !== undefined ? { accuracy } : {}), modifiers, diagnostics };
+    ...(accuracy !== undefined ? { accuracy } : {}), grantedSkillIds, modifiers,
+    ...(damageIssues.length ? { damageIssues } : {}), diagnostics: [...diagnostics, ...damageIssues] };
 }
 
 export function applyLocalModifiers(base: number, modifiers: readonly Poe2Modifier[]): number {

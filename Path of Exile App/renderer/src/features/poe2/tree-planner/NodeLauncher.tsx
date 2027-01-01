@@ -78,37 +78,42 @@ export function NodeLauncher({ mode, onMode, query, matches, page, activeId, lis
   return <section className="poe2-tree-results poe2-node-launcher" aria-label="Search results" id="tree-node-launcher"
     onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); onClose(); } }}>
     <header>
-      <div className="poe2-launcher-modes" aria-label="Node collections">
+      <div className="poe2-launcher-modes" role="group" aria-label="Node collections">
         {launcherModes.map(([id, name]) => <Button key={id} size="sm" variant="ghost" aria-pressed={mode === id}
           onClick={() => onMode(id)}>{name}{id === 'favorite' && favorites.length ? ' (' + favorites.length + ')' : id === 'pins' && pinCount ? ' (' + pinCount + ')' : ''}</Button>)}
       </div>
+      {mode !== 'pins' && <p role="status">{matches.length === 1 ? '1 node'
+      : matches.length ? matches.length + ' nodes · Showing ' + (currentPage * pageSize + 1) + '–' + Math.min((currentPage + 1) * pageSize, matches.length)
+      : !query.trim() && mode === 'search' ? 'Search by node name or stat, or choose a landmark collection.'
+      : mode === 'favorite' ? 'No favorite nodes match this class and search.'
+      : mode === 'recent' ? 'No recently inspected nodes match this class and search.' : 'No matching nodes.'}</p>}
       <Button variant="outline" size="sm" onClick={onClose}>Close browser</Button>
     </header>
     {selectedName && distance && <div className="poe2-launcher-distance" aria-live="polite">
       <strong>{selectedName}</strong><span>{distance}</span>
     </div>}
     {mode === 'pins' ? pinsPanel : <>
-    <p role="status">{matches.length ? matches.length + ' nodes · Showing ' + (currentPage * pageSize + 1) + '–' + Math.min((currentPage + 1) * pageSize, matches.length)
-      : !query.trim() && mode === 'search' ? 'Search by node name or stat, or choose a landmark collection.'
-      : mode === 'favorite' ? 'No favorite nodes match this class and search.'
-      : mode === 'recent' ? 'No recently inspected nodes match this class and search.' : 'No matching nodes.'}</p>
     {matches.length > 0 && <>
-      <ul ref={listRef} onKeyDown={keyNavigate}>{matches.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((node, offset) => {
+      <ul className="poe2-launcher-results" ref={listRef} onKeyDown={keyNavigate}>{matches.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((node, offset) => {
         const saved = favorites.includes(node.id);
         return <li key={node.id}>
           <button type="button" className="poe2-launcher-select" aria-pressed={activeId === node.id} onClick={() => onSelect(currentPage * pageSize + offset)}>
             <NodeArt node={node} sprites={sprites}/>
             <span>
               <strong>{node.name || 'Starting point'}</strong>
-              <small>{node.isKeystone ? 'Keystone' : node.isNotable ? 'Notable' : node.ascendancyName ? 'Ascendancy' : 'Passive'} · {node.ascendancyName || 'Passive tree'}</small>
               <span className="poe2-launcher-effect"><SearchHighlight text={searchEffect(node, query)} query={query}/></span>
+              <small>
+                {node.isKeystone ? 'Keystone · ' : node.isNotable ? 'Notable · ' : ''}
+                {node.ascendancyName || 'Passive tree'} · Node {node.id}
+              </small>
             </span>
           </button>
           <label className="poe2-launcher-favorite">
             <input type="checkbox" aria-label={(saved ? 'Remove ' : 'Save ') + (node.name || node.id) + ' favorite'}
               checked={saved} disabled={!saved && favorites.length >= favoriteLimit} onChange={() => onFavorite(node.id)}/>
             <span aria-hidden="true">{saved ? '★' : '☆'}</span>
-          </label>        </li>;
+          </label>
+        </li>;
       })}</ul>
       {maxPage > 0 && <div className="poe2-tree-results-pages">
         <Button variant="outline" disabled={currentPage === 0} onClick={event => onPage(currentPage - 1, event.detail === 0)}>Previous results</Button>
