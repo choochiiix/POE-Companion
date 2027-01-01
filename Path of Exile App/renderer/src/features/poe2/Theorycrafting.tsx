@@ -409,7 +409,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
           ['Lightning', 'Fire', 'Cold', 'Chaos', 'Physical'].find(type => selectedSkill.tagLabels.includes(type))}>
           <div className="theory-identity">
             <div className="theory-gem-frame"><Artwork name={selectedSkill.name} src={selectedSkill.icon} kind="skill"/></div>
-            <div className="theory-title">
+            <div className="theory-title" data-long-name={selectedSkill.name.length > 17}>
               <div>
                 <h2>{selectedSkill.name}</h2>
                 <SkillChooser skills={activeSkills} selected={selectedSkill}
@@ -417,7 +417,7 @@ export default function Theorycrafting({ build, patch, active }: Props) {
                   onSelect={id => { setResearchFocus(undefined); setSkillId(id); }}/>
               </div>
               <p>{selectedSkill.tagLabels.filter(label => label && !/^(?:strength|dexterity|intelligence|grants active skill)$/i.test(label))
-                .map((tag, index) => <span key={index}>{tag}</span>)}</p>
+                .map((tag, index) => <span key={index} data-trait={tag}>{tag}</span>)}</p>
               <details key={selectedSkill.id}><summary>Skill description &amp; source</summary>
                 <p>{selectedSkill.description}</p><small>{recordSourceLabel(selectedSkill.source, 'PoE2 gem snapshot')} · {selectedSkill.id}</small>
               </details>

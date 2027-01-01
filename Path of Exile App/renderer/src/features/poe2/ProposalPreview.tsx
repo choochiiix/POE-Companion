@@ -1,11 +1,11 @@
-import {useState} from 'react'
+import {useState, type ReactNode} from 'react'
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog'
 import {Button} from '@/components/ui/button'
 import {useLab} from './intelligence/lab'
 import {mergePoe2Build,validateBuild,type Build} from './platform'
 import { InteractionChecks } from './discovery/InteractionChecks'
 import {Comparison} from './Comparison'
-export function ProposalPreview({build,changes,label,compareSet,triggerLabel}:{build:Build,changes:Build,label:string,compareSet?:number,triggerLabel?:string}){
+export function ProposalPreview({build,changes,label,compareSet,triggerLabel,comparisonFallback}:{build:Build,changes:Build,label:string,compareSet?:number,triggerLabel?:string,comparisonFallback?:ReactNode}){
  const lab=useLab()
  const [preview,set]=useState<{snapshot:string,next:Build}>()
  const [error,warn]=useState('')
@@ -26,7 +26,7 @@ export function ProposalPreview({build,changes,label,compareSet,triggerLabel}:{b
  <DialogContent className="experiment-dialog"><DialogTitle>{label}</DialogTitle>
  <DialogDescription>From {lab.entries.find(e=>e.id===lab.id)?.name}. Review the changed inputs below.</DialogDescription>
  {preview&&!stale&&<InteractionChecks build={preview.next} buildId={lab.id}/>}
- {preview&&<Comparison before={compareSet?{...build,weaponSet:compareSet}:build} after={compareSet?{...preview.next,weaponSet:compareSet}:preview.next}/>}
+ {preview&&(comparisonFallback ?? <Comparison before={compareSet?{...build,weaponSet:compareSet}:build} after={compareSet?{...preview.next,weaponSet:compareSet}:preview.next}/>)}
  {stale&&<p role="alert">Inputs changed. Close and preview again.</p>}
  {error&&<p role="alert">{error}</p>}
  <div className="experiment-actions"><Button disabled={stale} onClick={()=>apply(true)}>Test in new variant</Button>

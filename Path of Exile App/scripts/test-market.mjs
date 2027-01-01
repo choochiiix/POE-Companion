@@ -93,7 +93,8 @@ for (const category of categories) {
       primary: 'exalted-orb',
       volume: [900, 1200, 40, 800][index],
       volumeUnit: 'exalted-orb',
-      art: localArt.get(['divine orb', 'chaos orb', 'mirror of kalandra', 'exalted orb'][index]),
+      // Mirror has no feed image. Explorer can still resolve its exact name from the offline catalog.
+      art: id === 'mirror-of-kalandra' ? undefined : localArt.get(id.replaceAll('-', ' ')),
       trend: [2, 3, 4, 3, 5, 7],
       time: now,
       fetched: now,
@@ -295,6 +296,61 @@ try {
     assert.equal(await watchlist.count(), 0);
   }
   await checkLanding();
+  const categorySearch = explorer.getByRole('searchbox', { name: 'Find category' });
+  await explorer.getByRole('button', { name: 'All categories', exact: true }).press('Shift+Tab');
+  assert.ok(await categorySearch.evaluate(input => {
+    const style = getComputedStyle(input);
+    return input.matches(':focus-visible') && style.outlineStyle !== 'none' &&
+      parseFloat(style.outlineWidth) >= 2;
+  }), 'Category search needs a visible keyboard focus indicator');
+  const rates = explorer.getByRole('region', { name: 'Quick exchange' });
+  const amount = (orb) => rates.getByRole('textbox', { name: orb + ' Orb amount' });
+  await rates.waitFor();
+  assert.equal(await amount('Divine').inputValue(), '1');
+  assert.equal(await amount('Chaos').inputValue(), '30');
+  assert.equal(await amount('Exalted').inputValue(), '120');
+  await amount('Exalted').fill('60');
+  assert.equal(await amount('Divine').inputValue(), '0.5');
+  assert.equal(await amount('Chaos').inputValue(), '15');
+  // A single Exalted produces a long fraction that must fit without scrolling.
+  await amount('Exalted').fill('1');
+  assert.equal(await amount('Divine').inputValue(), '0.00833333');
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 1150, height: 768 });
+  const root = page.locator('html');
+  const textSize = await root.getAttribute('data-text-size');
+  await root.evaluate((html) => { html.dataset.textSize = 'large'; });
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(
+    await amount('Divine').evaluate((input) => input.scrollWidth <= input.clientWidth),
+    'Quick exchange clips the Divine fraction with Large text',
+  );
+  await root.evaluate((html, size) => {
+    if (size === null) delete html.dataset.textSize;
+    else html.dataset.textSize = size;
+  }, textSize);
+  await page.setViewportSize(viewport);
+  await amount('Chaos').fill('0');
+  await rates.getByRole('alert').waitFor();
+  assert.equal(await amount('Divine').inputValue(), '');
+  for (const text of ['1,5', '1e309', '-1', '1.2.3']) {
+    await amount('Divine').fill('');
+    await amount('Divine').pressSequentially(text);
+    await amount('Divine').press('Tab');
+    assert.equal(await amount('Divine').inputValue(), text);
+    assert.equal(await amount('Divine').getAttribute('aria-invalid'), 'true');
+    assert.equal(await amount('Chaos').inputValue(), '');
+    assert.equal(await amount('Exalted').inputValue(), '');
+  }
+  await amount('Divine').fill('1.5');
+  assert.equal(await amount('Chaos').inputValue(), '45');
+  assert.equal(await amount('Exalted').inputValue(), '180');
+  assert.match(await rates.getByRole('status').innerText(), /Chaos Orb 45, Exalted Orb 180/);
+  await amount('Divine').fill('1');
+  assert.equal(await rates.getByRole('alert').count(), 0);
+  const mirror = explorer.getByRole('row', { name: 'Open Mirror of Kalandra' }).locator('img');
+  await mirror.waitFor();
+  assert.equal(await mirror.getAttribute('src'), localArt.get('mirror of kalandra'));
   const denomination = page.getByLabel('Denomination', { exact: true });
   const divineRow = explorer.getByRole('row', { name: 'Open Divine Orb' });
   const divinePrice = divineRow.locator('.market-price-trigger');

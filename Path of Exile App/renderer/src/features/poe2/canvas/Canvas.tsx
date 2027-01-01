@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ArrowDownToLine, ArrowUpFromLine, Check, CloseIcon, Dices, Layers, LayoutGrid, Link2, Pencil,
-  MousePointer2, Plus, Redo2, StickyNote, Trash2, Undo2, Workflow } from '@/components/ui/icons';
+  MousePointer2, PanelRight, Plus, Redo2, StickyNote, Trash2, Undo2, Workflow } from '@/components/ui/icons';
 import { downloadText } from '../ForeignTransfer';
 import { useLab } from '../intelligence/lab';
 import type { Props } from '../platform';
@@ -19,6 +19,7 @@ import { takeCard, takeDiagram } from './send';
 import { diagramFromBuild } from './from-build';
 import { useBoards } from './useBoards';
 import { Inspector } from './Inspector';
+import { CardHeading } from './SourceCard';
 import { Library } from './Library';
 import { Materialize } from './Materialize';
 import { Walkthrough } from './Walkthrough';
@@ -27,10 +28,35 @@ import { Draft } from './Draft.tsx';
 import { Stage, type Selection, type StageApi } from './Stage';
 import { applyPositions, layoutSelection, selectedEdge, selectionIds, selectCards, type Positions } from './selection-layout';
 import { CanvasControlsHelp, SelectionTools } from './SelectionTools';
-import { maxCards, maxEdges, type Board, type CardRef, type Diagram, type Sources } from './types';
+import { maxCards, maxEdges, type Board, type BoardNode, type CardRef, type Diagram, type Sources } from './types';
 import './canvas.css';
 
 const blank = (): Diagram => ({ nodes: [], edges: [] });
+
+function BoardIndex({ board, data, onReveal }: {
+  board: Board; data: Sources; onReveal: (node: BoardNode) => void;
+}) {
+  const [query, search] = useState('');
+  const filter = query.trim().toLowerCase();
+  const cards = board.nodes.filter(node =>
+    !filter || [node.title, node.kind, node.note].some(text => text?.toLowerCase().includes(filter)));
+  return <aside className="canvas-index" aria-label="Board index">
+    <h2>On this board <small>{cards.length}</small></h2>
+    {(board.nodes.length > 5 || query) && <Input type="search" aria-label="Find a card on this board"
+      value={query} placeholder="Find a card or annotation" onChange={event => search(event.target.value)}/>}
+    {!cards.length && <p role="status">No matching cards.</p>}
+    {cards.map(node => {
+      const links = board.edges.filter(edge => edge.from === node.id || edge.to === node.id);
+      const savedLabel = links[0]?.label;
+      const label = links.length === 1 ? (savedLabel === 'Source type rules allow pairing' ? 'Skill type match only' : savedLabel) || '1 link' : links.length + ' links';
+      return <button key={node.id} type="button" onClick={() => onReveal(node)}
+        aria-label={'Show ' + node.title + ' on board'}>
+        <CardHeading node={node} data={data} compact/>
+        <span><Link2 size={13}/>{label}</span>
+      </button>;
+    })}
+  </aside>;
+}
 
 function Manage({ shelf, onNew }: { shelf: ReturnType<typeof useBoards>; onNew: (diagram: Diagram, title: string) => boolean }) {
   const [open, show] = useState(false);
@@ -48,7 +74,7 @@ function Manage({ shelf, onNew }: { shelf: ReturnType<typeof useBoards>; onNew: 
     } catch (reason) { fail(String(reason)); }
   }
   return <Dialog open={open} onOpenChange={value => { show(value); rename(board.title); prompt(false); fail(''); }}>
-    <DialogTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Manage board" title="Rename, export or import a board"><Pencil size={15}/></Button></DialogTrigger>
+    <DialogTrigger asChild><Button variant="ghost" size="sm" aria-label="Manage board" title="Rename, export or import a board"><Pencil size={15}/> Manage</Button></DialogTrigger>
     <DialogContent className="canvas-manage">
       <DialogTitle>Manage board</DialogTitle>
       <DialogDescription>{shelf.boards.length} of 16 boards · {board.nodes.length} cards · {board.edges.length} links</DialogDescription>
@@ -76,14 +102,19 @@ function Manage({ shelf, onNew }: { shelf: ReturnType<typeof useBoards>; onNew: 
   </Dialog>;
 }
 
-function Editor({ data, active }: { data: Sources; active: boolean }) {
+function Editor({ data, active, retrying, retry }: {
+  data: Sources; active: boolean; retrying: boolean; retry: () => void;
+}) {
   const lab = useLab();
   const shelf = useBoards(data);
   const { board, edit, tell } = shelf;
   const [selection, select] = useState<Selection>();
   const [linking, link] = useState('');
-  const [draft, setDraft] = useState(false);
+  const [draft, setDraft] = useState<'menu' | 'empty' | false>(false);
+  const restoreFocus = useRef(false);
+  const editor = useRef<HTMLElement>(null);
   const [marqueeMode, setMarqueeMode] = useState(false);
+  const [showIndex, setShowIndex] = useState(true);
   const [snapEnabled, setSnapEnabled] = useState(false);
   const api = useRef<StageApi>(null);
   const selected = typeof selection === 'string' ? board.nodes.find(row => row.id === selection) : undefined;
@@ -92,6 +123,7 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
   const pending = board.nodes.find(row => row.id === linking);
   const chosenEdge = selectedEdge(selection);
   const edge = chosenEdge ? board.edges.find(row => row.from === chosenEdge.from && row.to === chosenEdge.to) : undefined;
+  const canShowIndex = !!board.nodes.length && !selected && !edge && !multiple && !pending;
   const current = lab.entries.find(entry => entry.id === lab.id)!;
 
   function clear() { select(undefined); link(''); setMarqueeMode(false); tell(''); }
@@ -151,8 +183,25 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
     if (!create(arrange(diagramFromBuild(current, data)), current.name + ' · Map'))
       tell('Cannot create the map. Check the board limit.');
   }
-  function startDraft() { clear(); setDraft(true); }
-  useTool('draft', () => { setDraft(true); clear(); }, active);
+  function startDraft() { clear(); setDraft('menu'); }
+  function focusAfterDraft(selector: string) {
+    requestAnimationFrame(() => editor.current?.querySelector<HTMLElement>(selector)?.focus());
+  }
+  useLayoutEffect(() => {
+    if (!restoreFocus.current || retrying) return;
+    restoreFocus.current = false;
+    // Successful recovery removes the retry button. Do not steal focus from a newer edit.
+    if (active && !data.issues.length && document.activeElement === document.body) {
+      editor.current?.querySelector<HTMLElement>(draft ? '.wild-draft-actions button:enabled' : '.canvas-stage')?.focus();
+    }
+  }, [active, data, draft, retrying]);
+  const retryButton = data.issues.length > 0 && <Button size="sm" variant="outline"
+    aria-disabled={retrying} onClick={() => {
+      if (retrying) return;
+      restoreFocus.current = true;
+      retry();
+    }}>{retrying ? 'Retrying…' : 'Retry catalog'}</Button>;
+  useTool('draft', startDraft, active);
   useTool('canvas', () => {
     setDraft(false);
     const next = takeDiagram();
@@ -169,7 +218,7 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
     if (chosenEdge && !edge) select(undefined);
   }, [board.nodes, board.edges, selection]);
 
-  return <section className="idea-canvas" onKeyDown={event => {
+  return <section ref={editor} className="idea-canvas" onKeyDown={event => {
     if (!active || (event.target as HTMLElement).closest('input, select, textarea, [role=dialog], [contenteditable]')) return;
     if (event.key === 'Escape') clear();
     if (!draft && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
@@ -184,16 +233,24 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
         </SpringSelect>
         <Manage shelf={shelf} onNew={create}/>
         <span className="canvas-grow"/>
-        <ActionMenu label="New board" actions={[
+        <ActionMenu label="New board" className="canvas-new-board" actions={[
           { label: 'Blank board', icon: <Plus size={16}/>, onSelect: () => create(blank(), 'Board ' + (shelf.boards.length + 1)) },
           { label: 'Map active build', description: current.name, icon: <Workflow size={16}/>, onSelect: mapActiveBuild },
           { label: 'Wild Draft', description: 'Start from a random combination', icon: <Dices size={16}/>, onSelect: startDraft },
         ]}/>
       </>}
     </header>
-    {(shelf.warning || data.issues.length > 0) && <p role="alert">{shelf.warning} {data.issues.join(' ')}</p>}
+    {shelf.warning && <p role="alert">{shelf.warning}</p>}
+    {data.issues.length > 0 && <div className="canvas-notice" role="alert">
+      <span>{data.issues.join(' ')}</span>{!draft && retryButton}
+    </div>}
     {shelf.notice && <div role="status" className="canvas-notice">{shelf.notice}<Button size="icon-sm" variant="ghost" onClick={() => tell('')} aria-label="Dismiss"><CloseIcon size={15}/></Button></div>}
-    {draft ? <Draft data={data} onDeal={(diagram, title) => create(arrange(diagram), title)} onClose={() => setDraft(false)}/> :
+    {draft ? <Draft data={data} retryButton={retryButton} onDeal={(diagram, title) => {
+      if (create(arrange(diagram), title)) focusAfterDraft('.canvas-stage');
+    }} onClose={() => {
+      setDraft(false);
+      focusAfterDraft(draft === 'empty' ? '.canvas-empty [aria-label="Wild Draft"]' : '.canvas-new-board');
+    }}/> :
       <div className="canvas-workspace">
         <div className="canvas-bar">
           <Library data={data} onAdd={card => add([card])}/>
@@ -214,6 +271,9 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
           <span className="canvas-grow"/>
           <Walkthrough board={board} data={data}/>
           <Materialize diagram={board} data={data}/>
+          {!!board.nodes.length && <Button className="canvas-index-toggle" variant="ghost" size="sm"
+            disabled={!canShowIndex} aria-pressed={canShowIndex && showIndex}
+            onClick={() => setShowIndex(value => !value)}><PanelRight size={15}/> Index</Button>}
         </div>
         <div className="canvas-room">
           <Stage ref={api} key={board.id} board={board} data={data} selection={selection} linking={linking} onLink={startLink}
@@ -221,7 +281,12 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
             onSelectionAction={action => commitPositions(layoutSelection(board.nodes, selectedIds, action))}
             onClearSelection={clear}
             onEmptyAddNote={() => add([{ kind:'note', sourceId:'', title:'New note' }])}
-            onEmptyMapBuild={mapActiveBuild} onEmptyDraft={startDraft}/>
+            onEmptyMapBuild={mapActiveBuild} onEmptyDraft={() => { clear(); setDraft('empty'); }}/>
+          {showIndex && canShowIndex &&
+            <BoardIndex key={'index-' + board.id} board={board} data={data} onReveal={node => {
+              pick(node.id);
+              api.current?.reveal(node);
+            }}/>}
           {multiple && <aside className="canvas-rail"><SelectionTools board={board} ids={selectedIds} onApply={commitPositions} onClear={clear}/></aside>}
           {(selected || edge) && <aside className="canvas-rail">
             {selected && <Expand node={selected} data={data} board={board} onAdd={cards => add(cards, selected.id)}/>}
@@ -238,7 +303,7 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
         </div>
         <footer className="canvas-help">
           <span><Layers size={14}/>{board.nodes.length} cards · {board.edges.length} links</span>
-          <span>Drag to move · Shift-click or Shift-drag to select</span>
+          <span>Select a card or link for details · Drag to move · Shift-click to group</span>
           <CanvasControlsHelp/>
           {!shelf.warning && <span><Check size={14}/> Local board</span>}
         </footer>
@@ -249,14 +314,18 @@ function Editor({ data, active }: { data: Sources; active: boolean }) {
 export default function Canvas({ active }: Props) {
   const [data, set] = useState<Sources>();
   const [error, fail] = useState('');
-  const [version, retry] = useState(0);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (!loading) return;
     let live = true;
     loadPoe2ReferenceData().then(source => {
       if (live) set(withDictionary(source));
-    }).catch(reason => { if (live) fail(String(reason)); });
+    }).catch(reason => { if (live) fail(String(reason)); })
+      .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [version]);
-  if (error) return <div role="alert">{error}<Button onClick={() => { fail(''); retry(value => value + 1); }}>Retry</Button></div>;
-  return data ? <Editor data={data} active={active}/> : <p role="status">Opening Canvas…</p>;
+  }, [loading]);
+  function retry() { fail(''); setLoading(true); }
+  if (data) return <Editor data={data} active={active} retrying={loading} retry={retry}/>;
+  if (error) return <div role="alert">{error}<Button onClick={retry}>Retry</Button></div>;
+  return <p role="status">Opening Canvas…</p>;
 }

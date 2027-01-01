@@ -102,7 +102,10 @@ export function InteractionChecks({
       {!manage && <h2 id={titleId} className="sr-only">Protected interactions</h2>}
       {manage && (
         <header className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id={titleId} className="text-sm font-semibold">Protected interactions</h2>
+          <div>
+            <h2 id={titleId} className="text-sm font-semibold">Protected interactions</h2>
+            {!protectedNow && <p className="text-sm text-muted-foreground">{ailmentInteractionTitle}</p>}
+          </div>
           <Button type="button" size="sm" variant={protectedNow ? 'secondary' : 'default'} onClick={toggleProtection}>
             {protectedNow ? 'Stop protecting' : 'Protect this interaction'}
           </Button>

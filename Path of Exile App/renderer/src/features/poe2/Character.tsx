@@ -14,9 +14,11 @@ import { weaponSetsFor } from './weaponSets';
 import { candidatePoe2Requirement } from './calculations-adapter';
 import Calculations, { useCharacterEvaluation } from './Calculations';
 import { offhandIssue, replacementPatch } from './decisions/compare';
+import { InteractionChecks } from './discovery/InteractionChecks';
 import { gearBoardRows } from './gear-board/model';
 import { GearLocker } from './gear-board/GearLocker';
 import {
+  characterPortrait,
   equipmentItems,
   availableEquipmentSlots,
   equipmentPatch,
@@ -60,6 +62,25 @@ function startingAttributes(characterClass: Poe2CharacterClass | undefined): Arr
   });
 }
 
+function SheetPortrait({ art }: { art: NonNullable<ReturnType<typeof characterPortrait>> }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+
+  // Align the same point on the sprite and its frame, just like background-position.
+  const [width, height] = art.size.split(' ');
+  const [left, top] = art.position.split(' ');
+  return (
+    <span className="sheet-portrait" aria-hidden="true">
+      <span>
+        <img src={art.url} alt="" loading="lazy" onError={() => setFailed(true)}
+          style={art.size === 'cover' ? { objectFit: 'cover' } : {
+            width, height, left, top, transform: `translate(-${left}, -${top})`,
+          }}/>
+      </span>
+    </span>
+  );
+}
+
 export default function Character({ build, patch, active }: Props) {
   const lab = useLab();
   const [gearView, setGearView] = useState<'Outfit' | 'Cards'>('Outfit');
@@ -100,6 +121,7 @@ export default function Character({ build, patch, active }: Props) {
   const currentClass = classes.find(row => row.name === identity.className);
   const ascendancies = currentClass?.ascendancies ?? [];
   const startingStats = startingAttributes(currentClass);
+  const portrait = characterPortrait(currentClass, identity.ascendancy);
   const sourceClassName = typeof build.className === 'string' ? build.className : '';
   const sourceAscendancy = typeof build.ascendancy === 'string' ? build.ascendancy : '';
   const validClass = classes.find(row => row.name === sourceClassName);
@@ -189,12 +211,14 @@ export default function Character({ build, patch, active }: Props) {
   useTool('stats', () => focusSection('.poe2-calculations'), active);
   useTool('stress', () => focusSection('.encounter-lab > details', true), active && !!characterData);
   useTool('campaign', () => focusSection('.campaign-planner', true), active);
+  useTool('protection', () => focusSection('.character-protection > section'), active);
 
   return (
     <section className="poe2-character" data-gear-view={gearView} hidden={!active} aria-label="PoE 2 Character">
       <header className="poe2-character-heading">
         <div className="sheet-identity">
-          <h1>{labEntryName}</h1>
+          {portrait && <SheetPortrait key={portrait.url} art={portrait}/>}
+          <h1 title={labEntryName}>{labEntryName}</h1>
           <span>{characterData ? [identity.className, identity.ascendancy].filter(Boolean).join(' · ') :
             sourceClassName || 'Warrior'}</span>
           <label>Level
@@ -215,7 +239,7 @@ export default function Character({ build, patch, active }: Props) {
         <div className="poe2-character-tools">
           <Button variant="ghost" aria-expanded={editing} aria-controls="character-profile"
             onClick={() => edit(value => !value)}><Pencil size={14}/>Edit profile</Button>
-          <PasteItem build={build} />
+          <PasteItem build={build} primary/>
           <Button variant="outline" aria-expanded={labOpen} aria-controls="character-lab"
             onClick={() => setLabOpen(open => !open)}>Build Lab <ChevronDown aria-hidden="true" /></Button>
         </div>
@@ -396,6 +420,9 @@ export default function Character({ build, patch, active }: Props) {
           onClick={assumeUnrecordedRewardsAbsent}>Assume unrecorded rewards absent</Button>
         <Button size="sm" variant="ghost" onClick={() => focusSection('.poe2-calculations')}>Calculations</Button>
       </nav>
+      <div className="character-protection">
+        <InteractionChecks build={build} buildId={lab.id} manage/>
+      </div>
       {!allCampaignRewardsRecorded && <p className="poe2-character-note">Campaign rewards stay unknown until recorded. The new-character shortcut records only missing rewards as absent.</p>}
       <CampaignPlanner/>
 

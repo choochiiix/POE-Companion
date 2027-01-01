@@ -22,6 +22,7 @@ export const destinations = {
   character: ['character', 'Character', 'Change character level and equipment'],
   lab: ['character', 'Build Lab', 'Manage variants, archives and Build Doctor'],
   campaign: ['character', 'Campaign planner', 'Review act rewards and choices'],
+  protection: ['character', 'Protected interactions', 'Check or protect Voltaxic Rift and its ailment sources before swapping gear'],
   stress: ['character', 'Encounter stress lab', 'Test defensive thresholds against incoming hits'],
   stats: ['character', 'Calculations', 'Inspect resources, defence and damage'],
   tree: ['tree', 'Passive route planner', 'Queue destinations on the skill tree'],

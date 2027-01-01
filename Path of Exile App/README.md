@@ -24,11 +24,13 @@ pane. Build exports, notebooks, boards and Vault archives have separate transfer
 
 ### Compare an item or follow a build
 
-Start in **Build Studio** to create a level-one plan, import a character or pair a guide stage.
-Open **Item library → Paste item** and paste complete English item text. **Compare all slots** shows
-which goals survive the swap. Save an exact plan, try it on a separate build or send the
+Use **Build Studio → New build** to create a level-one plan, import a character or compare a guide.
+Open **Item library → Paste item** and paste complete English item text. **Swap preview** shows
+what changes in the selected slot. Use **Edit goals & penalty** to adjust your targets. For
+items that fit multiple slots, **Compare all slots** shows the result for each destination.
+Save an exact plan, try it on a separate build or send the
 missing roll to Crafting. The same checks are available from the Item Vault and Build Doctor.
-Use **Settings → Workspace archive** for a private transfer between profiles.
+Use **Settings → Workspace backup** for a private transfer between profiles.
 
 See [player decisions](docs/PLAYER-DECISIONS.md) for worked examples, evidence limits and
 [workspace backup and recovery](docs/WORKSPACE-ARCHIVE.md) for restore behavior.
@@ -36,7 +38,9 @@ See [player decisions](docs/PLAYER-DECISIONS.md) for worked examples, evidence l
 ### Finding details in the workspace
 
 Use **Search** or **Ctrl+K** (**⌘K** on Mac) to find a tool, build or game record. Use the
-arrow keys to review results and **Enter** to open one. The active build stays in the top bar.
+arrow keys to review results and **Enter** to open one. Open the portrait in the top bar to
+switch builds. Each entry pairs the build name with its level, class and chosen ascendancy
+when those details are available. Press **Escape** to close the list without switching.
 On phones, swipe the section row or open **All sections**. Tap the current section to return
 to the top.
 
@@ -44,7 +48,9 @@ On wider screens, **Split** opens a related tool. Pick a different tool in eithe
 the panes, or click the ratio to restore equal widths. **Workspace layouts** saves the pairing
 and divider position.
 
-- **Build Studio → Planning** opens Remix, Compare, Projection, Progression and Guide.
+- **Build Studio → Overview** brings the active character, its snapshot and **My builds**
+  together. In **Build readiness**, expand a stat to inspect the calculation or find out
+  which inputs are missing. **Planning** opens Remix, Compare, Projection, Progression and Guide.
   The menu shows the selected tool while you use it.
 - **Character → Equipment** opens with your active weapon set. Select a filled slot to
   inspect its rolls or an empty slot to choose an item. Choose **Cold** under **Bonuses
@@ -56,8 +62,11 @@ and divider position.
   the campaign penalty, saved presets, hit chance and conditional effects.
 - **Item library → Tools** opens the Rare editor, Item vault and scouting tools.
   Use **Filters** to narrow the catalog and **Sort & view** to change its layout.
-- **Skill tree** keeps the main wheel in the center. Click or tap an Ascendancy
-  portrait to inspect its tree without changing your class. Use **Fit** to return
+- **Skill tree** keeps the main wheel in the center. Press **/** to search, **Enter** to
+  step through matches and **Escape** to close the results. **Tree options** shows the
+  allowance from levels alongside the planning budgets. **More** contains import, export
+  and clear actions. Select an Ascendancy portrait to inspect its tree without changing
+  your class. Use **Fit** to return
   to the overview and **Focus ascendancy** to find your chosen branch.
 - **Skills → Gem tools** opens gem progression, Link studio for active skills and
   the option to add the selected gem to Notes.
@@ -68,17 +77,26 @@ and divider position.
 - **Theorycrafting → Sandbox** opens by default. Start with any skill or unique,
   then open **Explore** to try links or shortlist passives and uniques. Switch to
   **Current build** to check equipment, level and passive routes before saving a variant.
-- **Crafting Workshop** shows the current item alongside the selected action on desktop.
-  Review the cost, risk and sampling assumptions before **Apply**. **New item** opens setup. **Experiments** contains Simulation lab, Recipes
-  and Branch bench. Use **Item tools** for the modifier pool or to clear a session.
-  **Full item card** opens the detailed game view.
+- **Crafting Workshop** shows the current item beside the selected action. Review cost and
+  risk before **Apply**, then check changed rolls and removed modifiers on the item. Use
+  **History** to review steps and materials. **New item** opens setup. **Experiments**
+  contains Simulation lab, Recipes and Branch bench. Use **Item tools** for the modifier
+  pool or to clear a session. **Full item card** opens the detailed game view.
 - **Canvas → New board** starts a blank board, maps the active build or opens Wild Draft.
+  Select a card for its full effects and use **View** to follow a connection.
   In **Notes**, open **References** or select a link to inspect it.
+- **Settings** opens on **Appearance**. Choose Carbon for charcoal panels with mint
+  controls or Ink for near-black panels with violet accents. Emberforge and Orchid
+  Nocturne are also available. If custom colors are active,
+  **Restore original theme** suspends them and retains the saved palette. **Display**
+  contains text and density controls. **Build transfer** handles individual builds.
 - **Settings → Developer panel** checks for local UI changes and can reload the app.
   Save work before reloading. Crafting history is held in memory.
 - Choose **Go online** in the top toolbar to start price updates across the app. In
   **Item library → Uniques**, select an item to see its poe.ninja price, league, listing
-  count and age. Change the league in **Market**. Cached estimates remain available offline.
+  count and age. Change the league in **Market**. Use **Compare** to read the latest
+  prices alongside the chart and **Converter** to calculate a total in another currency.
+  Cached estimates remain available offline. Missing price changes appear separately from zero.
 
 ### PoE2 calculations
 

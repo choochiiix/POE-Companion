@@ -33,8 +33,7 @@
 }
 
 .poe2-items-filter-grid label,
-.poe2-item-equip label,
-.poe2-item-variant-label {
+.item-equip-fields label {
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -44,8 +43,7 @@
 
 .poe2-items-filter-grid input,
 .poe2-items-filter-grid select,
-.poe2-item-equip select,
-.poe2-item-variant-label select {
+.item-equip-fields select {
   width: 100%;
   min-width: 0;
 }
@@ -68,14 +66,15 @@
 
 .poe2-items-inspector {
   position: sticky;
-  top: 56px;
-  max-height: calc(100dvh - 68px);
+  top: 14px;
+  max-height: calc(100dvh - 86px);
   overflow: auto;
-  padding: var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--bg-secondary) 91%, transparent);
-  box-shadow: var(--shadow-card, 0 14px 34px #0002);
+  padding: 6px 10px 10px;
+  border: 1px solid var(--divider);
+  border-radius: var(--panel-radius);
+  background: var(--panel);
+  color: var(--text);
+  container: inspector / inline-size;
 }
 
 .poe2-items-result-count,
@@ -89,44 +88,6 @@
   margin: 0 0 var(--space-2);
   font-variant-numeric: tabular-nums;
 }
-
-.poe2-item-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  column-gap: 14px;
-}
-
-.poe2-item-card {
-  min-width: 0;
-  border-bottom: 1px solid var(--divider);
-}
-
-.poe2-item-card-select {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: var(--control-radius);
-  background: transparent;
-  text-align: left;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.poe2-item-card-select:hover { background: var(--raised); }
-.poe2-item-card-select[aria-pressed=true] {
-  background: var(--selected);
-  color: var(--accent);
-  box-shadow: inset 3px 0 var(--accent);
-}
-.poe2-items-page .poe2-item-card-select:focus-visible { outline-offset: -2px; }
-.poe2-item-card-copy { display: grid; gap: 2px; overflow-wrap: anywhere; line-height: 1.35; }
-.poe2-item-card-copy strong { font-size: 14px; font-weight: 600; }
-.poe2-item-card-copy small { font-size: 12px; color: var(--text-secondary); }
 
 .poe2-item-detail-heading {
   display: grid;
@@ -179,10 +140,6 @@
   font-size: var(--text-xs);
 }
 
-.poe2-item-variant-label {
-  margin: var(--space-2) 0;
-}
-
 .poe2-item-mod-block {
   padding: var(--space-1) 0;
   border-top: 1px solid var(--line);
@@ -231,20 +188,6 @@
   border-radius: 999px;
   color: var(--text-muted);
   font-size: 9px;
-}
-
-.poe2-item-equip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1);
-  align-items: end;
-  margin: var(--space-2) 0;
-  padding: var(--space-2) 0;
-  border-block: 1px solid var(--line);
-}
-
-.poe2-item-equip button {
-  grid-column: 1 / -1;
 }
 
 .poe2-item-section-details,
@@ -390,13 +333,7 @@
   .poe2-item-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .poe2-item-equip {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .poe2-item-pool-controls { grid-template-columns: minmax(0, 1fr); }
-  .poe2-item-equip button {
-    grid-column: auto;
-  }
 }
 
 @media (forced-colors: active) {
@@ -437,12 +374,9 @@
 }
 .poe2-items-page .poe2-items-toolbar { gap: 6px; }
 .poe2-items-page .poe2-items-filter-grid { gap: 8px; }
-.poe2-items-page .poe2-items-filter-grid label,
-.poe2-items-page .poe2-item-equip label,
-.poe2-items-page .poe2-item-variant-label { color: var(--text-secondary); font-size: 12px; }
+.poe2-items-page .poe2-items-filter-grid label { color: var(--text-secondary); font-size: 12px; }
 .poe2-items-page .poe2-items-filter-grid :is(input, select),
-.poe2-items-page .poe2-item-equip select,
-.poe2-items-page .poe2-item-variant-label select {
+.poe2-items-page .item-equip-fields select {
   color: var(--text);
   background: var(--raised);
   border-color: var(--line);
@@ -453,14 +387,6 @@
   outline-offset: 2px;
 }
 .poe2-items-page .poe2-items-workspace { gap: 12px; }
-.poe2-items-page .poe2-items-inspector {
-  padding: 12px;
-  border-color: var(--line);
-  border-radius: var(--panel-radius);
-  color: var(--text);
-  background: var(--panel);
-  box-shadow: none;
-}
 .poe2-items-page .poe2-item-detail-heading { border-color: var(--divider); }
 .poe2-items-page .poe2-item-detail-heading h2 { color: var(--text); font-size: 17px; }
 .poe2-items-page .poe2-item-rarity-rare { color: var(--rare); }
@@ -473,7 +399,6 @@
   border-radius: var(--control-radius);
   color: var(--text-secondary);
 }
-.poe2-items-page .poe2-item-equip { border-color: var(--divider); }
 .poe2-items-page .poe2-item-pool-list li,
 .poe2-items-page .poe2-item-flavor { border-color: var(--divider); }
 .poe2-items-page .poe2-item-source-gap {
@@ -926,59 +851,65 @@
 }
 .catalog-active-filters .catalog-filter-chip > span { color: var(--accent); font-size: 14px; line-height: 1; }
 .catalog-active-filters .catalog-filter-chip:hover { border-color: var(--accent); background: var(--selected); }
-.poe2-item-grid { gap: 8px; }
+.poe2-item-grid { display: grid; gap: 8px; }
 .poe2-item-grid[data-display=art] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 146px), 1fr)); }
 .poe2-item-card {
-  --catalog-rarity: var(--text-secondary);
-  --catalog-art-color: color-mix(in srgb, var(--text-muted) 20%, var(--panel));
-  border: 1px solid var(--line);
-  border-radius: var(--panel-radius);
-  background: var(--panel);
+  --catalog-rarity: var(--text);
+  min-width: 0;
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  background: color-mix(in srgb, var(--panel) 72%, var(--bg));
   overflow: hidden;
 }
-.poe2-item-card[data-rarity=Unique] { --catalog-rarity: var(--item-card-unique); --catalog-art-color: color-mix(in srgb, var(--item-card-unique) 15%, var(--panel)); }
-.poe2-item-card[data-rarity=Rare] { --catalog-rarity: var(--item-card-rare); --catalog-art-color: color-mix(in srgb, var(--item-card-rare) 12%, var(--panel)); }
-.poe2-item-card[data-rarity=Magic] { --catalog-rarity: var(--item-card-magic); --catalog-art-color: color-mix(in srgb, var(--item-card-magic) 12%, var(--panel)); }
-.poe2-item-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.poe2-item-card-select {
-  gap: 0;
-  padding: 0;
-  border-radius: inherit;
-  color: var(--text-primary);
-  background: transparent;
-  align-items: stretch;
+.poe2-item-card[data-rarity=Unique] { --catalog-rarity: var(--item-card-unique); }
+.poe2-item-card[data-rarity=Rare] { --catalog-rarity: var(--item-card-rare); }
+.poe2-item-card[data-rarity=Magic] { --catalog-rarity: var(--item-card-magic); }
+.poe2-item-card.is-selected {
+  border-color: var(--brass);
+  background: color-mix(in srgb, var(--brass) 9%, var(--panel));
 }
-.poe2-item-card-select:hover { background: var(--raised); }
-.poe2-item-card-select[aria-pressed=true] { color: var(--text-primary); box-shadow: none; background: var(--selected); }
-.poe2-item-card-select:focus-visible { outline-offset: -3px !important; }
+.poe2-item-card-select {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.poe2-item-card-select[aria-pressed=false]:hover { background: var(--raised); }
+.poe2-items-page .poe2-item-card-select:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
 .poe2-item-card-art {
   display: grid;
-  position: relative;
-  align-items: center;
-  justify-items: center;
+  place-items: center;
   min-width: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, var(--catalog-art-color) 0%, var(--bg) 88%);
 }
-.poe2-item-grid[data-display=art] .poe2-item-card-select { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 94px minmax(48px, 1fr) auto; min-height: 169px; }
-.poe2-item-grid[data-display=art] .poe2-item-card-art { border-bottom: 1px solid var(--divider); }
+.poe2-item-card-art .catalog-emblem { width: 62%; height: 62%; opacity: .78; }
+.poe2-item-grid[data-display=art] .poe2-item-card-select { grid-template-columns: minmax(0, 1fr); grid-template-rows: 94px 1fr auto; min-height: 146px; text-align: center; }
+.poe2-item-grid[data-display=art] .poe2-item-card-copy { padding: 2px 8px 10px; text-wrap: balance; }
+.poe2-item-grid[data-display=art] .poe2-item-card-copy strong { font: 500 1.2rem/1.18 var(--font-entity); }
 .poe2-item-grid[data-display=art] .poe2-item-card-art .poe2-artwork { --art-size: 86px; width: min(90%, 100px); height: 86px; }
 .poe2-item-card-mark {
   position: absolute;
-  right: 6px;
-  top: 6px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 100%;
-  color: var(--rare);
-  background: var(--panel);
-  border: 1px solid var(--line);
+  top: 9px;
+  left: 9px;
+  color: var(--brass);
 }
-.poe2-item-card-copy { gap: 3px; padding: 7px 8px; align-content: start; min-width: 0; }
-.poe2-item-card-copy strong { font-size: var(--text-sm); color: var(--catalog-rarity); font-weight: 650; line-height: 1.25; }
-.poe2-item-card-copy small { font-size: 11px; line-height: 1.25; color: var(--text-secondary); }
+.poe2-item-card-copy {
+  display: grid;
+  gap: 3px;
+  padding: 7px 8px;
+  align-content: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.poe2-item-card-copy strong { font: 500 1.14rem/1.2 var(--font-entity); color: var(--catalog-rarity); }
+.poe2-item-card-copy .catalog-kind { font-size: var(--text-xs); line-height: 1.3; color: var(--text-secondary); }
+.poe2-item-card-copy .catalog-kind small { font: inherit; color: inherit; }
 .poe2-item-card-foot {
   display: flex;
   justify-content: space-between;
@@ -991,47 +922,61 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.poe2-item-card-foot span:first-child { color: var(--catalog-rarity); }
-.poe2-item-grid[data-display=list] { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.poe2-item-grid[data-display=list] .poe2-item-card-select { grid-template-columns: 62px minmax(0, 1fr) auto; min-height: 54px; }
+.poe2-item-grid[data-display=list] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.poe2-item-grid[data-display=list] .poe2-item-card { border-radius: 0; }
+.poe2-item-grid[data-display=list] .poe2-item-card:not(.is-selected) { border-color: transparent transparent var(--divider); background: transparent; }
+.poe2-item-grid[data-display=list] .poe2-item-card-select { grid-template-columns: 52px minmax(0, 1fr) auto; padding-left: 20px; min-height: 48px; }
 .poe2-item-grid[data-display=list] .poe2-item-card-art .poe2-artwork { width: 48px; height: 46px; }
 .poe2-item-grid[data-display=list] .poe2-item-card-copy { align-content: center; }
-.poe2-item-grid[data-display=list] .poe2-item-card-foot { border-top: 0; align-self: center; gap: 8px; }
-.poe2-item-grid[data-display=list] .poe2-item-card-mark { width: 17px; height: 17px; top: 2px; right: 2px; }
-.poe2-item-grid[data-display=list] .poe2-item-card-mark svg { width: 10px; height: 10px; }
+.poe2-item-grid[data-display=list] .poe2-item-card-foot { border-top: 0; align-self: center; gap: 8px; font-size: var(--text-xs); }
+.poe2-item-grid[data-display=list] .poe2-item-card-mark { top: 50%; left: 6px; transform: translateY(-50%); }
 .poe2-items-results > button { margin-top: 10px; width: 100%; }
-.poe2-item-details { min-width: 0; display: grid; gap: 8px; }
-.poe2-item-inspector-header {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;
-  padding-bottom: 8px; border-bottom: 1px solid var(--divider);
+.poe2-item-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.poe2-item-inspector-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
 }
-.poe2-item-inspector-header > div { display: grid; gap: 3px; min-width: 0; }
-.poe2-item-inspector-header small { color: var(--text-muted); font-size: var(--text-xs); }
-.poe2-item-inspector-header strong { color: var(--text-primary); font-size: var(--text-sm); overflow-wrap: anywhere; }
-.poe2-item-details .poe2-item-meta { display: flex; gap: 4px 8px; flex-wrap: wrap; margin: 0; }
-.poe2-item-details .poe2-item-meta > span {
-  border: 1px solid var(--line); border-radius: var(--control-radius); padding: 3px 6px; background: var(--raised);
+.poe2-item-inspector-actions .item-capture { display: contents; }
+.poe2-item-inspector-actions button { flex: 1 1 auto; padding-inline: 6px; }
+.poe2-item-inspector-actions button[aria-pressed=true] svg { fill: currentColor; }
+.poe2-item-inspector-actions small { order: 1; flex-basis: 100%; grid-column: 1 / -1; }
+@container inspector (max-width: 29rem) {
+  .poe2-item-inspector-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poe2-item-inspector-actions .item-capture button:nth-of-type(2):not(:last-of-type),
+  .poe2-item-inspector-actions [role=alert] { grid-column: 1 / -1; }
 }
-.poe2-item-details .poe2-item-variant-label, .poe2-item-details .poe2-item-tags { margin: 0; }
-.poe2-item-inspector-actions, .poe2-item-details .poe2-item-equip {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; margin: 0;
-  background: var(--raised); border: 1px solid var(--line); border-radius: var(--control-radius);
+.poe2-item-details .item-inspection summary { padding: 6px 2px; font-size: var(--text-xs); }
+.poe2-item-details .item-inspection .poe2-artwork { --art-size: 30px; }
+.poe2-item-details .item-inspection small { display: inline; margin-left: 8px; font-size: inherit; }
+.item-equip-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  gap: 8px;
 }
-.poe2-item-inspector-actions h3, .poe2-item-equip > h3 { margin: 0; font-size: var(--text-sm); color: var(--text-primary); }
-.poe2-item-inspector-actions .item-capture { margin: 0; gap: 5px; }
-.poe2-item-inspector-actions .item-capture button { flex: 1 1 auto; }
-.item-equip-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr)); gap: 6px; }
+.item-equip-fields:empty { display: none; }
+.item-equip-fields label { gap: 4px; }
+.poe2-item-equip { display: grid; gap: 8px; }
 .item-equip-context {
   margin: 0;
-  padding: 6px 8px;
-  border-left: 2px solid var(--divider);
-  color: var(--text-muted);
-  background: var(--panel);
+  color: var(--text-secondary);
   font-size: var(--text-xs);
+  overflow-wrap: anywhere;
 }
-.item-equip-context[data-replacing=true] { border-color: var(--warning); color: var(--text-primary); }
-.item-equip-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.item-equip-actions button { min-width: 0; flex: 1 1 120px; white-space: normal; height: auto; }
+.item-equip-context[data-replacing=true] { border-left: 2px solid var(--warning); padding-left: 7px; color: var(--text); }
+.item-equip-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.item-equip-actions button { flex: 1 1 120px; white-space: normal; }
+.item-equip-actions [role=alert] { flex-basis: 100%; }
+.poe2-items-page .poe2-item-details .unique-price { border-bottom: 0; padding-bottom: 0; }
+.poe2-items-page .poe2-item-details .unique-price time { font-size: var(--text-xs); }
+@container inspector (min-width: 350px) {
+  .poe2-item-details .unique-price { grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; }
+  .poe2-item-details .unique-price-line:first-child { display: contents; }
+  .poe2-item-details .unique-price-line:first-child a { grid-column: 3; grid-row: 1; color: var(--accent); }
+  .poe2-item-details .unique-price-line:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .poe2-item-details .unique-price [role=status] { grid-column: 1 / -1; }
+}
 .poe2-item-details .poe2-item-section-details, .poe2-item-details .poe2-item-source-details { margin-top: 0; border-top: 1px solid var(--divider); padding-top: 7px; }
 .poe2-item-details .poe2-item-source-gap { margin: 0; }
 @container workspace (min-width: 1050px) {
@@ -1044,7 +989,6 @@
   .catalog-sidebar .catalog-types small { display: block; font-size: 10px; }
   .catalog-sidebar .poe2-items-filter-grid { grid-template-columns: minmax(0, 1fr); }
   .catalog-main .poe2-items-workspace { grid-template-columns: minmax(0, 1.55fr) minmax(312px, 1fr); }
-  .poe2-items-page .poe2-items-inspector { top: 14px; max-height: calc(100dvh - 86px); }
 }
 @container workspace (min-width: 1450px) {
   .poe2-item-library-layout { grid-template-columns: 184px minmax(0, 1fr); }
@@ -1150,8 +1094,6 @@
 .poe2-items-view-popover > div { display: flex; gap: 6px; }
 .poe2-items-view-popover > div button { flex: 1; }
 .poe2-items-results .poe2-item-grid { max-height: none; overflow: visible; }
-.poe2-items-page .poe2-item-card { border-color: var(--divider); border-radius: var(--control-radius); }
-.poe2-items-page .poe2-item-card-select[aria-pressed=true] { background: var(--selected); }
 .poe2-items-page .poe2-item-grid[data-display=art] .poe2-item-card-foot:not(:has(.unique-card-price)) { display: none; }
 .poe2-items-page .poe2-items-type-select select { max-width: 112px; min-height: 30px; padding: 3px 20px 3px 7px; font-size: var(--text-xs); }
 
@@ -1173,23 +1115,39 @@
   .poe2-items-page .poe2-item-grid[data-display=art] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .poe2-item-grid[data-display=art] .poe2-item-card-copy { padding: 7px; }
   .poe2-item-grid[data-display=art] .poe2-item-card-copy strong { font-size: 13px; }
-  .poe2-item-grid[data-display=art] .poe2-item-card-copy small { font-size: 11px; }
+  .poe2-item-grid[data-display=art] .poe2-item-card-copy .catalog-kind { font-size: 11px; }
 }
 
 /* Final catalog details composition, after the responsive base rules. */
 .poe2-items-page .poe2-items-title h1 { color: var(--entity, var(--text-primary)); font: 500 clamp(1.45rem, 2.5cqw, 1.85rem)/1.1 var(--font-entity, Georgia, serif); letter-spacing: -.025em; }
-.poe2-items-page .poe2-item-card { border-radius: 2px; background: color-mix(in srgb, var(--panel) 72%, var(--bg)); }
-.poe2-items-page .poe2-item-card.is-selected { border-color: var(--brass, var(--accent)); box-shadow: inset 0 0 0 1px var(--brass, var(--accent)); }
-.poe2-items-page .poe2-item-card-select[aria-pressed=true] { background: color-mix(in srgb, var(--brass, var(--accent)) 9%, var(--panel)); }
-.poe2-items-page .poe2-item-inspector { border-color: var(--divider); border-radius: 3px; background: var(--panel); }
-.poe2-items-page .poe2-item-inspector-header strong { color: var(--entity, var(--text-primary)); font: 500 clamp(1.25rem, 2.2cqw, 1.75rem)/1.12 var(--font-entity, Georgia, serif); }
-.poe2-items-page .poe2-item-details { gap: 10px; }
-.poe2-items-page .poe2-item-equip { border-color: color-mix(in srgb, var(--brass, var(--line)) 48%, var(--line)); border-radius: 2px; }
+@container workspace (min-width: 850px) {
+  .poe2-items-page .catalog-picker { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-block: 6px 12px; }
+  .catalog-picker > :is(.poe2-items-filter-panel, .catalog-query-error) { grid-column: 1 / -1; }
+  .poe2-items-picker-row :is(.poe2-items-toolbar button, button[aria-controls]) { min-height: 40px; }
+  .poe2-items-tools:not([hidden]):has(.item-scout-heading:only-child) { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .poe2-items-tools:has(.item-scout-heading:only-child) .poe2-items-menu-links { border: 0; padding: 0; }
+  .poe2-items-tools .item-scout-heading:only-child { padding: 0; }
+  .poe2-items-filter-panel .catalog-types { grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); }
+  .poe2-items-filter-panel .catalog-types button {
+    grid-template: auto / 30px minmax(0, 1fr) auto;
+    min-height: 34px;
+    justify-items: start;
+    padding: 3px 6px;
+    font-size: var(--text-xs);
+    text-align: left;
+  }
+  .poe2-items-filter-panel .catalog-types small { display: block; font: inherit; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+}
 @container workspace (min-width: 1050px) {
+  .poe2-items-filter-panel .poe2-items-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto; }
+  .poe2-item-grid[data-display=list] .poe2-item-card-copy { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 12px; }
+  .poe2-item-grid[data-display=list] .poe2-item-card-foot { min-width: 90px; justify-content: flex-end; }
+  .poe2-item-grid[data-display=list] .poe2-item-card-copy .catalog-kind { font-size: 1rem; }
   .poe2-items-page .catalog-main .poe2-items-workspace { grid-template-columns: minmax(0, 1.42fr) minmax(340px, .9fr); gap: 14px; }
 }
 @container workspace (max-width: 760px) {
   .poe2-items-page .poe2-item-grid[data-display=art] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poe2-item-grid[data-display=list] .poe2-item-card-foot:empty { display: none; }
 }
 .poe2-items-page .item-inspector-back { display: none; }
 @container workspace (max-width: 760px) {

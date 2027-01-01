@@ -19,6 +19,8 @@ type OptionProps = {
   disabled?: boolean;
   hidden?: boolean;
   'data-image'?: string;
+  'data-image-size'?: string;
+  'data-image-position'?: string;
   'data-description'?: string;
   'data-meta'?: string;
 };
@@ -39,7 +41,7 @@ function appendOptions(parent: HTMLElement | DocumentFragment, children: ReactNo
       const option = new Option(text, String(props.value ?? text));
       option.disabled = Boolean(props.disabled);
       option.hidden = Boolean(props.hidden);
-      for (const key of ['data-image', 'data-description', 'data-meta'] as const) {
+      for (const key of ['data-image', 'data-image-size', 'data-image-position', 'data-description', 'data-meta'] as const) {
         if (props[key]) option.setAttribute(key, props[key]);
       }
       parent.append(option);

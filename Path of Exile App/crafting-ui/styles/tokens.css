@@ -2,15 +2,15 @@
 :root {
   color-scheme: dark;
   --bg: #111314;
-  --nav: #141516;
+  --nav: #0d0e0f;
   --panel: #191a1b;
   --raised: #222427;
   --line: #353638;
   --divider: #2d2e30;
-  --text: #ededec;
-  --text-secondary: #c3c8cb;
-  --text-muted: #9ba4aa;
-  --accent: #79d4be;
+  --text: #f3f4f5;
+  --text-secondary: #d1d5db;
+  --text-muted: #aeb7c1;
+  --accent: #68dec3;
   --selected: #1d3532;
   --on-accent: #101f1b;
   --rare: #e1bb7b;
@@ -26,16 +26,16 @@
   --chart-2: var(--rare);
   --chart-3: var(--suffix);
   --chart-4: #99c7ff;
-  --fire: #ff9a84;
-  --cold: #92d0ff;
-  --lightning: #f4dc82;
-  --chaos: #d7a8ff;
+  --fire: #ff9268;
+  --cold: #76ceff;
+  --lightning: #ffe064;
+  --chaos: #d39bff;
   /* Selected objects and game statistics stay distinct from action and focus colors. */
   --entity: color-mix(in srgb, #f1e6ce 90%, var(--text));
   --brass: color-mix(in srgb, #d5b279 80%, var(--accent-gold));
   --font-entity: var(--font-display);
   --stat-life: var(--danger);
-  --stat-fire: color-mix(in srgb, var(--fire) 72%, var(--rare));
+  --stat-fire: color-mix(in srgb, var(--fire) 90%, var(--rare));
   --stat-cold: var(--cold);
   --stat-lightning: var(--lightning);
   --stat-chaos: var(--chaos);
@@ -49,7 +49,7 @@
   --page-inset: 20px;
   --utility-height: 45px;
   --font-ui: 'Segoe UI', system-ui, sans-serif;
-  --font-reference: 'Segoe UI', sans-serif;
+  --font-reference: var(--font-ui);
   --font-display: Georgia, 'Times New Roman', serif;
   --text-xs: .923rem;
   --text-sm: 1rem;
@@ -147,29 +147,32 @@
 }
 
 :root[data-interface="ink"] {
-  --bg: #0e1420;
-  --nav: #101827;
-  --panel: #151f30;
-  --raised: #1f2c42;
-  --line: #32425a;
-  --divider: #253249;
-  --text: #eef2ff;
-  --text-secondary: #c1cfe3;
-  --text-muted: #9aaec9;
-  --accent: #86b4ff;
-  --selected: #223858;
-  --on-accent: #07162a;
-  --rare: #f5c788;
-  --prefix: #6dd7cf;
-  --suffix: #f3a7bc;
-  --danger: #ff9fb1;
-  --success: #74dcc5;
-  --chart-4: #7fe1c2;
+  --bg: #09090b;
+  --nav: #070708;
+  --panel: #111114;
+  --raised: #1c1c21;
+  --line: #35353c;
+  --divider: #29292f;
+  --text: #f7f6fa;
+  --text-secondary: #d5d5de;
+  --text-muted: #b2b2c0;
+  --accent: #be9cff;
+  --selected: #2d2345;
+  --on-accent: #150b2e;
+  --rare: #f3c479;
+  --prefix: #6be3db;
+  --suffix: #fd9dc9;
+  --danger: #ff8697;
+  --success: #61e5ac;
+  --chart-4: #70cfec;
+  --fire: #ff8760;
+  --cold: #56ccff;
+  --lightning: #ffdf51;
+  --chaos: #d489ff;
+  --header-bg: #141417;
   --panel-gap: 0px;
   --panel-radius: 0px;
   --control-radius: 2px;
-  --header-bg: var(--raised);
-  --numeric-font: Consolas, monospace;
 }
 
 :root[data-interface="emberforge"] {

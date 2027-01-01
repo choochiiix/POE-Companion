@@ -2,7 +2,7 @@
 
 Use the [current handoff](HANDOFF.md), [UI standard](UI-STANDARDIZATION.md) and [renderer guide](../renderer/README.md) for current implementation and tuning. Earlier Character pilot requirements and screenshots remain in [design history](ui-overhaul/README.md).
 
-- Carbon is the default. Ink uses denser adjoining panels and a blue focus accent. Existing custom palette overrides can be suspended in Settings → Appearance.
+- Carbon is the default. Ink uses near-black adjoining panels, violet actions and tabular figures. Existing custom palette overrides can be suspended in Settings → Appearance.
 - Character places the wide Equipment workspace beside a narrower statistics rail, with resistance and skill context below. The grid stacks below 1050px. Keep the compact composition, portraits and Overview/Comparison states.
 - Use opaque token surfaces for all workspace panels, menus, dialogs and editors. Share the document palette across both games and portals.
 - Keep controls compact, motion restrained, and keyboard focus visible. Respect OS and app reduced motion. Preserve SpringSelect keyboard/search behavior, disclosure motion, Plan Switch behavior, dialog focus restoration and nested Escape handling.

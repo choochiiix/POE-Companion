@@ -3,13 +3,48 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
 import { VaultStore } from '../item-vault/store.ts';
-import { clipboardInbox, draftEntries, maxInboxItems, referenceSnapshot, reviewEntry, splitClipboardBatch } from './model.ts';
+import { clipboardInbox, draftEntries, maxInboxItems, referenceSnapshot, reviewEntry, splitClipboardBatch, uniqueReferenceSlots } from './model.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL('../../../../public/poe2/' + path, import.meta.url), 'utf8'));
 const library = read('items/items.json');
 const data = { catalog: parseCatalog(library), uniques: library.uniques, augments: read('augments/index.json').entries };
 const rare = 'Item Class: Rings\r\nRarity: Rare\r\nSwift Loop\r\nRuby Ring\r\n--------\r\nItem Level: 57\r\n--------\r\n+20% to Fire Resistance\r\nMystery';
 const normal = 'Rarity: Normal\nRuby Ring\n--------\nItem Level: 57';
+
+function uniquePaste(name: string, base: string) {
+  const raw = ['Rarity: Unique', name, base, '--------', 'Item Level: 82', '--------', '+12 to Strength'].join('\n');
+  const row = reviewEntry({ id: 'unique', raw }, library);
+  assert.ok(row.parsed);
+  return row.parsed;
+}
+
+test('unique reference slots follow the matched base and unique, including different class names', () => {
+  const shield = uniquePaste('Dionadair', 'Splintered Tower Shield');
+  assert.deepEqual(uniqueReferenceSlots({}, shield, library), ['off-hand']);
+  assert.deepEqual(uniqueReferenceSlots({}, uniquePaste('Frostbreath', 'Slim Mace'), library), ['main-hand']);
+  const ring = uniquePaste('Blackheart', 'Iron Ring');
+  assert.deepEqual(uniqueReferenceSlots({}, ring, library), ['ring-one', 'ring-two']);
+  const ritualist = { className: 'Huntress', ascendancy: 'Ritualist', tree: { allocatedNodeIds: ['34785'] } };
+  assert.deepEqual(uniqueReferenceSlots(ritualist, ring, library), ['ring-one', 'ring-two', 'ring-three']);
+});
+
+test('unique reference slots require matching IDs, class and a common destination', () => {
+  const parsed = uniquePaste('Dionadair', 'Splintered Tower Shield');
+  const unique = parsed.record;
+  const base = library.bases.find((row: typeof unique) => row.id === unique.baseId);
+  for (const change of [{ itemId: 'unknown' }, { baseId: 'unknown' }, { itemClass: 'Ring' }]) {
+    const instance = { ...parsed.instance, ...change };
+    assert.deepEqual(uniqueReferenceSlots({}, { ...parsed, instance }, library), []);
+  }
+  assert.deepEqual(uniqueReferenceSlots({}, { ...parsed, slots: ['main-hand'] }, library), []);
+  for (const catalog of [
+    { ...library, uniques: [{ ...unique, id: 'different' }] },
+    { ...library, uniques: [{ ...unique, baseId: 'different' }] },
+    { ...library, bases: [] },
+    { ...library, bases: [{ ...base, allowedSlots: ['main-hand'] }] },
+    { ...library, uniques: [{ ...unique, allowedSlots: ['main-hand'] }] },
+  ]) assert.deepEqual(uniqueReferenceSlots({}, parsed, catalog), []);
+});
 
 test('multiple copied items split at headers and preserve internal separators and source text', () => {
   const source = rare + '\r\n\r\n' + normal;

@@ -1,5 +1,10 @@
 type Property = { label: string; value: string };
 
+// Card typography only. Keep the original line in evidence, stored items and exports.
+export function displayModifier(text: string) {
+  return text.replace(/\bmaximum (?=Life\b|Mana\b|Energy Shield\b)/g, 'Maximum ');
+}
+
 // The pinned item catalog stores attack time in ms and movement speed in hundredths
 // (scripts/poe2-items.mjs). Shortbow's 500 crit corresponds to the 5.00% item line.
 // These are display units for base properties, not a calculation of final local mods.

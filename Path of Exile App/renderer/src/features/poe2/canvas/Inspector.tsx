@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { ArrowRight, CloseIcon, Link2, NotebookPen, Trash2 } from '@/components/ui/icons';
 import type { Board, BoardEdge, BoardNode, Sources } from './types';
 import { validateBoard } from './storage';
-import { SourceInspector } from './SourceCard';
+import { CardHeading, SourceInspector } from './SourceCard';
 import { Evidence } from './Evidence.tsx';
 import { sendToNotes } from '../notes/send';
 import './inspector.css';
@@ -44,9 +44,8 @@ function NodeEditor({ board, data, node, onSelect, onLink, onChange }: Shared & 
 
   return <>
     <div className="canvas-inspector-edit">
-      {node.kind !== 'note' && <small className="canvas-inspector-source-kind">{node.kind}</small>}
       {node.kind === 'note' ? <label>Note title<Input value={title} maxLength={200} aria-invalid={!valid}
-        onChange={event => setTitle(event.target.value)}/></label> : <h3>{node.title}</h3>}
+        onChange={event => setTitle(event.target.value)}/></label> : <CardHeading node={node} data={data}/>}
       <label>{node.kind === 'note' ? 'Note' : 'Card annotation'}
         <textarea value={note} maxLength={1000} rows={4} placeholder="Record a question, idea, or build assumption…"
           onChange={event => setNote(event.target.value)}/>
@@ -72,7 +71,7 @@ function NodeEditor({ board, data, node, onSelect, onLink, onChange }: Shared & 
       </div>}
     </section>
     {node.kind !== 'note' && <>
-      <SourceInspector node={{ ...node, note: undefined }} data={data}/>
+      <SourceInspector node={{ ...node, note: undefined }} data={data} showHeading={false}/>
       <Button size="sm" variant="outline" onClick={()=>sendToNotes({kind:node.kind,sourceId:node.sourceId,title:node.title},note.trim()||undefined)}>
         <NotebookPen size={14}/> Add to Notes
       </Button>

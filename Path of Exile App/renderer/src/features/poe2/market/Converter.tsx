@@ -37,7 +37,7 @@ function CurrencySelect({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Filter currencies"
+            placeholder="Filter"
           />
           <select
             aria-label={label}
@@ -133,7 +133,6 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
         </button>
       </div>
       <div className="market-converter-legs" aria-label="Source amounts">
-        <div className="market-converter-section-label">You have</div>
         {legs.map((leg, index) => {
           const result = calculation.results[index];
           return (
@@ -160,7 +159,7 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
                 />
               </label>
               <div className="market-converter-line-result" aria-live="polite">
-                <span>Value in {target?.name ?? 'target'}</span>
+                <span>Estimated value</span>
                 <strong>
                   {result?.converted == null ? '—' : format(result.converted)} {target?.name ?? ''}
                 </strong>
@@ -203,7 +202,7 @@ export function Converter({ currencies, quote }: { currencies: Item[]; quote: st
           )}
         </div>
         <div>
-          <span>Current rate</span>
+          <span>{legs.length > 1 ? 'First source rate' : 'Current rate'}</span>
           <strong>
             {unitRate == null
               ? '—'

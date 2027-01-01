@@ -77,22 +77,21 @@
 .sandbox-plan .theory-skill-context-grid :is(input, .react-spring-select) { width: 100%; }
 .sandbox-plan :is(.gem-preview, .plan-picks, footer) { display: grid; gap: 10px; }
 .sandbox-plan h3 { margin: 0; color: var(--brass); font: 600 14px/1.45 var(--font-ui); }
-.gem-preview > header { justify-content: space-between; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+.gem-preview > header { justify-content: space-between; flex-wrap: wrap; font-size: var(--text-xs); color: var(--text-secondary); }
 .gem-scrub { display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.gem-scrub output { color: var(--text); font-size: 14px; font-weight: 650; min-width: 39px; }
+.gem-scrub output { color: var(--accent); font-size: 1.1rem; font-weight: 650; min-width: 39px; }
 .gem-scale { display: grid; min-width: 0; flex: 1; position: relative; }
-.gem-scale > span { font-size: 11px; color: var(--text-secondary); }
 .gem-scrub { align-items: flex-end; }
 .gem-scrub > :is(span, output) { padding-bottom: 1px; }
 .gem-bars { display: flex; align-items: flex-end; gap: 2px; height: 36px; margin: 5px 5px 0; }
-.gem-bars i { flex: 1; background: color-mix(in srgb, var(--brass) 32%, var(--bg)); }
-.gem-bars i[data-reached=true] { background: var(--brass); }
-.gem-bars i[data-current=true] { background: var(--entity); }
+.gem-bars i { flex: 1; background: color-mix(in srgb, var(--accent) 36%, var(--bg)); }
+.gem-bars i[data-reached=true] { background: var(--accent); }
+.gem-bars i[data-current=true] { background: var(--text); }
 .gem-scrub input { cursor: pointer; appearance: none; width: 100%; min-width: 0; margin: 0; height: 22px; padding: 0; background: transparent; }
 .gem-scrub input::-webkit-slider-runnable-track { height: 2px; background: var(--control-border); }
 .gem-scrub input::-webkit-slider-thumb {
   appearance: none; height: 12px; width: 12px; border: 2px solid var(--bg);
-  outline: 1px solid var(--brass); background: var(--brass); transform: rotate(45deg); margin-top: -5px;
+  outline: 1px solid var(--accent); background: var(--accent); transform: rotate(45deg); margin-top: -5px;
 }
 .gem-scrub input:hover::-webkit-slider-thumb { background: var(--entity); }
 .gem-scrub input:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
@@ -100,11 +99,11 @@
 .sandbox-plan .skill-dossier > summary > div { min-width: 0; }
 .sandbox-plan .skill-dossier[open] { overflow-wrap: anywhere; }
 .sandbox-plan .theory-skill-context-grid label { overflow-wrap: anywhere; }
-.gem-preview dl { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; }
-.gem-preview dt { color: var(--text-secondary); font-size: 12px; }
-.gem-preview dd { font-size: 16px; font-weight: 600; color: var(--entity); margin: 1px 0 0; font-variant-numeric: tabular-nums; }
+.gem-preview dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 10px 14px; margin: 0; }
+.gem-preview dt { color: var(--text-secondary); font-size: var(--text-xs); }
+.gem-preview dd { font-size: 1.25rem; font-weight: 600; color: var(--text); margin: 1px 0 0; font-variant-numeric: tabular-nums; }
 .gem-preview dd span { display: inline-flex; gap: 6px; align-items: center; color: var(--text-secondary); font-size: 13px; font-weight: 400; }
-.gem-preview-effects { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.gem-preview-effects { font-size: 1rem; font-variant-numeric: tabular-nums; color: var(--text-secondary); line-height: 1.5; }
 .gem-preview-effects:empty { display: none; }
 .gem-preview-effects p { margin: 0; }
 .gem-preview-effects > p { color: color-mix(in srgb, var(--magic, #9d9efa) 55%, var(--text)); }
@@ -122,7 +121,7 @@
 }
 .plan-shortcuts button + button { border-top: 1px solid var(--divider); }
 .plan-shortcuts button:is(:hover, :focus-visible), .plan-shortcuts svg { color: var(--accent); }
-.plan-shortcuts span { margin-left: auto; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.plan-shortcuts span { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
 .plan-pick > button { margin-left: auto; flex-shrink: 0; }
 .plan-pick .poe2-artwork { --art-size: 35px; flex: none; }
 .plan-pick .board-source-symbol, .plan-pick canvas { width: 35px; height: 35px; flex: none; border-radius: 50%; }
@@ -130,7 +129,25 @@
 .plan-pick { font-weight: 550; font-size: 13px; }
 .sandbox-plan footer { text-align: center; }
 .sandbox-plan footer .ui-button { color: var(--accent); }
-.sandbox-plan footer small { font-size: 11px; color: var(--text-muted); }
+.sandbox-plan footer small { font-size: var(--text-xs); color: var(--text-muted); }
+.sandbox-plan .gem-preview dl[data-comparing=true] { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.sandbox-plan .gem-preview dl[data-comparing=true] > div,
+.sandbox-plan .gem-preview dl[data-comparing=true] dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.sandbox-plan .gem-preview dl[data-comparing=true] dd { margin-left: auto; justify-content: end; }
+@container poe2-theory (min-width: 980px) {
+  .sandbox .sandbox-plan { padding-inline: 16px; }
+  .sandbox-plan :is(.plan-title, .plan-picks, footer, .gem-preview) { padding-block: 11px; }
+  .sandbox-plan .gem-preview { gap: 7px; }
+  .sandbox-plan .plan-title strong { font-size: 1.48rem; }
+  .sandbox-plan .plan-title small { font-size: var(--text-sm); }
+  .sandbox .trial-body { gap: 16px; }
+}
 .sandbox-focus, .socket-intent { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 13px; color: var(--text-secondary); }
 .sandbox-focus > * { flex: 1 1 160px; min-width: 0; }
 .socket-intent { justify-content: space-between; padding-left: 10px; background: var(--selected); color: var(--accent); }

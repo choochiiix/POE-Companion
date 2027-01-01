@@ -6,7 +6,7 @@ metric. A displayed number alone does not qualify a comparison.
 
 ## Start a plan
 
-Open **Build Studio**. Choose **Start fresh**, **Import my character** or **Compare with a guide**.
+Open **Build Studio → New build**. Choose **Start fresh**, **Import my character** or **Compare with a guide**.
 For a genuine level-one start without an ascendancy, Studio saves a class-matched empty tree,
 zero budgets and all 18 rewards marked absent. The evaluator verifies that evidence again
 after loading. A character gains a lower bound of one ordinary passive point for each
@@ -40,7 +40,8 @@ ascendancy or supports, zero campaign penalty and zero enemy resistance.
 The same named results survive editing to level two and setting a manual one-point
 budget. The three Huntress kits now recognize Hardwood Spear's exact statless Spear
 Throw implicit. Unknown grants still require review. Direct starts above level one need
-reward states before these metrics are verifiable.
+reward states before these metrics are verifiable. These counts describe the fixtures only.
+Inspect passive points by source and confirm campaign choices in the campaign planner.
 
 Expand **Show calculation** in **Build readiness** for the arithmetic or the reason a
 subtotal cannot be used. In a comparison, expand the change to inspect both sets of
@@ -82,22 +83,37 @@ the sources and any limits on the result. A partial subtotal includes only confi
 1. Open a saved build and choose **Item library → Paste item**, or select a ring in
    **Character → Equipment** and choose **Compare → Paste item**. Paste full English
    equipment text. **Compare** also lets you inspect a Vault alternative.
-2. Read the suggested destination and any shortfall. Expand **Compare all slots** and
-   **Pin goals for this build**. Set the three elemental floors to 75 and choose **Increase
-   Life**. You can also set a Life or Energy Shield floor, chaos resistance, Strength,
-   Dexterity, Intelligence and remaining Spirit. Each build has its own goals.
-3. Change the campaign penalty and compare the current column with each destination.
-   Read the reason beside an unknown. A missing requirement, unsupported property or
-   unverified slot cannot pass. Damage has a separate evidence check.
-4. Choose the plan destination. Check any protected interaction that could break.
-   Save to the Item Vault, try a separate build, find matching
-   items or draft a craft. Opening a trial leaves the original selected build data intact.
-   The saved replacement minimum is a search estimate. Check an actual item again.
-5. Recheck the plan after changing character, equipment, encounter, set, goals or the
-   referenced Vault copy. A restored plan or changed interaction protection setting
-   also needs a fresh comparison. In the roll details, each legal value in a supported
-   tier is evaluated against every goal. Recipe modifier odds describe the chosen
-   recipe. Only evaluated outcomes can count toward whole-build goals.
+2. Read **New ring** on the left. The card groups the name and base, quality, level,
+   requirements and individual modifiers. When available, **P** and **S** identify
+   prefixes and suffixes. Hover a tier for its source. A rank inferred from the
+   modifier pool is marked **Estimated tiers**.
+3. In **Swap preview**, choose the equipped item to replace. If two items share a
+   name, use the slot and its distinguishing rolls. Choosing **Ring 2** leaves
+   **Ring 1** equipped. The totals on the right describe that one change.
+4. Open **Edit goals & penalty**, set each elemental floor to 75 and choose
+   **Increase Life**. Change the campaign penalty and use **Compare all slots** to
+   see the same candidate tried in each position. Each column is a separate outcome.
+   Goals belong to the build and can also cover Energy Shield, Chaos resistance,
+   Strength, Dexterity, Intelligence and remaining Spirit.
+5. Check **Build checks**, **Requirements** and **Hit DPS** for missing evidence.
+   A missing requirement, unsupported property or unverified slot cannot pass. A
+   replacement minimum is a search estimate. **Legal resistance rolls** checks each
+   integer in a supported tier against every pinned goal for the selected slot.
+6. **Try on a copy** creates a separate build and preserves the original. **Save
+   item plan** records the destination. You can also find a matching item or draft
+   a craft. Recheck the plan after a restore or a change to the build, equipment,
+   encounter, weapon set, goals, protection setting or referenced Vault copy.
+
+### When the ring has no resistances
+
+Try an item with Intelligence and Mana. **Swap preview** can show changes in both
+totals, as well as an elemental resistance lost by taking off the old ring. It also
+checks Armour, Evasion, Accuracy, average hit and hit DPS where the engine has enough
+evidence. **Item modifiers** compares the rolls themselves, including cast speed
+or item rarity that may have no verified character total. When there is no verified
+change to show, the preview falls back to these rolls and explains why.
+
+### Worked example
 
 The regression uses the level 100 Monk and an item level 82 Iron Ring with 120 Life, 28
 Strength and 31–35 cold resistance. The Life floor is 3,069. The current setup has 3,068
@@ -162,7 +178,9 @@ item inactive, including across reload, and removes it from calculations. Reallo
 grant reactivates it. Review warnings on partial transfers to other formats.
 
 In Discover, open the Voltaxic Rift, Beyond Reach and Yoke of Suffering result and choose
-**Protect this interaction**. Inspect the evidence on the active build and candidate previews.
+**Protect this interaction**. The same controls are below Equipment in **Character**.
+Search for **Protected interactions** with **Ctrl+K** or use the shield beside the active
+build when protection is on. Inspect the evidence on the active build and candidate previews.
 Removing Beyond Reach loses the Freeze and Electrocute buildup sources. Voltaxic Rift
 can retain a Shock rule. Elemental Focus on the selected link conflicts with elemental
 ailments. Xoph’s Pyre offers an alternate Ignite rule. A permission alone cannot establish

@@ -70,7 +70,8 @@
   font-weight: 400;
   font-size: 12px;
 }
-.decision-scroll { max-width: 100%; overflow: auto; }
+.decision-scroll { min-width: 0; max-width: 100%; overflow: auto; }
+.decision-scroll th small { overflow-wrap: anywhere; }
 .decision-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .decision-scroll :is(th, td) {
   padding: 7px 9px;

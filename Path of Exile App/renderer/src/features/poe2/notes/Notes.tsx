@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { Check, CloseIcon, Copy, Eye, FileText, ListTodo, Network, NotebookPen, PanelLeft,
   ArrowLeft, ArrowRight, PanelRight, Pencil, Plus, Star, SquareSplitHorizontal, Target, Trash2, Undo2 } from '@/components/ui/icons';
@@ -75,11 +75,13 @@ export default function Notes({ active }: Props) {
   const [deleting, confirm] = useState('');
   const [error, warn] = useState('');
   const titleField = useRef<HTMLInputElement>(null);
+  const shelfToggle = useRef<HTMLButtonElement>(null);
+  const dockToggle = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
   const [drawer, setDrawer] = useState<'shelf'|'dock'>();
   const note = notes.find(row => row.id === activeId) ?? (fresh ? example : undefined);
-  const isSample = note === example;
+  const isSample = !!fresh && note === example;
   const bound = entries.find(entry => entry.id === note?.buildId);
   const activeBuild = entries.find(entry => entry.id === buildId);
   const current = view === 'tasks' && !notes.length ? 'read' : view;
@@ -92,6 +94,17 @@ export default function Notes({ active }: Props) {
   }, []);
   useEffect(() => { if (!active) { setDrawer(undefined); flushNotebook(); } }, [active]);
   useEffect(() => { if (!compact) setDrawer(undefined); }, [compact]);
+  useLayoutEffect(() => {
+    if (!active || !compact || !drawer) return;
+    // Opening a reference replaces the shelf, including the focused example link.
+    const panel = root.current?.querySelector('.journal-' + drawer);
+    panel?.querySelector<HTMLButtonElement>('button:enabled')?.focus();
+  }, [active, compact, drawer, selected]);
+  function closeDrawer() {
+    if (!drawer) return;
+    setDrawer(undefined);
+    (drawer === 'shelf' ? shelfToggle : dockToggle).current?.focus();
+  }
   useTool('notes', () => {
     const destination = takeNoteId();
     if (destination) open(destination);
@@ -179,11 +192,11 @@ export default function Notes({ active }: Props) {
   const details = current !== 'tasks' && (compact ? drawer === 'dock' : dock);
   return <section className="journal" ref={root} data-shelf={library} data-dock={details && !!note} data-compact={compact}
     onKeyDown={event => {
-      if (event.key === 'Escape') { setDrawer(undefined); confirm(''); }
+      if (event.key === 'Escape') { closeDrawer(); confirm(''); }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); flushNotebook(); }
     }}>
     <header className="journal-mast">
-      <Button variant="ghost" size="icon-sm" title="Show notes list" aria-label="Show notes list" aria-pressed={library}
+      <Button ref={shelfToggle} variant="ghost" size="icon-sm" title="Show notes list" aria-label="Show notes list" aria-pressed={library}
         onClick={() => compact ? setDrawer(library ? undefined : 'shelf') : showShelf(!shelf)}><PanelLeft size={16}/></Button>
       <h1><NotebookPen size={20}/>Notes</h1>
       {(available(trail.back).length > 0 || available(trail.forward).length > 0) &&
@@ -200,7 +213,7 @@ export default function Notes({ active }: Props) {
           }}><Icon size={14}/><span>{label}</span></button>)}
       </nav>
       <small role="status">{warning ? 'Session only' : writing ? 'Saving…' : isSample ? 'Example' : <><Check size={13}/>Saved locally</>}</small>
-      {current !== 'tasks' && <Button variant="ghost" size="sm" className="journal-reference-toggle" title="Show references" aria-label="Show references"
+      {current !== 'tasks' && <Button ref={dockToggle} disabled={!note} variant="ghost" size="sm" className="journal-reference-toggle" title="Show references" aria-label="Show references"
         aria-pressed={details} onClick={() => compact ? setDrawer(details ? undefined : 'dock') : showDock(!dock)}><PanelRight size={16}/><span>References</span></Button>}
     </header>
     {(warning || error || data.issues.length > 0) && <div className="journal-issue" role="alert">{[warning,error,...data.issues].filter(Boolean).join(' ')}</div>}
@@ -213,10 +226,11 @@ export default function Notes({ active }: Props) {
       <Button size="icon-sm" variant="ghost" aria-label="Dismiss reference" onClick={() => receive(undefined)}><CloseIcon size={14}/></Button>
     </div>}
     <div className="journal-body">
-      {drawer && compact && <button className="journal-scrim" aria-label="Close panel" onClick={() => setDrawer(undefined)}/>}
+      {drawer && compact && <button className="journal-scrim" aria-label="Close panel" onClick={closeDrawer}/>}
       {library && <Shelf data={data} notes={notes} activeId={activeId} onCreate={create} query={query} onQuery={search}
-        buildId={buildId} onOpen={id => open(id)} onImport={next => add(next)}/>}
-      <div className="journal-page">
+        buildId={buildId} onOpen={id => open(id)} onImport={next => add(next)}
+        example={isSample ? example : undefined} onReference={select}/>}
+      <div className="journal-page" inert={compact && !!drawer}>
         {current === 'tasks' ? <div className="journal-other"><Agenda notes={notes} onOpen={id => open(id)} onChange={edit}/></div> : note ? <>
           {isSample ? <div className="journal-example">
             <strong>Example note</strong><span>Open a link for details.</span>
@@ -257,7 +271,7 @@ export default function Notes({ active }: Props) {
             </>}
           </div>
           <footer className="journal-foot"><span>{note.body.trim() ? note.body.trim().split(/\s+/).length : 0} words · {note.links.length} refs</span>
-            <span>Type [[ note · @ reference · # tag</span><span>Ctrl+Shift+J capture</span></footer>
+            {current === 'split' && <span>Type [[ note · @ reference · # tag</span>}<span>Ctrl+Shift+J capture</span></footer>
         </> : <div className="journal-empty-state journal-empty-state-library">
           <FileText size={30} aria-hidden="true"/><h2>A space for your next idea</h2>
           <p>Keep build notes, questions, and run takeaways together.</p>

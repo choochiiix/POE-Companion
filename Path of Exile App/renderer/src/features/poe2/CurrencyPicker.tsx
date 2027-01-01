@@ -67,6 +67,7 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
   const [filtersOpen, showFilters] = useState(false);
   const [recent, showRecent] = useState(false);
   const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const term = useDeferredValue(query.trim().toLowerCase());
   const availability = useMemo(() => {
     const rows = new Map<string, string | null>();
@@ -110,7 +111,8 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
     if (variants) variants.push(row);
     else choices.set(key, [row]);
   }
-  function reset() { setTier('All'); setKind('All'); showRecent(false); setQuery(''); }
+  function resetTierAndFamily() { setTier('All'); setKind('All'); }
+  function reset() { resetTierAndFamily(); showRecent(false); setQuery(''); }
   function inspect(row: LibraryEntry) {
     setGroup(row.group);
     onSelect(row, true);
@@ -151,9 +153,10 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
       }}><History/>Recent</Button>
     </div>
     <div className="ws-search"><SearchIcon aria-hidden="true" size={16}/>
-      <Input type="search" aria-label="Search crafting items and effects" placeholder="Search materials or effects"
-        value={query} onChange={e => { setQuery(e.target.value); showRecent(false); setKind('All'); setTier('All'); }}/>
-      {query && <Button variant="ghost" size="icon-xs" aria-label="Clear craft search" onClick={reset}><CloseIcon/></Button>}
+      <Input ref={search} type="search" aria-label="Search crafting items and effects" placeholder="Material or effect"
+        value={query} onChange={e => { setQuery(e.target.value); showRecent(false); resetTierAndFamily(); }}/>
+      {query && <Button variant="ghost" size="icon-xs" aria-label="Clear craft search"
+        onClick={() => { reset(); search.current?.focus(); }}><CloseIcon/></Button>}
     </div>
     <div className="ws-catalogue">
       <nav className="ws-groups" aria-label="Craft categories">
@@ -232,8 +235,13 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
             </div>;
           })}
           {!shown.length && <div className="ws-empty">
-            <p>{recent ? 'Applied crafts appear here.' : 'No matches with these filters.'}</p>
-            <Button variant="outline" size="sm" onClick={() => { reset(); filter(false); }}>Show all {group}</Button>
+            <p>{recent && !pool.length ? 'Applied crafts appear here.' : 'No matches with these filters.'}</p>
+            <Button variant="outline" size="sm" onClick={() => {
+              if (recent && pool.length) resetTierAndFamily();
+              else reset();
+              filter(false);
+              list.current?.focus();
+            }}>{recent && pool.length ? 'Clear filters' : 'Show all ' + group}</Button>
           </div>}
         </div>
       </div>

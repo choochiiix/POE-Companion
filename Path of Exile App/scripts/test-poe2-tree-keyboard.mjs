@@ -37,6 +37,13 @@ try {
     await page.evaluate(() => localStorage.setItem('p8-sentinel', 'unchanged'));
     const save = () => page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
     const before = await save();
+    const canvas = page.locator('.poe2-tree-canvas');
+    await canvas.press('/');
+    assert.ok(await search.evaluate(el => el === document.activeElement));
+    const collections = page.getByRole('group', { name: 'Node collections' });
+    await collections.waitFor();
+    assert.equal(await collections.getByRole('button', { name: 'All nodes' }).getAttribute('aria-pressed'),
+      'true', 'The search shortcut must not narrow the default results to keystones');
     await search.fill('Strength');
     const results = page.getByRole('region', { name: 'Search results' });
     const choices = results.locator('li button');
@@ -78,7 +85,6 @@ try {
     await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
     await asc.focus(); await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
-    const canvas = page.locator('.poe2-tree-canvas');
     const box = await canvas.boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.locator('.poe2-tree-inspector').getByText('NODE 3762', { exact: true }).waitFor();
@@ -177,7 +183,9 @@ try {
     await page.locator('.poe2-tree-controls label').filter({hasText: /^Ascendancy/})
       .locator('select').first().selectOption({label: 'Master at Arms'}, {force: true});
     await search.fill('635');
+    assert.match(await choices.first().innerText(), /Node 635$/, 'Exact ID ranks above partial ID matches');
     await search.press('Enter');
+    await inspector.getByText('NODE 635', { exact: true }).waitFor();
     await inspector.getByRole('button', { name: 'Forge of the Molten One' }).focus({ timeout: 5000 });
     await page.getByRole('dialog').getByText(/Superheat your weapon/).waitFor({ timeout: 3000 });
     await page.keyboard.press('Escape');

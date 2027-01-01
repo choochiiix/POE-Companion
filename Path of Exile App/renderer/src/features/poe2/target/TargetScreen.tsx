@@ -60,7 +60,6 @@ export default function TargetScreen({ characters }: { characters: Poe2Character
   }) : choices;
   const Panel = views.find(([name]) => name === view)![2];
   return <div className="build-target">
-    <GuidePairing />
     <div className="target-controls">
       <h2><Target size={18}/> Target build</h2>
       {target ? <>
@@ -68,6 +67,7 @@ export default function TargetScreen({ characters }: { characters: Poe2Character
         <Button size="sm" variant="ghost" onClick={() => { choose(''); setQuery(''); setLimit(8); }}>Clear target</Button>
       </> : <Button size="sm" variant="outline" onClick={() => openTool('new')}><Plus size={14}/> New build</Button>}
     </div>
+    <GuidePairing />
     {preferred && !target && <p role="status">The previous target is unavailable. Choose another build to continue.</p>}
     {target ? <>
       <div className="target-journey">
@@ -107,7 +107,7 @@ export default function TargetScreen({ characters }: { characters: Poe2Character
         const info = describeBuild(row.build);
         const checkpoint = row.id.startsWith('checkpoint:');
         const Icon = checkpoint ? Archive : Target;
-        return <button key={row.id} onClick={() => choose(row.id)}>
+        return <button key={row.id} title={row.name} onClick={() => choose(row.id)}>
           <Icon size={17}/><span><strong>{row.name}</strong>
             <small>{checkpoint ? 'Checkpoint' : 'Build'} · Level {info.level} {info.title} · {info.nodes} passives</small>
           </span><ArrowRight size={15}/>

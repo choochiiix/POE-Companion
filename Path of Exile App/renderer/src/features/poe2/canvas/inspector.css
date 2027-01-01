@@ -22,3 +22,12 @@
 .canvas-inspector .canvas-inspector-link-list button small, .canvas-inspector .canvas-inspector-endpoints button small { color: var(--text-muted); font-size: var(--text-xs); }
 .canvas-inspector .canvas-inspector-link-list button svg, .canvas-inspector .canvas-inspector-endpoints button svg { color: var(--accent); flex: 0 0 auto; }
 .canvas-inspector .canvas-inspector-remove { display: flex; justify-content: flex-start; border-top: 1px solid var(--divider); padding-top: 8px; }
+
+.canvas-rail .canvas-inspector-edit { border:0; padding:0; background:none; gap:9px; }
+.canvas-rail .canvas-inspector-edit textarea { background:var(--bg); line-height:1.45; }
+.canvas-rail .canvas-inspector-save { font-variant-numeric:tabular-nums; }
+.canvas-rail .canvas-inspector-link-list { gap:0; }
+.canvas-rail .canvas-inspector-link-list button { border:0; border-top:1px solid var(--divider); border-radius:0; background:none; padding:9px 2px; }
+.canvas-rail .canvas-inspector-link-list button:hover { background:var(--raised); }
+.canvas-rail .canvas-inspector-link-list button > span { gap:2px; }
+.canvas-rail .board-source-inspector { font-size:var(--text-sm); border-top:1px solid var(--divider); padding-top:12px; }

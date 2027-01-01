@@ -81,9 +81,11 @@ export default function Skills({ build, patch, active }: Props) {
   useEffect(() => { if (!active) setSupportReference(undefined); }, [active]);
   const workspace = useRef<HTMLDivElement>(null);
   const supportSearch = useRef<HTMLInputElement>(null);
-  const jump = useCallback((panel: 'library' | 'detail' | 'sockets') => {
+  const jump = useCallback((panel: 'library' | 'detail' | 'sockets', force = false) => {
     const root = workspace.current;
-    if (!root?.querySelector<HTMLElement>('.skills-jump')?.offsetWidth) return;
+    if (!root) return;
+    const stacked = !!root.querySelector<HTMLElement>('.skills-jump')?.offsetWidth;
+    if (!force && !stacked) return;
     const selector = {
       library: '.poe2-skill-browser',
       detail: '.poe2-skill-detail',
@@ -91,7 +93,7 @@ export default function Skills({ build, patch, active }: Props) {
     }[panel];
     const target = root.querySelector<HTMLElement>(selector);
     if (!target) return;
-    target.scrollIntoView({ block: 'start' });
+    if (stacked) target.scrollIntoView({ block: 'start' });
     target.focus({ preventScroll: true });
   }, []);
   const inspectGem = useCallback((id: string) => {
@@ -280,6 +282,7 @@ export default function Skills({ build, patch, active }: Props) {
 
   const editing = selectedGroup && selectedGroup.skillId === selectedGem?.id;
   const weaponSet = Number(build.weaponSet ?? 1);
+  const weaponGroups = groups.filter(group => group.weaponSet === weaponSet);
   const socketGroup = editing ? selectedGroup : groups.find(group =>
     group.weaponSet === weaponSet && group.skillId === selectedGem?.id);
   const draftKey = JSON.stringify([characterId,selectedGem?.id,weaponSet,socketGroup?.groupId,
@@ -296,7 +299,16 @@ export default function Skills({ build, patch, active }: Props) {
 
   return <div className="poe2-skills" ref={workspace}>
     <header className="poe2-skills-header">
-      <div className="skills-title-block"><h1>Skills</h1>{catalog && <div className="skills-catalog-stats" aria-label="Gem catalog totals"><span data-role="active">{pages.active.length} active</span><span data-role="spirit">{pages.spirit.length} spirit</span><span data-role="support">{gems.filter(gem => gem.gemType === 'support').length} support</span></div>}</div>
+      <div className="skills-title-block">
+        <h1>Skills</h1>
+        {catalog && <span className="skills-set-count">Set {weaponSet} · {weaponGroups.length} {weaponGroups.length === 1 ? 'group' : 'groups'}</span>}
+        {selectedSocketSkill && selectedSocketSkill.id !== selectedGem?.id &&
+          <Button size="sm" variant="ghost" className="skills-return"
+            onClick={() => {
+              setSelectedId(selectedSocketSkill.id);
+              requestAnimationFrame(() => jump('detail', true));
+            }}>Back to {selectedSocketSkill.name}</Button>}
+      </div>
       {catalog && <ShoppingSheet saved={build.poe2Skills} gems={gems} skillTypes={catalog.skillTypes}/>}
     </header>
     {loadError && <Panel title="Skill data unavailable"><p role="alert">{loadError}</p><Button variant="outline" onClick={() => { setCatalog(undefined); setRetry(value => value + 1); }}>Retry</Button></Panel>}
@@ -308,9 +320,9 @@ export default function Skills({ build, patch, active }: Props) {
         weaponSet={weaponSet} selectedGem={selectedGem} onInspect={inspectGem}/>
       {selectedGem ? <section key={selectedGem.id} className="poe2-skill-detail" tabIndex={-1} data-gem-role={selectedRole} data-editing={Boolean(editing)} aria-label={`${selectedGem.name} details`}>
         <header className="skill-panel-heading">
-          <h2>{selectedRole === 'spirit' ? 'Selected spirit gem' : selectedRole === 'support' ? 'Selected support' : 'Selected skill'}</h2>
+          <h2 className="sr-only">{selectedRole === 'spirit' ? 'Selected spirit gem' : selectedRole === 'support' ? 'Selected support' : 'Selected skill'}</h2>
           <span className={`skills-selection-state${editing ? ' is-committed' : ' is-preview'}`}>
-            {editing ? `Committed group · Set ${Number(selectedGroup?.weaponSet ?? weaponSet)}` : `Catalog preview · Set ${weaponSet}`}
+            {editing ? `Editing group · Set ${Number(selectedGroup?.weaponSet ?? weaponSet)}` : `Catalog preview · Set ${weaponSet}`}
           </span>
           <div className="skills-jump">
             <Button size="xs" variant="outline" onClick={() => jump('library')}>Library</Button>
@@ -488,7 +500,7 @@ export default function Skills({ build, patch, active }: Props) {
                 ? <span role="status">100 groups saved. Remove a group to add another.</span>
                 : socketGroup && <Button variant="outline" onClick={() => addGemAsGroup(selectedGem, true)}>Add as new group</Button>}
             </header>
-            {groups.filter(group => group.weaponSet === Number(build.weaponSet ?? 1)).length ? groups.filter(group => group.weaponSet === Number(build.weaponSet ?? 1)).map(group => <div className={`poe2-skill-group-row${group.selected ? ' is-selected' : ''}`} key={String(group.groupId)}>
+            {weaponGroups.length ? weaponGroups.map(group => <div className={`poe2-skill-group-row${group.selected ? ' is-selected' : ''}`} key={String(group.groupId)}>
               <Button variant={group.selected ? 'secondary' : 'ghost'} onClick={() => activateGroup(group)}>{String(group.name ?? group.skillId)}</Button>
               <Button variant="ghost" disabled={groups.length >= 100} aria-label={`Duplicate ${String(group.name ?? group.skillId)}`} onClick={() => duplicateGroup(group)}>Duplicate</Button>
               <Button variant="ghost" aria-label={`Remove ${String(group.name ?? group.skillId)}`} onClick={() => removeGroup(group)}>Remove</Button>

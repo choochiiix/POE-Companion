@@ -60,8 +60,8 @@
   gap: 7px;
   padding: 2px 5px;
   color: var(--text);
-  background: linear-gradient(105deg, var(--raised), var(--panel));
-  border: 1px solid var(--divider);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 3px;
   font: inherit;
   font-size: var(--text-sm);
@@ -82,7 +82,6 @@
 .skill-classes svg { padding: 3px; color: var(--rare); }
 .skill-classes button:has(svg) {
   color: var(--entity);
-  border-color: color-mix(in srgb, var(--rare) 24%, var(--divider));
 }
 .skill-classes button:nth-last-child(2) { margin-top: 3px; }
 .skill-classes button:hover { color: var(--text); border-color: var(--text-muted); background: var(--raised); }
@@ -129,10 +128,10 @@
   line-height: 1.45;
   color: var(--text-secondary);
 }
+.poe2-skill-results > [role=listitem] { display: grid; grid-template-columns: minmax(0, 1fr); }
 .poe2-skill-result {
   display: flex;
   width: 100%;
-  height: 100%;
   gap: 9px;
   align-items: center;
   padding: 7px 9px;
@@ -148,8 +147,13 @@
 .poe2-skill-result.is-selected { background: var(--selected); box-shadow: inset 3px 0 var(--accent); }
 .poe2-skill-result .poe2-artwork { --art-size: 40px; }
 .skill-gallery-info { display: grid; gap: 3px; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
-.skill-gallery-info strong { font-size: var(--text-sm); font-weight: 600; }
-.skill-gallery-role { font-size: var(--text-xs); color: var(--role-color); }
+.skill-gallery-info strong { font-size: var(--text-sm); font-weight: 550; }
+.skill-gallery-role { font-size: var(--text-xs); color: var(--text-muted); }
+.skill-gallery-role [data-trait=Fire] { color: var(--stat-fire); }
+.skill-gallery-role [data-trait=Cold] { color: var(--stat-cold); }
+.skill-gallery-role [data-trait=Lightning] { color: var(--stat-lightning); }
+.skill-gallery-role [data-trait=Chaos] { color: var(--stat-chaos); }
+.skill-gallery-role [data-trait=Physical] { color: var(--entity); }
 .skill-tier { color: var(--rare); font-variant-numeric: tabular-nums; margin-right: 7px; font-weight: 600; }
 
 @container gem-library (max-width: 410px) {
@@ -188,4 +192,17 @@
 }
 @media (max-height: 760px) {
   .skill-classes img, .skill-classes svg { width: 24px; }
+}
+@container workspace (width > 1020px) {
+  /* Reserve the label width plus the class icon's 7.5cqi as the gallery grows. */
+  .poe2-skills .poe2-skill-browser { grid-template-columns: clamp(max(128px, 7.75rem + 7.5%), 35%, 168px) minmax(0, 1fr); }
+  .poe2-skills .skill-classes { gap: 0; padding: 5px 4px; }
+  .poe2-skills .skill-classes button { padding-inline: 4px; gap: 5px; color: var(--text-secondary); }
+  .poe2-skills .skill-classes button:hover { color: var(--text); border-color: transparent; }
+  .poe2-skills .skill-classes button[aria-pressed=true] { color: var(--accent); border-color: transparent; }
+  .poe2-skills .skill-classes button:nth-last-child(2) { border-top-color: var(--line); }
+  .poe2-skills .poe2-skill-result { min-height: 58px; padding: 7px 9px; gap: 10px; }
+  .poe2-skills .skill-finder:not([open]) { background: transparent; }
+  .poe2-skills .skill-finder > summary { color: var(--text-secondary); font-size: var(--text-xs); }
+  .poe2-skills .skill-finder > summary:hover { background: var(--raised); color: var(--text); }
 }

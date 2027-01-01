@@ -6,21 +6,26 @@ import type { Note, NoteLink, Notebook } from './types';
 import { tagsOf, filterNotes } from './indexing';
 import { Templates } from './Templates.tsx';
 import { Transfer } from './Transfer';
+import { ExampleReference } from './InlineRef';
 
 type Props = Notebook & {
   data: Sources; query: string; buildId: string;
   onQuery: (value: string) => void; onOpen: (id: string) => void;
   onCreate: (title?: string, body?: string, links?: NoteLink[], buildId?: string) => void;
   onImport: (incoming: Notebook) => void;
+  example?: Note; onReference: (link: NoteLink) => void;
 };
 const date = new Intl.DateTimeFormat(undefined, { day:'numeric', month:'short' });
 const compare = (a: Note, b: Note) => Number(b.starred) - Number(a.starred) || b.updated - a.updated;
 export const noteTitle = (note: Note) => note.title.trim() || 'Untitled';
 function snippet(body: string) {
-  return body.slice(0,300).replace(/[^\S\n]+/g,' ').replace(/(?:^|\n)#{1,6} |\[\[|\]\]|[*_`>]/g, '').trim().slice(0,120) || 'Empty note';
+  return body.slice(0, 300).replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, '$1')
+    .replace(/^(?:#{1,6} |[-*] \[[ xX]\] )|\[\[|\]\]|[*_`>]/gm, '')
+    .replace(/\s+/g, ' ').trim().slice(0, 120) || body.trim().slice(0, 120) || 'Empty note';
 }
 
-export function Shelf({ data, notes, activeId, query, onQuery, onOpen, onCreate, onImport, buildId }: Props) {
+export function Shelf({ data, notes, activeId, query, onQuery, onOpen, onCreate, onImport, buildId,
+  example, onReference }: Props) {
   const [scope, choose] = useState<'all'|'star'|'build'>('all');
   const search = useDeferredValue(query);
   const rows = useMemo(() => filterNotes(notes, search).filter(note => scope === 'all' ||
@@ -52,7 +57,10 @@ export function Shelf({ data, notes, activeId, query, onQuery, onOpen, onCreate,
         <footer><time>{row.updated <= 8640000000000000 ? date.format(row.updated) : 'Imported'}</time>
           {row.buildId && <Target size={11}/>}{tagsOf(row).slice(0,2).map(tag => <small key={tag}>#{tag}</small>)}</footer>
       </button>)}
-      {!rows.length && <div className="journal-empty">{notes.length ? 'No matching notes.' : 'Start a note or choose a template.'}
+      {example && !query && scope === 'all' ? <section className="journal-example-links">
+        <h2>In this example</h2>
+        {example.links.map(link => <ExampleReference key={link.alias} link={link} data={data} onSelect={onReference}/>)}
+      </section> : !rows.length && <div className="journal-empty">{notes.length ? 'No matching notes.' : 'Start a note or choose a template.'}
         {notes.length > 0 && <Button variant="ghost" size="sm" onClick={() => { choose('all'); onQuery(''); }}>Show all</Button>}</div>}
     </div>
     {tags.length > 0 && <section className="journal-tag-shelf">

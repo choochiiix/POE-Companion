@@ -173,13 +173,31 @@ try {
     snapshotVersion: 'poe2-1.0.0-hotfix9', patch: '1.0.0 Hotfix 9', build: fixture,
   };
   await writeFile(fixturePath, JSON.stringify(fixtureEnvelope, null, 2));
+  // Studio can review a file in place. Keep Settings as the separate-variant commit path.
+  const savedBuilds = () => page.evaluate(() => ({
+    working: localStorage.getItem('poe-companion.poe2.build.v1'),
+    variants: localStorage.getItem('poe-companion.poe2.lab.v1'),
+  }));
+  const beforeReview = await savedBuilds();
+  const workflow = studio.getByRole('group', { name: 'Start a Studio workflow' });
+  await workflow.getByRole('button', { name: 'Import my character', exact: true }).click();
+  await studio.getByLabel('Local build, guidance or PoB2 file').setInputFiles(fixturePath);
+  await studio.getByRole('button', { name: 'Review import', exact: true }).click();
+  const preview = studio.getByRole('region', { name: 'Review imported build' });
+  await preview.getByText('File validated', { exact: true }).waitFor();
+  await preview.getByText('Monk · Level 100', { exact: true }).waitFor();
+  await workflow.getByRole('button', { name: 'Start fresh', exact: true }).click();
+  await studio.getByRole('button', { name: 'Monk', exact: true, pressed: true }).waitFor();
+  assert.deepEqual(await savedBuilds(), beforeReview, 'Reviewing a Studio import changed saved builds');
+
   await openRoute('Settings');
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.waitFor();
   const importButton = settings.getByRole('button', { name: 'Import build JSON', exact: true });
   if (await importButton.count()) {
-    await importButton.click();
-    await settings.getByLabel('Choose a PoE2 build JSON file').setInputFiles(fixturePath);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), importButton.click()]);
+    assert.equal(await chooser.element().getAttribute('aria-label'), 'Choose a PoE2 build JSON file');
+    await chooser.setFiles(fixturePath);
     const importedReview = settings.getByRole('region', { name: 'Imported build review' });
     await importedReview.waitFor();
     const createCopy = importedReview.getByRole('button', { name: 'Create separate variant', exact: true });
@@ -215,20 +233,39 @@ try {
     );
     await inbox.getByRole('button', { name: 'Add to batch', exact: true }).click();
     await inbox.locator('.clipboard-loot-comparison').waitFor({ state: 'visible' });
-    const compareAll = inbox.getByText('Compare all slots', { exact: true });
+    const comparison = inbox.getByRole('region', { name: 'Goal comparison' });
+    const slots = comparison.getByRole('group', { name: 'Destination slot' });
+    await slots.getByRole('button', { name: /^Replace Ring 2\b/, pressed: true }).waitFor();
+    await comparison.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+    const compareAll = comparison.getByRole('button', { name: 'Compare all slots', exact: true });
     await compareAll.waitFor();
     if (await compareAll.count()) {
       await compareAll.click();
-      const result = inbox.getByRole('region', { name: 'Slot results' });
+      const result = comparison.getByRole('region', { name: 'Slot results' });
       await result.waitFor({ state: 'visible' });
-      await inbox.getByText('Ring 2 meets every selected goal.', { exact: true }).waitFor();
+      await result.getByText('Ring 2 meets every selected goal.', { exact: true }).waitFor();
       measurements.phases.firstComparisonMs = elapsed(start);
       measurements.phases.firstComparisonStatus = 'ring 2 meets all three resistance floors';
+      const table = result.getByRole('table', { name: 'Build goals by replacement slot' });
+      const ringTwo = table.getByRole('button', { name: /^Replace Ring 2\b/, pressed: true });
+      await ringTwo.waitFor();
+      for (const stat of ['fire', 'cold', 'lightning']) {
+        const cell = table.locator(`tr[data-stat="${stat}"] .swap-result[data-selected=true]`);
+        assert.equal(await cell.getAttribute('data-result'), 'met', stat + ' floor in Ring 2');
+      }
       const warm = performance.now();
-      await inbox.getByLabel('Campaign penalty (%)', { exact: true }).fill('-30');
-      await inbox.locator('.decision-reasons').getByText('Cold short by 4 points.', { exact: true }).waitFor();
-      await inbox.getByText('Replacement minimum · +35% Cold', { exact: true }).waitFor();
+      await comparison.getByLabel('Campaign penalty (%)', { exact: true }).fill('-30');
+      await table.locator('.decision-reasons').getByText('Cold short by 4 points.', { exact: true }).waitFor();
+      const minimum = comparison.locator('.swap-minimum');
+      await minimum.getByText('Minimum roll for Ring 2', { exact: true }).waitFor();
+      await minimum.getByText('+35% Cold', { exact: true }).waitFor();
       measurements.phases.repeatComparisonMs = elapsed(warm);
+      await ringTwo.waitFor();
+      const cold = table.getByRole('row', { name: /^Cold\b/ });
+      const selected = cold.locator('.swap-result[data-selected=true]');
+      assert.equal(await selected.locator('.swap-reading b').innerText(), '71%');
+      assert.equal(await selected.locator('.swap-shortfall').innerText(), '4 points short');
+      assert.equal(await selected.locator('.swap-uncapped').innerText(), '71% uncapped · 75% cap');
       await inbox.getByRole('button', { name: 'Save item plan', exact: true }).click();
       await inbox.getByText(/Plan saved for .*Ring 2/).waitFor();
       measurements.phases.firstComparisonEntry = 'Paste item → Clipboard inbox → Compare all slots';
@@ -355,6 +392,8 @@ try {
     assert.equal(plan?.buildId, recovered.id);
     assert.equal(plan?.rolls.cold, 35);
     assert.equal(plan?.slot, 'ring-two');
+    assert.equal(plan.encounter.penalty, -30);
+    assert.deepEqual(plan.goals, { fire: 75, cold: 75, lightning: 75 });
     assert.notEqual(recovered.id, originalId);
     assert.equal(recovered.notes, 'Keep my detour');
     const links = await page.evaluate(id => {

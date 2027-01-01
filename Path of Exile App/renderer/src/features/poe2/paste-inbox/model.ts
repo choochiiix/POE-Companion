@@ -1,4 +1,5 @@
 import { parseItem } from '../interop/paste.ts';
+import { availableEquipmentSlots, type Poe2ItemRecord } from '../character-model.ts';
 import { validateEquipmentItem } from '../platform.ts';
 import type { ItemCatalogData } from '../items-types.ts';
 import type { StoredItemSnapshot } from '../item-editor/item-bridge.ts';
@@ -44,6 +45,24 @@ export function reviewEntry(entry: InboxEntry, data: ItemCatalogData): ReviewedE
     return { ...entry, parsed };
   }
   catch (error) { return { ...entry, error: error instanceof Error ? error.message : String(error) }; }
+}
+
+// A unique can have a broader class than its base (Shield vs TowerShield).
+// These destinations are for reading the pasted rolls only.
+export function uniqueReferenceSlots(
+  build: Record<string, unknown>, parsed: NonNullable<ReviewedEntry['parsed']>, catalog?: ItemCatalogData,
+) {
+  const item: Poe2ItemRecord = parsed.instance;
+  if (!catalog || item.rarity !== 'Unique' || !item.itemId || !item.baseId ||
+      parsed.record.id !== item.itemId || parsed.record.baseId !== item.baseId) return [];
+  const unique = catalog.uniques.find(row => row.id === item.itemId && row.baseId === item.baseId);
+  const base = catalog.bases.find(row => row.id === item.baseId);
+  if (!base || !unique || unique.itemClass !== item.itemClass) return [];
+  return availableEquipmentSlots(build).filter(slot => {
+    const position = slot === 'ring-three' ? 'ring-two' : slot;
+    return parsed.slots.includes(position) && unique.allowedSlots.includes(position) &&
+      base.allowedSlots.includes(position);
+  });
 }
 
 export function referenceSnapshot(row: ReviewedEntry): StoredItemSnapshot {

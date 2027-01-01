@@ -1,11 +1,11 @@
 /* One independent list and one item sheet. Only the detail scrolls above Equip. */
 .equipment-picker.dialog-content {
-  --ep-rule: color-mix(in srgb, var(--brass) 21%, var(--divider));
-  --ep-well: color-mix(in srgb, var(--bg) 83%, black);
+  --ep-rule: var(--divider);
+  --ep-well: var(--bg);
   --ep-gap: clamp(14px, 2.6vw, 30px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: min(995px, calc(100vw - 40px));
+  width: min(1060px, calc(100vw - 40px));
   height: min(748px, calc(100dvh - 48px));
   padding: 0;
   border-color: var(--ep-rule);
@@ -33,14 +33,17 @@
 .ep-head > span { color: var(--brass); padding-left: 12px; border-left: 1px solid var(--ep-rule); }
 .ep-head > div { margin-left: auto; color: var(--text-muted); }
 .ep-head b { color: var(--text); font-weight: 600; }
+.ep-head .ep-current { color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
+.ep-head h2, .ep-head > div { flex-shrink: 0; }
 .ep-content, .ep-split, .ep-index, .ep-inspect { min-width: 0; min-height: 0; }
 .ep-content > :is([role=status],[role=alert]) { display: block; padding: var(--ep-gap); }
-.ep-split { height: 100%; display: grid; grid-template-columns: 37% minmax(0, 1fr); }
+.ep-split { height: 100%; display: grid; grid-template-columns: 41% minmax(0, 1fr); }
 .ep-index, .ep-inspect { display: flex; flex-direction: column; }
 .ep-index { border-right: 1px solid var(--ep-rule); background: var(--bg); }
 .ep-controls { display: grid; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .ep-list-head, .ep-filters, .ep-presets { display: flex; align-items: center; gap: 12px; }
 .ep-list-head { justify-content: space-between; }
+.ep-list-head .ep-vault-link { margin-left: auto; }
 .ep-list-head h3 { font-size: 1.04rem; font-weight: 600; }
 .ep-list-head small { color: var(--text-muted); font-size: .92rem; font-weight: 400; margin-left: 4px; }
 .ep-list-head button, .ep-scope, .ep-back, .ep-add {
@@ -76,6 +79,12 @@
   border-bottom: 1px solid var(--divider); border-left: 2px solid transparent;
 }
 .ep-row .poe2-artwork { --art-size: 44px; }
+.ep-row strong svg { display: inline; vertical-align: baseline; margin-right: 5px; color: var(--brass); }
+.ep-card-tools {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 12px 0; color: var(--text-secondary); font-size: 1rem; overflow-wrap: anywhere;
+}
+.ep-card-tools button { flex-shrink: 0; }
 .ep-row strong, .ep-family strong {
   display: block; font-size: 1.03rem; color: var(--text); font-weight: 580;
   line-height: 1.38; overflow-wrap: anywhere;
@@ -83,7 +92,8 @@
 .ep-row small, .ep-family small {
   display: block; color: var(--text-muted); font-size: .91rem; line-height: 1.4;
 }
-.ep-row > small { font-size: .88rem; }
+.ep-row > small { font-size: .88rem; text-align: right; }
+.ep-row > small span { display: block; }
 .ep-row small[data-high=true] { color: var(--brass); }
 .ep-row > span > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ep-row[data-unique=true] strong { color: var(--item-card-unique, var(--rare)); }
@@ -100,6 +110,8 @@
 .ep-scroll { padding: 0 var(--ep-gap) 22px; scroll-padding: 12px; }
 .ep-preview {
   --ep-tone: var(--entity);
+  margin-inline: calc(-1 * var(--ep-gap));
+  padding-inline: var(--ep-gap);
   color: var(--text-secondary); text-align: center; line-height: 1.5;
 }
 .ep-preview[data-rarity=Unique] { --ep-tone: var(--item-card-unique, var(--rare)); }
@@ -109,15 +121,10 @@
   margin: 0 calc(-1 * var(--ep-gap));
   display: flex; flex-direction: column; align-items: center;
   padding: 22px var(--ep-gap) 17px; gap: 4px;
-  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--brass) 11%, transparent), transparent 72%);
+  background: var(--panel);
 }
+.ep-identity { display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
 .ep-hero .poe2-artwork { --art-size: clamp(98px, 16dvh, 152px); margin-bottom: 12px; }
-.ep-hero .ep-kicker { display: flex; align-items: center; gap: 11px; }
-.ep-hero .ep-kicker::before, .ep-hero .ep-kicker::after {
-  content: ''; width: 42px; height: 1px;
-  background: linear-gradient(to right, transparent, var(--brass));
-}
-.ep-hero .ep-kicker::after { transform: scaleX(-1); }
 .ep-preview[data-copy=true] .ep-hero { padding-block: 13px; }
 .ep-preview[data-copy=true] .poe2-artwork { --art-size: clamp(78px, 12dvh, 105px); margin-bottom: 4px; }
 .ep-preview[data-copy=true] .ep-properties { padding-block: 8px; }
@@ -167,6 +174,24 @@
 .ep-outcome svg { flex: none; color: var(--accent); }
 .ep-outcome[data-warning=true], .ep-outcome[data-warning=true] svg { color: var(--warning); }
 .ep-equip .button-primary { min-width: 144px; min-height: 38px; font-size: 1.06rem; }
+@media (min-width: 761px) {
+  .ep-row { min-height: 55px; padding-block: 5px; }
+  .ep-row > span > small { white-space: normal; overflow-wrap: anywhere; }
+  .ep-row > small { font-size: var(--text-xs); }
+  .ep-preview { text-align: left; }
+  .ep-preview .ep-hero {
+    display: grid; grid-template-columns: minmax(86px, 27%) minmax(0,1fr);
+    gap: 18px; padding-block: 18px; border-bottom: 1px solid var(--divider);
+  }
+  .ep-scroll .ep-hero .poe2-artwork { --art-size: clamp(106px, 15dvh, 134px); width: 100%; margin: 0; }
+  .ep-hero .ep-kicker { font-size: 1rem; letter-spacing: normal; text-transform: none; color: var(--ep-tone); }
+  .ep-preview .ep-properties { border-top: 0; justify-content: flex-start; gap: 12px 28px; }
+  .ep-preview .ep-implicit, .ep-preview .ep-explicit { padding-inline: 0; font-size: 1.1rem; }
+  .ep-preview .ep-origin { color: var(--text-muted); font-size: var(--text-sm); }
+  .ep-preview .ep-explicit { color: var(--text); }
+  .ep-paths button { gap: 12px; padding: 14px 4px; }
+  .ep-paths button > svg:first-child { color: var(--accent); }
+}
 
 /* Custom items keep the modifier browser beside the actual rolled lines. */
 .ep-family { grid-template-columns: minmax(0, 1fr) auto; }
@@ -234,7 +259,7 @@
   .equipment-picker .dialog-dismiss { top: 5px; right: 5px; }
   .ep-head { padding: 9px 46px 9px 14px; min-height: 54px; gap: 8px; }
   .ep-head h2 { font-size: 1.4rem; }
-  .ep-head > div, .ep-empty-preview, .ep-list-head .ep-bases { display: none; }
+  .ep-head > div, .ep-head .ep-current, .ep-empty-preview, .ep-list-head .ep-bases { display: none; }
   .ep-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   .ep-split[data-detail=false] .ep-inspect, .ep-split[data-detail=true] .ep-index { display: none; }
   .ep-index { border: 0; }
@@ -256,6 +281,7 @@
   .ep-properties dd { font-size: 1.13rem; }
   .ep-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 9px; }
   .ep-row .poe2-artwork { --art-size: 39px; }
+  .ep-row > span > small { white-space: normal; overflow-wrap: anywhere; }
   .ep-sources button span { margin: 0; }
   .ep-sources button { font-size: .96rem; }
   .ep-range { gap: 6px; }

@@ -215,6 +215,10 @@ try {
     assert.match(await fiery.innerText(), /Explosion radius is 2 metres/);
     for (const [index, name] of ['Defy II', 'Efficiency II', 'Elemental Penetration', 'Fiery Death', 'Fire Attunement'].entries()) {
       await search.fill(name);
+      if (name === 'Elemental Penetration') {
+        const summary = previews.locator('summary').filter({ has: page.getByText(name, { exact: true }) }).first();
+        await summary.getByText('120% cost', { exact: true }).waitFor();
+      }
       await page.getByRole('button', { name: 'Add ' + name + ' to socket ' + (index + 1), exact: true }).first().click();
     }
     assert.equal(await linked.getByRole('group').count(), 5);
@@ -254,6 +258,11 @@ try {
     assert.match(await part.innerText(), /188%/);
     assert.equal(await savedBuild(), saved, 'Reading parts and preview levels must leave the build alone');
     assert.equal(await reference.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+    await page.getByRole('button', { name: 'Back to Flame Breath', exact: true }).press('Enter');
+    const restored = page.locator('.poe2-skill-detail[data-editing=true]:focus');
+    await restored.getByRole('heading', { name: 'Flame Breath', exact: true }).waitFor();
+    assert.equal(await linked.getByRole('group').count(), 5);
+    assert.equal(await savedBuild(), saved, 'Returning to the socketed skill must preserve links and level');
     await page.getByLabel('Search gems').fill('Trinity');
     assert.equal(await rows.getByText('Trinity', { exact: true }).count(), 0);
     await chooseType('Spirit gems');

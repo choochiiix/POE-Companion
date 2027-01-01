@@ -46,6 +46,15 @@
   color: var(--market-text);
   background: var(--market-raised);
 }
+.watch-change-key {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.watch-row > th button > span {
+  font: 500 1.16rem/1.3 var(--font-entity);
+  color: var(--entity);
+}
 .watch-table {
   width: 100%;
   table-layout: fixed;
@@ -80,7 +89,8 @@
 }
 .watch-table thead [aria-sort] button { color: var(--market-secondary); }
 .watch-table thead [aria-sort] svg, .watch-row button > svg { color: var(--market-accent); }
-.watch-row { font-weight: 600; }
+.watch-row { font-weight: 500; }
+.watch-row > td:first-of-type { font: 600 1.16rem/1.3 var(--numeric-font); }
 .watch-row:has(button:enabled) { cursor: pointer; }
 .watch-row:has(button:enabled):hover, .watch-row[data-expanded='true'] { background: var(--market-panel); }
 .watch-row:has(button:focus-visible) {
@@ -126,6 +136,7 @@
 .watch-history > td { padding-block: 8px; }
 @container watchlist (max-width: 580px) {
   .watch-table { font-size: 12px; }
+  .watch-row > th button > span, .watch-row > td:first-of-type { font-size: 14px; }
   .watch-table > thead > tr > th, .watch-row > :is(th, td) { padding-inline: 2px; }
   .watch-table > thead > tr > th, .watch-row > td:nth-child(3) { font-size: 11px; }
   .watch-table > thead > tr > th:last-child { width: 17px; }

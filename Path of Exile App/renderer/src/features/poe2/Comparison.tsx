@@ -9,6 +9,7 @@ import { MetricChange } from './MetricEvidence';
 import './experiments.css';
 
 export function useCalculationData(enabled = true) {
+  const [attempt, setAttempt] = useState(0);
   const [state, set] = useState<{ data?: Poe2CalculationData; error?: string }>({});
   useEffect(() => {
     if (!enabled) return;
@@ -22,8 +23,8 @@ export function useCalculationData(enabled = true) {
       if (live) set({ data: { tree, skills, items, characters, augments, snapshotId: poe2SnapshotVersion, patch: poe2Patch } });
     }).catch(error => { if (live) set({ error: String(error) }); });
     return () => { live = false; };
-  }, [enabled]);
-  return state;
+  }, [enabled, attempt]);
+  return useMemo(() => ({ ...state, retry: () => setAttempt(value => value + 1) }), [state]);
 }
 
 export const fmt = (value?: number | null) => value == null || !Number.isFinite(value)

@@ -2,7 +2,7 @@ import { levelPassiveAllowance } from './progression-evidence.ts';
 import { fitWheel, focusBranch, layoutTree } from './tree-layout';
 import { useBranchArt } from './useBranchArt';
 import { useTreePointer } from './useTreePointer';
-import { ChevronDown, CloseIcon, Ellipsis, Maximize, SettingsIcon, ZoomIn, ZoomOut } from '@/components/ui/icons';
+import { ChevronDown, ChevronRight, CloseIcon, Ellipsis, Flame, GitCompareArrows, Maximize, RouteIcon, SearchIcon, SettingsIcon, Undo2, ZoomIn, ZoomOut } from '@/components/ui/icons';
 import { TreeNodeDetails, nodeText } from './TreeNodeDetails';
 import { hasTravellersWisdom } from '../../../../calculation-engine/poe2/attribute-alternatives.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -156,6 +156,8 @@ export default function Tree({ build, patch, active }: Props) {
   const [targetGoalsOpen, setTargetGoalsOpen] = useState(false);
   const [diffOverlay, setDiffOverlay] = useState(true);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsTrigger = useRef<HTMLButtonElement>(null);
+  const moreActions = useRef<HTMLDetailsElement>(null);
   const [allocationMode, setAllocationMode] = useState<0 | WeaponSetId>(0);
   const [optimizerBudget,setOptimizerBudget]=useState(3);
   const [objective,chooseObjective]=useState('cost')
@@ -236,6 +238,7 @@ export default function Tree({ build, patch, active }: Props) {
     return result;
   }, [referenceBuild, data, cls, ascId, nodes, roots, snapshot]);
   const allocated = useMemo(() => new Set([...snapshot.allocatedNodeIds, ...roots]), [snapshot, roots]);
+  const allocatedCount = allocated.size - new Set(roots).size;
   // The two Lich views share IDs. Preview the other version without replacing
   // the active build's graph or changing which nodes can be allocated.
   const viewLayout = useMemo(() => {
@@ -292,6 +295,7 @@ export default function Tree({ build, patch, active }: Props) {
     if (launcherMode === 'search') {
       if (!q) return [];
       const rank = (node: IndexedTreeNode) => {
+        if (node.id === q) return -1;
         const name = node.name.toLocaleLowerCase();
         const effects = [...node.stats, ...(node.variantEffects ?? []).flatMap(effect => effect.stats)]
           .join(' ').toLocaleLowerCase();
@@ -376,7 +380,7 @@ export default function Tree({ build, patch, active }: Props) {
   const selectedSets = selected ? snapshot.nodeWeaponSets[selected.id] : undefined;
   const launcherDistance = !currentId || !selected ? undefined
     : allocated.has(selected.id) ? selectedSets?.length ? 'Allocated in weapon set ' + selectedSets.join(', ') : 'Already connected · shared allocation'
-    : previewPath.length ? 'Graph distance · ' + (pointCost ? costLabel + ' points' : 'Free path') +
+    : previewPath.length ? 'Graph distance · ' + (pointCost ? costLabel + (pointCost === 1 ? ' point' : ' points') : 'Free path') +
       (allocationMode > 0 ? ' · weapon-set assignment uses its own budget' : '')
     : selected.ascendancyName && selected.ascendancyName !== asc ? 'Requires ' + selected.ascendancyName : 'No connected path in the current allocation';
   const recommendations=useMemo(()=>showTreeIntelligence && data&&cls?recommendTreePaths(data,snapshot,optimizerBudget):undefined,[data,cls,snapshot,optimizerBudget]);
@@ -531,7 +535,12 @@ export default function Tree({ build, patch, active }: Props) {
   };
     const goToMatch = () => { if (matches.length) selectMatch((matches.findIndex(node => node.id === currentId) + 1) % matches.length); };
   const changeLauncherMode = (mode: LauncherMode) => { setLauncherMode(mode); setResultPage(0); setMatchIndex(-1); };
-  const openLauncher = () => { if (!query.trim() && launcherMode === 'search') changeLauncherMode('keystone'); setLauncherOpen(true); setTreeTool('search'); };
+  const openLauncher = (browse = false) => {
+    // Only Browse nodes needs a starting collection. The slash shortcut keeps the current filter.
+    if (browse && !query.trim() && launcherMode === 'search') changeLauncherMode('keystone');
+    setLauncherOpen(true);
+    setTreeTool('search');
+  };
   const closeLauncher = () => { setLauncherOpen(false); setTreeTool(''); searchInput.current?.focus(); };
   const browsePins = () => { setQuery(''); changeLauncherMode('pins'); setLauncherOpen(true); setTreeTool('search'); };
   const canRevealPin = (id: string) => {
@@ -728,7 +737,7 @@ export default function Tree({ build, patch, active }: Props) {
     searchInput.current?.focus();
     openLauncher();
   }}>
-    <header className="poe2-tree-heading">
+    <header className="poe2-tree-heading poe2-tree-toolbar">
       <h1>Passive tree</h1>
       <div className="poe2-tree-totals">
         <span>Passives <b>{counts.passive} / {counts.passiveBudget}</b></span>
@@ -737,24 +746,69 @@ export default function Tree({ build, patch, active }: Props) {
           {counts[allocationMode === 2 ? 'weapon2' : allocationMode === 3 ? 'weapon3' : 'weapon1']} / {counts.weaponSetBudget}
         </b></span>}
       </div>
+      {treeView !== 'passive' && <Button size="sm" variant="outline" onClick={() => {
+        searchReveal.current = ''; setTreeView('passive'); setCurrentId('');
+      }}>Exit {data.ascendancies[treeView]?.name} preview</Button>}
+      {ascId && treeView === 'passive' && <Button size="sm" variant="outline" onClick={() => {
+        const c = canvas.current;
+        if (!c) return;
+        searchReveal.current = '';
+        const branch = branches.find(row => row.id === ascId);
+        if (branch) camera.current = focusBranch(c, branch);
+        redraw();
+      }}>Focus ascendancy</Button>}
+      <nav className="poe2-tree-tool-switcher" aria-label="Tree workbench tools">
+        <Button variant="outline" size="sm" aria-pressed={treeTool === 'route'} aria-controls="tree-route-tool" onClick={() => toggleTreeTool('route')}><RouteIcon size={16} aria-hidden="true"/> Route planner {routeGoals.length > 0 && <b>{routeGoals.length}</b>}</Button>
+        <Button variant="outline" size="sm" aria-pressed={treeTool === 'heatmap'} aria-controls="tree-heatmap-tool" onClick={() => {
+          if (heatFamily === undefined) setHeatFamily('resistances');
+          toggleTreeTool('heatmap');
+        }}><Flame size={16} aria-hidden="true"/> Stat heatmap {heatmap.hits.size > 0 && <b>{heatmap.hits.size}</b>}</Button>
+        <Button variant="outline" size="sm" aria-pressed={treeTool === 'compare'} aria-controls="tree-compare-tool" onClick={() => toggleTreeTool('compare')}><GitCompareArrows size={16} aria-hidden="true"/> Tree comparison {referenceId && <span className="poe2-tree-tool-active-dot" aria-label="Reference selected"/>}</Button>
+      </nav>
     </header>
-    <section className="poe2-tree-controls" aria-label="Passive tree controls">
+    <section className="poe2-tree-controls" aria-label="Passive tree controls" onKeyDown={event => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (moreActions.current?.open) {
+        event.preventDefault();
+        moreActions.current.open = false;
+        moreActions.current.querySelector('summary')?.focus();
+      } else if (optionsOpen) {
+        event.preventDefault();
+        setOptionsOpen(false);
+        optionsTrigger.current?.focus();
+      }
+    }}>
       <label>Class<Select value={cls.name} onChange={e => setIdentity(e.target.value, '')}>{data.classes.map(row => <option key={row.name}>{row.name}</option>)}</Select></label>
       <label>Ascendancy<Select value={asc} onChange={e => setIdentity(cls.name, e.target.value)}><option value="">Not selected</option>{cls.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}</Select></label>
       <div className="poe2-tree-search">
-        <label>Search nodes<Input ref={searchInput} type="search" placeholder="Name or stat" value={query}
+        <label><span className="poe2-tree-search-label">Search nodes</span><span className="poe2-tree-query">
+          <SearchIcon size={16} aria-hidden="true"/>
+          <Input ref={searchInput} type="search" aria-label="Search nodes" placeholder="Name or stat" value={query}
           aria-keyshortcuts="/" title="Search node names and effects · press / to focus"
           aria-controls="tree-node-launcher" onChange={e => { setQuery(e.target.value); setLauncherOpen(true); setTreeTool('search'); setMatchIndex(-1); setResultPage(0); }}
           onKeyDown={e => {
             if (e.key === 'Enter') { e.preventDefault(); setLauncherOpen(true); setTreeTool('search'); goToMatch(); }
-            if (e.key === 'ArrowDown') { e.preventDefault(); openLauncher(); requestAnimationFrame(() => resultsList.current?.querySelector<HTMLButtonElement>('.poe2-launcher-select')?.focus()); }
+            if (e.key === 'ArrowDown') { e.preventDefault(); openLauncher(true); requestAnimationFrame(() => resultsList.current?.querySelector<HTMLButtonElement>('.poe2-launcher-select')?.focus()); }
             if (e.key === 'Escape' && launcherOpen) { e.preventDefault(); closeLauncher(); }
-          }}/></label>
+          }}/>
+          <kbd aria-hidden="true">/</kbd>
+        </span></label>
+        {(query || matches.length > 0) && <div className="poe2-tree-search-step">
+          <span className="poe2-tree-match-count" role="status">
+            {matchIndex < 0 || !matches.length ? matches.length + (matches.length === 1 ? ' match' : ' matches')
+              : (matchIndex + 1) + ' / ' + matches.length}
+          </span>
+          {matches.length > 1 && <Button size="icon-sm" variant="outline" aria-label="Next match"
+            title="Next match · Enter" onClick={goToMatch}><ChevronRight size={16}/></Button>}
+        </div>}
         <Button variant="outline" aria-expanded={launcherOpen} aria-controls="tree-node-launcher"
-          onClick={() => launcherOpen ? closeLauncher() : openLauncher()}>Browse nodes</Button>
+          onClick={() => launcherOpen ? closeLauncher() : openLauncher(true)}>Browse nodes</Button>
       </div>
-      <Button variant="outline" aria-expanded={optionsOpen} aria-controls="tree-options" aria-label="Tree options" title="Tree options"
-        onClick={() => setOptionsOpen(open => !open)}>
+      <Button ref={optionsTrigger} variant="outline" aria-expanded={optionsOpen} aria-controls="tree-options" aria-label="Tree options" title="Tree options"
+        onClick={() => {
+          if (moreActions.current) moreActions.current.open = false;
+          setOptionsOpen(open => !open);
+        }}>
         <SettingsIcon size={15}/><span>Tree options</span><ChevronDown size={14}/>
       </Button>
       <div id="tree-options" hidden={!optionsOpen}>
@@ -763,12 +817,52 @@ export default function Tree({ build, patch, active }: Props) {
         <label>Passive point budget<Input type="number" min="0" max="500" value={snapshot.passivePointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.passivePointBudget=Math.max(0,Math.min(500,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>
         <label>Ascendancy point budget<Input type="number" min="0" max="8" value={snapshot.ascendancyPointBudget} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.ascendancyPointBudget=Math.max(0,Math.min(8,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>
         {availableWeaponSets.map(set => { const key=String(set) as '1'|'2'|'3'; return <label key={set}>Weapon set {set} point budget<Input type="number" min="0" max="500" value={snapshot.weaponSetPointBudgets[key]} onChange={e => { const next=validSnapshot(snapshot,cls.name,asc,level);next.weaponSetPointBudgets[key]=Math.max(0,Math.min(500,Number(e.target.value)||0));next.pointBudgetProvenance='manual';save(next); }} /></label>; })}
+        <p role="note">Level {level} guarantees {(levelPassiveAllowance(level) ?? 0)} ordinary passive point{(levelPassiveAllowance(level) ?? 0) === 1 ? '' : 's'} from leveling. Quest, weapon-set, and ascendancy points need separate evidence.</p>
       </div>
-      <p role="note">Level {level} guarantees {(levelPassiveAllowance(level) ?? 0)} ordinary passive point{(levelPassiveAllowance(level) ?? 0) === 1 ? '' : 's'} from leveling. Quest, weapon-set, and ascendancy points need separate evidence.</p>
+      <section className="poe2-tree-actions" aria-label="Tree actions">
+        <Button size="sm" variant="outline" disabled={!history.length} onClick={() => {
+          const previous = history.at(-1);
+          if (!previous) return;
+          setHistory(history.slice(0, -1));
+          save(previous);
+          setStatus('Last tree change undone.');
+        }}><Undo2 size={15} aria-hidden="true"/> Undo</Button>
+        <details ref={moreActions} className="poe2-tree-more-actions"
+          onToggle={event => { if (event.currentTarget.open) setOptionsOpen(false); }}>
+          <summary><Ellipsis size={15}/> More</summary>
+          <div>
+            <Button size="sm" variant="outline" onClick={() => {
+              const text = JSON.stringify({ game: 'poe2', version: data.version, tree: snapshot }, null, 2);
+              const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+              const a = document.createElement('a'); a.href = url; a.download = 'poe2-tree.json'; a.click();
+              URL.revokeObjectURL(url);
+            }}>Export tree</Button>
+            <label className="poe2-tree-import">Import tree<input type="file" accept="application/json" onChange={async e => {
+              const input = e.currentTarget;
+              const file = input.files?.[0]; if (!file) return;
+              try {
+                const value = JSON.parse(await file.text());
+                if (value.game !== 'poe2' || value.version !== data.version || !value.tree) {
+                  throw new Error('This file is not a tree export for the current PoE2 snapshot.');
+                }
+                const imported = validSnapshot(value.tree, cls.name, asc, level);
+                const errors = validateTreeSnapshot(imported, nodes, roots, cls.treeIndex,
+                  cls.ascendancies.find(a => a.name === asc)?.id ?? '');
+                if (errors.length) throw new Error(errors.slice(0, 2).join('; '));
+                checkpoint(); save(imported); setStatus('Tree imported.');
+              } catch (err) { setStatus(err instanceof Error ? err.message : 'Tree import failed.'); }
+              input.value = '';
+            }}/></label>
+            <Button size="sm" variant="ghost" onClick={() => {
+              checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.');
+            }}>Clear allocations</Button>
+          </div>
+        </details>
+      </section>
       {counts.passive > counts.passiveBudget && <p role="status">Passive spend exceeds the current level-earned allowance. Allocations remain visible. Check quest points or adjust the tree.</p>}
-      {counts.ascendancy > counts.ascendancyBudget && <p role="status">Ascendancy spend exceeds the current planning budget. Allocations remain visible; confirm earned ascendancy points or adjust the tree.</p>}
+      {counts.ascendancy > counts.ascendancyBudget && <p role="status">Ascendancy spend exceeds the current planning budget. Allocations remain visible. Confirm earned ascendancy points or adjust the tree.</p>}
       {([1, 2, 3] as const).some(set => counts[`weapon${set}`] > snapshot.weaponSetPointBudgets[String(set) as '1' | '2' | '3']) &&
-        <p role="status">A weapon-set allocation exceeds its current planning budget. Allocations remain visible; confirm earned points or adjust the tree.</p>}
+        <p role="status">A weapon-set allocation exceeds its current planning budget. Allocations remain visible. Confirm earned points or adjust the tree.</p>}
       {snapshot.pointBudgetProvenance === 'unverified' && <p role="note">Allocations are kept visible. Any spend above the level-earned allowance remains unresolved until the related rewards are confirmed.</p>}
       {snapshot.pointBudgetProvenance === 'manual' && <p role="note">Manual budgets are planning assumptions. They help check a proposed tree but do not prove earned campaign or ascendancy points.</p>}
     </section>
@@ -785,63 +879,6 @@ export default function Tree({ build, patch, active }: Props) {
       </>}
       <details className="poe2-tree-diff"><summary>Compare this tree with a build snapshot</summary><label>Compare with <Select aria-label="Build snapshot to compare" value={compareId} onChange={e=>setCompareId(e.target.value)}>{lab.entries.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select></label>{treeDiff.compatible?<p>Added: {treeDiff.added.join(', ')||'none'} · Removed: {treeDiff.removed.join(', ')||'none'} · Retained: {treeDiff.retained.length}</p>:<p>{treeDiff.limitation}</p>}</details>
     </section>}
-    <div className="poe2-tree-toolbar">
-    <section className="poe2-tree-actions" aria-label="Tree actions">
-      {treeView !== 'passive' && <Button size="sm" variant="outline" onClick={() => {
-        searchReveal.current = ''; setTreeView('passive'); setCurrentId('');
-      }}>Exit {data.ascendancies[treeView]?.name} preview</Button>}
-      {ascId && treeView === 'passive' && <Button size="sm" variant="outline" onClick={() => {
-        const c = canvas.current;
-        if (!c) return;
-        searchReveal.current = '';
-        const branch = branches.find(row => row.id === ascId);
-        if (branch) camera.current = focusBranch(c, branch);
-        redraw();
-      }}>Focus ascendancy</Button>}
-      <Button size="sm" variant="outline" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); save(previous); } }}>Undo</Button>
-      {matches.length > 1 && <Button size="sm" variant="outline" onClick={goToMatch}>Next match</Button>}
-      <span className="poe2-tree-match-count" role="status">{query
-        ? matches.length ? matchIndex < 0 ? `${matches.length} matches` : `${matchIndex + 1} / ${matches.length}` : '0 matches'
-        : `${snapshot.allocatedNodeIds.length} allocated nodes`}</span>
-      <details className="poe2-tree-more-actions">
-        <summary><Ellipsis size={15}/> More</summary>
-        <div>
-          <Button size="sm" variant="outline" onClick={() => {
-            const text = JSON.stringify({ game: 'poe2', version: data.version, tree: snapshot }, null, 2);
-            const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-            const a = document.createElement('a'); a.href = url; a.download = 'poe2-tree.json'; a.click();
-            URL.revokeObjectURL(url);
-          }}>Export tree</Button>
-          <label className="poe2-tree-import">Import tree<input type="file" accept="application/json" onChange={async e => {
-            const file = e.target.files?.[0]; if (!file) return;
-            try {
-              const value = JSON.parse(await file.text());
-              if (value.game !== 'poe2' || value.version !== data.version || !value.tree) {
-                throw new Error('This file is not a tree export for the current PoE2 snapshot.');
-              }
-              const imported = validSnapshot(value.tree, cls.name, asc, level);
-              const errors = validateTreeSnapshot(imported, nodes, roots, cls.treeIndex,
-                cls.ascendancies.find(a => a.name === asc)?.id ?? '');
-              if (errors.length) throw new Error(errors.slice(0, 2).join('; '));
-              checkpoint(); save(imported); setStatus('Tree imported.');
-            } catch (err) { setStatus(err instanceof Error ? err.message : 'Tree import failed.'); }
-            e.currentTarget.value = '';
-          }}/></label>
-          <Button size="sm" variant="ghost" onClick={() => {
-            checkpoint(); save(blankSnapshot(cls.name, asc, level)); setStatus('Allocations cleared.');
-          }}>Clear allocations</Button>
-        </div>
-      </details>
-    </section>
-      <nav className="poe2-tree-tool-switcher" aria-label="Tree workbench tools">
-        <Button variant="outline" size="sm" aria-pressed={treeTool === 'route'} aria-controls="tree-route-tool" onClick={() => toggleTreeTool('route')}>Route planner {routeGoals.length > 0 && <b>{routeGoals.length}</b>}</Button>
-        <Button variant="outline" size="sm" aria-pressed={treeTool === 'heatmap'} aria-controls="tree-heatmap-tool" onClick={() => {
-          if (heatFamily === undefined) setHeatFamily('resistances');
-          toggleTreeTool('heatmap');
-        }}>Stat heatmap {heatmap.hits.size > 0 && <b>{heatmap.hits.size}</b>}</Button>
-        <Button variant="outline" size="sm" aria-pressed={treeTool === 'compare'} aria-controls="tree-compare-tool" onClick={() => toggleTreeTool('compare')}>Tree comparison {referenceId && <span className="poe2-tree-tool-active-dot" aria-label="Reference selected"/>}</Button>
-      </nav>
-    </div>
     {status&&<p role="status" className="poe2-tree-status">{status}</p>}
     <div className="poe2-tree-stage" data-tool-open={!!treeTool}>
     <div className="poe2-tree-map-wrap">
@@ -901,9 +938,7 @@ export default function Tree({ build, patch, active }: Props) {
               {routeGoals.includes(selected.id) ? 'Remove route goal' : 'Add route goal'}
             </Button>}
           </div>}
-        </> : <>
-          <p>{matches.length ? matches.length + ' matching nodes' : 'Drag to pan · Scroll to zoom'} · Select a class region to focus</p>
-        </>}
+        </> : null}
       </aside>
     </div>
       <aside className="poe2-tree-tool-rail" aria-label="Tree tools" hidden={!treeTool}>
@@ -949,6 +984,15 @@ export default function Tree({ build, patch, active }: Props) {
         </div>
       </aside>
     </div>
-    {data.sourceCommit&&<details className="poe2-tree-footnote"><summary>Tree data · {Object.keys(data.nodes).length.toLocaleString()} nodes</summary>{data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}</details>}
+    <footer className="poe2-tree-footnote">
+      {data.sourceCommit && <details>
+        <summary>Tree data · {Object.keys(data.nodes).length.toLocaleString()} nodes</summary>
+        {data.version} · source {data.sourceCommit.slice(0,8)} · {poe2Patch}
+      </details>}
+      <span role="status" className={allocatedCount ? undefined : 'sr-only'}>
+        {allocatedCount} allocated {allocatedCount === 1 ? 'node' : 'nodes'}
+      </span>
+      <span>Drag to pan · Scroll to zoom · Select a class region to focus</span>
+    </footer>
   </main>;
 }

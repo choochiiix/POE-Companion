@@ -294,8 +294,8 @@ The earlier renderer includes the [planning and comparison updates](POE2.md#plan
 - `SpringSelect` is the shared dropdown used across screens. Recent work reduced dropdown motion and tightened the option highlight response.
 - UI icons use `lucide-react` through `renderer/src/components/ui/icons.ts`. Keep future generic interface icons on this shared entry point. Preserve game-specific tree symbols and PoE artwork.
 - The user prefers a compact, restrained interface and dislikes blocky panels and strong/violent motion. Keep motion modest and respect reduced-motion preferences, keyboard access, focus behavior, narrow screens, and offline use.
-- December 23, 2026 · Carbon and Ink share an opaque shell and utility row. The workshop has a compact modifier table and preserves full game inspection through Full item card. Keep the Character equipment, stats rail and item card geometry intact.
-- [Interface ownership and preferences](UI-STANDARDIZATION.md#carbon-and-ink) cover reversible palette overrides. Use the [browser checks](REACT-QA.md) after rebuilding the tracked renderer.
+- Carbon uses charcoal panels and mint accents. Ink uses near-black panes and violet actions. Keep item art, rarity and modifiers together. In [equipment comparisons](PLAYER-DECISIONS.md#compare-a-ring), keep the incoming item separate from the selected slot and its effect on the character.
+- [Interface ownership and preferences](UI-STANDARDIZATION.md#interface-themes) cover reversible palette overrides. Use the [browser checks](REACT-QA.md) after rebuilding the tracked renderer.
 - The November 21 calculation upgrade records renderer typecheck/build success, isolated desktop/narrow Edge smoke checks, and a passing gear-editor regression for all ten slots. Earlier missing-Playwright notes describe an older environment, not that run.
 
 ## Preservation rules

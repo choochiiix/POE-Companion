@@ -1,8 +1,8 @@
 # Private workspace archive
 
-Use **Settings → Workspace archive** to transfer durable data between browser profiles
+Use **Settings → Workspace backup** to transfer durable data between browser profiles
 or between desktop and browser. Choose the categories, inspect the list of stores and
-download a private JSON file. Keep it somewhere you trust. The file is unencrypted
+choose **Download archive**. Keep the private JSON file somewhere you trust. It is unencrypted
 and may contain private notes, build names and saved equipment.
 
 ## Included data and privacy

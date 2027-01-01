@@ -1,8 +1,35 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { fetchJson } from '@/adapters/api';
 import type { Item } from '@legacy/market/model.ts';
 
 export const Revision = createContext('');
 export { marketNumber as format } from './market-format.ts';
+
+function CurrencyArt({ item, size }: { item: Item; size: number }) {
+  const [icon, setIcon] = useState('');
+  useEffect(() => {
+    let live = true;
+    fetchJson<{ currencies: { name: string; icon?: string }[] }>('/poe2/currency/catalog.json')
+      .then(({ currencies }) => {
+        const local = currencies.find(row => row.name === item.name)?.icon;
+        if (live && local?.startsWith('/poe2/') && local !== item.art) setIcon(local);
+      })
+      .catch(() => { /* The fallback still names the currency if the catalog is offline. */ });
+    return () => { live = false; };
+  }, [item.name, item.art]);
+  return icon ? (
+    <img alt="" loading="lazy" src={icon} style={{ width: size, height: size, objectFit: 'contain', flexShrink: 0 }}
+      onError={() => setIcon('')} />
+  ) : <MissingArt name={item.name} size={size} />;
+}
+
+function MissingArt({ name, size }: { name: string; size: number }) {
+  return (
+    <span className="market-missing" style={{ width: size, height: size, flexShrink: 0 }} aria-label="Artwork unavailable">
+      {name?.[0] || '?'}
+    </span>
+  );
+}
 
 export function Art({ item, size = 40 }: { item: Item; size?: number }) {
   const [failed, setFailed] = useState('');
@@ -15,11 +42,9 @@ export function Art({ item, size = 40 }: { item: Item; size?: number }) {
       src={item.art}
       onError={() => setFailed(item.art!)}
     />
-  ) : (
-    <span className="market-missing" style={style} aria-label="Artwork unavailable">
-      {item.name?.[0] || '?'}
-    </span>
-  );
+  ) : item.type === 'Currency' ? (
+    <CurrencyArt key={item.name} item={item} size={size} />
+  ) : <MissingArt name={item.name} size={size} />;
 }
 
 export async function read<T>(url: string, options: RequestInit): Promise<T> {

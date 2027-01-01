@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,7 +6,7 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
   Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, CompendiumIcon, ChevronDown,
-  TheorycraftingIcon, History, Archive, BookOpenText,
+  TheorycraftingIcon, History, Archive, BookOpenText, Upload,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
 import { activeEquipmentBuild, availableEquipmentSlots, characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
@@ -19,6 +19,7 @@ import { resolveSelectedSkillGroup } from '../selected-skill-group';
 import type { SkillsSnapshot } from '../skills-types';
 import type { ItemCatalogData } from '../items-types';
 import { Artwork } from '../Artwork';
+import { ForeignTransfer } from '../ForeignTransfer';
 import { describeBuild, differentDomains, newCharacter, remixBuild, starts, starterGrant, startOptions, type Domain } from './model';
 import { useStarterData, type StarterData } from './starter-data';
 import { StarterReadiness } from './StarterReadiness';
@@ -57,6 +58,10 @@ function Portrait({ source, ascendancy = '' }: { source?: Poe2CharacterClass; as
 function StartBuild({ data, onCreated, compareGuide }: { data: StarterData; onCreated: () => void; compareGuide: () => void }) {
   const lab = useLab();
   const classes = data.characters.classes;
+  const form = useRef<HTMLFormElement>(null);
+  // Keep both drafts when switching paths, but defer the import catalogs until first use.
+  const [importing, setImporting] = useState(false);
+  const [visitedImport, setVisitedImport] = useState(false);
   const [selected, select] = useState(String(lab.build.className || 'Warrior'));
   const source = classes.find(row => row.name === selected) ?? classes[0];
   const [ascendancy, ascend] = useState('');
@@ -72,8 +77,8 @@ function StartBuild({ data, onCreated, compareGuide }: { data: StarterData; onCr
   const part = grant?.statSet.label?.split(' · ').at(-1);
   const showPart = grant && grant.definition.statSets.length > 1 && part && part !== 'Base';
   const heavyStun = grant?.statSet.id === 'BoneshatterShockwavePlayer';
-  return <section className="studio-start">
-    <div className="studio-start-art">
+  return <section className="studio-start" data-importing={!!importing}>
+    <div className="studio-start-art" hidden={importing}>
       <Portrait source={source} ascendancy={ascendancy}/>
       <div className="studio-start-story">
         <span className="studio-kicker">Level {level || 1} · New character</span>
@@ -84,66 +89,76 @@ function StartBuild({ data, onCreated, compareGuide }: { data: StarterData; onCr
         <p>{source.description}</p>
       </div>
     </div>
-    <form className="studio-start-setup" onSubmit={event => {
-      event.preventDefault();
-      try {
-        const build = newCharacter(source, ascendancy, level, options, gem?.id ?? '');
-        if (lab.create(name.trim() || suggested, build)) onCreated();
-      } catch (reason) { fail(String(reason)); }
-    }}>
-      <div className="studio-entry-actions" aria-label="Start a Studio workflow">
-        <Button type="button" variant="secondary" aria-current="page" onClick={event => {
-          event.currentTarget.form?.querySelector<HTMLButtonElement>('.studio-classes [aria-pressed="true"]')?.focus();
-        }}>Start fresh</Button>
-        <Button type="button" variant="outline" onClick={() => openTool('settings')}>Import my character</Button>
-        <Button type="button" variant="outline" onClick={compareGuide}>Compare with a guide</Button>
+    <div className="studio-start-setup">
+      <div className="studio-entry-actions" role="group" aria-label="Start a Studio workflow">
+        <Button type="button" variant="outline" aria-pressed={!importing} onClick={() => {
+          setImporting(false);
+          requestAnimationFrame(() => form.current?.querySelector<HTMLButtonElement>('.studio-classes [aria-pressed="true"]')?.focus());
+        }}><Plus size={16}/> Start fresh</Button>
+        <Button type="button" variant="outline" aria-pressed={!!importing} onClick={() => { setVisitedImport(true); setImporting(true); }}>
+          <Upload size={15}/> Import my character
+        </Button>
+        <Button type="button" variant="outline" onClick={compareGuide}><GitCompareArrows size={16}/> Compare with a guide</Button>
       </div>
-      <div className="studio-start-intro">
-        <h2>Choose your class</h2>
-        <small>{availableClasses.length} classes</small>
-      </div>
-      <div className="studio-classes" role="group" aria-label="Starting class">
-        {availableClasses.map(row =>
-          <button type="button" key={row.name} aria-pressed={source === row} onClick={() => {
-            select(row.name); ascend(''); choose(undefined); fail('');
-          }}><Portrait source={row}/><span>{row.name}</span></button>)}
-      </div>
-      {options.skills.length > 0 && <div className="studio-starter">
-          <div className="studio-section-title"><h3>Starter skill</h3><span>{gem ? options.weapon?.name : 'No equipment'}</span></div>
-          <div className="studio-kits" role="group" aria-label="Starting skill">
-            {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
-              <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
-            <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
-          </div>
-          {(showPart || heavyStun) &&
-            <p className="studio-dim">{[showPart && 'Skill part · ' + part, heavyStun && 'Requires a Heavy Stun.'].filter(Boolean).join(' · ')}</p>}
+      {visitedImport && <div className="studio-import" hidden={!importing}>
+        <h2>Import a character</h2>
+        <p>Open a file or paste a build, then review it before saving.</p>
+        <ForeignTransfer initiallyOpen purpose="character"/>
       </div>}
-      <details className="studio-start-customize">
-        <summary>
-          <strong>Level and ascendancy</strong>
-          <small>Level {level || 1} · {ascendancy || 'Base class'}</small>
-          <ChevronDown size={17} aria-hidden="true"/>
-        </summary>
-        <div className="studio-customize-body">
-          <div className="studio-start-fields">
-            <label>Ascendancy<SpringSelect value={ascendancy} onChange={event => ascend(event.target.value)}>
-              <option value="">Base class</option>
-              {source.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}
-            </SpringSelect></label>
-            <label>Level<Input type="number" required min="1" max="100" onInvalid={event => {
-                const details = event.currentTarget.closest('details');
-                if (details) details.open = true;
-              }} value={level || ''}
-              onChange={event => setLevel(Number(event.target.value))}/></label>
-          </div>
+      <form ref={form} className="studio-fresh" hidden={importing} onSubmit={event => {
+        event.preventDefault();
+        try {
+          const build = newCharacter(source, ascendancy, level, options, gem?.id ?? '');
+          if (lab.create(name.trim() || suggested, build)) onCreated();
+        } catch (reason) { fail(String(reason)); }
+      }}>
+        <h2 className="studio-start-intro">Choose your class</h2>
+        <div className="studio-classes" role="group" aria-label="Starting class">
+          {availableClasses.map(row =>
+            <button type="button" key={row.name} aria-pressed={source === row} onClick={() => {
+              select(row.name); ascend(''); choose(undefined); fail('');
+            }}><Portrait source={row}/><span>{source === row && <Check size={14} aria-hidden="true"/>}{row.name}</span></button>)}
         </div>
-      </details>
-      <div className="studio-create">
-        <label>Build name<Input maxLength={200} placeholder={suggested} value={name} onChange={event => setName(event.target.value)}/></label>
-        <Button type="submit">Create build <ArrowRight size={16}/></Button>
-      </div>
-      {error && <p role="alert">{error}</p>}
-    </form>
+        {options.skills.length > 0 && <div className="studio-starter">
+            <div className="studio-section-title">
+              <h3>Starter skill</h3>
+              <span>{gem ? options.weapon?.name : 'No equipment'}</span>
+            </div>
+            <div className="studio-kits" role="group" aria-label="Starting skill">
+              {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
+                <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
+              <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
+            </div>
+            {(showPart || heavyStun) &&
+              <p className="studio-dim">{[showPart && 'Skill part · ' + part, heavyStun && 'Requires a Heavy Stun.'].filter(Boolean).join(' · ')}</p>}
+        </div>}
+        <details className="studio-start-customize">
+          <summary>
+            <strong>Level and ascendancy</strong>
+            <small>Level {level || 1} · {ascendancy || 'Base class'}</small>
+            <ChevronDown size={17} aria-hidden="true"/>
+          </summary>
+          <div className="studio-customize-body">
+            <div className="studio-start-fields">
+              <label>Ascendancy<SpringSelect value={ascendancy} onChange={event => ascend(event.target.value)}>
+                <option value="">Base class</option>
+                {source.ascendancies.map(row => <option key={row.id} value={row.name}>{row.name}</option>)}
+              </SpringSelect></label>
+              <label>Level<Input type="number" required min="1" max="100" onInvalid={event => {
+                  const details = event.currentTarget.closest('details');
+                  if (details) details.open = true;
+                }} value={level || ''}
+                onChange={event => setLevel(Number(event.target.value))}/></label>
+            </div>
+          </div>
+        </details>
+        <div className="studio-create">
+          <label>Build name<Input maxLength={200} placeholder={suggested} value={name} onChange={event => setName(event.target.value)}/></label>
+          <Button type="submit">Create build <ArrowRight size={16}/></Button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+      </form>
+    </div>
   </section>;
 }
 
@@ -166,7 +181,7 @@ function VitalStats({ evaluation }: { evaluation: ReturnType<typeof evaluateBuil
   }));
   const allVerified = [...pools, ...elements].every(metric => metric.state === 'Verified');
   return <>
-    {allVerified && <p className="studio-snapshot-status"><Check size={14} aria-hidden="true"/> Displayed resources and resistances verified</p>}
+    {allVerified && <p className="studio-snapshot-status"><Check size={14} aria-hidden="true"/> Resources and resistances verified</p>}
     <dl className="studio-vitals">{pools.map(({ key, label, amount, state }) => {
       return <div key={key}><dt>{label}</dt><dd>{fmt(amount)}</dd>
         {!allVerified && <dd className="studio-status">{state}</dd>}</div>;
@@ -186,6 +201,29 @@ function VitalStats({ evaluation }: { evaluation: ReturnType<typeof evaluateBuil
   </>;
 }
 
+function ActiveBuildName({ name }: { name: string }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const id = useId();
+  const [expanded, setExpanded] = useState(false);
+  const [clipped, setClipped] = useState(false);
+  useLayoutEffect(() => {
+    const heading = title.current;
+    if (!heading || expanded) return;
+    const measure = () => setClipped(heading.scrollHeight > heading.clientHeight + 1);
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(heading);
+    return () => resize.disconnect();
+  }, [expanded, name]);
+  return <>
+    <h2 id={id} ref={title} data-expanded={expanded}>{name}</h2>
+    {clipped && <button type="button" className="studio-name-toggle" aria-expanded={expanded}
+      aria-controls={id} onClick={() => setExpanded(!expanded)}>
+      {expanded ? 'Collapse name' : 'Show full name'} <ChevronDown size={14} aria-hidden="true"/>
+    </button>}
+  </>;
+}
+
 function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) => void }) {
   const lab = useLab();
   const { build } = lab;
@@ -199,70 +237,69 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
   const group = resolveSelectedSkillGroup(build.poe2Skills, info.set);
   const skill = data.skills.gems.find(row => row.id === group?.skillId);
   const needsPassives = skill && info.level > 1 && info.nodes === 0;
+  const skillSummary = skill && `${skill.name} · Level ${String(group?.level ?? '—')}`;
   const nextTask: { label: string; detail: string; action: string; tool: 'tree' | 'skills' } = needsPassives
-    ? { label: 'Plan your passive tree', detail: `${info.level} levels · no passives allocated`, action: 'Open passive tree', tool: 'tree' }
+    ? { label: 'Plan your passive tree', detail: `No passives allocated · ${skillSummary}`, action: 'Open passive tree', tool: 'tree' }
     : skill
-      ? { label: 'Review your active skill', detail: `${skill.name} · weapon set ${info.set}`, action: 'Open Skills', tool: 'skills' }
-      : { label: 'Choose an active skill', detail: 'Your build has no selected skill group', action: 'Open Skills', tool: 'skills' };
+      ? { label: skill.name, detail: `Active skill · Level ${String(group?.level ?? '—')}`, action: 'Open Skills', tool: 'skills' }
+      : { label: 'Choose an active skill', detail: group ? 'Selected skill unavailable' : 'No skill group selected', action: 'Open Skills', tool: 'skills' };
   const history = useHistory();
   const [checkpoint, setCheckpoint] = useState('');
   const [error, fail] = useState('');
   const activeName = lab.entries.find(entry => entry.id === lab.id)?.name ?? info.title;
   return <div className="studio-overview">
-    <div className="studio-hero">
-      <Portrait source={source} ascendancy={String(build.ascendancy || '')}/>
-      <div className="studio-hero-content">
-        <span className="studio-kicker">Active build</span>
-        <h2>{activeName}</h2>
-        <div className="studio-build-meta"><span>{info.title}</span><span>Level {info.level}</span><span>Set {info.set}</span></div>
-        {skill && <a href="#skills" className="studio-skill">
-          <Artwork kind="skill" name={skill.name} src={skill.icon}/>
-          <span>{skill.name}<small>Level {String(group?.level ?? '—')}</small></span><ArrowUpRight size={15}/>
-        </a>}
-        <div className="studio-next-task">
-          <span className="studio-next-mark" aria-hidden="true"><Milestone size={16}/></span>
-          <span><small>Next step</small><strong>{nextTask.label}</strong><small>{nextTask.detail}</small></span>
+    <div className="studio-left">
+      <div className="studio-hero">
+        <Portrait source={source} ascendancy={String(build.ascendancy || '')}/>
+        <div className="studio-hero-content">
+          <span className="studio-kicker">Active build</span>
+          <ActiveBuildName key={activeName} name={activeName}/>
+          <div className="studio-build-meta"><span>{info.title}</span><span>Level {info.level}</span><span>Weapon set {info.set}</span></div>
+          <div className="studio-hero-actions">
+            <Button variant="outline" onClick={() => openTool('character')}>Edit character</Button>
+            <details className="studio-hero-more">
+              <summary>Share or remix <ChevronDown size={15} aria-hidden="true"/></summary>
+              <div><Button variant="outline" size="sm" onClick={() => change('Remix')}><GitCompareArrows size={14}/> Remix</Button>
+                <BuildCard build={build} name={activeName} data={data}/></div>
+            </details>
+          </div>
         </div>
-        <div className="studio-hero-actions">
+        <div className="studio-next-task">
+          {skill ? <a href="#skills" className="studio-skill" aria-label={'Open ' + skill.name + ' in Skills'}>
+            <Artwork kind="skill" name={skill.name} src={skill.icon}/>
+          </a> : <Milestone size={20} aria-hidden="true"/>}
+          <div><strong>{nextTask.label}</strong><small>{nextTask.detail}</small></div>
           <Button onClick={() => openTool(nextTask.tool)}>
             {nextTask.action} <ArrowRight size={15}/>
           </Button>
-          <Button variant="outline" onClick={() => openTool('character')}>Edit character</Button>
         </div>
-        <details className="studio-hero-more">
-          <summary>Share or remix this build <ChevronDown size={15} aria-hidden="true"/></summary>
-          <div><Button variant="outline" size="sm" onClick={() => change('Remix')}><GitCompareArrows size={14}/> Remix</Button>
-            <BuildCard build={build} name={activeName} data={data}/></div>
-        </details>
       </div>
-    </div>
-    <div className="studio-left">
       <section className="studio-surface studio-snapshot">
         <div className="studio-section-title"><h2>Build snapshot</h2><a href="#character" onClick={event => { event.preventDefault(); openTool('stats'); }}>Calculations <ArrowUpRight size={14}/></a></div>
         <VitalStats evaluation={evaluation}/>
         <div className="studio-links">
           <a href="#items"><ItemLibraryIcon size={16}/> Gear <b>{info.gear.length}/{availableEquipmentSlots(build).length}</b></a>
           <a href="#tree"><SkillTreeIcon size={16}/> Passives <b>{info.nodes}</b></a>
-          <a href="#skills"><SkillsIcon size={16}/> Groups <b>{info.groups.length}</b></a>
+          <a href="#skills"><SkillsIcon size={16}/> Skill groups <b>{info.groups.length}</b></a>
         </div>
       </section>
       <StarterReadiness evaluation={evaluation}/>
       <RecentNotes />
     </div>
     <div className="studio-right">
-      <Spotlight data={data}/>
       <section className="studio-surface studio-library">
         <div className="studio-section-title"><h2>My builds</h2><Button size="sm" variant="ghost" onClick={() => change('New build')}><Plus size={14}/> New</Button></div>
         <div className="studio-list">{lab.entries.map(entry => {
           const row = describeBuild(entry.build);
           const cls = data.characters.classes.find(source => source.name === row.className);
-          return <button key={entry.id} aria-pressed={entry.id === lab.id} onClick={() => lab.select(entry.id)}>
+          return <button key={entry.id} title={entry.name} aria-pressed={entry.id === lab.id} onClick={() => lab.select(entry.id)}>
             <span className="studio-face"><Portrait source={cls} ascendancy={String(entry.build.ascendancy || '')}/></span>
             <span><strong>{entry.name}</strong><small>Lv. {row.level} · {row.title} · {row.nodes} passives</small></span>
             {entry.id === lab.id && <Check size={16}/>}
           </button>;
         })}</div>
       </section>
+      <Spotlight data={data}/>
       <section className="studio-surface studio-progress">
         <details>
           <summary><span><strong>Checkpoints</strong><small>{lab.checkpoints.length} of 20 saved</small></span><ChevronDown size={17} aria-hidden="true"/></summary>
@@ -373,6 +410,7 @@ export default function Studio({ active, build }: Props) {
   const lab = useLab();
   const [tab, change] = useState<StudioTab>(() =>
     !Object.keys(build).length && lab.entries.length === 1 ? 'New build' : 'Overview');
+  const targetTab = useRef<HTMLButtonElement>(null);
   const starter = useStarterData(active && tab === 'New build');
   const { data, error } = useCalculationData(active && tab !== 'New build');
   useTool('overview', () => change('Overview'), active);
@@ -388,7 +426,7 @@ export default function Studio({ active, build }: Props) {
   return <section className="build-studio">
     <header className="studio-title"><h1>Build Studio</h1>
       <div className="studio-tabs" role="group" aria-label="Build Studio tools">
-        {tabs.map(([id, Icon]) => <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
+        {tabs.map(([id, Icon]) => <button key={id} ref={id === 'Target' ? targetTab : undefined} aria-pressed={tab === id} onClick={() => change(id)}>
           <Icon size={15}/>{id}</button>)}
         <ActionMenu label="Planning" selected={planningTools.find(([id]) => id === tab)?.[0]}
           actions={planningTools.map(([id, Icon, description]) => ({
@@ -399,7 +437,10 @@ export default function Studio({ active, build }: Props) {
     {tab === 'New build' && (starter.error ? <p role="alert">Unable to load the pinned starter catalog · {starter.error}</p>
       : !starter.data ? <p role="status">Loading pinned starter choices and validating the local patch…</p> : null)}
     {starter.data && <div hidden={tab !== 'New build'}><StartBuild data={starter.data}
-      onCreated={() => change('Overview')} compareGuide={() => change('Target')}/></div>}
+      onCreated={() => change('Overview')} compareGuide={() => {
+        change('Target');
+        targetTab.current?.focus();
+      }}/></div>}
     {tab !== 'New build' && (error ? <p role="alert">{error}</p> : !catalogs ? <p role="status">Loading character, tree, skill, equipment and calculation evidence…</p> :
       tab === 'Overview' ? <Overview data={catalogs} change={change}/> :
       tab === 'Target' ? <Suspense fallback={<p role="status">Opening target plan…</p>}><TargetScreen characters={catalogs.characters}/></Suspense> :
@@ -409,8 +450,13 @@ export default function Studio({ active, build }: Props) {
       tab === 'Remix' ? <Remix key={lab.id} onCreated={() => change('Overview')}/> :
       <section className="studio-surface">
         {lab.id === 'working' ? <>
-          <h2>Plan a leveling route</h2>
-          <p>Save a copy to track milestones without changing the working character.</p>
+          <div className="studio-progression-intro">
+            <Milestone size={25} aria-hidden="true"/>
+            <div>
+              <h2>Plan a leveling route</h2>
+              <p>Save the working character as a variant to track milestones.{lab.entries.length > 1 && ' You can also open a saved build.'}</p>
+            </div>
+          </div>
           <div className="studio-progression-start">
             <QuickFork label="Save as variant" />
             {lab.entries.length > 1 &&

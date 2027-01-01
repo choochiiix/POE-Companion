@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { HoverCard } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import {
@@ -131,13 +131,29 @@ export function ItemPeek({
   children: ReactNode;
 }) {
   const item = itemOf(data, entity);
+  const [open, setOpen] = useState(false);
+  const returning = useRef(false);
   if (!item) return children;
   return (
-    <HoverCard.Root openDelay={420} closeDelay={130}>
-      <HoverCard.Trigger asChild>{children}</HoverCard.Trigger>
+    <HoverCard.Root open={open} onOpenChange={setOpen} openDelay={420} closeDelay={130}>
+      <HoverCard.Trigger
+        asChild
+        onClick={() => {
+          returning.current = true;
+          setOpen(false);
+        }}
+        onFocus={(event) => {
+          // The dialog restores focus here. Only a fresh keyboard visit needs a preview.
+          if (returning.current || !event.currentTarget.matches(':focus-visible'))
+            event.preventDefault();
+          returning.current = false;
+        }}
+      >
+        {children}
+      </HoverCard.Trigger>
       <HoverCard.Portal>
         <HoverCard.Content
-          side="right"
+          side="bottom"
           collisionPadding={14}
           sideOffset={8}
           className="tc-item-peek"

@@ -30,6 +30,18 @@ const categories = [
 type Category = typeof categories[number][0];
 const pageSize = 180;
 
+function GemTraits({ gem, byClass }: { gem: SkillGem; byClass: boolean }) {
+  const tags = gem.tagLabels.filter(tag => !/^(dexterity|strength|intelligence|grants active skill)$/i.test(tag));
+  const kind = gem.card?.type || tags[0] || (gem.gemType === 'spirit' ? 'Spirit gem' : 'Active skill');
+  const other = tags.filter(tag => tag !== kind);
+  const trait = other.find(tag => ['Fire', 'Cold', 'Lightning', 'Chaos', 'Physical'].includes(tag)) ?? other[0];
+  return <small className="skill-gallery-role">
+    {byClass && !!gem.craftingLevel && <span className="skill-tier">T{gem.craftingLevel}</span>}
+    {kind}{trait && <> · <span data-trait={trait}>{trait}</span></>}
+    {!gem.selectable && ' · granted/internal'}
+  </small>;
+}
+
 interface Props {
   pages: Record<GemPage, SkillGem[]>;
   catalog: SkillsSnapshot;
@@ -71,7 +83,8 @@ function CategoryList({ value, choose }: { value: Category; choose: (category: C
       <button type="button" key={name} tabIndex={value === name ? 0 : -1}
         aria-pressed={value === name} onClick={() => choose(name)}>
         {typeof Icon === 'string'
-          ? <img src={'/poe2/skills/assets/Art/2DArt/SkillIcons/4k/' + Icon + '.webp'} alt="" draggable={false}/>
+          ? <img src={'/poe2/skills/assets/Art/2DArt/SkillIcons/4k/' + Icon + '.webp'} alt="" draggable={false}
+              onError={event => { event.currentTarget.style.visibility = 'hidden'; }}/>
           : <Icon aria-hidden="true"/>}
         <span>{name}</span>
       </button>)}
@@ -153,11 +166,7 @@ export function GemLibrary({ pages, catalog, build, active, groups, weaponSet, s
             <GemIcon gem={gem}/>
             <span className="skill-gallery-info">
               <strong>{gem.name}</strong>
-              <small className="skill-gallery-role">
-                {byClass && !!gem.craftingLevel && <span className="skill-tier">T{gem.craftingLevel}</span>}
-                {kind === 'spirit' ? 'Spirit gem' : 'Active skill'}
-                {!gem.selectable && ' · granted/internal'}
-              </small>
+              <GemTraits gem={gem} byClass={byClass}/>
             </span>
           </button>
         </div>)}

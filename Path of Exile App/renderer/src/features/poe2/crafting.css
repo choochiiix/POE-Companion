@@ -107,7 +107,10 @@
 .ws-socket-info summary { color: var(--ws-highlight); }
 .ws-socket-info[open] summary, .ws-forge[open] summary { margin-bottom: 6px; }
 .ws-corrupted strong { color: #ffb5a4; }
-.ws-recipe ol { padding: 0; display: grid; gap: 4px; }
+.ws-recipe .ws-panel-title { flex-wrap: wrap; }
+.ws-recipe .ws-spending { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 3px 20px; }
+.ws-recipe ol { padding: 0; display: grid; gap: 4px; counter-reset: recipe-step; }
+.ws-recipe li::before { counter-increment: recipe-step; content: counter(recipe-step); font-variant-numeric: tabular-nums; color: var(--ws-muted); min-width: 2ch; }
 .ws-recipe li { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .ws-recipe ol small { color: var(--ws-muted); }
 .ws-recipe :is(p,small), .ws-corrupted small { overflow-wrap: anywhere; }
@@ -116,11 +119,11 @@
 .ws-effect p { white-space: pre-wrap; margin-top: 5px; }
 .ws-warning { color: var(--ws-gold); }
 .ws-armed, .ws-spending { display: grid; gap: 5px; border-top: 1px solid var(--ws-line); padding-top: 12px; }
-.ws-armed button, .ws-spending > span {
+.ws-armed button, .ws-spending > span, .ws-step-cost > span {
   display: flex; align-items: center; gap: 7px; width: 100%; font-size: 12px; text-align: left;
   padding: 4px 7px; min-height: 33px; border: 1px solid transparent; border-radius: 6px;
 }
-.ws-spending b { margin-left: auto; }
+.ws-spending b, .ws-step-cost b { margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
 .ws-armed button span { flex: 1; }
 .ws-bench-input { min-width: 0; display: grid; gap: 6px; }
 .ws-bench-input label { display: flex; align-items: center; gap: 7px; }
@@ -168,10 +171,14 @@
 .ws-compare h3, .ws-compare h4 { margin-bottom: 8px; }
 .ws-history { grid-template-columns: minmax(170px, .8fr) minmax(0, 2.3fr); }
 .ws-history > div:first-child { gap: 5px; }
-.ws-history > div:first-child > button { display: flex; align-items: center; gap: 6px; text-align: left; padding: 7px; border: 1px solid var(--ws-line); border-radius: 6px; }
+.ws-history > div:first-child > button { display: flex; align-items: center; gap: 6px; text-align: left; padding: 7px; border-radius: var(--control-radius); }
+.ws-history button[aria-pressed] { border-left: 2px solid transparent; }
+.ws-history button[aria-pressed] > span:first-child { min-width: 2ch; font-variant-numeric: tabular-nums; color: var(--ws-muted); }
+.ws-history button[aria-pressed]:hover { background: var(--raised); }
+.ws-history button[aria-pressed=true] { background: var(--ws-soft); color: var(--ws-highlight); border-left-color: currentColor; }
 .ws-history .ws-output { display: grid; gap: 8px; padding: 10px 0; }
 .ws-history .ws-output .ws-panel-title { flex-wrap: wrap; }
-.ws-history .ws-actions > span { display: inline-flex; align-items: center; gap: 5px; }
+.ws-step-cost { border-block: 1px solid var(--ws-line); padding-block: 5px; }
 .poe2-craft-setup { grid-template-columns: repeat(auto-fit, minmax(min(215px,100%), 1fr)); align-items: end; }
 .poe2-craft-setup > label:has(input[type=checkbox]) { display: flex; gap: 6px; align-items: center; }
 .ws-dialog pre { white-space: pre-wrap; max-height: 30dvh; overflow: auto; word-break: break-word; }
