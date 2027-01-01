@@ -52,7 +52,7 @@ import { RecipeDesigner } from './craft-lab/recipe-designer';
 import type { DesignResult } from './craft-lab/recipe-model';
 import { BranchBench } from './craft-lab/BranchBench';
 import { SpendingDecision } from './craft-lab/SpendingDecision';
-import { CompareSlots, describeRolls } from './decisions/CompareSlots';
+import { CompareSlots, describeRolls, usePenaltyInput } from './decisions/CompareSlots';
 import { publishWorkshopEquipment, workshopTransferBlock } from './gear-board/workshop-equipment';
 import { freezeCheckpoint, openCheckpointBranch, liveBranchCount, MAX_CHECKPOINTS, MAX_BENCH_BRANCHES, type BranchCheckpoint } from './craft-lab/branch-model';
 import './crafting.css';
@@ -79,6 +79,7 @@ function targetKind(base: BaseRecord): string {
 }
 
 export default function Crafting({ build, patch, active }: Props) {
+  const penaltyInput = usePenaltyInput();
   useItemDataDemand(active);
   const { data, error: sharedError, retry: retryData } = useItems();
   const vault = useItemVault();
@@ -622,7 +623,7 @@ export default function Crafting({ build, patch, active }: Props) {
   const activeBuildSlot = equipSlots.some(slot => slot === equipSlot);
   function previewCraft(candidate:Item,label:string,triggerLabel?:string){
     const set=weaponSetsFor(build).find(s=>s===(build.weaponSet??1))
-    if(!set||!engine||!currentSession||!activeBuildSlot)return null
+    if(penaltyInput.incomplete||!set||!engine||!currentSession||!activeBuildSlot)return null
     const instance=buildItemInstance(candidate,engine,currentSession.id,revision+1)
     const changes=equipmentPatch(build,equipSlot as Poe2EquipmentSlot,set,instance)
     return <ProposalPreview build={build} changes={changes} triggerLabel={triggerLabel} label={label+' · '+equipSlot+' · set '+set}/>
@@ -800,7 +801,7 @@ export default function Crafting({ build, patch, active }: Props) {
         pin={() => { setPin({ engine, item }); notify('Pinned a snapshot of ' + item.base.name + '.'); }}>
         {transferBlock ? <small>{transferBlock}</small> : <>
           <CaptureItem key={currentSession.id} source="crafted" craft={item}>
-            {item.base.itemClass !== 'Jewel' && <CompareSlots canSave={false}
+            {item.base.itemClass !== 'Jewel' && <CompareSlots penaltyInput={penaltyInput} canSave={false}
               preview={previewCraft(item, 'Compare crafted item with build', 'Preview')}
               item={buildItemInstance(item, engine, currentSession.id, revision + 1)}/>}
           </CaptureItem>

@@ -19,6 +19,10 @@ const variants = [15, 25].map(max => {
   return { id: 'fire' + max, name: 'Fire ' + max, build: next, updatedAt: 1, checkpoints: [], notes: '', milestones: [] };
 });
 
+const lowerFire = structuredClone(variants[0]);
+lowerFire.build.equipment['ring-one'].explicit.find(row => row.text.includes('Fire Resistance')).text = '+1% to Fire Resistance';
+variants.push({ ...lowerFire, id: 'lowerFire', name: 'Lower Fire' });
+
 async function checkTable(page, region, tableName) {
   const table = region.getByRole('table', { name: tableName });
   await table.waitFor();
@@ -107,6 +111,13 @@ try {
     const result = lab.getByRole('status');
     await baseline.selectOption('fire15', { force: true });
     await announcement(result, /Life unchanged.*Hit DPS down/);
+    const rows = lab.locator('tbody').first();
+    const previousRows = await rows.innerText();
+    await baseline.focus();
+    await baseline.selectOption('lowerFire', { force: true });
+    await announcement(result, /Lower Fire.*Life unchanged.*Hit DPS down/);
+    assert.notEqual(await rows.innerText(), previousRows);
+    assert.ok(await baseline.evaluate(el => el === document.activeElement));
     const first = await result.textContent();
     await baseline.selectOption('fire25', { force: true });
     await page.waitForFunction(previous => document.querySelector('.poe2-lab-compare [role=status]')?.textContent !== previous, first);

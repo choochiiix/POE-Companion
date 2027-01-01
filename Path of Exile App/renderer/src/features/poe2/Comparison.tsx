@@ -40,7 +40,8 @@ export const fmt = (value?: number | null) => value == null || !Number.isFinite(
   ? '—'
   : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
-export function Comparison({ before, after, penalty: overridePenalty, enemy: overrideEnemy }: {
+export function Comparison({ before, after, context, penalty: overridePenalty, enemy: overrideEnemy }: {
+  context?: string;
   before: Build;
   after: Build;
   penalty?: number;
@@ -105,7 +106,7 @@ export function Comparison({ before, after, penalty: overridePenalty, enemy: ove
   const life = gate.canCompareMetric('resources.life') && shift(a.resources.life.value, b.resources.life.value);
   const dps = gate.canCompareOffence && shift(a.offence?.dps ?? null, b.offence?.dps ?? null);
   const change = (delta: number) => delta === 0 ? 'unchanged' : (delta > 0 ? 'up ' : 'down ') + fmt(Math.abs(delta));
-  const summary = ['Build comparison.', life && 'Life ' + change(life.delta) + '.',
+  const summary = ['Build comparison.', context, life && 'Life ' + change(life.delta) + '.',
     dps && 'Hit DPS ' + change(dps.delta) + '.', warning].filter(Boolean).join(' ');
   return <><ComparisonStatus message={summary}/>
   <section className="experiment poe2-build-comparison" aria-label="Build comparison">
