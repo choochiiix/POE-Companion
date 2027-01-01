@@ -678,6 +678,12 @@ function itemModifierLines(value: unknown): Array<{ id?: string; text: string; s
       const stat = record(statValue);
       const low = finite(stat?.min);
       const high = finite(stat?.max);
+      // Keep malformed local endpoints visible to the range validator. Dropping both
+      // would let display text replace invalid structured rolls.
+      if (typeof stat?.id === 'string' && /^local_(?:minimum|maximum)_added_(physical|fire|cold|lightning|chaos)_damage$/.test(stat.id)) {
+        const roll = Object.hasOwn(stat, 'value') ? finite(stat.value) : low === high ? low : undefined;
+        return [{ id: stat.id, value: roll ?? NaN }];
+      }
       const value = finite(stat?.value) ?? (low !== undefined && high === low ? low : undefined);
       return typeof stat?.id === 'string' && value !== undefined ? [{ id: stat.id, value }] : [];
     }) : [];
@@ -1398,6 +1404,8 @@ function addItemSource(
           ? { ...stat, id: 'local_armour_+%' } : stat) } : {}) })),
   });
   for (const diagnostic of resolved.diagnostics) {
+    // The selected attack's weapon profile reports range issues only for hands it uses.
+    if (resolved.damageIssues?.includes(diagnostic)) continue;
     if (diagnostic.endsWith(': unsupported stun threshold')) {
       issues.push({ effect: diagnostic, domains: ['stunThreshold'] });
     } else unsupported.push(diagnostic);
@@ -1757,6 +1765,7 @@ function skillDamageFromLines(linesValue: unknown, selectedLevel: number): Parti
 
 function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData): {
   damage?: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
+  damageIssues?: readonly string[];
   baseTime?: number;
   baseCritChance?: number;
   accuracy?: number;
@@ -1766,11 +1775,20 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   const source = { ...itemCatalogRecord(item, data), ...item };
   const profile: ReturnType<typeof weaponProfile> = {};
   const canonicalStats: Record<string, unknown> = {};
+  // A damage override replaces a pair. Never fill a missing bound from a lower-priority source.
+  const layers = [item, record(item.fields), record(item.weapon), record(item.baseStats), source];
   for (const type of poe2DamageTypes) {
-    const minimum = numberFrom(source, [`${type}DamageMin`, `${type}_damage_min`, `${type}Min`, `min_${type}_damage`, `min_${type === 'physical' ? 'physical' : type}_damage`]);
-    const maximum = numberFrom(source, [`${type}DamageMax`, `${type}_damage_max`, `${type}Max`, `max_${type}_damage`, `max_${type === 'physical' ? 'physical' : type}_damage`]);
-    if (minimum !== undefined) canonicalStats[`${type}DamageMin`] = minimum;
-    if (maximum !== undefined) canonicalStats[`${type}DamageMax`] = maximum;
+    const minima = [`${type}DamageMin`, `${type}_damage_min`, `${type}Min`, `min_${type}_damage`];
+    const maxima = [`${type}DamageMax`, `${type}_damage_max`, `${type}Max`, `max_${type}_damage`];
+    for (const layer of layers) {
+      if (!layer) continue;
+      const min = minima.find(key => Object.hasOwn(layer, key));
+      const max = maxima.find(key => Object.hasOwn(layer, key));
+      if (!min && !max) continue;
+      if (min) canonicalStats[`${type}DamageMin`] = layer[min];
+      if (max) canonicalStats[`${type}DamageMax`] = layer[max];
+      break;
+    }
   }
   const itemLines = [...itemModifierLines(item.implicit), ...itemModifierLines(item.explicit),
     ...itemModifierLines(item.implicitMods), ...itemModifierLines(item.explicitMods)];
@@ -1804,7 +1822,8 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
     modifiers: itemLocalModifiers,
     explicit: itemModifierRows,
   });
-  if (Object.keys(resolved.damage).length) profile.damage = resolved.damage;
+  if (resolved.damageIssues) profile.damageIssues = resolved.damageIssues;
+  else if (Object.keys(resolved.damage).length) profile.damage = resolved.damage;
   if (alreadyRolled && importedAttackRate !== undefined && importedAttackRate > 0) {
     profile.baseTime = 1 / (Math.round(importedAttackRate * 100) / 100);
   } else if (resolved.attackTimeSeconds !== undefined) profile.baseTime = resolved.attackTimeSeconds;
@@ -1875,7 +1894,7 @@ function skillInput(
   singleWeapon?: boolean,
   offHand?: JsonRecord,
   context?: Phase33EvaluationContext,
-  dualWeapons?: { main: DualWeaponProfile; off: DualWeaponProfile; requirements: string[] },
+  dualWeapons?: { main: DualWeaponProfile; off: DualWeaponProfile & ReturnType<typeof weaponProfile>; requirements: string[] },
 ): Poe2CalculationInput['skill'] | undefined {
   const nestedDefinitions = Array.isArray(definition?.skillDefinitions)
     ? definition.skillDefinitions.map(record).filter((entry): entry is JsonRecord => Boolean(entry))
@@ -1975,6 +1994,11 @@ function skillInput(
   const weaponSource = kind === 'attack' && (!pinnedStatSets ||
     (!types.some(type => ['NonWeaponAttack', 'ShieldSkill', 'Shapeshift', 'Concoction'].includes(type)) &&
       !selectedLinesHaveWeaponOverride(statSet, levelRow)));
+  if (weaponSource && !shieldSource && (profile.damageIssues || dualWeapons?.off.damageIssues)) {
+    for (const issue of profile.damageIssues ?? []) unsupported.push(`Selected main-hand ${issue}`);
+    for (const issue of dualWeapons?.off.damageIssues ?? []) unsupported.push(`Selected off-hand ${issue}`);
+    return undefined;
+  }
   const directTime = numberFrom(levelCalculation, ['baseTime', 'attackTime', 'castTime']) ??
     numberFrom(calculation, ['baseTime', 'attackTime', 'castTime']) ??
     (directBuildCalculation ? numberFrom(group, ['baseTime']) : undefined);
@@ -2650,7 +2674,7 @@ function adaptSkills(
     }
   }
   const offHand = selectedWeaponItems(build, activeWeaponSet).find(([slot]) => slot === 'off-hand')?.[1];
-  const dualHand = (item: JsonRecord | undefined): DualWeaponProfile | undefined => {
+  const dualHand = (item: JsonRecord | undefined) => {
     if (!item) return undefined;
     const baseId = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id);
     const base = baseId ? lookupRows(data?.items, ['bases', 'items'], baseId) : undefined;
@@ -3041,6 +3065,7 @@ function adaptSkills(
   // These errors arise only from the hit/activation resolver. Reservation
   // resolves its own selected stat set and cost independently below.
   const hitOnly = (effect: string) => /^Selected level \d+ has no normalized hit damage range\.$/.test(effect) ||
+    /^Selected (?:main|off)-hand weapon-profile:/.test(effect) ||
     /^Selected (?:attack has no resolved weapon attack time|spell has no pinned cast time)\.$/.test(effect);
   const hitIssues: Poe2UnsupportedIssue[] = unsupported.filter(hitOnly)
     .map(effect => ({ effect, domains: ['offence'] }));

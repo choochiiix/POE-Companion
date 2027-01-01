@@ -13,6 +13,14 @@ const sword: Poe2ItemRecord = { id: 'sword', baseId: 'sword', name: 'Sword', rar
   icon: '/poe2/items/art/sword.webp', allowedSlots: ['main-hand', 'off-hand'] };
 const catalog = [steel, sword];
 
+test('socket effects remain visible on both sides of a swap', () => {
+  const gloves = { name: 'Stocky Mitts' };
+  const socketed = { ...gloves, sockets: [{ name: 'Glacial Rune', effects: ['+14% to Cold Resistance'] }] };
+  const line = { band: 'Socket', label: 'Glacial Rune\n+14% to Cold Resistance' };
+  assert.deepEqual(modifierTable([gloves], socketed), [{ ...line, before: [undefined], after: 'Present' }]);
+  assert.deepEqual(modifierTable([socketed], gloves), [{ ...line, before: ['Present'], after: undefined }]);
+});
+
 test('paper doll shows all ten canonical slots and isolates active weapon set', () => {
   const board = gearBoardRows({ className: 'Warrior', weaponSet: 2,
     equipment: { helmet: { itemId: 'design-steel', baseId: 'steel', name: 'Forged Helm' } },

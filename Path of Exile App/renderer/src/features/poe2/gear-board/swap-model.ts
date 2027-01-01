@@ -71,7 +71,7 @@ export function modifierTable(before: (Poe2ItemRecord | null)[], after: Poe2Item
 
   // Match exact occurrences across all slots before a changed value can claim a row.
   columns.forEach((item, column) => {
-    for (const roll of modifierLines(item).map(displayRoll)) {
+    for (const roll of [...modifierLines(item), ...socketLines(item)].map(displayRoll)) {
       const group = groups.get(roll.key) ?? [];
       let row = group.find(r => r.roll.text === roll.text && r.values[column] === undefined);
       if (!row) {

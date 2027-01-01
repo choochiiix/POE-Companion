@@ -536,6 +536,9 @@ button.gear-res-row { align-items: center; min-height: 31px; }
 }
 
 .gear-swap {
+  container: swap / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   grid-column: 1 / -1;
   width: 100%;
   display: grid;
@@ -575,6 +578,7 @@ button.gear-res-row { align-items: center; min-height: 31px; }
 }
 .gear-swap-table table {
   width: 100%;
+  min-width: 22rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -596,7 +600,7 @@ button.gear-res-row { align-items: center; min-height: 31px; }
   border-radius: var(--control-radius);
   background: var(--panel);
 }
-@media (max-width: 480px) {
+@container swap (max-width: 480px) {
   .gear-swap-pair {
     grid-template-columns: minmax(0,1fr);
   }

@@ -14,6 +14,20 @@ const monk = data.characters.classes.find((c: { name: string }) => c.name === 'M
 const options = startOptions(monk, data.skills.gems, data.items);
 const nova = newCharacter(monk, '', 1, options, options.skills.find(g => g.name === 'Ice Nova')!.id);
 
+test('zero remains comparable while missing or nonfinite measurements withhold changes', () => {
+  const before = evaluateBuild(gear, data, 0, 0);
+  const after = structuredClone(before);
+  Object.assign(before.result.resources.life, { value: 0 });
+  Object.assign(after.result.resources.life, { value: 0 });
+  assert.equal(compareMetricEvidence(before, after, 'resources.life').delta, 0);
+  for (const value of [NaN, Infinity, null]) {
+    Object.assign(after.result.resources.life, { value });
+    const change = compareMetricEvidence(before, after, 'resources.life');
+    assert.equal(change.delta, null);
+    assert.ok(change.reason);
+  }
+});
+
 test('blockers have stable identities and routes even when all English reasons change', () => {
   const e = evaluateBuild(nova, data, 0, 0);
   const id = 'offence.averageHit';

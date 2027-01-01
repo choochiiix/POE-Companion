@@ -11,7 +11,7 @@ const dir = join(root, '.validation', 'decision-flow-' + Date.now() + '-' + proc
 await mkdir(dir, { recursive: true });
 const fixture = JSON.parse(await readFile(join(root, 'renderer/src/features/poe2/intelligence/doctor-supported-fixture.json'), 'utf8'));
 const server = spawn(process.execPath, ['renderer/server.mjs'], {
-  cwd: root, env: { ...process.env, RENDERER_PORT: '0', POE_MARKET_DIR: dir, POE_MARKET_RELAY: '' },
+  cwd: root, env: { ...process.env, RENDERER_PORT: process.env.POE_COMPANION_TEST_PORT || '0', POE_MARKET_DIR: dir, POE_MARKET_RELAY: '' },
   stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true,
 });
 const errors = [];
@@ -51,6 +51,48 @@ const btn = (scope, name) => scope.getByRole('button', { name, exact: true });
 const labKey = 'poe-companion.poe2.lab.v1';
 const buildKey = 'poe-companion.poe2.build.v1';
 const vaultKey = 'poe-companion.poe2.item-vault.v1';
+async function checkMixedMetrics(page, url) {
+  const inputs = JSON.parse(await readFile(join(root, 'calculation-engine/poe2/validation/reference-driven/phase33-offence-context-inputs.json'), 'utf8'));
+  const build = inputs.fixtures.find(row => row.id.includes('skewer')).companionBuild;
+  Object.assign(build.weaponSets[1]['main-hand'], {
+    baseStats: {}, level: 1, itemLevel: 10, quality: 0, implicit: [], modifiers: [], tags: [], allowedSlots: ['main-hand'],
+  });
+  const incomplete = structuredClone(build), distant = structuredClone(build);
+  incomplete.weaponSets[1]['main-hand'].fireDamageMax = 15;
+  distant.calculation.enemy.distanceMeters = 25;
+  const variants = [incomplete, distant].map((build, index) => ({
+    id: 'comparison-' + index, name: index ? 'Distant target' : 'Incomplete range', build,
+    updatedAt: 1, checkpoints: [], notes: '', milestones: [],
+  }));
+  await page.goto(url + '/#character');
+  await page.evaluate(({ build, variants, buildKey, labKey }) => {
+    localStorage.setItem(buildKey, JSON.stringify(build));
+    localStorage.setItem(labKey, JSON.stringify({ schemaVersion: 1, variants }));
+    sessionStorage.setItem('poe-companion.active-variant.v1.poe2', 'working');
+  }, { build, variants, buildKey, labKey });
+  await page.reload();
+  await btn(page, 'Build Lab').click();
+  const lab = page.locator('.poe2-lab-compare');
+  const combat = page.locator('.poe2-calculations details.experiment').filter({ hasText: 'Combat Sandbox' });
+  for (const panel of [lab, combat]) {
+    await panel.locator(':scope > summary').click();
+    const comparison = panel.locator('.poe2-build-comparison');
+    for (const { id, name } of variants) {
+      await panel.locator(':scope > label select').first().selectOption(id, { force: true });
+      const warning = comparison.locator('.poe2-comparison-warning');
+      await warning.filter({ hasText: name === 'Incomplete range' ? /Check the main-hand fire damage range. Enter both values/ : /distance/i }).waitFor();
+      assert.doesNotMatch(await warning.innerText(), /skill parts differ|deltas are unavailable/i);
+      assert.match(await comparison.locator('.poe2-comparison-context').innerText(), /Skewer/);
+      assert.doesNotMatch(await comparison.locator('.poe2-comparison-context').innerText(), /Metadata\//);
+      const life = comparison.getByRole('row', { name: /^Life/ });
+      assert.equal(await life.getAttribute('data-comparable'), 'true');
+      assert.equal(await life.locator('td').nth(2).innerText(), '0');
+      const dps = comparison.getByRole('row', { name: /^Hits model/ });
+      if (name === 'Incomplete range') assert.equal(await dps.count(), 0);
+      else assert.match(await dps.innerText(), /Blocked/);
+    }
+  }
+}
 try {
   const url = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(Error('Local renderer timed out.')), 15000);
@@ -237,12 +279,67 @@ try {
     await compareSlots.click();
     const result = inbox.getByRole('region', { name: 'Slot results' });
     await inbox.getByText('Ring 2 meets every selected goal.', { exact: true }).waitFor();
+    await inbox.locator('.clipboard-loot-comparison .decision-body > [role=status]').filter({ hasText: /Winter Reach.*Ring 2 meets your goals/ }).waitFor({ state: 'attached' });
+    assert.ok(await result.getByRole('table', { name: 'Build goals by replacement slot' }).isVisible());
+    assert.equal(await result.locator('thead th:not([scope=col]), tbody th:not([scope=row])').count(), 0);
+    const requirements = inbox.locator('.clipboard-requirement-diff > summary');
+    await requirements.press('Enter');
+    await page.keyboard.press('Tab');
+    const pasted = inbox.getByRole('region', { name: 'Ring 2 pasted item requirements' });
+    assert.ok(await pasted.evaluate(el => document.activeElement === el));
+    assert.ok(await pasted.getByRole('table', { name: 'Equipped and pasted item requirements' }).isVisible());
+    await requirements.press('Enter');
     await inbox.locator('.decision-goals > summary').click();
     await inbox.getByRole('button', { name: /Increase Life above/ }).click();
+    const shieldGoal = inbox.locator('.decision-goals').getByLabel('Energy Shield', { exact: true });
+    await shieldGoal.fill('0');
+    const ringCell = (goal, index) => result.locator('tr[data-stat="' + goal + '"] td').nth(index);
+    const change = async cell => (await cell.locator('.swap-change').textContent()).replace('Change ', '').trim();
+    assert.equal(await change(ringCell('fire', 0)), '-5 pp');
+    assert.equal(await change(ringCell('fire', 1)), '0 pp');
+    await shieldGoal.clear();
     await inbox.locator('.decision-goals > summary').click();
     await result.getByText('Life', { exact: false }).first().waitFor();
     assert.match((await result.innerText()).replace(/,/g, ''), /3068[\s\S]*3074[\s\S]*3074/);
-    await inbox.getByLabel('Campaign penalty (%)').fill('-30');
+    const life = ringCell('life', 1);
+    assert.equal(await change(life), '+6');
+    const updateBuild = build => page.evaluate(({ key, build }) => {
+      const newValue = JSON.stringify(build);
+      localStorage.setItem(key, newValue);
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+    }, { key: buildKey, build });
+    const missingCampaign = structuredClone(fixture);
+    delete missingCampaign.calculation.campaignRewards;
+    await updateBuild(missingCampaign);
+    await life.getByText('Unavailable', { exact: true }).waitFor();
+    assert.equal(await life.locator('.swap-change').count(), 0);
+    await updateBuild({ ...fixture, poe2Skills: [] });
+    await inbox.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+    await inbox.locator('.swap-verdict').getByText(/Hit DPS unavailable.*Select a modeled skill/).waitFor();
+    await updateBuild(fixture);
+    await inbox.locator('.swap-verdict').getByText(/Hit DPS unavailable/).waitFor({ state: 'hidden' });
+    await life.getByText('Meets goal', { exact: true }).waitFor();
+    const penalty = inbox.getByLabel('Campaign penalty (%)');
+    await penalty.fill('-30');
+    const loot = inbox.locator('.clipboard-loot-comparison');
+    for (const draft of ['', '-', '-201', '1', 'invalid']) {
+      await penalty.fill(draft);
+      assert.equal(await penalty.inputValue(), draft);
+      assert.equal(await penalty.getAttribute('aria-invalid'), 'true');
+      assert.equal(await loot.locator('.clipboard-goal-results, .decision-actions, .decision-summary, .decision-scroll').count(), 0);
+      assert.equal(await loot.getByRole('button', { name: /Preview/ }).count(), 0);
+      await loot.getByRole('alert').filter({ hasText: /Enter a campaign penalty/i }).waitFor();
+      assert.equal(await result.count(), 0);
+    }
+    await penalty.clear();
+    await penalty.pressSequentially('-200');
+    assert.equal(await penalty.inputValue(), '-200');
+    await result.waitFor();
+    await penalty.fill('0');
+    await inbox.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+    await penalty.clear();
+    await penalty.pressSequentially('-30');
+    assert.equal(await penalty.evaluate(el => document.activeElement === el), true);
     await inbox.locator('.decision-reasons').getByText('Cold short by 4 points.', { exact: true }).waitFor();
     const cold = inbox.getByRole('table', { name: 'Build goals by replacement slot' })
       .getByRole('row', { name: /^Cold\b/ });
@@ -410,7 +507,21 @@ try {
     await items.locator('.decision-box > summary').first().click();
     const vaulted = items.getByRole('region', { name: 'Slot results' }).first();
     await vaulted.waitFor();
-    await items.locator('.decision-context').first().getByLabel('Campaign penalty (%)').fill('-30');
+    const ownedPenalty = items.locator('.decision-context').first().getByLabel('Campaign penalty (%)');
+    await ownedPenalty.fill('-30');
+    await ownedPenalty.clear();
+    const decision = items.locator('.decision-body').first();
+    assert.equal(await decision.locator('.decision-outcome, .decision-actions, .decision-summary, .decision-scroll').count(), 0);
+    await decision.getByRole('alert').waitFor();
+    const toggle = items.locator('.decision-box > summary').first();
+    await toggle.click();
+    await decision.waitFor({ state: 'detached' });
+    await toggle.click();
+    assert.equal(await ownedPenalty.inputValue(), '');
+    await decision.getByRole('alert').waitFor();
+    assert.equal(await decision.locator('.decision-actions, .decision-scroll').count(), 0);
+    await ownedPenalty.pressSequentially('-30');
+    await vaulted.waitFor();
     await items.getByText('Cold short by 4 points.', { exact: true }).first().waitFor();
     await capture('owned-' + width);
     await btn(items, 'Try on a copy').first().press('Enter');
@@ -420,6 +531,16 @@ try {
     assert.equal(entries.at(-1).build.equipment['ring-two'].name, 'Winter Reach');
     await page.evaluate(() => { location.hash = 'crafting'; });
     await page.locator('[data-page="crafting"] .poe2-craft-equip').first().waitFor();
+    const captureItem = page.locator('[data-page="crafting"] .item-capture').filter({ has: page.locator('.ws-transfer-actions') }).first();
+    await btn(captureItem, 'More actions').click();
+    const craftPreview = captureItem.getByRole('button', { name: /Preview .*Compare crafted item with build/ });
+    await craftPreview.waitFor();
+    await captureItem.getByText('Compare all slots', { exact: true }).click();
+    const craftPenalty = captureItem.getByLabel('Campaign penalty (%)');
+    await craftPenalty.clear();
+    assert.equal(await craftPreview.count(), 0);
+    await craftPenalty.fill('0');
+    await craftPreview.waitFor();
     assert.equal(await page.getByRole('region', { name: 'Replacement goal' }).count(), 0, 'Other character inherited stale advice');
     console.log('PASS guide → exact owned Vault copy → comparison → isolated trial and invalidation', width);
     // Keep private progress on the trial variant while pairing a stage and refreshing its character.
@@ -547,6 +668,10 @@ try {
     await checkWeapon(swap);
     assert.deepEqual(await saves(), beforeVault);
     console.log('PASS Off Hand → Paste and Vault retain destination, base damage, requirements and saves', width);
+    page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    await checkMixedMetrics(page, url);
+    console.log('PASS Build Lab and Combat retain Life with unresolved weapon damage or mismatched distance', width);
     await context.close();
   }
   assert.deepEqual(errors, []);

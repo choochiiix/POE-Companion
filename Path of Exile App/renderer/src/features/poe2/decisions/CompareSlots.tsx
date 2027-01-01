@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { fmt, useCalculationData } from '../Comparison';
+import { ComparisonStatus, fmt, useCalculationData } from '../Comparison';
+import { shift } from '../evaluation';
 import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { InteractionChecks, useProtection } from '../discovery/InteractionChecks';
 import { ModifierTable } from '../gear-board/ModifierTable';
@@ -18,6 +19,7 @@ import { preferredDecision, compareAllWithProtection, decisionWarnings, previewD
 import { resistanceRollThreshold } from './roll-threshold';
 import { pinPlan } from './plan';
 import { decisionHeadline, slotLabel as label, stat, SwapOverview, type SwapSource } from './SwapOverview';
+import { parsePenalty, penaltyText } from './penalty';
 import './decisions.css';
 
 const labels = { met: 'Meets goal', miss: 'Misses goal', unknown: 'Need more information' };
@@ -63,15 +65,17 @@ export function ComparisonLoadError({ error, onRetry }: { error: string; onRetry
   </div>;
 }
 
-export function RequirementTable({ before, after, requirements, vaultSlot }: {
+export function RequirementTable({ before, after, requirements, vaultSlot, candidateName, pastedSlot }: {
   before: Poe2ItemRecord | null;
   after: Poe2ItemRecord;
   requirements?: Decision['requirements'];
   vaultSlot?: string;
+  candidateName?: string;
+  pastedSlot?: string;
 }) {
-  return <div className={vaultSlot ? 'gear-swap-table' : 'clipboard-comparison-table'}>
+  return <div tabIndex={0} role="region" aria-label={(vaultSlot ? vaultSlot + " " : pastedSlot ? pastedSlot + " pasted " : "") + "item requirements"} className={vaultSlot ? 'gear-swap-table' : 'clipboard-comparison-table'}>
     <table className={vaultSlot ? undefined : 'swap-rolls'} data-replacement={!vaultSlot}
-      aria-label="Item requirements">
+      aria-label={vaultSlot ? "Requirements for " + (candidateName ?? after.name) : pastedSlot ? "Equipped and pasted item requirements" : "Item requirements"}>
     <thead><tr>
       <th scope="col">{vaultSlot ? 'Item requirement' : 'Requirement'}</th>
       <th scope="col" data-selected={!vaultSlot}>{vaultSlot ? 'Current · ' + vaultSlot : before ? 'Equipped' : 'Empty'}</th>
@@ -88,7 +92,23 @@ export function RequirementTable({ before, after, requirements, vaultSlot }: {
   </table></div>;
 }
 
+export function usePenaltyInput() {
+  const { encounter, setEncounter } = useLab();
+  // A new encounter (including a preset applied elsewhere) supersedes local edits.
+  const [draft, setDraft] = useState<{ encounter: typeof encounter; text: string }>();
+  const text = penaltyText(encounter, draft);
+  function edit(text: string) {
+    const penalty = parsePenalty(text);
+    const next = penalty === null ? encounter : { ...encounter, penalty };
+    setDraft({ encounter: next, text });
+    if (next !== encounter) setEncounter(next);
+  }
+  return { text, edit, incomplete: parsePenalty(text) === null };
+}
+
 type CompareProps = {
+  preview?: ReactNode;
+  penaltyInput?: ReturnType<typeof usePenaltyInput>;
   item: Poe2ItemRecord;
   entry?: VaultEntry;
   onNavigate?: () => void;
@@ -100,15 +120,22 @@ type CompareProps = {
   // Paste has already evaluated this exact candidate for the same build and encounter.
   comparison?: Decision[];
 };
-export function CompareSlots({ open = false, ...props }: CompareProps) {
+export function CompareSlots({ open = false, penaltyInput, preview, ...props }: CompareProps) {
   const [visible, show] = useState(open);
-  if (props.overview) return <Columns {...props}/>;
-  return <details className="decision-box" open={visible} onToggle={event => show(event.currentTarget.open)}>
-    <summary>Compare all slots</summary>
-    {visible && <Columns {...props}/>}
-  </details>;
+  const localPenalty = usePenaltyInput();
+  const penalty = penaltyInput ?? localPenalty;
+  const columns = <Columns {...props} penalty={penalty}/>;
+  if (props.overview) return columns;
+  return <>
+    {!penalty.incomplete && preview}
+    <details className="decision-box" open={visible} onToggle={event => show(event.currentTarget.open)}>
+      <summary>Compare all slots</summary>
+      {visible && columns}
+    </details>
+  </>;
 }
-function Columns({ comparison, overview, item, entry, onNavigate, onChoose, destination, canSave = true }: CompareProps) {
+function Columns({ comparison, overview, item, entry, onNavigate, onChoose, destination, canSave = true, penalty }:
+  CompareProps & { penalty: ReturnType<typeof usePenaltyInput> }) {
   const lab = useLab();
   const vault = useItemVault();
   const [editingGoals, setEditingGoals] = useState(false);
@@ -126,12 +153,12 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
   // Enumerating legal rolls performs full evaluations. Keep it off the
   // common item-selection path until the player asks for this detail.
   const [checkRolls, setCheckRolls] = useState(false);
-  const rollThresholds = useMemo(() => checkRolls && data && active ? (['fire', 'cold', 'lightning', 'chaos'] as const)
+  const rollThresholds = useMemo(() => !penalty.incomplete && checkRolls && data && active && !active.requirements?.warning ? (['fire', 'cold', 'lightning', 'chaos'] as const)
     .flatMap(key => {
       const threshold = resistanceRollThreshold(lab.build, item, active.slot, key, data, lab.encounter,
         goals, protectedNow);
       return threshold ? [threshold] : [];
-    }) : [], [checkRolls, data, active?.slot, item, lab.build, lab.encounter, goalSignature, protectedNow]);
+    }) : [], [penalty.incomplete, checkRolls, data, active?.requirements?.warning, active?.slot, item, lab.build, lab.encounter, goalSignature, protectedNow]);
   useEffect(() => {
     if (active && active.slot !== destination) onChoose?.(active.slot);
   }, [active?.slot, destination, onChoose]);
@@ -163,6 +190,7 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
   if (!active) return <p role="status">No verified destination on this character. Check the base and available slots.</p>;
   const first = rows.find(row => row.checks.length);
   const passed = rows.filter(row => row.status === 'met');
+  const otherGoalsWithoutDps = passed.filter(row => row !== active && !row.damage);
   function transfer(row: Decision, destination?: 'scout' | 'craft') {
     try {
       if (changed) throw Error('Review the changed Vault copy before continuing.');
@@ -191,18 +219,19 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
     onChoose?.(slot);
     report('');
   }
-  const minimum = describeRolls(requiredRolls(active));
+  const planRow = decisions.find(row => row.slot === active.slot) ?? active;
+  const minimum = describeRolls(requiredRolls(planRow));
   const trial = <Button size="sm" variant={overview ? 'default' : 'outline'} disabled={changed || !active.build}
     title={'Create a separate build with this item in ' + label(active.slot)} onClick={tryCopy}>Try on a copy</Button>;
   const plan = <Button size="sm" variant={overview ? 'outline' : 'default'} disabled={changed || !active.build}
-    onClick={() => transfer(active)}>Save item plan</Button>;
+    onClick={() => transfer(planRow)}>Save item plan</Button>;
   const actions = <>
     {!active.build && <p role="alert">{active.reasons[0] || 'Resolve the item before creating a trial.'}</p>}
     {changed && <p role="alert">This Vault copy has changed. Reopen it to review the current rolls.</p>}
     <div className="decision-actions">
       {overview ? <>{trial}{plan}</> : <>{plan}{trial}</>}
-      <Button size="sm" variant={overview ? 'ghost' : 'outline'} disabled={changed || !active.build} onClick={() => transfer(active, 'scout')}>Find a matching item</Button>
-      <Button size="sm" variant={overview ? 'ghost' : 'outline'} disabled={changed || !active.build} onClick={() => transfer(active, 'craft')}>Draft a craft</Button>
+      <Button size="sm" variant={overview ? 'ghost' : 'outline'} disabled={changed || !active.build} onClick={() => transfer(planRow, 'scout')}>Find a matching item</Button>
+      <Button size="sm" variant={overview ? 'ghost' : 'outline'} disabled={changed || !active.build} onClick={() => transfer(planRow, 'craft')}>Draft a craft</Button>
       {canSave && !entry && <Button size="sm" variant="outline" onClick={() => {
         const result = vault.create({ item, status: 'reference', warnings: ['Compared item · original rolls retained for review.'] },
           'equipped', String(item.name ?? 'Comparison item').slice(0, 120));
@@ -211,10 +240,13 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
     </div>
     {message && <p role="status">{message}</p>}
   </>;
-  const penalty = <label>Campaign penalty (%)
-    <Input type="number" min={-200} max={0} value={lab.encounter.penalty} autoFocus={editingGoals}
-      onChange={event => lab.setEncounter({ ...lab.encounter, penalty: Number(event.target.value) })}/>
+  const penaltyField = <label>Campaign penalty (%)
+    <Input type="text" value={penalty.text} aria-invalid={penalty.incomplete} autoFocus={editingGoals}
+      onChange={event => { penalty.edit(event.target.value); report(""); setCheckRolls(false); }}/>
   </label>;
+  const invalid = <p role="alert">Enter a campaign penalty from ?200 to 0 to resume comparison.</p>;
+  const status = <ComparisonStatus message={penalty.incomplete || changed ? "" :
+    [entry?.label ?? item.name, decisionHeadline(active), !active.damage && "Hit DPS unavailable. " + active.damageReason].filter(Boolean).join(". ")}/>;
   const noGoals = (row: Decision) => !row.checks.length && !row.blocker && !!row.impact?.length;
   const summary = rows.every(noGoals) ? 'Comparing character stats without pinned goals.' :
     passed.length ? passed.map(row => label(row.slot)).join(' and ') +
@@ -233,9 +265,9 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
       {rows.map(row => <p key={row.slot}>{label(row.slot)} · {row.damage ?
         fmt(row.damage.before) + ' → ' + fmt(row.damage.after) : row.damageReason ?? 'Unavailable'}</p>)}
     </details>;
-  const legalRolls = <details className="roll-thresholds" onToggle={event => setCheckRolls(event.currentTarget.open)}>
+  const legalRolls = <details className="roll-thresholds" open={checkRolls} onToggle={event => setCheckRolls(event.currentTarget.open)}>
       <summary>{overview ? 'Legal resistance rolls' : 'Check legal resistance rolls against every goal'}</summary>
-      {checkRolls && !rollThresholds.length && <p>No exact bounded tier can be verified for this item and its selected goals.</p>}
+      {active.requirements?.warning ? <p>Resolve item requirements before checking legal rolls.</p> : checkRolls && !rollThresholds.length && <p>No exact bounded tier can be verified for this item and its selected goals.</p>}
       {rollThresholds.map(result => {
         const name = result.key[0]!.toUpperCase() + result.key.slice(1);
         const adjacent = result.adjacentFail?.checks.find(row => row.key === result.key);
@@ -254,16 +286,17 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
     </details>;
   if (overview) return <div className="decision-body">
     {warning && <p role="status">{warning}</p>}
-    <SwapOverview source={overview} rows={rows} active={active} items={data.items}
+    {status}
+    <SwapOverview suspended={penalty.incomplete ? invalid : null} source={overview} rows={rows} active={active} items={data.items}
       summary={summary} onEditGoals={() => setEditingGoals(value => !value)} onChoose={selectSlot}
-      controls={<>{penalty}<GoalEditor life={first?.baselineLife}/></>}
+      controls={<>{penaltyField}<GoalEditor life={first?.baselineLife}/></>}
       editor={editingGoals && <div className="swap-editor">
-        {penalty}
+        {penaltyField}
         <GoalEditor inline life={first?.baselineLife}/>
       </div>}>
       {actions}
     </SwapOverview>
-    <div className="swap-drawers">
+    {!penalty.incomplete && <div className="swap-drawers">
       <details>
         <summary>Build checks</summary>
         <p>PoE2 {poe2Patch} · Independent engine · Partial coverage</p>
@@ -274,40 +307,42 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
       <details className={entry ? undefined : 'clipboard-requirement-diff'}>
         <summary>Requirements</summary>
         <RequirementTable before={getEquippedItem(lab.build, active.slot, set)} after={item}
-          requirements={active.requirements} vaultSlot={entry && label(active.slot)}/>
+          requirements={active.requirements} pastedSlot={label(active.slot)} vaultSlot={entry && label(active.slot)}/>
       </details>
       {overview.evidence}
-    </div>
+    </div>}
   </div>;
 
   return <div className="decision-body">
-    <section className="decision-outcome" data-result={active.status} aria-live="polite">
+    {status}
+    {!penalty.incomplete && <section className="decision-outcome" data-result={active.status}>
       <div>
         <small>COMPARISON · {label(active.slot)} · SET {set}</small>
         <h4>{decisionHeadline(active)}</h4>
         {active.blocker && <p role="alert">{active.reasons[0]}</p>}
       </div>
       {passed.length > 1 && active.status === 'met' && <small>{passed.length} destinations meet every selected goal.</small>}
-    </section>
+    </section>}
     <div className="decision-context">
       <strong>{name} · Set {set}</strong>
       <small>PoE2 {poe2Patch} · Independent engine · Partial coverage</small>
-      {penalty}
+      {penaltyField}
     </div>
     <GoalEditor life={first?.baselineLife}/>
     {warning && <p role="status">{warning}</p>}
+    {penalty.incomplete ? invalid : <>
     <strong className="decision-summary">{summary}</strong>
     {first && <div className="decision-scroll" tabIndex={0} role="region" aria-label="Slot results">
-      <table><thead><tr><th scope="col">Goal</th><th scope="col">Current</th>{rows.map(row =>
+      <table aria-label="Goals by equipment slot"><thead><tr><th scope="col">Goal</th><th scope="col">Current</th>{rows.map(row =>
         <th scope="col" key={row.slot} data-selected={active.slot === row.slot}>{label(row.slot)}<small>{getEquippedItem(lab.build, row.slot, set)?.name ?? 'Empty'}</small></th>)}</tr></thead>
         <tbody>{first.checks.map(c => <tr key={c.key}>
           <th scope="row">{goalLabels[c.key]}<small>≥ {stat(c.key, c.goal)}</small></th>
           <td>{stat(c.key, c.before)}</td>
           {rows.map(row => {
             const check = row.checks.find(cell => cell.key === c.key);
-            const delta = check && check.value !== null && check.before !== null ? check.value - check.before : null;
+            const delta = check && shift(check.before, check.value)?.delta;
             return <td key={row.slot} data-selected={active.slot === row.slot} data-result={check?.status}>
-              <b>{stat(c.key, check?.value ?? null)}</b>{delta ? ' (' + (delta > 0 ? '+' : '') + fmt(delta) + (isResistance(c.key) ? ' pp)' : ')') : ''}
+              <b>{stat(c.key, check?.value ?? null)}</b>{delta !== undefined ? ' (' + (delta > 0 ? '+' : '') + fmt(delta) + (isResistance(c.key) ? ' pp)' : ')') : ''}
               <small>{labels[check?.status ?? 'unknown']}</small>
               {check?.maximum !== undefined && <small>{check.uncapped}% uncapped · {check.maximum}% max</small>}
             </td>;
@@ -323,5 +358,6 @@ function Columns({ comparison, overview, item, entry, onNavigate, onChoose, dest
       <br/>Search estimate for this setup. Recheck every goal with the actual rolls.</p>}
     {legalRolls}
     {actions}
+    </>}
   </div>;
 }

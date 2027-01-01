@@ -2,7 +2,7 @@ import { unknownCampaignRewardIds } from '../../../../calculation-engine/poe2/ca
 import { metricDependencies, resistanceStages } from '../../../../calculation-engine/poe2/engine.ts';
 import { poe2Phase4MetricScope } from '../../../../calculation-engine/poe2/eligibility.ts';
 import type { Poe2Contribution, Poe2ResistanceType } from '../../../../calculation-engine/poe2/model.ts';
-import { comparisonGate, evaluateBuildMetricEligibility } from './evaluation.ts';
+import { comparisonGate, evaluateBuildMetricEligibility, shift } from './evaluation.ts';
 import { formulaMetrics, humanize, sourceIdentity, type Evaluation, type Stage } from './encounter-lab/breakdown-model.ts';
 
 type Action = 'skills' | 'campaign' | 'tree' | 'character' | 'stats';
@@ -184,9 +184,8 @@ export function compareMetricEvidence(a: Evaluation, b: Evaluation, id: string) 
   const projection = (e: Evaluation) => ({ poe2Skills: e.context.selection ? [e.context.selection] : [] });
   const gate = comparisonGate(projection(a), projection(b), a, b);
   const allowed = gate.canCompareMetric(id);
-  const delta = allowed && before.raw !== null && after.raw !== null ? after.raw - before.raw : null;
-  const uncappedDelta = allowed && before.uncapped !== undefined && after.uncapped !== undefined
-    ? after.uncapped - before.uncapped : null;
+  const delta = allowed ? shift(before.raw, after.raw)?.delta ?? null : null;
+  const uncappedDelta = delta === null ? null : shift(before.uncapped ?? null, after.uncapped ?? null)?.delta ?? null;
   const difference = (left: typeof before, right: typeof before) => {
     const seen = new Set(right.sources.map(s => JSON.stringify([s.id,s.value])));
     return left.sources.filter(s => !seen.has(JSON.stringify([s.id,s.value])));
@@ -195,8 +194,8 @@ export function compareMetricEvidence(a: Evaluation, b: Evaluation, id: string) 
   const net = (lines: typeof added) => lines.reduce((n, line) =>
     n + (!line.inherited && line.operation === 'BASE' && !line.stat.endsWith('MaximumResistance') ? line.value : 0), 0);
   const direct = net(added) - net(removed);
-  const reason = allowed ? undefined : after.blockers[0]?.message ?? before.blockers[0]?.message ??
-    gate.reason ?? 'The selected context or snapshot changed.';
+  const reason = delta !== null ? undefined : after.blockers[0]?.message ?? before.blockers[0]?.message ??
+    gate.blockedReason(id);
   return { before, after, delta, uncappedDelta, added, removed, direct,
     residual: delta === null ? null : delta - direct, reason };
 }

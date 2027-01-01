@@ -99,6 +99,7 @@ export function ModifierTable({ slots, active, candidate, onSelect }: {
     <tbody>{lines.map((line, i) => <tr key={i} data-modifier={line.label}>
       <th scope="row" title={line.band}>
         <span className="sr-only">{line.band} · </span>{displayModifier(line.label)}
+        {line.band === 'Socket' && <small aria-hidden="true" className="modifier-band">Socket</small>}
         {line.band === 'Implicit' && lines.some(other => other.label === line.label && other.band !== line.band) &&
           <small aria-hidden="true" className="modifier-band">Implicit</small>}
       </th>

@@ -14,8 +14,8 @@ import { useItemVault } from '../item-vault/provider';
 import { activeSet, eligibleSlots, outfitCandidate } from '../item-vault/loadouts';
 import { equipmentItems, getEquippedItem, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { useLab } from '../intelligence/lab';
-import { useCalculationData, fmt } from '../Comparison';
-import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation';
+import { ComparisonStatus, useCalculationData, fmt } from '../Comparison';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, shift } from '../evaluation';
 import type { Build } from '../platform';
 import { gearIcon } from './model';
 import { modifierDiff } from './swap-model';
@@ -127,6 +127,14 @@ export function GearSwap({ build, slot: initialSlot, onNavigate }: Props) {
   const stale = JSON.stringify(build) !== JSON.stringify(lab.build);
   const permitted = Boolean(!incomplete && candidate.build && requirement?.status === 'met' && legality === 'verified' && !stale);
   const name = entry?.label ?? '';
+  const pending = !validEncounter ? 'Review the active encounter inputs before comparing.' :
+    calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…');
+  const deltas = attributes.map(stat => pair && gate?.canCompareMetric('attributes.' + stat)
+    ? shift(pair.before.result.attributes[stat].value, pair.after.result.attributes[stat].value)?.delta : undefined);
+  const blocked = deltas.filter(change => change === undefined).length;
+  const status = !selection ? (candidates.length ? 'Choose a Vault item.' : 'No compatible Vault items.') :
+    !pair ? pending : (permitted ? 'Ready to try.' : 'Review required.') +
+      (blocked ? ` ${blocked} of ${attributes.length} attribute changes blocked.` : ' Attribute changes available.');
 
   function choose(id: string) {
     const selected = candidates.find(entry => entry.id === id);
@@ -161,6 +169,7 @@ export function GearSwap({ build, slot: initialSlot, onNavigate }: Props) {
   </>;
 
   return <section className="gear-swap" aria-label="Compare with Vault equipment">
+    <ComparisonStatus message={!data || exact || candidate.error || notice ? '' : [label, name, status].filter(Boolean).join('. ')}/>
     <header className="gear-swap-heading">
       {!selection && beforeItem && <div className="gear-swap-equipped">
         <SwapItem item={beforeItem} icon={gearIcon(beforeItem, slot, equipment)} note={'Equipped · ' + label}/>
@@ -207,29 +216,30 @@ export function GearSwap({ build, slot: initialSlot, onNavigate }: Props) {
       <Button size="sm" variant="outline" onClick={() => choose(entry.id)}>Review current Vault copy</Button>}</p>}
     {(!exact || !candidate.build || stale) && <>
       {selection && !candidate.error && afterItem &&
-        <RequirementTable before={beforeItem} after={afterItem} vaultSlot={label}/>}
+        <RequirementTable before={beforeItem} after={afterItem} vaultSlot={label} candidateName={name}/>}
       {changes}
     </>}
     {referenceBuild && !pair && <p role="status">{!validEncounter ? 'Review the active encounter inputs before comparing.' : calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…')}</p>}
-    {pair && <div className="gear-swap-table"><table>
+    {pair && <div className="gear-swap-table" tabIndex={0} role="region" aria-label={label + " attribute changes"}><table aria-label={ "Build attributes with " + name}>
       <thead><tr><th scope="col">Build attribute</th><th scope="col">Current</th><th scope="col">Swap</th><th scope="col">Change</th></tr></thead>
-      <tbody>{attributes.map(stat => {
+      <tbody>{attributes.map((stat, index) => {
         const metric = 'attributes.' + stat;
         const before = pair.before.result.attributes[stat].value;
         const after = pair.after.result.attributes[stat].value;
-        const delta = before !== null && after !== null && gate?.canCompareMetric(metric) ? after - before : null;
+        const delta = deltas[index];
         const value = (n: number | null, evaluation: typeof pair.before) => n === null ? '—' :
           fmt(n) + (evaluateBuildMetricEligibility(evaluation, metric).status === 'eligible' ? '' : ' · provisional');
         return <tr key={stat}><th scope="row">{stat}</th><td>{value(before, pair.before)}</td><td>{value(after, pair.after)}</td>
-          <td>{delta === null ? 'Blocked' : (delta > 0 ? '+' : '') + fmt(delta)}</td></tr>;
+          <td>{delta === undefined ? <details><summary aria-label={'Blocked change for ' + stat + '. Show reason'}>Blocked</summary>
+            {gate?.blockedReason(metric)}</details> : (delta > 0 ? '+' : '') + fmt(delta)}</td></tr>;
       })}</tbody>
     </table></div>}
     {pair && <div className="gear-swap-evidence">
       {other && <p>Other hand · {String(other.name ?? other.baseType)} · active set {set}</p>}
       {requirement?.status === 'met' ? <p>Candidate requirements met.</p> :
-        <p role="alert">{requirement ? [...requirement.reasons, ...Object.entries(requirement.deficits).map(([key, value]) => key + ' short by ' + value)].join(' ') ||
+        <p>{requirement ? [...requirement.reasons, ...Object.entries(requirement.deficits).map(([key, value]) => key + ' short by ' + value)].join(' ') ||
           'Requirement status: ' + requirement.status : 'Candidate requirements are unavailable.'}</p>}
-      {legality !== 'verified' && <p role="alert">{legality === 'illegal' ?
+      {legality !== 'verified' && <p>{legality === 'illegal' ?
         'Resulting equipment combination is illegal. Review hand and item requirements.' :
         'Resulting equipment combination remains unverified. Trial creation is blocked.'}</p>}
       <Button disabled={!permitted} onClick={tryOn}>Create separate variant</Button>

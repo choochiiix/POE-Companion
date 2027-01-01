@@ -326,7 +326,8 @@ export function GearBoard({ active, build, board, sheet, onPick, onRemove }: Pro
   const item = row?.item;
   const name = item ? nameOf(item) : '';
   const rings = verifiedRings(board, sheet);
-  const hints = distinguishingRolls(rings.map(r => r.item));
+  const occupiedRings = board.rows.filter(r => r.key.startsWith("ring-") && r.available && r.item);
+  const hints = distinguishingRolls(occupiedRings.map(r => r.item));
   const evidence = useMemo(() => gearSources(board, sheet.evaluated, sheet.sourceIssues), [board, sheet.evaluated, sheet.sourceIssues]);
   const trace = stat ? evidence[stat] : undefined;
   const bonuses = (['life', ...elements] as const).filter(key =>
@@ -402,7 +403,7 @@ export function GearBoard({ active, build, board, sheet, onPick, onRemove }: Pro
             const issue = r.key === 'off-hand' && handProblem || warning(r, sheet) ||
               (Array.isArray(r.item?.unresolvedLines) && r.item.unresolvedLines.length ? 'Unverified modifiers' :
                 unverifiedEffects(r, sheet)[0]);
-            const hint = hints[rings.indexOf(r)]?.[0];
+            const hint = rings.includes(r) ? hints[occupiedRings.indexOf(r)]?.[0] : undefined;
             const detail = hint && hint.value + ' ' + hint.label.replace(/ Resistance$/, '');
             const tone = hint?.label === 'maximum Life' ? 'life' :
               hint && elements.find(key => hint.label === labels[key] + ' Resistance');

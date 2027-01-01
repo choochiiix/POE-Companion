@@ -139,6 +139,7 @@ type OverviewProps = {
   items: unknown;
   onChoose: (slot: Poe2EquipmentSlot) => void;
   onEditGoals: () => void;
+  suspended: ReactNode;
   editor: ReactNode;
   controls: ReactNode;
   summary: string;
@@ -146,7 +147,7 @@ type OverviewProps = {
 };
 
 export function SwapOverview({ source, rows, active, items, onChoose, onEditGoals,
-  editor, controls, summary, children }: OverviewProps) {
+  suspended, editor, controls, summary, children }: OverviewProps) {
   const lab = useLab();
   const set = activeSet(lab.build);
   const [mode, setMode] = useState<'preview' | 'modifiers' | 'all'>('preview');
@@ -220,16 +221,17 @@ export function SwapOverview({ source, rows, active, items, onChoose, onEditGoal
     <IncomingItem source={source} ring={ring} requirements={active.requirements?.after}/>
     <div className="swap-impact">
       <header>
-        <div className="swap-views" role="group" aria-label="Comparison view">
+        {!suspended && <div className="swap-views" role="group" aria-label="Comparison view">
           <button type="button" aria-pressed={!comparing && !modifiers} onClick={() => view('preview')}>Swap preview</button>
           <button type="button" aria-pressed={modifiers} onClick={() => view('modifiers')}>Item modifiers</button>
           {rows.length > 1 && <button type="button" aria-pressed={comparing} onClick={() => view('all')}>Compare all slots</button>}
-        </div>
-        {comparing ? controls : <Button size="sm" variant="ghost" aria-expanded={!!editor} onClick={onEditGoals}>
+        </div>}
+        {comparing ? controls : <Button size="sm" variant="ghost" disabled={!!suspended} aria-expanded={!!editor} onClick={onEditGoals}>
           {editor ? 'Done editing' : 'Edit goals & penalty'}
         </Button>}
       </header>
       {editor}
+      {suspended || <>
       <Tooltip.Provider delayDuration={250}>
       <div className="swap-slots" role={comparing ? 'region' : 'group'}
         aria-describedby={comparing ? id : undefined} aria-label={comparing ? 'Slot results' : 'Destination slot'}>
@@ -266,7 +268,8 @@ export function SwapOverview({ source, rows, active, items, onChoose, onEditGoal
       </div>
       </Tooltip.Provider>
       <div className="swap-verdict">
-        <h4 className="sr-only" aria-live="polite" aria-atomic="true">{decisionHeadline(active)}</h4>
+        <h4 className="sr-only">{decisionHeadline(active)}</h4>
+        {!active.damage && active.status === "met" && <p>Hit DPS unavailable. {active.damageReason}</p>}
         {active.removed && <p className="swap-warning">Also removes {active.removed} from the off hand.</p>}
         {warnings.length > 0 && <div className="swap-warning" role="status">
           {warnings.map((reason, index) => <p key={index}>{reason}</p>)}
@@ -274,6 +277,7 @@ export function SwapOverview({ source, rows, active, items, onChoose, onEditGoal
         {!modifiers && <MinimumRolls active={active} changes={lines.map(line => line.key)}/>}
         {children}
       </div>
+      </>}
     </div>
   </section>;
 }

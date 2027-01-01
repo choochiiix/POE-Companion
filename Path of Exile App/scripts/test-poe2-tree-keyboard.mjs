@@ -11,7 +11,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true });
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 1200, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, hasTouch: width === 390, reducedMotion: 'reduce' });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
@@ -21,6 +21,20 @@ try {
     await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Skill tree', exact: true }).click();
     const search = page.getByRole('searchbox', { name: 'Search nodes' });
     await search.waitFor();
+    if (width === 1200) {
+      await page.setViewportSize({ width, height: 800 });
+      await search.fill('life');
+      await page.locator('.poe2-tree-match-count').waitFor();
+      assert.ok(await search.evaluate(input => {
+        const css = getComputedStyle(input);
+        const query = input.getBoundingClientRect();
+        const step = document.querySelector('.poe2-tree-search-step').getBoundingClientRect();
+        return input.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) >= 100 &&
+          (query.right <= step.left || query.bottom <= step.top);
+      }), 'Query remains readable beside or above the result controls');
+      await context.close();
+      continue;
+    }
     const chooseClass = async name => {
       await page.getByLabel('Class', { exact: true }).click();
       await page.getByRole('listbox', { name: 'Class options' }).getByRole('option', { name, exact: true }).click();

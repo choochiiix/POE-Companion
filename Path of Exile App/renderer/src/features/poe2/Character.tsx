@@ -88,6 +88,7 @@ export default function Character({ build, patch, active }: Props) {
   const [variantName, setVariantName] = useState('');
   const [checkpointName, setCheckpointName] = useState('');
   const [compareId, setCompareId] = useState('');
+  const baseline = [...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId);
   useEffect(()=>{setLevelDraft(undefined);setCompareId(lab.id==='working'?'':'working')},[lab.id]);
   const [archiveDraft, setArchiveDraft] = useState<{ raw: string; names: string[] }>();
   const [editing, edit] = useState(false);
@@ -277,7 +278,7 @@ export default function Character({ build, patch, active }: Props) {
         <details className="poe2-lab-compare">
           <summary>Compare builds</summary>
           <label>Baseline<SpringSelect aria-label="Comparison baseline" value={compareId} onChange={event => setCompareId(event.target.value)}><option value="">Select a baseline</option>{[...lab.entries.filter(entry => entry.id !== lab.id), ...lab.checkpointEntries].map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</SpringSelect></label>
-          {[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId) && <Comparison before={[...lab.entries, ...lab.checkpointEntries].find(entry => entry.id === compareId)!.build} after={build}/>}
+          {baseline && <Comparison before={baseline.build} after={build} context={baseline.name + " to " + lab.entries.find(entry => entry.id === lab.id)?.name + "."}/>}
         </details>
         <ProgressionRoadmap/>
         <details className="poe2-lab-doctor"><summary>Build Doctor and sensitivity</summary><Doctor build={build} /></details>

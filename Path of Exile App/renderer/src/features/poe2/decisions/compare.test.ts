@@ -8,6 +8,7 @@ import { referenceSnapshot, reviewEntry } from '../paste-inbox/model.ts';
 import { checkProtection, compareAll, compareItem, decisionWarnings, preferredDecision, previewWarnings, requiredRolls, supportedSlots, type Decision } from './compare.ts';
 import { exactVaultItem, resolveClipboard } from './exact.ts';
 import { validateGoals } from './goals.ts';
+import { evaluateBuild } from '../evaluation.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(new URL('../../../../public/poe2/' + name + '.json', import.meta.url), 'utf8'));
 const items = read('items/items');
@@ -364,4 +365,23 @@ test('Replacing a two-hand weapon previews the lost off hand and leaves other se
   assert.equal((result.build as typeof build).weaponSets[1]['off-hand'], null);
   assert.deepEqual((result.build as typeof build).weaponSets[2], build.weaponSets[2]);
   assert.equal(equipped.weaponSets[1]['off-hand'].name, 'Old off hand');
+});
+
+test('goal success is independent of hit DPS and requires finite measurements on both sides', () => {
+  const item = ring().item;
+  const encounter = { penalty: 0, enemy: 0 };
+  const noSkill = { ...build, poe2Skills: [] };
+  const result = compareItem(noSkill, item, 'ring-two', data, encounter, goals);
+  assert.equal(result.status, 'met');
+  assert.equal(result.damage, undefined);
+  assert.match(result.damageReason!, /Select a modeled skill/);
+  const baseline = evaluateBuild(build, data, 0, 0);
+  Object.assign(baseline.result.resources.life, { value: NaN });
+  Object.assign(baseline.result.offence!, { dps: Infinity });
+  const invalid = compareItem(build, item, 'ring-two', data, encounter, { life: 0 }, baseline);
+  assert.equal(invalid.status, 'unknown');
+  assert.equal(invalid.checks[0]?.before, null);
+  assert.equal(invalid.checks[0]?.value, null);
+  assert.equal(invalid.baselineLife, null);
+  assert.equal(invalid.damage, undefined);
 });
