@@ -26,6 +26,32 @@ test('local weapon speed, critical and accuracy resolve before global modifiers'
   assert.equal(rolled.accuracy, 100);
 });
 
+test('weapon ranges distinguish absent bases, explicit zero and invalid endpoint pairs', () => {
+  const weapon = { sourceId: 'sword', slot: 'main-hand', explicit: [{ text: 'Adds 2 to 4 Fire Damage' }] };
+  assert.deepEqual(resolvePoe2Item(weapon).damage.fire, { min: 2, max: 4 });
+  for (const line of [{ text: 'Adds 8 to 2 Fire Damage' },
+    { text: '', stats: [{ id: 'local_maximum_added_fire_damage', value: 8 }] }]) {
+    const invalid = resolvePoe2Item({ ...weapon, baseStats: { fireDamageMin: 1, fireDamageMax: 20 }, explicit: [line] });
+    assert.equal(invalid.damage.fire, undefined);
+    assert.match(invalid.diagnostics.join(' '), /invalid local added fire damage/i);
+  }
+  for (const alreadyRolled of [false, true]) {
+    const input = { ...weapon, alreadyRolled };
+    const zero = resolvePoe2Item({ ...input, baseStats: { fireDamageMin: 0, fireDamageMax: 0 } });
+    assert.deepEqual(zero.damage.fire, alreadyRolled ? { min: 0, max: 0 } : { min: 2, max: 4 });
+    assert.deepEqual(zero.diagnostics, []);
+    for (const range of [
+      { fireDamageMax: 15 }, { fireDamageMin: 0 }, { fireDamageMin: 5, fireDamageMax: 4 },
+      { fireDamageMin: NaN, fireDamageMax: 15 }, { fireDamageMin: 0, fireDamageMax: Infinity },
+      { fireDamageMin: -1, fireDamageMax: 15 }, { fireDamageMin: null, fireDamageMax: undefined },
+    ]) {
+      const item = resolvePoe2Item({ ...input, baseStats: { physicalDamageMin: 2, physicalDamageMax: 8, ...range } });
+      assert.deepEqual(item.damage, { physical: { min: 2, max: 8 } });
+      assert.match(item.diagnostics.join(' '), /sword.*fire damage/i);
+    }
+  }
+});
+
 test('rolled weapon damage does not apply local flat damage twice', () => {
   const item = resolvePoe2Item({ sourceId: 'weapon', slot: 'main-hand', alreadyRolled: true,
     baseStats: { physicalDamageMin: 12, physicalDamageMax: 24 },
