@@ -27,6 +27,48 @@ const btn = (scope, name) => scope.getByRole('button', { name, exact: true });
 const labKey = 'poe-companion.poe2.lab.v1';
 const buildKey = 'poe-companion.poe2.build.v1';
 const vaultKey = 'poe-companion.poe2.item-vault.v1';
+async function checkMixedMetrics(page, url) {
+  const inputs = JSON.parse(await readFile(join(root, 'calculation-engine/poe2/validation/reference-driven/phase33-offence-context-inputs.json'), 'utf8'));
+  const build = inputs.fixtures.find(row => row.id.includes('skewer')).companionBuild;
+  Object.assign(build.weaponSets[1]['main-hand'], {
+    baseStats: {}, level: 1, itemLevel: 10, quality: 0, implicit: [], modifiers: [], tags: [], allowedSlots: ['main-hand'],
+  });
+  const incomplete = structuredClone(build), distant = structuredClone(build);
+  incomplete.weaponSets[1]['main-hand'].fireDamageMax = 15;
+  distant.calculation.enemy.distanceMeters = 25;
+  const variants = [incomplete, distant].map((build, index) => ({
+    id: 'comparison-' + index, name: index ? 'Distant target' : 'Incomplete range', build,
+    updatedAt: 1, checkpoints: [], notes: '', milestones: [],
+  }));
+  await page.goto(url + '/#character');
+  await page.evaluate(({ build, variants, buildKey, labKey }) => {
+    localStorage.setItem(buildKey, JSON.stringify(build));
+    localStorage.setItem(labKey, JSON.stringify({ schemaVersion: 1, variants }));
+    sessionStorage.setItem('poe-companion.active-variant.v1.poe2', 'working');
+  }, { build, variants, buildKey, labKey });
+  await page.reload();
+  await btn(page, 'Build Lab').click();
+  const lab = page.locator('.poe2-lab-compare');
+  const combat = page.locator('.poe2-calculations details.experiment').filter({ hasText: 'Combat Sandbox' });
+  for (const panel of [lab, combat]) {
+    await panel.locator(':scope > summary').click();
+    const comparison = panel.locator('.poe2-build-comparison');
+    for (const { id, name } of variants) {
+      await panel.locator(':scope > label select').first().selectOption(id, { force: true });
+      const warning = comparison.locator('.poe2-comparison-warning');
+      await warning.filter({ hasText: name === 'Incomplete range' ? /Check the main-hand fire damage range. Enter both values/ : /distance/i }).waitFor();
+      assert.doesNotMatch(await warning.innerText(), /skill parts differ|deltas are unavailable/i);
+      assert.match(await comparison.locator('.poe2-comparison-context').innerText(), /Skewer/);
+      assert.doesNotMatch(await comparison.locator('.poe2-comparison-context').innerText(), /Metadata\//);
+      const life = comparison.getByRole('row', { name: /^Life/ });
+      assert.equal(await life.getAttribute('data-comparable'), 'true');
+      assert.equal(await life.locator('td').nth(2).innerText(), '0');
+      const dps = comparison.getByRole('row', { name: /^Hits model/ });
+      if (name === 'Incomplete range') assert.equal(await dps.count(), 0);
+      else assert.match(await dps.innerText(), /Blocked/);
+    }
+  }
+}
 try {
   const url = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(Error('Local renderer timed out.')), 15000);
@@ -146,7 +188,11 @@ try {
     await updateBuild(missingCampaign);
     await life.getByText('Need more information', { exact: true }).waitFor();
     assert.match(await life.innerText(), /^—\s+Need more information$/);
+    await updateBuild({ ...fixture, poe2Skills: [] });
+    await inbox.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+    await inbox.locator('.clipboard-decision-heading').getByText(/Hit DPS unavailable.*Select a modeled skill/).waitFor();
     await updateBuild(fixture);
+    await inbox.locator('.clipboard-decision-heading').getByText(/Hit DPS unavailable/).waitFor({ state: 'hidden' });
     await life.getByText('Meets goal', { exact: true }).waitFor();
     const penalty = inbox.getByLabel('Campaign penalty (%)');
     await penalty.fill('-30');
@@ -355,6 +401,10 @@ try {
     await dialog.getByRole('region', { name: 'Slot results' }).waitFor();
     await dialog.getByText(/Manual ask 12 exalted/).waitFor();
     console.log('PASS offline overlay context refresh, manual ask and stale-result rejection', width);
+    page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    await checkMixedMetrics(page, url);
+    console.log('PASS Build Lab and Combat retain Life with unresolved weapon damage or mismatched distance', width);
     await context.close();
   }
   assert.deepEqual(errors, []);

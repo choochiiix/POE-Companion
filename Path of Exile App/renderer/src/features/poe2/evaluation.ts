@@ -22,7 +22,10 @@ export function normalizePhase33Scenario(value:unknown):Phase33EvaluationContext
 
 export function shift(a:number|null,b:number|null,points=false){
  if(a===null||b===null||!Number.isFinite(a)||!Number.isFinite(b)) return null
- return {delta:b-a, relative:points||!a?null:(b-a)/Math.abs(a)*100}
+ const delta=b-a
+ if(!Number.isFinite(delta)) return null
+ const relative=points||!a?null:delta/Math.abs(a)*100
+ return {delta, relative:Number.isFinite(relative)?relative:null}
 }
 
 function canonical(value:unknown):unknown{
@@ -206,6 +209,16 @@ export function evaluateBuildForMetric(build:Build,data:Poe2CalculationData,metr
  return {evaluation,eligibility:evaluateBuildMetricEligibility(evaluation,metricId)}
 }
 
+// Translate known weapon diagnostics for display only. Keep the original evidence intact.
+function comparisonMessage(reason:string){
+ const message=reason.replace(/^skill:\S+: /,'')
+ const range=/^Selected (main-hand|off-hand) weapon-profile: (\w+) damage requires finite endpoints with 0 <= minimum <= maximum\.$/.exec(message)
+ const added=/^Selected (main-hand|off-hand) weapon-profile: invalid local added (\w+) damage range\.$/.exec(message)
+ const match=range??added
+ if(!match)return message
+ return `Check the ${match[1]} ${added?'added ':''}${match[2]} damage range. Enter both values at or above zero, with the minimum no higher than the maximum.`
+}
+
 export function comparisonGate(
  beforeBuild:Build,
  afterBuild:Build,
@@ -284,21 +297,33 @@ export function comparisonGate(
   return contextMatches&&evaluateBuildMetricEligibility(before,metricId).status==='eligible'&&
    evaluateBuildMetricEligibility(after,metricId).status==='eligible'
  }
- const canCompareOffence=Boolean(before.result.offence&&after.result.offence)&&canCompareMetric('offence.dps')
- const reason=!sameSnapshot?'Catalog snapshots differ. Deltas are unavailable.'
-  :!sameEncounterContext?'Character, campaign, or encounter inputs differ; deltas are unavailable.'
-  :!sameSet?'Different weapon sets. Deltas are unavailable.'
+ const canCompareOffence=canCompareMetric('offence.dps')&&
+  shift(before.result.offence?.dps??null,after.result.offence?.dps??null)!==null
+ // Missing evaluated profile IDs can reflect unresolved weapon inputs, not a changed selection.
+ const differentPart=(beforeSkill?.skillPart??1)!==(afterSkill?.skillPart??1)||
+  beforeSkill?.skillDefinitionId!==afterSkill?.skillDefinitionId||beforeSkill?.statSetId!==afterSkill?.statSetId
+ const skillReason=!beforeSkill||!afterSkill?'Select a modeled skill on both builds.'
   :!sameGroup?'Selected groups differ. Offence deltas are unavailable.'
   :!sameSkill?'Selected skills differ. Offence deltas are unavailable.'
-  :!samePart?'Selected skill parts differ; offence deltas are unavailable.'
+  :!samePart&&(differentPart||before.input.skill&&after.input.skill)?'Selected skill parts differ. Offence deltas are unavailable.'
   :undefined
- const offenceReason=canCompare&&!canCompareOffence
-  ?[before,after]
-    .flatMap(evaluation=>evaluateBuildMetricEligibility(evaluation,'offence.dps').reasons)
-    .filter((value,index,rows)=>rows.indexOf(value)===index).join(' ')
-    ||'Offence inputs or mechanics are unresolved; offence deltas are suppressed.'
-  :undefined
- return {canCompare,canCompareMetric,canCompareOffence,sameEncounterContext,sameSet,sameSkill,samePart,reason,offenceReason}
+ const reason=!sameSnapshot?'Catalog snapshots differ. Deltas are unavailable.'
+  :!sameSet?'Different weapon sets. Deltas are unavailable.'
+  :!sameEncounterContext?'Character, campaign or encounter inputs differ. Only metrics with matching inputs can be compared.'
+  :beforeSkill||afterSkill?skillReason:undefined
+ function blockedReason(id:string){
+  if(!sameSnapshot||!sameSet)return reason
+  const offence=id.startsWith('offence.')
+  if(offence&&skillReason)return skillReason
+  const evidence=[before,after].flatMap(e=>evaluateBuildMetricEligibility(e,id).reasons)
+  if(evidence.length)return comparisonMessage(evidence[0]!)
+  if(offence&&before.input.skill?.kind==='attack'&&!sameDistance)return 'Match the target distance on both builds.'
+  if(offence&&!sameScenario)return 'Match the combat conditions on both builds.'
+  if(id.startsWith('resistances.')&&!samePenalty)return 'Match the campaign penalty on both builds.'
+  return !sameEncounterContext?reason:'A verified finite value is required on both builds.'
+ }
+ const offenceReason=canCompareOffence?undefined:blockedReason('offence.dps')
+ return {canCompare,canCompareMetric,canCompareOffence,sameEncounterContext,sameSet,sameSkill,samePart,reason,offenceReason,blockedReason}
 }
 
 export function sweep(evaluation:ReturnType<typeof evaluateBuild>,type:Poe2DamageType,amount:number){
