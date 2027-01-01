@@ -11,7 +11,7 @@ const dir = join(root, '.validation', 'decision-flow-' + Date.now() + '-' + proc
 await mkdir(dir, { recursive: true });
 const fixture = JSON.parse(await readFile(join(root, 'renderer/src/features/poe2/intelligence/doctor-supported-fixture.json'), 'utf8'));
 const server = spawn(process.execPath, ['renderer/server.mjs'], {
-  cwd: root, env: { ...process.env, RENDERER_PORT: '0', POE_MARKET_DIR: dir, POE_MARKET_RELAY: '' },
+  cwd: root, env: { ...process.env, RENDERER_PORT: process.env.POE_COMPANION_TEST_PORT || '0', POE_MARKET_DIR: dir, POE_MARKET_RELAY: '' },
   stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true,
 });
 const errors = [];
@@ -127,7 +127,26 @@ try {
     await inbox.locator('.decision-goals > summary').click();
     await result.getByText('Life', { exact: false }).first().waitFor();
     assert.match((await result.innerText()).replace(/,/g, ''), /3068[\s\S]*3074[\s\S]*3074/);
-    await inbox.getByLabel('Campaign penalty (%)').fill('-30');
+    const penalty = inbox.getByLabel('Campaign penalty (%)');
+    await penalty.fill('-30');
+    const loot = inbox.locator('.clipboard-loot-comparison');
+    for (const draft of ['', '-', '-201', '1', 'invalid']) {
+      await penalty.fill(draft);
+      assert.equal(await penalty.inputValue(), draft);
+      assert.equal(await penalty.getAttribute('aria-invalid'), 'true');
+      assert.equal(await loot.locator('.clipboard-goal-results, .decision-actions, .decision-summary, .decision-scroll').count(), 0);
+      assert.equal(await loot.getByRole('button', { name: /Preview/ }).count(), 0);
+      assert.match(await loot.locator('h4').innerText(), /Check campaign penalty/i);
+    }
+    await penalty.clear();
+    await penalty.pressSequentially('-200');
+    assert.equal(await penalty.inputValue(), '-200');
+    await result.waitFor();
+    await penalty.fill('0');
+    await inbox.getByRole('heading', { name: 'Ring 2 meets your goals', exact: true }).waitFor();
+    await penalty.clear();
+    await penalty.pressSequentially('-30');
+    assert.equal(await penalty.evaluate(el => document.activeElement === el), true);
     await inbox.locator('.decision-reasons').getByText('Cold short by 4 points.', { exact: true }).waitFor();
     await inbox.getByText('Replacement minimum · +35% Cold', { exact: true }).waitFor();
     await result.scrollIntoViewIfNeeded();
@@ -200,7 +219,21 @@ try {
     await items.locator('.decision-box > summary').first().click();
     const vaulted = items.getByRole('region', { name: 'Slot results' }).first();
     await vaulted.waitFor();
-    await items.locator('.decision-context').first().getByLabel('Campaign penalty (%)').fill('-30');
+    const ownedPenalty = items.locator('.decision-context').first().getByLabel('Campaign penalty (%)');
+    await ownedPenalty.fill('-30');
+    await ownedPenalty.clear();
+    const decision = items.locator('.decision-body').first();
+    assert.equal(await decision.locator('.decision-outcome, .decision-actions, .decision-summary, .decision-scroll').count(), 0);
+    await decision.getByRole('alert').waitFor();
+    const toggle = items.locator('.decision-box > summary').first();
+    await toggle.click();
+    await decision.waitFor({ state: 'detached' });
+    await toggle.click();
+    assert.equal(await ownedPenalty.inputValue(), '');
+    await decision.getByRole('alert').waitFor();
+    assert.equal(await decision.locator('.decision-actions, .decision-scroll').count(), 0);
+    await ownedPenalty.pressSequentially('-30');
+    await vaulted.waitFor();
     await items.getByText('Cold short by 4 points.', { exact: true }).first().waitFor();
     await capture('owned-' + width);
     await btn(items, 'Try on a copy').first().press('Enter');
@@ -210,6 +243,16 @@ try {
     assert.equal(entries.at(-1).build.equipment['ring-two'].name, 'Winter Reach');
     await page.evaluate(() => { location.hash = 'crafting'; });
     await page.locator('[data-page="crafting"] .poe2-craft-equip').first().waitFor();
+    const captureItem = page.locator('[data-page="crafting"] .item-capture').filter({ has: page.locator('.ws-transfer-actions') }).first();
+    await btn(captureItem, 'More actions').click();
+    const craftPreview = captureItem.getByRole('button', { name: /Preview .*Compare crafted item with build/ });
+    await craftPreview.waitFor();
+    await captureItem.getByText('Compare all slots', { exact: true }).click();
+    const craftPenalty = captureItem.getByLabel('Campaign penalty (%)');
+    await craftPenalty.clear();
+    assert.equal(await craftPreview.count(), 0);
+    await craftPenalty.fill('0');
+    await craftPreview.waitFor();
     assert.equal(await page.getByRole('region', { name: 'Replacement goal' }).count(), 0, 'Other character inherited stale advice');
     console.log('PASS guide → exact owned Vault copy → comparison → isolated trial and invalidation', width);
     // Keep private progress on the trial variant while pairing a stage and refreshing its character.
