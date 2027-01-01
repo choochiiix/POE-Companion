@@ -10,8 +10,8 @@ import { useItemVault } from '../item-vault/provider';
 import { activeSet, eligibleSlots, outfitCandidate } from '../item-vault/loadouts';
 import { getEquippedItem, isRecord, type Poe2EquipmentSlot } from '../character-model';
 import { useLab } from '../intelligence/lab';
-import { useCalculationData, fmt } from '../Comparison';
-import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation';
+import { ComparisonStatus, useCalculationData, fmt } from '../Comparison';
+import { comparisonGate, evaluateBuild, evaluateBuildMetricEligibility, shift } from '../evaluation';
 import type { Build } from '../platform';
 import { modifierDiff } from './swap-model';
 
@@ -63,6 +63,14 @@ export function GearSwap({ build, slot, label, onNavigate }: Props) {
   const stale = JSON.stringify(build) !== JSON.stringify(lab.build);
   const permitted = Boolean(!incomplete && candidate.build && requirement?.status === 'met' && legality === 'verified' && !stale);
   const name = entry?.label ?? '';
+  const pending = !validEncounter ? 'Review the active encounter inputs before comparing.' :
+    calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…');
+  const changes = attributes.map(stat => pair && gate?.canCompareMetric('attributes.' + stat)
+    ? shift(pair.before.result.attributes[stat].value, pair.after.result.attributes[stat].value)?.delta : undefined);
+  const blocked = changes.filter(change => change === undefined).length;
+  const status = !selection ? (candidates.length ? 'Choose a Vault item.' : 'No compatible Vault items.') :
+    !pair ? pending : (permitted ? 'Ready to try.' : 'Review required.') +
+      (blocked ? ` ${blocked} of ${attributes.length} attribute changes blocked.` : ' Attribute changes available.');
 
   function choose(id: string) {
     const selected = candidates.find(entry => entry.id === id);
@@ -86,6 +94,7 @@ export function GearSwap({ build, slot, label, onNavigate }: Props) {
   }
 
   return <section className="gear-swap" aria-label="Compare with Vault equipment">
+    <ComparisonStatus message={!data || exact || candidate.error || notice ? '' : [label, name, status].filter(Boolean).join('. ')}/>
     <header className="gear-swap-heading">
       <div><h3>Try a Vault swap</h3><small>Review a separate build variant</small></div>
       <PasteItem build={build} onNavigate={onNavigate}/>
@@ -104,21 +113,22 @@ export function GearSwap({ build, slot, label, onNavigate }: Props) {
     {selection && entry && exact && candidate.build && !stale &&
       <CompareSlots key={entry.id} open item={exact} entry={entry} destination={target}
         onChoose={changeTarget} onNavigate={onNavigate}/>}
-    {incomplete && <p role="alert">Paste the complete item with requirements and exact rolls to try a swap.</p>}
+    {incomplete && <p>Paste the complete item with requirements and exact rolls to try a swap.</p>}
     {selection && target === slot && entry && afterItem && <div className="gear-swap-pair">
       <div><small>Current</small>{beforeItem ? <EquipmentSummary item={beforeItem}/> : <p>Empty slot</p>}</div>
       <div><small>Vault candidate · {entry.snapshot.status}</small><EquipmentSummary item={afterItem} label={entry.label}/></div>
     </div>}
     {selection && candidate.error && <p role="alert">{candidate.error} {entry && <Button size="sm" variant="outline" onClick={() => choose(entry.id)}>Review current Vault copy</Button>}</p>}
-    {selection && target === slot && !candidate.error && afterItem && <div className="gear-swap-table"><table>
-      <thead><tr><th>Item requirement</th><th>Current</th><th>Vault</th></tr></thead>
+    {selection && target === slot && !candidate.error && afterItem && <div className="gear-swap-table" tabIndex={0} role="region" aria-label={label + ' item requirements'}>
+      <table aria-label={'Requirements for ' + name + ' versus current item'}>
+      <thead><tr><th scope="col">Item requirement</th><th scope="col">Current</th><th scope="col">Vault</th></tr></thead>
       <tbody>{(['level', ...attributes] as const).map(stat => {
         const value = (item: typeof beforeItem | typeof afterItem) => {
           const requirements = item?.requirements;
           const amount = isRecord(requirements) ? requirements[stat] : undefined;
           return typeof amount === 'number' ? amount : '—';
         };
-        return <tr key={stat}><th>{stat}</th><td>{value(beforeItem)}</td><td>{value(afterItem)}</td></tr>;
+        return <tr key={stat}><th scope="row">{stat}</th><td>{value(beforeItem)}</td><td>{value(afterItem)}</td></tr>;
       })}</tbody>
     </table></div>}
     {target === slot && differences && <div className="gear-swap-mods">
@@ -130,26 +140,28 @@ export function GearSwap({ build, slot, label, onNavigate }: Props) {
       {entry?.snapshot.warnings.length ? <details><summary>Source evidence · {entry.snapshot.warnings.length} notes</summary>
         {entry.snapshot.warnings.map((warning, index) => <p key={index}>{warning}</p>)}</details> : null}
     </div>}
-    {!exact && candidate.build && !pair && <p role="status">{!validEncounter ? 'Review the active encounter inputs before comparing.' : calculationError || (calculations ? 'Comparison evidence unavailable.' : 'Loading calculation evidence…')}</p>}
-    {pair && <div className="gear-swap-table"><table>
-      <thead><tr><th>Build attribute</th><th>Current</th><th>Swap</th><th>Change</th></tr></thead>
-      <tbody>{attributes.map(stat => {
+    {!exact && candidate.build && !pair && <p>{pending}</p>}
+    {pair && <div className="gear-swap-table" tabIndex={0} role="region" aria-label={label + ' attribute changes'}>
+      <table aria-label={'Build attributes with ' + name}>
+      <thead><tr><th scope="col">Build attribute</th><th scope="col">Current</th><th scope="col">Swap</th><th scope="col">Change</th></tr></thead>
+      <tbody>{attributes.map((stat, index) => {
         const metric = 'attributes.' + stat;
         const before = pair.before.result.attributes[stat].value;
         const after = pair.after.result.attributes[stat].value;
-        const delta = before !== null && after !== null && gate?.canCompareMetric(metric) ? after - before : null;
+        const delta = changes[index];
         const value = (n: number | null, evaluation: typeof pair.before) => n === null ? '—' :
           fmt(n) + (evaluateBuildMetricEligibility(evaluation, metric).status === 'eligible' ? '' : ' · provisional');
-        return <tr key={stat}><th>{stat}</th><td>{value(before, pair.before)}</td><td>{value(after, pair.after)}</td>
-          <td>{delta === null ? 'Blocked' : (delta > 0 ? '+' : '') + fmt(delta)}</td></tr>;
+        return <tr key={stat}><th scope="row">{stat}</th><td>{value(before, pair.before)}</td><td>{value(after, pair.after)}</td>
+          <td>{delta === undefined ? <details><summary aria-label={'Blocked change for ' + stat + '. Show reason'}>Blocked</summary>
+            {gate?.blockedReason(metric)}</details> : (delta > 0 ? '+' : '') + fmt(delta)}</td></tr>;
       })}</tbody>
     </table></div>}
     {pair && <div className="gear-swap-evidence">
       {other && <p>Other hand · {String(other.name ?? other.baseType)} · active set {set}</p>}
       {requirement?.status === 'met' ? <p>Candidate requirements met.</p> :
-        <p role="alert">{requirement ? [...requirement.reasons, ...Object.entries(requirement.deficits).map(([key, value]) => key + ' short by ' + value)].join(' ') ||
+        <p>{requirement ? [...requirement.reasons, ...Object.entries(requirement.deficits).map(([key, value]) => key + ' short by ' + value)].join(' ') ||
           'Requirement status: ' + requirement.status : 'Candidate requirements are unavailable.'}</p>}
-      {legality !== 'verified' && <p role="alert">{legality === 'illegal' ?
+      {legality !== 'verified' && <p>{legality === 'illegal' ?
         'Resulting equipment combination is illegal. Review hand and item requirements.' :
         'Resulting equipment combination remains unverified. Trial creation is blocked.'}</p>}
       {stale && <p role="alert">Active build changed. Review the swap again.</p>}

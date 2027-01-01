@@ -85,7 +85,7 @@
     min-width: 58px;
     padding: 7px 3px;
     font-size: 12px;
-    overflow-wrap: normal;
+    overflow-wrap: anywhere;
   }
   .decision-scroll th:first-child { position: sticky; left: 0; background: var(--panel); }
   .decision-scroll td small, .decision-scroll th small { font-size: 11px; }

@@ -224,7 +224,7 @@ export function Combat({ data, amount, type, penalty, restore, evaluation: provi
           {' '}at the entered hit, damage taken is {fmt(curves[0]!.survival.taken)} and {fmt(curves[1]!.survival.taken)}.
           {' '}The Life, Armour and resistance rows below show the changed defensive totals behind the shift.
         </p>}
-        <Comparison before={lab.build} after={other.build} penalty={penalty} enemy={enemy} />
+        <Comparison context={lab.entries.find(entry => entry.id === lab.id)?.name + " to " + other.name + "."} before={lab.build} after={other.build} penalty={penalty} enemy={enemy} />
       </>}
     </>}
   </details>;

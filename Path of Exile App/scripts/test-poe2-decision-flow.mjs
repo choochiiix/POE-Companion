@@ -164,6 +164,16 @@ try {
     await inbox.getByText('Compare all slots', { exact: true }).click();
     const result = inbox.getByRole('region', { name: 'Slot results' });
     await inbox.getByText('Ring 2 meets every selected goal.', { exact: true }).waitFor();
+    await inbox.locator('.clipboard-loot-comparison > [role=status]').filter({ hasText: /Winter Reach.*Ring 2 meets your goals/ }).waitFor({ state: 'attached' });
+    assert.ok(await result.getByRole('table', { name: 'Goals by equipment slot' }).isVisible());
+    assert.equal(await result.locator('thead th:not([scope=col]), tbody th:not([scope=row])').count(), 0);
+    const requirements = inbox.locator('.clipboard-requirement-diff > summary');
+    await requirements.press('Enter');
+    await page.keyboard.press('Tab');
+    const pasted = inbox.getByRole('region', { name: 'Ring 2 pasted item requirements' });
+    assert.ok(await pasted.evaluate(el => document.activeElement === el));
+    assert.ok(await pasted.getByRole('table', { name: 'Equipped and pasted item requirements' }).isVisible());
+    await requirements.press('Enter');
     await inbox.locator('.decision-goals > summary').click();
     await inbox.getByRole('button', { name: /Increase Life above/ }).click();
     const shieldGoal = inbox.locator('.decision-goals').getByLabel('Energy Shield', { exact: true });

@@ -4,7 +4,7 @@ import { EquipmentSummary, EquipmentCard } from '../EquipmentCard';
 import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { useItems } from '../ItemWorkspace';
 import { useLab } from '../intelligence/lab';
-import { fmt, useCalculationData } from '../Comparison';
+import { ComparisonStatus, fmt, useCalculationData } from '../Comparison';
 import { weaponSetsFor } from '../weaponSets';
 import { ProposalPreview } from '../ProposalPreview';
 import { modifierDiff } from '../gear-board/swap-model';
@@ -60,6 +60,8 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
   const setLabel = 'Set ' + set;
 
   return <section className="clipboard-loot-comparison" aria-label="Equipped item comparison">
+    <ComparisonStatus message={!active || penalty.incomplete ? '' :
+      [parsed.instance.name, decisionHeadline(active), active.status === 'met' && !active.damage && 'Hit DPS unavailable'].filter(Boolean).join('. ')}/>
     <header className="clipboard-decision-heading">
       <div>
         <small>{lab.entries.find(entry => entry.id === lab.id)?.name} · {setLabel} · {penalty.incomplete ? 'Campaign penalty incomplete' : lab.encounter.penalty + '% campaign penalty'}</small>
@@ -93,13 +95,13 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
     </div>}
     {active && !penalty.incomplete && <section className="clipboard-goal-results" aria-label="Goal comparison">
       <div className="clipboard-goal-head"><strong>What changes</strong><small>Same build, set and encounter</small></div>
-      {active.blocker && <p className="clipboard-decision-warning" role="alert">{active.reasons[0]}</p>}
+      {active.blocker && <p className="clipboard-decision-warning">{active.reasons[0]}</p>}
       {active.checks.length ? <div className="clipboard-goal-list">
         {active.checks.map(check => {
           const delta = check.before !== null && check.value !== null ? check.value - check.before : null;
           return <div className="clipboard-goal-row" key={check.key} data-result={check.status} data-unchanged={delta === 0 && check.status === 'met'}>
             <strong>{goalLabels[check.key]} <small>≥ {valueLabel(check.goal, check.key)}</small></strong>
-            <span>{valueLabel(check.before, check.key)} <i aria-hidden="true">→</i> <b>{valueLabel(check.value, check.key)}</b></span>
+            <span><span className="sr-only">Current </span>{valueLabel(check.before, check.key)} <i aria-hidden="true">→</i> <span className="sr-only">Candidate </span><b>{valueLabel(check.value, check.key)}</b></span>
             <small>{check.status === 'met' ? 'Goal met' : check.status === 'miss' ? 'Below goal' : 'Unavailable'}</small>
             <em>{delta === null ? (check.reason ?? 'Comparison is unavailable.') : (delta > 0 ? '+' : '') + fmt(delta) + (isResistance(check.key) ? ' pp' : '')}</em>
           </div>;
@@ -122,8 +124,9 @@ export function LootComparison({ row, onNavigate }: { row: ReviewedEntry; onNavi
     {exact && active?.build && !penalty.incomplete && <ProposalPreview build={lab.build} changes={active.build}
       compareSet={set} label={parsed.instance.name + ' · ' + slotLabel(active.slot) + ' · set ' + set}/>}
     {destination && <details className="clipboard-requirement-diff"><summary>Requirements · equipped and candidate</summary>
-      <div className="clipboard-comparison-table"><table><thead><tr><th>Requirement</th><th>Equipped</th><th>Candidate</th></tr></thead>
-        <tbody>{requirements.map(key => <tr key={key}><th>{key}</th><td>{amount(before, key)}</td><td>{amount(parsed.instance, key)}</td></tr>)}</tbody>
+      <div className="clipboard-comparison-table" role="region" tabIndex={0} aria-label={slotLabel(destination) + ' pasted item requirements'}>
+        <table aria-label="Equipped and pasted item requirements"><thead><tr><th scope="col">Requirement</th><th scope="col">Equipped</th><th scope="col">Candidate</th></tr></thead>
+        <tbody>{requirements.map(key => <tr key={key}><th scope="row">{key}</th><td>{amount(before, key)}</td><td>{amount(parsed.instance, key)}</td></tr>)}</tbody>
       </table></div>
     </details>}
     <details className="clipboard-modifier-diff"><summary>Modifier changes · +{comparison.added.length} / −{comparison.removed.length} / ={comparison.unchanged.length}</summary>
