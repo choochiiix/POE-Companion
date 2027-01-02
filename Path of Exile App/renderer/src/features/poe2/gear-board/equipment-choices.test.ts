@@ -10,7 +10,7 @@ import { type Poe2CharacterData, equipmentPatch, getEquippedItem } from '../char
 import { validateBuild } from '../platform.ts';
 import type { ItemCatalogData } from '../items-types.ts';
 import { availableFamilies, editableDesign, rollPreset, rollTiers, updateValue } from './custom-equipment.ts';
-import { choiceItem, effectLines, filterChoices, levelGroups, sourceRows } from './equipment-choices.ts';
+import { choiceItem, effectLines, equipmentTypes, filterChoices, levelGroups, sourceRows } from './equipment-choices.ts';
 import { workshopCopy } from './workshop-equipment.ts';
 
 const catalog: ItemCatalogData = JSON.parse(readFileSync(
@@ -46,6 +46,21 @@ test('level bands keep original order and use the next distinct requirement with
   assert.deepEqual(groups.next.map(item => item.id), ['2', '4']);
   assert.equal(levelGroups(sample, 11).nextLevel, undefined);
   assert.deepEqual(levelGroups([], 1).next, []);
+});
+
+test('equipment type counts follow a search and the next threshold within each type', () => {
+  const main = sourceRows('main-hand', catalog.bases, catalog.uniques, [], [], false);
+  for (const source of [main.Bases, main.Uniques]) {
+    const matches = filterChoices(source, 'bow', '');
+    const types = equipmentTypes(matches, 1);
+    assert.equal(types[0].levels.all, matches);
+    assert.ok(types.some(type => type.name === 'Bow'));
+    for (const { name, levels } of types.slice(1)) {
+      const selected = filterChoices(source, 'bow', name);
+      assert.deepEqual(levels.all, selected);
+      assert.deepEqual(levels.next, levelGroups(selected, 1).next);
+    }
+  }
 });
 
 test('off hand lists every allowed normal base, prioritizes shields or quivers and searches beyond the first page', () => {

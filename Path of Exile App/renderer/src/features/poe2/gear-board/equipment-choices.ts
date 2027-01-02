@@ -110,12 +110,27 @@ export function levelGroups(all: Choice[], level: number) {
   return { all, current, next, nextLevel };
 }
 
+/** The next level is relative to the chosen equipment type, just as it is in the list. */
+export function equipmentTypes(matches: Choice[], level: number) {
+  const groups = new Map<string, Choice[]>();
+  for (const row of matches) {
+    const name = row.base?.category ?? row.record?.category;
+    if (!name) continue;
+    const group = groups.get(name);
+    if (group) group.push(row);
+    else groups.set(name, [row]);
+  }
+  return [{ name: '', levels: levelGroups(matches, level) }, ...[...groups]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, rows]) => ({ name, levels: levelGroups(rows, level) }))];
+}
+
 export function filterChoices(
   rows: Choice[], query: string, category: string, maxLevel?: number, baseId?: string,
 ) {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return rows.filter(row => {
-    if ((baseId && row.base?.id !== baseId) || (category && row.base?.category !== category) ||
+    if ((baseId && row.base?.id !== baseId) || (category && (row.base?.category ?? row.record?.category) !== category) ||
       (maxLevel !== undefined && row.level > maxLevel)) return false;
     if (!words.length) return true;
     const haystack = [row.name, row.detail, row.base?.name, row.base?.category, row.base?.itemClass,

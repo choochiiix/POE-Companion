@@ -56,6 +56,19 @@
 .ep-search input::-webkit-search-cancel-button { display: none; }
 .ep-search > svg { position: absolute; left: 10px; color: var(--text-muted); pointer-events: none; }
 .ep-search button { position: absolute; right: 2px; padding: 7px; color: var(--text-secondary); }
+.ep-kinds { min-width: 0; }
+.ep-kinds .spring-dropdown-option { height: 45px; padding-inline: 9px; }
+.ep-kinds .spring-dropdown-image {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 36px;
+  filter: drop-shadow(0 2px 2px #0008);
+}
+.ep-kinds .spring-dropdown-image > span { background-repeat: no-repeat; }
+.ep-kinds .spring-dropdown-option-text { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ep-kinds .spring-dropdown-option-effect { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.ep-kinds .spring-dropdown-option-meta { flex: none; color: var(--text-muted); font-size: var(--text-xs); }
 .ep-levels {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
