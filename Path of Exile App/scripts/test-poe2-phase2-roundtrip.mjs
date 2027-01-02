@@ -86,7 +86,8 @@ try {
   await page.locator('label').filter({ hasText: 'Source configuration' }).locator('select').selectOption('9', { force: true });
   await button('Create separate variant').click();
   assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1')), working);
-  await page.getByText('Imported encounter · inactive').click();
+  await page.getByText('Imported encounter · source values').click();
+  await page.getByText('All source inputs', { exact: true }).click();
   await page.getByText(/referenceOnly/).last().waitFor();
   await page.getByText('Save equipped imported items').click();
   await button('Save to vault').first().click();

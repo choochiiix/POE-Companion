@@ -1,5 +1,5 @@
 import { importMods } from './import-mods.generated.ts';
-import { pobDisplay } from './pob-rolls.ts';
+import { knownRollTags, pobDisplay } from './pob-rolls.ts';
 
 const wording: Record<string, (value: number) => string> = {
   'attack_skill_gem_level_+': n => '+' + n + ' to Level of all Attack Skills',
@@ -14,12 +14,13 @@ const wording: Record<string, (value: number) => string> = {
 
 /** Match both the declared stat and its exported line. A transformed name is not a stat. */
 export function specialRolls(properties: string[], explicit: string[], base: string, level: number) {
-  const lines = explicit.map(pobDisplay);
+  const lines = explicit.map(line => knownRollTags(line) ? pobDisplay(line) : null);
   const results: Array<{ id: string; effects: Array<{ id: string; value: number; text: string }> }> = [];
   for (const property of properties) {
     const match = /^(Prefix|Suffix): (\{crafted\})?(?:\{range:([^}]+)\})?(\w+)$/.exec(property);
     if (!match || !Object.hasOwn(importMods, match[4])) continue;
     const id = match[4], def = importMods[id];
+    if (id.startsWith('Jewel')) continue;
     const transformed = id.startsWith('HandWraps');
     if (transformed ? base !== 'Fists of Stone' : base !== 'Sinister Quarterstaff' || !match[2]) continue;
     if (def.side !== match[1].toLowerCase() || level < def.level || results.some(row => row.id === id)) continue;

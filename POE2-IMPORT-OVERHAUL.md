@@ -36,7 +36,17 @@ and returned aggregate results only. The private export is excluded from fixture
 - **I8** exposes original comparison values and separates applying supported enemy
   conditions from saving the character. Comparison totals never become modifiers.
 
-Remaining gates include radius and unique jewel behaviour, flask and charm
+The latest local run resolved 39 of 48 declared affix positions as ordinary rolls.
+Six transformed affixes and an essence were identified separately. Two custom
+suffixes remain unresolved. Two of nine items qualified for exact rare editing.
+All 30 supports were retained, with 18 verified links. The small Time-Lost jewel
+matched nine allocated passives using the [pinned distance multiplier](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Misc.lua).
+The belt's two charm slots were verified. Re-export retained all 12 auxiliary
+assignments and seven pending variants. Reimport tests cover local slot edits,
+removals, repeated groups and conflicts. Three enemy conditions can be explicitly
+applied and restored. The other six inputs remain available for inspection.
+
+Remaining gates include other radii and unique jewel behaviour, flask and charm
 activation, transformed equipment interactions, unresolved supports, broader
 scenario and calculation coverage, and full edit/reimport and rollback verification.
 The draft does not establish full-character parity or release readiness.

@@ -1213,7 +1213,7 @@ function addItemSource(
   const issues: Poe2UnsupportedIssue[] = [];
   const modifiers = normalizedModifiers(item.modifiers, sourceId, unsupported, issues);
   const weaponItem = weaponSet !== undefined;
-  const importedArmour = record(item.pobReference) && item.qualityType === "Armourer's Scrap" &&
+  const importedArmour = record(item.pobReference) && ["Armourer's Scrap", "Blacksmith's Whetstone"].includes(String(item.qualityType)) &&
     Array.isArray(item.rawExplicitRolls) && lookupRows(data?.items, ['bases'], stringValue(item.baseId) ?? '');
   // Native snapshots carry quality-scaled display bases. Resolve imported armour from
   // the pinned unscaled base so final quality rounding happens once, after local rolls.
@@ -1799,6 +1799,10 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   weaponBaseAccuracy?: number;
 } {
   if (!item) return {};
+  if (item.qualityType === "Blacksmith's Whetstone" && record(item.pobReference) && Array.isArray(item.rawExplicitRolls)) {
+    const base = lookupRows(data?.items, ['bases'], stringValue(item.baseId) ?? '');
+    if (base) item = { ...item, baseStats: base.baseStats, qualityType: '' };
+  }
   const source = { ...itemCatalogRecord(item, data), ...item };
   const profile: ReturnType<typeof weaponProfile> = {};
   const canonicalStats: Record<string, unknown> = {};
@@ -3499,12 +3503,12 @@ export function adaptPoe2Build(
   }
   for (const rune of placementReview(build, data?.tree)) {
     if (!rune.effects.length) continue;
-    const id = 'passive:39552:' + rune.slot;
+    const id = rune.kind === 'jewel' ? 'jewel:' + rune.slot : 'passive:39552:' + rune.slot;
     const modifiers: Poe2Modifier[] = [];
     const unsupported: string[] = [];
-    for (const effect of rune.effects) {
-      const parsed = parsePoe2StatLine(effect, id);
-      if (parsed.length && parsed.every(m => /Resistance$/.test(m.stat))) modifiers.push(...parsed);
+    for (const [index, effect] of rune.effects.entries()) {
+      const parsed = parsePoe2StatLine(effect, id + ':' + index);
+      if (parsed.length && (rune.kind === 'jewel' || parsed.every(m => /Resistance$/.test(m.stat)))) modifiers.push(...parsed);
       else unsupported.push(rune.name + ' · ' + effect);
     }
     addSource(sources, id, 'passive', modifiers, unsupported);

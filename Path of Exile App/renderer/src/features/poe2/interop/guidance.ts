@@ -300,7 +300,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(problems.length){unresolvedTree=true;note(...problems.map(problem=>'Tree: '+problem))}
  }
  const sourceSkills=Array.from((selected[0]??skills)?.querySelectorAll(':scope > Skill')??[])
- let group=0
+ let group=0,supportTotal=0,retainedSupports=0,verifiedLinks=0
  for(const skill of sourceSkills){
  group++
  const enabled=skill.getAttribute('set'+sourceWeaponSet)
@@ -308,6 +308,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
    group===mainGroup&&skill.getAttribute('enabled')!=='false'&&skill.querySelector(':scope > Gem')?.getAttribute('enabled')!=='false'&&
    (enabled==='true'||(sourceWeaponSet===1&&enabled===null)), 'pob-'+group)
  const [main,...supports]=Array.from(skill.querySelectorAll(':scope > Gem'))
+ supportTotal+=supports.length
  const id=main?.getAttribute('gemId')??''
  const active=gems.get(id)
  if(supports.some(gem=>gems.get(gem.getAttribute('gemId')??'')?.kind==='active')){note('Skill group '+group+' contains multiple active gems and remains source-only');continue}
@@ -322,8 +323,13 @@ export function importPob(xml:string,data:Poe2CalculationData){
  else {
   ids.push(key)
   const meta:{level?:number,quality?:number,enabled?:boolean,verified?:boolean}={}
-  if(!matchesPrimaryGrant(s,gem)||!['eligible','recommended'].includes(supportAssessment(active,gem,skillTypes).state)){meta.verified=false;note(key+' compatibility or variant is unverified; retained without effects')}
-  for(const field of ['level','quality'] as const){const raw=s.getAttribute(field);if(raw!==null){const value=Number(raw);if(uint(value)&&(field==='quality'||value>0))meta[field]=value;else note(key+' invalid '+field)}}
+  const assessment=supportAssessment(active,gem,skillTypes)
+  const verifiedGrant=matchesPrimaryGrant(s,gem)
+  if(!verifiedGrant||!['eligible','recommended'].includes(assessment.state)){
+   meta.verified=false
+   note(active.name+' / '+gem.name+' retained without effects. '+(verifiedGrant?assessment.message:'Variant or granted skill does not match the pinned definition.'))
+  }
+  for(const field of ['level','quality'] as const){const raw=s.getAttribute(field);if(raw!==null){const value=Number(raw);if(raw.trim()&&uint(value)&&(field==='quality'?value<=gem.maxQuality:value>0&&value<=(gem.maxLevel??40)))meta[field]=value;else {meta.verified=false;note(key+' invalid '+field)}}}
   if(s.hasAttribute('enabled'))meta.enabled=s.getAttribute('enabled')!=='false'
   supportMetadata[key]=meta
  }
@@ -337,6 +343,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(skill.getAttribute('set3')==='true')diagnostics('skills','Skill/'+group+'/set3',false,'pob-'+group)('Inactive SkillSet 3 assignment preserved for group '+group+'.')
  const assignments=[1,2].filter(n=>skill.getAttribute('set'+n)==='true'||(n===1&&!skill.hasAttribute('set1')))
  if(!assignments.length)note(id+' has no supported weapon set')
+ if(assignments.length){retainedSupports+=ids.length;verifiedLinks+=ids.filter(id=>supportMetadata[id].verified!==false).length}
  for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,...(skill.getAttribute('set3')==='true'?{sourceWeaponSets:[...assignments,3]}:{}),name:active.name,level:lvl,quality,supports:ids,supportMetadata,enabled:main.getAttribute('enabled')!=='false'&&skill.getAttribute('enabled')!=='false',selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:part})
  }
  if(group&&(!Number.isInteger(mainGroup)||mainGroup<1||mainGroup>group))diagnostics('skills','Build/mainSocketGroup',true)('Selected main skill group is invalid and was not selected.')
@@ -359,7 +366,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  }
  const placements:Placement[]=[]
  const used=new Set<string>()
- function placeItem(kind:'jewel'|'flask'|'charm',slot:string,itemId:string){
+ function placeItem(kind:'jewel'|'flask'|'charm',slot:string,itemId:string,enabled?:boolean){
   const raw=inventory.get(itemId)?.firstChild?.textContent?.trim()
   if(!raw||raw.length>16000||used.has(itemId)||placements.some(row=>row.slot===slot)){
    diagnostics('equipment','placement/'+slot,false)('Missing or duplicate '+kind+' assignment.')
@@ -367,7 +374,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   }
   const name=raw.split(/\r?\n/)[1]?.trim().slice(0,128)
   if(!name)return
-  placements.push({kind,slot,itemId,name,raw})
+  placements.push({kind,slot,itemId,name,raw,...(enabled===undefined?{}:{enabled})})
   used.add(itemId)
   diagnostics('equipment','placement/'+slot,false,itemId)(name+' in '+slot+' retained for activation review.')
  }
@@ -382,7 +389,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const unequippedItems:Array<{sourceId:string;item:Record<string,unknown>}>=[]
  let occupiedThirdRing=false
  const usedSlots=new Set<string>()
- let itemSlots=0,mappedSlots=0
+ let itemSlots=0,mappedSlots=0,editableItems=0,nativeAffixes=0,sourceAffixes=0
  for(const node of (chosenItems??items)?.querySelectorAll(':scope > Slot')??[]){
    const name=node.getAttribute('name')??'',id=node.getAttribute('itemId')??'0'
    if(usedSlots.has(name))throw Error('Duplicate item slot.')
@@ -390,7 +397,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
    if(id==='0')continue
    itemSlots++
    if(/^(Charm [1-6]|Flask [12])$/.test(name)){
-    placeItem(name.startsWith('Charm')?'charm':'flask',name,id)
+    placeItem(name.startsWith('Charm')?'charm':'flask',name,id,node.getAttribute('active')!=='false')
     continue
    }
    if(name==='Ring 3')occupiedThirdRing=true
@@ -405,6 +412,14 @@ export function importPob(xml:string,data:Poe2CalculationData){
      if(!itemEligibleForSlot({allowedSlots: parsed.slots},slot))throw Error('Incompatible base')
      if(used.has(id))note('Item '+id+' is shared by source slots; separate copies were created.')
      Object.assign(gear,equipmentPatch(gear,slot,name.endsWith(' Swap')?2:1,{...parsed.instance,pobItemId:id}))
+     const instance:Build=parsed.instance
+     const ref=instance.pobReference as Build
+     if(ref.editable===true)editableItems++
+     const declared=parsed.instance.pobReference.properties.filter(line=>/^(Prefix|Suffix): /.test(line)).length
+     if(declared){
+      sourceAffixes+=declared
+      if(Array.isArray(instance.rawExplicitRolls))nativeAffixes+=Math.min(declared,instance.rawExplicitRolls.length)
+     }
      mappedSlots++
      used.add(id)
      note=diagnostics('equipment',path,active,id)
@@ -454,6 +469,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
    diagnostics('equipment','Slot/Ring%203',false)('Ring 3 is inactive until Ritualist has Unfurled Finger allocated.')
  const mappedGroups=new Set(rows.map(row=>String(row.groupId).replace(/-\d+$/,''))).size
  const counts={
+  supports:{mapped:retainedSupports,total:supportTotal},verifiedLinks:{mapped:verifiedLinks,total:supportTotal},
+  editableItems:{mapped:editableItems,total:mappedSlots},nativeAffixes:{mapped:nativeAffixes,total:sourceAffixes},
   equipment:{mapped:mappedSlots,total:itemSlots},skills:{mapped:mappedGroups,total:group},passives:{mapped:unresolvedTree?0:allocated.length,total:passiveTotal},
   encounter:{mapped:encounterKeys.filter(key=>importedEncounter[key]!==undefined).length,total:seenInputs.size},
  }

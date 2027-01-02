@@ -24,6 +24,10 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
   const count = Number(/^Implicits: (\d+)$/.exec(body[marker].trim())![1]);
   if (count > 100 || marker + 1 + count > body.length) throw Error('Invalid PoB implicit count.');
   const properties = body.slice(0, marker);
+  for (const key of ['Item Level', 'Sockets', 'Charm Slots', 'Catalyst', 'CatalystQuality']) {
+    if (properties.filter(line => line.startsWith(key + ':')).length > 1)
+      throw Error('Duplicate PoB property ' + key + '.');
+  }
   const implicit = body.slice(marker + 1, marker + 1 + count);
   const explicit = body.slice(marker + 1 + count);
   const qualityLines = properties.filter(line => /^Quality:/.test(line));
@@ -59,8 +63,13 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
   const socketLayout = socketKinds.map(kind => ({ kind, ...(kind === 'S' ? { occupant: runes[socketIndex++] ?? null } : {}) }));
   const charmSlots = properties.find(line => /^Charm Slots: [0-6]$/.test(line))?.slice(-1);
   const special = specialRolls(properties, explicit, result.record.name, result.instance.itemLevel ?? 0);
-  const state = { ...(explicit.includes('Corrupted') ? { corrupted: true } : {}),
-    ...(charmSlots ? { charmSlots: Number(charmSlots) } : {}) };
+  const satchel = result.record.name === "Shavronne's Satchel" && result.record.baseType === 'Fine Belt' &&
+    result.record.variants.length === 0 && !properties.some(line => /^Variant:/.test(line));
+  const beltCapacity = charmSlots && implicit.map(pobDisplay).includes('Has ' + charmSlots + ' Charm Slots') ? Number(charmSlots) : undefined;
+  const beltIntelligence = satchel ? explicit.map(line => line.replace(/^\{tags:[^}]*\}/, '')).filter(line =>
+    /^\{range:(?:0(?:\.\d+)?|1(?:\.0+)?)\}\+\(20-30\) to Intelligence$/.test(line)) : [];
+  const state = { ...(satchel ? { uniqueId: result.record.id, variant: 'Catalog unique' } : {}), ...(explicit.includes('Corrupted') ? { corrupted: true } : {}),
+    ...(beltCapacity !== undefined ? { charmSlots: beltCapacity } : {}) };
   const instance = { ...result.instance, ...state, ...(qualityMatch ? { quality: Number(qualityMatch[1]) } : {}),
       pobReference: { raw, lines: [...lines], properties: [...properties], implicit: [...implicit], explicit: [...explicit],
         socketLayout, ...(special.length ? { special } : {}),
@@ -69,8 +78,16 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
   let catalog = catalogs.get(data);
   if (!catalog) { catalog = parseCatalog(data); catalogs.set(data, catalog); }
   const editorData = { catalog, augments: [] };
-  const draft = recoverRollDraft(editorData, instance, true);
+  // A forced essence consumes a suffix but is not a natural design candidate.
+  // Validate the remaining rolls separately and retain a read-only imported item.
+  const forced = special.find(row => row.id === 'EssenceAttackSkillLevel2H1');
+  const inspection = forced ? { ...instance, pobReference: { ...instance.pobReference,
+    properties: properties.filter(line => !line.endsWith(forced.id)),
+    explicit: explicit.filter(line => !forced.effects.some(effect => effect.text === pobDisplay(line))),
+  } } : instance;
+  const draft = recoverRollDraft(editorData, inspection, true);
   const native = draft ? structuredSnapshot(editorData, draft).item : undefined;
+  const editable = draft?.rarity === 'rare' && !forced && !properties.some(line => line === 'Suffix: None' || /\{(?:fractured|crafted|desecrated)\}/.test(line));
   if (native && Array.isArray(native.explicit)) {
     for (const line of native.explicit) {
       const source = properties.find(value => /^(Prefix|Suffix): /.test(value) && value.endsWith('}' + line.id));
@@ -81,18 +98,26 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
     }
   }
   const grants = special.flatMap(row => row.effects.filter(effect => effect.id === 'attack_skill_gem_level_+'));
+  if (beltIntelligence.length === 1 && !instance.explicit.some(row => /to Intelligence$/.test(row.text))) {
+    const text = pobDisplay(beltIntelligence[0]);
+    grants.push({ id: 'base_intelligence', text, value: Number.parseInt(text, 10) });
+  }
   for (const grant of grants) {
     const line = { id: grant.id, text: grant.text, stats: [{ id: grant.id, min: grant.value, max: grant.value }] };
-    if (!instance.explicit.some(row => row.text === grant.text)) {
+    if (native && Array.isArray(native.explicit) && Array.isArray(native.modifiers)) {
+      const essence = { ...line, id: forced?.id, origin: 'essence', affixType: 'suffix' };
+      native.explicit.push(essence);
+      native.modifiers.push(essence);
+    } else if (!instance.explicit.some(row => row.text === grant.text)) {
       instance.explicit.push(line);
       instance.modifiers.push(line);
     }
   }
   const remaining = native ? explicit.filter(line => line.includes('{custom}')).map(pobDisplay)
-    : result.unknown.filter(line => line !== 'Corrupted').map(pobDisplay).filter(line => !grants.some(grant => grant.text === line));
+    : result.unknown.filter(line => line !== 'Corrupted' && !(beltCapacity !== undefined && /^Has \d Charm Slots \(implicit\)$/.test(pobDisplay(line)))).map(pobDisplay).filter(line => !grants.some(grant => grant.text === line));
   if (!native && properties.some(line => /^(Prefix|Suffix):/.test(line)) && !remaining.length)
     remaining.push('Named affix data could not be verified.');
-  return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: remaining, pobReference: instance.pobReference } as typeof instance : { ...instance, unresolvedLines: remaining },
+  return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: remaining, pobReference: { ...instance.pobReference, editable } } as typeof instance : { ...instance, unresolvedLines: remaining },
     unknown: native ? remaining : [...remaining,
       ...(socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),
       ...(catalyst || catalystQualityMatch || typedQuality ? ['PoB catalyst fields are preserved as source references; catalyst scaling is not applied to local rolls.'] : [])] };

@@ -29,9 +29,53 @@ export function encounterConditions(value?: ImportedEncounter) {
     ['conditionEnemyIgnited', 'enemyIgnited'],
     ['conditionEnemyChilled', 'targetChilled'],
   ] as const) {
-    const matches = inputs.filter(input => input.name === name);
-    const raw = matches.length === 1 ? matches[0].attributes.boolean : undefined;
+    const matches = inputs.filter(input => input?.name === name);
+    const raw = matches.length === 1 ? matches[0].attributes?.boolean : undefined;
     if (raw === 'true' || raw === 'false') result[key] = raw === 'true';
   }
   return result;
+}
+
+const inputLabels = new Map([
+  ['conditionCritRecently', 'Critical hit recently'],
+  ['conditionEnemyBleeding', 'Enemy bleeding'],
+  ['conditionEnemyIgnited', 'Enemy ignited'],
+  ['conditionEnemyChilled', 'Enemy chilled'],
+  ['multiplierNearbyEnemies', 'Nearby enemies'],
+  ['multiplierNearbyRareOrUniqueEnemies', 'Nearby rare or unique enemies'],
+  ['usePowerCharges', 'Use Power Charges'],
+  ['windDancerStacks', 'Wind Dancer stacks'],
+  ['DisableEHPGainOnBlock', 'Disable effective health gain on Block'],
+]);
+
+export function encounterReview(value?: ImportedEncounter) {
+  const inputs = value?.referenceInputs;
+  if (!Array.isArray(inputs)) return [];
+  const records = inputs.filter(row => typeof row?.name === 'string' && row.attributes);
+  const count = (name: string) => {
+    const matches = records.filter(row => row.name === name);
+    const raw = matches[0]?.attributes.number;
+    if (matches.length !== 1 || typeof raw !== 'string' || !/^\d+$/.test(raw)) return;
+    const n = Number(raw);
+    return Number.isSafeInteger(n) ? n : undefined;
+  };
+  const nearby = count('multiplierNearbyEnemies');
+  const rare = count('multiplierNearbyRareOrUniqueEnemies');
+  const mapped = new Set(['conditionEnemyBleeding', 'conditionEnemyChilled', 'conditionEnemyIgnited']);
+  return records.map(({ name, attributes }) => {
+    const label = inputLabels.get(name) ?? name;
+    const isCount = name.startsWith('multiplierNearby') || name === 'windDancerStacks';
+    const boolean = attributes.boolean === 'true' ? 'On' : attributes.boolean === 'false' ? 'Off' : undefined;
+    const display = isCount ? count(name) : boolean;
+    let status = 'Reference only';
+    if (records.filter(row => row.name === name).length > 1) status = 'Duplicate input';
+    else if (!inputLabels.has(name)) status = 'Unknown input';
+    else if (display === undefined) status = 'Invalid value';
+    else if (name.startsWith('multiplierNearby') && nearby !== undefined && rare !== undefined && rare > nearby)
+      status = 'Rare or unique enemies exceed the total';
+    else if (mapped.has(name)) status = 'Available to apply';
+    else if (name === 'usePowerCharges') status = 'Reference only. Charge count unspecified';
+    else if (name === 'windDancerStacks') status = 'Reference only. Active skill and stack limit unverified';
+    return { label, display: display ?? 'Unavailable', status };
+  });
 }

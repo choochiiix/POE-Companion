@@ -1,3 +1,5 @@
+import { beltReview } from './belt-review.ts';
+import { jewelEffects } from './jewel-effects.ts';
 import { AUGMENT_RULES } from '../../../../../crafting-engine/poe2/augment-rules.ts';
 import { isRecord } from '../character-model.ts';
 import type { Build } from '../platform.ts';
@@ -8,6 +10,7 @@ export type Placement = {
   name: string;
   itemId?: string;
   raw?: string;
+  enabled?: boolean;
 };
 
 const runeSlots = new Map([
@@ -35,7 +38,11 @@ export function placementReview(build: Build, treeData: unknown) {
     const { slot, name } = row;
     let reason = 'Reference only. Activation and charges are unverified.';
     let effects: readonly string[] = [];
-    if (row.kind === 'rune') {
+    let members: string[] = [];
+    let details: string[] = [];
+    if (row.kind === 'flask' || row.kind === 'charm') {
+      ({ reason, details } = beltReview(row, build.equipment));
+    } else if (row.kind === 'rune') {
       const category = runeSlots.get(slot);
       const matches = Object.values(AUGMENT_RULES).filter(r => r.type === 'Rune' && r.name === name);
       const target = matches.length === 1 && category ? matches[0].targets.find(t =>
@@ -52,7 +59,16 @@ export function placementReview(build: Build, treeData: unknown) {
       reason = isRecord(node) && node.type === 'jewelSocket' && Array.isArray(tree.allocatedNodeIds) &&
         tree.allocatedNodeIds.includes(slot) ? 'Socket allocated. Jewel effects and limits unverified.' :
         'Inactive without the allocated socket.';
+      if (typeof row.raw === 'string' && typeof row.itemId === 'string' &&
+          placements.filter(other => other.slot === slot || other.itemId === row.itemId).length === 1) {
+        const resolved = jewelEffects(row.raw, slot, nodes, tree, Number(build.weaponSet ?? 1));
+        if (resolved) {
+          effects = resolved.effects;
+          members = resolved.members;
+          reason = 'Assigned to the active socket. Only verified effects contribute.';
+        }
+      }
     }
-    return [{ slot, name, reason, effects }];
+    return [{ slot, name, reason, effects, members, details, kind: row.kind }];
   });
 }

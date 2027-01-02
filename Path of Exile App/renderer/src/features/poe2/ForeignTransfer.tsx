@@ -1,3 +1,4 @@
+import { reimportPlan } from './interop/reimport';
 import type { SkillsSnapshot } from './skills-types';
 import { targetGearPlan } from './target/gear-model';
 import { targetGemPlan } from './target/gems-model';
@@ -13,7 +14,7 @@ import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2CharacterData } from './char
 import { CaptureItem, ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { decodeCode, encodeCode, importPob, importPlan, exportPlan } from './interop/guidance';
 import { mapPob2Build } from './pob2-mapping';
-import { commonEncounter, encounterConditions, type ImportedEncounter } from './interop/encounter';
+import { commonEncounter, encounterConditions, encounterReview, type ImportedEncounter } from './interop/encounter';
 import type { MappingReport } from './interop/report';
 import { ImportReview } from './interop/ImportReview';
 import { useItemVault } from './item-vault/provider';
@@ -72,12 +73,14 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
     activeConfigId?: string;
     source: 'Native build JSON' | 'PoB2' | 'GGG guidance';
     baseRevision: string;
+    merge?: ReturnType<typeof reimportPlan>;
   };
   const [proposal, show] = useState<PreparedImport>();
   const [file, save] = useState<ReturnType<typeof exportPlan>>();
   const [pobExport, setPobExport] = useState<{ xml: string; code: string; omissions: string[] }>();
   const [unequippedSelection, selectUnequipped] = useState<string[]>([]);
   const [selectedConfig, setSelectedConfig] = useState('');
+  const [keepEdits, setKeepEdits] = useState(true);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const vault = useItemVault();
   const { data: itemData } = useItems();
@@ -102,6 +105,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
     selectUnequipped([]);
     setSelectedConfig('');
     setConfirmReplace(false);
+    setKeepEdits(true);
     say('');
   }
 
@@ -146,7 +150,19 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
         }
       } else { imported = importPob(raw.startsWith('<') ? raw : await decodeCode(raw), local); source = 'PoB2'; }
       if (current === token.current) {
-        show({ ...imported, source, baseRevision, build: validateBuild(imported.build) });
+        const original = (lab.build.pobSource as { xml?: unknown } | undefined)?.xml;
+        let merge: PreparedImport['merge'];
+        if (source === 'PoB2' && Array.isArray(original) && original.every(chunk => typeof chunk === 'string') &&
+            lab.build.className === imported.build.className && lab.build.ascendancy === imported.build.ascendancy) {
+          try {
+            const baseline = importPob(original.join(''), local).build;
+            const plan = reimportPlan(baseline, lab.build, imported.build);
+            if (plan.kept.length) merge = { ...plan, build: validateBuild(plan.build) };
+          } catch {
+            imported.omissions.push('The original source could not be compared. Re-import replaces the selected build after saving a backup.');
+          }
+        }
+        show({ ...imported, source, baseRevision, merge, build: validateBuild(imported.build) });
         say('Import checked. Review the changes and any missing data below.');
         setSelectedConfig(typeof imported.activeConfigId === 'string' ? imported.activeConfigId : '');
       }
@@ -292,6 +308,12 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
             Re-import into current character…
           </Button> : <div className="poe2-foreign-reimport" role="group" aria-label="Confirm re-import">
             <p>This updates the selected character. A separate copy of its current build will be saved first. Its target pairing and private notes stay with the selected character.</p>
+            {proposal.merge && <>
+              <label><input type="checkbox" checked={keepEdits} onChange={event => setKeepEdits(event.target.checked)}/>
+                Keep local edits to {proposal.merge.kept.join(', ')}</label>
+              {!!proposal.merge.conflicts.length && <p role="status">Changed on both sides: {proposal.merge.conflicts.join(', ')}.
+                {keepEdits ? ' Your local versions will be kept.' : ' Imported versions will replace them.'}</p>}
+            </>}
             <Button variant="ghost" onClick={() => setConfirmReplace(false)}>Keep current plan</Button>
             <Button onClick={() => {
               try {
@@ -300,7 +322,9 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
                   say('The selected character changed after this preview. Review the import again before re-importing.'); return;
                 }
                 const config = proposal.configurations?.find(row => row.id === selectedConfig);
-                if (!active || !lab.reimport(config ? { ...proposal.build, importedEncounter: config.encounter } : proposal.build)) {
+                const next = keepEdits && proposal.merge ? proposal.merge.build : proposal.build;
+                const applyConfig = config && (!keepEdits || !proposal.merge?.kept.includes('importedEncounter') || selectedConfig !== proposal.activeConfigId);
+                if (!active || !lab.reimport(applyConfig ? { ...next, importedEncounter: config.encounter } : next)) {
                   say('Could not preserve the earlier build. Review the Lab warning before trying again.'); return;
                 }
                 reset();
@@ -335,6 +359,8 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
         </details>}
       {Boolean(lab.build.importedEncounter) && <details className="poe2-foreign-original">
         <summary>Imported encounter · source values</summary>
+        {encounterReview(lab.build.importedEncounter as ImportedEncounter).map((row, i) =>
+          <p key={i}>{row.label} · {row.display} · {row.status}</p>)}
         {Object.keys(conditions).length > 0 && <>
           <p>Preview changes to the current Lab encounter</p>
           {Object.entries(conditions).map(([key,value]) => <p key={key}>
@@ -342,12 +368,18 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
             {' · '}{value ? 'On' : 'Off'}
           </p>)}
           <Button variant="outline" onClick={() => {
-            restore({ id: lab.id, encounter: lab.encounter });
+            if (previous?.id !== lab.id) restore({ id: lab.id, encounter: lab.encounter });
             lab.setEncounter({ ...lab.encounter, supportCombat: { ...lab.encounter.supportCombat, ...conditions } });
             say('Applied the listed enemy conditions. Other source inputs remain inactive.');
           }}>Apply listed conditions</Button>
           {previous?.id === lab.id && <Button variant="outline" onClick={() => {
-            lab.setEncounter(previous.encounter);
+            const supportCombat = { ...lab.encounter.supportCombat };
+            for (const key of Object.keys(conditions) as Array<keyof typeof conditions>) {
+              const before = previous.encounter.supportCombat?.[key];
+              if (before === undefined) delete supportCombat[key];
+              else supportCombat[key] = before;
+            }
+            lab.setEncounter({ ...lab.encounter, supportCombat });
             restore(undefined);
           }}>Restore previous encounter</Button>}
         </>}

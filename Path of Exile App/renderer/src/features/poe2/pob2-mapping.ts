@@ -206,8 +206,17 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
     slots.push(element('Slot', { ...sourceAttributes(sourceSlot, ['name', 'itemId', 'active']), name: sourceSlotName, itemId: id, active: true }, extraSlotChildren));
   }
   const preserved = preserveInactiveSource(sourceDocument, items.length + 1);
+  // Restore unknown choices only when the original allocation still matches.
+  // Never graft a pending source node onto a locally rerouted tree.
+  const sameTree = originalBuild && JSON.stringify(originalBuild.tree) === JSON.stringify(build.tree);
+  const pending = object(originalBuild?.pobSource);
+  if (sameTree && Array.isArray(pending.pendingNodes) && sourceActiveSpec) {
+    specAttrs.nodes = sourceActiveSpec.getAttribute('nodes') ?? specAttrs.nodes;
+  }
+  const originalOverrides = sameTree && Array.isArray(pending.pendingNodes)
+    ? sourceActiveSpec?.querySelector(':scope > Overrides') : undefined;
   const spec = element('Spec', specAttrs,
-    [1, 2].map(set => element(`WeaponSet${set}`, { nodes: assigned[set as 1 | 2].join(',') })).join('') + overrides + preserved.activeSpecChildren.join(''));
+    [1, 2].map(set => element(`WeaponSet${set}`, { nodes: assigned[set as 1 | 2].join(',') })).join('') + (originalOverrides ? serialize(originalOverrides) : overrides) + preserved.activeSpecChildren.join(''));
   omissions.push(...preserved.issues);
   if (originalXml) {
     omissions.push('Unrecognized active source fields were carried forward where their source association remained clear; review them after export.');
@@ -235,7 +244,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const itemSetExtras = Array.from(sourceActiveItemSet?.children ?? []).filter(child => child.tagName !== 'Slot').map(serialize).join('');
   const skillsXml = element('Skills', { ...sourceSkillsAttrs, activeSkillSet: preserved.skillId },
     element('SkillSet', { ...sourceSkillSetAttrs, id: preserved.skillId }, skills.join('') + skillSetExtras) + preserved.skillSets.join(''));
-  const itemSet = element('ItemSet', { ...sourceItemSetAttrs, id: preserved.itemId, weaponSet: context.weaponSet }, slots.join('') + itemSetExtras);
+  const itemSet = element('ItemSet', { ...sourceItemSetAttrs, id: preserved.itemId, weaponSet: context.weaponSet }, slots.join('') + preserved.activeSlots.join('') + itemSetExtras);
   const buildSourceAttrs = sourceAttributes(sourceDocument?.documentElement.querySelector(':scope > Build'),
     ['className', 'ascendClassName', 'targetVersion', 'level', 'characterLevelAutoMode', 'mainSocketGroup']);
   const xml = '<?xml version="1.0" encoding="UTF-8"?>' + element('PathOfBuilding2', sourceAttributes(sourceDocument?.documentElement, []),

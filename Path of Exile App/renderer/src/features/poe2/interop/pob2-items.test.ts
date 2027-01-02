@@ -131,3 +131,23 @@ test('special identity requires the exact transformed base and both hybrid effec
   assert.equal(parse(raw.replace('Fists of Stone', 'Grinning Mask')), undefined);
   assert.equal(parse(raw.replace('+1 to Level', '+2 to Level')), undefined);
 });
+
+test('a corrupted unique belt preserves decimal recovery and capacity without granting flask uptime', () => {
+  const raw = "Rarity: UNIQUE\nShavronne's Satchel\nFine Belt\nCharm Slots: 2\nItem Level: 80\nImplicits: 2\n{tags:charm}Has 2 Charm Slots\n{range:1}Flasks gain (0.25-0.33) charges per Second\n{tags:attribute}{range:0.6}+(20-30) to Intelligence\nCorrupted";
+  const result = parsePob2Item(raw, data);
+  assert.equal(result.instance.corrupted, true);
+  assert.equal(result.instance.charmSlots, 2);
+  assert.equal(result.instance.explicit[0].text, '+26 to Intelligence');
+  assert.ok(result.unknown.some(line => line.includes('0.33')));
+  assert.equal(parsePob2Item(raw.replace('Charm Slots: 2', 'Charm Slots: 3'), data).instance.charmSlots, undefined);
+});
+
+test('ambiguous item metadata never resolves conditional affixes as unconditional rolls', () => {
+  const raw = readFileSync(new URL('./helmet.fixture.txt', import.meta.url), 'utf8').trim();
+  for (const tag of ['{variant:2}', '{future}', '{range:0}']) {
+    const parsed = parsePob2Item(raw.replace('{prefix}', tag + '{prefix}'), data);
+    assert.ok(parsed.unknown.length);
+    assert.equal(recoverPobRareDraft({ catalog: parseCatalog(data), augments: [] }, parsed.instance), undefined);
+  }
+  assert.throws(() => parsePob2Item(raw.replace('Sockets: S', 'Sockets: S\nSockets: S'), data), /Duplicate/);
+});

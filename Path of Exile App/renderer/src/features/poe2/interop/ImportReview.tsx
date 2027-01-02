@@ -1,3 +1,4 @@
+import { inspectionLines } from '../gear-board/swap-model';
 import { placementReview } from './placements';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CharacterIcon, Check, ItemLibraryIcon, SkillTreeIcon, SkillsIcon } from '@/components/ui/icons';
@@ -45,13 +46,27 @@ function RecordRows({rows,skill,gems,showSame}:{rows:Row[];skill:boolean;gems:Ma
       <div className="import-review-record-diff">
         <div><small>Active build</small><strong>{title(row.before,skill,gems)}</strong><p>{summary(row.before,skill,gems)}</p></div><ArrowRight size={15}/><div><small>Imported build</small><strong>{title(row.after,skill,gems)}</strong><p>{summary(row.after,skill,gems)}</p></div>
       </div>
+      {!skill && row.after && isRecord(row.after.pobReference) && <div className="import-review-rolls">
+        <p>{row.after.pobReference.editable === true ? 'Editable copy available' : 'Read-only source'}
+          {' · '}{Array.isArray(row.after.rawExplicitRolls) ? row.after.rawExplicitRolls.length + ' native affixes' : 'Partial item'}
+        </p>
+        {inspectionLines(row.after).map((line,i) => <div key={i}><small>{line.band}</small><span>{line.text}</span></div>)}
+      </div>}
       {row.after && <details className="import-review-raw"><summary>Imported record fields</summary><pre>{JSON.stringify(row.after,null,2)}</pre></details>}
     </details>;
   })}</div>;
 }
-function IssueRows({rows}:{rows:MappingIssue[]}) {
+function IssueRows({rows,records=[]}:{rows:MappingIssue[];records?:Row[]}) {
   const [limit,setLimit] = useState(30);
-  return <div className="import-review-issue-list">{rows.slice(0,limit).map((issue,index)=><article key={index}><span data-status={issue.status}>{issueLabel(issue)}</span><div><strong>{issue.domain} · {issue.path}</strong><p>{issue.message}</p>{issue.sourceId&&<small>{issue.sourceId}</small>}{mappingIssueAffectsCalculation(issue)&&<small className="import-review-impact">Calculation-affecting omission</small>}</div></article>)}{rows.length>limit&&<button type="button" onClick={()=>setLimit(old=>old+30)}>Show next {Math.min(30,rows.length-limit)} of {rows.length-limit}</button>}</div>;
+  function associated(issue: MappingIssue) {
+    if (!issue.sourceId) return;
+    return records.find(row => {
+      if (issue.domain === 'equipment') return row.after?.pobItemId === issue.sourceId;
+      if (issue.domain === 'skills') return String(row.after?.groupId).replace(/-[123]$/, '') === issue.sourceId;
+      return false;
+    })?.after;
+  }
+  return <div className="import-review-issue-list">{rows.slice(0,limit).map((issue,index)=><article key={index}><span data-status={issue.status}>{issueLabel(issue)}</span><div><strong>{issue.domain} · {issue.path}</strong><p>{issue.message}</p>{issue.sourceId&&<small>{issue.sourceId}</small>}{mappingIssueAffectsCalculation(issue)&&<small className="import-review-impact">Calculation-affecting omission</small>}{associated(issue) && <details><summary>Inspect affected record</summary><strong>{String(associated(issue)?.name)}</strong>{issue.domain === 'equipment' ? inspectionLines(associated(issue)!).map((line,i) => <p key={i}>{line.text}</p>) : <p>Level {String(associated(issue)?.level)} · Quality {String(associated(issue)?.quality)}%</p>}</details>}</div></article>)}{rows.length>limit&&<button type="button" onClick={()=>setLimit(old=>old+30)}>Show next {Math.min(30,rows.length-limit)} of {rows.length-limit}</button>}</div>;
 }
 function TreeIds({ids,names}:{ids:string[];names:Map<string,string>}) {
   const [limit,setLimit] = useState(30);
@@ -103,7 +118,9 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
         {placements.map((entry, index) => <details key={index} className="import-review-record">
           <summary>{entry.slot} · {entry.name}</summary>
           <p>{entry.reason}</p>
-          {entry.effects.map((effect,i) => <p key={i}>{effect}</p>)}
+          {entry.details.map((detail,i) => <p key={i}>{detail}</p>)}
+          {!!entry.members.length && <p>Allocated passives in radius · {entry.members.length}</p>}
+          {[...new Set(entry.effects)].map(effect => <p key={effect}>{effect} × {entry.effects.filter(line => line === effect).length}</p>)}
         </details>)}
       </section>}
       {tab==='tree'&&<div className="import-review-tree">
@@ -118,7 +135,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
           <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{String(row.value)}</dd></div>)}</dl>
         </details>}
         {!!review.counts.length&&<section className="import-review-coverage"><h4>Mapping coverage</h4>{review.counts.map(row=><div key={row.domain}><span>{row.domain}</span><div className="import-review-track"><i style={{width:(row.total?row.mapped/row.total*100:0)+'%'}}/></div><strong>{row.mapped}/{row.total}</strong></div>)}<p>Representation does not establish legality or calculation coverage.</p></section>}
-        {!!review.concerns.length&&<section><h4>Unsupported or invalid source records · {review.concerns.length}</h4><IssueRows rows={review.concerns}/></section>}
+        {!!review.concerns.length&&<section><h4>Unsupported or invalid source records · {review.concerns.length}</h4><IssueRows rows={review.concerns} records={[...review.gear,...review.skills]}/></section>}
         {!!extras.length&&<section><h4>Additional import notes</h4><ul>{extras.map((text,index)=><li key={index}>{text}</li>)}</ul></section>}
         {!!review.preserved.length&&<details><summary>Retained source details · {review.preserved.length}</summary><IssueRows rows={review.preserved}/></details>}
         {!!review.sourceOnly.length&&<section><h4>Reference metadata</h4><ul>{review.sourceOnly.map(field=><li key={field}>{field==='pobSource'?'Original PoB2 source and report retained':field==='guidance'?'Guidance metadata retained': 'Imported encounter retained for explicit application'}</li>)}</ul></section>}

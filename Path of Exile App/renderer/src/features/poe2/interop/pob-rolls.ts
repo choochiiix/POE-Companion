@@ -19,10 +19,16 @@ export function pobDisplay(line: string) {
     });
 }
 
+/** Unknown annotations can change activation or select a different variant. */
+export function knownRollTags(line: string) {
+  const rest = line.replace(/^(?:\{(?:tags:[^{}]+|prefix|suffix|fractured|crafted|desecrated|custom|enchant|rune|range:[\d.,]+)\})+/, '');
+  return !!rest && !/[{}]/.test(rest) && (line.match(/\{range:/g)?.length ?? 0) <= 1;
+}
+
 export function namedDraft(catalog: Catalog, properties: string[], explicit: string[],
   implicit: string[], baseId: string, itemLevel: number, quality: number, name: string): ExactDraft | undefined {
   const base = catalog.bases.find(b => b.id === baseId);
-  if (!base) return;
+  if (!base || ![...implicit, ...explicit].every(knownRollTags)) return;
   const inherent = implicit.filter(line => !line.startsWith('{enchant}{rune}'));
   if (inherent.length !== base.implicit.length) return;
   const implicitRolls: ExactDraft['implicitRolls'] = [];
@@ -77,6 +83,6 @@ export function namedDraft(catalog: Catalog, properties: string[], explicit: str
     return kind + ':' + pobDisplay(line);
   });
   if (JSON.stringify(expected.sort()) !== JSON.stringify(actual.sort())) return;
-  return { baseId, itemLevel, quality, displayName: name, qualityType: quality ? "Armourer's Scrap" : '', rarity: 'rare',
+  return { baseId, itemLevel, quality, displayName: name, qualityType: !quality ? '' : base.itemClass === 'Warstaff' ? "Blacksmith's Whetstone" : "Armourer's Scrap", rarity: 'rare',
     modifiers, implicitRolls, sockets };
 }

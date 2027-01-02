@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluateBuild } from '../evaluation.ts';
 import { placementReview } from './placements.ts';
-import { encounterConditions } from './encounter.ts';
+import { encounterConditions, encounterReview } from './encounter.ts';
 
 const read = (name: string) => JSON.parse(readFileSync('renderer/public/poe2/' + name + '.json', 'utf8'));
 const data = { tree: read('tree/tree'), characters: read('character/classes') };
@@ -41,4 +41,55 @@ test('explicit encounter conditions preserve false and never infer charge counts
     targetChilled: false, enemyBleeding: true, enemyIgnited: true,
   });
   assert.equal(encounterConditions({ referenceInputs: [...referenceInputs, referenceInputs[0]] }).targetChilled, undefined);
+});
+
+test('Time-Lost jewel membership follows allocation, node type, boundary and active set', () => {
+  const raw = [
+    'Rarity: RARE', 'Test Jewel', 'Time-Lost Emerald', 'Radius: Small',
+    'Prefix: {range:1}JewelRadiusLightningDamage', 'Suffix: {range:0}JewelRadiusAttackSpeed',
+    'Implicits: 0', '{prefix}Small Passive Skills in Radius also grant 2% increased Lightning Damage',
+    '{suffix}Notable Passive Skills in Radius also grant 1% increased Attack Speed',
+  ].join('\n');
+  const placements = [{ kind: 'jewel', slot: 'a', name: 'Test Jewel', raw, itemId: '1' }];
+  const nodes = Object.fromEntries(['jewelSocket','small','notable','keystone','small','small'].map((type,i) => {
+    const id = 'abcdef'[i];
+    return [id, { id, x: [0,840,100,200,841,300][i], y: 0, type }];
+  }));
+  const review = (ids: string, weaponSet = 1) => placementReview({
+    weaponSet, tree: { allocatedNodeIds: [...ids], nodeWeaponSets: { c: [1] } }, pobSource: { placements },
+  }, { nodes })[0];
+  assert.deepEqual(review('abcde').members, ['b','c']);
+  assert.deepEqual(review('abcde').effects, ['2% increased Lightning Damage','1% increased Attack Speed']);
+  assert.deepEqual(review('abcde',2).members, ['b']);
+  assert.deepEqual(review('bcde').effects, []);
+  assert.deepEqual(review('abcdef').members, ['b','c','f']);
+  placements[0].raw = raw.replace('2% increased', '9% increased');
+  assert.deepEqual(review('abcde').effects, []);
+});
+
+test('charm assignments keep their trigger while deactivated by capacity or source flag', () => {
+  const charm = { kind: 'charm', slot: 'Charm 2', name: 'Test', enabled: true,
+    raw: 'Rarity: MAGIC\nTest Thawing Charm of Ice\nImplicits: 1\nUsed when you become Frozen' };
+  const review = (charmSlots: number, enabled = true) => placementReview({
+    equipment: { belt: { charmSlots } }, pobSource: { placements: [{ ...charm, enabled }] },
+  }, data.tree)[0];
+  assert.match(review(2).reason, /Assigned/);
+  assert.match(review(1).reason, /Inactive/);
+  assert.match(review(2, false).reason, /Disabled/);
+  assert.ok(review(1).details.includes('Used when you become Frozen'));
+  assert.deepEqual(review(2).effects, []);
+});
+
+test('nearby counts are independent and a charge toggle never supplies a count', () => {
+  const referenceInputs: Array<{name: string; attributes: Record<string,string>}> = [
+    { name: 'multiplierNearbyEnemies', attributes: { number: '1' } },
+    { name: 'multiplierNearbyRareOrUniqueEnemies', attributes: { number: '1' } },
+    { name: 'usePowerCharges', attributes: { boolean: 'true' } },
+  ];
+  const rows = encounterReview({ referenceInputs });
+  assert.deepEqual(rows.map(row => row.display), [1, 1, 'On']);
+  assert.match(rows[2].status, /unspecified/);
+  referenceInputs[0].attributes.number = '0';
+  assert.match(encounterReview({ referenceInputs })[1].status, /exceed/);
+  assert.deepEqual(encounterConditions({ referenceInputs }), {});
 });
