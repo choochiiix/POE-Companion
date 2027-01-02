@@ -77,7 +77,7 @@ export interface SkillGem {
   selectabilityReason?: string;
   tags: string[];
   tagLabels: string[];
-  card?: { type?: string; tags?: string; weapons?: string; naturalMax?: number };
+  card?: { variantId?: string; primaryGrant?: string; type?: string; tags?: string; weapons?: string; naturalMax?: number };
   description: string;
   icon?: string | null;
   sourceIcon?: string | null;

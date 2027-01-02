@@ -28,6 +28,7 @@ const cards = new Map();
 for (const [, id, body] of lua('Gems').matchAll(/^\t\["([^"]+)"\] = \{([\s\S]*?)^\t\},/gm)) {
   const field = key => body.match(new RegExp('\\b' + key + ' = "([^"]+)"'))?.[1];
   cards.set(field('gameId') ?? id, {
+    variantId: field('variantId'), primaryGrant: field('grantedEffectId'),
     type: field('gemType'), tags: field('tagString'), weapons: field('weaponRequirements'),
     naturalMax: Number(body.match(/naturalMaxLevel = (\d+)/)?.[1]) || undefined,
   });
