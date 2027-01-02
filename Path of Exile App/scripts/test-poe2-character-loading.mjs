@@ -31,6 +31,16 @@ try {
   const outfit = page => button(page.getByRole('group', { name: 'Equipment display' }), 'Outfit').click();
   await overview.getByText('0/10 equipped', { exact: true }).waitFor();
   await overview.locator('.gear-board-slot:enabled').first().waitFor();
+  const totals = overview.getByRole('complementary', { name: 'Character totals' });
+  const life = totals.getByRole('button', { name: /^Inspect Life,/ });
+  await life.press('Enter');
+  const breakdown = totals.getByRole('region', { name: 'Life breakdown' });
+  await breakdown.getByRole('listitem').filter({ hasText: 'Candlemass' }).waitFor();
+  await breakdown.getByText('Inputs and rule').press('Enter');
+  await overview.keyboard.press('Escape');
+  assert.equal(await life.evaluate(element => element === document.activeElement), true);
+  assert.equal(await life.getAttribute('aria-expanded'), 'false');
+  await totals.getByText('Resistances', { exact: true }).waitFor();
   await overview.locator('.gear-stat[data-stat=cold]').press('Enter');
   await overview.getByText('No equipped item supplies this bonus.').waitFor();
   await overview.keyboard.press('Escape');
@@ -305,6 +315,7 @@ try {
     await inbox.getByText('Equipped · Ring 1 · Set 1', { exact: true }).waitFor();
     assert.equal(await trial.count(), 0);
     await page.keyboard.press('Escape');
+    await inbox.waitFor({ state: 'hidden' });
     await gear.waitFor();
     await page.keyboard.press('Escape');
     await gear.waitFor({ state: 'hidden' });

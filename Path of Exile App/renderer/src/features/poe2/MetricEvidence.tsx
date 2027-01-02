@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import type { Evaluation } from './encounter-lab/breakdown-model';
 import { compareMetricEvidence, explainMetric, type Blocker } from './metric-evidence.ts';
 import { openTool } from './tools.ts';
@@ -31,10 +31,11 @@ function Lines({ entries, prefix = '' }: { entries: Evidence['sources']; prefix?
   </li>)}</ul>;
 }
 
-function Trace({ entry, showBlockers }: { entry: Evidence; showBlockers: boolean }) {
+type BlockerView = ComponentType<{ blockers: Blocker[] }>;
+function Trace({ entry, showBlockers, Limits = BlockerList }: { entry: Evidence; showBlockers: boolean; Limits?: BlockerView }) {
   const { context: c } = entry;
   return <div className="metric-evidence">
-    {showBlockers && <BlockerList blockers={entry.blockers}/>}
+    {showBlockers && <Limits blockers={entry.blockers}/>}
     <p>Set {entry.set} · {entry.label} {entry.display} · {entry.eligibility.status}</p>
     <dl>{entry.stages.map((s, i) => <div key={i}><dt>{s.label}</dt>
       <dd>{Number(s.value.toFixed(6))}{s.unit && /^[a-z]/i.test(s.unit) ? ' ' : ''}{s.unit}</dd></div>)}</dl>
@@ -62,10 +63,10 @@ function Trace({ entry, showBlockers }: { entry: Evidence; showBlockers: boolean
   </div>;
 }
 
-export function MetricEvidence({ evaluation, metricId, showBlockers = true }: {
-  evaluation: Evaluation; metricId: string; showBlockers?: boolean;
+export function MetricEvidence({ evaluation, metricId, showBlockers = true, Limits }: {
+  evaluation: Evaluation; metricId: string; showBlockers?: boolean; Limits?: BlockerView;
 }) {
-  return <Trace entry={explainMetric(evaluation, metricId)} showBlockers={showBlockers}/>;
+  return <Trace entry={explainMetric(evaluation, metricId)} showBlockers={showBlockers} Limits={Limits}/>;
 }
 
 export function MetricChange({ before, after, metricId }: {

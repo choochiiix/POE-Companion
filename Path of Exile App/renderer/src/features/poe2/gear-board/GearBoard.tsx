@@ -2,18 +2,21 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
-  ArrowLeft, ArrowRight, CircleAlert, Droplet, Flame, Snowflake, Zap, Skull,
+  ArrowLeft, ArrowRight, CircleAlert, Droplet, Flame, Snowflake, Zap, Skull, Heart, Shield, Layers, Sparkles, Leaf,
 } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
 import type { useCharacterEvaluation } from '../Calculations';
 import { fmt } from '../Comparison';
+import { BlockerList, MetricEvidence } from '../MetricEvidence';
+import type { Blocker } from '../metric-evidence';
+import { campaignActs, campaignRewards } from '../campaign/campaign-planner';
 import { offhandIssue } from '../decisions/compare';
 import { EquipmentCard } from '../EquipmentCard';
 import { CaptureItem } from '../ItemWorkspace';
 import { isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { itemProperties, itemRequirements } from '../item-card-model';
 import type { Build } from '../platform';
-import { focusSection } from '../tools';
+import { focusSection, openTool } from '../tools';
 import { GearSwap } from './GearSwap';
 import { requirementMessages } from './requirements';
 import { resistanceMeters, type gearBoardRows } from './model';
@@ -241,9 +244,38 @@ const pools = [
   ['energyShield', 'Energy Shield'], ['armour', 'Armour'], ['evasion', 'Evasion'],
 ] as const;
 
+const poolIcons = { life: Heart, mana: Droplet, spirit: Sparkles, energyShield: Layers, armour: Shield, evasion: Leaf };
+
+function PoolLimits({ blockers }: { blockers: Blocker[] }) {
+  const missing = new Set(blockers.filter(row => row.id === 'campaign.unknown').map(row => row.source));
+  const rewards = campaignRewards.filter(row => row.kind === 'fixed'
+    ? missing.has(row.id) : missing.has(row.attribute) || missing.has(row.resistance));
+  if (!rewards.length) return <BlockerList blockers={blockers}/>;
+  const remaining = blockers.filter(row => row.id !== 'campaign.unknown' || !rewards.some(reward =>
+    reward.kind === 'fixed' ? reward.id === row.source : reward.attribute === row.source || reward.resistance === row.source));
+  return <>
+    <section className="gear-pool-rewards">
+      <strong>Unconfirmed campaign rewards</strong>
+      <ul>{rewards.map(reward => <li key={reward.title}>
+        <span>{campaignActs.find(act => act.id === reward.act)?.title}</span>{reward.title}
+      </li>)}</ul>
+      <button type="button" onClick={() => openTool('campaign')}>Review campaign rewards <ArrowRight size={14} aria-hidden/></button>
+    </section>
+    <BlockerList blockers={remaining}/>
+  </>;
+}
+
 function Totals({ sheet, trace, selected }: {
   sheet: Sheet; trace: (key: GearStat) => void; selected?: GearStat;
 }) {
+  const [inspected, setInspected] = useState<typeof pools[number][0]>();
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const detailId = useId();
+  const pool = pools.find(([key]) => key === inspected);
+  function closePool() {
+    setInspected(undefined);
+    opener.current?.focus();
+  }
   const result = sheet.evaluated?.result;
   const meters = resistanceMeters(elements.map(key =>
     !sheet.loading && !sheet.sourceIssues.length &&
@@ -263,40 +295,71 @@ function Totals({ sheet, trace, selected }: {
     const label = statusLabel(id);
     return label && <small>{label}</small>;
   }
-  return <aside className="gear-totals" aria-label="Character totals">
+  return <aside className="gear-totals" aria-label="Character totals" onKeyDown={event => {
+    if (event.key === 'Escape' && inspected && !event.defaultPrevented) {
+      event.stopPropagation();
+      closePool();
+    }
+  }}>
     <h3>Character totals</h3>
-    <dl>{pools.map(([key, label]) => <div key={key}>
-      <dt>{label}</dt><dd>{fmt(result?.resources[key].value)}{status('resources.' + key)}</dd>
-    </div>)}</dl>
-    <h4>Resistances
-      {selectedMargin && <small className="gear-margin" data-stat={selected}>{selectedMargin}</small>}
-    </h4>
-    <div className="gear-resistances">
-      <div className="gear-res-row"><span/><span>Effective</span><span>Uncapped</span><span>Cap</span></div>
-      {elements.map((key, index) => {
-        const value = result?.resistances[key];
-        const meter = meters[index];
-        const margin = margins[index];
-        const Icon = icons[key];
-        return <button key={key} type="button" className="gear-res-row" data-stat={key}
-          aria-label={'Trace ' + labels[key] + ' resistance from gear · effective ' + percent(value?.effective) +
-            ', uncapped ' + percent(value?.uncapped) + ', cap ' + percent(value?.maximum)}
-          title={margin} aria-description={margin ?? statusLabel('resistances.' + key)}
-          onClick={() => trace(key)} aria-pressed={selected === key}>
-          <span><Icon size={14}/>{labels[key]}</span>
-          <strong>{percent(value?.effective)}</strong>
-          <span>{percent(value?.uncapped)}</span><span>{percent(value?.maximum)}</span>
-          {meter && <span className="gear-meter" aria-hidden="true">
-            <span className="gear-meter-total" style={meter.total}/>
-            <span className="gear-meter-effective" style={meter.effective}/>
-            {meter.zero !== '0%' && <i className="gear-meter-zero" style={{ left: meter.zero }}/>}
-            <i className="gear-meter-cap" style={{ left: meter.cap }}/>
-          </span>}
-          {status('resistances.' + key)}
-        </button>;
-      })}
-    </div>
-    <p className="gear-meta">Elemental campaign penalty {percent(sheet.evaluated?.input.resistancePenalty)}</p>
+    <dl className="gear-pools">{pools.map(([key, label]) => {
+      const Icon = poolIcons[key];
+      const open = inspected === key;
+      const metricId = 'resources.' + key;
+      const amount = fmt(result?.resources[key].value);
+      const warning = statusLabel(metricId);
+      return <div key={key} data-pool={key}>
+        <dt><button type="button" disabled={!result} aria-expanded={open}
+          aria-label={'Inspect ' + label + ', ' + amount + (warning ? ', ' + warning : '')}
+          aria-controls={open ? detailId : undefined}
+          onClick={event => {
+            opener.current = event.currentTarget;
+            setInspected(open ? undefined : key);
+          }}>
+          <Icon size={14} aria-hidden />{label}
+        </button></dt>
+        <dd>{amount}{warning && <small>{warning}</small>}</dd>
+      </div>;
+    })}</dl>
+    {pool && sheet.evaluated ? <section className="gear-pool-detail" id={detailId} key={pool[0]} aria-label={pool[1] + ' breakdown'}>
+      <h4>{pool[1]} breakdown
+        <button type="button" onClick={closePool}><ArrowLeft size={13} aria-hidden/> Resistances</button>
+      </h4>
+      <div className="gear-pool-evidence">
+        {sheet.sourceIssues.map(issue => <p className="gear-source-warning" key={issue}>{issue}</p>)}
+        <MetricEvidence Limits={PoolLimits} evaluation={sheet.evaluated} metricId={'resources.' + pool[0]}/>
+      </div>
+    </section> : <>
+      <h4>Resistances
+        {selectedMargin && <small className="gear-margin" data-stat={selected}>{selectedMargin}</small>}
+      </h4>
+      <div className="gear-resistances">
+        <div className="gear-res-row"><span/><span>Effective</span><span>Uncapped</span><span>Cap</span></div>
+        {elements.map((key, index) => {
+          const value = result?.resistances[key];
+          const meter = meters[index];
+          const margin = margins[index];
+          const Icon = icons[key];
+          return <button key={key} type="button" className="gear-res-row" data-stat={key}
+            aria-label={'Trace ' + labels[key] + ' resistance from gear · effective ' + percent(value?.effective) +
+              ', uncapped ' + percent(value?.uncapped) + ', cap ' + percent(value?.maximum)}
+            title={margin} aria-description={margin ?? statusLabel('resistances.' + key)}
+            onClick={() => trace(key)} aria-pressed={selected === key}>
+            <span><Icon size={14}/>{labels[key]}</span>
+            <strong>{percent(value?.effective)}</strong>
+            <span>{percent(value?.uncapped)}</span><span>{percent(value?.maximum)}</span>
+            {meter && <span className="gear-meter" aria-hidden="true">
+              <span className="gear-meter-total" style={meter.total}/>
+              <span className="gear-meter-effective" style={meter.effective}/>
+              {meter.zero !== '0%' && <i className="gear-meter-zero" style={{ left: meter.zero }}/>}
+              <i className="gear-meter-cap" style={{ left: meter.cap }}/>
+            </span>}
+            {status('resistances.' + key)}
+          </button>;
+        })}
+      </div>
+      <p className="gear-meta">Elemental campaign penalty {percent(sheet.evaluated?.input.resistancePenalty)}</p>
+    </>}
     <button type="button" className="gear-link" onClick={() => focusSection('.poe2-calculations')}>
       Full calculations <ArrowRight size={15}/>
     </button>
