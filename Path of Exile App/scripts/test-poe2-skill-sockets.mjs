@@ -67,6 +67,24 @@ try {
     const rows = page.locator('.poe2-skill-result');
     const library = page.locator('.poe2-skill-browser');
     const beforeBrowsing = await savedBuild();
+    const filters = library.getByRole('button', { name: /^Skill filters/ });
+    const finder = page.getByRole('dialog', { name: 'Skill filters' });
+    await filters.press('Enter');
+    await finder.getByRole('button', { name: 'Projectile attacks' }).click();
+    await finder.getByRole('button', { name: /^Filter and inspect / }).first().waitFor();
+    await page.keyboard.press('Escape');
+    await finder.waitFor({ state: 'hidden' });
+    assert.equal(await filters.evaluate(el => el === document.activeElement), true);
+    assert.equal(await library.getByRole('button', { name: 'Clear skill filters' }).count(), 0);
+    await filters.click();
+    await finder.getByRole('button', { name: 'Manual spells' }).click();
+    const show = finder.getByRole('button', { name: /^Show [1-9]/ });
+    const resultCount = (await show.innerText()).match(/\d+/)[0];
+    await show.click();
+    await finder.waitFor({ state: 'hidden' });
+    assert.equal(await types.getByRole('button', { name: 'Skill gems' }).locator('span').innerText(), resultCount);
+    await library.getByRole('button', { name: 'Clear skill filters' }).click();
+    assert.equal(await savedBuild(), beforeBrowsing);
     assert.deepEqual(await classes.getByRole('button').allTextContents(),
       [...categories, 'Equipped gems', 'All gems']);
     assert.equal(await category('All gems').getAttribute('aria-pressed'), 'true');
