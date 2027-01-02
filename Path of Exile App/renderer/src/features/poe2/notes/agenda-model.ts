@@ -5,6 +5,17 @@ import { tagsOf } from './indexing.ts';
 export type AgendaTask = { marker: number; text: string; done: boolean; heading?: string; depth: number };
 export type AgendaNote = { note: Note; tags: string[]; tasks: AgendaTask[]; done: number };
 
+export type TaskScope = 'open' | 'done' | 'all';
+
+export function inTaskScope(task: AgendaTask, scope: TaskScope) {
+  return scope === 'all' || task.done === (scope === 'done');
+}
+
+export function taskCountLabel(count: number, scope: TaskScope) {
+  const label = scope === 'open' ? 'open' : scope === 'done' ? 'completed' : count === 1 ? 'task' : 'tasks';
+  return count + ' ' + label;
+}
+
 export function agendaTasks(body: string): AgendaTask[] {
   return tasksInBlocks(parseNote(body));
 }

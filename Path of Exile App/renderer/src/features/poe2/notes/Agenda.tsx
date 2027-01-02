@@ -9,7 +9,7 @@ import type { Sources } from '../canvas/types';
 import type { Note, NoteLink } from './types';
 import { ReferenceDetail } from './InlineRef';
 import { NoteText } from './Reader';
-import { agendaNote, agendaMatches, changeAgendaTask, type AgendaNote, type AgendaTask } from './agenda-model';
+import { agendaNote, agendaMatches, changeAgendaTask, inTaskScope, taskCountLabel, type TaskScope, type AgendaNote, type AgendaTask } from './agenda-model';
 import './agenda-style.css';
 
 function NoteProgress({ done, total }: { done: number; total: number }) {
@@ -19,7 +19,6 @@ function NoteProgress({ done, total }: { done: number; total: number }) {
 }
 
 type Props = { active: boolean; data: Sources; notes: Note[]; onOpen: (id: string) => void; onChange: (note: Note) => void };
-type Scope = 'open' | 'done' | 'all';
 
 export function Agenda({ active, data, notes, onOpen, onChange }: Props) {
   const lab = useLab();
@@ -27,7 +26,7 @@ export function Agenda({ active, data, notes, onOpen, onChange }: Props) {
   const [tag, setTag] = useState('');
   const [build, setBuild] = useState('');
   const [noteId, setNoteId] = useState('');
-  const [scope, setScope] = useState<Scope>('open');
+  const [scope, setScope] = useState<TaskScope>('open');
   const [trail, setTrail] = useState<NoteLink[]>([]);
   const reference = trail.at(-1);
   const detail = useRef<HTMLDivElement>(null);
@@ -66,7 +65,10 @@ export function Agenda({ active, data, notes, onOpen, onChange }: Props) {
   const selectedTasks = selected.flatMap(row => row.visible.map(task => ({ row, task })));
   const completed = selectedTasks.filter(({ task }) => task.done).length;
   const counts = { open: selectedTasks.length - completed, done: completed, all: selectedTasks.length };
-  const visible = selectedTasks.filter(({ task }) => scope === 'all' || (scope === 'done' ? task.done : !task.done));
+  const visible = selectedTasks.filter(({ task }) => inTaskScope(task, scope));
+  const byNote = filtered.map(({ note, visible }) => ({
+    note, count: visible.filter(task => inTaskScope(task, scope)).length,
+  }));
   const groups = new Map<string, { row: AgendaNote; tasks: AgendaTask[] }>();
   for (const item of visible.slice(0, limit)) {
     const group = groups.get(item.row.note.id) ?? { row: item.row, tasks: [] };
@@ -131,9 +133,9 @@ export function Agenda({ active, data, notes, onOpen, onChange }: Props) {
       </SpringSelect>
       {indexed.length > 1 && <div className="agenda-note-picker">
         <SpringSelect aria-label="Filter tasks by note" value={noteId} onChange={event => { setNoteId(event.target.value); resetPagination(); }}>
-          <option value="">All matching notes</option>
-          {selectedNote && !selected.length && <option value={noteId} data-meta="0">{selectedNote.title || 'Untitled note'}</option>}
-          {filtered.map(({ note, visible }) => <option key={note.id} value={note.id} data-meta={String(visible.length)}>{note.title || 'Untitled note'}</option>)}
+          <option value="" data-meta={taskCountLabel(byNote.reduce((n, row) => n + row.count, 0), scope)}>All matching notes</option>
+          {selectedNote && !selected.length && <option value={noteId} data-meta={taskCountLabel(0, scope)}>{selectedNote.title || 'Untitled note'}</option>}
+          {byNote.map(({ note, count }) => <option key={note.id} value={note.id} data-meta={taskCountLabel(count, scope)}>{note.title || 'Untitled note'}</option>)}
         </SpringSelect>
       </div>}
     </div>

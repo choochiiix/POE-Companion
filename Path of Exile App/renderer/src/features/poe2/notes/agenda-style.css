@@ -26,6 +26,28 @@
   background: var(--panel);
 }
 .agenda-note-picker { display: none; }
+.agenda-note-picker .spring-dropdown-option-text {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+.agenda-note-picker .spring-dropdown-option-effect {
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.agenda-note-picker .spring-dropdown-option-meta {
+  flex: none;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  background: var(--raised);
+  color: var(--text-secondary);
+  border-radius: var(--control-radius);
+}
+.agenda-note-picker .spring-dropdown-option[aria-selected=true] .spring-dropdown-option-meta { color: var(--accent); }
 .agenda-layout[data-multiple=false] { grid-template-columns: minmax(0, 1fr); }
 .agenda-layout[data-multiple=false] .agenda-notes { display: none; }
 .agenda-search { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 7px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--bg); min-width: 0; }
