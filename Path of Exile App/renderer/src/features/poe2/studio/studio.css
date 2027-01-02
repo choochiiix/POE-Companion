@@ -610,3 +610,38 @@
     font-size: .89rem;
   }
 }
+
+.studio-build-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  padding-inline: 9px;
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+.studio-build-search:focus-within { border-color: var(--accent); }
+.studio-build-search .ui-input {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.studio-build-search .ui-input:focus-visible { outline: none; }
+.studio-build-search [role=status] { font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.studio-build-gem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+.studio-build-gem .poe2-artwork { --art-size: 21px; flex: none; }
+.studio-build-gem > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-build-empty { display: grid; justify-items: center; gap: 5px; padding: 14px; color: var(--text-secondary); }
+.studio-list .studio-build-empty button { display: inline-flex; width: auto; color: var(--accent); }

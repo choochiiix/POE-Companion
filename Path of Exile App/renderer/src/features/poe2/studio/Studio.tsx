@@ -6,7 +6,7 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import {
   Workflow, Dices, Target, FlaskConical, ArrowRight, ArrowUpRight, Check, Gauge, Columns2, GitFork, Plus, Layers, GitCompareArrows, Milestone,
   Shield, SkillTreeIcon, SkillsIcon, CraftingIcon, ItemLibraryIcon, CompendiumIcon, ChevronDown,
-  TheorycraftingIcon, History, Archive, BookOpenText, Upload,
+  TheorycraftingIcon, History, Archive, BookOpenText, Upload, SearchIcon,
 } from '@/components/ui/icons';
 import type { Build, Props } from '../platform';
 import { activeEquipmentBuild, availableEquipmentSlots, characterPortrait, type Poe2CharacterClass, type Poe2CharacterData } from '../character-model';
@@ -249,6 +249,54 @@ function ActiveBuildName({ name }: { name: string }) {
   </>;
 }
 
+function BuildLibrary({ data, onNew }: { data: Catalogs; onNew: () => void }) {
+  const lab = useLab();
+  const [query, setQuery] = useState('');
+  const field = useRef<HTMLInputElement>(null);
+  const gems = useMemo(() => new Map(data.skills.gems.map(gem => [gem.id, gem])), [data.skills]);
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const rows = lab.entries.flatMap(entry => {
+    const info = describeBuild(entry.build);
+    const source = data.characters.classes.find(row => row.name === info.className);
+    const group = resolveSelectedSkillGroup(entry.build.poe2Skills, info.set);
+    const gem = typeof group?.skillId === 'string' ? gems.get(group.skillId) : undefined;
+    const text = [entry.name, info.className, info.title, gem?.name].join(' ').toLowerCase();
+    return words.every(word => text.includes(word)) ? [{ entry, info, source, gem }] : [];
+  });
+  const canSearch = lab.entries.length > 1 || !!query;
+  return <section className="studio-surface studio-library" aria-label="My builds">
+    <div className="studio-section-title">
+      <h2>My builds</h2>
+      <Button size="sm" variant="ghost" onClick={onNew}><Plus size={14}/> New</Button>
+    </div>
+    {canSearch && <div className="studio-build-search">
+      <SearchIcon size={15} aria-hidden/>
+      <Input ref={field} type="search" aria-label="Filter my builds" placeholder="Name, class or skill"
+        value={query} onChange={event => setQuery(event.target.value)}/>
+      <span role="status">{rows.length} / {lab.entries.length}<span className="sr-only"> builds</span></span>
+    </div>}
+    <div className="studio-list" key={query}>
+      {rows.map(({ entry, info, source, gem }) => <button type="button" key={entry.id} title={entry.name}
+        aria-pressed={entry.id === lab.id} onClick={() => lab.select(entry.id)}>
+        <span className="studio-face"><Portrait source={source} ascendancy={String(entry.build.ascendancy || '')}/></span>
+        <span>
+          <strong>{entry.name}</strong>
+          <small>Lv. {info.level} · {info.title} · {info.nodes} passives</small>
+          {gem && <span className="studio-build-gem">
+            <Artwork kind="skill" name={gem.name} src={gem.icon}/>
+            <span>{gem.name}</span>
+          </span>}
+        </span>
+        {entry.id === lab.id && <Check size={16} aria-hidden/>}
+      </button>)}
+      {!rows.length && <div className="studio-build-empty">
+        No matching builds
+        <Button size="sm" variant="ghost" onClick={() => { setQuery(''); field.current?.focus(); }}>Clear search</Button>
+      </div>}
+    </div>
+  </section>;
+}
+
 function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) => void }) {
   const lab = useLab();
   const { build } = lab;
@@ -312,18 +360,7 @@ function Overview({ data, change }: { data: Catalogs; change: (tab: StudioTab) =
       <RecentNotes />
     </div>
     <div className="studio-right">
-      <section className="studio-surface studio-library">
-        <div className="studio-section-title"><h2>My builds</h2><Button size="sm" variant="ghost" onClick={() => change('New build')}><Plus size={14}/> New</Button></div>
-        <div className="studio-list">{lab.entries.map(entry => {
-          const row = describeBuild(entry.build);
-          const cls = data.characters.classes.find(source => source.name === row.className);
-          return <button key={entry.id} title={entry.name} aria-pressed={entry.id === lab.id} onClick={() => lab.select(entry.id)}>
-            <span className="studio-face"><Portrait source={cls} ascendancy={String(entry.build.ascendancy || '')}/></span>
-            <span><strong>{entry.name}</strong><small>Lv. {row.level} · {row.title} · {row.nodes} passives</small></span>
-            {entry.id === lab.id && <Check size={16}/>}
-          </button>;
-        })}</div>
-      </section>
+      <BuildLibrary data={data} onNew={() => change('New build')}/>
       <Spotlight data={data}/>
       <section className="studio-surface studio-progress">
         <details>

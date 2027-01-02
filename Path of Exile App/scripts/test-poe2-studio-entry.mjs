@@ -112,6 +112,17 @@ try {
   await button(workflow, 'Start fresh').press('Enter');
   await button(studio, 'Create build').press('Enter');
   await studio.locator('.studio-hero-content').getByText('Unfinished Monk').waitFor();
+  const library = studio.getByRole('region', { name: 'My builds' });
+  const findBuild = library.getByRole('searchbox', { name: 'Filter my builds' });
+  const activeSkill = await library.locator('[aria-pressed=true] .studio-build-gem').innerText();
+  const savedBeforeFilter = await saved();
+  await findBuild.fill('monk ' + activeSkill);
+  assert.equal(await library.locator('.studio-list button').count(), 1);
+  await findBuild.fill('qqq unmatched');
+  await button(library, 'Clear search').press('Enter');
+  assert.ok(await findBuild.evaluate(focused));
+  assert.equal(await findBuild.inputValue(), '');
+  assert.deepEqual(await saved(), savedBeforeFilter);
   await newBuild.press('Enter');
   await button(workflow, 'Import my character').press('Enter');
   assert.equal(await paste.inputValue(), payload, 'Changing characters preserves pasted text');
