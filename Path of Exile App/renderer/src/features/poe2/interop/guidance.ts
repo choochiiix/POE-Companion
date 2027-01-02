@@ -146,6 +146,11 @@ export function importPob(xml:string,data:Poe2CalculationData){
  if(root.nodeName!=='PathOfBuilding2'||doc.querySelector('parsererror')||root.querySelectorAll(':scope > Build').length!==1)throw Error('Expected a PoB2 build document.')
  for(const section of ['Tree','Skills','Items','Config'])if(root.querySelectorAll(`:scope > ${section}`).length>1)throw Error('Duplicate '+section+' section.')
  for(const e of doc.querySelectorAll('*')){let n=e.parentElement,d=0;while(n){if(++d>32)throw Error('XML too deep.');n=n.parentElement}}
+ for(const [selector,parents] of [['Slot',['Items','ItemSet']],['Gem',['Skill']],['Skill',['Skills','SkillSet']],['Item',['Items']]] as const){
+  for(const el of root.querySelectorAll(selector)){
+   if(!parents.some(parent=>el.parentElement?.tagName===parent))throw Error('Missing or invalid parent for '+selector+'.')
+  }
+ }
  const identity=root.querySelector(':scope > Build')!
  const className=identity.getAttribute('className'),level=Number(identity.getAttribute('level'))
  const {classes,gems,skillTypes,nodes}=catalog(data)
@@ -169,6 +174,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
     if(issues.length>=2000)throw Error('Import exceeds the diagnostic limit.')
     const message=raw.length>512?raw.slice(0,509)+'...':raw
     const status=mappingStatusFor(message)
+    if(record.length>480||(sourceId?.length??0)>256)throw Error('Source identifier exceeds the supported length.')
     const base='/'+domain+'/'+record
     const occurrence=(occurrences.get(base)??0)+1
     occurrences.set(base,occurrence)
@@ -207,6 +213,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const pendingVariants:Array<{sourceId:string,effectId:number}>=[]
  const nodeNote=(id:string)=>diagnostics('tree','Spec/'+activeSpecIndex+'/nodes/'+encodeURIComponent(id),true,id)
  if(specs.length&&activeSpec){
+  const version=activeSpec.getAttribute('treeVersion')
+  if(version&&version!=='1_0')note('Tree version differs from the pinned snapshot. Only exact node IDs are considered.')
   const rawNodes=activeSpec.getAttribute('nodes')??''
   for(const sourceId of rawNodes.split(/[\s,;]+/).filter(Boolean)){
    passiveTotal++

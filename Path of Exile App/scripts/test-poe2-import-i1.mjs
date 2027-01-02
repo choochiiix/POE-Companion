@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
@@ -30,6 +31,7 @@ try {
   const gem = (await (await page.request.get(origin + '/poe2/skills/data.json')).json()).gems
     .find(row => row.selectable && row.kind === 'active' && !row.tags.includes('meta'));
   assert.ok(gem);
+  const helmet = readFileSync(new URL('../renderer/src/features/poe2/interop/helmet.fixture.txt', import.meta.url), 'utf8').trim();
   const xml = `<PathOfBuilding2><Build className="Warrior" ascendClassName="None" level="80" mainSocketGroup="1"/><Skills><Skill set1="true"><Gem gemId="${gem.id}" level="1" quality="0"/></Skill></Skills><Items><Item id="1">Rarity: RARE
 Test Band
 Iron Ring
@@ -38,7 +40,7 @@ Requires Level 10, 20 Str
 Sockets: S
 Implicits: 0
 +60 to maximum Life
-Synthetic unresolved effect</Item><ItemSet id="1"><Slot name="Ring 1" itemId="1"/><Slot name="Ring 3" itemId="0"/></ItemSet></Items><Config><Input name="syntheticReference" value="yes"/></Config></PathOfBuilding2>`;
+Synthetic unresolved effect</Item><Item id="2">${helmet}</Item><ItemSet id="1"><Slot name="Helmet" itemId="2"/><Slot name="Ring 1" itemId="1"/><Slot name="Ring 3" itemId="0"/></ItemSet></Items><Config><Input name="syntheticReference" value="yes"/></Config></PathOfBuilding2>`;
   const code = deflateSync(Buffer.from(xml)).toString('base64url');
   await button('Settings').click();
   await page.getByRole('dialog').getByText('Other formats · native build JSON, GGG .build and PoB2', { exact: true }).click();
@@ -74,6 +76,32 @@ Synthetic unresolved effect</Item><ItemSet id="1"><Slot name="Ring 1" itemId="1"
   await page.waitForFunction(() => localStorage.getItem('poe-companion.poe2.build.v1')?.includes('ring-one'));
   assert.match(JSON.stringify(await build()), /ring-one/);
   await page.keyboard.press('Escape');
+  const saved = await build();
+  assert.equal(saved.equipment.helmet.rawExplicitRolls.length, 6);
+  for (const theme of ['carbon', 'ink']) {
+    const inspection = await browser.newPage({ reducedMotion: 'reduce' });
+    await inspection.addInitScript(({ theme, saved }) => {
+      localStorage.setItem('poe-companion.interface.v1', theme);
+      localStorage.setItem('poe-companion.poe2.build.v1', JSON.stringify(saved));
+    }, { theme, saved });
+    await inspection.goto(origin + '/#character');
+    await inspection.locator('.gear-board-slot[data-slot-id="helmet"]').press('Enter');
+    const panel = inspection.locator('.gear-board-inspector');
+    await panel.getByText('Dragon Visor', { exact: true }).first().waitFor();
+    assert.equal(await inspection.locator('html').getAttribute('data-interface'), theme);
+    for (const width of [390,768,1440]) {
+      await inspection.setViewportSize({ width, height: 960 });
+      const rolls = await panel.locator('.gear-rolls').first().innerText();
+      for (const value of ['96%', '36%', '33%', '+31', '+35', '30%', '45%']) assert.ok(rolls.includes(value), value);
+      assert.doesNotMatch(await panel.innerText(), /\{range:|Synthetic unresolved effect/);
+      assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
+    await panel.getByText('Import and effect details', { exact: true }).press('Enter');
+    await panel.getByText('Technical source', { exact: true }).press('Enter');
+    await panel.locator('pre.gear-technical').waitFor();
+    await inspection.close();
+    console.log('PASS ' + theme + ' helmet rolls, keyboard details and widths 390, 768, 1440');
+  }
   await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Crafting', exact: true }).click();
   const ws = workshopControls(page);
   await ws.start({ base: 'Rawhide Belt', rarity: 'rare', level: 80, seed: 2718 });
@@ -86,6 +114,7 @@ Synthetic unresolved effect</Item><ItemSet id="1"><Slot name="Ring 1" itemId="1"
     ['corrupt code', 'not-a-valid-compressed-code', /error|invalid|failed/i],
     ['oversized expansion', deflateSync(Buffer.from('x'.repeat(2_097_153))).toString('base64url'), /exceeds|size|limit|large/i],
     ['forbidden XML', '<!DOCTYPE x><PathOfBuilding2><Build/></PathOfBuilding2>', /unsafe|oversized/i],
+    ['missing parent', xml.replace('</Skills>', '<Gem/></Skills>'), /parent/i],
     ['invalid root', '<PathOfBuilding><Build/></PathOfBuilding>', /Expected a PoB2 build document/i],
     ['duplicate item IDs', xml.replace('<ItemSet id="1">', '<Item id="1">duplicate</Item><ItemSet id="1">'), /duplicate item ID/i],
     ['non-finite level', xml.replace('level="80"', 'level="NaN"'), /class or level/i],

@@ -1,10 +1,45 @@
 # PoB2 import overhaul
 
-**January 2, 2027 · Development plan · Implementation pending**
+**January 2, 2027 · Development plan · Implementation in progress**
 
 Baseline commit `e9668554` on [the project roadmap](POE2-PROJECT-ROADMAP.md). This plan
 defines a workstream within the existing product and calculation milestones. It grants
 no release credit and describes no changes to existing saves.
+
+## Implementation evidence for [draft PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
+
+The baseline below remains historical. The following checks used the pinned 1.0.0
+tree and Hotfix 9 catalogs. The local browser check used an isolated Edge context
+and returned aggregate results only. The private export is excluded from fixtures.
+
+- **I1** covers source paths, bounded diagnostics, occupied slots, reference-only
+  inputs and failed-import isolation. Run `node scripts/test-poe2-import-i1.mjs`
+  from the app after building. Run `node scripts/test-poe2-import-diagnostics.mjs`
+  to exercise the browser parser against source.
+- **I2–I3** reconstruct matching named affixes and retain ambiguous rolls for review.
+  Native recovery checks both the affix definitions and the exported stat lines.
+  Special states and custom suffixes restrict editing. The synthetic helmet test
+  covers the hybrid pairs, source preservation and conflicting text.
+- **I4** recovered nine groups and 30 support instances, including 12 unverified
+  links. Set 3 assignments are source evidence. They do not create another weapon.
+  Regenerate gem metadata with `node scripts/poe2-skills.mjs` followed by
+  `npm run poe2:starters`.
+- **I5** recovered 122 connected allocations and 22 attribute choices. All 15
+  missing IDs are absent from the pinned source node keys and numeric skills.
+  Seven unresolved variants remain associated with pending nodes. No remap or
+  point-budget approval is implied.
+- **I6–I7** retain three jewel placements, five separate ascendancy runes, two
+  charms and two flasks. The three armour pieces reproduced all six local defence
+  values with their physical runes through the production adapter. The body
+  armour requires 50 Dexterity and 50 Intelligence. Regenerate the separate
+  import-only definitions with `node scripts/generate-poe2-import-mods.mjs`.
+- **I8** exposes original comparison values and separates applying supported enemy
+  conditions from saving the character. Comparison totals never become modifiers.
+
+Remaining gates include radius and unique jewel behaviour, flask and charm
+activation, transformed equipment interactions, unresolved supports, broader
+scenario and calculation coverage, and full edit/reimport and rollback verification.
+The draft does not establish full-character parity or release readiness.
 
 ## What players should be able to do
 

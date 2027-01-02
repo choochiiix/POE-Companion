@@ -777,6 +777,7 @@ export const poe2GemLevelStatScopes: Readonly<Record<string, {
 }>> = {
   'trap_skill_gem_level_+': { label: 'Trap', gemTag: 'trap' },
   'spell_skill_gem_level_+': { label: 'Spell', types: ['Spell'] },
+  'attack_skill_gem_level_+': { label: 'Attack', types: ['Attack'] },
   'melee_skill_gem_level_+': { label: 'Melee', types: ['Melee'] },
   'projectile_skill_gem_level_+': { label: 'Projectile', types: ['Projectile'] },
   'fire_spell_skill_gem_level_+': { label: 'Fire Spell', types: ['Fire', 'Spell'] },
@@ -804,14 +805,14 @@ function gemLevelEffect(line: { text: string; stats?: Array<{ id: string; value:
   }
   if (line.stats?.length) return undefined;
   const match = line.text.trim().match(/^\+(\d+) to Level of all (.+)$/);
-  const scope = match && Object.values(poe2GemLevelStatScopes).find(row => exactScopeLabel(row) === match[2]);
+  const scope = match && Object.values(poe2GemLevelStatScopes).find(row => row.label !== 'Attack' && exactScopeLabel(row) === match[2]);
   return match && scope ? { value: Number(match[1]), ...(scope.types ? { types: scope.types } : {}),
     ...(scope.gemTag ? { gemTag: scope.gemTag } : {}),
     ...(scope.requirementAttribute ? { requirementAttribute: scope.requirementAttribute } : {}) } : undefined;
 }
 
 function equippedGemLevelBonus(build: Poe2CalculationBuild, weaponSet: number, definition: JsonRecord | undefined,
-  requirementWeights: JsonRecord | undefined, gem: JsonRecord | undefined):
+  requirementWeights: JsonRecord | undefined, gem: JsonRecord | undefined, data: Poe2CalculationData | undefined):
   { bonus: number; known: boolean } {
   const types = Array.isArray(definition?.types) && definition.types.length &&
     definition.types.every(type => typeof type === 'string') ? definition.types : undefined;
@@ -820,7 +821,7 @@ function equippedGemLevelBonus(build: Poe2CalculationBuild, weaponSet: number, d
     const item = record(value);
     return item && (!['main-hand', 'off-hand'].includes(slot) || !weapons.some(([activeSlot]) => activeSlot === slot)) ? [item] : [];
   });
-  let bonus = 0;
+  let bonus = types?.includes('Melee') ? transformedGloveBonus(build, data)?.melee ?? 0 : 0;
   let known = true;
   for (const item of [...equipment, ...weapons.map(([, item]) => item)]) {
     // These fields are alternate representations of the same item rolls.
@@ -1481,9 +1482,22 @@ function pinnedPassiveSkillQuality(build: Poe2CalculationBuild, data: Poe2Calcul
   return Array.isArray(assigned) && assigned.length && !assigned.includes(weaponSet) ? 0 : 2;
 }
 
+function transformedGloveBonus(build: Poe2CalculationBuild, data: Poe2CalculationData | undefined) {
+  const gloves = record(record(build.equipment)?.gloves);
+  const special = record(gloves?.pobReference)?.special;
+  if (gloves?.baseType !== 'Fists of Stone' || !martialPassive(build, data?.tree, '39595') || !Array.isArray(special)) return;
+  const rows = special.filter(row => record(row)?.id === 'HandWrapsGlobalMeleeSkillGemLevel2');
+  if (rows.length !== 1 || !Array.isArray(rows[0].effects)) return;
+  const effects = rows[0].effects.map(record);
+  const quality = effects.find((entry: JsonRecord | undefined) => entry?.id === 'all_skill_gem_quality_+')?.value;
+  if (!Number.isInteger(quality) || quality < 10 || quality > 12 ||
+      !effects.some((entry: JsonRecord | undefined) => entry?.id === 'melee_skill_gem_level_+' && entry.value === 1)) return;
+  return { quality: Number(quality), melee: 1 };
+}
+
 function effectiveSkillQuality(quality: number, supportQuality: number, build: Poe2CalculationBuild,
   data: Poe2CalculationData | undefined, weaponSet: number): number {
-  return quality + supportQuality + pinnedPassiveSkillQuality(build, data, weaponSet, '34882') +
+  return quality + supportQuality + (transformedGloveBonus(build, data)?.quality ?? 0) + pinnedPassiveSkillQuality(build, data, weaponSet, '34882') +
     pinnedPassiveSkillQuality(build, data, weaponSet, '55582') +
     pinnedPassiveSkillQuality(build, data, weaponSet, '45248');
 }
@@ -2614,7 +2628,7 @@ function adaptSkills(
     : gemDefinitions.find(row => row.primary === true) ?? (gemDefinitions.length === 1 ? gemDefinitions[0] : undefined);
   const supportBonuses = supportedGemBonuses(selected, roots.find(row => row.id === id), selectedDefinition, data);
   const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, selectedDefinition,
-    record(definition?.requirementWeights), definition);
+    record(definition?.requirementWeights), definition, data);
   const treeGemBonus = passiveGemLevelBonus(build, data, activeWeaponSet, definition);
   let qualityModifiers: Poe2Modifier[] = [];
   if (definition) {
@@ -3155,7 +3169,7 @@ export function reservationGroupsForBuild(
       weaponSet: skillGroupWeaponSet(group), enabled: group.enabled !== false, persistent: false,
     };
     const savedLevel = finite(group.level);
-    const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, primary, record(gem?.requirementWeights), gem);
+    const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, primary, record(gem?.requirementWeights), gem, data);
     const treeGemBonus = passiveGemLevelBonus(build, data, activeWeaponSet, gem);
     const supportBonuses = supportedGemBonuses(group, gem, primary, data);
     const level = savedLevel === undefined || !gemBonus.known || !treeGemBonus.known ? undefined :
@@ -3491,7 +3505,7 @@ export function adaptPoe2Build(
     for (const effect of rune.effects) {
       const parsed = parsePoe2StatLine(effect, id);
       if (parsed.length && parsed.every(m => /Resistance$/.test(m.stat))) modifiers.push(...parsed);
-      else unsupported.push(rune.name + ' ? ' + effect);
+      else unsupported.push(rune.name + ' · ' + effect);
     }
     addSource(sources, id, 'passive', modifiers, unsupported);
   }

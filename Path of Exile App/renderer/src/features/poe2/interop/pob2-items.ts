@@ -1,3 +1,5 @@
+import { specialRolls } from './special-rolls.ts';
+import { pobDisplay } from './pob-rolls.ts';
 import { parseItem } from './paste.ts';
 import type { ItemCatalogData } from '../items-types.ts';
 import { parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
@@ -50,14 +52,18 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
   const typedQuality = typedQualityLines[0] ? /^Quality \(([A-Za-z ]+) Modifiers\): (\d{1,3})%$/.exec(typedQualityLines[0]) : null;
   if (typedQualityLines.length && (!typedQuality || Number(typedQuality[2]) > 100)) throw Error('Invalid typed quality.');
   // Unknown properties and tags remain reference-only; do not infer a local modifier.
-  const clipboard = [...header, '--------', ...properties.filter(line => !/^(?:Quality|Unique ID|Source|Crafted|League|Sockets|Rune|Catalyst|CatalystQuality):/.test(line)),
+  const clipboard = [...header, '--------', ...properties.filter(line => !/^(?:Quality|Unique ID|Source|Crafted|League|Sockets|Rune|Catalyst|CatalystQuality|LevelReq|Prefix|Suffix|Evasion|Energy Shield|Armour|Charm Slots):/.test(line)),
     ...implicit.map(line => `${line} (implicit)`), ...explicit].join('\n');
   const result = parseItem(clipboard, data);
   let socketIndex = 0;
   const socketLayout = socketKinds.map(kind => ({ kind, ...(kind === 'S' ? { occupant: runes[socketIndex++] ?? null } : {}) }));
-  const instance = { ...result.instance, ...(qualityMatch ? { quality: Number(qualityMatch[1]) } : {}),
+  const charmSlots = properties.find(line => /^Charm Slots: [0-6]$/.test(line))?.slice(-1);
+  const special = specialRolls(properties, explicit, result.record.name, result.instance.itemLevel ?? 0);
+  const state = { ...(explicit.includes('Corrupted') ? { corrupted: true } : {}),
+    ...(charmSlots ? { charmSlots: Number(charmSlots) } : {}) };
+  const instance = { ...result.instance, ...state, ...(qualityMatch ? { quality: Number(qualityMatch[1]) } : {}),
       pobReference: { raw, lines: [...lines], properties: [...properties], implicit: [...implicit], explicit: [...explicit],
-        socketLayout,
+        socketLayout, ...(special.length ? { special } : {}),
         ...(catalyst ? { catalyst } : {}), ...(catalystQualityMatch ? { catalystQuality: Number(catalystQualityMatch[1]) } : {}),
         ...(typedQuality ? { typedQuality: { type: typedQuality[1], value: Number(typedQuality[2]) } } : {}) } };
   let catalog = catalogs.get(data);
@@ -74,8 +80,20 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
       }
     }
   }
-  return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: [], pobReference: instance.pobReference } as typeof instance : instance,
-    unknown: native ? [] : [...result.unknown,
+  const grants = special.flatMap(row => row.effects.filter(effect => effect.id === 'attack_skill_gem_level_+'));
+  for (const grant of grants) {
+    const line = { id: grant.id, text: grant.text, stats: [{ id: grant.id, min: grant.value, max: grant.value }] };
+    if (!instance.explicit.some(row => row.text === grant.text)) {
+      instance.explicit.push(line);
+      instance.modifiers.push(line);
+    }
+  }
+  const remaining = native ? explicit.filter(line => line.includes('{custom}')).map(pobDisplay)
+    : result.unknown.filter(line => line !== 'Corrupted').map(pobDisplay).filter(line => !grants.some(grant => grant.text === line));
+  if (!native && properties.some(line => /^(Prefix|Suffix):/.test(line)) && !remaining.length)
+    remaining.push('Named affix data could not be verified.');
+  return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: remaining, pobReference: instance.pobReference } as typeof instance : { ...instance, unresolvedLines: remaining },
+    unknown: native ? remaining : [...remaining,
       ...(socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),
       ...(catalyst || catalystQualityMatch || typedQuality ? ['PoB catalyst fields are preserved as source references; catalyst scaling is not applied to local rolls.'] : [])] };
 }

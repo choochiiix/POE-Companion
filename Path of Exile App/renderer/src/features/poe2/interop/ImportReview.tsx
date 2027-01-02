@@ -86,7 +86,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
       <div><span className="import-review-label">{source} import preview</span><h3>{name || ascendancy || className || 'Imported build'}</h3><p>{className ?? 'Class unspecified'}{ascendancy?' · '+ascendancy:''} · {typeof candidate.level==='number'?'Level '+candidate.level:'Level unspecified'}</p><small>Active build · {stringValue(current.className) ?? 'Class unspecified'}{stringValue(current.ascendancy)?' · '+current.ascendancy:''} · {typeof current.level==='number'?'Level '+current.level:'Level unspecified'}</small></div>
       <div className="import-review-validation" data-review={hasUnresolved}><Check size={14}/><div><strong>File validated</strong><small>{hasUnresolved?'Review mapping omissions':'Structure accepted'}</small></div></div>
     </header>
-    {selected && <p>Weapon set {String(selected.weaponSet)} ? {String(selected.name)} ? Level {String(selected.level)} ? {String(selected.quality)}% quality</p>}
+    {selected && <p>Weapon set {String(selected.weaponSet)} · {String(selected.name)} · Level {String(selected.level)} · {String(selected.quality)}% quality</p>}
     <div className="import-review-summary">
       {([{id:'gear',title:'Equipment',before:gear.before,after:gear.after,detail:countText(review.gear),Icon:ItemLibraryIcon},{id:'skills',title:'Skill groups',before:skills.before,after:skills.after,detail:countText(review.skills),Icon:SkillsIcon},{id:'tree',title:'Allocated nodes',before:review.tree.before,after:review.tree.after,detail:'+'+review.tree.added.length+' added · −'+review.tree.removed.length+' removed',Icon:SkillTreeIcon}] as const).map(card=><button type="button" key={card.id} aria-pressed={tab===card.id} onClick={()=>setTab(card.id)}><span><card.Icon size={15}/>{card.title}</span><strong>{card.before}<ArrowRight size={18}/><b>{card.after}</b></strong><small>{card.detail}</small></button>)}
     </div>
@@ -99,9 +99,9 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
     <div className="import-review-content">
       {(tab==='gear'||tab==='skills')&&<><label className="import-review-check"><input type="checkbox" checked={showSame} onChange={event=>setShowSame(event.target.checked)}/>Include identical records</label><RecordRows rows={tab==='gear'?review.gear:review.skills} skill={tab==='skills'} gems={gems} showSame={showSame}/></>}
       {tab==='gear' && placements.length > 0 && <section className="import-review-records">
-        <h4>Additional assignments ? {placements.length}</h4>
+        <h4>Additional assignments · {placements.length}</h4>
         {placements.map((entry, index) => <details key={index} className="import-review-record">
-          <summary>{entry.slot} ? {entry.name}</summary>
+          <summary>{entry.slot} · {entry.name}</summary>
           <p>{entry.reason}</p>
           {entry.effects.map((effect,i) => <p key={i}>{effect}</p>)}
         </details>)}
@@ -113,7 +113,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
         {!!review.tree.changedFields.length&&<section><strong>Other tree records differ</strong><div className="import-review-tree-ids">{review.tree.changedFields.map(field=><span key={field}>{field}</span>)}</div></section>}
       </div>}
       {tab==='source'&&<div className="import-review-source">
-        {stats.length > 0 && <details><summary>Original PoB2 comparison values ? {stats.length}</summary>
+        {stats.length > 0 && <details><summary>Original PoB2 comparison values · {stats.length}</summary>
           <p>These values describe the original scenario. Local edits and encounter changes do not update them.</p>
           <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{String(row.value)}</dd></div>)}</dl>
         </details>}

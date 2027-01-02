@@ -49,7 +49,7 @@ export function recoverRollDraft(data: ItemData, item: Record<string, unknown>, 
       Array.isArray(reference.explicit) && typeof item.itemLevel === 'number' && typeof item.name === 'string' &&
       [...reference.properties, ...reference.implicit, ...reference.explicit].every(line => typeof line === 'string') &&
       reference.properties.some(line => /^(Prefix|Suffix):/.test(line))) {
-    if (!forInspection && reference.properties.some(line => /\{(?:fractured|crafted|desecrated)\}/.test(line))) return;
+    if (!forInspection && reference.properties.some(line => line === 'Suffix: None' || /\{(?:fractured|crafted|desecrated)\}/.test(line))) return;
     const draft = namedDraft(data.catalog, reference.properties, reference.explicit, reference.implicit,
       baseId, item.itemLevel, quality, item.name);
     if (!draft) return;

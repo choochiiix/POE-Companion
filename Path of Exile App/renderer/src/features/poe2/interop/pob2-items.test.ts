@@ -97,29 +97,7 @@ test('exact imported ring recovery edits through a copy and changes only the sel
 });
 
 test('named hybrid prefixes reconcile out-of-order lines and one canonical rune', () => {
-  const raw = `Rarity: RARE
-Dragon Visor
-Grinning Mask
-Prefix: {range:0.5}LocalIncreasedEvasionAndEnergyShield7
-Prefix: {range:0.6,0.8}LocalIncreasedEvasionAndEnergyShieldAndMana5
-Prefix: {range:0,0.25}LocalIncreasedEvasionAndEnergyShieldAndLife5
-Suffix: {range:0}FireResist7
-Suffix: {range:1}ColdResist5
-Suffix: {range:1}LightningResist8
-Item Level: 82
-Quality: 20
-Sockets: S
-Rune: Greater Iron Rune
-Implicits: 1
-{enchant}{rune}18% increased Armour, Evasion and Energy Shield
-{prefix}{range:0.5}(92-100)% increased Evasion and Energy Shield
-{prefix}{range:0.6}(33-38)% increased Evasion and Energy Shield
-{prefix}{range:0}(33-38)% increased Evasion and Energy Shield
-{prefix}{range:0.25}+(33-41) to maximum Life
-{prefix}{range:0.8}+(27-32) to maximum Mana
-{suffix}{range:0}+(36-40)% to Fire Resistance
-{suffix}{range:1}+(26-30)% to Cold Resistance
-{suffix}{range:1}+(41-45)% to Lightning Resistance`;
+  const raw = readFileSync(new URL('./helmet.fixture.txt', import.meta.url), 'utf8').trim();
   const parsed = parsePob2Item(raw, data);
   assert.deepEqual(parsed.unknown, []);
   const draft = recoverPobRareDraft({ catalog: parseCatalog(data), augments: [] }, parsed.instance);
@@ -136,4 +114,20 @@ Implicits: 1
   assert.ok(draft.sockets[0]);
   assert.equal(parsed.instance.pobReference.raw, raw);
   assert.ok(parsePob2Item(raw.replace('+(27-32)', '+999'), data).unknown.length);
+});
+
+test('a custom suffix occupies its slot without granting an editable natural affix', () => {
+  const raw = 'Rarity: RARE\nTest Ring\nAmethyst Ring\nItem Level: 82\nPrefix: {range:0.5,1}AddedColdDamage6\nSuffix: None\nImplicits: 1\n{range:0.5}+(7-13)% to Chaos Resistance\n{prefix}Adds 12 to 21 Cold damage to Attacks\n{suffix}{desecrated}{custom}Future effect';
+  const parsed = parsePob2Item(raw, data);
+  assert.deepEqual(parsed.unknown, ['Future effect']);
+  assert.equal(parsed.instance.explicit[0].id, 'AddedColdDamage6');
+  assert.equal(recoverPobRareDraft({ catalog: parseCatalog(data), augments: [] }, parsed.instance), undefined);
+});
+
+test('special identity requires the exact transformed base and both hybrid effects', () => {
+  const raw = 'Rarity: RARE\nTest Gloves\nFists of Stone\nItem Level: 82\nSuffix: {range:0.5}HandWrapsGlobalMeleeSkillGemLevel2\nImplicits: 0\n{suffix}+1 to Level of all Melee Skills\n{suffix}{range:0.5}+(10-12)% to Quality of all Skills';
+  const parse = (text: string) => parsePob2Item(text, data).instance.pobReference.special;
+  assert.deepEqual(parse(raw)?.[0].effects.map(effect => effect.value), [11, 1]);
+  assert.equal(parse(raw.replace('Fists of Stone', 'Grinning Mask')), undefined);
+  assert.equal(parse(raw.replace('+1 to Level', '+2 to Level')), undefined);
 });

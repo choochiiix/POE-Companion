@@ -35,10 +35,14 @@ export function namedDraft(catalog: Catalog, properties: string[], explicit: str
     if (formatRolledModifierText({ ...def, name: null }, values) !== pobDisplay(inherent[i])) return;
     implicitRolls.push({ id: def.id, values });
   }
+  const custom = explicit.filter(line => line.includes('{suffix}') && line.includes('{custom}') && line.includes('{desecrated}'));
+  if (custom.length !== properties.filter(line => line === 'Suffix: None').length) return;
+  if (properties.filter(line => line.startsWith('Suffix: ')).length > 3) return;
   const modifiers: ExactDraft['modifiers'] = [];
   const expected: string[] = [];
   const sockets: ExactDraft['sockets'] = [];
   for (const line of properties) {
+    if (line === 'Suffix: None') continue;
     if (/^(?:Unique ID|Item Level|Quality|LevelReq|Evasion|Armour|Energy Shield|Crafted|Sockets): /.test(line)) continue;
     if (line.startsWith('Rune: ')) {
       const rune = line.slice(6);
@@ -68,7 +72,7 @@ export function namedDraft(catalog: Catalog, properties: string[], explicit: str
   const layout = properties.filter(l => l.startsWith('Sockets: ')).flatMap(l => l.slice(9).split(/\s+/));
   if (layout.some(s => s !== 'S') || sockets.length > layout.length || !modifiers.length) return;
   while (sockets.length < layout.length) sockets.push(null);
-  const actual = explicit.map(line => {
+  const actual = explicit.filter(line => !custom.includes(line)).map(line => {
     const kind = line.match(/\{(prefix|suffix)\}/)?.[1];
     return kind + ':' + pobDisplay(line);
   });

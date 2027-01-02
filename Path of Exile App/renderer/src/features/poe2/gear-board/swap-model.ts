@@ -5,7 +5,7 @@ type Modifier = { band: string; text: string };
 /** Source wording is display evidence only; it does not establish an applied modifier. */
 export function inspectionLines(item: Poe2ItemRecord | null): Modifier[] {
   const reference = item && isRecord(item.pobReference) ? item.pobReference : null;
-  if (Array.isArray(item?.rawExplicitRolls) || !reference || !Array.isArray(reference.implicit) || !Array.isArray(reference.explicit))
+  if ((Array.isArray(item?.rawExplicitRolls) && !(Array.isArray(item?.unresolvedLines) && item.unresolvedLines.length)) || !reference || !Array.isArray(reference.implicit) || !Array.isArray(reference.explicit))
     return modifierLines(item);
   return (['implicit', 'explicit'] as const).flatMap(key => {
     const band = key === 'implicit' ? 'Implicit' : 'Explicit';

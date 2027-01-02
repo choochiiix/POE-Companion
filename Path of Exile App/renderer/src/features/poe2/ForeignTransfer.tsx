@@ -334,12 +334,12 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
           <Button variant="outline" onClick={() => downloadText('Original-imported-source.xml', ((lab.build.pobSource as { xml: string[] }).xml).join(''))}>Download original XML</Button>
         </details>}
       {Boolean(lab.build.importedEncounter) && <details className="poe2-foreign-original">
-        <summary>Imported encounter · inactive</summary>
+        <summary>Imported encounter · source values</summary>
         {Object.keys(conditions).length > 0 && <>
           <p>Preview changes to the current Lab encounter</p>
           {Object.entries(conditions).map(([key,value]) => <p key={key}>
             {({enemyBleeding:'Enemy bleeding',enemyIgnited:'Enemy ignited',targetChilled:'Enemy chilled'} as Record<string,string>)[key]}
-            {' ? '}{value ? 'On' : 'Off'}
+            {' · '}{value ? 'On' : 'Off'}
           </p>)}
           <Button variant="outline" onClick={() => {
             restore({ id: lab.id, encounter: lab.encounter });
