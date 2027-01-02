@@ -13,7 +13,7 @@ import { candidateKey, candidateLines, initialScoutFilters, requirements, type C
 type Props = {
   catalog: ItemCatalogData;
   craftingData?: ItemData;
-  reveal?: number;
+  reveal?: { panel: 'filters' | 'shortlist' };
   selected?: ItemRecord;
   library: ItemFilters;
   filters: ScoutFilters;
@@ -34,8 +34,8 @@ export function ItemScout({ catalog, craftingData, reveal, selected, library, fi
   const open = panel === 'filters', atlas = panel === 'atlas', comparison = panel === 'shortlist';
   useEffect(() => {
     if (!reveal) return;
-    setPanel('filters');
-    focusSection('.item-scout-filters');
+    setPanel(reveal.panel);
+    focusSection(reveal.panel === 'shortlist' ? '.item-scout-compare' : '.item-scout-filters');
   }, [reveal]);
   const [differenceOnly, setDifferenceOnly] = useState(false);
   const [name, setName] = useState('');

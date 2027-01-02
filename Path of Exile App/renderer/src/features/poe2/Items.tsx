@@ -77,7 +77,7 @@ export default function Items({ build, patch, active }: Props) {
   useItemDataDemand(active);
   const { data, catalog, catalogError: loadError, retry: retryItems, mode, show, draft, start, revision, onDirty, updated } = useItems();
   const decisionPlan = useDecisionPlan();
-  const [scoutReveal, setScoutReveal] = useState(0);
+  const [scoutReveal, setScoutReveal] = useState<{ panel: 'filters' | 'shortlist' }>();
   useTool('scout', () => {
     show('Library');
     setToolsOpen(true);
@@ -87,7 +87,7 @@ export default function Items({ build, patch, active }: Props) {
       setSelectedId(decisionPlan.baseId);
       setTargetSlot(decisionPlan.slot);
       focusSection('.decision-match');
-    } else setScoutReveal(value => value + 1);
+    } else setScoutReveal({ panel: 'filters' });
   }, active && !!catalog);
   const [vaultFocus, setVaultFocus] = useState<{ id: string }>();
   useTool('loadout', () => {
@@ -109,6 +109,7 @@ export default function Items({ build, patch, active }: Props) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [sortViewOpen, setSortViewOpen] = useState(false);
+  const compareRef = useRef<HTMLButtonElement>(null);
   const toolsRef = useRef<HTMLButtonElement>(null);
   const filtersRef = useRef<HTMLButtonElement>(null);
   const viewRef = useRef<HTMLDetailsElement>(null);
@@ -224,6 +225,13 @@ export default function Items({ build, patch, active }: Props) {
     (poolType === 'all' || link.affixType === poolType) &&
     (!poolSearch.trim() || `${link.id} ${link.family} ${mod?.name ?? ''} ${mod?.text ?? ''}`.toLowerCase().includes(poolSearch.trim().toLowerCase())),
   );
+  const picks = useMemo(() => {
+    if (!catalog || !scoutSave.candidates.length) return [];
+    return scoutSave.candidates.flatMap(candidate => {
+      const record = catalog.uniques.find(row => row.id === candidate.id) ?? catalog.bases.find(row => row.id === candidate.id);
+      return record ? [{ record, candidate }] : [];
+    });
+  }, [scoutSave.candidates, catalog]);
   const shortlistCandidate = item ? { id: item.id, variantId: itemVariantId } : undefined;
   const shortlisted = !!shortlistCandidate && scoutSave.candidates.some(candidate => candidateKey(candidate) === candidateKey(shortlistCandidate));
   const availableSlots = item?.allowedSlots ?? [];
@@ -477,7 +485,9 @@ export default function Items({ build, patch, active }: Props) {
     } else if (toolsOpen) {
       event.preventDefault();
       setToolsOpen(false);
-      toolsRef.current?.focus();
+      const trigger = scoutReveal?.panel === 'shortlist' ? compareRef.current : null;
+      (trigger ?? toolsRef.current)?.focus();
+      setScoutReveal(undefined);
     }
   }}>
     <header className="poe2-items-page-header">
@@ -486,10 +496,25 @@ export default function Items({ build, patch, active }: Props) {
           {mode === 'Item Vault' && <small> · {vault.entries.length}/100</small>}
         </h1>
       </div>
+      {mode === 'Library' && data && catalog && scoutSave.candidates.length > 0 &&
+        <Button ref={compareRef} variant="outline" className="catalog-compare" aria-controls="item-tools"
+          aria-label={`Compare shortlist, ${scoutSave.candidates.length} of 8 saved`}
+          onClick={() => {
+            setToolsOpen(true);
+            setScoutReveal({ panel: 'shortlist' });
+          }}>
+          <span className="catalog-picks" aria-hidden="true">
+            {picks.slice(0, 3).map(({ record, candidate }) =>
+              <Artwork key={candidateKey(candidate)} kind="item" src={record.icon} name={record.name}/>)}
+          </span>
+          <Star size={14} aria-hidden="true"/>
+          <span>Compare</span>
+          <span className="catalog-pick-count">{scoutSave.candidates.length}/8</span>
+        </Button>}
       <div className="poe2-items-header-actions">
         {mode === 'Library' && <PasteItem build={build}/>}
         <Button ref={toolsRef} variant="outline" aria-label="Item tools" aria-controls="item-tools"
-          aria-expanded={toolsOpen} onClick={() => setToolsOpen(value => !value)}>
+          aria-expanded={toolsOpen} onClick={() => { setScoutReveal(undefined); setToolsOpen(value => !value); }}>
           Tools <ChevronDown size={14} aria-hidden="true"/>
         </Button>
       </div>

@@ -70,6 +70,21 @@ try {
     await inspector.getByRole('heading', { name: await first.locator('strong').innerText(), exact: true }).waitFor();
   }
   await page.setViewportSize({width:1440,height:960});
+  const compare = btn(/^Compare shortlist,/);
+  assert.equal(await compare.count(), 0);
+  await first.press('s');
+  await second.press('s');
+  await btn('Compare shortlist, 2 of 8 saved').waitFor();
+  await compare.press('Enter');
+  const comparison = page.getByRole('region', { name: 'Scrollable shortlisted item comparison' });
+  await comparison.waitFor();
+  assert.deepEqual(await comparison.locator('thead strong').allTextContents(),
+    await entries.locator('strong').allTextContents().then(names => names.slice(0, 2)));
+  await page.getByLabel('Differences only').press('Escape');
+  assert.ok(await compare.evaluate(el => el === document.activeElement));
+  await second.press('s');
+  await first.press('s');
+  assert.equal(await compare.count(), 0);
   const showFilters = () => page.getByRole('button', { name: /^Filters/ }).click();
   await showFilters();
   const types = page.getByRole('group', { name: 'Base type', exact: true });

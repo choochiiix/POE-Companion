@@ -1007,6 +1007,32 @@
 
 /* Compact catalog shell shared by the phone and desktop layouts. */
 .poe2-items-title { flex: 1 1 auto; min-width: 0; }
+.poe2-items-page .catalog-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  font-size: var(--text-sm);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--brass) 45%, var(--line));
+  background: color-mix(in srgb, var(--brass) 7%, var(--panel));
+}
+.poe2-items-page .catalog-compare:hover { border-color: var(--brass); background: var(--raised); }
+.catalog-compare > svg { color: var(--brass); fill: currentColor; }
+.catalog-pick-count { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.catalog-picks { display: inline-flex; }
+.catalog-picks:empty { display: none; }
+.catalog-picks .poe2-artwork {
+  --art-size: 26px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  padding: 2px;
+}
+.catalog-picks .poe2-artwork + .poe2-artwork { margin-left: -5px; }
+@container workspace (max-width: 640px) {
+  .poe2-items-page .catalog-compare { order: 1; width: 100%; min-height: 38px; }
+}
 .poe2-items-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
 .poe2-items-menu { position: relative; min-width: 0; }
 .poe2-items-menu > summary {
