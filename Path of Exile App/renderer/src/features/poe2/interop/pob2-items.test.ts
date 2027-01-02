@@ -59,6 +59,18 @@ test('rare editor recovery requires unique exact affix and implicit matches', ()
   assert.equal(recoverPobRareDraft(editorData, { ...item, quality: 20 }), undefined);
 });
 
+test('proven imports retain native rolls and the original source', () => {
+  const raw = 'Rarity: RARE\nAsh Loop\nRuby Ring\nItem Level: 70\nQuality: 0\nImplicits: 1\n+20% to Fire Resistance\n+15 to maximum Life';
+  const item = parsePob2Item(raw, data).instance as unknown as Record<string, any>;
+  assert.equal(item.quality, 0);
+  assert.equal(item.rawExplicitRolls[0].id, 'IncreasedLife1');
+  assert.equal(item.rawExplicitRolls[0].values.base_maximum_life, 15);
+  assert.equal(item.pobReference.raw, raw);
+  const draft = recoverPobRareDraft({ catalog: parseCatalog(data), augments: [] }, item);
+  assert.equal(draft?.quality, 0);
+  assert.equal(draft?.modifiers[0].values.base_maximum_life, 15);
+});
+
 test('exact imported ring recovery edits through a copy and changes only the selected build', () => {
   const editorData: ItemData = { catalog: parseCatalog(data), augments: [] };
   const raw = 'Rarity: RARE\nAsh Loop\nRuby Ring\nItem Level: 70\nQuality: 0\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life';
@@ -82,4 +94,46 @@ test('exact imported ring recovery edits through a copy and changes only the sel
   const before = evaluateBuild(build, { characters });
   const after = evaluateBuild(next, { characters });
   assert.equal(after.result.resources.life.value! - before.result.resources.life.value!, -1);
+});
+
+test('named hybrid prefixes reconcile out-of-order lines and one canonical rune', () => {
+  const raw = `Rarity: RARE
+Dragon Visor
+Grinning Mask
+Prefix: {range:0.5}LocalIncreasedEvasionAndEnergyShield7
+Prefix: {range:0.6,0.8}LocalIncreasedEvasionAndEnergyShieldAndMana5
+Prefix: {range:0,0.25}LocalIncreasedEvasionAndEnergyShieldAndLife5
+Suffix: {range:0}FireResist7
+Suffix: {range:1}ColdResist5
+Suffix: {range:1}LightningResist8
+Item Level: 82
+Quality: 20
+Sockets: S
+Rune: Greater Iron Rune
+Implicits: 1
+{enchant}{rune}18% increased Armour, Evasion and Energy Shield
+{prefix}{range:0.5}(92-100)% increased Evasion and Energy Shield
+{prefix}{range:0.6}(33-38)% increased Evasion and Energy Shield
+{prefix}{range:0}(33-38)% increased Evasion and Energy Shield
+{prefix}{range:0.25}+(33-41) to maximum Life
+{prefix}{range:0.8}+(27-32) to maximum Mana
+{suffix}{range:0}+(36-40)% to Fire Resistance
+{suffix}{range:1}+(26-30)% to Cold Resistance
+{suffix}{range:1}+(41-45)% to Lightning Resistance`;
+  const parsed = parsePob2Item(raw, data);
+  assert.deepEqual(parsed.unknown, []);
+  const draft = recoverPobRareDraft({ catalog: parseCatalog(data), augments: [] }, parsed.instance);
+  assert.ok(draft);
+  assert.deepEqual(draft.modifiers.map(m => Object.values(m.values)), [[96], [36,31], [33,35], [36], [30], [45]]);
+  const characters = JSON.parse(readFileSync('renderer/public/poe2/character/classes.json', 'utf8'));
+  const defence = (item: Record<string, unknown>) => evaluateBuild({
+    className: 'Monk', level: 89, equipment: { helmet: item },
+  }, { characters, items: data }).input.sources.find(s => s.kind === 'equipment')?.modifiers
+    .filter(m => ['evasion', 'energyShield'].includes(m.stat)).map(m => m.value);
+  assert.deepEqual(defence(parsed.instance), [635, 194]);
+  assert.deepEqual(defence({ ...parsed.instance, sockets: [] }), [595, 181]);
+  assert.equal(draft.sockets.length, 1);
+  assert.ok(draft.sockets[0]);
+  assert.equal(parsed.instance.pobReference.raw, raw);
+  assert.ok(parsePob2Item(raw.replace('+(27-32)', '+999'), data).unknown.length);
 });

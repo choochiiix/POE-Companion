@@ -319,8 +319,9 @@ export function importPob(xml:string,data:Poe2CalculationData){
    if(id==='0')continue
    itemSlots++
    if(name==='Ring 3')occupiedThirdRing=true
-   note=diagnostics('equipment','ItemSet/'+(chosenItems?.getAttribute('id')??'1')+'/Slot/'+encodeURIComponent(name),
-     !name.startsWith('Weapon')||name.endsWith('Swap')===(sourceWeaponSet===2),id)
+   const path='ItemSet/'+(chosenItems?.getAttribute('id')??'1')+'/Slot/'+encodeURIComponent(name)
+   const active=!name.startsWith('Weapon')||name.endsWith('Swap')===(sourceWeaponSet===2)
+   note=diagnostics('equipment',path,active)
    const slot=slots[name.replace(/ Swap$/,'')],item=inventory.get(id)
    if(!slot||!item){note(name+' item '+id);continue}
    try{
@@ -331,6 +332,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
      Object.assign(gear,equipmentPatch(gear,slot,name.endsWith(' Swap')?2:1,{...parsed.instance,pobItemId:id}))
      mappedSlots++
      used.add(id)
+     note=diagnostics('equipment',path,active,id)
      for(const line of parsed.unknown){
        const message=name+' / '+line
        note(message)

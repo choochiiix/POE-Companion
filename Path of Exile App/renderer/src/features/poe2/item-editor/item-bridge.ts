@@ -1,3 +1,4 @@
+import { namedDraft, pobDisplay } from '../interop/pob-rolls.ts';
 import { implicitDefinitions, itemImplicits } from '../../../../../crafting-engine/poe2/belt.ts';
 import { createEngine, definition, type Catalog, type Engine, type Item,
   type ModRecord, type Rarity } from '../../../../../crafting-engine/poe2/engine.ts';
@@ -43,10 +44,28 @@ export function recoverRollDraft(data: ItemData, item: Record<string, unknown>):
   const baseId = typeof item.baseId === 'string' ? item.baseId : '';
   const base = data.catalog.bases.find(row => row.id === baseId);
   const reference = item.pobReference as { properties?: unknown; implicit?: unknown; explicit?: unknown } | undefined;
+  const quality = typeof item.quality === 'number' ? item.quality : 0;
+  if (rarity === 'rare' && Array.isArray(reference?.properties) && Array.isArray(reference.implicit) &&
+      Array.isArray(reference.explicit) && typeof item.itemLevel === 'number' && typeof item.name === 'string' &&
+      [...reference.properties, ...reference.implicit, ...reference.explicit].every(line => typeof line === 'string') &&
+      reference.properties.some(line => /^(Prefix|Suffix):/.test(line))) {
+    const draft = namedDraft(data.catalog, reference.properties, reference.explicit, reference.implicit,
+      baseId, item.itemLevel, quality, item.name);
+    if (!draft) return;
+    try {
+      const { item: validated } = resolveDraft(data, draft);
+      const effects = validated.sockets.flatMap(socket => socket?.effects ?? []);
+      const exported = reference.implicit.map(pobDisplay).filter(line => !line.startsWith('Bonded:'));
+      if (JSON.stringify(effects.sort()) !== JSON.stringify(exported.sort())) return;
+      return draft;
+    } catch { return; }
+  }
   if (!base || !rarity || !reference || !Array.isArray(reference.properties) ||
       !Array.isArray(reference.implicit) || !Array.isArray(reference.explicit) ||
-      reference.properties.some(value => typeof value !== 'string' || !/^(?:Item Level: \d{1,3}|Quality: 0%?)$/.test(value)) ||
-      (item.quality !== undefined && item.quality !== 0) || reference.explicit.some(value => typeof value !== 'string')) return undefined;
+      reference.properties.some(value => typeof value !== 'string' || !/^(?:Item Level: \d{1,3}|Quality: \d{1,3}%?)$/.test(value)) ||
+      !Number.isInteger(quality) || quality < 0 || quality > 100 ||
+      Number((reference.properties.find(value => /^Quality: /.test(value as string)) as string | undefined)?.match(/\d+/)?.[0] ?? 0) !== quality ||
+      reference.explicit.some(value => typeof value !== 'string')) return undefined;
   const itemLevel = typeof item.itemLevel === 'number' && Number.isInteger(item.itemLevel)
     ? item.itemLevel : base.level ?? 1;
   if (itemLevel < 0 || itemLevel > 100) return undefined;
@@ -96,7 +115,7 @@ export function recoverRollDraft(data: ItemData, item: Record<string, unknown>):
     if (!values) return undefined;
     implicitRolls.push({ id: definition.id, values });
   }
-  const draft: ExactDraft = { baseId, itemLevel, rarity, modifiers, implicitRolls, sockets: Array(nativeSockets(base)).fill(null), quality: 0, qualityType: '',
+  const draft: ExactDraft = { baseId, itemLevel, rarity, modifiers, implicitRolls, sockets: Array(nativeSockets(base)).fill(null), quality, qualityType: '',
     ...(typeof item.name === 'string' && item.name.trim() ? { displayName: item.name } : {}) };
   try {
     const snapshot = structuredSnapshot(data, draft);

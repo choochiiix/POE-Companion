@@ -1,10 +1,10 @@
-import { requirementMessages } from './requirements.ts';
+import { requirementMessages, requirementSummary } from './requirements.ts';
 import { offhandIssue, replacementPatch } from '../decisions/compare.ts';
 import { equipmentPatch, getEquippedItem } from '../character-model.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gearBoardRows, gearIcon, resistanceMeters } from './model.ts';
-import { distinguishingRolls, modifierDiff, modifierLines, modifierTable } from './swap-model.ts';
+import { distinguishingRolls, inspectionLines, modifierDiff, modifierLines, modifierTable } from './swap-model.ts';
 import type { Poe2ItemRecord } from '../character-model.ts';
 
 const steel: Poe2ItemRecord = { id: 'steel', name: 'Steel Helm', rarity: 'Normal', icon: '/poe2/items/art/steel.webp',
@@ -12,6 +12,20 @@ const steel: Poe2ItemRecord = { id: 'steel', name: 'Steel Helm', rarity: 'Normal
 const sword: Poe2ItemRecord = { id: 'sword', baseId: 'sword', name: 'Sword', rarity: 'Normal',
   icon: '/poe2/items/art/sword.webp', allowedSlots: ['main-hand', 'off-hand'] };
 const catalog = [steel, sword];
+
+test('partial PoB inspection displays source rolls in order without technical annotations', () => {
+  const item = { implicit: [{ text: '+2 to Strength' }], explicit: [], pobReference: {
+    implicit: ['{range:0.5}+2 to Strength'],
+    explicit: ['Prefix: None', '{crafted}Adds 4 to 8 Fire Damage', 'A future effect', 'A future effect'],
+  } };
+  assert.deepEqual(inspectionLines(item), [
+    { band: 'Implicit', text: '+2 to Strength' },
+    { band: 'Explicit', text: 'Adds 4 to 8 Fire Damage' },
+    { band: 'Explicit', text: 'A future effect' },
+    { band: 'Explicit', text: 'A future effect' },
+  ]);
+  assert.deepEqual(inspectionLines({ explicit: ['+5 to Life'] }), [{ band: 'Explicit', text: '+5 to Life' }]);
+});
 
 test('socket effects remain visible on both sides of a swap', () => {
   const gloves = { name: 'Stocky Mitts' };
@@ -145,6 +159,9 @@ test('picker distinguishes missing reward information from a known requirement d
   ]);
   assert.deepEqual(requirementMessages({ ...check, deficits: {}, reasons: ['Unsupported source'] }),
     ['Unsupported source']);
+  assert.equal(requirementSummary(check), 'Level short by 3.');
+  assert.equal(requirementSummary({ ...check, deficits: {} }), 'Requirements could not be verified.');
+  assert.equal(requirementSummary({ ...check, status: 'met' }), undefined);
 });
 
 test('modifier columns preserve units, source bands, unknown text and ambiguous duplicate rolls', () => {

@@ -1,5 +1,9 @@
 import { parseItem } from './paste.ts';
 import type { ItemCatalogData } from '../items-types.ts';
+import { parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
+import { recoverRollDraft, structuredSnapshot } from '../item-editor/item-bridge.ts';
+
+const catalogs = new WeakMap<ItemCatalogData, ReturnType<typeof parseCatalog>>();
 
 /** PoB item text is not clipboard text: Implicits counts positional modifier lines. */
 export function parsePob2Item(raw: string, data: ItemCatalogData) {
@@ -51,12 +55,18 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
   const result = parseItem(clipboard, data);
   let socketIndex = 0;
   const socketLayout = socketKinds.map(kind => ({ kind, ...(kind === 'S' ? { occupant: runes[socketIndex++] ?? null } : {}) }));
-  return { ...result, instance: { ...result.instance, ...(qualityMatch ? { quality: Number(qualityMatch[1]) } : {}),
+  const instance = { ...result.instance, ...(qualityMatch ? { quality: Number(qualityMatch[1]) } : {}),
       pobReference: { raw, lines: [...lines], properties: [...properties], implicit: [...implicit], explicit: [...explicit],
         socketLayout,
         ...(catalyst ? { catalyst } : {}), ...(catalystQualityMatch ? { catalystQuality: Number(catalystQualityMatch[1]) } : {}),
-        ...(typedQuality ? { typedQuality: { type: typedQuality[1], value: Number(typedQuality[2]) } } : {}) } },
-    unknown: [...result.unknown,
+        ...(typedQuality ? { typedQuality: { type: typedQuality[1], value: Number(typedQuality[2]) } } : {}) } };
+  let catalog = catalogs.get(data);
+  if (!catalog) { catalog = parseCatalog(data); catalogs.set(data, catalog); }
+  const editorData = { catalog, augments: [] };
+  const draft = recoverRollDraft(editorData, instance);
+  const native = draft ? structuredSnapshot(editorData, draft).item : undefined;
+  return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: [], pobReference: instance.pobReference } as typeof instance : instance,
+    unknown: native ? [] : [...result.unknown,
       ...(socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),
       ...(catalyst || catalystQualityMatch || typedQuality ? ['PoB catalyst fields are preserved as source references; catalyst scaling is not applied to local rolls.'] : [])] };
 }

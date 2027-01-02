@@ -351,6 +351,7 @@
 .gear-warning, .gear-notes { color: var(--warning); font-size: var(--text-xs); margin: 0; }
 .gear-notes { color: var(--text-muted); }
 .gear-warning p, .gear-notes p { margin: 5px 0; }
+.gear-technical { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 .gear-link {
   display: flex;
   align-items: center;

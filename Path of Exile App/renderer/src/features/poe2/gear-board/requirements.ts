@@ -1,6 +1,14 @@
 import type { Poe2RequirementResult } from '../../../../../calculation-engine/poe2/model.ts';
 import { campaignActs, campaignRewards } from '../campaign/campaign-planner.ts';
 
+export function requirementSummary(check: Poe2RequirementResult): string | undefined {
+  if (check.status === 'met') return;
+  if (check.status === 'invalid') return 'Item is not eligible for this slot.';
+  const deficits = Object.entries(check.deficits).map(([stat, value]) =>
+    stat[0].toUpperCase() + stat.slice(1) + ' short by ' + value + '.');
+  return deficits.length ? deficits.join(' ') : 'Requirements could not be verified.';
+}
+
 /** Keep engine evidence intact. Only translate known reward choices for the equipment UI. */
 export function requirementMessages(check: Poe2RequirementResult): string[] {
   if (check.status === 'met') return [];

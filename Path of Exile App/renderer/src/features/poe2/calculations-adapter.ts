@@ -1210,10 +1210,15 @@ function addItemSource(
   const issues: Poe2UnsupportedIssue[] = [];
   const modifiers = normalizedModifiers(item.modifiers, sourceId, unsupported, issues);
   const weaponItem = weaponSet !== undefined;
-  const baseStats = itemBaseStats(item, data);
-  if (item.qualityType || record(record(item.pobReference)?.typedQuality)) {
+  const importedArmour = record(item.pobReference) && item.qualityType === "Armourer's Scrap" &&
+    Array.isArray(item.rawExplicitRolls) && lookupRows(data?.items, ['bases'], stringValue(item.baseId) ?? '');
+  // Native snapshots carry quality-scaled display bases. Resolve imported armour from
+  // the pinned unscaled base so final quality rounding happens once, after local rolls.
+  const localItem = importedArmour ? { ...item, baseStats: importedArmour.baseStats, qualityType: '' } : item;
+  const baseStats = itemBaseStats(localItem, data);
+  if (localItem.qualityType || record(record(item.pobReference)?.typedQuality)) {
     unsupported.push('Alternate item quality effects are unresolved.');
-  } else if (item.quality !== undefined && ordinaryItemQuality(item) === undefined) {
+  } else if (item.quality !== undefined && ordinaryItemQuality(localItem) === undefined) {
     unsupported.push('Item quality is invalid.');
   }
   const baseId = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id) ?? '';
@@ -1375,6 +1380,12 @@ function addItemSource(
       const id=sourceId+':socket:'+index
       for(const [line,text] of aug.effects.entries()){
         if(typeof text!=='string')continue
+        const defence = /^(\d+)% increased Armour, Evasion and Energy Shield$/.exec(text)
+        if (defence && !weaponItem) {
+          const pools = (['armour', 'evasion', 'energyShield'] as const).filter(pool => baseStats[pool] !== undefined)
+          for (const pool of pools) modifiers.push({ ...makeModifier(id+':'+line+':'+pool, pool, 'INC', Number(defence[1])), scope: 'local' })
+          if (pools.length) continue
+        }
         const parsed=parsePoe2StatLine(text,id+':'+line)
         if(parsed.length&&parsed.every(m=>/Resistance$|^(life|mana|spirit)$/.test(m.stat)))modifiers.push(...parsed)
         else unsupported.push('Socket '+(index+1)+' · '+text)
@@ -1396,7 +1407,7 @@ function addItemSource(
     itemId: stringValue(item.itemId) ?? stringValue(item.id),
     baseId: stringValue(item.baseId),
     alreadyRolled: item.alreadyRolled === true || item.rolled === true || record(item.weapon)?.alreadyRolled === true,
-    quality: ordinaryItemQuality(item),
+    quality: ordinaryItemQuality(localItem),
     baseStats: baseStats as Readonly<Record<string, unknown>>,
     modifiers: localPoolModifiers.map(modifier => ({ ...modifier, scope: 'local' as const })),
     explicit: localLines.map(line => ({ ...line, ...(line.stats ? { stats: line.stats.filter(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats)).map(stat =>

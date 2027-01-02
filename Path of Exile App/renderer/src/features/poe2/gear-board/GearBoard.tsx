@@ -18,11 +18,11 @@ import { itemProperties, itemRequirements } from '../item-card-model';
 import type { Build } from '../platform';
 import { focusSection, openTool } from '../tools';
 import { GearSwap } from './GearSwap';
-import { requirementMessages } from './requirements';
+import { requirementMessages, requirementSummary } from './requirements';
 import { resistanceMeters, type gearBoardRows } from './model';
 import { gearSources, type GearStat, type GearSourceResult } from './sources';
 import { ModifierTable } from './ModifierTable';
-import { displayRoll, distinguishingRolls, modifierLines } from './swap-model';
+import { displayRoll, distinguishingRolls, inspectionLines, modifierLines } from './swap-model';
 import './gear-board.css';
 
 type Board = ReturnType<typeof gearBoardRows>;
@@ -52,7 +52,7 @@ function warning(row: Row, sheet: Sheet) {
   if (sheet.loading) return;
   const check = sheet.evaluated?.result.requirements.find(entry => entry.sourceId === row.sourceId);
   if (!check) return 'Item requirements could not be verified.';
-  return requirementMessages(check).join(' ') || undefined;
+  return requirementSummary(check);
 }
 
 function unverifiedEffects(row: Row, sheet: Sheet) {
@@ -119,11 +119,13 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
   const base = String(item.baseType || '');
   const requires = itemRequirements(item.requirements ?? {});
   const props = itemProperties(isRecord(item.baseStats) ? item.baseStats : {});
-  const lines = modifierLines(item);
-  const tones = rollTones(row, sheet, lines);
+  const lines = inspectionLines(item);
+  const reference = isRecord(item.pobReference) ? item.pobReference : undefined;
+  const tones = reference ? new Map<number, GearStat>() : rollTones(row, sheet, lines);
   const sockets = Array.isArray(item.sockets) ? item.sockets : [];
   const issues = Array.isArray(item.unresolvedLines) ? item.unresolvedLines : [];
   const problem = warning(row, sheet);
+  const check = sheet.evaluated?.result.requirements.find(entry => entry.sourceId === row.sourceId);
   const unresolved = unverifiedEffects(row, sheet);
   return <>
     <div className="gear-title" data-item-rarity={String(item.rarity)}>
@@ -143,14 +145,14 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
     </div>
     {requires && <p className="gear-meta">Requires {requires}</p>}
     {problem && <p className="gear-warning">{problem}</p>}
-    {issues.length > 0 && <p className="gear-warning">Unverified · {issues.map(String).join(' · ')}</p>}
-    {!!unresolved.length && <details className="gear-warning">
-      <summary>{unresolved.length} unverified {unresolved.length === 1 ? 'effect' : 'effects'}</summary>
-      {unresolved.map((issue, i) => <p key={i}>{issue}</p>)}
+    {check && check.status !== 'met' && check.reasons.length > 0 && <details className="gear-warning">
+      <summary>Requirement details</summary>
+      {requirementMessages(check).map((message, i) => <p key={i}>{message}</p>)}
     </details>}
     {props.length > 0 && <p className="gear-meta">{props.map(p => p.label + ' ' + p.value).join(' · ')}</p>}
-    {rings.length > 1 && rings.includes(row) ? <ModifierTable slots={rings} active={row.key} onSelect={inspect}/> :
+    {rings.length > 1 && rings.includes(row) && !reference ? <ModifierTable slots={rings} active={row.key} onSelect={inspect}/> :
       <div className="gear-rolls">
+        {reference && <p className="gear-meta">Imported rolls · some effects may be unverified</p>}
         {lines.map((line, i) => {
           const { band, label, value } = displayRoll(line);
           return <div key={i} data-stat={tones.get(i)} title={line.text}>
@@ -167,6 +169,15 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
         ? [socket.name ?? 'Unknown socket', ...(Array.isArray(socket.effects) ? socket.effects : [])].map(String).join(' · ')
         : 'Empty socket'}</div>)}
     </div>}
+    {(issues.length > 0 || unresolved.length > 0 || reference) && <details className="gear-warning">
+      <summary>Import and effect details</summary>
+      {issues.length > 0 && <p>Some imported lines could not be verified.</p>}
+      {unresolved.map((issue, i) => <p key={'effect-' + i}>{issue}</p>)}
+      {issues.map((issue, i) => <p key={'line-' + i}>{String(issue)}</p>)}
+      {reference && <details><summary>Technical source</summary>
+        <pre className="gear-technical">{typeof reference.raw === 'string' ? reference.raw : JSON.stringify(reference, null, 2)}</pre>
+      </details>}
+    </details>}
     {bonuses.length > 0 && <div className="gear-traces">
       <span>Trace bonuses</span>
       {bonuses.map(key => <button key={key} type="button" data-stat={key}
