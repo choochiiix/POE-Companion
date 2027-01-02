@@ -80,6 +80,17 @@ try {
   await comparison.waitFor();
   assert.deepEqual(await comparison.locator('thead strong').allTextContents(),
     await entries.locator('strong').allTextContents().then(names => names.slice(0, 2)));
+  await page.setViewportSize({ width: 390, height: 720 });
+  const columns = page.getByRole('group', { name: 'Comparison columns' });
+  await columns.getByRole('button', { name: 'Next item column' }).press('Enter');
+  await columns.getByText('2 of 2', { exact: true }).waitFor();
+  assert.ok(await comparison.evaluate(el => el.scrollLeft > 0));
+  await comparison.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  assert.ok(await comparison.evaluate(el => Math.abs(el.querySelector('thead th').getBoundingClientRect().top -
+    el.getBoundingClientRect().top) < 3), 'Column headers stay visible over long modifier lists');
+  await columns.getByRole('button', { name: 'Previous item column' }).press('Enter');
+  await columns.getByText('1 of 2', { exact: true }).waitFor();
+  await page.setViewportSize({ width: 1440, height: 960 });
   await page.getByLabel('Differences only').press('Escape');
   assert.ok(await compare.evaluate(el => el === document.activeElement));
   await second.press('s');
