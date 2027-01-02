@@ -398,7 +398,42 @@
 .poe2-research-reader-tools .ui-button[aria-pressed=true] { color: var(--accent); }
 .poe2-research-reader-tools .ui-button:hover { background: var(--raised); color: var(--entity); }
 .poe2-research-reader-tools .codex-return { display: none; }
-.codex-history { display: flex; width: 102px; align-items: center; gap: 5px; color: var(--text-secondary); }
+.codex-trail {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 4px max(4px,calc(var(--gutter) - 8px));
+  background: var(--bg);
+  border-bottom: 1px solid var(--book-line);
+}
+.codex-trail-step {
+  --sigil: 22px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 5px 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 34px;
+  justify-self: start;
+  grid-area: 1 / 1;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  border-radius: var(--control-radius);
+  cursor: pointer;
+}
+.codex-trail-forward { grid-column: 3; justify-self: end; }
+.codex-trail-step > svg { flex: none; color: var(--ink-gold); }
+.codex-trail-step .poe2-artwork { --art-size: var(--sigil); flex: none; }
+.codex-trail-step > span:not(.term-sigil,.poe2-artwork) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.codex-trail-step:hover { background: var(--raised); color: var(--entity); }
+.codex-trail-step:focus-visible { outline: var(--focus-ring); outline-offset: -1px; }
+@container codex-reader (max-width: 450px) {
+  .codex-trail-step { padding-inline: 3px; gap: 4px; }
+  .codex-trail-step :is(.term-sigil,.poe2-artwork) { display: none; }
+}
+.codex-history { grid-area: 1 / 2; display: flex; width: 102px; align-items: center; gap: 5px; color: var(--text-secondary); }
 .codex-history .spring-dropdown select { border-color: transparent; background: transparent; padding-left: 2px; min-height: 30px; }
 .codex-page { padding: clamp(17px, 3.2cqi, 31px) var(--gutter); }
 .codex-article {

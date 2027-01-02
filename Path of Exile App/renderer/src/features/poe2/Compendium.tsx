@@ -56,6 +56,7 @@ export default function Compendium({ patch, active }: Props) {
   const [alphabet, setAlphabet] = useState(false);
   const [initial, setInitial] = useState('');
   const [previous, setPrevious] = useState<string[]>([]);
+  const [forward, setForward] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const [limit, setLimit] = useState(60);
@@ -136,36 +137,46 @@ export default function Compendium({ patch, active }: Props) {
     });
   }
 
+  function selectEntry(id: string) {
+    setForward([]);
+    setSelectedId(id);
+  }
+
   function openInReader(id: string, jump = true) {
     if (!entryById.has(id)) return;
     if (jump && selected && selected.id !== id) {
       setPrevious(ids => [...ids.slice(-23), selected.id]);
       setHistory(ids => rememberReference(rememberReference(ids, selected.id), id));
     } else if (jump) setHistory(ids => rememberReference(ids, id));
+    if (selected?.id !== id) setForward([]);
     setSelectedId(id);
     setView('browse');
     if (jump) showReader();
   }
 
-  function back() {
-    const id = previous.at(-1);
-    if (!id) return;
-    setPrevious(ids => ids.slice(0, -1));
-    setSelectedId(id);
-    setHistory(ids => rememberReference(ids, id));
+  function followTrail(direction: 'back' | 'forward') {
+    const back = direction === 'back';
+    const target = back ? previousEntry : nextEntry;
+    if (!target || !selected) return;
+    const pop = (ids: string[]) => ids.slice(0, -1);
+    const push = (ids: string[]) => [...ids.slice(-23), selected.id];
+    setPrevious(back ? pop : push);
+    setForward(back ? push : pop);
+    setSelectedId(target.id);
+    setHistory(ids => rememberReference(ids, target.id));
     showReader();
   }
 
   function updateSearch(value: string) {
     setSearch(value);
     setInitial('');
-    setSelectedId('');
+    selectEntry('');
   }
 
   function updateFilter(value: Filter) {
     setFilter(value);
     setInitial('');
-    setSelectedId('');
+    selectEntry('');
   }
 
   function chooseView(next: 'browse' | 'pins' | 'notebook' | 'desk') {
@@ -204,7 +215,7 @@ export default function Compendium({ patch, active }: Props) {
       if (hit?.kind !== 'Glossary' || !entryById.has(hit.id)) return;
       updateFilter(entryById.get(hit.id)?.internal ? 'archive' : 'all');
       updateSearch(entryById.get(hit.id)!.name);
-      setSelectedId(hit.id);
+      selectEntry(hit.id);
       setView('browse');
       showReader();
     }
@@ -262,6 +273,8 @@ export default function Compendium({ patch, active }: Props) {
   const shownCitations = citations.filter(citation => citationKind === 'all' || entryById.get(citation.targetId)?.kind === citationKind);
   const citationKinds = citationFilters.filter(option => option.id === 'all' || citations.some(citation => entryById.get(citation.targetId)?.kind === option.id));
   const pinned = pinnedIds.map(id => entryById.get(id)).filter((entry): entry is ReferenceEntry => Boolean(entry));
+  const previousEntry = entryById.get(previous.at(-1) ?? '');
+  const nextEntry = entryById.get(forward.at(-1) ?? '');
   const recent = history.map(id => entryById.get(id)).filter((entry): entry is ReferenceEntry => !!entry && entry !== selected);
   const mechanic = selected?.mechanic ? entryById.get(selected.mechanic) : undefined;
   const selectedSources = [...(selected?.sourceRefs || []), ...(mechanic?.sourceRefs || [])];
@@ -281,7 +294,7 @@ export default function Compendium({ patch, active }: Props) {
       {error && <Panel title="Compendium unavailable"><p role="alert">{error}</p><Button variant="outline" onClick={() => setRetry(value => value + 1)}>Retry local references</Button></Panel>}
       {data && data.issues.length > 0 && <p className="source-note" role="status">Some categories could not load: {data.issues.join(' · ')} <Button variant="outline" onClick={() => setRetry(n => n + 1)}>Retry</Button></p>}
 
-      {view === 'desk' && <ReadingDesk records={allEntries} current={selected} pins={pinned} onPin={togglePin} onRead={setSelectedId} onBrowse={openInReader}/>}
+      {view === 'desk' && <ReadingDesk records={allEntries} current={selected} pins={pinned} onPin={togglePin} onRead={selectEntry} onBrowse={openInReader}/>}
       <div hidden={view !== 'notebook'} className="poe2-guide-workbench"><ResearchNotebook notebook={notebook} buildName={buildName} current={selected} pinned={pinned} version={version}
         available={(id, kind) => entryById.get(id)?.kind === kind}
         onRead={openInReader} destination={destination} onDestination={openDestination} /></div>
@@ -319,12 +332,29 @@ export default function Compendium({ patch, active }: Props) {
         <Library filter={filter} search={search} counts={counts} results={results} selected={selected}
           alphabet={alphabet} initial={initial} pending={!data && !error || searchPending} loaded={!!data}
           failed={!!error} limit={limit} inputRef={searchRef} onQuery={updateSearch} onFilter={updateFilter}
-          onSort={() => { setAlphabet(!alphabet); setInitial(''); setSelectedId(''); }}
-          onLetter={letter => { setInitial(letter); setSelectedId(''); }} onOpen={openInReader}
+          onSort={() => { setAlphabet(!alphabet); setInitial(''); selectEntry(''); }}
+          onLetter={letter => { setInitial(letter); selectEntry(''); }} onOpen={openInReader}
           onMore={() => setLimit(value => value + 60)} onKey={navigateResults}/>
         <aside ref={readerRef} className="poe2-compendium-inspector" aria-label="Reference details" tabIndex={-1}
           data-ailment={selected?.category === 'Ailment' ? selected.name : undefined}>
           {selected ? <>
+            {(previousEntry || nextEntry || recent.length > 0) && <nav className="codex-trail" aria-label="Reading trail">
+              {previousEntry && <button type="button" className="codex-trail-step" aria-label="Back"
+                aria-description={previousEntry.name} title={'Back to ' + previousEntry.name} onClick={() => followTrail('back')}>
+                <ArrowLeft size={15} aria-hidden="true"/><ReferenceArtwork entry={previousEntry}/><span>{previousEntry.name}</span>
+              </button>}
+              {recent.length > 0 && <div className="codex-history">
+                <History size={14} aria-hidden/>
+                <SpringSelect value="" aria-label="Reading history" onChange={event => openInReader(event.target.value)}>
+                  <option value="" disabled>Recent</option>
+                  {recent.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                </SpringSelect>
+              </div>}
+              {nextEntry && <button type="button" className="codex-trail-step codex-trail-forward" aria-label="Forward"
+                aria-description={nextEntry.name} title={'Forward to ' + nextEntry.name} onClick={() => followTrail('forward')}>
+                <span>{nextEntry.name}</span><ReferenceArtwork entry={nextEntry}/><ArrowRight size={15} aria-hidden="true"/>
+              </button>}
+            </nav>}
             <header className="codex-banner">
               <div className="codex-title">
                 <ReferenceArtwork entry={selected}/>
@@ -337,15 +367,6 @@ export default function Compendium({ patch, active }: Props) {
                   searchRef.current?.scrollIntoView({block:'center'});
                   searchRef.current?.focus({ preventScroll: true });
                 }}><ArrowLeft size={14}/>Results</Button>
-                {previous.length > 0 && <Button size="sm" variant="ghost" onClick={back}
-                  title={'Back to ' + entryById.get(previous.at(-1)!)?.name}><ArrowLeft size={14}/>Back</Button>}
-                {recent.length > 0 && <div className="codex-history">
-                  <History size={14} aria-hidden/>
-                  <SpringSelect value="" aria-label="Reading history" onChange={event => openInReader(event.target.value)}>
-                    <option value="" disabled>Recent</option>
-                    {recent.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-                  </SpringSelect>
-                </div>}
                 <Button variant="ghost" size="sm" aria-pressed={pinnedIds.includes(selected.id)}
                   disabled={pinnedIds.length >= 3 && !pinnedIds.includes(selected.id)} onClick={() => togglePin(selected.id)}>
                   <Pin size={14} aria-hidden/>{pinnedIds.includes(selected.id) ? 'Unpin' : pinnedIds.length >= 3 ? 'Pins full' : 'Pin for comparison'}

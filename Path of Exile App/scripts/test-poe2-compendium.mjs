@@ -107,6 +107,13 @@ try {
     await button(reader, 'Back').click();
     await heading('Ignite');
     assert.equal(await rows.count(), 7);
+    const trail = reader.getByRole('navigation', { name: 'Reading trail' });
+    assert.equal(await button(trail, 'Forward').getAttribute('aria-description'), 'Flammability');
+    await button(trail, 'Forward').press('Enter');
+    await heading('Flammability');
+    await button(trail, 'Back').press('Enter');
+    await heading('Ignite');
+    await checkWidth();
     await reader.getByLabel('Reading history', { exact: true }).click();
     await page.getByRole('listbox', { name: 'Reading history options' })
       .getByRole('option', { name: 'Flammability' }).click();
@@ -116,6 +123,7 @@ try {
     await button(reader, 'Pin for comparison').click();
     await rows.filter({ hasText: 'Chill' }).first().click();
     await heading('Chill');
+    assert.equal(await button(trail, 'Forward').count(), 0, 'A new branch clears the forward destination');
     await button(reader, 'Pin for comparison').click();
     await tabs.getByRole('button', { name: /Pinned.*2\/3/ }).click();
     assert.equal(await panel.locator('.poe2-compare-identity').count(), 2);
