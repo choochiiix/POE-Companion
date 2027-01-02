@@ -19,14 +19,14 @@
   border-left: 2px solid var(--source-color);
   border-radius: inherit;
 }
-.board-source-card[data-kind=skill], .board-source-inspector-heading[data-kind=skill] { --source-color: #73c9ff; }
-.board-source-card[data-kind=support], .board-source-inspector-heading[data-kind=support] { --source-color: #9bdcb7; }
-.board-source-card[data-kind=unique], .board-source-inspector-heading[data-kind=unique] { --source-color: #e2a269; }
-.board-source-card[data-kind=base], .board-source-inspector-heading[data-kind=base] { --source-color: #b9c5d6; }
-.board-source-card[data-kind=passive], .board-source-inspector-heading[data-kind=passive] { --source-color: #e4c27d; }
-.board-source-card[data-kind=mechanic], .board-source-inspector-heading[data-kind=mechanic] { --source-color: #c1a5ed; }
-.board-source-card[data-kind=build], .board-source-inspector-heading[data-kind=build] { --source-color: #85dcca; }
-.board-source-card[data-kind=note], .board-source-inspector-heading[data-kind=note] { --source-color: #e8d79c; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=skill] { --source-color: #73c9ff; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=support] { --source-color: #9bdcb7; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=unique] { --source-color: #e2a269; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=base] { --source-color: #b9c5d6; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=passive] { --source-color: #e4c27d; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=mechanic] { --source-color: #c1a5ed; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=build] { --source-color: #85dcca; }
+:is(.board-source-card,.board-source-inspector-heading,.canvas-link)[data-kind=note] { --source-color: #e8d79c; }
 .board-source-card[data-unavailable=true] { --source-color: var(--text-muted); }
 .board-source-art {
   display: grid;

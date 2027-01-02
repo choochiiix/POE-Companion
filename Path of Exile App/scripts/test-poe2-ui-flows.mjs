@@ -209,6 +209,16 @@ async function workspaceTools(page) {
   const viewport = page.viewportSize();
   if (viewport.width > 1000) {
     const stage = page.locator('.canvas-stage');
+    const edge = stage.getByRole('button', { name: /^Inspect link / }).first();
+    await stage.focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await edge.evaluate(el => document.activeElement === el));
+    await page.getByRole('tooltip').waitFor();
+    assert.equal(await stage.locator('.canvas-piece[data-traced=true]').count(), 2);
+    await edge.press('Enter');
+    const connection = page.getByRole('region', { name: 'Connection inspector' });
+    await connection.getByLabel('Connection label').waitFor();
+    await button(connection, 'Close inspector').click();
     await button(stage, 'Fit board').click();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => {
@@ -220,6 +230,11 @@ async function workspaceTools(page) {
           box.top >= bounds.top && box.bottom <= bounds.bottom;
       });
     });
+    await edge.hover();
+    await page.getByRole('tooltip').waitFor();
+    const preview = await page.locator('.canvas-link-preview').boundingBox();
+    assert.ok(preview && preview.x >= 0 && preview.x + preview.width <= 390, 'The full connection fits on a phone');
+    await page.keyboard.press('Escape');
     await button(stage, 'Zoom in').click();
     const zoom = stage.getByTitle('Reset zoom', { exact: true });
     const manual = await zoom.innerText();
