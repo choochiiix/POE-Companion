@@ -109,7 +109,7 @@ export function normalizeItemInstance(item: Poe2ItemRecord | null): Poe2ItemReco
   if (item.id && Array.isArray(item.implicit) && Array.isArray(item.explicit) &&
       Array.isArray(item.tags) && Array.isArray(item.properties)) {
     const instance = makeItemInstance(item as unknown as ItemRecord);
-    const sourceFields = ['allowedSlots', 'icon', 'pobItemId', 'pobReference', 'quality', 'qualityType',
+    const sourceFields = ['allowedSlots', 'icon', 'pobItemId', 'pobReference', 'priorRollSource', 'quality', 'qualityType',
       'itemLevel', 'sockets', 'unresolvedLines', 'sourceTags', 'fracturedId', 'craftedId', 'weapon'];
     return { ...instance, ...Object.fromEntries(sourceFields.filter(key => key in item).map(key => [key, item[key]])) };
   }

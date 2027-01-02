@@ -26,6 +26,7 @@ import { DotWindow } from './DotWindow';
 import { MetricEvidence } from './MetricEvidence';
 import { EffectWindow } from './EffectWindow';
 import { TargetCullingContext } from './TargetCullingContext';
+import { BellSequence } from './interop/BellSequence';
 import { SupportCombatContextFields } from './SupportCombatContextFields';
 import { projectilePopulation, triggerThreshold, type PersistentComponent } from '../../../../calculation-engine/poe2/persistent-components.ts';
 
@@ -293,6 +294,7 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
     modifier.hitTrace ? [modifier.hitTrace] : [])) ?? [];
   const missingState = traces.some(trace => trace.state === 'unknown' && trace.percent !== 0);
   const offence = missingState ? undefined : calculation?.offence;
+  const singleEvent = evaluated?.input.skill?.mechanicProfile?.singleEventOnly === true;
   const timing = evaluated?.input.componentTiming;
   const armourBreak = evaluated?.input.armourBreak;
   const selectedSkill = resolveSelectedSkillGroup(build.poe2Skills, evaluated?.input.weaponSet ?? Number(build.weaponSet ?? 1));
@@ -375,20 +377,23 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
         {missingState && <p className="poe2-calc-assumption">{metricNote(evaluated, 'offence.averageHit')}</p>}
         {evaluated && <DotWindow evaluation={evaluated}/>}
         {offence ? <>
-          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{format(offence.dps)} {offenceEligible ? 'verified hit DPS' : 'provisional hit-DPS subtotal'}</strong></div>
-            <dl><div><dt>Expected hit per activation</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{format(offence.rate)}/s</dd></div>
+          <div className="poe2-calc-offence-summary"><div><span>{offence.skillName ?? skillName}</span><strong>{singleEvent ? 'Single hit · sustained DPS unavailable' :
+              format(offence.dps) + (offenceEligible ? ' verified hit DPS' : ' provisional hit-DPS subtotal')}</strong></div>
+            <dl><div><dt>{singleEvent ? 'Provisional expected hit' : 'Expected hit per activation'}</dt><dd>{format(offence.averageHit)}</dd></div><div><dt>Rate</dt><dd>{offence.rate === null ? 'Unavailable' : format(offence.rate) + '/s'}</dd></div>
               <div><dt>Chance to hit</dt><dd>{offence.chanceToHit === null ? 'Not supplied' : `${format(offence.chanceToHit)}%`}</dd></div>
               <div><dt>Critical chance</dt><dd>{offence.criticalChance === null ? 'Not supplied' : `${format(offence.criticalChance)}%`}</dd></div>
               <div><dt>Upfront Mana cost</dt><dd>{calculation?.skillManaCost.value == null ? 'Unavailable' : format(calculation.skillManaCost.value)}</dd></div></dl>
           </div>
-          {!offenceEligible && <p className="poe2-calc-assumption">Provisional DPS is excluded from comparisons and recommendations. {metricNote(evaluated, 'offence.dps')}</p>}
+          {!offenceEligible && <p className="poe2-calc-assumption">{singleEvent ? 'Combo, placement and triggering hits determine timing.' : 'Provisional DPS is excluded from comparisons and recommendations.'} {metricNote(evaluated, 'offence.dps')}</p>}
           {offence.chanceToHit === null && <p className="poe2-calc-assumption">Hit chance unavailable. DPS excludes misses and cannot verify a gain.</p>}
           <div className="poe2-calc-damage-table"><strong>Average damage by type</strong>{damageTypes.map(type =>
             <div key={type}><span>{type}</span><span>{format(offence.damage[type].min)}–{format(offence.damage[type].max)}</span><strong>{format(offence.damage[type].average)}</strong></div>,
           )}</div>
         </> : !missingState && evaluated?.input.effectWindow?.id !== 'ContagionPlayer' && <div className="poe2-calc-empty">
           <SkillsIcon size={18} aria-hidden />
-          <span>{selectedSkill ? `Missing base damage or timing for ${skillName} in local data.` : 'Choose a skill group to see damage.'}</span>
+          <span>{selectedSkill?.skillId === 'Metadata/Items/Gem/SkillGemTempestBell' && (selectedSkill.skillPart ?? 1) === 1
+            ? 'Placement has no independent damage roll. Choose Impact or Shockwave in Skills to inspect one hit.'
+            : selectedSkill ? `Missing base damage or timing for ${skillName} in local data.` : 'Choose a skill group to see damage.'}</span>
           <Button asChild size="sm" variant="outline"><a href="#skills">Skills <ArrowRight size={14}/></a></Button>
         </div>}
         {evaluated && offence && <>
@@ -481,6 +486,9 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
               onNoOtherTargetsChange={noOtherTargets=>setEncounter({...encounter,noOtherTargets})} />
           </div>
         </details>
+        {selectedSkill?.skillId === 'Metadata/Items/Gem/SkillGemTempestBell' &&
+          <BellSequence build={build} tree={data?.tree} apply={bellHitsTaken =>
+            setEncounter({ ...encounter, supportCombat: { ...encounter.supportCombat, bellHitsTaken } })}/>}
         <SupportCombatContextFields value={encounter.supportCombat??{}}
           onChange={supportCombat=>setEncounter({...encounter,supportCombat})} />
       </Panel>
@@ -493,7 +501,11 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
         <Combat data={data} evaluation={evaluated} amount={validHit?Number(hitAmount):NaN} type={hitType} penalty={validPenalty?Number(resistancePenalty):NaN} restore={(n,t,p)=>{setHitAmount(String(n));setHitType(t);setResistancePenalty(String(p))}}/>
         {!validHit && <p className="poe2-calc-error">Enter damage from 0 to 1,000,000,000.</p>}
         {calculation?.incomingHit && <dl className="poe2-calc-hit-result"><div><dt>Damage before defences</dt><dd>{format(calculation.incomingHit.raw)}</dd></div><div><dt>After supported defences</dt><dd>{format(calculation.incomingHit.afterDefences)}</dd></div>
-          {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}</dl>}
+          {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}
+          {calculation.incomingHit.lifeRecoup && <div>
+            <dt>Base Life recoup over time ({calculation.incomingHit.lifeRecoup.percent}% of {format(calculation.incomingHit.lifeRecoup.prevented)} physical prevented)</dt>
+            <dd>{format(calculation.incomingHit.lifeRecoup.amount)}</dd>
+          </div>}</dl>}
       </Panel>
 
       <Panel title="Diagnostics and assumptions" className="calculation-diagnostics" tabIndex={-1}>

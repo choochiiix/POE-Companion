@@ -54,7 +54,7 @@ const stats: readonly string[] = [
   'accuracyPenalty',
   'evadeChanceMax', 'physicalDamageReductionMax',
   'nonMinionReservationEfficiency',
-  'damageGainAs', 'elementalPenetration', ...resistanceTypes.map(type => `${type}Penetration`),
+  'physicalPreventedLifeRecoup', 'damageGainAs', 'elementalPenetration', ...resistanceTypes.map(type => `${type}Penetration`),
   'evasionGainAsArmour', 'armourDefense', 'armourAppliesToElemental', 'armourAppliesToChaos', 'evasionAppliesToPhysical',
   'elementalDamageTaken',
   'maximumLifeOverride', 'spellBaseCritChanceOverride', 'cannotGainSpiritFromEquipment', 'noSpiritOverride',
@@ -84,6 +84,8 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   if (!['BASE', 'INC', 'MORE'].includes(modifier.kind) || !Number.isFinite(modifier.value)) {
     throw new RangeError(`Invalid PoE2 modifier value in source ${source.id}`);
   }
+  if (modifier.stat === 'physicalPreventedLifeRecoup' && (modifier.kind !== 'BASE' || modifier.value < 0))
+    throw new RangeError('Invalid physical prevention recoup percentage');
   if (modifier.stat === 'damageGainAs' || modifier.gainAs !== undefined) {
     const gain = modifier.gainAs;
     if (modifier.stat !== 'damageGainAs' || modifier.kind !== 'BASE' || !gain ||
@@ -245,7 +247,7 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   if (modifier.skillKind !== undefined &&
       (!['attack', 'spell'].includes(modifier.skillKind) ||
        !['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'attackSpeed', 'castSpeed',
-         'actionSpeed', 'critChance', 'critMultiplier', 'accuracy',
+         'actionSpeed', 'critChance', 'critMultiplier', 'accuracy', 'damageGainAs', 'elementalPenetration',
          ...poe2DamageTypes.map(type => `${type}Damage`)].includes(modifier.stat))) {
     throw new TypeError(`Invalid skill-kind scope in source ${source.id}`);
   }
@@ -527,8 +529,13 @@ function poolMetric(
     pool === 'spirit' ? 'resources.spirit-capacity' : pool === 'armour' ? 'defence.armour-hit' :
     pool === 'evasion' ? 'defence.player-evasion' : pool === 'energyShield' ? 'defence.energy-shield' : undefined;
   const scoped = modifiers.filter(modifier => modifier.stat === pool && modifier.equippedDefenceClass !== undefined);
-  const raw = stackModifiers(base, modifiers,
+  const stack = stackModifiers(base, modifiers,
     modifier => modifier.stat === pool && modifier.equippedDefenceClass === undefined, ruleId);
+  // Global Evasion multipliers combine at percentage-point precision before
+  // scaling the rating. Leave local item quality and other stat families alone.
+  const multiplier = pool === 'evasion' ? Math.round(Math.round(stack.more * 1e10) / 1e8) / 100 : stack.more;
+  const raw = multiplier === stack.more ? stack : { ...stack, more: multiplier,
+    value: stack.base * (1 + stack.increased / 100) * multiplier };
   // Slot increases join the global increased pool. Slot more modifiers
   // multiply that item's entire scaled term independently.
   const scopedValue = modifiers.reduce((total, property) => {
@@ -1062,15 +1069,16 @@ function offence(
     criticalHitAfterResistance * criticalWeight;
   const averageHit = expectedLandedHit * hitChanceScale;
   const hitsPerUse = skill.hitsPerUse ?? 1;
-  const delivery = hitDelivery(averageHit, rate, hitsPerUse);
+  const eventRate = skill.mechanicProfile?.singleEventOnly ? null : rate;
+  const delivery = hitDelivery(averageHit, eventRate, hitsPerUse);
   if (!delivery) throw new RangeError('Invalid or overflowing hit delivery');
-  const dpsBeforeHitChance = rate === null ? null : expectedLandedHit * rate * hitsPerUse;
+  const dpsBeforeHitChance = eventRate === null ? null : expectedLandedHit * eventRate * hitsPerUse;
   return {
     skillId: skill.id,
     ...(skill.name !== undefined ? { skillName: skill.name } : {}),
     averageHit,
     rawAverageHit,
-    rate,
+    rate: eventRate,
     dps: delivery.scenarioDps,
     ...(skill.hitsPerUse !== undefined && !skill.mechanicProfile?.dpsReasons.length ? { delivery } : {}),
     dpsBeforeHitChance,
@@ -1134,7 +1142,13 @@ function incomingHit(
     if (taken === null) complete = false;
     else afterDefences += taken;
   }
-  return { raw, afterDefences: complete ? afterDefences : null, byType };
+  const percent = modifiers.filter(m => m.stat === 'physicalPreventedLifeRecoup')
+    .reduce((total, mod) => total + mod.value, 0);
+  const physical = byType.physical;
+  const prevented = physical.afterDefences === null ? null : Math.max(0, physical.raw - physical.afterDefences);
+  return { raw, afterDefences: complete ? afterDefences : null, byType,
+    ...(percent > 0 ? { lifeRecoup: { percent, prevented,
+      amount: prevented === null ? null : prevented * percent / 100 } } : {}) };
 }
 
 // Scope this index to one synchronous evaluation. The caller can reuse or edit the

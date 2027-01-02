@@ -1,4 +1,4 @@
-import { specialRolls } from './special-rolls.ts';
+import { customSuffix, specialRolls } from './special-rolls.ts';
 import { pobDisplay } from './pob-rolls.ts';
 import { parseItem } from './paste.ts';
 import type { ItemCatalogData } from '../items-types.ts';
@@ -7,6 +7,12 @@ import { tierLabel } from '../../../../../crafting-engine/poe2/pool-inspection.t
 import { recoverRollDraft, designPreview } from '../item-editor/item-bridge.ts';
 
 const catalogs = new WeakMap<ItemCatalogData, ReturnType<typeof parseCatalog>>();
+
+export function importCatalog(data: ItemCatalogData) {
+  let catalog = catalogs.get(data);
+  if (!catalog) { catalog = parseCatalog(data); catalogs.set(data, catalog); }
+  return catalog;
+}
 
 /** PoB item text is not clipboard text: Implicits counts positional modifier lines. */
 export function parsePob2Item(raw: string, data: ItemCatalogData) {
@@ -76,8 +82,7 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
         socketLayout, ...(special.length ? { special } : {}),
         ...(catalyst ? { catalyst } : {}), ...(catalystQualityMatch ? { catalystQuality: Number(catalystQualityMatch[1]) } : {}),
         ...(typedQuality ? { typedQuality: { type: typedQuality[1], value: Number(typedQuality[2]) } } : {}) } };
-  let catalog = catalogs.get(data);
-  if (!catalog) { catalog = parseCatalog(data); catalogs.set(data, catalog); }
+  const catalog = importCatalog(data);
   const editorData = { catalog, augments: [] };
   // A forced essence consumes a suffix but is not a natural design candidate.
   // Validate the remaining rolls separately and retain a read-only imported item.
@@ -122,7 +127,13 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
       instance.modifiers.push(line);
     }
   }
-  const remaining = native ? explicit.filter(line => line.includes('{custom}')).map(pobDisplay)
+  const inferred = native && !catalyst && !typedQuality && !catalystQualityMatch
+    ? customSuffix(properties, explicit, result.record.itemClass, result.instance.itemLevel ?? 0) : undefined;
+  if (inferred && Array.isArray(native?.explicit) && Array.isArray(native.modifiers)) {
+    native.explicit.push(inferred);
+    if (native.modifiers !== native.explicit) native.modifiers.push(inferred);
+  }
+  const remaining = native ? explicit.filter(line => line.includes('{custom}') && !inferred).map(pobDisplay)
     : result.unknown.filter(line => line !== 'Corrupted' && !(beltCapacity !== undefined && /^Has \d Charm Slots \(implicit\)$/.test(pobDisplay(line)))).map(pobDisplay).filter(line => !grants.some(grant => grant.text === line));
   if (!native && properties.some(line => /^(Prefix|Suffix):/.test(line)) && !remaining.length)
     remaining.push('Named affix data could not be verified.');

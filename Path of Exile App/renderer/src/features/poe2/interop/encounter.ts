@@ -74,9 +74,12 @@ export function encounterReview(value?: ImportedEncounter, windActive = false) {
     else if (display === undefined) status = 'Invalid value';
     else if (name.startsWith('multiplierNearby') && nearby !== undefined && rare !== undefined && rare > nearby)
       status = 'Rare or unique enemies exceed the total';
+    else if (name === 'multiplierNearbyRareOrUniqueEnemies' && nearby === undefined)
+      status = 'Requires a valid nearby enemy total';
+    else if (name === 'conditionCritRecently') status = 'Available to apply';
     else if (mapped.has(name)) status = 'Available to apply';
     else if (name === 'usePowerCharges') status = 'Scenario preference only. Charge count unspecified';
-    else if (name === 'conditionCritRecently' || name.startsWith('multiplierNearby')) status = 'Scenario context only';
+    else if (name.startsWith('multiplierNearby')) status = 'Scenario context only';
     else if (name === 'windDancerStacks') status = !windActive ? 'Inactive without Wind Dancer' : Number(display) > 3 ? 'Above the stage limit' : 'Available to apply';
     return { name, label, display: display ?? 'Unavailable', status };
   });

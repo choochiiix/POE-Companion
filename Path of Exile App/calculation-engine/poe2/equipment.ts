@@ -296,9 +296,8 @@ function parseConservativeLine(text: string, id: string): Poe2Modifier[] {
   return [];
 }
 
-/** Fists of Stone uses completed pairs of player levels. Ordinary quality is applied later. */
+/** Floor each per-level amount before applying ordinary equipment quality. */
 export function handWrapsBase(level: number) {
   if (!Number.isInteger(level) || level < 1 || level > 100) return;
-  const pairs = Math.floor(level / 2);
-  return { evasion: 3 * pairs, energy_shield: pairs };
+  return { evasion: Math.floor(3 * level / 2), energy_shield: Math.floor(level / 2) };
 }

@@ -1,10 +1,44 @@
 # PoB2 import overhaul
 
-**January 2, 2027 · Ready for review · Follow-up work open**
+**January 2, 2027 · PR #49 merged · Follow-up work open**
 
 The [project roadmap](POE2-PROJECT-ROADMAP.md) tracks the broader calculation and
-release gates. This document separates the implementation under review from the
+release gates. This document separates the merged implementation from the
 historical investigation at `e9668554`. Existing saves require no migration.
+
+## Work in progress on [PR #50](https://github.com/choochiiix/POE-Companion/pull/50)
+
+The observations below use the pinned data from the previous milestone and local
+builds of this branch. Separate release evidence from unsupported mechanics. The private input and screenshots stay out of the repository.
+
+| Scope | Changes and remaining evidence |
+| --- | --- |
+| I1–I3 | Coverage distinguishes items, placements and affixes. Invalid reference rows remain visible. The inspector can edit a verified range in a protected rare, reparse the result and undo the change. The literal and annotated hybrid cases passed. Both input formats produced equivalent records. The browser check edited and restored a helmet roll in Carbon and Ink. |
+| I4–I5 | Preserve shared groups and overrides during unrelated edits. The recovery pass retains 122 connected allocations, including nine ascendancy nodes and 22 attribute choices. All 15 unmatched IDs and seven associated choices remain pending. No equivalent definitions were found in the pinned trees. |
+| I6–I7 | Preview local flask and charm activation. Account for active sockets, radius and the Heart of the Well limit. Show base Life recoup for a physical hit. Separate Bell and enemy ailments. Keep charge preferences and unverified recovery rates out of totals. |
+| I8 | Reimport offers immediate undo while the applied build still matches. The saved backup remains available after later edits. Keyboard review passed at 390, 768 and 1440 px in both themes. Local edits can be kept or replaced individually. |
+| I9 | A local check reproduced 1,527 Life, 700 Mana, 3,607 Energy Shield and 15,205 Evasion. Fists of Stone floors the level-scaled amount before quality (160 Evasion at 89). The two global Evasion multipliers combine to 1.52. With Wind Dancer at zero stages the result was 11,704. |
+| I10–I11 | Retain pending choices separately from disconnected nodes. Across 48 rare entries the investigation found 39 standard candidates, six transformed entries, one essence and two inferred custom suffixes. Inferred identity is distinct from an exported ID. |
+| I12 | All 30 links in nine groups had a compatible grant in the local probe. Three required a different grant from the primary one. Compatibility alone does not establish support arithmetic. |
+| I13 | Separate placement, impact and shockwave. Model explicit Combo and trigger events for one Bell, gain-as-extra and penetration. A single-hit preview cannot validate sustained DPS. |
+| I14 | Keep all 119 original statistics as comparison evidence. Show a difference only for a unique, eligible value in a matching context. Export source positions, units, contributions and unavailable reasons locally. |
+| I15 | The isolated desktop development run imported a separate variant and restored a backup into a second blank profile. Reimport cancellation, immediate undo, repeated import and refresh passed in Edge. Packaged installer coverage is separate. |
+
+The review distinguishes 48 identified entries from 39 ordinary native rolls and
+two fully editable items. It retains 12 extra assignments and eight applicable
+scenario inputs out of nine. The Block EHP preference stays inert. The browser
+parser measured 0.7 ms decode, 29.4 ms resolution and 0.6 ms review for 501 bytes.
+The 2,096,469-byte case measured 2.5 ms, 36 ms and 0.1 ms respectively. These are
+individual runs on this machine.
+
+The I9 scenario explicitly enabled Candlemass Life, Silent Hall Mana and Molten
+Shrine Life, three Wind Dancer stages and current Energy Shield. Recent hits by
+and against the player and recent recharge start were off. These are scenario
+inputs, never inferred from a reference total. Equipment and passive legality
+still require review. The local roll check changed one helmet value, verified
+undo availability and recovered the changed item through export and reimport.
+The browser tree test also exercised ten classes across two weapon sets with
+an unknown version, pending variant and malformed reference statistic.
 
 ## Implementation evidence for [PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
 
@@ -450,3 +484,22 @@ Each implementation PR should identify its milestone, fixtures, before/after cou
 representative failures, exact checks run, skipped checks, remaining gaps and rollback
 scope. Record dataset revisions with results. Protect comparison baselines and exclude
 private exports, saves, databases and QA captures from commits.
+
+## Follow-up milestones after PR #49
+
+Recheck I1–I8 against the merged baseline before claiming completion. Record results
+for each change separately. A preserved source record alone cannot establish that
+its mechanic works.
+
+| Milestone | Acceptance evidence |
+| --- | --- |
+| I9 · Resource and defence differences | Trace Life, Mana, Energy Shield and Evasion to base values, equipment, passives and multipliers. Test each correction with and without its source. |
+| I10 · Tree recovery | Account for missing nodes, choices, routing and budgets against pinned definitions. Verify switching sets and removing a bridge. |
+| I11 · Equipment fidelity | Prove special rolls, socket conditions, transformation, editing and undo survive a round trip without duplicate effects. |
+| I12 · Support eligibility | Check every link against its selected grant and context. Separate eligibility from numerical coverage. |
+| I13 · Offence | Verify weapon and skill components, conversion, extra damage, hit and critical chance, mitigation and timing independently. Require evidence before comparing sustained DPS. |
+| I14 · Comparison | Account for every original statistic with units, independent eligibility, differences or a reason comparison is unavailable. Surface contributions and stale inputs. |
+| I15 · Reliability | Repeat the I8 matrix across classes, versions and sets. Verify backups, rollback, malformed input, browser and desktop regressions. |
+
+Keep the private character export outside version control. Use synthetic cases for
+repeatable tests and retain only aggregate findings from local validation.

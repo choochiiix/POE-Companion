@@ -87,7 +87,7 @@
   "outputs": [
     {
       "path": "renderer/public/poe2/skills/data.json",
-      "sha256": "95152d09dd3f9fcc8971123a23dc4003682d0afded48e837e1335b231594b5e2",
+      "sha256": "8973f99442ff2e9d05713dcb1457dc17079e028dc974e90889dfe8bede8f3d1e",
       "gemCount": 1398,
       "counts": {
         "active": 632,

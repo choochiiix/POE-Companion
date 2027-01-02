@@ -1,4 +1,5 @@
 import { inspectionLines } from '../gear-board/swap-model';
+import { BeltPreview } from './BeltPreview';
 import { placementReview } from './placements';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CharacterIcon, Check, ItemLibraryIcon, SkillTreeIcon, SkillsIcon } from '@/components/ui/icons';
@@ -57,12 +58,17 @@ function RecordRows({rows,skill,gems,showSame}:{rows:Row[];skill:boolean;gems:Ma
             typeof link.level === 'number' && 'Level ' + link.level,
             typeof link.quality === 'number' && link.quality + '% quality',
             link.corrupted === true && 'Corrupted', link.enabled === false && 'Disabled',
-            link.verified === false && 'Unverified link · effects withheld'].filter(Boolean).join(' · ')}</p>;
+            Array.isArray(link.eligibleGrants) && link.eligibleGrants.length
+              ? 'Applies to ' + link.eligibleGrants.map(g => String(g).replaceAll('_', ' ')).join(', ') +
+                (link.verified === false ? ' · inactive on selected grant' : '')
+              : link.verified === false && 'Unverified link · effects withheld'].filter(Boolean).join(' · ')}</p>;
         })}
       </div>}
       {!skill && row.after && isRecord(row.after.pobReference) && <div className="import-review-rolls">
-        <p>{row.after.pobReference.editable === true ? 'Editable copy available' : 'Read-only source'}
-          {' · '}{Array.isArray(row.after.rawExplicitRolls) ? row.after.rawExplicitRolls.length + ' native affixes' : 'Partial item'}
+        <p>{row.after.pobReference.editable === true ? 'Editable copy available' : Array.isArray(row.after.rawExplicitRolls) ?
+            'Protected item · inspect individual rolls in Equipment' : 'Read-only source'}
+          {' · '}{Array.isArray(row.after.rawExplicitRolls) ? row.after.rawExplicitRolls.length + ' native affixes' :
+            Array.isArray(row.after.pobReference.special) ? row.after.pobReference.special.length + ' matched special affixes' : 'Source details retained'}
         </p>
         {inspectionLines(row.after).map((line,i) => <div key={i}><small>{line.band}</small><span>{line.text}</span></div>)}
       </div>}
@@ -89,6 +95,11 @@ function TreeIds({ids,names}:{ids:string[];names:Map<string,string>}) {
 
 export function ImportReview({candidate,current,name,report,omissions=[],data,source='Native'}:Props) {
   const mapping = report ?? getReport(candidate);
+  const archive = isRecord(candidate.pobSource) ? candidate.pobSource : {};
+  const pending = Array.isArray(archive.pendingNodes) ? archive.pendingNodes.filter((id): id is string => typeof id === 'string') : [];
+  const variants = Array.isArray(archive.pendingVariants) ? archive.pendingVariants.filter(isRecord) : [];
+  const candidateTree = isRecord(candidate.tree) ? candidate.tree : {};
+  const choices = isRecord(candidateTree.attributeSelections) ? Object.values(candidateTree.attributeSelections) : [];
   const review = useMemo(()=>importReview(current,candidate,mapping),[current,candidate,mapping]);
   const [tab,setTab] = useState<'gear'|'skills'|'tree'|'source'>('gear');
   const [showSame,setShowSame] = useState(false);
@@ -106,8 +117,8 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
   const portrait = characterPortrait(local?.characters?.classes.find(row=>row.name===className),ascendancy??'');
   const portraitUrl = localArt(portrait?.url);
   const gear=summarize(review.gear),skills=summarize(review.skills);
-  const concerns = new Set(review.concerns.map(issue=>issue.message));
-  const extras = omissions.filter(message=>!concerns.has(message)&&!review.preserved.some(issue=>issue.message===message));
+  const concerns = new Set(mapping?.issues.map(issue=>issue.message));
+  const extras = omissions.filter(message=>!concerns.has(message));
   const hasUnresolved=review.concerns.length>0||extras.length>0;
   return <section className="import-review" aria-label="Review imported build">
     <header className="import-review-hero">
@@ -132,6 +143,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
         {placements.map((entry, index) => <details key={index} className="import-review-record">
           <summary>{entry.slot} · {entry.name}</summary>
           <p>{entry.reason}</p>
+          {entry.profile && <BeltPreview key={JSON.stringify(entry.profile)} profile={entry.profile} />}
           {entry.details.map((detail,i) => <p key={i}>{detail}</p>)}
           {!!entry.members.length && <p>Allocated passives in radius · {entry.members.length}</p>}
           {[...new Set(entry.effects)].map(effect => <p key={effect}>{effect} × {entry.effects.filter(line => line === effect).length}</p>)}
@@ -139,6 +151,16 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
       </section>}
       {tab==='tree'&&<div className="import-review-tree">
         <p>{review.tree.shared.length} shared node IDs · {review.tree.provenance?'Point budget '+String(review.tree.provenance):'Point budget provenance unspecified'}</p>
+        {!!choices.length && <p>Attribute choices · {['strength','dexterity','intelligence'].map(key =>
+          choices.filter(value => value === key).length + ' ' + key).join(' · ')}</p>}
+        {!!pending.length && <section>
+          <strong>Pending allocations · {pending.length}</strong>
+          <p>These nodes are preserved in the source. They do not spend points or grant bonuses.</p>
+          <TreeIds ids={[...new Set(pending)]} names={nodes}/>
+        </section>}
+        {!!variants.length && <details><summary>Pending variants · {variants.length}</summary>
+          {variants.map((variant, i) => <p key={i}>Node {String(variant.sourceId)} · Effect {String(variant.effectId)}</p>)}
+        </details>}
         {review.tree.added.length>0&&<section><strong>Added allocations · {review.tree.added.length}</strong><TreeIds key="added" ids={review.tree.added} names={nodes}/></section>}
         {review.tree.removed.length>0&&<section><strong>Removed allocations · {review.tree.removed.length}</strong><TreeIds key="removed" ids={review.tree.removed} names={nodes}/></section>}
         {!!review.tree.changedFields.length&&<section><strong>Other tree records differ</strong><div className="import-review-tree-ids">{review.tree.changedFields.map(field=><span key={field}>{field}</span>)}</div></section>}
@@ -146,7 +168,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
       {tab==='source'&&<div className="import-review-source">
         {stats.length > 0 && <details><summary>Original PoB2 comparison values · {stats.length}</summary>
           <p>These values describe the original scenario. Local edits and encounter changes do not update them.</p>
-          <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{String(row.value)}</dd></div>)}</dl>
+          <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{typeof row.value === 'number' && Number.isFinite(row.value) ? String(row.value) : 'Unavailable'}</dd></div>)}</dl>
         </details>}
         {!!review.counts.length&&<section className="import-review-coverage"><h4>Mapping coverage</h4>{review.counts.map(row=><div key={row.domain}><span>{row.domain.replace(/([A-Z])/g, " $1").toLowerCase()}</span><div className="import-review-track"><i style={{width:(row.total?row.mapped/row.total*100:0)+'%'}}/></div><strong>{row.mapped}/{row.total}</strong></div>)}<p>Representation does not establish legality or calculation coverage.</p></section>}
         {!!review.concerns.length&&<section><h4>Unsupported or invalid source records · {review.concerns.length}</h4><IssueRows rows={review.concerns} records={[...review.gear,...review.skills]}/></section>}

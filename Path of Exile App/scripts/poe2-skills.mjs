@@ -145,6 +145,7 @@ function normalizeSkill(id) {
   }
   const definition = {
     id: active.id ?? id,
+    sourceGrantId: id,
     displayName: active.display_name ?? '',
     description: readable(active.description),
     types: active.types ?? [],

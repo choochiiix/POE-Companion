@@ -40,6 +40,8 @@ export interface SkillSupportRules {
 
 export interface SkillDefinition {
   id: string;
+  /** Exact RePoE granted-effect key, distinct from the active skill ID. */
+  sourceGrantId?: string;
   displayName: string;
   description: string;
   types: string[];

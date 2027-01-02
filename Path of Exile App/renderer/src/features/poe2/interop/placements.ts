@@ -18,13 +18,16 @@ const runeSlots = new Map([
   ['Body Armour Rune #2', 'Body Armour'], ['Gloves Rune #1', 'Gloves'], ['Boots Rune #1', 'Boots'],
 ]);
 
-export function martialPassive(build: Build, treeData: unknown, id: '39552' | '39595') {
+export function martialPassive(build: Build, treeData: unknown, id: '39552' | '39595' | '41751' | '61586') {
   const tree = isRecord(build.tree) ? build.tree : {};
   const nodes = isRecord(treeData) && isRecord(treeData.nodes) ? treeData.nodes : {};
   const node = nodes[id];
   return build.className === 'Monk' && build.ascendancy === 'Martial Artist' &&
     Array.isArray(tree.allocatedNodeIds) && tree.allocatedNodeIds.includes(id) &&
-    isRecord(node) && node.sourceId === (id === '39552' ? 'AscendancyMonk1Notable5' : 'AscendancyMonk1Notable8');
+    isRecord(node) && node.sourceId === ({
+      '39552': 'AscendancyMonk1Notable5', '39595': 'AscendancyMonk1Notable8',
+      '41751': 'AscendancyMonk1Notable1_', '61586': 'AscendancyMonk1Notable2',
+    })[id];
 }
 
 export function placementReview(build: Build, treeData: unknown) {
@@ -48,8 +51,11 @@ export function placementReview(build: Build, treeData: unknown) {
     let effects: readonly string[] = [];
     let members: string[] = [];
     let details: string[] = [];
+    let profile: ReturnType<typeof beltReview>['profile'];
     if (row.kind === 'flask' || row.kind === 'charm') {
-      ({ reason, details } = beltReview(row, build.equipment));
+      if (placements.some(other => other !== row && other.slot === slot))
+        reason = 'Conflicting belt assignments. Activation withheld.';
+      else ({ reason, details, profile } = beltReview(row, build.equipment));
     } else if (row.kind === 'rune') {
       const category = runeSlots.get(slot);
       const matches = Object.values(AUGMENT_RULES).filter(r => r.type === 'Rune' && r.name === name);
@@ -73,11 +79,11 @@ export function placementReview(build: Build, treeData: unknown) {
         if (resolved) {
           effects = resolved.effects;
           members = resolved.members;
-          reason = hearts.includes(row) ? 'Unique limit met. Extra Cold damage and Life recoup remain unverified.' :
+          reason = hearts.includes(row) ? 'Unique limit met. Extra Cold damage applies to hits. Incoming hits show base Life recoup from prevented physical damage.' :
             'Assigned to the active socket. Only verified effects contribute.';
         }
       }
     }
-    return [{ slot, name, reason, effects, members, details, kind: row.kind }];
+    return [{ slot, name, reason, effects, members, details, profile, kind: row.kind }];
   });
 }

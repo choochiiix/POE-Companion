@@ -41,7 +41,12 @@ export function resolveGroupSupports(
   if (!grant) return unknown();
   // SupportedBy markers are source-defined bookkeeping types. Other added
   // types remain subject to the ordinary group applicability checks.
-  const known = [...new Set([...knownTypes, ...interactions.flatMap(rule =>
+  // The catalog's type vocabulary is derived from active types, so an exclusion
+  // used only by support rules can be absent. Multiple pinned gem levels rule out
+  // SingleLevelSkill for this grant without guessing about incomplete snapshots.
+  const multiLevel = active.maxLevel != null && active.maxLevel > 1 &&
+    grant.statSets.some(set => set.levels.some(row => row.level === 1) && set.levels.some(row => row.level > 1));
+  const known = [...new Set([...knownTypes, ...(multiLevel ? ['SingleLevelSkill'] : []), ...interactions.flatMap(rule =>
     (rule.addedTypes ?? []).filter(type => type.startsWith('SupportedBy')))])];
   const markers = interactions.map(rule => (rule.addedTypes ?? []).filter(type => type.startsWith('SupportedBy')));
   const markerCounts = new Map<string, number>();

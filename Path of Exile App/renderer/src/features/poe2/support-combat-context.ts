@@ -17,6 +17,15 @@ export interface SupportCombatContext {
   secondsSinceLastSupportedCritical?: number;
   comboBeforeUse?: number;
   windDancerStacks?: number;
+  bellHitsTaken?: number;
+  bellUnboosted?: boolean;
+  bellFireAilment?: boolean;
+  bellColdAilment?: boolean;
+  bellLightningAilment?: boolean;
+  hasEnergyShield?: boolean;
+  wasHitRecently?: boolean;
+  hitEnemyRecently?: boolean;
+  startedRechargePast2s?: boolean;
   critRecently?: boolean;
   nearbyEnemies?: number;
   nearbyRareOrUniqueEnemies?: number;
@@ -69,6 +78,14 @@ export interface Phase33EvaluationContext {
 export const supportContextConditions = [
   ['usedManaFlaskInPast8Seconds', 'Mana Flask used in the past 8 seconds'],
   ['consumedPowerCharge', 'Power Charge consumed on this use'],
+  ['hasEnergyShield', 'Player currently has Energy Shield'],
+  ['wasHitRecently', 'Player was Hit Recently'],
+  ['hitEnemyRecently', 'Player Hit an enemy Recently'],
+  ['startedRechargePast2s', 'Energy Shield Recharge started in the past 2 seconds'],
+  ['bellUnboosted', 'Preview one unboosted Bell hit (exclude Ancestral Boost)'],
+  ['bellFireAilment', 'Fire ailment on the Bell'],
+  ['bellColdAilment', 'Cold ailment on the Bell'],
+  ['bellLightningAilment', 'Lightning ailment on the Bell'],
   ['critRecently', 'Player dealt a Critical Hit Recently'],
   ['usePowerCharges', 'Use Power Charges (scenario preference only)'],
   ['enemyBlinded', 'Enemy blinded'],
@@ -132,6 +149,8 @@ export function normalizeSupportCombatContext(value: unknown): SupportCombatCont
   if (typeof row.corpsesConsumedOnUse === 'number' && Number.isSafeInteger(row.corpsesConsumedOnUse) &&
       row.corpsesConsumedOnUse >= 0 && row.corpsesConsumedOnUse <= 10)
     context.corpsesConsumedOnUse = row.corpsesConsumedOnUse;
+  if (typeof row.bellHitsTaken === 'number' && Number.isSafeInteger(row.bellHitsTaken) &&
+      row.bellHitsTaken >= 0 && row.bellHitsTaken <= 10) context.bellHitsTaken = row.bellHitsTaken;
   const stages = row.windDancerStacks;
   if (typeof stages === 'number' && Number.isInteger(stages) && stages >= 0 && stages <= 3)
     context.windDancerStacks = stages;

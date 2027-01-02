@@ -156,6 +156,9 @@ test('special identity requires the exact transformed base and both hybrid effec
   assert.deepEqual(parse(raw)?.[0].effects.map(effect => effect.value), [11, 1]);
   assert.equal(parse(raw.replace('Fists of Stone', 'Grinning Mask')), undefined);
   assert.equal(parse(raw.replace('+1 to Level', '+2 to Level')), undefined);
+  assert.equal(parse(raw.replace('range:0.5}HandWraps', 'range:0.5,1}HandWraps')), undefined);
+  assert.equal(parse(raw.replace('range:0.5}HandWraps', 'range:2}HandWraps')), undefined);
+  assert.equal(parse(raw.replace('{suffix}+1', '{suffix}{custom}{desecrated}+1')), undefined);
 });
 
 test('a corrupted unique belt preserves decimal recovery and capacity without granting flask uptime', () => {
@@ -221,7 +224,7 @@ test('verified transformed defence is a global more multiplier and expires on re
   assert.equal(modifiers(['39595']),undefined);
 });
 
-test('Fists of Stone scale with completed player-level pairs and grant the physical rune exactly once', () => {
+test('Fists of Stone floor each level-scaled base before quality and grant the physical rune exactly once', () => {
   const raw = ['Rarity: RARE','Test Gloves','Fists of Stone','Item Level: 82','Quality: 20',
     'Sockets: S',"Rune: The Greatwolf's Rune of Claws",'Implicits: 4',
     '{enchant}{rune}Adds 5 to 12 Physical Damage to Attacks',
@@ -238,7 +241,7 @@ test('Fists of Stone scale with completed player-level pairs and grant the physi
   };
   for (const level of [88,89]) {
     const mods = resolve(level);
-    assert.deepEqual(mods.map(m => [m.stat,m.value]),[['physicalDamage',0],['evasion',158],['energyShield',53]]);
+    assert.deepEqual(mods.map(m => [m.stat,m.value]),[['physicalDamage',0],['evasion',level === 88 ? 158 : 160],['energyShield',53]]);
     assert.deepEqual(mods[0].damageRange,{min:5,max:12});
     assert.equal(mods[0].skillKind,'attack');
   }

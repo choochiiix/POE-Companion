@@ -1392,6 +1392,20 @@ function addItemSource(
           for (const pool of pools) modifiers.push({ ...makeModifier(id+':'+line+':'+pool, pool, 'INC', Number(defence[1])), scope: 'local' })
           if (pools.length) continue
         }
+        if (sourceId.endsWith(':main-hand') && pinnedBase?.itemClass === 'Warstaff' &&
+            aug.effects.length === 1 && typeof aug.id === 'string' &&
+            ['Metadata/Items/SoulCores/SoulCoreElemental', 'Metadata/Items/SoulCores/RuneSpecial6'].includes(aug.id)) {
+          const target = AUGMENT_RULES[aug.id]?.targets.find(t => t.category === 'Martial Weapon');
+          if (target?.effects[0] === text && text === 'Attacks with this Weapon Penetrate 25% Elemental Resistances') {
+            modifiers.push({ ...makeModifier(id, 'elementalPenetration', 'BASE', 25), skillKind: 'attack' });
+            continue;
+          }
+          if (target?.effects[0] === text && text === 'Gain 5% of Damage as Extra Damage of all Elements') {
+            for (const to of ['fire', 'cold', 'lightning'] as const)
+              modifiers.push({ ...makeModifier(id + ':' + to, 'damageGainAs', 'BASE', 5), gainAs: {from: 'all', to} });
+            continue;
+          }
+        }
         const parsed=parsePoe2StatLine(text,id+':'+line)
         if (aug.id === 'Metadata/Items/SoulCores/RuneSpecial24' && sourceId === 'equipment:gloves' &&
             text === 'Adds 5 to 12 Physical Damage to Attacks' && parsed.length === 1 && parsed[0].skillKind === 'attack') modifiers.push(...parsed)
@@ -1607,6 +1621,7 @@ function adaptTree(
   warnings: string[],
   weaponSet: number,
   skillContext?: SelectedSkillContext,
+  combat?: Phase33EvaluationContext['supportCombat'],
 ): void {
   const tree = record(build.tree);
   if (!tree) return;
@@ -1698,6 +1713,30 @@ function adaptTree(
       let nodeStats = lines(effectiveNode.stats).filter(text =>
         !parsePassiveGemLevelLine(text) && !isTravellersWisdomDescription(text, id));
       nodeStats = nodeStats.filter((text, lineIndex) => {
+        const recentCrit = /^(\d+)% increased (Spell Damage|Cast Speed|Critical Damage Bonus) if you('ve| haven't) dealt a Critical Hit Recently$/.exec(plainStatText(text));
+        if (recentCrit) {
+          const [, amount, label, polarity] = recentCrit;
+          if (combat?.critRecently === undefined) issues.push({ effect: 'Unspecified condition: ' + plainStatText(text), domains: ['offence'] });
+          else if (combat.critRecently === (polarity === "'ve")) modifiers.push(makeModifier(
+            nodeId + ':recent-crit:' + lineIndex, label === 'Spell Damage' ? 'spellDamage' :
+              label === 'Cast Speed' ? 'castSpeed' : 'critMultiplier', 'INC', Number(amount)));
+          return false;
+        }
+        const conditional = /^(\d+)% increased Evasion Rating (.+)$/.exec(plainStatText(text));
+        if (conditional) {
+          const conditions = new Map<string, boolean | undefined>([
+            ['while you have Energy Shield', combat?.hasEnergyShield],
+            ["if you haven't been Hit Recently", combat?.wasHitRecently === undefined ? undefined : !combat.wasHitRecently],
+            ['if you have Hit an Enemy Recently', combat?.hitEnemyRecently],
+            ['if Energy Shield Recharge has started in the past 2 seconds', combat?.startedRechargePast2s],
+          ]);
+          if (conditions.has(conditional[2])) {
+            const on = conditions.get(conditional[2]);
+            if (on === undefined) issues.push({ effect: 'Unspecified condition: ' + plainStatText(text), domains: ['evasion'] });
+            else if (on) modifiers.push(makeModifier(nodeId + ':evasion-condition:' + lineIndex, 'evasion', 'INC', Number(conditional[1])));
+            return false;
+          }
+        }
         const runeforging = id === '15622' ? mapRuneforgingWard(text, `${nodeId}:runeforging:${lineIndex}`) : undefined;
         if (runeforging) {
           modifiers.push(...runeforging);
@@ -2701,7 +2740,36 @@ function adaptSkills(
         const rows = set.levels.map(record).filter(row => row?.level === level);
         if (rows.length === 1 && rows[0]) timing.armourBreak = breakOnHit(selectedDefinition, set, rows[0], effective);
       }
-      const result = skillQualityModifiers(timing.armourBreak ? { ...set, qualityLines: [] } : set, effective, id,
+      if (selectedDefinition?.id === 'tempest_bell' && set?.id === 'TempestBellShockwavePlayer') {
+        const gains = Array.isArray(set.staticLines) ? set.staticLines.filter(line =>
+          record(record(line)?.valuesById)?.['tempest_bell_physical_damage_%_as_elemental_per_ailment'] === 30) : [];
+        const state = normalizeSupportCombatContext(context?.supportCombat);
+        const extra: Poe2Modifier[] = [];
+        const unresolved: Poe2UnsupportedIssue[] = [];
+        for (const [type, active] of [['fire', state.bellFireAilment], ['cold', state.bellColdAilment],
+          ['lightning', state.bellLightningAilment]] as const) {
+          if (active === undefined || gains.length !== 1) unresolved.push({
+            effect: 'Unverified ' + type + ' ailment bonus on the Bell.', domains: ['offence'],
+          });
+          else if (active) extra.push({ ...makeModifier('bell:ailment:' + type, 'damageGainAs', 'BASE', 30),
+            skillId: id, gainAs: { from: 'physical', to: type } });
+        }
+        addSource(sources, 'bell:ailments', 'skill', extra, [], unresolved);
+      }
+      const bellQuality = selectedDefinition?.id === 'tempest_bell' &&
+        (set?.id === 'TempestBellSlamPlayer' || set?.id === 'TempestBellShockwavePlayer') &&
+        Array.isArray(set.qualityLines) && set.qualityLines.length === 1 &&
+        record(record(set.qualityLines[0])?.valuesById)?.['tempest_bell_damage_+%_final_per_time_hit'] === 150;
+      if (bellQuality && set?.id === 'TempestBellShockwavePlayer' && effective > 0) {
+        const hits = normalizeSupportCombatContext(context?.supportCombat).bellHitsTaken;
+        if (hits === undefined) addSource(sources, 'bell:quality', 'skill', [], [], [
+          { effect: 'Shockwave quality requires the number of hits taken by this Bell.', domains: ['offence'] },
+        ]);
+        else addSource(sources, 'bell:quality', 'skill', [
+          { ...makeModifier('bell:shockwave-per-hit', 'damage', 'MORE', Math.trunc(150 * effective / 1000) * hits), skillId: id },
+        ], []);
+      }
+      const result = skillQualityModifiers(timing.armourBreak || bellQuality ? { ...set, qualityLines: [] } : set, effective, id,
         typeof selected.firstEnemyHit === 'boolean' ? selected.firstEnemyHit : undefined,
         otherAdditionalLines(additional), context?.supportCombat?.targetChilled, context?.supportCombat?.targetOnFullLife, activeHit);
       qualityModifiers = result.modifiers;
@@ -2954,7 +3022,17 @@ function adaptSkills(
     })) projectileEventSupport = true;
     const ballisticsConversion = supportLines.some(line => resolveBallisticsLine(record(line) ?? {}, 'review') === 'conversion');
     const ballisticsScope = ballisticsConversion && ballisticsDamage([], types, false, id) !== undefined;
-    const scopedSupportResolved = (line: unknown) => !!activeDefinition && types.length > 0 &&
+    const bellComponent = activeDefinition?.id === 'tempest_bell' && skill?.kind === 'attack' &&
+      (skill.mechanicProfile?.statSetId === 'TempestBellSlamPlayer' ||
+       skill.mechanicProfile?.statSetId === 'TempestBellShockwavePlayer');
+    const unboostedBell = (line: unknown) => bellComponent && combat.bellUnboosted === true &&
+      supportId === 'Metadata/Items/Gem/SupportGemAncestralCallTwo' &&
+      record(record(line)?.valuesById)?.ancestral_call_spirit_strike_interval_ms === 3000 &&
+      JSON.stringify(record(line)?.sourceIds) === '["ancestral_call_spirit_strike_interval_ms"]' &&
+      stringValue(record(line)?.text)?.replace(/\s+/g, ' ') === 'Supported Skills are Ancestrally Boosted once every 3 seconds';
+    const scopedSupportResolved = (line: unknown) => bellComponent
+      ? resolveSupportDamageEffect(record(line) ?? {}, 'review', types) !== undefined
+      : !!activeDefinition && types.length > 0 &&
       Array.isArray(activeDefinition.statSets) && activeDefinition.statSets.length === 1 &&
       !types.some(type => ['Minion', 'Totem', 'Proxy', 'DamageOverTime'].includes(type)) &&
       !(types.includes('Melee') && types.includes('Projectile')) &&
@@ -2966,6 +3044,10 @@ function adaptSkills(
         ['Minion', 'Totem', 'Proxy', 'DamageOverTime', 'Duration', 'Channel'].includes(type)) &&
       isReviewedSupportNonHitClause(record(line) ?? {}, types);
     const supportMods = supportLines.flatMap((lineValue, index) => {
+      if (unboostedBell(lineValue)) {
+        stateSupportDpsReasons.add('Unboosted Bell hit only. Ancestral Call II has a separate three-second interval.');
+        return [];
+      }
       if (nextBreak && lineValue === breakLines[0]) return [];
       const text = stringValue(record(lineValue)?.text);
       if (!text) return [];
@@ -3082,7 +3164,7 @@ function adaptSkills(
       }
       return parsed.map(modifier => ({ ...modifier, skillId: id }));
     });
-    const reviewedForSelection = (line: unknown) => (!!nextBreak && line === breakLines[0]) || (selectedPlayerHit === true &&
+    const reviewedForSelection = (line: unknown) => unboostedBell(line) || (!!nextBreak && line === breakLines[0]) || (selectedPlayerHit === true &&
         resolveConditionalSupportState(record(line) ?? {}, 'review', types, combat) !== undefined) || resolveExciseLine(record(line) ?? {}, 'review') !== undefined ||
       resolveConstellationSupport(record(line) ?? {}, 'review', { playerHit: selectedPlayerHit,
         nonInstantCooldownSkill: types.includes('Cooldown') && !types.includes('Instant'),
@@ -3469,7 +3551,10 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
   const dualWielding = !mainHand || !offHand ? false : offSingle === true ? false
     : offSingle === false && tags.includes('onehand') && Array.isArray(offBase?.tags) && offBase.tags.includes('onehand')
       ? true : undefined;
-  const attackArea = !singleStatSet ? undefined : !types.includes('Attack') || !types.includes('Area') ? false
+  // Placement shares the gem tags, but only these two components deal melee area hits.
+  const bellHit = types.includes('Attack') && types.includes('Melee') &&
+    (selectedSet?.id === 'TempestBellSlamPlayer' || selectedSet?.id === 'TempestBellShockwavePlayer');
+  const attackArea = bellHit ? true : !singleStatSet ? undefined : !types.includes('Attack') || !types.includes('Area') ? false
     : types.some(type => ['Melee', 'Projectile', 'Travel', 'Duration', 'Minion', 'Totem', 'Channel', 'DamageOverTime'].includes(String(type)))
       ? undefined : true;
   const enabledSupports = Array.isArray(selected?.supports) ? selected.supports.filter(supportId =>
@@ -3488,8 +3573,8 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
     ...(martialWeapon !== undefined ? { martialWeapon } : {}),
     ...(holdingShield !== undefined ? { holdingShield } : {}),
     ...(dualWielding !== undefined ? { dualWielding } : {}),
-    melee: !singleStatSet ? undefined : types.includes('Melee') ? singleStrike || (!mixed && !types.includes('Projectile')) ? true : undefined : false,
-    projectile: !singleStatSet ? undefined : types.includes('Projectile') ? mixed || types.includes('Melee') ? undefined : true : false };
+    melee: bellHit ? true : !singleStatSet ? undefined : types.includes('Melee') ? singleStrike || (!mixed && !types.includes('Projectile')) ? true : undefined : false,
+    projectile: bellHit ? false : !singleStatSet ? undefined : types.includes('Projectile') ? mixed || types.includes('Melee') ? undefined : true : false };
 }
 
 /** Build a calculation input from the game-scoped UI state and pinned PoE2 data snapshots. */
@@ -3552,8 +3637,22 @@ export function adaptPoe2Build(
       addSource(sources, 'skill:wind-dancer:stages', 'skill',
         [makeModifier('wind-dancer:stages', 'evasion', 'MORE', stages * 10)], []);
   }
-  const defenceRolls = transformedRolls(build, data).flatMap(row => row.effects)
-    .filter(effect => effect.id === 'hand_wraps_evasion_rating_and_energy_shield_+%_final');
+  const wraps = transformedRolls(build, data).flatMap(row => row.effects);
+  const wrapModifiers: Poe2Modifier[] = [];
+  for (const effect of wraps) {
+    if (wraps.filter(entry => entry.id === effect.id).length !== 1) continue;
+    const id = 'hand-wraps:' + effect.id;
+    if (effect.id === 'additional_base_critical_strike_chance') {
+      wrapModifiers.push(makeModifier(id, 'critChance', 'BASE', Math.round(effect.value / 10) / 10));
+    }
+    if (effect.id === 'non_skill_base_all_damage_%_to_gain_as_cold_with_attacks' ||
+        effect.id === 'non_skill_base_all_damage_%_to_gain_as_physical_with_attacks') {
+      wrapModifiers.push({ ...makeModifier(id, 'damageGainAs', 'BASE', effect.value),
+        skillKind: 'attack', gainAs: {from: 'all', to: effect.id.includes('_cold_') ? 'cold' : 'physical'} });
+    }
+  }
+  if (wrapModifiers.length) addSource(sources, 'passive:39595:attack-rolls', 'passive', wrapModifiers, []);
+  const defenceRolls = wraps.filter(effect => effect.id === 'hand_wraps_evasion_rating_and_energy_shield_+%_final');
   if (defenceRolls.length === 1) {
     const id = 'passive:39595:hand-wraps';
     addSource(sources, id, 'passive', [
@@ -3570,15 +3669,19 @@ export function adaptPoe2Build(
     for (const [index, effect] of rune.effects.entries()) {
       const parsed = parsePoe2StatLine(effect, id + ':' + index);
       if (parsed.length && (rune.kind === 'jewel' || parsed.every(m => /Resistance$/.test(m.stat)))) modifiers.push(...parsed);
-      else if (/^\d+% (?:increased (?:Mana Regeneration|Energy Shield Recharge) Rate|of Physical Damage prevented Recouped as Life)$/.test(effect))
+      else if (rune.kind === 'jewel' && /^\d+% of Physical Damage prevented Recouped as Life$/.test(effect))
+        modifiers.push(makeModifier(id + ':' + index, 'physicalPreventedLifeRecoup', 'BASE', Number.parseInt(effect, 10)));
+      else if (/^\d+% increased (?:Mana Regeneration|Energy Shield Recharge) Rate$/.test(effect))
         issues.push({ effect: rune.name + ' · ' + effect, domains: ['recovery'] });
-      else if (/^Gain \d+% of Damage as Extra Cold Damage$/.test(effect))
-        issues.push({ effect: rune.name + ' · ' + effect, domains: ['offence'] });
+      else if (rune.kind === 'jewel' && /^Gain \d+% of Damage as Extra Cold Damage$/.test(effect))
+        modifiers.push({ ...makeModifier(id + ':' + index, 'damageGainAs', 'BASE', Number.parseInt(effect.slice(5), 10)),
+          gainAs: { from: 'all', to: 'cold' }, scope: 'global' });
       else unsupported.push(rune.name + ' · ' + effect);
     }
     addSource(sources, id, 'passive', modifiers, unsupported, issues);
   }
-  adaptTree(build, data, sources, warnings, activeWeaponSet, bowContext);
+  const scenario = normalizeSupportCombatContext(context?.supportCombat);
+  adaptTree(build, data, sources, warnings, activeWeaponSet, bowContext, scenario);
   const timing: SelectedComponents = { selections: [] };
   const skill = adaptSkills(build, data, sources, warnings, activeWeaponSet, timing, context);
   // Preserve each source's scope and conditions when copying additive speed.

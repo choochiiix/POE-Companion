@@ -1,5 +1,5 @@
 export type MappingStatus = 'mapped' | 'preserved' | 'unsupported' | 'invalid';
-export type MappingIssue = { domain: string; path: string; sourceId?: string; status: MappingStatus; message: string; affectsCalculation?: boolean };
+export type MappingIssue = { domain: string; path: string; sourceId?: string; status: MappingStatus; disposition?: MappingStatus; message: string; affectsCalculation?: boolean };
 export type MappingReport = { issues: MappingIssue[]; counts: Record<string, { mapped: number; total: number }> };
 
 const mappedMessage = (message: string) => /^Mastery marker \S+ is carried by its mastery effect selection/i.test(message);
@@ -17,6 +17,8 @@ export function mappingStatusFor(message: string): MappingStatus {
 
 /** Old imports marked every note as calculation-affecting; normalize known inert notes on read. */
 export function mappingIssueAffectsCalculation(issue: MappingIssue): boolean {
+  if (issue.disposition) return issue.affectsCalculation === true &&
+    (issue.disposition === 'unsupported' || issue.disposition === 'invalid');
   if (coverageIssue(issue) || mappedMessage(issue.message) || preservedMessage(issue.message)) return false;
   if (issue.domain === 'encounter') return false;
   return (issue.status === 'unsupported' || issue.status === 'invalid') && issue.affectsCalculation === true;
@@ -25,7 +27,7 @@ export function mappingIssueAffectsCalculation(issue: MappingIssue): boolean {
 export function mappingReport(issues: MappingIssue[], counts: MappingReport['counts']): MappingReport {
   const unique = new Map<string, MappingIssue>();
   for (const issue of issues) {
-    const inferred = coverageIssue(issue) ? 'mapped' : mappingStatusFor(issue.message);
+    const inferred = issue.disposition ?? (coverageIssue(issue) ? 'mapped' : mappingStatusFor(issue.message));
     const status = inferred === 'unsupported' && issue.status === 'invalid' ? 'invalid' : inferred;
     const normalized = { ...issue, status, affectsCalculation: (status === 'unsupported' || status === 'invalid') && issue.affectsCalculation === true };
     const key = JSON.stringify([normalized.domain, normalized.path, normalized.sourceId ?? '', normalized.status, normalized.message, normalized.affectsCalculation]);

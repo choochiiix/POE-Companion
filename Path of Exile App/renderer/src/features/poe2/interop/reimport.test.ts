@@ -13,6 +13,11 @@ test('a re-import keeps local equipment edits and removals and accepts untouched
   assert.deepEqual(result.conflicts, ['equipment / helmet']);
   assert.deepEqual(result.build.equipment, { helmet: { life: 2 }, boots: { speed: 2 } });
   assert.deepEqual(result.build.weaponSets, local.weaponSets);
+  const selected = result.selectIncoming(['equipment / helmet']);
+  assert.deepEqual(selected.equipment, { helmet: { life: 3 }, boots: { speed: 2 } });
+  assert.deepEqual(result.selectIncoming(['equipment / helmet', 'equipment / gloves']).equipment, incoming.equipment);
+  assert.deepEqual(selected.weaponSets, local.weaponSets);
+  assert.deepEqual(result.selectIncoming([]), result.build);
   assert.deepEqual(result.build.pobSource, incoming.pobSource);
   assert.deepEqual(reimportPlan(incoming, result.build, incoming).build, result.build);
   assert.equal(original.equipment.helmet.life, 1);

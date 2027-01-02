@@ -4,7 +4,31 @@ The current product is PoE2-only. Earlier dated entries retain evidence from pri
 they are not current feature descriptions or instructions. Use the app README, PoE2 guide and
 current source when a historical entry conflicts with the checked-out implementation.
 
-## January 2, 2027 · PoB2 import ready for review
+## January 2, 2027 · I1–I15 follow-up
+
+[PR #50](https://github.com/choochiiix/POE-Companion/pull/50) follows merged PR #49.
+See the [latest evidence and open limits](../../POE2-IMPORT-OVERHAUL.md) and the
+[import workflow](POE2.md#import-a-pob2-build). The independent engine matched Life,
+Mana, Energy Shield and Evasion in the documented scenario. The 15 absent passives,
+seven associated choices, unverified point budgets and whole-skill timing still
+constrain comparisons. No automatic remaps or reference totals enter the engine.
+
+Run the three import browser scripts from the app directory after rebuilding the
+renderer. The tree script covers 20 class and weapon-set combinations. The I1 script
+covers keyboard roll editing, rollback, new data review, persistent backups, themes,
+responsive widths and invalid input isolation.
+
+```sh
+node scripts/test-poe2-import-diagnostics.mjs
+node scripts/test-poe2-import-tree-recovery.mjs
+node scripts/test-poe2-import-i1.mjs
+```
+
+Changes to grant metadata also affect the discovery audit. Regenerate with
+`node --experimental-strip-types scripts/poe2-discovery-audit.mjs`, review its
+diff and rerun with `--check`. Keep the pinned inputs and comparison baselines intact.
+
+## January 2, 2027 · Previous PoB2 import review
 
 [PR #49](https://github.com/choochiiix/POE-Companion/pull/49) targets `main`. See the
 [player workflow](POE2.md#import-a-pob2-build) and [I1–I8 review checklist](../../POE2-IMPORT-OVERHAUL.md#delivery-sequence-and-ownership).

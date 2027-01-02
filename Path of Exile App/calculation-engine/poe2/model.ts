@@ -34,7 +34,7 @@ export type Poe2Stat = Poe2Pool | Poe2Attribute |
   'projectileSpeed' | 'bowProjectileSpeedConversion' | 'blockChance' | 'blockChanceMax' | 'blockChanceMaxOverride' |
   'accuracyPenalty' |
   'nonMinionReservationEfficiency' |
-  'evadeChanceMax' | 'physicalDamageReductionMax' |
+  'evadeChanceMax' | 'physicalDamageReductionMax' | 'physicalPreventedLifeRecoup' |
   'evasionGainAsArmour' | 'armourDefense' | 'armourAppliesToElemental' | 'armourAppliesToChaos' | 'evasionAppliesToPhysical' |
   'elementalDamageTaken' |
   'maximumLifeOverride' | 'spellBaseCritChanceOverride' | 'cannotGainSpiritFromEquipment' | 'noSpiritOverride' |
@@ -207,6 +207,8 @@ export interface Poe2SkillMechanicProfile {
   readonly delivery: 'strike' | 'spell' | 'projectile' | 'other';
   readonly formula: 'weapon' | 'spell-base';
   readonly alwaysHits?: boolean;
+  /** The selected event has no independent repeat rate. */
+  readonly singleEventOnly?: boolean;
   readonly hitReasons: readonly string[];
   readonly dpsReasons: readonly string[];
 }
@@ -439,6 +441,8 @@ export interface Poe2CalculationResult {
   readonly incomingHit: {
     readonly raw: number;
     readonly afterDefences: number | null;
+    /** Local amount over the full recoup period, before recovery modifiers. */
+    readonly lifeRecoup?: { percent: number; prevented: number | null; amount: number | null };
     readonly byType: Readonly<Record<Poe2DamageType, {
       raw: number;
       afterDefences: number | null;
