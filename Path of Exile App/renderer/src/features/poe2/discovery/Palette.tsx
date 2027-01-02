@@ -12,7 +12,7 @@ import { availableEquipmentSlots, EQUIPMENT_SLOTS, getEquippedItem, normalizeCha
 import type { Build } from '../platform';
 import { Artwork } from '../Artwork';
 import { entry, basesFor, catalogSlice, categories, categoryForKind, type Hit, type CatalogCategory } from './index';
-import { marks, search, type Mark } from './search';
+import { marks, matchParts, normalize, search, type Mark } from './search';
 import { useLab } from '../intelligence/lab';
 import { downloadText } from '../ForeignTransfer';
 import { reveal } from './reveal';
@@ -130,6 +130,23 @@ function resultDetail(hit: CommandHit) {
   const { labels, description } = gemText(hit);
   const tags = labels.filter(label => label !== 'grants active skill' && label !== 'Support');
   return tags.length ? tags.join(' · ') : description;
+}
+
+function resultCopy(hit: CommandHit, terms: string[]) {
+  const name = matchParts(hit.name, terms);
+  const title = normalize(hit.name);
+  const remaining = terms.filter(word => !title.includes(word));
+  const summary = resultDetail(hit) ?? '';
+  let detail = matchParts(summary, remaining, true);
+  if (remaining.length && detail.length === 1 && hit.info !== summary) {
+    const source = matchParts(hit.info, remaining, true);
+    if (source.length > 1) detail = source;
+  }
+  return { name, detail };
+}
+
+function highlighted(parts: string[]) {
+  return parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part);
 }
 
 function GemPreview({ hit }: { hit: Hit }) {
@@ -306,6 +323,10 @@ export default function Palette({ close, startRoute }: { close: () => void; star
     return result;
   }, [effectiveFilter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, sections, startRoute, notebookResults, recentNotes]);
   const hits = useMemo(() => groups.flatMap(group => group.hits), [groups]);
+  const copy = useMemo(() => {
+    const terms = [...new Set([...deferredSpec.words, ...deferredSpec.tags.map(tag => '#' + tag)])];
+    return hits.map(hit => resultCopy(hit, terms));
+  }, [hits, deferredSpec]);
   const current = hits.find(hit => hit.key === selectedKey) ?? hits[0];
   useEffect(() => { previewBody.current?.scrollTo(0, 0); }, [current?.key]);
   useEffect(() => {
@@ -500,8 +521,8 @@ export default function Palette({ close, startRoute }: { close: () => void; star
                 onDoubleClick={() => open(hit)}>
                 <HitArtwork hit={hit} />
                 <span className="discovery-hit-copy">
-                  <strong>{hit.name}{!hit.tool && hit.kind !== 'Workspace' && <small> · {hit.gemKind === 'support' ? 'Support gem' : hit.kind}</small>}</strong>
-                  <span>{resultDetail(hit)}</span>
+                  <strong>{highlighted(copy[index].name)}{!hit.tool && hit.kind !== 'Workspace' && <small> · {hit.gemKind === 'support' ? 'Support gem' : hit.kind}</small>}</strong>
+                  <span>{highlighted(copy[index].detail)}</span>
                 </span>
                 {savedKeys.has(hit.key) && <Star size={14} className="discovery-star" aria-label="Bookmarked" />}
                 {actionLabel(hit) && <ArrowRight size={15} className="discovery-hit-arrow" aria-hidden />}

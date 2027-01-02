@@ -319,3 +319,14 @@
   .discovery-dialog .discovery-search-field { margin-right: 46px; }
   .discovery-filters button:not([aria-pressed=true]) > svg { display: none; }
 }
+
+.discovery-hit-copy mark {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  border-radius: 2px;
+  font-weight: 650;
+}
+.discovery-hit[aria-selected=true] .discovery-hit-copy mark {
+  background: var(--accent);
+  color: var(--on-accent);
+}

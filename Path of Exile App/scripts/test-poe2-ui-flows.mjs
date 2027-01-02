@@ -165,7 +165,9 @@ async function phoneSearch(page) {
   await button(palette, 'Search all categories').click();
   assert.equal(await search.inputValue(), 'Goldrim');
   assert.equal(await button(palette, 'All').getAttribute('aria-pressed'), 'true');
-  await palette.getByRole('option', { name: /Goldrim/ }).first().waitFor();
+  const goldrim = palette.getByRole('option', { name: /Goldrim/ }).first();
+  await goldrim.waitFor();
+  await goldrim.locator('strong mark').filter({ hasText: 'Goldrim' }).waitFor();
   await button(palette, 'Tools').click();
   await search.fill('Notes');
   const option = page.locator('.discovery-hit[aria-selected=true]');

@@ -15,3 +15,46 @@ export function marks(raw:string|null):Mark[]{
  if(!Array.isArray(data)||data.length>200||data.some(m=>!m||typeof m.key!=='string'||m.key.length>512||typeof m.note!=='string'||m.note.length>500||![1,2,3].includes(m.priority)||!Number.isInteger(m.level)||m.level<1||m.level>100))throw Error('Invalid bookmarks or 200 bookmark limit reached.')
  return data
 }
+
+// Match the same folded text used for ranking, but slice the original spelling.
+// Odd parts are matches. Limit each term to its first occurrence in a result.
+export function matchParts(value: string, terms: string[], excerpt = false): string[] {
+  if (!terms.length || !value) return [value];
+  const text = value.trim();
+  const folded = normalize(text);
+  const ranges = terms.flatMap(term => {
+    const start = term ? folded.indexOf(term) : -1;
+    return start < 0 ? [] : [{ start, end: start + term.length }];
+  }).sort((a, b) => a.start - b.start);
+  if (!ranges.length) return [value];
+
+  // Combining marks can shorten the index, and a decomposed syllable can expand it.
+  const offsets: number[] = [];
+  if (folded.length !== text.length) {
+    for (const part of text.matchAll(/\P{M}\p{M}*/gu)) {
+      const length = part[0].normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().length;
+      for (let i = 0; i < length; i++) offsets.push(part.index);
+    }
+    offsets.push(text.length);
+  }
+
+  const parts: string[] = [];
+  let cursor = 0;
+  for (const range of ranges) {
+    const start = offsets[range.start] ?? range.start;
+    const end = offsets[range.end] ?? range.end;
+    if (parts.length && start <= cursor) {
+      if (end > cursor) parts[parts.length - 1] += text.slice(cursor, end);
+    } else {
+      let before = text.slice(cursor, start);
+      if (excerpt && !parts.length && before.length > 16) {
+        const context = before.slice(-14).replace(/^\S*\s*/, '');
+        before = '\u2026 ' + context;
+      }
+      parts.push(before, text.slice(start, end));
+    }
+    cursor = Math.max(cursor, end);
+  }
+  parts.push(text.slice(cursor));
+  return parts;
+}
