@@ -58,13 +58,16 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
   const buildIds = useMemo(() => [...new Set(indexed.flatMap(row => row.note.buildId ? [row.note.buildId] : []))], [indexed]);
   const total = indexed.reduce((count, row) => count + row.tasks.length, 0);
   const done = indexed.reduce((count, row) => count + row.done, 0);
-  const percent = total ? Math.round(done / total * 100) : 0;
+  const percent = total ? done / total * 100 : 0;
   const filtered = useMemo(() => indexed.map(row => ({
     ...row,
     visible: row.tasks.filter(task => agendaMatches(row, task, query, tag, build, row.note.buildId ? builds.get(row.note.buildId) : undefined)),
   })).filter(row => row.visible.length), [indexed, query, tag, build, builds]);
+  const selectedNote = noteId ? indexed.find(row => row.note.id === noteId)?.note : undefined;
   const selected = noteId ? filtered.filter(row => row.note.id === noteId) : filtered;
   const selectedTasks = selected.flatMap(row => row.visible.map(task => ({ row, task })));
+  const completed = selectedTasks.filter(({ task }) => task.done).length;
+  const counts = { open: selectedTasks.length - completed, done: completed, all: selectedTasks.length };
   const visible = selectedTasks.filter(({ task }) => scope === 'all' || (scope === 'done' ? task.done : !task.done));
   const groups = new Map<string, { row: AgendaNote; tasks: AgendaTask[] }>();
   for (const item of visible.slice(0, limit)) {
@@ -86,10 +89,24 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
 
   return <section className="notes-agenda" aria-label="Notebook task agenda">
     <header className="agenda-heading">
-      <div><span>All notes</span><h2>Tasks</h2></div>
-      <div className="agenda-global-progress"><strong>{done}<small> / {total}</small></strong><span>Checked</span><i><b style={{ width: percent + '%' }}/></i></div>
-      <div className="agenda-stat"><strong>{total - done}</strong><span>Open tasks</span></div>
-      <div className="agenda-stat"><strong>{indexed.length}</strong><span>Notes with tasks</span></div>
+      <div className="agenda-meter" aria-hidden="true">
+        <svg viewBox="0 0 44 44" fill="none" strokeWidth="3">
+          <circle cx="22" cy="22" r="19" stroke="var(--control-border)"/>
+          <circle cx="22" cy="22" r="19" stroke="currentColor" strokeLinecap="round"
+            pathLength="100" strokeDasharray={percent + ' 100'} transform="rotate(-90 22 22)"/>
+        </svg>
+        {total && total === done ? <Check size={22}/> : <ListChecks size={21}/>}
+      </div>
+      <div>
+        <h2>{total ? total === done ? 'All tasks complete' : (total - done) + (total - done === 1 ? ' open task' : ' open tasks') : 'Tasks'}</h2>
+        <span>{done} of {total} complete · {indexed.length} {indexed.length === 1 ? 'note' : 'notes'}</span>
+      </div>
+      <div className="agenda-scope" role="group" aria-label="Task completion status">
+        {(['open','done','all'] as const).map(value => <Button key={value} size="sm" variant={scope === value ? 'secondary' : 'ghost'} aria-pressed={scope === value}
+          onClick={() => { setScope(value); resetPagination(); }}>
+          {value === 'open' ? 'Open' : value === 'done' ? 'Completed' : 'All'} <span>{counts[value]}</span>
+        </Button>)}
+      </div>
     </header>
 
     <div className="agenda-controls">
@@ -101,18 +118,21 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
         <option value="">All builds</option>{indexed.some(row => !row.note.buildId) && <option value="__unlinked">Unlinked notes</option>}
         {buildIds.map(id => <option key={id} value={id}>{builds.get(id) ?? id}</option>)}
       </SpringSelect>
-      <div className="agenda-scope" role="group" aria-label="Task completion status">
-        {(['open','done','all'] as const).map(value => <Button key={value} size="sm" variant={scope === value ? 'secondary' : 'ghost'} aria-pressed={scope === value}
-          onClick={() => { setScope(value); resetPagination(); }}>{value === 'open' ? 'Open' : value === 'done' ? 'Completed' : 'All'}</Button>)}
-      </div>
+      {indexed.length > 1 && <div className="agenda-note-picker">
+        <SpringSelect aria-label="Filter tasks by note" value={noteId} onChange={event => { setNoteId(event.target.value); resetPagination(); }}>
+          <option value="">All matching notes</option>
+          {selectedNote && !selected.length && <option value={noteId} data-meta="0">{selectedNote.title || 'Untitled note'}</option>}
+          {filtered.map(({ note, visible }) => <option key={note.id} value={note.id} data-meta={String(visible.length)}>{note.title || 'Untitled note'}</option>)}
+        </SpringSelect>
+      </div>}
     </div>
 
-    <div className="agenda-layout">
+    <div className="agenda-layout" data-multiple={indexed.length > 1}>
       <aside className="agenda-notes" aria-label="Task notes">
         <header><BookMarked size={15} aria-hidden /><h3>By note</h3></header>
         <div className="agenda-note-list">
           <button type="button" className="agenda-note-nav" aria-current={!noteId ? 'true' : undefined} onClick={() => { setNoteId(''); resetPagination(); }}>
-            <span><strong>All matching notes</strong><small>{filtered.length} notes</small></span>
+            <span><strong>All matching notes</strong><small>{filtered.length} {filtered.length === 1 ? 'note' : 'notes'}</small></span>
             <ArrowRight size={14} aria-hidden />
           </button>
           {filtered.map(row => <button type="button" className="agenda-note-nav" key={row.note.id} aria-current={noteId === row.note.id ? 'true' : undefined}
@@ -124,7 +144,7 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
       </aside>
 
       <div className="agenda-task-pane">
-        <header><span>{noteId ? selected[0]?.note.title ?? 'Selected note' : 'Matching tasks'}</span><small role="status">{visible.length} shown</small></header>
+        <header><span>{noteId ? selectedNote?.title || 'Selected note' : 'Matching tasks'}</span><small role="status">{Math.min(visible.length, limit)}{visible.length > limit && ' of ' + visible.length} shown</small></header>
         <div className="agenda-task-list">
           {[...groups.values()].map(({ row, tasks }) => <section className="agenda-task-group" key={row.note.id}>
             <header>

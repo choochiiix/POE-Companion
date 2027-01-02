@@ -328,6 +328,17 @@ async function workspaceTools(page) {
   await firstTask.press('Space');
   await guide.getByText(/1\/2 done/).waitFor();
   await firstTask.press('Space');
+  await button(page, 'Tasks').press('Enter');
+  const agenda = page.getByRole('region', { name: 'Notebook task agenda' });
+  const taskStatus = agenda.getByRole('group', { name: 'Task completion status' });
+  await agenda.getByRole('heading', { name: '2 open tasks' }).waitFor();
+  assert.ok(await agenda.getByRole('checkbox').last().evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
+  await agenda.getByRole('checkbox').first().press('Space');
+  await button(taskStatus, 'Completed 1').press('Enter');
+  assert.equal(await agenda.getByRole('checkbox').count(), 1);
+  await agenda.getByRole('checkbox').first().press('Space');
+  await button(taskStatus, 'Open 2').press('Enter');
+  await button(page, 'Read').press('Enter');
   const title = page.getByRole('textbox', { name: 'Note title', exact: true });
   assert.ok(await title.isEditable(), 'Kept example is writable without reloading');
   await title.fill('My Spark plan');
