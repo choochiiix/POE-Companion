@@ -3025,6 +3025,11 @@ function adaptSkills(
     const bellComponent = activeDefinition?.id === 'tempest_bell' && skill?.kind === 'attack' &&
       (skill.mechanicProfile?.statSetId === 'TempestBellSlamPlayer' ||
        skill.mechanicProfile?.statSetId === 'TempestBellShockwavePlayer');
+    const unboostedBell = (line: unknown) => bellComponent && combat.bellUnboosted === true &&
+      supportId === 'Metadata/Items/Gem/SupportGemAncestralCallTwo' &&
+      record(record(line)?.valuesById)?.ancestral_call_spirit_strike_interval_ms === 3000 &&
+      JSON.stringify(record(line)?.sourceIds) === '["ancestral_call_spirit_strike_interval_ms"]' &&
+      stringValue(record(line)?.text)?.replace(/\s+/g, ' ') === 'Supported Skills are Ancestrally Boosted once every 3 seconds';
     const scopedSupportResolved = (line: unknown) => bellComponent
       ? resolveSupportDamageEffect(record(line) ?? {}, 'review', types) !== undefined
       : !!activeDefinition && types.length > 0 &&
@@ -3039,6 +3044,10 @@ function adaptSkills(
         ['Minion', 'Totem', 'Proxy', 'DamageOverTime', 'Duration', 'Channel'].includes(type)) &&
       isReviewedSupportNonHitClause(record(line) ?? {}, types);
     const supportMods = supportLines.flatMap((lineValue, index) => {
+      if (unboostedBell(lineValue)) {
+        stateSupportDpsReasons.add('Unboosted Bell hit only. Ancestral Call II has a separate three-second interval.');
+        return [];
+      }
       if (nextBreak && lineValue === breakLines[0]) return [];
       const text = stringValue(record(lineValue)?.text);
       if (!text) return [];
@@ -3155,7 +3164,7 @@ function adaptSkills(
       }
       return parsed.map(modifier => ({ ...modifier, skillId: id }));
     });
-    const reviewedForSelection = (line: unknown) => (!!nextBreak && line === breakLines[0]) || (selectedPlayerHit === true &&
+    const reviewedForSelection = (line: unknown) => unboostedBell(line) || (!!nextBreak && line === breakLines[0]) || (selectedPlayerHit === true &&
         resolveConditionalSupportState(record(line) ?? {}, 'review', types, combat) !== undefined) || resolveExciseLine(record(line) ?? {}, 'review') !== undefined ||
       resolveConstellationSupport(record(line) ?? {}, 'review', { playerHit: selectedPlayerHit,
         nonInstantCooldownSkill: types.includes('Cooldown') && !types.includes('Instant'),

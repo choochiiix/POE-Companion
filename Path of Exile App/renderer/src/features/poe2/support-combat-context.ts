@@ -18,6 +18,7 @@ export interface SupportCombatContext {
   comboBeforeUse?: number;
   windDancerStacks?: number;
   bellHitsTaken?: number;
+  bellUnboosted?: boolean;
   bellFireAilment?: boolean;
   bellColdAilment?: boolean;
   bellLightningAilment?: boolean;
@@ -81,6 +82,7 @@ export const supportContextConditions = [
   ['wasHitRecently', 'Player was Hit Recently'],
   ['hitEnemyRecently', 'Player Hit an enemy Recently'],
   ['startedRechargePast2s', 'Energy Shield Recharge started in the past 2 seconds'],
+  ['bellUnboosted', 'Preview one unboosted Bell hit (exclude Ancestral Boost)'],
   ['bellFireAilment', 'Fire ailment on the Bell'],
   ['bellColdAilment', 'Cold ailment on the Bell'],
   ['bellLightningAilment', 'Lightning ailment on the Bell'],

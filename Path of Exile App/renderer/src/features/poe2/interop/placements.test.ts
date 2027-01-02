@@ -113,6 +113,12 @@ test('Heart of the Well requires one active socket and four independently matche
   assert.deepEqual(gain('a').map(m => [m.gainAs, m.value]), [[{from:'all',to:'cold'},9]]);
   assert.deepEqual(gain('ab'), []);
   assert.deepEqual(gain(''), []);
+  const recoup = (ids: string) => evaluateBuild({ className: 'Monk', level: 89,
+    tree: {allocatedNodeIds:[...ids]}, pobSource: {placements} }, { ...data, tree:{...data.tree, nodes} },
+    0, 0, { damage: {physical: 100, cold: 200} }).result.incomingHit?.lifeRecoup;
+  assert.deepEqual(recoup('a'), { percent: 5, prevented: 0, amount: 0 });
+  assert.equal(recoup('ab'), undefined);
+  assert.equal(recoup(''), undefined);
   placements[0].raw = raw.replace('(2-3)', '(2-30)');
   assert.equal(review('a')[0].effects.length, 0);
 });

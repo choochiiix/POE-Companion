@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { activateBeltItem, beltProfile } from '../../../../../calculation-engine/poe2/belt-activation.ts';
+import { importedRolls, validatedRollSource } from './roll-edit.ts';
+import { bellSequence } from '../../../../../calculation-engine/poe2/tempest-bell.ts';
 import { beltReview } from './belt-review.ts';
 import { evaluateBuild } from '../evaluation.ts';
 import { comparisonRows } from './comparison.ts';
@@ -55,6 +57,18 @@ test('inferred suffix remains occupied and contributes both resistances once', (
     'Suffix: None','Implicits: 1','{range:0.5}+(7-13)% to Chaos Resistance','{prefix}Adds 12 to 21 Cold damage to Attacks',suffix].join('\n');
   const item = parsePob2Item(raw, data.items).instance;
   assert.equal(item.pobReference.raw, raw);
+  for (const source of [raw, raw.replace('{prefix}Adds 12 to 21', '{prefix}{range:0.5,1}Adds (11-13) to (18-21)')]) {
+    const original = { ...parsePob2Item(source, data.items).instance, pobItemId: '1' };
+    const editor = importedRolls(original, data.items)!;
+    assert.equal(editor?.rolls.length, 2);
+    assert.equal(editor.preview(editor.rolls[1], 0), 'Adds 12 to 18 Cold damage to Attacks');
+    const changed = JSON.parse(JSON.stringify(editor.apply(editor.rolls[1], 0)));
+    assert.equal(changed.explicit[0].text, 'Adds 12 to 18 Cold damage to Attacks');
+    assert.deepEqual(changed.explicit[1], original.explicit[1]);
+    assert.ok(validatedRollSource(changed, data.items)?.includes('Prefix: {range:0.5,0}AddedColdDamage6'));
+    assert.equal(importedRolls(changed, data.items)?.undo?.pobItemId, '1');
+    assert.equal(importedRolls({ ...changed, priorRollSource: source.replace('Test Ring', 'Different Ring') }, data.items)?.undo, undefined);
+  }
   assert.deepEqual(parsePob2Item(raw, data.items).unknown, []);
   const saved = JSON.parse(JSON.stringify({...base, equipment: {'ring-one': item}}));
   const mods = calculate({}, saved).input.sources.find(s => s.id === 'equipment:ring-one')!.modifiers;
@@ -111,6 +125,45 @@ test('charm and flask event previews enforce triggers, charges and belt capacity
   assert.equal(activateBeltItem(constant,'manual',75).active,false);
   assert.equal(activateBeltItem(constant,'constant',0).active,true);
   assert.equal(constant.recovery?.amount,46.62);
+});
+
+test('Bell components require their own state and never use weapon speed as sustained DPS', () => {
+  const skills = read('skills/data');
+  const staff = data.items.bases.find((x: {name: string}) => x.name === 'Sinister Quarterstaff');
+  const skillId = 'Metadata/Items/Gem/SkillGemTempestBell';
+  const support = 'Metadata/Items/Gem/SupportGemAncestralCallTwo';
+  const run = (skillPart: number, state: SupportCombatContext) => evaluateBuild({ ...base,
+    equipment: { 'main-hand': { baseId: staff.id, baseStats: staff.baseStats, explicit: [] } },
+    poe2Skills: [{ groupId:'test', skillId, level:16, quality:20, selected:true, enabled:true, weaponSet:1,
+      skillPart, supports:[support], supportMetadata:{ [support]:{level:1,quality:0,enabled:true} } }],
+  }, { ...data, skills }, 0, 0, undefined, { supportCombat: state });
+  const plain = { bellHitsTaken:1, bellUnboosted:true, bellFireAilment:false,
+    bellLightningAilment:false, bellColdAilment:false };
+  const slam = run(2, plain), wave = run(3, plain);
+  assert.equal(run(1, plain).result.offence, null);
+  for (const hit of [slam, wave]) {
+    assert.ok(hit.result.offence?.averageHit);
+    assert.equal(hit.result.offence.dps, null);
+    assert.equal(hit.result.offence.rate, null);
+    assert.equal(hit.input.skill?.supportMechanicsVerified, true);
+  }
+  assert.equal(run(3, {}).input.skill?.supportMechanicsVerified, false);
+  assert.equal(run(2, { ...plain, bellColdAilment:true }).result.offence?.averageHit, slam.result.offence?.averageHit);
+  assert.ok(run(3, { ...plain, bellColdAilment:true }).result.offence!.averageHit > wave.result.offence!.averageHit);
+  assert.ok(run(3, { ...plain, bellHitsTaken:2 }).result.offence!.averageHit > wave.result.offence!.averageHit);
+});
+
+test('Bell distinguishes combo sources, set switches, delay, destruction and cooldown', () => {
+  const setup = { adept: true, master: true, switched: true, strikes: 1, otherAttackHits: 1,
+    extraComboEvents: 0, rechargeDelayMs: 900, hitTimesMs: [0, 299, 300, 5999, 6000] };
+  const result = bellSequence(setup)!;
+  assert.equal(result.remainingDelay, 100);
+  assert.deepEqual(result.events.map(row => row.hit), [1, undefined, 3, 4, undefined]);
+  assert.equal(bellSequence({ ...setup, master: false })?.combo, 0);
+  assert.equal(bellSequence({ ...setup, adept: false })?.placed, false);
+  assert.equal(bellSequence({ ...setup, adept: false, extraComboEvents: 2 })?.placed, true);
+  assert.equal(bellSequence({ ...setup, hitTimesMs: [10, 9] }), undefined);
+  assert.equal(bellSequence({ ...setup, hitTimesMs: Array.from({length:11}, (_, i) => i*300) })?.events[10].reason, 'Bell destroyed');
 });
 
 test('comparison retains all rows and never supplies missing, duplicate or stale totals', () => {

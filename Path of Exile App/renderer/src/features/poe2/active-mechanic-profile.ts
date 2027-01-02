@@ -298,7 +298,13 @@ export function skillMechanicProfile(
     ['CrossbowSkill','RangedAttack','Rain','Area','Sustained'].every(t => types.includes(t)) &&
     Array.isArray(statSet?.staticLines) && statSet.staticLines.some(line => readHitTerm(line, 'static'));
   if (crossbowRainHit) dpsReasons.push('Crossbow reload, bolt overlaps and impact timing are unresolved.');
-  const unknownTypes = types.filter(t => !knownTypes.has(t) && !separateSpellFlags.includes(t) &&
+  const bellHit = definitionId === 'tempest_bell' && kind === 'attack' &&
+    (statSetId === 'TempestBellSlamPlayer' || statSetId === 'TempestBellShockwavePlayer') &&
+    ['Attack', 'Melee', 'Area', 'IsTempestBell'].every(flag => types.includes(flag));
+  if (bellHit) dpsReasons.push('An individual Bell hit has no independent attack rate. Combo, placement and triggering hits determine timing.');
+  const bellFlags = new Set(['ComboStacking', 'Limit', 'Sustained', 'HasUsageCondition',
+    'ToggleSpawnedObjectTargetable_DefaultOn', 'ObjectDurability', 'SpecialAncestralBoost', 'IsTempestBell']);
+  const unknownTypes = types.filter(t => !(bellHit && bellFlags.has(t)) && !knownTypes.has(t) && !separateSpellFlags.includes(t) &&
     !(crossbowRainHit && ['CrossbowSkill','Rain','Sustained','MirageArcherCanUse'].includes(t)) &&
     !(disengage && ['Movement','Jumping','SkillConsumesParried'].includes(t)) &&
     !(grenade && ['Grenade','DetonatesAfterTime','MirageArcherCanUse','Detonator'].includes(t)) &&
@@ -369,6 +375,16 @@ export function skillMechanicProfile(
     // Translation-only quality display IDs accompany some radius/duration
     // lines. They carry no damage operation of their own.
     const effectIds = withoutPairedActiveDisplayIds(ids);
+    if (bellHit && statSetId === 'TempestBellShockwavePlayer' && effectIds.length === 1) {
+      const source = effectIds[0];
+      const amount = record(line?.valuesById)?.[source];
+      if (source === 'bell_shockwave_cooldown_ms' && amount === 300 ||
+          source === 'tempest_bell_area_of_effect_+%_final_per_1_unit_of_knockback' && amount === 30) continue;
+      if (source === 'tempest_bell_physical_damage_%_as_elemental_per_ailment' && amount === 30 &&
+          typeof context?.supportCombat?.bellFireAilment === 'boolean' &&
+          typeof context.supportCombat.bellColdAilment === 'boolean' &&
+          typeof context.supportCombat.bellLightningAilment === 'boolean') continue;
+    }
     if (Array.isArray(statSet?.staticLines) && statSet.staticLines.includes(value) &&
         readHitTerm(line, 'static')) continue;
     if (ids.length === 1 && reviewedConditionalStrike(ids[0])) continue;
@@ -466,7 +482,7 @@ export function skillMechanicProfile(
     if (deferred) { dpsReasons.push('Deferred delivery effect: ' + ids.join(', ') + '.'); continue; }
     hitReasons.push('Unreviewed active skill effect: ' + (ids.join(', ') || stringValue(line?.text) || 'missing source identity') + '.');
   }
-  return { definitionId, statSetId, level, actor: 'player', ...(alwaysHits ? { alwaysHits: true } : {}),
+  return { definitionId, statSetId, level, actor: 'player', ...(bellHit ? { singleEventOnly: true } : {}), ...(alwaysHits ? { alwaysHits: true } : {}),
     delivery: types.includes('Projectile') ? 'projectile' : types.includes('Strike') ? 'strike' : kind === 'spell' ? 'spell' : 'other',
     formula: kind === 'attack' ? 'weapon' : 'spell-base', hitReasons, dpsReasons };
 }

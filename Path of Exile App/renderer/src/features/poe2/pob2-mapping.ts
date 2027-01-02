@@ -92,6 +92,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
       allocated.clear();
       assigned[1] = [];
       assigned[2] = [];
+      assigned[3] = [];
     }
     omissions.push(treeSnapshot.pointBudgetProvenance === 'unverified'
       ? 'PoB2 does not serialize point budgets; imported tree legality remains unverified.'
@@ -257,7 +258,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const preserved = preserveInactiveSource(sourceDocument, items.length + 1);
   // Restore unknown choices only when the original allocation still matches.
   // Never graft a pending source node onto a locally rerouted tree.
-  const sameTree = originalBuild && sameRecord(originalBuild.tree, build.tree);
+  const sameTree = treeValid && originalBuild && sameRecord(originalBuild.tree, build.tree);
   const pending = object(originalBuild?.pobSource);
   if (sameTree && Array.isArray(pending.pendingNodes) && sourceActiveSpec) {
     specAttrs.nodes = sourceActiveSpec.getAttribute('nodes') ?? specAttrs.nodes;

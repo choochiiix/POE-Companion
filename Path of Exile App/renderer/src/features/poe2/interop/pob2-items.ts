@@ -8,6 +8,12 @@ import { recoverRollDraft, designPreview } from '../item-editor/item-bridge.ts';
 
 const catalogs = new WeakMap<ItemCatalogData, ReturnType<typeof parseCatalog>>();
 
+export function importCatalog(data: ItemCatalogData) {
+  let catalog = catalogs.get(data);
+  if (!catalog) { catalog = parseCatalog(data); catalogs.set(data, catalog); }
+  return catalog;
+}
+
 /** PoB item text is not clipboard text: Implicits counts positional modifier lines. */
 export function parsePob2Item(raw: string, data: ItemCatalogData) {
   if (raw.length > 16000 || raw.includes('\0')) throw Error('PoB item text exceeds the supported limit.');
@@ -76,8 +82,7 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
         socketLayout, ...(special.length ? { special } : {}),
         ...(catalyst ? { catalyst } : {}), ...(catalystQualityMatch ? { catalystQuality: Number(catalystQualityMatch[1]) } : {}),
         ...(typedQuality ? { typedQuality: { type: typedQuality[1], value: Number(typedQuality[2]) } } : {}) } };
-  let catalog = catalogs.get(data);
-  if (!catalog) { catalog = parseCatalog(data); catalogs.set(data, catalog); }
+  const catalog = importCatalog(data);
   const editorData = { catalog, augments: [] };
   // A forced essence consumes a suffix but is not a natural design candidate.
   // Validate the remaining rolls separately and retain a read-only imported item.

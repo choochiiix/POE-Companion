@@ -14,7 +14,7 @@ export function bellSequence(input: {
     Number.isSafeInteger(n) && n >= 0 && n <= 60000) ||
     extraComboEvents > strikes + otherAttackHits || hitTimesMs.length > 100 ||
     hitTimesMs.some((ms, i) => !Number.isSafeInteger(ms) || ms < 0 || ms > 60000 ||
-      (i > 0 && ms < hitTimesMs[i - 1]))) return;
+      (i > 0 && ms < hitTimesMs[i - 1]!))) return;
   const qualifying = strikes + (input.master ? otherAttackHits : 0);
   // Only count explicitly reported bonus outcomes. Do not roll a chance or
   // apply the additional Combo recursively to another additional Combo.

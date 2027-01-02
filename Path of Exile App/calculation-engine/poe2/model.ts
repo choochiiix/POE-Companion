@@ -207,6 +207,8 @@ export interface Poe2SkillMechanicProfile {
   readonly delivery: 'strike' | 'spell' | 'projectile' | 'other';
   readonly formula: 'weapon' | 'spell-base';
   readonly alwaysHits?: boolean;
+  /** The selected event has no independent repeat rate. */
+  readonly singleEventOnly?: boolean;
   readonly hitReasons: readonly string[];
   readonly dpsReasons: readonly string[];
 }

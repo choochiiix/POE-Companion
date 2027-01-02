@@ -29,8 +29,32 @@ try {
     const missingRootData = { ...data, tree: { ...data.tree, nodes: { ...data.tree.nodes } } };
     delete missingRootData.tree.nodes[root];
     const missingRoot = importPob(xml(bridge), missingRootData);
-    return { bridge, child, partial, disconnected, duplicate, missingRoot };
+    const { mapPob2Build } = await import('/src/features/poe2/pob2-mapping.ts');
+    const roundTrips = [];
+    for (const {name} of data.characters.classes) {
+      for (const weaponSet of [1,2]) {
+        const source = '<PathOfBuilding2><Build className="' + name + '" level="42">' +
+          '<PlayerStat stat="Life" value="0"/><PlayerStat stat="Mana" value="bad"/></Build>' +
+          '<Items weaponSet="' + weaponSet + '"/><Tree><Spec nodes="99999999" treeVersion="future">' +
+          '<Overrides><VariantOverride nodeId="99999999" effectId="12"/></Overrides></Spec></Tree></PathOfBuilding2>';
+        const loaded = importPob(source, data).build;
+        const saved = JSON.parse(JSON.stringify(loaded));
+        const output = mapPob2Build(saved, data, {weaponSet, resistancePenalty:0, enemyResistance:0});
+        const again = importPob(output.xml, data).build;
+        roundTrips.push({name, weaponSet, actual:again.className, set:again.weaponSet,
+          pending:again.pobSource.pendingVariants, stats:loaded.pobSource.referenceStats});
+      }
+    }
+    return { bridge, child, partial, disconnected, duplicate, missingRoot, roundTrips };
   });
+  assert.ok(result.roundTrips.length >= 4);
+  for (const row of result.roundTrips) {
+    assert.equal(row.actual, row.name);
+    assert.equal(row.set, row.weaponSet);
+    assert.deepEqual(row.pending, [{sourceId:'99999999',effectId:12}]);
+    assert.deepEqual(row.stats, [{name:'Life',value:0},{name:'Mana',value:null}]);
+  }
+  console.log('PASS', result.roundTrips.length, 'class and weapon set round trips');
   assert.deepEqual(result.partial.build.tree.allocatedNodeIds, [result.bridge]);
   assert.deepEqual(result.partial.build.pobSource.pendingVariants, [{ sourceId: '99999999', effectId: 12 }]);
   assert.ok(result.partial.omissions.some(x => x.includes('Tree version differs')));
