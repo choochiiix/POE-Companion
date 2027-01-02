@@ -89,9 +89,17 @@ try {
   await receive.fill('100');
   const rate = page.locator('.market-counter output');
   assert.match(await rate.innerText(), /1 Divine Orb = 33\.3 Exalted Orb/);
+  const sizes = page.getByRole('region', { name: 'Whole-orb trade sizes' });
+  await sizes.getByRole('button', { name: 'Give 15 Divine Orb for 500 Exalted Orb' }).press('Enter');
+  assert.equal(await give.inputValue(), '15');
+  assert.equal(await receive.inputValue(), '500');
+  await sizes.getByRole('button', { name: 'Give 3 Divine Orb for 100 Exalted Orb' }).click();
+  assert.equal(await receive.inputValue(), '100');
   await page.getByRole('button', { name: 'Swap trade sides' }).click();
   assert.equal(await receive.inputValue(), '3');
+  assert.equal(await sizes.getByRole('button', { name: 'Give 100 Exalted Orb for 3 Divine Orb' }).getAttribute('aria-pressed'), 'true');
   await give.fill('0');
+  assert.equal(await sizes.count(), 0);
   assert.match(await rate.innerText(), /positive whole quantities/i);
   await give.fill('100');
   await page.getByRole('button', { name: /You receive · Divine Orb/ }).click();

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchJson } from '@/adapters/api';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ArrowLeftRight, ChevronDown, Coins, SearchIcon, Wifi } from '@/components/ui/icons';
+import { ArrowLeftRight, ArrowRight, ChevronDown, Coins, SearchIcon, Wifi } from '@/components/ui/icons';
 import { format } from './shared';
 import './trade-counter.css';
 
@@ -123,6 +123,41 @@ function CurrencyChoice({
   );
 }
 
+// Derive all examples from whole input quantities, never the rounded unit rates.
+function TradeSizes({ give, get, catalog, onSelect }: {
+  give: Side;
+  get: Side;
+  catalog: Currency[];
+  onSelect: (give: number, receive: number) => void;
+}) {
+  const left = Number(give.amount);
+  const right = Number(get.amount);
+  let divisor = left;
+  let remainder = right;
+  while (remainder) [divisor, remainder] = [remainder, divisor % remainder];
+  const from = catalog.find(row => row.name === give.name);
+  const to = catalog.find(row => row.name === get.name);
+  return <section className="trade-sizes" aria-label="Whole-orb trade sizes">
+    <header><h3>Whole-orb trades</h3><span>Choose a size at the same rate</span></header>
+    <div>
+      {[1, 2, 5, 10].map(factor => {
+        const offer = left / divisor * factor;
+        const receive = right / divisor * factor;
+        if (!Number.isSafeInteger(offer) || !Number.isSafeInteger(receive)) return null;
+        const selected = offer === left;
+        return <button key={factor} type="button" aria-pressed={selected}
+          aria-label={`Give ${offer} ${give.name} for ${receive} ${get.name}`}
+          onClick={() => onSelect(offer, receive)}>
+          <small>{factor === 1 ? 'Smallest' : factor + '\u00d7'}</small>
+          <span><CurrencyIcon row={from}/>{offer.toLocaleString()}</span>
+          <ArrowRight size={15} aria-hidden="true"/>
+          <span><CurrencyIcon row={to}/>{receive.toLocaleString()}</span>
+        </button>;
+      })}
+    </div>
+  </section>;
+}
+
 export function TradeCounter({
   title,
   waiting,
@@ -236,6 +271,12 @@ export function TradeCounter({
             )}
           </output>
         )}
+        {!failed && ready && <TradeSizes give={give} get={get} catalog={catalog}
+          onSelect={(offer, receive) => {
+            setGive({ ...give, amount: String(offer) });
+            setGet({ ...get, amount: String(receive) });
+          }}/>}
+
       </section>
     </div>
   );

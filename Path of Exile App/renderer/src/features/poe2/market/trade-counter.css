@@ -235,3 +235,60 @@
     width: 76px;
   }
 }
+
+.trade-sizes { margin: 22px auto 0; font-variant-numeric: tabular-nums; }
+.trade-sizes header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.trade-sizes h3 { margin: 0; font-size: var(--text-sm); color: var(--text); }
+.trade-sizes > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.trade-sizes button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: var(--control-radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.trade-sizes button[aria-pressed=true] { border-color: var(--accent); background: var(--selected); }
+.trade-sizes button:hover { border-color: var(--accent); }
+.trade-sizes button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.trade-sizes small {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.trade-sizes button[aria-pressed=true] small, .trade-sizes button > svg { color: var(--accent); }
+.trade-sizes button span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.trade-sizes span :is(img, svg) { width: 24px; height: 24px; object-fit: contain; }
+@container market (max-width: 690px) {
+  .trade-sizes > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container market (max-width: 430px) {
+  .trade-sizes span :is(img, svg) { width: 20px; height: 20px; }
+  .trade-sizes header { justify-content: center; }
+}
