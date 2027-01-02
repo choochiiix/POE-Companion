@@ -4,6 +4,10 @@ POE Companion is a Path of Exile 2-only product. The dated counts and verificati
 are snapshots of PoE2 calculation work; records of earlier application scope are retained only as
 historical evidence in the linked handoff and QA documents.
 
+**January 2, 2027 · Planned work.** The [PoB2 import overhaul roadmap](POE2-IMPORT-OVERHAUL.md)
+tracks recovery of equipment, passives, skill groups and encounter settings, with separate
+checks for calculation accuracy. Existing calculation and release gates remain in effect.
+
 **December 23, 2026 · Desktop preview under review.** [PR #29](https://github.com/choochiiix/POE-Companion/pull/29)
 adds a [desktop workspace](Path%20of%20Exile%20App/docs/INNOVATION-LAB.md) around the existing
 engine. The previews below explore parts of Phases 5–8. Their presence leaves the completion
