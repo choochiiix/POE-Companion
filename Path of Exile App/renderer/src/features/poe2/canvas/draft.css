@@ -155,3 +155,36 @@
   .wild-draft-create, .wild-draft-create button { width: 100%; }
   .wild-card-facts div { flex-wrap: wrap; gap: 2px 8px; }
 }
+
+.wild-recent { padding: 12px 20px 15px; border-top: 1px solid var(--line); background: var(--bg); }
+.wild-recent header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+.wild-recent header span { color: var(--text-secondary); font-size: var(--text-sm); }
+.wild-recent > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.wild-recent button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.wild-recent button:is(:hover, :focus-visible) { background: var(--raised); border-color: var(--accent); }
+.wild-recent button > span { min-width: 0; }
+.wild-recent .poe2-artwork { --art-size: 34px; flex: none; }
+.wild-recent button :is(strong, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wild-recent button small { color: var(--text-secondary); margin-top: 2px; }
+.wild-recent-locks { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--accent); flex: none; }
+@container wild-draft (max-width: 970px) {
+  .wild-recent > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container wild-draft (max-width: 650px) {
+  .wild-recent { padding-inline: 12px; }
+  .wild-recent > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container wild-draft (max-width: 430px) {
+  .wild-recent > div { grid-template-columns: minmax(0, 1fr); }
+  .wild-recent button { padding-block: 4px; }
+}

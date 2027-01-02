@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, CloseIcon, Copy, Dices, Flame, Gem, LockKeyhole, RotateCcw, SkillTreeIcon, Sparkles, Sword } from '@/components/ui/icons';
+import { Check, CloseIcon, Copy, Dices, Flame, Gem, History, LockKeyhole, RotateCcw, SkillTreeIcon, Sparkles, Sword } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
 import { gemCard } from '../gem-card';
 import { nodeText } from '../TreeNodeDetails';
@@ -68,9 +68,24 @@ function renderDraw(data: Sources, ticket: Ticket) {
   return { ticket, code: encodeTicket(ticket), value: deal(data, ticket.seed, ticket.locks) };
 }
 
+type PreviousDeal = { draw: ReturnType<typeof renderDraw>; held: Slot[] };
+
+function refillDraw(data: Sources, draw: PreviousDeal['draw']) {
+  // When a missing catalog becomes available, keep the skill and fill the other slots.
+  const next = renderDraw(data, draw.ticket);
+  if (draw.value && next.value?.skill.sourceId !== draw.value.skill.sourceId) {
+    return renderDraw(data, { seed: draw.ticket.seed, locks: { ...draw.ticket.locks, skill: draw.value.skill } });
+  }
+  return next;
+}
+
 export function Draft({ data, retryButton, onDeal, onClose }: Props) {
   const [draw, setDraw] = useState(() => renderDraw(data, { seed: randomSeed(), locks: {} }));
   const previousData = useRef(data);
+  const [recent, setRecent] = useState<PreviousDeal[]>([]);
+  const [showRecent, setShowRecent] = useState(false);
+  const recentButton = useRef<HTMLButtonElement>(null);
+  const recentId = useId();
   const [input, setInput] = useState(draw.code);
   const [held, setHeld] = useState<Slot[]>([]);
   const [message, setMessage] = useState('');
@@ -94,16 +109,35 @@ export function Draft({ data, retryButton, onDeal, onClose }: Props) {
     if (previous === data) return;
     const restoredSlot = (!previous.catalog && data.catalog) || (!previous.tree && data.tree);
     if (draw.value && !restoredSlot) return;
-    // A fuller catalog can change the skill chosen by a seed. Keep the existing deal
-    // reproducible while filling missing slots, without replacing an unsubmitted code.
-    let next = renderDraw(data, draw.ticket);
-    if (draw.value && next.value?.skill.sourceId !== draw.value.skill.sourceId) {
-      next = renderDraw(data, { seed: draw.ticket.seed, locks: { ...draw.ticket.locks, skill: draw.value.skill } });
-    }
+    const next = refillDraw(data, draw);
     if (!next.value) return;
     setDraw(next);
     setInput(text => text === draw.code ? next.code : text);
   }, [data, draw]);
+
+  function changeDraw(next: PreviousDeal['draw']) {
+    if (draw.value && next.code !== draw.code) {
+      setRecent(previous => [{ draw, held }, ...previous.filter(row =>
+        row.draw.code !== draw.code && row.draw.code !== next.code)].slice(0, 5));
+    }
+    setDraw(next);
+    setInput(next.code);
+    setInvalid(false);
+  }
+
+  function closeRecent() {
+    setShowRecent(false);
+    recentButton.current?.focus();
+  }
+
+  function restore(row: PreviousDeal) {
+    const next = refillDraw(data, row.draw);
+    if (!next.value) return;
+    changeDraw(next);
+    setHeld(row.held.filter(slot => !!next.value?.[slot]));
+    setMessage('Restored ' + next.value.skill.title + ' and its locks.');
+    closeRecent();
+  }
 
   function applyInput() {
     const ticket = decodeTicket(input, data);
@@ -114,22 +148,19 @@ export function Draft({ data, retryButton, onDeal, onClose }: Props) {
       return;
     }
     const next = renderDraw(data, ticket);
-    setDraw(next);
-    setInput(next.code);
+    changeDraw(next);
     setHeld(slots.filter((slot) => !!ticket.locks[slot]));
     setMessage(next.value ? 'Draft code applied.' : 'No selectable active skill is available.');
   }
 
   function reroll() {
-    setInvalid(false);
     const locks: Partial<Deal> = {};
     for (const slot of held) {
       const card = draw.value?.[slot];
       if (card) locks[slot] = card;
     }
     const next = renderDraw(data, { seed: randomSeed(), locks });
-    setDraw(next);
-    setInput(next.code);
+    changeDraw(next);
     setMessage(next.value ? 'New cards dealt. ' + held.length + ' held.' : 'No selectable active skill is available.');
   }
 
@@ -149,7 +180,7 @@ export function Draft({ data, retryButton, onDeal, onClose }: Props) {
   return (
     <section className="wild-draft" aria-label="Wild draft"
       onKeyDown={(event) => {
-        if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
+        if (event.key === 'Escape') { event.stopPropagation(); if (showRecent) closeRecent(); else onClose(); }
         if (event.key.toLowerCase() === 'r' && !event.ctrlKey && !event.metaKey &&
           !(event.target instanceof HTMLInputElement) && !allHeld && draw.value) {
           event.preventDefault();
@@ -166,6 +197,11 @@ export function Draft({ data, retryButton, onDeal, onClose }: Props) {
           {retryButton}
           {draw.value && <>
             <span className="wild-draft-count">{held.length} of {available.length} locked</span>
+            <Button type="button" variant="ghost" ref={recentButton} aria-label="Recent deals"
+              aria-expanded={showRecent} aria-controls={showRecent ? recentId : undefined}
+              disabled={!recent.length} onClick={() => setShowRecent(open => !open)}>
+              <History size={15} aria-hidden/> Recent {recent.length || ''}
+            </Button>
             <Button type="button" autoFocus variant="outline" disabled={allHeld} onClick={reroll}><RotateCcw size={16} /> Reroll unlocked</Button>
           </>}
           <Button type="button" autoFocus={!draw.value} size="sm" variant="outline" onClick={onClose}><CloseIcon size={16} /> Close</Button>
@@ -175,6 +211,24 @@ export function Draft({ data, retryButton, onDeal, onClose }: Props) {
         <h3>No active skill is available in the loaded reference data.</h3>
         {retryButton && <p>Retry the local catalog to deal cards in this draft.</p>}
       </div> : <>
+        {showRecent && <section className="wild-recent" id={recentId} aria-label="Recent deals">
+          <header><strong>Recent deals</strong><span>Restore a deal and its locks</span></header>
+          <div>{recent.map((row, index) => {
+            const cards = row.draw.value;
+            if (!cards) return null;
+            const gem = data.skills?.gems?.find(item => item.id === cards.skill.sourceId);
+            const names = slots.map(slot => cards[slot]?.title).filter(Boolean).join(' · ');
+            return <button type="button" key={row.draw.code} title={names}
+              aria-label={'Restore deal ' + (index + 1) + ', ' + names + ', ' + row.held.length + ' locked'}
+              onClick={() => restore(row)}>
+              <Artwork kind="skill" name={cards.skill.title} src={safeCardArtwork(gem?.icon)} />
+              <span><strong>{cards.skill.title}</strong>
+                <small>{cards.support?.title ?? cards.unique?.title ?? cards.passive?.title ?? 'Active skill'}</small>
+              </span>
+              {row.held.length > 0 && <span className="wild-recent-locks"><LockKeyhole size={12}/>{row.held.length}</span>}
+            </button>;
+          })}</div>
+        </section>}
         <div className="wild-draft-cards">
           {slots.map((slot) => {
             const card = draw.value?.[slot];
