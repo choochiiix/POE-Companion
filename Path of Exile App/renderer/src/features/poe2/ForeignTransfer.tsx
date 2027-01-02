@@ -83,6 +83,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const [unequippedSelection, selectUnequipped] = useState<string[]>([]);
   const [selectedConfig, setSelectedConfig] = useState('');
   const [rollback, setRollback] = useState<{ id: string; before: Build; applied: Build }>();
+  const [accepted, setAccepted] = useState<string[]>([]);
   const [keepEdits, setKeepEdits] = useState(true);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const vault = useItemVault();
@@ -109,6 +110,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
     setSelectedConfig('');
     setConfirmReplace(false);
     setKeepEdits(true);
+    setAccepted([]);
     say('');
   }
 
@@ -133,13 +135,13 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
       gems.filter(row => row.action === 'ready').length + '/' + gems.length + ' ready gem assignments';
   }
 
-  async function preview() {
+  async function preview(sourceText = text) {
     reset();
     const current = token.current;
     const baseRevision = JSON.stringify([lab.id, lab.build]);
     say('Reading import and checking its saved data…');
     try {
-      const raw = text.trim();
+      const raw = sourceText.trim();
       let imported: Omit<PreparedImport, 'source' | 'baseRevision'>;
       let source: 'Native build JSON' | 'PoB2' | 'GGG guidance';
       if (raw.startsWith('{')) {
@@ -230,7 +232,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
         </label>
       </div>
       <div className="experiment-actions poe2-foreign-actions">
-        <Button disabled={!text.trim()} onClick={preview}>Review import</Button>
+        <Button disabled={!text.trim()} onClick={() => preview()}>Review import</Button>
         <Button variant="outline" onClick={() => {
           reset();
           try { save(exportPlan(buildName, lab.build, local)); }
@@ -242,7 +244,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
       {proposal && <section className="poe2-foreign-result poe2-foreign-proposal" ref={revealTransferResult} tabIndex={-1}>
         {proposal && <InteractionChecks build={proposal.build} buildId={lab.id}/>}
         <header><div><h4>Import review</h4><p>{proposal.name} · {proposal.source}</p></div>
-          <span>{proposal.omissions.length ? `${proposal.omissions.length} omissions` : 'No omissions reported'}</span></header>
+          <span>{proposal.omissions.length ? `${proposal.omissions.length} source notes` : 'No omissions reported'}</span></header>
         <ImportReview candidate={proposal.build} current={lab.build} name={proposal.name}
           report={proposal.report} omissions={proposal.omissions} data={data}
           source={proposal.source === 'PoB2' ? 'PoB2' : proposal.source === 'Native build JSON' ? 'Native' : 'Guidance'}/>
@@ -315,7 +317,15 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
               <label><input type="checkbox" checked={keepEdits} onChange={event => setKeepEdits(event.target.checked)}/>
                 Keep local edits to {proposal.merge.kept.join(', ')}</label>
               {!!proposal.merge.conflicts.length && <p role="status">Changed on both sides: {proposal.merge.conflicts.join(', ')}.
-                {keepEdits ? ' Your local versions will be kept.' : ' Imported versions will replace them.'}</p>}
+                {keepEdits ? ' Local versions are kept unless selected below.' : ' Imported versions will replace them.'}</p>}
+              {keepEdits && <details>
+                <summary>Choose individual incoming changes</summary>
+                {proposal.merge.kept.map(path => <label key={path}>
+                  <input type="checkbox" checked={accepted.includes(path)} onChange={event =>
+                    setAccepted(event.target.checked ? [...accepted, path] : accepted.filter(p => p !== path))}/>
+                  Use imported version for {path}
+                </label>)}
+              </details>}
             </>}
             <Button variant="ghost" onClick={() => setConfirmReplace(false)}>Keep current plan</Button>
             <Button onClick={() => {
@@ -325,8 +335,9 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
                   say('The selected character changed after this preview. Review the import again before re-importing.'); return;
                 }
                 const config = proposal.configurations?.find(row => row.id === selectedConfig);
-                const next = keepEdits && proposal.merge ? proposal.merge.build : proposal.build;
-                const applyConfig = config && (!keepEdits || !proposal.merge?.kept.includes('importedEncounter') || selectedConfig !== proposal.activeConfigId);
+                const next = keepEdits && proposal.merge
+                  ? proposal.merge.selectIncoming(accepted) : proposal.build;
+                const applyConfig = config && (!keepEdits || accepted.includes('importedEncounter') || !proposal.merge?.kept.includes('importedEncounter') || selectedConfig !== proposal.activeConfigId);
                 const applied = validateBuild(applyConfig ? { ...next, importedEncounter: config.encounter } : next);
                 if (!active || !lab.reimport(applied)) {
                   say('Could not preserve the earlier build. Review the Lab warning before trying again.'); return;
@@ -359,7 +370,10 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
       {Boolean(lab.build.pobSource) && Array.isArray((lab.build.pobSource as { xml?: unknown }).xml) &&
         <details className="poe2-foreign-original">
           <summary>Original PoB2 source</summary>
-          <p>Download the unchanged source attached to this build.</p>
+          <p>Check the archived XML against the installed game data. Review changes before saving.</p>
+          <Button variant="outline" onClick={() => preview(((lab.build.pobSource as { xml: string[] }).xml).join(''))}>
+            Review with current data
+          </Button>
           <Button variant="outline" onClick={() => downloadText('Original-imported-source.xml', ((lab.build.pobSource as { xml: string[] }).xml).join(''))}>Download original XML</Button>
         </details>}
       <OriginalComparison build={lab.build} data={local} encounter={lab.encounter}/>

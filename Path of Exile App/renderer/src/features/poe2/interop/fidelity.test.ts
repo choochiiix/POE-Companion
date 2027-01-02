@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { activateBeltItem, beltProfile } from '../../../../../calculation-engine/poe2/belt-activation.ts';
+import { activateBeltItem, beltChargesAfter, beltProfile } from '../../../../../calculation-engine/poe2/belt-activation.ts';
 import { importedRolls, validatedRollSource } from './roll-edit.ts';
 import { bellSequence } from '../../../../../calculation-engine/poe2/tempest-bell.ts';
-import { beltReview } from './belt-review.ts';
+import { beltReview, satchelEffects } from './belt-review.ts';
 import { evaluateBuild } from '../evaluation.ts';
 import { comparisonRows } from './comparison.ts';
 import { parsePob2Item } from './pob2-items.ts';
@@ -125,6 +125,26 @@ test('charm and flask event previews enforce triggers, charges and belt capacity
   assert.equal(activateBeltItem(constant,'manual',75).active,false);
   assert.equal(activateBeltItem(constant,'constant',0).active,true);
   assert.equal(constant.recovery?.amount,46.62);
+});
+
+test('Satchel charge progress and Life recovery require a verified belt and stay local to the event', () => {
+  const raw = ['Rarity: UNIQUE', "Shavronne's Satchel", 'Fine Belt', 'Charm Slots: 2', 'Item Level: 80',
+    'Implicits: 2', 'Has 2 Charm Slots', '{range:1}Flasks gain (0.25-0.33) charges per Second',
+    '{range:0}(20-30)% reduced Flask Life Recovery rate', '{range:0}+(20-30) to Intelligence',
+    '{range:0}(20-30)% increased Flask Charges gained',
+    'Life Recovery from Flasks also applies to Energy Shield', 'Corrupted'].join('\n');
+  const belt = satchelEffects(parsePob2Item(raw, data.items).instance);
+  assert.ok(belt);
+  const profile = { ...beltProfile({life:100,mana:null,duration:4,cost:7,charges:70},0,'manual',{}), belt };
+  assert.equal(beltChargesAfter(profile, 6, 2), 6);
+  assert.equal(beltChargesAfter(profile, 6, 3), 7);
+  assert.equal(beltChargesAfter(profile, 69, 100), 70);
+  const use = activateBeltItem(profile, 'manual', 7);
+  assert.equal(use.active && use.energyShieldRecovery, 100);
+  assert.equal(use.active && use.duration, 5);
+  const instant = activateBeltItem({ ...profile, duration:0 }, 'manual', 7);
+  assert.equal(instant.active && instant.duration, 0);
+  assert.equal(satchelEffects(parsePob2Item(raw.replace('0.33','0.35'), data.items).instance), undefined);
 });
 
 test('Bell components require their own state and never use weapon speed as sustained DPS', () => {

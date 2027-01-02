@@ -3,6 +3,26 @@ import { activateBeltItem, beltProfile } from '../../../../../calculation-engine
 import { knownRollTags, pobDisplay } from './pob-rolls.ts';
 import { isRecord } from '../character-model.ts';
 
+/** Only use an exact, complete, single-variant Satchel. Partial items stay inspectable. */
+export function satchelEffects(belt: Record<string, unknown>) {
+  if (belt.name !== "Shavronne's Satchel" || belt.variant !== 'Catalog unique' ||
+      !isRecord(belt.pobReference)) return;
+  const { implicit, explicit } = belt.pobReference;
+  if (!Array.isArray(implicit) || !Array.isArray(explicit) || implicit.length !== 2 ||
+      ![...implicit, ...explicit].every(s => typeof s === 'string' && knownRollTags(s))) return;
+  const rows = [...implicit, ...explicit].map(s => s.replace(/^\{tags:[^{}]+\}/, ''));
+  if (rows.at(-1) === 'Corrupted') rows.pop();
+  if (rows.length !== 6 || rows[0] !== 'Has ' + belt.charmSlots + ' Charm Slots' ||
+      rows[5] !== 'Life Recovery from Flasks also applies to Energy Shield') return;
+  const templates = ['Flasks gain (0.25-0.33) charges per Second', '(20-30)% reduced Flask Life Recovery rate',
+    '+(20-30) to Intelligence', '(20-30)% increased Flask Charges gained'];
+  if (!templates.every((template, i) => rows[i + 1].replace(/^\{range:(?:0(?:\.\d+)?|1(?:\.0+)?)\}/, '') === template &&
+      rows[i + 1].startsWith('{range:'))) return;
+  return { chargesPerSecond: parseFloat(pobDisplay(rows[1]).slice('Flasks gain '.length)),
+    increasedCharges: parseInt(pobDisplay(rows[4]), 10), reducedLifeRate: parseInt(pobDisplay(rows[2]), 10),
+    lifeAlsoAppliesToES: true };
+}
+
 function resolveProfile(base: typeof beltBases[number], lines: string[], marker: number) {
   const properties = lines.slice(0, marker);
   const qualityRows = properties.filter(l => l.startsWith('Quality:'));
@@ -53,6 +73,8 @@ export function beltReview(row: Record<string, unknown>, equipment: unknown) {
   const unavailable = row.kind === 'charm' && Number(String(row.slot).split(' ')[1]) > capacity;
   const profile = resolveProfile(base, lines, marker);
   if (profile && !disabled && !unavailable) {
+    const interaction = row.kind === 'flask' ? satchelEffects(belt) : undefined;
+    if (interaction) profile.belt = interaction;
     const event = activateBeltItem(profile, profile.event, profile.capacity);
     if (event.active) {
       const trigger = {manual: 'Manual use', constant: 'Constant effect, cannot be used',
@@ -62,9 +84,15 @@ export function beltReview(row: Record<string, unknown>, equipment: unknown) {
           ' charges, leaving ' + event.remaining + '.' : 'Consumes no charges.',
         event.duration ? 'Local duration ' + event.duration + ' s.' : 'Instant recovery.',
         ...(event.recovery ? ['Local recovery ' + event.recovery.amount + ' ' + event.recovery.pool + '.'] : []),
+        ...(event.energyShieldRecovery ? ['Also recovers ' + event.energyShieldRecovery + ' Energy Shield before character limits.'] : []),
+        ...(interaction && profile.event === 'manual' ? [
+          'Flask gains ' + interaction.chargesPerSecond + ' charges per second with ' + interaction.increasedCharges + '% increased charges gained.',
+          interaction.reducedLifeRate + '% reduced Life recovery rate. Instant recovery has no duration to scale.',
+        ] : []),
         ...(event.powerChargesGranted ? ['Grants one Power Charge on activation.'] : []),
       ];
-      return { profile, reason: 'Assigned. ' + trigger + '. Local values exclude character and belt effects. No uptime assumed.',
+      return { profile, reason: 'Assigned. ' + trigger + (interaction ? '. Includes verified Satchel effects. Character limits excluded.' :
+          '. Local values exclude character and belt effects.') + ' No uptime assumed.',
         details: [...local, ...details] };
     }
   }

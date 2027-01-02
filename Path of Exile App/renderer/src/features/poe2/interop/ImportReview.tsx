@@ -65,8 +65,10 @@ function RecordRows({rows,skill,gems,showSame}:{rows:Row[];skill:boolean;gems:Ma
         })}
       </div>}
       {!skill && row.after && isRecord(row.after.pobReference) && <div className="import-review-rolls">
-        <p>{row.after.pobReference.editable === true ? 'Editable copy available' : 'Read-only source'}
-          {' · '}{Array.isArray(row.after.rawExplicitRolls) ? row.after.rawExplicitRolls.length + ' native affixes' : 'Partial item'}
+        <p>{row.after.pobReference.editable === true ? 'Editable copy available' : Array.isArray(row.after.rawExplicitRolls) ?
+            'Protected item · inspect individual rolls in Equipment' : 'Read-only source'}
+          {' · '}{Array.isArray(row.after.rawExplicitRolls) ? row.after.rawExplicitRolls.length + ' native affixes' :
+            Array.isArray(row.after.pobReference.special) ? row.after.pobReference.special.length + ' matched special affixes' : 'Source details retained'}
         </p>
         {inspectionLines(row.after).map((line,i) => <div key={i}><small>{line.band}</small><span>{line.text}</span></div>)}
       </div>}
@@ -166,7 +168,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
       {tab==='source'&&<div className="import-review-source">
         {stats.length > 0 && <details><summary>Original PoB2 comparison values · {stats.length}</summary>
           <p>These values describe the original scenario. Local edits and encounter changes do not update them.</p>
-          <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{String(row.value)}</dd></div>)}</dl>
+          <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{typeof row.value === 'number' && Number.isFinite(row.value) ? String(row.value) : 'Unavailable'}</dd></div>)}</dl>
         </details>}
         {!!review.counts.length&&<section className="import-review-coverage"><h4>Mapping coverage</h4>{review.counts.map(row=><div key={row.domain}><span>{row.domain.replace(/([A-Z])/g, " $1").toLowerCase()}</span><div className="import-review-track"><i style={{width:(row.total?row.mapped/row.total*100:0)+'%'}}/></div><strong>{row.mapped}/{row.total}</strong></div>)}<p>Representation does not establish legality or calculation coverage.</p></section>}
         {!!review.concerns.length&&<section><h4>Unsupported or invalid source records · {review.concerns.length}</h4><IssueRows rows={review.concerns} records={[...review.gear,...review.skills]}/></section>}

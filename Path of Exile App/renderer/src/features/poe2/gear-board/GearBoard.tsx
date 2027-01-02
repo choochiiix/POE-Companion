@@ -564,6 +564,9 @@ export function GearBoard({ active, build, board, sheet, onPick, onRemove, onRol
                 <p>Select an empty slot to browse compatible gear. Use Paste item to compare a drop with your build.</p>
                 <Button disabled={!canChoose} onClick={() => onPick('main-hand')}>Choose a weapon</Button>
               </div>}
+          {!stat && item?.pobReference != null && row && sheet.data?.items != null &&
+            <ImportedRollEditor key={row.key + ':' + String(item.pobItemId)} item={item}
+              catalog={sheet.data.items as ItemCatalogData} apply={next => onRoll(row.key, next)}/>}
         </section>
         <div className="sr-only" role="status">{stat && trace
           ? statName(stat) + ' from gear, ' + (trace.total === null ? 'unknown' : signed(stat, trace.total) +

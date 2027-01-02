@@ -11,7 +11,7 @@ export function sameRecord(a: unknown, b: unknown): boolean {
 }
 
 /** Compare edits with the original parsed document, never with imported player totals. */
-export function reimportPlan(original: Build, local: Build, incoming: Build) {
+export function reimportPlan(original: Build, local: Build, incoming: Build, accept: ReadonlySet<string> = new Set()) {
   const kept: string[] = [], conflicts: string[] = [];
   const merge = (before: Build, current: Build, next: Build, path = ''): Build => {
     const result = { ...next };
@@ -25,6 +25,7 @@ export function reimportPlan(original: Build, local: Build, incoming: Build) {
         result[key] = merge(record(a), record(b), record(c), label);
         continue;
       }
+      if (accept.has(label)) continue;
       if (!sameRecord(a, c)) conflicts.push(label);
       kept.push(label);
       if (Object.hasOwn(current, key)) result[key] = b;
@@ -33,7 +34,10 @@ export function reimportPlan(original: Build, local: Build, incoming: Build) {
     return result;
   };
   const build = merge(original, local, incoming);
-  return { build, kept, conflicts };
+  return { build, kept, conflicts,
+    selectIncoming: (paths: readonly string[]): Build =>
+      reimportPlan(original, local, incoming, new Set(paths)).build,
+  };
 }
 
 export function changedComparisonFields(original: Build, current: Build) {

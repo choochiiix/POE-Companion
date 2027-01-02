@@ -9,7 +9,8 @@ import {resolveSkillSelection} from '../skills-selection.ts'
 import {grantLinks} from './grant-links.ts'
 import {supportAssessment} from '../skills-model.ts'
 import type {Poe2CalculationData} from '../calculations-adapter.ts'
-import {encounterKeys,validEncounterValue,type ImportedEncounter} from './encounter.ts'
+import {satchelEffects} from './belt-review.ts'
+import {encounterKeys,encounterScenario,hasWindDancer,validEncounterValue,type ImportedEncounter} from './encounter.ts'
 import {mappingReport,mappingStatusFor} from './report.ts'
 import {ascendancyId,allowedForBuild,countPoints,indexTree,rootsFor,pruneDisconnected,treeSnapshotIssues} from '../tree-model.ts'
 import type {Poe2TreeData,TreeSnapshot,WeaponSetId} from '../tree-types.ts'
@@ -465,7 +466,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const unequippedItems:Array<{sourceId:string;item:Record<string,unknown>}>=[]
  let occupiedThirdRing=false
  const usedSlots=new Set<string>()
- let itemSlots=0,mappedSlots=0,editableItems=0,nativeAffixes=0,sourceAffixes=0
+ let itemSlots=0,mappedSlots=0,editableItems=0,nativeAffixes=0,identifiedAffixes=0,sourceAffixes=0
  for(const node of (chosenItems??items)?.querySelectorAll(':scope > Slot')??[]){
    const name=node.getAttribute('name')??'',id=node.getAttribute('itemId')??'0'
    if(usedSlots.has(name))throw Error('Duplicate item slot.')
@@ -494,13 +495,28 @@ export function importPob(xml:string,data:Poe2CalculationData){
      const declared=parsed.instance.pobReference.properties.filter(line=>/^(Prefix|Suffix): /.test(line)).length
      if(declared){
       sourceAffixes+=declared
-      if(Array.isArray(instance.rawExplicitRolls))nativeAffixes+=Math.min(declared,instance.rawExplicitRolls.length)
+      const native=Array.isArray(instance.rawExplicitRolls)?instance.rawExplicitRolls.length:0
+      nativeAffixes+=Math.min(declared,native)
+      const inferred=Array.isArray(instance.explicit)?instance.explicit.filter(line=>line?.inferred===true).length:0
+      identifiedAffixes+=Math.min(declared,native+(parsed.instance.pobReference.special?.length??0)+inferred)
      }
      mappedSlots++
      used.add(id)
      note=diagnostics('equipment',path,active,id,'unsupported')
+     const satchel=slot==='belt'&&satchelEffects(instance)
+     const transformed=slot==='gloves'&&instance.baseType==='Fists of Stone'?
+       parsed.instance.pobReference.special?.flatMap(row=>row.effects)??[]:[]
      for(const line of parsed.unknown){
        const message=name+' / '+line
+       if(satchel&&/^(?:Flasks gain [\d.]+ charges per Second \(implicit\)|\d+% (?:reduced Flask Life Recovery rate|increased Flask Charges gained)|Life Recovery from Flasks also applies to Energy Shield)$/.test(line)){
+        diagnostics('equipment',path,false,id,'preserved')(message+' · Applied only in the flask preview.')
+        continue
+       }
+       if(transformed.filter(effect=>effect.text===line&&!effect.id.includes('projectile')).length===1&&
+          !unresolvedTree&&allocated.includes('39595')&&ascendancy==='Martial Artist'){
+        diagnostics('equipment',path,false,id,'preserved')(message+' · Verified transformed roll. Requires Way of the Stonefist.')
+        continue
+       }
        note(message)
      }
    }catch{note(name+' item '+id+' needs manual base and roll review')}
@@ -546,10 +562,12 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const mappedGroups=new Set(rows.map(row=>String(row.groupId).replace(/-\d+$/,''))).size
  const counts={
   supports:{mapped:retainedSupports,total:supportTotal},verifiedLinks:{mapped:verifiedLinks,total:supportTotal},
+  identifiedAffixes:{mapped:identifiedAffixes,total:sourceAffixes},
   editableItems:{mapped:editableItems,total:mappedSlots},nativeAffixes:{mapped:nativeAffixes,total:sourceAffixes},
   placements:{mapped:placements.length,total:expectedPlacements},
   equipment:{mapped:mappedSlots,total:itemSlots},skills:{mapped:mappedGroups,total:group},passives:{mapped:unresolvedTree?0:allocated.length,total:passiveTotal},
-  encounter:{mapped:encounterKeys.filter(key=>importedEncounter[key]!==undefined).length,total:seenInputs.size},
+  encounter:{mapped:encounterKeys.filter(key=>importedEncounter[key]!==undefined).length+
+    Object.keys(encounterScenario(importedEncounter,hasWindDancer(rows,gear.weaponSet))).length,total:seenInputs.size},
  }
  const coverage=Object.entries(counts).filter(([,count])=>count.mapped>0).map(([domain,count])=>({domain,path:`/${domain}/coverage`,status:'mapped' as const,message:`${count.mapped} of ${count.total} records mapped.`}))
  const report=mappingReport([...coverage,...issues],counts)

@@ -7,6 +7,17 @@ export interface BeltProfile {
   capacity: number;
   recovery?: { pool: 'Life' | 'Mana'; amount: number };
   grantsPowerCharge?: boolean;
+  belt?: { chargesPerSecond: number; increasedCharges: number; reducedLifeRate: number; lifeAlsoAppliesToES: boolean };
+}
+
+/** Starts at a whole charge boundary. Keep fractional progress until the event. */
+export function beltChargesAfter(profile: BeltProfile, charges: number, seconds: number) {
+  if (!Number.isInteger(charges) || charges < 0 || charges > profile.capacity ||
+      !Number.isInteger(seconds) || seconds < 0 || seconds > 3600) return NaN;
+  if (!profile.belt || profile.event !== 'manual') return charges;
+  const hundredths = Math.round(profile.belt.chargesPerSecond * 100);
+  return Math.min(profile.capacity, charges + Math.floor(
+    hundredths * (100 + profile.belt.increasedCharges) * seconds / 10000));
 }
 
 /** Local item values. No character recovery, charge generation or uptime is inferred. */
@@ -34,6 +45,10 @@ export function activateBeltItem(profile: BeltProfile, event: BeltEvent, charges
     return { active: false, reason: 'Invalid charge count.' } as const;
   if (event !== profile.event) return { active: false, reason: 'Trigger did not occur.' } as const;
   if (charges < profile.cost) return { active: false, reason: 'Insufficient charges.' } as const;
-  return { active: true, remaining: charges - profile.cost, duration: profile.duration,
+  const life = profile.recovery?.pool === 'Life';
+  const duration = life && profile.duration && profile.belt
+    ? profile.duration * 100 / (100 - profile.belt.reducedLifeRate) : profile.duration;
+  return { active: true, remaining: charges - profile.cost, duration,
+    ...(life && profile.belt?.lifeAlsoAppliesToES ? { energyShieldRecovery: profile.recovery?.amount } : {}),
     recovery: profile.recovery, powerChargesGranted: profile.grantsPowerCharge ? 1 : 0 } as const;
 }

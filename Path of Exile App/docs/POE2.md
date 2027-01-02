@@ -64,7 +64,11 @@ Ice Shot offers Arrow and Shards. Neither the pinned RePoE skill nor the matchin
    To update the selected character instead, choose **Re-import into current character…**.
    When the original source can be compared, review the fields changed on both sides.
    **Keep local edits** is selected by default when edits are detected. **Confirm re-import**
-   saves a separate copy of the previous build first. **Keep current plan** cancels the update.
+   saves a separate copy of the previous build first. Open **Choose individual incoming changes**
+   to replace only specific local edits. **Keep current plan** cancels the update.
+   **Undo re-import** is available until another change or reload. The saved variant
+   remains in the Lab. **Original PoB2 source → Review with current data** previews
+   the archived XML again after a catalog update.
 4. In **Character → Equipment**, select a slot to inspect its rolls and requirements.
    Open **Affix tiers and ranges** for eligible rolls. **Import and effect details** explains
    unresolved effects. Expand **Technical source** to see the original item text.
@@ -73,7 +77,9 @@ Ice Shot offers Arrow and Shards. Neither the pinned RePoE skill nor the matchin
    the previous item. Changes to a range leave the original XML intact.
 5. In the import preview, expand a flask or charm under **Additional assignments**.
    For recognized triggers, change the starting charges or event to see whether a
-   single activation succeeds. Preview charges are local to the panel.
+   single activation succeeds. With a verified Shavronne’s Satchel, enter elapsed
+   seconds to include flask charge gain. Instant Life recovery also shows the base
+   Energy Shield recovery. Preview charges are local to the panel.
 
 ### Encounter settings and original values
 
