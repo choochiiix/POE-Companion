@@ -49,6 +49,23 @@ try {
       timings.push({ bytes: sample.length, decode: parsed - start, resolution: mapped - parsed, review: reviewed - mapped });
     }
     const recovered = importPob(fixture, data);
+    const { mapPob2Build } = await import('/src/features/poe2/pob2-mapping.ts');
+    const shared = fixture.replace('set1="true"', 'set1="true" set2="true"')
+      .replace('</Skill>', '<Gem gemId="UnknownFutureSupport" level="1" enabled="false"/></Skill>')
+      .replace('</PathOfBuilding2>', '<Config><Input name="conditionCritRecently" boolean="false"/></Config></PathOfBuilding2>');
+    const dual = importPob(shared,data);
+    const exported = mapPob2Build(dual.build,data,{weaponSet:1,resistancePenalty:0,enemyResistance:0});
+    const doc = new DOMParser().parseFromString(exported.xml,'application/xml');
+    if (doc.querySelectorAll('Skill').length !== 1 || doc.querySelectorAll('Gem').length !== 2 ||
+        !doc.querySelector('Skill[set2="true"] > Gem[gemId="UnknownFutureSupport"]') ||
+        !doc.querySelector('Input[name="conditionCritRecently"][boolean="false"]'))
+      throw Error('Unedited set assignments, disabled link or direct configuration lost');
+    const partial = importPob(fixture.replace('99999999"><Overrides>',linked + ',99999999" treeVersion="future"><Overrides><AttributeOverride dexNodes="99999999"/>'),data);
+    const pending = importPob(fixture.replace('<Overrides>', '<WeaponSet3 nodes="' + linked + '"/><Overrides>'), data);
+    if (partial.build.tree.allocatedNodeIds.join() !== linked || !partial.omissions.some(row => row.includes('Duplicate passive')))
+      throw Error('An unrelated invalid choice removed a connected allocation');
+    if (pending.build.tree.allocatedNodeIds.length || !pending.build.pobSource.pendingNodes.includes(linked))
+      throw Error('A set 3 passive became a shared allocation');
     const { parsePob2Item } = await import('/src/features/poe2/interop/pob2-items.ts');
     const gloves = parsePob2Item(['Rarity: RARE', 'Test', 'Fists of Stone', 'Item Level: 82',
       'Suffix: {range:0.5}HandWrapsGlobalMeleeSkillGemLevel2', 'Implicits: 0',

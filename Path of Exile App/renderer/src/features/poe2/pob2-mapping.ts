@@ -158,6 +158,16 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
     const extraChildren = Array.from(oldGroup?.children ?? []).filter(child => child.tagName !== 'Gem').map(serialize).join('');
     skills.push(element('Skill', { ...sourceAttributes(oldGroup, ['enabled', 'set1', 'set2', 'mainActiveSkill']), enabled: group.enabled !== false, set1: set === 1, set2: set === 2, mainActiveSkill: 1 }, gems.join('') + extraChildren));
   }
+  // One source group can feed multiple native weapon sets. Keep its exact socket
+  // order, disabled or unknown links and selection while the player has not edited it.
+  if (originalBuild && originalGroups.length && sameRecord(originalBuild.poe2Skills, build.poe2Skills) &&
+      (originalBuild.weaponSet ?? 1) === context.weaponSet && originalGroups.every(group => !group.querySelector('[itemId]') && !group.hasAttribute('itemId'))) {
+    const selected = Number(sourceDocument?.documentElement.querySelector(':scope > Build')?.getAttribute('mainSocketGroup') ?? 1);
+    if (Number.isInteger(selected) && selected >= 1 && selected <= originalGroups.length) {
+      skills.splice(0, skills.length, ...originalGroups.map(serialize));
+      skillIndex = selected;
+    }
+  }
   const items: string[] = [], slots: string[] = [];
   const baseCatalog = new Map(rows(object(data.items).bases).map(base => [base.id, base]));
   for (const slot of EQUIPMENT_SLOTS) for (const set of slot.weapon ? [1, 2] as const : [1] as const) {
@@ -216,8 +226,13 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   }
   const originalOverrides = sameTree && Array.isArray(pending.pendingNodes)
     ? sourceActiveSpec?.querySelector(':scope > Overrides') : undefined;
-  const spec = element('Spec', specAttrs,
-    [1, 2].map(set => element(`WeaponSet${set}`, { nodes: assigned[set as 1 | 2].join(',') })).join('') + (originalOverrides ? serialize(originalOverrides) : overrides) + preserved.activeSpecChildren.join(''));
+  const sourceAssignments = sameTree && Array.isArray(pending.pendingNodes) && sourceActiveSpec
+    ? Array.from(sourceActiveSpec.children).filter(child => /^WeaponSet[123]$/.test(child.tagName)).map(serialize).join('')
+    : undefined;
+  const assignments = sourceAssignments ?? [1, 2].map(set =>
+    element('WeaponSet' + set, { nodes: assigned[set as 1 | 2].join(',') })).join('');
+  const spec = element('Spec', specAttrs, assignments +
+    (originalOverrides ? serialize(originalOverrides) : overrides) + preserved.activeSpecChildren.join(''));
   omissions.push(...preserved.issues);
   if (originalXml) {
     omissions.push('Unrecognized active source fields were carried forward where their source association remained clear; review them after export.');
@@ -233,9 +248,9 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const sourceConfigId = configSource?.getAttribute('activeConfigSet') ?? '1';
   const sourceActiveConfig = Array.from(configSource?.querySelectorAll(':scope > ConfigSet') ?? []).find(set => set.getAttribute('id') === sourceConfigId);
   const knownEncounterNames = new Set(encounterInputs.map(([name]) => String(name)));
-  const preservedConfigChildren = sourceActiveConfig
-    ? Array.from(sourceActiveConfig.children).filter(child => child.tagName !== 'Input' || !knownEncounterNames.has(child.getAttribute('name') ?? '')).map(serialize).join('')
-    : '';
+  const preservedConfigChildren = Array.from((sourceActiveConfig ?? configSource)?.children ?? [])
+    .filter(child => child.tagName !== 'ConfigSet' && (child.tagName !== 'Input' || !knownEncounterNames.has(child.getAttribute('name') ?? '')))
+    .map(serialize).join('');
   const configAttrs = { ...sourceAttributes(sourceActiveConfig, ['id']), id: preserved.configId };
   const config = element('ConfigSet', configAttrs,
     encounterInputs.map(([name, number]) => element('Input', { name, number })).join('') + preservedConfigChildren);

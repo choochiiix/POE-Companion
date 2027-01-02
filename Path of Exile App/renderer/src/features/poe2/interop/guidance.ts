@@ -210,6 +210,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
  let passiveTotal=0
  let unresolvedTree=false
  const pendingNodes:string[]=[]
+ const withheld = new Set<string>()
+ const allocatedSource = new Map<string,string>()
  const pendingVariants:Array<{sourceId:string,effectId:number}>=[]
  const nodeNote=(id:string)=>diagnostics('tree','Spec/'+activeSpecIndex+'/nodes/'+encodeURIComponent(id),true,id)
  if(specs.length&&activeSpec){
@@ -221,7 +223,8 @@ export function importPob(xml:string,data:Poe2CalculationData){
    const key=sourceToNode.get(sourceId)
    if(!key){pendingNodes.push(sourceId);nodeNote(sourceId)('Passive '+sourceId);continue}
    if(nodes[key]?.type==='masteryMarker'){note('Mastery marker '+sourceId+' is carried by its mastery effect selection, not the passive allocation list.');continue}
-   if(allocated.includes(key)){note('Duplicate passive '+sourceId);unresolvedTree=true;continue}
+   if(allocatedSource.has(key)){nodeNote(sourceId)('Duplicate passive '+sourceId);continue}
+   allocatedSource.set(key,sourceId)
    allocated.push(key)
   }
   const assignments=activeSpec.querySelectorAll(':scope > WeaponSet1, :scope > WeaponSet2, :scope > WeaponSet3')
@@ -230,6 +233,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
    const values=(assignment.getAttribute('nodes')??'').split(/[\s,;]+/).filter(Boolean)
    if(![1,2,3].includes(set))continue
    for(const sourceId of values){const key=sourceToNode.get(sourceId);if(!key||!allocated.includes(key)){nodeNote(sourceId)('Unknown set '+set+' passive '+sourceId);continue}
+   if(set===3&&!allocated.includes('50042')){withheld.add(key);nodeNote(sourceId)('Weapon set 3 requires Manifold Master');continue}
    if(key){nodeWeaponSets[key]??=[];if(!nodeWeaponSets[key].includes(set))nodeWeaponSets[key].push(set);else nodeNote(sourceId)('Duplicate weapon set assignment '+set)}}
   }
   const masteryRaw=activeSpec.getAttribute('masteryEffects')??''
@@ -245,7 +249,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   for(const [field,choice] of [['strNodes','strength'],['dexNodes','dexterity'],['intNodes','intelligence']] as const){
    for(const sourceId of (attributeOverride?.getAttribute(field)??'').split(/[\s,;]+/).filter(Boolean)){
     const nodeId=sourceToNode.get(sourceId),node=nodeId?nodes[nodeId]:undefined
-    if(!nodeId||!allocated.includes(nodeId)||!(node as {isGenericAttribute?:boolean}|undefined)?.isGenericAttribute||attributeSelections[nodeId]!==undefined){note('Invalid or duplicate attribute override '+sourceId);unresolvedTree=true;continue}
+    if(!nodeId||!allocated.includes(nodeId)||!(node as {isGenericAttribute?:boolean}|undefined)?.isGenericAttribute||attributeSelections[nodeId]!==undefined){nodeNote(sourceId)('Invalid or duplicate attribute override '+sourceId);if(nodeId)withheld.add(nodeId);continue}
     attributeSelections[nodeId]=choice
    }
   }
@@ -254,19 +258,19 @@ export function importPob(xml:string,data:Poe2CalculationData){
    const name=other.getAttribute('dn')?.toLowerCase()
    const choice=name==='damage'||name==='defences'?name:name==='cost efficiency'?'costEfficiency':undefined
    if(!choice||!nodeId||!allocated.includes(nodeId)||!(node as {isGenericAttribute?:boolean}|undefined)?.isGenericAttribute||attributeSelections[nodeId]!==undefined){
-    note('Unknown or duplicate alternate attribute override '+sourceId);unresolvedTree=true;continue
+    nodeNote(sourceId)('Unknown or duplicate alternate attribute override '+sourceId);if(nodeId)withheld.add(nodeId);continue
    }
    attributeSelections[nodeId]=choice
   }
   for(const variant of overrides?.querySelectorAll(':scope > VariantOverride')??[]){
-   const sourceId=variant.getAttribute('nodeId')??'',effectId=Number(variant.getAttribute('effectId')),nodeId=sourceToNode.get(sourceId)
+   const sourceId=variant.getAttribute('nodeId')??'',effectId=/^\d+$/.test(variant.getAttribute('effectId')??'')?Number(variant.getAttribute('effectId')):NaN,nodeId=sourceToNode.get(sourceId)
    const node=nodeId?nodes[nodeId]:undefined
    if(!nodeId&&pendingNodes.includes(sourceId)&&Number.isSafeInteger(effectId)){
     pendingVariants.push({sourceId,effectId})
     nodeNote(sourceId)('Unknown variant override '+sourceId)
     continue
    }
-   if(!nodeId||variantSelections[nodeId]!==undefined||!allocated.includes(nodeId)||!Number.isInteger(effectId)||!(node?.variantEffects??[]).some((effect:{effectId:number})=>effect.effectId===effectId)){note('Invalid or unknown variant override '+sourceId);unresolvedTree=true;continue}
+   if(!nodeId||variantSelections[nodeId]!==undefined||!allocated.includes(nodeId)||!Number.isInteger(effectId)||!(node?.variantEffects??[]).some((effect:{effectId:number})=>effect.effectId===effectId)){nodeNote(sourceId)('Invalid or unknown variant override '+sourceId);if(nodeId)withheld.add(nodeId);if(Number.isSafeInteger(effectId))pendingVariants.push({sourceId,effectId});continue}
    variantSelections[nodeId]=effectId
   }
  }
@@ -279,11 +283,12 @@ export function importPob(xml:string,data:Poe2CalculationData){
   const treeData=data.tree as Poe2TreeData
   const indexed=indexTree(treeData,className!,undefined,ascendancy)
   const roots=rootsFor(treeData,className!,ascendancy)
-  const connected=pruneDisconnected(indexed,roots,new Set(allocated),nodeWeaponSets as Record<string,WeaponSetId[]>)
+  const connected=pruneDisconnected(indexed,roots,new Set(allocated.filter(id=>!withheld.has(id))),nodeWeaponSets as Record<string,WeaponSetId[]>)
   for(const key of [...allocated]){
    if(connected.has(key))continue
-   const id=nodes[key]?.sourceId??key
-   nodeNote(id)('Disconnected passive '+id+' retained for review.')
+   const id=allocatedSource.get(key)??key
+   if(!withheld.has(key))nodeNote(id)('Disconnected passive '+id+' retained for review.')
+   delete nodeWeaponSets[key]
    pendingNodes.push(id)
    allocated.splice(allocated.indexOf(key),1)
    delete attributeSelections[key]

@@ -43,7 +43,11 @@ All 30 supports were retained, with 18 verified links. The small Time-Lost jewel
 matched nine allocated passives using the [pinned distance multiplier](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Misc.lua).
 The belt's two charm slots were verified. Re-export retained all 12 auxiliary
 assignments and seven pending variants. Reimport tests cover local slot edits,
-removals, repeated groups and conflicts. Eight scenario values can be applied and restored. Recent critical hits,
+removals, repeated groups and conflicts. Unedited groups assigned to multiple
+sets export once with their original support order. Invalid choices withhold
+the affected allocation and any descendants that lose their path to a root.
+
+Eight scenario values can be applied and restored. Recent critical hits,
 nearby counts and the Power Charge preference record context only. They do
 not infer uptime or actual charges. The block recovery switch remains inert.
 Wind Dancer requires the enabled skill in the selected set and a validated
