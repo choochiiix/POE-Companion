@@ -1,4 +1,7 @@
-import { Fragment, useMemo, type ReactNode } from 'react';
+import { Fragment, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { Popover } from 'radix-ui';
+import { ChevronDown, ListTree, ArrowRight, Check } from '@/components/ui/icons';
+import { tasksInBlocks } from './agenda-model';
 import type { Sources } from '../canvas/types';
 import type { Note, NoteLink } from './types';
 import { InlineRef } from './InlineRef';
@@ -39,7 +42,7 @@ function Blocks({ blocks, context }: { blocks: Block[]; context: Context }) {
   return <>{blocks.map((block, index) => {
     if (block.kind === 'heading') {
       const Heading = ('h' + Math.min(6, block.level + 1)) as 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-      return <Heading key={index} data-level={block.level}><Text text={block.text} context={context}/></Heading>;
+      return <Heading key={index} data-level={block.level} tabIndex={-1}><Text text={block.text} context={context}/></Heading>;
     }
     if (block.kind === 'paragraph') return <p key={index}><Text text={block.text} context={context}/></p>;
     if (block.kind === 'rule') return <hr key={index}/>;
@@ -71,12 +74,62 @@ function Blocks({ blocks, context }: { blocks: Block[]; context: Context }) {
   })}</>;
 }
 
+function titleText(tokens: Inline[]): string {
+  return tokens.map(token => 'children' in token ? titleText(token.children)
+    : token.kind === 'tag' ? '#' + token.text : token.text).join('');
+}
+
+function ReadingGuide({ blocks, article }: { blocks: Block[]; article: RefObject<HTMLElement | null> }) {
+  const headings = useMemo(() => blocks.filter(block => block.kind === 'heading'), [blocks]);
+  const tasks = useMemo(() => tasksInBlocks(blocks), [blocks]);
+  const pending = tasks.filter(task => !task.done).length;
+  const jump = useRef<HTMLElement | null>(null);
+  if (headings.length < 2 && !tasks.length) return null;
+  function reveal(target: HTMLElement | null) {
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+  return <nav className="note-guide" aria-label="In this note">
+    {headings.length >= 2 && <Popover.Root>
+      <Popover.Trigger type="button" className="note-outline-trigger">
+        <ListTree size={16} aria-hidden="true"/>Outline<ChevronDown size={14} aria-hidden="true"/>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content className="note-outline" align="start" sideOffset={5} collisionPadding={10}
+          aria-label="Note outline" onCloseAutoFocus={event => {
+            if (!jump.current) return;
+            event.preventDefault();
+            reveal(jump.current);
+            jump.current = null;
+          }}>
+          {headings.map((heading, index) => <Popover.Close type="button" key={index}
+            style={{ paddingLeft: 10 + (heading.level - 1) * 10 }}
+            onClick={() => { jump.current = article.current?.querySelectorAll<HTMLElement>(':scope > [data-level]')[index] ?? null; }}>
+            <small>{index + 1}</small>{titleText(inlineTokens(heading.text)) || 'Untitled section'}
+          </Popover.Close>)}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>}
+    {!!tasks.length && <button type="button" className="note-progress" disabled={!pending}
+      title={pending ? 'Jump to the first unfinished task' : 'All tasks complete'}
+      onClick={() => reveal(article.current?.querySelector<HTMLInputElement>('.notes-reader-task-line input:not(:checked)') ?? null)}>
+      <progress aria-hidden="true" max={tasks.length} value={tasks.length - pending}/>
+      {tasks.length - pending}/{tasks.length} done
+      {pending ? <><span>Next task</span><ArrowRight size={14} aria-hidden="true"/></> : <Check size={15} aria-hidden="true"/>}
+    </button>}
+  </nav>;
+}
+
 export function Reader({ note, data, onSelect, onTag, onBody }: Props) {
   const blocks = useMemo(() => parseNote(note.body), [note.body]);
   const links = useMemo(() => new Map(note.links.map(link => [link.alias, link])), [note.links]);
   const context = { body: note.body, links, data, onSelect, onTag, onBody };
-  return <article className="notes-reader" aria-label="Note preview">
-    {blocks.length ? <Blocks blocks={blocks} context={context}/> :
-      <div className="notes-reader-empty"><p>This note is empty.</p><small>Write in the editor to see headings, tasks, source references and tags here.</small></div>}
-  </article>;
+  const article = useRef<HTMLElement>(null);
+  return <>
+    <ReadingGuide key={note.id} blocks={blocks} article={article}/>
+    <article ref={article} className="notes-reader" aria-label="Note preview">
+      {blocks.length ? <Blocks blocks={blocks} context={context}/> :
+        <div className="notes-reader-empty"><p>This note is empty.</p><small>Write in the editor to see headings, tasks, source references and tags here.</small></div>}
+    </article>
+  </>;
 }

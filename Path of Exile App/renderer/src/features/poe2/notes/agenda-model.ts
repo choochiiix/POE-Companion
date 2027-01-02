@@ -6,6 +6,10 @@ export type AgendaTask = { marker: number; text: string; done: boolean; heading?
 export type AgendaNote = { note: Note; tags: string[]; tasks: AgendaTask[]; done: number };
 
 export function agendaTasks(body: string): AgendaTask[] {
+  return tasksInBlocks(parseNote(body));
+}
+
+export function tasksInBlocks(parsed: Block[]): AgendaTask[] {
   const tasks: AgendaTask[] = [];
   function walk(blocks: Block[], inherited: string | undefined, depth: number) {
     let heading = inherited;
@@ -22,7 +26,7 @@ export function agendaTasks(body: string): AgendaTask[] {
       }
     }
   }
-  walk(parseNote(body), undefined, 0);
+  walk(parsed, undefined, 0);
   return tasks.sort((a, b) => a.marker - b.marker);
 }
 

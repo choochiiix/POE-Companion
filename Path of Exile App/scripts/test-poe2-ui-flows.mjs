@@ -271,6 +271,16 @@ async function workspaceTools(page) {
     assert.ok(await toggle.evaluate(el => el === document.activeElement));
   }
   await button(page, 'Keep example').click();
+  const guide = page.getByRole('navigation', { name: 'In this note' });
+  await button(guide, 'Outline').press('Enter');
+  await page.getByRole('dialog', { name: 'Note outline' }).getByRole('button', { name: /Gear to watch for/ }).press('Enter');
+  await page.waitForFunction(() => document.activeElement?.textContent === 'Gear to watch for');
+  await guide.getByRole('button', { name: /Next task/ }).click();
+  const firstTask = page.locator('.notes-reader-task-line input').first();
+  assert.ok(await firstTask.evaluate(el => document.activeElement === el && !el.checked));
+  await firstTask.press('Space');
+  await guide.getByText(/1\/2 done/).waitFor();
+  await firstTask.press('Space');
   const title = page.getByRole('textbox', { name: 'Note title', exact: true });
   assert.ok(await title.isEditable(), 'Kept example is writable without reloading');
   await title.fill('My Spark plan');
