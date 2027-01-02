@@ -10,7 +10,7 @@ import { type Poe2CharacterData, equipmentPatch, getEquippedItem } from '../char
 import { validateBuild } from '../platform.ts';
 import type { ItemCatalogData } from '../items-types.ts';
 import { availableFamilies, editableDesign, rollPreset, rollTiers, updateValue } from './custom-equipment.ts';
-import { choiceItem, effectLines, filterChoices, sourceRows } from './equipment-choices.ts';
+import { choiceItem, effectLines, filterChoices, levelGroups, sourceRows } from './equipment-choices.ts';
 import { workshopCopy } from './workshop-equipment.ts';
 
 const catalog: ItemCatalogData = JSON.parse(readFileSync(
@@ -35,6 +35,17 @@ test('empty main hands surface each class starter and keep Heist records searcha
     assert.equal(choices.filter(row => row.starterClass).length, 1);
     assert.equal(choices.length, standard.length);
   }
+});
+
+test('level bands keep original order and use the next distinct requirement within these results', () => {
+  const sample = [11, 3, 6, 0, 6, 2].map((level, i) => ({ id: String(i), name: 'Weapon', detail: '', level }));
+  const groups = levelGroups(sample, 3);
+  assert.equal(groups.all, sample);
+  assert.deepEqual(groups.current.map(item => item.level), [3, 0, 2]);
+  assert.equal(groups.nextLevel, 6);
+  assert.deepEqual(groups.next.map(item => item.id), ['2', '4']);
+  assert.equal(levelGroups(sample, 11).nextLevel, undefined);
+  assert.deepEqual(levelGroups([], 1).next, []);
 });
 
 test('off hand lists every allowed normal base, prioritizes shields or quivers and searches beyond the first page', () => {

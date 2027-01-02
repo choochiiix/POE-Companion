@@ -99,6 +99,17 @@ export function sourceRows(
   };
 }
 
+export type LevelScope = 'all' | 'current' | 'next';
+
+/** Required level only. Attributes and slot restrictions are checked on the selected item. */
+export function levelGroups(all: Choice[], level: number) {
+  const current = all.filter(row => row.level <= level);
+  const nextLevel = all.reduce<number | undefined>((next, row) =>
+    row.level > level && (next === undefined || row.level < next) ? row.level : next, undefined);
+  const next = nextLevel === undefined ? [] : all.filter(row => row.level === nextLevel);
+  return { all, current, next, nextLevel };
+}
+
 export function filterChoices(
   rows: Choice[], query: string, category: string, maxLevel?: number, baseId?: string,
 ) {

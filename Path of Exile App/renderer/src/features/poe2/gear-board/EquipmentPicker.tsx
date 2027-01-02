@@ -14,7 +14,7 @@ import { itemProperties, itemRequirements } from '../item-card-model';
 import { createDraft, type ExactDraft } from '../item-editor/item-bridge';
 import { useItemVault } from '../item-vault/provider';
 import type { Build } from '../platform';
-import { choiceItem, effectLines, filterChoices, sourceRows, vaultCopy, type Choice, type Source } from './equipment-choices';
+import { choiceItem, effectLines, filterChoices, levelGroups, sourceRows, vaultCopy, type Choice, type LevelScope, type Source } from './equipment-choices';
 import { editableDesign } from './custom-equipment';
 import { useWorkshopEquipment } from './workshop-equipment';
 import { CustomizeEquipment } from './CustomizeEquipment';
@@ -113,7 +113,8 @@ export function EquipmentPicker(context: Props) {
   const [baseQuery, searchBases] = useState('');
   const [query, searchImports] = useState('');
   const [category, chooseCategory] = useState('');
-  const [atLevel, limitLevel] = useState(false);
+  const [baseLevels, setBaseLevels] = useState<LevelScope>('all');
+  const [importLevels, setImportLevels] = useState<LevelScope>('all');
   const [scope, matchBase] = useState('');
   const [detail, showDetail] = useState(false);
   const [fullCard, setFullCard] = useState(false);
@@ -124,7 +125,8 @@ export function EquipmentPicker(context: Props) {
   const listing = useRef<HTMLDivElement>(null);
   const baseMode = source === 'Bases';
   const saved = useMemo(() => new Map(vault.entries.map(entry => [entry.id, entry])), [vault.entries]);
-  const results = useMemo(() => {
+  const range = baseMode ? baseLevels : importLevels;
+  const matches = useMemo(() => {
     if (!rows) return [];
     // The saved label can differ from the in-game name. Keep both searchable and visible.
     const choices = source === 'Vault' ? rows.Vault.map(row => {
@@ -133,8 +135,10 @@ export function EquipmentPicker(context: Props) {
         ? { ...row, detail: name + ' · ' + row.detail } : row;
     }) : rows[source];
     return filterChoices(choices, baseMode ? baseQuery : query, baseMode ? category : '',
-      baseMode && atLevel ? level : undefined, baseMode ? '' : scope);
-  }, [rows, source, baseMode, baseQuery, query, category, atLevel, level, scope]);
+      undefined, baseMode ? '' : scope);
+  }, [rows, source, baseMode, baseQuery, query, category, scope]);
+  const levels = useMemo(() => levelGroups(matches, level), [matches, level]);
+  const results = levels[range];
   const selected = results.find(row => row.id === (baseMode ? baseId : importId)) ?? results[0];
   const record = selected?.record;
   const selectedId = selected?.id;
@@ -169,7 +173,7 @@ export function EquipmentPicker(context: Props) {
     selectVariant(''); report(''); showDetail(false); setFullCard(false);
   }
   function navigate(next: Source, filter = '') {
-    changeSource(next); matchBase(filter); searchImports(''); selectImport(undefined);
+    changeSource(next); setImportLevels('all'); matchBase(filter); searchImports(''); selectImport(undefined);
     resetResults();
     focusPane('.ep-search input');
   }
@@ -253,14 +257,26 @@ export function EquipmentPicker(context: Props) {
               <PickerSearch label={baseMode ? 'Search items' : 'Search imports'}
                 text={baseMode ? baseQuery : query} placeholder={baseMode ? 'Base name, type or implicit' : source === 'Vault' ? 'Label, item name or base' : 'Name or base type'}
                 update={text => { (baseMode ? searchBases : searchImports)(text); resetResults(); }}/>
-              {baseMode && <div className="ep-filters">
-                {categories.length > 1 && <SpringSelect aria-label="Base type" value={category}
-                  onChange={e => { chooseCategory(e.target.value); resetResults(); }}>
-                  <option value="">All types</option>
-                  {categories.map(name => <option key={name} value={name}>{name}</option>)}
-                </SpringSelect>}
-                <label><input type="checkbox" checked={atLevel}
-                  onChange={e => { limitLevel(e.target.checked); resetResults(); }}/>Up to level {level}</label>
+              {baseMode && categories.length > 1 && <SpringSelect aria-label="Base type" value={category}
+                onChange={e => { chooseCategory(e.target.value); resetResults(); }}>
+                <option value="">All types</option>
+                {categories.map(name => <option key={name} value={name}>{name}</option>)}
+              </SpringSelect>}
+              {(matches.length > 0 || range !== 'all') && <div className="ep-levels" role="group" aria-label="Filter by required level">
+                {(['all', 'current', 'next'] as const).map(key => {
+                  const label = key === 'all' ? 'All levels' : key === 'current' ? 'Up to Lv. ' + level :
+                    levels.nextLevel ? 'Next at Lv. ' + levels.nextLevel : 'Next level';
+                  return <button type="button" key={key} aria-pressed={range === key}
+                    disabled={!levels[key].length && range !== key && key !== 'all'}
+                    title={key === 'next' ? 'Only items at the next required level in these results' :
+                      key === 'current' ? 'Required level only. Check attributes in the preview.' : 'Show every required level'}
+                    onClick={() => {
+                      (baseMode ? setBaseLevels : setImportLevels)(key);
+                      resetResults();
+                    }}>
+                    {label} <span>{levels[key].length} {levels[key].length === 1 ? 'item' : 'items'}</span>
+                  </button>;
+                })}
               </div>}
             </div>
             <div className="ep-rows" ref={listing} aria-label={labels[source]}>
@@ -283,17 +299,18 @@ export function EquipmentPicker(context: Props) {
                   </> : 'Lv. ' + Math.max(1, row.level)}</small>
               </button>)}
               {!selected && <div className="ep-empty">
-                {baseMode || query ? 'No items match these filters.' : scope ?
+                {baseMode || query || range !== 'all' ? 'No items match these filters.' : scope ?
                   'No matching items for this base.' : source === 'Workshop' ?
                     'No Workshop items for this slot. Start a craft in the Workshop to see it here.' :
                     'No compatible items in the ' + labels[source] + '.'}
                 <Button variant="outline" onClick={() => {
                   if (baseMode) {
-                    chooseCategory(''); limitLevel(false); searchBases(''); resetResults();
+                    chooseCategory(''); setBaseLevels('all'); searchBases(''); resetResults();
                     focusPane('.ep-search input');
-                  } else if (query || scope) navigate(source);
+                  } else if (range !== 'all') { setImportLevels('all'); resetResults(); }
+                  else if (query || scope) navigate(source);
                   else navigate('Bases');
-                }}>{baseMode || query ? 'Clear filters' : scope ? 'Show all bases' : 'Back to base items'}</Button>
+                }}>{!baseMode && range !== 'all' ? 'Show all levels' : baseMode || query ? 'Clear filters' : scope ? 'Show all bases' : 'Back to base items'}</Button>
               </div>}
             </div>
           </section>
