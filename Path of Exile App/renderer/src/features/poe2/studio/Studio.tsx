@@ -77,6 +77,8 @@ function StartBuild({ data, onCreated, compareGuide }: { data: StarterData; onCr
   const part = grant?.statSet.label?.split(' · ').at(-1);
   const showPart = grant && grant.definition.statSets.length > 1 && part && part !== 'Base';
   const heavyStun = grant?.statSet.id === 'BoneshatterShockwavePlayer';
+  const description = gem?.description?.trim() ?? '';
+  const splitAt = description.length > 160 ? description.search(/[.!?]\s/) : -1;
   return <section className="studio-start" data-importing={!!importing}>
     <div className="studio-start-art" hidden={importing}>
       <Portrait source={source} ascendancy={ascendancy}/>
@@ -122,15 +124,38 @@ function StartBuild({ data, onCreated, compareGuide }: { data: StarterData; onCr
         {options.skills.length > 0 && <div className="studio-starter">
             <div className="studio-section-title">
               <h3>Starter skill</h3>
-              <span>{gem ? options.weapon?.name : 'No equipment'}</span>
+              <span>{gem?.card?.tags}</span>
             </div>
             <div className="studio-kits" role="group" aria-label="Starting skill">
               {options.skills.map(row => <button type="button" key={row.id} aria-pressed={gem === row} onClick={() => choose(row.id)}>
                 <Artwork kind="skill" name={row.name} src={row.icon}/>{row.name}</button>)}
               <button type="button" aria-pressed={!gem} onClick={() => choose('')}>Blank</button>
             </div>
-            {(showPart || heavyStun) &&
-              <p className="studio-dim">{[showPart && 'Skill part · ' + part, heavyStun && 'Requires a Heavy Stun.'].filter(Boolean).join(' · ')}</p>}
+            <section className="studio-loadout" aria-label="Starter loadout" aria-live="polite" aria-atomic="true">
+              {gem && options.weapon ? <>
+                <div className="studio-loadout-art" aria-hidden="true">
+                  <Artwork kind="item" name={options.weapon.name} src={options.weapon.icon}/>
+                  <Artwork kind="skill" name={gem.name} src={gem.icon}/>
+                </div>
+                <div>
+                  <div className="studio-loadout-title">
+                    <strong>{gem.name}</strong><span>with {options.weapon.name}</span>
+                  </div>
+                  {description && <p>{splitAt < 0 ? description : description.slice(0, splitAt + 1)}</p>}
+                  {splitAt >= 0 && <details key={gem.id}>
+                    <summary>More about this skill</summary>
+                    <p>{description.slice(splitAt + 1).trim()}</p>
+                  </details>}
+                  {(showPart || heavyStun) && <div className="studio-loadout-part">
+                    {showPart && <span>Skill part &middot; {part}</span>}
+                    {heavyStun && <span>Requires a Heavy Stun.</span>}
+                  </div>}
+                </div>
+              </> : <>
+                <SkillsIcon size={24} aria-hidden="true"/>
+                <div><strong>Blank build</strong><p>Start without a skill or weapon. You can add both later.</p></div>
+              </>}
+            </section>
         </div>}
         <details className="studio-start-customize">
           <summary>

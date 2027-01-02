@@ -51,7 +51,16 @@ try {
   const studio = page.locator('.build-studio');
   const workflow = studio.getByRole('group', { name: 'Start a Studio workflow' });
   const monk = button(studio.getByRole('group', { name: 'Starting class' }), 'Monk');
+  const choices = studio.getByRole('group', { name: 'Starting skill' });
+  const preview = studio.getByRole('region', { name: 'Starter loadout' });
+  await button(choices, 'Boneshatter').press('Enter');
+  await preview.getByText(/Requires a Heavy Stun/).waitFor();
+  await preview.locator('summary').press('Enter');
+  assert.match(await preview.innerText(), /Endurance Charge/);
+  await button(choices, 'Blank').press('Enter');
+  assert.equal(await preview.locator('img').count(), 0);
   await monk.press('Enter');
+  assert.equal(await preview.locator('img').count(), 2);
   const name = studio.getByLabel('Build name', { exact: true });
   await name.fill('Unfinished Monk');
   const saved = () => page.evaluate(() => ({
