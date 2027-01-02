@@ -366,6 +366,7 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-interface'), 'carbon', 'fresh isolated profile starts in Carbon');
 
   // Keep prior user palette and font preferences intact through both interface changes.
+  assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /^Georgia,/);
   const preferences = await settings(page);
   const sections = preferences.getByRole('navigation', { name: 'Settings sections' });
   for (const name of ['Display', 'Build transfer', 'Workspace backup', 'Appearance']) {

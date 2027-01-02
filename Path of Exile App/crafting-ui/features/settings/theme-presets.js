@@ -21,7 +21,7 @@ export const presetFontStyles = Object.freeze({
   mono: { label:'Consolas / monospace', fonts:{'--font-ui':'mono','--font-reference':'mono','--font-display':'mono','--numeric-font':'mono'} },
   'fira-code': { label:'Fira Code (if installed)', fonts:{'--font-ui':'system','--font-reference':'fira-code','--font-display':'fira-code','--numeric-font':'fira-code'} },
   'jetbrains-mono': { label:'JetBrains Mono (if installed)', fonts:{'--font-ui':'system','--font-reference':'jetbrains-mono','--font-display':'jetbrains-mono','--numeric-font':'jetbrains-mono'} },
-  serif: { label:'Georgia / serif', fonts:{'--font-ui':'system','--font-reference':'serif','--font-display':'serif','--numeric-font':'serif'} },
+  serif: { label:'Georgia / serif', fonts:{'--font-ui':'serif','--font-reference':'serif','--font-display':'serif','--numeric-font':'serif'} },
 });
 function build(row) {
   const [id,label,bg,panel,surface,text,accent,gold,green,source]=row;
@@ -99,6 +99,8 @@ export function identifyPreset(theme) {
 export function identifyFontStyle(theme,presetId=identifyPreset(theme)) {
   const match=fonts=>JSON.stringify(Object.entries(fonts).sort())===JSON.stringify(Object.entries(theme.fonts).sort());
   if (match(themePresets.find(preset=>preset.id===presetId)?.theme.fonts||{})) return 'theme';
+  // Earlier Georgia presets kept system text on interface controls.
+  if (match({...presetFontStyles.serif.fonts,'--font-ui':'system'})) return 'serif';
   return Object.entries(presetFontStyles).find(([,style])=>match(style.fonts))?.[0]||'custom';
 }
 export function choosePreset(id,fontStyle='theme',current=defaultTheme()) {

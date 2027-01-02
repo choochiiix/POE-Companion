@@ -176,7 +176,8 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
   const activePalette = overridesEnabled ? selectedPreset?.label || 'Custom overrides' : 'Base colors';
   const paletteSource = overridesEnabled ? activePalette :
     Object.keys(theme.colors).length ? 'Base colors · overrides paused' : 'Base colors';
-  const fontName = font === 'theme' ? 'Theme default' : presetFontStyles[font as keyof typeof presetFontStyles]?.label || 'Custom fonts';
+  const defaultFontName = selectedPreset && Object.keys(selectedPreset.theme.fonts).length ? 'Theme default' : 'Theme default (Georgia / serif)';
+  const fontName = font === 'theme' ? defaultFontName : presetFontStyles[font as keyof typeof presetFontStyles]?.label || 'Custom fonts';
   const sourcedPalettes = themePresets.filter(preset => preset.id !== 'ayu-aurora' && !signaturePalettes.some(signature => signature.id === preset.id));
 
   useEffect(() => {
@@ -325,7 +326,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
                   : choosePreset(palette, event.target.value, theme),
               )}
             >
-              <option value="theme">Theme default</option>
+              <option value="theme">{defaultFontName}</option>
               {Object.entries(presetFontStyles).map(([id, style]) => (
                 <option key={id} value={id}>{style.label}</option>
               ))}
