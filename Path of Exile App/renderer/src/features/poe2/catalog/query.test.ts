@@ -33,3 +33,21 @@ test('numeric and textual tests cannot combine exclusive source versions or cont
   assert.equal(run('mod:fire', ['cold']).results.length, 0);
   assert.deepEqual(run('', ['fire']).variants.get('ring'), ['0']);
 });
+
+test('card previews respect the inspected version, negative terms and alternatives', () => {
+  const cold = run('mod:"cold resistance" -mod:fire');
+  assert.deepEqual(cold.preview(item, '1'), ['', 'Cold Resistance', '']);
+  assert.equal(cold.preview(item, '0'), undefined);
+  assert.equal(run('mod:fire mod:cold').preview(item, '1'), undefined);
+  assert.equal(run('name:missing mod:cold | slot:ring').preview(item, '1'), undefined);
+  assert.equal(run('-mod:fire').preview(item, '1'), undefined);
+  assert.deepEqual(run('cold ring').preview(item, '1'), ['', 'Cold', ' Resistance']);
+  assert.equal(run('ring').preview(item, '0'), undefined);
+  assert.deepEqual(run('', ['fire']).preview(item, '0'), ['', 'Fire', ' Resistance']);
+});
+
+test('a long conditional effect keeps its subject and roll before the matched words', () => {
+  const text = 'Ice Crystals have (-3-3)% reduced maximum Life per 5% Cold Resistance you have';
+  const source = { ...item, variants: [], modifiers: [{ id: 'crystals', text, stats: [] }] };
+  assert.equal(run('maximum life').preview(source, '')?.join(''), text);
+});

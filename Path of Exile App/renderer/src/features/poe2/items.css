@@ -1182,3 +1182,20 @@
   .poe2-items-page .poe2-items-workspace[data-mobile-detail=true] .poe2-items-inspector { display: grid; position: static; max-height: none; overflow: visible; margin-top: 0; }
   .poe2-items-page .item-inspector-back { display: inline-flex; justify-self: start; margin: 0 0 8px -7px; }
 }
+
+.poe2-item-card-copy .catalog-card-effect {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font: 400 var(--text-xs)/1.4 var(--font-ui);
+  color: var(--text-secondary);
+  padding-top: 5px;
+  margin-top: 3px;
+  border-top: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+.catalog-card-effect mark { color: var(--accent); font-weight: 600; background: none; }
+.poe2-item-grid[data-display=list] .poe2-item-card-copy:has(.catalog-card-effect) { row-gap: 2px; }
+.poe2-item-grid[data-display=list] .catalog-card-effect { border: none; padding: 0; margin: 0; }

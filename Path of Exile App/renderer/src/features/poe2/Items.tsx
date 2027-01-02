@@ -179,7 +179,7 @@ export default function Items({ build, patch, active }: Props) {
   }, [build]);
   const catalogOrder = order === 'Price ↑' || order === 'Price ↓' ? 'Catalog order' : order;
   const priceOrder = filters.mode === 'unique' && (order === 'Price ↑' || order === 'Price ↓') ? order : null;
-  const { results: matches, variants: matchingVariants } = useMemo(() => {
+  const { results: matches, variants: matchingVariants, preview: previewModifier } = useMemo(() => {
     const basic = filterItems(source, plan.advanced ? { ...filters, search: '' } : filters);
     const withScout = scoutItems(basic, scout, linkedModIndex);
     return searchCatalog(withScout, plan, {
@@ -661,7 +661,9 @@ export default function Items({ build, patch, active }: Props) {
           </div>}
           {filtered.length ? <div className="poe2-item-grid" data-display={display} key={JSON.stringify(filters)}>
             {pageItems.map((record, index) => {
-              const pinned = scoutSave.candidates.some(row => row.id === record.id && row.variantId === resultVariant(record));
+              const version = resultVariant(record);
+              const pinned = scoutSave.candidates.some(row => row.id === record.id && row.variantId === version);
+              const preview = previewModifier(record, version);
               return <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} data-rarity={record.rarity} key={record.id}>
               <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id}
                 title="Arrow keys to inspect · Enter for actions · S to shortlist" aria-keyshortcuts="S"
@@ -678,6 +680,9 @@ export default function Items({ build, patch, active }: Props) {
                 <span className="poe2-item-card-copy">
                   <strong>{record.name}</strong>
                   <CatalogKind record={record}/>
+                  {preview && <span className="catalog-card-effect" title={preview.join('')}>
+                    {preview.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}
+                  </span>}
                 </span>
                 <span className="poe2-item-card-foot">
                   {cardPrices.has(record.id) && <UniqueCardPrice row={cardPrices.get(record.id)} rates={cardRates}/>}

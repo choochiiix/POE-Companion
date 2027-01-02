@@ -92,7 +92,10 @@ try {
   assert.ok(await page.locator('.poe2-item-card-select').count());
   assert.ok((await entries.locator('small').allInnerTexts()).every(text => /(?:^|· )Bow$/.test(text)));
   const query = page.getByRole('searchbox', {name:'Search names, bases, tags and modifiers'});
+  await query.fill('mod:"attack speed"');
+  await page.locator('.poe2-item-card .catalog-card-effect mark').filter({ hasText: 'attack speed' }).first().waitFor();
   await query.fill('Quill Rain');
+  assert.equal(await page.locator('.poe2-item-card .catalog-card-effect').count(), 0);
   assert.equal(await page.locator('.poe2-item-card-select').count(), 1);
   await query.clear();
   await query.press('ArrowDown');
