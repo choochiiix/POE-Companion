@@ -52,6 +52,18 @@ try {
     const save = () => page.evaluate(() => localStorage.getItem('poe-companion.poe2.build.v1'));
     const before = await save();
     const canvas = page.locator('.poe2-tree-canvas');
+    const regions = page.getByRole('button', { name: 'Browse ascendancies' });
+    const browserPanel = page.getByRole('dialog', { name: 'Browse ascendancies' });
+    await regions.press('Enter');
+    const findRegion = browserPanel.getByRole('searchbox', { name: 'Find an ascendancy' });
+    await findRegion.fill('Ranger');
+    await browserPanel.getByRole('button', { name: /Deadeye/ }).waitFor();
+    await findRegion.fill('Deadeye');
+    await findRegion.press('Enter');
+    await browserPanel.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement?.classList.contains('poe2-tree-canvas'));
+    assert.equal(await save(), before);
+    await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
     const minimap = page.getByRole('button', { name: 'Tree minimap' });
     await minimap.click();
     const overview = page.getByRole('button', { name: 'Pan passive tree' });

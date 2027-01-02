@@ -1,5 +1,6 @@
 import { levelPassiveAllowance } from './progression-evidence.ts';
 import { fitWheel, focusBranch, layoutTree } from './tree-layout';
+import { AscendancyBrowser } from './AscendancyBrowser';
 import { TreeOverview, syncOverview } from './TreeOverview';
 import { useBranchArt } from './useBranchArt';
 import { useTreePointer } from './useTreePointer';
@@ -901,6 +902,16 @@ export default function Tree({ build, patch, active }: Props) {
     <div className="poe2-tree-map-wrap">
       <canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree map. Select a class region to focus it. Drag to pan, scroll to zoom, and select a node to inspect. Use plus and minus to zoom." />
       <div className="poe2-tree-map-controls" role="group" aria-label="Map view controls">
+        {treeView === 'passive' && !!branches.length && <AscendancyBrowser branches={branches} art={branchArt}
+          currentClass={cls.name} activeId={ascId} nodes={viewNodes} onChoose={branch => {
+            const element = canvas.current;
+            if (!element) return;
+            searchReveal.current = '';
+            setCurrentId('');
+            camera.current = focusBranch(element, branch);
+            redraw();
+            element.focus({ preventScroll: true });
+          }}/>}
         <Button size="icon-sm" variant="outline" aria-label="Zoom out" title="Zoom out · keyboard -" onClick={() => zoomMap(1 / 1.2)}><ZoomOut size={16}/></Button>
         <Button size="icon-sm" variant="outline" aria-label="Zoom in" title="Zoom in · keyboard +" onClick={() => zoomMap(1.2)}><ZoomIn size={16}/></Button>
         <Button size="sm" variant="outline" aria-label="Fit tree" onClick={() => {
