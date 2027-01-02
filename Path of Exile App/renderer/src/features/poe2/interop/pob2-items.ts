@@ -128,6 +128,6 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
     remaining.push('Named affix data could not be verified.');
   return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: remaining, pobReference: { ...instance.pobReference, editable, families } } as typeof instance : { ...instance, unresolvedLines: remaining },
     unknown: native ? remaining : [...remaining,
-      ...(socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),
+      ...(socketKinds.length && result.record.name === 'Fists of Stone' ? ['Transformed sockets require Way of the Stonefist and a verified rune. Bonded effects remain inactive.'] : socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),
       ...(catalyst || catalystQualityMatch || typedQuality ? ['PoB catalyst fields are preserved as source references; catalyst scaling is not applied to local rolls.'] : [])] };
 }

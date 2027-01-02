@@ -295,3 +295,10 @@ function parseConservativeLine(text: string, id: string): Poe2Modifier[] {
   if (localAccuracy) return [{ id, stat: 'accuracy', kind: 'BASE', value: Number(localAccuracy[1]), scope: 'local' }];
   return [];
 }
+
+/** Fists of Stone uses completed pairs of player levels. Ordinary quality is applied later. */
+export function handWrapsBase(level: number) {
+  if (!Number.isInteger(level) || level < 1 || level > 100) return;
+  const pairs = Math.floor(level / 2);
+  return { evasion: 3 * pairs, energy_shield: pairs };
+}

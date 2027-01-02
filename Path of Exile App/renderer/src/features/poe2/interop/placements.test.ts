@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluateBuild } from '../evaluation.ts';
 import { placementReview } from './placements.ts';
-import { encounterConditions, encounterReview } from './encounter.ts';
+import { encounterConditions, encounterReview, encounterScenario, hasWindDancer, type ImportedEncounter } from './encounter.ts';
 
 const read = (name: string) => JSON.parse(readFileSync('renderer/public/poe2/' + name + '.json', 'utf8'));
 const data = { tree: read('tree/tree'), characters: read('character/classes') };
@@ -117,4 +117,35 @@ test('deferred recovery from an ascendancy rune cannot invalidate Dexterity', ()
   const source = input.sources.find(row => row.id === 'passive:39552:Helmet Rune #1');
   assert.deepEqual(source?.unsupportedIssues?.map(issue => issue.domains), [['recovery']]);
   assert.equal(source?.unsupported, undefined);
+});
+
+test('scenario context preserves recent crit and charge intent, and applies Wind Dancer only on the active set', () => {
+  const referenceInputs: NonNullable<ImportedEncounter['referenceInputs']> = [
+    {name:'conditionCritRecently',attributes:{boolean:'false'}},
+    {name:'multiplierNearbyEnemies',attributes:{number:'1'}},
+    {name:'multiplierNearbyRareOrUniqueEnemies',attributes:{number:'1'}},
+    {name:'usePowerCharges',attributes:{boolean:'true'}},
+    {name:'windDancerStacks',attributes:{number:'3'}},
+    {name:'DisableEHPGainOnBlock',attributes:{boolean:'true'}},
+  ];
+  const scenario = encounterScenario({referenceInputs},true);
+  assert.deepEqual(scenario, {critRecently:false,nearbyEnemies:1,nearbyRareOrUniqueEnemies:1,
+    usePowerCharges:true,windDancerStacks:3});
+  assert.equal(encounterScenario({referenceInputs}).windDancerStacks,undefined);
+  const skills = read('skills/data');
+  const group = {groupId:'test', skillId:'Metadata/Items/Gem/SkillGemWindDancer',level:16,quality:0,
+    enabled:true,weaponSet:1,supports:[]};
+  assert.equal(hasWindDancer([group,group],1),false);
+  const character = {className:'Monk',level:89,poe2Skills:[group]};
+  const resolve = (weaponSet: number, stacks: number) => evaluateBuild({ ...character, weaponSet },
+    { ...data, skills },0,0,undefined,{supportCombat:{windDancerStacks:stacks}}).input.sources
+    .find(s=>s.id==='skill:wind-dancer:stages')?.modifiers;
+  assert.equal(resolve(1,3)?.[0].value,30);
+  assert.equal(resolve(1,1)?.[0].value,10);
+  assert.equal(resolve(2,3),undefined);
+  assert.equal(resolve(1,4),undefined);
+  assert.equal(resolve(1,0),undefined);
+  referenceInputs[1].attributes.number='0';
+  assert.equal(encounterScenario({referenceInputs}).nearbyEnemies,undefined);
+  assert.equal(encounterScenario({referenceInputs}).nearbyRareOrUniqueEnemies,undefined);
 });

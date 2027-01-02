@@ -1,3 +1,4 @@
+import { normalizeSupportCombatContext, type SupportCombatContext } from '../support-combat-context.ts';
 /** Recognized PoB configuration values remain inert until explicitly applied. */
 export type ImportedEncounter = {
   resistancePenalty?: number;
@@ -48,7 +49,7 @@ const inputLabels = new Map([
   ['DisableEHPGainOnBlock', 'Disable effective health gain on Block'],
 ]);
 
-export function encounterReview(value?: ImportedEncounter) {
+export function encounterReview(value?: ImportedEncounter, windActive = false) {
   const inputs = value?.referenceInputs;
   if (!Array.isArray(inputs)) return [];
   const records = inputs.filter(row => typeof row?.name === 'string' && row.attributes);
@@ -74,8 +75,31 @@ export function encounterReview(value?: ImportedEncounter) {
     else if (name.startsWith('multiplierNearby') && nearby !== undefined && rare !== undefined && rare > nearby)
       status = 'Rare or unique enemies exceed the total';
     else if (mapped.has(name)) status = 'Available to apply';
-    else if (name === 'usePowerCharges') status = 'Reference only. Charge count unspecified';
-    else if (name === 'windDancerStacks') status = 'Reference only. Active skill and stack limit unverified';
-    return { label, display: display ?? 'Unavailable', status };
+    else if (name === 'usePowerCharges') status = 'Scenario preference only. Charge count unspecified';
+    else if (name === 'conditionCritRecently' || name.startsWith('multiplierNearby')) status = 'Scenario context only';
+    else if (name === 'windDancerStacks') status = !windActive ? 'Inactive without Wind Dancer' : Number(display) > 3 ? 'Above the stage limit' : 'Available to apply';
+    return { name, label, display: display ?? 'Unavailable', status };
   });
+}
+
+export function hasWindDancer(groups: unknown, set: unknown) {
+  return Array.isArray(groups) && groups.filter(group =>
+    group?.skillId === 'Metadata/Items/Gem/SkillGemWindDancer' && group.enabled !== false &&
+    (group.weaponSet ?? 1) === (set ?? 1) && (group.skillPart ?? 1) === 1).length === 1;
+}
+
+export function encounterScenario(value?: ImportedEncounter, windActive = false): SupportCombatContext {
+  const context: SupportCombatContext = encounterConditions(value);
+  for (const {name,display,status} of encounterReview(value, windActive)) {
+    if (status === 'Duplicate input') continue;
+    if (name === 'conditionCritRecently' || name === 'usePowerCharges') {
+      if (display === 'On' || display === 'Off')
+        context[name === 'conditionCritRecently' ? 'critRecently' : 'usePowerCharges'] = display === 'On';
+    }
+    if (typeof display !== 'number') continue;
+    if (name === 'multiplierNearbyEnemies') context.nearbyEnemies = display;
+    if (name === 'multiplierNearbyRareOrUniqueEnemies') context.nearbyRareOrUniqueEnemies = display;
+    if (name === 'windDancerStacks' && windActive) context.windDancerStacks = display;
+  }
+  return normalizeSupportCombatContext(context);
 }

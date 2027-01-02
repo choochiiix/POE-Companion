@@ -15,7 +15,7 @@ import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2CharacterData } from './char
 import { CaptureItem, ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { decodeCode, encodeCode, importPob, importPlan, exportPlan } from './interop/guidance';
 import { mapPob2Build } from './pob2-mapping';
-import { commonEncounter, encounterConditions, encounterReview, type ImportedEncounter } from './interop/encounter';
+import { commonEncounter, encounterScenario, encounterReview, hasWindDancer, type ImportedEncounter } from './interop/encounter';
 import type { MappingReport } from './interop/report';
 import { ImportReview } from './interop/ImportReview';
 import { useItemVault } from './item-vault/provider';
@@ -56,8 +56,9 @@ export function ForeignTransfer({ initiallyOpen = false, purpose }: { initiallyO
 
 function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const lab = useLab();
-  const conditions = encounterConditions(lab.build.importedEncounter as ImportedEncounter | undefined);
-  const [previous, restore] = useState<{ id: string; encounter: typeof lab.encounter }>();
+  const windActive = hasWindDancer(lab.build.poe2Skills, lab.build.weaponSet);
+  const conditions = encounterScenario(lab.build.importedEncounter as ImportedEncounter | undefined, windActive);
+  const [previous, restore] = useState<{ id: string; encounter: typeof lab.encounter; keys: Array<keyof typeof conditions> }>();
   const { target } = useTarget();
   const { data, error, retry } = useCalculationData();
   const buildName = lab.entries.find(entry => entry.id === lab.id)!.name;
@@ -361,25 +362,27 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
       <OriginalComparison build={lab.build} data={local} encounter={lab.encounter}/>
       {Boolean(lab.build.importedEncounter) && <details className="poe2-foreign-original">
         <summary>Imported encounter · source values</summary>
-        {encounterReview(lab.build.importedEncounter as ImportedEncounter).map((row, i) =>
+        {encounterReview(lab.build.importedEncounter as ImportedEncounter, windActive).map((row, i) =>
           <p key={i}>{row.label} · {row.display} · {row.status}</p>)}
         {Object.keys(conditions).length > 0 && <>
           <p>Preview changes to the current Lab encounter</p>
           {Object.entries(conditions).map(([key,value]) => <p key={key}>
-            {({enemyBleeding:'Enemy bleeding',enemyIgnited:'Enemy ignited',targetChilled:'Enemy chilled'} as Record<string,string>)[key]}
-            {' · '}{value ? 'On' : 'Off'}
+            {({enemyBleeding:'Enemy bleeding',enemyIgnited:'Enemy ignited',targetChilled:'Enemy chilled',critRecently:'Critical hit recently',usePowerCharges:'Use Power Charges',nearbyEnemies:'Nearby enemies',nearbyRareOrUniqueEnemies:'Nearby rare or unique enemies',windDancerStacks:'Wind Dancer stages'} as Record<string,string>)[key]}
+            {' · '}{typeof value === 'number' ? value : value ? 'On' : 'Off'}
           </p>)}
           <Button variant="outline" onClick={() => {
-            if (previous?.id !== lab.id) restore({ id: lab.id, encounter: lab.encounter });
+            const keys = Object.keys(conditions) as Array<keyof typeof conditions>;
+            restore(previous?.id === lab.id ? { ...previous, keys: [...new Set([...previous.keys, ...keys])] } :
+              { id: lab.id, encounter: lab.encounter, keys });
             lab.setEncounter({ ...lab.encounter, supportCombat: { ...lab.encounter.supportCombat, ...conditions } });
-            say('Applied the listed enemy conditions. Other source inputs remain inactive.');
+            say('Applied the listed scenario inputs. Other source inputs remain inactive.');
           }}>Apply listed conditions</Button>
           {previous?.id === lab.id && <Button variant="outline" onClick={() => {
             const supportCombat = { ...lab.encounter.supportCombat };
-            for (const key of Object.keys(conditions) as Array<keyof typeof conditions>) {
+            for (const key of previous.keys) {
               const before = previous.encounter.supportCombat?.[key];
               if (before === undefined) delete supportCombat[key];
-              else supportCombat[key] = before;
+              else Object.assign(supportCombat, { [key]: before });
             }
             lab.setEncounter({ ...lab.encounter, supportCombat });
             restore(undefined);

@@ -43,8 +43,11 @@ All 30 supports were retained, with 18 verified links. The small Time-Lost jewel
 matched nine allocated passives using the [pinned distance multiplier](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Misc.lua).
 The belt's two charm slots were verified. Re-export retained all 12 auxiliary
 assignments and seven pending variants. Reimport tests cover local slot edits,
-removals, repeated groups and conflicts. Three enemy conditions can be explicitly
-applied and restored. The other six inputs remain available for inspection.
+removals, repeated groups and conflicts. Eight scenario values can be applied and restored. Recent critical hits,
+nearby counts and the Power Charge preference record context only. They do
+not infer uptime or actual charges. The block recovery switch remains inert.
+Wind Dancer requires the enabled skill in the selected set and a validated
+stage count, with 10% more Evasion per stage in the pinned definition.
 
 The gear inspector shows the resolved local values and the six helmet affix
 tiers. Reopening the draft retains 635 Evasion and 194 Energy Shield. The two
@@ -64,6 +67,16 @@ A local Edge run of the browser parser on synthetic 501-byte and 2,096,469-byte
 documents took 0.7 and 3 ms to decode, 32 and 35 ms to resolve, and 0.4 and 0.2 ms
 to build the review model. The larger fixture pads the notes field. This measures
 size handling, excluding DOM rendering and large numbers of distinct records.
+
+The staff profile independently returned 301-510 Physical damage, 16.9% critical
+chance and 52 Accuracy from the unscaled base and local rolls. Fists of Stone
+used 44 completed level pairs at level 89, giving 158 Evasion and 53 Energy
+Shield with quality. Its verified global multiplier applies separately. The
+physical rune contributes once to attacks. Bonded effects remain inactive.
+The local run reproduced the three attribute totals and 3,607 Energy Shield.
+Life (1,434), Mana (667) and three-stage Evasion (13,160) differ from the
+original (1,527, 700 and 15,205). All three gaps remain open. An exact match
+on another metric does not override its independent eligibility checks.
 
 Remaining gates include other radii and unique jewel variants, flask and charm
 activation, transformed equipment interactions, unresolved supports, broader

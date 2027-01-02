@@ -1,3 +1,4 @@
+import { weaponProfile } from '../calculations-adapter';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -128,7 +129,16 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
     if (mod.stat === 'energyShield') stats.energy_shield = mod.value;
     else if (mod.stat === 'armour' || mod.stat === 'evasion') stats[mod.stat] = mod.value;
   }
+  const weapon = equipped?.weapon && sheet.data && Array.isArray(item.rawExplicitRolls) &&
+    item.qualityType === "Blacksmith's Whetstone" ? weaponProfile(item, sheet.data) : undefined;
+  if (weapon?.damage?.physical) {
+    stats.physical_damage_min = weapon.damage.physical.min;
+    stats.physical_damage_max = weapon.damage.physical.max;
+  }
+  if (weapon?.baseCritChance !== undefined) stats.critical_strike_chance = weapon.baseCritChance * 100;
+  if (weapon?.baseTime !== undefined) stats.attack_time = weapon.baseTime * 1000;
   const props = itemProperties(stats);
+  if (weapon?.weaponBaseAccuracy) props.push({ label: 'Accuracy Rating', value: String(weapon.weaponBaseAccuracy) });
   const lines = inspectionLines(item);
   const reference = isRecord(item.pobReference) ? item.pobReference : undefined;
   const tones = reference ? new Map<number, GearStat>() : rollTones(row, sheet, lines);
@@ -156,6 +166,10 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
     {requires && <p className="gear-meta">Requires {requires}</p>}
     {reference && base === 'Fists of Stone' && <p className="gear-meta">
       Transformed gloves. Equip the original gloves to compare their untransformed rolls.
+      {source?.modifiers.some(mod => mod.id.includes(':socket:') && mod.skillKind === 'attack') &&
+        ' The physical rune applies to attacks. Its bonded effect is inactive.'}
+      {input?.sources.some(entry => entry.id === 'passive:39595:hand-wraps') &&
+        ' Global Evasion and Energy Shield multipliers are active.'}
     </p>}
     {problem && <p className="gear-warning">{problem}</p>}
     {check && check.status !== 'met' && check.reasons.length > 0 && <details className="gear-warning">

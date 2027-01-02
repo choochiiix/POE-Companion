@@ -1,3 +1,4 @@
+import { weaponProfile } from '../calculations-adapter.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -156,4 +157,74 @@ test('ambiguous item metadata never resolves conditional affixes as unconditiona
     assert.equal(recoverPobRareDraft({ catalog: parseCatalog(data), augments: [] }, parsed.instance), undefined);
   }
   assert.throws(() => parsePob2Item(raw.replace('Sockets: S', 'Sockets: S\nSockets: S'), data), /Duplicate/);
+});
+
+test('quality multiplies the unscaled staff and local damage once before integer rounding', () => {
+  const base = data.bases.find(row => row.name === 'Sinister Quarterstaff')!;
+  const explicit = [
+    { text: 'Adds 31 to 54 Physical Damage', stats: [
+      { id: 'local_minimum_added_physical_damage', min: 31, max: 31 },
+      { id: 'local_maximum_added_physical_damage', min: 54, max: 54 }] },
+    { text: '34% increased Physical Damage\n+52 to Accuracy Rating', stats: [
+      { id: 'local_physical_damage_+%', min: 34, max: 34 },
+      { id: 'local_accuracy_rating', min: 52, max: 52 }] },
+    { text: '161% increased Physical Damage' },
+    { text: '30% increased Critical Hit Chance' },
+  ];
+  const item = { baseId: base.id, baseStats: { physical_damage_min: 64, physical_damage_max: 108 },
+    qualityType: "Blacksmith's Whetstone", quality: 20, explicit, rawExplicitRolls: [] };
+  const profile = weaponProfile(item, { items: data });
+  assert.deepEqual(profile.damage?.physical, { min: Math.round((54+31)*2.95*1.2), max: Math.round((90+54)*2.95*1.2) });
+  assert.equal(profile.baseCritChance?.toFixed(1), '16.9');
+  assert.equal(profile.weaponBaseAccuracy, 52);
+  assert.deepEqual(weaponProfile({ ...item, quality: 0, explicit: [] }, { items: data }).damage?.physical, { min: 54, max: 90 });
+});
+
+test('verified transformed defence is a global more multiplier and expires on refund', () => {
+  const raw = ['Rarity: RARE','Test Gloves','Fists of Stone','Item Level: 82',
+    'Prefix: {range:0}HandWrapsLocalIncreasedEvasionRatingPercent6',
+    'Implicits: 0','{prefix}{range:0}(17-18)% more Global Evasion Rating and Energy Shield'].join('\n');
+  const gloves = parsePob2Item(raw, data).instance;
+  const characters = JSON.parse(readFileSync('renderer/public/poe2/character/classes.json', 'utf8'));
+  const tree = JSON.parse(readFileSync('renderer/public/poe2/tree/tree.json', 'utf8'));
+  const stats = (ids: string[], ascendancy = 'Martial Artist') => evaluateBuild({
+    className:'Monk', level:89, ascendancy, tree:{allocatedNodeIds:ids}, equipment:{
+      gloves, helmet: { baseStats:{evasion:100,energy_shield:100} },
+    },
+  }, { characters, tree, items:data });
+  const modifiers = (ids: string[], asc?: string) => stats(ids,asc).input.sources
+    .find(source => source.id === 'passive:39595:hand-wraps')?.modifiers;
+  assert.deepEqual(modifiers(['39595'])?.map(row => [row.stat,row.kind,row.value]),
+    [['evasion','MORE',17],['energyShield','MORE',17]]);
+  assert.equal(modifiers([]),undefined);
+  assert.equal(modifiers(['39595'],'Invoker'),undefined);
+  gloves.pobReference.explicit[0] = '{prefix}99% more Global Evasion Rating and Energy Shield';
+  assert.equal(modifiers(['39595']),undefined);
+});
+
+test('Fists of Stone scale with completed player-level pairs and grant the physical rune exactly once', () => {
+  const raw = ['Rarity: RARE','Test Gloves','Fists of Stone','Item Level: 82','Quality: 20',
+    'Sockets: S',"Rune: The Greatwolf's Rune of Claws",'Implicits: 4',
+    '{enchant}{rune}Adds 5 to 12 Physical Damage to Attacks',
+    '{enchant}{rune}Bonded: Fissure Skills have +2 to Limit',
+    '{unscalable}Has +3 to Evasion Rating per 2 player levels',
+    '{unscalable}Has +1 to maximum Energy Shield per 2 player levels'].join('\n');
+  const characters = JSON.parse(readFileSync('renderer/public/poe2/character/classes.json', 'utf8'));
+  const tree = JSON.parse(readFileSync('renderer/public/poe2/tree/tree.json', 'utf8'));
+  const resolve = (level: number, allocated = true, text = raw) => {
+    const gloves = JSON.parse(JSON.stringify(parsePob2Item(text, data).instance));
+    return evaluateBuild({className:'Monk',level,ascendancy:'Martial Artist',
+      equipment:{gloves},tree:{allocatedNodeIds:allocated ? ['39595'] : []}},
+      {characters,tree,items:data}).input.sources.find(s => s.id === 'equipment:gloves')!.modifiers;
+  };
+  for (const level of [88,89]) {
+    const mods = resolve(level);
+    assert.deepEqual(mods.map(m => [m.stat,m.value]),[['physicalDamage',0],['evasion',158],['energyShield',53]]);
+    assert.deepEqual(mods[0].damageRange,{min:5,max:12});
+    assert.equal(mods[0].skillKind,'attack');
+  }
+  assert.deepEqual(resolve(90).slice(1).map(m=>m.value),[162,54]);
+  assert.deepEqual(resolve(89,false),[]);
+  assert.equal(resolve(49).some(m => m.damageRange),false);
+  assert.equal(resolve(89,true,raw.replace('5 to 12','5 to 20')).some(m=>m.damageRange),false);
 });
