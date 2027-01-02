@@ -20,7 +20,9 @@ The owner has parked further Spirit research. Retain the existing unknowns, elig
 
 The [project roadmap](../../POE2-PROJECT-ROADMAP.md) tracks completed and planned phases. PR #7 is merged (`e0eda95`), and PR #8 (`f434417`) retains 50 qualifying active DPS gems, 101 support identities and four passing mandatory gates. Its strict verifier exits 1 due to 2,483 unresolved skill/support source-family groups and 680 Spirit cost rows across 17 grants.
 
-The next implementation task is to resolve those two blockers through bulk interpretation of mechanically equivalent ordinary modifiers, source-backed deferred classifications and authoritative reservation data. Preserve current legal coverage, canonical evaluation, offline independence and existing source provenance. Finish with `npm run poe2:verify-phase33 -- --require-complete` exiting 0 and all five gates passing. The [final blocker prompt](../../POE2-PHASE3.3-LAST-TWO-GATES-PROMPT.md) describes the work. General Phase 4 optimization follows only after readiness is verified.
+Those blockers reflect the PR #8 snapshot. See the [calculation upgrade handoff](POE2-CALCULATION-UPGRADE-2026-12-30.md)
+for later verification results and remaining work. Spirit research remains paused. General
+Phase 4 optimization follows only after readiness is verified.
 
 ## Historical next-task notes
 

@@ -192,4 +192,4 @@ Optimize calculation speed, caching, memory consumption, rendering and optimizat
 - [Phase 4 readiness contract](Path%20of%20Exile%20App/calculation-engine/poe2/validation/PHASE4-READINESS.md)
 - [Merged PR #7](https://github.com/choochiiix/POE-Companion/pull/7)
 - [PR #8 quality mappings](https://github.com/choochiiix/POE-Companion/pull/8)
-- [Final two blockers solo implementation prompt](POE2-PHASE3.3-LAST-TWO-GATES-PROMPT.md)
+- [Calculation upgrade and remaining checks](Path%20of%20Exile%20App/docs/POE2-CALCULATION-UPGRADE-2026-12-30.md)
