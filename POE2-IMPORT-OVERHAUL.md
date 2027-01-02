@@ -362,7 +362,8 @@ Start with the nearest tests. These are intended checks for future implementatio
 | Active state | [tree model](Path%20of%20Exile%20App/renderer/src/features/poe2/tree-model.ts), [skills model](Path%20of%20Exile%20App/renderer/src/features/poe2/skills-model.ts), [encounter](Path%20of%20Exile%20App/renderer/src/features/poe2/interop/encounter.ts) |
 | Trace a total | [evaluation](Path%20of%20Exile%20App/renderer/src/features/poe2/evaluation.ts), [adapter](Path%20of%20Exile%20App/renderer/src/features/poe2/calculations-adapter.ts), [local equipment](Path%20of%20Exile%20App/calculation-engine/poe2/equipment.ts), [stat mapping](Path%20of%20Exile%20App/calculation-engine/poe2/item-stat-mapping.ts), [engine](Path%20of%20Exile%20App/calculation-engine/poe2/engine.ts) |
 
-Follow [checks by change](.agents/CHECKS.md) and the [shared contracts](.agents/SHARED-CONTRACTS.md).
+Follow the [verification guide](AGENTS.md#verification), [calculation boundary](AGENTS.md#calculation-boundary)
+and [save compatibility rules](AGENTS.md#compatibility-and-generated-files).
 From the app directory, run `npm run typecheck` and `npm test` for cross-domain work.
 For calculations add `npm run test:calculations` and `npm run poe2:check-independence`.
 For crafting catalog changes add `npm run poe2:workshop:check-coverage`. For renderer
