@@ -1,4 +1,5 @@
 import { inspectionLines } from '../gear-board/swap-model';
+import { BeltPreview } from './BeltPreview';
 import { placementReview } from './placements';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CharacterIcon, Check, ItemLibraryIcon, SkillTreeIcon, SkillsIcon } from '@/components/ui/icons';
@@ -92,6 +93,11 @@ function TreeIds({ids,names}:{ids:string[];names:Map<string,string>}) {
 
 export function ImportReview({candidate,current,name,report,omissions=[],data,source='Native'}:Props) {
   const mapping = report ?? getReport(candidate);
+  const archive = isRecord(candidate.pobSource) ? candidate.pobSource : {};
+  const pending = Array.isArray(archive.pendingNodes) ? archive.pendingNodes.filter((id): id is string => typeof id === 'string') : [];
+  const variants = Array.isArray(archive.pendingVariants) ? archive.pendingVariants.filter(isRecord) : [];
+  const candidateTree = isRecord(candidate.tree) ? candidate.tree : {};
+  const choices = isRecord(candidateTree.attributeSelections) ? Object.values(candidateTree.attributeSelections) : [];
   const review = useMemo(()=>importReview(current,candidate,mapping),[current,candidate,mapping]);
   const [tab,setTab] = useState<'gear'|'skills'|'tree'|'source'>('gear');
   const [showSame,setShowSame] = useState(false);
@@ -109,8 +115,8 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
   const portrait = characterPortrait(local?.characters?.classes.find(row=>row.name===className),ascendancy??'');
   const portraitUrl = localArt(portrait?.url);
   const gear=summarize(review.gear),skills=summarize(review.skills);
-  const concerns = new Set(review.concerns.map(issue=>issue.message));
-  const extras = omissions.filter(message=>!concerns.has(message)&&!review.preserved.some(issue=>issue.message===message));
+  const concerns = new Set(mapping?.issues.map(issue=>issue.message));
+  const extras = omissions.filter(message=>!concerns.has(message));
   const hasUnresolved=review.concerns.length>0||extras.length>0;
   return <section className="import-review" aria-label="Review imported build">
     <header className="import-review-hero">
@@ -135,6 +141,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
         {placements.map((entry, index) => <details key={index} className="import-review-record">
           <summary>{entry.slot} · {entry.name}</summary>
           <p>{entry.reason}</p>
+          {entry.profile && <BeltPreview key={JSON.stringify(entry.profile)} profile={entry.profile} />}
           {entry.details.map((detail,i) => <p key={i}>{detail}</p>)}
           {!!entry.members.length && <p>Allocated passives in radius · {entry.members.length}</p>}
           {[...new Set(entry.effects)].map(effect => <p key={effect}>{effect} × {entry.effects.filter(line => line === effect).length}</p>)}
@@ -142,6 +149,16 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
       </section>}
       {tab==='tree'&&<div className="import-review-tree">
         <p>{review.tree.shared.length} shared node IDs · {review.tree.provenance?'Point budget '+String(review.tree.provenance):'Point budget provenance unspecified'}</p>
+        {!!choices.length && <p>Attribute choices · {['strength','dexterity','intelligence'].map(key =>
+          choices.filter(value => value === key).length + ' ' + key).join(' · ')}</p>}
+        {!!pending.length && <section>
+          <strong>Pending allocations · {pending.length}</strong>
+          <p>These nodes are preserved in the source. They do not spend points or grant bonuses.</p>
+          <TreeIds ids={[...new Set(pending)]} names={nodes}/>
+        </section>}
+        {!!variants.length && <details><summary>Pending variants · {variants.length}</summary>
+          {variants.map((variant, i) => <p key={i}>Node {String(variant.sourceId)} · Effect {String(variant.effectId)}</p>)}
+        </details>}
         {review.tree.added.length>0&&<section><strong>Added allocations · {review.tree.added.length}</strong><TreeIds key="added" ids={review.tree.added} names={nodes}/></section>}
         {review.tree.removed.length>0&&<section><strong>Removed allocations · {review.tree.removed.length}</strong><TreeIds key="removed" ids={review.tree.removed} names={nodes}/></section>}
         {!!review.tree.changedFields.length&&<section><strong>Other tree records differ</strong><div className="import-review-tree-ids">{review.tree.changedFields.map(field=><span key={field}>{field}</span>)}</div></section>}

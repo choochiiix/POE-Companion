@@ -22,7 +22,7 @@ export function importedRolls(item: Poe2ItemRecord, catalog: ItemCatalogData) {
       !Array.isArray(item.rawExplicitRolls) || !Array.isArray(item.explicit) || item.corrupted) return;
   const current = readItem(ref.raw, item, catalog);
   const { priorRollSource, ...saved } = item;
-  if (!current || !sameRecord(current, saved)) return;
+  if (!current || !sameRecord(JSON.parse(JSON.stringify(current)), JSON.parse(JSON.stringify(saved)))) return;
   const lines = ref.raw.trim().split(/\r?\n/);
   const start = lines.findIndex(l => /^Implicits: \d+$/.test(l));
   if (start < 0 || lines[0] !== 'Rarity: RARE' || lines.includes('Corrupted')) return;

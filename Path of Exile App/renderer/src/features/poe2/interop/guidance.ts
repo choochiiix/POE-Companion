@@ -161,7 +161,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const className=identity.getAttribute('className'),level=Number(identity.getAttribute('level'))
  const {classes,gems,skillTypes,nodes}=catalog(data)
  const cls=classes.find(c=>c.name===className)
- if(!cls||!uint(level)||level===0)throw Error('Unknown class or level.')
+ if(!cls||!uint(level)||level===0||level>100)throw Error('Unknown class or level.')
  const asc=identity.getAttribute('ascendClassName')
  const ascendancy=asc&&asc!=='None'?asc:''
  if(ascendancy&&!cls.ascendancies.some(a=>a.name===ascendancy))throw Error('Unknown ascendancy.')
@@ -174,17 +174,18 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const rows:Build[]=[],omissions:string[]=[]
  const issues:import('./report.ts').MappingIssue[]=[]
  const occurrences=new Map<string,number>()
- function diagnostics(domain:string,record:string,active:boolean,sourceId?:string){
+ function diagnostics(domain:string,record:string,active:boolean,sourceId?:string,
+  disposition?:import('./report.ts').MappingStatus){
   return (...messages:string[])=>{
    for(const raw of messages){
     if(issues.length>=2000)throw Error('Import exceeds the diagnostic limit.')
     const message=raw.length>512?raw.slice(0,509)+'...':raw
-    const status=mappingStatusFor(message)
+    const status=disposition??mappingStatusFor(message)
     if(record.length>480||(sourceId?.length??0)>256)throw Error('Source identifier exceeds the supported length.')
     const base='/'+domain+'/'+record
     const occurrence=(occurrences.get(base)??0)+1
     occurrences.set(base,occurrence)
-    issues.push({domain,path:base+'/'+occurrence,...(sourceId?{sourceId}:{}),status,message,
+    issues.push({domain,path:base+'/'+occurrence,...(disposition?{disposition}:{}),...(sourceId?{sourceId}:{}),status,message,
       affectsCalculation:active&&(status==='invalid'||status==='unsupported')})
     omissions.push(message)
    }
@@ -327,7 +328,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   }
   const check:TreeSnapshot={className:className!,ascendancy,allocatedNodeIds:allocated,nodeWeaponSets:nodeWeaponSets as Record<string,WeaponSetId[]>,attributeSelections:{},variantSelections:{},masterySelections:{},passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0}}
   const totals=countPoints(indexed,roots,check,1)
-  diagnostics('tree','Spec/'+activeSpecIndex+'/budget',false)(`Tree point budgets are unverified; recovered spend: ${totals.passive} passive, ${totals.ascendancy} ascendancy, and ${totals.weapon1}/${totals.weapon2}/${totals.weapon3} weapon-set points.`)
+  diagnostics('tree','Spec/'+activeSpecIndex+'/budget',false,undefined,'preserved')(`Tree point budgets are unverified; recovered spend: ${totals.passive} passive, ${totals.ascendancy} ascendancy, and ${totals.weapon1}/${totals.weapon2}/${totals.weapon3} weapon-set points.`)
   const {errors:problems}=treeSnapshotIssues(check,indexed,roots,cls.treeIndex,selectedAscendancy)
   if(problems.length){unresolvedTree=true;note(...problems.map(problem=>'Tree: '+problem))}
  }
@@ -391,7 +392,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   const groupVerified=!!grant&&grants?.includes(grant.id)&&s.getAttribute('enabled')!=='false'
   if(!verifiedGrant||(!groupVerified&&!['eligible','recommended'].includes(assessment.state))){
    meta.verified=false
-   if(grants?.length)diagnostics('skills','Skill/'+group+'/Support/'+ids.length,false,'pob-'+group)(
+   if(grants?.length)diagnostics('skills','Skill/'+group+'/Support/'+ids.length,false,'pob-'+group,'mapped')(
     active.name+' / '+gem.name+' applies only to a secondary grant. No effect on the selected grant.')
    else note(active.name+' / '+gem.name+' retained without effects. '+(verifiedGrant?assessment.message:'Variant or granted skill does not match the pinned definition.'))
   }
@@ -431,8 +432,10 @@ export function importPob(xml:string,data:Poe2CalculationData){
    inventory.set(id,item)
  }
  const placements:Placement[]=[]
+ let expectedPlacements=0
  const used=new Set<string>()
  function placeItem(kind:'jewel'|'flask'|'charm',slot:string,itemId:string,enabled?:boolean){
+  expectedPlacements++
   const raw=inventory.get(itemId)?.firstChild?.textContent?.trim()
   if(!raw||raw.length>16000||used.has(itemId)||placements.some(row=>row.slot===slot)){
    diagnostics('equipment','placement/'+slot,false)('Missing or duplicate '+kind+' assignment.')
@@ -442,7 +445,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(!name)return
   placements.push({kind,slot,itemId,name,raw,...(enabled===undefined?{}:{enabled})})
   used.add(itemId)
-  diagnostics('equipment','placement/'+slot,false,itemId)(name+' in '+slot+' retained for activation review.')
+  diagnostics('equipment','placement/'+slot,false,itemId,'preserved')(name+' in '+slot+' retained for activation review.')
  }
  for(const socket of activeSpec?.querySelectorAll(':scope > Sockets > Socket')??[]){
   const id=socket.getAttribute('itemId'),node=socket.getAttribute('nodeId')
@@ -450,7 +453,10 @@ export function importPob(xml:string,data:Poe2CalculationData){
  }
  for(const rune of (chosenItems??items)?.querySelectorAll(':scope > RuneSlot')??[]){
   const slot=rune.getAttribute('slotName'),name=rune.getAttribute('runeName')
-  if(slot&&name&&name!=='None'&&slot.length<=100&&name.length<=128)placements.push({kind:'rune',slot,name})
+  if(!name||name==='None')continue
+  expectedPlacements++
+  if(slot&&slot.length<=100&&name.length<=128)placements.push({kind:'rune',slot,name})
+  else diagnostics('equipment','RuneSlot/'+expectedPlacements,true,undefined,'invalid')('Invalid rune assignment.')
  }
  const unequippedItems:Array<{sourceId:string;item:Record<string,unknown>}>=[]
  let occupiedThirdRing=false
@@ -461,11 +467,11 @@ export function importPob(xml:string,data:Poe2CalculationData){
    if(usedSlots.has(name))throw Error('Duplicate item slot.')
    usedSlots.add(name)
    if(id==='0')continue
-   itemSlots++
    if(/^(Charm [1-6]|Flask [12])$/.test(name)){
     placeItem(name.startsWith('Charm')?'charm':'flask',name,id,node.getAttribute('active')!=='false')
     continue
    }
+   itemSlots++
    if(name==='Ring 3')occupiedThirdRing=true
    const path='ItemSet/'+(chosenItems?.getAttribute('id')??'1')+'/Slot/'+encodeURIComponent(name)
    const active=!name.startsWith('Weapon')||name.endsWith('Swap')===(sourceWeaponSet===2)
@@ -488,7 +494,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
      }
      mappedSlots++
      used.add(id)
-     note=diagnostics('equipment',path,active,id)
+     note=diagnostics('equipment',path,active,id,'unsupported')
      for(const line of parsed.unknown){
        const message=name+' / '+line
        note(message)
@@ -537,6 +543,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const counts={
   supports:{mapped:retainedSupports,total:supportTotal},verifiedLinks:{mapped:verifiedLinks,total:supportTotal},
   editableItems:{mapped:editableItems,total:mappedSlots},nativeAffixes:{mapped:nativeAffixes,total:sourceAffixes},
+  placements:{mapped:placements.length,total:expectedPlacements},
   equipment:{mapped:mappedSlots,total:itemSlots},skills:{mapped:mappedGroups,total:group},passives:{mapped:unresolvedTree?0:allocated.length,total:passiveTotal},
   encounter:{mapped:encounterKeys.filter(key=>importedEncounter[key]!==undefined).length,total:seenInputs.size},
  }

@@ -12,8 +12,29 @@ for (const key of ['fire', 'cold', 'lightning', 'chaos'] as const)
   metrics.set(key[0].toUpperCase() + key.slice(1) + 'Resist', ['resistances.' + key,
     result => ({ value: result.resistances[key].effective })]);
 
+metrics.set('SpiritUnreserved', ['reservation.remaining', result => result.reservation.remaining]);
+metrics.set('MainHandAccuracy', ['defences.playerAccuracy', result => result.defences.playerAccuracy]);
+metrics.set('EvadeChance', ['defences.chanceToEvadeIncomingHit', result => result.defences.chanceToEvadeIncomingHit]);
+metrics.set('HitChance', ['defences.outgoingChanceToHit', result => result.defences.outgoingChanceToHit]);
+metrics.set('AverageDamage', ['offence.averageHit', result => ({value: result.offence?.averageHit ?? null})]);
+metrics.set('TotalDPS', ['offence.dps', result => ({value: result.offence?.dps ?? null})]);
+
+const scenarioMetrics = new Set(['MainHandAccuracy','EvadeChance','HitChance','AverageDamage','TotalDPS',
+  'FireResist','ColdResist','LightningResist','ChaosResist','Evasion']);
+
+function unavailableReason(name: string) {
+  if (/DPS|Damage|Crit|HitChance|Speed$/.test(name)) return 'No matching skill component, damage type or timing model.';
+  if (/Cost|Cooldown/.test(name)) return 'The source cost channel or cooldown is not mapped for this component.';
+  if (/Leech|Regen|Recover/.test(name)) return 'Recovery rate, duration and recovery limits must be matched separately.';
+  if (/Charges/.test(name)) return 'A charge preference does not establish current charges or maximum capacity.';
+  if (/^Spec:/.test(name)) return 'This is a passive-only subtotal, not the full character value.';
+  if (/Block|Evade|Deflect|Dodge|Suppression|MaximumHit|EHP|Reduction/.test(name))
+    return 'This defence requires a matching incoming hit and mitigation model.';
+  return 'No verified equivalent in this comparison.';
+}
+
 /** Keep one row per source record. Never substitute an imported value for an engine result. */
-export function comparisonRows(stats: Record<string, unknown>[], evaluation?: Evaluation, stale = false) {
+export function comparisonRows(stats: Record<string, unknown>[], evaluation?: Evaluation, stale = false, confirmedScenario = false) {
   const names = stats.map(row => String(row.name));
   const counts = new Map<string, number>();
   for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
@@ -26,9 +47,8 @@ export function comparisonRows(stats: Record<string, unknown>[], evaluation?: Ev
       ? evaluateBuildMetricEligibility(evaluation, mapping[0]) : undefined;
     const reason = original === undefined ? 'Invalid source value.'
       : counts.get(name) !== 1 ? 'Duplicate source statistic.'
-      : !mapping ? /DPS|Damage|Crit|HitChance|Speed$/.test(name)
-        ? 'Skill, component, timing and enemy context must match.'
-        : 'No verified equivalent in this comparison.'
+      : !mapping ? unavailableReason(name)
+      : scenarioMetrics.has(name) && !confirmedScenario ? 'Confirm matching skill, timing and encounter context first.'
       : stale ? 'The build changed.'
       : !evaluation ? 'Original build or evaluation unavailable.'
       : gate?.status !== 'eligible' ? gate?.reasons[0] || 'Current inputs are incomplete.'
@@ -37,6 +57,6 @@ export function comparisonRows(stats: Record<string, unknown>[], evaluation?: Ev
     const current = reason ? undefined : metric?.value ?? undefined;
     const delta = current !== undefined && original !== undefined ? current - original : undefined;
     return { name, original, current, delta, reason, mapped: !!mapping,
-      unit: name.endsWith('Resist') ? '%' : '', breakdown: stale ? undefined : metric?.breakdown };
+      unit: /Resist$|^(HitChance|EvadeChance)$/.test(name) ? '%' : '', breakdown: stale ? undefined : metric?.breakdown };
   });
 }

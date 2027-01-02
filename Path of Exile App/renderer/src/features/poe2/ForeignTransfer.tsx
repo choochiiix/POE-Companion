@@ -1,5 +1,5 @@
 import { OriginalComparison } from './interop/OriginalComparison';
-import { reimportPlan } from './interop/reimport';
+import { reimportPlan, sameRecord } from './interop/reimport';
 import type { SkillsSnapshot } from './skills-types';
 import { targetGearPlan } from './target/gear-model';
 import { targetGemPlan } from './target/gems-model';
@@ -82,6 +82,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const [pobExport, setPobExport] = useState<{ xml: string; code: string; omissions: string[] }>();
   const [unequippedSelection, selectUnequipped] = useState<string[]>([]);
   const [selectedConfig, setSelectedConfig] = useState('');
+  const [rollback, setRollback] = useState<{ id: string; before: Build; applied: Build }>();
   const [keepEdits, setKeepEdits] = useState(true);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const vault = useItemVault();
@@ -326,10 +327,12 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
                 const config = proposal.configurations?.find(row => row.id === selectedConfig);
                 const next = keepEdits && proposal.merge ? proposal.merge.build : proposal.build;
                 const applyConfig = config && (!keepEdits || !proposal.merge?.kept.includes('importedEncounter') || selectedConfig !== proposal.activeConfigId);
-                if (!active || !lab.reimport(applyConfig ? { ...next, importedEncounter: config.encounter } : next)) {
+                const applied = validateBuild(applyConfig ? { ...next, importedEncounter: config.encounter } : next);
+                if (!active || !lab.reimport(applied)) {
                   say('Could not preserve the earlier build. Review the Lab warning before trying again.'); return;
                 }
                 reset();
+                setRollback({ id: lab.id, before: lab.build, applied });
                 say('Re-imported into the same character. The previous build is available as a separate variant.');
               } catch (cause) { say(String(cause)); }
             }}>Confirm re-import</Button>
@@ -407,6 +410,20 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
       {!!lab.build.guidance && <details className="poe2-foreign-original">
         <summary>Active variant guidance</summary><pre>{JSON.stringify(lab.build.guidance, null, 2)}</pre>
       </details>}
+      {rollback?.id === lab.id && <div className="experiment-actions">
+        {sameRecord(rollback.applied, lab.build) ? <Button variant="outline" onClick={() => {
+          try {
+            if (!sameRecord(rollback.applied, lab.build) || !lab.reimport(rollback.before)) {
+              say('Could not restore the previous character. Its backup remains available in the Lab.');
+              return;
+            }
+            setRollback(undefined);
+            reset();
+            say('Restored the character from before re-import. A separate copy of the imported version was saved.');
+          } catch (cause) { say(String(cause)); }
+        }}>Undo re-import</Button> : <p>The character has changed since import. Its earlier copy is in the Lab.</p>}
+        <Button variant="ghost" onClick={() => setRollback(undefined)}>Dismiss</Button>
+      </div>}
       {message && <p className="poe2-foreign-message" role="status" aria-live="polite">{message}</p>}
     </section>
   );

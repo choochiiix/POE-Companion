@@ -48,6 +48,8 @@ export function beltReview(row: Record<string, unknown>, equipment: unknown) {
   const capacity = typeof belt.charmSlots === 'number' && Number.isInteger(belt.charmSlots) &&
     belt.charmSlots >= 0 && belt.charmSlots <= 6 ? belt.charmSlots : 0;
   const disabled = row.enabled === false;
+  if (typeof row.slot !== 'string' || !(row.kind === 'charm' ? /^Charm [1-6]$/ : /^Flask [12]$/).test(row.slot))
+    return { reason: 'Invalid belt slot.', details };
   const unavailable = row.kind === 'charm' && Number(String(row.slot).split(' ')[1]) > capacity;
   const profile = resolveProfile(base, lines, marker);
   if (profile && !disabled && !unavailable) {
@@ -62,7 +64,7 @@ export function beltReview(row: Record<string, unknown>, equipment: unknown) {
         ...(event.recovery ? ['Local recovery ' + event.recovery.amount + ' ' + event.recovery.pool + '.'] : []),
         ...(event.powerChargesGranted ? ['Grants one Power Charge on activation.'] : []),
       ];
-      return { reason: 'Assigned. ' + trigger + '. Local values exclude character and belt effects. No uptime assumed.',
+      return { profile, reason: 'Assigned. ' + trigger + '. Local values exclude character and belt effects. No uptime assumed.',
         details: [...local, ...details] };
     }
   }

@@ -48,8 +48,11 @@ export function placementReview(build: Build, treeData: unknown) {
     let effects: readonly string[] = [];
     let members: string[] = [];
     let details: string[] = [];
+    let profile: ReturnType<typeof beltReview>['profile'];
     if (row.kind === 'flask' || row.kind === 'charm') {
-      ({ reason, details } = beltReview(row, build.equipment));
+      if (placements.some(other => other !== row && other.slot === slot))
+        reason = 'Conflicting belt assignments. Activation withheld.';
+      else ({ reason, details, profile } = beltReview(row, build.equipment));
     } else if (row.kind === 'rune') {
       const category = runeSlots.get(slot);
       const matches = Object.values(AUGMENT_RULES).filter(r => r.type === 'Rune' && r.name === name);
@@ -78,6 +81,6 @@ export function placementReview(build: Build, treeData: unknown) {
         }
       }
     }
-    return [{ slot, name, reason, effects, members, details, kind: row.kind }];
+    return [{ slot, name, reason, effects, members, details, profile, kind: row.kind }];
   });
 }

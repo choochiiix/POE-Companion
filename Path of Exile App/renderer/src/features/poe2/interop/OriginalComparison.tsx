@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useMemo, useState } from 'react';
 import { isRecord } from '../character-model';
 import { comparisonRows } from './comparison';
@@ -15,6 +17,9 @@ type Props = {
 
 export function OriginalComparison({ build, data, encounter }: Props) {
   const [opened, setOpened] = useState(false);
+  const [confirmed, confirm] = useState<{build: Build; encounter: Props['encounter']}>();
+  const [filter, setFilter] = useState('');
+  const confirmedScenario = confirmed?.build === build && confirmed.encounter === encounter;
   const source = isRecord(build.pobSource) ? build.pobSource : undefined;
   const baseline = useMemo(() => {
     if (!opened || !Array.isArray(source?.xml) || !source.xml.every(s => typeof s === 'string')) return;
@@ -29,8 +34,19 @@ export function OriginalComparison({ build, data, encounter }: Props) {
   if (!Array.isArray(source?.referenceStats) || !source.referenceStats.length) return null;
   const changes = baseline ? changedComparisonFields(baseline, build) : [];
   const stats = source.referenceStats.filter(isRecord);
-  const rows = opened ? comparisonRows(stats, current, !!changes.length) : [];
-  const unmatched = rows.filter(row => !row.mapped);
+  const rows = opened ? comparisonRows(stats, current, !!changes.length, confirmedScenario) : [];
+  const visible = rows.filter(row => row.name.toLowerCase().includes(filter.trim().toLowerCase()));
+  const unmatched = visible.filter(row => !row.mapped);
+  function downloadReport() {
+    const report = rows.map(({name, original, current, delta, reason, unit}) =>
+      ({name, original, current: current ?? null, difference: delta ?? null, unit, reason}));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify({confirmedScenario, changes, report}, null, 2)],
+      {type:'application/json'}));
+    link.download = 'companion-comparison.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
   return <details className="poe2-foreign-original" onToggle={e => setOpened(e.currentTarget.open)}>
     <summary>Original PoB2 comparison values · {stats.length}</summary>
     {opened && <>
@@ -39,9 +55,20 @@ export function OriginalComparison({ build, data, encounter }: Props) {
         : 'Original build inputs retained.'} The Lab encounter is independent. Damage comparisons require matching skill, timing and enemy settings.</p>
       <p>{rows.filter(row => row.current !== undefined).length} of {stats.length} values comparable.
         Differences are Companion minus original. Expand a stat for its inputs.</p>
-      {rows.filter(row => row.mapped).map(({ name, original, current, delta, reason, unit, breakdown }, i) =>
+      {baseline && !changes.length && <label>
+        <input type="checkbox" checked={confirmedScenario}
+          onChange={event => confirm(event.target.checked ? {build, encounter} : undefined)}/>
+        I confirmed the same weapon set, skill part, timing, enemy, buffs and resistance penalty.
+      </label>}
+      <div className="experiment-actions">
+        <Input type="search" aria-label="Find a comparison stat" placeholder="Find a stat" value={filter}
+          onChange={event => setFilter(event.target.value)}/>
+        <Button variant="outline" onClick={downloadReport}>Download comparison</Button>
+      </div>
+      {!visible.length && <p>No matching stats.</p>}
+      {visible.filter(row => row.mapped).map(({ name, original, current, delta, reason, unit, breakdown }, i) =>
         <details key={i}>
-          <summary><strong>{name}</strong> · Original {original ?? 'unavailable'}{unit} · Companion {current ?? 'unavailable'}{unit}
+          <summary><strong>{name}</strong> · Original {original ?? 'unavailable'}{original !== undefined && unit} · Companion {current ?? 'unavailable'}{current !== undefined && unit}
             {delta !== undefined && (delta === 0 ? ' · Match' : ' · Difference ' + (delta > 0 ? '+' : '') + delta + unit)}
           </summary>
           {reason && <p>{reason}</p>}

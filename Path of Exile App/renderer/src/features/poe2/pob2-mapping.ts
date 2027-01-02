@@ -235,7 +235,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   if (sameTree && Array.isArray(pending.pendingNodes) && sourceActiveSpec) {
     specAttrs.nodes = sourceActiveSpec.getAttribute('nodes') ?? specAttrs.nodes;
   }
-  const originalOverrides = sameTree && Array.isArray(pending.pendingNodes)
+  const originalOverrides = sameTree && (Array.isArray(pending.pendingNodes) || Array.isArray(pending.pendingVariants))
     ? sourceActiveSpec?.querySelector(':scope > Overrides') : undefined;
   const sourceAssignments = sameTree && Array.isArray(pending.pendingNodes) && sourceActiveSpec
     ? Array.from(sourceActiveSpec.children).filter(child => /^WeaponSet[123]$/.test(child.tagName)).map(serialize).join('')

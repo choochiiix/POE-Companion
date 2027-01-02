@@ -147,6 +147,10 @@ export default function Skills({ build, patch, active }: Props) {
   const editingGroups = selectedSkillGroups(groups, Number(build.weaponSet ?? 1));
   const selectedGroup = editingGroups.length === 1 ? editingGroups[0] : undefined;
   const selectedGem = gems.find(gem => gem.id === selectedId) ?? gems.find(gem => gem.id === selectedGroup?.skillId);
+  const selectedGrant = selectedGem?.skillDefinitions.find(grant => selectedGroup?.skillDefinitionId
+    ? grant.id === selectedGroup.skillDefinitionId : grant.primary) ??
+    (selectedGem?.skillDefinitions.length === 1 ? selectedGem.skillDefinitions[0] : undefined);
+  const components = selectedGrant?.statSets ?? [];
   const selectedRole = selectedGem && pages.spirit.includes(selectedGem) ? 'spirit'
     : selectedGem?.kind === 'support' ? 'support' : 'active';
   const directGroups = selectedSkillGroups(Array.isArray(build.poe2Skills) ? build.poe2Skills as Array<Record<string, unknown>> : [], Number(build.weaponSet ?? 1));
@@ -489,7 +493,25 @@ export default function Skills({ build, patch, active }: Props) {
           {editing && <label>Weapon set<Select aria-label="Skill weapon set" value={String(selectedGroup.weaponSet ?? build.weaponSet ?? 1)} onChange={event => updateSelected({ weaponSet: Number(event.target.value) })}>
             {weaponSetsFor(build).map(set => <option key={set} value={set}>Set {set}</option>)}
           </Select></label>}
-          {editing && <label>Calculated part (PoB index)<Input type="number" min="1" max="100" value={Number(selectedGroup.skillPart ?? 1)} onChange={event => updateSelected({ skillPart: Math.max(1, Math.min(100, Math.trunc(Number(event.target.value)) || 1)) })} /></label>}
+          {editing && components.length > 1 && <label>Calculated part
+            <Select aria-label="Calculated part" value={String(selectedGroup.skillPart ?? 1)}
+              onChange={event => {
+                const skillPart = Number(event.target.value);
+                const component = components[skillPart - 1];
+                if (component) updateSelected({ skillPart, statSetId: component.id });
+              }}>
+              {!components[Number(selectedGroup.skillPart ?? 1) - 1] &&
+                <option value={String(selectedGroup.skillPart)}>Unknown part · {String(selectedGroup.skillPart)}</option>}
+              {components.map((component, index) => <option key={component.id} value={String(index + 1)}>
+                {index + 1} · {[...new Set(component.label.split(' · ').filter(Boolean))].join(' · ') ||
+                  (component.id === 'TempestBellPlayer' ? 'Place Bell (no hit)' : selectedGem.name)}
+              </option>)}
+            </Select>
+          </label>}
+          {editing && selectedGrant?.id === 'tempest_bell' && <p className="poe2-skill-note">
+            Impact is the placement hit. Shockwave is one hit from striking the Bell.
+            Each has separate damage and timing. Select a hit to inspect it.
+          </p>}
         </div>}
         {!selectedGem.selectable && selectedGem.kind !== 'support' && <p className="poe2-skill-note">{selectedGem.selectabilityReason}</p>}
         {selectedGem.kind === 'active' && selectedGem.selectable && <>

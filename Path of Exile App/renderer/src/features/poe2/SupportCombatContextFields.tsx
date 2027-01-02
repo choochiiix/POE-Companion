@@ -88,6 +88,7 @@ export function SupportCombatContextFields({ value, onChange }: {
         ['windDancerStacks', 'Wind Dancer stages (0 to 3)'],
         ['nearbyEnemies', 'Nearby enemies, including rare and unique'],
         ['nearbyRareOrUniqueEnemies', 'Nearby rare or unique enemies'],
+        ['bellHitsTaken', 'Hits taken by this Tempest Bell (0 to 10)'],
         ['comboBeforeUse', 'Combo available before use'],
         ['heat', 'Crossbow Heat before use'],
       ] as const).map(([key, label]) => <label key={key}>{label}
@@ -97,6 +98,7 @@ export function SupportCombatContextFields({ value, onChange }: {
           else {
             const count = event.target.valueAsNumber;
             if (!Number.isSafeInteger(count) || count < 0) return;
+            if (key === 'bellHitsTaken' && count > 10) return;
             if (key === 'windDancerStacks' && count > 3) return;
             if (key === 'nearbyRareOrUniqueEnemies' && count > (context.nearbyEnemies ?? -1)) return;
             if (key === 'nearbyEnemies' && count < (context.nearbyRareOrUniqueEnemies ?? 0)) return;

@@ -2731,7 +2731,20 @@ function adaptSkills(
         const rows = set.levels.map(record).filter(row => row?.level === level);
         if (rows.length === 1 && rows[0]) timing.armourBreak = breakOnHit(selectedDefinition, set, rows[0], effective);
       }
-      const result = skillQualityModifiers(timing.armourBreak ? { ...set, qualityLines: [] } : set, effective, id,
+      const bellQuality = selectedDefinition?.id === 'tempest_bell' &&
+        (set?.id === 'TempestBellSlamPlayer' || set?.id === 'TempestBellShockwavePlayer') &&
+        Array.isArray(set.qualityLines) && set.qualityLines.length === 1 &&
+        record(record(set.qualityLines[0])?.valuesById)?.['tempest_bell_damage_+%_final_per_time_hit'] === 150;
+      if (bellQuality && set?.id === 'TempestBellShockwavePlayer' && effective > 0) {
+        const hits = normalizeSupportCombatContext(context?.supportCombat).bellHitsTaken;
+        if (hits === undefined) addSource(sources, 'bell:quality', 'skill', [], [], [
+          { effect: 'Shockwave quality requires the number of hits taken by this Bell.', domains: ['offence'] },
+        ]);
+        else addSource(sources, 'bell:quality', 'skill', [
+          { ...makeModifier('bell:shockwave-per-hit', 'damage', 'MORE', Math.trunc(150 * effective / 1000) * hits), skillId: id },
+        ], []);
+      }
+      const result = skillQualityModifiers(timing.armourBreak || bellQuality ? { ...set, qualityLines: [] } : set, effective, id,
         typeof selected.firstEnemyHit === 'boolean' ? selected.firstEnemyHit : undefined,
         otherAdditionalLines(additional), context?.supportCombat?.targetChilled, context?.supportCombat?.targetOnFullLife, activeHit);
       qualityModifiers = result.modifiers;
@@ -2984,7 +2997,12 @@ function adaptSkills(
     })) projectileEventSupport = true;
     const ballisticsConversion = supportLines.some(line => resolveBallisticsLine(record(line) ?? {}, 'review') === 'conversion');
     const ballisticsScope = ballisticsConversion && ballisticsDamage([], types, false, id) !== undefined;
-    const scopedSupportResolved = (line: unknown) => !!activeDefinition && types.length > 0 &&
+    const bellComponent = activeDefinition?.id === 'tempest_bell' && skill?.kind === 'attack' &&
+      (skill.mechanicProfile?.statSetId === 'TempestBellSlamPlayer' ||
+       skill.mechanicProfile?.statSetId === 'TempestBellShockwavePlayer');
+    const scopedSupportResolved = (line: unknown) => bellComponent
+      ? resolveSupportDamageEffect(record(line) ?? {}, 'review', types) !== undefined
+      : !!activeDefinition && types.length > 0 &&
       Array.isArray(activeDefinition.statSets) && activeDefinition.statSets.length === 1 &&
       !types.some(type => ['Minion', 'Totem', 'Proxy', 'DamageOverTime'].includes(type)) &&
       !(types.includes('Melee') && types.includes('Projectile')) &&
@@ -3499,7 +3517,10 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
   const dualWielding = !mainHand || !offHand ? false : offSingle === true ? false
     : offSingle === false && tags.includes('onehand') && Array.isArray(offBase?.tags) && offBase.tags.includes('onehand')
       ? true : undefined;
-  const attackArea = !singleStatSet ? undefined : !types.includes('Attack') || !types.includes('Area') ? false
+  // Placement shares the gem tags, but only these two components deal melee area hits.
+  const bellHit = types.includes('Attack') && types.includes('Melee') &&
+    (selectedSet?.id === 'TempestBellSlamPlayer' || selectedSet?.id === 'TempestBellShockwavePlayer');
+  const attackArea = bellHit ? true : !singleStatSet ? undefined : !types.includes('Attack') || !types.includes('Area') ? false
     : types.some(type => ['Melee', 'Projectile', 'Travel', 'Duration', 'Minion', 'Totem', 'Channel', 'DamageOverTime'].includes(String(type)))
       ? undefined : true;
   const enabledSupports = Array.isArray(selected?.supports) ? selected.supports.filter(supportId =>
@@ -3518,8 +3539,8 @@ function selectedBowContext(build: Poe2CalculationBuild, data: Poe2CalculationDa
     ...(martialWeapon !== undefined ? { martialWeapon } : {}),
     ...(holdingShield !== undefined ? { holdingShield } : {}),
     ...(dualWielding !== undefined ? { dualWielding } : {}),
-    melee: !singleStatSet ? undefined : types.includes('Melee') ? singleStrike || (!mixed && !types.includes('Projectile')) ? true : undefined : false,
-    projectile: !singleStatSet ? undefined : types.includes('Projectile') ? mixed || types.includes('Melee') ? undefined : true : false };
+    melee: bellHit ? true : !singleStatSet ? undefined : types.includes('Melee') ? singleStrike || (!mixed && !types.includes('Projectile')) ? true : undefined : false,
+    projectile: bellHit ? false : !singleStatSet ? undefined : types.includes('Projectile') ? mixed || types.includes('Melee') ? undefined : true : false };
 }
 
 /** Build a calculation input from the game-scoped UI state and pinned PoE2 data snapshots. */

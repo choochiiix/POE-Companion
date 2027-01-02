@@ -17,6 +17,7 @@ export interface SupportCombatContext {
   secondsSinceLastSupportedCritical?: number;
   comboBeforeUse?: number;
   windDancerStacks?: number;
+  bellHitsTaken?: number;
   hasEnergyShield?: boolean;
   wasHitRecently?: boolean;
   hitEnemyRecently?: boolean;
@@ -140,6 +141,8 @@ export function normalizeSupportCombatContext(value: unknown): SupportCombatCont
   if (typeof row.corpsesConsumedOnUse === 'number' && Number.isSafeInteger(row.corpsesConsumedOnUse) &&
       row.corpsesConsumedOnUse >= 0 && row.corpsesConsumedOnUse <= 10)
     context.corpsesConsumedOnUse = row.corpsesConsumedOnUse;
+  if (typeof row.bellHitsTaken === 'number' && Number.isSafeInteger(row.bellHitsTaken) &&
+      row.bellHitsTaken >= 0 && row.bellHitsTaken <= 10) context.bellHitsTaken = row.bellHitsTaken;
   const stages = row.windDancerStacks;
   if (typeof stages === 'number' && Number.isInteger(stages) && stages >= 0 && stages <= 3)
     context.windDancerStacks = stages;
