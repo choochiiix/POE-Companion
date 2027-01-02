@@ -5,7 +5,8 @@ import { Layouts } from './features/poe2/studio/Layouts.tsx';
 import { WorkspaceArchive } from './features/poe2/archive/WorkspaceArchive';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
-import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, NotebookPen } from '@/components/ui/icons';
+import { KeyboardGuide } from './KeyboardGuide';
+import { Keyboard, LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, NotebookPen } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import { QuickCapture } from './features/poe2/notes/QuickCapture';
@@ -104,6 +105,7 @@ export function App() {
   const [route, setRoute] = useState<Route>(() =>
     readRoute() === 'settings' || (!location.hash && !location.search) ? lastRoute() : readRoute(),
   );
+  const [guideOpen, showGuide] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(() => readRoute() === 'settings');
   const [pinned, pin] = useState<Exclude<Route, 'settings'> | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
@@ -327,12 +329,17 @@ export function App() {
             <small className="settings-version" title="Pinned game data · Independent engine · Partial coverage">
               {poe2Patch}
             </small>
+            <Button className="shortcuts-trigger" variant="ghost" size="sm" aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts (?)" onClick={() => showGuide(true)}>
+              <Keyboard size={16} aria-hidden="true"/><span>Shortcuts</span>
+            </Button>
             <DeveloperPanel/>
             <DialogDescription className="sr-only">Appearance, display, build transfer and workspace backup</DialogDescription>
           </DialogHeader>
           <SettingsPage><BuildTransfer/><WorkspaceArchive/></SettingsPage>
         </DialogContent>
       </Dialog>
+      <KeyboardGuide route={route} split={split} open={guideOpen} onOpenChange={showGuide}/>
     </div></ItemWorkspace></BuildHistory></LabProvider>
   );
 }

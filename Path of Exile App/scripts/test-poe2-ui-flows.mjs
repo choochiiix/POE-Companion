@@ -29,7 +29,21 @@ async function sectionScroll(page) {
 
 async function developerPanel(page) {
   const settings = () => button(page.getByRole('navigation', { name: 'App sections' }), 'Settings').click();
+  const guide = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await page.keyboard.press('?');
+  await guide.getByRole('searchbox').fill('shortlist');
+  assert.equal(await guide.locator('dt').count(), 1);
+  await guide.getByRole('searchbox').fill('Ctrl+K');
+  assert.equal(await guide.locator('dt').innerText(), 'Search builds, tools and gear');
+  await page.keyboard.press('Escape');
+  await guide.waitFor({ state: 'hidden' });
   await settings();
+  const help = button(page, 'Keyboard shortcuts');
+  await help.press('Enter');
+  await guide.getByRole('heading', { name: 'Canvas' }).waitFor();
+  await page.keyboard.press('Escape');
+  await guide.waitFor({ state: 'hidden' });
+  await page.locator('.shortcuts-trigger:focus').waitFor();
   const trigger = button(page, 'Developer panel');
   const panel = page.getByRole('dialog', { name: 'Developer panel', exact: true });
   const refresh = button(panel, 'Refresh app');
@@ -299,6 +313,10 @@ async function workspaceTools(page) {
   const title = page.getByRole('textbox', { name: 'Note title', exact: true });
   assert.ok(await title.isEditable(), 'Kept example is writable without reloading');
   await title.fill('My Spark plan');
+  await title.press('?');
+  assert.equal(await title.inputValue(), 'My Spark plan?');
+  assert.equal(await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).count(), 0);
+  await title.press('Backspace');
   await button(page, 'Write').click();
   await page.getByRole('textbox', { name: 'Ink note body' }).waitFor();
   assert.equal(await title.inputValue(), 'My Spark plan');
