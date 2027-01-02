@@ -303,6 +303,19 @@ async function workspaceTools(page) {
   await page.getByRole('textbox', { name: 'Ink note body' }).waitFor();
   assert.equal(await title.inputValue(), 'My Spark plan');
 
+  await page.goto(base + '/#theorycrafting');
+  const advice = page.locator('.concept-advice[data-compact=true] article[data-status="eligible"]')
+    .filter({ has: page.locator('.ca-tradeoff') }).first();
+  await advice.locator('.ca-source strong').first().waitFor();
+  await advice.locator('summary').press('Enter');
+  await advice.locator('.ca-record').waitFor();
+  assert.ok(await advice.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  if (viewport.width < 500) {
+    const details = await advice.locator('details').boundingBox();
+    assert.ok(details.width > (await advice.boundingBox()).width * .9, 'Phone explanations span the row');
+  }
+  await advice.locator('summary').press('Enter');
+
   await page.goto(base + '/#compendium');
   const citations = page.locator('.poe2-research-citations');
   await citations.waitFor();
