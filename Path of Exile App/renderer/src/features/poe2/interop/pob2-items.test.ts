@@ -11,6 +11,25 @@ import { recoverPobRareDraft, structuredSnapshot, type ItemData } from '../item-
 
 const data = JSON.parse(readFileSync('renderer/public/poe2/items/items.json', 'utf8')) as ItemCatalogData;
 
+test('quality preserves named martial weapon rolls and editable copies across classes', () => {
+  const editor = { catalog: parseCatalog(data), augments: [] };
+  for (const base of ['Crude Bow', 'Makeshift Crossbow', 'Wooden Club', 'Wrapped Quarterstaff']) {
+    for (const quality of [0, 20]) {
+      const raw = ['Rarity: RARE', 'Test Weapon', base, 'Item Level: 80', 'Quality: ' + quality,
+        'Prefix: {range:0}LocalIncreasedPhysicalDamagePercent1', 'Implicits: 0',
+        '{prefix}{range:0}(40-49)% increased Physical Damage'].join('\n');
+      const parsed = parsePob2Item(raw, data);
+      assert.deepEqual(parsed.unknown, [], base + ' at quality ' + quality);
+      const draft = recoverPobRareDraft(editor, parsed.instance);
+      assert.ok(draft);
+      assert.equal(draft.qualityType, quality ? "Blacksmith's Whetstone" : '');
+      assert.equal(draft.quality, quality);
+      assert.equal(draft.modifiers[0].id, 'LocalIncreasedPhysicalDamagePercent1');
+      assert.deepEqual(Object.values(draft.modifiers[0].values), [40]);
+    }
+  }
+});
+
 test('PoB implicit count keeps rolled ring modifiers in their own sections', () => {
   const parsed = parsePob2Item('Rarity: RARE\nAsh Loop\nRuby Ring\nItem Level: 70\nQuality: 10\nImplicits: 1\n+20% to Fire Resistance\n+50 to maximum Life', data);
   assert.equal(parsed.instance.itemLevel, 70);

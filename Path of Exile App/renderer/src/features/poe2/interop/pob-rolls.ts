@@ -1,4 +1,5 @@
 import { AUGMENT_RULES } from '../../../../../crafting-engine/poe2/augment-rules.ts';
+import { equipmentQualityCurrency } from '../../../../../crafting-engine/poe2/quality.ts';
 import { formatRolledModifierText } from '../../../../../crafting-engine/poe2/roll-text.ts';
 import type { Catalog } from '../../../../../crafting-engine/poe2/engine.ts';
 import type { ExactDraft } from '../../../../../crafting-engine/poe2/manual-item.ts';
@@ -83,6 +84,8 @@ export function namedDraft(catalog: Catalog, properties: string[], explicit: str
     return kind + ':' + pobDisplay(line);
   });
   if (JSON.stringify(expected.sort()) !== JSON.stringify(actual.sort())) return;
-  return { baseId, itemLevel, quality, displayName: name, qualityType: !quality ? '' : base.itemClass === 'Warstaff' ? "Blacksmith's Whetstone" : "Armourer's Scrap", rarity: 'rare',
+  const qualityType = quality ? equipmentQualityCurrency(base) : '';
+  if (qualityType === undefined) return;
+  return { baseId, itemLevel, quality, displayName: name, qualityType, rarity: 'rare',
     modifiers, implicitRolls, sockets };
 }
