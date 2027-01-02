@@ -73,7 +73,22 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
       if (v.x === previousFit.x && v.y === previousFit.y && v.zoom === previousFit.zoom) {
         return fit(board, next);
       }
-      return { ...v, x: v.x + (next.width - old.width) / 2, y: v.y + (next.height - old.height) / 2 };
+      const resized = { ...v, x: v.x + (next.width - old.width) / 2, y: v.y + (next.height - old.height) / 2 };
+      // Keep a visible selection in reach as the inspector takes space below the board.
+      if (next.height < old.height) {
+        const card = ids.length === 1 ? byId.get(ids[0]) : undefined;
+        const link = activeEdge && links.find(row => row.id === idFor(activeEdge));
+        const anchor = card ? card.y + cardHeight / 2 : link?.path.my;
+        if (anchor !== undefined) {
+          const before = v.y + anchor * v.zoom;
+          const after = resized.y + anchor * v.zoom;
+          const inset = Math.min(next.height / 2, card ? cardHeight * v.zoom / 2 + 16 : 28);
+          if (before >= 0 && before <= old.height) {
+            resized.y += Math.max(inset, Math.min(next.height - inset, after)) - after;
+          }
+        }
+      }
+      return resized;
     });
   });
   useLayoutEffect(() => {

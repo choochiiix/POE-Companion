@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -32,6 +32,52 @@ import { maxCards, maxEdges, type Board, type BoardNode, type CardRef, type Diag
 import './canvas.css';
 
 const blank = (): Diagram => ({ nodes: [], edges: [] });
+
+const minBoard = 34, defaultBoard = 50, maxBoard = 68;
+
+function BoardDivider({ share, resize }: { share: number; resize: (share: number) => void }) {
+  const drag = useRef<{ start: number; share: number; height: number } | undefined>(undefined);
+  function adjust(percent: number) {
+    resize(Math.min(maxBoard, Math.max(minBoard, Math.round(percent))));
+  }
+  return <div className="canvas-divider-row">
+    <button type="button" aria-pressed={share === maxBoard} aria-label="More board space"
+      onClick={() => resize(share === maxBoard ? defaultBoard : maxBoard)}>
+      <ArrowDownToLine size={14} aria-hidden/> Board
+    </button>
+    <div role="separator" tabIndex={0} aria-orientation="horizontal" aria-label="Board height"
+      aria-valuemin={minBoard} aria-valuemax={maxBoard} aria-valuenow={share} aria-valuetext={share + '% board height'}
+      title="Drag or use arrow keys to resize. Double-click to reset."
+      onDoubleClick={() => resize(defaultBoard)}
+      onKeyDown={event => {
+        if (event.key === 'ArrowUp') adjust(share - 5);
+        else if (event.key === 'ArrowDown') adjust(share + 5);
+        else if (event.key === 'Home') adjust(minBoard);
+        else if (event.key === 'End') adjust(maxBoard);
+        else if (event.key === 'Enter') adjust(defaultBoard);
+        else return;
+        event.preventDefault();
+      }}
+      onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        const room = event.currentTarget.closest('.canvas-room');
+        if (!room?.clientHeight) return;
+        drag.current = { start: event.clientY, share, height: room.clientHeight };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        const origin = drag.current;
+        if (origin && event.currentTarget.hasPointerCapture(event.pointerId)) {
+          adjust(origin.share + (event.clientY - origin.start) / origin.height * 100);
+        }
+      }}
+      onLostPointerCapture={() => { drag.current = undefined; }}/>
+    <button type="button" aria-pressed={share === minBoard} aria-label="More detail space"
+      onClick={() => resize(share === minBoard ? defaultBoard : minBoard)}>
+      Details <ArrowUpFromLine size={14} aria-hidden/>
+    </button>
+  </div>;
+}
 
 function BoardIndex({ board, data, onReveal }: {
   board: Board; data: Sources; onReveal: (node: BoardNode) => void;
@@ -114,6 +160,7 @@ function Editor({ data, active, retrying, retry }: {
   const restoreFocus = useRef(false);
   const editor = useRef<HTMLElement>(null);
   const [marqueeMode, setMarqueeMode] = useState(false);
+  const [boardShare, setBoardShare] = useState(defaultBoard);
   const [showIndex, setShowIndex] = useState(true);
   const [snapEnabled, setSnapEnabled] = useState(false);
   const api = useRef<StageApi>(null);
@@ -275,13 +322,14 @@ function Editor({ data, active, retrying, retry }: {
             disabled={!canShowIndex} aria-pressed={canShowIndex && showIndex}
             onClick={() => setShowIndex(value => !value)}><PanelRight size={15}/> Index</Button>}
         </div>
-        <div className="canvas-room">
+        <div className="canvas-room" style={{ '--board-share': boardShare + '%' } as CSSProperties}>
           <Stage ref={api} key={board.id} board={board} data={data} selection={selection} linking={linking} onLink={startLink}
             marqueeMode={marqueeMode} snapEnabled={snapEnabled} onMove={commitPositions} onSelect={pick}
             onSelectionAction={action => commitPositions(layoutSelection(board.nodes, selectedIds, action))}
             onClearSelection={clear}
             onEmptyAddNote={() => add([{ kind:'note', sourceId:'', title:'New note' }])}
             onEmptyMapBuild={mapActiveBuild} onEmptyDraft={() => { clear(); setDraft('empty'); }}/>
+          {(selected || edge || multiple) && <BoardDivider share={boardShare} resize={setBoardShare}/>}
           {showIndex && canShowIndex &&
             <BoardIndex key={'index-' + board.id} board={board} data={data} onReveal={node => {
               pick(node.id);

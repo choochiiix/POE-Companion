@@ -256,6 +256,21 @@ async function workspaceTools(page) {
     const preview = await page.locator('.canvas-link-preview').boundingBox();
     assert.ok(preview && preview.x >= 0 && preview.x + preview.width <= 390, 'The full connection fits on a phone');
     await page.keyboard.press('Escape');
+    await edge.press('Enter');
+    const divider = page.getByRole('separator', { name: 'Board height' });
+    await divider.waitFor();
+    const height = async () => (await stage.boundingBox()).height;
+    const initial = await height();
+    await divider.press('ArrowDown');
+    assert.ok(await height() > initial);
+    await button(page, 'More detail space').click();
+    assert.ok(await height() < initial);
+    assert.ok(await stage.evaluate(el => el.getBoundingClientRect().bottom <=
+      document.querySelector('.canvas-rail').getBoundingClientRect().top), 'Details leave the board accessible');
+    await divider.press('Enter');
+    assert.equal(await height(), initial);
+    await button(connection, 'Close inspector').click();
+    await divider.waitFor({ state: 'hidden' });
     await button(stage, 'Zoom in').click();
     const zoom = stage.getByTitle('Reset zoom', { exact: true });
     const manual = await zoom.innerText();
