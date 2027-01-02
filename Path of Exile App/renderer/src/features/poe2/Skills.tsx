@@ -324,6 +324,7 @@ export default function Skills({ build, patch, active }: Props) {
           <span className={`skills-selection-state${editing ? ' is-committed' : ' is-preview'}`}>
             {editing ? `Editing group · Set ${Number(selectedGroup?.weaponSet ?? weaponSet)}` : `Catalog preview · Set ${weaponSet}`}
           </span>
+          <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
           <div className="skills-jump">
             <Button size="xs" variant="outline" onClick={() => jump('library')}>Library</Button>
             {selectedGem.kind === 'active' &&
@@ -334,7 +335,6 @@ export default function Skills({ build, patch, active }: Props) {
           <details className="skills-tools-disclosure">
             <summary>Gem tools</summary>
             <div className="skills-experiment-tools">
-              <GemProgression gem={selectedGem} current={level} editing={Boolean(editing)} onApply={value => adjust('level', value)}/>
               {selectedGem.kind === 'active' && selectedGem.selectable && <LinkStudio key={draftKey}
                 skill={selectedGem} gems={gems} options={supportOptions} group={socketGroup}
                 groups={groups} set={weaponSet} level={level} quality={quality} build={build}
