@@ -63,6 +63,9 @@ try {
     await level.blur();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('poe-companion.poe2.build.v1') || 'null')?.level === 2);
     assert.equal(await level.inputValue(), '2');
+    await page.locator('.sheet-progression').getByText('1 passive point from levels', { exact: true }).waitFor();
+    const identity = page.locator('.sheet-identity');
+    assert.ok(await identity.evaluate(el => el.scrollWidth <= el.clientWidth), 'Character identity fits at ' + width);
 
     await page.evaluate(id => sessionStorage.setItem('poe2.tree.pendingNodeId', id), firstNodeId);
     await page.getByRole('navigation', { name: 'App sections' }).getByRole('button', { name: 'Skill tree', exact: true }).click();

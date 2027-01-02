@@ -6,7 +6,7 @@ import {
   DialogContent,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { ChevronDown, Pencil, Plus } from '@/components/ui/icons';
+import { ChevronDown, Pencil, Plus, Waypoints } from '@/components/ui/icons';
 import { Panel } from '@/components/ui/panel';
 import { SpringSelect } from '@/components/ui/spring-select';
 import type { Props } from './platform';
@@ -219,10 +219,12 @@ export default function Character({ build, patch, active }: Props) {
       <header className="poe2-character-heading">
         <div className="sheet-identity">
           {portrait && <SheetPortrait key={portrait.url} art={portrait}/>}
-          <h1 title={labEntryName}>{labEntryName}</h1>
-          <span>{characterData ? [identity.className, identity.ascendancy].filter(Boolean).join(' · ') :
-            sourceClassName || 'Warrior'}</span>
-          <label>Level
+          <div className="sheet-profile">
+            <span className="sheet-class">{characterData ? [identity.className, identity.ascendancy].filter(Boolean).join(' · ') :
+              sourceClassName || 'Warrior'}</span>
+            <h1 title={labEntryName}>{labEntryName}</h1>
+            <div className="sheet-progression">
+              <label>Level
                 <Input
                   aria-label="Character level"
                   disabled={!characterData}
@@ -234,8 +236,13 @@ export default function Character({ build, patch, active }: Props) {
                   onChange={event => changeLevel(event.target.value)}
                   onBlur={finishLevelEdit}
                 />
-          </label>
-          <small>{Math.max(0, identity.level - 1)} passive points guaranteed from level; quest points are recorded separately.</small>
+              </label>
+              <span title="Quest points are recorded separately.">
+                <Waypoints size={15} aria-hidden="true"/>
+                {Math.max(0, identity.level - 1)} passive {identity.level === 2 ? 'point' : 'points'} from levels
+              </span>
+            </div>
+          </div>
         </div>
         <div className="poe2-character-tools">
           <Button variant="ghost" aria-expanded={editing} aria-controls="character-profile"

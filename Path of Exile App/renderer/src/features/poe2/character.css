@@ -14,8 +14,55 @@
   min-width: 0;
 }
 .poe2-character-heading { justify-content: space-between; gap: 8px 15px; }
-.sheet-identity { gap: 4px 14px; color: var(--text-secondary); }
-.sheet-portrait { display: none; }
+.sheet-identity { flex: 1 1 32rem; gap: 14px; flex-wrap: nowrap; color: var(--text-secondary); }
+.sheet-portrait {
+  position: relative;
+  width: clamp(70px, 9cqi, 98px);
+  flex: none;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line));
+  border-radius: 50%;
+  background: var(--panel);
+}
+.sheet-portrait > span {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border-radius: inherit;
+}
+.sheet-portrait img { position: absolute; width: 100%; height: 100%; max-width: none; }
+.sheet-portrait::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--panel);
+  transform: translate(-50%, 50%) rotate(45deg);
+}
+.sheet-profile { display: grid; min-width: 0; gap: 3px; }
+.sheet-class {
+  font-size: var(--text-xs);
+  font-weight: 650;
+  color: var(--accent);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.sheet-progression, .sheet-progression > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.sheet-progression > span { gap: 6px; flex-wrap: nowrap; }
+.sheet-progression svg { flex: none; color: var(--accent); }
 .sheet-identity h1 {
   margin: 0;
   color: var(--entity);
@@ -26,14 +73,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sheet-identity > span:not(.sheet-portrait) { overflow-wrap: anywhere; }
-.sheet-identity label { flex-flow: row nowrap; gap: 4px; font-size: 1rem; }
+.sheet-identity label { flex-flow: row nowrap; gap: 6px; font-weight: 550; }
 .sheet-identity .ui-input {
   padding: 2px 4px;
   width: 4.2rem;
   color: var(--text);
-  border-color: transparent;
-  background: transparent;
+  min-height: 28px;
+  height: 2rem;
+  border-color: var(--line);
+  background: var(--panel);
   font-weight: 650;
   text-align: start;
 }
@@ -113,47 +161,11 @@
 @container workspace (min-width: 900px) {
   .poe2-character { gap: 15px; }
   .poe2-character-heading {
-    --portrait-height: clamp(80px, 11dvh, 108px);
     margin-block: -5px;
     padding-block: 1px;
     --control-radius: 7px;
   }
-  .sheet-identity {
-    flex: 1 1 36rem;
-    min-height: var(--portrait-height);
-    display: grid;
-    grid-template-columns: minmax(0, auto) minmax(8rem, 1fr);
-    grid-template-rows: 1fr 1fr;
-    column-gap: 17px;
-    row-gap: 1px;
-  }
-  .sheet-identity:has(.sheet-portrait) {
-    grid-template-columns: auto minmax(0, auto) minmax(8rem, 1fr);
-  }
-  .sheet-portrait {
-    display: block;
-    height: var(--portrait-height);
-    aspect-ratio: 1.57;
-    position: relative;
-    grid-row: 1 / -1;
-    overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, black 19%, black 79%, transparent);
-  }
-  .sheet-portrait > span {
-    position: absolute;
-    width: 139%;
-    aspect-ratio: 1;
-    left: -19.5%;
-    top: -55%;
-    filter: saturate(1.1) contrast(1.04);
-    overflow: hidden;
-    mask-image: linear-gradient(transparent 25%, black 33%, black 62%, transparent 72%);
-  }
-  .sheet-portrait img { position: absolute; width: 100%; height: 100%; max-width: none; }
-  .sheet-identity h1 { grid-column: -3 / -1; align-self: end; font-size: 2.24rem; }
-  .sheet-identity > span:not(.sheet-portrait) { align-self: start; line-height: 28px; }
-  .sheet-identity label { place-self: start; color: var(--text-muted); }
-  .sheet-identity .ui-input { min-height: 28px; padding: 0; }
+  .sheet-identity h1 { font-size: 2.1rem; }
   .poe2-character-tools { gap: 9px; }
   .poe2-character-tools > .ui-button {
     min-height: max(34px, var(--control-height));
@@ -192,7 +204,7 @@
 @media (max-height: 829px) {
   @container workspace (min-width: 900px) {
     .poe2-character { gap: 12px; }
-    .poe2-character-heading { --portrait-height: 82px; }
+    .sheet-portrait { width: 82px; }
   }
   @container gear-sheet (min-width: 900px) {
     .character-gear:has(.gear-board) .gear-heading { padding-bottom: 10px; }
@@ -209,9 +221,10 @@
 @container workspace (max-width: 640px) {
   .poe2-character { gap: 8px; }
   .poe2-character-heading { gap: 4px; }
-  .sheet-identity { width: 100%; gap: 0 9px; }
+  .sheet-identity { width: 100%; gap: 10px; }
+  .sheet-portrait { width: 60px; }
   .sheet-identity h1 { font-size: 1.45rem; margin-right: auto; }
-  .sheet-identity label, .sheet-identity span { font-size: var(--text-xs); }
+  .sheet-progression { column-gap: 8px; }
   .poe2-character-tools { width: 100%; justify-content: space-between; gap: 4px; }
   .poe2-character-tools .ui-button { padding-inline: 7px; }
 }
