@@ -333,6 +333,13 @@ async function workspaceTools(page) {
   const taskStatus = agenda.getByRole('group', { name: 'Task completion status' });
   await agenda.getByRole('heading', { name: '2 open tasks' }).waitFor();
   assert.ok(await agenda.getByRole('checkbox').last().evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
+  const goldrim = button(agenda, 'Open unique reference Goldrim');
+  await goldrim.press('Enter');
+  const taskReference = page.getByRole('dialog', { name: 'Task reference' });
+  await taskReference.getByRole('heading', { name: 'Goldrim' }).waitFor();
+  await page.keyboard.press('Escape');
+  await taskReference.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Open unique reference Goldrim');
   await agenda.getByRole('checkbox').first().press('Space');
   await button(taskStatus, 'Completed 1').press('Enter');
   assert.equal(await agenda.getByRole('checkbox').count(), 1);

@@ -231,7 +231,7 @@ export default function Notes({ active }: Props) {
         buildId={buildId} onOpen={id => open(id)} onImport={next => add(next)}
         example={isSample ? example : undefined} onReference={select}/>}
       <div className="journal-page" inert={compact && !!drawer}>
-        {current === 'tasks' ? <div className="journal-other"><Agenda notes={notes} onOpen={id => open(id)} onChange={edit}/></div> : note ? <>
+        {current === 'tasks' ? <div className="journal-other"><Agenda active={active} data={data} notes={notes} onOpen={id => open(id)} onChange={edit}/></div> : note ? <>
           {isSample ? <div className="journal-example">
             <strong>Example note</strong><span>Open a link for details.</span>
             <Button size="sm" variant="outline" onClick={() => add({notes:[example],activeId:example.id})}>Keep example</Button>

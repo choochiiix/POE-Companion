@@ -75,8 +75,6 @@
 .agenda-task-row[data-done='true'] .agenda-task-text { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--text-muted); }
 .agenda-done-icon { color: var(--accent); margin-top: 2px; }
 .agenda-task-text code { padding: 1px 3px; border-radius: 3px; background: var(--raised,var(--surface)); font-size: 12px; }
-.agenda-inline-ref { color: var(--accent); text-decoration: underline dotted; text-underline-offset: 2px; }
-.agenda-inline-tag { color: var(--accent); background: var(--selected,var(--selection-bg)); padding: 1px 4px; border-radius: 3px; font-size: 11px; }
 .agenda-task-text a { color: var(--accent); text-decoration: underline; }
 .agenda-muted { color: var(--text-muted); padding: 8px; font-size: 12px; line-height: 1.4; }
 .agenda-empty { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 230px; padding: 17px; text-align: center; }
@@ -99,3 +97,23 @@
   .agenda-task-row { gap: 8px; padding-inline-end: 6px; }
   .agenda-task-group > header h3 { font-size: 16px; }
 }
+
+.agenda-reference.dialog-content {
+  display: flex;
+  flex-direction: column;
+  width: min(510px, calc(100% - 24px));
+  overflow: hidden;
+  padding: 0;
+}
+.agenda-reference .dialog-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 54px 12px 15px;
+  margin: 0;
+  min-height: 52px;
+  border-bottom: 1px solid var(--divider);
+}
+.agenda-reference-body { overflow: auto; min-height: 0; padding: 14px; overscroll-behavior: contain; }
+.agenda-reference-body:focus { outline: none; }
+.agenda-task-text .notes-inline-ref { max-width: 100%; }

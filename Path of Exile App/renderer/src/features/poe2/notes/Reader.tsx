@@ -17,7 +17,9 @@ type Props = {
 };
 type Context = Omit<Props, 'note'> & { body: string; links: ReadonlyMap<string, NoteLink> };
 
-function Pieces({ tokens, context }: { tokens: Inline[]; context: Context }) {
+type InlineContext = Pick<Context, 'links' | 'data' | 'onTag' | 'onSelect'>;
+
+function Pieces({ tokens, context }: { tokens: Inline[]; context: InlineContext }) {
   return <>{tokens.map((token, index) => {
     let result: ReactNode;
     if (token.kind === 'text') result = token.text;
@@ -34,7 +36,7 @@ function Pieces({ tokens, context }: { tokens: Inline[]; context: Context }) {
     return <Fragment key={index}>{result}</Fragment>;
   })}</>;
 }
-function Text({ text, context }: { text: string; context: Context }) {
+export function NoteText({ text, context }: { text: string; context: InlineContext }) {
   return <Pieces tokens={inlineTokens(text)} context={context}/>;
 }
 
@@ -42,9 +44,9 @@ function Blocks({ blocks, context }: { blocks: Block[]; context: Context }) {
   return <>{blocks.map((block, index) => {
     if (block.kind === 'heading') {
       const Heading = ('h' + Math.min(6, block.level + 1)) as 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-      return <Heading key={index} data-level={block.level} tabIndex={-1}><Text text={block.text} context={context}/></Heading>;
+      return <Heading key={index} data-level={block.level} tabIndex={-1}><NoteText text={block.text} context={context}/></Heading>;
     }
-    if (block.kind === 'paragraph') return <p key={index}><Text text={block.text} context={context}/></p>;
+    if (block.kind === 'paragraph') return <p key={index}><NoteText text={block.text} context={context}/></p>;
     if (block.kind === 'rule') return <hr key={index}/>;
     if (block.kind === 'code') return <div className="notes-reader-code" key={index}>
       {block.language && <header>{block.language}</header>}<pre><code>{block.text}</code></pre>
@@ -57,17 +59,17 @@ function Blocks({ blocks, context }: { blocks: Block[]; context: Context }) {
           {item.checked !== undefined && item.marker !== undefined ? <div className={'notes-reader-task-line' + (item.checked ? ' is-done' : '')}>
             <input type="checkbox" checked={item.checked} aria-label={(item.checked ? 'Mark incomplete: ' : 'Mark complete: ') + item.text.slice(0, 180)}
               onChange={() => context.onBody(toggleTask(context.body, item.marker!))}/>
-            <span><Text text={item.text} context={context}/></span>
-          </div> : <Text text={item.text} context={context}/>}
+            <span><NoteText text={item.text} context={context}/></span>
+          </div> : <NoteText text={item.text} context={context}/>}
           {item.children.length > 0 && <Blocks blocks={item.children} context={context}/>}
         </li>)}
       </List>;
     }
     if (block.kind === 'table') return <div className="notes-reader-table-wrap" key={index} tabIndex={0} aria-label="Scrollable note table">
       <table><thead><tr>{block.headings.map((heading, i) => <th scope="col" key={i} style={{ textAlign: block.alignment[i] ?? 'left' }}>
-        <Text text={heading} context={context}/></th>)}</tr></thead>
+        <NoteText text={heading} context={context}/></th>)}</tr></thead>
         <tbody>{block.rows.map((row, i) => <tr key={i}>{block.headings.map((_, j) => <td key={j} style={{ textAlign: block.alignment[j] ?? 'left' }}>
-          <Text text={row[j] ?? ''} context={context}/></td>)}</tr>)}</tbody>
+          <NoteText text={row[j] ?? ''} context={context}/></td>)}</tr>)}</tbody>
       </table>
     </div>;
     return null;
