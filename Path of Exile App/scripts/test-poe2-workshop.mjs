@@ -144,6 +144,19 @@ try {
   }
   await resize(1440);
   passed('Desktop, compact and mobile layout, reduced motion and status');
+  const categories = picker.getByRole('button', { name: 'Browse material categories' });
+  await categories.press('Enter');
+  const browserGrid = page.getByRole('dialog', { name: 'Material categories' });
+  const abyss = browserGrid.getByRole('button', { name: /^Abyss, 3 usable of/ });
+  await abyss.waitFor();
+  assert.ok(await abyss.evaluate(el => el === document.activeElement));
+  await browserGrid.getByRole('button', { name: /^Orbs,/ }).press('Enter');
+  await browserGrid.waitFor({ state: 'hidden' });
+  assert.equal(await picker.getByRole('button', { name: 'Orbs', exact: true }).getAttribute('aria-pressed'), 'true');
+  await categories.press('Enter');
+  await abyss.press('Enter');
+  await browserGrid.waitFor({ state: 'hidden' });
+  assert.equal(await stepCount(), 0);
   const filter = picker.getByRole('button', { name: 'Filter materials' });
   const controls = picker.locator('#ws-material-filters');
   assert.equal(await controls.isVisible(), false);
