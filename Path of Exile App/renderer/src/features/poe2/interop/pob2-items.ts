@@ -46,7 +46,7 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
   const typedQuality = typedQualityLines[0] ? /^Quality \(([A-Za-z ]+) Modifiers\): (\d{1,3})%$/.exec(typedQualityLines[0]) : null;
   if (typedQualityLines.length && (!typedQuality || Number(typedQuality[2]) > 100)) throw Error('Invalid typed quality.');
   // Unknown properties and tags remain reference-only; do not infer a local modifier.
-  const clipboard = [...header, '--------', ...properties.filter(line => !/^Quality:/.test(line)),
+  const clipboard = [...header, '--------', ...properties.filter(line => !/^(?:Quality|Unique ID|Source|Crafted|League|Sockets|Rune|Catalyst|CatalystQuality):/.test(line)),
     ...implicit.map(line => `${line} (implicit)`), ...explicit].join('\n');
   const result = parseItem(clipboard, data);
   let socketIndex = 0;
