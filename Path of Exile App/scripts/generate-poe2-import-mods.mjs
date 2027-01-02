@@ -28,3 +28,12 @@ writeFileSync(flaskOutput, '// Generated from base_items.json by scripts/generat
     '  ' + JSON.stringify({ name, kind: item_class === 'UtilityFlask' ? 'charm' : 'flask',
       charges: p.charges_max, cost: p.charges_per_use, duration: p.duration / 10,
       life: p.life_per_use, mana: p.mana_per_use }) + ',').join('\n') + '\n];\n');
+
+const heart = Object.values(source).filter(mod => mod.generation_type === 'unique' &&
+  mod.implicit_tags?.some(tag => /^heart_unique_jewel_(prefix|suffix)$/.test(tag)) &&
+  mod.stats.length === 1 && ['non_skill_base_all_damage_%_to_gain_as_cold', 'attack_speed_+%',
+    'base_critical_strike_multiplier_+', 'physical_damage_prevented_recouped_as_life_%'].includes(mod.stats[0].id));
+if (heart.length !== 4 || new Set(heart.map(mod => mod.stats[0].id)).size !== 4)
+  throw Error('Recheck Heart of the Well roll identities.');
+const templates = heart.map(mod => mod.text.replace(/\[(?:[^|\]]+\|)?([^\]]+)\]/g, '$1'));
+writeFileSync(output, 'export const heartTemplates = ' + JSON.stringify(templates) + ';\n', { flag: 'a' });

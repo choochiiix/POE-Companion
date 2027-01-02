@@ -299,6 +299,15 @@ export function importPob(xml:string,data:Poe2CalculationData){
   const {errors:problems}=treeSnapshotIssues(check,indexed,roots,cls.treeIndex,ascendancyId(treeData,className!,ascendancy))
   if(problems.length){unresolvedTree=true;note(...problems.map(problem=>'Tree: '+problem))}
  }
+ const gemState=(el:Element)=>{
+  const flag=el.getAttribute('corrupted'),level=el.getAttribute('corruptLevel')
+  return {...(flag==='true'||flag==='false'?{corrupted:flag==='true'}:{}),
+    ...(level!==null&&/^-?\d{1,2}$/.test(level)?{corruptLevel:Number(level)}:{})}
+ }
+ const ambiguousComponent=(el:Element)=>['statSetIndex','statSetIndexCalcs'].some(key=>{
+  const value=el.getAttribute(key)
+  return value!==null&&value!=='nil'&&value!=='1'
+ })||(el.hasAttribute('count')&&el.getAttribute('count')!=='1')
  const sourceSkills=Array.from((selected[0]??skills)?.querySelectorAll(':scope > Skill')??[])
  let group=0,supportTotal=0,retainedSupports=0,verifiedLinks=0
  for(const skill of sourceSkills){
@@ -312,6 +321,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const id=main?.getAttribute('gemId')??''
  const active=gems.get(id)
  if(supports.some(gem=>gems.get(gem.getAttribute('gemId')??'')?.kind==='active')){note('Skill group '+group+' contains multiple active gems and remains source-only');continue}
+ if(main&&ambiguousComponent(main)){note(id+' has an unsupported component or instance count and remains source-only');continue}
  if(active&&!matchesPrimaryGrant(main,active)){note(id+' active gem variant remains source-only');continue}
  const lvl=Number(main?.getAttribute('level')),quality=Number(main?.getAttribute('quality')??0)
  if(!active||active.kind!=='active'||!uint(lvl)||!lvl||lvl>(active.maxLevel??40)||!uint(quality)||quality>active.maxQuality){note(id||'Missing gem ID');continue}
@@ -324,7 +334,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
   ids.push(key)
   const meta:{level?:number,quality?:number,enabled?:boolean,verified?:boolean}={}
   const assessment=supportAssessment(active,gem,skillTypes)
-  const verifiedGrant=matchesPrimaryGrant(s,gem)
+  const verifiedGrant=matchesPrimaryGrant(s,gem)&&!ambiguousComponent(s)
   if(!verifiedGrant||!['eligible','recommended'].includes(assessment.state)){
    meta.verified=false
    note(active.name+' / '+gem.name+' retained without effects. '+(verifiedGrant?assessment.message:'Variant or granted skill does not match the pinned definition.'))
@@ -334,7 +344,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
     if(value>(field==='quality'?gem.maxQuality:gem.maxLevel??40)){meta.verified=false;note(gem.name+' '+field+' exceeds the catalog limit. Source value retained without effects.')}
    }else {meta.verified=false;note(key+' invalid '+field)}}}
   if(s.hasAttribute('enabled'))meta.enabled=s.getAttribute('enabled')!=='false'
-  supportMetadata[key]=meta
+  supportMetadata[key]={...meta,...gemState(s)}
  }
  }
  const part=Number(main.getAttribute('skillPart')??skill.getAttribute('skillPart')??1)
@@ -347,7 +357,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const assignments=[1,2].filter(n=>skill.getAttribute('set'+n)==='true'||(n===1&&!skill.hasAttribute('set1')))
  if(!assignments.length)note(id+' has no supported weapon set')
  if(assignments.length){retainedSupports+=ids.length;verifiedLinks+=ids.filter(id=>supportMetadata[id].verified!==false).length}
- for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,...(skill.getAttribute('set3')==='true'?{sourceWeaponSets:[...assignments,3]}:{}),name:active.name,level:lvl,quality,supports:ids,supportMetadata,enabled:main.getAttribute('enabled')!=='false'&&skill.getAttribute('enabled')!=='false',selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:part})
+ for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,...gemState(main),...(skill.getAttribute('set3')==='true'?{sourceWeaponSets:[...assignments,3]}:{}),name:active.name,level:lvl,quality,supports:ids,supportMetadata,enabled:main.getAttribute('enabled')!=='false'&&skill.getAttribute('enabled')!=='false',selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:part})
  }
  if(group&&(!Number.isInteger(mainGroup)||mainGroup<1||mainGroup>group))diagnostics('skills','Build/mainSocketGroup',true)('Selected main skill group is invalid and was not selected.')
  const items=root.querySelector(':scope > Items')

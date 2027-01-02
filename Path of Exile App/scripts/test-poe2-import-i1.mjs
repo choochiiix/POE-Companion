@@ -88,6 +88,11 @@ Synthetic unresolved effect</Item><Item id="2">${helmet}</Item><ItemSet id="1"><
     await inspection.locator('.gear-board-slot[data-slot-id="helmet"]').press('Enter');
     const panel = inspection.locator('.gear-board-inspector');
     await panel.getByText('Dragon Visor', { exact: true }).first().waitFor();
+    await panel.getByText(/Evasion Rating 635.*Energy Shield 194/).first().waitFor();
+    const tiers = panel.getByText('Affix tiers and ranges', { exact: true });
+    await tiers.press('Enter');
+    assert.equal(await tiers.locator('..').locator('strong').count(), 6);
+    await tiers.press('Enter');
     assert.equal(await inspection.locator('html').getAttribute('data-interface'), theme);
     for (const width of [390,768,1440]) {
       await inspection.setViewportSize({ width, height: 960 });

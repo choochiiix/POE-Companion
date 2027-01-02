@@ -1,5 +1,5 @@
 import { smallJewelMembers, type JewelNode } from '../../../../../calculation-engine/poe2/jewel-radius.ts';
-import { importMods } from './import-mods.generated.ts';
+import { importMods, heartTemplates } from './import-mods.generated.ts';
 import { knownRollTags, pobDisplay } from './pob-rolls.ts';
 import { isRecord } from '../character-model.ts';
 
@@ -9,6 +9,20 @@ const labels: Record<string, string> = {
   JewelRadiusLightningDamage: 'Lightning Damage', JewelRadiusAttackDamage: 'Attack Damage',
   JewelRadiusAttackSpeed: 'Attack Speed', JewelRadiusCriticalDamage: 'Critical Damage Bonus',
 };
+
+function heartEffects(lines: string[]) {
+  if (lines[1] !== 'Heart of the Well' || lines[2] !== 'Diamond' ||
+      lines.filter(line => line.startsWith('Limited to:')).length !== 1 ||
+      !lines.includes('Limited to: 1') || lines.some(line => /^Variant:/.test(line))) return;
+  const rolls = lines.slice(lines.indexOf('Implicits: 0') + 1);
+  if (rolls.length !== heartTemplates.length) return;
+  const remaining = new Set(heartTemplates);
+  for (const line of rolls) {
+    const match = /^(?:\{tags:[^{}]+\})?\{desecrated\}\{range:(?:0(?:\.\d+)?|1(?:\.0+)?)\}(.+)$/.exec(line);
+    if (!match || !remaining.delete(match[1])) return;
+  }
+  return { effects: rolls.map(pobDisplay), members: [] as string[] };
+}
 
 export function jewelEffects(raw: string, slot: string, nodes: Record<string, unknown>,
   tree: Record<string, unknown>, weaponSet: number) {
@@ -23,7 +37,9 @@ export function jewelEffects(raw: string, slot: string, nodes: Record<string, un
   });
   const socket = allocated.find(node => node.id === slot && node.type === 'jewelSocket');
   const lines = raw.trim().split(/\r?\n/);
-  if (!socket || lines[0] !== 'Rarity: RARE' || !lines.includes('Implicits: 0')) return;
+  if (!socket || !lines.includes('Implicits: 0')) return;
+  if (lines[0] === 'Rarity: UNIQUE') return heartEffects(lines);
+  if (lines[0] !== 'Rarity: RARE') return;
   const radius = lines[2] === 'Time-Lost Emerald' && lines.includes('Radius: Small');
   if (!radius && lines[2] !== 'Sapphire') return;
   const members = radius ? smallJewelMembers(socket, allocated) : [];

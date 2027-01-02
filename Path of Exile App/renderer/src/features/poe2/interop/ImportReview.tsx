@@ -46,6 +46,20 @@ function RecordRows({rows,skill,gems,showSame}:{rows:Row[];skill:boolean;gems:Ma
       <div className="import-review-record-diff">
         <div><small>Active build</small><strong>{title(row.before,skill,gems)}</strong><p>{summary(row.before,skill,gems)}</p></div><ArrowRight size={15}/><div><small>Imported build</small><strong>{title(row.after,skill,gems)}</strong><p>{summary(row.after,skill,gems)}</p></div>
       </div>
+      {skill && row.after && <div className="import-review-rolls">
+        {row.after.corrupted === true && <p>Corrupted gem</p>}
+        {Array.isArray(row.after.sourceWeaponSets) && row.after.sourceWeaponSets.includes(3) &&
+          <p>Weapon set 3 retained as an inactive assignment.</p>}
+        {Array.isArray(row.after.supports) && row.after.supports.map((id,i) => {
+          const meta = isRecord(row.after?.supportMetadata) ? row.after.supportMetadata[String(id)] : undefined;
+          const link = isRecord(meta) ? meta : {};
+          return <p key={i}>{[gems.get(String(id))?.name ?? 'Unknown support',
+            typeof link.level === 'number' && 'Level ' + link.level,
+            typeof link.quality === 'number' && link.quality + '% quality',
+            link.corrupted === true && 'Corrupted', link.enabled === false && 'Disabled',
+            link.verified === false && 'Unverified link · effects withheld'].filter(Boolean).join(' · ')}</p>;
+        })}
+      </div>}
       {!skill && row.after && isRecord(row.after.pobReference) && <div className="import-review-rolls">
         <p>{row.after.pobReference.editable === true ? 'Editable copy available' : 'Read-only source'}
           {' · '}{Array.isArray(row.after.rawExplicitRolls) ? row.after.rawExplicitRolls.length + ' native affixes' : 'Partial item'}
@@ -134,7 +148,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
           <p>These values describe the original scenario. Local edits and encounter changes do not update them.</p>
           <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{String(row.value)}</dd></div>)}</dl>
         </details>}
-        {!!review.counts.length&&<section className="import-review-coverage"><h4>Mapping coverage</h4>{review.counts.map(row=><div key={row.domain}><span>{row.domain}</span><div className="import-review-track"><i style={{width:(row.total?row.mapped/row.total*100:0)+'%'}}/></div><strong>{row.mapped}/{row.total}</strong></div>)}<p>Representation does not establish legality or calculation coverage.</p></section>}
+        {!!review.counts.length&&<section className="import-review-coverage"><h4>Mapping coverage</h4>{review.counts.map(row=><div key={row.domain}><span>{row.domain.replace(/([A-Z])/g, " $1").toLowerCase()}</span><div className="import-review-track"><i style={{width:(row.total?row.mapped/row.total*100:0)+'%'}}/></div><strong>{row.mapped}/{row.total}</strong></div>)}<p>Representation does not establish legality or calculation coverage.</p></section>}
         {!!review.concerns.length&&<section><h4>Unsupported or invalid source records · {review.concerns.length}</h4><IssueRows rows={review.concerns} records={[...review.gear,...review.skills]}/></section>}
         {!!extras.length&&<section><h4>Additional import notes</h4><ul>{extras.map((text,index)=><li key={index}>{text}</li>)}</ul></section>}
         {!!review.preserved.length&&<details><summary>Retained source details · {review.preserved.length}</summary><IssueRows rows={review.preserved}/></details>}

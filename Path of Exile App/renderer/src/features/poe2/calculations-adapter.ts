@@ -3506,12 +3506,17 @@ export function adaptPoe2Build(
     const id = rune.kind === 'jewel' ? 'jewel:' + rune.slot : 'passive:39552:' + rune.slot;
     const modifiers: Poe2Modifier[] = [];
     const unsupported: string[] = [];
+    const issues: Poe2UnsupportedIssue[] = [];
     for (const [index, effect] of rune.effects.entries()) {
       const parsed = parsePoe2StatLine(effect, id + ':' + index);
       if (parsed.length && (rune.kind === 'jewel' || parsed.every(m => /Resistance$/.test(m.stat)))) modifiers.push(...parsed);
+      else if (/^\d+% (?:increased (?:Mana Regeneration|Energy Shield Recharge) Rate|of Physical Damage prevented Recouped as Life)$/.test(effect))
+        issues.push({ effect: rune.name + ' · ' + effect, domains: ['recovery'] });
+      else if (/^Gain \d+% of Damage as Extra Cold Damage$/.test(effect))
+        issues.push({ effect: rune.name + ' · ' + effect, domains: ['offence'] });
       else unsupported.push(rune.name + ' · ' + effect);
     }
-    addSource(sources, id, 'passive', modifiers, unsupported);
+    addSource(sources, id, 'passive', modifiers, unsupported, issues);
   }
   adaptTree(build, data, sources, warnings, activeWeaponSet, bowContext);
   const timing: SelectedComponents = { selections: [] };

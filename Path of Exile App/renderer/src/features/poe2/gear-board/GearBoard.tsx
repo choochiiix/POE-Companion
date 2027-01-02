@@ -117,8 +117,18 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
   const item = row.item!;
   const name = nameOf(item);
   const base = String(item.baseType || '');
-  const requires = itemRequirements(item.requirements ?? {});
-  const props = itemProperties(isRecord(item.baseStats) ? item.baseStats : {});
+  const input = sheet.evaluated?.input;
+  const equipped = input?.equipment?.find(entry => entry.sourceId === row.sourceId);
+  const requires = itemRequirements(equipped?.requiredAttributes
+    ? { level: equipped.requiredLevel, ...equipped.requiredAttributes } : item.requirements ?? {});
+  const stats: Record<string, unknown> = isRecord(item.baseStats) ? { ...item.baseStats } : {};
+  const source = input?.sources.find(entry => entry.id === row.sourceId);
+  for (const mod of source?.modifiers ?? []) {
+    if (mod.id !== row.sourceId + ':resolved:' + mod.stat) continue;
+    if (mod.stat === 'energyShield') stats.energy_shield = mod.value;
+    else if (mod.stat === 'armour' || mod.stat === 'evasion') stats[mod.stat] = mod.value;
+  }
+  const props = itemProperties(stats);
   const lines = inspectionLines(item);
   const reference = isRecord(item.pobReference) ? item.pobReference : undefined;
   const tones = reference ? new Map<number, GearStat>() : rollTones(row, sheet, lines);
@@ -144,6 +154,9 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
       <Artwork name={name} src={row.icon} kind="item"/>
     </div>
     {requires && <p className="gear-meta">Requires {requires}</p>}
+    {reference && base === 'Fists of Stone' && <p className="gear-meta">
+      Transformed gloves. Equip the original gloves to compare their untransformed rolls.
+    </p>}
     {problem && <p className="gear-warning">{problem}</p>}
     {check && check.status !== 'met' && check.reasons.length > 0 && <details className="gear-warning">
       <summary>Requirement details</summary>

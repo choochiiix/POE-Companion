@@ -93,3 +93,28 @@ test('nearby counts are independent and a charge toggle never supplies a count',
   assert.match(encounterReview({ referenceInputs })[1].status, /exceed/);
   assert.deepEqual(encounterConditions({ referenceInputs }), {});
 });
+
+test('Heart of the Well requires one active socket and four independently matched rolls', () => {
+  const raw = ['Rarity: UNIQUE', 'Heart of the Well', 'Diamond', 'Limited to: 1', 'Implicits: 0',
+    '{desecrated}{range:0}Gain (9-15)% of Damage as Extra Cold Damage',
+    '{desecrated}{range:1}(2-3)% increased Attack Speed',
+    '{desecrated}{range:1}(6-12)% increased Critical Damage Bonus',
+    '{desecrated}{range:0}(5-10)% of Physical Damage prevented Recouped as Life'].join('\n');
+  const nodes = Object.fromEntries(['a','b'].map(id => [id,{id,x:1,y:1,type:'jewelSocket'}]));
+  const placements = ['a','b'].map(slot => ({kind:'jewel',slot,itemId:slot,name:'Heart of the Well',raw}));
+  const review = (ids: string) => placementReview({ tree: {allocatedNodeIds:[...ids]}, pobSource:{placements} }, {nodes});
+  assert.equal(review('a')[0].effects.length, 4);
+  assert.equal(review('a')[0].effects[1], '3% increased Attack Speed');
+  assert.ok(review('ab').every(row => !row.effects.length));
+  assert.equal(review('b')[1].effects.length, 4);
+  placements[0].raw = raw.replace('(2-3)', '(2-30)');
+  assert.equal(review('a')[0].effects.length, 0);
+});
+
+test('deferred recovery from an ascendancy rune cannot invalidate Dexterity', () => {
+  const placement = { kind: 'rune', name: 'Greater Inspiration Rune', slot: 'Helmet Rune #1' };
+  const input = evaluateBuild({ ...build, pobSource: { placements: [placement] } }, data).input;
+  const source = input.sources.find(row => row.id === 'passive:39552:Helmet Rune #1');
+  assert.deepEqual(source?.unsupportedIssues?.map(issue => issue.domains), [['recovery']]);
+  assert.equal(source?.unsupported, undefined);
+});

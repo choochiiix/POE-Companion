@@ -46,7 +46,26 @@ assignments and seven pending variants. Reimport tests cover local slot edits,
 removals, repeated groups and conflicts. Three enemy conditions can be explicitly
 applied and restored. The other six inputs remain available for inspection.
 
-Remaining gates include other radii and unique jewel behaviour, flask and charm
+The gear inspector shows the resolved local values and the six helmet affix
+tiers. Reopening the draft retains 635 Evasion and 194 Energy Shield. The two
+rings supplied five attack ranges. A controlled hit with unit effectiveness
+added 10-15 Physical, 22-36 Cold and 2-84 Lightning. The corresponding spell
+received none. The selected Bell component used effective level 23 and quality
+31. Removing the transformed gloves returned it to 22 and 20. Removing the
+weapon instead returned it to 20 and 31. These are component inputs only.
+
+Heart of the Well resolves the four checked templates against the pinned stat
+definitions. Attack Speed and Critical Damage Bonus contribute once. Cold gain
+and Life recoup remain scoped omissions. A second active copy blocks both jewels.
+The test for the synthetic corrupted gem also checks navigation through the
+skills model, inactive set 3 retention and an unsupported component selection.
+
+A local Edge run of the browser parser on synthetic 501-byte and 2,096,469-byte
+documents took 0.7 and 3 ms to decode, 32 and 35 ms to resolve, and 0.4 and 0.2 ms
+to build the review model. The larger fixture pads the notes field. This measures
+size handling, excluding DOM rendering and large numbers of distinct records.
+
+Remaining gates include other radii and unique jewel variants, flask and charm
 activation, transformed equipment interactions, unresolved supports, broader
 scenario and calculation coverage, and full edit/reimport and rollback verification.
 The draft does not establish full-character parity or release readiness.

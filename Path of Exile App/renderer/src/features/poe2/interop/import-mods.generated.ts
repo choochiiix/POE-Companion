@@ -52,3 +52,4 @@ export const importMods: Record<string, { side: string; level: number; stats: { 
   "HandWrapsCriticalMultiplier4": {"side":"suffix","level":1,"stats":[{"id":"additional_base_critical_strike_chance","max":170,"min":140}]},
   "HandWrapsCriticalMultiplier5": {"side":"suffix","level":1,"stats":[{"id":"additional_base_critical_strike_chance","max":200,"min":170}]},
 };
+export const heartTemplates = ["Gain (9-15)% of Damage as Extra Cold Damage","(5-10)% of Physical Damage prevented Recouped as Life","(2-3)% increased Attack Speed","(6-12)% increased Critical Damage Bonus"];

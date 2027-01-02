@@ -125,6 +125,14 @@ export function isSocketableSpiritSkill(gem: SkillGem, kind: 'curse' | 'banner')
 }
 
 /** Keep only the stable, source-backed fields consumed by the shared PoE2 build. */
+function gemCorruption(row: Record<string, unknown>) {
+  return {
+    ...(typeof row.corrupted === 'boolean' ? { corrupted: row.corrupted } : {}),
+    ...(Number.isInteger(row.corruptLevel) && Math.abs(Number(row.corruptLevel)) <= 99
+      ? { corruptLevel: Number(row.corruptLevel) } : {}),
+  };
+}
+
 export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGroup[] {
   if (!Array.isArray(value)) return [];
   const byId = new Map(gems.map(gem => [gem.id, gem]));
@@ -171,6 +179,7 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
       const value = entry as Record<string, unknown>;
       supportMetadata[id] = {
+        ...gemCorruption(value),
         ...(Number.isInteger(value.socket) && Number(value.socket) >= 1 && Number(value.socket) <= 5 ? { socket: Number(value.socket) } : {}),
         ...(Number.isInteger(value.level) && Number(value.level) >= 1 && Number(value.level) <= 100 ? { level: Number(value.level) } : {}),
         ...(Number.isInteger(value.quality) && Number(value.quality) >= 0 && Number(value.quality) <= 100 ? { quality: Number(value.quality) } : {}),
@@ -224,6 +233,9 @@ export function readSkillGroups(value: unknown, gems: SkillGem[]): PoE2SkillGrou
         ? { darknessSpent: Number(row.darknessSpent) } : {}),
       ...(hasFrostboltOriginOption(skill) && typeof row.nearFrostbolt === 'boolean'
         ? { nearFrostbolt: row.nearFrostbolt } : {}),
+      ...gemCorruption(row),
+      ...(Array.isArray(row.sourceWeaponSets) && row.sourceWeaponSets.includes(3)
+        ? { sourceWeaponSets: [1,2,3].filter(set => (row.sourceWeaponSets as unknown[]).includes(set)) } : {}),
       selected: isSelected,
       weaponSet,
       // The calculation adapter treats non-default parts as unresolved. Dropping

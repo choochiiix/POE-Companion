@@ -32,6 +32,14 @@ export function placementReview(build: Build, treeData: unknown) {
   const placements = Array.isArray(source.placements) ? source.placements.filter(isRecord) : [];
   const tree = isRecord(build.tree) ? build.tree : {};
   const nodes = isRecord(treeData) && isRecord(treeData.nodes) ? treeData.nodes : {};
+  const activeIds = new Set(Array.isArray(tree.allocatedNodeIds) ? tree.allocatedNodeIds : []);
+  const assigned = isRecord(tree.nodeWeaponSets) ? tree.nodeWeaponSets : {};
+  const isActive = (id: string) => {
+    const sets = assigned[id];
+    return activeIds.has(id) && (!Array.isArray(sets) || !sets.length || sets.includes(Number(build.weaponSet ?? 1)));
+  };
+  const hearts = placements.filter(row => row.kind === 'jewel' && typeof row.raw === 'string' &&
+    /^Rarity: UNIQUE\r?\nHeart of the Well\r?\n/.test(row.raw) && typeof row.slot === 'string' && isActive(row.slot));
   const runic = martialPassive(build, treeData, '39552');
   return placements.flatMap(row => {
     if (typeof row.slot !== 'string' || typeof row.name !== 'string') return [];
@@ -56,16 +64,17 @@ export function placementReview(build: Build, treeData: unknown) {
       }
     } else if (row.kind === 'jewel') {
       const node = nodes[slot];
-      reason = isRecord(node) && node.type === 'jewelSocket' && Array.isArray(tree.allocatedNodeIds) &&
-        tree.allocatedNodeIds.includes(slot) ? 'Socket allocated. Jewel effects and limits unverified.' :
+      reason = isRecord(node) && node.type === 'jewelSocket' && isActive(slot) ? 'Socket allocated. Jewel effects and limits unverified.' :
         'Inactive without the allocated socket.';
-      if (typeof row.raw === 'string' && typeof row.itemId === 'string' &&
+      if (hearts.includes(row) && hearts.length > 1) reason = 'Inactive. Only one Heart of the Well may be allocated.';
+      else if (typeof row.raw === 'string' && typeof row.itemId === 'string' &&
           placements.filter(other => other.slot === slot || other.itemId === row.itemId).length === 1) {
         const resolved = jewelEffects(row.raw, slot, nodes, tree, Number(build.weaponSet ?? 1));
         if (resolved) {
           effects = resolved.effects;
           members = resolved.members;
-          reason = 'Assigned to the active socket. Only verified effects contribute.';
+          reason = hearts.includes(row) ? 'Unique limit met. Extra Cold damage and Life recoup remain unverified.' :
+            'Assigned to the active socket. Only verified effects contribute.';
         }
       }
     }

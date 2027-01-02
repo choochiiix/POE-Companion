@@ -127,6 +127,9 @@ export interface PoE2SkillGroup {
   selected: boolean;
   weaponSet: 1 | 2 | 3;
   skillPart?: number;
+  corrupted?: boolean;
+  corruptLevel?: number;
+  sourceWeaponSets?: number[];
   skillDefinitionId?: string;
   statSetId?: string;
   /** Explicit consumed infusion for supported skills. Absent means unknown. */
@@ -148,6 +151,6 @@ export interface PoE2SkillGroup {
   fromStealth?: boolean;
   darknessSpent?: number;
   enabled?: boolean;
-  supportMetadata?: Record<string, { socket?: number; level?: number; quality?: number; enabled?: boolean; verified?: boolean; statSetId?: string }>;
+  supportMetadata?: Record<string, { socket?: number; level?: number; quality?: number; corrupted?: boolean; corruptLevel?: number; enabled?: boolean; verified?: boolean; statSetId?: string }>;
   [key: string]: unknown;
 }
