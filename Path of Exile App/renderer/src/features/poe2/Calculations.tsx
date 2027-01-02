@@ -26,6 +26,7 @@ import { DotWindow } from './DotWindow';
 import { MetricEvidence } from './MetricEvidence';
 import { EffectWindow } from './EffectWindow';
 import { TargetCullingContext } from './TargetCullingContext';
+import { BellSequence } from './interop/BellSequence';
 import { SupportCombatContextFields } from './SupportCombatContextFields';
 import { projectilePopulation, triggerThreshold, type PersistentComponent } from '../../../../calculation-engine/poe2/persistent-components.ts';
 
@@ -481,6 +482,9 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
               onNoOtherTargetsChange={noOtherTargets=>setEncounter({...encounter,noOtherTargets})} />
           </div>
         </details>
+        {selectedSkill?.skillId === 'Metadata/Items/Gem/SkillGemTempestBell' &&
+          <BellSequence build={build} tree={data?.tree} apply={bellHitsTaken =>
+            setEncounter({ ...encounter, supportCombat: { ...encounter.supportCombat, bellHitsTaken } })}/>}
         <SupportCombatContextFields value={encounter.supportCombat??{}}
           onChange={supportCombat=>setEncounter({...encounter,supportCombat})} />
       </Panel>
@@ -493,7 +497,11 @@ export default function Calculations({ build, active, sheet }: Pick<Props, 'buil
         <Combat data={data} evaluation={evaluated} amount={validHit?Number(hitAmount):NaN} type={hitType} penalty={validPenalty?Number(resistancePenalty):NaN} restore={(n,t,p)=>{setHitAmount(String(n));setHitType(t);setResistancePenalty(String(p))}}/>
         {!validHit && <p className="poe2-calc-error">Enter damage from 0 to 1,000,000,000.</p>}
         {calculation?.incomingHit && <dl className="poe2-calc-hit-result"><div><dt>Damage before defences</dt><dd>{format(calculation.incomingHit.raw)}</dd></div><div><dt>After supported defences</dt><dd>{format(calculation.incomingHit.afterDefences)}</dd></div>
-          {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}</dl>}
+          {damageTypes.map(type => <div key={type}><dt>{type}</dt><dd>{format(calculation.incomingHit!.byType[type].afterDefences)}</dd></div>)}
+          {calculation.incomingHit.lifeRecoup && <div>
+            <dt>Base Life recoup over time ({calculation.incomingHit.lifeRecoup.percent}% of {format(calculation.incomingHit.lifeRecoup.prevented)} physical prevented)</dt>
+            <dd>{format(calculation.incomingHit.lifeRecoup.amount)}</dd>
+          </div>}</dl>}
       </Panel>
 
       <Panel title="Diagnostics and assumptions" className="calculation-diagnostics" tabIndex={-1}>

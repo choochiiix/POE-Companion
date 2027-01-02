@@ -45,15 +45,16 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const start = object(treeData.classStartNodeIds)[identity.className];
   const allocated = new Set<string>();
   if (typeof start === 'string') allocated.add(start);
-  const assigned: Record<1 | 2, string[]> = { 1: [], 2: [] };
+  const assigned: Record<WeaponSetId, string[]> = { 1: [], 2: [], 3: [] };
   for (const id of Array.isArray(tree.allocatedNodeIds) ? tree.allocatedNodeIds : []) {
     const node = object(nodes[String(id)]);
     const numeric = String(node.id ?? '');
     if (!/^\d+$/.test(numeric)) { omissions.push(`Passive ${id} is not mapped.`); continue; }
     allocated.add(numeric);
     const sets = object(tree.nodeWeaponSets)[String(id)];
-    if (Array.isArray(sets) && sets.length === 1 && (sets[0] === 1 || sets[0] === 2)) assigned[sets[0] as 1 | 2].push(numeric);
-    else if (Array.isArray(sets) && sets.some(set => set === 3)) omissions.push(`Passive ${id} has an unsupported weapon set.`);
+    if (Array.isArray(sets)) for (const set of [1, 2, 3] as const) {
+      if (sets.includes(set)) assigned[set].push(numeric);
+    }
   }
   for (const id of [...allocated]) if (object(nodes[id]).type === 'masteryMarker') {
     allocated.delete(id);
@@ -134,13 +135,31 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const gemCatalog = new Map(rows(object(data.skills).gems).map(gem => [gem.id, gem]));
   let skillIndex: number | undefined;
   const skills: string[] = [];
-  for (const group of rows(build.poe2Skills)) {
+  const localGroups = rows(build.poe2Skills);
+  const sourceGroups = rows(originalBuild?.poe2Skills);
+  const emitted = new Set<Element>();
+  for (const group of localGroups) {
     const set = group.weaponSet ?? 1;
     if (set !== 1 && set !== 2) { omissions.push(`Skill ${group.name ?? group.skillId} uses an unsupported weapon set.`); continue; }
     const gem = gemCatalog.get(group.skillId);
     if (!gem) { omissions.push(`Skill ${group.skillId} is not mapped.`); continue; }
     const oldIndex = typeof group.groupId === 'string' ? /^pob-(\d+)-[12]$/.exec(group.groupId) : null;
     const oldGroup = oldIndex ? originalGroups[Number(oldIndex[1]) - 1] : undefined;
+    // Keep shared source groups intact even if a different skill was edited.
+    if (oldGroup && oldIndex && !oldGroup.querySelector('[itemId]') && !oldGroup.hasAttribute('itemId')) {
+      const matches = (row: Row) => row.groupId === 'pob-' + oldIndex[1] + '-1' ||
+        row.groupId === 'pob-' + oldIndex[1] + '-2';
+      const siblings = localGroups.filter(matches);
+      if (sameRecord(sourceGroups.filter(matches), siblings)) {
+        if (!emitted.has(oldGroup)) {
+          emitted.add(oldGroup);
+          if (siblings.some(row => row.weaponSet === context.weaponSet && row.selected === true))
+            skillIndex = skills.length + 1;
+          skills.push(serialize(oldGroup));
+        }
+        continue;
+      }
+    }
     const oldGems = Array.from(oldGroup?.querySelectorAll(':scope > Gem') ?? []);
     const gemXML = (id: unknown, level: unknown, quality: unknown, part?: unknown, enabled = true) => {
       const old = oldGems.find(g => g.getAttribute('gemId') === id);
@@ -153,7 +172,9 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
           if (part !== 1 || (previous && previous !== 'nil')) attrs[key] = part;
         }
       }
-      if (old?.hasAttribute('variantId')) omissions.push(`Gem ${id} has a source variant that is not mapped to editable state.`);
+      const state = part === undefined ? object(object(group.supportMetadata)[String(id)]) : group;
+      if (typeof state.corrupted === 'boolean') attrs.corrupted = state.corrupted;
+      if (typeof state.corruptLevel === 'number' && Number.isInteger(state.corruptLevel)) attrs.corruptLevel = state.corruptLevel;
       return element('Gem', attrs, Array.from(old?.children ?? []).map(serialize).join(''));
     };
     const gems = [gemXML(group.skillId, group.level ?? 1, group.quality ?? 0, group.skillPart ?? 1, group.enabled !== false)];
@@ -165,7 +186,13 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
     }
     if (set === context.weaponSet && group.selected === true) skillIndex = skills.length + 1;
     const extraChildren = Array.from(oldGroup?.children ?? []).filter(child => child.tagName !== 'Gem').map(serialize).join('');
-    skills.push(element('Skill', { ...sourceAttributes(oldGroup, ['enabled', 'set1', 'set2', 'mainActiveSkill']), enabled: group.enabled !== false, set1: set === 1, set2: set === 2, mainActiveSkill: 1 }, gems.join('') + extraChildren));
+    const extra = sourceAttributes(oldGroup, ['enabled', 'set1', 'set2', 'mainActiveSkill', 'skillPart']);
+    if (oldGroup?.hasAttribute('skillPart')) extra.skillPart = group.skillPart ?? 1;
+    // A split group can carry its inactive third assignment on only one copy.
+    if (oldGroup && emitted.has(oldGroup)) delete extra.set3;
+    if (oldGroup) emitted.add(oldGroup);
+    skills.push(element('Skill', { ...extra, enabled: group.enabled !== false, set1: set === 1,
+      set2: set === 2, mainActiveSkill: 1 }, gems.join('') + extraChildren));
   }
   // One source group can feed multiple native weapon sets. Keep its exact socket
   // order, disabled or unknown links and selection while the player has not edited it.
@@ -237,11 +264,11 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   }
   const originalOverrides = sameTree && (Array.isArray(pending.pendingNodes) || Array.isArray(pending.pendingVariants))
     ? sourceActiveSpec?.querySelector(':scope > Overrides') : undefined;
-  const sourceAssignments = sameTree && Array.isArray(pending.pendingNodes) && sourceActiveSpec
+  const sourceAssignments = sameTree && sourceActiveSpec
     ? Array.from(sourceActiveSpec.children).filter(child => /^WeaponSet[123]$/.test(child.tagName)).map(serialize).join('')
     : undefined;
-  const assignments = sourceAssignments ?? [1, 2].map(set =>
-    element('WeaponSet' + set, { nodes: assigned[set as 1 | 2].join(',') })).join('');
+  const assignments = sourceAssignments ?? ([1, 2, 3] as const).filter(set => set !== 3 || assigned[3].length).map(set =>
+    element('WeaponSet' + set, { nodes: assigned[set].join(',') })).join('');
   const spec = element('Spec', specAttrs, assignments +
     (originalOverrides ? serialize(originalOverrides) : overrides) + preserved.activeSpecChildren.join(''));
   omissions.push(...preserved.issues);

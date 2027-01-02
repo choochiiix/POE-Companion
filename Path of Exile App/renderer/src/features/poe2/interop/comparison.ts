@@ -22,6 +22,14 @@ metrics.set('TotalDPS', ['offence.dps', result => ({value: result.offence?.dps ?
 const scenarioMetrics = new Set(['MainHandAccuracy','EvadeChance','HitChance','AverageDamage','TotalDPS',
   'FireResist','ColdResist','LightningResist','ChaosResist','Evasion']);
 
+function referenceUnit(name: string) {
+  if (/^(?:Fire|Cold|Lightning|Chaos)Resist(?:Total|OverCap|Max)?$|^(?:HitChance|EvadeChance|CritChance|BlockChance|SpellBlockChance|PhysicalDamageReduction)$/.test(name)) return '%';
+  if (/DPS$/.test(name)) return ' damage/s';
+  if (/^(?:AttackTime|CastTime|Cooldown|Duration|IgniteDuration)$/.test(name)) return ' s';
+  if (/^(?:Life|Mana|EnergyShield)(?:Regen|LeechRate|RecoveryRate)$/.test(name)) return '/s';
+  return '';
+}
+
 function unavailableReason(name: string) {
   if (/DPS|Damage|Crit|HitChance|Speed$/.test(name)) return 'No matching skill component, damage type or timing model.';
   if (/Cost|Cooldown/.test(name)) return 'The source cost channel or cooldown is not mapped for this component.';
@@ -57,6 +65,7 @@ export function comparisonRows(stats: Record<string, unknown>[], evaluation?: Ev
     const current = reason ? undefined : metric?.value ?? undefined;
     const delta = current !== undefined && original !== undefined ? current - original : undefined;
     return { name, original, current, delta, reason, mapped: !!mapping,
-      unit: /Resist$|^(HitChance|EvadeChance)$/.test(name) ? '%' : '', breakdown: stale ? undefined : metric?.breakdown };
+      unit: referenceUnit(name), position: index + 1, metricId: mapping?.[0],
+      breakdown: stale ? undefined : metric?.breakdown };
   });
 }

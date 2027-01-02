@@ -4,7 +4,7 @@ import { parsePob2Item } from './pob2-items.ts';
 import { pobDisplay } from './pob-rolls.ts';
 import { sameRecord } from './reimport.ts';
 
-export type ImportedRoll = { property: number; line: number; label: string; fraction: string; source: string };
+export type ImportedRoll = { property: number; component: number; position: number; line: number; label: string; fraction: string; source: string };
 
 function readItem(raw: string, item: Poe2ItemRecord, catalog: ItemCatalogData) {
   try {
@@ -14,7 +14,7 @@ function readItem(raw: string, item: Poe2ItemRecord, catalog: ItemCatalogData) {
   } catch { return; }
 }
 
-/** Only allow changes to a uniquely paired single-range property. Reparse the
+/** Only allow changes to a uniquely paired range within a property. Reparse the
  * complete source so protected affixes and socket occupants stay intact. */
 export function importedRolls(item: Poe2ItemRecord, catalog: ItemCatalogData) {
   const ref = item.pobReference;
@@ -29,23 +29,55 @@ export function importedRolls(item: Poe2ItemRecord, catalog: ItemCatalogData) {
   const explicitStart = start + 1 + Number(lines[start].slice(11));
   const rolls: ImportedRoll[] = [];
   for (let property = 3; property < start; property++) {
-    const match = /^(Prefix|Suffix): \{range:(0(?:\.\d+)?|1(?:\.0+)?)\}(\w+)$/.exec(lines[property]);
+    const match = /^(Prefix|Suffix): \{range:([\d.,]+)\}(\w+)$/.exec(lines[property]);
     if (!match) continue;
-    const [, side, fraction, id] = match;
+    const [, side, range, id] = match;
+    const fractions = range.split(',');
     const rows = item.explicit.filter(row => isRecord(row) && row.id === id);
-    if (rows.length !== 1 || typeof rows[0].text !== 'string' || rows[0].text.includes('\n')) continue;
-    const indexes = lines.flatMap((source, i) => i >= explicitStart &&
-      source.includes('{' + side.toLowerCase() + '}') && source.includes('{range:' + fraction + '}') &&
-      !/\{(?:fractured|desecrated|custom|crafted)\}/.test(source) &&
-      /\(-?\d+--?\d+\)/.test(source) && pobDisplay(source) === rows[0].text ? [i] : []);
-    if (indexes.length === 1) rolls.push({ property, line: indexes[0], label: rows[0].text, fraction, source: lines[indexes[0]] });
+    if (rows.length !== 1 || typeof rows[0].text !== 'string') continue;
+    const labels = rows[0].text.split('\n') as string[];
+    const candidates: ImportedRoll[] = [];
+    for (const label of labels) {
+      const indexes = lines.flatMap((source, i) => i >= explicitStart &&
+        source.includes('{' + side.toLowerCase() + '}') &&
+        !/\{(?:fractured|desecrated|custom|crafted)\}/.test(source) &&
+        pobDisplay(source) === label ? [i] : []);
+      if (indexes.length !== 1 || labels.indexOf(label) !== labels.lastIndexOf(label)) break;
+      const line = indexes[0], source = lines[line];
+      const ranges = source.match(/\{range:([\d.,]+)\}/)?.[1].split(',') ?? [];
+      const count = source.match(/\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)/g)?.length ?? 0;
+      if (count !== ranges.length || ranges.some((f, i) => f !== fractions[candidates.length + i])) break;
+      for (const [position, fraction] of ranges.entries())
+        candidates.push({ property, component: candidates.length, position, line, label, fraction, source });
+    }
+    if (candidates.length === fractions.length) rolls.push(...candidates);
   }
-  const undo = typeof priorRollSource === 'string' ? readItem(priorRollSource, item, catalog) : undefined;
-  return { rolls, undo, apply(roll: ImportedRoll, percent: number): Poe2ItemRecord | undefined {
-    if (!rolls.includes(roll) || !Number.isInteger(percent) || percent < 0 || percent > 100) return;
+  function replaceFraction(line: string, index: number, value: string) {
+    return line.replace(/\{range:([\d.,]+)\}/, (_, raw: string) => {
+      const values = raw.split(',');
+      values[index] = value;
+      return '{range:' + values.join(',') + '}';
+    });
+  }
+  function update(roll: ImportedRoll, value: string) {
     const next = [...lines];
-    for (const i of [roll.property, roll.line])
-      next[i] = next[i].replace('{range:' + roll.fraction + '}', '{range:' + percent / 100 + '}');
+    next[roll.property] = replaceFraction(next[roll.property], roll.component, value);
+    next[roll.line] = replaceFraction(next[roll.line], roll.position, value);
+    return next;
+  }
+  // Undo must describe the same item with just one verified range changed.
+  const previous = typeof priorRollSource === 'string' ? priorRollSource.trim().split(/\r?\n/) : [];
+  const validUndo = previous.length === lines.length && rolls.some(roll => {
+    const old = previous[roll.property].match(/\{range:([\d.,]+)\}/)?.[1].split(',')[roll.component];
+    return !!old && old !== roll.fraction && sameRecord(previous, update(roll, old));
+  });
+  const undo = validUndo ? readItem(previous.join('\n'), item, catalog) : undefined;
+  return { rolls, undo,
+    preview: (roll: ImportedRoll, percent: number) =>
+      pobDisplay(replaceFraction(roll.source, roll.position, String(percent / 100))),
+    apply(roll: ImportedRoll, percent: number): Poe2ItemRecord | undefined {
+    if (!rolls.includes(roll) || !Number.isInteger(percent) || percent < 0 || percent > 100) return;
+    const next = update(roll, String(percent / 100));
     if (pobDisplay(next[roll.line]) === roll.label) return;
     const changed = readItem(next.join('\n'), item, catalog);
     if (!changed || !Array.isArray(changed.rawExplicitRolls) ||

@@ -1713,6 +1713,15 @@ function adaptTree(
       let nodeStats = lines(effectiveNode.stats).filter(text =>
         !parsePassiveGemLevelLine(text) && !isTravellersWisdomDescription(text, id));
       nodeStats = nodeStats.filter((text, lineIndex) => {
+        const recentCrit = /^(\d+)% increased (Spell Damage|Cast Speed|Critical Damage Bonus) if you('ve| haven't) dealt a Critical Hit Recently$/.exec(plainStatText(text));
+        if (recentCrit) {
+          const [, amount, label, polarity] = recentCrit;
+          if (combat?.critRecently === undefined) issues.push({ effect: 'Unspecified condition: ' + plainStatText(text), domains: ['offence'] });
+          else if (combat.critRecently === (polarity === "'ve")) modifiers.push(makeModifier(
+            nodeId + ':recent-crit:' + lineIndex, label === 'Spell Damage' ? 'spellDamage' :
+              label === 'Cast Speed' ? 'castSpeed' : 'critMultiplier', 'INC', Number(amount)));
+          return false;
+        }
         const conditional = /^(\d+)% increased Evasion Rating (.+)$/.exec(plainStatText(text));
         if (conditional) {
           const conditions = new Map<string, boolean | undefined>([
@@ -2731,6 +2740,22 @@ function adaptSkills(
         const rows = set.levels.map(record).filter(row => row?.level === level);
         if (rows.length === 1 && rows[0]) timing.armourBreak = breakOnHit(selectedDefinition, set, rows[0], effective);
       }
+      if (selectedDefinition?.id === 'tempest_bell' && set?.id === 'TempestBellShockwavePlayer') {
+        const gains = Array.isArray(set.staticLines) ? set.staticLines.filter(line =>
+          record(record(line)?.valuesById)?.['tempest_bell_physical_damage_%_as_elemental_per_ailment'] === 30) : [];
+        const state = normalizeSupportCombatContext(context?.supportCombat);
+        const extra: Poe2Modifier[] = [];
+        const unresolved: Poe2UnsupportedIssue[] = [];
+        for (const [type, active] of [['fire', state.bellFireAilment], ['cold', state.bellColdAilment],
+          ['lightning', state.bellLightningAilment]] as const) {
+          if (active === undefined || gains.length !== 1) unresolved.push({
+            effect: 'Unverified ' + type + ' ailment bonus on the Bell.', domains: ['offence'],
+          });
+          else if (active) extra.push({ ...makeModifier('bell:ailment:' + type, 'damageGainAs', 'BASE', 30),
+            skillId: id, gainAs: { from: 'physical', to: type } });
+        }
+        addSource(sources, 'bell:ailments', 'skill', extra, [], unresolved);
+      }
       const bellQuality = selectedDefinition?.id === 'tempest_bell' &&
         (set?.id === 'TempestBellSlamPlayer' || set?.id === 'TempestBellShockwavePlayer') &&
         Array.isArray(set.qualityLines) && set.qualityLines.length === 1 &&
@@ -3635,7 +3660,9 @@ export function adaptPoe2Build(
     for (const [index, effect] of rune.effects.entries()) {
       const parsed = parsePoe2StatLine(effect, id + ':' + index);
       if (parsed.length && (rune.kind === 'jewel' || parsed.every(m => /Resistance$/.test(m.stat)))) modifiers.push(...parsed);
-      else if (/^\d+% (?:increased (?:Mana Regeneration|Energy Shield Recharge) Rate|of Physical Damage prevented Recouped as Life)$/.test(effect))
+      else if (rune.kind === 'jewel' && /^\d+% of Physical Damage prevented Recouped as Life$/.test(effect))
+        modifiers.push(makeModifier(id + ':' + index, 'physicalPreventedLifeRecoup', 'BASE', Number.parseInt(effect, 10)));
+      else if (/^\d+% increased (?:Mana Regeneration|Energy Shield Recharge) Rate$/.test(effect))
         issues.push({ effect: rune.name + ' · ' + effect, domains: ['recovery'] });
       else if (rune.kind === 'jewel' && /^Gain \d+% of Damage as Extra Cold Damage$/.test(effect))
         modifiers.push({ ...makeModifier(id + ':' + index, 'damageGainAs', 'BASE', Number.parseInt(effect.slice(5), 10)),

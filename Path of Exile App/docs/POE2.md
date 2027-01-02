@@ -68,6 +68,12 @@ Ice Shot offers Arrow and Shards. Neither the pinned RePoE skill nor the matchin
 4. In **Character → Equipment**, select a slot to inspect its rolls and requirements.
    Open **Affix tiers and ranges** for eligible rolls. **Import and effect details** explains
    unresolved effects. Expand **Technical source** to see the original item text.
+   **Adjust imported rolls** appears for verified, unlocked ranges. Select one value,
+   review the resulting line and choose **Apply roll**. **Undo last roll** restores
+   the previous item. Changes to a range leave the original XML intact.
+5. In the import preview, expand a flask or charm under **Additional assignments**.
+   For recognized triggers, change the starting charges or event to see whether a
+   single activation succeeds. Preview charges are local to the panel.
 
 ### Encounter settings and original values
 
@@ -77,8 +83,17 @@ encounter** reverses those changes. Wind Dancer stages require the enabled skill
 active weapon set. The Power Charge preference supplies no charge count. Nearby rare and
 unique enemies are included in the total nearby count.
 
+For Tempest Bell, choose a component in Skills. Impact and Shockwave are separate hits.
+Open **Tempest Bell · Combo and shockwaves** in Calculations to enter successful hits,
+a weapon switch and hit times for one Bell. The times are examples until you change
+them. Applying a hit changes the Shockwave quality input only. Set ailments on the
+Bell separately from enemy ailments. This preview cannot establish sustained DPS.
+
 **Original PoB2 comparison values** shows the source snapshot when present. Local edits can
-make it stale. A missing or unverified result appears as unavailable. Use **Download original
+make it stale. Search by source stat and expand a row to inspect its inputs. Confirm
+matching scenarios only after checking the selected skill, enemy and timing. The
+downloaded JSON includes the reasons for withheld comparisons. A missing or
+unverified result appears as unavailable. Use **Download original
 XML** for the unchanged source. **Prepare PoB2 export** creates a separate mapping of the
 current build and reports omissions. Review that list before using the export elsewhere.
 

@@ -6,6 +6,25 @@ The [project roadmap](POE2-PROJECT-ROADMAP.md) tracks the broader calculation an
 release gates. This document separates the merged implementation from the
 historical investigation at `e9668554`. Existing saves require no migration.
 
+## Work in progress on [PR #50](https://github.com/choochiiix/POE-Companion/pull/50)
+
+These are implementation notes. The release checks below remain open. The aggregate
+observations use the pinned data from the previous milestone and an intermediate
+local build. The private input and screenshots stay out of the repository.
+
+| Scope | Changes and remaining evidence |
+| --- | --- |
+| I1–I3 | Coverage distinguishes items, placements and affixes. Invalid reference rows remain visible. The inspector can edit a verified range in a protected rare, reparse the result and undo the change. Verify hybrid values, undo and re-export against both input formats. |
+| I4–I5 | Preserve shared groups and overrides during unrelated edits. The recovery pass retains 122 connected allocations, including nine ascendancy nodes and 22 attribute choices. All 15 unmatched IDs and seven associated choices remain pending. No equivalent definitions were found in the pinned trees. |
+| I6–I7 | Preview local flask and charm activation. Account for active sockets, radius and the Heart of the Well limit. Show base Life recoup for a physical hit. Separate Bell and enemy ailments. Keep charge preferences and unverified recovery rates out of totals. |
+| I8 | Reimport offers immediate undo while the applied build still matches. The saved backup remains available after later edits. Review narrow layouts and keyboard paths again after the new controls. |
+| I9 | An intermediate scenario with campaign bonuses reproduced 1,527 Life, 700 Mana and 3,607 Energy Shield. Evasion was 15,203 against 15,205. Verify the final campaign reward path and explain the two-point difference. No quest completion is inferred. |
+| I10–I11 | Retain pending choices separately from disconnected nodes. Across 48 rare entries the investigation found 39 standard candidates, six transformed entries, one essence and two inferred custom suffixes. Inferred identity is distinct from an exported ID. |
+| I12 | All 30 links in nine groups had a compatible grant in the local probe. Three required a different grant from the primary one. Compatibility alone does not establish support arithmetic. |
+| I13 | Separate placement, impact and shockwave. Model explicit Combo and trigger events for one Bell, gain-as-extra and penetration. A single-hit preview cannot validate sustained DPS. |
+| I14 | Keep all 119 original statistics as comparison evidence. Show a difference only for a unique, eligible value in a matching context. Export source positions, units, contributions and unavailable reasons locally. |
+| I15 | Repeat the full regression matrix, including fresh profiles, desktop, interrupted imports, saved builds and reference comparisons, before sign-off. |
+
 ## Implementation evidence for [PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
 
 The baseline below remains historical. The following checks used the pinned 1.0.0

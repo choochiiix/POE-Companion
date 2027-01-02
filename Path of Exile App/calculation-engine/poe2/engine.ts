@@ -54,7 +54,7 @@ const stats: readonly string[] = [
   'accuracyPenalty',
   'evadeChanceMax', 'physicalDamageReductionMax',
   'nonMinionReservationEfficiency',
-  'damageGainAs', 'elementalPenetration', ...resistanceTypes.map(type => `${type}Penetration`),
+  'physicalPreventedLifeRecoup', 'damageGainAs', 'elementalPenetration', ...resistanceTypes.map(type => `${type}Penetration`),
   'evasionGainAsArmour', 'armourDefense', 'armourAppliesToElemental', 'armourAppliesToChaos', 'evasionAppliesToPhysical',
   'elementalDamageTaken',
   'maximumLifeOverride', 'spellBaseCritChanceOverride', 'cannotGainSpiritFromEquipment', 'noSpiritOverride',
@@ -84,6 +84,8 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   if (!['BASE', 'INC', 'MORE'].includes(modifier.kind) || !Number.isFinite(modifier.value)) {
     throw new RangeError(`Invalid PoE2 modifier value in source ${source.id}`);
   }
+  if (modifier.stat === 'physicalPreventedLifeRecoup' && (modifier.kind !== 'BASE' || modifier.value < 0))
+    throw new RangeError('Invalid physical prevention recoup percentage');
   if (modifier.stat === 'damageGainAs' || modifier.gainAs !== undefined) {
     const gain = modifier.gainAs;
     if (modifier.stat !== 'damageGainAs' || modifier.kind !== 'BASE' || !gain ||
@@ -1134,7 +1136,13 @@ function incomingHit(
     if (taken === null) complete = false;
     else afterDefences += taken;
   }
-  return { raw, afterDefences: complete ? afterDefences : null, byType };
+  const percent = modifiers.filter(m => m.stat === 'physicalPreventedLifeRecoup')
+    .reduce((total, mod) => total + mod.value, 0);
+  const physical = byType.physical;
+  const prevented = physical.afterDefences === null ? null : Math.max(0, physical.raw - physical.afterDefences);
+  return { raw, afterDefences: complete ? afterDefences : null, byType,
+    ...(percent > 0 ? { lifeRecoup: { percent, prevented,
+      amount: prevented === null ? null : prevented * percent / 100 } } : {}) };
 }
 
 // Scope this index to one synchronous evaluation. The caller can reuse or edit the

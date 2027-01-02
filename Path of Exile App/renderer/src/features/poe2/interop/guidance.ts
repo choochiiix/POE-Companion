@@ -192,10 +192,14 @@ export function importPob(xml:string,data:Poe2CalculationData){
   }
  }
  let note=diagnostics('source','Build',false)
- const referenceStats=Array.from(identity.querySelectorAll(':scope > PlayerStat')).flatMap(stat=>{
+ const referenceStats=Array.from(identity.querySelectorAll(':scope > PlayerStat')).map((stat,index)=>{
   const name=stat.getAttribute('stat'),raw=stat.getAttribute('value')
-  if(!name||name.length>128||!raw?.trim()||!Number.isFinite(Number(raw)))return []
-  return [{name,value:Number(raw)}]
+  const validName=!!name?.trim()&&name.length<=128
+  if(!validName||!raw||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(raw.trim())||!Number.isFinite(Number(raw))){
+   diagnostics('reference','PlayerStat/'+(index+1),false,undefined,'invalid')('Invalid reference statistic at position '+(index+1)+'.')
+   return {name:validName?name:'Unnamed statistic '+(index+1),value:null}
+  }
+  return {name,value:Number(raw)}
  })
  const targetVersion=identity.getAttribute('targetVersion')
  if(targetVersion&&targetVersion!=='0_1')note('Source target version '+targetVersion+' differs from the pinned PoB2 interchange target.')
