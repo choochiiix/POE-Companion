@@ -3,7 +3,8 @@ import { pobDisplay } from './pob-rolls.ts';
 import { parseItem } from './paste.ts';
 import type { ItemCatalogData } from '../items-types.ts';
 import { parseCatalog } from '../../../../../crafting-engine/poe2/engine.ts';
-import { recoverRollDraft, structuredSnapshot } from '../item-editor/item-bridge.ts';
+import { tierLabel } from '../../../../../crafting-engine/poe2/pool-inspection.ts';
+import { recoverRollDraft, designPreview } from '../item-editor/item-bridge.ts';
 
 const catalogs = new WeakMap<ItemCatalogData, ReturnType<typeof parseCatalog>>();
 
@@ -86,7 +87,15 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
     explicit: explicit.filter(line => !forced.effects.some(effect => effect.text === pobDisplay(line))),
   } } : instance;
   const draft = recoverRollDraft(editorData, inspection, true);
-  const native = draft ? structuredSnapshot(editorData, draft).item : undefined;
+  const preview = draft ? designPreview(editorData, draft) : undefined;
+  const native: Record<string, unknown> | undefined = preview?.instance;
+  const families = preview?.instance.explicit.flatMap(line => {
+    const mod = preview.engine.byId.get(line.id);
+    if (!mod || !preview.engine.base.modPool.includes(mod.id)) return [];
+    const tier = tierLabel(preview.engine, mod);
+    return [{ side: line.affixType, text: line.text, range: mod.text,
+      ...(/^T\d+$/.test(tier) ? { tier } : {}) }];
+  });
   const editable = draft?.rarity === 'rare' && !forced && !properties.some(line => line === 'Suffix: None' || /\{(?:fractured|crafted|desecrated)\}/.test(line));
   if (native && Array.isArray(native.explicit)) {
     for (const line of native.explicit) {
@@ -117,7 +126,7 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
     : result.unknown.filter(line => line !== 'Corrupted' && !(beltCapacity !== undefined && /^Has \d Charm Slots \(implicit\)$/.test(pobDisplay(line)))).map(pobDisplay).filter(line => !grants.some(grant => grant.text === line));
   if (!native && properties.some(line => /^(Prefix|Suffix):/.test(line)) && !remaining.length)
     remaining.push('Named affix data could not be verified.');
-  return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: remaining, pobReference: { ...instance.pobReference, editable } } as typeof instance : { ...instance, unresolvedLines: remaining },
+  return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: remaining, pobReference: { ...instance.pobReference, editable, families } } as typeof instance : { ...instance, unresolvedLines: remaining },
     unknown: native ? remaining : [...remaining,
       ...(socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),
       ...(catalyst || catalystQualityMatch || typedQuality ? ['PoB catalyst fields are preserved as source references; catalyst scaling is not applied to local rolls.'] : [])] };

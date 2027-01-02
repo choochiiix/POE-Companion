@@ -109,6 +109,12 @@ test('named hybrid prefixes reconcile out-of-order lines and one canonical rune'
   }, { characters, items: data }).input.sources.find(s => s.kind === 'equipment')?.modifiers
     .filter(m => ['evasion', 'energyShield'].includes(m.stat)).map(m => m.value);
   assert.deepEqual(defence(parsed.instance), [635, 194]);
+  const families = (parsed.instance.pobReference as Record<string, any>).families;
+  assert.equal(families.length, 6);
+  assert.ok(families.every((row: {tier:string}) => /^T\d+$/.test(row.tier)));
+  assert.match(families[1].text, /Mana/);
+  const reopened = structuredSnapshot({ catalog: parseCatalog(data), augments: [] }, draft).item;
+  assert.deepEqual(defence(reopened), [635, 194]);
   assert.deepEqual(defence({ ...parsed.instance, sockets: [] }), [595, 181]);
   assert.equal(draft.sockets.length, 1);
   assert.ok(draft.sockets[0]);

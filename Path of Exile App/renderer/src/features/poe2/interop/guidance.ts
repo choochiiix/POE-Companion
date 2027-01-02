@@ -329,7 +329,10 @@ export function importPob(xml:string,data:Poe2CalculationData){
    meta.verified=false
    note(active.name+' / '+gem.name+' retained without effects. '+(verifiedGrant?assessment.message:'Variant or granted skill does not match the pinned definition.'))
   }
-  for(const field of ['level','quality'] as const){const raw=s.getAttribute(field);if(raw!==null){const value=Number(raw);if(raw.trim()&&uint(value)&&(field==='quality'?value<=gem.maxQuality:value>0&&value<=(gem.maxLevel??40)))meta[field]=value;else {meta.verified=false;note(key+' invalid '+field)}}}
+  for(const field of ['level','quality'] as const){const raw=s.getAttribute(field);if(raw!==null){const value=Number(raw);if(raw.trim()&&uint(value)&&(field==='quality'||value>0)){
+    meta[field]=value
+    if(value>(field==='quality'?gem.maxQuality:gem.maxLevel??40)){meta.verified=false;note(gem.name+' '+field+' exceeds the catalog limit. Source value retained without effects.')}
+   }else {meta.verified=false;note(key+' invalid '+field)}}}
   if(s.hasAttribute('enabled'))meta.enabled=s.getAttribute('enabled')!=='false'
   supportMetadata[key]=meta
  }

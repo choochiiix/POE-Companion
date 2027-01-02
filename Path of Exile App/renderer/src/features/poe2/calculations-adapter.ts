@@ -1213,11 +1213,11 @@ function addItemSource(
   const issues: Poe2UnsupportedIssue[] = [];
   const modifiers = normalizedModifiers(item.modifiers, sourceId, unsupported, issues);
   const weaponItem = weaponSet !== undefined;
-  const importedArmour = record(item.pobReference) && ["Armourer's Scrap", "Blacksmith's Whetstone"].includes(String(item.qualityType)) &&
+  const unscaledBase = ["Armourer's Scrap", "Blacksmith's Whetstone"].includes(String(item.qualityType)) &&
     Array.isArray(item.rawExplicitRolls) && lookupRows(data?.items, ['bases'], stringValue(item.baseId) ?? '');
-  // Native snapshots carry quality-scaled display bases. Resolve imported armour from
+  // Native snapshots carry quality-scaled display bases. Resolve structured equipment from
   // the pinned unscaled base so final quality rounding happens once, after local rolls.
-  const localItem = importedArmour ? { ...item, baseStats: importedArmour.baseStats, qualityType: '' } : item;
+  const localItem = unscaledBase ? { ...item, baseStats: unscaledBase.baseStats, qualityType: '' } : item;
   const baseStats = itemBaseStats(localItem, data);
   if (localItem.qualityType || record(record(item.pobReference)?.typedQuality)) {
     unsupported.push('Alternate item quality effects are unresolved.');
@@ -1799,7 +1799,7 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   weaponBaseAccuracy?: number;
 } {
   if (!item) return {};
-  if (item.qualityType === "Blacksmith's Whetstone" && record(item.pobReference) && Array.isArray(item.rawExplicitRolls)) {
+  if (item.qualityType === "Blacksmith's Whetstone" && Array.isArray(item.rawExplicitRolls)) {
     const base = lookupRows(data?.items, ['bases'], stringValue(item.baseId) ?? '');
     if (base) item = { ...item, baseStats: base.baseStats, qualityType: '' };
   }

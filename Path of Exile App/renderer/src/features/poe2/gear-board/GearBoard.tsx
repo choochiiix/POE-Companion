@@ -169,6 +169,15 @@ function Inspection({ row, rings, sheet, onTrace, inspect, bonuses }: {
         ? [socket.name ?? 'Unknown socket', ...(Array.isArray(socket.effects) ? socket.effects : [])].map(String).join(' · ')
         : 'Empty socket'}</div>)}
     </div>}
+    {Array.isArray(reference?.families) && reference.families.length > 0 && <details>
+      <summary>Affix tiers and ranges</summary>
+      <p className="gear-meta">T1 is highest. Unpublished tiers use the full eligible family on this base.</p>
+      {reference.families.filter(isRecord).map((roll, i) => <div key={i}>
+        <strong>{[roll.side, roll.tier].filter(Boolean).map(String).join(' ')}</strong>
+        <p>{String(roll.text)}</p>
+        {typeof roll.range === 'string' && roll.range !== roll.text && <p className="gear-meta">{roll.range}</p>}
+      </div>)}
+    </details>}
     {(issues.length > 0 || unresolved.length > 0 || reference) && <details className="gear-warning">
       <summary>Import and effect details</summary>
       {issues.length > 0 && <p>Some imported lines could not be verified.</p>}

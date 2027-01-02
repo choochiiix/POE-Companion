@@ -1,3 +1,4 @@
+import { sameRecord } from './interop/reimport.ts';
 import type { Build } from './platform.ts';
 import type { Poe2CalculationData } from './calculations-adapter.ts';
 import { availableEquipmentSlots, EQUIPMENT_SLOTS, getEquippedItem, normalizeCharacterIdentity, type Poe2CharacterClass } from './character-model.ts';
@@ -185,7 +186,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
     if (typeof item.itemLevel === 'number' && Number.isInteger(item.itemLevel) && item.itemLevel >= 0 && item.itemLevel <= 100) lines.push(`Item Level: ${item.itemLevel}`);
     if (typeof item.quality === 'number') lines.push(`Quality: ${item.quality}`);
     lines.push(`Implicits: ${implicits.length}`, ...implicits, ...explicits, ...socketLines);
-    if(rawLines.length&&typeof item.pobItemId==='string'&&JSON.stringify(originalBuild&&getEquippedItem(originalBuild,slot.key,set))===JSON.stringify(item))lines.splice(0,lines.length,...rawLines);
+    if(rawLines.length&&typeof item.pobItemId==='string'&&sameRecord(originalBuild&&getEquippedItem(originalBuild,slot.key,set),item))lines.splice(0,lines.length,...rawLines);
     const id = items.length + 1;
     const originalItem = originalBuild && getEquippedItem(originalBuild, slot.key, set);
     const originalElement = typeof item.pobItemId === 'string' && sourceDocument &&
@@ -208,7 +209,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
   const preserved = preserveInactiveSource(sourceDocument, items.length + 1);
   // Restore unknown choices only when the original allocation still matches.
   // Never graft a pending source node onto a locally rerouted tree.
-  const sameTree = originalBuild && JSON.stringify(originalBuild.tree) === JSON.stringify(build.tree);
+  const sameTree = originalBuild && sameRecord(originalBuild.tree, build.tree);
   const pending = object(originalBuild?.pobSource);
   if (sameTree && Array.isArray(pending.pendingNodes) && sourceActiveSpec) {
     specAttrs.nodes = sourceActiveSpec.getAttribute('nodes') ?? specAttrs.nodes;

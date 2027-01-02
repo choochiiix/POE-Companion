@@ -1,3 +1,4 @@
+import { OriginalComparison } from './interop/OriginalComparison';
 import { reimportPlan } from './interop/reimport';
 import type { SkillsSnapshot } from './skills-types';
 import { targetGearPlan } from './target/gear-model';
@@ -357,6 +358,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
           <p>Download the unchanged source attached to this build.</p>
           <Button variant="outline" onClick={() => downloadText('Original-imported-source.xml', ((lab.build.pobSource as { xml: string[] }).xml).join(''))}>Download original XML</Button>
         </details>}
+      <OriginalComparison build={lab.build} data={local} encounter={lab.encounter}/>
       {Boolean(lab.build.importedEncounter) && <details className="poe2-foreign-original">
         <summary>Imported encounter · source values</summary>
         {encounterReview(lab.build.importedEncounter as ImportedEncounter).map((row, i) =>

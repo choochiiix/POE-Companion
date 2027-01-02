@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reimportPlan } from './reimport.ts';
+import { reimportPlan, changedComparisonFields } from './reimport.ts';
 
 test('a re-import keeps local equipment edits and removals and accepts untouched slot changes', () => {
   const original = { equipment: { helmet: { life: 1 }, gloves: {}, boots: { speed: 1 } },
@@ -23,4 +23,11 @@ test('a changed skill list remains one conflict and never duplicates repeated gr
   const result = reimportPlan(rows(1), rows(2), rows(3));
   assert.deepEqual(result.conflicts, ['poe2Skills']);
   assert.deepEqual(result.build, rows(2));
+});
+
+test('comparison detects local changes and ignores key order and imported totals', () => {
+  const a = { level: 45, equipment: { belt: {}, helmet: {} }, pobSource: { referenceStats: [] } };
+  const b = { level: 45, equipment: { helmet: {}, belt: {} }, pobSource: { referenceStats: [100] } };
+  assert.deepEqual(changedComparisonFields(a,b), []);
+  assert.deepEqual(changedComparisonFields(a,{ ...b, level: 46 }), ['level']);
 });
